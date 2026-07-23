@@ -19,14 +19,14 @@ The sales measurement system: stage instrumentation, the weekly pipeline discipl
 
 Every stage transition logs its exit-criteria facts — a deal moves when facts exist, not when optimism does:
 
-| Transition | Target | Red flag |
-| --- | --- | --- |
-| S0 → S1 (ICP ≥ 9 → discovery held) | ≥ 60% of pursued | Low: targeting problem ([33](../06-customers/33-ideal-customer-profile.md)) |
-| S1 → S2 (discovery → demo attended) | ≥ 60% | Low: discovery outputs weak ([38 KPIs](../07-sales/38-discovery-guide.md)) |
-| S2 → S3 (demo → POV signed) | ≥ 40–50% | Low: demo or POV-offer problem ([39](../07-sales/39-demo-guide.md)) |
-| S3 → S4 (POV → commit) | ≥ 60% | Low: success criteria or activation problem — check with [75](75-customer-success-metrics.md) |
-| S4 → Won (commit → signature) | ≥ 80% | Low: procurement friction ([43](../07-sales/43-procurement-faq.md)) or economic-buyer gap |
-| **S1 → Won (end-to-end)** | **≥ 20%** | The repeatability headline |
+| Transition                          | Target           | Red flag                                                                                      |
+| ----------------------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| S0 → S1 (ICP ≥ 9 → discovery held)  | ≥ 60% of pursued | Low: targeting problem ([33](../06-customers/33-ideal-customer-profile.md))                   |
+| S1 → S2 (discovery → demo attended) | ≥ 60%            | Low: discovery outputs weak ([38 KPIs](../07-sales/38-discovery-guide.md))                    |
+| S2 → S3 (demo → POV signed)         | ≥ 40–50%         | Low: demo or POV-offer problem ([39](../07-sales/39-demo-guide.md))                           |
+| S3 → S4 (POV → commit)              | ≥ 60%            | Low: success criteria or activation problem — check with [75](75-customer-success-metrics.md) |
+| S4 → Won (commit → signature)       | ≥ 80%            | Low: procurement friction ([43](../07-sales/43-procurement-faq.md)) or economic-buyer gap     |
+| **S1 → Won (end-to-end)**           | **≥ 20%**        | The repeatability headline                                                                    |
 
 **Velocity:** S1→Won ≤ 90 days · POV never > 30 days without written reason ([37 Play 4](../07-sales/37-sales-playbook.md)) · S4 ≤ 3 weeks · any deal at 2× stage-typical duration gets a downgrade-or-revive decision.
 
@@ -52,7 +52,7 @@ This block is the repeatability dashboard: when actuals hold these ratios for tw
 
 ## 4. Founder-Sales Specific Metrics (pre-AE)
 
-Selling-hours actual vs. 15/wk plan (monthly audit — the leakage metric) · recap-email same-day rate 100% · discovery 8-outputs completion 100% ([38](../07-sales/38-discovery-guide.md)) · demo checklist compliance 100% ([39 §3](../07-sales/39-demo-guide.md)) · POV weekly-review completion 100%. These process metrics *are* the early sales metrics: at n<20 deals, conversion percentages are noise; process compliance is signal.
+Selling-hours actual vs. 15/wk plan (monthly audit — the leakage metric) · recap-email same-day rate 100% · discovery 8-outputs completion 100% ([38](../07-sales/38-discovery-guide.md)) · demo checklist compliance 100% ([39 §3](../07-sales/39-demo-guide.md)) · POV weekly-review completion 100%. These process metrics _are_ the early sales metrics: at n<20 deals, conversion percentages are noise; process compliance is signal.
 
 **KPIs (the scoreboard):** S1→Won ≥ 20% · POV win ≥ 60% · cycle ≤ 90 days · coverage ≥ 3x · multi-threaded ≥ 80% · loss-reason coding 100% · repeatability ratios held 2 consecutive quarters (the gate).
 

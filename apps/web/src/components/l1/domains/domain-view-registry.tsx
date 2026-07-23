@@ -36,164 +36,596 @@ const load = (loader: () => Promise<{ [key: string]: any }>, name: string) =>
 
 /* ── account-success ─────────────────────────────────────────── */
 const accountSuccessViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./account-success/dashboard"), "AccountSuccessDashboard") },
-  { id: "accounts", label: "Accounts", component: load(() => import("./account-success/accounts-view"), "AccountsView") },
-  { id: "contacts", label: "Contacts", component: load(() => import("./account-success/contacts-view"), "ContactsView") },
-  { id: "renewals", label: "Renewals", component: load(() => import("./account-success/renewals-view"), "RenewalsView") },
-  { id: "risk-matrix", label: "Risk Matrix", component: load(() => import("./account-success/risk-matrix-view"), "RiskMatrixView") },
-  { id: "meetings", label: "Meetings", component: load(() => import("./account-success/meetings-view"), "MeetingsView") },
-  { id: "projects", label: "Projects", component: load(() => import("./account-success/projects-view"), "ProjectsView") },
-  { id: "tasks", label: "Tasks", component: load(() => import("./account-success/tasks-view"), "TasksView") },
-  { id: "documents", label: "Documents", component: load(() => import("./account-success/documents-view"), "DocumentsView") },
-  { id: "calendar", label: "CSM Calendar", component: load(() => import("./account-success/csm-calendar"), "CSMCalendarView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./account-success/dashboard"), "AccountSuccessDashboard"),
+  },
+  {
+    id: "accounts",
+    label: "Accounts",
+    component: load(() => import("./account-success/accounts-view"), "AccountsView"),
+  },
+  {
+    id: "contacts",
+    label: "Contacts",
+    component: load(() => import("./account-success/contacts-view"), "ContactsView"),
+  },
+  {
+    id: "renewals",
+    label: "Renewals",
+    component: load(() => import("./account-success/renewals-view"), "RenewalsView"),
+  },
+  {
+    id: "risk-matrix",
+    label: "Risk Matrix",
+    component: load(() => import("./account-success/risk-matrix-view"), "RiskMatrixView"),
+  },
+  {
+    id: "meetings",
+    label: "Meetings",
+    component: load(() => import("./account-success/meetings-view"), "MeetingsView"),
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    component: load(() => import("./account-success/projects-view"), "ProjectsView"),
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    component: load(() => import("./account-success/tasks-view"), "TasksView"),
+  },
+  {
+    id: "documents",
+    label: "Documents",
+    component: load(() => import("./account-success/documents-view"), "DocumentsView"),
+  },
+  {
+    id: "calendar",
+    label: "CSM Calendar",
+    component: load(() => import("./account-success/csm-calendar"), "CSMCalendarView"),
+  },
 ];
 
 /* ── bizops ──────────────────────────────────────────────────── */
 const bizopsViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./bizops/dashboard"), "BizOpsDashboard") },
-  { id: "command-center", label: "Command Center", component: load(() => import("./bizops/ops-command-center-view"), "OpsCommandCenterView") },
-  { id: "strategic-hub", label: "Strategic Hub", component: load(() => import("./bizops/strategic-hub-view"), "StrategicHubView") },
-  { id: "sales-hub", label: "Sales Hub", component: load(() => import("./bizops/sales-hub-view"), "SalesHubView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./bizops/dashboard"), "BizOpsDashboard"),
+  },
+  {
+    id: "command-center",
+    label: "Command Center",
+    component: load(() => import("./bizops/ops-command-center-view"), "OpsCommandCenterView"),
+  },
+  {
+    id: "strategic-hub",
+    label: "Strategic Hub",
+    component: load(() => import("./bizops/strategic-hub-view"), "StrategicHubView"),
+  },
+  {
+    id: "sales-hub",
+    label: "Sales Hub",
+    component: load(() => import("./bizops/sales-hub-view"), "SalesHubView"),
+  },
   { id: "crm", label: "CRM", component: load(() => import("./bizops/crm-view"), "CRMView") },
-  { id: "accounts", label: "Accounts", component: load(() => import("./bizops/accounts-view"), "AccountsView") },
-  { id: "clients", label: "Clients", component: load(() => import("./bizops/clients-view"), "ClientsView") },
-  { id: "tasks", label: "Tasks", component: load(() => import("./bizops/tasks-view"), "TasksView") },
-  { id: "calendar", label: "Calendar", component: load(() => import("./bizops/calendar-view"), "CalendarView") },
-  { id: "documents", label: "Documents", component: load(() => import("./bizops/documents-view"), "DocumentsView") },
-  { id: "workflows", label: "Workflows", component: load(() => import("./bizops/workflows-view"), "WorkflowsView") },
-  { id: "integrations", label: "Integrations", component: load(() => import("./bizops/integrations-view"), "IntegrationHub") },
-  { id: "metrics", label: "Metrics", component: load(() => import("./bizops/metrics-view"), "MetricsView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView") },
+  {
+    id: "accounts",
+    label: "Accounts",
+    component: load(() => import("./bizops/accounts-view"), "AccountsView"),
+  },
+  {
+    id: "clients",
+    label: "Clients",
+    component: load(() => import("./bizops/clients-view"), "ClientsView"),
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    component: load(() => import("./bizops/tasks-view"), "TasksView"),
+  },
+  {
+    id: "calendar",
+    label: "Calendar",
+    component: load(() => import("./bizops/calendar-view"), "CalendarView"),
+  },
+  {
+    id: "documents",
+    label: "Documents",
+    component: load(() => import("./bizops/documents-view"), "DocumentsView"),
+  },
+  {
+    id: "workflows",
+    label: "Workflows",
+    component: load(() => import("./bizops/workflows-view"), "WorkflowsView"),
+  },
+  {
+    id: "integrations",
+    label: "Integrations",
+    component: load(() => import("./bizops/integrations-view"), "IntegrationHub"),
+  },
+  {
+    id: "metrics",
+    label: "Metrics",
+    component: load(() => import("./bizops/metrics-view"), "MetricsView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
+  },
 ];
 
 /* ── finance ─────────────────────────────────────────────────── */
 const financeViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./finance/dashboard"), "FinanceDashboard") },
-  { id: "revenue", label: "Revenue", component: load(() => import("./finance/finance-views"), "FinanceRevenueView") },
-  { id: "expenses", label: "Expenses", component: load(() => import("./finance/finance-views"), "FinanceExpensesView") },
-  { id: "invoices", label: "Invoices", component: load(() => import("./finance/finance-views"), "FinanceInvoicesView") },
-  { id: "invoice-approvals", label: "Invoice Approvals", component: load(() => import("./finance/invoice-approvals-view"), "InvoiceApprovalsView") },
-  { id: "reports", label: "Reports", component: load(() => import("./finance/finance-views"), "FinanceReportsView") },
-  { id: "forecasting", label: "Forecasting", component: load(() => import("./finance/finance-views"), "FinanceForecastingView") },
-  { id: "budget", label: "Budget", component: load(() => import("./finance/finance-views"), "FinanceBudgetView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./finance/dashboard"), "FinanceDashboard"),
+  },
+  {
+    id: "revenue",
+    label: "Revenue",
+    component: load(() => import("./finance/finance-views"), "FinanceRevenueView"),
+  },
+  {
+    id: "expenses",
+    label: "Expenses",
+    component: load(() => import("./finance/finance-views"), "FinanceExpensesView"),
+  },
+  {
+    id: "invoices",
+    label: "Invoices",
+    component: load(() => import("./finance/finance-views"), "FinanceInvoicesView"),
+  },
+  {
+    id: "invoice-approvals",
+    label: "Invoice Approvals",
+    component: load(() => import("./finance/invoice-approvals-view"), "InvoiceApprovalsView"),
+  },
+  {
+    id: "reports",
+    label: "Reports",
+    component: load(() => import("./finance/finance-views"), "FinanceReportsView"),
+  },
+  {
+    id: "forecasting",
+    label: "Forecasting",
+    component: load(() => import("./finance/finance-views"), "FinanceForecastingView"),
+  },
+  {
+    id: "budget",
+    label: "Budget",
+    component: load(() => import("./finance/finance-views"), "FinanceBudgetView"),
+  },
 ];
 
 /* ── it-admin ────────────────────────────────────────────────── */
 const itAdminViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./it-admin/dashboard"), "ITAdminDashboard") },
-  { id: "systems", label: "Systems", component: load(() => import("./it-admin/it-admin-views"), "SystemsView") },
-  { id: "incidents", label: "Incidents", component: load(() => import("./it-admin/it-admin-views"), "IncidentsView") },
-  { id: "vulnerabilities", label: "Vulnerabilities", component: load(() => import("./it-admin/it-admin-views"), "VulnerabilitiesView") },
-  { id: "certificates", label: "Certificates", component: load(() => import("./it-admin/it-admin-views"), "CertificatesView") },
-  { id: "licenses", label: "Licenses", component: load(() => import("./it-admin/it-admin-views"), "LicensesView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./it-admin/dashboard"), "ITAdminDashboard"),
+  },
+  {
+    id: "systems",
+    label: "Systems",
+    component: load(() => import("./it-admin/it-admin-views"), "SystemsView"),
+  },
+  {
+    id: "incidents",
+    label: "Incidents",
+    component: load(() => import("./it-admin/it-admin-views"), "IncidentsView"),
+  },
+  {
+    id: "vulnerabilities",
+    label: "Vulnerabilities",
+    component: load(() => import("./it-admin/it-admin-views"), "VulnerabilitiesView"),
+  },
+  {
+    id: "certificates",
+    label: "Certificates",
+    component: load(() => import("./it-admin/it-admin-views"), "CertificatesView"),
+  },
+  {
+    id: "licenses",
+    label: "Licenses",
+    component: load(() => import("./it-admin/it-admin-views"), "LicensesView"),
+  },
 ];
 
 /* ── leads ───────────────────────────────────────────────────── */
 const leadsViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Leads Workbench", component: load(() => import("./leads/leads-workbench"), "LeadsWorkbench") },
+  {
+    id: "dashboard",
+    label: "Leads Workbench",
+    component: load(() => import("./leads/leads-workbench"), "LeadsWorkbench"),
+  },
 ];
 
 /* ── marketing ───────────────────────────────────────────────── */
 const marketingViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./marketing/dashboard"), "MarketingDashboard") },
-  { id: "campaigns", label: "Campaigns", component: load(() => import("./marketing/marketing-views"), "MarketingCampaignsView") },
-  { id: "leads", label: "Leads", component: load(() => import("./marketing/marketing-views"), "MarketingLeadsView") },
-  { id: "email", label: "Email Studio", component: load(() => import("./marketing/marketing-views"), "MarketingEmailView") },
-  { id: "social", label: "Social", component: load(() => import("./marketing/marketing-views"), "MarketingSocialView") },
-  { id: "blog", label: "Blog", component: load(() => import("./marketing/marketing-views"), "MarketingBlogView") },
-  { id: "website", label: "Website", component: load(() => import("./marketing/marketing-views"), "MarketingWebsiteView") },
-  { id: "forms", label: "Forms", component: load(() => import("./marketing/marketing-views"), "MarketingFormsView") },
-  { id: "attribution", label: "Attribution", component: load(() => import("./marketing/attribution-view"), "AttributionView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./marketing/marketing-views"), "MarketingAnalyticsView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
+  },
+  {
+    id: "campaigns",
+    label: "Campaigns",
+    component: load(() => import("./marketing/marketing-views"), "MarketingCampaignsView"),
+  },
+  {
+    id: "leads",
+    label: "Leads",
+    component: load(() => import("./marketing/marketing-views"), "MarketingLeadsView"),
+  },
+  {
+    id: "email",
+    label: "Email Studio",
+    component: load(() => import("./marketing/marketing-views"), "MarketingEmailView"),
+  },
+  {
+    id: "social",
+    label: "Social",
+    component: load(() => import("./marketing/marketing-views"), "MarketingSocialView"),
+  },
+  {
+    id: "blog",
+    label: "Blog",
+    component: load(() => import("./marketing/marketing-views"), "MarketingBlogView"),
+  },
+  {
+    id: "website",
+    label: "Website",
+    component: load(() => import("./marketing/marketing-views"), "MarketingWebsiteView"),
+  },
+  {
+    id: "forms",
+    label: "Forms",
+    component: load(() => import("./marketing/marketing-views"), "MarketingFormsView"),
+  },
+  {
+    id: "attribution",
+    label: "Attribution",
+    component: load(() => import("./marketing/attribution-view"), "AttributionView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./marketing/marketing-views"), "MarketingAnalyticsView"),
+  },
 ];
 
 /* ── personal ────────────────────────────────────────────────── */
 const personalViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./personal/dashboard"), "PersonalDashboard") },
-  { id: "home", label: "Hub Home", component: load(() => import("./personal/hub-home-view"), "HubHomeView") },
-  { id: "today", label: "Today", component: load(() => import("./personal/hub-today-view"), "HubTodayView") },
-  { id: "founder-today", label: "Founder Today", component: load(() => import("./personal/founder-today-view"), "FounderTodayView") },
-  { id: "founder-projects", label: "Founder Projects", component: load(() => import("./personal/founder-projects-view"), "FounderProjectsView") },
-  { id: "founder-decisions", label: "Decisions", component: load(() => import("./personal/founder-decisions-view"), "FounderDecisionsView") },
-  { id: "knowledge", label: "Knowledge Hub", component: load(() => import("./personal/knowledge-hub-view"), "KnowledgeHubView") },
-  { id: "bookmarks", label: "Bookmarks", component: load(() => import("./personal/bookmarks-view"), "BookmarksView") },
-  { id: "focus", label: "Focus", component: load(() => import("./personal/personal-views"), "FocusView") },
-  { id: "wealth", label: "Wealth Pilot", component: load(() => import("./personal/product-views"), "WealthPilotView") },
-  { id: "wellness", label: "Wellness Core", component: load(() => import("./personal/product-views"), "WellnessCoreView") },
-  { id: "learning", label: "Learning Desk", component: load(() => import("./personal/product-views"), "LearningDeskView") },
-  { id: "relationships", label: "Relationship Map", component: load(() => import("./personal/product-views"), "RelationshipMapView") },
-  { id: "whats-new", label: "What's New", component: load(() => import("./personal/whats-new-view"), "WhatsNewView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./personal/dashboard"), "PersonalDashboard"),
+  },
+  {
+    id: "home",
+    label: "Hub Home",
+    component: load(() => import("./personal/hub-home-view"), "HubHomeView"),
+  },
+  {
+    id: "today",
+    label: "Today",
+    component: load(() => import("./personal/hub-today-view"), "HubTodayView"),
+  },
+  {
+    id: "founder-today",
+    label: "Founder Today",
+    component: load(() => import("./personal/founder-today-view"), "FounderTodayView"),
+  },
+  {
+    id: "founder-projects",
+    label: "Founder Projects",
+    component: load(() => import("./personal/founder-projects-view"), "FounderProjectsView"),
+  },
+  {
+    id: "founder-decisions",
+    label: "Decisions",
+    component: load(() => import("./personal/founder-decisions-view"), "FounderDecisionsView"),
+  },
+  {
+    id: "knowledge",
+    label: "Knowledge Hub",
+    component: load(() => import("./personal/knowledge-hub-view"), "KnowledgeHubView"),
+  },
+  {
+    id: "bookmarks",
+    label: "Bookmarks",
+    component: load(() => import("./personal/bookmarks-view"), "BookmarksView"),
+  },
+  {
+    id: "focus",
+    label: "Focus",
+    component: load(() => import("./personal/personal-views"), "FocusView"),
+  },
+  {
+    id: "wealth",
+    label: "Wealth Pilot",
+    component: load(() => import("./personal/product-views"), "WealthPilotView"),
+  },
+  {
+    id: "wellness",
+    label: "Wellness Core",
+    component: load(() => import("./personal/product-views"), "WellnessCoreView"),
+  },
+  {
+    id: "learning",
+    label: "Learning Desk",
+    component: load(() => import("./personal/product-views"), "LearningDeskView"),
+  },
+  {
+    id: "relationships",
+    label: "Relationship Map",
+    component: load(() => import("./personal/product-views"), "RelationshipMapView"),
+  },
+  {
+    id: "whats-new",
+    label: "What's New",
+    component: load(() => import("./personal/whats-new-view"), "WhatsNewView"),
+  },
 ];
 
 /* ── procurement ─────────────────────────────────────────────── */
 const procurementViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./procurement/dashboard"), "ProcurementDashboard") },
-  { id: "vendors", label: "Vendors", component: load(() => import("./procurement/procurement-views"), "VendorsView") },
-  { id: "orders", label: "Orders", component: load(() => import("./procurement/procurement-views"), "OrdersView") },
-  { id: "contracts", label: "Contracts", component: load(() => import("./procurement/procurement-views"), "ContractsView") },
-  { id: "renewals", label: "Renewals", component: load(() => import("./procurement/renewals-view"), "ProcurementRenewalsView") },
-  { id: "spend", label: "Spend", component: load(() => import("./procurement/procurement-views"), "SpendView") },
-  { id: "savings", label: "Savings", component: load(() => import("./procurement/procurement-views"), "SavingsView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./procurement/dashboard"), "ProcurementDashboard"),
+  },
+  {
+    id: "vendors",
+    label: "Vendors",
+    component: load(() => import("./procurement/procurement-views"), "VendorsView"),
+  },
+  {
+    id: "orders",
+    label: "Orders",
+    component: load(() => import("./procurement/procurement-views"), "OrdersView"),
+  },
+  {
+    id: "contracts",
+    label: "Contracts",
+    component: load(() => import("./procurement/procurement-views"), "ContractsView"),
+  },
+  {
+    id: "renewals",
+    label: "Renewals",
+    component: load(() => import("./procurement/renewals-view"), "ProcurementRenewalsView"),
+  },
+  {
+    id: "spend",
+    label: "Spend",
+    component: load(() => import("./procurement/procurement-views"), "SpendView"),
+  },
+  {
+    id: "savings",
+    label: "Savings",
+    component: load(() => import("./procurement/procurement-views"), "SavingsView"),
+  },
 ];
 
 /* ── product-engineering ─────────────────────────────────────── */
 const productViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./product-engineering/dashboard"), "ProductDashboard") },
-  { id: "roadmap", label: "Roadmap", component: load(() => import("./product-engineering/product-views"), "ProductRoadmapView") },
-  { id: "features", label: "Features", component: load(() => import("./product-engineering/product-views"), "ProductFeaturesView") },
-  { id: "bugs", label: "Bugs", component: load(() => import("./product-engineering/product-views"), "ProductBugsView") },
-  { id: "sprints", label: "Sprints", component: load(() => import("./product-engineering/product-views"), "ProductSprintsView") },
-  { id: "tasks", label: "Tasks", component: load(() => import("./product-engineering/product-views"), "ProductTasksView") },
-  { id: "releases", label: "Releases", component: load(() => import("./product-engineering/product-views"), "ProductReleasesView") },
-  { id: "incidents", label: "Incident Queue", component: load(() => import("./product-engineering/incident-queue-view"), "IncidentQueueView") },
-  { id: "feedback", label: "Feedback", component: load(() => import("./product-engineering/product-views"), "ProductFeedbackView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./product-engineering/product-views"), "ProductAnalyticsView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./product-engineering/dashboard"), "ProductDashboard"),
+  },
+  {
+    id: "roadmap",
+    label: "Roadmap",
+    component: load(() => import("./product-engineering/product-views"), "ProductRoadmapView"),
+  },
+  {
+    id: "features",
+    label: "Features",
+    component: load(() => import("./product-engineering/product-views"), "ProductFeaturesView"),
+  },
+  {
+    id: "bugs",
+    label: "Bugs",
+    component: load(() => import("./product-engineering/product-views"), "ProductBugsView"),
+  },
+  {
+    id: "sprints",
+    label: "Sprints",
+    component: load(() => import("./product-engineering/product-views"), "ProductSprintsView"),
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    component: load(() => import("./product-engineering/product-views"), "ProductTasksView"),
+  },
+  {
+    id: "releases",
+    label: "Releases",
+    component: load(() => import("./product-engineering/product-views"), "ProductReleasesView"),
+  },
+  {
+    id: "incidents",
+    label: "Incident Queue",
+    component: load(() => import("./product-engineering/incident-queue-view"), "IncidentQueueView"),
+  },
+  {
+    id: "feedback",
+    label: "Feedback",
+    component: load(() => import("./product-engineering/product-views"), "ProductFeedbackView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./product-engineering/product-views"), "ProductAnalyticsView"),
+  },
 ];
 
 /* ── revops ──────────────────────────────────────────────────── */
 const revopsViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./revops/dashboard"), "RevOpsDashboard") },
-  { id: "pipeline", label: "Pipeline", component: load(() => import("./revops/revops-views"), "PipelineView") },
-  { id: "forecast", label: "Forecast", component: load(() => import("./revops/revops-views"), "ForecastView") },
-  { id: "quota", label: "Quota", component: load(() => import("./revops/revops-views"), "QuotaView") },
-  { id: "cohorts", label: "Cohorts", component: load(() => import("./revops/revops-views"), "CohortView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./revops/dashboard"), "RevOpsDashboard"),
+  },
+  {
+    id: "pipeline",
+    label: "Pipeline",
+    component: load(() => import("./revops/revops-views"), "PipelineView"),
+  },
+  {
+    id: "forecast",
+    label: "Forecast",
+    component: load(() => import("./revops/revops-views"), "ForecastView"),
+  },
+  {
+    id: "quota",
+    label: "Quota",
+    component: load(() => import("./revops/revops-views"), "QuotaView"),
+  },
+  {
+    id: "cohorts",
+    label: "Cohorts",
+    component: load(() => import("./revops/revops-views"), "CohortView"),
+  },
   { id: "team", label: "Team", component: load(() => import("./revops/revops-views"), "TeamView") },
-  { id: "metrics", label: "Metrics", component: load(() => import("./revops/revops-views"), "MetricsView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./revops/revops-views"), "AnalyticsView") },
-  { id: "pending-review", label: "Pending Review", component: load(() => import("./revops/pending-review-view"), "RevOpsPendingReviewView") },
-  { id: "decision-log", label: "Decision Log", component: load(() => import("./revops/decision-log-view"), "RevOpsDecisionLogView") },
+  {
+    id: "metrics",
+    label: "Metrics",
+    component: load(() => import("./revops/revops-views"), "MetricsView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./revops/revops-views"), "AnalyticsView"),
+  },
+  {
+    id: "pending-review",
+    label: "Pending Review",
+    component: load(() => import("./revops/pending-review-view"), "RevOpsPendingReviewView"),
+  },
+  {
+    id: "decision-log",
+    label: "Decision Log",
+    component: load(() => import("./revops/decision-log-view"), "RevOpsDecisionLogView"),
+  },
 ];
 
 /* ── salesops ────────────────────────────────────────────────── */
 const salesopsViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./salesops/dashboard"), "SalesOpsDashboard") },
-  { id: "pipeline", label: "Pipeline", component: load(() => import("./salesops/salesops-views"), "PipelineKanban") },
-  { id: "deals", label: "Deals", component: load(() => import("./salesops/salesops-views"), "DealsView") },
-  { id: "contacts", label: "Contacts", component: load(() => import("./salesops/salesops-views"), "ContactsView") },
-  { id: "activities", label: "Activities", component: load(() => import("./salesops/salesops-views"), "ActivitiesView") },
-  { id: "sequences", label: "Sequences", component: load(() => import("./salesops/salesops-views"), "SequencesView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./salesops/salesops-views"), "SalesAnalyticsView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
+  },
+  {
+    id: "pipeline",
+    label: "Pipeline",
+    component: load(() => import("./salesops/salesops-views"), "PipelineKanban"),
+  },
+  {
+    id: "deals",
+    label: "Deals",
+    component: load(() => import("./salesops/salesops-views"), "DealsView"),
+  },
+  {
+    id: "contacts",
+    label: "Contacts",
+    component: load(() => import("./salesops/salesops-views"), "ContactsView"),
+  },
+  {
+    id: "activities",
+    label: "Activities",
+    component: load(() => import("./salesops/salesops-views"), "ActivitiesView"),
+  },
+  {
+    id: "sequences",
+    label: "Sequences",
+    component: load(() => import("./salesops/salesops-views"), "SequencesView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./salesops/salesops-views"), "SalesAnalyticsView"),
+  },
 ];
 
 /* ── service ─────────────────────────────────────────────────── */
 const serviceViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./service/dashboard"), "ServiceDashboard") },
-  { id: "tickets", label: "Tickets", component: load(() => import("./service/tickets-view"), "TicketsView") },
-  { id: "customers", label: "Customers", component: load(() => import("./service/customers-view"), "CustomersView") },
-  { id: "knowledge", label: "Knowledge", component: load(() => import("./service/knowledge-view"), "KnowledgeView") },
-  { id: "csat", label: "Satisfaction", component: load(() => import("./service/satisfaction-view"), "SatisfactionView") },
-  { id: "sla", label: "SLA Dashboard", component: load(() => import("./service/sla-dashboard-view"), "ServiceSLADashboardView") },
-  { id: "analytics", label: "Analytics", component: load(() => import("./service/analytics-view"), "ServiceAnalyticsView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./service/dashboard"), "ServiceDashboard"),
+  },
+  {
+    id: "tickets",
+    label: "Tickets",
+    component: load(() => import("./service/tickets-view"), "TicketsView"),
+  },
+  {
+    id: "customers",
+    label: "Customers",
+    component: load(() => import("./service/customers-view"), "CustomersView"),
+  },
+  {
+    id: "knowledge",
+    label: "Knowledge",
+    component: load(() => import("./service/knowledge-view"), "KnowledgeView"),
+  },
+  {
+    id: "csat",
+    label: "Satisfaction",
+    component: load(() => import("./service/satisfaction-view"), "SatisfactionView"),
+  },
+  {
+    id: "sla",
+    label: "SLA Dashboard",
+    component: load(() => import("./service/sla-dashboard-view"), "ServiceSLADashboardView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./service/analytics-view"), "ServiceAnalyticsView"),
+  },
 ];
 
 /* ── student-teacher ─────────────────────────────────────────── */
 const studentTeacherViews: DomainViewEntry[] = [
-  { id: "dashboard", label: "Dashboard", component: load(() => import("./student-teacher/dashboard"), "StudentTeacherDashboard") },
-  { id: "students", label: "Students", component: load(() => import("./student-teacher/student-teacher-views"), "StudentsView") },
-  { id: "courses", label: "Courses", component: load(() => import("./student-teacher/student-teacher-views"), "CoursesView") },
-  { id: "assignments", label: "Assignments", component: load(() => import("./student-teacher/student-teacher-views"), "AssignmentsView") },
-  { id: "gradebook", label: "Gradebook", component: load(() => import("./student-teacher/student-teacher-views"), "GradebookView") },
-  { id: "at-risk", label: "At Risk", component: load(() => import("./student-teacher/at-risk-view"), "StudentTeacherAtRiskView") },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    component: load(() => import("./student-teacher/dashboard"), "StudentTeacherDashboard"),
+  },
+  {
+    id: "students",
+    label: "Students",
+    component: load(() => import("./student-teacher/student-teacher-views"), "StudentsView"),
+  },
+  {
+    id: "courses",
+    label: "Courses",
+    component: load(() => import("./student-teacher/student-teacher-views"), "CoursesView"),
+  },
+  {
+    id: "assignments",
+    label: "Assignments",
+    component: load(() => import("./student-teacher/student-teacher-views"), "AssignmentsView"),
+  },
+  {
+    id: "gradebook",
+    label: "Gradebook",
+    component: load(() => import("./student-teacher/student-teacher-views"), "GradebookView"),
+  },
+  {
+    id: "at-risk",
+    label: "At Risk",
+    component: load(() => import("./student-teacher/at-risk-view"), "StudentTeacherAtRiskView"),
+  },
 ];
 
 /* ── registry ────────────────────────────────────────────────── */

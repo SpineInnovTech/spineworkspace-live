@@ -16,19 +16,19 @@ How IntegrateWise wins search — with a stage-honest strategy: we cannot outran
 
 ## 1. Strategy: Three Rings
 
-**Ring 1 — Category terms (own them from day one).** Nobody ranks for our vocabulary yet because we're coining it: *workspace for human and AI collaborative work* · *human AI collaborative work* · *shared workbench* · *AI twin for work* · *governed AI memory* · *approval-gated AI* · *adaptive spine*. Every category page, manifesto, and essay reinforces these. Winning searches that don't exist yet is cheap; when the category conversation starts (and giants will start it — [07 §3](../02-category-market/07-industry-landscape.md)), we're the definitional result. Track pickup monthly; this ring is the launch's true north ([51 §4](../09-gtm/51-launch-strategy.md)).
+**Ring 1 — Category terms (own them from day one).** Nobody ranks for our vocabulary yet because we're coining it: _workspace for human and AI collaborative work_ · _human AI collaborative work_ · _shared workbench_ · _AI twin for work_ · _governed AI memory_ · _approval-gated AI_ · _adaptive spine_. Every category page, manifesto, and essay reinforces these. Winning searches that don't exist yet is cheap; when the category conversation starts (and giants will start it — [07 §3](../02-category-market/07-industry-landscape.md)), we're the definitional result. Track pickup monthly; this ring is the launch's true north ([51 §4](../09-gtm/51-launch-strategy.md)).
 
 **Ring 2 — Pain queries (the ICP's actual searches).** High-intent long-tail where incumbents write generic listicles and we write the definitive answer from lived pain:
 
-| Cluster | Example queries | Asset |
-| --- | --- | --- |
-| The morning ritual | "too many tools customer success," "CSM spends hours gathering data," "reduce QBR prep time" | CS pillar essay + LP-3 ([54](54-landing-pages.md)) |
-| Churn signals | "detect churn signals early," "churn surprised us," "customer health score didn't work" | Wound-story essays; signal-evidence explainers |
-| AI trust | "AI hallucinations at work," "can I trust AI with customer data," "AI forgot context," "govern AI memory" | Demotion essays; governance explainers; LP-2 |
-| Comparison intent | "Gainsight alternatives," "copilot vs [category]," "AI for account management" | /vs pages ([54 LP-5](54-landing-pages.md)) — category-compared, never brand-attacked |
-| Stack-specific | "HubSpot account 360," "connect HubSpot Zendesk Stripe one view" | Connector/solution pages; marketplace listings ([49](../09-gtm/49-marketplace-strategy.md)) |
+| Cluster            | Example queries                                                                                           | Asset                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The morning ritual | "too many tools customer success," "CSM spends hours gathering data," "reduce QBR prep time"              | CS pillar essay + LP-3 ([54](54-landing-pages.md))                                          |
+| Churn signals      | "detect churn signals early," "churn surprised us," "customer health score didn't work"                   | Wound-story essays; signal-evidence explainers                                              |
+| AI trust           | "AI hallucinations at work," "can I trust AI with customer data," "AI forgot context," "govern AI memory" | Demotion essays; governance explainers; LP-2                                                |
+| Comparison intent  | "Gainsight alternatives," "copilot vs [category]," "AI for account management"                            | /vs pages ([54 LP-5](54-landing-pages.md)) — category-compared, never brand-attacked        |
+| Stack-specific     | "HubSpot account 360," "connect HubSpot Zendesk Stripe one view"                                          | Connector/solution pages; marketplace listings ([49](../09-gtm/49-marketplace-strategy.md)) |
 
-**Ring 3 — Authority (E-E-A-T through the founder).** Search engines increasingly reward demonstrated experience; our founder *is* the experience: MuleSoft architect + CSM bylines on every essay, the $8M story as the About backbone, design-partner numbers with methodology notes. Founder-led content ([57](../11-marketing/57-founder-led-marketing.md)) is the authority engine; the site is where it accrues.
+**Ring 3 — Authority (E-E-A-T through the founder).** Search engines increasingly reward demonstrated experience; our founder _is_ the experience: MuleSoft architect + CSM bylines on every essay, the $8M story as the About backbone, design-partner numbers with methodology notes. Founder-led content ([57](../11-marketing/57-founder-led-marketing.md)) is the authority engine; the site is where it accrues.
 
 ## 2. Site Mechanics
 

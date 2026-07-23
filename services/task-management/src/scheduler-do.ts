@@ -449,7 +449,9 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   }
 
   private getNestedValue(obj: Record<string, unknown>, path: string): unknown {
-    return path.split(".").reduce((o: unknown, k: string) => (o as Record<string, unknown>)?.[k], obj);
+    return path
+      .split(".")
+      .reduce((o: unknown, k: string) => (o as Record<string, unknown>)?.[k], obj);
   }
 
   // ── Notification dispatch ────────────────────────────────────────────────

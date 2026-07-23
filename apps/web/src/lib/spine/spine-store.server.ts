@@ -116,15 +116,17 @@ async function emitEvent(input: {
   refId?: string;
   evidence?: Record<string, unknown>;
 }) {
-  await supabase().from("spine_events").insert({
-    tenant_id: input.tenantId,
-    actor_id: input.actorId ?? null,
-    actor_kind: input.actorKind ?? "user",
-    action: input.action,
-    ref_table: input.refTable ?? null,
-    ref_id: input.refId ?? null,
-    evidence: input.evidence ?? {},
-  });
+  await supabase()
+    .from("spine_events")
+    .insert({
+      tenant_id: input.tenantId,
+      actor_id: input.actorId ?? null,
+      actor_kind: input.actorKind ?? "user",
+      action: input.action,
+      ref_table: input.refTable ?? null,
+      ref_id: input.refId ?? null,
+      evidence: input.evidence ?? {},
+    });
 }
 
 export const spineStore: SpineStore = {
@@ -242,7 +244,11 @@ export const spineStore: SpineStore = {
       action: "app.installed",
       refTable: "spine_app_installs",
       refId: install.id as string,
-      evidence: { appId, tools: tools.length, trigger: app.onboarding_trigger ? "onboarding.start" : null },
+      evidence: {
+        appId,
+        tools: tools.length,
+        trigger: app.onboarding_trigger ? "onboarding.start" : null,
+      },
     });
 
     return {
@@ -288,7 +294,11 @@ export const spineStore: SpineStore = {
     const tenantId = await tenantIdBySlug(tenantSlug);
     const { data, error } = await supabase()
       .from("spine_app_installs")
-      .update({ onboarding_completed: true, status: "active", updated_at: new Date().toISOString() })
+      .update({
+        onboarding_completed: true,
+        status: "active",
+        updated_at: new Date().toISOString(),
+      })
       .eq("tenant_id", tenantId)
       .eq("app_id", appId)
       .select("id, status")

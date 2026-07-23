@@ -1,6 +1,7 @@
 # IntegrateWise — Architecture Lock v1.0
 
-**Status**: FROZEN
+**Status**: FROZEN — implementation details amended by
+[`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md)
 **Date**: July 17, 2026
 **Source**: Code excavation of `integratewise-live` codebase
 
@@ -103,7 +104,8 @@ Promotion
 
 **Service**: `services/gateway/` (46 files)
 **Domain**: `gateway.dev.integratewise.ai`
-**D1**: `integratewise-spine-cache`
+**Canonical truth**: Neon Postgres  
+**Bounded edge state**: D1 `integratewise-spine-cache`
 
 ### Env Bindings (Frozen)
 
@@ -133,33 +135,33 @@ Promotion
 
 ### Gateway Route Table (Frozen)
 
-| Route                         | Target               | Purpose               |
-| ----------------------------- | -------------------- | --------------------- |
-| `/api/v1/auth`                | INTERNAL_AUTH        | Authentication        |
-| `/api/v1/projections`         | INTERNAL_PROJECTIONS | Projection Engine     |
-| `/api/v1/billing`             | INTERNAL_BILLING     | Billing               |
-| `/api/v1/tenants`             | INTERNAL_TENANTS     | Tenant management     |
-| `/api/v1/support`             | INTERNAL_SUPPORT     | Support               |
-| `/api/v1/analytics`           | BFF                  | Analytics             |
-| `/api/v1/agents`              | INTELLIGENCE         | Agent management      |
-| `/api/v1/continuity-bridge`   | CONNECTOR            | Continuity Bridge     |
-| `/api/v1/connectors`          | CONNECTOR            | Connector management  |
-| `/api/v1/pipeline`            | PIPELINE             | Data pipeline         |
-| `/api/v1/intelligence`        | INTELLIGENCE         | Intelligence layer    |
-| `/api/v1/cognitive/spine`     | PIPELINE             | Spine operations      |
-| `/api/v1/cognitive/entity360` | PIPELINE             | Entity 360            |
-| `/api/v1/cognitive/memories`  | KNOWLEDGE            | Memory operations     |
-| `/api/v1/cognitive/signals`   | INTELLIGENCE         | Signal processing     |
-| `/api/v1/cognitive/think`     | INTELLIGENCE         | Think/Twin            |
-| `/api/v1/cognitive/act`       | INTELLIGENCE         | Act execution         |
-| `/api/v1/cognitive/govern`    | INTELLIGENCE         | Governance            |
-| `/api/v1/cognitive/twin`      | AGENT_RUNTIME        | Twin runtime          |
-| `/api/v1/knowledge`           | KNOWLEDGE            | Knowledge management  |
-| `/api/v1/workspace`           | BFF                  | Workspace operations  |
-| `/api/v1/l2`                  | L2                   | L2 cognitive overlay  |
-| `/admin`                      | INTERNAL_ADMIN       | Admin operations      |
-| `/oauth`                      | INTERNAL_AUTH        | OAuth flows           |
-| `/ws`, `/sse`, `/stream`      | BFF                  | Real-time connections |
+| Route                         | Target               | Purpose                  |
+| ----------------------------- | -------------------- | ------------------------ |
+| `/api/v1/auth`                | INTERNAL_AUTH        | Authentication           |
+| `/api/v1/projections`         | INTERNAL_PROJECTIONS | Projection Engine        |
+| `/api/v1/billing`             | INTERNAL_BILLING     | Billing                  |
+| `/api/v1/tenants`             | INTERNAL_TENANTS     | Tenant management        |
+| `/api/v1/support`             | INTERNAL_SUPPORT     | Support                  |
+| `/api/v1/analytics`           | BFF                  | Analytics                |
+| `/api/v1/agents`              | INTELLIGENCE         | Agent management         |
+| `/api/v1/continuity-bridge`   | MCP_CONNECTOR        | Public 19-tool Spine MCP |
+| `/api/v1/connectors`          | CONNECTOR            | Connector management     |
+| `/api/v1/pipeline`            | PIPELINE             | Data pipeline            |
+| `/api/v1/intelligence`        | INTELLIGENCE         | Intelligence layer       |
+| `/api/v1/cognitive/spine`     | PIPELINE             | Spine operations         |
+| `/api/v1/cognitive/entity360` | PIPELINE             | Entity 360               |
+| `/api/v1/cognitive/memories`  | KNOWLEDGE            | Memory operations        |
+| `/api/v1/cognitive/signals`   | INTELLIGENCE         | Signal processing        |
+| `/api/v1/cognitive/think`     | INTELLIGENCE         | Think/Twin               |
+| `/api/v1/cognitive/act`       | INTELLIGENCE         | Act execution            |
+| `/api/v1/cognitive/govern`    | INTELLIGENCE         | Governance               |
+| `/api/v1/cognitive/twin`      | AGENT_RUNTIME        | Twin runtime             |
+| `/api/v1/knowledge`           | KNOWLEDGE            | Knowledge management     |
+| `/api/v1/workspace`           | BFF                  | Workspace operations     |
+| `/api/v1/l2`                  | L2                   | L2 cognitive overlay     |
+| `/admin`                      | INTERNAL_ADMIN       | Admin operations         |
+| `/oauth`                      | INTERNAL_AUTH        | OAuth flows              |
+| `/ws`, `/sse`, `/stream`      | BFF                  | Real-time connections    |
 
 ---
 
@@ -601,11 +603,16 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
 # VI. DATA SUBSTRATE
 
-## D1 (Primary)
+## Neon Postgres (Canonical)
 
-| Database                    | Binding      | Purpose                    |
-| --------------------------- | ------------ | -------------------------- |
-| `integratewise-spine-cache` | DB (gateway) | Auth, tenant, user records |
+Neon owns canonical operational entities, relationships, lineage, governed
+artifacts, and promoted outcomes. Pipeline promotion is its sole writer.
+
+## D1 (Bounded Operational State)
+
+| Database                    | Binding      | Purpose                                                   |
+| --------------------------- | ------------ | --------------------------------------------------------- |
+| `integratewise-spine-cache` | DB (gateway) | Active context, idempotency, projections, runtime indexes |
 
 ## KV (Hot Cache)
 
@@ -630,13 +637,13 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
 ## Authentication Stack
 
-| Layer            | Provider                                   | Status    |
-| ---------------- | ------------------------------------------ | --------- |
-| **Primary**      | Descope (OIDC)                             | ✅ Active |
-| **JWT**          | Descope session validation                 | ✅ Active |
-| **OAuth**        | Google, GitHub, Slack, Salesforce, HubSpot | ✅ Active |
-| **MCP Auth**     | Cloudflare Access                          | ✅ Active |
-| **Webhook Auth** | HMAC signature verification                | ✅ Active |
+| Layer            | Provider                                     | Status       |
+| ---------------- | -------------------------------------------- | ------------ |
+| **Primary**      | Clerk                                        | ✅ Canonical |
+| **JWT**          | Clerk session validation + tenant membership | ✅ Canonical |
+| **OAuth**        | Google, GitHub, Slack, Salesforce, HubSpot   | ✅ Active    |
+| **MCP Auth**     | Cloudflare Access                            | ✅ Active    |
+| **Webhook Auth** | HMAC signature verification                  | ✅ Active    |
 
 ---
 

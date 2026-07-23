@@ -246,6 +246,10 @@ service = "integratewise-intelligence"
 # Additional service bindings (v3.6 consolidated model)
 [[services]]
 binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[services]]
+binding = "MCP_CONNECTOR"
 service = "integratewise-mcp-connector"
 
 [[services]]
@@ -541,6 +545,10 @@ binding = "CONNECTOR"
 service = "connector-test"
 
 [[env.test.services]]
+binding = "MCP_CONNECTOR"
+service = "mcp-connector-test"
+
+[[env.test.services]]
 binding = "CONNECTOR_SYNC"
 service = "connector-sync-test"
 
@@ -678,6 +686,13 @@ secret_name = "SLACK_SIGNING_SECRET"
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
+
+# Clerk is the canonical browser identity authority. The Gateway validates its
+# session token and resolves tenant membership before any route is dispatched.
+[[env.prod.secrets_store_secrets]]
+binding = "CLERK_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CLERK_SECRET_KEY"
 
 [[env.prod.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
@@ -830,6 +845,10 @@ service = "intelligence-prod"
 [[env.prod.services]]
 binding = "CONNECTOR"
 service = "connector-prod"
+
+[[env.prod.services]]
+binding = "MCP_CONNECTOR"
+service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"

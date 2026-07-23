@@ -6,7 +6,7 @@ This document defines the five-layer connector model and what is published vs ke
 
 ## Layer Overview
 
-```
+````
                    Connector Ecosystem
                 ```
                 Public Developer Surface
@@ -36,7 +36,7 @@ This document defines the five-layer connector model and what is published vs ke
 │ Individual Connector Implementations             │
 │ Salesforce / HubSpot / Slack / Gmail / Jira      │
 └──────────────────────────────────────────────────┘
-```
+````
 
 ---
 
@@ -49,16 +49,18 @@ This document defines the five-layer connector model and what is published vs ke
 **Status:** Publish to npm
 
 **Exports:**
+
 ```ts
-registerConnector()
-listConnectors()
-getConnectorMetadata()
-validateConfiguration()
-createConnection()
-testConnection()
+registerConnector();
+listConnectors();
+getConnectorMetadata();
+validateConfiguration();
+createConnection();
+testConnection();
 ```
 
 **Contents:**
+
 - Connector registry
 - Connector catalog
 - Connection lifecycle
@@ -66,6 +68,7 @@ testConnection()
 - Metadata and capability declarations
 
 **Does NOT contain:**
+
 - Provider-specific implementations
 - Sync logic
 - Webhook handlers
@@ -78,23 +81,26 @@ testConnection()
 **Status:** Publish to npm
 
 **Exports:**
+
 ```ts
-ConnectorManifest
-ConnectorCapability
-OAuthConfig
-WebhookDefinition
-SyncDefinition
-EntityMapping
-RateLimitPolicy
-ConnectorStatus
+ConnectorManifest;
+ConnectorCapability;
+OAuthConfig;
+WebhookDefinition;
+SyncDefinition;
+EntityMapping;
+RateLimitPolicy;
+ConnectorStatus;
 ```
 
 **Contents:**
+
 - Pure TypeScript types and interfaces
 - Zod schemas for validation
 - Constants and enums
 
 **Does NOT contain:**
+
 - Business logic
 - HTTP clients
 - Provider adapters
@@ -108,6 +114,7 @@ ConnectorStatus
 **Purpose:** Enable external developers to build connectors.
 
 **Example:**
+
 ```ts
 import { defineConnector } from "@integratewise/connector-sdk";
 
@@ -120,34 +127,35 @@ export default defineConnector({
     type: "oauth",
     scopes: ["read:accounts", "write:contacts"],
     authorizationUrl: "https://example.com/oauth/authorize",
-    tokenUrl: "https://example.com/oauth/token"
+    tokenUrl: "https://example.com/oauth/token",
   },
   capabilities: [
     { id: "crm.accounts.read", name: "Read Accounts", requires: ["read:accounts"] },
-    { id: "crm.contacts.write", name: "Write Contacts", requires: ["write:contacts"] }
+    { id: "crm.contacts.write", name: "Write Contacts", requires: ["write:contacts"] },
   ],
   sync: {
     frequency: "hourly",
     entities: ["account", "contact"],
-    webhooks: true
+    webhooks: true,
   },
   webhooks: {
     events: ["account.created", "contact.updated"],
-    verification: "signature"
+    verification: "signature",
   },
   entities: {
     account: {
       fields: [
         { name: "id", type: "string", primary: true },
         { name: "name", type: "string" },
-        { name: "industry", type: "string" }
-      ]
-    }
-  }
+        { name: "industry", type: "string" },
+      ],
+    },
+  },
 });
 ```
 
 **Contents:**
+
 - `defineConnector()` helper
 - Validation utilities
 - Connector manifest builder
@@ -160,6 +168,7 @@ export default defineConnector({
 **Status:** Do NOT publish to npm
 
 **Contents:**
+
 - `services/connector` — Connector manager
 - `services/connector-sync` — Sync engine
 - `services/connector-webhook` — Webhook ingestion
@@ -167,11 +176,13 @@ export default defineConnector({
 - `services/scheduler` — Sync scheduling
 
 **Deployment:**
+
 - Cloudflare Workers
 - Durable Objects for state
 - Queues for async processing
 
 **Consumers:**
+
 - Internal platform services only
 - Accessed via Gateway service bindings
 - Never imported by external packages
@@ -183,6 +194,7 @@ export default defineConnector({
 **Status:** Deploy as Cloudflare Workers or include in connector-runtime
 
 **Option A: Independent packages (recommended)**
+
 ```
 packages/connectors/salesforce/
 packages/connectors/hubspot/
@@ -192,6 +204,7 @@ packages/connectors/jira/
 ```
 
 Each with its own:
+
 - `package.json` with independent version
 - `src/sync.ts` — data extraction
 - `src/transform.ts` — entity mapping
@@ -199,6 +212,7 @@ Each with its own:
 - `src/oauth.ts` — provider-specific OAuth
 
 **Option B: Bundle everything**
+
 - Single `@integratewise/connectors` package
 - Not recommended for 30+ connectors
 
@@ -225,6 +239,7 @@ Customer Zero → SDK → Gateway → Capability Resolver → Connector Runtime 
 ```
 
 This means:
+
 - Customer Zero invokes `crm.accounts.read`
 - Platform routes to Salesforce connector
 - Salesforce connector can be swapped without changing Customer Zero
@@ -236,11 +251,13 @@ This means:
 ### From `@integratewise/connector-contracts` to `@integratewise/connector-types`
 
 **Before:**
+
 ```ts
 import { ConnectorConfig, SyncJob } from "@integratewise/connector-contracts";
 ```
 
 **After:**
+
 ```ts
 import { ConnectorConfig, SyncJob } from "@integratewise/connector-types";
 ```
@@ -248,11 +265,13 @@ import { ConnectorConfig, SyncJob } from "@integratewise/connector-types";
 ### From `packages/projection-engine` to `@integratewise/projections`
 
 **Before:**
+
 ```ts
 import { ProjectionEngine } from "@integratewise/projection-engine";
 ```
 
 **After:**
+
 ```ts
 import { ProjectionEngine, SharedWorkbench } from "@integratewise/projections";
 ```
@@ -263,13 +282,13 @@ Engine implementation stays private.
 
 ## Package Boundaries
 
-| Package | Contains | Does NOT contain |
-|---------|----------|------------------|
-| `@integratewise/connectors` | Registry, catalog, connection lifecycle | Provider implementations, sync logic |
-| `@integratewise/connector-types` | Types, schemas, constants | Business logic, HTTP clients |
-| `@integratewise/connector-sdk` | `defineConnector()`, validation, builder | Runtime, deployment, OAuth service |
-| `connector-runtime` | OAuth, sync, webhooks, scheduler | Public types (use `connector-types`) |
-| `connector-salesforce` | Salesforce sync, transform, webhooks | Generic connector logic (use `connectors`) |
+| Package                          | Contains                                 | Does NOT contain                           |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------ |
+| `@integratewise/connectors`      | Registry, catalog, connection lifecycle  | Provider implementations, sync logic       |
+| `@integratewise/connector-types` | Types, schemas, constants                | Business logic, HTTP clients               |
+| `@integratewise/connector-sdk`   | `defineConnector()`, validation, builder | Runtime, deployment, OAuth service         |
+| `connector-runtime`              | OAuth, sync, webhooks, scheduler         | Public types (use `connector-types`)       |
+| `connector-salesforce`           | Salesforce sync, transform, webhooks     | Generic connector logic (use `connectors`) |
 
 ---
 
@@ -280,6 +299,7 @@ Engine implementation stays private.
 - **Services:** Deployed version, not npm version
 
 Example:
+
 ```
 @integratewise/sdk                   2.1.0
 @integratewise/connectors            1.5.0
@@ -311,6 +331,7 @@ npm install @third-party/connector-notion
 ```
 
 The platform validates:
+
 - Connector manifest
 - Capability declarations
 - Security review
@@ -318,6 +339,7 @@ The platform validates:
 - Data handling
 
 Then registers it:
+
 ```ts
 import { registerConnector } from "@integratewise/connectors";
 import notionConnector from "@third-party/connector-notion";

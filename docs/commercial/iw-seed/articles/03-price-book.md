@@ -9,12 +9,12 @@ visibility: org
 
 A seat = one human + their Twin. The Twin is never a separate line item.
 
-| Tier | USD seat/mo (annual) | Headline | Key gates |
-| --- | --- | --- | --- |
-| Starter | **$19** | See your truth | 1 workbench · 3 connectors · signals only (no Twin AI) · 4h sync |
-| Growth | **$59** | Work with your Twin | 3 workbenches · 10 connectors · Twin observes/prepares/suggests · 1h sync |
-| Command | **$119** | Govern the work | Unlimited workbenches · 25+ connectors · PROPOSE + governed execution + TruthLayer memory · 15min sync |
-| Enterprise | Custom (15-seat min, ~$150/seat effective) | Continuity at scale | SSO/SCIM · custom policy · SLA 99.9% · DPA · dedicated support |
+| Tier       | USD seat/mo (annual)                       | Headline            | Key gates                                                                                              |
+| ---------- | ------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------ |
+| Starter    | **$19**                                    | See your truth      | 1 workbench · 3 connectors · signals only (no Twin AI) · 4h sync                                       |
+| Growth     | **$59**                                    | Work with your Twin | 3 workbenches · 10 connectors · Twin observes/prepares/suggests · 1h sync                              |
+| Command    | **$119**                                   | Govern the work     | Unlimited workbenches · 25+ connectors · PROPOSE + governed execution + TruthLayer memory · 15min sync |
+| Enterprise | Custom (15-seat min, ~$150/seat effective) | Continuity at scale | SSO/SCIM · custom policy · SLA 99.9% · DPA · dedicated support                                         |
 
 Monthly billing +20%. Regional (activation-gated): India ₹499/1,499/2,999 · UAE-GCC $12/39/79.
 
@@ -38,4 +38,4 @@ Volume: 50+ seats −10% · 100+ −15% · beyond: founder approval. Design part
 
 Starter "show me the truth" → Growth "prepare things for me" → Command "act, with my approval" → Enterprise "govern it at scale." Never gated at any tier: whole-org data into the Spine, provenance/audit visibility, export, security fundamentals. We do not sell trust back at higher tiers.
 
-*Source: repo docs/commercial/05-value-pricing/ (§29–§32) · Synced 2026-07-21*
+_Source: repo docs/commercial/05-value-pricing/ (§29–§32) · Synced 2026-07-21_

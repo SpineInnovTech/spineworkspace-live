@@ -7,7 +7,12 @@
   "description": "The IntegrateWise activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory.",
   "icon": "spine",
   "categories": ["continuity", "activation"],
-  "capabilities": ["spine.activate", "workspace.onboard", "connector.bulk-activate", "memory.bootstrap"],
+  "capabilities": [
+    "spine.activate",
+    "workspace.onboard",
+    "connector.bulk-activate",
+    "memory.bootstrap"
+  ],
   "tools": [
     "integratewise.github",
     "integratewise.notion",

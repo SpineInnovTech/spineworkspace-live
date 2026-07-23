@@ -1,4 +1,9 @@
-import { getAllRoleIds, roleConfigs, type ModuleId, type RoleId } from "@integratewise/workbench-config";
+import {
+  getAllRoleIds,
+  roleConfigs,
+  type ModuleId,
+  type RoleId,
+} from "@integratewise/workbench-config";
 
 /**
  * The App Router's departmental route manifest is derived from the frozen

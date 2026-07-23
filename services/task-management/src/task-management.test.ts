@@ -21,21 +21,26 @@ describe("task-management smoke tests", () => {
   it("tasks.schedule updates an existing task", async () => {
     const { getHandler } = await import("./handlers");
     const store = {
-      get: async () => ({
-        id: "1",
-        tenantId: "t1",
-        name: "Test",
-        schedule: null,
-        triggerType: "event",
-        enabled: false,
-        status: "paused",
-      } as any),
+      get: async () =>
+        ({
+          id: "1",
+          tenantId: "t1",
+          name: "Test",
+          schedule: null,
+          triggerType: "event",
+          enabled: false,
+          status: "paused",
+        }) as any,
       update: async (id: string, fields: any) => ({ id, ...fields }),
     } as any;
 
     const handler = getHandler("tasks.schedule");
     expect(handler).toBeDefined();
-    const result = await handler!(store, { id: "1", schedule: "0 * * * *", triggerType: "cron" }, { tenantId: "t1", userId: "u1" });
+    const result = await handler!(
+      store,
+      { id: "1", schedule: "0 * * * *", triggerType: "cron" },
+      { tenantId: "t1", userId: "u1" }
+    );
     expect(result.success).toBe(true);
     expect((result as any).data.schedule).toBe("0 * * * *");
     expect((result as any).data.enabled).toBe(true);
@@ -45,7 +50,7 @@ describe("task-management smoke tests", () => {
   it("tasks.run queues immediate execution", async () => {
     const { getHandler } = await import("./handlers");
     const store = {
-      get: async () => ({ id: "1", tenantId: "t1", input: {} } as any),
+      get: async () => ({ id: "1", tenantId: "t1", input: {} }) as any,
       markRunning: async () => {},
       logExecution: async () => {},
     } as any;

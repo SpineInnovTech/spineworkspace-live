@@ -274,7 +274,9 @@ export function MarketplacePage() {
         const authorization = await integrationClient.authorize(connector.id);
         if (authorization.authUrl) window.location.assign(authorization.authUrl);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "Unable to start connector authorization.");
+        setError(
+          cause instanceof Error ? cause.message : "Unable to start connector authorization."
+        );
       }
     },
     [navigate, user]
@@ -292,7 +294,11 @@ export function MarketplacePage() {
         method: "POST",
         body: { name: mcpName, url: mcpUrl },
       });
-      setMcpMessage(response.status === "pending_discovery" ? "MCP server saved. Tool discovery is pending." : "MCP server saved.");
+      setMcpMessage(
+        response.status === "pending_discovery"
+          ? "MCP server saved. Tool discovery is pending."
+          : "MCP server saved."
+      );
       setMcpName("");
       setMcpUrl("");
     } catch (cause) {
@@ -503,7 +509,12 @@ export function MarketplacePage() {
           <div className="bg-card border border-border rounded-[24px] shadow-lg p-8 space-y-4">
             <h2 className="text-xl font-semibold">Configure {activatingConnector.name}</h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              This connection uses {activatingConnector.mechanism === "ai_provider" ? "the AI provider contract" : "its provider-specific credential contract"}. It is recorded as a connection first; schema discovery, bounded hydration, knowledge indexing, vectors, and governed memory continue from stored evidence after activation.
+              This connection uses{" "}
+              {activatingConnector.mechanism === "ai_provider"
+                ? "the AI provider contract"
+                : "its provider-specific credential contract"}
+              . It is recorded as a connection first; schema discovery, bounded hydration, knowledge
+              indexing, vectors, and governed memory continue from stored evidence after activation.
             </p>
             <button
               type="button"
@@ -549,16 +560,42 @@ export function MarketplacePage() {
           <div className="mb-8 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-[1fr_auto]">
             <div>
               <h2 className="font-semibold text-foreground">Add an existing MCP server</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Register a tenant-owned HTTPS MCP endpoint. IntegrateWise discovers tools before any governed invocation.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Register a tenant-owned HTTPS MCP endpoint. IntegrateWise discovers tools before any
+                governed invocation.
+              </p>
             </div>
             {user ? (
               <div className="flex flex-wrap gap-2 md:justify-end">
-                <input value={mcpName} onChange={(event) => setMcpName(event.target.value)} placeholder="Server name" className="h-10 rounded-lg border border-border bg-background px-3 text-sm" />
-                <input value={mcpUrl} onChange={(event) => setMcpUrl(event.target.value)} placeholder="https://mcp.example.com" className="h-10 min-w-56 rounded-lg border border-border bg-background px-3 text-sm" />
-                <button type="button" onClick={addMcpServer} disabled={!mcpName || !mcpUrl} className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">Add MCP server</button>
+                <input
+                  value={mcpName}
+                  onChange={(event) => setMcpName(event.target.value)}
+                  placeholder="Server name"
+                  className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                />
+                <input
+                  value={mcpUrl}
+                  onChange={(event) => setMcpUrl(event.target.value)}
+                  placeholder="https://mcp.example.com"
+                  className="h-10 min-w-56 rounded-lg border border-border bg-background px-3 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={addMcpServer}
+                  disabled={!mcpName || !mcpUrl}
+                  className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  Add MCP server
+                </button>
               </div>
-            ) : <p className="text-sm text-muted-foreground">Sign in to add a server to your organization.</p>}
-            {mcpMessage && <p className="text-sm text-muted-foreground md:col-span-2">{mcpMessage}</p>}
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Sign in to add a server to your organization.
+              </p>
+            )}
+            {mcpMessage && (
+              <p className="text-sm text-muted-foreground md:col-span-2">{mcpMessage}</p>
+            )}
           </div>
 
           {/* Search + Filter */}
@@ -636,7 +673,9 @@ export function MarketplacePage() {
                     {category.connectors.map((connector) => (
                       <motion.button
                         key={connector.id}
-                        onClick={() => navigate(`/marketplace?connector=${encodeURIComponent(connector.id)}`)}
+                        onClick={() =>
+                          navigate(`/marketplace?connector=${encodeURIComponent(connector.id)}`)
+                        }
                         className="text-left p-5 rounded-xl border border-border bg-card hover:border-foreground/20 hover:shadow-md transition-all"
                         whileHover={{ y: -2 }}
                       >

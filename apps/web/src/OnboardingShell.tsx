@@ -32,7 +32,11 @@ import { Logo } from "@/components/common/brand/logo";
 import { WelcomeStep } from "@/components/activation/onboarding/steps/WelcomeStep";
 import { ProfileStep } from "@/components/activation/onboarding/steps/ProfileStep";
 import { GoalsStep } from "@/components/activation/onboarding/steps/GoalsStep";
-import { clearOnboardingIntent, getOnboardingIntent, type OnboardingIntent } from "@/lib/onboarding-intent";
+import {
+  clearOnboardingIntent,
+  getOnboardingIntent,
+  type OnboardingIntent,
+} from "@/lib/onboarding-intent";
 
 // ─── Completion Screen ───────────────────────────────────────────────────────
 
@@ -64,9 +68,7 @@ function CompletionScreen({
       <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
         <Check className="w-8 h-8 text-primary" />
       </div>
-      <h2 className="text-2xl font-semibold text-foreground">
-        Welcome to IntegrateWise
-      </h2>
+      <h2 className="text-2xl font-semibold text-foreground">Welcome to IntegrateWise</h2>
       <p className="text-muted-foreground max-w-md mx-auto">
         {onboardingIntent?.source === "marketplace"
           ? `Your workspace is ready. Continue to connect ${onboardingIntent.connector.name}.`
@@ -91,9 +93,7 @@ function CompletionScreen({
           Go to Workbench Now
         </button>
       </div>
-      <p className="text-xs text-muted-foreground mt-8">
-        Redirecting in 3 seconds...
-      </p>
+      <p className="text-xs text-muted-foreground mt-8">Redirecting in 3 seconds...</p>
     </motion.div>
   );
 }
@@ -260,7 +260,11 @@ export function OnboardingShell() {
         useCase: welcomeData.useCase as OnboardingData["useCase"],
         industry: welcomeData.industry,
       }));
-      void updateOnboardingState({ currentStep: "workspace", completedSteps: ["welcome"], preferences: welcomeData });
+      void updateOnboardingState({
+        currentStep: "workspace",
+        completedSteps: ["welcome"],
+        preferences: welcomeData,
+      });
       navigate("/onboarding/profile");
     },
     [navigate]
@@ -288,7 +292,11 @@ export function OnboardingShell() {
         department: profileData.department,
         companySize: profileData.companySize,
       }));
-      void updateOnboardingState({ currentStep: "configuration", completedSteps: ["profile"], preferences: profileData });
+      void updateOnboardingState({
+        currentStep: "configuration",
+        completedSteps: ["profile"],
+        preferences: profileData,
+      });
       navigate("/onboarding/workspace");
     },
     [navigate]
@@ -313,15 +321,25 @@ export function OnboardingShell() {
         currentStep: "activation",
         completedSteps: ["workspace", "configuration", "connectors"],
         preferences: {
-          useCase: data.useCase, industry: data.industry, department: data.department,
-          companySize: data.companySize, goal: goalsData.goal, workspaceName: goalsData.workspaceName,
-          workspaceType: goalsData.workspaceType, connectorDecisionRecorded: true,
+          useCase: data.useCase,
+          industry: data.industry,
+          department: data.department,
+          companySize: data.companySize,
+          goal: goalsData.goal,
+          workspaceName: goalsData.workspaceName,
+          workspaceType: goalsData.workspaceType,
+          connectorDecisionRecorded: true,
         },
       });
 
       // Activation, not profile collection, configures the Spine. The bounded
       // first hydration can continue after the Workbench opens.
-      await initializeSpine({ domain: domain as any, industry: data.industry, department, connectors: [] });
+      await initializeSpine({
+        domain: domain as any,
+        industry: data.industry,
+        department,
+        connectors: [],
+      });
 
       // Persist onboarding metadata
       if (user) {

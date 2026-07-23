@@ -153,13 +153,21 @@ export async function routeIntegrationRequest(
   return json({ error: "Method not allowed" }, 405);
 }
 
-async function handleRegisterMcpServer(env: Env, auth: AuthContext, request: Request): Promise<Response> {
-  const body = await request.json().catch(() => null) as { name?: string; url?: string } | null;
+async function handleRegisterMcpServer(
+  env: Env,
+  auth: AuthContext,
+  request: Request
+): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { name?: string; url?: string } | null;
   const name = body?.name?.trim();
   const url = body?.url?.trim();
   if (!name || !url) return json({ error: "name and url are required" }, 400);
   let parsed: URL;
-  try { parsed = new URL(url); } catch { return json({ error: "A valid MCP server URL is required" }, 400); }
+  try {
+    parsed = new URL(url);
+  } catch {
+    return json({ error: "A valid MCP server URL is required" }, 400);
+  }
   if (parsed.protocol !== "https:") return json({ error: "MCP servers must use HTTPS" }, 400);
   if (!env.DB) return json({ error: "Integration store unavailable" }, 503);
 
@@ -176,8 +184,13 @@ async function handleRegisterMcpServer(env: Env, auth: AuthContext, request: Req
     `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
      VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
      ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, status = 'pending_discovery', updated_at = excluded.updated_at`
-  ).bind(id, auth.tenantId, name, parsed.toString(), auth.userId, now, now).run();
-  await auditLog(env.DB, auth.tenantId, auth.userId, "mcp.server.register", `mcp:${parsed.host}`, { name, url: parsed.origin });
+  )
+    .bind(id, auth.tenantId, name, parsed.toString(), auth.userId, now, now)
+    .run();
+  await auditLog(env.DB, auth.tenantId, auth.userId, "mcp.server.register", `mcp:${parsed.host}`, {
+    name,
+    url: parsed.origin,
+  });
   return json({ id, name, url: parsed.toString(), status: "pending_discovery" }, 201);
 }
 
@@ -192,7 +205,9 @@ async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Respon
   ).run();
   const rows = await env.DB.prepare(
     `SELECT id, name, server_url, status, created_at, updated_at FROM tenant_mcp_servers WHERE tenant_id = ? ORDER BY created_at DESC`
-  ).bind(auth.tenantId).all();
+  )
+    .bind(auth.tenantId)
+    .all();
   return json({ servers: rows.results || [] });
 }
 

@@ -70,7 +70,11 @@ export default function DescopeAuthEntry({ mode }: { mode: AuthEntryMode }) {
               disabled={startingProvider !== null}
               className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {startingProvider === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue with Google"}
+              {startingProvider === "google" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Continue with Google"
+              )}
               {startingProvider !== "google" && <ArrowRight className="h-4 w-4" />}
             </button>
             <button
@@ -79,12 +83,20 @@ export default function DescopeAuthEntry({ mode }: { mode: AuthEntryMode }) {
               disabled={startingProvider !== null}
               className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-background font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
             >
-              {startingProvider === "github" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue with GitHub"}
+              {startingProvider === "github" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Continue with GitHub"
+              )}
               {startingProvider !== "github" && <ArrowRight className="h-4 w-4" />}
             </button>
           </div>
 
-          {error && <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <div className="mt-8 flex gap-3 rounded-xl bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
             <Shield className="h-4 w-4 shrink-0 text-primary" />

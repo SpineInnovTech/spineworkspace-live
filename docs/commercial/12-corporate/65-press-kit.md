@@ -20,19 +20,19 @@ Everything a journalist, podcaster, or partner needs to cover us accurately with
 
 **Short (60 words):** IntegrateWise is the workspace for human and AI collaborative work. Every person works alongside a governed AI Twin on shared workbenches, projected from the Adaptive Spine — the canonical operational truth the organization owns. The Twin prepares; the human approves; everything is auditable. Founded by a former MuleSoft architect and CSM, IntegrateWise connects 70+ tools across the modern stack.
 
-**Long (120 words):** adds: the problem paragraph (fragmentation, the Human API, the Quiet Demotion of AI — 2–4 hours/day lost to context reconstruction), the category definition sentence ([05 §1](../02-category-market/05-category-definition.md)), and the doctrine close: *"IntegrateWise's founding principle: truth you own, AI you rent, approval in between."*
+**Long (120 words):** adds: the problem paragraph (fragmentation, the Human API, the Quiet Demotion of AI — 2–4 hours/day lost to context reconstruction), the category definition sentence ([05 §1](../02-category-market/05-category-definition.md)), and the doctrine close: _"IntegrateWise's founding principle: truth you own, AI you rent, approval in between."_
 
 ## 2. Fact Sheet (journalists check; keep verified — claims register [79](../14-appendix/79-appendix.md))
 
-| Fact | Value |
-| --- | --- |
-| Founded | 2024 (as Mule Nexus) → IntegrateWise |
-| Founder | Nirmal — former MuleSoft architect and customer success manager |
-| Category | Workspace for Human and AI Collaborative Work |
+| Fact          | Value                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Founded       | 2024 (as Mule Nexus) → IntegrateWise                                                                                            |
+| Founder       | Nirmal — former MuleSoft architect and customer success manager                                                                 |
+| Category      | Workspace for Human and AI Collaborative Work                                                                                   |
 | Product facts | 70+ connectors · Entity360 assembly < 200ms · approval-gated AI memory (TruthLayer) · governed action lifecycle with full audit |
-| Pricing | From $19/seat/month; published at /pricing |
-| Stage | Design-partner program; general availability [at launch date] |
-| HQ / model | Remote-first |
+| Pricing       | From $19/seat/month; published at /pricing                                                                                      |
+| Stage         | Design-partner program; general availability [at launch date]                                                                   |
+| HQ / model    | Remote-first                                                                                                                    |
 
 ## 3. Founder Bio & Assets
 

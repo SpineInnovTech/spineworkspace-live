@@ -16,7 +16,9 @@ export async function POST(request: Request) {
       });
       return NextResponse.json({
         ...result,
-        next: result.onboardingTriggered ? "/onboarding?source=marketplace&app=" + result.appId : null,
+        next: result.onboardingTriggered
+          ? "/onboarding?source=marketplace&app=" + result.appId
+          : null,
       });
     }
 

@@ -1,7 +1,15 @@
 import { notFound } from "next/navigation";
 import { OAuthCallbackRoute } from "../../../_components/route-views";
 
-const PROVIDERS = ["gmail", "github", "hubspot", "notion", "salesforce", "slack", "stripe"] as const;
+const PROVIDERS = [
+  "gmail",
+  "github",
+  "hubspot",
+  "notion",
+  "salesforce",
+  "slack",
+  "stripe",
+] as const;
 
 export function generateStaticParams() {
   return PROVIDERS.map((provider) => ({ provider }));

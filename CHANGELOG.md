@@ -15,6 +15,7 @@ This release declares the **architecture freeze** for the composition layer. The
 ### Added
 
 #### Projection Engine (`packages/projection-engine/`)
+
 - **Sole composition layer** that produces `SharedWorkbench`
 - `ProjectionEngine` class with `compose()`, `morningContext()`, `entity360()`, `inbox()` methods
 - `EntityAssembler` — transforms raw spine entities into workbench shape
@@ -27,11 +28,13 @@ This release declares the **architecture freeze** for the composition layer. The
 - Smoke tests (3/3 passing)
 
 #### Frozen SharedWorkbench Contract (`contracts/shared-workbench/`)
+
 - `v1.ts` — Canonical TypeScript types, frozen at v1.0.0
 - `schema.json` — JSON Schema for validation
 - `CHANGELOG.md` — Version history and change rules
 
 #### Architecture Decision Records (`docs/adr/`)
+
 - ADR-001: Projection Engine is the sole composition layer
 - ADR-002: SharedWorkbench is the sole composed output
 - ADR-003: Gateway never assembles entities
@@ -41,6 +44,7 @@ This release declares the **architecture freeze** for the composition layer. The
 - ADR-007: Governance at composition and execution
 
 #### CI Architecture Boundary Checks (`scripts/check-architecture-boundaries.mjs`)
+
 - R1: Gateway cannot import connector internals
 - R2: UI packages cannot import backend Spine services directly
 - R3: Only Projection Engine exports SharedWorkbench
@@ -49,6 +53,7 @@ This release declares the **architecture freeze** for the composition layer. The
 - `--strict` flag for CI enforcement
 
 #### Package Ownership Docs
+
 - `packages/projection-engine/ARCHITECTURE.md` — responsibilities, prohibited behaviors
 - `packages/connectors/ARCHITECTURE.md` — responsibilities, prohibited behaviors
 - `packages/types/OWNERSHIP.md` — purpose, dependencies, public APIs
@@ -57,25 +62,30 @@ This release declares the **architecture freeze** for the composition layer. The
 ### Changed
 
 #### Gateway BFF (`services/gateway/`)
+
 - `src/projections.ts` — Rewrote to delegate all composition to `ProjectionEngine`
 - Added `@integratewise/projection-engine` as workspace dependency
 - Gateway now handles only: auth, routing, response formatting
 
 #### Web App (`apps/web/`)
+
 - `useSpineData` hook now uses projection contracts
 - Governed error panel for operational errors
 - Department-specific workbench views (Sales, HR, Partnerships, etc.)
 - Integrations view reachable from all workspace domains
 
 ### Removed
+
 - `packages/shared/` — Empty, unused directory
 
 ### Fixed
+
 - Blank page in production — lazy Descope init + committed build env
 - `task-management` — register `tasks.watch` capability handler
 - `schema-ai` — pass test script with no test files to unblock pre-push
 
 ### Architecture Rules (Enforced)
+
 ```
 External Systems → Workspace Activation → Connector Runtime → Loader Runtime → Adaptive Spine → Projection Engine → SharedWorkbench → Gateway → Human + Twin → Capability Fabric → External Systems
 ```
@@ -87,17 +97,20 @@ External Systems → Workspace Activation → Connector Runtime → Loader Runti
 ## [0.x] — 2026-07-15 to 2026-07-20
 
 ### Added
+
 - Schema AI service — platform layer between Discovery and Capability Registry
 - Task management scheduling, cron, watch, templates, and MCP pool registrations
 - Marketplace + Connector Activation Pipeline extracted from onboarding
 - Cloudflare Pages deployment contract
 
 ### Changed
+
 - Extracted onboarding as standalone route surface
 - Domain docs moved to `docs/domains/`
 - Repository cleanup — removed `.hermes`, `.iw`, `docs/status` bloat
 
 ### Fixed
+
 - Render marketing routes directly instead of blank external redirect
 - Sync `pnpm-lock.yaml` with `services/schema-ai`
 - Connector catalog and marketing on Cloudflare restored
@@ -107,12 +120,14 @@ External Systems → Workspace Activation → Connector Runtime → Loader Runti
 ## [0.x] — 2026-07-01 to 2026-07-14
 
 ### Added
+
 - Connector architecture foundation
 - Normalizer service schema matrix
 - Integration tests framework
 - Auth init fallback timeout
 
 ### Changed
+
 - Environment config and dependency versions updated
 - CF deploy workflows pointed to root domain `integratewise.ai`
 

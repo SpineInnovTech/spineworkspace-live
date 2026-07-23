@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { DomainRouteShell } from "@/components/l1/domains/domain-route-shell";
-import { domainRouteManifest, isValidDomainRoute } from "@/components/l1/domains/domain-route-manifest";
+import {
+  domainRouteManifest,
+  isValidDomainRoute,
+} from "@/components/l1/domains/domain-route-manifest";
 
 export function generateStaticParams() {
   return Object.entries(domainRouteManifest).flatMap(([domain, views]) =>

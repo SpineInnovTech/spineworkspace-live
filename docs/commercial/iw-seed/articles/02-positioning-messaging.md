@@ -28,4 +28,4 @@ L0 Category → L1 Promise ("This is what you wanted. How you wanted it to work.
 
 BEFORE (AI looked magical → forgot → drifted → wrong) → TODAY (the Quiet Demotion) → PROMISE → MECHANISM (Workspace · Twin · Spine · Governance) → OUTCOME (tell it once; it remembers; it follows through; it finishes). Open long-form with the Demotion Story. The human is always the hero; the Twin is the ally — never reversed.
 
-*Source: repo docs/commercial/03-positioning-messaging/ (§11, §12, §16, §17) · Synced 2026-07-21*
+_Source: repo docs/commercial/03-positioning-messaging/ (§11, §12, §16, §17) · Synced 2026-07-21_

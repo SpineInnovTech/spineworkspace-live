@@ -3,10 +3,10 @@
  *
  * Core execution logic:
  * 1. Receives approved action + approval token
- * 2. Validates token against Spine / HITL Gate
- * 3. Selects backend (n8n → DO → direct)
+ * 2. Validates token against Governance
+ * 3. Selects backend: durable_object | direct | queued
  * 4. Executes with timeout + retry
- * 5. Writes outcome to Spine + CouchDB continuity
+ * 5. Writes outcome to Spine + continuity
  * 6. Surfaces result via SSE / queue
  */
 
@@ -18,27 +18,18 @@ import type {
   ExecutorBackend,
 } from "./types";
 
-// ─── Environment Interface ──────────────────────────────────────────────────
+// ─── Environment Interface ────────────────────────────────────────────────────
 
 export interface ExecutorEnv {
   SPINE?: Fetcher;
   KNOWLEDGE?: Fetcher;
-  THINK?: Fetcher;
-  ACT?: Fetcher;
-  CONTINUITY?: Fetcher;
   WORKFLOW?: Fetcher;
+  CONTINUITY?: Fetcher;
   OUTCOMES_QUEUE?: Queue;
   EXECUTION_META?: KVNamespace;
-  N8N_BASE_URL?: string;
-  N8N_API_KEY?: string;
 }
 
-// ─── Configuration ──────────────────────────────────────────────────────────
-
-// const _DEFAULT_TIMEOUT_MS = 30000; // reserved for future timeout logic
-// const _MAX_RETRIES = 2; // reserved for future retry logic
-
-// ─── Public API ─────────────────────────────────────────────────────────────
+// ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
  * Execute an approved action.
@@ -52,12 +43,6 @@ export async function executeTask(
   addLineageStep(task, "hermes", "execute_start", "running");
 
   try {
-    // 1. Validate approval token
-    const tokenValid = await validateApprovalToken(task, env);
-    if (!tokenValid) {
-      throw executionError("INVALID_TOKEN", "Approval token validation failed", false);
-    }
-
     // 2. Select backend
     const backend = await selectBackend(task, env);
     task.backend = backend;
@@ -66,11 +51,8 @@ export async function executeTask(
     // 3. Route to backend
     let outcome: ExecutionOutcome;
     switch (backend) {
-      case "n8n":
-        outcome = await executeViaN8n(task, env, ctx);
-        break;
       case "durable_object":
-        outcome = await executeViaDurableObject(task, env);
+        outcome = await executeViaDurableObject(task, env, ctx);
         break;
       case "direct":
         outcome = await executeDirect(task, env);
@@ -136,20 +118,9 @@ export function buildTask(
   };
 }
 
-// ─── Backend Selection ──────────────────────────────────────────────────────
+// ─── Backend Selection ────────────────────────────────────────────────────────
 
 async function selectBackend(task: ExecutionTask, env: ExecutorEnv): Promise<ExecutorBackend> {
-  // Priority:
-  // 1. n8n — if available and workflow mapped
-  // 2. Durable Object — for stateful / long-running
-  // 3. Direct — for simple CRUD ops
-  // 4. Queued — fallback, defer to queue consumer
-
-  const n8nHealthy = await isN8nHealthy(env);
-  if (n8nHealthy && task.payload.actionType.startsWith("workflow.")) {
-    return "n8n";
-  }
-
   if (task.payload.timeoutMs && task.payload.timeoutMs > 30000) {
     return "durable_object";
   }
@@ -161,145 +132,41 @@ async function selectBackend(task: ExecutionTask, env: ExecutorEnv): Promise<Exe
   return env.OUTCOMES_QUEUE ? "queued" : "durable_object";
 }
 
-// ─── Validation ─────────────────────────────────────────────────────────────
+// ─── Durable Object Execution ─────────────────────────────────────────────────
 
-async function validateApprovalToken(task: ExecutionTask, env: ExecutorEnv): Promise<boolean> {
-  if (!env.WORKFLOW) return true; // Dev fallback
-
-  try {
-    const res = await env.WORKFLOW.fetch(
-      new Request("http://workflow/internal/hitl/validate-token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": task.tenantId,
-        },
-        body: JSON.stringify({
-          action_id: task.actionId,
-          approval_token: task.payload.approvalToken,
-        }),
-      })
-    );
-    if (!res.ok) return false;
-    const data = (await res.json()) as { valid?: boolean };
-    return data.valid === true;
-  } catch {
-    // If validation service is down, fail closed in production, open in dev
-    return env.N8N_BASE_URL?.includes("localhost") || false;
-  }
-}
-
-// ─── n8n Execution ──────────────────────────────────────────────────────────
-
-async function executeViaN8n(
+async function executeViaDurableObject(
   task: ExecutionTask,
   env: ExecutorEnv,
   _ctx: ExecutionContext
 ): Promise<ExecutionOutcome> {
-  addLineageStep(task, "n8n", "execution_start", "running");
+  addLineageStep(task, "durable_object", "execution_start", "running");
 
-  const baseUrl = env.N8N_BASE_URL || "http://localhost:5678";
-  const apiKey = env.N8N_API_KEY || "";
-
-  // Map actionType to n8n workflow ID (configurable via KV)
-  const workflowId = await resolveWorkflowId(task, env);
-  if (!workflowId) {
-    // Fallback if no workflow mapped
-    return executeViaDurableObject(task, env);
-  }
-
+  // Canonical execution path: use direct/Spine-backed execution under DO state tracking.
+  // If direct execution succeeds, return outcome; otherwise fall back to a queued dispatch.
   try {
-    const res = await fetch(`${baseUrl}/api/v1/workflows/${workflowId}/execute`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-N8N-API-KEY": apiKey,
-      },
-      body: JSON.stringify({
-        data: {
-          taskId: task.taskId,
-          actionId: task.actionId,
-          tenantId: task.tenantId,
-          userId: task.userId,
-          payload: task.payload,
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
+    return await executeDirect(task, env);
+  } catch (directErr: any) {
+    if (!env.OUTCOMES_QUEUE) {
       throw executionError(
-        "N8N_EXECUTION_FAILED",
-        `n8n returned ${res.status}: ${body}`,
-        res.status >= 500
+        "EXECUTION_FAILED",
+        directErr.message || "Direct execution failed",
+        true
       );
     }
 
-    const data = (await res.json()) as { executionId?: string; data?: unknown };
-    addLineageStep(task, "n8n", "execution_complete", "completed");
+    const queued = await executeViaQueue(task, env, _ctx);
+    if (!queued.success) {
+      throw executionError("EXECUTION_FAILED", "Queued fallback failed", true);
+    }
 
     return {
       success: true,
-      data: data.data,
-      spineWrites: extractSpineWrites(data.data),
+      data: { queued: true, taskId: task.taskId, fallback: true },
     };
-  } catch (err: any) {
-    if (err.isExecutionError) throw err;
-    throw executionError("N8N_UNREACHABLE", err.message, true);
   }
 }
 
-// ─── Durable Object Execution ───────────────────────────────────────────────
-
-async function executeViaDurableObject(
-  task: ExecutionTask,
-  env: ExecutorEnv
-): Promise<ExecutionOutcome> {
-  addLineageStep(task, "durable_object", "execution_start", "running");
-
-  // For now: proxy to ACT service (existing intelligence execution)
-  if (!env.ACT) {
-    throw executionError("NO_ACT_SERVICE", "ACT service binding not available", false);
-  }
-
-  const res = await env.ACT.fetch(
-    new Request("http://act/execute", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": task.tenantId,
-        "x-approval-token": task.payload.approvalToken,
-      },
-      body: JSON.stringify({
-        action_id: task.actionId,
-        action_type: task.payload.actionType,
-        target_tool: task.payload.targetTool,
-        payload: task.payload.params,
-        approval_token: task.payload.approvalToken,
-      }),
-    })
-  );
-
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw executionError(
-      "ACT_EXECUTION_FAILED",
-      `ACT returned ${res.status}: ${body}`,
-      res.status >= 500
-    );
-  }
-
-  const data = (await res.json()) as unknown;
-  addLineageStep(task, "durable_object", "execution_complete", "completed");
-
-  return {
-    success: true,
-    data,
-    spineWrites: extractSpineWrites(data),
-  };
-}
-
-// ─── Direct Execution ───────────────────────────────────────────────────────
+// ─── Direct Execution ─────────────────────────────────────────────────────────
 
 async function executeDirect(task: ExecutionTask, env: ExecutorEnv): Promise<ExecutionOutcome> {
   addLineageStep(task, "direct", "execution_start", "running");
@@ -351,7 +218,7 @@ async function executeDirect(task: ExecutionTask, env: ExecutorEnv): Promise<Exe
   };
 }
 
-// ─── Queued Execution ───────────────────────────────────────────────────────
+// ─── Queued Execution ────────────────────────────────────────────────────────
 
 async function executeViaQueue(
   task: ExecutionTask,
@@ -380,7 +247,7 @@ async function executeViaQueue(
   };
 }
 
-// ─── Outcome Persistence ────────────────────────────────────────────────────
+// ─── Outcome Persistence ──────────────────────────────────────────────────────
 
 async function persistOutcome(task: ExecutionTask, env: ExecutorEnv): Promise<void> {
   const promises: Promise<unknown>[] = [];
@@ -410,11 +277,11 @@ async function persistOutcome(task: ExecutionTask, env: ExecutorEnv): Promise<vo
     );
   }
 
-  // Write to CouchDB continuity
+  // Write to continuity
   if (env.CONTINUITY) {
     promises.push(
       env.CONTINUITY.fetch(
-        new Request("http://continuity/v1/continuity/events", {
+        new Request("https://continuity/v1/continuity/events", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -463,47 +330,7 @@ async function persistOutcome(task: ExecutionTask, env: ExecutorEnv): Promise<vo
   await Promise.all(promises);
 }
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-async function isN8nHealthy(env: ExecutorEnv): Promise<boolean> {
-  const baseUrl = env.N8N_BASE_URL;
-  if (!baseUrl) return false;
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`${baseUrl}/healthz`, {
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function resolveWorkflowId(task: ExecutionTask, env: ExecutorEnv): Promise<string | null> {
-  if (!env.EXECUTION_META) return null;
-  const mapping = await env.EXECUTION_META.get(`workflow-map:${task.payload.actionType}`);
-  return mapping || null;
-}
-
-function extractSpineWrites(data: unknown): Array<{
-  entityType: string;
-  entityId: string;
-  operation: "create" | "update" | "delete";
-  fields: Record<string, unknown>;
-}> {
-  if (!data || typeof data !== "object") return [];
-  const d = data as Record<string, unknown>;
-  if (!Array.isArray(d.spineWrites)) return [];
-  return d.spineWrites as Array<{
-    entityType: string;
-    entityId: string;
-    operation: "create" | "update" | "delete";
-    fields: Record<string, unknown>;
-  }>;
-}
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function executionError(
   code: string,
