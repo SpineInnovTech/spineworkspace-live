@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Plug, Shield } from "lucide-react";
-import { useNavigate } from "react-router";
 import { Logo } from "@/components/common/brand/logo";
 import { useAuth } from "./auth-provider";
 import { ensureDirectOnboardingIntent, getOnboardingIntent } from "@/lib/onboarding-intent";
@@ -14,7 +14,7 @@ export type AuthEntryMode = "sign-in" | "sign-up";
  * session lifecycle; the application owns what happens after a session exists.
  */
 export default function DescopeAuthEntry({ mode }: { mode: AuthEntryMode }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { signInWithGoogle, signInWithGitHub } = useAuth();
   const [startingProvider, setStartingProvider] = useState<"google" | "github" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +96,7 @@ export default function DescopeAuthEntry({ mode }: { mode: AuthEntryMode }) {
             {isSignup ? "Already have an account?" : "Need a new workspace?"}{" "}
             <button
               type="button"
-              onClick={() => navigate(isSignup ? "/sign-in" : "/sign-up")}
+              onClick={() => router.push(isSignup ? "/sign-in" : "/sign-up")}
               className="font-semibold text-primary hover:underline"
             >
               {isSignup ? "Sign in" : "Create one"}
