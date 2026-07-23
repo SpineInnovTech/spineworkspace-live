@@ -9,7 +9,7 @@
  * Auth is credential-based via CF Gateway (no OAuth redirect).
  */
 import { type ReactNode, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useAuthContext } from "@/contexts/auth-context";
 
 const RETURN_URL_KEY = "iw_auth_return_url";
