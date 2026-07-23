@@ -60,7 +60,23 @@ export interface ActivationResult {
   onboardingTriggered: boolean;
 }
 
+export interface TenantProvisionResult {
+  tenantId: string;
+  slug: string;
+  created: boolean;
+  memberLinked: boolean;
+}
+
 export interface SpineStore {
+  provisionTenant(input: {
+    slug: string;
+    name: string;
+    industry?: string;
+    department?: string;
+    ownerId?: string;
+    ownerEmail?: string;
+    ownerName?: string;
+  }): Promise<TenantProvisionResult>;
   listMarketplaceApps(): Promise<MarketplaceApp[]>;
   getMarketplaceApp(appId: string): Promise<MarketplaceApp | null>;
   listConnectorRegistry(): Promise<ConnectorRegistryEntry[]>;
@@ -128,6 +144,60 @@ async function emitEvent(input: {
 }
 
 export const spineStore: SpineStore = {
+  async provisionTenant({ slug, name, industry, department, ownerId, ownerEmail, ownerName }) {
+    // 1. Tenant: idempotent by slug
+    const { data: existing } = await supabase()
+      .from("spine_tenants")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    let tenantId: string;
+    let created = false;
+    if (existing) {
+      tenantId = existing.id as string;
+    } else {
+      const { data: inserted, error: insertError } = await supabase()
+        .from("spine_tenants")
+        .insert({ slug, name, industry: industry ?? null })
+        .select("id")
+        .single();
+      if (insertError || !inserted) throw new Error(insertError?.message ?? "Tenant creation failed");
+      tenantId = inserted.id as string;
+      created = true;
+    }
+
+    // 2. Owner profile + membership (only for a real auth user — FK to auth.users)
+    let memberLinked = false;
+    if (ownerId) {
+      await supabase()
+        .from("profiles")
+        .upsert(
+          { id: ownerId, email: ownerEmail ?? null, full_name: ownerName ?? null },
+          { onConflict: "id" }
+        );
+      const { error: memberError } = await supabase()
+        .from("workspace_members")
+        .upsert(
+          { tenant_id: tenantId, user_id: ownerId, role: "owner", department: department ?? null },
+          { onConflict: "tenant_id,user_id" }
+        );
+      memberLinked = !memberError;
+    }
+
+    // 3. Provenance
+    await emitEvent({
+      tenantId,
+      actorId: ownerId,
+      action: created ? "tenant.provisioned" : "tenant.reconciled",
+      refTable: "spine_tenants",
+      refId: tenantId,
+      evidence: { slug, name, industry: industry ?? null, memberLinked },
+    });
+
+    return { tenantId, slug, created, memberLinked };
+  },
+
   async listMarketplaceApps() {
     const { data, error } = await supabase()
       .from("spine_marketplace_apps")

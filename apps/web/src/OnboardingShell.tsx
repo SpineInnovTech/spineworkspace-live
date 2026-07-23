@@ -60,13 +60,18 @@ function CompletionScreen({
   const handleAutoRedirect = async () => {
     setIsRedirecting(true);
     try {
-      // Call the onboarding-complete endpoint to finalize
-      const response = await fetch("/api/marketplace/onboarding-complete", {
+      // DEFAULT onboarding finalizer: provisions the tenant's spine scope,
+      // links the user, and activates the default app + connector connections.
+      const response = await fetch("/api/onboarding/provision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          appId: "iw-spine-network",
-          domain: onboardingData?.domain || "PERSONAL",
+          workspaceName: onboardingData?.workspaceName,
+          industry: onboardingData?.industry,
+          domain: resolveDomain(
+            onboardingData?.useCase || "personal",
+            onboardingData?.department || ""
+          ),
           department: onboardingData?.department,
         }),
       });
@@ -208,7 +213,7 @@ interface OnboardingData {
   spineInitialized?: boolean;
 }
 
-// ─── Step Indicator ──────────────────────────────────────────────────────────
+// ─── Step Indicator ───────────────────────────���──────────────────────────────
 
 const STEPS = [
   { path: "/onboarding", label: "Welcome" },
@@ -498,11 +503,9 @@ export function OnboardingShell() {
                     }}
                     onNavigateWorkbench={(workbenchUrl: string) => {
                       clearOnboardingIntent();
-                      // Navigate to workbench with resolved domain
-                      const useCase = data.useCase || "business";
-                      const department = data.department || "OPERATIONS";
-                      const domain = resolveDomain(useCase, department);
-                      navigate(workbenchUrl || `/workbench/${domain}`, { replace: true });
+                      // /domains/* are Next.js App Router routes outside this
+                      // SPA shell — a hard navigation is required.
+                      window.location.assign(workbenchUrl || "/domains/personal");
                     }}
                   />
                 }
