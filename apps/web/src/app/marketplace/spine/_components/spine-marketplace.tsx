@@ -28,16 +28,18 @@ import type {
   MarketplaceApp,
   ConnectorRegistryEntry,
   SpineConnection,
+  AppInstall,
 } from "@/lib/spine/spine-store.server";
 
 interface Props {
   apps: MarketplaceApp[];
   connectors: ConnectorRegistryEntry[];
   connections: SpineConnection[];
+  installs: AppInstall[];
   loadError: string | null;
 }
 
-export function SpineMarketplace({ apps, connectors, connections, loadError }: Props) {
+export function SpineMarketplace({ apps, connectors, connections, installs, loadError }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [activatingApp, setActivatingApp] = useState<string | null>(null);
@@ -132,6 +134,9 @@ export function SpineMarketplace({ apps, connectors, connections, loadError }: P
               const requiresApproval =
                 (app.manifest as any)?.governance?.requiresApproval === true;
               const busy = activatingApp === app.id;
+              const install = installs.find((i) => i.app_id === app.id);
+              const isActive = install?.status === "active";
+              const isActivating = install?.status === "activating";
               return (
                 <article
                   key={app.id}
@@ -169,19 +174,30 @@ export function SpineMarketplace({ apps, connectors, connections, loadError }: P
                       </span>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => activateApp(app.id)}
-                    disabled={busy || isPending}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50"
-                  >
-                    {busy ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <ArrowRight className="w-4 h-4" />
-                    )}
-                    {busy ? "Activating…" : "Activate Workspace"}
-                  </button>
+                  {isActive ? (
+                    <div className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary/10 text-primary px-4 py-2.5 text-sm font-medium">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Workspace Active
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => activateApp(app.id)}
+                      disabled={busy || isPending}
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50"
+                    >
+                      {busy ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <ArrowRight className="w-4 h-4" />
+                      )}
+                      {busy
+                        ? "Activating…"
+                        : isActivating
+                          ? "Resume Onboarding"
+                          : "Activate Workspace"}
+                    </button>
+                  )}
                 </article>
               );
             })}
