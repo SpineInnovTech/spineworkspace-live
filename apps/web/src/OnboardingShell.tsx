@@ -38,20 +38,53 @@ import { clearOnboardingIntent, getOnboardingIntent, type OnboardingIntent } fro
 
 function CompletionScreen({
   onboardingIntent,
+  onboardingData,
   onNavigateMarketplace,
   onNavigateWorkbench,
 }: {
   onboardingIntent: OnboardingIntent | null;
+  onboardingData?: OnboardingData;
   onNavigateMarketplace: () => void;
-  onNavigateWorkbench: () => void;
+  onNavigateWorkbench: (workbenchUrl: string) => void;
 }) {
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
   useEffect(() => {
     // Auto-navigate to workbench after 3 seconds
     const timer = setTimeout(() => {
-      onNavigateWorkbench();
+      void handleAutoRedirect();
     }, 3000);
     return () => clearTimeout(timer);
-  }, [onNavigateWorkbench]);
+  }, []);
+
+  const handleAutoRedirect = async () => {
+    setIsRedirecting(true);
+    try {
+      // Call the onboarding-complete endpoint to finalize
+      const response = await fetch("/api/marketplace/onboarding-complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          appId: "iw-spine-network",
+          domain: onboardingData?.domain || "PERSONAL",
+          department: onboardingData?.department,
+        }),
+      });
+
+      if (response.ok) {
+        const result = (await response.json()) as {
+          redirectUrl?: string;
+        };
+        onNavigateWorkbench(result.redirectUrl || "/app");
+      } else {
+        // Fallback to /app on error
+        onNavigateWorkbench("/app");
+      }
+    } catch (err) {
+      console.error("[Onboarding] Finalization failed:", err);
+      onNavigateWorkbench("/app");
+    }
+  };
 
   return (
     <motion.div
@@ -76,7 +109,8 @@ function CompletionScreen({
         <button
           type="button"
           onClick={onNavigateMarketplace}
-          className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+          disabled={isRedirecting}
+          className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2 disabled:opacity-50"
         >
           {onboardingIntent?.source === "marketplace"
             ? `Connect ${onboardingIntent.connector.name}`
@@ -85,14 +119,15 @@ function CompletionScreen({
         </button>
         <button
           type="button"
-          onClick={onNavigateWorkbench}
-          className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center"
+          onClick={() => void handleAutoRedirect()}
+          disabled={isRedirecting}
+          className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center disabled:opacity-50"
         >
-          Go to Workbench Now
+          {isRedirecting ? "Redirecting..." : "Go to Workbench Now"}
         </button>
       </div>
       <p className="text-xs text-muted-foreground mt-8">
-        Redirecting in 3 seconds...
+        {isRedirecting ? "Finalizing workspace..." : "Redirecting in 3 seconds..."}
       </p>
     </motion.div>
   );
@@ -203,7 +238,7 @@ function StepIndicator({ currentPath }: { currentPath: string }) {
   );
 }
 
-// ─── Main Shell ──────────────────────────────────────────────────────────────
+// ─── Main Shell ───────────────────────────────────────────────────────────���──
 
 export function OnboardingShell() {
   const { user, updateUser } = useAuth();
@@ -448,6 +483,7 @@ export function OnboardingShell() {
                 element={
                   <CompletionScreen
                     onboardingIntent={onboardingIntent}
+                    onboardingData={data}
                     onNavigateMarketplace={() => {
                       const connector =
                         onboardingIntent?.source === "marketplace"
@@ -460,12 +496,13 @@ export function OnboardingShell() {
                           : "/marketplace"
                       );
                     }}
-                    onNavigateWorkbench={() => {
+                    onNavigateWorkbench={(workbenchUrl: string) => {
                       clearOnboardingIntent();
-                      // Auto-redirect to workbench after 2 seconds
-                      setTimeout(() => {
-                        navigate("/app", { replace: true });
-                      }, 2000);
+                      // Navigate to workbench with resolved domain
+                      const useCase = data.useCase || "business";
+                      const department = data.department || "OPERATIONS";
+                      const domain = resolveDomain(useCase, department);
+                      navigate(workbenchUrl || `/workbench/${domain}`, { replace: true });
                     }}
                   />
                 }
