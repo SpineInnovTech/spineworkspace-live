@@ -403,8 +403,8 @@ class GatewayHttpClient implements GatewayHttpClientInterface {
 // ─── Singleton Export ────────────────────────────────────────────────────────
 
 function createGatewayClient(): GatewayHttpClient {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL;
-  const spineProvider = import.meta.env.VITE_SPINE_PROVIDER || "spine-db";
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const spineProvider = process.env.NEXT_PUBLIC_SPINE_PROVIDER || "spine-db";
 
   if (!baseUrl && spineProvider !== "local-mock") {
     // Warn but do not throw — a missing URL must never crash React at module

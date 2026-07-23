@@ -80,7 +80,7 @@ async function fetchDashboard(
   }
 
   const response = await fetch(
-    `${import.meta.env.VITE_API_BASE_URL}/bff/v1/dashboard?${params.toString()}`,
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/bff/v1/dashboard?${params.toString()}`,
     {
       headers: {
         "Content-Type": "application/json",

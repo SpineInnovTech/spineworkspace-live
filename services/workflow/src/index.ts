@@ -223,6 +223,13 @@ export default {
       return getOnboardingState(env, tenantId);
     }
 
+    // The onboarding session is owned by the backend.  A browser can keep a
+    // draft for resilience, but every transition is persisted here so a Clerk
+    // sign-in, marketplace hand-off, or another device resumes the same flow.
+    if (url.pathname === "/api/v1/workspace/onboarding-state" && request.method === "PATCH") {
+      return updateOnboardingState(env, tenantId, request);
+    }
+
     // Complete onboarding - mark onboarding complete and create background jobs
     if (url.pathname === "/api/v1/workspace/complete-onboarding" && request.method === "POST") {
       return completeOnboarding(env, tenantId, request);
@@ -1277,6 +1284,65 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
   );
 }
 
+type OnboardingPatch = {
+  currentStep?: "welcome" | "workspace" | "configuration" | "connectors" | "activation" | "complete";
+  completedSteps?: string[];
+  preferences?: Record<string, unknown>;
+  connectorsConfig?: Array<{ provider: string; flowType: "A" | "B" | "C"; status?: string }>;
+  entry?: { source: "direct" | "marketplace" | "mcp"; connectorId?: string };
+};
+
+async function updateOnboardingState(env: Env, tenantId: string, request: Request): Promise<Response> {
+  if (!tenantId || !env.DB) {
+    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
+  }
+
+  const patch = (await request.json().catch(() => null)) as OnboardingPatch | null;
+  if (!patch || typeof patch !== "object") {
+    return new Response(JSON.stringify({ error: "Invalid onboarding update" }), { status: 400 });
+  }
+
+  const allowedSteps = new Set(["welcome", "workspace", "configuration", "connectors", "activation", "complete"]);
+  if (patch.currentStep && !allowedSteps.has(patch.currentStep)) {
+    return new Response(JSON.stringify({ error: "Invalid onboarding step" }), { status: 400 });
+  }
+
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tenant_onboarding_state (
+      tenant_id TEXT PRIMARY KEY, status TEXT, current_step TEXT,
+      completed_steps TEXT, completed_at TEXT, preferences TEXT,
+      connectors_config TEXT, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT
+    )`
+  ).run();
+
+  const existing = await env.DB.prepare(
+    `SELECT completed_steps, preferences, connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
+  ).bind(tenantId).first<{ completed_steps?: string; preferences?: string; connectors_config?: string }>();
+
+  const parse = (value?: string) => {
+    try { return value ? JSON.parse(value) : {}; } catch { return {}; }
+  };
+  const existingSteps = parse(existing?.completed_steps);
+  const existingPreferences = parse(existing?.preferences);
+  const existingConnectors = parse(existing?.connectors_config);
+  const completedSteps = Array.from(new Set([
+    ...(Array.isArray(existingSteps) ? existingSteps : []),
+    ...(Array.isArray(patch.completedSteps) ? patch.completedSteps : []),
+  ]));
+  const preferences = { ...(existingPreferences && typeof existingPreferences === "object" ? existingPreferences : {}), ...(patch.preferences || {}), ...(patch.entry ? { entry: patch.entry } : {}) };
+  const connectors = patch.connectorsConfig ?? (Array.isArray(existingConnectors) ? existingConnectors : []);
+
+  await env.DB.prepare(
+    `INSERT INTO tenant_onboarding_state (tenant_id, status, current_step, completed_steps, preferences, connectors_config, updated_at)
+     VALUES (?, 'in_progress', ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(tenant_id) DO UPDATE SET status = CASE WHEN status = 'completed' THEN status ELSE 'in_progress' END,
+       current_step = excluded.current_step, completed_steps = excluded.completed_steps,
+       preferences = excluded.preferences, connectors_config = excluded.connectors_config, updated_at = datetime('now')`
+  ).bind(tenantId, patch.currentStep || "welcome", JSON.stringify(completedSteps), JSON.stringify(preferences), JSON.stringify(connectors)).run();
+
+  return getOnboardingState(env, tenantId);
+}
+
 // Complete onboarding - mark complete and create background jobs (D1 primary for state)
 async function completeOnboarding(env: Env, tenantId: string, request: Request): Promise<Response> {
   try {
@@ -1303,6 +1369,23 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
         `
         ).run();
 
+        const prior = await env.DB.prepare(
+          `SELECT preferences, connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
+        ).bind(tenantId).first<{ preferences?: string; connectors_config?: string }>();
+        const persistedPreferences = prior?.preferences ? JSON.parse(prior.preferences) : {};
+        const preferences = { ...persistedPreferences, ...(body.preferences || {}) };
+
+        // Configuration is a real precondition.  A connector is optional, but
+        // a user must explicitly reach that decision before activation.
+        const requiredConfiguration = ["workspaceName", "department", "goal"];
+        const missing = requiredConfiguration.filter((key) => !preferences[key]);
+        if (missing.length || !preferences.connectorDecisionRecorded) {
+          return new Response(
+            JSON.stringify({ error: "Configuration must be completed before activation", missing }),
+            { status: 409, headers: { "Content-Type": "application/json" } }
+          );
+        }
+
         await env.DB.prepare(
           `INSERT INTO tenant_onboarding_state (tenant_id, status, completed_at, preferences, connectors_config, updated_at)
            VALUES (?, 'completed', ?, ?, ?, datetime('now'))
@@ -1316,7 +1399,7 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
           .bind(
             tenantId,
             new Date().toISOString(),
-            JSON.stringify(body.preferences || {}),
+            JSON.stringify(preferences),
             body.connectors_config ? JSON.stringify(body.connectors_config) : null
           )
           .run();

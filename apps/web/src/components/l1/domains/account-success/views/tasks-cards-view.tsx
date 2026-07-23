@@ -1,10 +1,13 @@
 /**
  * Tasks & Actions View — From Project Task Organizer
  * Card-based task layout with status counts, filters, and linked entities.
- * Data: Spine projection via useHydrateProjection("account_success") — task entities.
+ * Data: authenticated Gateway → canonical Neon Spine activity projection.
  */
 import { useState, useMemo } from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import {
+  useNeonSpineActivities,
+  type SpineActivityStatus,
+} from "@/hooks/use-neon-spine-activities";
 import {
   CheckSquare,
   Plus,
@@ -28,11 +31,12 @@ interface Task {
   owner: string;
   dueDate: string;
   status: "todo" | "inProgress" | "review" | "done";
-  category: "engagement" | "risk" | "expansion" | "technical" | "renewal";
+  category: string;
   description: string;
   linkedEntity?: string;
   effort: string;
   impact: string;
+  syncState: string;
 }
 
 function normalizeStatus(s: string | undefined): Task["status"] {
@@ -90,22 +94,34 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function TasksCardsView() {
-  const { data: rawTasks, isLoading: loading } = useWorkspaceEntities<any>("task");
+  const { activities: rawTasks, loading, error, createActivity, updateActivity } =
+    useNeonSpineActivities();
+  const [isComposerOpen, setComposerOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [newPriority, setNewPriority] = useState<"low" | "medium" | "high" | "critical">("medium");
+  const [newDueAt, setNewDueAt] = useState("");
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [isSaving, setSaving] = useState(false);
 
   const tasks: Task[] = useMemo(() => {
-    return rawTasks.map((r: any) => ({
-      id: r.id || r.task_id || crypto.randomUUID(),
-      title: r.title || r.name || r.subject || "Untitled task",
-      priority: normalizePriority(r.priority),
-      owner: r.owner || r.assignee || r.assignee_name || "",
-      dueDate: r.dueDate || r.due_date || "",
-      status: normalizeStatus(r.status),
-      category: r.category || "engagement",
-      description: r.description || "",
-      linkedEntity: r.linkedEntity || r.linked_entity || r.account_name || undefined,
-      effort: r.effort || "",
-      impact: r.impact || "",
-    }));
+    return rawTasks.map((r) => {
+      const metadata = r.metadata || {};
+      return {
+        id: r.id,
+        title: r.title || "Untitled task",
+        priority: normalizePriority(r.priority),
+        owner: r.assignedTo || "",
+        dueDate: r.dueAt || "",
+        status: normalizeStatus(r.status),
+        category: String(metadata.category || "engagement"),
+        description: r.description || "",
+        linkedEntity: r.relatedCanonicalId || undefined,
+        effort: typeof metadata.effort === "string" ? metadata.effort : "",
+        impact: typeof metadata.impact === "string" ? metadata.impact : "",
+        syncState: r.syncState,
+      };
+    });
   }, [rawTasks]);
 
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -120,6 +136,46 @@ export function TasksCardsView() {
     if (filterPriority !== "all" && task.priority !== filterPriority) return false;
     return true;
   });
+
+  const createTask = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!newTitle.trim()) return;
+    setSaving(true);
+    setMutationError(null);
+    try {
+      await createActivity({
+        title: newTitle,
+        description: newDescription || undefined,
+        priority: newPriority,
+        dueAt: newDueAt ? new Date(newDueAt).toISOString() : undefined,
+        metadata: { category: "engagement" },
+      });
+      setNewTitle("");
+      setNewDescription("");
+      setNewPriority("medium");
+      setNewDueAt("");
+      setComposerOpen(false);
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : "Unable to create task");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const changeStatus = async (task: Task, status: Task["status"]) => {
+    const statusToApi: Record<Task["status"], SpineActivityStatus> = {
+      todo: "todo",
+      inProgress: "in_progress",
+      review: "review",
+      done: "done",
+    };
+    setMutationError(null);
+    try {
+      await updateActivity(task.id, { status: statusToApi[status] });
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : "Unable to update task");
+    }
+  };
 
   if (loading) {
     return (
@@ -152,10 +208,12 @@ export function TasksCardsView() {
               </p>
             </div>
             <button
+              type="button"
+              onClick={() => setComposerOpen((open) => !open)}
               className="flex items-center gap-1.5 bg-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors hover:bg-white/90"
               style={{ color: "var(--iw-signal-info)" }}
             >
-              <Plus size={16} /> New Task
+              <Plus size={16} /> {isComposerOpen ? "Close" : "New Task"}
             </button>
           </div>
 
@@ -174,6 +232,75 @@ export function TasksCardsView() {
           </div>
         </div>
       </div>
+
+      {isComposerOpen && (
+        <form
+          onSubmit={createTask}
+          className="rounded-xl border bg-card p-5 grid grid-cols-1 md:grid-cols-2 gap-3"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <label className="text-xs font-medium text-muted-foreground">
+            Task title
+            <input
+              required
+              value={newTitle}
+              onChange={(event) => setNewTitle(event.target.value)}
+              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground"
+              style={{ borderColor: "var(--border)" }}
+              placeholder="What needs to happen?"
+            />
+          </label>
+          <label className="text-xs font-medium text-muted-foreground">
+            Priority
+            <select
+              value={newPriority}
+              onChange={(event) => setNewPriority(event.target.value as typeof newPriority)}
+              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label className="text-xs font-medium text-muted-foreground md:col-span-2">
+            Context
+            <textarea
+              value={newDescription}
+              onChange={(event) => setNewDescription(event.target.value)}
+              className="mt-1 min-h-20 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground"
+              style={{ borderColor: "var(--border)" }}
+              placeholder="Optional detail that is not already present in the work context."
+            />
+          </label>
+          <label className="text-xs font-medium text-muted-foreground">
+            Due date
+            <input
+              type="datetime-local"
+              value={newDueAt}
+              onChange={(event) => setNewDueAt(event.target.value)}
+              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground"
+              style={{ borderColor: "var(--border)" }}
+            />
+          </label>
+          <div className="flex items-end justify-end">
+            <button
+              type="submit"
+              disabled={isSaving || !newTitle.trim()}
+              className="rounded-lg bg-[var(--iw-signal-info)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {isSaving ? "Creating…" : "Create task"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {(error || mutationError) && (
+        <div className="rounded-lg border border-[var(--iw-signal-warning)]/30 bg-[var(--iw-signal-warning)]/10 px-4 py-3 text-xs text-muted-foreground">
+          {mutationError || "The Spine work service is unavailable. Existing work has not been changed."}
+        </div>
+      )}
 
       {/* Filters */}
       <div
@@ -293,6 +420,28 @@ export function TasksCardsView() {
                     </span>
                   </div>
                 )}
+                <div
+                  className="mt-4 flex items-center justify-between gap-3 border-t pt-3"
+                  style={{ borderColor: "var(--border)" }}
+                >
+                  <span className="text-[10px] text-muted-foreground">
+                    {task.syncState === "pending_sync"
+                      ? "Source sync awaits approval"
+                      : `Source: ${task.syncState}`}
+                  </span>
+                  <select
+                    aria-label={`Update ${task.title} status`}
+                    value={task.status}
+                    onChange={(event) => void changeStatus(task, event.target.value as Task["status"])}
+                    className="rounded-md border bg-background px-2 py-1 text-[11px]"
+                    style={{ borderColor: "var(--border)" }}
+                  >
+                    <option value="todo">To Do</option>
+                    <option value="inProgress">In Progress</option>
+                    <option value="review">Review</option>
+                    <option value="done">Done</option>
+                  </select>
+                </div>
               </div>
             </div>
           );

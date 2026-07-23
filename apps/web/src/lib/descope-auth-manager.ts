@@ -2,7 +2,7 @@
  * DescopeAuthManager — Descope session lifecycle, IAuthManager-compatible.
  *
  * Drop-in replacement for the legacy CF-Gateway AuthManager when
- * VITE_DESCOPE_PROJECT_ID is set. Isolates all Descope SDK types behind the
+ * NEXT_PUBLIC_DESCOPE_PROJECT_ID is set. Isolates all Descope SDK types behind the
  * same IAuthManager surface so contexts/components stay untouched.
  *
  * Flow:
@@ -16,8 +16,8 @@
 import createSdk from "@descope/web-js-sdk";
 import type { IAuthManager, AuthUser, AuthSession, AuthEvent, Unsubscribe } from "./auth-manager";
 
-const PROJECT_ID = import.meta.env.VITE_DESCOPE_PROJECT_ID as string;
-const DESCOPE_BASE_URL = import.meta.env.VITE_DESCOPE_BASE_URL || undefined;
+const PROJECT_ID = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID as string;
+const DESCOPE_BASE_URL = process.env.NEXT_PUBLIC_DESCOPE_BASE_URL || undefined;
 
 /** True when Descope is the configured auth provider. */
 export const isDescopeEnabled = (): boolean => Boolean(PROJECT_ID);
@@ -180,14 +180,14 @@ class DescopeAuthManagerImpl implements IAuthManager {
 /**
  * Lazy singleton: constructing the Descope SDK without a projectId throws at
  * module load and white-screens the whole app. Only instantiate when
- * VITE_DESCOPE_PROJECT_ID is actually configured; active-auth-manager falls
+ * NEXT_PUBLIC_DESCOPE_PROJECT_ID is actually configured; active-auth-manager falls
  * back to the legacy manager otherwise and never touches this export.
  */
 let _instance: DescopeAuthManagerImpl | null = null;
 
 export function getDescopeAuthManager(): DescopeAuthManagerImpl {
   if (!isDescopeEnabled()) {
-    throw new Error("Descope auth requested but VITE_DESCOPE_PROJECT_ID is not set");
+    throw new Error("Descope auth requested but NEXT_PUBLIC_DESCOPE_PROJECT_ID is not set");
   }
   if (!_instance) _instance = new DescopeAuthManagerImpl();
   return _instance;

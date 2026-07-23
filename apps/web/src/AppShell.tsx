@@ -95,7 +95,7 @@ import { ErrorBoundary } from "@/components/core/error-boundary";
 // ─── Workspace App (Core authenticated experience) ───────────
 type WorkspaceStage = "login" | "signup" | "provisioning" | "loading" | "workspace";
 
-function WorkspaceApp() {
+function WorkspaceApp({ routeBase = "/app" }: { routeBase?: string }) {
   const spine = useSpine();
   const auth = useAuth();
   const location = useLocation();
@@ -471,6 +471,7 @@ function WorkspaceApp() {
                 userRole={userRole}
                 initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
                 initialPath={initialPath}
+                routeBase={routeBase}
                 onLogout={handleLogout}
                 useCase={useCase}
               />
@@ -566,13 +567,13 @@ export function MockWorkspaceApp() {
 // Export ErrorBoundary for use in routes
 export { ErrorBoundary };
 
-export default function AppShell() {
+export default function AppShell({ routeBase = "/app" }: { routeBase?: string }) {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <SpineProvider>
-            <WorkspaceApp />
+            <WorkspaceApp routeBase={routeBase} />
           </SpineProvider>
         </AuthProvider>
       </QueryClientProvider>

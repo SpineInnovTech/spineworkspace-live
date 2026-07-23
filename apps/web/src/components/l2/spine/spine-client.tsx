@@ -558,7 +558,7 @@ export function SpineProvider({ children }: { children: ReactNode }) {
         const result = (await initializeSpine(params)) as any;
         setReadiness(result.readiness);
         setInitialized(true);
-        if (import.meta.env.DEV)
+        if (process.env.NODE_ENV !== "production")
           console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
       } catch (err) {
         console.error("[SpineProvider] Initialization failed:", err);

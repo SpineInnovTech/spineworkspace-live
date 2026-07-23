@@ -1,16 +1,13 @@
 /**
- * auth-provider.tsx — CF Auth Shim (Compatibility Layer)
+ * auth-provider.tsx — Descope Auth Shim (Compatibility Layer)
  *
  * Maintains the legacy useAuth() API surface so all components work unchanged.
- * Backed entirely by CF OAuth (auth.integratewise.ai) via authManager + authContext.
+ * Backed by the active auth manager. Production uses Descope hosted OAuth;
+ * the Gateway validates its session tokens before serving platform data.
  *
  * Architecture:
- *   CF OAuth (auth.integratewise.ai) → CF D1 / KV  (current — CF only)
+ *   Descope hosted OAuth → Gateway session validation
  *   localStorage iw_onboarding_${id} → onboarding metadata cache
- *
- * Supabase Bridge (roadmap):
- *   When the CF ↔ Supabase bridge is ready, swap auth-context.tsx internals.
- *   This shim stays untouched — callers see no difference.
  */
 import React, { useCallback } from "react";
 import { useAuthContext } from "@/contexts/auth-context";
@@ -66,7 +63,7 @@ function saveOnboardingMeta(userId: string, data: Partial<OnboardingMetadata>): 
   }
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 // ─── AuthProvider — passthrough (real AuthProvider is at App root) ────────────
 // auth-context.tsx AuthProvider wraps the entire app in App.tsx.
@@ -76,7 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-// ─── useAuth — CF auth adapter ────────────────────────────────────────────────
+// ─── useAuth — Descope-compatible auth adapter ───────────────────────────────
 
 export function useAuth() {
   const {

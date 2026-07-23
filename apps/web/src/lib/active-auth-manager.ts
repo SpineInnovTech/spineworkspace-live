@@ -1,7 +1,7 @@
 /**
  * activeAuthManager — resolves the configured auth provider at import time.
  *
- * VITE_DESCOPE_PROJECT_ID set → Descope session manager.
+ * NEXT_PUBLIC_DESCOPE_PROJECT_ID set → Descope session manager.
  * Otherwise                   → legacy CF-Gateway AuthManager.
  *
  * Both satisfy IAuthManager, so contexts/components never branch on provider.

@@ -11,10 +11,10 @@ import { spineGatewayAdapter } from "./gateway-adapter";
 export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
-  (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "gateway-proxy";
+  (process.env.NEXT_PUBLIC_SPINE_PROVIDER as SpineProvider) || "gateway-proxy";
 
 // Legacy export kept for compatibility; unused in gateway-proxy (Cloudflare) mode.
-export const spineUrl = import.meta.env.VITE_SPINE_URL || "";
+export const spineUrl = process.env.NEXT_PUBLIC_SPINE_URL || "";
 
 // Helper to decode Base64 obfuscated table names at runtime
 function decodeTable(name: string): string {

@@ -66,7 +66,7 @@ export type ApprovedCapabilityResponse = {
 };
 
 export function isWorkbenchCapabilityFabricConfigured(): boolean {
-  return Boolean(import.meta.env.VITE_API_BASE_URL);
+  return Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
 }
 
 export function resolveWorkbenchCapabilities(): Promise<WorkbenchCapabilityResolution> {

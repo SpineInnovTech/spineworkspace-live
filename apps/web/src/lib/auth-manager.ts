@@ -55,7 +55,7 @@ export interface IAuthManager {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const AUTH_BASE_URL = import.meta.env.VITE_AUTH_URL || "https://gateway.dev.integratewise.ai";
+const AUTH_BASE_URL = process.env.NEXT_PUBLIC_AUTH_URL || "https://gateway.dev.integratewise.ai";
 const REFRESH_TOKEN_PREFIX = "iw_rt_";
 const ACCESS_TOKEN_KEY = "iw_at";
 const PROACTIVE_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 minutes before expiry

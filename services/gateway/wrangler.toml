@@ -257,6 +257,10 @@ binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
 [[services]]
+binding = "SPINE"
+service = "integratewise-spine"
+
+[[services]]
 binding = "BFF"
 service = "workflow"
 
@@ -545,6 +549,10 @@ binding = "KNOWLEDGE"
 service = "knowledge-test"
 
 [[env.test.services]]
+binding = "SPINE"
+service = "integratewise-spine-test"
+
+[[env.test.services]]
 binding = "BFF"
 service = "workflow-test"
 
@@ -830,6 +838,10 @@ service = "integratewise-connector-sync"
 [[env.prod.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "integratewise-spine-prod"
 
 [[env.prod.services]]
 binding = "BFF"

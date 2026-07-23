@@ -22,7 +22,7 @@ import type {
   BillingErrorResponse,
 } from "@integratewise/types/billing";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://gateway.integratewise.ai";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://gateway.integratewise.ai";
 
 export class BillingClient {
   private baseUrl: string;

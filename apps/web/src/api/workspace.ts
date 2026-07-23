@@ -54,6 +54,16 @@ export interface OnboardingState {
   normalizerJobId?: string;
   createdAt?: string;
   completedAt?: string;
+  preferences?: Record<string, unknown>;
+  entry?: { source: "direct" | "marketplace" | "mcp"; connectorId?: string };
+}
+
+export interface OnboardingStatePatch {
+  currentStep?: "welcome" | "workspace" | "configuration" | "connectors" | "activation" | "complete";
+  completedSteps?: string[];
+  preferences?: Record<string, unknown>;
+  connectorsConfig?: Array<{ provider: string; flowType: "A" | "B" | "C"; status?: string }>;
+  entry?: { source: "direct" | "marketplace" | "mcp"; connectorId?: string };
 }
 
 export interface CompleteOnboardingRequest {
@@ -107,6 +117,18 @@ export async function getOnboardingState(): Promise<{ onboarding: OnboardingStat
   const response = await apiFetch<
     { onboarding: OnboardingState } | { data: { onboarding: OnboardingState } }
   >("/api/v1/workspace/onboarding-state", {}, "WorkspaceOnboardingState");
+  return unwrapData(response);
+}
+
+/** Persist a transition in the backend-owned onboarding session. */
+export async function updateOnboardingState(
+  patch: OnboardingStatePatch
+): Promise<{ onboarding: OnboardingState }> {
+  const response = await apiFetch<{ onboarding: OnboardingState } | { data: { onboarding: OnboardingState } }>(
+    "/api/v1/workspace/onboarding-state",
+    { method: "PATCH", body: patch },
+    "WorkspaceOnboardingStateUpdate"
+  );
   return unwrapData(response);
 }
 

@@ -76,7 +76,7 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
       if (!session) return;
       const userId = session.user.id;
       const res = await fetch(
-        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/cognitive/twin/${userId}/handoffs`,
+        `${(process.env.NEXT_PUBLIC_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/cognitive/twin/${userId}/handoffs`,
         {
           headers: {
             Authorization: `Bearer ${session.accessToken}`,
@@ -101,7 +101,7 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
       if (!session) throw new Error("Not authenticated");
       const userId = session.user.id;
       const res = await fetch(
-        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/cognitive/twin/${userId}/handoff/generate`,
+        `${(process.env.NEXT_PUBLIC_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/cognitive/twin/${userId}/handoff/generate`,
         {
           method: "POST",
           headers: {

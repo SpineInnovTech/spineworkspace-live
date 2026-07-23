@@ -14,7 +14,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 const MCP_URL = "https://mcp.integratewise.ai";
 
 interface SpineHealth {

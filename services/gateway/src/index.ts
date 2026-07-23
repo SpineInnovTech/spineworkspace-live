@@ -71,6 +71,8 @@ export interface Env {
   BFF: Fetcher;
   L2: Fetcher;
   AGENT_RUNTIME: Fetcher;
+  /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
+  SPINE?: Fetcher;
   // Real-time Webhook Ingress
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
@@ -152,6 +154,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/connector", "CONNECTOR"],
   ["/api/v1/loader", "CONNECTOR"],
   ["/api/v1/pipeline", "PIPELINE"],
+  ["/api/v1/spine", "SPINE"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
   ["/api/v1/cognitive/entity360", "PIPELINE"],
@@ -327,6 +330,7 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   PIPELINE: "integratewise-pipeline",
   INTELLIGENCE: "integratewise-intelligence",
   KNOWLEDGE: "integratewise-knowledge",
+  SPINE: "integratewise-spine",
   BFF: "integratewise-bff",
   AGENT_RUNTIME: "iw-agent-runtime",
   L2: "integratewise-l2",

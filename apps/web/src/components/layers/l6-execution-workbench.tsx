@@ -207,7 +207,7 @@ export function L6ExecutionWorkbench({ domain }: { domain?: string } = {}) {
       if (!session) return [];
       const userId = session.user.id;
       const res = await fetch(
-        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages`,
+        `${(process.env.NEXT_PUBLIC_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages`,
         {
           headers: {
             Authorization: `Bearer ${session.accessToken}`,
@@ -228,7 +228,7 @@ export function L6ExecutionWorkbench({ domain }: { domain?: string } = {}) {
       const session = await authManager.getSession();
       if (!session) throw new Error("no session");
       const res = await fetch(
-        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages/${pkg.id}/complete`,
+        `${(process.env.NEXT_PUBLIC_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages/${pkg.id}/complete`,
         {
           method: "POST",
           headers: {

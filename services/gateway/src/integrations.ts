@@ -96,6 +96,22 @@ export async function routeIntegrationRequest(
   const permissions =
     auth.permissions.length > 0 ? auth.permissions : resolvePermissions(auth.role);
 
+  // MCP is a protocol connection, not a Nango provider.  Existing members add
+  // a server to their tenant registry here; discovery and governed invocation
+  // occur later through the MCP Pool.
+  if (path === "/mcp/servers" && request.method === "POST") {
+    if (!hasPermission(permissions, "connector:create")) {
+      return json({ error: "Forbidden", message: "Missing permission: connector:create" }, 403);
+    }
+    return handleRegisterMcpServer(env, auth, request);
+  }
+  if (path === "/mcp/servers" && request.method === "GET") {
+    if (!hasPermission(permissions, "connector:read")) {
+      return json({ error: "Forbidden", message: "Missing permission: connector:read" }, 403);
+    }
+    return handleListMcpServers(env, auth);
+  }
+
   // GET /api/v1/integrations — list all connected integrations for tenant
   if (path === "" || path === "/") {
     if (!hasPermission(permissions, "connector:read")) {
@@ -135,6 +151,49 @@ export async function routeIntegrationRequest(
   }
 
   return json({ error: "Method not allowed" }, 405);
+}
+
+async function handleRegisterMcpServer(env: Env, auth: AuthContext, request: Request): Promise<Response> {
+  const body = await request.json().catch(() => null) as { name?: string; url?: string } | null;
+  const name = body?.name?.trim();
+  const url = body?.url?.trim();
+  if (!name || !url) return json({ error: "name and url are required" }, 400);
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return json({ error: "A valid MCP server URL is required" }, 400); }
+  if (parsed.protocol !== "https:") return json({ error: "MCP servers must use HTTPS" }, 400);
+  if (!env.DB) return json({ error: "Integration store unavailable" }, 503);
+
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
+      id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
+      status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      UNIQUE(tenant_id, server_url)
+    )`
+  ).run();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
+     ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, status = 'pending_discovery', updated_at = excluded.updated_at`
+  ).bind(id, auth.tenantId, name, parsed.toString(), auth.userId, now, now).run();
+  await auditLog(env.DB, auth.tenantId, auth.userId, "mcp.server.register", `mcp:${parsed.host}`, { name, url: parsed.origin });
+  return json({ id, name, url: parsed.toString(), status: "pending_discovery" }, 201);
+}
+
+async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Response> {
+  if (!env.DB) return json({ servers: [] });
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
+      id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
+      status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      UNIQUE(tenant_id, server_url)
+    )`
+  ).run();
+  const rows = await env.DB.prepare(
+    `SELECT id, name, server_url, status, created_at, updated_at FROM tenant_mcp_servers WHERE tenant_id = ? ORDER BY created_at DESC`
+  ).bind(auth.tenantId).all();
+  return json({ servers: rows.results || [] });
 }
 
 // ── Handlers ──

@@ -160,7 +160,7 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
       const session = await authManager.getSession();
       if (!session) return [];
       const res = await fetch(
-        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages`,
+        `${(process.env.NEXT_PUBLIC_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages`,
         {
           headers: {
             Authorization: `Bearer ${session.accessToken}`,

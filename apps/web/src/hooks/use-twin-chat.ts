@@ -21,7 +21,7 @@ import { useCallback, useRef, useState } from "react";
 import { authManager } from "@/lib/auth-manager";
 
 const API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || "http://localhost:8786";
+  (process.env.NEXT_PUBLIC_API_BASE_URL as string | undefined) || "http://localhost:8786";
 
 export interface TwinMessage {
   role: "user" | "assistant";
