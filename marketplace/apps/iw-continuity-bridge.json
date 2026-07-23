@@ -1,0 +1,19 @@
+{
+  "id": "iw-continuity-bridge",
+  "name": "IW Continuity Bridge",
+  "kind": "plugin",
+  "version": "1.0.0",
+  "publisher": "IntegrateWise",
+  "description": "Bridge external agents and tools into the Spine via MCP. Agent-to-agent communication, tool communication, and governed data sharing — memory that survives models, providers, and sessions.",
+  "icon": "bridge",
+  "categories": ["continuity", "mcp", "agents"],
+  "capabilities": ["mcp.serve", "agent.bridge", "memory.share", "twin.ground"],
+  "tools": ["integratewise.openai", "integratewise.anthropic", "integratewise.perplexity"],
+  "triggers": [{ "event": "app.installed", "action": "onboarding.start" }],
+  "governance": { "requiresApproval": true, "auditActions": true },
+  "ownership": {
+    "credentials": "provider",
+    "metadata": "integratewise",
+    "routing": "mcp-pool"
+  }
+}

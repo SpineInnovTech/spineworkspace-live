@@ -20,9 +20,11 @@ const publicEnvironment = [
 }, /** @type {Record<string, string>} */ ({}));
 
 const nextConfig = {
-  // Cloudflare Pages serves the static App Router export. All data remains
-  // behind the Gateway; no server-side database connection is introduced.
-  output: "export",
+  // Default: server mode (Vercel / next dev) so Route Handlers and dynamic
+  // RSC (Spine marketplace activation, onboarding triggers) work.
+  // Set STATIC_EXPORT=1 for the Cloudflare Pages static export build, which
+  // keeps all data behind the Gateway with no server-side database access.
+  ...(process.env.STATIC_EXPORT === "1" ? { output: "export" } : {}),
   images: { unoptimized: true },
   transpilePackages: [
     "@integratewise/config",
