@@ -34,6 +34,70 @@ import { ProfileStep } from "@/components/activation/onboarding/steps/ProfileSte
 import { GoalsStep } from "@/components/activation/onboarding/steps/GoalsStep";
 import { clearOnboardingIntent, getOnboardingIntent, type OnboardingIntent } from "@/lib/onboarding-intent";
 
+// ─── Completion Screen ───────────────────────────────────────────────────────
+
+function CompletionScreen({
+  onboardingIntent,
+  onNavigateMarketplace,
+  onNavigateWorkbench,
+}: {
+  onboardingIntent: OnboardingIntent | null;
+  onNavigateMarketplace: () => void;
+  onNavigateWorkbench: () => void;
+}) {
+  useEffect(() => {
+    // Auto-navigate to workbench after 3 seconds
+    const timer = setTimeout(() => {
+      onNavigateWorkbench();
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [onNavigateWorkbench]);
+
+  return (
+    <motion.div
+      key="complete"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="text-center space-y-6 py-8"
+    >
+      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+        <Check className="w-8 h-8 text-primary" />
+      </div>
+      <h2 className="text-2xl font-semibold text-foreground">
+        Welcome to IntegrateWise
+      </h2>
+      <p className="text-muted-foreground max-w-md mx-auto">
+        {onboardingIntent?.source === "marketplace"
+          ? `Your workspace is ready. Continue to connect ${onboardingIntent.connector.name}.`
+          : "Your workspace is ready. Navigating to your workbench..."}
+      </p>
+      <div className="flex gap-3 justify-center">
+        <button
+          type="button"
+          onClick={onNavigateMarketplace}
+          className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+        >
+          {onboardingIntent?.source === "marketplace"
+            ? `Connect ${onboardingIntent.connector.name}`
+            : "Browse Marketplace"}
+          <ArrowRight className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={onNavigateWorkbench}
+          className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center"
+        >
+          Go to Workbench Now
+        </button>
+      </div>
+      <p className="text-xs text-muted-foreground mt-8">
+        Redirecting in 3 seconds...
+      </p>
+    </motion.div>
+  );
+}
+
 // ─── Domain Resolution ───────────────────────────────────────────────────────
 
 const USE_CASE_DOMAINS: Record<string, Record<string, string>> = {
@@ -382,58 +446,28 @@ export function OnboardingShell() {
               <Route
                 path="complete"
                 element={
-                  <motion.div
-                    key="complete"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="text-center space-y-6 py-8"
-                  >
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-                      <Check className="w-8 h-8 text-primary" />
-                    </div>
-                    <h2 className="text-2xl font-semibold text-foreground">
-                      Welcome to IntegrateWise
-                    </h2>
-                    <p className="text-muted-foreground max-w-md mx-auto">
-                      {onboardingIntent?.source === "marketplace"
-                        ? `Your workspace is ready. Continue to connect ${onboardingIntent.connector.name}.`
-                        : "Your workspace is ready. Install your first connector from the Marketplace to start bringing in data."}
-                    </p>
-                    <div className="flex gap-3 justify-center">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const connector =
-                            onboardingIntent?.source === "marketplace"
-                              ? onboardingIntent.connector
-                              : null;
-                          clearOnboardingIntent();
-                          navigate(
-                            connector
-                              ? `/marketplace?activate=${encodeURIComponent(connector.id)}`
-                              : "/marketplace"
-                          );
-                        }}
-                        className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
-                      >
-                        {onboardingIntent?.source === "marketplace"
-                          ? `Connect ${onboardingIntent.connector.name}`
-                          : "Browse Marketplace"}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          clearOnboardingIntent();
-                          navigate("/app");
-                        }}
-                        className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center"
-                      >
-                        Skip for Now
-                      </button>
-                    </div>
-                  </motion.div>
+                  <CompletionScreen
+                    onboardingIntent={onboardingIntent}
+                    onNavigateMarketplace={() => {
+                      const connector =
+                        onboardingIntent?.source === "marketplace"
+                          ? onboardingIntent.connector
+                          : null;
+                      clearOnboardingIntent();
+                      navigate(
+                        connector
+                          ? `/marketplace?activate=${encodeURIComponent(connector.id)}`
+                          : "/marketplace"
+                      );
+                    }}
+                    onNavigateWorkbench={() => {
+                      clearOnboardingIntent();
+                      // Auto-redirect to workbench after 2 seconds
+                      setTimeout(() => {
+                        navigate("/app", { replace: true });
+                      }, 2000);
+                    }}
+                  />
                 }
               />
             </Routes>

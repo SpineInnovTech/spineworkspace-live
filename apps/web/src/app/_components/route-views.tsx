@@ -30,6 +30,10 @@ const OAuthCallback = dynamic(() => import("@/components/connectivity/connectors
   ssr: false,
   loading: LoadingSurface,
 });
+const DescopeAuthEntry = dynamic(() => import("@/components/core/auth/descope-auth-entry"), {
+  ssr: false,
+  loading: LoadingSurface,
+});
 const ClerkAuthEntry = dynamic(() => import("@/components/core/auth/clerk-auth-entry"), {
   ssr: false,
   loading: LoadingSurface,
@@ -129,7 +133,7 @@ export function AuthCallbackRoute() {
 export function AuthEntryRoute({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
     <LegacyClientRoute>
-      <ClerkAuthEntry mode={mode} />
+      <DescopeAuthEntry mode={mode} />
     </LegacyClientRoute>
   );
 }

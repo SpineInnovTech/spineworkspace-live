@@ -8,6 +8,9 @@ export type ClerkAuthEntryMode = "sign-in" | "sign-up";
 /**
  * Identity is owned by Clerk. Connector OAuth remains owned by the Integration
  * Manager/Nango after a verified Clerk session has been established.
+ * 
+ * NOTE: This entry point is deprecated in favor of DescopeAuthEntry.
+ * Kept for backward compatibility if Clerk integration is ever needed.
  */
 export default function ClerkAuthEntry({ mode }: { mode: ClerkAuthEntryMode }) {
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
