@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "integratewise",
+  "owner": {
+    "name": "IntegrateWise",
+    "url": "https://integratewise.ai"
+  },
+  "metadata": {
+    "description": "Governed continuity and capability plugins for IntegrateWise. Truth you own. AI you rent. Approval in between.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "iw-continuity-bridge",
+      "source": "./plugins/iw-continuity-bridge",
+      "description": "Connect any Claude Code session to the IntegrateWise Continuity Bridge: one governed, identity-resolved MCP surface for continuity retrieval, bounded context exchange, and approval-gated Spine promotion.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "integratewise",
+        "continuity",
+        "mcp",
+        "spine",
+        "twin",
+        "governance",
+        "context"
+      ],
+      "strict": false
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "iw-continuity-bridge": {
+      "type": "http",
+      "url": "https://mcp.integratewise.ai"
+    }
+  }
+}

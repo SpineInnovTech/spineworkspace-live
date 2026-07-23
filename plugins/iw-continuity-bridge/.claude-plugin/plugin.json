@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "iw-continuity-bridge",
+  "version": "1.0.0",
+  "description": "The IntegrateWise Continuity Bridge as a Claude Code plugin: one governed, identity-resolved MCP surface exposing the four canonical controls — Store in Spine, Ask your Twin, Assign your Twin, and Approve Twin's Action — plus bounded context exchange. The authenticated actor is the authority boundary; no tool ever executes an external mutation without an approval token.",
+  "author": {
+    "name": "IntegrateWise",
+    "url": "https://integratewise.ai"
+  },
+  "homepage": "https://integratewise.ai",
+  "repository": "https://github.com/integratewise/integratewise-live",
+  "license": "UNLICENSED",
+  "keywords": [
+    "integratewise",
+    "continuity",
+    "continuity-bridge",
+    "mcp",
+    "spine",
+    "twin",
+    "governance",
+    "context",
+    "ooda"
+  ],
+  "mcpServers": "./.mcp.json",
+  "commands": "./commands",
+  "agents": "./agents"
+}
