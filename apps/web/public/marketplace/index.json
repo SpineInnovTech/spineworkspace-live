@@ -1,5 +1,5 @@
 {
-  "$schema": "https://integratewise.ai/schemas/connector-marketplace/v1.json",
+  "format": "integratewise.connector-marketplace",
   "schemaVersion": "1.0",
   "id": "integratewise-connector-marketplace",
   "name": "IntegrateWise Connector Marketplace",
