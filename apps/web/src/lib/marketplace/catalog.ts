@@ -33,7 +33,7 @@ function connectorKind(entry: CodeConnectorCatalogEntry): MarketplaceConnectorKi
 }
 
 function categoryLabel(category: string): string {
-  return CATEGORY_LABELS[category] ?? category.replaceAll("_", " ");
+  return CATEGORY_LABELS[category] ?? category.replace(/_/g, " ");
 }
 
 function fallbackDescription(entry: CodeConnectorCatalogEntry): string {
