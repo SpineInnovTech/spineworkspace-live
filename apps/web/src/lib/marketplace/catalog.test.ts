@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildMarketplaceCatalog, filterMarketplaceConnectors, normalizeConnectorId } from "./catalog";
+import {
+  buildMarketplaceCatalog,
+  filterMarketplaceConnectors,
+  normalizeConnectorId,
+} from "./catalog";
 
 const codeConnectors = [
   {
@@ -79,7 +83,7 @@ test("filters by query, kind, category, and publication state", () => {
   const filtered = filterMarketplaceConnectors(catalog, {
     query: "engineering",
     kind: "operational",
-    category: "project_management",
+    category: "Engineering & Delivery",
     status: "preview",
   });
 
