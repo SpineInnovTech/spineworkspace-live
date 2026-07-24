@@ -87,6 +87,32 @@ export function resolveScopes(client: OAuthClient, requestedScope: string): stri
 }
 
 /**
+ * Validate that a user's tenant is authorized to use an OAuth client.
+ * 
+ * For v1: Single-tenant binding per client.
+ * User's tenant MUST match client's registered tenant_id.
+ * 
+ * Returns the authorized tenant_id if valid, throws otherwise.
+ */
+export function validateUserTenantAccess(
+  client: OAuthClient,
+  userTenantId: string
+): string {
+  if (!userTenantId || userTenantId.trim().length === 0) {
+    throw new Error("User tenant is required for OAuth consent");
+  }
+
+  // v1: Single-tenant model. Client is bound to exactly one tenant.
+  if (userTenantId !== client.tenant_id) {
+    throw new Error(
+      `User's workspace (${userTenantId}) is not authorized for this client (bound to ${client.tenant_id})`
+    );
+  }
+
+  return userTenantId;
+}
+
+/**
  * Register a new OAuth client (admin operation).
  */
 export async function registerClient(

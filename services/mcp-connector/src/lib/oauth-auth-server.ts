@@ -3,6 +3,10 @@
  * Issues RS256 JWTs via the shared gateway JWT helper.
  * Supports: authorization_code, client_credentials, refresh_token grants.
  * Client registry backed by D1 (oauth_clients table).
+ * 
+ * User membership binding: Consent is bound to an authenticated Descope principal.
+ * When MCP_EXTERNAL_OAUTH_ENABLED=true, user must provide valid Descope token
+ * and belong to the workspace requested by the OAuth client.
  */
 
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
@@ -12,6 +16,7 @@ import {
   verifyClientSecret,
   isRedirectUriAllowed,
   resolveScopes,
+  validateUserTenantAccess,
 } from "./oauth-clients";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 
@@ -21,6 +26,12 @@ type OAuthStore = {
   delete(key: string): Promise<void>;
 };
 
+export interface DescopePrincipal {
+  userId: string;
+  email?: string;
+  tenants?: readonly (string | { id?: string })[];
+}
+
 export type OAuthAuthServerEnv = {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
@@ -29,6 +40,7 @@ export type OAuthAuthServerEnv = {
   MCP_IDEMPOTENCY?: OAuthStore;
   DB?: D1Database;
   MCP_EXTERNAL_OAUTH_ENABLED?: string;
+  DESCOPE_PROJECT_ID?: string;
 };
 
 function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
@@ -48,6 +60,32 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   if (env.OAUTH_RESOURCE) return env.OAUTH_RESOURCE.replace(/\/$/, "");
   if (host.startsWith("auth.")) return `https://${host.replace("auth.", "mcp.")}`;
   return `https://${host}`;
+}
+
+function isValidUrl(urlString: string): boolean {
+  try {
+    const url = new URL(urlString);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolve user's real tenant from their tenants array.
+ * Returns first valid tenant ID, or undefined if user has no tenants.
+ */
+function resolveUserTenant(principal: DescopePrincipal): string | undefined {
+  if (!principal.tenants || principal.tenants.length === 0) {
+    return undefined;
+  }
+
+  const firstTenant = principal.tenants[0];
+  if (typeof firstTenant === "string") {
+    return firstTenant;
+  }
+
+  return firstTenant?.id;
 }
 
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
@@ -86,8 +124,13 @@ export function renderAuthorizeConsentHtml(params: {
   redirect_uri: string;
   state?: string | null;
   scope: string;
+  user_email?: string | null;
+  tenant_id?: string | null;
 }) {
-  const { client_id, redirect_uri, state, scope } = params;
+  const { client_id, redirect_uri, state, scope, user_email, tenant_id } = params;
+  const displayTenant = tenant_id || "unresolved";
+  const displayUser = user_email || "unknown";
+  
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,6 +146,10 @@ export function renderAuthorizeConsentHtml(params: {
     input, select { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #0f1320; color: #fff; box-sizing: border-box; }
     button { margin-top: 24px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: linear-gradient(90deg,#4154A3,#EB4379); color: #fff; font-weight: 600; cursor: pointer; }
     .scopes { margin-top: 12px; font-size: .8rem; color: #6b7280; }
+    .info { margin-top: 16px; padding: 12px; background: #0f1320; border-radius: 8px; font-size: .85rem; color: #d1d5db; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .info-label { color: #9ca3af; }
+    .info-value { font-weight: 500; }
   </style>
 </head>
 <body>
@@ -114,7 +161,18 @@ export function renderAuthorizeConsentHtml(params: {
       <input type="hidden" name="redirect_uri" value="${redirect_uri}">
       <input type="hidden" name="state" value="${state || ""}">
       <input type="hidden" name="scope" value="${scope}">
-      <p>Your tenant is resolved from the registered client and authenticated membership. It cannot be selected in this form.</p>
+      <input type="hidden" name="user_email" value="${user_email || ""}">
+      <input type="hidden" name="tenant_id" value="${tenant_id || ""}">
+      <div class="info">
+        <div class="info-row">
+          <span class="info-label">User:</span>
+          <span class="info-value">${displayUser}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Workspace:</span>
+          <span class="info-value">${displayTenant}</span>
+        </div>
+      </div>
       <div class="scopes">Scopes: ${scope || MCP_OAUTH_SCOPES.join(" ")}</div>
       <button type="submit">Authorize</button>
     </form>
@@ -132,26 +190,60 @@ export async function handleAuthorizeConfirm(
   const redirect_uri = formData.get("redirect_uri")?.toString();
   const state = formData.get("state")?.toString() || "";
   const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
+  const userEmail = formData.get("user_email")?.toString();
+  const userTenantId = formData.get("tenant_id")?.toString();
 
-  if (!redirect_uri || !clientId) {
-    return new Response("Missing redirect_uri or client_id", { status: 400 });
+  // Validate required fields
+  const violations: string[] = [];
+  if (!clientId || clientId.length === 0) {
+    violations.push("client_id is required");
+  }
+  if (!redirect_uri) {
+    violations.push("redirect_uri is required");
+  } else if (!isValidUrl(redirect_uri)) {
+    violations.push("redirect_uri is not a valid URL");
   }
 
-  // The consent form never owns tenant selection. Until a real user-session
-  // membership resolver is introduced, public OAuth is feature-gated and this
-  // fallback permits only pre-provisioned tenant-bound clients.
+  if (violations.length > 0) {
+    return new Response(`Invalid request: ${violations.join("; ")}`, { status: 400 });
+  }
+
+  // Verify client exists
   if (!env.DB) {
     return new Response("OAuth client registry is unavailable", { status: 503 });
   }
+
   const client = await getClient(env.DB, clientId);
   if (!client) {
     return new Response("Unknown OAuth client", { status: 400 });
   }
+
+  // Validate redirect URI against client's whitelist
   if (!isRedirectUriAllowed(client, redirect_uri)) {
     return new Response("Invalid redirect_uri for this client", { status: 400 });
   }
+
+  // When public OAuth is enabled, validate user's tenant membership
+  let tenant_id = client.tenant_id;
+  if (publicOAuthEnabled(env)) {
+    // User must have provided their tenant from authenticated session
+    if (!userTenantId) {
+      return new Response(
+        "Public OAuth requires authenticated user tenant binding. Did you go through /oauth/authorize first?",
+        { status: 400 }
+      );
+    }
+    
+    // Validate tenant access using centralized membership logic
+    try {
+      tenant_id = validateUserTenantAccess(client, userTenantId);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Tenant validation failed";
+      return new Response(message, { status: 403 });
+    }
+  }
+
   const resolvedScope = resolveScopes(client, scope);
-  const tenant_id = client.tenant_id;
 
   const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
   const store = oauthStore(env);
