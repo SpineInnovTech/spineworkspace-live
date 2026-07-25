@@ -1,0 +1,50 @@
+{
+  "name": "@integratewise/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["**/*.ts"],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./neon": {
+      "types": "./src/neon.ts",
+      "import": "./src/neon.ts"
+    },
+    "./blob": {
+      "types": "./src/blob.ts",
+      "import": "./src/blob.ts"
+    },
+    "./redis": {
+      "types": "./src/redis.ts",
+      "import": "./src/redis.ts"
+    },
+    "./r2": {
+      "types": "./src/r2.ts",
+      "import": "./src/r2.ts"
+    },
+    "./ai-gateway": {
+      "types": "./src/ai-gateway.ts",
+      "import": "./src/ai-gateway.ts"
+    },
+    "./status": {
+      "types": "./src/status.ts",
+      "import": "./src/status.ts"
+    }
+  }
+}
