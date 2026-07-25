@@ -38,7 +38,7 @@ export type { RoutingDecision, RoutingPolicy } from "./workflow-router/router";
 // Execution Orchestrator
 export { ExecutionOrchestrator } from "./execution-orchestrator/orchestrator";
 export type {
-  CapabilityStep,
+  OrchestrationStep,
   OrchestrationPlan,
   StepResult,
 } from "./execution-orchestrator/orchestrator";

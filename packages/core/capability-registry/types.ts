@@ -86,6 +86,7 @@ export interface CapabilityDefinition {
   // Permissions & Access
   permissions: CapabilityPermission[];
   requires_audit: boolean;
+  requiresApproval?: boolean;
 
   // Output
   produces: CapabilityOutput;
@@ -142,3 +143,9 @@ export interface CapabilityInvocation {
   approved_at?: Date;
   approved_by?: string;
 }
+
+// ─── Aliases for consumers ────────────────────────────────────────────
+export type Capability = CapabilityDefinition;
+export type ExecutionContext = Record<string, any>;
+export type ExecutionResult = Record<string, any>;
+export type ExecutionHandler = HandlerType;
