@@ -22,7 +22,7 @@ export class TwinState extends DurableObject<Env> {
         return Response.json(this.checkpoint);
       }
       if (request.method === "POST") {
-        const update = await request.json();
+        const update = (await request.json()) as Partial<TwinCheckpoint>;
         this.checkpoint = { ...this.checkpoint, ...update };
         return Response.json(this.checkpoint);
       }
@@ -33,13 +33,13 @@ export class TwinState extends DurableObject<Env> {
     }
 
     if (url.pathname === "/proposals/add") {
-      const { proposalId } = await request.json();
+      const { proposalId } = (await request.json()) as { proposalId: string };
       this.checkpoint.pendingProposals.push(proposalId);
       return Response.json({ added: proposalId });
     }
 
     if (url.pathname === "/proposals/resolve") {
-      const { proposalId } = await request.json();
+      const { proposalId } = (await request.json()) as { proposalId: string };
       this.checkpoint.pendingProposals = this.checkpoint.pendingProposals.filter(
         (id) => id !== proposalId
       );
