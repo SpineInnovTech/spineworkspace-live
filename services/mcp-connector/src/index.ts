@@ -229,12 +229,18 @@ app.get("/oauth/authorize", (c) => {
     return c.text("Missing redirect_uri parameter", 400);
   }
 
+  // Extract user identity from headers (passed by Gateway for authenticated requests)
+  const userEmail = c.req.header("x-user-email");
+  const tenantId = c.req.header("x-tenant-id");
+
   return c.html(
     renderAuthorizeConsentHtml({
       client_id: url.searchParams.get("client_id"),
       redirect_uri,
       state: url.searchParams.get("state"),
       scope: url.searchParams.get("scope") || "",
+      user_email: userEmail,
+      tenant_id: tenantId,
     })
   );
 });
