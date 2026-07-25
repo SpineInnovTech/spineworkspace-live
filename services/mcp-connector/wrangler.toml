@@ -161,7 +161,7 @@ service = "iw-agent-runtime-test"
 [env.test.vars]
 ENVIRONMENT = "test"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
-MCP_EXTERNAL_OAUTH_ENABLED = "false"
+MCP_EXTERNAL_OAUTH_ENABLED = "true"
 DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
