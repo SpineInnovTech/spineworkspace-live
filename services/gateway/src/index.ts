@@ -49,6 +49,7 @@ import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
+import { handleCapabilityStatusRequest } from "./capability-status";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
@@ -138,10 +139,12 @@ type RouteTarget =
   | "INTERNAL_BILLING"
   | "INTERNAL_TENANTS"
   | "INTERNAL_SUPPORT"
-  | "INTERNAL_PROJECTIONS";
+  | "INTERNAL_PROJECTIONS"
+  | "INTERNAL_CAPABILITY_STATUS";
 const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/auth", "INTERNAL_AUTH"],
   ["/api/v1/projections", "INTERNAL_PROJECTIONS"],
+  ["/api/v1/capabilities/status", "INTERNAL_CAPABILITY_STATUS"],
   ["/api/v1/billing", "INTERNAL_BILLING"],
   ["/api/v1/tenants", "INTERNAL_TENANTS"],
   ["/api/v1/support", "INTERNAL_SUPPORT"],
@@ -360,6 +363,8 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeBillingRequest(request, env);
     case "INTERNAL_PROJECTIONS":
       return routeProjectionRequest(request, env);
+    case "INTERNAL_CAPABILITY_STATUS":
+      return handleCapabilityStatusRequest(request, env);
     case "CONNECTOR":
       return routeConnectorRequest(request, env);
     case "INTELLIGENCE":

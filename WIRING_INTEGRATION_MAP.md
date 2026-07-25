@@ -1,7 +1,7 @@
 # IntegrateWise — Wiring & Integration Map
 
 > **Purpose.** The codebase is ~99% built but the parts are wired together
-> inconsistently, so many components exist as *islands*: real code that is
+> inconsistently, so many components exist as _islands_: real code that is
 > never reached at runtime. This document is derived **only from the code**
 > (`package.json`, `wrangler.toml`, `tsconfig.json`, and source imports — no
 > prose/docs were used) and lists, per wiring plane, exactly what is connected,
@@ -15,12 +15,12 @@
 
 ## 0. Topology at a glance
 
-| Layer | Count | Stack | How they wire together |
-|---|---|---|---|
-| Apps | 5 (`web`, `marketing`, `mobile`, `desktop`, `portfolio`) | Vite + React Router SPA (`web`) | HTTP → gateway |
-| Shared packages | ~35 (`packages/*`) | TS libraries | `package.json` deps + `@integratewise/*` imports |
-| Backend services | 36 (`services/*`) | Cloudflare Workers | **Cloudflare service bindings** (`[[services]]` in `wrangler.toml`) |
-| Deploy target | Cloudflare only | `wrangler` | Netlify + Vercel are **disabled** (`netlify.toml` → `ignore = "exit 0"`, `vercel.json` → `deploymentEnabled: false`) |
+| Layer            | Count                                                    | Stack                           | How they wire together                                                                                               |
+| ---------------- | -------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Apps             | 5 (`web`, `marketing`, `mobile`, `desktop`, `portfolio`) | Vite + React Router SPA (`web`) | HTTP → gateway                                                                                                       |
+| Shared packages  | ~35 (`packages/*`)                                       | TS libraries                    | `package.json` deps + `@integratewise/*` imports                                                                     |
+| Backend services | 36 (`services/*`)                                        | Cloudflare Workers              | **Cloudflare service bindings** (`[[services]]` in `wrangler.toml`)                                                  |
+| Deploy target    | Cloudflare only                                          | `wrangler`                      | Netlify + Vercel are **disabled** (`netlify.toml` → `ignore = "exit 0"`, `vercel.json` → `deploymentEnabled: false`) |
 
 **71 workspaces** are resolved by `pnpm-workspace.yaml`. The frontend build
 injects `VITE_API_BASE_URL` (the gateway URL) at build time; every backend
@@ -28,7 +28,7 @@ worker reaches its peers through named service bindings.
 
 There are **five wiring planes**, and there is at least one break in four of them:
 
-1. **Service mesh** (Worker → Worker via Cloudflare bindings) — **10 broken targets + 1 name collision** ← *primary release blocker*
+1. **Service mesh** (Worker → Worker via Cloudflare bindings) — **10 broken targets + 1 name collision** ← _primary release blocker_
 2. **Gateway routing** (frontend API contract → downstream bindings) — code is correct but rides on 3 broken bindings
 3. **Frontend → backend** (SPA → gateway) — no central client; 21 files each invent their own base URL
 4. **Shared package graph** (apps/services → `packages/*`) — 8 library packages are built but imported nowhere
@@ -39,7 +39,7 @@ There are **five wiring planes**, and there is at least one break in four of the
 ## 1. Wiring Plane 1 — Service mesh (Cloudflare service bindings) 🚨 **P0**
 
 Cloudflare service bindings connect Workers by **name**: a `[[services]]`
-block's `service = "<worker-name>"` must equal the *actual* top-level `name`
+block's `service = "<worker-name>"` must equal the _actual_ top-level `name`
 of the target Worker, or `wrangler deploy` fails / the binding resolves to
 nothing at runtime. There are **75 bindings** across the mesh; **10 distinct
 targets reference a Worker name that no Worker actually declares.**
@@ -49,30 +49,30 @@ targets reference a Worker name that no Worker actually declares.**
 Worker names are inconsistent. Some services use a bare name, others an
 `integratewise-` prefix:
 
-| Bare-named workers | `integratewise-`-prefixed workers |
-|---|---|
+| Bare-named workers                                                                                                                                 | `integratewise-`-prefixed workers                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `connector`, `continuity`, `gateway`, `intelligence`, `knowledge`, `l2`, `workflow`, `iw-agent-runtime`, `twin-orchestrator`, `hub-controller-api` | everything else (`integratewise-pipeline`, `integratewise-mcp-connector`, `integratewise-hermes`, …) |
 
-Callers guessed the *wrong* side of the split. The bindings assume a uniform
+Callers guessed the _wrong_ side of the split. The bindings assume a uniform
 `integratewise-*` scheme (or a uniform bare scheme) that the deploy targets do
 not follow.
 
 ### 1.2 Broken binding targets (verified — none of these names is declared by any Worker, in any environment)
 
-| Referenced target (`service = …`) | Actual deployed Worker | Callers (`worker(BINDING_VAR)`) |
-|---|---|---|
-| `integratewise-intelligence` | **`intelligence`** | `gateway(INTELLIGENCE)`, `integratewise-act(GOVERN)`, `integratewise-hermes(THINK)`, `integratewise-hermes(ACT)`, `knowledge(THINK)`, `integratewise-mcp-connector(INTELLIGENCE)`, `integratewise-pipeline(INTELLIGENCE)`, `integratewise-think(ACT)`, `integratewise-think(GOVERN)`, `integratewise-think(AGENTS)` |
-| `integratewise-knowledge` | **`knowledge`** | `gateway(KNOWLEDGE)`, `continuity(KNOWLEDGE)`, `integratewise-hermes(KNOWLEDGE)`, `intelligence(KNOWLEDGE)`, `iw-agent-runtime(KNOWLEDGE)`, `knowledge(IQ_HUB)`, `integratewise-mcp-connector(KNOWLEDGE)`, `integratewise-pipeline(KNOWLEDGE)`, `twin-orchestrator(KNOWLEDGE)` |
-| `integratewise-connector` | **`connector`** | `integratewise-act(CONNECTOR)`, `integratewise-connector-sync(CONNECTOR)`, `intelligence(CONNECTOR)`, `iw-agent-runtime(CONNECTOR)`, `integratewise-webhook-ingress(CONNECTOR)` |
-| `integratewise-continuity` | **`continuity`** | `integratewise-hermes(CONTINUITY)` |
-| `integratewise-l2` | **`l2`** | `gateway(L2)` |
-| `integratewise-workflow` | **`workflow`** | `intelligence(WORKFLOW)` |
-| `integratewise-bff` | **`workflow`** (workflow *is* the BFF) | `integratewise-hermes(WORKFLOW)`, `integratewise-normalizer(BFF)`, `integratewise-webhook-ingress(BFF)` |
-| `pipeline` | **`integratewise-pipeline`** | `workflow(SPINE)` |
-| `mcp-connector` | **`integratewise-mcp-connector`** | `connector(MCP)` |
-| `integratewise-integration-management-mcp-prod` | **`integratewise-integration-management-mcp`** (stale `-prod` suffix; no such env-named worker exists) | `integratewise-mcp-pool(INTEGRATION_MANAGEMENT)` × 3 blocks |
+| Referenced target (`service = …`)               | Actual deployed Worker                                                                                 | Callers (`worker(BINDING_VAR)`)                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `integratewise-intelligence`                    | **`intelligence`**                                                                                     | `gateway(INTELLIGENCE)`, `integratewise-act(GOVERN)`, `integratewise-hermes(THINK)`, `integratewise-hermes(ACT)`, `knowledge(THINK)`, `integratewise-mcp-connector(INTELLIGENCE)`, `integratewise-pipeline(INTELLIGENCE)`, `integratewise-think(ACT)`, `integratewise-think(GOVERN)`, `integratewise-think(AGENTS)` |
+| `integratewise-knowledge`                       | **`knowledge`**                                                                                        | `gateway(KNOWLEDGE)`, `continuity(KNOWLEDGE)`, `integratewise-hermes(KNOWLEDGE)`, `intelligence(KNOWLEDGE)`, `iw-agent-runtime(KNOWLEDGE)`, `knowledge(IQ_HUB)`, `integratewise-mcp-connector(KNOWLEDGE)`, `integratewise-pipeline(KNOWLEDGE)`, `twin-orchestrator(KNOWLEDGE)`                                      |
+| `integratewise-connector`                       | **`connector`**                                                                                        | `integratewise-act(CONNECTOR)`, `integratewise-connector-sync(CONNECTOR)`, `intelligence(CONNECTOR)`, `iw-agent-runtime(CONNECTOR)`, `integratewise-webhook-ingress(CONNECTOR)`                                                                                                                                     |
+| `integratewise-continuity`                      | **`continuity`**                                                                                       | `integratewise-hermes(CONTINUITY)`                                                                                                                                                                                                                                                                                  |
+| `integratewise-l2`                              | **`l2`**                                                                                               | `gateway(L2)`                                                                                                                                                                                                                                                                                                       |
+| `integratewise-workflow`                        | **`workflow`**                                                                                         | `intelligence(WORKFLOW)`                                                                                                                                                                                                                                                                                            |
+| `integratewise-bff`                             | **`workflow`** (workflow _is_ the BFF)                                                                 | `integratewise-hermes(WORKFLOW)`, `integratewise-normalizer(BFF)`, `integratewise-webhook-ingress(BFF)`                                                                                                                                                                                                             |
+| `pipeline`                                      | **`integratewise-pipeline`**                                                                           | `workflow(SPINE)`                                                                                                                                                                                                                                                                                                   |
+| `mcp-connector`                                 | **`integratewise-mcp-connector`**                                                                      | `connector(MCP)`                                                                                                                                                                                                                                                                                                    |
+| `integratewise-integration-management-mcp-prod` | **`integratewise-integration-management-mcp`** (stale `-prod` suffix; no such env-named worker exists) | `integratewise-mcp-pool(INTEGRATION_MANAGEMENT)` × 3 blocks                                                                                                                                                                                                                                                         |
 
-**Impact:** the *core cognitive + knowledge + connector chains are severed.*
+**Impact:** the _core cognitive + knowledge + connector chains are severed._
 `intelligence`, `knowledge`, `continuity`, `connector`, `l2`, and `workflow`
 are the busiest hubs in the mesh, and they are exactly the ones addressed by
 the wrong name. Anything that calls Think/Act/Govern, Knowledge search, or the
@@ -83,9 +83,9 @@ connector plane through a binding is calling a dead reference.
 Two different directories declare the **same** Worker name — they will
 overwrite each other on deploy:
 
-| Directory | `name` | `main` |
-|---|---|---|
-| `services/mcp-connector` | `integratewise-mcp-connector` | `src/index.ts` |
+| Directory                                   | `name`                        | `main`           |
+| ------------------------------------------- | ----------------------------- | ---------------- |
+| `services/mcp-connector`                    | `integratewise-mcp-connector` | `src/index.ts`   |
 | `packages/integratewise-mcp-tool-connector` | `integratewise-mcp-connector` | `dist/worker.js` |
 
 Whichever deploys last wins the name `integratewise-mcp-connector`; the other's
@@ -110,8 +110,8 @@ names**, and pick one canonical name for the mcp-connector collision:
 
 Then adopt a single naming convention repo-wide (recommend `integratewise-*`
 everywhere, executed as a coordinated rename + binding update) so this class of
-bug cannot recur. A lint/CI check that asserts *"every `service =` target
-exists as a declared `name`"* would have caught all 10.
+bug cannot recur. A lint/CI check that asserts _"every `service =` target
+exists as a declared `name`"_ would have caught all 10.
 
 ---
 
@@ -121,14 +121,14 @@ exists as a declared `name`"* would have caught all 10.
 a `ROUTES` table (`const ROUTES: [string, RouteTarget][]`) mapping URL prefixes
 to binding names, e.g.:
 
-| Prefix | Binding | Downstream worker |
-|---|---|---|
-| `/api/v1/connector`, `/connectors`, `/loader`, `/continuity-bridge` | `CONNECTOR` | `integratewise-mcp-connector` |
-| `/api/v1/pipeline`, `/entity360`, `/identity`, `/cognitive/spine` | `PIPELINE` | `integratewise-pipeline` ✅ |
+| Prefix                                                                                    | Binding        | Downstream worker                                       |
+| ----------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------- |
+| `/api/v1/connector`, `/connectors`, `/loader`, `/continuity-bridge`                       | `CONNECTOR`    | `integratewise-mcp-connector`                           |
+| `/api/v1/pipeline`, `/entity360`, `/identity`, `/cognitive/spine`                         | `PIPELINE`     | `integratewise-pipeline` ✅                             |
 | `/api/v1/intelligence`, `/agents`, `/cognitive/{think,act,govern,signals}`, `/brainstorm` | `INTELLIGENCE` | **`integratewise-intelligence` ❌ (broken — see §1.2)** |
-| `/api/v1/knowledge`, `/cognitive/memories` | `KNOWLEDGE` | **`integratewise-knowledge` ❌ (broken)** |
-| `/api/v1/workspace`, `/analytics`, `/cognitive/{evidence,hitl}` | `BFF` | `workflow` ✅ |
-| (L2 surface) | `L2` | **`integratewise-l2` ❌ (broken)** |
+| `/api/v1/knowledge`, `/cognitive/memories`                                                | `KNOWLEDGE`    | **`integratewise-knowledge` ❌ (broken)**               |
+| `/api/v1/workspace`, `/analytics`, `/cognitive/{evidence,hitl}`                           | `BFF`          | `workflow` ✅                                           |
+| (L2 surface)                                                                              | `L2`           | **`integratewise-l2` ❌ (broken)**                      |
 
 **The routing logic is correct; the bindings under it are not.** The gateway
 does the right thing for every request, then hands three of its most important
@@ -148,13 +148,13 @@ backend over HTTP using `VITE_API_BASE_URL`.
 `VITE_API_BASE_URL` is read in **21 separate files**, each re-declaring its own
 `API_BASE` with an **inconsistent fallback**:
 
-| Fallback used | Occurrences | Effect when `VITE_API_BASE_URL` is unset |
-|---|---|---|
-| `\|\| ""` (same-origin) | 6 | calls `/(path)` on the static-asset origin — no backend there |
-| `\|\| "http://localhost:8786"` | 5 | hardcoded to a local dev worker — dead in prod |
-| `\|\| "/api/v1"` | 1 | same-origin relative |
-| `\|\| "https://gateway.integratewise.ai"` | 2 | the only prod-correct fallback |
-| bare `import.meta.env.VITE_API_BASE_URL` (no fallback) | several | `undefined` → `undefined/path` |
+| Fallback used                                          | Occurrences | Effect when `VITE_API_BASE_URL` is unset                      |
+| ------------------------------------------------------ | ----------- | ------------------------------------------------------------- |
+| `\|\| ""` (same-origin)                                | 6           | calls `/(path)` on the static-asset origin — no backend there |
+| `\|\| "http://localhost:8786"`                         | 5           | hardcoded to a local dev worker — dead in prod                |
+| `\|\| "/api/v1"`                                       | 1           | same-origin relative                                          |
+| `\|\| "https://gateway.integratewise.ai"`              | 2           | the only prod-correct fallback                                |
+| bare `import.meta.env.VITE_API_BASE_URL` (no fallback) | several     | `undefined` → `undefined/path`                                |
 
 A canonical helper exists (`apps/web/src/lib/api.ts`,
 `const API_BASE = import.meta.env.VITE_API_BASE_URL; // Gateway worker URL`) but
@@ -166,7 +166,7 @@ is **not** the single source most components use. Examples of the drift:
 - `src/hooks/useSchemaDashboard.ts:83` → bare `${VITE_API_BASE_URL}/bff/v1/dashboard` (breaks if unset)
 
 There are **115 `fetch()` call sites** in the web app; because each resolves its
-base independently, a single missing/incorrect build var yields *partial*
+base independently, a single missing/incorrect build var yields _partial_
 breakage (some views hit prod, some hit localhost, some hit the asset origin) —
 the hardest failure mode to diagnose.
 
@@ -189,17 +189,17 @@ lib core (`connector-utils`, `connectors`, `connector-contracts`, `lib`) is
 wired. But several **whole library packages are imported by zero source files
 anywhere outside their own directory** — they are complete islands:
 
-| Package | Source importers (excl. self) | Note |
-|---|---|---|
-| `@integratewise/ui` | **0** | A full UI library. The web app instead ships **548 components** under `src/components/**` and consumes `@radix-ui/*` directly. |
-| `@integratewise/design-system` | **0** | Design tokens/system unused; web app uses `src/figma-theme-merged.css` + local tokens. |
-| `@integratewise/db` | **0** | DB package referenced by nothing. |
-| `@integratewise/analytics` | **0** | (web app uses `src/clients/analytics/*` instead) |
-| `@integratewise/hermes-spine-memory` | **0** | |
-| `@integratewise/knowledge-bank-ui` | **0** | |
-| `@integratewise/handoff-adapters` | **0** | |
-| `@integratewise/coda-pack` | **0** | |
-| `@integratewise/auth` | **1** | barely wired; web app uses `@descope/web-js-sdk` + local `src/components/core/auth/*` |
+| Package                              | Source importers (excl. self) | Note                                                                                                                           |
+| ------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `@integratewise/ui`                  | **0**                         | A full UI library. The web app instead ships **548 components** under `src/components/**` and consumes `@radix-ui/*` directly. |
+| `@integratewise/design-system`       | **0**                         | Design tokens/system unused; web app uses `src/figma-theme-merged.css` + local tokens.                                         |
+| `@integratewise/db`                  | **0**                         | DB package referenced by nothing.                                                                                              |
+| `@integratewise/analytics`           | **0**                         | (web app uses `src/clients/analytics/*` instead)                                                                               |
+| `@integratewise/hermes-spine-memory` | **0**                         |                                                                                                                                |
+| `@integratewise/knowledge-bank-ui`   | **0**                         |                                                                                                                                |
+| `@integratewise/handoff-adapters`    | **0**                         |                                                                                                                                |
+| `@integratewise/coda-pack`           | **0**                         |                                                                                                                                |
+| `@integratewise/auth`                | **1**                         | barely wired; web app uses `@descope/web-js-sdk` + local `src/components/core/auth/*`                                          |
 
 For each island, decide **connect or delete**: either route real usage through
 the package (e.g. make `apps/web` consume `@integratewise/ui` /
@@ -237,14 +237,14 @@ decoupled from the shared UI/auth/db packages today.
 
 ## 6. Prioritized path to live release
 
-| Priority | Action | Plane | Why |
-|---|---|---|---|
-| **P0** | Fix the **10 broken service-binding targets** (§1.2) and resolve the **`integratewise-mcp-connector` name collision** (§1.3). | 1 | Core cognitive/knowledge/connector chains are dead until this lands. Unblocks Plane 2 automatically. |
-| **P0** | Add a CI check: every `wrangler.toml` `service =` target must exist as a declared Worker `name`. | 1 | Prevents regression of the whole class of bug. |
-| **P1** | Consolidate frontend API access into `src/lib/api.ts`; require `VITE_API_BASE_URL`; remove `localhost`/`""` fallbacks (§3). | 3 | Eliminates partial-breakage-by-view in production. |
-| **P1** | Standardize Worker naming on one convention (recommend `integratewise-*`) via a coordinated rename + binding update. | 1 | Makes the mesh self-consistent and legible. |
-| **P2** | For each island package (§4), decide connect-or-delete. | 4 | Removes dead weight / recovers intended reuse (esp. `ui`, `design-system`). |
-| **P2** | De-duplicate the marketing surface; delete the 103 `_deprecated` files; verify root `wrangler.jsonc` assets dir and remove the stray root `next.config.mjs`. | 5 | Shrinks the reachable surface for a clean launch. |
+| Priority | Action                                                                                                                                                       | Plane | Why                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | ---------------------------------------------------------------------------------------------------- |
+| **P0**   | Fix the **10 broken service-binding targets** (§1.2) and resolve the **`integratewise-mcp-connector` name collision** (§1.3).                                | 1     | Core cognitive/knowledge/connector chains are dead until this lands. Unblocks Plane 2 automatically. |
+| **P0**   | Add a CI check: every `wrangler.toml` `service =` target must exist as a declared Worker `name`.                                                             | 1     | Prevents regression of the whole class of bug.                                                       |
+| **P1**   | Consolidate frontend API access into `src/lib/api.ts`; require `VITE_API_BASE_URL`; remove `localhost`/`""` fallbacks (§3).                                  | 3     | Eliminates partial-breakage-by-view in production.                                                   |
+| **P1**   | Standardize Worker naming on one convention (recommend `integratewise-*`) via a coordinated rename + binding update.                                         | 1     | Makes the mesh self-consistent and legible.                                                          |
+| **P2**   | For each island package (§4), decide connect-or-delete.                                                                                                      | 4     | Removes dead weight / recovers intended reuse (esp. `ui`, `design-system`).                          |
+| **P2**   | De-duplicate the marketing surface; delete the 103 `_deprecated` files; verify root `wrangler.jsonc` assets dir and remove the stray root `next.config.mjs`. | 5     | Shrinks the reachable surface for a clean launch.                                                    |
 
 ---
 
@@ -286,24 +286,24 @@ workflow              SPINE→pipeline✗  CONNECTOR→connector✅  KNOWLEDGE�
 
 ## Appendix B — Directory → canonical Worker name
 
-| Directory | Worker `name` | Directory | Worker `name` |
-|---|---|---|---|
-| services/connector | `connector` | services/intelligence | `intelligence` |
-| services/continuity | `continuity` | services/knowledge | `knowledge` |
-| services/gateway | `gateway` | services/l2 | `l2` |
-| services/workflow | `workflow` | services/pipeline | `integratewise-pipeline` |
-| services/iw-agent-runtime | `iw-agent-runtime` | services/twin-orchestrator | `twin-orchestrator` |
-| services/mcp-connector | `integratewise-mcp-connector` | packages/integratewise-mcp-tool-connector | `integratewise-mcp-connector` ⚠️ collision |
-| services/hermes | `integratewise-hermes` | services/normalizer | `integratewise-normalizer` |
-| services/spine | `integratewise-spine` | services/store | `integratewise-store` |
-| services/loader | `integratewise-loader` | services/act | `integratewise-act` |
-| services/think | `integratewise-think` | services/govern | `integratewise-govern` |
-| services/admin | `integratewise-admin` | services/billing | `integratewise-billing` |
-| services/tenants | `integratewise-tenants` | services/connector-sync | `integratewise-connector-sync` |
-| services/webhook-ingress | `integratewise-webhook-ingress` | services/mcp-pool | `integratewise-mcp-pool` |
-| services/task-management | `integratewise-task-management` | services/agent-registry | `integratewise-agent-registry` |
-| services/telemetry | `integratewise-telemetry` | services/signals | `integratewise-signals` |
-| services/schema-ai | `integratewise-schema-ai` | services/folder-watcher | `integratewise-folder-watcher` |
-| services/vercel-mcp | `integratewise-vercel-mcp` | services/integration-management-mcp | `integratewise-integration-management-mcp` |
-| services/provider-management-mcp | `integratewise-provider-management-mcp` | packages/api | `hub-controller-api` |
-| packages/webhooks | `integratewise-webhooks` | | |
+| Directory                        | Worker `name`                           | Directory                                 | Worker `name`                              |
+| -------------------------------- | --------------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| services/connector               | `connector`                             | services/intelligence                     | `intelligence`                             |
+| services/continuity              | `continuity`                            | services/knowledge                        | `knowledge`                                |
+| services/gateway                 | `gateway`                               | services/l2                               | `l2`                                       |
+| services/workflow                | `workflow`                              | services/pipeline                         | `integratewise-pipeline`                   |
+| services/iw-agent-runtime        | `iw-agent-runtime`                      | services/twin-orchestrator                | `twin-orchestrator`                        |
+| services/mcp-connector           | `integratewise-mcp-connector`           | packages/integratewise-mcp-tool-connector | `integratewise-mcp-connector` ⚠️ collision |
+| services/hermes                  | `integratewise-hermes`                  | services/normalizer                       | `integratewise-normalizer`                 |
+| services/spine                   | `integratewise-spine`                   | services/store                            | `integratewise-store`                      |
+| services/loader                  | `integratewise-loader`                  | services/act                              | `integratewise-act`                        |
+| services/think                   | `integratewise-think`                   | services/govern                           | `integratewise-govern`                     |
+| services/admin                   | `integratewise-admin`                   | services/billing                          | `integratewise-billing`                    |
+| services/tenants                 | `integratewise-tenants`                 | services/connector-sync                   | `integratewise-connector-sync`             |
+| services/webhook-ingress         | `integratewise-webhook-ingress`         | services/mcp-pool                         | `integratewise-mcp-pool`                   |
+| services/task-management         | `integratewise-task-management`         | services/agent-registry                   | `integratewise-agent-registry`             |
+| services/telemetry               | `integratewise-telemetry`               | services/signals                          | `integratewise-signals`                    |
+| services/schema-ai               | `integratewise-schema-ai`               | services/folder-watcher                   | `integratewise-folder-watcher`             |
+| services/vercel-mcp              | `integratewise-vercel-mcp`              | services/integration-management-mcp       | `integratewise-integration-management-mcp` |
+| services/provider-management-mcp | `integratewise-provider-management-mcp` | packages/api                              | `hub-controller-api`                       |
+| packages/webhooks                | `integratewise-webhooks`                |                                           |                                            |

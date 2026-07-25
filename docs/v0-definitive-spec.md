@@ -21,6 +21,7 @@ This document is the definitive v0 spec for the frontend, Twin, agents, memory, 
 > **Twin is the user-facing cognitive orchestrator. Agents are delegated specialists. Capabilities are governed actions. The continuity runtime provides durable execution beneath Twin. Triage controls generated writes. The Spine owns canonical truth.**
 
 Ownership chain:
+
 ```text
 User → Twin → Context Builder → Knowledge + Memory + Search → Agent/Capability Resolver → Governance → Execution → Continuity Runtime → Triage → Approved Spine Mutation → Projection Refresh → Twin Reports Outcome
 ```
@@ -52,6 +53,7 @@ Agent / Capability / Governance / Execution
 ```
 
 Rules:
+
 - The Workbench owns user context, role, department, industry, workspace, organization, and active session state.
 - The Workbench never exposes raw database tables.
 - The Workbench consumes projections from the Spine and backend services only.
@@ -62,29 +64,29 @@ Rules:
 
 These are the mandatory core entities for v0:
 
-| Entity | Owner | Description |
-| --- | --- | --- |
-| User | Tenancy | Authenticated person; owns preferences, roles, and personal context |
-| Organization | Platform | Top-level tenant boundary; owns billing, policy, and governance scope |
-| Workspace | Platform | Operational environment for a user or team; owns domain, department, and active connections |
-| Role | Platform | Permission and capability scope; drives projection behavior |
-| Department | Platform | Organizational unit; drives routing and data visibility |
-| Industry | Platform | Market segment; influences schema, capability policy, and projections |
-| Entity | Spine | Canonical operational object: account, contact, deal, ticket, project, knowledge item, decision, policy, capability, signal, memory, conversation |
-| Relationship | Spine | Canonical relationship between entities with confidence and validity period |
-| Activity | Spine | Operational primitive: task, message, meeting, call, notification, approval |
-| Task | Product | Executable unit of work assigned to user, agent, or workflow |
-| Note | Spine | User-authored memory or observation |
-| Knowledge Document | Knowledge | Explicit reusable document with chunking and embeddings |
-| Artifact | Store | Document, image, generated asset, or evidence file stored via Blob/R2 |
-| Signal | Signals | Operational condition requiring attention: risk, renewal, anomaly, approval needed, insight |
-| Evidence | Spine | Immutable attachment or reference tied to an entity or event |
-| Event | Spine | Append-only record of every meaningful mutation with provenance |
-| Governance Request | Platform | Approval, rejection, or policy decision tied to a capability or mutation |
-| Continuity Session | Continuity | Durable execution context for Twin, agent, workflow, or approval wait |
-| Agent Run | Agent Runtime | Delegated execution with bounded context, capability assignment, and outcome |
-| Capability Invocation | Capability | Governed business action with policy evaluation, execution target, and evidence |
-| Embedding/Vector Record | Knowledge | Server-side embedding for semantic retrieval of entities, memories, documents, and chunks |
+| Entity                  | Owner         | Description                                                                                                                                       |
+| ----------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User                    | Tenancy       | Authenticated person; owns preferences, roles, and personal context                                                                               |
+| Organization            | Platform      | Top-level tenant boundary; owns billing, policy, and governance scope                                                                             |
+| Workspace               | Platform      | Operational environment for a user or team; owns domain, department, and active connections                                                       |
+| Role                    | Platform      | Permission and capability scope; drives projection behavior                                                                                       |
+| Department              | Platform      | Organizational unit; drives routing and data visibility                                                                                           |
+| Industry                | Platform      | Market segment; influences schema, capability policy, and projections                                                                             |
+| Entity                  | Spine         | Canonical operational object: account, contact, deal, ticket, project, knowledge item, decision, policy, capability, signal, memory, conversation |
+| Relationship            | Spine         | Canonical relationship between entities with confidence and validity period                                                                       |
+| Activity                | Spine         | Operational primitive: task, message, meeting, call, notification, approval                                                                       |
+| Task                    | Product       | Executable unit of work assigned to user, agent, or workflow                                                                                      |
+| Note                    | Spine         | User-authored memory or observation                                                                                                               |
+| Knowledge Document      | Knowledge     | Explicit reusable document with chunking and embeddings                                                                                           |
+| Artifact                | Store         | Document, image, generated asset, or evidence file stored via Blob/R2                                                                             |
+| Signal                  | Signals       | Operational condition requiring attention: risk, renewal, anomaly, approval needed, insight                                                       |
+| Evidence                | Spine         | Immutable attachment or reference tied to an entity or event                                                                                      |
+| Event                   | Spine         | Append-only record of every meaningful mutation with provenance                                                                                   |
+| Governance Request      | Platform      | Approval, rejection, or policy decision tied to a capability or mutation                                                                          |
+| Continuity Session      | Continuity    | Durable execution context for Twin, agent, workflow, or approval wait                                                                             |
+| Agent Run               | Agent Runtime | Delegated execution with bounded context, capability assignment, and outcome                                                                      |
+| Capability Invocation   | Capability    | Governed business action with policy evaluation, execution target, and evidence                                                                   |
+| Embedding/Vector Record | Knowledge     | Server-side embedding for semantic retrieval of entities, memories, documents, and chunks                                                         |
 
 ### 3.3 Workbench Projection Contract
 
@@ -101,7 +103,7 @@ interface WorkbenchProjection {
   activeDomain: string;
   activeSection: string;
   hydration: {
-    stage: 'instant' | 'operational' | 'deep' | 'complete';
+    stage: "instant" | "operational" | "deep" | "complete";
     progress: number;
   };
   overview: {
@@ -152,6 +154,7 @@ Every workbench surface must support:
 The UI must never collapse these into a generic spinner or generic error.
 
 Example:
+
 ```text
 Hydrating
 The initial Salesforce account structure is ready.
@@ -174,6 +177,7 @@ Domain / Entity / Task / Signal / Knowledge / Memory / Approval / Continuity sur
 ```
 
 Routing rules:
+
 - Work view is strictly one chosen domain; no universal default for work.
 - Personal domain has default behavior.
 - Cross-functional views are explicit and governed by role and department.
@@ -233,31 +237,31 @@ Workbench updates
 
 ### 3.8 Workbench ↔ Twin Mapping
 
-| Workbench Section | Twin Function | Twin Reads | Twin Writes |
-| --- | --- | --- | --- |
-| Home | Orient, recommend | Projection overview, signals, tasks, approvals | None |
-| Accounts/Entities | Explain, analyze | Entity 360, relationships, evidence, tasks, signals | Candidate memory, candidate proposal |
-| Tasks | Plan, delegate, continue | Task list, continuity state, agent runs | Delegated work, continuity action |
-| Signals | Explain, recommend | Active signals, entity context, knowledge | None |
-| Knowledge | Explain, recommend | Documents, chunks, embeddings, entity links | None |
-| Memory | Remember, review | Personal, work, organization, candidate memory | Memory candidate |
-| Agents | Delegate, review | Agent registry, run state, context, evidence | Agent task |
-| Capabilities | Act, plan | Capability registry, policy, approval state | Proposed action |
-| Continuity | Continue, review | Workflow state, retry state, checkpoint | Continuity action |
-| Approvals | Review, act | Governance requests, evidence, capability | Approval decision |
+| Workbench Section | Twin Function            | Twin Reads                                          | Twin Writes                          |
+| ----------------- | ------------------------ | --------------------------------------------------- | ------------------------------------ |
+| Home              | Orient, recommend        | Projection overview, signals, tasks, approvals      | None                                 |
+| Accounts/Entities | Explain, analyze         | Entity 360, relationships, evidence, tasks, signals | Candidate memory, candidate proposal |
+| Tasks             | Plan, delegate, continue | Task list, continuity state, agent runs             | Delegated work, continuity action    |
+| Signals           | Explain, recommend       | Active signals, entity context, knowledge           | None                                 |
+| Knowledge         | Explain, recommend       | Documents, chunks, embeddings, entity links         | None                                 |
+| Memory            | Remember, review         | Personal, work, organization, candidate memory      | Memory candidate                     |
+| Agents            | Delegate, review         | Agent registry, run state, context, evidence        | Agent task                           |
+| Capabilities      | Act, plan                | Capability registry, policy, approval state         | Proposed action                      |
+| Continuity        | Continue, review         | Workflow state, retry state, checkpoint             | Continuity action                    |
+| Approvals         | Review, act              | Governance requests, evidence, capability           | Approval decision                    |
 
 ### 3.9 Workbench ↔ Agent/Memory/Continuity Mapping
 
-| Workbench Event | Agent Action | Memory Action | Continuity Action |
-| --- | --- | --- | --- |
-| Open entity detail | Optional agent read | Read permitted memory | None |
-| Twin recommends action | None | None | None |
-| User approves proposal | None | None | Schedule execution |
-| Twin delegates work | Execute task | Read working memory | Checkpoint/resume |
-| Agent returns result | Return result | Write episodic memory | Update execution state |
-| Triage review | None | Promote candidate | None |
-| Continuity retry | None | None | Retry/backoff |
-| Cancel execution | Pause/stop | Archive working memory | Cancel workflow |
+| Workbench Event        | Agent Action        | Memory Action          | Continuity Action      |
+| ---------------------- | ------------------- | ---------------------- | ---------------------- |
+| Open entity detail     | Optional agent read | Read permitted memory  | None                   |
+| Twin recommends action | None                | None                   | None                   |
+| User approves proposal | None                | None                   | Schedule execution     |
+| Twin delegates work    | Execute task        | Read working memory    | Checkpoint/resume      |
+| Agent returns result   | Return result       | Write episodic memory  | Update execution state |
+| Triage review          | None                | Promote candidate      | None                   |
+| Continuity retry       | None                | None                   | Retry/backoff          |
+| Cancel execution       | Pause/stop          | Archive working memory | Cancel workflow        |
 
 ---
 
@@ -281,6 +285,7 @@ IW Shared Environment
 ```
 
 This registry is defined once and consumed by:
+
 - IW Spine Network
 - Connector Marketplace
 - Work-Bench
@@ -304,10 +309,12 @@ NEXT_PUBLIC_IW_ENVIRONMENT=development
 ```
 
 Fallback behavior:
+
 - If `NEXT_PUBLIC_IW_API_URL` is missing, the client defaults to `https://gateway.integratewise.ai`.
 - Seed fallback is disabled unless `NEXT_PUBLIC_IW_SPINE_SEED_FALLBACK=1`.
 
 They must not receive:
+
 - `DATABASE_URL`
 - `SUPABASE_URL`
 - `BLOB_READ_WRITE_TOKEN`
@@ -341,11 +348,13 @@ Service-specific permitted secrets
 ```
 
 Profiles:
+
 - `development`
 - `test`
 - `production`
 
 Each profile contains:
+
 - Shared infrastructure endpoints
 - Shared secret references
 - Service-specific permissions
@@ -367,6 +376,7 @@ production
 ```
 
 The central registry owns:
+
 - Credential creation and rotation
 - Environment profile promotion
 - Service permission grants
@@ -407,21 +417,21 @@ All adapters are initialized from centrally managed configuration. Application c
 
 ### 3.1 Cloudflare Data and Edge Infrastructure
 
-| Tool | v0 Role | Constraints | Access Pattern |
-| --- | --- | --- | --- |
-| **D1** | Operational cache: active context, idempotency, projection snapshots, runtime state, edge operational indexes | Not canonical business truth; rebuildable from Postgres/Neon | Server-side via Gateway/Workers; browser never writes D1 directly |
-| **KV** | Short-lived hot projections, sessions, connector status, invalidation state | Not canonical; transient and cacheable | Server-side; browser sees only projection freshness |
-| **R2** | Large artifacts, generated assets, vector/index files, documents, immutable evidence | S3-compatible API until Cloudflare Worker bindings are available | Server-mediated access only; signed retrieval; never expose raw R2 URLs with credentials |
-| **Vectorize / EmbedGoal** | Embedding storage and retrieval for entities, memories, knowledge chunks | Does not own canonical truth | Server-side embedding pipeline; browser sees only search results |
+| Tool                      | v0 Role                                                                                                       | Constraints                                                      | Access Pattern                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **D1**                    | Operational cache: active context, idempotency, projection snapshots, runtime state, edge operational indexes | Not canonical business truth; rebuildable from Postgres/Neon     | Server-side via Gateway/Workers; browser never writes D1 directly                        |
+| **KV**                    | Short-lived hot projections, sessions, connector status, invalidation state                                   | Not canonical; transient and cacheable                           | Server-side; browser sees only projection freshness                                      |
+| **R2**                    | Large artifacts, generated assets, vector/index files, documents, immutable evidence                          | S3-compatible API until Cloudflare Worker bindings are available | Server-mediated access only; signed retrieval; never expose raw R2 URLs with credentials |
+| **Vectorize / EmbedGoal** | Embedding storage and retrieval for entities, memories, knowledge chunks                                      | Does not own canonical truth                                     | Server-side embedding pipeline; browser sees only search results                         |
 
 ### 3.2 External Infrastructure
 
-| Tool | v0 Role | Constraints |
-| --- | --- | --- |
-| **Neon / Postgres** | Canonical durable Spine, relationships, evidence, events, activities, governance artifacts | Sole authoritative source for operational truth |
-| **Vercel Blob** | User documents and images via private access and signed/server-mediated retrieval | Client never holds write tokens |
-| **Upstash Redis** | Cache, transient Twin context, rate limiting, sessions, live workbench state | Not primary database |
-| **Vercel AI Gateway** | Server-side AI model routing, current model catalog, tool execution, structured responses | All AI calls server-side; keys never exposed to browser |
+| Tool                  | v0 Role                                                                                    | Constraints                                             |
+| --------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **Neon / Postgres**   | Canonical durable Spine, relationships, evidence, events, activities, governance artifacts | Sole authoritative source for operational truth         |
+| **Vercel Blob**       | User documents and images via private access and signed/server-mediated retrieval          | Client never holds write tokens                         |
+| **Upstash Redis**     | Cache, transient Twin context, rate limiting, sessions, live workbench state               | Not primary database                                    |
+| **Vercel AI Gateway** | Server-side AI model routing, current model catalog, tool execution, structured responses  | All AI calls server-side; keys never exposed to browser |
 
 ### 3.3 Infrastructure Law
 
@@ -438,18 +448,18 @@ All adapters are initialized from centrally managed configuration. Application c
 
 Add these through v0’s environment-variable manager. Do not place credentials in source or chat.
 
-| Variable | Purpose | Owner |
-| --- | --- | --- |
-| `DATABASE_URL` | Neon/Postgres connection | Backend/DevOps |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob access | Backend/DevOps |
-| `UPSTASH_REDIS_REST_URL` | Redis REST endpoint | Backend/DevOps |
-| `UPSTASH_REDIS_REST_TOKEN` | Redis REST token | Backend/DevOps |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account for R2 | Backend/DevOps |
-| `R2_ACCESS_KEY_ID` | R2 access key | Backend/DevOps |
-| `R2_SECRET_ACCESS_KEY` | R2 secret key | Backend/DevOps |
-| `R2_BUCKET_NAME` | R2 bucket name | Backend/DevOps |
-| `R2_ENDPOINT` | R2 S3-compatible endpoint | Backend/DevOps |
-| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key | Backend/DevOps |
+| Variable                   | Purpose                   | Owner          |
+| -------------------------- | ------------------------- | -------------- |
+| `DATABASE_URL`             | Neon/Postgres connection  | Backend/DevOps |
+| `BLOB_READ_WRITE_TOKEN`    | Vercel Blob access        | Backend/DevOps |
+| `UPSTASH_REDIS_REST_URL`   | Redis REST endpoint       | Backend/DevOps |
+| `UPSTASH_REDIS_REST_TOKEN` | Redis REST token          | Backend/DevOps |
+| `CLOUDFLARE_ACCOUNT_ID`    | Cloudflare account for R2 | Backend/DevOps |
+| `R2_ACCESS_KEY_ID`         | R2 access key             | Backend/DevOps |
+| `R2_SECRET_ACCESS_KEY`     | R2 secret key             | Backend/DevOps |
+| `R2_BUCKET_NAME`           | R2 bucket name            | Backend/DevOps |
+| `R2_ENDPOINT`              | R2 S3-compatible endpoint | Backend/DevOps |
+| `AI_GATEWAY_API_KEY`       | Vercel AI Gateway key     | Backend/DevOps |
 
 ### 4.2 Validation and Status Endpoint
 
@@ -460,6 +470,7 @@ GET /api/v1/capabilities/status
 ```
 
 Returns:
+
 ```json
 {
   "neon": { "configured": true, "healthy": true },
@@ -487,12 +498,14 @@ Each provider sits behind an internal interface so existing resources can be rep
 ### 5.1 Neon Adapter
 
 Responsibilities:
+
 - Durable Spine entities, relationships, evidence, events, activities
 - Department/role projections
 - Notes, knowledge records, workbench items
 - Audit/activity events
 
 Interface:
+
 ```ts
 interface NeonAdapter {
   query<T>(sql: string, params?: unknown[]): Promise<T[]>;
@@ -503,11 +516,13 @@ interface NeonAdapter {
 ### 5.2 Blob Adapter
 
 Responsibilities:
+
 - User documents and images
 - Private access
 - Signed/server-mediated retrieval
 
 Interface:
+
 ```ts
 interface BlobAdapter {
   upload(key: string, body: Buffer, contentType: string): Promise<string>;
@@ -518,6 +533,7 @@ interface BlobAdapter {
 ### 5.3 Redis Adapter
 
 Responsibilities:
+
 - Cache
 - Transient Twin context
 - Rate limiting
@@ -525,6 +541,7 @@ Responsibilities:
 - Live workbench state
 
 Interface:
+
 ```ts
 interface RedisAdapter {
   get(key: string): Promise<string | null>;
@@ -536,12 +553,14 @@ interface RedisAdapter {
 ### 5.4 R2 Adapter
 
 Responsibilities:
+
 - Large artifacts
 - Generated assets
 - Vector/index files
 - Content objects
 
 Interface:
+
 ```ts
 interface R2Adapter {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
@@ -553,12 +572,14 @@ interface R2Adapter {
 ### 5.5 AI Gateway Adapter
 
 Responsibilities:
+
 - Server-side model routing
 - Current model catalog
 - Tool execution
 - Structured responses
 
 Interface:
+
 ```ts
 interface AIGatewayAdapter {
   complete(prompt: string, options?: { model?: string; tools?: string[] }): Promise<string>;
@@ -613,59 +634,60 @@ Supabase migration `supabase/migrations/20260723000001_spine_core.sql` is legacy
 
 ### 6.3 Schema Inventory by Sidebar Section
 
-| Sidebar Section | Primary Tables | Secondary Tables | Schema Owner |
-| --- | --- | --- | --- |
-| Home | `spine.entities`, `spine.events`, `spine.signals` | `platform.tenant_config` | spine / product |
-| My Work | `spine.entities`, `product.work_items`, `spine.relationships` | `spine.events` | product |
-| Inbox | `spine.entities`, `spine.signals`, `continuity.sessions` | `platform.outbox_events` | spine / continuity |
-| Tasks | `product.tasks`, `product.work_items`, `spine.entities` | `spine.events`, `continuity.sessions` | product |
-| My Queue | `product.work_items`, `platform.outbox_events` | `continuity.sessions` | product / platform |
-| Approvals | `platform.governance_requests`, `spine.events` | `platform.outbox_events` | platform |
-| Notifications | `spine.events`, `continuity.sessions` | `platform.connector_connections` | spine / continuity |
-| Recent Work | `spine.events`, `spine.entities` | `product.work_items` | spine |
-| Favorites | `spine.entities`, `spine.relationships` | `product.work_items` | spine |
-| Communications | `spine.evidence`, `spine.entities`, `knowledge.documents` | `spine.events` | spine / knowledge |
-| Activity Feed | `spine.events`, `spine.activities` | `spine.signals` | spine |
-| Email | `spine.evidence` | `spine.relationships` | spine |
-| Calendar | `spine.entities`, `spine.events` | `spine.signals` | spine |
-| Meetings | `spine.entities`, `spine.events`, `continuity.sessions` | `spine.evidence` | spine / continuity |
-| Chat | `spine.evidence`, `continuity.sessions` | `spine.entities` | spine / continuity |
-| Calls | `spine.evidence`, `spine.events` | `spine.relationships` | spine |
-| Documents Shared | `spine.evidence`, `knowledge.documents` | `r2` artifacts | spine / knowledge |
-| Personal | `spine.entities`, `spine.memories` | `continuity.sessions` | spine / continuity |
-| Notes | `spine.memories`, `spine.evidence` | `r2` artifacts | spine |
-| Knowledge Base | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings` | `spine.entities` | knowledge |
-| Brainstorming Sessions | `continuity.sessions`, `spine.memories`, `spine.events` | `knowledge.documents` | continuity / knowledge |
-| Activity | `spine.events`, `spine.activities` | `spine.signals` | spine |
-| Finance Manager | `spine.entities`, `spine.signals`, `spine.events` | `platform.capabilities` | spine |
-| Work - Route Based on Role * Department * Industry | `product.workbench_views`, `product.view_registry`, `spine.entities`, `spine.relationships` | `platform.tenant_config` | product |
-| Platform | `platform.capabilities`, `platform.connector_connections`, `platform.tenant_config` | `platform.outbox_events` | platform |
-| Integration Manager | `platform.connections`, `platform.integrations` | `spine.signals` | platform |
-| Connector Marketplace | `spine_connector_registry`, `spine_marketplace_apps`, `spine_app_installs` | `platform.connector_connections` | platform / spine |
-| Activation Hub | `platform.tenant_config`, `platform.connections`, `spine.entities` | `spine.events` | platform |
-| Capability Manager | `platform.capabilities`, `platform.governance_requests` | `platform.outbox_events` | platform |
-| MCP Pool | `platform.mcp_sessions`, `platform.mcp_tools`, `platform.mcp_invocations` | `platform.capabilities` | platform |
-| AI Models | `platform.ai_models`, `platform.ai_usage` | `platform.tenant_config` | platform |
-| Knowledge | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings` | `spine.entities` | knowledge |
-| Memory & Continuity | `spine.memories`, `continuity.sessions`, `spine.events` | `platform.governance_requests` | spine / continuity |
-| Automation | `platform.capabilities`, `platform.workflows`, `continuity.sessions` | `platform.outbox_events` | platform |
-| Pipelines | `platform.pipelines`, `platform.pipeline_runs`, `spine.entities` | `spine.events` | platform |
-| Governance | `platform.governance_requests`, `spine.events`, `platform.outbox_events` | `platform.capabilities` | platform |
-| Observability | `spine.events`, `platform.outbox_events`, `spine.signals` | `spine.activities` | spine / platform |
-| Administration | `platform.tenants`, `platform.tenant_config`, `platform.users`, `platform.roles`, `platform.permissions` | `spine.events` | platform |
-| Organizations | `platform.organizations`, `platform.tenant_config` | `spine.entities` | platform |
-| Users | `platform.users`, `platform.workspace_members` | `spine.entities` | platform |
-| Roles | `platform.roles`, `platform.role_scopes` | `platform.tenant_config` | platform |
-| Permissions | `platform.permissions`, `platform.role_scopes` | `platform.capabilities` | platform |
-| Audit | `spine.events`, `platform.audit_log` | `spine.evidence` | spine / platform |
-| Billing | `platform.billing_accounts`, `platform.billing_events` | `platform.tenant_config` | platform |
-| Deployments | `platform.deployments`, `platform.environment_config` | `platform.outbox_events` | platform |
-| API Keys | `platform.api_keys`, `platform.tenants` | `platform.outbox_events` | platform |
-| Security | `platform.security_policies`, `platform.audit_log` | `spine.events` | platform |
+| Sidebar Section                                    | Primary Tables                                                                                           | Secondary Tables                      | Schema Owner           |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------- |
+| Home                                               | `spine.entities`, `spine.events`, `spine.signals`                                                        | `platform.tenant_config`              | spine / product        |
+| My Work                                            | `spine.entities`, `product.work_items`, `spine.relationships`                                            | `spine.events`                        | product                |
+| Inbox                                              | `spine.entities`, `spine.signals`, `continuity.sessions`                                                 | `platform.outbox_events`              | spine / continuity     |
+| Tasks                                              | `product.tasks`, `product.work_items`, `spine.entities`                                                  | `spine.events`, `continuity.sessions` | product                |
+| My Queue                                           | `product.work_items`, `platform.outbox_events`                                                           | `continuity.sessions`                 | product / platform     |
+| Approvals                                          | `platform.governance_requests`, `spine.events`                                                           | `platform.outbox_events`              | platform               |
+| Notifications                                      | `spine.events`, `continuity.sessions`                                                                    | `platform.connector_connections`      | spine / continuity     |
+| Recent Work                                        | `spine.events`, `spine.entities`                                                                         | `product.work_items`                  | spine                  |
+| Favorites                                          | `spine.entities`, `spine.relationships`                                                                  | `product.work_items`                  | spine                  |
+| Communications                                     | `spine.evidence`, `spine.entities`, `knowledge.documents`                                                | `spine.events`                        | spine / knowledge      |
+| Activity Feed                                      | `spine.events`, `spine.activities`                                                                       | `spine.signals`                       | spine                  |
+| Email                                              | `spine.evidence`                                                                                         | `spine.relationships`                 | spine                  |
+| Calendar                                           | `spine.entities`, `spine.events`                                                                         | `spine.signals`                       | spine                  |
+| Meetings                                           | `spine.entities`, `spine.events`, `continuity.sessions`                                                  | `spine.evidence`                      | spine / continuity     |
+| Chat                                               | `spine.evidence`, `continuity.sessions`                                                                  | `spine.entities`                      | spine / continuity     |
+| Calls                                              | `spine.evidence`, `spine.events`                                                                         | `spine.relationships`                 | spine                  |
+| Documents Shared                                   | `spine.evidence`, `knowledge.documents`                                                                  | `r2` artifacts                        | spine / knowledge      |
+| Personal                                           | `spine.entities`, `spine.memories`                                                                       | `continuity.sessions`                 | spine / continuity     |
+| Notes                                              | `spine.memories`, `spine.evidence`                                                                       | `r2` artifacts                        | spine                  |
+| Knowledge Base                                     | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`                                        | `spine.entities`                      | knowledge              |
+| Brainstorming Sessions                             | `continuity.sessions`, `spine.memories`, `spine.events`                                                  | `knowledge.documents`                 | continuity / knowledge |
+| Activity                                           | `spine.events`, `spine.activities`                                                                       | `spine.signals`                       | spine                  |
+| Finance Manager                                    | `spine.entities`, `spine.signals`, `spine.events`                                                        | `platform.capabilities`               | spine                  |
+| Work - Route Based on Role _ Department _ Industry | `product.workbench_views`, `product.view_registry`, `spine.entities`, `spine.relationships`              | `platform.tenant_config`              | product                |
+| Platform                                           | `platform.capabilities`, `platform.connector_connections`, `platform.tenant_config`                      | `platform.outbox_events`              | platform               |
+| Integration Manager                                | `platform.connections`, `platform.integrations`                                                          | `spine.signals`                       | platform               |
+| Connector Marketplace                              | `spine_connector_registry`, `spine_marketplace_apps`, `spine_app_installs`                               | `platform.connector_connections`      | platform / spine       |
+| Activation Hub                                     | `platform.tenant_config`, `platform.connections`, `spine.entities`                                       | `spine.events`                        | platform               |
+| Capability Manager                                 | `platform.capabilities`, `platform.governance_requests`                                                  | `platform.outbox_events`              | platform               |
+| MCP Pool                                           | `platform.mcp_sessions`, `platform.mcp_tools`, `platform.mcp_invocations`                                | `platform.capabilities`               | platform               |
+| AI Models                                          | `platform.ai_models`, `platform.ai_usage`                                                                | `platform.tenant_config`              | platform               |
+| Knowledge                                          | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`                                        | `spine.entities`                      | knowledge              |
+| Memory & Continuity                                | `spine.memories`, `continuity.sessions`, `spine.events`                                                  | `platform.governance_requests`        | spine / continuity     |
+| Automation                                         | `platform.capabilities`, `platform.workflows`, `continuity.sessions`                                     | `platform.outbox_events`              | platform               |
+| Pipelines                                          | `platform.pipelines`, `platform.pipeline_runs`, `spine.entities`                                         | `spine.events`                        | platform               |
+| Governance                                         | `platform.governance_requests`, `spine.events`, `platform.outbox_events`                                 | `platform.capabilities`               | platform               |
+| Observability                                      | `spine.events`, `platform.outbox_events`, `spine.signals`                                                | `spine.activities`                    | spine / platform       |
+| Administration                                     | `platform.tenants`, `platform.tenant_config`, `platform.users`, `platform.roles`, `platform.permissions` | `spine.events`                        | platform               |
+| Organizations                                      | `platform.organizations`, `platform.tenant_config`                                                       | `spine.entities`                      | platform               |
+| Users                                              | `platform.users`, `platform.workspace_members`                                                           | `spine.entities`                      | platform               |
+| Roles                                              | `platform.roles`, `platform.role_scopes`                                                                 | `platform.tenant_config`              | platform               |
+| Permissions                                        | `platform.permissions`, `platform.role_scopes`                                                           | `platform.capabilities`               | platform               |
+| Audit                                              | `spine.events`, `platform.audit_log`                                                                     | `spine.evidence`                      | spine / platform       |
+| Billing                                            | `platform.billing_accounts`, `platform.billing_events`                                                   | `platform.tenant_config`              | platform               |
+| Deployments                                        | `platform.deployments`, `platform.environment_config`                                                    | `platform.outbox_events`              | platform               |
+| API Keys                                           | `platform.api_keys`, `platform.tenants`                                                                  | `platform.outbox_events`              | platform               |
+| Security                                           | `platform.security_policies`, `platform.audit_log`                                                       | `spine.events`                        | platform               |
 
 ### 6.4 Core Table Definitions
 
 #### platform.tenants
+
 ```sql
 id TEXT PRIMARY KEY,
 canonical_id TEXT NOT NULL UNIQUE,
@@ -678,6 +700,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### platform.tenant_config
+
 ```sql
 tenant_id TEXT PRIMARY KEY REFERENCES platform.tenants(id),
 role TEXT NOT NULL,
@@ -693,6 +716,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### spine.entities
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -717,6 +741,7 @@ UNIQUE (tenant_id, canonical_id, version)
 ```
 
 #### spine.relationships
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -734,6 +759,7 @@ created_by TEXT
 ```
 
 #### spine.evidence
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -753,6 +779,7 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### spine.events
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -769,6 +796,7 @@ occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### platform.governance_requests
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -787,6 +815,7 @@ decided_at TIMESTAMPTZ
 ```
 
 #### platform.outbox_events
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -807,6 +836,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### knowledge.documents
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -819,6 +849,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### knowledge.chunks
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 document_id UUID NOT NULL REFERENCES knowledge.documents(id),
@@ -830,6 +861,7 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### spine.memories
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -850,6 +882,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### continuity.sessions
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -863,6 +896,7 @@ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 ```
 
 #### product.workbench_views
+
 ```sql
 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
@@ -885,6 +919,7 @@ UNIQUE (tenant_id, role, department, industry, view_key)
 The workspace data layer is tenant-aware and server-side.
 
 Responsibilities:
+
 - Define and evolve schemas for users, roles, departments, workbench views, entities, links, notes, knowledge documents, files, actions, Twin suggestions, and audit records
 - Provide route handlers and server actions for real CRUD and workflow operations
 - Enforce tenant, role, department, and cross-functional access boundaries on every server operation
@@ -893,6 +928,7 @@ Responsibilities:
 ### 7.2 Action Layer
 
 Server actions and route handlers must:
+
 - Require authenticated tenant context
 - Validate tenant and role membership before every operation
 - Emit `spine.events` for every meaningful mutation
@@ -901,24 +937,24 @@ Server actions and route handlers must:
 
 ### 7.3 CRUD Contracts
 
-| Action | Method | Path | Contract |
-| --- | --- | --- | --- |
-| List entities | GET | `/api/v1/entities` | Projection response |
-| Get entity | GET | `/api/v1/entities/:id` | Entity 360 projection |
-| Create entity | POST | `/api/v1/entities` | Governed creation |
-| Update entity | PATCH | `/api/v1/entities/:id` | Governed mutation |
-| List tasks | GET | `/api/v1/tasks` | Task projection |
-| Create task | POST | `/api/v1/tasks` | Governed creation |
-| Update task | PATCH | `/api/v1/tasks/:id` | Governed mutation |
-| List memories | GET | `/api/v1/memories` | Memory projection |
-| Create memory candidate | POST | `/api/v1/memory/candidates` | Candidate only |
-| List knowledge | GET | `/api/v1/knowledge` | Knowledge projection |
-| Upload artifact | POST | `/api/v1/artifacts` | Signed server-mediated |
-| List approvals | GET | `/api/v1/approvals` | Approval projection |
-| Decide approval | POST | `/api/v1/approvals/:id/decision` | Governed decision |
-| Twin interact | POST | `/api/v1/twin/interact` | Twin contract |
-| Agent create task | POST | `/api/v1/agents/:id/tasks` | Governed delegation |
-| Continuity status | GET | `/api/v1/continuity` | Continuity projection |
+| Action                  | Method | Path                             | Contract               |
+| ----------------------- | ------ | -------------------------------- | ---------------------- |
+| List entities           | GET    | `/api/v1/entities`               | Projection response    |
+| Get entity              | GET    | `/api/v1/entities/:id`           | Entity 360 projection  |
+| Create entity           | POST   | `/api/v1/entities`               | Governed creation      |
+| Update entity           | PATCH  | `/api/v1/entities/:id`           | Governed mutation      |
+| List tasks              | GET    | `/api/v1/tasks`                  | Task projection        |
+| Create task             | POST   | `/api/v1/tasks`                  | Governed creation      |
+| Update task             | PATCH  | `/api/v1/tasks/:id`              | Governed mutation      |
+| List memories           | GET    | `/api/v1/memories`               | Memory projection      |
+| Create memory candidate | POST   | `/api/v1/memory/candidates`      | Candidate only         |
+| List knowledge          | GET    | `/api/v1/knowledge`              | Knowledge projection   |
+| Upload artifact         | POST   | `/api/v1/artifacts`              | Signed server-mediated |
+| List approvals          | GET    | `/api/v1/approvals`              | Approval projection    |
+| Decide approval         | POST   | `/api/v1/approvals/:id/decision` | Governed decision      |
+| Twin interact           | POST   | `/api/v1/twin/interact`          | Twin contract          |
+| Agent create task       | POST   | `/api/v1/agents/:id/tasks`       | Governed delegation    |
+| Continuity status       | GET    | `/api/v1/continuity`             | Continuity projection  |
 
 ---
 
@@ -938,6 +974,7 @@ Replace fixture-only and static-dashboard behavior with persistent flows:
 ### 8.2 Role-Department-Industry Routing
 
 Work section routing:
+
 ```text
 logged-in role + department + industry
   ↓
@@ -953,6 +990,7 @@ entity detail surface with related records
 ### 8.3 Twin Contextual Integration
 
 Twin is not a separate chat sidebar. Twin is contextual inside each work surface:
+
 - Proactive suggestions based on current entity/task/document
 - Source-linked evidence
 - Explicit user-controlled execution
@@ -971,6 +1009,7 @@ Twin is not a separate chat sidebar. Twin is contextual inside each work surface
 ### 9.2 Public Contract
 
 The public MCP remains the 19-tool Spine contract only:
+
 1. `get_my_continuity`
 2. `get_active_context`
 3. `get_my_focus`
@@ -1003,52 +1042,53 @@ This is the definitive mapping of every sidebar item to backend tables, services
 
 ### 10.1 Top-Level Navigation
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Home | `spine.entities`, `spine.events`, `spine.signals`, `platform.tenant_config` | `gateway`, `spine`, `projection-engine`, `store`, `signals` | `SharedWorkbench`, `/api/v1/projections/workspace` |
-| My Work | `spine.entities`, `product.work_items`, `spine.relationships` | `gateway`, `spine`, `projection-engine`, `task-management` | `/api/v1/projections/workspace`, `/api/v1/tasks` |
-| Inbox | `spine.entities`, `spine.signals`, `continuity.sessions`, `platform.outbox_events` | `gateway`, `spine`, `signals`, `continuity` | `/api/v1/signals`, `/api/v1/continuity` |
-| Tasks | `product.tasks`, `product.work_items`, `spine.entities`, `spine.events` | `gateway`, `spine`, `task-management`, `workflow` | `/api/v1/tasks`, `/api/v1/projections/entity/:id` |
-| My Queue | `product.work_items`, `platform.outbox_events`, `continuity.sessions` | `gateway`, `workflow`, `task-management`, `continuity` | `/api/v1/continuity`, `/api/v1/tasks` |
-| Approvals | `platform.governance_requests`, `spine.events`, `platform.outbox_events` | `gateway`, `govern`, `workflow`, `task-management` | `/api/v1/approvals`, `/api/v1/approvals/:id/decision` |
-| Notifications | `spine.events`, `continuity.sessions`, `platform.connector_connections` | `gateway`, `spine`, `continuity`, `signals` | `/api/v1/signals`, `/api/v1/continuity` |
-| Recent Work | `spine.events`, `spine.entities`, `product.work_items` | `gateway`, `spine`, `projection-engine` | `/api/v1/projections/workspace` |
-| Favorites | `spine.entities`, `spine.relationships`, `product.work_items` | `gateway`, `spine`, `projection-engine` | `/api/v1/projections/workspace` |
+| Sidebar Item  | Tables                                                                             | Backend Services                                            | API Contract                                          |
+| ------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
+| Home          | `spine.entities`, `spine.events`, `spine.signals`, `platform.tenant_config`        | `gateway`, `spine`, `projection-engine`, `store`, `signals` | `SharedWorkbench`, `/api/v1/projections/workspace`    |
+| My Work       | `spine.entities`, `product.work_items`, `spine.relationships`                      | `gateway`, `spine`, `projection-engine`, `task-management`  | `/api/v1/projections/workspace`, `/api/v1/tasks`      |
+| Inbox         | `spine.entities`, `spine.signals`, `continuity.sessions`, `platform.outbox_events` | `gateway`, `spine`, `signals`, `continuity`                 | `/api/v1/signals`, `/api/v1/continuity`               |
+| Tasks         | `product.tasks`, `product.work_items`, `spine.entities`, `spine.events`            | `gateway`, `spine`, `task-management`, `workflow`           | `/api/v1/tasks`, `/api/v1/projections/entity/:id`     |
+| My Queue      | `product.work_items`, `platform.outbox_events`, `continuity.sessions`              | `gateway`, `workflow`, `task-management`, `continuity`      | `/api/v1/continuity`, `/api/v1/tasks`                 |
+| Approvals     | `platform.governance_requests`, `spine.events`, `platform.outbox_events`           | `gateway`, `govern`, `workflow`, `task-management`          | `/api/v1/approvals`, `/api/v1/approvals/:id/decision` |
+| Notifications | `spine.events`, `continuity.sessions`, `platform.connector_connections`            | `gateway`, `spine`, `continuity`, `signals`                 | `/api/v1/signals`, `/api/v1/continuity`               |
+| Recent Work   | `spine.events`, `spine.entities`, `product.work_items`                             | `gateway`, `spine`, `projection-engine`                     | `/api/v1/projections/workspace`                       |
+| Favorites     | `spine.entities`, `spine.relationships`, `product.work_items`                      | `gateway`, `spine`, `projection-engine`                     | `/api/v1/projections/workspace`                       |
 
 ### 10.2 Communications
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Activity Feed | `spine.events`, `spine.activities`, `spine.signals` | `gateway`, `spine`, `signals`, `telemetry` | `/api/v1/signals`, `/api/v1/events` |
-| Email | `spine.evidence`, `spine.relationships` | `gateway`, `spine`, `projection-engine` | `/api/v1/projections/entity/:id` |
-| Calendar | `spine.entities`, `spine.events`, `spine.signals` | `gateway`, `spine`, `projection-engine`, `workflow` | `/api/v1/projections/entity/:id` |
-| Meetings | `spine.entities`, `spine.events`, `continuity.sessions`, `spine.evidence` | `gateway`, `spine`, `continuity`, `projection-engine` | `/api/v1/projections/entity/:id` |
-| Chat | `spine.evidence`, `continuity.sessions`, `spine.entities` | `gateway`, `spine`, `continuity` | `/api/v1/projections/entity/:id` |
-| Calls | `spine.evidence`, `spine.events`, `spine.relationships` | `gateway`, `spine` | `/api/v1/projections/entity/:id` |
-| Documents Shared | `spine.evidence`, `knowledge.documents`, `r2` artifacts | `gateway`, `spine`, `knowledge`, `store` | `/api/v1/artifacts`, `/api/v1/projections/entity/:id` |
+| Sidebar Item     | Tables                                                                    | Backend Services                                      | API Contract                                          |
+| ---------------- | ------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| Activity Feed    | `spine.events`, `spine.activities`, `spine.signals`                       | `gateway`, `spine`, `signals`, `telemetry`            | `/api/v1/signals`, `/api/v1/events`                   |
+| Email            | `spine.evidence`, `spine.relationships`                                   | `gateway`, `spine`, `projection-engine`               | `/api/v1/projections/entity/:id`                      |
+| Calendar         | `spine.entities`, `spine.events`, `spine.signals`                         | `gateway`, `spine`, `projection-engine`, `workflow`   | `/api/v1/projections/entity/:id`                      |
+| Meetings         | `spine.entities`, `spine.events`, `continuity.sessions`, `spine.evidence` | `gateway`, `spine`, `continuity`, `projection-engine` | `/api/v1/projections/entity/:id`                      |
+| Chat             | `spine.evidence`, `continuity.sessions`, `spine.entities`                 | `gateway`, `spine`, `continuity`                      | `/api/v1/projections/entity/:id`                      |
+| Calls            | `spine.evidence`, `spine.events`, `spine.relationships`                   | `gateway`, `spine`                                    | `/api/v1/projections/entity/:id`                      |
+| Documents Shared | `spine.evidence`, `knowledge.documents`, `r2` artifacts                   | `gateway`, `spine`, `knowledge`, `store`              | `/api/v1/artifacts`, `/api/v1/projections/entity/:id` |
 
 ### 10.3 Personal
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Notes | `spine.memories`, `spine.evidence`, `r2` artifacts | `gateway`, `spine`, `continuity`, `store` | `/api/v1/memories`, `/api/v1/artifacts` |
-| Knowledge Base | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`, `spine.entities` | `gateway`, `spine`, `knowledge`, `mcp-connector` | `/api/v1/knowledge`, public MCP `get_relevant_knowledge` |
-| Brainstorming Sessions | `continuity.sessions`, `spine.memories`, `spine.events`, `knowledge.documents` | `gateway`, `continuity`, `knowledge`, `intelligence` | `/api/v1/twin/interact`, `/api/v1/memory/candidates` |
-| Activity | `spine.events`, `spine.activities`, `spine.signals` | `gateway`, `spine`, `signals` | `/api/v1/signals`, `/api/v1/events` |
+| Sidebar Item           | Tables                                                                              | Backend Services                                     | API Contract                                             |
+| ---------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| Notes                  | `spine.memories`, `spine.evidence`, `r2` artifacts                                  | `gateway`, `spine`, `continuity`, `store`            | `/api/v1/memories`, `/api/v1/artifacts`                  |
+| Knowledge Base         | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`, `spine.entities` | `gateway`, `spine`, `knowledge`, `mcp-connector`     | `/api/v1/knowledge`, public MCP `get_relevant_knowledge` |
+| Brainstorming Sessions | `continuity.sessions`, `spine.memories`, `spine.events`, `knowledge.documents`      | `gateway`, `continuity`, `knowledge`, `intelligence` | `/api/v1/twin/interact`, `/api/v1/memory/candidates`     |
+| Activity               | `spine.events`, `spine.activities`, `spine.signals`                                 | `gateway`, `spine`, `signals`                        | `/api/v1/signals`, `/api/v1/events`                      |
 
 ### 10.4 Finance Manager
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
+| Sidebar Item    | Tables                                                                     | Backend Services                                  | API Contract                                            |
+| --------------- | -------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------- |
 | Finance Manager | `spine.entities`, `spine.signals`, `spine.events`, `platform.capabilities` | `gateway`, `spine`, `projection-engine`, `govern` | `/api/v1/projections/workspace`, `/api/v1/capabilities` |
 
-### 10.5 Work - Route Based on Role * Department * Industry
+### 10.5 Work - Route Based on Role _ Department _ Industry
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
+| Sidebar Item          | Tables                                                                                                                | Backend Services                                 | API Contract                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
 | Work (View 1..View N) | `product.workbench_views`, `product.view_registry`, `spine.entities`, `spine.relationships`, `platform.tenant_config` | `gateway`, `spine`, `projection-engine`, `store` | `/api/v1/projections/workspace`, `SharedWorkbench` contract |
 
 Routing rule:
+
 ```text
 auth.role + auth.department + tenant.industry
   ↓
@@ -1061,64 +1101,64 @@ domain projection
 
 ### 10.6 Platform
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Integration Manager | `platform.connections`, `platform.integrations`, `spine.signals` | `gateway`, `connector`, `integration-management-mcp`, `provider-management-mcp` | `/api/v1/connections`, `/api/v1/integrations` |
-| Connector Marketplace | `spine_connector_registry`, `spine_marketplace_apps`, `spine_app_installs`, `platform.connector_connections` | `gateway`, `integration-management-mcp`, `mcp-pool` | `/api/v1/marketplace/apps`, `/api/v1/connections` |
-| Activation Hub | `platform.tenant_config`, `platform.connections`, `spine.entities`, `spine.events` | `gateway`, `tenants`, `pipeline`, `spine` | `/api/v1/activation/complete-onboarding` |
-| Capability Manager | `platform.capabilities`, `platform.governance_requests`, `platform.outbox_events` | `gateway`, `mcp-pool`, `integration-management-mcp`, `govern` | `/api/v1/capabilities`, `/api/v1/approvals` |
-| MCP Pool | `platform.mcp_sessions`, `platform.mcp_tools`, `platform.mcp_invocations`, `platform.capabilities` | `gateway`, `mcp-connector`, `mcp-pool` | Internal `/api/v1/mcp/*` only; admin observability only |
-| AI Models | `platform.ai_models`, `platform.ai_usage`, `platform.tenant_config` | `gateway`, `intelligence`, `hermes`, `iw-agent-runtime` | `/api/v1/models`, `/api/v1/ai/usage` |
+| Sidebar Item          | Tables                                                                                                       | Backend Services                                                                | API Contract                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Integration Manager   | `platform.connections`, `platform.integrations`, `spine.signals`                                             | `gateway`, `connector`, `integration-management-mcp`, `provider-management-mcp` | `/api/v1/connections`, `/api/v1/integrations`           |
+| Connector Marketplace | `spine_connector_registry`, `spine_marketplace_apps`, `spine_app_installs`, `platform.connector_connections` | `gateway`, `integration-management-mcp`, `mcp-pool`                             | `/api/v1/marketplace/apps`, `/api/v1/connections`       |
+| Activation Hub        | `platform.tenant_config`, `platform.connections`, `spine.entities`, `spine.events`                           | `gateway`, `tenants`, `pipeline`, `spine`                                       | `/api/v1/activation/complete-onboarding`                |
+| Capability Manager    | `platform.capabilities`, `platform.governance_requests`, `platform.outbox_events`                            | `gateway`, `mcp-pool`, `integration-management-mcp`, `govern`                   | `/api/v1/capabilities`, `/api/v1/approvals`             |
+| MCP Pool              | `platform.mcp_sessions`, `platform.mcp_tools`, `platform.mcp_invocations`, `platform.capabilities`           | `gateway`, `mcp-connector`, `mcp-pool`                                          | Internal `/api/v1/mcp/*` only; admin observability only |
+| AI Models             | `platform.ai_models`, `platform.ai_usage`, `platform.tenant_config`                                          | `gateway`, `intelligence`, `hermes`, `iw-agent-runtime`                         | `/api/v1/models`, `/api/v1/ai/usage`                    |
 
 ### 10.7 Knowledge
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Knowledge | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`, `spine.entities` | `gateway`, `spine`, `knowledge`, `mcp-connector` | `/api/v1/knowledge`, public MCP `get_relevant_knowledge` |
+| Sidebar Item | Tables                                                                              | Backend Services                                 | API Contract                                             |
+| ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| Knowledge    | `knowledge.documents`, `knowledge.chunks`, `knowledge.embeddings`, `spine.entities` | `gateway`, `spine`, `knowledge`, `mcp-connector` | `/api/v1/knowledge`, public MCP `get_relevant_knowledge` |
 
 ### 10.8 Memory & Continuity
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
+| Sidebar Item        | Tables                                                                                  | Backend Services                                        | API Contract                                                        |
+| ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
 | Memory & Continuity | `spine.memories`, `continuity.sessions`, `spine.events`, `platform.governance_requests` | `gateway`, `spine`, `continuity`, `knowledge`, `govern` | `/api/v1/memory`, `/api/v1/memory/candidates`, `/api/v1/continuity` |
 
 ### 10.9 Automation
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Automation | `platform.capabilities`, `platform.workflows`, `continuity.sessions`, `platform.outbox_events` | `gateway`, `mcp-pool`, `integration-management-mcp`, `govern`, `hermes`, `workflow` | `/api/v1/capabilities`, `/api/v1/continuity` |
+| Sidebar Item | Tables                                                                                         | Backend Services                                                                    | API Contract                                 |
+| ------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------- |
+| Automation   | `platform.capabilities`, `platform.workflows`, `continuity.sessions`, `platform.outbox_events` | `gateway`, `mcp-pool`, `integration-management-mcp`, `govern`, `hermes`, `workflow` | `/api/v1/capabilities`, `/api/v1/continuity` |
 
 ### 10.10 Pipelines
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Pipelines | `platform.pipelines`, `platform.pipeline_runs`, `spine.entities`, `spine.events` | `gateway`, `pipeline`, `connector`, `normalizer` | `/api/v1/pipelines`, `/api/v1/projections/entity/:id` |
+| Sidebar Item | Tables                                                                           | Backend Services                                 | API Contract                                          |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------- |
+| Pipelines    | `platform.pipelines`, `platform.pipeline_runs`, `spine.entities`, `spine.events` | `gateway`, `pipeline`, `connector`, `normalizer` | `/api/v1/pipelines`, `/api/v1/projections/entity/:id` |
 
 ### 10.11 Governance
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Governance | `platform.governance_requests`, `spine.events`, `platform.outbox_events`, `platform.capabilities` | `gateway`, `govern`, `workflow`, `task-management` | `/api/v1/approvals`, `/api/v1/approvals/:id/decision` |
+| Sidebar Item | Tables                                                                                            | Backend Services                                   | API Contract                                          |
+| ------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| Governance   | `platform.governance_requests`, `spine.events`, `platform.outbox_events`, `platform.capabilities` | `gateway`, `govern`, `workflow`, `task-management` | `/api/v1/approvals`, `/api/v1/approvals/:id/decision` |
 
 ### 10.12 Observability
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
+| Sidebar Item  | Tables                                                                        | Backend Services                                       | API Contract                        |
+| ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------- |
 | Observability | `spine.events`, `platform.outbox_events`, `spine.signals`, `spine.activities` | `gateway`, `spine`, `signals`, `telemetry`, `workflow` | `/api/v1/signals`, `/api/v1/events` |
 
 ### 10.13 Administration
 
-| Sidebar Item | Tables | Backend Services | API Contract |
-| --- | --- | --- | --- |
-| Organizations | `platform.organizations`, `platform.tenant_config`, `spine.entities` | `gateway`, `admin`, `tenants` | `/api/v1/admin/organizations` |
-| Users | `platform.users`, `platform.workspace_members`, `spine.entities` | `gateway`, `admin`, `tenants` | `/api/v1/admin/users` |
-| Roles | `platform.roles`, `platform.role_scopes`, `platform.tenant_config` | `gateway`, `admin`, `tenants` | `/api/v1/admin/roles` |
-| Permissions | `platform.permissions`, `platform.role_scopes`, `platform.capabilities` | `gateway`, `admin`, `tenants` | `/api/v1/admin/permissions` |
-| Audit | `spine.events`, `platform.audit_log`, `spine.evidence` | `gateway`, `spine`, `admin`, `govern` | `/api/v1/audit/events` |
-| Billing | `platform.billing_accounts`, `platform.billing_events`, `platform.tenant_config` | `gateway`, `billing`, `tenants` | `/api/v1/admin/billing` |
-| Deployments | `platform.deployments`, `platform.environment_config`, `platform.outbox_events` | `gateway`, `admin`, `telemetry` | `/api/v1/admin/deployments` |
-| API Keys | `platform.api_keys`, `platform.tenants`, `platform.outbox_events` | `gateway`, `admin`, `tenants` | `/api/v1/admin/api-keys` |
-| Security | `platform.security_policies`, `platform.audit_log`, `spine.events` | `gateway`, `admin`, `govern` | `/api/v1/admin/security` |
+| Sidebar Item  | Tables                                                                           | Backend Services                      | API Contract                  |
+| ------------- | -------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------- |
+| Organizations | `platform.organizations`, `platform.tenant_config`, `spine.entities`             | `gateway`, `admin`, `tenants`         | `/api/v1/admin/organizations` |
+| Users         | `platform.users`, `platform.workspace_members`, `spine.entities`                 | `gateway`, `admin`, `tenants`         | `/api/v1/admin/users`         |
+| Roles         | `platform.roles`, `platform.role_scopes`, `platform.tenant_config`               | `gateway`, `admin`, `tenants`         | `/api/v1/admin/roles`         |
+| Permissions   | `platform.permissions`, `platform.role_scopes`, `platform.capabilities`          | `gateway`, `admin`, `tenants`         | `/api/v1/admin/permissions`   |
+| Audit         | `spine.events`, `platform.audit_log`, `spine.evidence`                           | `gateway`, `spine`, `admin`, `govern` | `/api/v1/audit/events`        |
+| Billing       | `platform.billing_accounts`, `platform.billing_events`, `platform.tenant_config` | `gateway`, `billing`, `tenants`       | `/api/v1/admin/billing`       |
+| Deployments   | `platform.deployments`, `platform.environment_config`, `platform.outbox_events`  | `gateway`, `admin`, `telemetry`       | `/api/v1/admin/deployments`   |
+| API Keys      | `platform.api_keys`, `platform.tenants`, `platform.outbox_events`                | `gateway`, `admin`, `tenants`         | `/api/v1/admin/api-keys`      |
+| Security      | `platform.security_policies`, `platform.audit_log`, `spine.events`               | `gateway`, `admin`, `govern`          | `/api/v1/admin/security`      |
 
 ---
 
@@ -1127,6 +1167,7 @@ domain projection
 Twin is available across all operational routes. Twin actions, memory use, capability resolution, and continuity state are mapped per section in Section 10.
 
 Canonical Twin actions:
+
 - Ask: reads context, memory, knowledge; no writes
 - Analyze: reads projections and evidence; optional agent read
 - Recommend: resolves capabilities; policy preview only
@@ -1143,14 +1184,15 @@ Canonical Twin actions:
 
 Agent activation occurs only through Twin or governed workflow.
 
-| Sidebar Section | Agent Responsibility | Backend Service |
-| --- | --- | --- |
-| Agents surface | Agent selection, task creation, capability assignment, monitoring | `agent-registry`, `iw-agent-runtime` |
-| Delegated work | Execution monitoring, outcome summary, learned outcomes | `task-management`, `workflow`, `continuity` |
-| Twin handoff | Agent results returned to Twin for summarization and triage | `intelligence`, `hermes` |
-| Twin sidebar | Agent status within Twin context | `iw-agent-runtime`, `continuity` |
+| Sidebar Section | Agent Responsibility                                              | Backend Service                             |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------------- |
+| Agents surface  | Agent selection, task creation, capability assignment, monitoring | `agent-registry`, `iw-agent-runtime`        |
+| Delegated work  | Execution monitoring, outcome summary, learned outcomes           | `task-management`, `workflow`, `continuity` |
+| Twin handoff    | Agent results returned to Twin for summarization and triage       | `intelligence`, `hermes`                    |
+| Twin sidebar    | Agent status within Twin context                                  | `iw-agent-runtime`, `continuity`            |
 
 Agent invariants:
+
 - Agents do not read canonical Spine directly.
 - Agents do not write canonical state.
 - Agents do not promote their own memory.
@@ -1161,38 +1203,39 @@ Agent invariants:
 
 ## 13. Memory Mapping by Sidebar
 
-| Sidebar Section | Memory Scope | Backend Table | Promotion Path |
-| --- | --- | --- | --- |
-| Notes | Personal Memory, User Work Memory | `spine.memories` | Candidate → Triage → Governance → Approved |
-| Knowledge Base | Organization Memory | `knowledge.documents`, `knowledge.chunks` | Candidate → Triage → Pipeline → Spine |
-| Brainstorming Sessions | Candidate Memory | `continuity.sessions`, `spine.memories` | Candidate → Triage |
-| Memory & Continuity | All scopes | `spine.memories`, `continuity.sessions` | Candidate → Triage → Governance |
-| Twin sidebar | Relevant memory refs | `spine.memories` | Read-only projection |
+| Sidebar Section        | Memory Scope                      | Backend Table                             | Promotion Path                             |
+| ---------------------- | --------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| Notes                  | Personal Memory, User Work Memory | `spine.memories`                          | Candidate → Triage → Governance → Approved |
+| Knowledge Base         | Organization Memory               | `knowledge.documents`, `knowledge.chunks` | Candidate → Triage → Pipeline → Spine      |
+| Brainstorming Sessions | Candidate Memory                  | `continuity.sessions`, `spine.memories`   | Candidate → Triage                         |
+| Memory & Continuity    | All scopes                        | `spine.memories`, `continuity.sessions`   | Candidate → Triage → Governance            |
+| Twin sidebar           | Relevant memory refs              | `spine.memories`                          | Read-only projection                       |
 
 ---
 
 ## 14. Continuity Mapping by Sidebar
 
-| Sidebar Section | Continuity State | Backend Table | User-Facing Language |
-| --- | --- | --- | --- |
-| My Queue | queued, waiting-approval | `product.work_items`, `platform.outbox_events` | Twin is continuing this work |
-| Approvals | waiting-approval | `platform.governance_requests` | Twin needs your decision |
-| Continuity | scheduled, running, retrying, paused, completed, failed | `continuity.sessions`, `workflow` | Twin is working / waiting / retrying / completed |
-| Notifications | continuity updates | `spine.events`, `continuity.sessions` | Twin completed the delegated work |
-| Twin sidebar | active continuity IDs | `continuity.sessions` | Twin will resume after dependency completes |
+| Sidebar Section | Continuity State                                        | Backend Table                                  | User-Facing Language                             |
+| --------------- | ------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| My Queue        | queued, waiting-approval                                | `product.work_items`, `platform.outbox_events` | Twin is continuing this work                     |
+| Approvals       | waiting-approval                                        | `platform.governance_requests`                 | Twin needs your decision                         |
+| Continuity      | scheduled, running, retrying, paused, completed, failed | `continuity.sessions`, `workflow`              | Twin is working / waiting / retrying / completed |
+| Notifications   | continuity updates                                      | `spine.events`, `continuity.sessions`          | Twin completed the delegated work                |
+| Twin sidebar    | active continuity IDs                                   | `continuity.sessions`                          | Twin will resume after dependency completes      |
 
 ---
 
 ## 15. Capability Mapping by Sidebar
 
-| Sidebar Section | Capability Responsibility | Backend Table | Backend Service |
-| --- | --- | --- | --- |
-| Platform / Capability Manager | Discovery, enablement, policy | `platform.capabilities` | `mcp-pool`, `integration-management-mcp` |
-| Twin sidebar | Resolve, invoke, monitor, summarize | `platform.capabilities` | `mcp-pool`, `govern`, `hermes` |
-| Automation | Workflow and capability orchestration | `platform.workflows`, `platform.capabilities` | `workflow`, `mcp-pool`, `govern` |
-| Governance | Approval-required capabilities | `platform.governance_requests` | `govern`, `workflow` |
+| Sidebar Section               | Capability Responsibility             | Backend Table                                 | Backend Service                          |
+| ----------------------------- | ------------------------------------- | --------------------------------------------- | ---------------------------------------- |
+| Platform / Capability Manager | Discovery, enablement, policy         | `platform.capabilities`                       | `mcp-pool`, `integration-management-mcp` |
+| Twin sidebar                  | Resolve, invoke, monitor, summarize   | `platform.capabilities`                       | `mcp-pool`, `govern`, `hermes`           |
+| Automation                    | Workflow and capability orchestration | `platform.workflows`, `platform.capabilities` | `workflow`, `mcp-pool`, `govern`         |
+| Governance                    | Approval-required capabilities        | `platform.governance_requests`                | `govern`, `workflow`                     |
 
 Capability Registry hidden fields:
+
 - Execution target
 - Risk classification
 - Approval requirements
@@ -1202,15 +1245,16 @@ Capability Registry hidden fields:
 
 ## 16. Spine Network Mapping by Sidebar
 
-| Sidebar Section | Spine Network Responsibility | Backend Tables | Backend Services |
-| --- | --- | --- | --- |
-| Home | Governed read models, Entity 360, timeline, tasks, signals | `spine.entities`, `spine.relationships`, `spine.signals`, `spine.events` | `spine`, `projection-engine`, `store`, `gateway` |
-| Work | Entity and relationship projections | `spine.entities`, `spine.relationships`, `spine.events` | `spine`, `projection-engine` |
-| Knowledge | Knowledge entities and chunks | `knowledge.documents`, `knowledge.chunks`, `spine.entities` | `knowledge`, `spine` |
-| Memory & Continuity | Memory and session projections | `spine.memories`, `continuity.sessions`, `spine.events` | `spine`, `continuity` |
-| Administration | Tenant config, schema config, connection config | `platform.tenants`, `platform.tenant_config`, `platform.connector_connections` | `tenants`, `pipeline`, `spine` |
+| Sidebar Section     | Spine Network Responsibility                               | Backend Tables                                                                 | Backend Services                                 |
+| ------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Home                | Governed read models, Entity 360, timeline, tasks, signals | `spine.entities`, `spine.relationships`, `spine.signals`, `spine.events`       | `spine`, `projection-engine`, `store`, `gateway` |
+| Work                | Entity and relationship projections                        | `spine.entities`, `spine.relationships`, `spine.events`                        | `spine`, `projection-engine`                     |
+| Knowledge           | Knowledge entities and chunks                              | `knowledge.documents`, `knowledge.chunks`, `spine.entities`                    | `knowledge`, `spine`                             |
+| Memory & Continuity | Memory and session projections                             | `spine.memories`, `continuity.sessions`, `spine.events`                        | `spine`, `continuity`                            |
+| Administration      | Tenant config, schema config, connection config            | `platform.tenants`, `platform.tenant_config`, `platform.connector_connections` | `tenants`, `pipeline`, `spine`                   |
 
 Spine invariants:
+
 - No browser component writes Neon directly.
 - Pipeline promotion is the sole canonical Spine writer.
 - D1/KV are operational caches only.
@@ -1261,6 +1305,7 @@ Spine invariants:
 ### 18.3 Post-Vercel Restoration
 
 After Vercel access is restored:
+
 - Sync environment variables
 - Deploy and verify production bindings
 - Complete Marketplace publication flow

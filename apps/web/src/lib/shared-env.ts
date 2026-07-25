@@ -2,7 +2,11 @@ export const clientEnvSchema = {
   NEXT_PUBLIC_IW_API_URL: { type: "string" as const, optional: true },
   NEXT_PUBLIC_IW_AUTH_URL: { type: "string" as const, optional: true },
   NEXT_PUBLIC_IW_CLIENT_ID: { type: "string" as const, optional: true },
-  NEXT_PUBLIC_IW_ENVIRONMENT: { type: "string" as const, optional: true, enum: ["development", "test", "production"] as const },
+  NEXT_PUBLIC_IW_ENVIRONMENT: {
+    type: "string" as const,
+    optional: true,
+    enum: ["development", "test", "production"] as const,
+  },
 };
 
 export type ClientEnv = {
@@ -45,6 +49,8 @@ export function getPublicClientId(env: Partial<ClientEnv>): string | undefined {
   return env.NEXT_PUBLIC_IW_CLIENT_ID;
 }
 
-export function getPublicEnvironment(env: Partial<ClientEnv>): ClientEnv["NEXT_PUBLIC_IW_ENVIRONMENT"] {
+export function getPublicEnvironment(
+  env: Partial<ClientEnv>
+): ClientEnv["NEXT_PUBLIC_IW_ENVIRONMENT"] {
   return env.NEXT_PUBLIC_IW_ENVIRONMENT;
 }
