@@ -20,14 +20,14 @@ apps/web/src/components/_deprecated
 
 ## Classification
 
-| Classification | Meaning |
-|---|---|
-| Keep | Component and data boundary are already suitable |
-| Adapt | UI is useful but routing, state, or data source must change |
-| Move | Useful component is under a deprecated or incorrect path |
-| Merge | Multiple components implement the same user surface |
-| Retire | Component encodes an obsolete product, runtime, or provider assumption |
-| Missing | No reusable implementation exists |
+| Classification | Meaning                                                                |
+| -------------- | ---------------------------------------------------------------------- |
+| Keep           | Component and data boundary are already suitable                       |
+| Adapt          | UI is useful but routing, state, or data source must change            |
+| Move           | Useful component is under a deprecated or incorrect path               |
+| Merge          | Multiple components implement the same user surface                    |
+| Retire         | Component encodes an obsolete product, runtime, or provider assumption |
+| Missing        | No reusable implementation exists                                      |
 
 ## Inventory record
 
