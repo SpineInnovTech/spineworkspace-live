@@ -3,6 +3,7 @@
 Status: CANONICAL — Supersedes all prior decks, specs, and architectural documents.
 Owner: IntegrateWise Platform
 Last Verified: 2026-07-25
+UX Reference: Workbench should be similar to UI Bakery style
 
 ---
 
@@ -40,637 +41,276 @@ CONTINUITY
                           EXTERNAL ECOSYSTEM
 
      SaaS Tools · Databases · Files · MCP · AI Providers · Internal APIs
-                                  │
-                                  ▼
-                    ONE AUTH-TO-ECOSYSTEM
-                                  │
-                                  ▼
-                     INTEGRATION MANAGER
-                                  │
-            ┌─────────────────────┼─────────────────────┐
-            │                     │                     │
-            ▼                     ▼                     ▼
-       API Connectors           MCP               AI Connectors
-            │                     │                     │
-            └──────────────┬──────┴──────┬──────────────┘
-                           │             │
-                           ▼             ▼
-                     API Wrappers    Webhooks / Events
-                           │             │
-                           └──────┬──────┘
-                                  ▼
-                       WORKSPACE ACTIVATION
-                                  │
-                                  ▼
-                         LOADER RUNTIME
-                                  │
-                  ┌───────────────┼───────────────┐
-                  ▼               ▼               ▼
-               FLOW A          FLOW B          FLOW C
-             Structured      Unstructured     AI Context
-                  │               │               │
-                  └───────────────┼───────────────┘
-                                  ▼
-                         NORMALIZATION
-                                  │
-                                  ▼
-                         ADAPTIVE SPINE
-                                  │
-           ┌──────────────────────┼──────────────────────┐
-           ▼                      ▼                      ▼
-       Operational            Knowledge             Memory
-          Truth              & Evidence            Continuity
-           │                      │                      │
-           └──────────────────────┼──────────────────────┘
-                                  ▼
-                        PROJECTION ENGINE
-                                  │
-                                  ▼
-                         USER WORKBENCH
-                                  │
-                   ┌──────────────┴──────────────┐
-                   ▼                             ▼
-                 USER                           TWIN
-                   │                             │
-                   └──────────────┬──────────────┘
-                                  ▼
-                         CAPABILITY FABRIC
-                                  │
-                                  ▼
-                            GOVERNANCE
-                                  │
-                                  ▼
-                              HERMES
-                                  │
-                                  ▼
-                      EXECUTION PROVIDERS
-                                  │
-                API · MCP · Agent · Browser · Human
-                                  │
-                                  ▼
-                              OUTCOME
-                                  │
-                                  ▼
-                    SYNC + RECONCILIATION
-                                  │
-                                  ▼
-                         CONTINUITY PIPELINE
-                                  │
-                                  └──────────► SPINE
+                                       │
+                                       ▼
+                          ONE AUTH-TO-ECOSYSTEM
+                                       │
+                                       ▼
+                          INTEGRATION MANAGER
+
+       API Connectors · MCP · AI Connectors · API Wrappers · Webhooks
+                                       │
+                                       ▼
+                                  GATEWAY
+
+                  Ingress · TenantGate · Authentication
+                    Scope · Routing · Trace Context
+                                       │
+                                       ▼
+                             LOADER RUNTIME
+
+    ┌─────────────────┬─────────────────┬─────────────────┬─────────────────┐
+    │                 │                 │                 │                 │
+    ▼                 ▼                 ▼                 ▼                 ▼
+
+ FLOW A            FLOW B            FLOW C            FLOW D          INGESTION
+ Structured        Unstructured      AI Context        Platform        Queues
+ Operational       Conversational    Cognitive         Binding         Per Flow
 ```
 
 ---
 
-## 3. The Core Spine
+## 3. Flow A — Structured operational data
 
-The Spine is one logical system with four canonical partitions.
-
-### 3.1 Flow A — Structured operational data
-
-Flow A contains structured records from operational systems.
+Flow A owns deterministic operational records:
 
 ```
-CRM
-Support
-Billing
-Finance
-Projects
-Tasks
-Product telemetry
-HR
-ITSM
-Sales
-Marketing
-Procurement
-Engineering
+Entities · Tuples · Fields · Relationships · Metrics · Events · Statuses · Ownership · Lifecycle state
 ```
 
-It produces:
+Typical sources:
 
 ```
-Entities
-Tuples
-Fields
-Relationships
-Metrics
-Events
-Statuses
-Ownership
-Lifecycle state
-Operational history
+CRM · Support · Billing · Finance · Projects · Tasks · Product · HR · ITSM · Sales · Marketing · Engineering
 ```
 
-Examples:
+Flow A is the primary structured substrate projected into Workbench tables, entity views, boards, queues and timelines.
+
+---
+
+## 4. Flow B — Unstructured context
+
+Flow B owns communication, documents and semantic context:
 
 ```
-Account
-Contact
-Opportunity
-Ticket
-Project
-Task
-Invoice
-Subscription
-Campaign
-Incident
-Employee
-Contract
+Conversations · Threads · Messages · Documents · Attachments · Transcripts · Chunks · Embeddings · Entity links · Knowledge references
 ```
 
-Flow A is the primary structured substrate of the Workbench.
-
-### 3.2 Flow B — Unstructured context
-
-Flow B contains communications, documents and attachments.
+Flow B enriches Flow A:
 
 ```
-Email
-Slack
-Teams
-Chat
-Calls
-Meetings
-Documents
-Notes
-Files
-Transcripts
-Knowledge bases
-Images
-Audio
-Video
-```
-
-It produces:
-
-```
-Threads
-Messages
-Documents
-Attachments
-Chunks
-Embeddings
-Semantic references
-Extracted context
-Entity links
-```
-
-Flow B is not a separate application. It enriches Flow A entities.
-
-```
-Account
-+
-Email thread
-+
-QBR deck
+Account entity
 +
 Support conversation
++
+Email history
++
+QBR document
 +
 Call transcript
 =
 Account continuity
 ```
 
-### 3.3 Flow C — AI continuity
+---
 
-Flow C contains AI-generated and AI-mediated context.
+## 5. Flow C — AI and cognitive continuity
 
-```
-Twin conversations
-ChatGPT sessions
-Claude sessions
-Perplexity research
-Agent outputs
-AI proposals
-Tool calls
-Generated artefacts
-Model observations
-```
-
-It produces:
+Flow C owns AI-originated and AI-mediated material:
 
 ```
-Session logs
-AI messages
-Plans
-Proposals
-Evidence references
-Candidate memory
-Candidate knowledge
-Candidate decisions
-Agent outcomes
-Model provenance
+Twin sessions · External AI chats · Model outputs · Plans · Proposals · Tool calls · Generated artefacts · Candidate memory/knowledge/decisions · Agent outcomes
 ```
 
-Flow C never writes directly into operational truth.
+Flow C follows:
 
 ```
-AI output
-→ Brainstorming / session layer
-→ Triage
-→ Candidate
-→ Governance
-→ Promotion or rejection
+AI context → Brainstorming/session layer → Triage → Candidate → Evidence → Governance → Promote or reject
 ```
 
-### 3.4 Platform partition
+**Flow C cannot directly mutate operational truth.**
 
-The Platform partition contains:
+---
+
+## 6. Flow D — Platform binding
+
+Flow D is the stable platform-binding plane:
 
 ```
-Identity
-Tenant
-Workspace
-Role
-Department
-Industry
-Permissions
-Configuration
-Connectors
-Connections
-Credentials references
-Capabilities
-Policies
-Approvals
-Executions
-Schedules
-Sync state
-Audit
-Observability
-Billing
-Entitlements
+Identity · Tenant · Workspace · Membership · Role · Department · Industry · Permissions · Configuration · Connections · Credential references · Capabilities · Policies · Entitlements · Runtime bindings
+```
+
+Flow D binds Flow A, B and C to the correct trust, user, workspace and policy context.
+
+---
+
+## 7. Gateway
+
+```
+Ingress · TenantGate · Authentication · Scope · Routing · Trace Context
 ```
 
 ---
 
-## 4. Stable schema, variable projections
+## 8. Normalizer and Triage (separate by design)
+
+### Deterministic Normalizer
+
+```
+Analyze → Classify → Filter → Refine → Extract → Validate → Sanity Check → Resolve identity → Sectorize
+```
+
+### Triage Runtime and Promotion
+
+```
+Classify AI context → Extract candidate memory/knowledge → Attach evidence → Score confidence → Route review → Promote/reject
+```
+
+### Platform Binding Validation
+
+```
+Identity · Tenant · Workspace · Role · Department · Industry · Permissions · Configuration
+```
+
+---
+
+## 9. Core Spine — Stable Schema
+
+### Operational Truth
+
+```
+Entities · Tuples · Relationships · Events · Metrics · Lifecycle State · Commitments · Decisions
+```
+
+### Knowledge & Evidence
+
+```
+Documents · Chunks · Embeddings · Source Links · Intelligence Evidence · Semantic Context · Provenance · Retrieval References
+```
+
+### Memory & Continuity
+
+```
+User Memory · Work Memory · Org Memory · Entity Memory · Decision Memory · Outcome Memory · Continuity State · Agent Memory
+```
+
+---
+
+## 10. Stable Core, Adaptive Projection
 
 > **The Core Spine schema remains stable. The user-facing schema varies through projection.**
 
-The platform must not create a new physical database model for every combination of:
-
 ```
-Role × Department × Industry × Connector
-```
-
-Instead:
-
-```
-Core Spine
+Stable Core Spine
 +
-Projection configuration
+Projection Metadata
++
+Active User Context
++
+Policy
 =
-User Workbench
+Adaptive User Workbench
 ```
 
 ### Projection dimensions
 
 ```
-User
-Role
-Department
-Industry
-Connector category
-Active entity
-Current objective
-Permissions
-Tenant policy
-Available capabilities
-Data freshness
-```
-
-### Canonical formula
-
-```
-STABLE CORE SPINE
-        +
-ROLE
-        +
-DEPARTMENT
-        +
-INDUSTRY
-        +
-CONNECTOR CATEGORY
-        +
-ACTIVE CONTEXT
-        +
-POLICY
-        =
-PROJECTED USER WORKBENCH
+Role × Department × Industry × Connector Category × Active Context × User and Tenant Policy × Available Capabilities × Data Freshness
 ```
 
 ---
 
-## 5. The User Workbench
+## 11. Adaptive User Workbench
 
-> **The operational hub of every department, composed from cross-category structured data, unstructured context, governed memory and authorised capabilities.**
+```
+Tables · Entity Views · Pages · Boards · Queues · Timelines · Calendars · Documents · Approvals · Operational Canvases · Contextual Capabilities
+```
 
-It is not: A dashboard, static departmental application, disconnected modules, permanent AI sidebar.
+### UX Rule: Workbench should be similar to UI Bakery style
 
-It is: Tables, Entity views, Queues, Timelines, Boards, Calendars, Documents, Context, Actions, Approvals, Twin interaction.
+```
+Normal state = Workbench-led
+User clicks Ask / Assign / Proposal / Signal = Twin detail opens contextually
+User exits = Workbench returns to primary focus
+```
+
+Twin is a contextual next-panel, drawer or overlay attached to the active entity/task/decision/signal/document/queue/proposal/approval.
 
 ---
 
-## 6. Projection tables
-
-The projection system is configuration-driven.
+## 12. Twin
 
 ```
-projection_profiles
-projection_entities
-projection_fields
-projection_views
-projection_columns
-projection_filters
-projection_grouping
-projection_metrics
-projection_templates
-projection_capabilities
-projection_memory_scopes
-projection_ai_context_rules
-projection_navigation
+Observe · Orient · Reason · Explain · Plan · Propose · Delegate · Monitor
 ```
 
-### Resolution order
+The Twin must not occupy a permanently open sidebar by default.
+
+---
+
+## 13. Capability Fabric
 
 ```
-Global base
-→ Department projection
-→ Industry overlay
-→ Role overlay
-→ Connector availability
-→ Tenant override
-→ User preference
-→ Governance filter
-→ Final Workbench
+Tool-to-Tool · Memory Fetch · MCP · Agent-to-Agent · Local · API · Workflow · Browser · Human Task
 ```
 
 ---
 
-## 7. Connector model
-
-Four distinct paths:
-
-| Path              | Responsibility                                           |
-| ----------------- | -------------------------------------------------------- |
-| **API Connector** | Connect an external operational system                   |
-| **MCP**           | Discover and invoke tools, resources and prompts         |
-| **AI Connector**  | Connect intelligence providers and AI runtimes           |
-| **API Wrapper**   | Convert an endpoint, function or workflow into a governed capability |
-
-### Connector activation
+## 14. Governance
 
 ```
-Install connector
-→ Authenticate
-→ Classify category
-→ Discover schema
-→ Register field mappings
-→ Activate ingestion
-→ Activate relevant signals
-→ Register capabilities
-→ Hydrate data
-→ Recompile projections
+Policy · Authority · Evidence · Risk · Scope → Allow · Deny · Require Approval
 ```
 
 ---
 
-## 8. Spine Network
-
-The Spine Network is the connected operational ecosystem.
-
-Its value compounds:
+## 15. Hermes (Execution Coordinator)
 
 ```
-More sources
-→ More evidence
-→ Better identity resolution
-→ Richer relationships
-→ Better projections
-→ Better Twin context
-→ Better decisions
+Bind approved plan · Select activated route · Coordinate · Retry · Monitor · Collect evidence · Reconcile
 ```
 
 ---
 
-## 9. One Auth-to-Ecosystem
+## 16. Execution Providers
 
 ```
-Identity
-→ Tenant resolution
-→ Workspace resolution
-→ Connection resolution
-→ Runtime activation
+API · MCP · Agent · Browser · Human · Workflow
 ```
 
 ---
 
-## 10. Workspace Activation
+## 17. Provider Outcome
 
 ```
-Configuration declares
-Integration discovers
-Activation binds
-Projection composes
-Workbench renders
+Native acknowledgement · ID · Status · Evidence · Error · Result payload
 ```
 
 ---
 
-## 11. Loader and Normalizer
-
-### Loader paths
+## 18. Sync and Reconciliation
 
 ```
-Creamy load → Full load → Delta load → Webhooks → CDC → Polling → Streams → File ingestion → Recovery replay
-```
-
-### Normalizer stages
-
-```
-Analyze → Classify → Filter → Refine → Extract → Validate → Sanity Check → Identity Resolution → Sectorize
-```
-
-AI can assist schema discovery and mapping. AI must not replace deterministic validation and canonical writing.
-
----
-
-## 12. Evidence and provenance
-
-Two universal structures:
-
-- **`source_links`** — connects entities and operational state to original sources
-- **`intelligence_evidence`** — connects AI outputs to the exact evidence retrieved or used
-
-> **No AI-originated canonical write is complete without source lineage.**
-
----
-
-## 13. Memory model
-
-| State plane       | Owns                                   |
-| ----------------- | -------------------------------------- |
-| **Spine**         | Operational truth                      |
-| **Twin Memory**   | Durable user/Twin continuity           |
-| **Session Logs**  | Conversation and interaction history   |
-| **Audit Logs**    | Authority, execution and accountability|
-| **Knowledge**     | Retrievable documents and semantic content |
-| **Blobs**         | Raw files and artefacts                |
-| **Cache**         | Disposable projections and hot state   |
-| **Sync State**    | Cursors, retries and convergence       |
-| **Runtime State** | Temporary coordination                 |
-
-### Memory scopes
-
-```
-User Memory
-Work Memory
-Organisational Memory
-Entity Memory
-Decision Memory
-Outcome Memory
-Agent Memory
-```
-
-### Memory promotion
-
-```
-Conversation / event
-→ Triage
-→ Candidate memory
-→ Evidence
-→ Review
-→ Approval
-→ Promotion
-```
-
-The Twin is not the memory writer. Triage and Governance control promotion.
-
----
-
-## 14. Twin
-
-The Twin is the user's cognitive orchestrator.
-
-It observes, orients, reasons, explains, plans, proposes, delegates, monitors, follows up.
-
-It does NOT: own models, own credentials, write canonical truth, approve its own actions, execute provider mutations directly, promote organisational memory directly.
-
-The Twin consumes: Projected Workbench, Spine context, Memory, Knowledge, Evidence, Signals, Capabilities, Policy.
-
----
-
-## 15. Workbench interaction grammar
-
-| OODA        | User control          | Meaning                                         |
-| ----------- | --------------------- | ----------------------------------------------- |
-| **Observe** | Store in Spine        | Capture truth or submit it for governed storage |
-| **Orient**  | Ask Your Twin         | Understand context                              |
-| **Decide**  | Assign Your Twin      | Delegate analysis or preparation                |
-| **Act**     | Approve Twin's Action | Authorise consequential execution               |
-
-```
-Store → Ask → Assign → Approve
-```
-
-The Twin never gets an unrestricted Act button.
-
----
-
-## 16. Capability Fabric
-
-> **What can be done, and through which valid execution path?**
-
-Every capability declares: Inputs, Outputs, Required scopes, Applicable entities, Risk, Approval requirement, Execution adapter, Sync mode, Idempotency, Evidence requirement.
-
-The Workbench displays only capabilities that are: Available, Activated, Authorised, Context-valid, Policy-valid.
-
----
-
-## 17. Governance
-
-> **May this action happen, under whose authority, and with what evidence?**
-
-Returns: Allow read, Allow low-risk internal operation, Require approval, Require stronger authentication, Require more evidence, Deny.
-
-### Final authority rule
-
-```
-Twin proposes
-Governance evaluates
-Human approves where consequential
-Hermes executes
-```
-
-Confidence informs routing, not authority.
-
----
-
-## 18. Hermes
-
-Hermes is the execution coordinator.
-
-It receives: Approved plan, Capability, Context, Authority token, Execution route.
-
-It coordinates: API calls, MCP calls, Agent calls, Browser execution, Workflows, Human tasks, Retries, Compensation, Verification.
-
-Hermes does not decide business intent. Hermes does not approve. Hermes does not own canonical truth.
-
----
-
-## 19. Continuity Fabric
-
-```
-Observed
-→ Oriented
-→ Proposed
-→ Waiting for approval
-→ Approved
-→ Scheduled
-→ Executing
-→ Verifying
-→ Reconciling
-→ Completed
+Re-ingest · Normalize · Compare · Verify · Resolve conflict · Close loop
 ```
 
 ---
 
-## 20. Execution and sync
-
-### Execution paths
+## 19. Final continuity loop
 
 ```
-Local-first → API-direct → MCP → Agent → Browser → Human → Deferred → Scheduled → Batch
-```
-
-### Sync modes
-
-```
-Immediate → Deferred → Batch → Scheduled → Event-driven → Reconciliation
-```
-
-### Truth confirmation rule
-
-```
-Execute → Observe provider outcome → Re-ingest → Normalize → Verify → Promote canonical state
+CONNECT → AUTHENTICATE → INGEST → LOAD → NORMALIZE / TRIAGE → GOVERNED WRITE → SPINE → PROJECT → WORK → ASK / ASSIGN → PROPOSE → GOVERN → EXECUTE → ACKNOWLEDGE → RE-INGEST → VERIFY → RECONCILE → REHYDRATE → CONTINUE
 ```
 
 ---
 
-## 21. The final continuity loop
+## 20. Final freeze statement
 
-```
-CONNECT → LOAD → NORMALIZE → RESOLVE → STORE → PROJECT → OBSERVE → ORIENT → PROPOSE → GOVERN → APPROVE → EXECUTE → VERIFY → RECONCILE → REMEMBER → REHYDRATE → REPEAT
-```
-
-From the user's perspective:
-
-```
-SEE → UNDERSTAND → DECIDE → APPROVE → ACT → REMEMBER
-```
+> **IntegrateWise uses One Auth and the Integration Manager to connect the external ecosystem, Gateway and Loader Runtime to route information through Flow A, Flow B, Flow C and Flow D, deterministic Normalization and governed Triage to write into one stable Core Spine, and the Projection Engine to compose an Adaptive User Workbench based on role, department, industry, connector category, active context and policy. The Twin appears contextually to reason and propose; Capability Fabric resolves execution, Governance controls authority, Hermes coordinates the approved work, and Sync and Reconciliation verify the provider outcome before the Spine rehydrates the Workbench.**
 
 ---
 
-## 22. What is no longer canonical
+## 21. What is no longer canonical
 
 - 16 named agents as the primary product architecture
 - 21 Hubs as separate applications
@@ -688,48 +328,3 @@ SEE → UNDERSTAND → DECIDE → APPROVE → ACT → REMEMBER
 - AI chat transcripts directly becoming organisational memory
 
 Agents, hubs, providers and infrastructure remain implementation options underneath the stable canon.
-
----
-
-## 23. Final product formula
-
-```
-INTEGRATEWISE
-
-ONE AUTH-TO-ECOSYSTEM
-+
-INTEGRATION MANAGER
-+
-SPINE NETWORK
-+
-FLOW A / FLOW B / FLOW C
-+
-ADAPTIVE SPINE
-+
-MEMORY + KNOWLEDGE + EVIDENCE
-+
-PROJECTION ENGINE
-+
-ROLE-AWARE USER WORKBENCH
-+
-TWIN
-+
-CAPABILITY FABRIC
-+
-GOVERNANCE
-+
-HERMES
-+
-CONTINUITY FABRIC
-
-=
-
-OPERATIONAL CONTINUITY INFRASTRUCTURE
-WITH GOVERNED INTELLIGENCE
-```
-
----
-
-## Final sentence
-
-> **IntegrateWise connects an organisation's ecosystem once, converts fragmented operational data, communication and AI context into a governed Spine, projects the right work into a role-aware User Workbench, lets the Twin reason and propose in context, and uses Capability Fabric, Governance, Hermes and Continuity Fabric to execute, verify, remember and continue the work without losing context.**
