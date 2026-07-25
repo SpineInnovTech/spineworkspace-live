@@ -1,0 +1,384 @@
+# IntegrateWise ADK (Application Development Kit) - Manifest
+# Capability resolver and discovery configuration for external applications
+# This is what external tools receive at connection time
+
+version: "1.0.0"
+adk_version: "1.0.0"
+last_updated: "2026-07-25"
+
+# ─────────────────────────────────────────────────────────────────────────
+# Capability Registry
+# Tells external apps what they can do with their workspace
+# ─────────────────────────────────────────────────────────────────────────
+
+capabilities:
+  # Core Spine access
+  spine_entities:
+    name: "Spine Entity Query"
+    description: "Query and traverse entities from your connected applications"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership]
+    tools:
+      - query-spine
+      - entity-360
+      - traverse-relationships
+    entity_types:
+      - Account
+      - Contact
+      - Opportunity
+      - Activity
+      - Task
+      - Ticket
+      - Message
+      - Document
+      - Project
+      - Epic
+      - Issue
+      - PullRequest
+      - Event
+      - User
+      - Organization
+      - # ... up to 300+ entity types depending on connected connectors
+    operations:
+      - query
+      - filter
+      - sort
+      - paginate
+      - export
+    max_records_per_query: 1000
+    performance_tier: standard  # or premium
+    rate_limits:
+      queries_per_minute: 100
+      queries_per_hour: 5000
+
+  organizational_memory:
+    name: "Organizational Memory"
+    description: "Access shared facts, decisions, and context about your organization"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership, memory_read_permission]
+    tools:
+      - read-org-memory
+    memory_categories:
+      - company_facts
+      - customer_profiles
+      - team_structure
+      - processes
+      - decision_log
+      - risk_register
+      - opportunities_register
+      - competitive_intelligence
+      - market_research
+      - vendor_information
+    search_capabilities:
+      - full_text_search
+      - semantic_search
+      - entity_relationship_search
+    retention_policy: indefinite
+    update_frequency: real_time
+
+  agent_memory:
+    name: "Agent Memory"
+    description: "Access agent-specific execution history, state, and context"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership, agent_context]
+    tools:
+      - read-agent-memory
+    memory_types:
+      - decisions
+      - context
+      - state
+      - failures
+      - successes
+      - conversation_history
+    max_memory_entries: 10000
+    retention_days: 90
+
+  conversation_memory:
+    name: "Conversation Memory"
+    description: "Access conversation history and context"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership, conversation_participant]
+    tools:
+      - read-conversation-memory
+    max_messages_per_request: 100
+    retention_days: indefinite
+
+  twin_intelligence:
+    name: "Twin Intelligence"
+    description: "Get AI-powered insights, recommendations, and analysis"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership, twin_enabled]
+    tools:
+      - query-twin
+      - get-recommendations
+    analysis_types:
+      - next_steps
+      - risk_analysis
+      - opportunity_identification
+      - anomaly_detection
+      - trend_analysis
+      - forecasting
+      - comparison_analysis
+      - root_cause_analysis
+    max_tokens_per_query: 4000
+    response_time_sla: 5_seconds
+
+  governed_actions:
+    name: "Governed Actions"
+    description: "Propose and execute actions with optional approval workflow"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership, action_approval_permission]
+    tools:
+      - propose-action
+      - get-action-status
+    action_types:
+      - update_entity
+      - create_entity
+      - send_message
+      - update_status
+      - assign_task
+      - complete_task
+      - link_entities
+    approval_modes:
+      - autonomous  # Action executed immediately
+      - requires_approval  # Waits for human confirmation
+      - requires_two_party_approval  # Requires multiple approvals
+    audit_trail: enabled
+    rollback_enabled: true
+    rollback_window_hours: 24
+
+  signals:
+    name: "Signals & Monitoring"
+    description: "Get alerts and signals about your data and systems"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership]
+    tools:
+      - get-signals
+    signal_types:
+      - anomaly
+      - alert
+      - opportunity
+      - risk
+      - milestone
+      - performance_degradation
+      - threshold_breach
+    delivery_methods:
+      - mcp_tool
+      - webhook
+      - email
+      - push_notification
+    signal_retention_days: 30
+
+  connectors_marketplace:
+    name: "Connectors Marketplace"
+    description: "Discover and manage your connected applications"
+    version: "1.0.0"
+    available: true
+    prerequisites: [workspace_membership]
+    tools:
+      - list-connectors
+      - get-connector-details
+      - get-connector-status
+      - discover-capabilities
+    available_connectors: 65
+    connected_connectors: null  # Filled at connection time
+    marketplace_url: https://marketplace.integratewise.ai
+
+  continuity_bridge:
+    name: "Continuity Bridge"
+    description: "Workspace context and identity resolution"
+    version: "1.0.0"
+    available: true
+    prerequisites: [authenticated_user]
+    tools:
+      - resolve-workspace
+      - get-identity
+    features:
+      - workspace_resolution
+      - permission_checking
+      - context_continuity
+      - multi_workspace_support
+      - role_based_access
+
+# ─────────────────────────────────────────────────────────────────────────
+# Workspace Configuration
+# ─────────────────────────────────────────────────────────────────────────
+
+workspace:
+  workspace_id: "{workspace_id}"  # Filled at connection time
+  workspace_name: "{workspace_name}"
+  workspace_tier: standard  # free, standard, pro, enterprise
+  created_at: "{workspace_created_date}"
+  timezone: "{workspace_timezone}"
+  region: "{workspace_region}"
+  currency: "{workspace_currency}"
+
+  # What's connected to this workspace
+  connected_applications:
+    total_connected: null  # Filled at runtime
+    applications: null  # List of connected apps with status
+    last_sync_time: null
+    sync_health: null
+
+  # Workspace limits
+  limits:
+    total_entities: unlimited
+    monthly_queries: unlimited
+    concurrent_connections: 10
+    data_retention_days: 365
+    custom_entity_types: 50
+
+# ─────────────────────────────────────────────────────────────────────────
+# User Permissions Matrix
+# ─────────────────────────────────────────────────────────────────────────
+
+permissions:
+  workspace_membership:
+    description: "User belongs to this workspace"
+    required: true
+
+  memory_read_permission:
+    description: "Can read organizational memory"
+    default: true
+
+  twin_enabled:
+    description: "Workspace has Twin intelligence enabled"
+    default: true
+
+  agent_context:
+    description: "User has agent context (AI agent specific)"
+    default: false
+
+  action_approval_permission:
+    description: "User can approve and execute actions"
+    default: false
+    admin_only: true
+
+  connector_management:
+    description: "User can add/remove connectors"
+    default: false
+    admin_only: true
+
+  capability_override:
+    description: "Admin can override capability availability"
+    default: false
+    admin_only: true
+
+# ─────────────────────────────────────────────────────────────────────────
+# Feature Flags
+# ─────────────────────────────────────────────────────────────────────────
+
+feature_flags:
+  twin_intelligence: true
+  governed_actions: true
+  signals_monitoring: true
+  connector_marketplace: true
+  multi_workspace_support: true
+  webhook_delivery: true
+  custom_entity_types: true
+  api_rate_limit_override: false
+  beta_features: false
+
+# ─────────────────────────────────────────────────────────────────────────
+# Rate Limits & Quotas (per workspace)
+# ─────────────────────────────────────────────────────────────────────────
+
+quotas:
+  monthly_api_calls: unlimited
+  daily_api_calls: unlimited
+  queries_per_minute: 100
+  concurrent_requests: 10
+  max_response_time: 30_seconds
+
+  memory:
+    stored_entities_mb: 1000
+    monthly_read_quota: unlimited
+    write_quota_per_day: 1000
+
+  intelligence:
+    queries_per_day: 100
+    max_tokens_per_month: 1000000
+
+  actions:
+    proposals_per_day: unlimited
+    executions_per_day: 1000  # Optional: requires approval for higher
+    rollback_window_hours: 24
+
+  signals:
+    active_signals: 1000
+    max_alerts_per_hour: 100
+
+# ─────────────────────────────────────────────────────────────────────────
+# Discovery Response Structure
+# This is returned when external app calls /api/v1/adk/manifest
+# ─────────────────────────────────────────────────────────────────────────
+
+discovery_response_template:
+  adk_version: "1.0.0"
+  workspace:
+    id: string
+    name: string
+    tier: string
+    timezone: string
+    region: string
+
+  authenticated_user:
+    id: string
+    email: string
+    roles: string[]
+    permissions: string[]
+
+  capabilities_available:
+    - name: string
+      version: string
+      available: boolean
+      tools: string[]
+      prerequisites: string[]
+      limits: object
+
+  connected_connectors:
+    - id: string
+      name: string
+      status: "connected" | "syncing" | "error"
+      last_sync: datetime
+      entities_synced: integer
+      supported_entities: string[]
+
+  mcp_tools_available: string[]  # MCP tool names
+
+  endpoints:
+    api: string
+    mcp: string
+    marketplace: string
+
+  rate_limits:
+    queries_per_minute: number
+    requests_per_hour: number
+
+  support:
+    documentation_url: string
+    support_email: string
+    status_page_url: string
+
+# ─────────────────────────────────────────────────────────────────────────
+# Enterprise Configuration
+# (for enterprise workspaces)
+# ─────────────────────────────────────────────────────────────────────────
+
+enterprise:
+  sso_enabled: false
+  saml_provider_url: null
+  custom_domain: null
+  ip_whitelist: []
+  encryption_at_rest: false
+  audit_log_retention_days: 90
+  advanced_permission_levels: false
+  dedicated_support: false
+  sla_uptime_guarantee: 99.9
