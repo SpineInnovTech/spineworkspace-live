@@ -231,10 +231,46 @@ Tables · Entity Views · Pages · Boards · Queues · Timelines · Calendars ·
 ```
 Normal state = Workbench-led
 User clicks Ask / Assign / Proposal / Signal = Twin detail opens contextually
+User clicks Chat AI = Conversational interface opens
 User exits = Workbench returns to primary focus
 ```
 
 Twin is a contextual next-panel, drawer or overlay attached to the active entity/task/decision/signal/document/queue/proposal/approval.
+
+### Chat AI — Flow C Entry Point
+
+The Chat AI is a complete conversational interface that:
+
+1. **Maps directly to the Spine** — reads and writes through governed paths
+2. **Brainstorming layer** — free-form ideation, research, planning
+3. **Triage the Twin** — candidate memory, knowledge, and decisions flow from Chat AI through Triage into the Spine
+4. **Evidence-backed** — every AI output shows its sources and confidence
+5. **Dual-mode**:
+   - **Exploration mode** — brainstorm, research, ask questions
+   - **Action mode** — propose tasks, create entities, generate plans
+
+The Chat AI is NOT a replacement for the Twin. They serve different purposes:
+
+```
+Chat AI = Exploratory intelligence (Flow C entry point)
+Twin = Contextual intelligence (per-entity activation)
+```
+
+Chat AI triage path:
+
+```
+Chat AI conversation
+→ Candidate memory/knowledge/decisions
+→ Triage Runtime
+→ Evidence attached
+→ Governance review
+→ Promote to Spine or reject
+```
+
+The user can move seamlessly between Chat AI and Twin:
+- Chat AI generates a proposal → Twin surfaces it in context
+- Twin identifies a gap → User opens Chat AI to explore
+- Chat AI creates a task → Twin shows it in the entity detail
 
 ---
 
