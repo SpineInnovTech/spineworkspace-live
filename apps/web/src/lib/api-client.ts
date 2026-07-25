@@ -97,7 +97,11 @@ async function injectAuthHeaders(
   return headers;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://gateway.integratewise.ai";
+import { getPublicApiBaseUrl } from "@/lib/shared-env";
+
+const API_BASE = getPublicApiBaseUrl({
+  NEXT_PUBLIC_IW_API_URL: process.env.NEXT_PUBLIC_IW_API_URL,
+});
 
 /** Resolve relative API paths against the configured gateway base URL. */
 function resolveUrl(input: RequestInfo | URL): RequestInfo | URL {
