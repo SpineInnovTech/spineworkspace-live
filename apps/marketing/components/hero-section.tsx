@@ -276,10 +276,11 @@ export function HeroSection() {
             animate={isReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: isReveal ? 0.4 : 0 }}
             className="mb-8 inline-flex items-center gap-2.5 rounded-full px-5 py-2 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm"
+            style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(12px)" }}
           >
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-[13px] font-medium tracking-wide text-white/60">
-              The Knowledge Workspace over the Spine
+              One Connected Ecosystem + One Workbench + One Twin
             </span>
           </motion.div>
 

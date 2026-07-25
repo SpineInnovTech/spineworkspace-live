@@ -405,7 +405,8 @@ export function PlatformContent() {
               Adaptive fabric, <span className="text-primary">not rigid pipes.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              Connects applications as a unified layer. Adapts automatically.
+              One Auth-to-Ecosystem. Integration Manager. Gateway (Ingress + TenantGate). Loader Runtime.
+              Connects every app. Adapts automatically.
             </p>
           </motion.div>
 
@@ -447,37 +448,44 @@ export function PlatformContent() {
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-14">
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
-              Three Data Ecosystems
+              Four Ingestion Flows
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Truth. Context. <span className="text-primary">AI Sessions.</span>
+              Flow A. <span className="text-primary">Structured (Operational)</span> · Flow B. Unstructured (Conversational) · Flow C. AI Context (Cognitive) · Flow D. Platform (Binding)
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              Three distinct ecosystems merge into Entity 360 — one unified view.
+              Four distinct ingestion paths converge at the Normalizer + Triage. One Spine.
             </p>
           </motion.div>
 
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                num: "01",
-                label: "Truth",
-                headline: "Structured records. Canonical facts.",
-                body: "Accounts, contacts, deals, tickets, invoices — normalized, deduplicated, versioned.",
+                num: "A",
+                label: "Flow A",
+                headline: "Structured (Operational)",
+                body: "CRM, ERP, billing, ticketing — normalized, deduplicated, versioned into canonical entities.",
                 highlight: false,
               },
               {
-                num: "02",
-                label: "Context",
-                headline: "Signals, patterns, and risk indicators.",
-                body: "Behavioral patterns, engagement traces, billing anomalies — assembled automatically.",
+                num: "B",
+                label: "Flow B",
+                headline: "Unstructured (Conversational)",
+                body: "Email, Slack, calls, tickets — parsed, entity-linked, structured into Context layer.",
                 highlight: true,
               },
               {
-                num: "03",
-                label: "AI Sessions",
-                headline: "Every interaction — structured.",
-                body: "Auto-summarized, linked to entities, persisted as compounding knowledge.",
+                num: "C",
+                label: "Flow C",
+                headline: "AI Context (Cognitive)",
+                body: "Chat, reasoning traces, tool calls — every AI interaction captured as structured evidence.",
+                highlight: false,
+              },
+              {
+                num: "D",
+                label: "Flow D",
+                headline: "Platform (Binding)",
+                body: "Webhooks, MCP, internal APIs, scheduler — system events bound to Spine entities.",
                 highlight: false,
               },
             ].map(({ num, label, headline, body, highlight }, i) => (
@@ -540,14 +548,13 @@ export function PlatformContent() {
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-14">
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
-              The Cognitive Loop
+              The Continuity Loop
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Think. Act. Govern. <span className="text-primary">Repeat. Adjust.</span>
+              17 Stages. <span className="text-primary">Think → Act → Govern → Repeat → Adjust.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              The Spine runs this loop continuously. AI thinks. You approve or deny. AI works.
-              Knowledge compounds.
+              Observe → Orient → Decide → Act → Observe. AI proposes with evidence. You approve. Execution runs. Knowledge compounds. Loop repeats.
             </p>
           </motion.div>
 
@@ -561,11 +568,10 @@ export function PlatformContent() {
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-14">
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
-              The Product — Your Frontend
+              The Product — Your Workbench
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              The Workspace is where you work.{" "}
-              <span className="text-primary">The Cognitive Layer is where AI serves you.</span>
+              The Workbench is where you work. <span className="text-primary">The Twin is where AI serves you.</span>
             </h2>
           </motion.div>
 
@@ -577,21 +583,21 @@ export function PlatformContent() {
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <div className="mb-5 flex items-center gap-3">
                 <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white/50">
-                  Workspace
+                  Workbench
                 </span>
                 <span className="text-[20px] font-bold tracking-[-0.04em] text-white">
-                  The Workspace
+                  The Workbench
                 </span>
               </div>
               <p className="text-[14px] font-medium leading-[1.7] text-white/50">
-                Your daily surface. Entity 360s, tasks, workflows — unified from the Spine.
+                Your daily surface. Tables, entity views, pages, boards, calendars — unified from the Spine. Full CRUD. UI Bakery style.
               </p>
               <ul className="mt-6 space-y-2.5">
                 {[
-                  "Entity 360 — live view of every account",
-                  "Daily task queue and workflow tracker",
-                  "Unified inbox from email, Slack, calendar",
-                  "Portfolio health at a glance",
+                  "Tables — live views with full CRUD",
+                  "Entity Views — click into 360 with Twin panel",
+                  "Pages & Canvas — docs, notes, plans (Coda/Notion style)",
+                  "Boards, Queues, Calendars — operational surfaces",
                 ].map((item) => (
                   <li
                     key={item}
@@ -653,21 +659,21 @@ export function PlatformContent() {
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
               <div className="mb-5 flex items-center gap-3">
                 <span className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                  Cognitive
+                  Twin
                 </span>
                 <span className="text-[20px] font-bold tracking-[-0.04em] text-white">
-                  Cognitive Layer
+                  The Twin
                 </span>
               </div>
               <p className="text-[14px] font-medium leading-[1.7] text-white/50">
-                The Twin suggests with evidence. You approve what executes.
+                Click-triggered context panel. Links records, documents, evidence for the active entity. Closes when you move on.
               </p>
               <ul className="mt-6 space-y-2.5">
                 {[
-                  "Signals with confidence scores and evidence",
-                  "AI-drafted actions, emails, tasks — ready to review",
-                  "Govern Gate: non-bypassable approval",
-                  "Every decision improves the Twin",
+                  "Evidence chain for every AI suggestion",
+                  "Linked records, docs, signals, history",
+                  "Next-panel contextual — not a sidebar",
+                  "Chat AI proposes → Twin triages → you approve",
                 ].map((item) => (
                   <li
                     key={item}
@@ -690,6 +696,7 @@ export function PlatformContent() {
                   {[
                     { action: "Draft renewal email for Acme", conf: 94 },
                     { action: "Escalate P1 tickets to VP", conf: 91 },
+                    { action: "Link Zendesk tickets to Acme Corp", conf: 87 },
                   ].map((item) => (
                     <div
                       key={item.action}
@@ -821,10 +828,10 @@ export function PlatformContent() {
                   Infrastructure
                 </p>
                 <h3 className="text-[20px] font-semibold tracking-[-0.04em] text-white leading-tight">
-                  High-velocity data layer.
+                  Cloudflare-first. Neon + D1. Sub-100ms sync.
                 </h3>
                 <p className="mt-3 text-[13px] font-medium leading-[1.65] text-white/40">
-                  Firebase real-time. Sub-100ms sync. Built for operational speed.
+                  Edge Workers, Durable Objects, Postgres + SQLite. Built for operational speed.
                 </p>
               </motion.div>
             </div>
@@ -838,25 +845,26 @@ export function PlatformContent() {
         <div className="mx-auto max-w-[820px] px-4 text-center">
           <motion.div {...fade(0)}>
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
-              Three Ecosystems Converge
+              Four Flows Converge
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Truth + Context + AI Sessions <span className="text-primary">= Entity 360.</span>
+              Flow A + Flow B + Flow C + Flow D <span className="text-primary">= One Spine.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-lg text-[16px] font-medium leading-[1.6] text-white/45">
-              Three distinct data ecosystems merge into one unified view. The Spine gets richer. The
-              Twin gets sharper.
+              Four distinct ingestion paths converge at the Normalizer + Triage. Operational Truth + Knowledge & Evidence + Memory & Continuity. The Spine gets richer. The Twin gets sharper.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
               {[
-                { label: "Truth", accent: false },
+                { label: "Flow A", accent: false },
                 { label: "+", arrow: true },
-                { label: "Context", accent: false },
+                { label: "Flow B", accent: false },
                 { label: "+", arrow: true },
-                { label: "AI Sessions", accent: false },
+                { label: "Flow C", accent: false },
+                { label: "+", arrow: true },
+                { label: "Flow D", accent: false },
                 { label: "=", arrow: true },
-                { label: "Entity 360", accent: true },
+                { label: "One Spine", accent: true },
               ].map(({ label, accent, arrow }, i) =>
                 arrow ? (
                   <span key={i} className="text-[16px] font-bold text-white/25">
@@ -888,7 +896,7 @@ export function PlatformContent() {
                 href="/product"
                 className="inline-flex h-11 items-center rounded-full border border-white/15 px-6 text-[14px] font-semibold tracking-[-0.02em] text-white/60 transition-colors hover:border-white/30 hover:text-white"
               >
-                See the Workspace →
+                See the Workbench →
               </Link>
             </div>
           </motion.div>

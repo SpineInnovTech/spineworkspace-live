@@ -1,5 +1,4 @@
 {
-  "$comment": "Cloudflare-only deployment policy — Vercel projects rooted at apps/desktop (integratewise-live-desktop, integratewise-live-desktop-xyb5) must not build from git pushes.",
   "git": {
     "deploymentEnabled": false
   }

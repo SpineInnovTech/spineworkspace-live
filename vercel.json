@@ -1,5 +1,4 @@
 {
-  "$comment": "Cloudflare is the only deployment platform for this repo.",
   "git": {
     "deploymentEnabled": false
   }
