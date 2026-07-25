@@ -71,23 +71,6 @@ function isValidUrl(urlString: string): boolean {
   }
 }
 
-/**
- * Resolve user's real tenant from their tenants array.
- * Returns first valid tenant ID, or undefined if user has no tenants.
- */
-function resolveUserTenant(principal: DescopePrincipal): string | undefined {
-  if (!principal.tenants || principal.tenants.length === 0) {
-    return undefined;
-  }
-
-  const firstTenant = principal.tenants[0];
-  if (typeof firstTenant === "string") {
-    return firstTenant;
-  }
-
-  return firstTenant?.id;
-}
-
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
   const issuer = issuerForRequest(url, env);
   return {
@@ -187,10 +170,9 @@ export async function handleAuthorizeConfirm(
 ): Promise<Response> {
   const formData = await request.formData();
   const clientId = formData.get("client_id")?.toString() || "";
-  const redirect_uri = formData.get("redirect_uri")?.toString();
+  const redirect_uri = formData.get("redirect_uri")?.toString() || "";
   const state = formData.get("state")?.toString() || "";
   const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
-  const userEmail = formData.get("user_email")?.toString();
   const userTenantId = formData.get("tenant_id")?.toString();
 
   // Validate required fields

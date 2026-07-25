@@ -58,7 +58,7 @@ Respond with JSON:
     };
   }
 
-  const result = await response.json();
+  const result: any = await response.json();
 
   // Parse reasoning from AI response
   try {

@@ -1,3 +1,9 @@
+import type { BlobAdapter } from "./blob";
+import type { RedisAdapter } from "./redis";
+import type { NeonAdapter } from "./neon";
+import type { R2Adapter } from "./r2";
+import type { AIGatewayAdapter } from "./ai-gateway";
+
 export interface ServiceAdapters {
   neon: NeonAdapter;
   blob: BlobAdapter;

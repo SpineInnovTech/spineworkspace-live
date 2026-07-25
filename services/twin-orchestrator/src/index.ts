@@ -254,7 +254,7 @@ async function callIntelligence(
     throw new Error(`Intelligence worker call failed: ${response.status}`);
   }
 
-  const data = await response.json();
+  const data: any = await response.json();
   return {
     content: data.content || data.choices?.[0]?.message?.content || "",
     usage: data.usage || {},
@@ -281,9 +281,9 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
     // Step 1: Build context (observe all systems)
     const context = await buildTwinContext(env, tenantId);
     console.log("[Twin] Context built:", {
-      memory_items: context.memory?.recent?.length || 0,
-      signals: context.signals?.unprocessed?.length || 0,
-      proposals: context.proposals?.pending_approval?.length || 0,
+      memory_items: context.memory?.results?.length || 0,
+      signals: context.signals?.length || 0,
+      proposals: context.proposals?.length || 0,
     });
 
     // Step 2: Reason about context
@@ -348,15 +348,15 @@ async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext
 
   const [memory, signals, proposals, spineHealth, continuityState] = await Promise.all([
     mcpFetch("memory.search_org", { query: "recent changes pending objectives", limit: 20 })
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ results: any[] }>)
       .catch(() => ({ results: [] })),
 
     mcpFetch("signal.list", { status: "pending", limit: 50 })
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ signals: any[] }>)
       .catch(() => ({ signals: [] })),
 
     mcpFetch("proposal.list", { status: "pending", limit: 20 })
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ proposals: any[] }>)
       .catch(() => ({ proposals: [] })),
 
     env.PIPELINE.fetch(
@@ -365,7 +365,7 @@ async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext
         headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ status: string }>)
       .catch(() => ({ status: "unknown" })),
 
     env.CONTINUITY.fetch(
@@ -374,7 +374,7 @@ async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext
         headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ sessions: number }>)
       .catch(() => ({ sessions: 0 })),
   ]);
 
@@ -410,6 +410,7 @@ async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext
       pipeline_status: spineHealth.status,
     },
     timeTriggers,
+    vectorSearch: [],
   };
 }
 
@@ -443,7 +444,7 @@ async function coordinateApprovedActions(env: Env, tenantId: string): Promise<vo
 
     if (!proposalsRes.ok) return;
 
-    const proposalsData = await proposalsRes.json();
+    const proposalsData: any = await proposalsRes.json();
     const approved = proposalsData.proposals || [];
 
     for (const proposal of approved) {

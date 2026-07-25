@@ -9,7 +9,7 @@
  * - Triggers automatic corrective actions
  */
 
-export type MonitoringRule = "threshold" | "anomaly" | "pattern" | "trend" | "composite";
+export type MonitoringRuleType = "threshold" | "anomaly" | "pattern" | "trend" | "composite";
 export type ActionTrigger = "alert" | "auto_fix" | "escalate" | "workflow" | "notify";
 
 export interface MonitoringRule {
@@ -17,7 +17,7 @@ export interface MonitoringRule {
   tenant_id: string;
   name: string;
   description: string;
-  rule_type: MonitoringRule;
+  rule_type: MonitoringRuleType;
   conditions: {
     metric: string;
     operator: "gt" | "lt" | "eq" | "gte" | "lte" | "changed" | "anomaly";
