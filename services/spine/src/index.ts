@@ -8,7 +8,7 @@
 import { Hono } from "hono";
 import { EntityStore } from "./entity-store";
 import { mountNeonWorkbenchRoutes } from "./neon-workbench";
-import { ensureSchema } from "./schema.sql";
+import { ensureSchema } from "./schema.sql.ts";
 import type {
   Connection,
   Connector,
@@ -44,8 +44,9 @@ export function buildApp(env: Bindings) {
 
   app.get("/health", (c) => c.json({ ok: true, service: "integratewise-spine" }));
 
-  app.use("*", async (c, next) => {
-    await ensureSchema(c.env.DB);
+  // Use env from closure (passed to buildApp) since c.env may not be available in middleware
+  app.use("*", async (_c, next) => {
+    await ensureSchema(env.DB);
     await next();
   });
 

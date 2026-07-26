@@ -38,7 +38,7 @@ export const SPINE_SCHEMA_SQL = /* sql */ `
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
   );
 
-  CREATE TABLE IF NOT EXISTS sync_jobs (
+  CREATE TABLE IF NOT EXISTS "sync-jobs" (
     id TEXT PRIMARY KEY,
     tenant_id TEXT NOT NULL,
     connector_id TEXT NOT NULL,
@@ -114,8 +114,14 @@ ${SPINE_SCHEMA_SQL}
 COMMIT;
 `;
 
-export function ensureSchema(db: D1Database): Promise<void> {
-  return db.exec(SPINE_SCHEMA_SQL) as unknown as Promise<void>;
+export async function ensureSchema(db: D1Database): Promise<void> {
+  // Check if core tables already exist; if so, skip creation to avoid D1 multi-statement parsing issues
+  const check = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='connections'").first();
+  if (check) {
+    return; // Schema already initialized
+  }
+  // Execute the full schema as a single batch - D1 supports multi-statement exec
+  await db.exec(SPINE_SCHEMA_SQL);
 }
 
 export function runMigrations(db: D1Database): Promise<void> {
