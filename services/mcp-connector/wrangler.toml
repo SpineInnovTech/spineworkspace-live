@@ -91,7 +91,7 @@ id = "16510bf2287a45d8b24163ddafd3d302"
 # Service bindings (required for KB operations - artifiact upload via Knowledge service)
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "CONTINUITY"
@@ -99,11 +99,11 @@ service = "continuity"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 [[services]]
 binding = "AGENT_RUNTIME"
