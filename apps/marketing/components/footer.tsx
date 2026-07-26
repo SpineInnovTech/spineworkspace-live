@@ -43,10 +43,10 @@ const footerColumns: {
     links: [
       { name: "Why IntegrateWise", href: "/why" },
       { name: "About", href: "/about" },
-      { name: "Blog", href: "/marketing/blog" },
-      { name: "Resources", href: "/marketing/resources" },
-      { name: "Campaign Gallery", href: "/marketing/resources/campaign" },
-      { name: "Contact", href: "/marketing/contact" },
+      { name: "Blog", href: "/blog" },
+      { name: "Resources", href: "/resources" },
+      { name: "Campaign Gallery", href: "/resources/campaign" },
+      { name: "Contact", href: "/contact" },
     ],
   },
 ];

@@ -62,59 +62,59 @@ type NavItem = {
 const navigation: NavItem[] = [
   {
     label: "Platform",
-    href: "/marketing/platform",
+    href: "/platform",
     items: [
       {
         name: "The Adaptive Spine",
-        href: "/marketing/platform/the-adaptive-spine",
+        href: "/platform/the-adaptive-spine",
         icon: Database,
       },
-      { name: "How it Works", href: "/marketing/platform/how-it-works", icon: GitBranch },
-      { name: "Integrations", href: "/marketing/platform/integrations", icon: Plug },
-      { name: "Security", href: "/marketing/platform/security", icon: ShieldCheck },
-      { name: "Infrastructure", href: "/marketing/platform/infrastructure", icon: Server },
+      { name: "How it Works", href: "/platform/how-it-works", icon: GitBranch },
+      { name: "Integrations", href: "/platform/integrations", icon: Plug },
+      { name: "Security", href: "/platform/security", icon: ShieldCheck },
+      { name: "Infrastructure", href: "/platform/infrastructure", icon: Server },
     ],
   },
   {
     label: "Product",
-    href: "/marketing/product",
+    href: "/product",
     items: [
       {
         name: "The Adaptive Workspace",
-        href: "/marketing/product/the-adaptive-workspace",
+        href: "/product/the-adaptive-workspace",
         icon: Cpu,
       },
-      { name: "How it Works", href: "/marketing/product/how-it-works", icon: TrendingUp },
+      { name: "How it Works", href: "/product/how-it-works", icon: TrendingUp },
       {
         name: "Approval Gate & Twin",
-        href: "/marketing/product/approval-gate-twin",
+        href: "/product/approval-gate-twin",
         icon: UserCheck,
       },
-      { name: "Security", href: "/marketing/product/security", icon: ShieldCheck },
+      { name: "Security", href: "/product/security", icon: ShieldCheck },
     ],
   },
   {
     label: "Solutions",
-    href: "/marketing/solutions",
+    href: "/solutions",
     groups: [
       {
         label: "By Function",
         items: [
           {
             name: "Resolution",
-            href: "/marketing/account-success",
+            href: "/account-success",
             icon: Users,
             desc: "Entity matching and dedup",
           },
           {
             name: "Business Ops",
-            href: "/marketing/business-ops",
+            href: "/business-ops",
             icon: BarChart3,
             desc: "The live operating picture",
           },
           {
             name: "Personal Ops",
-            href: "/marketing/personal-ops",
+            href: "/personal-ops",
             icon: Sparkles,
             desc: "Your workspace, your context",
           },
@@ -125,37 +125,37 @@ const navigation: NavItem[] = [
         items: [
           {
             name: "SaaS",
-            href: "/marketing/solutions/saas",
+            href: "/solutions/saas",
             icon: Cloud,
             desc: "Renewals, expansion, adoption",
           },
           {
             name: "Services & Agencies",
-            href: "/marketing/solutions/services",
+            href: "/solutions/services",
             icon: Wrench,
             desc: "Projects, utilisation, billing",
           },
           {
             name: "Manufacturing & Trade",
-            href: "/marketing/solutions/manufacturing",
+            href: "/solutions/manufacturing",
             icon: Package,
             desc: "Orders, shipments, exceptions",
           },
           {
             name: "Retail & Ecommerce",
-            href: "/marketing/solutions/retail",
+            href: "/solutions/retail",
             icon: ShoppingCart,
             desc: "Stock, orders, returns, support",
           },
           {
             name: "Professional Services",
-            href: "/marketing/solutions/professional-services",
+            href: "/solutions/professional-services",
             icon: Briefcase,
             desc: "Engagements, billing, relationships",
           },
           {
             name: "Finance",
-            href: "/marketing/solutions/finance",
+            href: "/solutions/finance",
             icon: TrendingUp,
             desc: "Revenue, risk, collections, cash",
           },
@@ -166,71 +166,62 @@ const navigation: NavItem[] = [
         items: [
           {
             name: "Customer Success & TAMs",
-            href: "/marketing/solutions/customer-success",
+            href: "/solutions/customer-success",
             icon: UserCheck,
             desc: "Save accounts, accelerate renewals",
           },
           {
             name: "Founders & CXOs",
-            href: "/marketing/solutions/founders",
+            href: "/solutions/founders",
             icon: Telescope,
             desc: "Monday brief, board pack, full view",
           },
           {
             name: "Rev / Business Ops",
-            href: "/marketing/solutions/revops",
+            href: "/solutions/revops",
             icon: Settings2,
-            desc: "Pipeline, headcount, risk — connected",
+            desc: "Quota, pipeline, forecasts, health",
           },
           {
-            name: "Operations & Delivery",
-            href: "/marketing/solutions/operations",
-            icon: Truck,
-            desc: "Projects, utilisation, exceptions",
+            name: "Operations Leaders",
+            href: "/solutions/operations",
+            icon: Settings2,
+            desc: "Capacity, SLAs, exceptions, velocity",
           },
           {
             name: "Finance Leaders",
-            href: "/marketing/solutions/finance-leaders",
+            href: "/solutions/finance-leaders",
             icon: DollarSign,
-            desc: "Cash, collections, runway",
+            desc: "Cash, ARR, net retention, unit economics",
           },
           {
-            name: "Individual Professionals",
-            href: "/marketing/solutions/individual",
+            name: "Individual Contributors",
+            href: "/solutions/individual",
             icon: User,
-            desc: "Morning brief, session memory",
+            desc: "My day, my queue, my knowledge",
           },
         ],
       },
     ],
   },
-  { label: "Pricing", href: "/marketing/pricing" },
+  { label: "Pricing", href: "/pricing" },
   {
     label: "Company",
-    href: "/marketing/about",
-    items: [
+    href: "/about",
+    groups: [
       {
-        name: "Why IntegrateWise",
-        href: "/marketing/why",
-        icon: HelpCircle,
-        desc: "The problem we exist to solve",
-      },
-      {
-        name: "About",
-        href: "/marketing/about",
-        icon: Building2,
-        desc: "Our story and what we stand for",
-      },
-      {
-        name: "Resources",
-        href: "/marketing/resources",
-        icon: BookOpen,
-        desc: "Blog, guides, and playbooks",
+        label: "Company",
+        items: [
+          { name: "Why IntegrateWise", href: "/why", icon: HelpCircle },
+          { name: "About", href: "/about", icon: Building2 },
+          { name: "Blog", href: "/blog", icon: BookOpen },
+          { name: "Resources", href: "/resources", icon: BookOpen },
+          { name: "Contact", href: "/contact", icon: Mail },
+        ],
       },
     ],
   },
 ];
-
 const ENTER_DELAY = 150;
 const LEAVE_DELAY = 300;
 
@@ -525,7 +516,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
 
         <nav className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-6 md:px-10">
           <Link
-            href="/marketing"
+            href="/"
             className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/50"
           >
             <SpineLogo className="h-8 w-8 shrink-0" variant="on-dark" />

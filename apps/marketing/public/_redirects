@@ -1,4 +1,3 @@
 # App-owned surfaces live on app.integratewise.ai (ported from firebase.json)
 /docs https://app.integratewise.ai/docs 301
-/blog https://app.integratewise.ai/blog 301
 /changelog https://app.integratewise.ai/changelog 301
