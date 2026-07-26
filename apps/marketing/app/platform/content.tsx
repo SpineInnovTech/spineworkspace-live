@@ -405,8 +405,8 @@ export function PlatformContent() {
               Adaptive fabric, <span className="text-primary">not rigid pipes.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              One Auth-to-Ecosystem. Integration Manager. Gateway (Ingress + TenantGate). Loader Runtime.
-              Connects every app. Adapts automatically.
+              One Auth-to-Ecosystem. Integration Manager. Gateway (Ingress + TenantGate). Loader
+              Runtime. Connects every app. Adapts automatically.
             </p>
           </motion.div>
 
@@ -451,7 +451,9 @@ export function PlatformContent() {
               Four Ingestion Flows
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Flow A. <span className="text-primary">Structured (Operational)</span> · Flow B. Unstructured (Conversational) · Flow C. AI Context (Cognitive) · Flow D. Platform (Binding)
+              Flow A. <span className="text-primary">Structured (Operational)</span> · Flow B.
+              Unstructured (Conversational) · Flow C. AI Context (Cognitive) · Flow D. Platform
+              (Binding)
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
               Four distinct ingestion paths converge at the Normalizer + Triage. One Spine.
@@ -551,10 +553,12 @@ export function PlatformContent() {
               The Continuity Loop
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              17 Stages. <span className="text-primary">Think → Act → Govern → Repeat → Adjust.</span>
+              17 Stages.{" "}
+              <span className="text-primary">Think → Act → Govern → Repeat → Adjust.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              Observe → Orient → Decide → Act → Observe. AI proposes with evidence. You approve. Execution runs. Knowledge compounds. Loop repeats.
+              Observe → Orient → Decide → Act → Observe. AI proposes with evidence. You approve.
+              Execution runs. Knowledge compounds. Loop repeats.
             </p>
           </motion.div>
 
@@ -571,7 +575,8 @@ export function PlatformContent() {
               The Product — Your Workbench
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              The Workbench is where you work. <span className="text-primary">The Twin is where AI serves you.</span>
+              The Workbench is where you work.{" "}
+              <span className="text-primary">The Twin is where AI serves you.</span>
             </h2>
           </motion.div>
 
@@ -590,7 +595,8 @@ export function PlatformContent() {
                 </span>
               </div>
               <p className="text-[14px] font-medium leading-[1.7] text-white/50">
-                Your daily surface. Tables, entity views, pages, boards, calendars — unified from the Spine. Full CRUD. UI Bakery style.
+                Your daily surface. Tables, entity views, pages, boards, calendars — unified from
+                the Spine. Full CRUD. UI Bakery style.
               </p>
               <ul className="mt-6 space-y-2.5">
                 {[
@@ -666,7 +672,8 @@ export function PlatformContent() {
                 </span>
               </div>
               <p className="text-[14px] font-medium leading-[1.7] text-white/50">
-                Click-triggered context panel. Links records, documents, evidence for the active entity. Closes when you move on.
+                Click-triggered context panel. Links records, documents, evidence for the active
+                entity. Closes when you move on.
               </p>
               <ul className="mt-6 space-y-2.5">
                 {[
@@ -851,7 +858,9 @@ export function PlatformContent() {
               Flow A + Flow B + Flow C + Flow D <span className="text-primary">= One Spine.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-lg text-[16px] font-medium leading-[1.6] text-white/45">
-              Four distinct ingestion paths converge at the Normalizer + Triage. Operational Truth + Knowledge & Evidence + Memory & Continuity. The Spine gets richer. The Twin gets sharper.
+              Four distinct ingestion paths converge at the Normalizer + Triage. Operational Truth +
+              Knowledge & Evidence + Memory & Continuity. The Spine gets richer. The Twin gets
+              sharper.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
