@@ -26,11 +26,7 @@ import type {
   MarketplaceConnectorKind,
   MarketplaceConnectorStatus,
 } from "@/lib/marketplace/catalog-types";
-import type {
-  AppInstall,
-  MarketplaceApp,
-  SpineConnection,
-} from "@/lib/spine/spine-store.server";
+import type { AppInstall, MarketplaceApp, SpineConnection } from "@/lib/spine/spine-store.server";
 
 interface Props {
   apps: MarketplaceApp[];
@@ -62,7 +58,7 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
 
   const categories = useMemo(
     () => [...new Set(connectors.map((connector) => connector.category))].sort(),
-    [connectors],
+    [connectors]
   );
 
   const visibleConnectors = useMemo(
@@ -73,12 +69,14 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
         category,
         status,
       }),
-    [category, connectors, kind, query, status],
+    [category, connectors, kind, query, status]
   );
 
   const availableCount = connectors.filter((connector) => connector.status === "available").length;
   const previewCount = connectors.length - availableCount;
-  const connectedCount = connections.filter((connection) => connection.status === "connected").length;
+  const connectedCount = connections.filter(
+    (connection) => connection.status === "connected"
+  ).length;
   const hasFilters = query !== "" || kind !== "all" || category !== "all" || status !== "all";
 
   function resetFilters() {
@@ -215,7 +213,9 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
                   </div>
                   <div className="mt-5 flex-1">
                     <h3 className="text-lg font-semibold">{app.name}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{app.description}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {app.description}
+                    </p>
                   </div>
                   <div className="my-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5">
@@ -343,8 +343,9 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
 
           <div className="mt-5 flex items-center justify-between gap-4 text-sm">
             <p className="text-muted-foreground">
-              Showing <span className="font-medium text-foreground">{visibleConnectors.length}</span>{" "}
-              of {connectors.length} connectors
+              Showing{" "}
+              <span className="font-medium text-foreground">{visibleConnectors.length}</span> of{" "}
+              {connectors.length} connectors
             </p>
             <Filter className="h-4 w-4 text-muted-foreground" />
           </div>
@@ -392,7 +393,9 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
                       {connector.departments.length > 0 ? (
                         <p>
                           Used by {connector.departments.slice(0, 3).join(", ")}
-                          {connector.departments.length > 3 ? ` +${connector.departments.length - 3}` : ""}
+                          {connector.departments.length > 3
+                            ? ` +${connector.departments.length - 3}`
+                            : ""}
                         </p>
                       ) : connector.mcpTools.length > 0 ? (
                         <p>{connector.mcpTools.length} governed capabilities</p>
