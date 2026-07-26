@@ -1,0 +1,74 @@
+{
+  "name": "@integratewise/contracts",
+  "version": "1.0.0",
+  "description": "Frozen integration contracts for IntegrateWise platform",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./surfaces": {
+      "import": "./dist/surfaces/index.mjs",
+      "require": "./dist/surfaces/index.js",
+      "types": "./dist/surfaces/index.d.ts"
+    },
+    "./projections": {
+      "import": "./dist/projections/index.mjs",
+      "require": "./dist/projections/index.js",
+      "types": "./dist/projections/index.d.ts"
+    },
+    "./commands": {
+      "import": "./dist/commands/index.mjs",
+      "require": "./dist/commands/index.js",
+      "types": "./dist/commands/index.d.ts"
+    },
+    "./events": {
+      "import": "./dist/events/index.mjs",
+      "require": "./dist/events/index.js",
+      "types": "./dist/events/index.d.ts"
+    },
+    "./capabilities": {
+      "import": "./dist/capabilities/index.mjs",
+      "require": "./dist/capabilities/index.js",
+      "types": "./dist/capabilities/index.d.ts"
+    },
+    "./availability": {
+      "import": "./dist/availability/index.mjs",
+      "require": "./dist/availability/index.js",
+      "types": "./dist/availability/index.d.ts"
+    },
+    "./errors": {
+      "import": "./dist/errors/index.mjs",
+      "require": "./dist/errors/index.js",
+      "types": "./dist/errors/index.d.ts"
+    },
+    "./runtime-status": {
+      "import": "./dist/runtime-status/index.mjs",
+      "require": "./dist/runtime-status/index.js",
+      "types": "./dist/runtime-status/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.56.0"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

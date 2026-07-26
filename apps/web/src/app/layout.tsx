@@ -6,6 +6,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "IntegrateWise Workbench",
   description: "The governed operational Workbench.",
+  openGraph: {
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
