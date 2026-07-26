@@ -233,7 +233,7 @@ DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
 # Service bindings to sibling Workers (dev instances)
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[services]]
 binding = "AGENT_RUNTIME"
@@ -241,24 +241,24 @@ service = "iw-agent-runtime"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # Additional service bindings (v3.6 consolidated model)
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 [[services]]
 binding = "MCP_CONNECTOR"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "SPINE"
@@ -270,7 +270,7 @@ service = "workflow"
 
 [[services]]
 binding = "L2"
-service = "integratewise-l2"
+service = "l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
@@ -852,7 +852,7 @@ service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "connector-sync-prod"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"

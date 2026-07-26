@@ -7,15 +7,15 @@ compatibility_flags = ["nodejs_compat"]
 # Service bindings
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 # NOTE: FOLDER_WATCHER removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live:
