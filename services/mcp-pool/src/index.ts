@@ -17,6 +17,7 @@ import { Hono } from "hono";
 import { Pool } from "./pool";
 import { registerPreWired } from "./registrations";
 import type { InvocationRequest, PoolApiResponse } from "./types";
+import { localLlmChatTool, localLlmHealthTool } from "./local";
 
 // ── Bindings ─────────────────────────────────────────────────────────────────
 
@@ -174,6 +175,52 @@ app.post("/invoke", async (c) => {
     success: true,
     data: result.data,
   });
+});
+
+// ── Local LLM Tools (Customer Zero only) ──────────────────────────────────
+
+app.post("/tools/local_llm_chat", async (c) => {
+  const body = await c.req.json<{
+    prompt: string;
+    systemPrompt?: string;
+    temperature?: number;
+    maxTokens?: number;
+  }>();
+
+  if (!body.prompt) {
+    return c.json<PoolApiResponse>(
+      { success: false, error: "Missing 'prompt'" },
+      400
+    );
+  }
+
+  try {
+    const result = await localLlmChatTool.handler(body);
+    return c.json<PoolApiResponse>({ success: true, data: result });
+  } catch (error) {
+    return c.json<PoolApiResponse>(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Local LLM error",
+      },
+      502
+    );
+  }
+});
+
+app.get("/tools/local_llm_health", async (c) => {
+  try {
+    const result = await localLlmHealthTool.handler();
+    return c.json<PoolApiResponse>({ success: true, data: result });
+  } catch (error) {
+    return c.json<PoolApiResponse>(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Health check failed",
+      },
+      502
+    );
+  }
 });
 
 // ── Root ─────────────────────────────────────────────────────────────────────
