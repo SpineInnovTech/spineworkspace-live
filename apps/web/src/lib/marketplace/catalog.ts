@@ -23,7 +23,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export function normalizeConnectorId(id: string): string {
-  return id.replace(/^integratewise\./, "").trim().toLowerCase();
+  return id
+    .replace(/^integratewise\./, "")
+    .trim()
+    .toLowerCase();
 }
 
 function connectorKind(entry: CodeConnectorCatalogEntry): MarketplaceConnectorKind {
@@ -44,10 +47,10 @@ function fallbackDescription(entry: CodeConnectorCatalogEntry): string {
 
 export function buildMarketplaceCatalog(
   codeConnectors: CodeConnectorCatalogEntry[],
-  spineConnectors: SpineConnectorCatalogEntry[],
+  spineConnectors: SpineConnectorCatalogEntry[]
 ): MarketplaceConnector[] {
   const spineBySlug = new Map(
-    spineConnectors.map((connector) => [normalizeConnectorId(connector.id), connector]),
+    spineConnectors.map((connector) => [normalizeConnectorId(connector.id), connector])
   );
   const catalogBySlug = new Map<string, MarketplaceConnector>();
 
@@ -107,18 +110,15 @@ export function buildMarketplaceCatalog(
 
 export function filterMarketplaceConnectors(
   connectors: MarketplaceConnector[],
-  filters: MarketplaceConnectorFilters,
+  filters: MarketplaceConnectorFilters
 ): MarketplaceConnector[] {
   const query = filters.query?.trim().toLowerCase() ?? "";
 
   return connectors.filter((connector) => {
     if (filters.kind && filters.kind !== "all" && connector.kind !== filters.kind) return false;
-    if (filters.status && filters.status !== "all" && connector.status !== filters.status) return false;
-    if (
-      filters.category &&
-      filters.category !== "all" &&
-      connector.category !== filters.category
-    ) {
+    if (filters.status && filters.status !== "all" && connector.status !== filters.status)
+      return false;
+    if (filters.category && filters.category !== "all" && connector.category !== filters.category) {
       return false;
     }
 

@@ -1,10 +1,7 @@
 import "server-only";
 
 import { getSerializableCatalog } from "@integratewise/connectors/catalog";
-import type {
-  ConnectorRegistryEntry,
-  MarketplaceApp,
-} from "@/lib/spine/spine-store.server";
+import type { ConnectorRegistryEntry, MarketplaceApp } from "@/lib/spine/spine-store.server";
 import { buildMarketplaceCatalog } from "./catalog";
 import type { MarketplaceConnector } from "./catalog-types";
 
@@ -46,7 +43,7 @@ export const MARKETPLACE_APP_FALLBACKS: MarketplaceApp[] = [
 ];
 
 export function getMarketplaceCatalog(
-  spineConnectors: ConnectorRegistryEntry[] = [],
+  spineConnectors: ConnectorRegistryEntry[] = []
 ): MarketplaceConnector[] {
   return buildMarketplaceCatalog(getSerializableCatalog(), spineConnectors);
 }

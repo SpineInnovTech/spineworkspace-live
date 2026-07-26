@@ -89,6 +89,6 @@ test("filters by query, kind, category, and publication state", () => {
 
   assert.deepEqual(
     filtered.map((connector) => connector.slug),
-    ["linear"],
+    ["linear"]
   );
 });

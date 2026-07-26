@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import {
-  getMarketplaceCatalog,
-  mergeMarketplaceApps,
-} from "@/lib/marketplace/catalog.server";
+import { getMarketplaceCatalog, mergeMarketplaceApps } from "@/lib/marketplace/catalog.server";
 import { spineStore } from "@/lib/spine/spine-store.server";
 import { SpineMarketplace } from "./spine/_components/spine-marketplace";
 
