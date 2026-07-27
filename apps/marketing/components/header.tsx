@@ -216,7 +216,7 @@ const navigation: NavItem[] = [
           { name: "About", href: "/about", icon: Building2 },
           { name: "Blog", href: "/blog", icon: BookOpen },
           { name: "Resources", href: "/resources", icon: BookOpen },
-          { name: "Marketplace", href: "/marketplace", icon: ShoppingCart },
+          { name: "Contact", href: "/contact", icon: Mail },
         ],
       },
     ],
