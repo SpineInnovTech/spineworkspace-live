@@ -48,14 +48,14 @@ secret_name = "NANGO_SECRET_KEY"
 
 # Legacy Supabase (only for sub-loader compatibility during migration — guard all paths).
 [[secrets_store_secrets]]
-binding = "SUPABASE_URL"
+binding = "FORTRESS_DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+secret_name = "FORTRESS_DATABASE_URL"
 
 [[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [[secrets_store_secrets]]
 binding = "DATABASE_URL"
@@ -238,14 +238,14 @@ secret_name = "NANGO_SECRET_KEY"
 # secret_name = "NANGO_WEBHOOK_SECRET"
 
 [[env.test.secrets_store_secrets]]
-binding = "SUPABASE_URL"
+binding = "FORTRESS_DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+secret_name = "FORTRESS_DATABASE_URL"
 
 [[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [[env.test.secrets_store_secrets]]
 binding = "DATABASE_URL"
@@ -314,14 +314,14 @@ secret_name = "NANGO_SECRET_KEY"
 # secret_name = "NANGO_WEBHOOK_SECRET"
 
 [[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_URL"
+binding = "FORTRESS_DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+secret_name = "FORTRESS_DATABASE_URL"
 
 [[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [[env.prod.secrets_store_secrets]]
 binding = "DATABASE_URL"

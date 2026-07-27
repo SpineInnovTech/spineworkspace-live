@@ -26,7 +26,7 @@ head_sampling_rate = 0.1
 
 # ─── Secrets from Cloudflare Secrets Store ───
 # Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c
-# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY
+# NOTE: FORTRESS_DATABASE_URL, FORTRESS_DATABASE_AUTH_TOKEN, TOKEN_ENCRYPTION_KEY
 # are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).
 
 # --- Webhook verification secrets ---

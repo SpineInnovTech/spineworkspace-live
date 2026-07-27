@@ -12,8 +12,8 @@ export interface Env {
   ENVIRONMENT: string;
   CONNECTOR_SYNC?: Fetcher;
   // Legacy Supabase (connectors token store migrated to D1 in connector service + tenants/migrations/0006)
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   // OAuth client credentials per provider
   HUBSPOT_CLIENT_ID: string;
   HUBSPOT_CLIENT_SECRET: string;

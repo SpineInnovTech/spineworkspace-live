@@ -28,8 +28,8 @@ export interface Env {
   // Legacy Supabase credentials — optional per desupabase mapping:
   // PostgreSQL → D1 ; realtime → DOs/Queues/KV ; metadata → D1 tenant_spine_config + domain partitions.
   // Active writes prefer writeToEntityCache (D1). spine-v2 (this module) is legacy.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   SERVICE_SECRET?: string; // Internal auth — rejects external requests without this
   SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;

@@ -86,8 +86,8 @@ export interface Env {
   OAUTH_STATE_KV?: KVNamespace;
   // @deprecated Supabase removed from gateway code paths (DECISION 22). Retained
   // optionally only for legacy test mocks; no live gateway code reads these.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;

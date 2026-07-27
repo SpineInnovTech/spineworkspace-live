@@ -19,8 +19,8 @@ import internalRoutes from "./routes/internal";
 export interface Env {
   [key: string]: unknown;
   DATABASE_URL?: string;
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   MCP_IDEMPOTENCY: KVNamespace;

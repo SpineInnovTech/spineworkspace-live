@@ -12,8 +12,8 @@ import { PLANS } from "./billing-service";
 interface Env {
   DB: D1Database;
   // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_KEY: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   WEBHOOK_REPLAY?: KVNamespace;
   WEBHOOK_REPLAY_TTL_SECONDS?: string;
   STRIPE_SECRET_KEY: string;
@@ -123,8 +123,8 @@ async function getPaymentTransactionStatus(
   gatewaySessionId: string
 ): Promise<string | null> {
   const rows = await supabaseQuery(
-    env.SUPABASE_URL,
-    env.SUPABASE_SERVICE_KEY,
+    env.FORTRESS_DATABASE_URL,
+    env.FORTRESS_DATABASE_AUTH_TOKEN,
     "payment_transactions",
     buildPostgrestQuery({
       gateway: `eq.${encodeURIComponent(gateway)}`,
@@ -141,8 +141,8 @@ async function hasActiveTenantSubscription(
   skuId: string
 ): Promise<boolean> {
   const rows = await supabaseQuery(
-    env.SUPABASE_URL,
-    env.SUPABASE_SERVICE_KEY,
+    env.FORTRESS_DATABASE_URL,
+    env.FORTRESS_DATABASE_AUTH_TOKEN,
     "tenant_subscriptions",
     buildPostgrestQuery({
       tenant_id: `eq.${encodeURIComponent(tenantId)}`,
@@ -343,8 +343,8 @@ app.get("/v1/subscriptions/:tenantId", async (c) => {
   try {
     // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
     const results = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "subscriptions",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=1`
     );
@@ -390,7 +390,7 @@ app.post("/v1/subscriptions", async (c) => {
     const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "subscriptions", "POST", {
+    await supabaseMutate(c.env.FORTRESS_DATABASE_URL, c.env.FORTRESS_DATABASE_AUTH_TOKEN, "subscriptions", "POST", {
       id,
       tenant_id: tenantId,
       plan_id: planId,
@@ -435,8 +435,8 @@ app.put("/v1/subscriptions/:tenantId", async (c) => {
 
     // v3.6: Update Supabase (SINGLE SOURCE OF TRUTH)
     await supabaseMutate(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "subscriptions",
       "PATCH",
       updateData,
@@ -467,7 +467,7 @@ app.post("/v1/usage", async (c) => {
     const now = new Date().toISOString();
 
     // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "usage_records", "POST", {
+    await supabaseMutate(c.env.FORTRESS_DATABASE_URL, c.env.FORTRESS_DATABASE_AUTH_TOKEN, "usage_records", "POST", {
       id,
       tenant_id: tenantId,
       metric_key: metricKey,
@@ -498,8 +498,8 @@ app.get("/v1/usage/:tenantId", async (c) => {
     }
 
     const results = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "usage_records",
       queryStr
     );
@@ -538,8 +538,8 @@ app.get("/v1/invoices/:tenantId", async (c) => {
   try {
     // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
     const invoices = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "invoices",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=${encodeURIComponent(String(limit))}`
     );
@@ -665,8 +665,8 @@ app.get("/v1/entitlements/:tenantId", async (c) => {
   try {
     // Try Schema A first (subscriptions table)
     let subscriptions = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "subscriptions",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&limit=1`
     );
@@ -676,8 +676,8 @@ app.get("/v1/entitlements/:tenantId", async (c) => {
     // Fallback to Schema B (tenant_subscriptions — written by webhooks)
     if (!subscription) {
       const tenantSubs = await supabaseQuery(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_KEY,
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
         "tenant_subscriptions",
         `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&limit=1`
       );
@@ -696,8 +696,8 @@ app.get("/v1/entitlements/:tenantId", async (c) => {
     // Get current usage from Supabase
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const usageRecords = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "usage_records",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&timestamp=gte.${encodeURIComponent(thirtyDaysAgo)}`
     );
@@ -741,8 +741,8 @@ app.get("/v1/billing/plans", async (c) => {
   try {
     // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
     const plans = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "product_skus",
       "status=eq.active&order=sort_order.asc"
     );
@@ -770,8 +770,8 @@ app.post("/v1/billing/checkout", async (c) => {
   try {
     // v3.6: Look up SKU from Supabase (SINGLE SOURCE OF TRUTH)
     const skus = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "product_skus",
       `id=eq.${encodeURIComponent(sku_id)}&status=eq.active&limit=1`
     );
@@ -808,8 +808,8 @@ app.post("/v1/billing/checkout", async (c) => {
       // v3.6: Record transaction in Supabase (SINGLE SOURCE OF TRUTH)
       const txId = crypto.randomUUID();
       await supabaseMutate(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_KEY,
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
         "payment_transactions",
         "POST",
         {
@@ -848,8 +848,8 @@ app.post("/v1/billing/checkout", async (c) => {
       // v3.6: Record transaction in Supabase (SINGLE SOURCE OF TRUTH)
       const txId = crypto.randomUUID();
       await supabaseMutate(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_KEY,
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
         "payment_transactions",
         "POST",
         {
@@ -886,8 +886,8 @@ app.get("/v1/billing/subscription", async (c) => {
   try {
     // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
     const subscriptions = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       "tenant_subscriptions",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&status=in.(active,trial)&order=activated_at.desc`
     );
@@ -940,8 +940,8 @@ app.post("/v1/billing/webhooks/stripe", async (c) => {
 
         // v3.6: Update transaction status in Supabase (SINGLE SOURCE OF TRUTH)
         await supabaseMutate(
-          c.env.SUPABASE_URL,
-          c.env.SUPABASE_SERVICE_KEY,
+          c.env.FORTRESS_DATABASE_URL,
+          c.env.FORTRESS_DATABASE_AUTH_TOKEN,
           "payment_transactions",
           "PATCH",
           {
@@ -975,8 +975,8 @@ app.post("/v1/billing/webhooks/stripe", async (c) => {
             const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
             await supabaseMutate(
-              c.env.SUPABASE_URL,
-              c.env.SUPABASE_SERVICE_KEY,
+              c.env.FORTRESS_DATABASE_URL,
+              c.env.FORTRESS_DATABASE_AUTH_TOKEN,
               "tenant_subscriptions",
               "POST",
               {
@@ -1005,8 +1005,8 @@ app.post("/v1/billing/webhooks/stripe", async (c) => {
         if (tenantId) {
           // v3.6: Update subscription status in Supabase (SINGLE SOURCE OF TRUTH)
           await supabaseMutate(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
+            c.env.FORTRESS_DATABASE_URL,
+            c.env.FORTRESS_DATABASE_AUTH_TOKEN,
             "tenant_subscriptions",
             "PATCH",
             { status: "past_due" },
@@ -1063,8 +1063,8 @@ app.post("/v1/billing/webhooks/razorpay", async (c) => {
 
       // v3.6: Update transaction status in Supabase (SINGLE SOURCE OF TRUTH)
       await supabaseMutate(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_KEY,
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
         "payment_transactions",
         "PATCH",
         {
@@ -1091,8 +1091,8 @@ app.post("/v1/billing/webhooks/razorpay", async (c) => {
           const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
           await supabaseMutate(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
+            c.env.FORTRESS_DATABASE_URL,
+            c.env.FORTRESS_DATABASE_AUTH_TOKEN,
             "tenant_subscriptions",
             "POST",
             {

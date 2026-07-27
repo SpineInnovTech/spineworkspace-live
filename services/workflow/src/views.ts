@@ -28,8 +28,8 @@ interface Env {
   TENANTS: Fetcher;
   THINK: Fetcher;
   /** Optional: for Entity 360 tenant scoping (Spine-only hardening). When set, account-360 only fetches entity types allowed for tenant's domains. */
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
 }
 
 interface ViewContext {
@@ -554,7 +554,7 @@ async function buildAccount360View(
 
   // §17.1: Gate Knowledge UI (IQ Hub sessions) by link_knowledge_ui_to_entity360
   const linkKnowledgeUI =
-    env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    env.FORTRESS_DATABASE_URL && env.FORTRESS_DATABASE_AUTH_TOKEN
       ? await (
           await import("./tenant-spine-config")
         ).getTenantLinkKnowledgeToEntity360(env, context.tenant_id)

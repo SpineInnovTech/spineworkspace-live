@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
 # Legacy registry data remains in D1 while the canonical Workbench Spine is
-# served from Neon through the DATABASE_URL Worker secret. D1 bindings are
+# served from Neon through the FORTRESS_DATABASE_URL Worker secret. D1 bindings are
 # explicit because Wrangler no longer supports the former top-level `DB` key.
 [[d1_databases]]
 binding = "DB"
