@@ -1,31 +1,53 @@
 # ────────────────────────────────────────────────────────────────────────
-# Manual frontend deployment
+# Manual Cloudflare Pages release
 #
-# Worker releases are intentionally not handled here. Use "Release Core
-# Workers" (deploy-workers.yml), which enforces the Platform Lock release
-# order and the test-before-production gate.
+# Production publishing is deliberately impossible from push events. A
+# production release must be dispatched from main, explicitly confirmed,
+# carry test-release evidence, and pass the protected production environment.
 # ────────────────────────────────────────────────────────────────────────
-name: Deploy Frontend Manually
+name: Release Pages Manually
 
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: "Pages deployment environment"
+      target:
+        description: "Pages application"
         required: true
-        default: staging
+        default: web
         type: choice
         options:
-          - staging
+          - web
+          - marketing
+      environment:
+        description: "Release surface"
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
           - production
+      branch_label:
+        description: "Preview label; ignored for production"
+        required: false
+        default: preview
+        type: string
       dry_run:
         description: "Build and validate only; do not publish"
         required: true
         default: true
         type: boolean
+      confirm_production:
+        description: "I confirm this is an approved production release"
+        required: true
+        default: false
+        type: boolean
+      test_release_evidence:
+        description: "Required for production: validated preview run URL or change record"
+        required: false
+        type: string
 
 concurrency:
-  group: deploy-frontend-manual-${{ inputs.environment }}
+  group: pages-release-${{ inputs.target }}-${{ inputs.environment }}
   cancel-in-progress: false
 
 permissions:
@@ -35,15 +57,13 @@ env:
   NODE_VERSION: "22"
 
 jobs:
-  validate-and-deploy:
-    name: ${{ inputs.dry_run == true && 'Preflight' || 'Deploy' }} frontend
+  validate-and-release:
+    name: ${{ inputs.dry_run == true && 'Preflight' || 'Release' }} ${{ inputs.target }} to ${{ inputs.environment }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: ${{ inputs.environment }}
-      url: ${{ inputs.environment == 'production' && 'https://integratewise.ai' || 'https://staging.integratewise.ai' }}
+    timeout-minutes: 30
+    environment: ${{ inputs.environment == 'production' && 'production' || 'test' }}
     steps:
-      - name: Checkout
+      - name: Checkout selected release commit
         uses: actions/checkout@v4
 
       - name: Setup pnpm
@@ -55,35 +75,82 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
 
+      - name: Enforce manual deployment policy
+        run: node scripts/check-deployment-policy.mjs
+
+      - name: Validate production authorization
+        if: ${{ inputs.environment == 'production' }}
+        env:
+          TEST_RELEASE_EVIDENCE: ${{ inputs.test_release_evidence }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production releases must be dispatched from main."
+            exit 1
+          fi
+          if [ "${{ inputs.confirm_production }}" != "true" ]; then
+            echo "::error::Production releases require confirm_production=true."
+            exit 1
+          fi
+          if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
+            echo "::error::Production releases require validated preview evidence."
+            exit 1
+          fi
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: TypeScript type check
+      - name: Typecheck web
+        if: ${{ inputs.target == 'web' }}
         run: pnpm --filter @integratewise/web typecheck
 
-      - name: Build frontend
+      - name: Build web
+        if: ${{ inputs.target == 'web' }}
         run: pnpm --filter @integratewise/web build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-          VITE_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
-          VITE_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          NEXT_PUBLIC_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          NEXT_PUBLIC_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
+          NEXT_PUBLIC_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
 
-      - name: Publish to Cloudflare Pages
+      - name: Build marketing
+        if: ${{ inputs.target == 'marketing' }}
+        run: pnpm --filter @integratewise/marketing build
+
+      - name: Publish selected Pages application
         if: ${{ inputs.dry_run != true }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          branch="${{ inputs.environment == 'production' && 'main' || 'staging' }}"
-          pnpm dlx wrangler@4 pages deploy apps/web/dist \
-            --project-name=integratewise \
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            branch="main"
+          else
+            raw="${{ inputs.branch_label }}"
+            branch=$(echo "$raw" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
+            if [ -z "$branch" ] || [ "$branch" = "main" ] || [ "$branch" = "production" ]; then
+              branch="preview-$(echo "$GITHUB_SHA" | cut -c1-7)"
+            fi
+          fi
+
+          if [ "${{ inputs.target }}" = "web" ]; then
+            project="integratewise"
+            output="apps/web/out"
+          else
+            project="integratewise-marketing"
+            output="apps/marketing/out"
+          fi
+
+          pnpm exec wrangler pages deploy "$output" \
+            --project-name="$project" \
             --branch="$branch" \
             --commit-dirty=true
 
-      - name: Deployment summary
+      - name: Release summary
         run: |
-          echo "## Frontend Deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Pages Release" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Target:** ${{ inputs.target }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Mode:** ${{ inputs.dry_run == true && 'dry run' || 'published' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
