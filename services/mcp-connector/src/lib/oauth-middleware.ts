@@ -18,8 +18,8 @@ export type OAuthMiddlewareBindings = {
   OAUTH_RESOURCE?: string;
   MCP_CONNECTOR_API_KEY?: string;
   TRIAGE_BOT_API_KEY?: string;
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
   OAUTH_ISSUER?: string;

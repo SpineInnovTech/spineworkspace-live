@@ -58,8 +58,8 @@ export interface PipelineContext {
     DB?: D1Database;
     COGNITIVE_EVENTS_URL?: string;
     /** When set, pipeline filters by tenant Spine config (Adaptive Spine). */
-    SUPABASE_URL?: string;
-    SUPABASE_SERVICE_ROLE_KEY?: string;
+    FORTRESS_DATABASE_URL?: string;
+    FORTRESS_DATABASE_AUTH_TOKEN?: string;
   };
   requestId?: string;
   tenant_id?: string;
@@ -154,7 +154,7 @@ export async function processIncoming(
   try {
     setMetricsKV((context?.env as any)?.METRICS);
     const resolvedSchema = await resolveTenantAdaptiveSchema({
-      supabaseUrl: context?.env?.SUPABASE_URL,
+      supabaseUrl: context?.env?.FORTRESS_DATABASE_URL,
       serviceRoleKey: context?.env?.SUPABASE_SERVICE_ROLE_KEY,
       tenantId: tenant_id,
     });
@@ -523,7 +523,7 @@ export function createPipelineContext(c: any): PipelineContext {
       THINK_QUEUE: c.env?.THINK_QUEUE,
       FILES: c.env?.FILES,
       COGNITIVE_EVENTS_URL: c.env?.COGNITIVE_EVENTS_URL,
-      SUPABASE_URL: c.env?.SUPABASE_URL,
+      SUPABASE_URL: c.env?.FORTRESS_DATABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: c.env?.SUPABASE_SERVICE_ROLE_KEY,
     },
     requestId: c.get?.("requestId") || crypto.randomUUID(),

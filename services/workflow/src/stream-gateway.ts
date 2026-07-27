@@ -38,8 +38,8 @@ interface Env {
   KNOWLEDGE: Fetcher;
   THINK: Fetcher;
   ACT?: Fetcher;
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ENVIRONMENT?: string;
   MAX_CONNECTIONS_PER_TENANT?: string;
   MAX_CONNECTIONS_PER_USER?: string;
@@ -1150,8 +1150,8 @@ async function fetchSuccessEntities(
 
 async function getSuccessSchemaContext(env: Env, tenantId: string, requestedLens?: RoleLens) {
   const resolvedAdaptive = await resolveTenantAdaptiveSchema({
-    supabaseUrl: env.SUPABASE_URL,
-    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+    supabaseUrl: env.FORTRESS_DATABASE_URL,
+    serviceRoleKey: env.FORTRESS_DATABASE_AUTH_TOKEN,
     tenantId,
     requestedLens,
   });

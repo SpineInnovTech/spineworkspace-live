@@ -17,8 +17,8 @@ export interface Env {
   // via writeToEntityCache + getDomainForType in the main pipeline.
   // This spine-v2 module is the legacy writer (Supabase tables under "spine"/"sales"/"cs" schemas).
   // SUPABASE is optional during cutover; callers should prefer the D1 path.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
 
   CACHE: KVNamespace;
   CACHE_DB: D1Database;

@@ -18,14 +18,14 @@ migrations_dir = "migrations"
 
 # --- Core infrastructure (Supabase for connectors table only) ---
 [[secrets_store_secrets]]
-binding = "SUPABASE_URL"
+binding = "FORTRESS_DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+secret_name = "FORTRESS_DATABASE_URL"
 
 [[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [[secrets_store_secrets]]
 binding = "TOKEN_ENCRYPTION_KEY"

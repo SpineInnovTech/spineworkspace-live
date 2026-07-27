@@ -1448,8 +1448,8 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     if (tenantId) {
       try {
         await syncTenantConnectedConnector({
-          supabaseUrl: c.env.SUPABASE_URL,
-          serviceRoleKey: c.env.SUPABASE_SERVICE_ROLE_KEY,
+          supabaseUrl: c.env.FORTRESS_DATABASE_URL,
+          serviceRoleKey: c.env.FORTRESS_DATABASE_AUTH_TOKEN,
           tenantId,
           connectorId: provider,
           connected: true,
@@ -1533,8 +1533,8 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
     if (tenantId) {
       try {
         await syncTenantConnectedConnector({
-          supabaseUrl: c.env.SUPABASE_URL,
-          serviceRoleKey: c.env.SUPABASE_SERVICE_ROLE_KEY,
+          supabaseUrl: c.env.FORTRESS_DATABASE_URL,
+          serviceRoleKey: c.env.FORTRESS_DATABASE_AUTH_TOKEN,
           tenantId,
           connectorId: provider,
           connected: false,

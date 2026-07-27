@@ -19,8 +19,8 @@ import { Hono } from "hono";
 export interface AnalyticsEnv {
   ANALYTICS_DB: D1Database;
   // Legacy Supabase (for some analytics fallbacks). Main paths use D1 ANALYTICS_DB.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   SIGNAL_STREAM?: DurableObjectNamespace;
 }
 
@@ -94,10 +94,10 @@ analytics.use("*", async (c, next) => {
   // Verify JWT via Supabase
   try {
     const token = auth.slice(7);
-    const res = await fetch(`${c.env.SUPABASE_URL}/auth/v1/user`, {
+    const res = await fetch(`${c.env.FORTRESS_DATABASE_URL}/auth/v1/user`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
+        apikey: c.env.FORTRESS_DATABASE_AUTH_TOKEN,
       },
     });
     if (!res.ok) {
