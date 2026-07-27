@@ -290,6 +290,25 @@ AI Output / Chat → Conversational Buffer → Brainstorming Layer
 
 **Rule:** AI content never writes directly to the operational Spine.
 
+## Flow D — External AI and Tool Access
+
+```
+External AI / Tool / Agent
+  → IW-Spine-Network / Continuity Bridge
+  → One Auth-to-Ecosystem
+  → Tenant + Workspace Resolution
+  → IW Spine Tools (semantic surface)
+  → Context Package Assembly
+  → Twin / Capability Fabric
+  → Governance / Approval
+  → Capability Execution
+  → Outcome Verification
+  → Reconciliation
+  → Memory Update (via Triage)
+```
+
+**Rule:** External AI never accesses raw Spine. Only semantic tools and governed context packages.
+
 ---
 
 # 10. Governance
