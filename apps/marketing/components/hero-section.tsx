@@ -360,7 +360,7 @@ export function HeroSection() {
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">Activate IntegrateWise</Link>
             </Button>
             <Button
               size="lg"
@@ -368,8 +368,8 @@ export function HeroSection() {
               className="h-[52px] rounded-full border-white/10 bg-transparent px-8 text-[15px] font-semibold text-white/60 hover:border-white/25 hover:bg-white/[0.04] hover:text-white group"
               asChild
             >
-              <Link href="#spine-section">
-                See How It Works
+              <Link href="/marketplace">
+                Explore the Spine Network
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
