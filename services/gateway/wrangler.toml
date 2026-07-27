@@ -227,8 +227,8 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 
-# Descope project ID (public — not a secret)
-DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
+# Descope project ID — set via secret binding per environment, not hardcoded
+# DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
 
 # Service bindings to sibling Workers (dev instances)
 [[services]]
@@ -267,10 +267,6 @@ service = "integratewise-spine"
 [[services]]
 binding = "BFF"
 service = "workflow"
-
-[[services]]
-binding = "L2"
-service = "l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
@@ -565,10 +561,6 @@ binding = "BFF"
 service = "workflow-test"
 
 [[env.test.services]]
-binding = "L2"
-service = "l2-test"
-
-[[env.test.services]]
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-test"
 
@@ -643,8 +635,8 @@ ENABLE_SIGNALS = "true"
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
 ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
 
-# Descope project ID (public — not a secret)
-DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
+# Descope project ID — set via secret binding per environment, not hardcoded
+# DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
 
 # AI binding
 [env.prod.ai]
@@ -865,10 +857,6 @@ service = "integratewise-spine-prod"
 [[env.prod.services]]
 binding = "BFF"
 service = "workflow-prod"
-
-[[env.prod.services]]
-binding = "L2"
-service = "l2-prod"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
