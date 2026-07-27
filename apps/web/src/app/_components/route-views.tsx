@@ -148,9 +148,16 @@ export function AuthCallbackRoute() {
 }
 
 export function AuthEntryRoute({ mode }: { mode: "sign-in" | "sign-up" }) {
+  // Clerk is canonical browser identity (July 29 freeze decision).
+  // DescopeAuthEntry retained for local dev fallback only.
+  const isClerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
   return (
     <LegacyClientRoute>
-      <DescopeAuthEntry mode={mode} />
+      {isClerkConfigured ? (
+        <ClerkAuthEntry mode={mode} />
+      ) : (
+        <DescopeAuthEntry mode={mode} />
+      )}
     </LegacyClientRoute>
   );
 }
