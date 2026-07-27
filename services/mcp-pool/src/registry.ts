@@ -28,7 +28,12 @@ export class Registry {
    * Register an MCP service with the pool.
    * Throws if a service with the same ID is already registered.
    */
-  register(manifest: MCPServiceManifest, targetBinding: string): PoolEntry {
+  register(
+    manifest: MCPServiceManifest,
+    targetBinding: string,
+    allowedTenants: string[] = [],
+    allowedUsers: string[] = []
+  ): PoolEntry {
     if (this.services.has(manifest.id)) {
       throw new Error(`MCP service "${manifest.id}" is already registered`);
     }
@@ -38,6 +43,8 @@ export class Registry {
       targetBinding,
       status: this.freshStatus(),
       registeredAt: new Date().toISOString(),
+      allowedTenants,
+      allowedUsers,
     };
 
     this.services.set(manifest.id, entry);
