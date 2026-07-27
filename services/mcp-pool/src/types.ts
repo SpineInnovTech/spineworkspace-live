@@ -65,6 +65,9 @@ export interface PoolEntry {
   targetBinding: string;
   status: PoolEntryStatus;
   registeredAt: string;
+  /** Tenant/user scope — empty arrays means global (legacy). */
+  allowedTenants: string[];
+  allowedUsers: string[];
 }
 
 // ─── Resolution ──────────────────────────────────────────────────────────────

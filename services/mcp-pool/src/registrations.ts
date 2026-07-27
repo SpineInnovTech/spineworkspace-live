@@ -15,6 +15,10 @@ export interface PreWiredRegistration {
   manifest: MCPServiceManifest;
   /** Capability plane for governance/routing. */
   plane?: "operational" | "cognitive";
+  /** Tenant IDs allowed to invoke this MCP. Empty = all tenants. */
+  allowedTenants?: string[];
+  /** User IDs allowed to invoke this MCP. Empty = all users. */
+  allowedUsers?: string[];
 }
 
 /**

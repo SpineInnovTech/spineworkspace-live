@@ -18,7 +18,6 @@
  * - INTELLIGENCE:  Think + Act + Govern + Agents (Cognitive Layer)
  * - KNOWLEDGE:     Knowledge Service (Context/Evidence)
  * - BFF:           Workflow (Workspace Runtime / Backend-for-Frontend)
- * - L2:            L2 API Layer
  *
  * SECURITY ENFORCEMENTS:
  * - JWT validation on all routes
@@ -63,7 +62,7 @@ import {
 export interface Env {
   // D1 Database (auth + tenant resolution)
   DB: D1Database;
-  // Consolidated downstream Workers (v3.6: 5 external + L2)
+  // Consolidated downstream Workers (v3.6: 5 external)
   CONNECTOR: Fetcher;
   /** Public 19-tool Spine MCP / semantic continuity boundary. */
   MCP_CONNECTOR: Fetcher;
@@ -72,7 +71,6 @@ export interface Env {
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
-  L2: Fetcher;
   AGENT_RUNTIME: Fetcher;
   /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
   SPINE?: Fetcher;
@@ -186,7 +184,6 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/cognitive/truth", "KNOWLEDGE"],
   ["/api/v1/cognitive/projects", "KNOWLEDGE"],
   ["/api/v1/cognitive/status", "KNOWLEDGE"],
-  ["/api/v1/l2", "L2"],
   ["/ws", "BFF"],
   ["/sse", "BFF"],
   ["/stream", "BFF"],
@@ -339,7 +336,6 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   SPINE: "integratewise-spine",
   BFF: "integratewise-bff",
   AGENT_RUNTIME: "iw-agent-runtime",
-  L2: "integratewise-l2",
   WEBHOOK_INGRESS: "integratewise-webhook-ingress",
 
   HUB_CONTROLLER: "hub-controller-api",
@@ -1420,7 +1416,6 @@ const handler = {
         { name: "intelligence", binding: "INTELLIGENCE", fetcher: env.INTELLIGENCE },
         { name: "knowledge", binding: "KNOWLEDGE", fetcher: env.KNOWLEDGE },
         { name: "bff", binding: "BFF", fetcher: env.BFF },
-        { name: "l2", binding: "L2", fetcher: env.L2 },
         { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
         { name: "folder-watcher", binding: "FOLDER_WATCHER", fetcher: env.FOLDER_WATCHER },
 
