@@ -93,7 +93,11 @@ providers:
       spine-local: "iw/spine-local"
 
 # ── Alias to Provider Mapping ────────────────────────────────────────
-# FREE models only (zero cost, open/free-tier models) for Customer Zero
+# FREE models only (zero cost, open/free-tier models) for Customer Zero bootstrap.
+# This is a temporary bootstrap profile — not a canonical steady-state registry.
+#
+# Embedding, reranking, and realtime models are placeholder aliases.
+# Replace with specialist models before production retrieval/live claims.
 routing:
   defaults:
     iw-fast: "openrouter/free"
@@ -101,9 +105,9 @@ routing:
     iw-deep: "openrouter/free"
     iw-local-fast: "ollama/llama3.1"
     iw-local-reason: "ollama/llama3.1"
-    iw-embed: "ollama/llama3.1"
-    iw-rerank: "ollama/llama3.1"
-    iw-live: "openrouter/free"
+    iw-embed: "ollama/llama3.1"    # PLACEHOLDER — replace with actual embedding model
+    iw-rerank: "ollama/llama3.1"    # PLACEHOLDER — replace with actual reranker
+    iw-live: "openrouter/free"      # PLACEHOLDER — reserve for realtime-capable model
 
 # ── Routing Policy ───────────────────────────────────────────────────────────
 routingPolicy:
