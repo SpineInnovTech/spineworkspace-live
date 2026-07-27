@@ -50,6 +50,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
 
+      - name: Enforce manual deployment policy
+        run: |
+          pnpm run test:deployment-policy
+          pnpm run check:deployment-policy
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 

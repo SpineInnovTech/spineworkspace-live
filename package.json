@@ -13,6 +13,8 @@
     "clean": "turbo clean",
     "typecheck": "turbo typecheck",
     "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
+    "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
+    "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "test:e2e": "playwright test",
