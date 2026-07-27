@@ -88,6 +88,7 @@ docs/archive/
 .agent-browser/
 .agent-zero/
 .logs/
+.superpowers/
 
 # Vercel
 .vercel
