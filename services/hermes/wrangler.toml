@@ -60,8 +60,8 @@ binding = "OUTCOMES_QUEUE"
 queue = "execution-outcomes"
 
 # n8n configuration (Hostinger VPS — see docs/n8n-integration.md)
+# N8N_BASE_URL is a secret binding; set via: wrangler secret put N8N_BASE_URL
 [vars]
-N8N_BASE_URL = "http://187.127.166.105:5678"
 N8N_API_VERSION = "v1"
 N8N_FALLBACK_MODE = "durable_object"
 
