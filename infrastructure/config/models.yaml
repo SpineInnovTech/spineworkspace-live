@@ -93,17 +93,17 @@ providers:
       spine-local: "iw/spine-local"
 
 # ── Alias to Provider Mapping ────────────────────────────────────────
-# FREE models only for Customer Zero
+# FREE models only (zero cost, open/free-tier models) for Customer Zero
 routing:
   defaults:
-    iw-fast: "mistralai/mistral-small-3.1-24b-instruct-2503"
-    iw-think: "mistralai/mistral-small-3.1-24b-instruct-2503"
-    iw-deep: "mistralai/mistral-small-3.1-24b-instruct-2503"
+    iw-fast: "openrouter/free"
+    iw-think: "openrouter/free"
+    iw-deep: "openrouter/free"
     iw-local-fast: "ollama/llama3.1"
     iw-local-reason: "ollama/llama3.1"
     iw-embed: "ollama/llama3.1"
     iw-rerank: "ollama/llama3.1"
-    iw-live: "mistralai/mistral-small-3.1-24b-instruct-2503"
+    iw-live: "openrouter/free"
 
 # ── Routing Policy ───────────────────────────────────────────────────────────
 routingPolicy:
