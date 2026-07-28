@@ -24,7 +24,7 @@ historical architecture file may redefine the frozen product or platform.
 | Coverage | Governing / primary documents | Required use |
 | --- | --- | --- |
 | Product and Workbench | `ARCHITECTURE_LOCK.md`, `FOUR_BUTTONS.md`, `TWIN_BEHAVIOR.md`, `WORKBENCH_MATRIX.md` | Product design, UX, role/view composition |
-| Platform and runtime | `IMPLEMENTATION_CONTRACT_v1.1.md`, `PLATFORM_ARCHITECTURE.md`, `CANONICAL_PLATFORM_ARCHITECTURE.md` | Service boundaries, data ownership, runtime work |
+| Platform and runtime | `IMPLEMENTATION_CONTRACT_v1.1.md`, `PLATFORM_ARCHITECTURE.md`, `CANONICAL_PLATFORM_ARCHITECTURE.md`, `RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md` | Service boundaries, runtime guarantees, data ownership, surface contracts |
 | Spine, projection, and governance | `ADAPTIVE_SPINE_MODEL_v1.md`, `PROJECTION_CONSTITUTION.md`, `GOVERNANCE_CONSTITUTION.md`, `EXECUTION_CONSTITUTION.md`, `PLATFORM_PRODUCT_DATA_AND_PROJECTION_REFERENCE.md` | Schema, storage split, connector-to-Spine mapping, read paths, canonical writes, approvals |
 | Connectors and Marketplace | `CONNECTOR_CONSTITUTION.md`, `CAPABILITY_CONSTITUTION.md`, `AI_CONNECTOR_MCP_FLOW.md`, `PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md` | Connector lifecycle, MCP, marketplace publication, activation |
 | Engineering agent work | `SPINE_INTELLIGENCE_AGENT.md`, `PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md` | Bounded code proposals, testing, approval, execution |

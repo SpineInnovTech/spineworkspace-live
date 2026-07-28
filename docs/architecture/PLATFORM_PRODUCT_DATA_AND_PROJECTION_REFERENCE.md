@@ -52,6 +52,75 @@ The browser never uses a provider token, queries a provider model, or writes Neo
 
 There is no separate customer database schema per tenant in the canonical design. Tenant-owned rows carry `tenant_id`, are resolved from the Clerk session by Gateway, and must be scoped in every query, write, cache key, event, and evidence reference.
 
+## 3.1 Three clean environments
+
+These are separate environments with separate credentials, bindings, data and
+release controls. They are not three names for the same database or deployment.
+
+| Environment | Purpose | Allowed data and identities | Platform and Product rule |
+| --- | --- | --- | --- |
+| **Development** | Engineering build, local development, automated tests and disposable integration testing. | Synthetic/test tenants, test provider applications and test credentials only. | Engineers may use selected fixed development infrastructure. Product builds may be local, preview, Vercel or Netlify, but always call the Development Gateway—not a live data store. |
+| **Customer Zero** | IntegrateWise's own real operational tenant; the first production-shaped operating environment. | IntegrateWise people, work, consented real connections and real operational data under tenant `iw-customer-zero`. | Uses the same production Platform contracts as customers, but its own tenant-scoped records, credentials, connector bindings, evidence and audit. It is never a shared test tenant and never a source of demo fallback. |
+| **Customer Production** | Each external customer's live operating environment. | Only that customer's verified members, consented provider connections, canonical Spine data, evidence and governed actions. | Customer chooses connectors and permitted capabilities through the tray. The customer does not choose or access Platform infrastructure, another tenant's data, Customer Zero credentials or development resources. |
+
+### Non-negotiable separation
+
+1. Separate Cloudflare accounts/namespaces or explicitly isolated bindings for
+   D1, KV, R2, queues, Vectorize, Durable Objects and Worker environment
+   variables; no shared mutable test/production binding.
+2. Separate Neon databases or projects and separate migration ledgers for
+   Development, Customer Zero and Customer Production. Customer Production may
+   use one canonical production database only when tenant isolation is enforced
+   end-to-end; it is still logically and operationally separate from Customer
+   Zero.
+3. Separate Clerk instances/keys or clearly separate environments, OAuth
+   provider applications/redirects, Nango connections, secret stores, webhook
+   endpoints and DNS routes. A credential or webhook from one environment must
+   be rejected by the others.
+4. Promotion direction is one-way: **Development → Customer Zero validation →
+   Customer Production release**. Production data, credentials and connector
+   bindings never flow back to Development.
+5. Product frontends can be deployed independently in Development and preview
+   environments, but every environment targets only its matching Gateway. The
+   Platform Fortress, Gateway, Spine, governance and credential wall remain
+   Platform-owned services.
+
+## 3.2 Published product name
+
+The public marketplace/plugin name is **IntegrateWise Spine Network**.
+
+The naming hierarchy is deliberately not a rename of the product:
+
+```text
+IntegrateWise                         = product and company brand
+IntegrateWise Workbench               = the user’s one operational surface
+IntegrateWise Spine Network           = the Platform engine and published integration
+IW Spine Tools                        = the public MCP technical interface
+Continuity                            = a Workbench module and outcome
+```
+
+In product language: **“IntegrateWise Workbench runs on the IntegrateWise
+Spine Network.”** This preserves the frozen product name, makes the engine
+legible, and gives marketplace users a clear integration name.
+
+| Name | Use it for | Do not use it for |
+| --- | --- | --- |
+| **IntegrateWise** | Company and full product brand. | An internal engine-only or connector-only label. |
+| **IntegrateWise Workbench** | The user-facing operational product surface. | A distinct product that competes with or replaces IntegrateWise. |
+| **IntegrateWise Spine Network** | Marketplace provider listing and the installed integration/plugin users discover in Vercel, AI, and MCP directories. Short label: **IW Spine Network**. | An internal service name. |
+| **IW Spine Tools** | The public, OAuth-protected MCP toolset exposed after installation. It is the technical interface behind the plugin. | The marketplace brand; “tools” is less clear as a user acquisition name. |
+| **Continuity** | A Workbench product module and user outcome: retained, governed work context. | The plugin or company/product name. |
+| **IW Continuity Bridge** | Historical/superseded terminology only. | Any new marketplace listing, UI label, endpoint, package or documentation title. |
+
+The marketplace listing should therefore read:
+
+```text
+Name: IntegrateWise Spine Network
+Short description: Bring your approved work context, connected systems, and governed actions into the tools where your team already works.
+Technical integration: IW Spine Tools MCP
+Technical identifier: iw-spine-network
+```
+
 ## 4. Actual Neon Fortress schema inventory
 
 `migrations/035_canonical_spine_schema_fortress.sql` contains **114** `CREATE TABLE IF NOT EXISTS` statements. It is the main consolidated schema candidate and defines the following functional groups.
