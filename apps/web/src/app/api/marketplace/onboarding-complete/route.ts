@@ -18,11 +18,15 @@ export async function POST(request: Request) {
     if (!body.appId) {
       return NextResponse.json({ error: "appId is required" }, { status: 400 });
     }
-    const result = await spineStore.completeAppOnboarding({
-      tenantSlug: body.tenantSlug ?? "iw-customer-zero",
-      appId: body.appId,
-      actorId: body.actorId,
-    });
+    const result = await spineStore.completeAppOnboarding(
+      body.tenantSlug ?? "iw-customer-zero",
+      {
+        marketplace_app_id: body.appId,
+        connector_id: "", // will be resolved from app
+        connection_config: {},
+        connection_display_name: body.appId,
+      }
+    );
     return NextResponse.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

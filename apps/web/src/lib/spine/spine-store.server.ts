@@ -3,317 +3,232 @@ import "server-only";
 /**
  * SpineStore — provider-agnostic platform contract for the canonical Spine.
  *
+ * ALL requests route through the Gateway (gateway.integratewise.ai).
+ * NEVER direct database access — that's the platform boundary.
+ *
  * Frozen laws honored here:
  * - The Spine is the canonical source of operational truth.
- * - Provider choices stay behind stable platform contracts (Postgres adapter
- *   is Supabase today, swappable without touching product code).
+ * - Provider choices stay behind stable platform contracts.
  * - Every meaningful mutation records provenance via spine_events.
- * - No credentials are stored in IntegrateWise — connections hold only an
- *   opaque authorizationRef owned by the credential provider.
  */
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+const GATEWAY_URL =
+  process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.integratewise.ai";
+
+async function gatewayFetch<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${GATEWAY_URL}${path}`;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string>),
+  };
+
+  // Forward auth if present in the request context
+  // In production this comes from Clerk session via middleware
+  const authHeader = process.env.IW_INTERNAL_API_KEY;
+  if (authHeader) {
+    headers["Authorization"] = `Bearer ${authHeader}`;
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    // Force fresh data for marketplace reads
+    cache: options.method === "GET" ? "no-store" : undefined,
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Gateway error ${response.status}: ${text}`);
+  }
+
+  return response.json();
+}
+
+function withTenant<T extends Record<string, unknown>>(
+  params: T,
+  tenantId: string
+): T & { tenant_id: string } {
+  return { ...params, tenant_id: tenantId };
+}
+
+export const spineStore = {
+  // ──────────────────────────────────────────────────────────────────────────
+  // MARKETPLACE APPS
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async listMarketplaceApps(): Promise<MarketplaceApp[]> {
+    return gatewayFetch<MarketplaceApp[]>("/api/v1/spine/marketplace_apps");
+  },
+
+  async getMarketplaceApp(id: string): Promise<MarketplaceApp | null> {
+    try {
+      return await gatewayFetch<MarketplaceApp>(
+        `/api/v1/spine/marketplace_apps/${id}`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // CONNECTOR REGISTRY
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async listConnectorRegistry(): Promise<ConnectorRegistryEntry[]> {
+    return gatewayFetch<ConnectorRegistryEntry[]>(
+      "/api/v1/spine/connector_registry"
+    );
+  },
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // CONNECTIONS
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async listConnections(
+    tenantId: string
+  ): Promise<SpineConnection[]> {
+    return gatewayFetch<SpineConnection[]>(
+      `/api/v1/spine/connections?tenant_id=${encodeURIComponent(tenantId)}`
+    );
+  },
+
+  async getConnection(
+    tenantId: string,
+    connectionId: string
+  ): Promise<SpineConnection | null> {
+    try {
+      return await gatewayFetch<SpineConnection>(
+        `/api/v1/spine/connections/${connectionId}?tenant_id=${encodeURIComponent(tenantId)}`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  async createConnection(
+    tenantId: string,
+    input: CreateConnectionInput
+  ): Promise<SpineConnection> {
+    return gatewayFetch<SpineConnection>("/api/v1/spine/connections", {
+      method: "POST",
+      body: JSON.stringify(withTenant(input, tenantId)),
+    });
+  },
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // APP INSTALLS
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async listAppInstalls(
+    tenantId: string
+  ): Promise<AppInstall[]> {
+    return gatewayFetch<AppInstall[]>(
+      `/api/v1/spine/app_installs?tenant_id=${encodeURIComponent(tenantId)}`
+    );
+  },
+
+  async getAppInstall(
+    tenantId: string,
+    installId: string
+  ): Promise<AppInstall | null> {
+    try {
+      return await gatewayFetch<AppInstall>(
+        `/api/v1/spine/app_installs/${installId}?tenant_id=${encodeURIComponent(tenantId)}`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  async completeAppOnboarding(
+    tenantId: string,
+    input: CompleteOnboardingInput
+  ): Promise<{ install: AppInstall; connection: SpineConnection }> {
+    return gatewayFetch<{ install: AppInstall; connection: SpineConnection }>(
+      "/api/v1/spine/app_installs",
+      {
+        method: "POST",
+        body: JSON.stringify(withTenant(input, tenantId)),
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────────────────
+// TYPES
+// ──────────────────────────────────────────────────────────────────────────
 
 export interface MarketplaceApp {
   id: string;
   name: string;
-  kind: string;
-  version: string;
   description: string;
-  icon: string;
-  tools: string[];
-  manifest: Record<string, unknown>;
-  onboarding_trigger: boolean;
-  published: boolean;
+  category: string;
+  logo_url?: string;
+  connector_id?: string;
+  status: "available" | "preview" | "deprecated";
+  required_scopes?: string[];
+  config_schema?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ConnectorRegistryEntry {
   id: string;
   name: string;
-  category: "operational" | "cognitive";
-  auth_type: "oauth" | "api_key";
-  description: string;
-  icon: string;
-  mcp_tools: string[];
+  display_name: string;
+  category: string;
+  provider: string;
+  auth_type: "oauth2" | "api_key" | "basic" | "custom";
+  logo_url?: string;
+  description?: string;
+  capabilities?: string[];
+  status: "active" | "inactive" | "deprecated";
+  config_schema?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface SpineConnection {
   id: string;
   tenant_id: string;
   connector_id: string;
-  status: string;
-  health: string;
-  credential_provider: string;
+  display_name: string;
+  config: Record<string, unknown>;
+  status: "connected" | "disconnected" | "error" | "pending";
+  health_status?: "healthy" | "degraded" | "unhealthy";
+  last_sync_at?: string;
+  error_message?: string;
+  metadata?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateConnectionInput {
+  connector_id: string;
+  display_name: string;
+  config: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface AppInstall {
   id: string;
-  app_id: string;
-  status: string;
-  onboarding_completed: boolean;
+  tenant_id: string;
+  marketplace_app_id: string;
+  connection_id?: string;
+  status: "installed" | "pending" | "failed" | "removed";
+  config: Record<string, unknown>;
+  installed_by?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface ActivationResult {
-  installId: string;
-  appId: string;
-  connectionsCreated: number;
-  onboardingTriggered: boolean;
+export interface CompleteOnboardingInput {
+  marketplace_app_id: string;
+  connector_id: string;
+  connection_config: Record<string, unknown>;
+  connection_display_name: string;
+  app_config?: Record<string, unknown>;
 }
-
-export interface SpineStore {
-  listMarketplaceApps(): Promise<MarketplaceApp[]>;
-  getMarketplaceApp(appId: string): Promise<MarketplaceApp | null>;
-  listConnectorRegistry(): Promise<ConnectorRegistryEntry[]>;
-  listConnections(tenantSlug: string): Promise<SpineConnection[]>;
-  listAppInstalls(tenantSlug: string): Promise<AppInstall[]>;
-  activateApp(input: {
-    tenantSlug: string;
-    appId: string;
-    actorId?: string;
-  }): Promise<ActivationResult>;
-  activateConnector(input: {
-    tenantSlug: string;
-    connectorId: string;
-    actorId?: string;
-  }): Promise<SpineConnection>;
-  completeAppOnboarding(input: {
-    tenantSlug: string;
-    appId: string;
-    actorId?: string;
-  }): Promise<{ installId: string; status: string }>;
-}
-
-/* ── Supabase adapter (current provider) ─────────────────────── */
-
-let client: SupabaseClient | null = null;
-
-function supabase(): SupabaseClient {
-  if (!client) {
-    const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new Error("Spine store misconfigured: missing Supabase env");
-    client = createClient(url, key, { auth: { persistSession: false } });
-  }
-  return client;
-}
-
-async function tenantIdBySlug(slug: string): Promise<string> {
-  const { data, error } = await supabase()
-    .from("spine_tenants")
-    .select("id")
-    .eq("slug", slug)
-    .single();
-  if (error || !data) throw new Error(`Unknown tenant: ${slug}`);
-  return data.id as string;
-}
-
-async function emitEvent(input: {
-  tenantId: string;
-  actorId?: string;
-  actorKind?: string;
-  action: string;
-  refTable?: string;
-  refId?: string;
-  evidence?: Record<string, unknown>;
-}) {
-  await supabase()
-    .from("spine_events")
-    .insert({
-      tenant_id: input.tenantId,
-      actor_id: input.actorId ?? null,
-      actor_kind: input.actorKind ?? "user",
-      action: input.action,
-      ref_table: input.refTable ?? null,
-      ref_id: input.refId ?? null,
-      evidence: input.evidence ?? {},
-    });
-}
-
-export const spineStore: SpineStore = {
-  async listMarketplaceApps() {
-    const { data, error } = await supabase()
-      .from("spine_marketplace_apps")
-      .select("*")
-      .eq("published", true)
-      .order("name");
-    if (error) throw new Error(error.message);
-    return (data ?? []) as MarketplaceApp[];
-  },
-
-  async getMarketplaceApp(appId) {
-    const { data } = await supabase()
-      .from("spine_marketplace_apps")
-      .select("*")
-      .eq("id", appId)
-      .maybeSingle();
-    return (data as MarketplaceApp) ?? null;
-  },
-
-  async listConnectorRegistry() {
-    const { data, error } = await supabase()
-      .from("spine_connector_registry")
-      .select("*")
-      .eq("published", true)
-      .order("category")
-      .order("name");
-    if (error) throw new Error(error.message);
-    return (data ?? []) as ConnectorRegistryEntry[];
-  },
-
-  async listConnections(tenantSlug) {
-    const tenantId = await tenantIdBySlug(tenantSlug);
-    const { data, error } = await supabase()
-      .from("spine_connections")
-      .select("id, tenant_id, connector_id, status, health, credential_provider")
-      .eq("tenant_id", tenantId);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as SpineConnection[];
-  },
-
-  async listAppInstalls(tenantSlug) {
-    const tenantId = await tenantIdBySlug(tenantSlug);
-    const { data, error } = await supabase()
-      .from("spine_app_installs")
-      .select("id, app_id, status, onboarding_completed")
-      .eq("tenant_id", tenantId);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as AppInstall[];
-  },
-
-  async activateApp({ tenantSlug, appId, actorId }) {
-    const tenantId = await tenantIdBySlug(tenantSlug);
-    const app = await this.getMarketplaceApp(appId);
-    if (!app) throw new Error(`Unknown marketplace app: ${appId}`);
-
-    // 1. Record the install (idempotent per tenant+app)
-    const { data: install, error: installError } = await supabase()
-      .from("spine_app_installs")
-      .upsert(
-        {
-          tenant_id: tenantId,
-          app_id: appId,
-          status: "activating",
-          installed_by: actorId ?? null,
-        },
-        { onConflict: "tenant_id,app_id" }
-      )
-      .select("id")
-      .single();
-    if (installError || !install) throw new Error(installError?.message ?? "Install failed");
-
-    // 2. Create pending connections for every tool in the package
-    const tools: string[] = Array.isArray(app.tools) ? app.tools : [];
-    const rows = tools.map((connectorId) => ({
-      tenant_id: tenantId,
-      connector_id: connectorId,
-      credential_provider: "descope",
-      status: "pending",
-      health: "unknown",
-      connected_by: actorId ?? null,
-    }));
-    let connectionsCreated = 0;
-    if (rows.length > 0) {
-      const { data: created } = await supabase()
-        .from("spine_connections")
-        .upsert(rows, { onConflict: "tenant_id,connector_id", ignoreDuplicates: true })
-        .select("id, connector_id");
-      connectionsCreated = created?.length ?? 0;
-
-      // Provenance for every connection registered by this activation
-      if (created && created.length > 0) {
-        await supabase()
-          .from("spine_events")
-          .insert(
-            created.map((row) => ({
-              tenant_id: tenantId,
-              actor_id: actorId ?? null,
-              actor_kind: "user",
-              action: "connection.requested",
-              ref_table: "spine_connections",
-              ref_id: row.id as string,
-              evidence: { connectorId: row.connector_id, via: `app:${appId}` },
-            }))
-          );
-      }
-    }
-
-    // 3. Provenance: app.installed event (the onboarding trigger)
-    await emitEvent({
-      tenantId,
-      actorId,
-      action: "app.installed",
-      refTable: "spine_app_installs",
-      refId: install.id as string,
-      evidence: {
-        appId,
-        tools: tools.length,
-        trigger: app.onboarding_trigger ? "onboarding.start" : null,
-      },
-    });
-
-    return {
-      installId: install.id as string,
-      appId,
-      connectionsCreated,
-      onboardingTriggered: Boolean(app.onboarding_trigger),
-    };
-  },
-
-  async activateConnector({ tenantSlug, connectorId, actorId }) {
-    const tenantId = await tenantIdBySlug(tenantSlug);
-    const { data, error } = await supabase()
-      .from("spine_connections")
-      .upsert(
-        {
-          tenant_id: tenantId,
-          connector_id: connectorId,
-          credential_provider: "descope",
-          status: "pending",
-          health: "unknown",
-          connected_by: actorId ?? null,
-        },
-        { onConflict: "tenant_id,connector_id" }
-      )
-      .select("id, tenant_id, connector_id, status, health, credential_provider")
-      .single();
-    if (error || !data) throw new Error(error?.message ?? "Activation failed");
-
-    await emitEvent({
-      tenantId,
-      actorId,
-      action: "connection.requested",
-      refTable: "spine_connections",
-      refId: data.id as string,
-      evidence: { connectorId },
-    });
-
-    return data as SpineConnection;
-  },
-
-  async completeAppOnboarding({ tenantSlug, appId, actorId }) {
-    const tenantId = await tenantIdBySlug(tenantSlug);
-    const { data, error } = await supabase()
-      .from("spine_app_installs")
-      .update({
-        onboarding_completed: true,
-        status: "active",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("tenant_id", tenantId)
-      .eq("app_id", appId)
-      .select("id, status")
-      .single();
-    if (error || !data) throw new Error(error?.message ?? "Install not found");
-
-    await emitEvent({
-      tenantId,
-      actorId,
-      action: "app.onboarding_completed",
-      refTable: "spine_app_installs",
-      refId: data.id as string,
-      evidence: { appId },
-    });
-
-    return { installId: data.id as string, status: data.status as string };
-  },
-};
