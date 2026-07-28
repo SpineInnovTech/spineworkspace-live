@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-/**
- * Seed spine_connector_catalog from catalog.yaml
- * Run: npx tsx scripts/seed-connector-catalog.ts
- */
-
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { parse } from "yaml";
@@ -15,25 +10,7 @@ interface Connector {
   provider: string;
   auth_type: string;
   status: string;
-  logo: string;
-  description: string;
-  documentation_url?: string;
-  oauth_callback_url?: string;
-  webhook_endpoint?: string;
-  webhook_secret_ref?: string;
   supported_entities?: string[];
-  capabilities?: string[];
-  sync_config?: {
-    frequency_options?: string[];
-    default_frequency?: string;
-    batch_size?: number;
-    incremental_sync?: boolean;
-    full_sync_days?: number;
-  };
-  fields?: Array<{
-    entity_type: string;
-    fields: string[];
-  }>;
 }
 
 function loadCatalog(): Connector[] {
@@ -53,32 +30,24 @@ function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
   lines.push("-- Run against Neon fortress DB: psql \"$FORTRESS_DATABASE_URL\" -f seed-connector-catalog.sql");
-  lines.push("");
   lines.push("BEGIN;");
   lines.push("");
 
   for (const c of connectors) {
     const supportedEntities = JSON.stringify(c.supported_entities || []);
-    const capabilities = JSON.stringify(c.capabilities || []);
-    const eventTypes = "[]"; // Not in catalog yet
+    // key = provider, but must be unique — suffix duplicates with connector_id
+    // so the UNIQUE constraint on key is preserved.
+    const providerCount = connectors.filter(x => x.provider === c.provider).length;
+    const key = providerCount > 1 ? `${c.provider}:${c.id}` : c.provider;
 
-    const cols = [
-      "connector_id",
-      "key",
-      "category",
-      "auth_type",
-      "supported_entities_jsonb",
-      "event_types_jsonb",
-      "status",
-    ];
-
+    const cols = ["connector_id", "key", "category", "auth_type", "supported_entities_jsonb", "event_types_jsonb", "status"];
     const vals = [
       `'${escapeSql(c.id)}'`,
-      `'${escapeSql(c.provider)}'`,
+      `'${escapeSql(key)}'`,
       `'${escapeSql(c.category)}'`,
       `'${escapeSql(c.auth_type)}'`,
       `'${escapeSql(supportedEntities)}'::jsonb`,
-      `'${escapeSql(eventTypes)}'::jsonb`,
+      `'[]'::jsonb`,
       `'${escapeSql(c.status)}'`,
     ];
 
