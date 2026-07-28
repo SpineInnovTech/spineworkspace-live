@@ -19,7 +19,7 @@ connectors:
     provider: salesforce
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/salesforce.svg
+    logo: https://integratewise.ai/logos/salesforce.svg
     description: "Access accounts, contacts, opportunities, activities"
     documentation_url: https://docs.integratewise.ai/connectors/salesforce
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/salesforce
@@ -61,7 +61,7 @@ connectors:
     provider: hubspot
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/hubspot.svg
+    logo: https://integratewise.ai/logos/hubspot.svg
     description: "Contacts, companies, deals, tickets"
     documentation_url: https://docs.integratewise.ai/connectors/hubspot
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/hubspot
@@ -92,7 +92,7 @@ connectors:
     provider: pipedrive
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/pipedrive.svg
+    logo: https://integratewise.ai/logos/pipedrive.svg
     description: "Deals, contacts, activities"
     supported_entities: [Deal, Person, Organization, Activity, Stage]
     capabilities: [read_entities, write_entities, webhooks]
@@ -104,7 +104,7 @@ connectors:
     provider: zoho
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/zoho-crm.svg
+    logo: https://integratewise.ai/logos/zoho-crm.svg
     description: "Leads, accounts, deals"
     supported_entities: [Lead, Account, Deal, Contact, Activity]
     capabilities: [read_entities, write_entities]
@@ -120,7 +120,7 @@ connectors:
     provider: zendesk
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/zendesk.svg
+    logo: https://integratewise.ai/logos/zendesk.svg
     description: "Tickets, users, organizations"
     supported_entities: [Ticket, User, Organization, Group, Status]
     capabilities: [read_entities, write_entities, webhooks]
@@ -132,7 +132,7 @@ connectors:
     provider: intercom
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/intercom.svg
+    logo: https://integratewise.ai/logos/intercom.svg
     description: "Conversations, contacts, companies"
     supported_entities: [Conversation, Contact, Company, Message]
     capabilities: [read_entities, write_entities, webhooks]
@@ -144,7 +144,7 @@ connectors:
     provider: freshdesk
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/freshdesk.svg
+    logo: https://integratewise.ai/logos/freshdesk.svg
     description: "Tickets, contacts, companies"
     supported_entities: [Ticket, Contact, Company, Agent]
     capabilities: [read_entities, write_entities]
@@ -160,7 +160,7 @@ connectors:
     provider: slack
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/slack.svg
+    logo: https://integratewise.ai/logos/slack.svg
     description: "Messages, channels, users"
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/slack
     webhook_endpoint: https://api.integratewise.ai/webhooks/slack
@@ -175,7 +175,7 @@ connectors:
     provider: microsoft
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/ms-teams.svg
+    logo: https://integratewise.ai/logos/ms-teams.svg
     description: "Teams, channels, messages"
     supported_entities: [Team, Channel, Message, User]
     capabilities: [read_entities, write_messages]
@@ -187,7 +187,7 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/gmail.svg
+    logo: https://integratewise.ai/logos/gmail.svg
     description: "Emails, labels, threads"
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/gmail
     supported_entities: [Message, Thread, Label, Draft]
@@ -204,7 +204,7 @@ connectors:
     provider: notion
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/notion.svg
+    logo: https://integratewise.ai/logos/notion.svg
     description: "Databases, pages, blocks"
     supported_entities: [Database, Page, Block, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -216,7 +216,7 @@ connectors:
     provider: asana
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/asana.svg
+    logo: https://integratewise.ai/logos/asana.svg
     description: "Projects, tasks, teams"
     supported_entities: [Project, Task, Team, User]
     capabilities: [read_entities, write_entities]
@@ -228,7 +228,7 @@ connectors:
     provider: monday
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/monday.svg
+    logo: https://integratewise.ai/logos/monday.svg
     description: "Boards, items, updates"
     supported_entities: [Board, Item, Update, User]
     capabilities: [read_entities, write_entities]
@@ -240,7 +240,7 @@ connectors:
     provider: trello
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/trello.svg
+    logo: https://integratewise.ai/logos/trello.svg
     description: "Boards, lists, cards"
     supported_entities: [Board, List, Card, Member]
     capabilities: [read_entities, write_entities, webhooks]
@@ -256,7 +256,7 @@ connectors:
     provider: github
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/github.svg
+    logo: https://integratewise.ai/logos/github.svg
     description: "Repositories, issues, pull requests"
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/github
     webhook_endpoint: https://api.integratewise.ai/webhooks/github
@@ -271,7 +271,7 @@ connectors:
     provider: gitlab
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/gitlab.svg
+    logo: https://integratewise.ai/logos/gitlab.svg
     description: "Projects, issues, merge requests"
     supported_entities: [Project, Issue, MergeRequest, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -283,7 +283,7 @@ connectors:
     provider: bitbucket
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/bitbucket.svg
+    logo: https://integratewise.ai/logos/bitbucket.svg
     description: "Repositories, pull requests, issues"
     supported_entities: [Repository, PullRequest, Issue, User]
     capabilities: [read_entities, write_entities]
@@ -295,7 +295,7 @@ connectors:
     provider: vercel
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/vercel.svg
+    logo: https://integratewise.ai/logos/vercel.svg
     description: "Deployments, projects, domains, environment variables"
     oauth_callback_url: https://api.integratewise.ai/oauth/callback/vercel
     webhook_endpoint: https://api.integratewise.ai/webhooks/vercel
@@ -327,7 +327,7 @@ connectors:
     provider: openai
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/openai.svg
+    logo: https://integratewise.ai/logos/openai.svg
     description: "GPT models, embeddings"
     api_key_ref: OPENAI_API_KEY
     supported_entities: [Model, Conversation, Embedding]
@@ -344,7 +344,7 @@ connectors:
     provider: anthropic
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/anthropic.svg
+    logo: https://integratewise.ai/logos/anthropic.svg
     description: "Claude models, API access"
     api_key_ref: ANTHROPIC_API_KEY
     supported_entities: [Model, Conversation]
@@ -360,7 +360,7 @@ connectors:
     provider: cohere
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/cohere.svg
+    logo: https://integratewise.ai/logos/cohere.svg
     description: "Language models, embeddings"
     api_key_ref: COHERE_API_KEY
     supported_entities: [Model, Embedding]
@@ -373,7 +373,7 @@ connectors:
     provider: perplexity
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/perplexity.svg
+    logo: https://integratewise.ai/logos/perplexity.svg
     description: "Research API, real-time search"
     api_key_ref: PERPLEXITY_API_KEY
     supported_entities: [Research, Citation]
@@ -386,7 +386,7 @@ connectors:
     provider: moonshot
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/kimi.svg
+    logo: https://integratewise.ai/logos/kimi.svg
     description: "Moonshot AI models"
     api_key_ref: KIMI_API_KEY
     supported_entities: [Model, Conversation]
@@ -403,7 +403,7 @@ connectors:
     provider: stripe
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/stripe.svg
+    logo: https://integratewise.ai/logos/stripe.svg
     description: "Payments, invoices, customers"
     supported_entities: [Customer, Invoice, PaymentIntent, Charge]
     capabilities: [read_entities, write_entities, webhooks]
@@ -415,7 +415,7 @@ connectors:
     provider: intuit
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/quickbooks.svg
+    logo: https://integratewise.ai/logos/quickbooks.svg
     description: "Invoices, transactions, customers"
     supported_entities: [Invoice, Transaction, Customer, Account]
     capabilities: [read_entities, write_entities]
@@ -427,7 +427,7 @@ connectors:
     provider: xero
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/xero.svg
+    logo: https://integratewise.ai/logos/xero.svg
     description: "Accounting, invoices, contacts"
     supported_entities: [Invoice, Contact, Account, Transaction]
     capabilities: [read_entities, write_entities]
@@ -443,7 +443,7 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/ga.svg
+    logo: https://integratewise.ai/logos/ga.svg
     description: "Website traffic, events, conversions"
     supported_entities: [Event, PageView, Session, User]
     capabilities: [read_entities, real_time_reporting]
@@ -455,7 +455,7 @@ connectors:
     provider: mixpanel
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/mixpanel.svg
+    logo: https://integratewise.ai/logos/mixpanel.svg
     description: "User events, funnel analysis"
     supported_entities: [Event, User, Funnel]
     capabilities: [read_entities, write_entities]
@@ -467,7 +467,7 @@ connectors:
     provider: segment
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/segment.svg
+    logo: https://integratewise.ai/logos/segment.svg
     description: "Customer data, event tracking"
     supported_entities: [User, Event, Trait]
     capabilities: [read_entities, write_entities]
@@ -483,7 +483,7 @@ connectors:
     provider: workday
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/workday.svg
+    logo: https://integratewise.ai/logos/workday.svg
     description: "Employees, payroll, benefits"
     supported_entities: [Employee, Payroll, Benefit]
     capabilities: [read_entities, write_entities]
@@ -495,7 +495,7 @@ connectors:
     provider: bamboohr
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/bamboohr.svg
+    logo: https://integratewise.ai/logos/bamboohr.svg
     description: "Employees, time off, performance"
     supported_entities: [Employee, TimeOff, PerformanceReview]
     capabilities: [read_entities, write_entities]
@@ -514,7 +514,7 @@ connectors:
     provider: aws
     auth_type: api_key
     status: available
-    logo: https://api.integratewise.ai/logos/aws.svg
+    logo: https://integratewise.ai/logos/aws.svg
     description: "EC2, S3, Lambda, databases"
     supported_entities: [Instance, Bucket, Function, Database]
     capabilities: [read_entities, manage_resources]
@@ -526,7 +526,7 @@ connectors:
     provider: microsoft
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/azure.svg
+    logo: https://integratewise.ai/logos/azure.svg
     description: "VMs, storage, functions"
     supported_entities: [VirtualMachine, StorageAccount, Function]
     capabilities: [read_entities, manage_resources]
@@ -538,7 +538,7 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://api.integratewise.ai/logos/gcp.svg
+    logo: https://integratewise.ai/logos/gcp.svg
     description: "Compute, storage, BigQuery"
     supported_entities: [ComputeInstance, Bucket, Dataset]
     capabilities: [read_entities, manage_resources]
