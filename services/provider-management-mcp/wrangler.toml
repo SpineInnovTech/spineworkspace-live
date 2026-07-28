@@ -5,9 +5,7 @@ compatibility_date = "2026-04-01"
 routes = [{ pattern = "provider-mgmt.integratewise.ai", custom_domain = false }]
 
 # Descope — management bound for the first provider adapter
-# The project id is a public env var; the management key comes from the
-# Cloudflare Secret Store.
-DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
+# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID` or Secrets Store
 
 [[secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"

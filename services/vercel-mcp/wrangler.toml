@@ -2,8 +2,8 @@ name = "integratewise-vercel-mcp"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
-# Vercel API token from Secret Store
-VERCEL_TOKEN = "vercel-api-token"
+[vars]
+# VERCEL_TOKEN must be set via `wrangler secret put VERCEL_TOKEN` — never hardcoded
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }
