@@ -15,5 +15,31 @@ binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai"
 database_id = ""
 
+[env.test]
+name = "integratewise-schema-ai-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = ""
+
+[[env.test.d1_databases]]
+binding = "SCHEMA_DB"
+database_name = "integratewise-schema-ai-test"
+database_id = ""
+
+[env.prod]
+name = "integratewise-schema-ai-prod"
+vars = { ENVIRONMENT = "production" }
+
+[[env.prod.kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = ""
+
+[[env.prod.d1_databases]]
+binding = "SCHEMA_DB"
+database_name = "integratewise-schema-ai-prod"
+database_id = ""
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
