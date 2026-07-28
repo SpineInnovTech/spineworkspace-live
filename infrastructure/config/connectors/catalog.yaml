@@ -5,7 +5,7 @@
 # Metadata for all connector definitions
 version: "1.0.0"
 last_updated: "2026-07-25"
-total_connectors: 66
+total_connectors: 64
 
 # ─────────────────────────────────────────────────────────────────────────
 # CRM Connectors
@@ -542,6 +542,420 @@ connectors:
     description: "Compute, storage, BigQuery"
     supported_entities: [ComputeInstance, Bucket, Dataset]
     capabilities: [read_entities, manage_resources]
+
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # CRM & Sales (continued)
+  # ─────────────────────────────────────────────────────────────────────────
+
+  copper:
+    id: copper
+    name: Copper CRM
+    category: crm
+    provider: copper
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/copper.svg
+    description: "Contacts, opportunities, tasks"
+    supported_entities: [Contact, Opportunity, Task, Company]
+    capabilities: [read_entities, write_entities]
+
+  attio:
+    id: attio
+    name: Attio
+    category: crm
+    provider: attio
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/attio.svg
+    description: "Contacts, companies, deals, notes"
+    supported_entities: [Contact, Company, Deal, Note]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Communication & Email
+  # ─────────────────────────────────────────────────────────────────────────
+
+  outlook:
+    id: outlook
+    name: Microsoft Outlook
+    category: communication
+    provider: microsoft
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/outlook.svg
+    description: "Emails, calendar, contacts"
+    supported_entities: [Message, Event, Contact, Calendar]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  front:
+    id: front
+    name: Front
+    category: communication
+    provider: front
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/front.svg
+    description: "Shared inboxes, messages, contacts"
+    supported_entities: [Message, Contact, Team, Comment]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Development & Project Management
+  # ─────────────────────────────────────────────────────────────────────────
+
+  jira:
+    id: jira
+    name: Jira
+    category: development
+    provider: jira
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/jira.svg
+    description: "Issues, sprints, boards, projects"
+    supported_entities: [Issue, Sprint, Board, Project, User]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  linear:
+    id: linear
+    name: Linear
+    category: development
+    provider: linear
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/linear.svg
+    description: "Issues, projects, cycles, teams"
+    supported_entities: [Issue, Project, Cycle, Team, User]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  clickup:
+    id: clickup
+    name: ClickUp
+    category: productivity
+    provider: clickup
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/clickup.svg
+    description: "Tasks, docs, goals, whiteboards"
+    supported_entities: [Task, Space, List, Folder, User]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  basecamp:
+    id: basecamp
+    name: Basecamp
+    category: productivity
+    provider: basecamp
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/basecamp.svg
+    description: "Projects, to-dos, messages, schedules"
+    supported_entities: [Project, Todo, Message, Schedule]
+    capabilities: [read_entities, write_entities]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Marketing & CRM
+  # ─────────────────────────────────────────────────────────────────────────
+
+  mailchimp:
+    id: mailchimp
+    name: Mailchimp
+    category: marketing
+    provider: mailchimp
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/mailchimp.svg
+    description: "Campaigns, audiences, automations"
+    supported_entities: [Campaign, Audience, Automation, Member]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  activecampaign:
+    id: activecampaign
+    name: ActiveCampaign
+    category: marketing
+    provider: activecampaign
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/activecampaign.svg
+    description: "Contacts, campaigns, automations, deals"
+    supported_entities: [Contact, Campaign, Automation, Deal]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  marketo:
+    id: marketo
+    name: Marketo
+    category: marketing
+    provider: marketo
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/marketo.svg
+    description: "Leads, campaigns, programs"
+    supported_entities: [Lead, Campaign, Program, Activity]
+    capabilities: [read_entities, write_entities]
+
+  klaviyo:
+    id: klaviyo
+    name: Klaviyo
+    category: marketing
+    provider: klaviyo
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/klaviyo.svg
+    description: "Profiles, campaigns, flows, metrics"
+    supported_entities: [Profile, Campaign, Flow, Metric]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # E-commerce
+  # ─────────────────────────────────────────────────────────────────────────
+
+  shopify:
+    id: shopify
+    name: Shopify
+    category: ecommerce
+    provider: shopify
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/shopify.svg
+    description: "Products, orders, customers, inventory"
+    supported_entities: [Product, Order, Customer, Inventory]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  woocommerce:
+    id: woocommerce
+    name: WooCommerce
+    category: ecommerce
+    provider: woocommerce
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/woocommerce.svg
+    description: "Products, orders, customers, coupons"
+    supported_entities: [Product, Order, Customer, Coupon]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # File Storage & Design
+  # ─────────────────────────────────────────────────────────────────────────
+
+  dropbox:
+    id: dropbox
+    name: Dropbox
+    category: productivity
+    provider: dropbox
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/dropbox.svg
+    description: "Files, folders, sharing"
+    supported_entities: [File, Folder, Share]
+    capabilities: [read_entities, write_entities]
+
+  box:
+    id: box
+    name: Box
+    category: productivity
+    provider: box
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/box.svg
+    description: "Files, folders, collaborations"
+    supported_entities: [File, Folder, User, Task]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  figma:
+    id: figma
+    name: Figma
+    category: design
+    provider: figma
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/figma.svg
+    description: "Files, comments, components"
+    supported_entities: [File, Comment, Component, Team]
+    capabilities: [read_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Support & Customer Service
+  # ─────────────────────────────────────────────────────────────────────────
+
+  gorgias:
+    id: gorgias
+    name: Gorgias
+    category: support
+    provider: gorgias
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/gorgias.svg
+    description: "Tickets, contacts, orders"
+    supported_entities: [Ticket, Contact, Order]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # HR & Recruiting
+  # ─────────────────────────────────────────────────────────────────────────
+
+  greenhouse:
+    id: greenhouse
+    name: Greenhouse
+    category: hr
+    provider: greenhouse
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/greenhouse.svg
+    description: "Candidates, jobs, interviews, offers"
+    supported_entities: [Candidate, Job, Interview, Offer]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  lever:
+    id: lever
+    name: Lever
+    category: hr
+    provider: lever
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/lever.svg
+    description: "Candidates, postings, interviews"
+    supported_entities: [Candidate, Posting, Interview, Opportunity]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Analytics
+  # ─────────────────────────────────────────────────────────────────────────
+
+  amplitude:
+    id: amplitude
+    name: Amplitude
+    category: analytics
+    provider: amplitude
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/amplitude.svg
+    description: "Events, users, charts, cohorts"
+    supported_entities: [Event, User, Chart, Cohort]
+    capabilities: [read_entities]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Finance & Accounting
+  # ─────────────────────────────────────────────────────────────────────────
+
+  netsuite:
+    id: netsuite
+    name: NetSuite
+    category: finance
+    provider: netsuite
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/netsuite.svg
+    description: "Transactions, invoices, customers, items"
+    supported_entities: [Transaction, Invoice, Customer, Item]
+    capabilities: [read_entities, write_entities]
+
+  chargebee:
+    id: chargebee
+    name: Chargebee
+    category: finance
+    provider: chargebee
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/chargebee.svg
+    description: "Subscriptions, invoices, customers"
+    supported_entities: [Subscription, Invoice, Customer, Plan]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Forms & Surveys
+  # ─────────────────────────────────────────────────────────────────────────
+
+  typeform:
+    id: typeform
+    name: Typeform
+    category: productivity
+    provider: typeform
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/typeform.svg
+    description: "Forms, responses, themes"
+    supported_entities: [Form, Response, Theme]
+    capabilities: [read_entities, webhooks]
+
+  webflow:
+    id: webflow
+    name: Webflow
+    category: development
+    provider: webflow
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/webflow.svg
+    description: "Sites, pages, collections, forms"
+    supported_entities: [Site, Page, Collection, Form]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Video Conferencing
+  # ─────────────────────────────────────────────────────────────────────────
+
+  zoom:
+    id: zoom
+    name: Zoom
+    category: communication
+    provider: zoom
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/zoom.svg
+    description: "Meetings, webinars, recordings"
+    supported_entities: [Meeting, Webinar, Recording, User]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Calendar
+  # ─────────────────────────────────────────────────────────────────────────
+
+  calendly:
+    id: calendly
+    name: Calendly
+    category: productivity
+    provider: calendly
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/calendly.svg
+    description: "Scheduling, events, invitees"
+    supported_entities: [Event, Invitee, User]
+    capabilities: [read_entities, webhooks]
+
+
+  airtable:
+    id: airtable
+    name: Airtable
+    category: productivity
+    provider: airtable
+    auth_type: api_key
+    status: available
+    logo: https://integratewise.ai/logos/airtable.svg
+    description: "Bases, tables, records, views"
+    supported_entities: [Base, Table, Record, View]
+    capabilities: [read_entities, write_entities, webhooks]
+
+  coda:
+    id: coda
+    name: Coda
+    category: productivity
+    provider: coda
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/coda.svg
+    description: "Docs, tables, packs, automations"
+    supported_entities: [Doc, Table, Row, Pack]
+    capabilities: [read_entities, write_entities]
+
+  discord:
+    id: discord
+    name: Discord
+    category: communication
+    provider: discord
+    auth_type: oauth2
+    status: available
+    logo: https://integratewise.ai/logos/discord.svg
+    description: "Servers, channels, messages, members"
+    supported_entities: [Server, Channel, Message, Member]
+    capabilities: [read_entities, write_entities, webhooks]
 
   # ─────────────────────────────────────────────────────────────────────────
   # Private Beta & Coming Soon
