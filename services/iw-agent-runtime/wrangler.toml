@@ -7,8 +7,6 @@ compatibility_flags = ["nodejs_compat"]
 ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
-DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-
 DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
 
 # Direct D1 binding for spine read operations
@@ -27,8 +25,6 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 binding = "AI"
 
 # Service bindings — internal routing between live Cloudflare services only.
-# Twin runtime is 100% Cloudflare-native (D1 + KV + Workers AI + DOs + service bindings).
-# No VPS, no n8n, no external dependencies per DECISION 22.
 [[services]]
 binding = "INTELLIGENCE"
 service = "intelligence"
@@ -67,6 +63,50 @@ bucket_name = "integratewise-files-prod"
 tag = "v1"
 new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
 
+# ─── Test environment ──────────────────────────────────────────────────────
+[env.test]
+name = "iw-agent-runtime-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+LOG_LEVEL = "debug"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+
+[[env.test.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache-test"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.test.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-test"
+
+# ─── Production environment ────────────────────────────────────────────────
+[env.prod]
+name = "iw-agent-runtime-prod"
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+
+[[env.prod.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache-prod"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.prod.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
 
 [dev]
 port = 8808
