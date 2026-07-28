@@ -45,6 +45,12 @@ overrides. The provider credential is an opaque Nango authorisation reference.
 - entity type and mapping hash;
 - lifecycle and stale reason.
 
+The shared database stays public-schema, and each canonical entity still owns
+its own table. `tenant_id` scopes the row; `connector_binding_id` and
+`spine_connection_id` are the stable grouping keys for connector-bound data.
+Role, department, and industry stay in the projection layer, not as separate
+tenant schemas.
+
 The approved ADR and implementation plan define these tables. They are not yet
 present in the runtime migration directory, so the state is **Approved, not
 Implemented**.
@@ -88,4 +94,3 @@ proves explicit delegation or orchestration.
 - `docs/superpowers/plans/2026-07-27-auth-connector-spine-binding.md`
 - `packages/connectors/`
 - `services/gateway/src/integrations.ts`
-

@@ -1593,7 +1593,7 @@ INSERT INTO spine_lifecycle_transitions (transition_id, lifecycle_definition_id,
 ON CONFLICT (transition_id) DO NOTHING;
 
 -- Seed governance policies
-INSERT INTO spine_governance_policies (policy_id, tenant_id, key, scope, policy_jsonb, version, status) VALUES
+INSERT INTO governance_policies (policy_id, tenant_id, key, scope, policy_jsonb, version, status) VALUES
   ('gp-default-approval', 'global', 'default_approval', 'global', '{"type": "approval", "description": "Default approval policy for spine mutations", "auto_approve_below": "low", "require_approval_above": "medium"}', 1, 'active'),
   ('gp-memory-promotion', 'global', 'memory_promotion', 'global', '{"type": "approval", "description": "All memory promotions require human approval", "auto_approve": false}', 1, 'active'),
   ('gp-connector-install', 'global', 'connector_installation', 'global', '{"type": "approval", "description": "Connector installations require admin approval", "required_role": "admin"}', 1, 'active')

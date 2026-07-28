@@ -7,20 +7,30 @@
 
 ## 1. Binding rules
 
-1. A Workbench surface never maps one-to-one to a physical table. It resolves a
+1. **Schemas are pure entity-based.** Persisted records represent a business or
+   platform entity, relationship, event, evidence artifact, policy, capability,
+   execution, or versioned definition. They are never created merely because a
+   sidebar label exists. There is no `home`, `inbox`, `work-view-1`, or
+   `finance-manager` source-of-truth table.
+2. **Projections are RBAC-based.** Gateway derives tenant, membership, role,
+   permissions, policy, entitlement and permitted connector context from the
+   authenticated identity. Projection Engine then applies role, department,
+   industry, data availability, freshness and user preference. The browser may
+   request a view; it cannot select a broader data scope.
+3. A Workbench surface never maps one-to-one to a physical table. It resolves a
    versioned projection contract through Gateway and Projection Engine.
-2. A physical table may be a **primary source**, but every projection may use
+4. A physical table may be a **primary source**, but every projection may use
    multiple supporting sources, permission rules, connector availability and
    capability state.
-3. Product never reads or writes platform tables directly. A mutation is a
+5. Product never reads or writes platform tables directly. A mutation is a
    semantic command through Gateway → Governance → Hermes where required →
    Pipeline promotion → projection invalidation.
-4. The following runtime guarantees are mandatory Base Spine/platform
+6. The following runtime guarantees are mandatory Base Spine/platform
    capabilities: event transport, idempotency, capability resolution,
    discovery, queues, retry/replay, sync/reconciliation, observability, cache
    discipline and object/evidence storage. Industry and connector extensions
    may add mappings; they must not redefine these guarantees.
-5. The Twin is silent by default. A conversational intake may be offered in a
+7. The Twin is silent by default. A conversational intake may be offered in a
    contextual surface, but it neither becomes a mandatory chat panel nor writes
    truth directly. Submitted content is triaged, evidenced, governed where
    required, then promoted through the Pipeline.
@@ -180,6 +190,72 @@ The twelve role/domain projections are Workbench views—not user-facing “L1�
 labels. A view definition stores filters, grouping, layout and capabilities; it
 does not store the operational truth displayed in that view.
 
+### Canonical sidebar shell
+
+The following navigation shell is common across the Product. RBAC determines
+whether a user sees an item and whether it is read-only, operational, or
+administrative. The **Work** branch is the adaptive branch: its actual views
+are composed from role × department × industry × tenant policy × connector
+availability, rather than being hard-coded per provider or user.
+
+```text
+IW
+├── Home
+├── My Work
+│   ├── Inbox
+│   ├── Tasks
+│   ├── My Queue
+│   ├── Approvals
+│   ├── Notifications
+│   ├── Recent Work
+│   └── Favorites
+├── Communications
+│   ├── Activity Feed
+│   ├── Email
+│   ├── Calendar
+│   ├── Meetings
+│   ├── Chat
+│   └── Calls
+├── Documents Shared
+├── Personal
+│   ├── Notes
+│   ├── Knowledge Base
+│   └── Brainstorming Sessions
+├── Activity
+├── Finance Manager
+├── Work
+│   └── Adaptive views: role × department × industry
+│       ├── View 1
+│       └── View N
+├── Platform
+│   ├── Integration Manager
+│   ├── Connector Marketplace
+│   ├── Activation Hub
+│   ├── Capability Manager
+│   ├── MCP Pool (internal Platform operators only)
+│   ├── AI Models
+│   ├── Knowledge
+│   ├── Memory & Continuity
+│   ├── Automation
+│   ├── Pipelines
+│   ├── Governance
+│   └── Observability
+└── Administration
+    ├── Organizations
+    ├── Users
+    ├── Roles
+    ├── Permissions
+    ├── Audit
+    ├── Billing
+    ├── Deployments
+    ├── API Keys
+    └── Security
+```
+
+`Chat` is a communication or contextual-intake surface. It does not turn the
+Silent Twin into a permanent sidebar destination, and any contextual Twin
+engagement still uses the Four Buttons and governed Pipeline paths.
+
 ### Surface groups
 
 | Group | Primary projection responsibility | Typical supporting truth |
@@ -190,6 +266,7 @@ does not store the operational truth displayed in that view.
 | Documents / Notes / Knowledge | Document, evidence and derived knowledge access | blobs, documents, shares, evidence, knowledge/chunks, retrieval indexes. |
 | Personal | User-scoped preferences, favorites and permitted context | memberships, favorites, tuning profile, notifications, permitted memory. |
 | Brainstorming | Domain extension, not a replacement chat history | session, messages, canvas state, ideas/insights, decisions, promoted knowledge. |
+| Organizational Memory / Company Wiki | First-class operating handbook projection | promoted memory, knowledge pages, policies, rituals, decisions, linked subpages, embedded views, and approved outcomes. |
 | Work | Role/department/industry operational projection | canonical entities, work, signals, relationships, capabilities and governance. |
 | Integration / Activation | Tenant connectivity and readiness | catalog, installation/connection, discovery, schemas, webhooks, sync, health, activation/hydration. |
 | Capability / MCP / AI | Permitted technical capability availability | registry, implementations, bindings, policy, health and runs. MCP Pool remains internal. |
@@ -202,6 +279,12 @@ does not store the operational truth displayed in that view.
 Canvas views may render permitted context as cards, tables, timelines, images,
 documents, graph fragments and safely formatted JSON data. They are
 representations of a projection, never direct database or object-store access.
+
+Organizational memory is a canvas-capable projection surface. In practice it
+behaves like a company wiki or operating handbook: document-like pages, linked
+subpages, embedded operational views, and approved write-back to Spine when the
+user and governance allow it. It is a projection over memory and knowledge, not
+a second truth store.
 
 A contextual intake/chat surface may accept text, files or links. It must:
 

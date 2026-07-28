@@ -47,7 +47,7 @@ async function gatewayFetch<T>(
   return response.json();
 }
 
-function withTenant<T extends Record<string, unknown>>(
+function withTenant<T extends object>(
   params: T,
   tenantId: string
 ): T & { tenant_id: string } {

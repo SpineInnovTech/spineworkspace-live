@@ -86,6 +86,59 @@ Entity (base: id, version, lifecycle, provenance)
       └── ...
 ```
 
+### 1.4 Canonical entity families for a person and an organization
+
+The Spine uses the same roots for both individuals and companies. The
+difference is the projection, not the truth. A person’s daily life is represented
+by their identity, work, activities, relationships and memory graph. An
+organization or startup is the same model at a larger scale: it adds structure
+around teams, operations, product, revenue and governance.
+
+These are the minimum entity families that should exist in the canonical
+model.
+
+#### Person / daily-life-work family
+
+| Family | Common concrete types | What it captures |
+| --- | --- | --- |
+| Identity and access | Person, User, Workspace, Membership, Role, Permission | who the person is and what they can access |
+| Daily work | Task, Project, Objective, Outcome, Reminder | work the person is doing and what is due |
+| Communications | Conversation, Meeting, Message, Call, Email | interaction history and context |
+| Knowledge and content | Document, Note, Knowledge, File, Attachment | durable content and reference material |
+| Calendar and scheduling | CalendarEvent, Meeting, Availability | time-based commitments and planning |
+| Network and context | Contact, Relationship, Team, Organization | people and groups around the person |
+| Activity and continuity | Activity, Timeline, Signal, Memory, Evidence | what happened, what mattered, and why |
+| Personal operations | Goal, Favorite, Preference, Expense | recurring personal/work preferences and management state |
+
+#### Organization / startup family
+
+| Family | Common concrete types | What it captures |
+| --- | --- | --- |
+| Core structure | Organization, Workspace, Department, Team, Membership | the legal and operating structure |
+| People and authority | Person, Employee, Role, Permission, Policy | who works here and what they may do |
+| Execution | Project, Process, Task, Objective, Outcome | what the organization is trying to achieve |
+| Decision and governance | Decision, Approval, Audit, Governance Token | who approved what and under which rule |
+| Product and delivery | Product, Release, Deployment, Incident, Roadmap | what is shipped and how it behaves in production |
+| Revenue and customer ops | Lead, Opportunity, Customer, Contract, Subscription, Invoice, Payment | commercial lifecycle and commercial truth |
+| Connectivity | Connector, Integration, Connection, Webhook, SyncJob | how the organization connects to external systems |
+| Knowledge and continuity | Knowledge, Memory, Signal, Evidence, Timeline | learned context, institutional memory and traceability |
+| Communications | Conversation, Meeting, Document, Note, Call, Email | operating communication and artifacts |
+
+#### Activities and events
+
+Not every event becomes a standalone truth object. In the Spine model:
+
+- `Activity` is the atomic unit of work or occurrence.
+- `Timeline` is the append-only history of those activities.
+- `Event` is usually the external or observed change that enters the Timeline.
+- `Signal` is the scored interpretation that emerges from the activity or event.
+- `Outcome` is the verified result after the activity is resolved.
+
+Only durable business objects become canonical entities. Short-lived activity
+should usually land as a Timeline entry, Evidence, Signal, or Memory unless the
+domain needs a named durable object such as a Meeting, Task, Deployment or
+Incident.
+
 ---
 
 ## 2. The Three-Layer Model (Platform-Level)

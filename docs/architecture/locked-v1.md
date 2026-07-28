@@ -2,10 +2,15 @@
 
 ## Canonical Architecture Specification v1.0.0-FINAL
 
-**Status:** LOCKED — all conflicts resolved, all P0 blockers defined with closure criteria  
+**Status:** SUPERSEDED — historical architecture lineage
 **Date:** 2026-07-02  
 **Version:** 1.0.0-FINAL  
-**Supersedes:** All prior documents, decisions, diagrams, and conflicting specifications where they conflict with this version.
+**Current replacement:** `ARCHITECTURE_LOCK.md`,
+`IMPLEMENTATION_CONTRACT_v1.1.md` and
+`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`.
+
+> This document no longer supersedes later architecture. Its product naming,
+> storage and UI-layer claims are retained for genealogy only.
 
 ---
 
