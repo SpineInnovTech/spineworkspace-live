@@ -1,6 +1,51 @@
-import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import app from "./index";
 import { signJWT } from "./lib/oauth-jwt";
+
+const TEST_CLIENTS = [
+  {
+    client_id: "test",
+    client_secret_hash: "",
+    client_name: "Test Client",
+    redirect_uris: '["https://client.example.com/callback"]',
+    allowed_scopes: '["mcp:tools","mcp:resources"]',
+    tenant_id: "integratewise",
+    grant_types: '["authorization_code"]',
+    is_active: 1,
+  },
+];
+
+function createInMemoryD1(clients = TEST_CLIENTS) {
+  return {
+    prepare(_sql: string) {
+      return {
+        bind(...params: unknown[]) {
+          const id = params[0] as string;
+          return {
+            async first() {
+              return clients.find((c) => c.client_id === id && c.is_active === 1) || null;
+            },
+            async all() {
+              return { results: clients.filter((c) => c.client_id === id) };
+            },
+            async run() {
+              return { success: true };
+            },
+          };
+        },
+        async first() {
+          return clients[0] || null;
+        },
+        async all() {
+          return { results: clients };
+        },
+        async run() {
+          return { success: true };
+        },
+      };
+    },
+  };
+}
 
 function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   const store = new Map<string, string>();
@@ -11,17 +56,25 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
     OAUTH_RESOURCE: "https://mcp.integratewise.ai",
     MCP_CONNECTOR_API_KEY: "test-mcp-key",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
+    DB: createInMemoryD1(),
     MCP_IDEMPOTENCY: {
-      get: vi.fn(async (key: string) => store.get(key) || null),
-      put: vi.fn(async (key: string, value: string) => {
+      async get(key: string) {
+        return store.get(key) ?? null;
+      },
+      async put(key: string, value: string) {
         store.set(key, value);
-      }),
-      delete: vi.fn(async (key: string) => {
+      },
+      async delete(key: string) {
         store.delete(key);
-      }),
-      _store: store,
+      },
     },
-    KNOWLEDGE: { fetch: vi.fn() },
+    KNOWLEDGE: {
+      async fetch() {
+        return new Response(JSON.stringify({ results: [] }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      },
+    },
     ...overrides,
   } as any;
 }
@@ -42,10 +95,6 @@ describe("MCP Connector - OAuth Resource Server", () => {
       alg: "RS256",
       use: "sig",
     });
-  });
-
-  beforeEach(() => {
-    vi.clearAllMocks();
   });
 
   it("returns protected resource metadata", async () => {
@@ -236,9 +285,9 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
     const text = await res.text();
-    expect(text).toContain("Unknown OAuth client");
+    expect(text).toContain("not authorized");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {
