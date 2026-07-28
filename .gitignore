@@ -116,3 +116,4 @@ apps/web/src/components/marketing/
 .iw
 .hermes/
 docs/status/
+.tmp/
