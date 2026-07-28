@@ -7,5 +7,6 @@
 
 export * from "./entities.js";
 export * from "./field-semantics.js";
+export * from "./lifecycle.js";
 export * from "./workbenches.js";
 export * from "./registry.js";

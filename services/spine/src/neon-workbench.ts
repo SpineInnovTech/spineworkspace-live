@@ -295,4 +295,90 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json(response.body, response.status as any);
     }
   });
+
+  // ─── Lifecycle projection routes ─────────────────────────────────────────
+
+  app.get("/api/v1/spine/lifecycle/overview", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const [overview] = await sql`SELECT * FROM product.tenant_lifecycle_overview WHERE tenant_id = ${tenantId} LIMIT 1`;
+      return c.json({ data: overview || null });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  app.get("/api/v1/spine/lifecycle/users", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const limit = boundedLimit(c.req.query("limit"));
+      const state = c.req.query("state");
+      const rows = state
+        ? await sql`SELECT * FROM product.user_lifecycle_summary
+                    WHERE tenant_id = ${tenantId} AND lifecycle_state = ${state}
+                    ORDER BY last_active_at DESC NULLS LAST LIMIT ${limit}`
+        : await sql`SELECT * FROM product.user_lifecycle_summary
+                    WHERE tenant_id = ${tenantId}
+                    ORDER BY last_active_at DESC NULLS LAST LIMIT ${limit}`;
+      return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  app.get("/api/v1/spine/lifecycle/domains", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const rows = await sql`SELECT * FROM product.domain_entity_summary
+                             WHERE tenant_id = ${tenantId}
+                             ORDER BY domain_name, entity_type`;
+      return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  app.get("/api/v1/spine/lifecycle/categories", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const rows = await sql`SELECT * FROM product.app_category_summary
+                             WHERE tenant_id = ${tenantId}
+                             ORDER BY domain_name, category_name`;
+      return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  app.get("/api/v1/spine/lifecycle/access", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const rows = await sql`SELECT uda.business_domain_id, bd.name AS domain_name, bd.sensitivity,
+                                    uda.access_level, uda.field_restrictions, r.name AS source_role_name
+                             FROM platform.user_domain_access uda
+                             JOIN platform.business_domains bd ON bd.id = uda.business_domain_id
+                             JOIN platform.org_roles r ON r.id = uda.source_role_id
+                             WHERE uda.tenant_id = ${tenantId}
+                               AND uda.user_id = (
+                                 SELECT id FROM platform.tenant_users
+                                 WHERE tenant_id = ${tenantId} AND external_user_id = ${actorId}
+                                 LIMIT 1
+                               )
+                             ORDER BY bd.sort_order`;
+      return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
 }
