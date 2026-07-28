@@ -2,7 +2,7 @@
 
 **Status:** current derived implementation register  
 **Date:** 2026-07-28  
-**Authority chain:** `ARCHITECTURE_LOCK.md` → `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` → `SPINE_ENTITY_TABLE_SCHEMA.md` → `migrations/037_pure_entity_spine_tables.sql` + `migrations/038_tenant_lifecycle_entity_tables.sql`
+**Authority chain:** `ARCHITECTURE_LOCK.md` → `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` → `SPINE_ENTITY_TABLE_SCHEMA.md` → `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md` → `APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md` → `migrations/037_pure_entity_spine_tables.sql` + `migrations/038_tenant_lifecycle_entity_tables.sql` + `migrations/039_tenant_network_scope_and_promotion_flow.sql` + `migrations/040_scope_global_events_provenance_and_evidence.sql` + `migrations/041_app_category_entity_domain_classification.sql`
 
 ## Purpose
 
@@ -40,17 +40,20 @@ For tenant-owned durable rows, use the following grouping logic:
 | Concern | Canonical key |
 | --- | --- |
 | Tenant boundary | `tenant_id` |
+| Tenant operating account | `tenant_account_id` |
+| Tenant Spine Network | `spine_network_id` |
 | Workspace context | `workspace_id` |
 | Durable identity | `canonical_id` |
 | Version lineage | `version` |
 | External connector binding | `connector_binding_id` |
-| Canonical network connection | `spine_connection_id` |
+| Provider connection lineage | `spine_connection_id` |
 | User/actor responsibility | `owner_user_id`, `assigned_user_id`, `submitted_by_user_id`, or equivalent role field |
 
 Important clarification:
 
 ```text
-Use spine_connection_id as the canonical network grouping key.
+Use spine_network_id as the canonical tenant network grouping key.
+Use spine_connection_id only as the lineage of one connector/provider connection.
 Do not create a separate department schema.
 Do not create per-department copies of the same business entity.
 ```
@@ -62,6 +65,11 @@ Every tenant-scoped durable entity table should follow this shape:
 | Column class | Required | Meaning |
 | --- | --- | --- |
 | `tenant_id` | yes | storage and policy boundary |
+| `tenant_account_id` | yes for new writes | the tenant root account; distinct from a customer/business `account_id` |
+| `spine_network_id` | yes for new writes | the tenant's Spine Network grouping key |
+| `app_category` | yes through entity classification | connector/source category that originated the entity |
+| `business_domain` | yes through entity classification | RBAC classification; never a department table family |
+| `lifecycle_stage` | yes through entity classification | cross-domain signal, playbook and projection routing key |
 | `workspace_id` | recommended | active workspace scope |
 | `<entity>_id` | yes | opaque stable row identity |
 | `canonical_id` | yes | dedupe/merge/projection identity |

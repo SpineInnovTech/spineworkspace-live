@@ -2,14 +2,14 @@
 
 **Status:** additive implementation guide for the pure entity-table Spine  
 **Date:** 2026-07-28  
-**Authority chain:** `ARCHITECTURE_LOCK.md` → `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` → `migrations/037_pure_entity_spine_tables.sql`
+**Authority chain:** `ARCHITECTURE_LOCK.md` → `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` → `CANONICAL_SPINE_SCHEMA_FOUNDATION.md` → `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`
 
 ## Purpose
 
 This document closes the gap between:
 
-- the older generic `spine_entities` compatibility model;
-- the pure entity-based rule requested for IntegrateWise; and
+- the canonical `spine_entities` identity kernel;
+- the strongly typed entity-domain rule requested for IntegrateWise; and
 - the Workbench requirement that RBAC projections read from durable entity
   tables rather than inventing sidebar-shaped truth tables.
 
@@ -25,17 +25,27 @@ one shared public schema
 The tenant-level lifecycle extension register is:
 
 - [TENANT_LIFECYCLE_SCHEMA_REGISTER.md](/Users/nirmal/Github/integratewise-live/docs/architecture/TENANT_LIFECYCLE_SCHEMA_REGISTER.md)
+- [TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md](/Users/nirmal/Github/integratewise-live/docs/architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
+- [APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md](/Users/nirmal/Github/integratewise-live/docs/architecture/APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md)
 
 ## Canonical storage rule
 
 - Every durable entity family belongs to its own table.
 - `tenant_id` is mandatory on tenant-owned rows.
+- `tenant_account_id` and `spine_network_id` are mandatory on new
+  tenant-owned writes. They identify the tenant operating account and its
+  IntegrateWise Spine Network.
+- every entity scope binding carries a versioned `app_category`,
+  `business_domain` and `lifecycle_stage` classification; domain is RBAC, not
+  a department-specific schema boundary.
 - `workspace_id` may narrow context, but never replaces `tenant_id`.
 - department is a projection attribute, not a physical schema boundary.
-- `canonical_id` is the stable identity for dedupe, merge, lineage, and
-  projection joins.
-- `connector_binding_id` and `spine_connection_id` stay connector/network
-  grouping keys; they are not a replacement for entity IDs.
+- `spine_entities.id` / the domain entity identifier is the stable continuity
+  anchor. `canonical_id` remains the provider-neutral dedupe, merge, lineage
+  and projection identity where a typed entity family uses it.
+- `connector_binding_id` and `spine_connection_id` preserve the lineage of a
+  particular provider connection. `spine_network_id` groups the whole tenant
+  network; a connection ID cannot replace it.
 - Projections are read contracts. They never become truth tables.
 
 ## User SSOT
@@ -77,6 +87,9 @@ The live additive migration is:
 
 - [037_pure_entity_spine_tables.sql](/Users/nirmal/Github/integratewise-live/migrations/037_pure_entity_spine_tables.sql)
 - [038_tenant_lifecycle_entity_tables.sql](/Users/nirmal/Github/integratewise-live/migrations/038_tenant_lifecycle_entity_tables.sql)
+- [039_tenant_network_scope_and_promotion_flow.sql](/Users/nirmal/Github/integratewise-live/migrations/039_tenant_network_scope_and_promotion_flow.sql)
+- [040_scope_global_events_provenance_and_evidence.sql](/Users/nirmal/Github/integratewise-live/migrations/040_scope_global_events_provenance_and_evidence.sql)
+- [041_app_category_entity_domain_classification.sql](/Users/nirmal/Github/integratewise-live/migrations/041_app_category_entity_domain_classification.sql)
 
 It introduces these typed entity tables:
 
@@ -128,19 +141,22 @@ These already existed in the consolidated Fortress migration and remain valid:
 | Knowledge / memory | `knowledge_documents`, `knowledge_chunks`, `memory_items`, `memory_versions`, `memory_promotion_queue` |
 | Connector network | connector catalog, installations, connections, schemas, sync, MCP binding tables |
 
-## Compatibility boundary
+## Kernel and typed-domain boundary
 
-The repository still contains a generic `spine_entities` model in some runtime
-paths. That table remains a compatibility path until Pipeline, Gateway, MCP,
-Projection Engine, and loaders are cut over to typed tables.
+`spine_entities` is not an untyped replacement for all domain data and is not
+legacy infrastructure. It is the canonical identity, classification, version
+and continuity kernel. A typed entity table owns the strongly typed current
+state for a stable business entity family and links back to that kernel.
 
 Use this rule going forward:
 
-- new durable entity modeling should target typed entity tables first;
-- `spine_entities` should be treated as legacy compatibility infrastructure,
-  not the final canonical destination;
-- projections should refer to entity families like `spine_persons`,
-  `spine_projects`, and `spine_tasks` where those typed tables exist.
+- a durable entity has a kernel identity plus a typed-domain home when its
+  lifecycle merits strongly typed fields and constraints;
+- provider-specific identifiers remain in source/provenance mapping, not in a
+  provider-named business table;
+- projections join the kernel, typed entities, relationships, work and
+  governance state, then apply RBAC. They never bypass the kernel with a raw
+  table read.
 
 ## Workbench rule
 
