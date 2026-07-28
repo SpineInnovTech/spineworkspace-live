@@ -5,7 +5,7 @@
 # Metadata for all connector definitions
 version: "1.0.0"
 last_updated: "2026-07-25"
-total_connectors: 65
+total_connectors: 66
 
 # ─────────────────────────────────────────────────────────────────────────
 # CRM Connectors
@@ -287,6 +287,34 @@ connectors:
     description: "Repositories, pull requests, issues"
     supported_entities: [Repository, PullRequest, Issue, User]
     capabilities: [read_entities, write_entities]
+
+  vercel:
+    id: vercel
+    name: Vercel
+    category: development
+    provider: vercel
+    auth_type: oauth2
+    status: available
+    logo: https://api.integratewise.ai/logos/vercel.svg
+    description: "Deployments, projects, domains, environment variables"
+    oauth_callback_url: https://api.integratewise.ai/oauth/callback/vercel
+    webhook_endpoint: https://api.integratewise.ai/webhooks/vercel
+    webhook_secret_ref: VERCEL_WEBHOOK_SECRET
+    supported_entities: [Deployment, Project, Domain, EnvVariable, Team]
+    capabilities: [read_entities, webhooks]
+    sync_config:
+      frequency_options: [hourly, daily]
+      default_frequency: hourly
+      incremental_sync: true
+    fields:
+      - entity_type: Deployment
+        fields: [id, name, url, state, createdAt, updatedAt, meta]
+      - entity_type: Project
+        fields: [id, name, framework, updatedAt, link]
+      - entity_type: Domain
+        fields: [name, verified, createdAt]
+      - entity_type: EnvVariable
+        fields: [key, target, value]
 
   # ─────────────────────────────────────────────────────────────────────────
   # AI & ML Models

@@ -60,6 +60,8 @@ interface Env {
   SALESFORCE_WEBHOOK_SECRET?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
+  /** Vercel webhook secret for deployment event verification */
+  VERCEL_WEBHOOK_SECRET?: string;
   /** Optional: Slack signing secret for /webhooks/slack* signature verification */
   SLACK_SIGNING_SECRET?: string;
   /** Nango webhook HMAC secret */
@@ -533,6 +535,85 @@ app.post("/webhooks/github", async (c) => {
 });
 
 // =============================================================================
+// VERCEL WEBHOOK HANDLER
+// =============================================================================
+
+/**
+ * Vercel sends webhooks for deployment events.
+ * Signature: HMAC-SHA256 of body using VERCEL_WEBHOOK_SECRET, sent as X-Vercel-Signature.
+ *
+ * Events:
+ * - deployment.created: new deployment started
+ * - deployment.succeeded: deployment completed successfully
+ * - deployment.failed: deployment failed
+ * - deployment.canceled: deployment canceled
+ */
+app.post("/webhooks/vercel", async (c) => {
+  const body = await c.req.text();
+  const signature = c.req.header("X-Vercel-Signature");
+  const eventType = c.req.header("X-Vercel-Event") || "deployment.updated";
+
+  // Verify signature
+  if (c.env.VERCEL_WEBHOOK_SECRET) {
+    if (!signature) {
+      return c.json({ error: "Missing signature" }, 401);
+    }
+    const isValid = await verifyVercelSignature(body, signature, c.env.VERCEL_WEBHOOK_SECRET);
+    if (!isValid) {
+      return c.json({ error: "Invalid signature" }, 401);
+    }
+  }
+
+  try {
+    const payload = JSON.parse(body);
+    const deployment = payload.payload?.deployment;
+    const teamId = payload.payload?.teamId || null;
+    const projectId = deployment?.projectId || null;
+
+    // Resolve tenant from Vercel team/project
+    const tenantId = await resolveTenantFromVercel(teamId, projectId, c.env);
+    if (!tenantId) {
+      return c.json({ error: "Unknown tenant" }, 401);
+    }
+
+    // Deduplicate
+    const deliveryId = `vercel_${deployment?.id || Date.now()}`;
+    if (await reserveWebhookDelivery(c.env, "vercel", deliveryId)) {
+      return c.json({ success: true, duplicate: true, tenantId });
+    }
+
+    // Map Vercel event to entity type
+    const entityType = resolveEntityTypeAlias("deployment");
+
+    // Forward to pipeline
+    await forwardToPipeline(c.env, tenantId, "vercel", eventType, payload);
+
+    // Broadcast real-time update
+    await broadcastConnectorEvent(
+      {
+        tenantId,
+        eventType: `vercel.${eventType}`,
+        entityType,
+        timestamp: new Date().toISOString(),
+        payload: {
+          deploymentId: deployment?.id,
+          url: deployment?.url,
+          state: deployment?.state,
+          projectName: deployment?.name,
+          createdAt: deployment?.createdAt,
+        },
+      },
+      c.env
+    );
+
+    return c.json({ success: true, tenantId, deploymentId: deployment?.id });
+  } catch (error) {
+    console.error("[Vercel Webhook] Error:", error);
+    return c.json({ error: "Processing failed" }, 500);
+  }
+});
+
+// =============================================================================
 // NANGO WEBHOOK HANDLER
 // =============================================================================
 
@@ -956,6 +1037,35 @@ async function verifyGitHubSignature(
   const normalized = signature.replace(/^sha256=/, "").toLowerCase();
   const expected = await hmacSha256(secret, body, "hex");
   return timingSafeEqual(expected, normalized);
+}
+
+async function verifyVercelSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
+  // Vercel uses HMAC-SHA256, signature sent as plain hex (no sha256= prefix)
+  const expected = await hmacSha256(secret, body, "hex");
+  return timingSafeEqual(expected, signature.toLowerCase());
+}
+
+async function resolveTenantFromVercel(
+  teamId: string | null,
+  projectId: string | null,
+  env: Env
+): Promise<string | null> {
+  // Look up tenant from Vercel team/project mapping in D1 or KV
+  // For now, return null if no mapping found — tenant must be resolved via auth context
+  if (!teamId && !projectId) return null;
+
+  try {
+    // Check KV for Vercel team → tenant mapping
+    const mapping = await env.CONNECTOR_STATUS?.get(`vercel:team:${teamId}`);
+    if (mapping) return mapping;
+  } catch {
+    // KV lookup failed — fall through
+  }
+  return null;
 }
 
 function parseStripeSignature(header: string): { timestamp?: string; v1?: string } {

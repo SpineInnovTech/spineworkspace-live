@@ -197,7 +197,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api", "HUB_CONTROLLER"],
 ];
 
-const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "slack-workflow"]);
+const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "vercel", "slack-workflow"]);
 const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "hubspot",
   "salesforce",
@@ -773,6 +773,9 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
+  const isContinuityBridge =
+    rewrittenPath === "/api/v1/continuity-bridge" ||
+    rewrittenPath.startsWith("/api/v1/continuity-bridge/");
 
   // Workbench → Gateway → IW-Continuity-Bridge. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
@@ -781,6 +784,18 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     rewrittenPath = rewrittenPath.replace("/api/v1/continuity-bridge/", "/v1/continuity-bridge/");
   } else if (rewrittenPath === "/api/v1/continuity-bridge") {
     rewrittenPath = "/v1/continuity-bridge";
+  }
+
+  if (isContinuityBridge) {
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = rewrittenPath;
+    const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+    return resilientFetch(
+      "integratewise-mcp-connector",
+      env.MCP_CONNECTOR,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   // Backward compatibility for legacy tenant-scoped connector status route.
