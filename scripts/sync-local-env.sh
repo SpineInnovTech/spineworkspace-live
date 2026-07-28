@@ -60,10 +60,6 @@ copy_vars services/intelligence/.dev.vars \
   '^AI_GATEWAY_ID='
 
 
-# Legacy services (still present for reference or partial use)
-copy_vars services/think/.dev.vars \
-  '^SUPABASE_URL=' '^SUPABASE_SERVICE_KEY='
-
 copy_vars services/knowledge/.dev.vars \
   '^SUPABASE_URL=' '^SUPABASE_SERVICE_ROLE_KEY='
 

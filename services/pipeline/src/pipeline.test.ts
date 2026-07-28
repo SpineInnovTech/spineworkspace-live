@@ -17,7 +17,7 @@ const { normalizerFetch, normalizerQueue, spineFetch } = vi.hoisted(() => ({
   spineFetch: vi.fn(() => new Response("spine ok")),
 }));
 
-vi.mock("../../normalizer/src/index", () => ({
+vi.mock("./normalizer/index", () => ({
   default: {
     fetch: normalizerFetch,
     queue: normalizerQueue,

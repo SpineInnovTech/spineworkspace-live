@@ -19,15 +19,15 @@ vi.mock("cloudflare:workers", () => ({
 // MOCKS — stub out the sub-services this consolidator imports
 // =============================================================================
 
-vi.mock("../../think/src/index", () => ({
+vi.mock("./think/index", () => ({
   default: { fetch: vi.fn(() => new Response("think ok")) },
 }));
 
-vi.mock("../../act/src/index", () => ({
+vi.mock("./act/index", () => ({
   default: { fetch: vi.fn(() => new Response("act ok")) },
 }));
 
-vi.mock("../../govern/src/index", () => ({
+vi.mock("./govern/index", () => ({
   default: { fetch: vi.fn(() => new Response("govern ok")) },
 }));
 
@@ -38,7 +38,11 @@ vi.mock("./agents/index", () => ({
 import intelligence from "./index";
 
 const ctx: ExecutionContext = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as any;
-const env = {} as any;
+const env = {
+  D1: { prepare: vi.fn() },
+  FORTRESS_DATABASE_URL: "https://fortress.example.test",
+  FORTRESS_DATABASE_AUTH_TOKEN: "fortress-test-token",
+} as any;
 
 // =============================================================================
 // TESTS
@@ -57,21 +61,38 @@ describe("Intelligence (Consolidated Worker)", () => {
   });
 
   it("should route /think/* to think service", async () => {
-    const { default: thinkWorker } = await import("../../think/src/index");
+    const { default: thinkWorker } = await import("./think/index");
     const req = new Request("http://intelligence/think/analyze");
     await intelligence.fetch(req, env, ctx);
     expect(thinkWorker.fetch).toHaveBeenCalled();
   });
 
   it("should route /act/* to act service", async () => {
-    const { default: actWorker } = await import("../../act/src/index");
+    const { default: actWorker } = await import("./act/index");
     const req = new Request("http://intelligence/act/execute");
     await intelligence.fetch(req, env, ctx);
     expect(actWorker.fetch).toHaveBeenCalled();
   });
 
+  it("should wire the consolidated runtime bindings into sub-services", async () => {
+    const { default: actWorker } = await import("./act/index");
+    const req = new Request("http://intelligence/act/execute");
+
+    await intelligence.fetch(req, env, ctx);
+
+    const runtimeEnv = vi.mocked(actWorker.fetch).mock.calls.at(-1)?.[1] as any;
+    expect(runtimeEnv.DB).toBe(env.D1);
+    expect(runtimeEnv.FORTRESS_DATABASE_URL).toBe(env.FORTRESS_DATABASE_URL);
+    expect(runtimeEnv.FORTRESS_DATABASE_AUTH_TOKEN).toBe(
+      env.FORTRESS_DATABASE_AUTH_TOKEN
+    );
+    expect(runtimeEnv.THINK.fetch).toBeTypeOf("function");
+    expect(runtimeEnv.ACT.fetch).toBeTypeOf("function");
+    expect(runtimeEnv.GOVERN.fetch).toBeTypeOf("function");
+  });
+
   it("should route /govern/* to govern service", async () => {
-    const { default: governWorker } = await import("../../govern/src/index");
+    const { default: governWorker } = await import("./govern/index");
     const req = new Request("http://intelligence/govern/check");
     await intelligence.fetch(req, env, ctx);
     expect(governWorker.fetch).toHaveBeenCalled();

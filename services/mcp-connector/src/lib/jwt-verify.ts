@@ -207,7 +207,7 @@ export async function verifySupabaseJWT(
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   if (!supabaseUrl || !supabaseKey) {
     console.warn(
-      "JWT verification skipped: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured"
+      "JWT verification skipped: Fortress database credentials not configured"
     );
     return null;
   }

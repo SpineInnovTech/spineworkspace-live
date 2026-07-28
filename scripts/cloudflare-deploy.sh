@@ -188,7 +188,6 @@ deploy_workers() {
         "services/webhook-ingress/wrangler.toml"
         "services/folder-watcher/wrangler.toml"
         "services/continuity/wrangler.toml"
-        "services/l2/wrangler.toml"
         "services/gateway/wrangler.toml"
     )
     

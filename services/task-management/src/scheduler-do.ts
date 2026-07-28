@@ -192,9 +192,6 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   // ── Capability invocation ────────────────────────────────────────────────
 
   private async invokeCapability(task: ScheduledTask, correlationId: string): Promise<unknown> {
-    const baseUrl = (service: Fetcher) =>
-      service ? "http://task-management" : "http://task-management";
-
     const invoke = async (url: string) => {
       const resp = await fetch(url, {
         method: "POST",
@@ -224,13 +221,13 @@ export class SchedulerDO extends DurableObject<Env, {}> {
       return result.result;
     };
 
-    // Try task-management directly, then MCP pool
+    // Try task-management directly, then MCP pool fallback
     try {
-      return await invoke(`${baseUrl(this.env.TASK_MANAGEMENT)}/invoke`);
+      return await invoke("http://task-management/invoke");
     } catch (e) {
       if (this.env.MCP_POOL) {
         try {
-          return await invoke(`${baseUrl(this.env.MCP_POOL)}/invoke`);
+          return await invoke("http://mcp-pool/invoke");
         } catch (e2) {
           throw e2;
         }
@@ -247,7 +244,9 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     let nextRunAt: string | null = null;
 
     if (task.triggerType === "cron" && task.schedule) {
-      nextRunAt = this.nextCronRun(task.schedule).toISOString();
+      nextRunAt = this.computeNextCronRun(task.schedule).toISOString();
+    } else if (task.triggerType === "conditional" && task.schedule) {
+      nextRunAt = this.computeNextCronRun(task.schedule).toISOString();
     } else if (task.triggerType === "continuous" && task.pollIntervalSeconds) {
       nextRunAt = new Date(Date.now() + task.pollIntervalSeconds * 1000).toISOString();
     } else if (task.triggerType === "interval" && task.schedule?.startsWith("every ")) {
@@ -414,8 +413,8 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     return Math.min(delay, maxDelayMs);
   }
 
-  private nextCronRun(cronExpr: string): Date {
-    return nextCronRun(cronExpr);
+  private computeNextCronRun(cronExpr: string): Date {
+    return nextCronRun(cronExpr, new Date());
   }
 
   // ── Condition evaluation ─────────────────────────────────────────────────

@@ -11,10 +11,10 @@
  *
  * Queue consumers: intelligence.events, intelligence.act, ops.dlq
  */
-import thinkWorker from "../../think/src/index";
-import cognitiveBrain from "../../think/src/cognitive-brain";
-import actApp from "../../act/src/index";
-import governApp from "../../govern/src/index";
+import thinkWorker from "./think/index";
+import cognitiveBrain from "./think/cognitive-brain";
+import actApp from "./act/index";
+import governApp from "./govern/index";
 import agentsApp from "./agents/index";
 import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
 import { TriageWorkflow } from "./workflows/triage-workflow";
@@ -77,10 +77,32 @@ export interface Env {
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
+  FORTRESS_DATABASE_URL?: string;
+  FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
   MEMORY_PROMOTE?: Queue;
+}
+
+function createRuntimeEnv(env: Env, ctx: ExecutionContext): Env & Record<string, unknown> {
+  const runtimeEnv: Env & Record<string, unknown> = {
+    ...env,
+    DB: env.D1,
+    ENVIRONMENT: (env as any).ENVIRONMENT ?? "production",
+  };
+
+  (runtimeEnv as any).THINK = {
+    fetch: async (request: Request) => thinkWorker.fetch(request, runtimeEnv as any, ctx),
+  };
+  (runtimeEnv as any).ACT = {
+    fetch: async (request: Request) => actApp.fetch(request, runtimeEnv as any, ctx),
+  };
+  (runtimeEnv as any).GOVERN = {
+    fetch: async (request: Request) => governApp.fetch(request, runtimeEnv as any, ctx),
+  };
+
+  return runtimeEnv;
 }
 
 function truthy(value: unknown, fallback = true): boolean {
@@ -102,6 +124,7 @@ function logSignalEvent(event: string, details: Record<string, unknown>): void {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const runtimeEnv = createRuntimeEnv(env, ctx);
 
     // Governed Action Loop: Insight → Proposal → Decision → Execution → Outcome.
     if (url.pathname.startsWith("/api/v1/intelligence/action-loop")) {
@@ -318,7 +341,7 @@ export default {
     // Route to sub-service based on URL path
     // Act routes: /act/*
     if (url.pathname === "/act" || url.pathname.startsWith("/act/")) {
-      return actApp.fetch(request, env, ctx);
+      return actApp.fetch(request, runtimeEnv as any, ctx);
     }
 
     // Govern routes: /policies/*, /approve/*, /audit/*, /govern/*, /v1/proposals/*
@@ -334,7 +357,7 @@ export default {
       url.pathname === "/v1/proposals" ||
       url.pathname.startsWith("/v1/proposals/")
     ) {
-      return governApp.fetch(request, env, ctx);
+      return governApp.fetch(request, runtimeEnv as any, ctx);
     }
 
     // Memory routes: /v1/memory/* — edge-fast reads from D1 (personal, conversational, org)
@@ -384,25 +407,16 @@ export default {
       url.pathname === "/v1/insights" ||
       url.pathname.startsWith("/v1/insights/")
     ) {
-      const cogEnv = {
-        ...env,
-        DB: env.D1,
-        SUPABASE_SERVICE_KEY:
-          (env as any).SUPABASE_SERVICE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
-        THINK: env as any,
-        ACT: actApp as any,
-        GOVERN: governApp as any,
-        ENVIRONMENT: (env as any).ENVIRONMENT ?? "production",
-      };
-      return cognitiveBrain.fetch(request, cogEnv as any, ctx);
+      return cognitiveBrain.fetch(request, runtimeEnv as any, ctx);
     }
 
     // Default: think handles signals, intelligence, accelerators
-    return thinkWorker.fetch(request, env, ctx);
+    return thinkWorker.fetch(request, runtimeEnv as any, ctx);
   },
 
   async queue(batch: MessageBatch<any>, env: Env): Promise<void> {
     const queueName = batch.queue;
+    const runtimeEnv = createRuntimeEnv(env, {} as ExecutionContext);
 
     if (queueName === "signals") {
       if (!truthy(env.ENABLE_SIGNALS, true)) {
@@ -494,7 +508,11 @@ export default {
                 parameters: aiAnalysis,
               }),
             });
-            const checkRes = await governApp.fetch(checkReq, env, {} as ExecutionContext);
+            const checkRes = await governApp.fetch(
+              checkReq,
+              runtimeEnv as any,
+              {} as ExecutionContext
+            );
             const check = checkRes.ok ? ((await checkRes.json()) as any) : null;
             if (!check?.data?.allowed) {
               requiresApproval = true;
@@ -546,7 +564,11 @@ export default {
                 }),
               });
 
-              const proposalRes = await governApp.fetch(proposalReq, env, {} as ExecutionContext);
+              const proposalRes = await governApp.fetch(
+                proposalReq,
+                runtimeEnv as any,
+                {} as ExecutionContext
+              );
               const proposalData = proposalRes.ok ? ((await proposalRes.json()) as any) : null;
               const proposalId = proposalData?.data?.id;
 
@@ -634,14 +656,7 @@ export default {
 
     if (queueName === "intelligence-events" || queueName === "intelligence.events") {
       // Think: process intelligence events from pipeline
-      const thinkEnv = {
-        ...env,
-        DB: env.D1,
-        SUPABASE_SERVICE_KEY:
-          (env as any).SUPABASE_SERVICE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
-        ENVIRONMENT: (env as any).ENVIRONMENT ?? "production",
-      };
-      return thinkWorker.queue(batch, thinkEnv as any);
+      return thinkWorker.queue(batch, runtimeEnv as any);
     }
 
     if (queueName === "intelligence-act" || queueName === "intelligence.act") {
@@ -656,7 +671,7 @@ export default {
             headers,
             body: JSON.stringify(body),
           });
-          await actApp.fetch(actionRequest, env);
+          await actApp.fetch(actionRequest, runtimeEnv as any);
           message.ack();
         } catch (err) {
           console.error(`[Intelligence:Act] Action execution failed:`, err);
@@ -675,7 +690,7 @@ export default {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(message.body),
           });
-          await governApp.fetch(reviewRequest, env);
+          await governApp.fetch(reviewRequest, runtimeEnv as any);
           message.ack();
         } catch (err) {
           console.error(`[Intelligence:Govern] DLQ processing failed:`, err);

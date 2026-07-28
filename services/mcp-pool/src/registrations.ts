@@ -321,7 +321,12 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
       continue;
     }
 
-    const result = pool.register(registration.manifest, registration.bindingName);
+    const result = pool.register(
+      registration.manifest,
+      registration.bindingName,
+      registration.allowedTenants,
+      registration.allowedUsers
+    );
     if (result.success) {
       console.log(
         `[mcp-pool] Registered: ${registration.manifest.id} (${registration.bindingName})`

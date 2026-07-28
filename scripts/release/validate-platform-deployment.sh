@@ -21,7 +21,7 @@ Options:
 
 The core profile is ordered so that the Gateway is deployed last:
 pipeline, connector, mcp-connector, connector-sync, knowledge, continuity,
-intelligence, workflow, l2, gateway.
+intelligence, workflow, gateway.
 EOF
 }
 
@@ -70,7 +70,6 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
-  l2
   gateway
 )
 

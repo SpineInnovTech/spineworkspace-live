@@ -26,6 +26,27 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   } as any;
 }
 
+function createOAuthClientDb() {
+  const row = {
+    client_id: "test",
+    client_secret_hash: "unused-in-authorization-code-flow",
+    client_name: "Test OAuth Client",
+    redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
+    allowed_scopes: JSON.stringify(["mcp:tools"]),
+    tenant_id: "tenant-a",
+    grant_types: JSON.stringify(["authorization_code"]),
+    is_active: 1,
+  };
+
+  return {
+    prepare: vi.fn(() => ({
+      bind: vi.fn(() => ({
+        first: vi.fn(async () => row),
+      })),
+    })),
+  } as any;
+}
+
 describe("MCP Connector - OAuth Resource Server", () => {
   beforeAll(() => {
     process.env.OAUTH_PRIVATE_KEY = JSON.stringify({
@@ -217,7 +238,10 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
       },
-      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
+      createOAuthEnv({
+        MCP_EXTERNAL_OAUTH_ENABLED: "true",
+        DB: createOAuthClientDb(),
+      })
     );
 
     expect(res.status).toBe(400);
@@ -233,12 +257,15 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&user_email=test@example.com&tenant_id=different-tenant",
       },
-      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
+      createOAuthEnv({
+        MCP_EXTERNAL_OAUTH_ENABLED: "true",
+        DB: createOAuthClientDb(),
+      })
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
     const text = await res.text();
-    expect(text).toContain("Unknown OAuth client");
+    expect(text).toContain("not authorized for this client");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {

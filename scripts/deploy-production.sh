@@ -414,7 +414,6 @@ deploy_workers() {
         "webhook-ingress"
         "folder-watcher"
         "continuity"
-        "l2"
         "gateway"
     )
     

@@ -99,7 +99,6 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
     INTELLIGENCE: { fetch: vi.fn(() => new Response("intelligence ok")) },
     KNOWLEDGE: { fetch: vi.fn(() => new Response("knowledge ok")) },
     BFF: { fetch: vi.fn(() => new Response("bff ok")) },
-    L2: { fetch: vi.fn(() => new Response("l2 ok")) },
     ADMIN: { fetch: mockAdminFetch },
     BILLING: { fetch: mockBillingFetch },
     TENANTS: { fetch: mockTenantsFetch },

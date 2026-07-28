@@ -105,7 +105,6 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
-  l2
   gateway
 )
 

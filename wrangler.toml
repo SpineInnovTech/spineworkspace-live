@@ -27,8 +27,6 @@ intelligence = { binding = "INTELLIGENCE" }
 knowledge = { binding = "KNOWLEDGE" }
 workflow = { binding = "WORKFLOW" }
 hermes = { binding = "HERMES" }
-govern = { binding = "GOVERN" }
-act = { binding = "ACT" }
 
 # Build outputs
 [build]

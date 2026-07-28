@@ -15,7 +15,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
-    "composite": true,
+    "composite": false,
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,

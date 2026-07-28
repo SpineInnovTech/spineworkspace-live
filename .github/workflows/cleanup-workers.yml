@@ -57,10 +57,10 @@ jobs:
           # ── FINAL KEEP SET (docs/operations/CF_WORKERS_AUDIT.md) ──
           # Production mesh (deploy-workers.yml) + its service-binding closure:
           KEEP="gateway-prod pipeline-prod connector-prod intelligence-prod \
-                knowledge-prod workflow-prod l2-prod continuity-prod \
+                knowledge-prod workflow-prod continuity-prod \
                 mcp-connector-prod folder-watcher-prod \
                 integratewise-tenants integratewise-admin integratewise-billing \
-                integratewise-think integratewise-webhook-ingress \
+                integratewise-webhook-ingress \
                 integratewise-connector-sync integratewise-mcp-connector \
                 integratewise-spine iw-agent-runtime hub-controller-api \
                 integratewise-hermes"

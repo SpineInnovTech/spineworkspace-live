@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { getHandler } from "./handlers";
 
 describe("tasks.metrics", () => {
   it("aggregates success rate and avg duration", async () => {
-    const { getHandler } = await import("./handlers");
     const handler = getHandler("tasks.metrics");
     if (!handler) throw new Error("tasks.metrics handler missing");
 

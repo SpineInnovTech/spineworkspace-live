@@ -39,11 +39,18 @@ export class Pool {
   /** Register an MCP service. */
   register(
     rawManifest: unknown,
-    targetBinding: string
+    targetBinding: string,
+    allowedTenants: string[] = [],
+    allowedUsers: string[] = []
   ): { success: true; entry: PoolEntry } | { success: false; error: string } {
     try {
       const manifest = validateManifest(rawManifest);
-      const entry = this.registry.register(manifest, targetBinding);
+      const entry = this.registry.register(
+        manifest,
+        targetBinding,
+        allowedTenants,
+        allowedUsers
+      );
       return { success: true, entry };
     } catch (err) {
       return {
