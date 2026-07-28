@@ -13,7 +13,10 @@ closure checks.
 3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md) for
    later implementation detail
 4. [`FOUR_BUTTONS.md`](FOUR_BUTTONS.md) and [`TWIN_BEHAVIOR.md`](TWIN_BEHAVIOR.md)
-5. Approved implementation and release evidence, only where it does not
+5. [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+   for the reconciled runtime, environment, marketplace and frontend/API
+   implementation standard
+6. Approved implementation and release evidence, only where it does not
    conflict with the sources above
 
 No presentation, conversation export, prototype, provider documentation, or
@@ -21,15 +24,20 @@ historical architecture file may redefine the frozen product or platform.
 
 ## 2. Final documentation coverage
 
+The primary derived implementation handoff is
+`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`. The detailed documents below
+support it; none overrides the frozen authority order.
+
 | Coverage | Governing / primary documents | Required use |
 | --- | --- | --- |
-| Product and Workbench | `ARCHITECTURE_LOCK.md`, `FOUR_BUTTONS.md`, `TWIN_BEHAVIOR.md`, `WORKBENCH_MATRIX.md` | Product design, UX, role/view composition |
+| Product and Workbench | `ARCHITECTURE_LOCK.md`, `FOUR_BUTTONS.md`, `TWIN_BEHAVIOR.md`, `WORKBENCH_MATRIX.md`, `WORKBENCH_ROLE_CAPABILITY_MAP.md`, `FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md` | Product design, UX, role/view composition, Gateway wiring and discovery |
 | Platform and runtime | `IMPLEMENTATION_CONTRACT_v1.1.md`, `PLATFORM_ARCHITECTURE.md`, `CANONICAL_PLATFORM_ARCHITECTURE.md`, `RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md` | Service boundaries, runtime guarantees, data ownership, surface contracts |
 | Spine, projection, and governance | `ADAPTIVE_SPINE_MODEL_v1.md`, `PROJECTION_CONSTITUTION.md`, `GOVERNANCE_CONSTITUTION.md`, `EXECUTION_CONSTITUTION.md`, `PLATFORM_PRODUCT_DATA_AND_PROJECTION_REFERENCE.md` | Schema, storage split, connector-to-Spine mapping, read paths, canonical writes, approvals |
 | Connectors and Marketplace | `CONNECTOR_CONSTITUTION.md`, `CAPABILITY_CONSTITUTION.md`, `AI_CONNECTOR_MCP_FLOW.md`, `PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md` | Connector lifecycle, MCP, marketplace publication, activation |
 | Engineering agent work | `SPINE_INTELLIGENCE_AGENT.md`, `PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md` | Bounded code proposals, testing, approval, execution |
 | Release and verification | `MASTER_EXECUTION_PLAN.md`, `docs/wiki/20-release-readiness-and-verification-evidence.md` | Environment gates, launch evidence, stop-ship checks |
 | Full source-traced company set | `docs/wiki/README.md`, `docs/wiki/00-master-canon-and-source-registry.md`, `docs/wiki/22-source-traceability-appendix.md` | Internal knowledge, Coda publishing, source traceability |
+| Supplied attachment/source reconciliation | `SOURCE_PACK_RECONCILIATION_2026-07-28.md` | Exact duplicates, source authority, adopted decisions, superseded claims, archive treatment and sensitive exclusions |
 
 ## 3. Required documentation for every delivery
 

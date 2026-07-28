@@ -3,13 +3,16 @@
 ## v3.7 — Frontend Layered Stack & Backend Stages Map
 
 **Date:** June 18, 2026  
-**Status:** Canonical architecture doctrine  
-**Supersedes:** journey sections scattered across README.md, USER_FLOW_AND_VIEWS.md, FRONTEND_LAYER_MAP.md
+**Status:** SUPERSEDED — historical journey and layer mapping
 **Companion doctrines:** [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md), [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md)
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
 
-> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+> Retained for engineering lineage only. The current Product is one Workbench,
+> the Twin is contextual and silent, and Neon—not D1—is canonical truth. Use
+> `ARCHITECTURE_LOCK.md`,
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` and
+> `FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`.
 
 ---
 
@@ -238,7 +241,7 @@ Every execution proposal inside the product follows a governed, immutable lifecy
 1. **Proposal Draft / Pending:** When the Twin or background intelligence normalizers detect a high-risk situation, a proposal is written to the D1 `governance_data` table in a `pending_review` status.
 2. **Governance Workbench (L7) Approval:**
    - The operator opens L7 and clicks "Approve".
-   - The web app sends a POST request to `/api/v1/intelligence/proposals/:id/approve` handled by `approveProposal()` in [services/govern/src/proposal.ts](file:///Users/nirmal/Github/integratewise-live/services/govern/src/proposal.ts).
+   - The web app sends a POST request to `/api/v1/intelligence/proposals/:id/approve` handled by `approveProposal()` in [services/intelligence/src/govern/proposal.ts](../../services/intelligence/src/govern/proposal.ts).
    - The system checks `canTransition(status, 'approved')` to enforce valid state transition.
    - The status is updated to `approved`, the decision is cryptographically signed using a `signatureKey` via `logDecision()`, and written to the Spine audit logs.
 3. **Execution Package Minting:**
@@ -307,7 +310,7 @@ graph TD
 
 ## 10. Customer Zero Verification: The 7-Stage Checklist
 
-The Customer Zero Verification state (implemented in [services/gateway/src/workspace-spine.ts](file:///Users/nirmal/Github/integratewise-live/services/gateway/src/workspace-spine.ts)) is a D1-direct checklist used to verify that a tenant is fully hydrated and functioning:
+The Customer Zero Verification state (implemented in [services/gateway/src/workspace-spine.ts](../../services/gateway/src/workspace-spine.ts)) is a D1-direct checklist used to verify that a tenant is fully hydrated and functioning:
 
 | Stage | Checkpoint Label | D1 Verification Query                                  | Target Done Condition                             |
 | :---- | :--------------- | :----------------------------------------------------- | :------------------------------------------------ |

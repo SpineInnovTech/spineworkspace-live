@@ -1,10 +1,15 @@
 # IntegrateWise — Canonical Platform Architecture
 
-**Status:** Canonical — Authoritative Platform Architecture  
+**Status:** SUPERSEDED — historical platform synthesis
 **Date:** July 12, 2026  
 **Authority:** Nirmal (Founder)  
-**Supersedes:** All prior architecture documents unless explicitly versioned  
 **Version:** 2.1 (Architecture corrections: Spine network topology, Activation/Continuity Bridge separation, Capability Fabric expansion)
+
+> Do not implement from this file where it conflicts with
+> `ARCHITECTURE_LOCK.md`, `IMPLEMENTATION_CONTRACT_v1.1.md`,
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` or `TWIN_BEHAVIOR.md`.
+> In particular, provider-configurable truth stores and an always-active Twin
+> are superseded.
 
 ---
 

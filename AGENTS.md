@@ -4,8 +4,8 @@
 > The canonical specification lives in [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md).
 > When this file and the frozen docs disagree, the frozen docs win.
 
-**Status**: FROZEN — Platform Lock v1.0 declared (July 17, 2026)
-**Last Updated**: 2026-07-18
+**Status**: FROZEN — Architecture Lock v1.1 clarification recorded
+**Last Updated**: 2026-07-28
 
 ---
 
@@ -15,8 +15,10 @@ All architecture is frozen under [`docs/architecture/`](docs/architecture/). Rea
 
 | Doc                                                                                      | Purpose                                                                                                                                               |
 | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                         | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, Four Planes, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
+| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                         | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, corrected Flow A/B/C/D responsibilities, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
 | [`IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)   | **Canonical implementation alignment.** Clerk identity, Neon truth, D1/KV bounds, Projection Engine, public 19-tool MCP, and governed execution path. |
+| [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) | **Consolidated derived implementation standard.** Environment split, final runtime responsibility chain, marketplace, frontend/API and release gates. |
+| [`SOURCE_PACK_RECONCILIATION_2026-07-28.md`](docs/architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md) | Attachment/source classification, conflict resolutions and deliberate exclusions. |
 | [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md)                       | Platform Lock v1.0 declaration — what is frozen and the implementation order.                                                                         |
 | [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md)                                   | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation.                                                             |
 | [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md)                                 | Twin runtime behavior — silence law, surfacing rules, capability boundaries.                                                                          |

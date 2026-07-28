@@ -130,7 +130,7 @@ Technical identifier: iw-spine-network
 | Identity and tenancy | `spine_organizations`, `spine_workspaces`, `spine_users`, `spine_memberships`, roles, permissions, role bindings, consent grants, API-key references | Separates person identity, membership, organisation, workspace and authority. |
 | Configuration and activation | `platform_config_layers`, compiled configs, feature flags, entitlements, activation runs/steps, hydration plans | Makes configuration and activation explicit Platform records. |
 | Connector network | `spine_connector_catalog`, versions, installations, `integration_connections`, connection health, provider schemas, schema mappings, cursors, webhook endpoints | Holds catalog-to-tenant installation-to-connection-to-schema lineage. |
-| Canonical Spine | `spine_entities`, entity versions, `spine_external_identities`, relationships, relationship versions, provenance, evidence links | The generic entity/relationship model for every domain, including people. |
+| Canonical Spine | typed entity tables from `037_pure_entity_spine_tables.sql` (`spine_persons`, `spine_projects`, `spine_tasks`, etc.), compatibility `spine_entities`, entity versions, `spine_external_identities`, relationships, relationship versions, provenance, evidence links | Pure entity-family tables are the forward canonical model; `spine_entities` remains a compatibility path during cutover. |
 | Schema expansion | schema modules, versions, field definitions, relationship definitions, lifecycle definitions/transitions | Enables additive domain/entity expansion without hard-coding provider models into Product. |
 | Work and operations | work items, decisions, approvals, notifications, timeline, calendar, meetings, calls, messages, threads | Holds tenant operational activity and governed decisions. |
 | Projection and Workbench | projection definitions, versions, bindings, field rules, view rules, capability bindings, snapshots, tuning profiles/events | Stores governed projection contracts and cached snapshot references—not UI-owned truth. |
@@ -141,7 +141,7 @@ Technical identifier: iw-spine-network
 ### Person and entity rules
 
 - A product user is `spine_users.user_id`, linked to `identity_subject` (the Clerk subject), and gains tenant scope through `spine_memberships`.
-- A business person/contact/customer is a canonical `spine_entities` row whose `entity_type` is `person` (or a governed domain subtype), not a second browser-user account.
+- A business person/contact/customer belongs in `spine_persons`, not as a second browser-user account. `spine_entities` may continue to mirror or bridge legacy runtime paths until typed-table cutover completes.
 - A provider record maps through `spine_external_identities` using the unique `(connection_id, provider_object_type, external_id)` identity. This prevents one provider object from being mistaken for a new entity on later syncs.
 - Canonical entity uniqueness is scoped by `(tenant_id, workspace_id, entity_type, canonical_key)`. Relationships are tenant-scoped and point to canonical entity IDs.
 - Per-person and per-role views are **projections**, not copies of person data. A user’s membership, role, policy, permitted entities and current context determine the response.
@@ -200,6 +200,7 @@ The Product is one Workbench. It consumes semantic projections rather than table
 | Onboarding and activation | identity, organisation/tenant, configuration, connector install/health, hydration plan | next required setup action, readiness and explicit failure state. |
 | Role Workbench / operational canvas | permitted entities and relationships, work, timeline, signals, knowledge, readiness | one role-specific shared operational surface. |
 | Entity 360 | a selected canonical entity, its relationships, evidence, timeline, signals and permitted knowledge | an evidence-backed person/account/work/entity view. |
+| Organizational Memory / Company Wiki | promoted organizational memory, knowledge documents, brainstorming sessions, policies, rituals, decisions, linked entities, evidence, timeline | company front door and operating handbook surface, rendered as RBAC-scoped document-like pages, linked subpages and embedded views. |
 | Integration Manager | global catalog plus tenant installation, connection, schema, sync, webhook and health state | connector tray, connect/reconnect/repair/pause/revoke flows. |
 | Configuration Manager | config layers, compiled config, policies, schema and role context | validated tenant configuration—not direct database editing. |
 | Activation Hub | activation run/steps, hydration plan, connector readiness, schema coverage | activation progress and go/no-go reasons. |

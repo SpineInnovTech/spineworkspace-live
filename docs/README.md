@@ -11,9 +11,14 @@ The frozen authority order is:
 2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md)
 3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md) for later implementation detail
 4. [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md) and [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md)
+5. [`Consolidated Product–Platform Contract v1.2`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) for the final environment, runtime, marketplace and frontend/API implementation standard
 
 Use the maintained company-wiki pack for complete, source-traced operational documentation:
 
+- [`Consolidated Product–Platform Contract v1.2`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+- [`Source-Pack Reconciliation — 2026-07-28`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
+- [`Frontend Platform API and Discovery Specification`](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
+- [`Workbench Role–Capability Map`](architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)
 - [`docs/wiki/README.md`](wiki/README.md)
 - [`00 — Master Canon and Source Registry`](wiki/00-master-canon-and-source-registry.md)
 - [`20 — Release Readiness and Verification Evidence`](wiki/20-release-readiness-and-verification-evidence.md)
@@ -45,7 +50,7 @@ These documents are the authoritative source for IntegrateWise architecture, pro
 
 | Document                                             | Subject                              | Tier | Status               | Canonical Owner  |
 | ---------------------------------------------------- | ------------------------------------ | ---- | -------------------- | ---------------- |
-| `docs/architecture/PRODUCT_ARCHITECTURE.md`          | Product front door                   | A    | CURRENT              | Product          |
+| `docs/architecture/PRODUCT_ARCHITECTURE.md`          | Historical product front door        | C    | HISTORICAL (lineage) | Product          |
 | `docs/architecture/WORKBENCH_DOCTRINE.md`            | Workbench doctrine                   | A    | CURRENT              | Product          |
 | `docs/architecture/PROJECTION_MODEL.md`              | Projection model                     | A    | CURRENT              | Platform         |
 | `docs/architecture/SPINE_MODEL.md`                   | Spine data model                     | A    | CURRENT              | SPINE            |
@@ -89,13 +94,13 @@ These documents are the authoritative source for IntegrateWise architecture, pro
 
 These documents are active and real, but they are **downstream of Tier A**. They may describe how and for whom, never redefine what.
 
-| Category                 | Location                                                                                 | Must match                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Feature specs            | `docs/platform-specs/00-vision-doctrine.md` through `34-system-lifecycle.md`             | Current Tier A canon                        |
-| Public / marketing / GTM | `docs/public/**`                                                                         | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
-| Design specs             | `docs/public/design/**`                                                                  | `docs/architecture/PROJECTION_MODEL.md`     |
-| Developer docs           | `docs/internal/operations/**`, `docs/internal/runbooks/**`, `docs/internal/playbooks/**` | `AGENTS.md`, `DEPLOYMENT-STATE.md`          |
-| Product catalog          | `docs/public/product/**`                                                                 | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
+| Category                 | Location                                                                                 | Must match                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Feature specs            | `docs/platform-specs/00-vision-doctrine.md` through `34-system-lifecycle.md`             | Current Tier A canon                                               |
+| Public / marketing / GTM | `docs/public/**`                                                                         | `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` |
+| Design specs             | `docs/public/design/**`                                                                  | `docs/architecture/PROJECTION_MODEL.md`                            |
+| Developer docs           | `docs/internal/operations/**`, `docs/internal/runbooks/**`, `docs/internal/playbooks/**` | `AGENTS.md`, `DEPLOYMENT-STATE.md`                                 |
+| Product catalog          | `docs/public/product/**`                                                                 | `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` |
 
 ---
 
@@ -119,8 +124,9 @@ If you need the current answer, go to Tier A.
 
 - [ ] Read `AGENTS.md` and obey control statements.
 - [ ] Read `docs/CANON.md` and confirm current tier labels.
-- [ ] Read `docs/architecture/PRODUCT_ARCHITECTURE.md` for product identity.
-- [ ] Read `docs/architecture/WORKBENCH_DOCTRINE.md` for L1 doctrine.
+- [ ] Read `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`
+      for product identity and the final runtime handoff.
+- [ ] Read `docs/architecture/WORKBENCH_DOCTRINE.md` for Workbench doctrine.
 - [ ] Read `docs/architecture/SPINE_MODEL.md` for Spine write authority.
 - [ ] Read `docs/migrations/DE_SUPABASE_MIGRATION.md` for retired-tech boundary.
 - [ ] Read `OPTION_B_BRANCH_DIVERGENCE_AUDIT.md` and `docs/CANONICAL_STATE.md` for runtime state claims.

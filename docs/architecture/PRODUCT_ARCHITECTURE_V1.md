@@ -1,8 +1,13 @@
 # IntegrateWise — Final Product Architecture & System Spec
 
 **Version:** 1.0.0  
-**Status:** FROZEN  
+**Status:** SUPERSEDED — historical July 27 synthesis
 **Date:** July 27, 2026
+
+> Do not implement from this file. It contains superseded D1-truth, Triage
+> writer, Flow D and public naming claims. Current authority is
+> `ARCHITECTURE_LOCK.md`, `IMPLEMENTATION_CONTRACT_v1.1.md` and
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`.
 
 ---
 

@@ -6,6 +6,11 @@
 **Date:** 2026-07-02  
 **Platform Layer:** Infrastructure Foundation (Layer 0 of the 6-Layer Stack: Identity → Ingress → Capability → Continuity → Governance → Provider Fabric)
 
+> **Status:** SUPERSEDED DRAFT — topology reference only. D1 source-of-truth
+> and shared-environment claims do not override
+> `IMPLEMENTATION_CONTRACT_v1.1.md` or
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`.
+
 ---
 
 ## 1. Domain Charter

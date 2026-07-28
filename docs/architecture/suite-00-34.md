@@ -2,7 +2,11 @@
 
 > **Version:** 1.0 — Architecture Freeze  
 > **Companion to:** IntegrateWise — Marketplace Onboarding & Persona Architecture (m054+)  
-> **Status:** Complete for architecture; ready for implementation hand-off
+> **Status:** SUPERSEDED — historical architecture suite
+>
+> Do not use as an implementation handoff. Current authority is
+> `ARCHITECTURE_LOCK.md`, `IMPLEMENTATION_CONTRACT_v1.1.md` and
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`.
 
 ---
 

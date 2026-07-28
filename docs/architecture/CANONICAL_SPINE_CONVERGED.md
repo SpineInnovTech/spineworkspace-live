@@ -1,8 +1,12 @@
 # Canonical Spine — Converged Architecture
 
-**Status:** ACTIVE — Adaptation model implemented
+**Status:** SUPERSEDED AS A FULL IMPLEMENTATION CLAIM — adaptation reference only
 **Date:** July 20, 2026
 **Supersedes:** Previous fragmented Spine implementations
+
+> The configuration/projection doctrine remains useful, but D1 provisioning and
+> deployment claims in this file do not override Neon truth and D1/KV bounds in
+> `IMPLEMENTATION_CONTRACT_v1.1.md`.
 
 ---
 

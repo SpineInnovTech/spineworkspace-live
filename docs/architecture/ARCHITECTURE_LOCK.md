@@ -1,8 +1,11 @@
-# IntegrateWise — Architecture Lock v1.0
+# IntegrateWise — Architecture Lock v1.1
 
 **Status**: FROZEN — implementation details amended by
-[`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md)
-**Date**: July 17, 2026
+[`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md); runtime
+terminology clarified by
+[`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+**Original freeze**: July 17, 2026
+**v1.1 clarification**: July 28, 2026
 **Source**: Code excavation of `integratewise-live` codebase
 
 ---
@@ -549,14 +552,35 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
 ## The Four Flows
 
-| Flow       | Purpose                                | Writes to Spine?                         |
-| ---------- | -------------------------------------- | ---------------------------------------- |
-| **Flow A** | Structured ingestion (webhooks, polls) | ✅ Yes (pipeline-normalized)             |
-| **Flow B** | Connector sync (8-stage pipeline)      | ✅ Yes (pipeline-normalized)             |
-| **Flow C** | AI sessions / unstructured input       | ❌ No (contributes knowledge, not truth) |
-| **Flow D** | Approved actions → external systems    | ✅ Yes (via Act → pipeline re-ingestion) |
+| Flow       | Purpose | Canonical write boundary |
+| ---------- | ------- | ------------------------ |
+| **Flow A** | Structured operational entities, relationships, metrics, events and lifecycle state | Deterministic normalization prepares candidates; governed writers/Pipeline promotion commit. |
+| **Flow B** | Documents, communications, attachments, transcripts and unstructured evidence | Raw artifacts and extracted context retain provenance; promoted canonical records use governed writers. |
+| **Flow C** | AI sessions, model output, proposals, tool calls and candidate memory/knowledge/decisions | Never writes operational truth directly; Triage proposes promotion. |
+| **Flow D** | Identity, tenant, workspace, role, configuration, connection, credential-reference, capability, policy and runtime binding context | Governed Platform configuration writers only; Flow D is not a business-data partition. |
 
-## The Pipeline Stages (8-Stage)
+**v1.1 correction:** approved external execution is not Flow D. It is the
+downstream governed path:
+
+```text
+Twin or user intent
+→ Capability Fabric
+→ Governance
+→ Hermes
+→ execution provider
+→ provider outcome
+→ re-ingestion
+→ verification and reconciliation
+→ Pipeline promotion
+```
+
+Flow D supplies the authority and binding context used by that path.
+
+## Deterministic Normalization Functions
+
+The current implementation may express these as eight stages. The functions and
+their deterministic boundary are normative; an internal stage count is not a
+separate product concept.
 
 ```
 1. Raw Event Ingestion
@@ -572,10 +596,12 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 ## Core Principles
 
 1. **The Spine is the single source of truth** — all durable business value must be created through a Spine-based flow
-2. **No data may bypass Layer 3** — every piece of information must pass through the controlled L3 pipeline
+2. **No data may bypass the governed write path** — every canonical mutation passes through tenant, schema, provenance, idempotency and authority enforcement
 3. **Flow C never writes directly to the Spine** — knowledge and decision context only become truth through approved actions
 4. **The workspace is not a truth layer** — L1 is dynamically generated from Spine data, not a separate SSOT
 5. **No action executes without approval** — Think → Govern → HITL → Act / Adjust
+6. **Normalizer and Triage are separate** — Normalizer is deterministic; Triage is adaptive and cannot confer authority
+7. **A click is context, not authority** — clicks may refresh Active Context and passive observation, but visible Twin reasoning remains governed by the Silence Law
 
 ## Desktop
 

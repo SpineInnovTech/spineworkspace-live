@@ -3,12 +3,16 @@
 ## v3.7 — External Customer Surface Lock
 
 **Date:** June 18, 2026  
-**Status:** Canonical — Engineering & Product Source of Truth  
+**Status:** SUPERSEDED — historical product architecture
 **Classification:** Internal + Customer-Facing Specification
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
 
-> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+> This document is retained for lineage. Current authority is
+> `ARCHITECTURE_LOCK.md`, `IMPLEMENTATION_CONTRACT_v1.1.md`,
+> `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` and
+> `TWIN_BEHAVIOR.md`. Its D1-truth, layered-surface and older Product claims
+> must not be implemented.
 
 ---
 
