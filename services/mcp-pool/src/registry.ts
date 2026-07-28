@@ -140,9 +140,10 @@ export class Registry {
    * Resolve a capability with tenant/client/org governance enforcement.
    *
    * Applies constraints in order:
-   * 1. Plane compatibility
-   * 2. Cross-tenant invocation rules
-   * 3. Machine/client invocation rules
+   * 1. Registered tenant/user scope
+   * 2. Plane compatibility
+   * 3. Cross-tenant invocation rules
+   * 4. Machine/client invocation rules
    */
   resolveWithGovernance(
     query: CapabilityQuery,
@@ -158,15 +159,40 @@ export class Registry {
 
     const capability = resolution.declaration;
     const service = resolution.service;
-    const capabilityPlane =
-      capability.plane ||
+    const entry = this.services.get(service.id);
+    if (!entry) {
+      return {
+        status: "error",
+        error: `Resolved service "${service.id}" is not registered`,
+      };
+    }
+
+    if (
+      entry.allowedTenants.length > 0 &&
+      !entry.allowedTenants.includes(context.tenantId)
+    ) {
+      return {
+        status: "error",
+        error: `Tenant "${context.tenantId}" is not allowed to invoke service "${service.id}"`,
+      };
+    }
+
+    if (entry.allowedUsers.length > 0 && !entry.allowedUsers.includes(context.userId)) {
+      return {
+        status: "error",
+        error: `User "${context.userId}" is not allowed to invoke service "${service.id}"`,
+      };
+    }
+
+    const inferredPlane =
       service.description?.includes("AI") ||
       service.description?.includes("reasoning") ||
       service.description?.includes("search")
         ? "cognitive"
         : "operational";
+    const capabilityPlane = capability.plane ?? inferredPlane;
 
-    // 1. Plane compatibility
+    // 2. Plane compatibility
     if (context.plane && context.plane !== capabilityPlane) {
       return {
         status: "error",
@@ -174,7 +200,7 @@ export class Registry {
       };
     }
 
-    // 2. Cross-tenant constraints
+    // 3. Cross-tenant constraints
     const isCrossTenant =
       typeof context.targetTenantId === "string" &&
       context.targetTenantId.length > 0 &&
@@ -187,7 +213,7 @@ export class Registry {
       };
     }
 
-    // 3. Machine/client constraints
+    // 4. Machine/client constraints
     if (context.isMachineClient && !capability.machineClient) {
       return {
         status: "error",

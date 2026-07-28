@@ -47,7 +47,6 @@ ALL_SERVICES=(
   webhook-ingress
   folder-watcher
   continuity
-  l2
   gateway
 )
 

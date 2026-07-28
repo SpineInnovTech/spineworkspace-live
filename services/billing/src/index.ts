@@ -12,8 +12,8 @@ import { PLANS } from "./billing-service";
 interface Env {
   DB: D1Database;
   // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
-  FORTRESS_DATABASE_URL?: string;
-  FORTRESS_DATABASE_AUTH_TOKEN?: string;
+  FORTRESS_DATABASE_URL: string;
+  FORTRESS_DATABASE_AUTH_TOKEN: string;
   WEBHOOK_REPLAY?: KVNamespace;
   WEBHOOK_REPLAY_TTL_SECONDS?: string;
   STRIPE_SECRET_KEY: string;

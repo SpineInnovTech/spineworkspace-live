@@ -26,6 +26,16 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
+[[secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
 # NOTE: OpenRouter removed — all inference via CF Workers AI binding (AI) only.
 # [[secrets_store_secrets]]
 # binding = "OPENROUTER_API_KEY"
@@ -188,6 +198,16 @@ port = 8788
 
 [env.test]
 name = "intelligence-test"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 route = { pattern = "intelligence.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
@@ -322,6 +342,16 @@ namespace = "integratewise-intelligence"
 [env.prod]
 name = "intelligence-prod"
 route = { pattern = "intelligence.integratewise.ai", custom_domain = true }
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

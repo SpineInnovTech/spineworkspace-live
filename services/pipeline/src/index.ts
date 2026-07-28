@@ -12,7 +12,7 @@
  * Queue consumers: pipeline.process, accelerator.trigger
  */
 import type { PipelineQueueMessage } from "@integratewise/types";
-import normalizerWorker from "../../normalizer/src/index";
+import normalizerWorker from "./normalizer/index";
 import spineWorker, {
   resolveEntityType,
   getMatchingTypesForQuery,

@@ -81,7 +81,12 @@ app.post("/health/check", async (c) => {
 // ── Registration ─────────────────────────────────────────────────────────────
 
 app.post("/register", async (c) => {
-  const body = await c.req.json<{ manifest: unknown; binding: string }>();
+  const body = await c.req.json<{
+    manifest: unknown;
+    binding: string;
+    allowedTenants?: string[];
+    allowedUsers?: string[];
+  }>();
 
   if (!body.manifest) {
     return c.json<PoolApiResponse>(
@@ -96,7 +101,12 @@ app.post("/register", async (c) => {
     );
   }
 
-  const result = pool.register(body.manifest, body.binding);
+  const result = pool.register(
+    body.manifest,
+    body.binding,
+    body.allowedTenants,
+    body.allowedUsers
+  );
   if (!result.success) {
     return c.json<PoolApiResponse>({ success: false, error: result.error }, 400);
   }

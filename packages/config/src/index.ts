@@ -1,19 +1,14 @@
 // @integratewise/config - Runtime config helpers, feature flags, env validation
 
-// --- Env validation stubs ---
-export const serverEnvSchema = {};
-export type ServerEnv = Record<string, string | undefined>;
-
-export const clientEnvSchema = {};
-export type ClientEnv = Record<string, string | undefined>;
-
-export function validateServerEnv(): ServerEnv {
-  return {};
-}
-
-export function getEnv<K extends string>(_key: K): ServerEnv[K] {
-  return undefined as unknown as ServerEnv[K];
-}
+export {
+  REQUIRED_SECRETS,
+  assertSecretsBound,
+  getEnv,
+  serverEnvSchema,
+  validateServerEnv,
+  type SecretRef,
+  type ServerEnv,
+} from "./env.js";
 
 // --- Feature flags stubs ---
 export const featureFlagsSchema = {};

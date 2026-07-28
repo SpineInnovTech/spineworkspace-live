@@ -34,7 +34,6 @@ on:
           - continuity
           - intelligence
           - workflow
-          - l2
           - gateway
       dry_run:
         description: "Validate with Wrangler but do not publish"
@@ -150,4 +149,4 @@ jobs:
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Service:** ${{ inputs.service }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Mode:** $mode" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Sequence:** pipeline → connector → mcp-connector → connector-sync → knowledge → continuity → intelligence → workflow → l2 → gateway" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Sequence:** pipeline → connector → mcp-connector → connector-sync → knowledge → continuity → intelligence → workflow → gateway" >> "$GITHUB_STEP_SUMMARY"

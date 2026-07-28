@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-SERVICE="${1:?Usage: $0 <service> [env]. Service: pipeline|connector|intelligence|knowledge|bff|l2|gateway}"
+SERVICE="${1:?Usage: $0 <service> [env]. Service: pipeline|connector|intelligence|knowledge|bff|gateway}"
 ENV="${2:-dev}"
 
 if [ "$ENV" = "production" ] || [ "$ENV" = "prod" ]; then
@@ -37,11 +37,10 @@ case "$SERVICE" in
   webhook-ingress) WRANGLER_CONFIG="services/webhook-ingress/wrangler.toml" ;;
   folder-watcher)  WRANGLER_CONFIG="services/folder-watcher/wrangler.toml" ;;
   continuity)      WRANGLER_CONFIG="services/continuity/wrangler.toml" ;;
-  l2)              WRANGLER_CONFIG="services/l2/wrangler.toml" ;;
   gateway)         WRANGLER_CONFIG="services/gateway/wrangler.toml" ;;
   *)
     echo "Unknown service: $SERVICE"
-    echo "Valid: pipeline, connector, mcp-connector, intelligence, knowledge, workflow, connector-sync, webhook-ingress, folder-watcher, continuity, l2, gateway"
+    echo "Valid: pipeline, connector, mcp-connector, intelligence, knowledge, workflow, connector-sync, webhook-ingress, folder-watcher, continuity, gateway"
     exit 1
     ;;
 esac

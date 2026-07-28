@@ -17,7 +17,7 @@
 set -eo pipefail
 
 # All deployable workers (have their own wrangler.toml)
-ALL_WORKERS="gateway pipeline connector connector-sync intelligence knowledge workflow l2 tenants think admin billing webhook-ingress mcp-connector"
+ALL_WORKERS="gateway pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector"
 
 # ── Consolidated worker dependency map ──────────────────────────────────
 # Returns the parent consolidated worker for a sub-service, or empty.
@@ -41,7 +41,7 @@ get_parent() {
 # Check if a service is directly deployable (has wrangler.toml)
 is_deployable() {
   case "$1" in
-    gateway|pipeline|connector|connector-sync|intelligence|knowledge|workflow|l2|tenants|think|admin|billing|webhook-ingress|mcp-connector)
+    gateway|pipeline|connector|connector-sync|intelligence|knowledge|workflow|tenants|admin|billing|webhook-ingress|mcp-connector)
       return 0 ;;
     *)
       return 1 ;;

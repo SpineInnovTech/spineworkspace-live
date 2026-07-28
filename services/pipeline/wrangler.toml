@@ -26,6 +26,16 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
+[[secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV
 # Deploy: wrangler deploy (no flags needed)
@@ -156,6 +166,16 @@ port = 8794
 name = "pipeline-test"
 routes = [{ pattern = "pipeline.test.integratewise.ai", custom_domain = true }]
 
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
 [env.test.vars]
 ENVIRONMENT = "test"
 DB_NAME = "spine-test"
@@ -258,6 +278,16 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 [env.prod]
 name = "pipeline-prod"
 routes = [{ pattern = "pipeline.integratewise.ai", custom_domain = true }]
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

@@ -1,14 +1,27 @@
 # IntegrateWise Documentation
 
-Status: CURRENT
-Scope: Documentation index and canonical document set
-Canonical Owner: Hermes / Documentation reconciliation
-Last Verified: 2026-07-11
-Evidence Basis: repository file inventory, Tier A canon, docs/CANON.md, Option B branch evidence
-Supersedes: none
-Superseded By: none
+**Status:** Current documentation entry point — legacy reconciliation appendix retained below
+**Last updated:** July 28, 2026
 
-This file is the documentation entry point. Read this before trusting any other document.
+## Start here
+
+The frozen authority order is:
+
+1. [`AGENTS.md`](../AGENTS.md)
+2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md)
+3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md) for later implementation detail
+4. [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md) and [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md)
+
+Use the maintained company-wiki pack for complete, source-traced operational documentation:
+
+- [`docs/wiki/README.md`](wiki/README.md)
+- [`00 — Master Canon and Source Registry`](wiki/00-master-canon-and-source-registry.md)
+- [`20 — Release Readiness and Verification Evidence`](wiki/20-release-readiness-and-verification-evidence.md)
+- [`Documentation Completion Manifest`](architecture/DOCUMENTATION_COMPLETION_MANIFEST.md)
+
+The Tier A/B/C inventory below is a historical reconciliation record. It must not
+override the frozen authority order above where it names older or conflicting
+documents.
 
 ---
 

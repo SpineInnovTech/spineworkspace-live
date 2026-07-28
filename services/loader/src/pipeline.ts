@@ -155,7 +155,7 @@ export async function processIncoming(
     setMetricsKV((context?.env as any)?.METRICS);
     const resolvedSchema = await resolveTenantAdaptiveSchema({
       supabaseUrl: context?.env?.FORTRESS_DATABASE_URL,
-      serviceRoleKey: context?.env?.SUPABASE_SERVICE_ROLE_KEY,
+      serviceRoleKey: context?.env?.FORTRESS_DATABASE_AUTH_TOKEN,
       tenantId: tenant_id,
     });
     const allowedDomainKeys = resolvedSchema?.domainKeys || [];
@@ -523,8 +523,8 @@ export function createPipelineContext(c: any): PipelineContext {
       THINK_QUEUE: c.env?.THINK_QUEUE,
       FILES: c.env?.FILES,
       COGNITIVE_EVENTS_URL: c.env?.COGNITIVE_EVENTS_URL,
-      SUPABASE_URL: c.env?.FORTRESS_DATABASE_URL,
-      SUPABASE_SERVICE_ROLE_KEY: c.env?.SUPABASE_SERVICE_ROLE_KEY,
+      FORTRESS_DATABASE_URL: c.env?.FORTRESS_DATABASE_URL,
+      FORTRESS_DATABASE_AUTH_TOKEN: c.env?.FORTRESS_DATABASE_AUTH_TOKEN,
     },
     requestId: c.get?.("requestId") || crypto.randomUUID(),
     log: c.get?.("log") || {

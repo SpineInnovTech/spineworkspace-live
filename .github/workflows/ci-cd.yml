@@ -94,10 +94,10 @@ jobs:
           name: build-artifacts
 
       # Deploy services in dependency order
-      - name: Deploy Normalizer
+      - name: Deploy Pipeline
         run: |
-          cd services/normalizer
-          pnpm exec wrangler deploy --env production
+          cd services/pipeline
+          pnpm exec wrangler deploy -c wrangler.toml --env prod --keep-vars
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
@@ -122,10 +122,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
-      - name: Deploy Think
+      - name: Deploy Intelligence
         run: |
-          cd services/think
-          pnpm exec wrangler deploy --env production
+          cd services/intelligence
+          pnpm exec wrangler deploy -c wrangler.toml --env prod --keep-vars
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 

@@ -319,7 +319,7 @@ export class TaskStore {
       .prepare(
         `UPDATE scheduled_tasks
          SET status = 'idle', enabled = 1, last_run_status = NULL, last_error = NULL,
-             total_errors = total_errors - 1, updated_at = ?
+             updated_at = ?
          WHERE id = ?`
       )
       .bind(now, id)
@@ -454,6 +454,7 @@ export class TaskStore {
         `SELECT * FROM scheduled_tasks
          WHERE enabled = 1
            AND status = 'idle'
+           AND trigger_type IN ('cron', 'interval', 'continuous', 'conditional')
            AND (next_run_at IS NULL OR next_run_at <= ?)
          ORDER BY next_run_at ASC
          LIMIT ?`
