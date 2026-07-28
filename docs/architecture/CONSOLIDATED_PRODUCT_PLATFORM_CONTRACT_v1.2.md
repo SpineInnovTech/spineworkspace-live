@@ -296,8 +296,9 @@ Publish connector definition
 The operational binding must deterministically resolve:
 
 ```text
-(user_id, account_id, tenant_id, provider_key, provider_workspace_id,
- connector_binding_id, spine_connection_id, schema_binding_set)
+(user_id, tenant_account_id, tenant_id, spine_network_id, provider_key,
+ provider_workspace_id, connector_binding_id, spine_connection_id,
+ schema_binding_set)
 ```
 
 Stale, ambiguous, revoked or expired bindings fail closed and are removed from
@@ -329,12 +330,22 @@ Storage rule:
 - keep tenant-owned truth in tenant-scoped rows, not tenant-specific schemas;
 - keep each canonical entity type in its own table;
 - keep each table's own opaque primary key;
-- use `tenant_id`, `user_id`, `connector_binding_id`, and `spine_connection_id`
-  as stable grouping and lookup keys where connector-bound data is involved;
+- use `tenant_id`, `tenant_account_id`, `spine_network_id`, `user_id`,
+  `connector_binding_id`, and `spine_connection_id` as stable grouping and
+  lookup keys where connector-bound data is involved;
+- classify every entity through an app-category source, RBAC business domain
+  and lifecycle routing stage; these classifications never create a department
+  storage partition;
 - treat role, department and industry as projection dimensions, not storage
   partition boundaries;
-- if a surface needs a "spine network" label, project the canonical
-  `spine_connection_id` rather than creating a second storage identity.
+- treat `spine_network_id` as the tenant's network root and
+  `spine_connection_id` as the lineage of one provider connection inside that
+  network. The first is required for tenant-level cross-connector grouping; the
+  second is required for connector-specific provenance. They are not
+  interchangeable.
+
+The detailed Fortress, operational-cache and Flow A-D implementation is
+defined in `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`.
 
 A frontend surface has one owning projection contract, not one physical table.
 It may compose multiple entity sources. A view definition stores filters,
