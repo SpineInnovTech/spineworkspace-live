@@ -272,6 +272,10 @@ service = "workflow"
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
 
 [[services]]
 binding = "HUB_CONTROLLER"
