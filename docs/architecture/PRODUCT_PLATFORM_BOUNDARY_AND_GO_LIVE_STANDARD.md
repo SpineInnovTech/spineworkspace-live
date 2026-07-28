@@ -84,7 +84,7 @@ Product app on any host
 
 ## 3.1.2 Marketplace publishing model
 
-The public offering is **IntegrateWise Spine Network / IW Spine MCP**, not a separate point-to-point connector for every marketplace. A listing is an acquisition and activation surface that installs or opens the same governed tenant connection.
+The public offering is **IntegrateWise Spine Network**, backed by the public **IW Spine Tools** MCP contract, not a separate point-to-point connector for every marketplace. A listing is an acquisition and activation surface that installs or opens the same governed tenant connection.
 
 ```text
 AI or tool marketplace listing
@@ -100,7 +100,7 @@ Marketplace channels fall into two categories:
 
 | Channel type | Examples named in the product strategy | Published artifact | What it must never do |
 | --- | --- | --- |
-| AI/client marketplaces | ChatGPT, Claude, Gemini, Genspark, Kimi, and other compatible AI clients | OAuth-protected IW Spine MCP/app integration, tenant onboarding hand-off, and declared scopes | Expose internal MCP Pool tools, credentials, raw tables, or autonomous write access |
+| AI/client marketplaces | ChatGPT, Claude, Gemini, Genspark, Kimi, and other compatible AI clients | IntegrateWise Spine Network connection to the OAuth-protected public IW Spine Tools MCP, plus tenant onboarding hand-off and declared scopes | Expose internal MCP Pool tools, credentials, raw tables, or autonomous write access |
 | Tool/developer marketplaces | Notion, Coda, GitHub, and compatible tool marketplaces | The appropriate IW app/plugin/connector package for that marketplace, backed by the same Gateway and Spine contracts | Create a separate canonical store or force the customer to adopt a particular database, model, or infrastructure vendor |
 
 Marketplace eligibility, packaging, review requirements, and current publisher policies vary by channel and must be confirmed per listing before release. The architecture stays the same across all of them.
@@ -112,16 +112,16 @@ For the Vercel channel, publish a single provider integration called **Integrate
 | Published component | Why it exists | Platform implementation |
 | --- | --- | --- |
 | **IntegrateWise Spine Network** listing | Marketplace discovery, legal/support metadata, install entry point | Listing metadata, documentation, privacy policy, EULA, support contact, configuration and redirect URLs |
-| **IW Spine MCP** native product | Makes the approved IW MCP tool surface available to an installed Vercel team through Agent Tools | Cloudflare-hosted native-integration server plus the OAuth-protected public 19-tool Spine MCP contract |
+| **IW Spine MCP** native product | Makes the approved IW MCP tool surface available to an installed Vercel team through Agent Tools | Cloudflare-hosted native-integration server plus the OAuth-protected public 19-tool IW Spine Tools MCP contract |
 | **Vercel connector** | Brings authorized Vercel project/deployment/operational context into IntegrateWise | Integration Manager connector; it normalizes Vercel data through Pipeline and exposes governed Vercel capabilities |
 | **Installation and configuration surface** | Lets a team choose the IW tenant/workspace, permitted Vercel projects, sync policy, and activation scope | Cloudflare-hosted configuration application; invokes Configuration, Integration, and Activation Managers |
 | **Webhook endpoint** | Receives Vercel installation, lifecycle, and allowed resource events | Verified ingress → Gateway → Integration Manager/Pipeline; no browser-mediated secrets |
-| **MCP tool manifest** | Declares the semantic tools exposed in Vercel Agent Tools | Maps only to the frozen public IW Spine MCP tools; never exposes internal Pool/provider/credential tools |
+| **MCP tool manifest** | Declares the semantic tools exposed in Vercel Agent Tools | Maps only to the frozen public IW Spine Tools; never exposes internal Pool/provider/credential tools |
 
 The Marketplace product and Vercel connector are two directions of one connection:
 
 ```text
-Vercel Agent Tools → IW Spine MCP → Gateway → permitted Spine context/capabilities
+Vercel Agent Tools → IW Spine MCP native product → Gateway → permitted Spine context/capabilities
 Vercel project events/data → Vercel connector → Pipeline → Spine → Workbench/Twin
 ```
 
@@ -166,7 +166,7 @@ Everything below must be provisioned, scoped, stored outside the browser, and te
 | Gateway → internal services | Service bindings, internal service identity, typed request/response contracts, environment routing | Platform | Gateway can reach only allowlisted internal services in the same partition |
 | Gateway → Spine/projection | Neon connection, R2 binding, D1/KV bindings, migrations, projection cache/invalidation | Spine + Gateway | Authorized projection is tenant-scoped, provenance-bearing, and returns an explicit partial state on cache/source failure |
 | Connector → provider | Registered connector, tenant-owned OAuth client or API key reference, callback URL, scopes, encryption/secret binding, webhook signature secret, rate limits | Integration Manager | Connection test, health check, schema discovery, initial load, delta sync, and revoke/rotate test pass |
-| MCP consumer → public Spine MCP | OAuth client registration, redirect/callback configuration, audience/scopes, session/transport endpoint, tenant and user authorization | MCP Connector + Identity | Unauthenticated or cross-tenant calls fail; the authenticated catalog exposes exactly the 19 public semantic tools |
+| MCP consumer → public IW Spine Tools MCP | OAuth client registration, redirect/callback configuration, audience/scopes, session/transport endpoint, tenant and user authorization | MCP Connector + Identity | Unauthenticated or cross-tenant calls fail; the authenticated catalog exposes exactly the 19 public semantic tools |
 | Internal MCP Pool → capability provider | Service identity, binding/egress policy, capability manifest/version, allowed tenant/user policy, health and audit configuration | MCP Pool | Unauthorised tenant/user cannot resolve or invoke a capability; invocation is traceable |
 | Twin/ADK → context and models | Permitted-context policy, model/provider configuration in Configuration Manager, memory scope, retrieval/index credentials, audit binding | Intelligence + Configuration | Twin receives grounded context only and cannot select its own provider, write canonical truth, or execute externally |
 | Governance → Hermes → connector | Policy configuration, immutable plan store, approval-token issuer/validator, execution identity, callback/sync path | Governance + Hermes | A write fails without approval; an approved write is audited and reconciled through Pipeline |
