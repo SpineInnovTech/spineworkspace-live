@@ -778,13 +778,27 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
 
-  // Workbench → Gateway → IW-Continuity-Bridge. The connector is the single
+  // Workbench → Gateway → IW-Continuity-Bridge. The MCP Connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
   // resolved by this Gateway, not in the browser event payload.
-  if (rewrittenPath.startsWith("/api/v1/continuity-bridge/")) {
-    rewrittenPath = rewrittenPath.replace("/api/v1/continuity-bridge/", "/v1/continuity-bridge/");
-  } else if (rewrittenPath === "/api/v1/continuity-bridge") {
-    rewrittenPath = "/v1/continuity-bridge";
+  if (
+    rewrittenPath === "/api/v1/continuity-bridge" ||
+    rewrittenPath.startsWith("/api/v1/continuity-bridge/")
+  ) {
+    rewrittenPath =
+      rewrittenPath === "/api/v1/continuity-bridge"
+        ? "/v1/continuity-bridge"
+        : rewrittenPath.replace("/api/v1/continuity-bridge/", "/v1/continuity-bridge/");
+    const bridgeUrl = new URL(request.url);
+    bridgeUrl.pathname = rewrittenPath;
+    bridgeUrl.search = url.search;
+    const bridgeRequest = createForwardRequest(bridgeUrl.toString(), request);
+    return resilientFetch(
+      "integratewise-mcp-connector",
+      env.MCP_CONNECTOR,
+      bridgeRequest,
+      getTenantId(request)
+    );
   }
 
   // Backward compatibility for legacy tenant-scoped connector status route.
