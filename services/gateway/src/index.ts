@@ -74,6 +74,7 @@ export interface Env {
   AGENT_RUNTIME: Fetcher;
   /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
   SPINE?: Fetcher;
+  MCP_POOL?: Fetcher;
   // Real-time Webhook Ingress
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
@@ -158,6 +159,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/loader", "CONNECTOR"],
   ["/api/v1/pipeline", "PIPELINE"],
   ["/api/v1/spine", "SPINE"],
+  ["/api/v1/mcp-pool", "MCP_POOL"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
   ["/api/v1/cognitive/entity360", "PIPELINE"],
