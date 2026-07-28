@@ -9,7 +9,7 @@ LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
-DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+# DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
 
 # Direct D1 binding for spine read operations
 [[d1_databases]]
@@ -67,6 +67,24 @@ bucket_name = "integratewise-files-prod"
 tag = "v1"
 new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
 
+
+[env.test]
+name = "iw-agent-runtime-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+LOG_LEVEL = "info"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[env.prod]
+name = "iw-agent-runtime-prod"
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 [dev]
 port = 8808

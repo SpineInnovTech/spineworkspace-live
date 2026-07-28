@@ -52,6 +52,7 @@ cp infrastructure/config/.env.template .env.local
 **Purpose:** Single source of truth for all infrastructure credentials
 
 **Contains:**
+
 - Database URLs (Neon, Supabase, Aurora)
 - Redis connection strings (Upstash)
 - Blob storage credentials (R2)
@@ -61,11 +62,13 @@ cp infrastructure/config/.env.template .env.local
 - Feature flags and configuration
 
 **Distribution Map:**
+
 - Cloudflare Workers → Secrets Store (wrangler.toml)
 - External Tools → Secrets API (secrets.infra.integratewise.ai)
 - Local Dev → .env.local (secrets-manager.sh sync)
 
 **Example:**
+
 ```yaml
 secrets:
   database_url:
@@ -82,6 +85,7 @@ secrets:
 **Purpose:** Central registry for all 65+ connectors
 
 **Contains:**
+
 - Connector metadata (id, name, category, provider)
 - Authentication type (OAuth2, API key)
 - Supported entities (Account, Contact, Opportunity, etc.)
@@ -92,12 +96,14 @@ secrets:
 - Field mappings
 
 **Used By:**
+
 - Marketplace UI (marketplace.integratewise.ai)
 - ADK discovery
 - Connector activation pipeline
 - Connector health monitoring
 
 **Status Values:**
+
 - `available` — Production-ready, verified with provider
 - `beta` — Implemented, basic testing, awaiting provider verification
 - `private_alpha` — Internal testing only
@@ -105,6 +111,7 @@ secrets:
 - `coming_soon` — Planned, not yet implemented
 
 **Example:**
+
 ```yaml
 connectors:
   salesforce:
@@ -123,6 +130,7 @@ connectors:
 **Purpose:** Define all MCP tools exposed by IW Spine Network
 
 **Contains:**
+
 - Tool definitions (name, version, description)
 - Input/output schemas (JSON schema)
 - Tool groups (Spine, Memory, Twin, Actions, ADK, Continuity)
@@ -130,11 +138,13 @@ connectors:
 - Rate limits
 
 **Used By:**
+
 - MCP clients (ChatGPT, Claude, Cursor, etc.)
 - Tool discovery (/.well-known/mcp-manifest.json)
 - IW Spine Network MCP server
 
 **Tool Groups:**
+
 - **Spine:** Query entities, traverse relationships, Entity 360
 - **Memory:** Organizational, agent, and conversation memory
 - **Intelligence:** Twin queries, recommendations, insights
@@ -143,6 +153,7 @@ connectors:
 - **Continuity:** Workspace resolution, identity
 
 **Example:**
+
 ```yaml
 tools:
   query_spine:
@@ -158,6 +169,7 @@ tools:
 **Purpose:** Distribution manifest for publishing Spine Network to marketplaces
 
 **Contains:**
+
 - Connector definition (name, description, authentication)
 - Distribution packages (ChatGPT, Claude, Notion, MCP, SDKs, mobile apps)
 - Capabilities exposed in each distribution
@@ -167,11 +179,13 @@ tools:
 - Support resources
 
 **Used By:**
+
 - Marketplace submission process
 - Distribution package builders
 - Public documentation
 
 **Distributions:**
+
 - ChatGPT Plugin
 - Claude Connector
 - Notion AI Integration
@@ -182,6 +196,7 @@ tools:
 - Android App
 
 **Example:**
+
 ```yaml
 connector:
   id: iw-spine-network
@@ -198,6 +213,7 @@ connector:
 **Purpose:** Application Development Kit configuration for external applications
 
 **Contains:**
+
 - Capability registry (what's available)
 - Workspace configuration
 - User permissions matrix
@@ -206,12 +222,14 @@ connector:
 - Enterprise configuration
 
 **Used By:**
+
 - External apps at connection time (GET /api/v1/adk/manifest)
 - Capability resolver
 - Permission validation
 - Quota enforcement
 
 **Returned to External Apps:**
+
 ```json
 {
   "adk_version": "1.0.0",
@@ -261,6 +279,7 @@ Centralized distribution tool: `./scripts/secrets-manager.sh`
 ## APIs Exposed to External Applications
 
 ### Secrets API
+
 **Endpoint:** `secrets.infra.integratewise.ai`
 
 ```bash
@@ -274,6 +293,7 @@ Authorization: Bearer SERVICE_TOKEN
 ```
 
 ### Registry API
+
 **Endpoint:** `registry.integratewise.ai`
 
 ```bash
@@ -299,6 +319,7 @@ Authorization: Bearer ACCESS_TOKEN
 ### How Services Use Secrets
 
 **Cloudflare Workers:**
+
 ```toml
 # services/gateway/wrangler.toml
 [env.prod.vars]
@@ -311,6 +332,7 @@ NANGO_SECRET_KEY
 ```
 
 **Node.js Services:**
+
 ```bash
 # Load from .env.local or process.env
 const dbUrl = process.env.DATABASE_URL
@@ -318,6 +340,7 @@ const redisUrl = process.env.REDIS_URL
 ```
 
 **External Tools (v0, Cursor):**
+
 ```bash
 # Call Secrets API with service token
 curl -H "Authorization: Bearer SERVICE_TOKEN" \
@@ -327,6 +350,7 @@ curl -H "Authorization: Bearer SERVICE_TOKEN" \
 ## Adding a New Connector
 
 1. **Add to catalog:**
+
 ```yaml
 # infrastructure/config/connectors/catalog.yaml
 connectors:
@@ -344,6 +368,7 @@ connectors:
 ```
 
 2. **Add webhook secret (if applicable):**
+
 ```yaml
 # infrastructure/secrets/registry.yaml
 secrets:
@@ -356,12 +381,14 @@ secrets:
 ```
 
 3. **Update connector catalog distribution:**
+
 - Marketplace automatically loads from registry
 - No code changes needed
 
 ## Rotation & Security
 
 ### Secret Rotation
+
 ```bash
 ./scripts/secrets-manager.sh rotate DESCOPE_PROJECT_ID
 ```
@@ -372,11 +399,13 @@ secrets:
 4. Syncs to all targets (dev/test/prod)
 
 ### Audit Trail
+
 ```bash
 ./scripts/secrets-manager.sh audit 30
 ```
 
 Shows all secret access, rotations, and changes in last 30 days:
+
 ```json
 {
   "timestamp": "2026-07-25T10:30:00Z",
@@ -397,10 +426,11 @@ secrets:
     environments:
       dev: "P3FsuxiG33B1n0G6601XP9bn75Yp"
       test: "P3FsuxiG33B1n0G6601XP9bn75Yp"
-      prod: "P2XyZ1234567890abcdefg"  # Different prod value
+      prod: "P2XyZ1234567890abcdefg" # Different prod value
 ```
 
 When syncing:
+
 ```bash
 ./scripts/secrets-manager.sh sync all prod
 # Uses prod-specific values from registry

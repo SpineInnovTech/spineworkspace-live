@@ -1,6 +1,6 @@
 /**
  * IW-Spine-Network Surface Contract
- * 
+ *
  * Nav ID: iw-spine-network
  * Route: /app/platform/spine-network
  * Projection ID: platform.spine-network
@@ -91,8 +91,7 @@ export const iwSpineNetworkSurface: SurfaceBackendContract = {
       },
     ],
 
-    idempotencyScope:
-      "tenant:spine-network-client:command:idempotency-key",
+    idempotencyScope: "tenant:spine-network-client:command:idempotency-key",
 
     reprocessingPolicy: "governed",
   },

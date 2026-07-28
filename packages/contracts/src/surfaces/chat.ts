@@ -1,6 +1,6 @@
 /**
  * Chat / Brainstorming Surface Contract — Triage Hub
- * 
+ *
  * The Chat surface IS the Triage Hub — the primary AI communication boundary.
  * This is not a separate window. It's the AI chat interface where:
  * - Brainstorming happens
@@ -8,7 +8,7 @@
  * - External agents/tools communicate
  * - All incoming information is received, classified, staged
  * - Proposals are presented for human approval
- * 
+ *
  * Nav ID: chat
  * Route: /app/chat
  * Projection ID: platform.chat
@@ -40,61 +40,61 @@ export const chatSurface: SurfaceBackendContract = {
   ],
   readMode: "timeline",
   commands: [
-    { 
-      commandId: "chat.send-message", 
-      commandVersion: "1.0.0", 
-      capabilityId: "chat.send", 
-      authority: "user", 
-      governanceRequired: false 
+    {
+      commandId: "chat.send-message",
+      commandVersion: "1.0.0",
+      capabilityId: "chat.send",
+      authority: "user",
+      governanceRequired: false,
     },
-    { 
-      commandId: "chat.assign-work", 
-      commandVersion: "1.0.0", 
-      capabilityId: "twin.assign", 
-      authority: "user", 
-      governanceRequired: false 
+    {
+      commandId: "chat.assign-work",
+      commandVersion: "1.0.0",
+      capabilityId: "twin.assign",
+      authority: "user",
+      governanceRequired: false,
     },
-    { 
-      commandId: "chat.create-proposal", 
-      commandVersion: "1.0.0", 
-      capabilityId: "twin.propose", 
-      authority: "twin", 
-      governanceRequired: true 
+    {
+      commandId: "chat.create-proposal",
+      commandVersion: "1.0.0",
+      capabilityId: "twin.propose",
+      authority: "twin",
+      governanceRequired: true,
     },
-    { 
-      commandId: "chat.approve-proposal", 
-      commandVersion: "1.0.0", 
-      capabilityId: "human.approve", 
-      authority: "human_approval", 
-      governanceRequired: true 
+    {
+      commandId: "chat.approve-proposal",
+      commandVersion: "1.0.0",
+      capabilityId: "human.approve",
+      authority: "human_approval",
+      governanceRequired: true,
     },
-    { 
-      commandId: "chat.reject-proposal", 
-      commandVersion: "1.0.0", 
-      capabilityId: "human.approve", 
-      authority: "human_approval", 
-      governanceRequired: true 
+    {
+      commandId: "chat.reject-proposal",
+      commandVersion: "1.0.0",
+      capabilityId: "human.approve",
+      authority: "human_approval",
+      governanceRequired: true,
     },
-    { 
-      commandId: "chat.modify-proposal", 
-      commandVersion: "1.0.0", 
-      capabilityId: "human.approve", 
-      authority: "human_approval", 
-      governanceRequired: true 
+    {
+      commandId: "chat.modify-proposal",
+      commandVersion: "1.0.0",
+      capabilityId: "human.approve",
+      authority: "human_approval",
+      governanceRequired: true,
     },
-    { 
-      commandId: "chat.request-evidence", 
-      commandVersion: "1.0.0", 
-      capabilityId: "twin.retrieve", 
-      authority: "user", 
-      governanceRequired: false 
+    {
+      commandId: "chat.request-evidence",
+      commandVersion: "1.0.0",
+      capabilityId: "twin.retrieve",
+      authority: "user",
+      governanceRequired: false,
     },
-    { 
-      commandId: "chat.escalate-to-human", 
-      commandVersion: "1.0.0", 
-      capabilityId: "triage.escalate", 
-      authority: "twin", 
-      governanceRequired: true 
+    {
+      commandId: "chat.escalate-to-human",
+      commandVersion: "1.0.0",
+      capabilityId: "triage.escalate",
+      authority: "twin",
+      governanceRequired: true,
     },
   ],
   runtime: {

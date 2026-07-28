@@ -268,6 +268,7 @@ Chat AI conversation
 ```
 
 The user can move seamlessly between Chat AI and Twin:
+
 - Chat AI generates a proposal → Twin surfaces it in context
 - Twin identifies a gap → User opens Chat AI to explore
 - Chat AI creates a task → Twin shows it in the entity detail

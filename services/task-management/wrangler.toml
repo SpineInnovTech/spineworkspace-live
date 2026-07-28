@@ -40,5 +40,10 @@ script_name = "integratewise-task-management"
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
+[env.test]
+name = "integratewise-task-management-test"
+vars = { ENVIRONMENT = "test" }
+
 [env.prod]
+name = "integratewise-task-management-prod"
 vars = { ENVIRONMENT = "production" }

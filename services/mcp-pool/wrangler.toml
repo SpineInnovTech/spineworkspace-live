@@ -19,7 +19,7 @@ service = "integratewise-task-management"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "integratewise-integration-management-mcp"
 
 [[services]]
 binding = "SPINE"
@@ -34,18 +34,35 @@ service = "integratewise-task-management"
 
 [[env.dev.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "integratewise-integration-management-mcp"
 
 [[env.dev.services]]
 binding = "SPINE"
 service = "integratewise-spine"
 
+[env.test]
+name = "integratewise-mcp-pool-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management-test"
+
+[[env.test.services]]
+binding = "INTEGRATION_MANAGEMENT"
+service = "integratewise-integration-management-mcp-test"
+
+[[env.test.services]]
+binding = "SPINE"
+service = "integratewise-spine-test"
+
 [env.prod]
+name = "integratewise-mcp-pool-prod"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+service = "integratewise-task-management-prod"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
@@ -53,4 +70,4 @@ service = "integratewise-integration-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "integratewise-spine"
+service = "integratewise-spine-prod"

@@ -1,57 +1,58 @@
 # IntegrateWise Implementation Lineup
-*Derived from codebase audit against Final Canonical Model (23-table Spine)*
+
+_Derived from codebase audit against Final Canonical Model (23-table Spine)_
 
 ---
 
 ## ✅ EXISTING & WORKING
 
-| Canonical Component | Status | Location |
-|---|---|---|
-| **Connectors** (5 registries scaffolded) | ✅ Scaffolded | `packages/connectors/src/` |
-| **Gateway** (Ingress + TenantGate) | ✅ Built | `services/gateway/src/` |
-| **Loader Runtime** | ✅ Built | `services/loader/src/` |
-| **Normalizer + Triage** | ✅ Built | `services/normalizer/src/` |
-| **Core Spine Schema** (23 tables) | ✅ Documented | `docs/platform/CANONICAL_MODEL.md` |
-| **Projection Engine** (types, interfaces) | ✅ Scaffolded | `packages/projection-engine/src/` |
-| **Capability Engine** | ✅ Built | `packages/core/capability-engine/` |
-| **Capability Registry** | ✅ Built | `packages/core/capability-registry/` |
-| **Execution Orchestrator** | ✅ Built | `packages/core/execution-orchestrator/` |
-| **Workflow Router** | ✅ Built | `packages/core/workflow-router/` |
-| **Governance** (policy engine, guardrails) | ✅ Built | `packages/governance/src/` |
-| **Hermes Runtime** | ✅ Built | `services/hermes/src/` |
-| **MCP Server** | ✅ Built | `services/mcp-server/src/` |
-| **Unified Registry Schema** | ✅ Documented | `docs/platform/UNIFIED_REGISTRY_SCHEMA.md` |
-| **Marketing Site** | ✅ Deployed | `integratewise.ai` |
+| Canonical Component                        | Status        | Location                                   |
+| ------------------------------------------ | ------------- | ------------------------------------------ |
+| **Connectors** (5 registries scaffolded)   | ✅ Scaffolded | `packages/connectors/src/`                 |
+| **Gateway** (Ingress + TenantGate)         | ✅ Built      | `services/gateway/src/`                    |
+| **Loader Runtime**                         | ✅ Built      | `services/loader/src/`                     |
+| **Normalizer + Triage**                    | ✅ Built      | `services/normalizer/src/`                 |
+| **Core Spine Schema** (23 tables)          | ✅ Documented | `docs/platform/CANONICAL_MODEL.md`         |
+| **Projection Engine** (types, interfaces)  | ✅ Scaffolded | `packages/projection-engine/src/`          |
+| **Capability Engine**                      | ✅ Built      | `packages/core/capability-engine/`         |
+| **Capability Registry**                    | ✅ Built      | `packages/core/capability-registry/`       |
+| **Execution Orchestrator**                 | ✅ Built      | `packages/core/execution-orchestrator/`    |
+| **Workflow Router**                        | ✅ Built      | `packages/core/workflow-router/`           |
+| **Governance** (policy engine, guardrails) | ✅ Built      | `packages/governance/src/`                 |
+| **Hermes Runtime**                         | ✅ Built      | `services/hermes/src/`                     |
+| **MCP Server**                             | ✅ Built      | `services/mcp-server/src/`                 |
+| **Unified Registry Schema**                | ✅ Documented | `docs/platform/UNIFIED_REGISTRY_SCHEMA.md` |
+| **Marketing Site**                         | ✅ Deployed   | `integratewise.ai`                         |
 
 ---
 
 ## 🔴 MISSING — BLOCKERS FOR GO-LIVE
 
-| # | Component | Canonical Spec | Effort | Priority |
-|---|---|---|---|---|
-| 1 | **Neon/D1 Schema** — 23 tables + migrations | CANONICAL_MODEL.md § Spine Tables | 3 days | P0 |
-| 2 | **Projection Engine Core** — materialization, invalidation, caching | CANONICAL_MODEL.md § Projection Engine | 5 days | P0 |
-| 3 | **Twin Orchestrator** — per-object activation, context assembly | CANONICAL_MODEL.md § Twin | 4 days | P0 |
-| 4 | **Chat AI** — Flow C entry point, Triage bridge | CANONICAL_MODEL.md § Chat AI | 3 days | P0 |
-| 5 | **Evidence Tables** — `source_links`, `intelligence_evidence` | CANONICAL_MODEL.md § Evidence Chain | 2 days | P0 |
-| 6 | **Continuity Fabric** — 17-stage loop, OODA, memory persistence | CANONICAL_MODEL.md § Continuity | 4 days | P1 |
-| 7 | **Sync + Reconciliation** — Spine↔External, drift detection | CANONICAL_MODEL.md § Sync | 3 days | P1 |
-| 8 | **Capability Fabric Wiring** — registry→engine→orchestrator→gateway | CANONICAL_MODEL.md § Capability Fabric | 2 days | P1 |
-| 9 | **Environment Variables** — 24 keys across Doppler/Vercel/CF | deployment docs | 1 day | P0 |
+| #   | Component                                                           | Canonical Spec                         | Effort | Priority |
+| --- | ------------------------------------------------------------------- | -------------------------------------- | ------ | -------- |
+| 1   | **Neon/D1 Schema** — 23 tables + migrations                         | CANONICAL_MODEL.md § Spine Tables      | 3 days | P0       |
+| 2   | **Projection Engine Core** — materialization, invalidation, caching | CANONICAL_MODEL.md § Projection Engine | 5 days | P0       |
+| 3   | **Twin Orchestrator** — per-object activation, context assembly     | CANONICAL_MODEL.md § Twin              | 4 days | P0       |
+| 4   | **Chat AI** — Flow C entry point, Triage bridge                     | CANONICAL_MODEL.md § Chat AI           | 3 days | P0       |
+| 5   | **Evidence Tables** — `source_links`, `intelligence_evidence`       | CANONICAL_MODEL.md § Evidence Chain    | 2 days | P0       |
+| 6   | **Continuity Fabric** — 17-stage loop, OODA, memory persistence     | CANONICAL_MODEL.md § Continuity        | 4 days | P1       |
+| 7   | **Sync + Reconciliation** — Spine↔External, drift detection         | CANONICAL_MODEL.md § Sync              | 3 days | P1       |
+| 8   | **Capability Fabric Wiring** — registry→engine→orchestrator→gateway | CANONICAL_MODEL.md § Capability Fabric | 2 days | P1       |
+| 9   | **Environment Variables** — 24 keys across Doppler/Vercel/CF        | deployment docs                        | 1 day  | P0       |
 
 ---
 
 ## 🟡 PARTIAL — NEEDS COMPLETION
 
-| Component | Gap | Effort |
-|---|---|---|
-| **Workbench Shell** | Being built separately (excluded from this lineup) | — |
-| **Gateway→Normalizer wiring** | Flow routing exists but Normalizer not called | 1 day |
-| **Normalizer→Spine writers** | Triage exists but governed writers incomplete | 2 days |
-| **Loader→Flow A/B/C/D** | Loader built; flow dispatch needs wiring | 1 day |
-| **Governance→Hermes→Execution** | Policy engine built; Hermes handoff needs wiring | 1 day |
-| **Connector Schema Algorithm** | Registry exists; versioning algorithm missing | 2 days |
-| **Phase 1–6 Registry Migration** | Schema documented; migrations not executed | 3 days |
+| Component                        | Gap                                                | Effort |
+| -------------------------------- | -------------------------------------------------- | ------ |
+| **Workbench Shell**              | Being built separately (excluded from this lineup) | —      |
+| **Gateway→Normalizer wiring**    | Flow routing exists but Normalizer not called      | 1 day  |
+| **Normalizer→Spine writers**     | Triage exists but governed writers incomplete      | 2 days |
+| **Loader→Flow A/B/C/D**          | Loader built; flow dispatch needs wiring           | 1 day  |
+| **Governance→Hermes→Execution**  | Policy engine built; Hermes handoff needs wiring   | 1 day  |
+| **Connector Schema Algorithm**   | Registry exists; versioning algorithm missing      | 2 days |
+| **Phase 1–6 Registry Migration** | Schema documented; migrations not executed         | 3 days |
 
 ---
 
@@ -87,13 +88,13 @@ WEEK 3 (Hardening)
 
 ## 🏗️ ARCHITECTURAL DECISIONS NEEDED
 
-| Decision | Options | Recommendation |
-|---|---|---|
-| Neon vs D1 for Spine | Neon (Postgres) for core, D1 (SQLite) for edge cache | Neon primary, D1 read replicas |
-| Projection invalidation | Event-driven (KV) vs poll-based | Event-driven via Cloudflare Queues |
-| Twin context window | Full entity graph vs curated slices | Curated slices (evidence + linked records) |
-| Chat AI model | OpenAI via gateway vs local | Gateway-routed (provider-neutral) |
-| Evidence storage | JSON in Neon vs separate D1 table | Neon `jsonb` for `source_links`, Neon `jsonb` for `intelligence_evidence` |
+| Decision                | Options                                              | Recommendation                                                            |
+| ----------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| Neon vs D1 for Spine    | Neon (Postgres) for core, D1 (SQLite) for edge cache | Neon primary, D1 read replicas                                            |
+| Projection invalidation | Event-driven (KV) vs poll-based                      | Event-driven via Cloudflare Queues                                        |
+| Twin context window     | Full entity graph vs curated slices                  | Curated slices (evidence + linked records)                                |
+| Chat AI model           | OpenAI via gateway vs local                          | Gateway-routed (provider-neutral)                                         |
+| Evidence storage        | JSON in Neon vs separate D1 table                    | Neon `jsonb` for `source_links`, Neon `jsonb` for `intelligence_evidence` |
 
 ---
 
@@ -112,4 +113,4 @@ WEEK 3 (Hardening)
 
 ---
 
-*Generated from audit: 2026-07-25*
+_Generated from audit: 2026-07-25_

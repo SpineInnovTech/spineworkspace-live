@@ -3,7 +3,12 @@
  * Based on context, confidence levels, role, and governance requirements
  */
 
-import { Capability, ExecutionContext, ExecutionHandler, HandlerType } from "../capability-registry/types";
+import {
+  Capability,
+  ExecutionContext,
+  ExecutionHandler,
+  HandlerType,
+} from "../capability-registry/types";
 
 export interface RoutingDecision {
   handler: ExecutionHandler;

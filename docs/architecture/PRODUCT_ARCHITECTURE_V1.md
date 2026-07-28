@@ -13,6 +13,7 @@
 IntegrateWise is a **Continuity Platform** — not a dashboard, connector catalogue, AI chatbot, automation engine, memory provider, or CRM replacement.
 
 **Core doctrines:**
+
 - **Truth you own. AI you rent. Approval in between.**
 - **Normalize once. Render anywhere.**
 - **Models change. Memory does not.**
@@ -21,25 +22,25 @@ IntegrateWise is a **Continuity Platform** — not a dashboard, connector catalo
 
 # 2. Canonical Naming
 
-| Concept | Responsibility |
-|---------|----------------|
-| **IntegrateWise** | Continuity Platform |
+| Concept                             | Responsibility                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| **IntegrateWise**                   | Continuity Platform                                                           |
 | **Adaptive Spine / Digital Memory** | Canonical operational truth, context, lineage, relationships, governed memory |
-| **User Workbench** | Human-facing role/department/context-aware projection over the Spine |
-| **Twin** | User-facing cognitive orchestrator — reads, reasons, explains, proposes |
-| **Co-worker** | Operational role of the Twin — investigates, prepares, executes, verifies |
-| **Triage Bot** | Intake classifier and governed canonical memory writer |
-| **Governance** | Policy evaluation, approval, authority, audit |
-| **Capability Fabric** | Discovers and resolves executable capabilities and adapters |
-| **Hermes** | Internal execution/orchestration runtime — NOT a second AI brain |
-| **Continuity Fabric** | Persistent schedules, events, retries, monitoring, reconciliation, closure |
-| **Continuity Bridge** | MCP/OAuth/API transport between external AI and IntegrateWise |
-| **IW-Spine-Network** | External marketplace connector — user's entry point to IntegrateWise |
-| **IW Spine Tools** | Semantic MCP/API tool surface exposed through IW-Spine-Network |
-| **One Auth-to-Ecosystem** | Identity, tenant, consent, scope bootstrap |
-| **Integration Manager** | External systems, connections, OAuth, webhooks, sync, connector health |
-| **MCP Pool** | Customer Zero infrastructure only — not mandatory for tenants |
-| **Connector Marketplace** | In-product discovery and activation of source systems |
+| **User Workbench**                  | Human-facing role/department/context-aware projection over the Spine          |
+| **Twin**                            | User-facing cognitive orchestrator — reads, reasons, explains, proposes       |
+| **Co-worker**                       | Operational role of the Twin — investigates, prepares, executes, verifies     |
+| **Triage Bot**                      | Intake classifier and governed canonical memory writer                        |
+| **Governance**                      | Policy evaluation, approval, authority, audit                                 |
+| **Capability Fabric**               | Discovers and resolves executable capabilities and adapters                   |
+| **Hermes**                          | Internal execution/orchestration runtime — NOT a second AI brain              |
+| **Continuity Fabric**               | Persistent schedules, events, retries, monitoring, reconciliation, closure    |
+| **Continuity Bridge**               | MCP/OAuth/API transport between external AI and IntegrateWise                 |
+| **IW-Spine-Network**                | External marketplace connector — user's entry point to IntegrateWise          |
+| **IW Spine Tools**                  | Semantic MCP/API tool surface exposed through IW-Spine-Network                |
+| **One Auth-to-Ecosystem**           | Identity, tenant, consent, scope bootstrap                                    |
+| **Integration Manager**             | External systems, connections, OAuth, webhooks, sync, connector health        |
+| **MCP Pool**                        | Customer Zero infrastructure only — not mandatory for tenants                 |
+| **Connector Marketplace**           | In-product discovery and activation of source systems                         |
 
 ---
 
@@ -47,16 +48,16 @@ IntegrateWise is a **Continuity Platform** — not a dashboard, connector catalo
 
 **Cloudflare-first product plane.**
 
-| Store | Role |
-|-------|------|
-| **D1** | Operational Spine, canonical active state |
-| **KV** | Hot context, cache, short-lived runtime state |
+| Store               | Role                                                                            |
+| ------------------- | ------------------------------------------------------------------------------- |
+| **D1**              | Operational Spine, canonical active state                                       |
+| **KV**              | Hot context, cache, short-lived runtime state                                   |
 | **Durable Objects** | Session state, Twin working context, agent checkpoints, continuity coordination |
-| **R2** | Raw payloads, files, evidence, archives |
-| **Vectorize** | Semantic retrieval index |
-| **Queues** | Asynchronous pipelines |
-| **AI Gateway** | Model/provider access |
-| **Neon Fortress** | History, audit replication, recovery, analytics (outside hot path) |
+| **R2**              | Raw payloads, files, evidence, archives                                         |
+| **Vectorize**       | Semantic retrieval index                                                        |
+| **Queues**          | Asynchronous pipelines                                                          |
+| **AI Gateway**      | Model/provider access                                                           |
+| **Neon Fortress**   | History, audit replication, recovery, analytics (outside hot path)              |
 
 ---
 
@@ -112,16 +113,16 @@ User / External AI / Tool Marketplace / Workbench
 
 ## 5.1 Model Pool
 
-| Alias | Purpose | Default |
-|-------|---------|---------|
-| `iw-fast` | Classification, extraction, routing, Triage | Gemini 3.5 Flash-Lite |
-| `iw-think` | Twin reasoning, planning, proposals | Gemini 3.6 Flash |
-| `iw-deep` | Complex reasoning, governance-sensitive | GPT-5 Pro / Claude Opus 4.1 |
-| `iw-local-fast` | Private/edge, fallback | GLM-4.7-Flash |
-| `iw-local-reason` | Local reasoning, restricted egress | gpt-oss-120b |
-| `iw-embed` | Knowledge indexing, semantic search | Qwen3-Embedding-0.6B |
-| `iw-rerank` | Evidence ordering, memory ranking | BGE Reranker |
-| `iw-live` | Realtime dialogue (deploy later) | Gemini 3.1 Flash Live |
+| Alias             | Purpose                                     | Default                     |
+| ----------------- | ------------------------------------------- | --------------------------- |
+| `iw-fast`         | Classification, extraction, routing, Triage | Gemini 3.5 Flash-Lite       |
+| `iw-think`        | Twin reasoning, planning, proposals         | Gemini 3.6 Flash            |
+| `iw-deep`         | Complex reasoning, governance-sensitive     | GPT-5 Pro / Claude Opus 4.1 |
+| `iw-local-fast`   | Private/edge, fallback                      | GLM-4.7-Flash               |
+| `iw-local-reason` | Local reasoning, restricted egress          | gpt-oss-120b                |
+| `iw-embed`        | Knowledge indexing, semantic search         | Qwen3-Embedding-0.6B        |
+| `iw-rerank`       | Evidence ordering, memory ranking           | BGE Reranker                |
+| `iw-live`         | Realtime dialogue (deploy later)            | Gemini 3.1 Flash Live       |
 
 **Rule:** Aliases are the contract. Providers are pluggable. No agent, worker, or frontend references a provider name.
 
@@ -177,6 +178,7 @@ Conversation / Agent output / Document / Execution outcome
 **Proposes:** Navigation prioritization, field visibility, view ordering, grouping, contextual pages, capability placement, personal layouts.
 
 **Authority levels:**
+
 - Ambient ranking → automatic
 - Personal preference → automatic with undo
 - Shared workspace change → user/team confirmation
@@ -203,20 +205,20 @@ Approved intent → Provider action → Re-ingestion → Comparison → Verifica
 
 # 7. Deterministic Services (No Models)
 
-| Service | Role |
-|---------|------|
-| Gateway / TenantGate | Deterministic runtime |
-| Loader | Deterministic writer |
-| Normalizer | Deterministic transformation pipeline |
-| Identity Resolution | Deterministic-first with assisted review |
-| Projection Engine | Deterministic composer |
-| Capability Resolver | Deterministic registry + policy resolver |
-| Governance Engine | Deterministic policy + authority engine |
-| Hermes | Execution coordinator |
-| Sync Engine | Deterministic convergence runtime |
-| Continuity Fabric | Durable state machine + scheduler |
-| Event Bus / Queues | Infrastructure |
-| Model Router | Intelligence infrastructure |
+| Service              | Role                                     |
+| -------------------- | ---------------------------------------- |
+| Gateway / TenantGate | Deterministic runtime                    |
+| Loader               | Deterministic writer                     |
+| Normalizer           | Deterministic transformation pipeline    |
+| Identity Resolution  | Deterministic-first with assisted review |
+| Projection Engine    | Deterministic composer                   |
+| Capability Resolver  | Deterministic registry + policy resolver |
+| Governance Engine    | Deterministic policy + authority engine  |
+| Hermes               | Execution coordinator                    |
+| Sync Engine          | Deterministic convergence runtime        |
+| Continuity Fabric    | Durable state machine + scheduler        |
+| Event Bus / Queues   | Infrastructure                           |
+| Model Router         | Intelligence infrastructure              |
 
 **Key boundary:** Hermes is NOT an AI agent. Projection Engine does NOT reason creatively.
 
@@ -226,17 +228,17 @@ Approved intent → Provider action → Re-ingestion → Comparison → Verifica
 
 ## 8.1 Memory Types
 
-| Type | Purpose |
-|------|---------|
-| Conversational | Raw AI/human conversational continuity |
-| Working | Short-lived active session/task context |
-| Personal | User-private approved preferences/patterns |
+| Type           | Purpose                                     |
+| -------------- | ------------------------------------------- |
+| Conversational | Raw AI/human conversational continuity      |
+| Working        | Short-lived active session/task context     |
+| Personal       | User-private approved preferences/patterns  |
 | Organizational | Approved shared facts, decisions, practices |
-| Entity | Accumulated meaning per entity |
-| Decision | Decisions, rationale, authority, outcome |
-| Signal | Historical signals, responses, outcomes |
-| Agent | Agent checkpoints, outcomes, learning |
-| Knowledge | Documents, runbooks, policies, references |
+| Entity         | Accumulated meaning per entity              |
+| Decision       | Decisions, rationale, authority, outcome    |
+| Signal         | Historical signals, responses, outcomes     |
+| Agent          | Agent checkpoints, outcomes, learning       |
+| Knowledge      | Documents, runbooks, policies, references   |
 
 ## 8.2 Memory Lifecycle
 
@@ -340,27 +342,35 @@ Draft → Proposed → Awaiting Human Review → Approved/Rejected/Modified/Defe
 # 11. Platform Plane Components
 
 ## Identity and Tenancy
+
 Identity, Tenant, Workspace, Membership, RBAC, Consent, Session Policy
 
 ## Configuration
+
 Configuration Manager, Provider Management, Feature Flags, Schema Registry, Canonical Ontology
 
 ## Integration
+
 Integration Manager, Connector Registry, MCP Registry, Webhook Manager, Sync Manager, Connection Health, Secret References
 
 ## Data
+
 Loader, Normalizer, Entity Resolution, Spine Writer, Adaptive Spine, Entity360, Projection Engine, Search, Fortress Replication
 
 ## Memory and Knowledge
+
 Conversational Intake, Triage Bot, Memory Promotion, Organizational Memory, Personal Memory, Agent Memory, Knowledge Platform, Vector Indexing
 
 ## Intelligence
+
 Twin, Context Assembler, Signal Engine, AI Gateway, Model Router, Provider Adapters, Skills and Agents
 
 ## Control and Execution
+
 Governance, Approval Service, Capability Fabric, Continuity Fabric, Hermes Runtime, Workflow Engine, Scheduler, Notifications, Reconciliation
 
 ## Platform Operations
+
 Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, Recovery, Support Operations
 
 ---
@@ -376,6 +386,7 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 # 13. Acceptance Checklist
 
 ## Activation
+
 - [ ] Marketplace user installs IW-Spine-Network
 - [ ] One Auth establishes tenant/workspace
 - [ ] Existing marketplace authorization reused
@@ -384,12 +395,14 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Workbench displays value before deep hydration
 
 ## Ingestion
+
 - [ ] Full/Delta/Webhook ingestion works
 - [ ] Duplicates do not duplicate canonical entities
 - [ ] Identity resolution works
 - [ ] Unresolved records enter quarantine
 
 ## Schema Change
+
 - [ ] Drift detected
 - [ ] Unsafe writes pause/degrade
 - [ ] Mapping proposal reviewed
@@ -397,12 +410,14 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Quarantined records replay
 
 ## Twin
+
 - [ ] Answers from authorized context
 - [ ] Evidence and confidence displayed
 - [ ] Different model can continue from same context
 - [ ] Cannot directly write to Spine
 
 ## Memory
+
 - [ ] AI chat enters Brainstorming/Intake
 - [ ] Triage classification works
 - [ ] Candidate memory shows evidence
@@ -411,6 +426,7 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Origin and lineage visible
 
 ## Governance
+
 - [ ] Proposal effects visible
 - [ ] Correct approval policy applied
 - [ ] Approval token scoped and expiring
@@ -418,6 +434,7 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Revoked authority blocks execution
 
 ## Execution
+
 - [ ] Capability Resolver selects healthy adapter
 - [ ] Hermes executes idempotently
 - [ ] Native source IDs captured
@@ -425,6 +442,7 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Permanent failure enters dead-letter
 
 ## Reconciliation
+
 - [ ] Source outcome verified
 - [ ] Outcome re-ingested
 - [ ] Spine reflects verified state
@@ -432,6 +450,7 @@ Audit, Observability, Usage and Cost, Billing, Admin APIs, Deployment Controls, 
 - [ ] Audit agrees with source and Spine
 
 ## Security
+
 - [ ] Cross-tenant reads fail
 - [ ] Raw credentials never reach frontend or AI
 - [ ] Revoked connectors disable scheduled work
@@ -487,6 +506,7 @@ One Auth-to-Ecosystem
 ```
 
 **Operating loop:**
+
 ```
 Connect once → Load reality → Normalize into shared truth
 → Preserve context and memory → Project right work to each user

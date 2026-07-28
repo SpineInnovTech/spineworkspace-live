@@ -486,7 +486,7 @@ export function getCategoriesForDomain(domainId: BusinessDomainId): AppCategory[
 
 export function getDomainsByProperty<K extends keyof BusinessDomain>(
   key: K,
-  value: BusinessDomain[K],
+  value: BusinessDomain[K]
 ): BusinessDomain[] {
   return Object.values(BUSINESS_DOMAINS).filter((d) => d[key] === value);
 }

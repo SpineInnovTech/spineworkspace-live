@@ -15,6 +15,7 @@
 - **No dynamic catch-alls:** All routes are explicit file-system routes for agent visibility
 
 **Verified routes:**
+
 - ✅ `/` — Landing page (auth redirect if no session)
 - ✅ `/login` — Descope OAuth entry (Google + GitHub)
 - ✅ `/sign-up` — Descope new account creation
@@ -24,6 +25,7 @@
 - ✅ `/api/onboarding/provision` — POST endpoint for tenant creation
 
 **No React Router / Vite patterns found:**
+
 - ✅ Removed: `react-router` imports
 - ✅ Removed: `BrowserRouter`, `Route`, `Switch`
 - ✅ Removed: Clerk provider (legacy)
@@ -36,18 +38,21 @@
 ### Descope (Exclusive Provider)
 
 **Configuration:**
+
 - `NEXT_PUBLIC_DESCOPE_PROJECT_ID=P3FsuxiG33B1n0G6601XP9bn75Yp`
 - OAuth providers: Google + GitHub
 - Session lifecycle: Managed by Descope SDK
 - Fallback: Legacy auth-manager (if Descope ID is empty)
 
 **Implementation:**
+
 - **descope-auth-entry.tsx** — UI for sign-in/sign-up (uses `useRouter()` for Next.js navigation)
 - **auth-provider.tsx** — React context wrapper exposing `useAuth()` hook
 - **active-auth-manager.ts** — Bridges Descope session with app state
 - **RLS policies** — Supabase row-level security scoped to user's tenant
 
 **Verified flow:**
+
 - ✅ Auth entry routes accessible (200 OK)
 - ✅ No Clerk errors (removed ClerkProvider)
 - ✅ No missing auth configuration
@@ -59,11 +64,13 @@
 ### Connection Details
 
 **Project:** `hzcjtrckmglgpydejtjz` (supabase-fuchsia-garden, ACTIVE)
+
 - URL: `https://hzcjtrckmglgpydejtjz.supabase.co`
 - Service Role Key: ✅ Configured
 - Anon Key: ✅ Configured
 
 **Schema Status:**
+
 - ✅ Core tables: `spine_tenants`, `profiles`, `workspace_members`, `spine_entities`, `spine_relationships`, `spine_signals`, `spine_memories`, `spine_connections`, `spine_connector_registry`, `spine_marketplace_apps`, `spine_app_installs`, `spine_events`
 - ✅ pgvector extension: Enabled (for embeddings)
 - ✅ pg_trgm extension: Enabled (for text search)
@@ -76,6 +83,7 @@
 ### Connectors (23 Total)
 
 **Operational (20):**
+
 1. GitHub — Repos, issues, PRs
 2. Notion — Pages, databases
 3. Slack — Conversations, signals
@@ -98,11 +106,13 @@
 20. GitLab — Repos, MRs, pipelines
 
 **Cognitive (3):**
+
 - OpenAI — Reasoning, synthesis (via model gateway)
 - Anthropic — Reasoning provider
 - Perplexity — Live research, search synthesis
 
 **Verified in database:**
+
 ```
 SELECT COUNT(*) FROM public.spine_connector_registry;
 → 23 ✅
@@ -127,6 +137,7 @@ SELECT COUNT(*) FROM public.spine_connector_registry;
    - Description: Agent-to-agent communication via MCP
 
 **Verified in database:**
+
 ```
 SELECT * FROM public.spine_marketplace_apps;
 → 2 rows ✅
@@ -141,6 +152,7 @@ SELECT * FROM public.spine_marketplace_apps;
 **Endpoint:** `POST /api/onboarding/provision`
 
 **Input:**
+
 ```json
 {
   "workspaceName": "Acme Corp",
@@ -151,6 +163,7 @@ SELECT * FROM public.spine_marketplace_apps;
 ```
 
 **Output:**
+
 ```json
 {
   "tenantId": "uuid",
@@ -163,6 +176,7 @@ SELECT * FROM public.spine_marketplace_apps;
 ```
 
 **Actions performed (atomic):**
+
 1. ✅ Create tenant in `spine_tenants` (idempotent by slug)
 2. ✅ Link user to tenant in `workspace_members` (as owner)
 3. ✅ Activate iw-spine-network app with all 23 connectors
@@ -170,6 +184,7 @@ SELECT * FROM public.spine_marketplace_apps;
 5. ✅ Return redirect URL based on domain token
 
 **Domain token mapping:**
+
 - SALES → /domains/salesops
 - FINANCE → /domains/finance
 - MARKETING → /domains/marketing
@@ -193,22 +208,25 @@ SELECT * FROM public.spine_marketplace_apps;
 
 **Note:** Marketing app is PUBLIC — no authentication required.
 
-**Status:** Ready for Cloudflare edge routing configuration (/ → marketing, /app/* → web).
+**Status:** Ready for Cloudflare edge routing configuration (/ → marketing, /app/\* → web).
 
 ---
 
 ## 7. ENVIRONMENT VARIABLES (Verified)
 
 **Supabase:**
+
 - ✅ `NEXT_PUBLIC_SUPABASE_URL` = `https://hzcjtrckmglgpydejtjz.supabase.co`
 - ✅ `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Valid anon key
 - ✅ `SUPABASE_SERVICE_ROLE_KEY` = Service role JWT
 - ✅ `SUPABASE_ANON_KEY` = Anonymous access
 
 **Descope:**
+
 - ✅ `NEXT_PUBLIC_DESCOPE_PROJECT_ID` = `P3FsuxiG33B1n0G6601XP9bn75Yp`
 
 **JWT:**
+
 - ✅ `SUPABASE_JWT_SECRET` = Configured
 
 ---
@@ -216,6 +234,7 @@ SELECT * FROM public.spine_marketplace_apps;
 ## 8. AUDIT CHECKLIST
 
 ### Routing ✅
+
 - [x] All routes are Next.js App Router (`page.tsx`, `layout.tsx`)
 - [x] No React Router imports
 - [x] No Vite configuration
@@ -223,6 +242,7 @@ SELECT * FROM public.spine_marketplace_apps;
 - [x] No legacy catch-all segments
 
 ### Authentication ✅
+
 - [x] Descope configured as exclusive provider
 - [x] Clerk removed (no runtime errors)
 - [x] OAuth (Google + GitHub) available
@@ -230,6 +250,7 @@ SELECT * FROM public.spine_marketplace_apps;
 - [x] User context available via `useAuth()` hook
 
 ### Database ✅
+
 - [x] Supabase pointing to active project
 - [x] All tables created with RLS policies
 - [x] pgvector + pg_trgm extensions enabled
@@ -238,11 +259,13 @@ SELECT * FROM public.spine_marketplace_apps;
 - [x] Customer Zero tenant ready
 
 ### Environment ✅
+
 - [x] All critical env vars configured
 - [x] No empty or placeholder keys
 - [x] Dev env matches database project
 
 ### Flow ✅
+
 - [x] `/` route accessible (redirects to auth if no session)
 - [x] `/login` and `/sign-up` return 200
 - [x] `/onboarding` returns 200
@@ -262,4 +285,4 @@ SELECT * FROM public.spine_marketplace_apps;
 ---
 
 **Generated:** 2026-07-23 14:30 UTC  
-**System:** Ready for user testing  
+**System:** Ready for user testing

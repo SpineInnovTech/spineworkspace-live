@@ -302,7 +302,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
-      const [overview] = await sql`SELECT * FROM product.tenant_lifecycle_overview WHERE tenant_id = ${tenantId} LIMIT 1`;
+      const [overview] =
+        await sql`SELECT * FROM product.tenant_lifecycle_overview WHERE tenant_id = ${tenantId} LIMIT 1`;
       return c.json({ data: overview || null });
     } catch (error) {
       const response = serviceError(error);

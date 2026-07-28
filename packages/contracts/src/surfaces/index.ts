@@ -1,9 +1,9 @@
 /**
  * Surface Contracts — All Platform and Admin Surfaces
- * 
+ *
  * Version: 1.0.0
  * Namespace: platform.* for Platform surfaces, admin.* for Administration surfaces
- * 
+ *
  * Architecture:
  * - Chat surface IS the Triage Hub (AI chat interface + brainstorming + memory)
  * - Spine Access Plane is the authorized continuity bundle for external consumers
@@ -69,11 +69,11 @@ import { iwSpineNetworkSurface } from "./iw-spine-network";
 import { spineAccessPlaneSurface } from "./spine-access-plane";
 
 export const allSurfaces = [
-  chatSurface,                       // Chat/Triage Hub — primary entry point
-  ...platformSurfaces.slice(0, 5),   // Up to MCP Pool
-  iwSpineNetworkSurface,             // IW-Spine-Network after MCP Pool
-  spineAccessPlaneSurface,           // Spine Access Plane
-  ...platformSurfaces.slice(5),      // AI Models onwards
+  chatSurface, // Chat/Triage Hub — primary entry point
+  ...platformSurfaces.slice(0, 5), // Up to MCP Pool
+  iwSpineNetworkSurface, // IW-Spine-Network after MCP Pool
+  spineAccessPlaneSurface, // Spine Access Plane
+  ...platformSurfaces.slice(5), // AI Models onwards
   ...adminSurfaces,
 ];
 
@@ -95,7 +95,7 @@ export const ProjectionIds = {
   PIPELINES: "platform.pipelines",
   GOVERNANCE: "platform.governance",
   OBSERVABILITY: "platform.observability",
-  
+
   // Admin
   ORGANIZATIONS: "admin.organizations",
   USERS: "admin.users",
@@ -126,7 +126,7 @@ export const NavIds = {
   PIPELINES: "pipelines",
   GOVERNANCE: "governance",
   OBSERVABILITY: "observability",
-  
+
   // Admin
   ORGANIZATIONS: "organizations",
   USERS: "users",
@@ -157,7 +157,7 @@ export const Routes = {
   PIPELINES: "/app/platform/pipelines",
   GOVERNANCE: "/app/platform/governance",
   OBSERVABILITY: "/app/platform/observability",
-  
+
   // Admin
   ORGANIZATIONS: "/app/admin/organizations",
   USERS: "/app/admin/users",

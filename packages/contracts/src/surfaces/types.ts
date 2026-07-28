@@ -1,6 +1,6 @@
 /**
  * Surface Contract Types
- * 
+ *
  * Core type definitions for surface contracts
  */
 

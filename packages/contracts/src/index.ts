@@ -1,10 +1,10 @@
 /**
  * @integratewise/contracts — Frozen Integration Contracts
- * 
+ *
  * This package contains the canonical contracts that both frontend (Codex)
  * and backend (Hermes) build against. Version is frozen; changes require
  * contract version bump.
- * 
+ *
  * Version: 1.0.0
  */
 
@@ -104,11 +104,7 @@ export type {
 } from "./availability";
 
 // Re-export error types
-export type {
-  ErrorContract,
-  ErrorCategory,
-  ErrorCode,
-} from "./errors";
+export type { ErrorContract, ErrorCategory, ErrorCode } from "./errors";
 
 export { ErrorCodes, createError } from "./errors";
 

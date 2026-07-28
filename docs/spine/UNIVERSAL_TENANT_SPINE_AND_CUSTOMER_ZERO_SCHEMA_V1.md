@@ -344,7 +344,7 @@ Projection response envelope:
   "tenant": {},
   "workspace": {},
   "role": {},
-  "continuity": {"score": 0, "lastSyncAt": null},
+  "continuity": { "score": 0, "lastSyncAt": null },
   "pulse": [],
   "records": [],
   "signals": [],

@@ -88,16 +88,13 @@ export function resolveScopes(client: OAuthClient, requestedScope: string): stri
 
 /**
  * Validate that a user's tenant is authorized to use an OAuth client.
- * 
+ *
  * For v1: Single-tenant binding per client.
  * User's tenant MUST match client's registered tenant_id.
- * 
+ *
  * Returns the authorized tenant_id if valid, throws otherwise.
  */
-export function validateUserTenantAccess(
-  client: OAuthClient,
-  userTenantId: string
-): string {
+export function validateUserTenantAccess(client: OAuthClient, userTenantId: string): string {
   if (!userTenantId || userTenantId.trim().length === 0) {
     throw new Error("User tenant is required for OAuth consent");
   }

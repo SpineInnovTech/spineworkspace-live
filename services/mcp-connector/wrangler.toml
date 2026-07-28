@@ -121,10 +121,14 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 name = "mcp-connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+# TODO: test KV must use a separate namespace from prod (create via
+# `wrangler kv namespace create MCP_IDEMPOTENCY --env test` and replace ID)
 [[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
 id = "16510bf2287a45d8b24163ddafd3d302"
 
+# TODO: test queues must differ from prod (create via Cloudflare dashboard
+# or `wrangler queues create knowledge-ingest-test` / `pipeline-process-test`)
 [[env.test.queues.producers]]
 queue = "knowledge-ingest"
 binding = "KNOWLEDGE_QUEUE"
@@ -133,6 +137,8 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
+# TODO: test D1 must use a separate database from prod (create via
+# `wrangler d1 create integratewise-spine-cache-test` and replace ID)
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
@@ -171,10 +177,14 @@ CLIENT_ID = "mcp-connector-test"
 name = "mcp-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+# TODO: prod KV must use a separate namespace from dev/test (create via
+# `wrangler kv namespace create MCP_IDEMPOTENCY --env prod` and replace ID)
 [[env.prod.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
 id = "16510bf2287a45d8b24163ddafd3d302"
 
+# TODO: prod queues must differ from dev/test (create via Cloudflare dashboard
+# or `wrangler queues create knowledge-ingest-prod` / `pipeline-process-prod`)
 [[env.prod.queues.producers]]
 queue = "knowledge-ingest"
 binding = "KNOWLEDGE_QUEUE"
@@ -183,6 +193,8 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
+# TODO: prod D1 must use a separate database from dev/test (create via
+# `wrangler d1 create integratewise-spine-cache-prod` and replace ID)
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
@@ -206,7 +218,7 @@ service = "intelligence-prod"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "iw-agent-runtime-prod"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

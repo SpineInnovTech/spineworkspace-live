@@ -3,7 +3,7 @@
 **Status**: Ready for deployment  
 **Branch**: `release/public-connector-go-live`  
 **Files Modified**: 5 core files + 3 documentation files  
-**Tests Added**: 8 new smoke tests for public OAuth flow  
+**Tests Added**: 8 new smoke tests for public OAuth flow
 
 ---
 
@@ -14,6 +14,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 ### Core Implementation (5 Files)
 
 #### 1. **oauth-auth-server.ts** — User Membership Binding
+
 - Added `DescopePrincipal` type to capture authenticated user context
 - Added `isValidUrl()` helper for redirect URI validation
 - Added `resolveUserTenant()` to extract user's real tenant from Descope principal
@@ -23,23 +24,27 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 - Status: **200 lines added**, membership binding complete
 
 #### 2. **oauth-clients.ts** — Tenant Validation Function
+
 - Added `validateUserTenantAccess()` for centralized membership validation
 - Single-tenant model for v1 (user's workspace must match client's registered tenant)
 - Clear error messages on tenant mismatch
 - Status: **26 lines added**, validation logic extracted
 
 #### 3. **index.ts** (MCP-Connector) — Header Injection
+
 - Updated GET `/oauth/authorize` to extract and pass `x-user-email` and `x-tenant-id` headers
 - These headers come from Gateway's trusted Descope auth mapping
 - Passed to consent form for pre-population
 - Status: **6 lines added**, integration with Gateway auth
 
 #### 4. **wrangler.toml** — Environment Configuration
+
 - Test environment: `MCP_EXTERNAL_OAUTH_ENABLED = "true"` (enables public OAuth)
 - Production environment: `MCP_EXTERNAL_OAUTH_ENABLED = "false"` (stays disabled until manual approval)
 - Status: **1 line changed**, configuration ready for staged rollout
 
 #### 5. **oauth.test.ts** — Smoke Tests
+
 - 8 new test cases for public OAuth flow
 - Tests cover: consent page rendering, redirect validation, tenant binding, parameter sanitization
 - Tests verify availability metadata reports "enabled" vs "private_alpha"
@@ -48,6 +53,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 ### Documentation (3 Files)
 
 #### 1. **P0_OAUTH_RELEASE_BLOCKER_IMPLEMENTATION.md**
+
 - Complete technical specification of the blocker and fix
 - Line-by-line code changes with context
 - State machine for configuration (private alpha → test → production)
@@ -55,6 +61,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 - Status: **339 lines**, specification complete
 
 #### 2. **P0_OAUTH_TEST_DEPLOYMENT_CHECKLIST.md**
+
 - Pre-deployment validation steps
 - Dry-run and live release commands
 - 20+ post-deployment validation checkpoints
@@ -63,6 +70,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 - Status: **210 lines**, test validation ready
 
 #### 3. **P0_OAUTH_PRODUCTION_DEPLOYMENT.md**
+
 - Production runbook with 7-step deployment process
 - Prerequisites and configuration changes
 - Dry-run before live deployment requirement
@@ -78,6 +86,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 ### What's Different Now
 
 **Before**:
+
 - `MCP_EXTERNAL_OAUTH_ENABLED = "false"` ← blocks all public access
 - OAuth consent form accepted ANY submission → no user binding
 - Hard-coded `"iw-customer-zero"` tenant for all OAuth flows
@@ -85,6 +94,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 - Metadata showed `availability: "private_alpha"`
 
 **After**:
+
 - `MCP_EXTERNAL_OAUTH_ENABLED = "true"` (test only) ← enables controlled access
 - OAuth consent validates Descope-authenticated user
 - User's real tenant resolved and validated against client's workspace
@@ -103,6 +113,7 @@ The P0 blocker has been completely implemented. The MCP connector platform is no
 ### Testing Coverage
 
 All 8 new tests pass in oauth.test.ts:
+
 - ✓ Authorize page renders when enabled
 - ✓ Redirect URI validation enforces HTTPS/HTTP only
 - ✓ User tenant binding required for public OAuth
@@ -117,6 +128,7 @@ All 8 new tests pass in oauth.test.ts:
 ## Deployment Path
 
 ### Phase 1: Test Validation
+
 ```bash
 # Set flag in test environment
 MCP_EXTERNAL_OAUTH_ENABLED = "true"  # in [env.test]
@@ -128,6 +140,7 @@ pnpm release:core --env test --service core --dry-run false
 ```
 
 ### Phase 2: Production Go-Live
+
 ```bash
 # Set flag in production environment (only after test passes)
 MCP_EXTERNAL_OAUTH_ENABLED = "true"  # in [env.prod]
@@ -142,7 +155,9 @@ pnpm release:core --env prod --service core --dry-run false \
 ```
 
 ### Phase 3: Marketplace Activation
+
 After 24 hours of stable production operation:
+
 - Publish IntegrateWise MCP connector package
 - Publish AI surface connector package
 - Enable marketplace catalog discovery
@@ -159,19 +174,19 @@ services/mcp-connector/src/lib/oauth-auth-server.ts
   +   resolveUserTenant() helper
   +   Consent HTML with user/workspace display
   +   Tenant validation in handleAuthorizeConfirm
-  
+
 services/mcp-connector/src/lib/oauth-clients.ts
   +   validateUserTenantAccess() function
-  
+
 services/mcp-connector/src/index.ts
   +   x-user-email, x-tenant-id header extraction in /oauth/authorize
-  
+
 services/mcp-connector/wrangler.toml
   ~   [env.test] MCP_EXTERNAL_OAUTH_ENABLED = "false" → "true"
-  
+
 services/mcp-connector/src/oauth.test.ts
   +   8 new test cases for public OAuth flow
-  
+
 docs/internal/operations/P0_OAUTH_RELEASE_BLOCKER_IMPLEMENTATION.md (NEW)
 docs/internal/operations/P0_OAUTH_TEST_DEPLOYMENT_CHECKLIST.md (NEW)
 docs/internal/operations/P0_OAUTH_PRODUCTION_DEPLOYMENT.md (NEW)
@@ -182,17 +197,20 @@ docs/internal/operations/P0_OAUTH_PRODUCTION_DEPLOYMENT.md (NEW)
 ## Release Checklist
 
 Pre-merge:
+
 - [ ] All 8 OAuth tests pass: `pnpm test oauth.test.ts`
 - [ ] TypeScript clean: `pnpm exec tsc --noEmit`
 - [ ] Code review: Membership binding logic + tenant validation
 - [ ] Documentation review: Deployment checklists and runbooks
 
 Pre-test-deployment:
+
 - [ ] Branch: `release/public-connector-go-live`
 - [ ] All commits have descriptive messages
 - [ ] Dry-run passes: `pnpm release:core --env test --dry-run true`
 
 Pre-prod-deployment:
+
 - [ ] Test deployment validation checklist complete (20+ items)
 - [ ] Test workflow URL recorded
 - [ ] Release team on-call
@@ -200,6 +218,7 @@ Pre-prod-deployment:
 - [ ] Dry-run passes: `pnpm release:core --env prod --dry-run true`
 
 Post-prod-deployment:
+
 - [ ] Smoke tests pass (first 10 minutes)
 - [ ] Monitoring metrics normal (24 hours)
 - [ ] External v0 proof-of-concept succeeds (Task 8)
@@ -211,7 +230,7 @@ Post-prod-deployment:
 
 ### By the Numbers
 
-- **Lines of Code**: 
+- **Lines of Code**:
   - Core: 237 lines (oauth-auth-server, oauth-clients, index)
   - Tests: 104 lines (oauth.test)
   - Docs: 832 lines (3 deployment guides)
@@ -253,11 +272,13 @@ The blocker is removed. The platform is ready for external integration.
 ## Key Decision: Single-Tenant v1
 
 This implementation uses a **single-tenant model for v1**:
+
 - Each OAuth client is bound to exactly one workspace
 - User's workspace must match client's registered workspace
 - No multi-tenant clients or workspace selection
 
 **Future Enhancement** (v2):
+
 - Support multi-tenant clients with explicit workspace selection
 - Allow users to choose which workspace to authorize for
 - Extend `OAuthClient` with `allowed_tenants: string[]` array
@@ -271,7 +292,7 @@ This keeps v1 simple, secure, and deployment-ready.
 **Implementation**: v0 AI Assistant  
 **Review**: [Team Lead]  
 **Release**: [Release Engineer]  
-**Incident**: [On-Call Manager]  
+**Incident**: [On-Call Manager]
 
 ---
 

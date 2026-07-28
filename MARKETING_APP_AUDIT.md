@@ -9,6 +9,7 @@
 ## Page Structure
 
 ### Core Pages (7)
+
 - `/` — Home (HeroSection, SpineSection, SolutionSection)
 - `/about` — About with journey scroll + testimonials
 - `/product` — Product showcase (features, benefits, comparison)
@@ -18,6 +19,7 @@
 - `/spine` — Spine deep dive
 
 ### Solutions Pages (10)
+
 - `/solutions` — Solutions hub
 - `/solutions/founders` — For founders
 - `/solutions/finance-leaders` — For finance leaders
@@ -33,6 +35,7 @@
 - `/solutions/individual` — Individual/SMB
 
 ### Platform Deep-Dives (6)
+
 - `/platform/the-adaptive-spine` — Spine architecture
 - `/platform/infrastructure` — Infrastructure layer
 - `/platform/integrations` — 65+ connectors
@@ -40,12 +43,14 @@
 - `/platform/security` — Security & compliance
 
 ### Product Deep-Dives (3)
+
 - `/product/the-adaptive-workspace` — Workspace features
 - `/product/approval-gate-twin` — Twin AI & approval gates
 - `/product/how-it-works` — Product flow
 - `/product/security` — Product security
 
 ### Account & Legal (4)
+
 - `/account-success` — Post-signup success page
 - `/services` — Professional services
 - `/contact` — Contact form
@@ -70,6 +75,7 @@
 **Icons**: Lucide React 0.454.0
 
 **Fonts**: Self-hosted Inter (Latin variable)
+
 - Loaded from `./fonts/inter-latin-variable.woff2`
 - Not dependent on Google Fonts CDN (prevents CI failures)
 
@@ -78,6 +84,7 @@
 ## Key Features
 
 ### SEO & Metadata
+
 - ✓ Base URL: https://integratewise.ai
 - ✓ Canonical URLs
 - ✓ RSS feed support
@@ -86,11 +93,13 @@
 - ✓ Local font loading (no external CDN dependency)
 
 ### Analytics
+
 - ✓ Firebase integration
 - ✓ Custom tracking available
 - ✓ Analytics component auto-loaded in layout
 
 ### Content Structure
+
 - ✓ Sticky sections (journey, value, comparison)
 - ✓ Testimonials sections
 - ✓ FAQ components
@@ -99,6 +108,7 @@
 - ✓ Feature showcases
 
 ### Accessibility
+
 - ✓ Semantic HTML (headings hierarchy)
 - ✓ ARIA roles where needed
 - ✓ Color contrast checked (dark theme)
@@ -116,6 +126,7 @@ components/
 ```
 
 **Component Pattern**:
+
 - Each page has a `content.tsx` (main content)
 - Optional `sticky-sections.tsx` (sticky scroll effects)
 - Layout at `page.tsx`
@@ -125,6 +136,7 @@ components/
 ## Build & Deployment
 
 **Scripts**:
+
 ```bash
 npm run dev          # Next.js on port 5000
 npm run build        # Production build
@@ -133,6 +145,7 @@ npm run lint         # ESLint check
 ```
 
 **Environment**:
+
 - Port: 5000 (exposed to 0.0.0.0)
 - Firebase config expected in `.env.example`
 
@@ -141,12 +154,14 @@ npm run lint         # ESLint check
 ## Content Coverage
 
 ### Marketing Messages
+
 - **Hero**: "Stop being the human API between your apps"
 - **Value Prop**: One workspace, every customer, every tool, AI proposes, you approve
 - **Differentiator**: The Adaptive Spine connects everything, Twin AI surfaces what matters
 - **Trust**: 13+ years integration experience, $8M first account saved, 70+ systems, 5 industries
 
 ### Solution Areas
+
 1. Finance leaders & CFOs
 2. Operations & process improvement
 3. Revenue operations (RevOps)
@@ -159,6 +174,7 @@ npm run lint         # ESLint check
 10. Individual users
 
 ### Product Features
+
 - Approval gates (human-in-loop for AI)
 - Workspace organization
 - Spine integration layer
@@ -171,9 +187,11 @@ npm run lint         # ESLint check
 ## Integration Points
 
 **Connectors Mentioned**: 65+ integrations
+
 - Salesforce, Slack, GitHub, Google Workspace, HubSpot, Notion, OpenAI, etc.
 
 **External Services**:
+
 - Firebase Analytics
 - Email contact form (backend TBD)
 - OAuth for account creation

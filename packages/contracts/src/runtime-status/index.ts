@@ -1,6 +1,6 @@
 /**
  * Runtime Status Contract — Service Health and Status
- * 
+ *
  * Version: 1.0.0
  */
 
@@ -15,31 +15,38 @@ export type ServiceStatus =
 export interface RuntimeStatusContract {
   /** Service identifier */
   serviceId: string;
-  
+
   /** Service type */
-  serviceType: "spine" | "projection-engine" | "capability-matrix" | "event-bus" | "sync-engine" | "gateway" | "worker";
-  
+  serviceType:
+    | "spine"
+    | "projection-engine"
+    | "capability-matrix"
+    | "event-bus"
+    | "sync-engine"
+    | "gateway"
+    | "worker";
+
   /** Current status */
   status: ServiceStatus;
-  
+
   /** Version */
   version: string;
-  
+
   /** Deployment timestamp */
   deployedAt: string;
-  
+
   /** Commit SHA */
   commitSha?: string;
-  
+
   /** Health checks */
   healthChecks: HealthCheck[];
-  
+
   /** Metrics summary */
   metrics: RuntimeMetrics;
-  
+
   /** Active capabilities */
   activeCapabilities: string[];
-  
+
   /** Known incidents */
   incidents: IncidentSummary[];
 }

@@ -4,11 +4,11 @@
 
 IntegrateWise uses three distinct publication surfaces. They serve different audiences and should not be collapsed into one registry.
 
-| Surface | Purpose | Current action |
-| --- | --- | --- |
-| IntegrateWise `/marketplace` | Customer discovery, activation, publication state, and connection state | Published by this codebase |
-| ChatGPT Plugin Directory | Discovery of the IW Continuity workflow package across ChatGPT and Codex | Package and submit after MCP review assets are complete |
-| Official MCP Registry | Protocol-level discovery of the versioned IntegrateWise MCP server | Publish after runtime metadata and publisher authentication are verified |
+| Surface                      | Purpose                                                                  | Current action                                                           |
+| ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| IntegrateWise `/marketplace` | Customer discovery, activation, publication state, and connection state  | Published by this codebase                                               |
+| ChatGPT Plugin Directory     | Discovery of the IW Continuity workflow package across ChatGPT and Codex | Package and submit after MCP review assets are complete                  |
+| Official MCP Registry        | Protocol-level discovery of the versioned IntegrateWise MCP server       | Publish after runtime metadata and publisher authentication are verified |
 
 ## Owned marketplace
 

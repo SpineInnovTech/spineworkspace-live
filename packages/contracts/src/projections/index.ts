@@ -1,6 +1,6 @@
 /**
  * Projection Contract — Shared Workbench Projection
- * 
+ *
  * The canonical projection shape returned by the Projection Engine.
  * Version: 1.0.0
  */
@@ -8,52 +8,52 @@
 export interface SharedWorkbenchProjection {
   /** Projection identifier */
   projectionId: string;
-  
+
   /** Projection version */
   projectionVersion: string;
-  
+
   /** Contract version for compatibility */
   contractVersion: string;
-  
+
   /** Tenant isolation */
   tenantId: string;
-  
+
   /** Workspace isolation */
   workspaceId: string;
-  
+
   /** User context */
   userId: string;
-  
+
   /** Projected entities */
   entities: ProjectedEntity[];
-  
+
   /** Relationships between entities */
   relationships: ProjectedRelationship[];
-  
+
   /** Timeline of events */
   timeline: ProjectedEvent[];
-  
+
   /** Knowledge references */
   knowledge: KnowledgeReference[];
-  
+
   /** Memory references */
   memory: MemoryReference[];
-  
+
   /** Resolved capabilities available to this user */
   capabilities: ResolvedCapability[];
-  
+
   /** Pending approvals */
   approvals: ApprovalReference[];
-  
+
   /** Active context bundle for Twin/L2 */
   activeContext: ActiveContextBundle;
-  
+
   /** Capability availability graph */
   availability: AvailabilityGraph;
-  
+
   /** Projection provenance */
   provenance: ProjectionProvenance;
-  
+
   /** Projection metadata */
   metadata: ProjectionMetadata;
 }

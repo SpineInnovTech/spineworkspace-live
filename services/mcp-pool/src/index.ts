@@ -188,10 +188,7 @@ app.post("/tools/local_llm_chat", async (c) => {
   }>();
 
   if (!body.prompt) {
-    return c.json<PoolApiResponse>(
-      { success: false, error: "Missing 'prompt'" },
-      400
-    );
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'prompt'" }, 400);
   }
 
   try {
