@@ -120,3 +120,8 @@ export type {
   RuntimeMetrics,
   IncidentSummary,
 } from "./runtime-status";
+// Workspace discovery contracts
+export * from "./workspace-discovery";
+
+// Marketplace installation contracts
+export * from "./marketplace/installation";
