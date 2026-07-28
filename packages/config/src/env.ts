@@ -7,6 +7,7 @@ import { z } from "zod";
 export const serverEnvSchema = z.object({
   // Fortress database — provider-agnostic binding name
   FORTRESS_DATABASE_URL: z.string().url(),
+  FORTRESS_DATABASE_AUTH_TOKEN: z.string().min(1),
 
   // Cloudflare D1 — operational cache
   SPINE_CACHE_DB: z.string().min(1),
@@ -89,6 +90,8 @@ export const REQUIRED_SECRETS: SecretRef[] = [
   { bindingName: "STRIPE_WEBHOOK_SECRET" },
   { bindingName: "RAZORPAY_WEBHOOK_SECRET" },
   { bindingName: "SLACK_SIGNING_SECRET" },
+  // Deployment / Hosting webhooks
+  { bindingName: "VERCEL_WEBHOOK_SECRET" },
   // Integration management
   { bindingName: "NANGO_SECRET_KEY" },
   { bindingName: "DESCOPE_MANAGEMENT_KEY" },
