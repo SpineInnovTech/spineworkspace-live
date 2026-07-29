@@ -8,5 +8,12 @@ compatibility_date = "2026-04-01"
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
+# Test surface. Named explicitly so the release validator can resolve it and so
+# the MCP Pool binds the test Worker instead of the production one.
+[env.test]
+name = "integratewise-integration-management-mcp-test"
+vars = { ENVIRONMENT = "test" }
+
 [env.prod]
+name = "integratewise-integration-management-mcp-prod"
 vars = { ENVIRONMENT = "production" }

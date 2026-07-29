@@ -97,10 +97,21 @@ fi
   --service "$SERVICE"
 
 # Canonical core release order. Gateway is ALWAYS last.
+#
 # Only services with both [env.test] and [env.prod] belong here: the lane runs
 # test-first, so a service without env.test would break the test release.
-# Pending (need [env.test] added before they can join): mcp-pool,
-# task-management, tenants, admin, billing, store, loader.
+#
+# Order encodes binding dependencies — a service must be deployed BEFORE any
+# service that binds it, or the dependent deploy fails on a dangling reference:
+#   provider-management-mcp, integration-management-mcp -> bound by mcp-pool
+#   spine                                              -> bound by mcp-pool, gateway
+#   mcp-pool                                           -> bound by gateway
+#   gateway (last)                                     -> binds everything
+#
+# Pending (need [env.test] + isolated resources before they can join):
+# task-management (empty D1 database_id, shared ops-dlq), tenants, admin,
+# billing, store, loader, and the still-undeployed twin-orchestrator, hermes,
+# agent-registry, signals, marketplace-installation, telemetry, schema-ai.
 CORE_SERVICES=(
   pipeline
   connector
@@ -110,7 +121,10 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
+  provider-management-mcp
+  integration-management-mcp
   spine
+  mcp-pool
   iw-agent-runtime
   webhook-ingress
   gateway

@@ -600,7 +600,7 @@ service = "integratewise-tenants-staging"
 
 [[env.test.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "integratewise-mcp-pool-test"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
@@ -915,7 +915,7 @@ service = "folder-watcher-prod"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "integratewise-mcp-pool-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"

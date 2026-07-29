@@ -16,9 +16,23 @@ secret_name = "DescopeprojectId"
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
+# Test surface. Named explicitly so the release validator can resolve it and so
+# the MCP Pool can bind the test Worker instead of a production one.
 [env.test]
+name = "integratewise-provider-management-mcp-test"
 vars = { ENVIRONMENT = "test" }
+
+[[env.test.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # Prod environment
 [env.prod]
+name = "integratewise-provider-management-mcp-prod"
 vars = { ENVIRONMENT = "production" }
+
+[[env.prod.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"

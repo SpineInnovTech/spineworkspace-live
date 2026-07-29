@@ -19,9 +19,11 @@ Options:
   --service <core|name>          Core release profile or one core service (default: core)
   --help                         Show this help
 
-The core profile is ordered so that the Gateway is deployed last:
-pipeline, connector, mcp-connector, connector-sync, knowledge, continuity,
-intelligence, workflow, gateway.
+The core profile is ordered by binding dependency so that the Gateway is
+deployed last: pipeline, connector, mcp-connector, connector-sync, knowledge,
+continuity, intelligence, workflow, provider-management-mcp,
+integration-management-mcp, spine, mcp-pool, iw-agent-runtime,
+webhook-ingress, gateway.
 EOF
 }
 
@@ -71,7 +73,10 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
+  provider-management-mcp
+  integration-management-mcp
   spine
+  mcp-pool
   iw-agent-runtime
   webhook-ingress
   gateway
