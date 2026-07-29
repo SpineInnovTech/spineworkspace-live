@@ -3,7 +3,14 @@
 Status: CANONICAL · Single source of commercial truth
 Owner: Founder
 Created: 2026-07-21
-Last aligned: 2026-07-22
+Last aligned: 2026-07-29
+
+> **Architecture guardrail:** “Commercial truth” governs approved messaging,
+> pricing and GTM decisions only. It cannot redefine Product or Platform
+> architecture. Product naming, Workbench/Twin behavior, tenant entity schemas,
+> storage, Flow A/B/C/D, identity and execution authority always follow
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md)
+> and its implementation contracts.
 
 This is the commercial operating system for IntegrateWise: 79 interconnected documents covering strategy, positioning, product marketing, sales, customer success, GTM, corporate narrative, and revenue operations. It sits beside — and never contradicts — the product doctrine (`../doctrine/`) and canonical spec (`../spec/`).
 
@@ -17,18 +24,18 @@ evolutions, don't mix eras.
 
 ## Canon at a Glance
 
-| Element            | Canonical value                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Category           | **The Operational Capability Platform for the AI Era**                                                                                           |
-| One-liner          | A governed capability fabric connecting people, AI surfaces, and operational systems so work continues with context, control, and accountability |
-| Brand doctrine     | "Operational Continuity. Governed Intelligence."                                                                                                 |
-| Experience promise | "Your AI already knows language. Now let it know your business."                                                                                 |
-| Product map        | AI surfaces + people + applications/data → Capability Fabric → Adaptive Spine + governance → twelve operational Workbenches → approved outcomes  |
-| Pricing            | Per-seat: Starter $19 · Growth $59 · Command $119 /seat/mo (annual) · Enterprise custom                                                          |
-| Lead motion        | Category-led, activation-assisted, proof-gated; specific operational paths prove the platform rather than define it                              |
-| Activation path    | Select supported connected systems and Workbenches by buyer problem and readiness; no single connector is canonical                              |
-| North-star metric  | Time to first approved governed outcome for an activated organization                                                                            |
-| Stage (Jul 2026)   | Pre-launch → design partner program (see [77 Annual GTM Plan](13-operations/77-annual-gtm-plan.md))                                              |
+| Element            | Canonical value                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Category           | **The Operational Capability Platform for the AI Era**                                                                                                   |
+| One-liner          | A governed capability fabric connecting people, AI surfaces, and operational systems so work continues with context, control, and accountability         |
+| Brand doctrine     | "Operational Continuity. Governed Intelligence."                                                                                                         |
+| Experience promise | "Your AI already knows language. Now let it know your business."                                                                                         |
+| Product map        | AI surfaces + people + applications/data → Operational Spine → governed Canonical Spine → one RBAC-projected Workbench → Silent Twin → approved outcomes |
+| Pricing            | Per-seat: Starter $19 · Growth $59 · Command $119 /seat/mo (annual) · Enterprise custom                                                                  |
+| Lead motion        | Category-led, activation-assisted, proof-gated; specific operational paths prove the platform rather than define it                                      |
+| Activation path    | Select supported connected systems and Workbenches by buyer problem and readiness; no single connector is canonical                                      |
+| North-star metric  | Time to first approved governed outcome for an activated organization                                                                                    |
+| Stage (Jul 2026)   | Pre-launch → design partner program (see [77 Annual GTM Plan](13-operations/77-annual-gtm-plan.md))                                                      |
 
 ---
 

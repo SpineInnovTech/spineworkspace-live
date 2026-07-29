@@ -1,5 +1,10 @@
 # IntegrateWise Infrastructure Registry — COMPLETE
 
+> **Status: HISTORICAL REGISTRY SNAPSHOT.** “Ready,” ChatGPT Plugin Store,
+> 19-plus-tool and old package-name claims below are superseded. Current
+> publication authority is
+> `docs/architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`.
+
 **Date:** July 25, 2026  
 **Status:** ✓ Ready for immediate use  
 **Components:** 5 registries + CLI + APIs  

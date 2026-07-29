@@ -1,4 +1,20 @@
-# IntegrateWise — Canonical Architecture Index
+# Historical IP Architecture Index — Superseded
+
+> **Status:** HISTORICAL — the complete `docs/ip/**` tree is preserved for
+> product and technical lineage, not current implementation authority.
+>
+> Current authority is
+> [`docs/CANON.md`](../CANON.md),
+> [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md),
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](../architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+>
+> Do not implement this tree's Continuity Bridge naming, Cloudflare Access
+> browser identity, D1 truth, Supabase allocation, 20-tool MCP, Triage-writer,
+> layered surface or Twin-sidebar claims.
+
+# Original Snapshot: IntegrateWise — Canonical Architecture Index
 
 > **Version:** 1.1 | **Date:** 2026-06-09 | **Status:** CURRENT SOURCE OF TRUTH
 > **Authority:** Nirmal (Founder)

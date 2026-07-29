@@ -1,6 +1,11 @@
 # Unified Registry Schema
 
-Status: CANONICAL
+> **Status: SUPERSEDED REGISTRY SNAPSHOT.** This file is a source for registry
+> concepts but is not the canonical schema or credential/auth contract. Use
+> [`../architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> and the typed registry packages/code.
+
+Original status: CANONICAL
 Scope: Single source of truth for all platform registries — credentials, connectors, MCP, ADK, capabilities.
 Last Updated: 2026-07-25
 
@@ -26,6 +31,7 @@ registry:
 ## 1. Credential Registry
 
 ### Purpose
+
 Track every secret, key, and credential across the platform. Answers: what exists, where it lives, who uses it, when it rotates.
 
 ### Schema
@@ -36,23 +42,23 @@ credentials:
     # Identity
     name: string                    # human-readable name
     type: "api_key" | "secret" | "token" | "connection_string" | "certificate" | "webhook_secret"
-    
+
     # Classification
     category: "platform" | "tenant" | "connector" | "service" | "webhook" | "infrastructure"
     sensitivity: "public" | "internal" | "confidential" | "secret"
-    
+
     # Storage
     storage:
       provider: "doppler" | "cloudflare_secrets" | "vercel_env" | "d1" | "encrypted_kv"
       path: string                  # location within provider
       encrypted: boolean
-    
+
     # Distribution
     consumers:                      # which services receive this
       - service: string             # e.g., "gateway", "loader", "knowledge"
         environment: string
         required: boolean
-    
+
     # Lifecycle
     created_at: string
     expires_at: string | null
@@ -60,7 +66,7 @@ credentials:
       policy: "manual" | "90d" | "30d" | "on_demand"
       last_rotated: string | null
       next_rotation: string | null
-    
+
     # Audit
     last_used_at: string | null
     usage_count: number
@@ -100,6 +106,7 @@ credentials:
 ## 2. Connector Registry
 
 ### Purpose
+
 Catalog all integrations available to tenants. Answers: what connectors exist, what they do, how they authenticate, what data they sync.
 
 ### Schema
@@ -112,13 +119,13 @@ connectors:
     slug: string                    # URL-safe identifier
     description: string
     category: "crm" | "project_management" | "communication" | "finance" | "analytics" | "storage" | "custom"
-    
+
     # Provider
     provider:
       name: string                  # e.g., "salesforce", "jira", "slack"
       website: string
       logo_url: string
-    
+
     # Authentication
     auth:
       type: "oauth2" | "api_key" | "basic" | "bearer" | "webhook"
@@ -128,7 +135,7 @@ connectors:
         scopes: string[]
         redirect_uri_template: string
       credential_ref: string       # points to credential registry
-    
+
     # Data Model
     sync:
       direction: "inbound" | "outbound" | "bidirectional"
@@ -141,12 +148,12 @@ connectors:
         - event: string
           endpoint: string
           secret_ref: string        # points to credential registry
-    
+
     # Status
     status: "available" | "beta" | "deprecated" | "disabled"
     installed_by_count: number
     last_sync_at: string | null
-    
+
     # Publishing
     published:
       marketplace: boolean
@@ -203,6 +210,7 @@ connectors:
 ## 3. MCP Registry
 
 ### Purpose
+
 Catalog all MCP tools and resources available to agents. Answers: what tools exist, what they do, what they require, how they're invoked.
 
 ### Schema
@@ -215,35 +223,35 @@ mcp_registry:
       name: string
       description: string
       category: "spine" | "connector" | "memory" | "governance" | "analytics" | "custom"
-      
+
       # Interface
       input_schema: object          # JSON Schema for inputs
       output_schema: object         # JSON Schema for outputs
-      
+
       # Requirements
       requires:
         auth: boolean
         tenant_scoped: boolean
         permissions: string[]       # required roles
         capabilities: string[]      # required capability registry entries
-      
+
       # Runtime
       implementation:
         worker: string              # which CF worker serves this
         timeout_ms: number
         retry_policy: "none" | "exponential" | "fixed"
-      
+
       # Health
       status: "available" | "degraded" | "unavailable"
       last_health_check: string | null
       avg_latency_ms: number
       error_rate: number
-      
+
       # Versioning
       version: string
       deprecated: boolean
       replaced_by: string | null
-      
+
   resources:
     <resource_id>:
       name: string
@@ -292,6 +300,7 @@ mcp_registry:
 ## 4. ADK Registry
 
 ### Purpose
+
 Catalog agent definitions and their capabilities. Answers: what agents exist, what they can do, how they're triggered, what resources they use.
 
 ### Schema
@@ -304,33 +313,33 @@ adk_registry:
       name: string
       description: string
       type: "twin" | "specialist" | "orchestrator" | "swarm"
-      
+
       # Capabilities
       capabilities: string[]        # references to capability registry
       mcp_tools: string[]           # references to MCP registry
-      
+
       # Triggers
       triggers:
         - type: "event" | "schedule" | "manual" | "handoff"
           config: object
-      
+
       # Resources
       memory:
         scope: "tenant" | "session" | "ephemeral"
         max_tokens: number
       knowledge:
         sources: string[]           # knowledge base references
-      
+
       # Governance
       requires_approval: boolean
       approval_role: string | null
       max_actions_per_hour: number
-      
+
       # Runtime
       model: string                 # AI model used
       temperature: number
       max_tokens: number
-      
+
       # Status
       status: "active" | "disabled" | "testing"
       version: string
@@ -361,7 +370,7 @@ adk_registry:
             threshold: 0.3
         - type: "schedule"
           config:
-            cron: "0 9 * * 1"  # Every Monday at 9am
+            cron: "0 9 * * 1" # Every Monday at 9am
       memory:
         scope: "tenant"
         max_tokens: 8192
@@ -380,6 +389,7 @@ adk_registry:
 ## 5. Capability Registry
 
 ### Purpose
+
 Define executable capability contracts. Answers: what a capability does, what it needs, what it produces, who can invoke it.
 
 ### Schema
@@ -392,7 +402,7 @@ capability_registry:
       name: string
       description: string
       domain: "revenue" | "csm" | "finance" | "people" | "operations" | "marketing"
-      
+
       # Workflow
       steps:
         - id: string
@@ -400,7 +410,7 @@ capability_registry:
           handler: "ai" | "human" | "system" | "hybrid"
           requires_approval: boolean
           timeout_ms: number
-      
+
       # Data Requirements
       requires_data:
         - entity_type: string
@@ -410,30 +420,30 @@ capability_registry:
         - signal_type: string
           threshold: number
           time_window_days: number
-      
+
       # Permissions
       permissions:
         - role: string
           can_invoke: boolean
           can_approve: boolean
           data_access: "own" | "team" | "org"
-      
+
       # Output
       produces:
         type: string
         fields: Record<string, string>
         destinations: string[]
-      
+
       # Governance
       requires_audit: boolean
       requires_approval: boolean
       approval_role: string | null
-      
+
       # Metrics
       success_rate_target: number
       human_approval_rate_target: number
       typical_duration_ms: number
-      
+
       # Versioning
       version: string
       status: "active" | "deprecated" | "testing"

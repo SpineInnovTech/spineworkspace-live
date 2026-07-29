@@ -87,7 +87,8 @@ IntegrateWise connects every tool a business uses into one intelligent system. I
 - **70+ connectors** across CRM, billing, support, analytics, marketing, communication, productivity, project management, engineering, commerce, AI
 - **8-stage normalization pipeline** — Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize
 - **Entity resolution** — deterministic matching (email, domain, external ID) + probabilistic (name similarity, firmographic) with HITL merge workflow
-- **150+ entity types** across 12 department schemas
+- **150+ entity types** in one tenant-level entity model, shaped into
+  role/department/industry projections
 - **Source attribution** — every data point traces back to its origin tool, timestamp, and confidence score
 
 ### Layer 2: Understand + Remember (The Twin + TruthLayer)
@@ -104,7 +105,8 @@ IntegrateWise connects every tool a business uses into one intelligent system. I
 ### Layer 3: Reason + Hand Off (Governance + Execution)
 
 - **Governed Proposal lifecycle** — draft → pending_review → approved → executing → completed
-- **HITL approval gates** — confidence-based routing (auto-approve ≥ 0.85, manual 0.60-0.84, restricted < 0.60)
+- **HITL approval gates** — confidence prioritizes review, but every action and
+  canonical promotion requires applicable human approval
 - **Canonical Handoff Contract** — vendor-neutral JSON package with actions, mutations, context, governance stamp, success criteria
 - **Adapter Layer** — translates to Hermes, OpenClaw, MCP, LangGraph, n8n, Zapier, raw JSON
 - **Async State Machine** — tracks execution states with signal-based feedback
@@ -198,7 +200,8 @@ This is the architectural moat. Once an organization accumulates verified knowle
 
 ### Moat 2: The Spine (Single Source of Truth)
 
-**150+ entity types. 12 department schemas. 11 industry overlays. Adaptive schema.**
+**150+ entity types. One tenant-level Spine. 12 role/department projection
+configurations. 11 industry overlays. Adaptive projections.**
 
 The Spine is not a database — it is a living, permanent record that:
 

@@ -1,5 +1,9 @@
 # IntegrateWise — 4-Day Consolidation Report
 
+> **Status: HISTORICAL MAY 2026 SNAPSHOT.** MCP counts, D1 paths,
+> auto-approval and live-environment claims below require current evidence and
+> cannot override the frozen architecture.
+
 > Period: May 8–12, 2026  
 > Author: Hermes Agent (Operator)  
 > Status: LIVE ENVIRONMENT — all changes require PR + approval

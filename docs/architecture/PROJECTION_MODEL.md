@@ -86,8 +86,8 @@ Surfaces never hold their own store. They fetch typed projections from the gatew
 D1-direct from the Spine partitions (DECISION 21 — no Supabase-backed BFF hop):
 
 ```text
-Spine (D1 domain partitions: decide/build/grow/run/cross)
-        │  gateway (auth · tenant · D1-direct)
+Spine (Neon tenant-level entity model)
+        │  Gateway (Clerk identity · tenant/RBAC · typed contracts)
         ├── GET /api/v1/projections/morning-context     → returning-user hydration (signals/entities/connectors)
         ├── GET /api/v1/workspace/*                      → workspace + page projections (SuccessPageProjection, …)
         ├── GET /api/v1/pipeline/entities[/batch|/counts] → entity grids / counts

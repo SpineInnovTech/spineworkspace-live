@@ -1,5 +1,10 @@
 # IntegrateWise Continuity Bridge v2.0 — Security Model & Zero-Trust
 
+> **Status: SUPERSEDED SECURITY DEEP-DIVE.** Retained as source material only.
+> Validate identity, credential, storage and approval controls against
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](./IMPLEMENTATION_CONTRACT_v1.1.md) and the
+> current security code/evidence.
+
 # Domain Specification — Stage 1/2 Deep-Dive
 
 **Status:** DRAFT-for-Review | **Version:** 2.0.0-SECURITY | **Date:** 2026-07-02

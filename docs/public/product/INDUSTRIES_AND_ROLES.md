@@ -5,9 +5,11 @@
 
 ---
 
-## 12 Departments (Schema-Driven)
+## 12 Role/Department Projection Configurations
 
-Each department has its own schema — entity types, priority fields, views. Selected at onboarding.
+Department is projection context, not a database boundary. Role, department and
+industry select visible entities, priority fields, KPIs, connectors,
+capabilities and views from one tenant-level entity model.
 
 | Department            | Who Works Here                                | What They Manage                                                                  |
 | --------------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -28,7 +30,9 @@ Each department has its own schema — entity types, priority fields, views. Sel
 
 ## 11 Industry Overlays
 
-Each overlay adds industry-specific entity types on top of the department schema. A CS manager in Healthcare gets the `cs` schema PLUS healthcare entities.
+Each overlay changes vocabulary, fields, KPIs, recommended connectors and
+projection composition without creating another physical schema. A CS manager
+in Healthcare sees the healthcare-relevant projection of the same tenant Spine.
 
 | Industry              | What It Adds                                                     | Example Roles                                                |
 | --------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |

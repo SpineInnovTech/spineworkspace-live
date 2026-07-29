@@ -147,6 +147,7 @@ Promotion (Spine Update)
 ```
 
 **Pipeline Participation:**
+
 ```
 LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
                          ↑                 ↑
@@ -160,12 +161,12 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 ### Four Input Flows
 
-| Flow | Purpose | Canonical Write Boundary |
-|------|---------|--------------------------|
-| **Flow A** | Structured operational entities, relationships, metrics, events | Deterministic normalization → governed writers |
-| **Flow B** | Documents, communications, attachments, transcripts | Raw artifacts preserved → extracted meaning with lineage |
-| **Flow C** | AI sessions, model output, proposals, tool calls | Triage proposes promotion → never writes directly |
-| **Flow D** | Identity, tenant, configuration, policies, bindings | Governed Platform configuration writers only |
+| Flow       | Purpose                                                         | Canonical Write Boundary                                 |
+| ---------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| **Flow A** | Structured operational entities, relationships, metrics, events | Deterministic normalization → governed writers           |
+| **Flow B** | Documents, communications, attachments, transcripts             | Raw artifacts preserved → extracted meaning with lineage |
+| **Flow C** | AI sessions, model output, proposals, tool calls                | Triage proposes promotion → never writes directly        |
+| **Flow D** | Identity, tenant, configuration, policies, bindings             | Governed Platform configuration writers only             |
 
 ### Normalization Pipeline (8 Stages)
 
@@ -185,6 +186,7 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 ## Service Architecture
 
 ### Gateway Service (`services/gateway/`)
+
 **Entry Point:** `gateway.dev.integratewise.ai`
 
 **Route Table:**
@@ -202,15 +204,18 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 | `/webhooks/*` | WEBHOOK_INGRESS | Webhook handling |
 
 **Key Bindings:**
+
 - D1: `DB` (spine cache)
 - KV: `RATE_LIMITS`, `SESSIONS`, `CONNECTOR_STATUS`, `SIGNAL_CACHE`, `METRICS`, `OAUTH_STATE_KV`
 - R2: `FILES`
 - Services: 15+ downstream worker bindings
 
 ### Pipeline Service (`services/pipeline/`)
+
 **Role:** Consolidated normalizer + Spine v2 writer (sole write authority)
 
 **8-Stage Normalization:**
+
 1. ANALYZE
 2. CLASSIFY
 3. FILTER
@@ -223,19 +228,23 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 **Queue Consumers:** `pipeline-process`, `accelerator-trigger`, `memory-promote`
 
 ### MCP Pool (`services/mcp-pool/`)
+
 **Capabilities:** 55 registered tools
 
 **Pattern:** Registry → Resolver → Health → Routing → Versioning
 
 **Registered MCPs:**
+
 - Provider Management (15 tools)
 - Integration Management (28 tools)
 - Task Management (12 tools)
 
 ### Intelligence Service (`services/intelligence/`)
+
 **Components:** think + act + govern + agents + cognitive-brain
 
 **Key Flows:**
+
 - Governed Action Loop
 - Morning Brief Trigger
 - RAG Test Route
@@ -247,35 +256,35 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 ### Core Foundation Packages
 
-| Package | Purpose | Key Exports |
-|---------|---------|-------------|
-| `@integratewise/core` | Capability Fabric | Registry, ContextBuilder, Engine, Orchestrator |
-| `@integratewise/types` | Canonical Schemas | SpineEvent, ActionRequest, pipeline contracts |
-| `@integratewise/lib` | Shared Utilities | Crypto, logging, correlation, AI providers |
-| `@integratewise/config` | Runtime Validation | Env schemas, feature flags |
-| `@integratewise/rbac` | Access Control | Role, Permission, hasPermission |
-| `@integratewise/ui` | React Primitives | Buttons, cards, dialogs, forms |
-| `@integratewise/sdk` | TypeScript SDK | IntegrateWise client, sub-clients |
-| `@integratewise/tenancy` | Tenant Resolution | resolveTenant, middleware |
+| Package                  | Purpose            | Key Exports                                    |
+| ------------------------ | ------------------ | ---------------------------------------------- |
+| `@integratewise/core`    | Capability Fabric  | Registry, ContextBuilder, Engine, Orchestrator |
+| `@integratewise/types`   | Canonical Schemas  | SpineEvent, ActionRequest, pipeline contracts  |
+| `@integratewise/lib`     | Shared Utilities   | Crypto, logging, correlation, AI providers     |
+| `@integratewise/config`  | Runtime Validation | Env schemas, feature flags                     |
+| `@integratewise/rbac`    | Access Control     | Role, Permission, hasPermission                |
+| `@integratewise/ui`      | React Primitives   | Buttons, cards, dialogs, forms                 |
+| `@integratewise/sdk`     | TypeScript SDK     | IntegrateWise client, sub-clients              |
+| `@integratewise/tenancy` | Tenant Resolution  | resolveTenant, middleware                      |
 
 ### Spine & Workbench Packages
 
-| Package | Purpose | Key Exports |
-|---------|---------|-------------|
-| `@integratewise/spine-entities` | Canonical Entity Types | Connection, Connector, SyncJob, Webhook, Schema, Capability, TimelineEvent |
-| `@integratewise/workbench-config` | Role Configurations | 12 roles × department modules, RoleConfig |
-| `@integratewise/domain-shells` | Workbench Shells | AccountSuccessShell, useSpineData, useGovernanceIntegration |
-| `@integratewise/hermes-spine-memory` | Memory Layer | CouchDbClient, ContinuityObjectStore |
-| `@integratewise/adk` | Capability Routing | CapabilityRegistry, AgentRegistry, SpineCache |
+| Package                              | Purpose                | Key Exports                                                                |
+| ------------------------------------ | ---------------------- | -------------------------------------------------------------------------- |
+| `@integratewise/spine-entities`      | Canonical Entity Types | Connection, Connector, SyncJob, Webhook, Schema, Capability, TimelineEvent |
+| `@integratewise/workbench-config`    | Role Configurations    | 12 roles × department modules, RoleConfig                                  |
+| `@integratewise/domain-shells`       | Workbench Shells       | AccountSuccessShell, useSpineData, useGovernanceIntegration                |
+| `@integratewise/hermes-spine-memory` | Memory Layer           | CouchDbClient, ContinuityObjectStore                                       |
+| `@integratewise/adk`                 | Capability Routing     | CapabilityRegistry, AgentRegistry, SpineCache                              |
 
 ### Connector Packages
 
-| Package | Purpose | Key Concepts |
-|---------|---------|--------------|
-| `@integratewise/connectors` | 50+ Connector Catalog | CONNECTOR_CATALOG, sync adapters, domain masters |
-| `@integratewise/provider-base` | Provider Contracts | Provider, DataProvider, ProviderRegistration |
-| `@integratewise/connector-contracts` | Base Contracts | BaseConnector, BaseAccelerator, schemas |
-| `@integratewise/webhooks` | Webhook Receiver | Signature verification, event persistence |
+| Package                              | Purpose               | Key Concepts                                     |
+| ------------------------------------ | --------------------- | ------------------------------------------------ |
+| `@integratewise/connectors`          | 50+ Connector Catalog | CONNECTOR_CATALOG, sync adapters, domain masters |
+| `@integratewise/provider-base`       | Provider Contracts    | Provider, DataProvider, ProviderRegistration     |
+| `@integratewise/connector-contracts` | Base Contracts        | BaseConnector, BaseAccelerator, schemas          |
+| `@integratewise/webhooks`            | Webhook Receiver      | Signature verification, event persistence        |
 
 ---
 
@@ -293,6 +302,7 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 **Entity Contract:**
 Every entity owns:
+
 - **identity** - Canonical reference (id, provider, tenant)
 - **fields** - Structured attributes
 - **relationships** - Connected entities
@@ -356,6 +366,7 @@ Every entity owns:
 - Personal
 
 **Each role defines:**
+
 - Modules (operational + platform)
 - Connected systems
 - AI capabilities
@@ -368,6 +379,7 @@ Every entity owns:
 ## Storage Architecture
 
 ### Canonical Storage (Neon Postgres)
+
 - Operational entities
 - Relationships
 - Lineage
@@ -375,12 +387,14 @@ Every entity owns:
 - Promoted outcomes
 
 ### Bounded Operational State (Cloudflare D1)
+
 - Active context
 - Idempotency keys
 - Projection snapshots
 - Runtime indexes
 
 ### Hot Cache (Cloudflare KV)
+
 - Rate limits
 - Sessions
 - Connector status
@@ -389,12 +403,14 @@ Every entity owns:
 - OAuth state
 
 ### Blob Storage (Cloudflare R2)
+
 - Files
 - Attachments
 - Evidence
 - Raw payloads
 
 ### Semantic Index (Cloudflare Vectorize/AI Search)
+
 - Embeddings
 - Retrieval indexes
 - Never canonical truth
@@ -404,15 +420,17 @@ Every entity owns:
 ## Identity & Security
 
 ### Authentication Stack
-| Layer | Provider | Status |
-|-------|----------|--------|
-| Primary | Clerk | ✅ Canonical |
-| JWT | Clerk session + tenant membership | ✅ Canonical |
-| OAuth | Google, GitHub, Slack, Salesforce, HubSpot | ✅ Active |
-| MCP Auth | Cloudflare Access | ✅ Active |
-| Webhook Auth | HMAC signature verification | ✅ Active |
+
+| Layer        | Provider                                   | Status       |
+| ------------ | ------------------------------------------ | ------------ |
+| Primary      | Clerk                                      | ✅ Canonical |
+| JWT          | Clerk session + tenant membership          | ✅ Canonical |
+| OAuth        | Google, GitHub, Slack, Salesforce, HubSpot | ✅ Active    |
+| MCP Auth     | Cloudflare Access                          | ✅ Active    |
+| Webhook Auth | HMAC signature verification                | ✅ Active    |
 
 ### Governance
+
 - **Hard Gate:** No approval token = no execution
 - **Authority:** Confidence never grants authority
 - **Twin Law:** Twin never acts without approval
@@ -425,18 +443,22 @@ Every entity owns:
 ### Two Modes
 
 **1. Passive Mode (Default)**
+
 - Continuous lightweight observation
 - Material signals only (e.g., "Renewal risk detected")
 - No permanent panel or expensive reasoning
 
 **2. Active Mode (On Demand)**
+
 - Triggered by "Ask your Twin" button
 - Orient → Think → Recommend
 - Evidence-backed analysis
 - Never decides for user
 
 ### Silence Law
+
 Twin prefers silence over low-value commentary. Only surfaces when:
+
 1. User explicitly engages via Four Buttons
 2. Material proactive signal detected
 3. Existing approved assignment requires monitoring
@@ -445,7 +467,7 @@ Twin prefers silence over low-value commentary. Only surfaces when:
 
 ## Public MCP Contract
 
-**IW Spine Tools MCP** (19 semantic tools):
+**IW-Spine-Network MCP / IW Spine Tools** (exactly 19 semantic tools):
 
 1. get_my_continuity
 2. get_active_context
@@ -475,26 +497,27 @@ Twin prefers silence over low-value commentary. Only surfaces when:
 
 ### Three Environments
 
-| Environment | Purpose | Isolation |
-|------------|---------|-----------|
-| **Development** | Engineering, CI, disposable tests | Synthetic data, dev resources |
-| **Customer Zero** | IntegrateWise operating IntegrateWise | Production-grade, isolated tenant |
-| **Customer Production** | External customers | Tenant-scoped, no cross-access |
+| Environment             | Purpose                               | Isolation                         |
+| ----------------------- | ------------------------------------- | --------------------------------- |
+| **Development**         | Engineering, CI, disposable tests     | Synthetic data, dev resources     |
+| **Customer Zero**       | IntegrateWise operating IntegrateWise | Production-grade, isolated tenant |
+| **Customer Production** | External customers                    | Tenant-scoped, no cross-access    |
 
 ### Deployment Targets
 
-| Component | Platform | Domain |
-|-----------|----------|--------|
-| Marketing Site | Cloudflare Pages | integratewise.ai |
-| Web App | Vercel | app.integratewise.ai |
-| Gateway | Cloudflare Workers | gateway.dev.integratewise.ai |
-| All Services | Cloudflare Workers | *.workers.dev |
+| Component      | Platform           | Domain                       |
+| -------------- | ------------------ | ---------------------------- |
+| Marketing Site | Cloudflare Pages   | integratewise.ai             |
+| Web App        | Vercel             | app.integratewise.ai         |
+| Gateway        | Cloudflare Workers | gateway.dev.integratewise.ai |
+| All Services   | Cloudflare Workers | \*.workers.dev               |
 
 ---
 
 ## Technology Stack
 
 ### Frontend
+
 - **Framework:** Vite 6 + React 18 + React Router 7
 - **Styling:** Tailwind CSS 4
 - **State:** TanStack Query
@@ -502,6 +525,7 @@ Twin prefers silence over low-value commentary. Only surfaces when:
 - **Mobile:** Expo 52 + React Native 0.76
 
 ### Backend
+
 - **Runtime:** Cloudflare Workers
 - **Framework:** Hono
 - **Language:** TypeScript
@@ -509,6 +533,7 @@ Twin prefers silence over low-value commentary. Only surfaces when:
 - **Package Manager:** pnpm 9.0.0
 
 ### Data
+
 - **Canonical:** Neon Postgres
 - **Edge:** Cloudflare D1
 - **Cache:** Cloudflare KV

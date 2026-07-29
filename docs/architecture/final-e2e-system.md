@@ -1,5 +1,10 @@
 # IntegrateWise Continuity Bridge — Final End-to-End System
 
+> **Status: SUPERSEDED ARCHITECTURE LINEAGE.** The old product name,
+> Descope-as-authority and conflicting storage/runtime claims are historical.
+> Current authority starts at
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md).
+
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
 > _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
 

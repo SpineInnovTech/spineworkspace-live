@@ -61,7 +61,7 @@ The Spine is composed of four planes. All four are tenant-isolated (`tenant_id` 
 
 | Plane                      | Source of truth                                                     | Code                                                         |
 | -------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Entities                   | D1 domain partitions                                                | `services/pipeline/src/spine/index.ts`                       |
+| Entities                   | Neon tenant-scoped entity tables through Governed Spine Writers     | `services/spine/`, `services/pipeline/`                      |
 | Relationships / Entity 360 | assembled on read                                                   | `services/pipeline/src/spine/entity360-assembler.ts`         |
 | Signals                    | signal cache + signal partition                                     | `packages/types/src/signal-analyzer.ts`, `services/pipeline` |
 | Memory                     | D1 / KV / AI Search (CF-native; legacy Supabase being migrated off) | `services/continuity`, `services/intelligence`               |
@@ -129,9 +129,9 @@ store — a single Cloudflare plane.
 ```text
 Connector / Webhook / MCP / API
         ↓  (S1 Connectivity → S2 Loader → S3 Normalizer → S4 Entity Resolution)
-Pipeline (Spine Writer)  ──writes──▶  D1 domain partitions (decide/build/grow/run/cross)
+Pipeline (Governed Spine Writer) ──writes──▶ Neon tenant entity tables
         ↓                                       │
-   pipeline-process queue                       └── KV hot cache (TTL 60–300s) + AI Search index
+   pipeline-process queue                       └── D1/KV bounded cache + derived search index
 ```
 
 - The pipeline is the **only** writer to canonical partitions: `services/pipeline/src/spine/index.ts`.

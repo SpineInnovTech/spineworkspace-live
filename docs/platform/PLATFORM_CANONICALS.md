@@ -1,6 +1,12 @@
 # Platform Canonicals
 
-Status: CANONICAL
+> **Status: SUPERSEDED PLATFORM SNAPSHOT.** The table counts, sidebar taxonomy
+> and storage/routing decisions below are retained for lineage only. Use
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md)
+> and
+> [`../architecture/CANONICAL_SPINE_SCHEMA_FOUNDATION.md`](../architecture/CANONICAL_SPINE_SCHEMA_FOUNDATION.md).
+
+Original status: CANONICAL
 Scope: Single source of truth for IntegrateWise platform state, data model, routing, and execution rules.
 Last Updated: 2026-07-25
 

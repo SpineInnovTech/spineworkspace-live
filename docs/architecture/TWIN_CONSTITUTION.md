@@ -43,7 +43,8 @@ Act → Proposal
 - Observe: ingest signals from connectors, Spine, and events.
 - Orient: build context from memory, playbooks, and entity relationships.
 - Decide: score confidence, risk, and evidence.
-- Act: emit proposal for human approval or auto-approve within policy.
+- Act: emit a proposal and wait for explicit human approval. Confidence and
+  policy may prioritize or deny a proposal, but never substitute for approval.
 
 ---
 
@@ -90,6 +91,7 @@ interface TwinProposal {
 ## 7. Invariants
 
 1. Twin never exposes raw provider errors as operational truth.
-2. Twin never executes without explicit human signal or auto-approve policy.
+2. Twin never executes without an explicit human approval signal bound to the
+   exact proposal version.
 3. Twin performance is measured by detection, accuracy, proposal quality, and response time.
 4. Twin behavior is deterministic per view contract.

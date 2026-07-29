@@ -1,6 +1,11 @@
 # Detailed User Flows and System Paths — IW Continuity Bridge (v3.7)
 
-**Status:** Canonical reference  
+> **Status: SUPERSEDED FLOW SNAPSHOT.** L0–L7 user layers, D1 domain
+> partitions, three-flow-only routing and Triage-as-writer claims are historical.
+> Use [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md) and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](./TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+
+**Original Status:** Canonical reference
 **Last updated:** 2026-06-19  
 **Authority:** Extracted from architecture docs, session handoffs, code, and locked decisions (DECISIONS 18–27)  
 **Companions:** [USER_SYSTEM_JOURNEY_BLUEPRINT.md](USER_SYSTEM_JOURNEY_BLUEPRINT.md) (layers + stages overview + diagram), [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md) (Workbench projection doctrine)

@@ -1,9 +1,15 @@
 ## Surface Boundary Note
 
-- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
-- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
-- Governance is embedded at every layer — not a separate workbench.
-- Flow C approvals do not terminate in a generic "Knowledge UI"; they route through governance review into approved knowledge.
+- The User Workbench is one projection-native surface.
+- Twin is silent and contextual; it is not a sidebar or separate Workbench.
+- Governance is a shared platform module and the hard gate before execution or
+  promotion.
+- Neon is the Canonical Spine/Fortress. D1/KV are bounded Operational Spine
+  state; R2 stores evidence.
+- Flow C remains cognitive staging until governance and human approval promote
+  eligible knowledge or memory candidates.
+- Department, industry and role configure projections and availability; they
+  never create tenant storage partitions.
 
 ---
 
@@ -12,13 +18,15 @@
 ## Tenant Onboarding Flow
 
 ```
-Signup → Spine DB Auth → Tenant Created → Domain Selection → Connector OAuth
+Signup → Clerk Identity → Tenant Created → Role/Industry/Department Configuration → Connector OAuth
     ↓
-Schema Resolution (department × industry) → Tenant Spine Config
+Projection/Profile Resolution → Tenant Spine Config
     ↓
-Connector Connected → Flow Classification (A/B/C) → Initial Hydration
+Connector Connected → Flow D Binding → Flow A/B/C Classification → Initial Hydration
     ↓
-Creamy Load (30 days) → Pipeline → Spine → Entity 360 → Twin Active
+Bounded Initial Load → Pipeline → Operational Spine → Promotion → Canonical Spine
+    ↓
+Projection Engine → Workbench → Silent Twin Available
 ```
 
 ## Step 1: Tenant Creation
@@ -27,12 +35,14 @@ Creamy Load (30 days) → Pipeline → Spine → Entity 360 → Twin Active
 - `provision_tenant_spine` RPC creates tenant record
 - Tenant bucket computed: B0 (no data)
 
-## Step 2: Domain Selection
+## Step 2: Projection Profile Selection
 
 - User selects department (CS, Sales, BizOps, etc.)
 - Optional: industry selection (SaaS, Healthcare, etc.)
-- Schema resolved: `getSpineConfig(industry, department)`
-- Entity types and priority fields determined
+- Role is resolved from tenant membership and RBAC.
+- `role × industry × department` selects projection definitions, connectors,
+  KPIs, fields and capabilities.
+- The tenant-level entity schema does not change or partition by department.
 
 ## Step 3: Connector OAuth
 

@@ -1,4 +1,14 @@
-# IntegrateWise v0 Definitive Specification
+# Historical v0 Definitive Specification — Superseded
+
+> **Status:** HISTORICAL IMPLEMENTATION HANDOFF
+> **Current frontend authority:** [`docs/frontend-v0/README.md`](frontend-v0/README.md)
+> plus
+> [`FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md).
+>
+> Do not implement the domain-first shell, permanent Twin sidebar, direct
+> service mapping or older environment claims below.
+
+# Original Snapshot: IntegrateWise v0 Definitive Specification
 
 **Status:** Canonical v0 implementation handoff  
 **Date:** July 24, 2026  

@@ -1,5 +1,10 @@
 # IntegrateWise Continuity Bridge v2.0
 
+> **Status: SUPERSEDED IDENTITY/INGRESS DEEP-DIVE.** The old product/layer model
+> and any conflicting identity provider rules are historical. Clerk identity,
+> Gateway tenant resolution and current ingress contracts are frozen in
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](./IMPLEMENTATION_CONTRACT_v1.1.md).
+
 # Domain Specification: Identity & Ingress Layers
 
 # Status: Stage 1/2 Deep-Dive — Production Reference

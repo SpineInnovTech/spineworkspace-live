@@ -28,7 +28,7 @@
 ## Page 6 [content]
 
 - **Title**: The 7-Layer Reference Stack
-- **Content**: From 01 Platform Architecture. Distribution surfaces (ChatGPT, Claude, Perplexity, Web, Slack) → Gateway (Cloudflare Worker, RS256 JWT) → Operational Spine (D1 + DO, canonical entities + timeline) → Projection Engine + Twin Runtime + Workflows → Capability Fabric (soft|real|propose sync) → Connectors (Nango, MCP, Native) → Systems of Record (Salesforce, HubSpot, Jira, NetSuite).
+- **Content**: Distribution surfaces (ChatGPT, Claude, Gemini, Web, IDE and tool marketplaces) → Gateway + Flow D authority binding → Flow A/B/C processing → Operational Spine (D1/KV) → governed promotion → Neon Fortress → Projection Engine + contextual Silent Twin → Capability → Governance → Hermes → connectors/providers → reconciled outcome.
 
 ## Page 7 [content]
 
@@ -43,7 +43,11 @@
 ## Page 9 [content]
 
 - **Title**: Memory Pipeline + Governance Engine
-- **Content**: From 07 Memory System + 09 Governance Engine. Memory: 8 layers from L1 Twin Memory (ephemeral) to L8 Knowledge (SOPs). L5 Promotion Queue = single most important screen. L6 Human Approval gates every memory promotion. Governance: Confidence ≥0.85 = auto-approve; 0.70–0.85 = single approver; <0.70 = multi-level chain. Judicial posture = N-of-M approvers. Emergency overrides require MFA + auto-audit.
+- **Content**: Memory candidates flow through Triage into the Promotion Queue.
+  Human approval gates every canonical memory promotion. Confidence prioritizes
+  review and exposes uncertainty; it never grants authority. Governance may
+  require one or multiple approvers based on scope/risk. Emergency overrides
+  require step-up authentication and complete audit evidence.
 
 ## Page 10 [chapter]
 

@@ -2,11 +2,15 @@
 
 **Documentation status:** Maintained source pack
 
-**Canon cut:** 2026-07-27
+**Canon cut:** 2026-07-29
 
 **Coda target:** A non-destructive copy of the existing Company Wiki template
 
-**Canonical precedence:** `docs/architecture/ARCHITECTURE_LOCK.md` as amended by `IMPLEMENTATION_CONTRACT_v1.1.md`
+**Canonical precedence:** `docs/architecture/ARCHITECTURE_LOCK.md` as amended by
+`IMPLEMENTATION_CONTRACT_v1.1.md`, with the current derived environment and
+lifecycle standards in `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` and
+`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`, and marketplace publication
+in `IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`
 
 This directory is the source-traced publishing pack for the complete IntegrateWise
 company wiki. It is designed to be migrated into Coda as one page per numbered
@@ -17,15 +21,15 @@ as the governing sources.
 
 Every claim in the wiki uses one of these states:
 
-| State | Meaning |
-| --- | --- |
-| **Canonical** | Current governing decision. |
+| State           | Meaning                                                                         |
+| --------------- | ------------------------------------------------------------------------------- |
+| **Canonical**   | Current governing decision.                                                     |
 | **Implemented** | Present in code or runtime configuration; production proof may still be absent. |
-| **Verified** | Demonstrated end to end with recorded evidence. |
-| **Draft** | Proposed and awaiting approval. |
-| **Historical** | Preserved to explain origin or evolution. |
-| **Superseded** | Retained for traceability but no longer governing. |
-| **Unverified** | A claim or runtime state that requires evidence. |
+| **Verified**    | Demonstrated end to end with recorded evidence.                                 |
+| **Draft**       | Proposed and awaiting approval.                                                 |
+| **Historical**  | Preserved to explain origin or evolution.                                       |
+| **Superseded**  | Retained for traceability but no longer governing.                              |
+| **Unverified**  | A claim or runtime state that requires evidence.                                |
 
 Code presence is not production verification. A marketplace card is not a live
 connector. A deployed service is not an accepted user journey. Conflicts resolve
@@ -65,6 +69,23 @@ user/account/tenant resolution, Nango as the provider credential wall, Vercel
 for the Next.js Workbench, Cloudflare for platform services, Neon for canonical
 truth, Pipeline as the sole Spine writer, and Governance → Hermes for approved
 execution.
+
+The four-flow data lifecycle is:
+
+```text
+Flow D authority binding
+→ Flow A / B deterministic preparation or Flow C Triage
+→ Operational Spine
+→ governed promotion
+→ Neon Fortress
+→ RBAC projection and search
+→ Workbench + Silent Twin
+→ Governance → Hermes → provider
+→ re-ingestion, verification and reconciliation
+```
+
+Operational aging never promotes truth. Customer Zero is isolated production
+proof, and no Customer Zero memory or data enters Customer Production.
 
 An installed connector is operational only when the complete server-owned tuple
 resolves:

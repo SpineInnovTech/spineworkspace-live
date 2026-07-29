@@ -57,8 +57,8 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               │   └── Duplicate detection against existing memory
               │
               ├── Routing decision:
-              │   ├── High confidence + trusted source → auto-approve (configurable)
-              │   ├── Low confidence → human review queue
+              │   ├── High confidence + trusted source → prioritized human review
+              │   ├── Low confidence → review with evidence gaps
               │   ├── New/unknown source → human review queue
               │   └── Conflicting with existing memory → human review queue
               │
@@ -150,7 +150,7 @@ Products that use SpineVault memory:
 - Auto-approve rules (configurable per tenant):
   - Trusted sources (e.g., "claude", "system")
   - Minimum confidence threshold (e.g., 0.8)
-  - Rate limit (max auto-approves per day)
+  - Rate limit (max proposals prioritized per day)
   - Entity link required (must reference a known entity)
 - Human review queue (governance layer):
   - Approve / Reject / Edit / Defer
@@ -203,7 +203,7 @@ Products that use SpineVault memory:
     entity_extraction: true,        // auto-link to entities in Spine
   },
   notifications: {
-    on_auto_approve: true,          // notify when something is auto-approved
+    on_human_approved: true,        // notify when a person approves
     on_pending_review: true,        // notify when human review needed
     on_conflict_detected: true,     // notify when memory conflict found
     channel: "in_app",              // "in_app" | "email" | "fcm" | "slack"
@@ -243,11 +243,11 @@ Products that use SpineVault memory:
 
 SpineVault is not a standalone SKU. It is the capability that justifies the Full Twin pricing tier.
 
-| Tier                        | SpineVault access    | What it means                                                                                    |
-| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| No Twin (Data + Dashboards) | Read-only            | Products see verified memory but don't generate new memory proposals                             |
-| Basic Twin                  | Read + limited write | Twin proposes memory entries, auto-approve for high-confidence, human review for rest            |
-| Full Twin                   | Full SpineVault      | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. |
+| Tier                        | SpineVault access | What it means                                                                                    |
+| --------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| No Twin (Data + Dashboards) | Read-only         | Products see verified memory but don't generate new memory proposals                             |
+| Basic Twin                  | Read + proposals  | Twin proposes memory entries; a human approves canonical promotion                               |
+| Full Twin                   | Full SpineVault   | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. |
 
 The Twin without verified memory is just another chatbot guessing.
 The Twin WITH verified memory is an advisor you can actually trust.

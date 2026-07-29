@@ -1,5 +1,12 @@
 # Recent Work Summary — Yesterday to Today (July 23-24, 2026)
 
+> **Status: HISTORICAL DELIVERY SNAPSHOT.** This file preserves what was reported
+> on July 23–24. Its Descope-as-primary conclusion is superseded: Clerk is the
+> canonical person/workspace identity boundary; provider OAuth is mediated
+> through the current connector authorization contract. Use
+> [`docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> for current implementation authority.
+
 ## Overview
 
 Two major PRs merged yesterday, building the marketplace foundation and Spine integration. Today: Infrastructure registry completed and OAuth release blocker implemented.
@@ -42,14 +49,17 @@ The marketplace needed unified auth. Chose Descope as primary (aligns with MCP c
 ### Major Changes — 2,252 Lines Added
 
 #### 1. **Cloudflare Deployment** (116 lines)
+
 ```
 CLOUDFLARE_DEPLOYMENT.md
 ```
+
 - Deployment guide for all 7 services (gateway, connector, mcp, etc.)
 - Service bindings, environment setup, release procedures
 - Wrangler configuration for Workers
 
 #### 2. **Marketplace API Endpoints** (3 files, ~65 lines)
+
 ```
 apps/web/src/app/api/marketplace/
 ├── activate/route.ts          (39 lines - connector activation)
@@ -59,6 +69,7 @@ apps/web/src/app/api/marketplace/
 ```
 
 #### 3. **Spine Store & Schema** (347+86 lines SQL + 309 lines TS)
+
 ```sql
 supabase/migrations/
 ├── 20260723000001_spine_core.sql        (347 lines - core schema)
@@ -66,6 +77,7 @@ supabase/migrations/
 ```
 
 Core Tables:
+
 - `entities` — base entity storage
 - `relationships` — entity relationships and connections
 - `memory` — organizational, agent, conversation memory
@@ -75,17 +87,19 @@ Core Tables:
 - `webhooks` — event delivery
 
 Implemented:
+
 ```typescript
 // apps/web/src/lib/spine/spine-store.server.ts (309 lines)
-- getEntity(entityId)
-- queryEntities(filters)
-- storeRelationship(source, target, type)
-- getMemory(workspaceId, type)
-- listConnections(workspaceId)
-- trackSyncJob(connectorId, status)
+-getEntity(entityId) -
+  queryEntities(filters) -
+  storeRelationship(source, target, type) -
+  getMemory(workspaceId, type) -
+  listConnections(workspaceId) -
+  trackSyncJob(connectorId, status);
 ```
 
 #### 4. **Domain Routing System** (2 new files, ~370 lines)
+
 ```typescript
 // apps/web/src/components/l1/domains/
 ├── domain-route-manifest.ts   (55 lines - domain registry)
@@ -94,17 +108,20 @@ Implemented:
 ```
 
 Maps domains to views:
+
 - `workbench.integratewise.ai` → WorkBench views
 - `marketplace.integratewise.ai` → Marketplace views
 - `spine.integratewise.ai` → Spine Network views
 - Custom domains → tenant-specific routing
 
 #### 5. **Marketplace UI** (316 lines)
+
 ```typescript
-apps/web/src/app/marketplace/spine/_components/spine-marketplace.tsx
+apps / web / src / app / marketplace / spine / _components / spine - marketplace.tsx;
 ```
 
 Features:
+
 - Connector discovery and search
 - OAuth initiation
 - Connection status display
@@ -112,6 +129,7 @@ Features:
 - Webhook management
 
 #### 6. **App Manifests** (2 files)
+
 ```json
 marketplace/apps/
 ├── iw-continuity-bridge.json   (19 lines)
@@ -119,12 +137,14 @@ marketplace/apps/
 ```
 
 Defines:
+
 - App metadata
 - Scopes and permissions
 - Callback URLs
 - Capabilities exposed
 
 #### 7. **Deployment Scripts** (85 lines)
+
 ```bash
 scripts/
 ├── apply-spine-migrations.mjs  (52 lines - migration runner)
@@ -132,6 +152,7 @@ scripts/
 ```
 
 #### 8. **Wrangler Configuration** (48 lines)
+
 ```toml
 wrangler.toml
 ```
@@ -141,6 +162,7 @@ Worker bindings and environment setup
 ### Key Insight
 
 This PR built the complete Marketplace foundation:
+
 - **Spine schema** — entity storage, memory, relationships
 - **API endpoints** — activate connectors, manage connections
 - **UI layer** — marketplace, domain routing, onboarding
@@ -167,6 +189,7 @@ INFRASTRUCTURE_REGISTRY_COMPLETE.md
 ```
 
 **What It Provides:**
+
 - **Single source of truth** for all secrets (DATABASE_URL, REDIS_URL, R2, Descope, webhooks)
 - **Centralized connector registry** — all 65+ connectors defined once
 - **MCP tools registry** — tools exposed by Spine Network
@@ -192,6 +215,7 @@ docs/internal/operations/
 ```
 
 **What It Does:**
+
 - ✓ Binds OAuth consent to Descope-authenticated user
 - ✓ Removes hard-coded Customer Zero tenant assignment
 - ✓ Validates user's workspace membership
@@ -243,13 +267,13 @@ Infrastructure
 ```
 Now     → Registry API + Secrets API (this week)
          → Test Marketplace deployment
-         
+
 Next    → Production Marketplace rollout
          → Publish Spine Network connectors
-         
+
 Then    → Enable connector activation in test
          → Validate end-to-end OAuth flow
-         
+
 Final   → Production rollout
          → Work-Bench integration
 ```
@@ -259,11 +283,13 @@ Final   → Production rollout
 ## Files Summary
 
 ### Yesterday (PR #96 & #97)
+
 - 2,252 new lines (Spine schema, Marketplace APIs, domain routing, deployment)
 - 1 merge conflict resolved (Clerk/Descope)
 - 2 complete PRs merged
 
 ### Today
+
 - 2,890 new lines (infrastructure registry, OAuth blocker docs, tests)
 - OAuth release blocker ready for test deployment
 - Connector catalog centralized
@@ -290,9 +316,10 @@ Final   → Production rollout
 ✓ OAuth release blocker (test enabled, prod gated)  
 ✓ Spine schema and core APIs  
 ✓ Marketplace domain routing  
-✓ App manifests for distribution  
+✓ App manifests for distribution
 
 **Missing (not blockers, can follow in parallel):**
+
 - Registry API service (GET endpoints for catalog)
 - Secrets API service (distribute to external tools)
 - Marketplace UI deployment

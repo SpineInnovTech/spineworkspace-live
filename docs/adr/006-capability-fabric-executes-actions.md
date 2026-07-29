@@ -24,7 +24,9 @@ Capabilities never mutate the Spine directly. They go through governed write pat
 
 - **Positive:** All actions are governance-evaluated and auditable. Single execution path.
 - **Negative:** Adds a routing layer for all actions. May introduce latency for simple operations.
-- **Mitigation:** Capability Fabric supports fast-path for low-risk actions (auto-approved).
+- **Mitigation:** Capability Fabric may prepare a low-latency execution plan for
+  low-risk actions, but execution still waits for an explicit human approval
+  token.
 
 ## Evidence
 

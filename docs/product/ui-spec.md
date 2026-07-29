@@ -1,6 +1,13 @@
 # IntegrateWise Continuity Bridge — Product UI Specification
 
-> **Version:** 1.0.0 | **Date:** 2026-07-03 | **Status:** Final Product Specification  
+> **Status: SUPERSEDED UI SNAPSHOT.** The old product name, multi-surface model,
+> OpenWebUI-like AI Home and permanent Twin destinations are historical. Current
+> UI authority is
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md),
+> [`../architecture/TWIN_BEHAVIOR.md`](../architecture/TWIN_BEHAVIOR.md) and
+> [`../architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](../architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md).
+>
+> **Version:** 1.0.0 | **Date:** 2026-07-03 | **Original Status:** Final Product Specification
 > **For:** IntegrateWise Engineering & Product Design Teams  
 > **Scope:** Concrete UI specification for the 8 user-facing product components of the Continuity Bridge.
 

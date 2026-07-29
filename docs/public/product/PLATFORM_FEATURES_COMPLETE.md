@@ -7,10 +7,12 @@
 
 ## Canonical Internal Doctrine Guardrail
 
-- User Workbench = the projection-native customer/product shell.
-- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
-- Governance is embedded at every layer — not a separate workbench.
-- The Twin is a native Cloudflare surface (iw-agent-runtime), not a separate shell.
+- User Workbench = the single projection-native customer/product surface.
+- Twin = silent contextual AI Co-worker behavior inside the Workbench, not a
+  separate Workbench, panel or shell.
+- Governance = shared platform module and hard execution/promotion gate.
+- Neon = canonical tenant truth; D1/KV = bounded operational state; R2 =
+  evidence bytes.
 - When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
 - Twin runtime surfaces use the canonical Forest + Paper system language.
 - Midnight Executive is investor-deck / fundraising language only.
@@ -19,19 +21,32 @@
 
 ## 1. THE SPINE (Single Source of Truth)
 
-The Spine is the canonical data layer. Every entity from every connected tool lands here — normalized, deduplicated, and schema-routed.
+The Spine is the canonical tenant data model. Connector data first enters the
+Operational Spine, is normalized, resolved and staged, and reaches canonical
+truth only through promotion and Governed Spine Writers.
 
 ### What it does
 
-- **Schema-routed storage**: 150+ entity types across 12 departments, each routed to the correct schema table (e.g. `cs.account_master`, `sales.deal`, `finance.invoice`)
+- **Entity-based storage**: 150+ entity types in tenant-scoped entity tables;
+  department never determines a physical table namespace.
 - **Tenant isolation**: Row-Level Security on Spine DB. Workspace A cannot see Workspace B. Ever.
-- **Entity type routing**: Spine-v2 maps every inbound entity to its canonical table. `HubSpot companies` → `spine.account`. `Zendesk tickets` → `support.ticket`. 70+ connector aliases resolved automatically.
-- **Adaptive schema**: Schema grows as new fields are observed from connected sources. No manual field mapping.
+- **Entity type routing**: Pipeline maps connector-native objects to canonical
+  entity contracts and records source bindings and lineage.
+- **Adaptive projections**: observed source fields are mapped through governed
+  field definitions; RBAC projections evolve without mutating the physical
+  schema per department.
 - **Audit trail**: Every write logged with source, timestamp, and trace ID.
-- **12 department schemas**: Customer Success, Sales, Marketing, RevOps, Product Engineering, Finance, Support, Procurement, IT Admin, BizOps, Education, Personal — each with curated entity types and priority fields.
-- **Industry overlays**: SaaS, Healthcare, Manufacturing, Automotive, Logistics, Retail, Financial Services, Media, Public Sector, Education — each adds industry-specific entity types on top of department schemas.
+- **12 role/department projection configurations**: Customer Success, Sales,
+  Marketing, RevOps, Product Engineering, Finance, Support, Procurement, IT
+  Admin, BizOps, Education and Personal select curated views, KPIs, fields and
+  capabilities.
+- **Industry overlays**: industry context changes vocabulary, fields, KPIs,
+  recommended connectors and projection composition—not storage isolation.
 
-### Entity types by department
+### Entity projections by department
+
+The table below is a projection catalog. The listed entities remain tenant-level
+canonical entities and may appear across departments when RBAC permits.
 
 | Department          | Entity Types | Examples                                                                                                          |
 | ------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -211,8 +226,8 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               │
               ├── AI generates insight/fact/decision
               ├── Triage Bot extracts entities + scores confidence
-              ├── High confidence + trusted source → auto-approve (configurable)
-              ├── Low confidence or new source → human review queue
+              ├── High confidence + trusted source → prioritized human review
+              ├── Low confidence or new source → review with evidence gaps
               ├── Approved → enters Knowledge → feeds Entity 360 Memory
               └── Rejected → logged but never stored as fact
 ```
@@ -229,10 +244,10 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
 
 ```typescript
 {
-  auto_approve_sources: ["claude", "system"],  // trusted sources
-  min_confidence: 0.8,                         // threshold for auto-approve
-  max_auto_approve_per_day: 50,                // rate limit
-  require_entity_link: true,                   // must link to an entity
+  trusted_sources: ["claude", "system"], // affects review priority only
+  min_confidence: 0.8,                   // review-priority threshold
+  max_priority_proposals_per_day: 50,    // rate limit
+  require_entity_link: true,             // must link to an entity
   notifications: {
     notify_on_auto_approve: true,
     notify_on_triage: true

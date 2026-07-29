@@ -2,8 +2,10 @@
 
 Status: CANONICAL · Commercial OS
 Owner: Founder
-Last verified: 2026-07-21
-Constraint honored: IW-Continuity-Bridge is **private alpha** — external MCP/marketplace distribution is release-gated by the distribution doctrine (`docs/doctrine/04-distribution-access-doctrine.md`). Nothing here overrides those gates.
+Last verified: 2026-07-29
+Constraint honored: IW-Spine-Network publication is release-gated by the
+architecture publication contract. Nothing here overrides Customer Zero,
+tenant-isolation, approval or marketplace-review gates.
 
 ---
 
@@ -15,20 +17,36 @@ The two marketplace surfaces that matter — where we list to be _found_, and wh
 
 ---
 
-## 1. Two Different Marketplace Games
+## 1. Three Different Marketplace Games
 
-**Game A — App marketplaces (discovery & trust):** listings where our ICP already shops: HubSpot App Marketplace (wedge connector — highest priority), Salesforce AppExchange, Slack App Directory, Zendesk Marketplace. The job: be present where the buyer's stack lives, harvest co-installed credibility ("works with what you own"), capture high-intent search ("AI account management," "customer 360").
+**Game A — Plugin marketplaces/directories (embedded daily use):** publish
+**IW-Spine-Network Plugin**, containing the MCP-backed IW app, focused embedded
+UI, workflow skills and optional templates. A user installs it inside ChatGPT,
+Codex or another compatible AI host and receives an isolated tenant activated
+from the Customer Zero-proven reference profile.
 
-**Game B — AI/MCP ecosystem distribution (usage):** packaging bounded IW capabilities for MCP clients and skills registries via IW-Continuity-Bridge. The job: let approved external surfaces _use_ governed continuity — the long-term moat-widening play. **Gated:** private alpha until tenant-membership authorization for external clients passes the doctrine's release gate (verified tenant binding, negative tests, product review). We do not ship distribution that could impersonate tenants; the gate list is the launch checklist.
+**Game B — MCP marketplaces/registries (portable distribution):** publish
+**IW-Spine-Network MCP**, the remote exact 19-tool IW Spine Tools server,
+optional focused MCP App UI and browser Workbench launch. The full browser UI
+works independently from ChatGPT.
+
+**Game C — Provider app marketplaces (connection depth and trust):** listings
+where provider OAuth, installation IDs, webhooks or sync require a native app:
+HubSpot App Marketplace, Salesforce AppExchange, Slack App Directory, Zendesk
+Marketplace, GitHub and similar channels.
+
+The Plugin does not automatically inherit apps already connected to an AI host.
+They participate through host composition, explicit delegation or a direct IW
+connector.
 
 ## 2. Sequencing
 
-| Phase                                              | Action                                                                                                                                                                        | Gate                                                                         |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Now**                                            | HubSpot App Marketplace listing prepared (copy, screenshots, security review docs); AppExchange requirements scoped (their security review is months — start paperwork early) | Wedge connector production-hard                                              |
-| **At public launch ([51](51-launch-strategy.md))** | HubSpot listing live; Slack directory live (notification/digest surface)                                                                                                      | Launch                                                                       |
-| **Post-launch quarter**                            | AppExchange listed; Zendesk listed                                                                                                                                            | Security reviews passed                                                      |
-| **Bridge GA (doctrine-gated)**                     | MCP registry presence; skills packaging for approved clients                                                                                                                  | All five release-gate items in `04-distribution-access-doctrine.md` verified |
+| Phase                                              | Action                                                                                                                                                                        | Gate                                                  |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Now**                                            | HubSpot App Marketplace listing prepared (copy, screenshots, security review docs); AppExchange requirements scoped (their security review is months — start paperwork early) | Wedge connector production-hard                       |
+| **At public launch ([51](51-launch-strategy.md))** | HubSpot listing live; Slack directory live (notification/digest surface)                                                                                                      | Launch                                                |
+| **Post-launch quarter**                            | AppExchange listed; Zendesk listed                                                                                                                                            | Security reviews passed                               |
+| **IW-Spine-Network GA**                            | Plugin Directory package, MCP registry package, embedded UI, browser Workbench and skills                                                                                     | Publication contract and Customer Zero gates verified |
 
 ## 3. Listing Standards (Game A)
 

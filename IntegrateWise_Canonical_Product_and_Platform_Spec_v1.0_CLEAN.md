@@ -1,8 +1,14 @@
 # IntegrateWise Final UI, Product & Platform Specification
 
+> **Status: SUPERSEDED PRODUCT-SPEC SNAPSHOT.** Despite the original status
+> below, this file is no longer canonical. L1/L2 labels, permanent Twin surfaces
+> and any conflicting storage/authentication rules are historical only. Current
+> authority starts at
+> [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md).
+
 **Version:** 1.0
 
-**Status:** Canonical Product Definition
+**Original Status:** Canonical Product Definition
 
 **Primary Experience:** L1 User Workbench
 

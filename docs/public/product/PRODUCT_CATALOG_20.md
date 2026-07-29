@@ -61,7 +61,8 @@ TruthLayer is not a product. It is the named capability that appears in every Fu
 **Where it appears:**
 
 - Every Full Twin product includes TruthLayer
-- Basic Twin products read from TruthLayer but have limited write (auto-approve for high-confidence only)
+- Basic Twin products read from TruthLayer and can prepare governed memory
+  proposals; a human approves every canonical promotion
 - No Twin products benefit from the verified data TruthLayer ensures
 
 **The positioning:**
@@ -263,11 +264,11 @@ Full personal Entity 360. Twin operates across goals, finances, health, learning
 
 ## TruthLayer Access by Tier
 
-| Tier       | TruthLayer access    | What it means                                                                                                                           |
-| ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| No Twin    | Read-only            | Products see verified memory in Entity 360 but don't generate new memory proposals                                                      |
-| Basic Twin | Read + limited write | Twin proposes memory entries, auto-approve for high-confidence from trusted sources, human review for rest                              |
-| Full Twin  | Full TruthLayer      | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. Conflict detection. Memory versioning. |
+| Tier       | TruthLayer access | What it means                                                                                                                           |
+| ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| No Twin    | Read-only         | Products see verified memory in Entity 360 but don't generate new memory proposals                                                      |
+| Basic Twin | Read + proposals  | Twin proposes memory entries; a human approves every canonical promotion                                                                |
+| Full Twin  | Full TruthLayer   | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. Conflict detection. Memory versioning. |
 
 ---
 

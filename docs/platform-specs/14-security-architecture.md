@@ -1,5 +1,9 @@
 # 14 — Security Architecture
 
+> **EXTRACTED / NOT CANONICAL.** Descope authority and any conflicting identity
+> rules below are superseded by the Clerk/Gateway/tenant contract in
+> [`../architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md).
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1197

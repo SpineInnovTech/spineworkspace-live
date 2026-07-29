@@ -1,6 +1,11 @@
 # AI Connector MCP Flow — Marketplace → Onboarding → Execution
 
-Status: CURRENT
+> **Status: SUPERSEDED MARKETPLACE/RUNTIME SNAPSHOT.** The Descope/D1,
+> per-tenant-endpoint and old single-listing flow below must not be implemented.
+> Current publication behavior is defined by
+> [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](./IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md).
+
+Original status: CURRENT
 Scope: End-to-end flow for AI-provider MCP connectors (Claude / OpenAI / Perplexity) from marketplace install through governed execution, mapped to what exists in this repo and in the live Cloudflare account.
 Canonical Owner: Platform
 Last Verified: 2026-07-19 (live Cloudflare account inventory + repo audit)

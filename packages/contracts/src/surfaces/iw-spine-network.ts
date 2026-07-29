@@ -5,6 +5,8 @@
  * Route: /app/platform/spine-network
  * Projection ID: platform.spine-network
  * Version: 1.0.0
+ * Distribution: MCP marketplace only; no separate plugin package.
+ * Host surface: ChatGPT gets a thin IW overlay; other clients use the browser Workbench.
  */
 
 import { SurfaceBackendContract } from "./types";

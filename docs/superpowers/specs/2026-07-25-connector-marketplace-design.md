@@ -19,7 +19,8 @@ The server page loads apps, registry entries, connection state, and install stat
 ## UI
 
 - Clear marketplace title and continuity positioning.
-- Package activation section for IW Spine Network and IW Continuity Bridge.
+- Package activation section for IW-Spine-Network Plugin and
+  IW-Spine-Network MCP.
 - Search input and filters for connector kind, category, and availability.
 - Result count and status summary.
 - Connector cards with category, authentication, departments, publication state, and connection state.

@@ -1,6 +1,11 @@
 # IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.1-FINAL
 
-**Status:** LOCKED — Integration Manager service removed; adapter pattern folded into `act` + `connector` services. Native builds and deployments are faster without an extra abstraction layer.  
+> **Status: SUPERSEDED ARCHITECTURE LINEAGE.** This file is not a current lock.
+> Its product name, service removal, storage and runtime decisions are retained
+> for genealogy only. Current authority is
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md).
+
+**Original Status:** LOCKED — Integration Manager service removed; adapter pattern folded into `act` + `connector` services. Native builds and deployments are faster without an extra abstraction layer.
 **Date:** 2026-07-02  
 **Version:** 1.0.1-FINAL  
 **Supersedes:** v1.0.0-FINAL where it conflicts. All §14 conflicts remain locked.

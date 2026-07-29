@@ -23,6 +23,19 @@ Workbench / Canvas / Onboarding
 The single public base URL is `NEXT_PUBLIC_IW_API_URL`. Release closure must
 retire `NEXT_PUBLIC_API_BASE_URL` and every production fallback to localhost.
 
+## 1.1 Three Product presentation surfaces
+
+| Surface                                    | Controller                          | Communication                                                    |
+| ------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------- |
+| Browser Workbench                          | IntegrateWise frontend              | Typed Gateway client                                             |
+| IW-Spine-Network Plugin                    | ChatGPT/Codex or compatible AI host | MCP App host bridge to the public IW tools/resources             |
+| IW-Spine-Network MCP in an ordinary client | MCP client                          | Remote MCP transport; text/JSON fallback and Open Workbench link |
+
+The Plugin widget is a sandboxed, focused control surface—not a second full
+frontend and not a DOM patch. It cannot access host cookies, storage or other
+app credentials. The MCP Marketplace lane launches the browser Workbench for
+the full tables/pages/canvas experience.
+
 ## 2. Every request and response
 
 ### Request requirements
@@ -122,9 +135,11 @@ interface WorkspaceDiscoveryManifest {
 }
 ```
 
-This is a required Gateway projection contract. If its route is not yet wired,
-it is a frontend/backend implementation gap—not permission to embed the
-sidebar or connector availability as client-side constants.
+This required Gateway projection contract is now routed by Gateway to the Spine
+discovery handler and has real-SQL integration coverage. Production deployment,
+cross-tenant/RBAC negative tests and Product acceptance remain open. The
+implemented route is still not permission to embed sidebar or connector
+availability as client-side constants.
 
 ## 4. Endpoint families
 
@@ -234,6 +249,18 @@ Connector authenticated
 Unknown provider structure becomes an extension candidate. It does not create a
 new frontend table route or automatically alter canonical schema.
 
+Host-connected applications are not automatically inherited by
+IW-Spine-Network. Discovery records one of three origins:
+
+- `host_composed`: the host can use another app in the current conversation;
+- `host_delegated`: the host exposes a supported capability and the user/admin
+  grants a persistent IW binding;
+- `iw_direct`: the user authorizes the provider in Integration Manager.
+
+The frontend groups duplicate provider/account connections only when tenant,
+account, user, provider workspace, authority and provenance match. It always
+shows origin and precedence.
+
 ## 8. Frontend implementation rules
 
 1. Use one typed Gateway client and one public API base URL.
@@ -284,6 +311,8 @@ The frontend repo does not hold:
 
 ## 10. Wiring acceptance checklist
 
+- [x] Gateway routes `/api/v1/workspace/discovery` to the Spine discovery
+      handler, with real-SQL response-mapping coverage.
 - [ ] Sign-in returns a tenant/RBAC-scoped discovery manifest.
 - [ ] Every sidebar item has a projection/command contract and a forbidden-state
       behaviour; unavailable items do not leak data or routes.

@@ -39,7 +39,9 @@ Code presence is not live proof. Documentation is not migration evidence.
 IntegrateWise                       = company and product brand
 IntegrateWise Workbench             = the user’s single operational surface
 Workspace                           = the tenant/user operating environment that hosts a Workbench
-IntegrateWise Spine Network         = the Platform engine and published integration
+IW-Spine-Network                    = the public distribution identity
+IW-Spine-Network Plugin             = plugin-directory package with MCP app UI and skills
+IW-Spine-Network MCP                = MCP-marketplace package and remote server
 IW Spine Tools                      = the public OAuth-protected 19-tool MCP interface
 Adaptive Spine                      = the canonical operating model and truth substrate
 Continuity                          = a Workbench module and product outcome
@@ -54,11 +56,12 @@ continuity.
 
 The positioning sentence is:
 
-> **IntegrateWise Workbench runs on the IntegrateWise Spine Network.**
+> **IntegrateWise Workbench runs on IW-Spine-Network.**
 
-The marketplace/plugin name is **IntegrateWise Spine Network**. Its technical
-identifier is `iw-spine-network`. “IW Spine Tools” describes the MCP contract
-behind the integration; it is not the marketplace acquisition name.
+The distribution name is **IW-Spine-Network** and its technical identifier is
+`iw-spine-network`. Plugin marketplaces publish the **IW-Spine-Network
+Plugin**. MCP marketplaces publish **IW-Spine-Network MCP**. “IW Spine Tools”
+describes the exact 19-tool MCP interface shared by both artifacts.
 
 The Product remains three concepts only: Onboarding, the User Workbench and the
 Silent Twin. The Twin is a contextual Workbench capability, not a permanent
@@ -95,6 +98,11 @@ Production infrastructure. A marketplace application may be shared, but every
 installation resolves to exactly one authorised environment, tenant and
 workspace.
 
+Shared stateless Cloudflare Platform Workers are the default compute model.
+Workers for Platforms is optional for isolated customer-supplied or
+agent-generated code; it is not a requirement for ordinary tenant-isolated
+Gateway, Pipeline, Projection, Governance or Hermes services.
+
 ## 4. Deployment and ownership boundary
 
 Multiple Product frontends or full-stack Product apps may run locally or on
@@ -120,11 +128,11 @@ store, canonical database, projection authority or provider-execution path.
 
 The repository split is intentional and must stay clear:
 
-| Repository / surface | Owns | Does not own |
-| --- | --- | --- |
-| **Platform repo** | Gateway, Configuration Manager, Integration Manager, Activation Hub, Projection Engine, Capability Fabric, Governance, Hermes, Sync, discovery, runtime contracts, connector catalog, credential wall, marketplace publication server, canonical schema, migrations, audit, observability and internal MCP Pool. | Presentation-only UI state, arbitrary browser-side data authority, raw provider credentials in the frontend, or a competing canonical store. |
-| **Product repo** | Workbench shell, navigation, entity-shaped table/page/canvas rendering from projection contracts, projection consumers, typed Gateway client, onboarding flows, local interaction state, draft operational-memory / agent-memory staging and the user-facing Twin experience. | Canonical truth, secrets, provider transport, connector ownership, or authority to choose tenant/environment/model policy. |
-| **Customer Zero** | A real operating tenant and production-shaped validation environment for IntegrateWise itself. | A separate product, a shared test tenant, or a place to hide platform responsibilities. |
+| Repository / surface | Owns                                                                                                                                                                                                                                                                                                             | Does not own                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Platform repo**    | Gateway, Configuration Manager, Integration Manager, Activation Hub, Projection Engine, Capability Fabric, Governance, Hermes, Sync, discovery, runtime contracts, connector catalog, credential wall, marketplace publication server, canonical schema, migrations, audit, observability and internal MCP Pool. | Presentation-only UI state, arbitrary browser-side data authority, raw provider credentials in the frontend, or a competing canonical store. |
+| **Product repo**     | Workbench shell, navigation, entity-shaped table/page/canvas rendering from projection contracts, projection consumers, typed Gateway client, onboarding flows, local interaction state, draft operational-memory / agent-memory staging and the user-facing Twin experience.                                    | Canonical truth, secrets, provider transport, connector ownership, or authority to choose tenant/environment/model policy.                   |
+| **Customer Zero**    | A real operating tenant and production-shaped validation environment for IntegrateWise itself.                                                                                                                                                                                                                   | A separate product, a shared test tenant, or a place to hide platform responsibilities.                                                      |
 
 The practical rule is simple: the Platform repo owns the contracts and the
 authority path; the Product repo renders and requests those contracts; Customer
@@ -474,9 +482,10 @@ It returns a versioned, tenant/RBAC-scoped manifest containing:
 - activation/readiness blockers;
 - freshness, partial/degraded state and remediation.
 
-The route is a **defined target and is not currently implemented**. Until it is
-implemented, existing projection/navigation configuration is implementation
-evidence, not a substitute for server-authoritative discovery.
+The route is implemented at Gateway and delegates to the Spine discovery
+handler. A real-SQL integration test covers response mapping and tenant-scoped
+queries. Production deployment, negative tenant/RBAC tests and frontend
+acceptance remain required before it is **Live verified**.
 
 ### Required response law
 
@@ -523,20 +532,40 @@ traceability, observability/SLOs, bounded cache and R2 evidence storage.
 queried and reconciled before repeating a mutation. Exhausted work goes to dead
 letter and governed reprocessing; it is never blindly replayed.
 
+Operational aging is independent from canonical promotion. D1/KV expiry removes
+or rebuilds bounded state; it does not grant truth authority. Neon retention,
+R2 lifecycle/storage-class transition, evidence locks, deletion, export,
+residency and legal hold are tenant/record-class policies. The detailed rule is
+in `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`.
+
 ## 11. Public Spine Network and marketplace publication
 
-The publication unit is **IntegrateWise Spine Network**.
+The public distribution identity is **IW-Spine-Network**, published through two
+distinct lanes:
 
-| Channel                                      | Published item                                                                                                    | Purpose                                                                                         |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Vercel                                       | Native IntegrateWise Spine Network integration with IW Spine Tools MCP; Vercel connector in the inbound direction | Vercel agents access governed Spine context; authorised Vercel projects/events enter the Spine. |
-| MCP directories / AI clients                 | IntegrateWise Spine Network connection to the public IW Spine Tools MCP                                           | Governed semantic continuity and actions.                                                       |
-| ChatGPT / Claude / other AI marketplaces     | Channel-compliant wrapper around the same public contract                                                         | AI-client distribution, not a new backend.                                                      |
-| GitHub / Notion / Coda and tool marketplaces | Channel-specific app/integration                                                                                  | Connect that host into the same tenant-bound Spine Network.                                     |
+| Channel                                                                   | Published item                                                                                                                             | Purpose                                                                                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Plugin marketplaces/directories, including ChatGPT/Codex-compatible hosts | **IW-Spine-Network Plugin**: MCP-backed app, focused interactive UI resources, workflow skills and optional templates                      | Installs an embedded IW control surface inside the AI host. The host controls conversation and declared tool orchestration. |
+| MCP marketplaces/registries/directories                                   | **IW-Spine-Network MCP**: remote server, exact 19-tool IW Spine Tools manifest, optional MCP App UI resources and browser Workbench launch | Connects any compatible MCP client and provides the standalone browser-based Workbench.                                     |
+| Vercel and tool/developer marketplaces                                    | Channel-native IW package plus inbound provider connector when required                                                                    | Connects host resources/events into the same governed tenant Spine Network.                                                 |
+| GitHub / Notion / Coda and provider marketplaces                          | Provider-native app only when provider OAuth, installation, webhook or sync semantics require it                                           | Adds that provider as an explicit tenant connection; never creates another Platform.                                        |
 
 The public MCP exposes exactly the frozen 19 semantic tools. Provider tools,
 raw tables, credentials, transport operations, agent handoff and MCP Pool
 internals remain private.
+
+UI resources are additive to the 19 tools. Hosts without MCP App UI support
+receive meaningful text/JSON results and may launch the browser Workbench.
+
+Installing the Plugin or MCP does not clone Customer Zero. Activation creates or
+resolves an isolated customer tenant and applies the Customer Zero-proven
+reference configuration/runtime profile. Customer Zero data, credentials,
+memory, cache, queues and audit never cross that boundary.
+
+An AI host may compose IW-Spine-Network with other apps it has explicitly
+enabled, but IW does not inherit their credentials or automatically enumerate
+them. A host app becomes part of persistent Spine Network discovery only through
+explicit host delegation or a direct IW connector binding.
 
 For Vercel, the package requires the listing, native MCP-enabled integration,
 Cloudflare-hosted integration server, sign-in/tenant selection and consent,
@@ -556,21 +585,31 @@ When the conversation says “publish it in Vercel,” “publish it in ChatGPT,
 backend. It is a channel-specific package that binds to the same public Spine
 Network contract.
 
-| Channel family | Publish | Notes |
-| --- | --- | --- |
-| **Vercel** | `IntegrateWise Spine Network` marketplace listing, `IW Spine MCP` native product, Vercel connector, installation/configuration routes, lifecycle webhooks | Vercel users install the plugin and then connect or reuse their approved Vercel context through the Spine. |
-| **MCP directories / AI clients** | `IntegrateWise Spine Network` connection to the public `IW Spine Tools` MCP | This is the cross-assistant semantic continuity surface. |
-| **ChatGPT / Claude / Gemini / Kimi / Genspark** | Channel-compliant wrapper or app around the same public contract | These are distribution shells, not separate platform backends. |
-| **GitHub / Notion / Coda** | Channel-specific app/integration/connector package | These hosts get a host-native surface that resolves to the same governed Spine Network. |
-| **Internal Customer Zero / platform ops** | Internal MCP Pool and platform control plane | Never publish the Pool itself as a public customer product. |
+| Channel family                                | Publish                                                                                                                                | Notes                                                                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Plugin Directory / AI plugin marketplaces** | `IW-Spine-Network Plugin` with MCP-backed app UI, skills and optional templates                                                        | Embedded host experience; Customer Zero reference profile instantiated for an isolated customer tenant. |
+| **MCP Marketplace / registries**              | `IW-Spine-Network MCP` with exact 19-tool `IW Spine Tools`, optional focused widgets and browser Workbench launch                      | Standalone remote MCP and browser software; not dependent on ChatGPT.                                   |
+| **Vercel**                                    | `IW-Spine-Network` marketplace listing, native MCP product, Vercel connector, installation/configuration routes and lifecycle webhooks | Vercel agents use governed IW capabilities; Vercel data enters through the inbound connector.           |
+| **GitHub / Notion / Coda**                    | Channel-specific app/integration/connector package                                                                                     | Host-native entry point backed by the same Gateway and Spine Network.                                   |
+| **Internal Customer Zero / Platform ops**     | Internal MCP Pool and Platform control plane                                                                                           | Never publish the Pool as a public customer product.                                                    |
 
 Publication rules:
 
-- Publish the plugin name as **IntegrateWise Spine Network**.
-- Use **IW Spine Tools** for the public semantic MCP interface behind that plugin.
+- Publish **IW-Spine-Network Plugin** in plugin marketplaces/directories.
+- Publish **IW-Spine-Network MCP** in MCP marketplaces/registries.
+- Use **IW Spine Tools** for the exact 19-tool semantic MCP interface behind
+  both artifacts.
+- The embedded app is a sandboxed host UI, not a DOM patch and not a second
+  Platform.
+- The MCP marketplace path provides the full browser Workbench as the
+  standalone control surface.
 - Treat **IW Continuity Bridge** as historical/superseded wording only.
 - Reuse existing tenant connections where policy allows; do not create hidden duplicate connections just because the marketplace channel changed.
 - Publish the channel package, not the raw credentials, raw tables, or internal Platform topology.
+
+The detailed installation, discovery, duplicate-binding and surface
+responsibility contract is
+`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`.
 
 ## 12. Platform coding agent and v0 template
 
@@ -592,23 +631,26 @@ the v0 template is only a presentation accelerator for the Workbench surface.
 
 ## 13. Repository status after full review
 
-| Contract                                               | Repository status                                                                                                                                                                                          | Classification                                                           |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Frozen architecture, Four Buttons and product boundary | Present                                                                                                                                                                                                    | **Defined**                                                              |
-| Projection Engine and projected navigation code        | Present, including role configs and navigation composition                                                                                                                                                 | **Implemented; live acceptance pending**                                 |
-| First-read `/workspace/discovery` endpoint             | No matching Gateway/frontend implementation                                                                                                                                                                | **Defined; missing**                                                     |
-| One frontend API base URL                              | `NEXT_PUBLIC_IW_API_URL` helper exists, but many paths still use `NEXT_PUBLIC_API_BASE_URL` and localhost fallbacks                                                                                        | **Partially implemented; stop-ship**                                     |
-| Server-authoritative tenant/RBAC projection            | Gateway authenticates Clerk/approved session paths, resolves the profile and injects trusted tenant/user/role headers before projection dispatch; the internal projection module consumes those assertions | **Implemented at Gateway; live RBAC and negative-test evidence pending** |
-| Canonical Fortress migration                           | Migration 035 declares 114 tables                                                                                                                                                                          | **Implemented as file; not live verified**                               |
-| Migration 035 execution validity                       | Creates `governance_policies` but seeds `spine_governance_policies`                                                                                                                                        | **Broken until corrected and smoke-tested**                              |
-| Strict connector and schema binding tuple              | Contract references exist; no runtime migration for `connector_bindings` / `connector_schema_bindings`                                                                                                     | **Defined; missing**                                                     |
-| Vercel catalog connector                               | Present in `catalog.yaml`                                                                                                                                                                                  | **Implemented as catalog definition**                                    |
-| Vercel webhook ingress                                 | `/webhooks/vercel` exists in webhook-ingress                                                                                                                                                               | **Implemented; environment verification pending**                        |
-| Vercel marketplace callback/settings/native package    | No matching implementation found in reviewed paths                                                                                                                                                         | **Missing**                                                              |
-| Public 19-tool Spine Tools contract                    | Fixed definitions and OAuth-scope tests exist                                                                                                                                                              | **Implemented; deployment/list verification pending**                    |
-| MCP Pool tenant/user filters                           | Registry enforcement and tests exist                                                                                                                                                                       | **Implemented; Customer Zero runtime verification pending**              |
-| Cloudflare/Neon/R2/D1/KV environment isolation         | Configuration/documentation evidence exists                                                                                                                                                                | **Live verification required**                                           |
-| Marketplace submissions and production DNS/endpoints   | Not established by repository review                                                                                                                                                                       | **Unverified**                                                           |
+| Contract                                               | Repository status                                                                                                                                                                                          | Classification                                                                  |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Frozen architecture, Four Buttons and product boundary | Present                                                                                                                                                                                                    | **Defined**                                                                     |
+| Projection Engine and projected navigation code        | Present, including role configs and navigation composition                                                                                                                                                 | **Implemented; live acceptance pending**                                        |
+| First-read `/workspace/discovery` endpoint             | Gateway delegates to the Spine discovery handler; real-SQL integration coverage exists                                                                                                                     | **Implemented; deployment, negative isolation and frontend acceptance pending** |
+| One frontend API base URL                              | `NEXT_PUBLIC_IW_API_URL` helper exists, but many paths still use `NEXT_PUBLIC_API_BASE_URL` and localhost fallbacks                                                                                        | **Partially implemented; stop-ship**                                            |
+| Server-authoritative tenant/RBAC projection            | Gateway authenticates Clerk/approved session paths, resolves the profile and injects trusted tenant/user/role headers before projection dispatch; the internal projection module consumes those assertions | **Implemented at Gateway; live RBAC and negative-test evidence pending**        |
+| Canonical Fortress migration                           | Migration 035 declares 114 tables                                                                                                                                                                          | **Implemented as file; not live verified**                                      |
+| Migration 035 execution validity                       | Creates `governance_policies` but seeds `spine_governance_policies`                                                                                                                                        | **Broken until corrected and smoke-tested**                                     |
+| Strict connector and schema binding tuple              | Contract references exist; no runtime migration for `connector_bindings` / `connector_schema_bindings`                                                                                                     | **Defined; missing**                                                            |
+| Vercel catalog connector                               | Present in `catalog.yaml`                                                                                                                                                                                  | **Implemented as catalog definition**                                           |
+| Vercel webhook ingress                                 | `/webhooks/vercel` exists in webhook-ingress                                                                                                                                                               | **Implemented; environment verification pending**                               |
+| Marketplace installation/application API routes        | Gateway delegates marketplace apps/installations to Spine; Product server accessors exist                                                                                                                  | **Implemented contract path; deployed lifecycle verification pending**          |
+| Vercel callback/settings/native marketplace package    | No complete channel-native package and submission evidence found                                                                                                                                           | **Missing**                                                                     |
+| Public 19-tool Spine Tools contract                    | Fixed definitions and OAuth-scope tests exist                                                                                                                                                              | **Implemented; deployment/list verification pending**                           |
+| IW-Spine-Network Plugin app/UI/skills package          | No complete host-submission artifact, embedded widget suite or clean-install evidence established                                                                                                          | **Missing**                                                                     |
+| IW-Spine-Network MCP browser/fallback package          | Public tool contract exists; complete MCP listing, optional UI resources, text/JSON fallback and Open Workbench acceptance are not established                                                             | **Partial**                                                                     |
+| MCP Pool tenant/user filters                           | Registry enforcement and tests exist                                                                                                                                                                       | **Implemented; Customer Zero runtime verification pending**                     |
+| Cloudflare/Neon/R2/D1/KV environment isolation         | Configuration/documentation evidence exists                                                                                                                                                                | **Live verification required**                                                  |
+| Marketplace submissions and production DNS/endpoints   | Not established by repository review                                                                                                                                                                       | **Unverified**                                                                  |
 
 Legacy documentation and code still contain superseded product names, old auth
 claims, old endpoint paths, user-facing layer language, development fallbacks
@@ -622,7 +664,8 @@ frozen authority.
    connector-binding model; apply with a migration ledger.
 2. Make Gateway derive user/tenant/RBAC from Clerk and reject authoritative
    browser overrides across projection and connector routes.
-3. Implement `/api/v1/workspace/discovery` and its versioned response contract.
+3. Complete live deployment, negative tenant/RBAC and frontend acceptance for
+   `/api/v1/workspace/discovery`.
 4. Consolidate frontend calls on `NEXT_PUBLIC_IW_API_URL` and one typed Gateway
    client; remove production localhost and direct-service fallbacks.
 5. Align projected navigation with the shared taxonomy and RBAC; never expose
@@ -635,7 +678,11 @@ frozen authority.
    re-ingested outcome.
 9. Complete the Vercel native integration package and verify the deployed OAuth
    MCP endpoint before marketplace submission.
-10. Validate Development → Customer Zero → Customer Production promotion with
+10. Build and verify IW-Spine-Network Plugin embedded UI, host composition,
+    explicit delegation and clean tenant activation.
+11. Build and verify IW-Spine-Network MCP listing, fallback behavior and
+    standalone browser Workbench launch.
+12. Validate Development → Customer Zero → Customer Production promotion with
     isolated credentials, data, bindings, queues, caches, evidence and audit.
 
 ## 15. Testing-environment event gate
@@ -649,6 +696,8 @@ Do not begin the integrated testing event until the following evidence exists:
 - one real connector with connection reuse, consent, discovery, mapping, sync,
   health, revoke and reconciliation;
 - public MCP OAuth and exact 19-tool listing;
+- Plugin embedded UI sandbox/fallback behavior and MCP browser Workbench launch;
+- no automatic inheritance of unrelated host-app credentials;
 - no direct frontend database/provider/internal-MCP traffic;
 - explicit partial/degraded states with no live-to-demo fallback;
 - one proposal → approval token → Hermes action → provider outcome → re-ingest
@@ -663,6 +712,7 @@ Any missing item is a testing-event blocker, not a post-launch cleanup task.
 - `PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md`
 - `PLATFORM_PRODUCT_DATA_AND_PROJECTION_REFERENCE.md`
 - `RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md`
+- `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`
 - `FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`
 - `WORKBENCH_ROLE_CAPABILITY_MAP.md`
 - `SOURCE_PACK_RECONCILIATION_2026-07-28.md`

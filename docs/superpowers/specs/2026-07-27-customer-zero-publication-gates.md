@@ -91,6 +91,20 @@ catalog discovery, installation, authentication, schemas, synchronization,
 webhooks, capabilities, health, and repair. It consumes the canonical manifest
 and authenticated binding projection.
 
+### Plugin Directory
+
+Publish **IW-Spine-Network Plugin** as an MCP-backed app with focused,
+sandboxed interactive UI resources, workflow skills and optional templates.
+Customer Zero must prove install, OAuth, isolated tenant activation, UI
+rendering, CSP/sandbox behavior, no-UI fallback, exact action approval and
+outcome reconciliation.
+
+The installed customer receives the Customer Zero-proven reference activation
+profile in its own tenant. No Customer Zero data, credentials, memory, cache,
+queues or audit state is copied. The Plugin does not automatically inherit
+other host-app credentials; those apps participate only through host
+composition, explicit delegation or a direct IW connector.
+
 ### GitHub
 
 GitHub distribution uses an installable GitHub App for repository and
@@ -103,12 +117,14 @@ Marketplace submission also requires complete branding, pricing, privacy,
 terms, support, screenshots, installation URLs, and applicable Marketplace
 plan-event handling.
 
-### Official MCP Registry
+### MCP Marketplace / Official MCP Registry
 
-Publish exactly the frozen public 19-tool semantic MCP. Required artifacts are
-a versioned implementation package or documented remote server, matching
-package and MCP names, validated `server.json`, repository and support
-metadata, tenant-bound OAuth, and automated tool-count and compatibility tests.
+Publish **IW-Spine-Network MCP** with exactly the frozen public 19-tool IW Spine
+Tools contract. Required artifacts are a versioned implementation package or
+documented remote server, matching package and MCP names, optional focused MCP
+App resources, meaningful text/JSON fallback, browser Workbench launch,
+validated `server.json`, repository and support metadata, tenant-bound OAuth,
+and automated tool-count and compatibility tests.
 
 Treat published versions as immutable. Do not publish before Customer Zero
 verifies OAuth, tenant isolation, tool inventory, governance, error handling,

@@ -1,5 +1,12 @@
 # User Onboarding Flow
 
+> **Status: CURRENT CODE-DERIVED VIEW, NOT A CANONICAL CONTRACT.** Use this file
+> to trace the implemented onboarding path. If behavior conflicts with
+> [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)
+> or
+> [`docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md),
+> the frozen contracts win.
+
 **Generated:** July 29, 2026  
 **Based on:** Frontend onboarding implementation, Gateway onboarding service, Workspace API
 
@@ -86,22 +93,26 @@
 **Component:** `WelcomeStep.tsx`
 
 **User Selection:**
+
 - **Personal** - Organize personal work
-- **Work** - Professional workflow  
+- **Work** - Professional workflow
 - **Business** - Company data & workflows
 
 **Data Collected:**
+
 ```typescript
 {
-  useCase: "personal" | "work" | "business"
+  useCase: "personal" | "work" | "business";
 }
 ```
 
 **Backend Action:**
+
 - Calls `updateOnboardingState({ currentStep: "workspace", completedSteps: ["welcome"] })`
 - Stores preference in backend session
 
 **Domain Resolution:**
+
 ```typescript
 personal → PERSONAL domain
 work → Maps department to domain (SALES, MARKETING, REVOPS, etc.)
@@ -118,6 +129,7 @@ business → Maps department to domain (SALES, MARKETING, REVOPS, etc.)
 **User Selection:**
 
 **Industry Options (12):**
+
 - Technology / SaaS
 - Professional Services
 - Healthcare
@@ -132,15 +144,18 @@ business → Maps department to domain (SALES, MARKETING, REVOPS, etc.)
 - Other
 
 **Department Groups (4 categories):**
+
 - **Revenue & Growth:** Sales, Marketing, RevOps, Customer Success
 - **Technology:** Engineering, Product Management, IT/Technology
 - **Operations:** Operations, Supply Chain, Service Operations, Project Management
 - **Corporate:** Finance/Accounting, Legal, Human Resources
 
 **Company Size:**
+
 - Just me, 2-10, 11-50, 51-200, 201-500, 500+
 
 **Data Collected:**
+
 ```typescript
 {
   industry: string,
@@ -150,11 +165,13 @@ business → Maps department to domain (SALES, MARKETING, REVOPS, etc.)
 ```
 
 **Spine Schema Init:**
+
 - When industry + department selected, triggers `handleSpineInit`
 - Calls `updateOnboardingState({ currentStep: "configuration" })`
 - Configures adaptive Spine schema for domain
 
 **Domain Mapping:**
+
 ```typescript
 SALES → SALES domain
 MARKETING → MARKETING domain
@@ -175,6 +192,7 @@ OPERATIONS → CUSTOMER_SUCCESS domain
 **User Selection:**
 
 **Primary Goals (5):**
+
 - **Organize knowledge** - Database icon
 - **Get insights** - Sparkles icon
 - **Track context** - Target icon
@@ -182,6 +200,7 @@ OPERATIONS → CUSTOMER_SUCCESS domain
 - **Automate work** - Zap icon
 
 **Workspace Types (4):**
+
 - Company
 - Department
 - Client
@@ -190,6 +209,7 @@ OPERATIONS → CUSTOMER_SUCCESS domain
 **Workspace Name:** Free text input (default: "Acme Corp")
 
 **Data Collected:**
+
 ```typescript
 {
   goal: string,
@@ -199,48 +219,56 @@ OPERATIONS → CUSTOMER_SUCCESS domain
 ```
 
 **Backend Actions:**
+
 1. **Update Onboarding State:**
+
 ```typescript
 await updateOnboardingState({
   currentStep: "activation",
   completedSteps: ["workspace", "configuration", "connectors"],
-  preferences: { useCase, industry, department, companySize, goal, workspaceName, workspaceType }
+  preferences: { useCase, industry, department, companySize, goal, workspaceName, workspaceType },
 });
 ```
 
 2. **Initialize Spine:**
+
 ```typescript
 await initializeSpine({
   domain: resolvedDomain,
   industry: data.industry,
   department: data.department,
-  connectors: []
+  connectors: [],
 });
 ```
 
 3. **Update User Profile:**
+
 ```typescript
 await updateUser({
   onboarding_complete: true,
   domain: resolvedDomain,
   department: data.department,
   useCase: data.useCase,
-  userName: workspaceName
+  userName: workspaceName,
 });
 ```
 
 4. **Complete Onboarding:**
+
 ```typescript
 await completeOnboarding({
-  preferences: { /* all onboarding data */ }
+  preferences: {
+    /* all onboarding data */
+  },
 });
 ```
 
 5. **Create Free Subscription:**
+
 ```typescript
 await apiFetch("/api/v1/subscriptions", {
   method: "POST",
-  body: { tenantId, planId: "free" }
+  body: { tenantId, planId: "free" },
 });
 ```
 
@@ -252,6 +280,7 @@ await apiFetch("/api/v1/subscriptions", {
 **Component:** `CompletionScreen`
 
 **Behavior:**
+
 - Shows success message with checkmark
 - Auto-redirects to workbench after 3 seconds
 - Two manual options:
@@ -259,11 +288,13 @@ await apiFetch("/api/v1/subscriptions", {
   - **Go to Workbench Now** - Immediate redirect
 
 **Marketplace Intent Handling:**
+
 - If user came from marketplace connector activation
 - Shows "Connect [Connector Name]" button
 - Redirects to `/marketplace?activate=[connector-id]`
 
 **Auto-redirect:**
+
 ```typescript
 setTimeout(() => {
   navigate("/app", { replace: true });
@@ -279,6 +310,7 @@ setTimeout(() => {
 **Key Functions:**
 
 #### `getOrCreateUser`
+
 ```typescript
 // Called after OAuth callback
 // - Checks if user exists in tenant
@@ -287,6 +319,7 @@ setTimeout(() => {
 ```
 
 #### `getAvailableRoles`
+
 ```typescript
 // Returns 10 predefined roles:
 // - sales_rep, sales_manager
@@ -298,6 +331,7 @@ setTimeout(() => {
 ```
 
 #### `getAvailableConnectors`
+
 ```typescript
 // Returns 15+ connectors filtered by subscription tier:
 // - CRM: Salesforce, Freshsales, HubSpot
@@ -309,6 +343,7 @@ setTimeout(() => {
 ```
 
 #### `completeOnboarding`
+
 ```typescript
 // Finalizes onboarding:
 // - Updates user role in users table
@@ -322,10 +357,12 @@ setTimeout(() => {
 ## Workspace API Endpoints
 
 ### `/api/v1/workspace/initialize-spine`
+
 **Method:** POST  
 **Purpose:** Initialize Spine schema for tenant
 
 **Request:**
+
 ```typescript
 {
   domain: "CUSTOMER_SUCCESS" | "SALES" | "REVOPS" | ...,
@@ -339,6 +376,7 @@ setTimeout(() => {
 ```
 
 **Response:**
+
 ```typescript
 {
   tenantConfig: {
@@ -357,10 +395,12 @@ setTimeout(() => {
 ---
 
 ### `/api/v1/workspace/onboarding-state`
+
 **Methods:** GET, PATCH  
 **Purpose:** Manage onboarding session state
 
 **GET Response:**
+
 ```typescript
 {
   onboarding: {
@@ -377,6 +417,7 @@ setTimeout(() => {
 ```
 
 **PATCH Request:**
+
 ```typescript
 {
   currentStep?: "welcome" | "workspace" | "configuration" | "connectors" | "activation" | "complete",
@@ -388,10 +429,12 @@ setTimeout(() => {
 ---
 
 ### `/api/v1/workspace/complete-onboarding`
+
 **Method:** POST  
 **Purpose:** Finalize onboarding and trigger background jobs
 
 **Request:**
+
 ```typescript
 {
   preferences?: Record<string, any>
@@ -399,6 +442,7 @@ setTimeout(() => {
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean,
@@ -414,10 +458,12 @@ setTimeout(() => {
 ---
 
 ### `/api/v1/workspace/progress`
+
 **Method:** GET  
 **Purpose:** Poll sync job progress during onboarding
 
 **Response:**
+
 ```typescript
 {
   type: "sync_progress",
@@ -445,6 +491,7 @@ setTimeout(() => {
 **File:** `apps/web/src/lib/onboarding-intent.ts`
 
 **Intent Types:**
+
 ```typescript
 type OnboardingIntent =
   | { version: 1; source: "direct" }
@@ -456,6 +503,7 @@ type OnboardingIntent =
 ```
 
 **Functions:**
+
 - `getOnboardingIntent()` - Read from sessionStorage
 - `ensureDirectOnboardingIntent()` - Set direct intent if none exists
 - `setMarketplaceConnectorIntent()` - Set marketplace connector intent
@@ -470,27 +518,28 @@ type OnboardingIntent =
 **File:** `apps/web/src/OnboardingShell.tsx`
 
 **Mapping Function:**
+
 ```typescript
-function resolveDomain(useCase: string, department: string): string
+function resolveDomain(useCase: string, department: string): string;
 ```
 
 **Domain Mappings:**
 
-| Use Case | Department | Domain |
-|----------|-----------|--------|
-| personal | any | PERSONAL |
-| work | SALES | SALES |
-| work | MARKETING | MARKETING |
-| work | REVOPS | REVOPS |
-| work | CUSTOMER_SUCCESS | CUSTOMER_SUCCESS |
-| work | ENGINEERING/PRODUCT/IT | PRODUCT_ENGINEERING |
-| work | OPERATIONS | CUSTOMER_SUCCESS |
-| work | SUPPLY_CHAIN | PROCUREMENT |
-| work | SERVICE_OPS | SERVICE |
-| work | PROJECT_MANAGEMENT | CUSTOMER_SUCCESS |
-| work | FINANCE | FINANCE |
-| work | LEGAL/HR | CUSTOMER_SUCCESS |
-| business | (same as work) | (same as work) |
+| Use Case | Department             | Domain              |
+| -------- | ---------------------- | ------------------- |
+| personal | any                    | PERSONAL            |
+| work     | SALES                  | SALES               |
+| work     | MARKETING              | MARKETING           |
+| work     | REVOPS                 | REVOPS              |
+| work     | CUSTOMER_SUCCESS       | CUSTOMER_SUCCESS    |
+| work     | ENGINEERING/PRODUCT/IT | PRODUCT_ENGINEERING |
+| work     | OPERATIONS             | CUSTOMER_SUCCESS    |
+| work     | SUPPLY_CHAIN           | PROCUREMENT         |
+| work     | SERVICE_OPS            | SERVICE             |
+| work     | PROJECT_MANAGEMENT     | CUSTOMER_SUCCESS    |
+| work     | FINANCE                | FINANCE             |
+| work     | LEGAL/HR               | CUSTOMER_SUCCESS    |
+| business | (same as work)         | (same as work)      |
 
 **Fallback:** If no match, defaults to CUSTOMER_SUCCESS (business) or PERSONAL (personal)
 
@@ -502,6 +551,7 @@ function resolveDomain(useCase: string, department: string): string
 **Storage:** SessionStorage
 
 **Persisted Data:**
+
 ```typescript
 {
   version: 1,
@@ -520,6 +570,7 @@ function resolveDomain(useCase: string, department: string): string
 ```
 
 **Behavior:**
+
 - Auto-saves on each step completion
 - Restores on page reload
 - Cleared after successful onboarding completion
@@ -536,6 +587,7 @@ Step 1 of 4
 ```
 
 **Steps:**
+
 1. Welcome (`/onboarding`)
 2. Profile (`/onboarding/profile`)
 3. Workspace (`/onboarding/workspace`)
@@ -550,12 +602,14 @@ Step 1 of 4
 **Library:** Framer Motion
 
 **Transitions:**
+
 - Fade in/out between steps
 - Slide up/down for step changes
 - Scale effects on button interactions
 - Pulse animation for spine initialization indicator
 
 **Loading States:**
+
 - Spinner during async operations
 - Disabled button states during submission
 - Progress indicators for background jobs
@@ -565,12 +619,14 @@ Step 1 of 4
 ## Error Handling
 
 **Frontend:**
+
 - Try-catch around all async operations
 - Console error logging with context
 - Graceful degradation (continue on failure)
 - User-friendly error messages
 
 **Backend:**
+
 - Database transaction rollback on failure
 - Audit logging for all onboarding events
 - Idempotency for retry scenarios
@@ -581,17 +637,20 @@ Step 1 of 4
 ## Post-Onboarding Flow
 
 **Immediate Actions:**
+
 1. Clear sessionStorage draft
 2. Clear onboarding intent
 3. Redirect to workbench or marketplace
 
 **Workbench Entry:**
+
 - User sees role-specific modules
 - Spine projection based on domain
 - Empty state with "Get Started" prompts
 - Suggested connectors based on role
 
 **Marketplace Entry (if connector intent):**
+
 - Pre-selected connector from intent
 - OAuth flow initiation
 - Connector activation wizard
@@ -603,6 +662,7 @@ Step 1 of 4
 **Default Plan:** Free tier
 
 **API Call:**
+
 ```typescript
 POST /api/v1/subscriptions
 {
@@ -612,6 +672,7 @@ POST /api/v1/subscriptions
 ```
 
 **Behavior:**
+
 - Best-effort (failure doesn't block onboarding)
 - Console error logging
 - Can be completed later in settings
@@ -623,26 +684,31 @@ POST /api/v1/subscriptions
 **Frozen Architecture Alignment:**
 
 ✅ **Product = Three Concepts Only**
+
 - Onboarding (initial setup)
 - User Workbench (role-specific projection)
 - Silent Twin (contextual assistance)
 
 ✅ **Spine is SSOT**
+
 - Onboarding configures Spine schema
 - Spine owns all operational truth
 - Memory informs truth, not vice versa
 
 ✅ **Governance is Hard Gate**
+
 - No connector activation without approval
 - OAuth flows properly gated
 - Tenant isolation enforced
 
 ✅ **Workbench is One Surface**
+
 - No L1/L2/L4/L7 in onboarding UI
 - Single progressive flow
 - Role projection configured, not layered
 
 ✅ **Twin is Silent by Default**
+
 - Twin not involved in onboarding
 - No AI assistance during setup
 - User-driven configuration only
@@ -651,16 +717,16 @@ POST /api/v1/subscriptions
 
 ## Key Files Reference
 
-| File | Purpose |
-|------|---------|
-| `apps/web/src/OnboardingShell.tsx` | Main onboarding shell with 4-step flow |
-| `apps/web/src/components/activation/onboarding/steps/WelcomeStep.tsx` | Step 1: Use case selection |
-| `apps/web/src/components/activation/onboarding/steps/ProfileStep.tsx` | Step 2: Industry/department selection |
-| `apps/web/src/components/activation/onboarding/steps/GoalsStep.tsx` | Step 3: Goals and workspace creation |
-| `apps/web/src/api/workspace.ts` | Workspace API client (initialize-spine, onboarding-state, complete-onboarding) |
-| `apps/web/src/lib/onboarding-intent.ts` | Onboarding intent management (direct vs marketplace) |
-| `services/gateway/src/onboarding.ts` | Backend onboarding service (roles, connectors, user creation) |
-| `services/gateway/src/index.ts` | Gateway routing for onboarding endpoints |
+| File                                                                  | Purpose                                                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `apps/web/src/OnboardingShell.tsx`                                    | Main onboarding shell with 4-step flow                                         |
+| `apps/web/src/components/activation/onboarding/steps/WelcomeStep.tsx` | Step 1: Use case selection                                                     |
+| `apps/web/src/components/activation/onboarding/steps/ProfileStep.tsx` | Step 2: Industry/department selection                                          |
+| `apps/web/src/components/activation/onboarding/steps/GoalsStep.tsx`   | Step 3: Goals and workspace creation                                           |
+| `apps/web/src/api/workspace.ts`                                       | Workspace API client (initialize-spine, onboarding-state, complete-onboarding) |
+| `apps/web/src/lib/onboarding-intent.ts`                               | Onboarding intent management (direct vs marketplace)                           |
+| `services/gateway/src/onboarding.ts`                                  | Backend onboarding service (roles, connectors, user creation)                  |
+| `services/gateway/src/index.ts`                                       | Gateway routing for onboarding endpoints                                       |
 
 ---
 
@@ -676,6 +742,7 @@ The IntegrateWise onboarding flow is a **4-step progressive wizard** that:
 The flow is **entry-point agnostic** - works equally well for direct sign-up and marketplace connector activation. It uses **session storage for draft persistence**, **backend session for state management**, and **Clerk OAuth for authentication**.
 
 Key architectural principles maintained:
+
 - Single Workbench surface (no layer complexity)
 - Spine as single source of truth
 - Role-based domain projection

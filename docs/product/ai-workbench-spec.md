@@ -28,7 +28,7 @@ The AI Workbench is a **dedicated management surface** where humans can:
 - **Organize** AI actions into categories, projects, or workflows
 - **Monitor** AI performance — accuracy, acceptance rates, outcomes
 - **Explore** AI memory — what the AI knows, how it learned it, confidence levels
-- **Adjust** AI behavior — thresholds, scope, auto-approve rules
+- **Adjust** AI behavior — thresholds, scope and review-priority rules
 - **Audit** AI decisions in context, not just as a raw log
 - **Manage** AI workflows — what the AI is running, what it will run, what it completed
 
@@ -404,7 +404,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 
 ### Panel 6: AI Governance Settings
 
-**Purpose:** Human controls AI thresholds, scope, and auto-approve rules.
+**Purpose:** Human controls AI thresholds, scope and review-priority rules.
 
 **Layout:**
 
@@ -430,7 +430,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 │  │ ☑ Propose actions                                          ││
 │  │ ☑ Send notifications                                       ││
 │  │ ☐ Execute actions without approval (DANGER)             ││
-│  │ ☑ Enrich entity data (auto-approved)                     ││
+│  │ ☑ Prepare entity enrichment proposal (approval required) ││
 │  │ ☐ Access sensitive data (PII, financials)                ││
 │  │ ☐ Delete entity data                                       ││
 │  │                                                            ││

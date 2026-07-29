@@ -1,5 +1,9 @@
 # UI Defect & Reorganization Plan
 
+> **Status: SUPERSEDED UI PLAN.** Do not execute its deletion list or
+> permanent-Twin/auto-approval design. Use the current `docs/frontend-v0/`
+> handoff and frozen Workbench/Twin contracts.
+
 > Complete list of every UI defect, duplicate, and missing feature.
 > This is the checklist. Nothing gets built until this is agreed.
 

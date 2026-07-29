@@ -26,18 +26,20 @@ connectors, synchronization, webhooks, and schemas.
 
 The July 30 launch uses the following production ownership:
 
-| Concern | Final owner | Runtime |
-| --- | --- | --- |
-| Browser identity and session | Clerk | Clerk production instance |
-| User and organization claims | Clerk | Signed session token |
-| Internal account and tenant resolution | Gateway | Cloudflare Worker |
-| Product web application | IntegrateWise Workbench | Vercel at `app.integratewise.ai` |
-| Provider OAuth and token refresh | Nango | Server-side credential wall |
-| Connector binding state | Gateway and Integration services | Bounded operational store |
-| Canonical entities and relationships | Adaptive Spine | Neon, written through Pipeline |
-| MCP client authorization | Gateway OAuth boundary | `auth.integratewise.ai` |
-| Public semantic MCP | MCP Connector | Exact frozen 19-tool surface |
-| Approval and action | Governance to Hermes | No approval token, no execution |
+| Concern                                | Final owner                      | Runtime                                                 |
+| -------------------------------------- | -------------------------------- | ------------------------------------------------------- |
+| Browser identity and session           | Clerk                            | Clerk production instance                               |
+| User and organization claims           | Clerk                            | Signed session token                                    |
+| Internal account and tenant resolution | Gateway                          | Cloudflare Worker                                       |
+| Product web application                | IntegrateWise Workbench          | Vercel at `app.integratewise.ai`                        |
+| Provider OAuth and token refresh       | Nango                            | Server-side credential wall                             |
+| Connector binding state                | Gateway and Integration services | Bounded operational store                               |
+| Canonical entities and relationships   | Adaptive Spine                   | Neon, written through Pipeline                          |
+| MCP client authorization               | Gateway OAuth boundary           | `auth.integratewise.ai`                                 |
+| Public semantic MCP                    | MCP Connector                    | Exact frozen 19-tool surface                            |
+| Plugin marketplace package             | IW-Spine-Network Plugin          | MCP-backed app UI, skills and host activation           |
+| MCP marketplace package                | IW-Spine-Network MCP             | Remote 19 tools, optional widgets and browser Workbench |
+| Approval and action                    | Governance to Hermes             | No approval token, no execution                         |
 
 Clerk is the only browser identity authority. Descope is disabled from the
 browser launch path. Existing Descope outbound-adapter code is retained behind
@@ -114,8 +116,9 @@ and governed execution.
 
 ## Release Lanes
 
-1. **Distribution infrastructure:** canonical manifests, packages, OAuth
-   registrations, registry metadata, publication checks, and staging.
+1. **Distribution infrastructure:** IW-Spine-Network Plugin and
+   IW-Spine-Network MCP manifests, packages, OAuth registrations, UI resources,
+   browser Workbench launch, registry metadata, publication checks, and staging.
 2. **Customer Zero:** the exact production customer path without bypasses.
 3. **Product:** Integration Manager presents verified catalog, binding, schema,
    sync, webhook, capability, health, and repair state.
@@ -181,6 +184,9 @@ Production is blocked if any of the following is true:
 - a failed live projection silently becomes demo data;
 - provider credentials leave the credential wall;
 - the public MCP differs from the frozen 19-tool surface;
+- the Plugin claims host DOM/app-credential access, shares Customer Zero state
+  or cannot render/fallback safely;
+- the MCP package cannot launch the standalone browser Workbench;
 - Governance or Hermes is bypassed;
 - any cross-tenant read or write succeeds;
 - required production endpoints are unhealthy.

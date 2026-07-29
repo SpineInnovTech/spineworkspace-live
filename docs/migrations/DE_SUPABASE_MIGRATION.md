@@ -1,7 +1,13 @@
 # De-Supabase Migration — Cloudflare-Only Product Plane
 
-> **Status:** TRACKED / IN PROGRESS
-> **Authority:** AGENTS.md DECISION 22 (2026-06-12) — 100% Cloudflare product plane.
+> **Status: SUPERSEDED MIGRATION SNAPSHOT.** The no-new-Supabase direction
+> remains valid, but the Cloudflare-only/D1 destination does not. Current target:
+> Neon for canonical relational truth, R2 for evidence bytes and D1/KV only for
+> bounded reconstructable operational state. Use
+> [`../architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md).
+>
+> **Original status:** TRACKED / IN PROGRESS
+> **Original authority:** AGENTS.md DECISION 22 (2026-06-12) — 100% Cloudflare product plane.
 > **Rule:** This is the single tracker for removing Supabase from the product. Update it IN PLACE
 > as services migrate. Do NOT spawn sibling migration docs. Do NOT add new Supabase usage.
 > **Honesty note:** Doctrine = Cloudflare-only. Code = NOT there yet. This doc tracks the gap.

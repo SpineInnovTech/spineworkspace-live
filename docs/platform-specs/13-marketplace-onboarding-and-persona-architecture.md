@@ -1,5 +1,12 @@
 # IntegrateWise — Marketplace Onboarding & Persona Architecture (Final Spec)
 
+> **EXTRACTED / NOT CANONICAL.** Useful marketplace/persona source material, but
+> its L1–L4, permanent Twin panel, Descope, D1-canonical and schema-variant
+> language is superseded. Current marketplace and frontend contracts live in
+> [`../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+> and
+> [`../architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](../architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md).
+
 ## The Threshold Question First
 
 Does ChatGPT pass the user's role, department, or industry when they install an IntegrateWise app from its marketplace?

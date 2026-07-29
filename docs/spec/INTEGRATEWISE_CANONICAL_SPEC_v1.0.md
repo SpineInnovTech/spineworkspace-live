@@ -1,7 +1,16 @@
 # IntegrateWise Canonical Product and Platform Specification
 
+> **Status: SUPERSEDED v1.0 SOURCE.** This document is retained as product
+> genealogy and is not the current canonical specification. Descope authority,
+> D1/Postgres ambiguity, older UI-layer language and any conflicting execution
+> behavior are superseded by
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md),
+> [`../architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> and
+> [`../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md).
+
 **Version:** 1.0  
-**Status:** CANONICAL  
+**Original Status:** CANONICAL
 **Primary Experience:** User Workbench  
 **AI Experience:** Your Twin  
 **Interaction Model:** See → Ask → Assign → Approve  

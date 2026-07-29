@@ -59,14 +59,15 @@ These are handled directly by the Gateway Worker:
 
 ### Spine (Adaptive Spine)
 
-The Spine is the canonical operational memory layer. It's NOT a database — it's the single source of truth for all workspace data.
+The Spine is the connected operating model. Neon Fortress owns canonical
+workspace truth; D1/KV hold bounded operational and projection state.
 
-| Component             | Location                     | Description                                              |
-| --------------------- | ---------------------------- | -------------------------------------------------------- |
-| **Spine Schema**      | D1 `tenant_spine_config`     | Domain, industry, department, connectors                 |
-| **Spine Entities**    | D1 `spine_entities`          | All canonical entities (accounts, contacts, deals, etc.) |
-| **Spine Events**      | D1 `spine_events`            | Activity log and audit trail                             |
-| **Projection Engine** | `packages/projection-engine` | Composes SharedWorkbench from Spine                      |
+| Component                         | Location                                     | Description                                                           |
+| --------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| **Canonical schema and entities** | Neon Fortress through Governed Spine Writers | Tenant entity truth, relationships, versions and promoted outcomes    |
+| **Operational schema/cache**      | D1/KV                                        | Active context, idempotency, projection snapshots and runtime indexes |
+| **Evidence bytes**                | R2                                           | Raw payloads, files, attachments and immutable evidence               |
+| **Projection Engine**             | `packages/projection-engine`                 | Composes SharedWorkbench from Spine                                   |
 
 **Spine Endpoints (Internal to Gateway):**
 
@@ -85,7 +86,8 @@ The Spine is the canonical operational memory layer. It's NOT a database — it'
 **Spine Data Flow:**
 
 ```
-External Systems → Connector → Loader → Pipeline → Spine (D1)
+External Systems → Connector → Loader/Pipeline → Operational Spine
+→ governed promotion → Neon Fortress → operational/projection rehydration
                                                      │
                                                      ▼
                                               Projection Engine
@@ -297,26 +299,28 @@ export interface Env {
 
 ## Summary
 
-| Endpoint Category    | Handler                                |
-| -------------------- | -------------------------------------- |
-| Auth                 | Gateway (internal)                     |
-| **Spine**            | **Gateway (internal) → D1**            |
-| Workspace/Projection | Gateway (internal) → Projection Engine |
-| Connectors           | CONNECTOR service                      |
-| Integrations         | CONNECTOR service                      |
-| Sync                 | CONNECTOR_SYNC service                 |
-| Capabilities         | INTELLIGENCE service                   |
-| Brainstorm/Cognitive | INTELLIGENCE service                   |
-| Workbench            | BFF service                            |
-| Twin/Proposals       | AGENT_RUNTIME service                  |
-| Webhooks             | WEBHOOK_INGRESS service                |
-| Pipeline/Loader      | PIPELINE service                       |
-| Knowledge            | KNOWLEDGE service                      |
-| Admin                | ADMIN service                          |
-| Billing              | BILLING service                        |
+| Endpoint Category    | Handler                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| Auth                 | Gateway (internal)                                          |
+| **Spine reads**      | **Gateway → Spine/Projection → Neon + bounded D1/KV cache** |
+| Workspace/Projection | Gateway (internal) → Projection Engine                      |
+| Connectors           | CONNECTOR service                                           |
+| Integrations         | CONNECTOR service                                           |
+| Sync                 | CONNECTOR_SYNC service                                      |
+| Capabilities         | INTELLIGENCE service                                        |
+| Brainstorm/Cognitive | INTELLIGENCE service                                        |
+| Workbench            | BFF service                                                 |
+| Twin/Proposals       | AGENT_RUNTIME service                                       |
+| Webhooks             | WEBHOOK_INGRESS service                                     |
+| Pipeline/Loader      | PIPELINE service                                            |
+| Knowledge            | KNOWLEDGE service                                           |
+| Admin                | ADMIN service                                               |
+| Billing              | BILLING service                                             |
 
 ---
 
 **Gateway:** `https://gateway.dev.integratewise.ai`  
 **All requests go through Gateway** — no direct service access.  
-**Spine is the canonical data layer** — accessed via Gateway internal handlers.
+**Spine is the canonical connected model.** Neon owns its authoritative data;
+D1/KV are bounded operational structures. Product clients access both only
+through Gateway semantic contracts.

@@ -6,19 +6,24 @@ This directory is the implementation handoff for the v0 Workbench frontend.
 
 These documents define the frontend only. They do not authorize backend, database, infrastructure, connector-runtime, agent-runtime, or canonical Spine implementation.
 
-The frontend may use typed local adapters, deterministic demo data, and simulated state transitions to represent future platform behavior.
+The frontend consumes the Platform through the typed Gateway contract. Local
+adapters and deterministic demo data are permitted only in Development and must
+be visibly identified; they may not silently replace live Customer Zero or
+Production behavior.
 
 ## Product rules
 
 1. The Workbench is work-first.
-2. Role, department, industry, tenant configuration, and permissions resolve the visible Work views.
-3. Every existing valid department view must be exposed for the assigned role; the UI must not collapse a department into one generic lens.
-4. Twin appears contextually where work happens.
+2. Role, department, industry, tenant configuration, and permissions resolve RBAC projections over one tenant-level entity model.
+3. Department views are projection definitions, not schemas or storage partitions.
+4. Twin is silent by default and surfaces contextually only where material work value exists.
 5. Twin may detect, predict, explain, and prepare. It may not execute autonomously, write canonical truth, or change a source system without explicit approval.
 6. The Four Buttons are the interaction grammar: Store in Spine, Ask your Twin, Assign your Twin, Approve Twin's Action.
-7. IW-Spine-Network is the external marketplace connector/plugin.
-8. Connector Marketplace, Integration Manager, Activation Hub, and Capability Manager are available to authorized users.
-9. MCP Pool is a Customer Zero operational module.
+7. IW-Spine-Network is published as a Plugin for embedded AI-host UI and as an
+   MCP package for remote clients plus the browser Workbench. Both use the exact
+   19-tool IW Spine Tools contract.
+8. The shared Platform modules are Integration Manager, Configuration Manager, Activation Hub, Network Graphs, Governance, and Continuity.
+9. Internal MCP Pool operations are Customer Zero/Platform-admin surfaces and are never confused with the public 19-tool MCP.
 10. The frontend must remain provider-neutral and backend-independent.
 
 ## Documents
@@ -59,9 +64,9 @@ The frontend may use typed local adapters, deterministic demo data, and simulate
 2. Freeze the navigation and role-resolution model.
 3. Build login, signup, onboarding, and activation preview.
 4. Build the Workbench shell and role-aware sidebar.
-5. Register all existing department views.
+5. Register existing role/department projections against the entity and RBAC contracts.
 6. Add local interactions for Inbox, Tasks, Queue, Approvals, Communications, Documents, and account work.
 7. Add contextual Twin signals and governed proposal states.
-8. Build Connector Marketplace, Integration Manager, Activation Hub, and Capability Manager.
-9. Add Customer Zero-only MCP Pool, Models, Agents, Network, Observability, and Deployments views.
+8. Build Integration Manager, Configuration Manager, Activation Hub, Network Graphs, Governance, and Continuity.
+9. Add explicitly authorized Customer Zero operator views for internal MCP, models, agents, observability, and deployments without exposing them as ordinary customer modules.
 10. Complete responsive behavior and focused frontend verification.

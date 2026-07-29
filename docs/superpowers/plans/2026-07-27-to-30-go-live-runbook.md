@@ -36,7 +36,8 @@ One person may hold multiple roles, but each role has one accountable owner.
 
 ### Web
 
-- Upgrade the Vercel CLI from 54.18.6 to 57.0.0.
+- Upgrade the Vercel CLI from 54.18.6 to the current 58.1.0 release with
+  `pnpm add -g vercel@latest` (or `npm i -g vercel@latest`).
 - Correct the linked Vercel project for the Next.js application.
 - Configure preview environment values.
 - Deploy the release candidate to preview.

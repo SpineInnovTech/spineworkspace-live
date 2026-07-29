@@ -1,10 +1,17 @@
 # IntegrateWise — End-to-End Architecture v3.7
 
+> **Status: SUPERSEDED SYSTEMS-VIEW SNAPSHOT.** Its D1-as-canonical,
+> per-domain-partition and older Twin/runtime claims are retained only for
+> architecture genealogy. Use [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md)
+> and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](./TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
+> for current truth.
+
 ## Systems View × User View
 
 **Version:** 3.7
 **Date:** June 2026
-**Status:** Architecture Locked
+**Original Status:** Architecture Locked
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
 

@@ -16,7 +16,7 @@ Two governance models exist across the architecture documents:
 1. **Document 1 (Confidence-Based):** AI proposals are scored 0.0–1.0. Thresholds determine disposition:
    - `< 0.70 → discard`
    - `0.70–0.85 → queue for HITL`
-   - `≥ 0.85 → auto-approve`
+   - `≥ 0.85 → prioritize for HITL; never auto-approve`
 
 2. **Document 3 (Authority-Based):** Every action is evaluated against policy, authority, evidence, risk, scope, and approval requirements. Three outcomes: `ALLOW · DENY · REQUIRE APPROVAL`.
 
@@ -131,7 +131,8 @@ interface ConfidenceThresholds {
 **Rules:**
 
 1. Confidence is checked AFTER authority. Authority must allow first.
-2. High confidence + authority allowed = auto-approve (if policy permits).
+2. High confidence + authority allowed = prioritize and prepare for human
+   approval; confidence never mints authority.
 3. Medium confidence + authority allowed = HITL review required.
 4. Low confidence = discard (regardless of authority).
 

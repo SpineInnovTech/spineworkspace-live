@@ -1,5 +1,19 @@
 # IntegrateWise Platform Specification Suite — Master Index
 
+> **Status:** EXTRACTED TARGET MATERIAL — not canonical or implementation proof
+>
+> These files preserve an automated extraction. Terms such as “canonical,”
+> “final” or “complete” inside an extracted section do not override
+> [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md),
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md),
+> [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+> or
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](../architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+>
+> Known extracted drift includes D1-as-canonical, layered UI, permanent Twin
+> panels, provider/auth assumptions, per-persona schema variants and
+> age-triggered memory promotion.
+
 > **Generated:** Automated extraction from consolidated specification
 > **Source:** Pasted text (5).txt + Pasted markdown.md + Pasted text (2).txt + Pasted text (3).txt
 > **Total sections:** 35

@@ -1,5 +1,10 @@
 # 34 — System Lifecycle
 
+> **EXTRACTED / NOT CANONICAL.** Preserve as lifecycle source material only.
+> Current tenant, connector, operational aging and promotion behavior is defined
+> in
+> [`../architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](../architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3582

@@ -1,5 +1,14 @@
 # IntegrateWise Codebase Overview
 
+> **Status: HISTORICAL CODE EXCAVATION SNAPSHOT.** This inventory records the
+> repository state when it was generated; it is not an architecture authority.
+> In particular, its D1-as-canonical and older service/storage conclusions are
+> superseded by
+> [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md),
+> [`docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> and
+> [`docs/architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](docs/architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+
 **Generated from source-code excavation** — documentation files were excluded from the analysis.
 
 ---

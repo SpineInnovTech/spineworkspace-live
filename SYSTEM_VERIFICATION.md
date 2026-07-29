@@ -1,5 +1,10 @@
 # IntegrateWise Platform — System Verification Report
 
+> **Status: HISTORICAL JULY 23 SNAPSHOT.** “All systems operational,” Descope,
+> domain-route and marketplace claims below are not current release evidence.
+> Use the frozen architecture, current publication contract and live acceptance
+> gates.
+
 **Date:** July 23, 2026  
 **Status:** ✅ ALL SYSTEMS OPERATIONAL
 

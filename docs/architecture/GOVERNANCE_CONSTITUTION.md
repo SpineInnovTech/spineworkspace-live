@@ -28,8 +28,8 @@ Twin Proposal
         │
         ▼
 Gate 2: Post-Proposal
-  - AUTO_APPROVE
-  - REQUIRE_HUMAN_APPROVAL
+  - AWAITING_HUMAN_APPROVAL
+  - HUMAN_APPROVED
   - DENY
 ```
 
@@ -37,12 +37,12 @@ Gate 2: Post-Proposal
 
 ## 3. Confidence Thresholds
 
-| Confidence | Gate 2 Action                                 | Token       |
-| ---------- | --------------------------------------------- | ----------- |
-| ≥ 0.95     | Auto-promote to Organizational Memory         | Auto        |
-| ≥ 0.85     | Auto-approve low-risk / one-click medium-risk | Short-lived |
-| 0.70–0.85  | Surface for human review                      | Standard    |
-| < 0.70     | Discard                                       | None        |
+| Confidence | Gate 2 Action                                   | Token        |
+| ---------- | ----------------------------------------------- | ------------ |
+| ≥ 0.95     | Prioritize for human review; never auto-promote | Human-issued |
+| ≥ 0.85     | Surface as high-confidence proposal             | Human-issued |
+| 0.70–0.85  | Surface with uncertainty and evidence gaps      | Human-issued |
+| < 0.70     | Reject or retain as non-actionable candidate    | None         |
 
 ---
 
@@ -74,5 +74,6 @@ Gate 2: Post-Proposal
 
 1. Governance is enforced by architecture, not policy alone.
 2. No execution path bypasses Gate 1.
-3. No side effect occurs without Gate 2 approval or explicit auto-approve rule.
+3. No side effect occurs without explicit human Gate 2 approval bound to the
+   exact proposal and scope.
 4. Approval authority matches risk.
