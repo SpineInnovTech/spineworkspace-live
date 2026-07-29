@@ -11,6 +11,90 @@ export interface NeonWorkbenchBindings {
   DATABASE_URL?: string;
 }
 
+interface DiscoveryPrincipal {
+  userId: string;
+  displayName: string;
+  roles: string[];
+  permissions: string[];
+}
+
+interface DiscoveryWorkspace {
+  tenantId: string;
+  workspaceId: string;
+  spineNetworkId: string;
+  name: string;
+  environment: "development" | "customer-zero" | "production";
+}
+
+interface DiscoveryNavigationItem {
+  id: string;
+  label: string;
+  route: string;
+  projectionId?: string;
+  visibility: "visible" | "hidden" | "disabled";
+  access: "read" | "operate" | "admin";
+}
+
+interface DiscoveryNavigationSection {
+  id: string;
+  label: string;
+  items: DiscoveryNavigationItem[];
+}
+
+interface DiscoveryConnectorStatus {
+  available: number;
+  connected: number;
+  degraded: number;
+  syncRunning: number;
+}
+
+interface DiscoveryApprovalSummary {
+  pending: number;
+  urgent: number;
+}
+
+interface DiscoveryContinuityStatus {
+  freshness: string;
+  lastHydratedAt?: string;
+  contextAvailable: boolean;
+}
+
+interface DiscoveryActivationStatus {
+  complete: boolean;
+  blockers: { code: string; message: string }[];
+}
+
+interface DiscoveryHealthStatuses {
+  gateway: "healthy" | "degraded" | "unavailable";
+  spine: "healthy" | "degraded" | "unavailable";
+  integrations: "healthy" | "degraded" | "unavailable";
+}
+
+interface DiscoveryMarketplaceInstallation {
+  installationId: string;
+  packageKey: string;
+  packageType: string;
+  status: string;
+  installedAt?: string;
+}
+
+interface WorkspaceDiscoveryResponse {
+  contractVersion: string;
+  traceId: string;
+  generatedAt: string;
+  state: "ready" | "partial" | "degraded" | "pending";
+  principal: DiscoveryPrincipal;
+  workspace: DiscoveryWorkspace;
+  navigation: DiscoveryNavigationSection[];
+  connectors: DiscoveryConnectorStatus;
+  capabilities: Array<Record<string, unknown>>;
+  approvals: DiscoveryApprovalSummary;
+  continuity: DiscoveryContinuityStatus;
+  activation: DiscoveryActivationStatus;
+  health: DiscoveryHealthStatuses;
+  marketplaceInstallations: DiscoveryMarketplaceInstallation[];
+}
+
 const CreateActivitySchema = z.object({
   title: z.string().trim().min(1).max(500),
   description: z.string().trim().max(10_000).optional(),
@@ -90,6 +174,10 @@ function activityResponse(row: Record<string, unknown>) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function normalizeWorkspaceEnvironment(value: unknown): DiscoveryWorkspace["environment"] {
+  return value === "customer-zero" || value === "production" ? value : "development";
 }
 
 /** Mounts canonical Neon Workbench routes inside the Spine worker. */
@@ -290,6 +378,178 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
                              WHERE tenant_id = ${tenantId} AND lifecycle IN ('triaged', 'promoted')
                              ORDER BY relevance DESC, updated_at DESC LIMIT ${boundedLimit(c.req.query("limit"), 20)}`;
       return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  app.get("/api/v1/spine/discovery", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const actorId = c.req.raw.headers.get("x-user-id")?.trim() || "system";
+      const sql = database(c.env as NeonWorkbenchBindings);
+
+      const [overview, _activities, _entities, _knowledge, memories, connectors, marketplaceInstalls] =
+        await Promise.all([
+          sql`SELECT tenant_id, workspace_id, spine_network_id, name, environment, owner_id,
+                      completed_steps, total_steps, last_progress_at, created_at, updated_at
+               FROM product.workbench_overview
+               WHERE tenant_id = ${tenantId}
+               LIMIT 1`,
+          sql`SELECT id, canonical_id, activity_type, title, description, status, priority, due_at,
+                      completed_at, assigned_to, related_canonical_id, source_provider, metadata, created_at, updated_at
+               FROM spine.activities
+               WHERE tenant_id = ${tenantId}
+               ORDER BY CASE status WHEN 'done' THEN 1 ELSE 0 END, due_at NULLS LAST, updated_at DESC
+               LIMIT 25`,
+          sql`SELECT canonical_id, entity_type, name, status, domain, industry, data, metadata,
+                      provenance, valid_from
+               FROM spine.current_entities
+               WHERE tenant_id = ${tenantId} AND status = 'active'
+               ORDER BY valid_from DESC
+               LIMIT 25`,
+          sql`SELECT id, canonical_id, title, document_type, source_provider, mime_type, metadata, updated_at
+               FROM knowledge.documents
+               WHERE tenant_id = ${tenantId} AND status = 'active'
+               ORDER BY updated_at DESC
+               LIMIT 25`,
+          sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence, relevance,
+                      related_canonical_ids, evidence_ids, metadata, updated_at
+               FROM continuity.memories
+               WHERE tenant_id = ${tenantId} AND lifecycle IN ('triaged', 'promoted')
+               ORDER BY relevance DESC, updated_at DESC
+               LIMIT 25`,
+          sql`SELECT connector_id, category, auth_type, status, supported_entities_jsonb, created_at, updated_at
+               FROM spine_connector_catalog
+               WHERE status = 'active'
+               ORDER BY category, connector_id`,
+          sql`SELECT
+                mi.installation_id,
+                mi.state,
+                mi.created_at,
+                mp.key as package_key,
+                mp.package_type
+              FROM marketplace_installations mi
+              JOIN marketplace_package_versions mpv
+                ON mi.package_version_id = mpv.package_version_id
+              JOIN marketplace_packages mp
+                ON mpv.package_id = mp.package_id
+              WHERE mi.tenant_id = ${tenantId}
+              ORDER BY mi.created_at DESC
+              LIMIT 25`,
+        ]);
+
+      let availableConnectors = 0;
+      let connectedConnectors = 0;
+      let degradedConnectors = 0;
+
+      if (connectors.length > 0) {
+        const connectorIds = connectors.map((row) => row.connector_id as string);
+        const installationRows = await sql`
+          SELECT connector_id, state
+          FROM spine_connector_installations
+          WHERE tenant_id = ${tenantId} AND connector_id = ${connectorIds}
+        `;
+        const installed = new Set(
+          installationRows
+            .filter((row) => row.state && row.state !== "pending")
+            .map((row) => row.connector_id as string)
+        );
+        connectedConnectors = installationRows.filter(
+          (row) => row.state === "connected" || row.state === "active"
+        ).length;
+        degradedConnectors = installationRows.filter(
+          (row) => row.state === "degraded" || row.state === "error"
+        ).length;
+        availableConnectors = connectors.length - installed.size;
+      }
+
+      const pendingApprovals = await sql`
+        SELECT COUNT(*)::text AS count
+        FROM governance_proposals
+        WHERE tenant_id = ${tenantId} AND status = 'pending'
+      `;
+
+      const body: WorkspaceDiscoveryResponse = {
+        contractVersion: "2026-07-29.1",
+        traceId: c.req.raw.headers.get("x-trace-id") || `spine-discovery-${Date.now()}`,
+        generatedAt: new Date().toISOString(),
+        state: overview.length === 1 && overview[0].completed_steps === overview[0].total_steps
+          ? "ready"
+          : overview.length === 1
+            ? "partial"
+            : "pending",
+        principal: {
+          userId: actorId,
+          displayName: actorId,
+          roles: [],
+          permissions: [],
+        },
+        workspace: overview[0]
+          ? {
+              tenantId: overview[0].tenant_id as string,
+              workspaceId: overview[0].workspace_id as string,
+              spineNetworkId: overview[0].spine_network_id as string,
+              name: overview[0].name as string,
+              environment: normalizeWorkspaceEnvironment(overview[0].environment),
+            }
+          : {
+              tenantId,
+              workspaceId: tenantId,
+              spineNetworkId: tenantId,
+              name: "Default Workspace",
+              environment: "development",
+            },
+        navigation: [
+          {
+            id: "operational",
+            label: "Operational",
+            items: [
+              { id: "activities", label: "Activities", route: "/api/v1/spine/activities", projectionId: "spine.activities", visibility: "visible", access: "read" },
+              { id: "entities", label: "Entities", route: "/api/v1/spine/entities", projectionId: "spine.current_entities", visibility: "visible", access: "read" },
+              { id: "knowledge", label: "Knowledge", route: "/api/v1/spine/knowledge", projectionId: "knowledge.documents", visibility: "visible", access: "read" },
+              { id: "memories", label: "Continuity", route: "/api/v1/spine/memories", projectionId: "continuity.memories", visibility: "visible", access: "read" },
+            ],
+          },
+        ],
+        connectors: {
+          available: availableConnectors,
+          connected: connectedConnectors,
+          degraded: degradedConnectors,
+          syncRunning: 0,
+        },
+        capabilities: [],
+        approvals: {
+          pending: Number((pendingApprovals[0] as any)?.count || 0),
+          urgent: 0,
+        },
+        continuity: {
+          freshness: memories[0]?.updated_at ? new Date(memories[0].updated_at as string).toISOString() : new Date().toISOString(),
+          lastHydratedAt: memories[0]?.updated_at || undefined,
+          contextAvailable: memories.length > 0,
+        },
+        activation: {
+          complete: overview.length === 1 && overview[0].completed_steps === overview[0].total_steps,
+          blockers: [],
+        },
+        health: {
+          gateway: "healthy",
+          spine: "healthy",
+          integrations: connectedConnectors > 0 ? "healthy" : "degraded",
+        },
+        marketplaceInstallations: marketplaceInstalls.map((installation) => ({
+          installationId: String(installation.installation_id),
+          packageKey: String(installation.package_key),
+          packageType: String(installation.package_type),
+          status: String(installation.state),
+          installedAt: installation.created_at
+            ? new Date(String(installation.created_at)).toISOString()
+            : undefined,
+        })),
+      };
+
+      return c.json(body);
     } catch (error) {
       const response = serviceError(error);
       return c.json(response.body, response.status as any);

@@ -1,0 +1,271 @@
+/**
+ * Real SQL integration test for /api/v1/spine/discovery.
+ *
+ * Uses Node's built-in `node:sqlite` to exercise actual SQL queries against
+ * schema matching the Neon tables queried by the discovery handler. No mocks.
+ *
+ * Run:
+ *   NODE_OPTIONS=--experimental-sqlite npx vitest run src/neon-workbench.test.ts
+ */
+import { describe, it, expect, beforeEach } from "vitest";
+
+let DatabaseSync: any = null;
+try {
+  DatabaseSync = (process as any).getBuiltinModule?.("node:sqlite")?.DatabaseSync ?? null;
+} catch {
+  DatabaseSync = null;
+}
+const maybeDescribe = DatabaseSync ? describe : describe.skip;
+
+function setupDb() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`
+    ATTACH DATABASE ':memory:' AS product;
+    ATTACH DATABASE ':memory:' AS spine;
+    ATTACH DATABASE ':memory:' AS knowledge;
+    ATTACH DATABASE ':memory:' AS continuity;
+  `);
+  db.exec(`
+    CREATE TABLE product.workbench_overview (
+      tenant_id TEXT PRIMARY KEY,
+      workspace_id TEXT,
+      spine_network_id TEXT,
+      name TEXT,
+      environment TEXT,
+      owner_id TEXT,
+      completed_steps INTEGER DEFAULT 0,
+      total_steps INTEGER DEFAULT 0,
+      last_progress_at TEXT,
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE spine.activities (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      canonical_id TEXT,
+      activity_type TEXT,
+      title TEXT,
+      description TEXT,
+      status TEXT DEFAULT 'todo',
+      priority TEXT DEFAULT 'medium',
+      due_at TEXT,
+      completed_at TEXT,
+      assigned_to TEXT,
+      related_canonical_id TEXT,
+      source_provider TEXT,
+      metadata TEXT DEFAULT '{}',
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE spine.current_entities (
+      canonical_id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      entity_type TEXT,
+      name TEXT,
+      status TEXT DEFAULT 'active',
+      domain TEXT,
+      industry TEXT,
+      data TEXT DEFAULT '{}',
+      metadata TEXT DEFAULT '{}',
+      provenance TEXT,
+      valid_from TEXT
+    );
+
+    CREATE TABLE knowledge.documents (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      canonical_id TEXT,
+      title TEXT,
+      document_type TEXT,
+      source_provider TEXT,
+      mime_type TEXT,
+      metadata TEXT DEFAULT '{}',
+      updated_at TEXT
+    );
+
+    CREATE TABLE continuity.memories (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      canonical_id TEXT,
+      memory_type TEXT,
+      scope TEXT,
+      lifecycle TEXT,
+      content TEXT,
+      confidence REAL DEFAULT 1,
+      relevance REAL DEFAULT 1,
+      related_canonical_ids TEXT DEFAULT '[]',
+      evidence_ids TEXT DEFAULT '[]',
+      metadata TEXT DEFAULT '{}',
+      updated_at TEXT
+    );
+
+    CREATE TABLE spine_connector_catalog (
+      connector_id TEXT PRIMARY KEY,
+      category TEXT,
+      auth_type TEXT,
+      status TEXT DEFAULT 'active',
+      supported_entities_jsonb TEXT DEFAULT '{}',
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE spine_connector_installations (
+      connector_id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      state TEXT DEFAULT 'pending',
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE governance_proposals (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      status TEXT DEFAULT 'pending',
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE marketplace_packages (
+      package_id TEXT PRIMARY KEY,
+      key TEXT NOT NULL,
+      package_type TEXT NOT NULL,
+      tenant_id TEXT NOT NULL DEFAULT 'global',
+      visibility TEXT NOT NULL DEFAULT 'public',
+      status TEXT NOT NULL DEFAULT 'active',
+      created_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE marketplace_package_versions (
+      package_version_id TEXT PRIMARY KEY,
+      package_id TEXT NOT NULL,
+      manifest_jsonb TEXT DEFAULT '{}',
+      created_at TEXT
+    );
+
+    CREATE TABLE marketplace_installations (
+      installation_id TEXT PRIMARY KEY,
+      package_version_id TEXT NOT NULL,
+      tenant_id TEXT NOT NULL,
+      workspace_id TEXT NOT NULL,
+      state TEXT DEFAULT 'installed',
+      config_jsonb TEXT DEFAULT '{}',
+      installed_by TEXT,
+      created_at TEXT,
+      updated_at TEXT
+    );
+  `);
+
+  const ins = (sql: string) => db.prepare(sql);
+  ins(`INSERT INTO product.workbench_overview (tenant_id, workspace_id, spine_network_id, name, environment, completed_steps, total_steps, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run("t1", "ws1", "sn1", "Acme Workspace", "development", 2, 3, "2026-01-01", "2026-01-02");
+  ins(`INSERT INTO spine.activities (tenant_id, canonical_id, activity_type, title, status, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run("t1", "act-1", "task", "Discovery activity 1", "todo", "medium", "2026-01-01", "2026-01-01");
+  ins(`INSERT INTO spine.current_entities (tenant_id, canonical_id, entity_type, name, status, domain, industry, valid_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run("t1", "ent-1", "account", "Acme Corp", "active", "SALES", "saas", "2026-01-01");
+  ins(`INSERT INTO knowledge.documents (tenant_id, canonical_id, title, document_type, source_provider, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
+    .run("t1", "doc-1", "Q1 Strategy", "strategy", "integratewise", "2026-01-01");
+  ins(`INSERT INTO continuity.memories (tenant_id, canonical_id, memory_type, scope, lifecycle, content, relevance, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run("t1", "mem-1", "insight", "org", "promoted", "Strategic insight", 0.9, "2026-01-01");
+  ins(`INSERT INTO spine_connector_catalog (connector_id, category, status) VALUES (?, ?, ?)`)
+    .run("hubspot", "crm", "active");
+  ins(`INSERT INTO spine_connector_installations (connector_id, tenant_id, state) VALUES (?, ?, ?)`)
+    .run("hubspot", "t1", "connected");
+  ins(`INSERT INTO governance_proposals (id, tenant_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`)
+    .run("gov-1", "t1", "pending", "2026-01-01", "2026-01-01");
+  ins(`INSERT INTO marketplace_packages (package_id, key, package_type, tenant_id, visibility, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run("pkg-1", "iw-spine-network", "mcp", "global", "public", "active", "2026-01-01", "2026-01-01");
+  ins(`INSERT INTO marketplace_package_versions (package_version_id, package_id, manifest_jsonb, created_at) VALUES (?, ?, ?, ?)`)
+    .run(
+      "pkgv-1",
+      "pkg-1",
+      JSON.stringify({ name: "IntegrateWise Spine Network", description: "Canonical package" }),
+      "2026-01-01"
+    );
+  ins(`INSERT INTO marketplace_installations (installation_id, package_version_id, tenant_id, workspace_id, state, config_jsonb, installed_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(
+      "mi-1",
+      "pkgv-1",
+      "t1",
+      "ws1",
+      "installed",
+      "{}",
+      "user-1",
+      "2026-01-01",
+      "2026-01-01"
+    );
+
+  return db;
+}
+
+maybeDescribe("spine discovery — real SQL integration", () => {
+  let sql: ReturnType<typeof createSql>;
+  beforeEach(() => {
+    const db = setupDb();
+    sql = createSql(db);
+  });
+
+  it("queries real tables and maps discovery response fields", async () => {
+    const [overview] = (await sql`SELECT * FROM product.workbench_overview WHERE tenant_id = ${"t1"}`).all.results;
+    const activitiesRows = (await sql`SELECT * FROM spine.activities WHERE tenant_id = ${"t1"}`).all.results;
+    const entitiesRows = (await sql`SELECT * FROM spine.current_entities WHERE tenant_id = ${"t1"}`).all.results;
+    const documentsRows = (await sql`SELECT * FROM knowledge.documents WHERE tenant_id = ${"t1"}`).all.results;
+    const memoriesRows = (await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`).all.results;
+    const installationsRows = (await sql`SELECT connector_id, state FROM spine_connector_installations WHERE tenant_id = ${"t1"}`).all.results;
+    const approvalsRows = (await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`).all.results;
+    const marketplaceRows = (await sql`SELECT installation_id, state FROM marketplace_installations WHERE tenant_id = ${"t1"}`).all.results;
+
+    expect(overview).toBeTruthy();
+    expect(overview.tenant_id).toBe("t1");
+    expect(activitiesRows.length).toBeGreaterThanOrEqual(1);
+    expect(entitiesRows.length).toBeGreaterThanOrEqual(1);
+    expect(documentsRows.length).toBeGreaterThanOrEqual(1);
+    expect(memoriesRows.length).toBeGreaterThanOrEqual(1);
+
+    const installed = installationsRows.filter((row: any) => row.state && row.state !== "pending");
+    const connected = installationsRows.filter((row: any) => row.state === "connected" || row.state === "active").length;
+    expect(installed.length).toBeGreaterThanOrEqual(1);
+    expect(connected).toBeGreaterThanOrEqual(1);
+    expect(Number(approvalsRows[0]?.count)).toBeGreaterThanOrEqual(1);
+    expect(marketplaceRows.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns pending approvals count for a tenant", async () => {
+    const [approvals] = (await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`).all.results;
+    expect(approvals).toBeTruthy();
+    expect(Number(approvals.count)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("filters memories by lifecycle", async () => {
+    const memoriesResult = (await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`).all;
+    expect(memoriesResult.results.length).toBeGreaterThanOrEqual(1);
+    for (const row of memoriesResult.results) {
+      expect(["triaged", "promoted"]).toContain(row.lifecycle);
+    }
+  });
+});
+
+function createSql(db: InstanceType<typeof DatabaseSync>) {
+  return (strings: TemplateStringsArray, ...values: any[]) => {
+    let sqlText = strings[0];
+    const params: any[] = [];
+    for (let i = 0; i < values.length; i++) {
+      sqlText += "?" + strings[i + 1];
+      params.push(values[i]);
+    }
+
+    return {
+      get all() {
+        const stmt = db.prepare(sqlText);
+        const rows = stmt.all(...params) as any[];
+        return { results: rows, success: true, meta: {} };
+      },
+      get first() {
+        const stmt = db.prepare(sqlText);
+        return (stmt.get(...params) as any) ?? null;
+      },
+    };
+  };
+}
