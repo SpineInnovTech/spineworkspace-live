@@ -226,6 +226,7 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integratewise.ai,https://preview.integratewise.ai"
 
 # Descope project ID — set via secret binding per environment, not hardcoded
 # DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
@@ -333,7 +334,6 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 [dev]
 inspector_port = 9246
 port = 8786
-vars = { ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integratewise.ai,https://preview.integratewise.ai" }
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -342,7 +342,10 @@ vars = { ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://
 
 [env.test]
 name = "gateway-test"
-route = { pattern = "gateway.test.integratewise.ai", custom_domain = true }
+routes = [
+  { pattern = "gateway.test.integratewise.ai", custom_domain = true },
+  "auth.test.integratewise.ai/*",
+]
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -387,6 +390,16 @@ secret_name = "RAZORPAY_WEBHOOK_SECRET"
 binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
+
+[[env.test.secrets_store_secrets]]
+binding = "CLERK_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CLERK_SECRET_KEY"
 
 [[env.test.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
@@ -458,15 +471,15 @@ binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
-# [[env.test.secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_ID"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_ID"
-# 
-# [[env.test.secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_SECRET"
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
 
 [[env.test.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
@@ -585,6 +598,10 @@ service = "integratewise-billing-staging"
 binding = "TENANTS"
 service = "integratewise-tenants-staging"
 
+[[env.test.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
@@ -613,6 +630,11 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 [[env.test.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -760,15 +782,15 @@ binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_ID"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_ID"
-# 
-# [[env.prod.secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_SECRET"
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
 
 [[env.prod.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
@@ -891,6 +913,10 @@ service = "integratewise-tenants"
 binding = "FOLDER_WATCHER"
 service = "folder-watcher-prod"
 
+[[env.prod.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"
 id = "8f61d841d2574061ac1d547187d72a58"
@@ -920,6 +946,6 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[r2_buckets]]
+[[env.prod.r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-prod"

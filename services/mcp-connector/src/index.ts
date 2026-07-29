@@ -29,7 +29,11 @@ import {
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
-import { resolveOAuthResource, wwwAuthenticateChallenge } from "./lib/oauth-constants";
+import {
+  resolveOAuthIssuer,
+  resolveOAuthResource,
+  wwwAuthenticateChallenge,
+} from "./lib/oauth-constants";
 
 type Bindings = OAuthAuthServerEnv & {
   KB_BUCKET?: string;
@@ -70,6 +74,12 @@ const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 function externalOAuthEnabled(env: Bindings): boolean {
   return (env.MCP_EXTERNAL_OAUTH_ENABLED || "").trim().toLowerCase() === "true";
+}
+
+function isAuthorizationServerHost(requestUrl: string, env: Bindings): boolean {
+  const requestHost = new URL(requestUrl).hostname;
+  const issuerHost = new URL(resolveOAuthIssuer(requestHost, env.OAUTH_ISSUER)).hostname;
+  return requestHost === issuerHost;
 }
 
 function isTrustedGatewayRequest(c: any): boolean {
@@ -193,6 +203,7 @@ app.get("/.well-known/oauth-protected-resource", (c) => {
 });
 
 app.get("/.well-known/oauth-authorization-server", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
@@ -200,6 +211,7 @@ app.get("/.well-known/oauth-authorization-server", (c) => {
 });
 
 app.get("/.well-known/openid-configuration", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
@@ -207,12 +219,14 @@ app.get("/.well-known/openid-configuration", (c) => {
 });
 
 app.get("/.well-known/jwks.json", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   return c.json(jwksDocument(), 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
 
 app.get("/oauth/authorize", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -246,12 +260,14 @@ app.get("/oauth/authorize", (c) => {
 });
 
 app.post("/oauth/authorize/confirm", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
   return handleAuthorizeConfirm(c.req.raw, c.env);
 });
 app.post("/oauth/token", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
@@ -261,6 +277,7 @@ app.post("/oauth/token", (c) => {
 // OAuth 2.0 Dynamic Client Registration (RFC 7591)
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -333,6 +350,10 @@ app.post("/oauth/register", async (c) => {
 
 // OAuth 2.0 Token Revocation (RFC 7009)
 app.post("/oauth/revoke", async (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!externalOAuthEnabled(c.env)) {
+    return c.json({ error: "private_alpha_only" }, 403);
+  }
   const contentType = c.req.header("Content-Type") || "";
   let body: Record<string, string> = {};
   if (contentType.includes("application/x-www-form-urlencoded")) {
@@ -369,6 +390,7 @@ app.post("/oauth/revoke", async (c) => {
 app.get("/", (c) => {
   const url = new URL(c.req.url);
   const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
+  const issuer = resolveOAuthIssuer(url.hostname, c.env.OAUTH_ISSUER);
   return c.json({
     name: "IW-Continuity-Bridge",
     version: "1.0.0",
@@ -378,7 +400,7 @@ app.get("/", (c) => {
     auth: "oauth2",
     oauth: {
       protected_resource: `${resource}/.well-known/oauth-protected-resource`,
-      authorization_server: `${resource}/.well-known/oauth-authorization-server`,
+      authorization_server: `${issuer}/.well-known/oauth-authorization-server`,
     },
     endpoints: {
       mcp: "/",

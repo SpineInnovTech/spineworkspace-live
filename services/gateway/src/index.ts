@@ -130,6 +130,14 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
   return allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {};
 }
 
+function isIntegrateWiseSurfaceHost(hostname: string, surface: "auth" | "mcp"): boolean {
+  return (
+    hostname === `${surface}.integratewise.ai` ||
+    hostname.startsWith(`${surface}.integratewise.`) ||
+    hostname.startsWith(`${surface}.test.integratewise.`)
+  );
+}
+
 // Route table: path prefix → binding name or internal handlers
 type RouteTarget =
   | keyof Env
@@ -199,7 +207,13 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api", "HUB_CONTROLLER"],
 ];
 
-const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "vercel", "slack-workflow"]);
+const WEBHOOK_INGRESS_PROVIDERS = new Set([
+  "hubspot",
+  "salesforce",
+  "github",
+  "vercel",
+  "slack-workflow",
+]);
 const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "hubspot",
   "salesforce",
@@ -1112,7 +1126,7 @@ const handler = {
       : allowedOrigins[0] || "";
 
     // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
-    if (hostname.startsWith("auth.integratewise.")) {
+    if (isIntegrateWiseSurfaceHost(hostname, "auth")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
         // SECURITY FIX (C3): Restrict auth domain CORS to allowlisted origins.
@@ -1181,10 +1195,12 @@ const handler = {
         });
       }
 
-      // ─── OAuth Endpoints: Proxy to MCP Connector ───────────────────────────
-      // MCP connector holds D1 client registry, refresh token logic, and crypto keys.
-      // Gateway proxies /oauth/* traffic so both auth.integratewise.ai and
-      // mcp.integratewise.ai serve the same OAuth flow.
+      // ─── OAuth Endpoints: Proxy to the private OAuth implementation ─────────
+      // auth.integratewise.ai is the ONE public authorization node. The MCP
+      // connector owns the private client registry, refresh-token logic, and
+      // signing implementation, but is reachable here only through a Worker
+      // service binding. mcp.integratewise.ai remains a protected resource and
+      // never becomes a second public authorization server.
       if (path.startsWith("/oauth/")) {
         const proxyHeaders = new Headers(request.headers);
         proxyHeaders.set("x-forwarded-host", hostname);
@@ -1197,14 +1213,14 @@ const handler = {
           ...({ duplex: "half" } as object),
         });
 
-        return env.CONNECTOR.fetch(proxyRequest);
+        return env.MCP_CONNECTOR.fetch(proxyRequest);
       }
 
       return new Response("Not Found", { status: 404 });
     }
 
     // 2. Protected Resource Server (mcp.integratewise.ai / mcp.integratewise.local)
-    if (hostname.startsWith("mcp.integratewise.")) {
+    if (isIntegrateWiseSurfaceHost(hostname, "mcp")) {
       // Serve protected resource metadata
       if (path === "/.well-known/oauth-protected-resource") {
         const metadata = {
