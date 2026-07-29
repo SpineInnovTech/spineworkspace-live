@@ -106,12 +106,21 @@ fi
 #   provider-management-mcp, integration-management-mcp -> bound by mcp-pool
 #   spine                                              -> bound by mcp-pool, gateway
 #   mcp-pool                                           -> bound by gateway
+#   twin-orchestrator -> binds mcp-connector/intelligence/pipeline/knowledge/
+#                        continuity, all deployed earlier
 #   gateway (last)                                     -> binds everything
 #
-# Pending (need [env.test] + isolated resources before they can join):
-# task-management (empty D1 database_id, shared ops-dlq), tenants, admin,
-# billing, store, loader, and the still-undeployed twin-orchestrator, hermes,
-# agent-registry, signals, marketplace-installation, telemetry, schema-ai.
+# Pending (need [env.test] and/or isolated resources before they can join):
+#   task-management            empty D1 database_id, shared ops-dlq queue
+#   hermes                     env.test/env.prod carry no bindings (Wrangler does
+#                              not inherit them) — needs per-env KV + queues
+#   tenants, admin, billing, store, loader        no env.test/env.prod at all
+#   agent-registry, signals, marketplace-installation, telemetry, schema-ai
+#
+# Known isolation debt inside the lane: twin-orchestrator shares one D1
+# (integratewise-spine-cache) and one Vectorize index (integratewise-knowledge)
+# across test and prod, and mcp-connector shares the MCP_IDEMPOTENCY KV id.
+# Both need per-environment resources created in the Cloudflare account.
 CORE_SERVICES=(
   pipeline
   connector
@@ -125,6 +134,7 @@ CORE_SERVICES=(
   integration-management-mcp
   spine
   mcp-pool
+  twin-orchestrator
   iw-agent-runtime
   webhook-ingress
   gateway

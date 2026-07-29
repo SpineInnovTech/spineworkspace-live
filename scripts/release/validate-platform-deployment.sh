@@ -77,6 +77,7 @@ CORE_SERVICES=(
   integration-management-mcp
   spine
   mcp-pool
+  twin-orchestrator
   iw-agent-runtime
   webhook-ingress
   gateway

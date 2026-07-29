@@ -65,12 +65,23 @@ queue = "execution-outcomes"
 N8N_API_VERSION = "v1"
 N8N_FALLBACK_MODE = "durable_object"
 
-[env.staging]
-name = "integratewise-hermes-staging"
+# Canonical deployment surfaces are dev / test / prod (see CLAUDE.md);
+# "staging" and "production" are not release targets. Renamed accordingly, with
+# the -test/-prod Worker suffixes the release validator requires.
+#
+# NOT YET IN THE CORE RELEASE LANE: these env blocks carry no bindings, and
+# Wrangler does not inherit top-level bindings into a named environment — so a
+# deploy here would produce a Worker with no KV (EXECUTION_META, RATE_LIMIT),
+# no execution-outcomes queue and no Durable Objects. Completing it requires
+# per-environment isolated KV namespaces and queues, which must be created in
+# the Cloudflare account first (test and prod must not share them). Add the
+# per-env bindings, then add hermes to CORE_SERVICES.
+[env.test]
+name = "integratewise-hermes-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[env.production]
-name = "integratewise-hermes"
+[env.prod]
+name = "integratewise-hermes-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

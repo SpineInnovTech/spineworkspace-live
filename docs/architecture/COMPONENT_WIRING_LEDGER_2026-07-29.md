@@ -210,3 +210,56 @@ is what makes work feel stale.
 
 Every row above has an owner action. Nothing is unlisted; nothing stays idle
 without an explicit "retire" decision.
+
+---
+
+## 7. Phase 1 progress log
+
+### Landed (validated)
+
+| Change                                                                                                                                                         | Effect                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `spine`, `iw-agent-runtime`, `webhook-ingress` added to `CORE_SERVICES`                                                                                        | No longer hand-deployed                                                                                                                                                              |
+| `provider-management-mcp` + `integration-management-mcp` given `[env.test]`/`[env.prod]` with `-test`/`-prod` names, added to the lane **ahead of `mcp-pool`** | Their Workers exist by the time the Pool deploys                                                                                                                                     |
+| `mcp-pool`: **`PROVIDER_MANAGEMENT` bound for the first time**, isolated `[env.test]` added, prod Worker named                                                 | The 15 `oauth.*` / `connections.*` / `provider.*` capabilities became reachable — the connector-marketplace OAuth/connection path. Pool went from ~12 to ~43+ reachable capabilities |
+| `gateway`: `MCP_POOL` was pointing at the **dev-named** Pool Worker in both test and prod                                                                      | Now per-env `-test`/`-prod`, matching `spine`                                                                                                                                        |
+| `twin-orchestrator` added to the lane                                                                                                                          | Was deployed by no path at all                                                                                                                                                       |
+| `hermes`: `env.staging`/`env.production` → canonical `env.test`/`env.prod` with `-test`/`-prod` names                                                          | Removes a non-canonical surface (CLAUDE.md allows only dev/test/prod)                                                                                                                |
+
+Verification: `validate-platform-deployment.sh` passes for **test and prod** with
+all 16 services; no `env.test` block references a `-prod` Worker; deployment
+policy check + tests pass; 211 tests pass across mcp-connector, mcp-pool,
+gateway and iw-agent-runtime.
+
+### Newly discovered — deployment is not enough for `twin-orchestrator`
+
+`services/twin-orchestrator/src/index.ts` exposes only **four** routes:
+`/health`, `/v1/twin/observe`, `/v1/chat/completions`, `/v1/models`.
+
+Its substantial modules — `reasoning.ts`, `proposals.ts`, `proactive-monitor.ts`,
+`coordination.ts`, `workflow-engine.ts`, `memory.ts`, `capability-registry.ts` —
+are **libraries with no HTTP surface**. Deploying the Worker therefore does not
+make them reachable; they need either routes or in-process callers.
+
+Meanwhile `iw-agent-runtime` already serves the full Twin surface
+(`/v1/twin/:userId/{chat,proactive,memories,act,config,state,profile,handoff}`).
+
+**Open product decision (needs an owner, not a guess):** which traffic belongs to
+`twin-orchestrator` versus `iw-agent-runtime`? `/v1/twin/observe` (continuous
+pipeline observation) is the one clearly non-overlapping capability. Until that
+split is decided, adding a Gateway route/binding would be speculative
+half-wiring, so it was deliberately not done.
+
+### Still blocked on Cloudflare account resources (cannot be done from the repo)
+
+- `task-management` — D1 `database_id` is empty; `ops-dlq` queue shared across envs.
+- `hermes` — `env.test`/`env.prod` carry **no bindings**, and Wrangler does not
+  inherit top-level bindings into a named environment; needs per-env KV
+  (`EXECUTION_META`, `RATE_LIMIT`) and an `execution-outcomes` queue per surface.
+- `tenants`, `admin`, `billing`, `store`, `loader` — no `env.test`/`env.prod` at all.
+- `agent-registry`, `signals`, `marketplace-installation`, `telemetry`, `schema-ai`
+  — still deployed by no path.
+- Isolation debt inside the lane: `twin-orchestrator` shares one D1
+  (`integratewise-spine-cache`) and one Vectorize index
+  (`integratewise-knowledge`) across test and prod; `mcp-connector` shares the
+  `MCP_IDEMPOTENCY` KV id.
