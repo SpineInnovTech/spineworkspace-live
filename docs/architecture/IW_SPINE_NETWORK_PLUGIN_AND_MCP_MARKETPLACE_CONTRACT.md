@@ -269,3 +269,7 @@ Action: Connect MCP / Open Workbench
 Promise: Connect any compatible MCP client to one governed tenant Spine Network
          and open the full standalone browser Workbench when needed.
 ```
+
+The repository, Customer Zero/external audience, deployment and promotion split
+is governed by
+`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`.

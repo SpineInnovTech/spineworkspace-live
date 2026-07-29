@@ -6,6 +6,15 @@ IntegrateWise publishes two channel-native artifacts under the
 **IW-Spine-Network** distribution identity. They use one Platform backend and
 the same exact 19-tool **IW Spine Tools** semantic contract.
 
+Customer Zero-first implementation, external promotion and the two Product
+repository profiles are governed by
+[`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](../docs/architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md).
+The implementation handoffs are
+[`CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md`](../docs/architecture/CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md)
+for the embedded Plugin and
+[`BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md`](../docs/architecture/BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md)
+for the MCP-connected browser Workbench.
+
 | Surface                        | Purpose                                                                                                                     | Current action                                                                                                 |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Plugin Marketplace / Directory | Publish **IW-Spine-Network Plugin** as an MCP-backed app with a focused embedded UI, workflow skills and optional templates | Submit the Plugin package, host UI resources, OAuth/consent flow and reviewer evidence                         |

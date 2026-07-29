@@ -26,6 +26,10 @@ The authority order is:
 8. [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) —
    two-lane Plugin Directory/MCP Marketplace publication, embedded host UI,
    browser Workbench and connected-app discovery boundary.
+9. [`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md) —
+   Customer Zero-first implementation across the hosted Plugin and browser
+   Frontend repositories, audience profiles, promotion and external release
+   gates.
 
 When any other document disagrees with this order, the sources above win.
 
@@ -96,6 +100,9 @@ to the authority set.
 - [Workbench Role–Capability Map](architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)
 - [Source-Pack Reconciliation](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
 - [IW-Spine-Network Plugin and MCP Marketplace Contract](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
+- [Customer Zero to External Product and Marketplace Specification](architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md)
+- [Customer Zero Hosted Plugin Code Brief](architecture/CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md)
+- [Browser Frontend and MCP Product Code Brief](architecture/BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md)
 - [Documentation Completion Manifest](architecture/DOCUMENTATION_COMPLETION_MANIFEST.md)
 - [Complete Company Wiki source pack](wiki/README.md)
 - [Release Readiness and Verification Evidence](wiki/20-release-readiness-and-verification-evidence.md)
