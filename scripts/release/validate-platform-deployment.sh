@@ -61,6 +61,7 @@ esac
 # This is the current deployable platform profile. It deliberately contains
 # only Workers with explicit test and prod configurations; a Worker without
 # those surfaces must be completed before it is added here.
+# Must stay identical to CORE_SERVICES in deploy-platform.sh.
 CORE_SERVICES=(
   pipeline
   connector
@@ -70,6 +71,9 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
+  spine
+  iw-agent-runtime
+  webhook-ingress
   gateway
 )
 

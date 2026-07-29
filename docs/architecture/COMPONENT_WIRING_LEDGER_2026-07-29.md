@@ -1,0 +1,212 @@
+# Component Wiring Ledger — every component, nothing idle (2026-07-29)
+
+> **Status:** Full mechanical excavation. Every workspace package and service was
+> checked for _actual references_ — not intent. `DEPENDED_BY` = other
+> `package.json` files declaring it; `IMPORTED` = source files importing it;
+> `BOUND_BY` = wranglers declaring a `service =` binding to its worker name;
+> `IN_CORE` = present in `CORE_SERVICES` (`scripts/release/deploy-platform.sh`).
+>
+> This is the accounting doc: **no component is left unlisted.** Each row gets a
+> verdict and the wiring it needs. Companion to
+> [`BUILT_VS_NEEDED_MAP_2026-07-29.md`](BUILT_VS_NEEDED_MAP_2026-07-29.md).
+
+---
+
+## 0. The root cause (one chain explains most islands)
+
+```
+CORE_SERVICES contains only 9 of 30 services
+   → the other 21 have no automated deploy path
+      → an undeployed worker cannot be bound (a dangling `service =` FAILS the deploy)
+         → so bindings are commented out / omitted
+            → the code behind them is unreachable at runtime
+               → it looks "built" but is an island
+```
+
+This is **stated in the code itself** — `services/mcp-pool/wrangler.toml`:
+
+> _"Not yet deployed (uncomment once their workers exist in the account):
+> `PROVIDER_MANAGEMENT → integratewise-provider-management-mcp`"_
+> _"a binding may only target a worker that is actually deployed, or the deploy
+> itself fails on the dangling reference."_
+
+So the fix order is forced: **deploy lane first, bindings second, code third.**
+Adding bindings before deploying the target would break the release.
+
+### Deploy coverage (hard check against `scripts/release` + `.github/workflows`)
+
+| Service                                                                                                                           | Deploy path                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `provider-management-mcp`, `twin-orchestrator`, `agent-registry`, `signals`, `marketplace-installation`, `telemetry`, `schema-ai` | **NEVER deployed by any path**                                                    |
+| `hermes`, `integration-management-mcp`                                                                                            | appear **only in `cleanup-workers.yml`** (referenced for deletion, never release) |
+
+---
+
+## 1. Services — all 30 accounted for
+
+### 1a. ACTIVE — in core release lane (9)
+
+`pipeline` · `connector` · `mcp-connector` · `connector-sync` · `knowledge` ·
+`continuity` · `intelligence` · `workflow` · `gateway`
+
+Deployed in canonical order, gateway last. Densely bound (e.g. `pipeline` is bound
+by 7 services; `intelligence` by 5). **Healthy — no action.**
+(`gateway` shows `BOUND_BY: none` correctly — it is the entry point, nothing routes _to_ it.)
+
+### 1b. REACHABLE but outside the core lane (11)
+
+Bound by a live worker, so functional — but not covered by `release:deploy --service core`,
+meaning they drift and are deployed by hand.
+
+| Service            | Bound by                 | Action                                                                          |
+| ------------------ | ------------------------ | ------------------------------------------------------------------------------- |
+| `spine`            | gateway, mcp-pool        | **Add to CORE_SERVICES** — it is the canonical Spine; must not be hand-deployed |
+| `mcp-pool`         | gateway, task-management | **Add to CORE_SERVICES** — the Capability Fabric                                |
+| `iw-agent-runtime` | gateway, mcp-connector   | **Add to CORE_SERVICES** — Twin/agent runtime                                   |
+| `webhook-ingress`  | gateway                  | Add to lane                                                                     |
+| `tenants`          | gateway                  | Add to lane                                                                     |
+| `admin`            | gateway                  | Add to lane                                                                     |
+| `billing`          | gateway                  | Add to lane                                                                     |
+| `task-management`  | mcp-pool, self           | Add to lane (12 `tasks.*` capabilities)                                         |
+| `store`            | connector                | Confirm role or fold into `knowledge`                                           |
+| `loader`           | connector                | Confirm role                                                                    |
+| `folder-watcher`   | webhook-ingress (prod)   | Confirm role                                                                    |
+
+### 1c. ISLANDS — bound by nothing, unreachable (10)
+
+| Service                          | What it contains                                                                  | Wire it to                                                                | Priority                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **`provider-management-mcp`**    | 15 caps: `provider.*`, `apps.*`, **`connections.*`**, **`oauth.*`**               | Deploy → then uncomment `PROVIDER_MANAGEMENT` in `mcp-pool`               | **P0** — this is the OAuth token + connection path; connector activation cannot work without it |
+| **`integration-management-mcp`** | 28 caps: `connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`                      | Deploy per-env → fix the `-prod` binding (see §4)                         | **P0**                                                                                          |
+| **`twin-orchestrator`**          | reasoning, proposals, proactive-monitor, coordination, workflow-engine, Vectorize | Deploy → bind from gateway + agent runtime                                | **P0** — Twin surfacing + agent-to-agent                                                        |
+| **`hermes`**                     | orchestration / memory promotion                                                  | Deploy → bind from pipeline (`MEMORY_PROMOTE` queue exists)               | **P1** — operational→canonical promotion                                                        |
+| **`agent-registry`**             | agent capability registry + coordination                                          | Deploy → bind from mcp-pool                                               | **P1** — agent mesh registry                                                                    |
+| **`signals`**                    | signal bus (observe/replay)                                                       | Deploy → bind from gateway (`SIGNAL_QUEUE` already exists in pipeline)    | **P1** — Signal contract                                                                        |
+| **`marketplace-installation`**   | install state machine (initiated→active)                                          | Deploy → bind from gateway                                                | **P1** — marketplace activation                                                                 |
+| **`telemetry`**                  | telemetry sink                                                                    | Deploy → bind broadly                                                     | P2                                                                                              |
+| **`schema-ai`**                  | schema inference                                                                  | Deploy → bind from pipeline/connector                                     | P2                                                                                              |
+| **`vercel-mcp`**                 | Vercel MCP                                                                        | **Retire** — Vercel is being dropped (account blocked / Hobby-plan limit) | P2                                                                                              |
+
+---
+
+## 2. Packages — all 37 accounted for
+
+### 2a. ACTIVE (densely used)
+
+`types` (26 dependents / 68 imports) · `connector-contracts` (4/168) ·
+`connectors` (7/7) · `lib` (5/7) · `connector-utils` (5/1) · `core` (1/6) ·
+`spine-entities` (3/2) · `sdk` (1/4) · `bootstrap` (0/4) · `gateway-sdk` (0/3) ·
+`workbench-config` (1/2) · `accelerators` (1/2) · `projection-engine` (1/1) ·
+`provider-base` (1/1) · `adk` (1/1). **Healthy.**
+
+### 2b. DECLARED BUT NEVER IMPORTED — the dangerous four ⚠️
+
+Zero source imports (subpath-inclusive check). These are load-bearing concepts
+that exist as packages while the runtime does its own thing:
+
+| Package                           | Why it matters                                                                                      | Consequence of it being idle                                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@integratewise/config`**       | The env SSOT — _"No service may read process.env directly. All env access goes through this file."_ | **The rule is unenforced.** Services read env ad hoc; this is exactly how `DEFAULT_CHAT_MODEL` drift and the 4-way `NEXT_PUBLIC_*` split happened. |
+| **`@integratewise/rbac`**         | Role-Based Access Control engine                                                                    | RBAC is not applied anywhere in source — permission checks are hand-rolled per service                                                             |
+| **`@integratewise/tenancy`**      | Multi-tenancy primitives                                                                            | Tenant scoping is hand-rolled (`tenant_id IN ('global','iw-customer-zero')` inline SQL)                                                            |
+| **`@integratewise/spine-schema`** | Canonical Spine v1 schema (**publishable**)                                                         | The canonical schema is not consumed by any service — schema truth lives in ad-hoc SQL instead                                                     |
+
+**These four are the highest-value wiring in the repo** — each one, when adopted,
+removes a whole class of drift rather than adding a feature.
+
+### 2c. ISLANDS — zero dependents, zero imports (19)
+
+| Package                                                                                                                         | Verdict                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `spine-schema`, `config`, `rbac`, `tenancy`                                                                                     | **ADOPT** (see §2b — these must be wired, not retired)                                                     |
+| `handoff-adapters`                                                                                                              | **ADOPT** — the agent-to-agent substrate (`HandoffPackage`) the mesh spec needs                            |
+| `hermes-spine-memory`                                                                                                           | **ADOPT + reconcile** — describes a "CouchDB substrate"; must map to operational D1/KV + canonical Neon    |
+| `db`                                                                                                                            | **RECONCILE/RETIRE** — describes "Supabase"; Supabase is a retired term                                    |
+| `ui`, `design-system`, `knowledge-bank-ui`                                                                                      | **CONSOLIDATE** — three UI layers; `apps/web` uses its own `components/ui` instead. Pick one.              |
+| `contracts`                                                                                                                     | ADOPT — "frozen integration contracts" should be the import source                                         |
+| `auth`                                                                                                                          | RECONCILE — auth lives in gateway (`clerk-auth`/`descope-auth`); either adopt or retire                    |
+| `adapters`, `analytics`, `coda-pack`, `bootstrap`(imported only)                                                                | Confirm role or retire                                                                                     |
+| `hub-controller-api`, `integratewise-webhooks`, `integratewise-mcp-tool-connector`, `memory-repo-connector`, `iw-spine-network` | **Deployment units mislabeled as packages** — they are Workers/artifacts, not libraries. Move or document. |
+| `spine-schema-generator`                                                                                                        | Build-time tool — document as such                                                                         |
+| `integration-tests`                                                                                                             | Excluded from vitest config; wire into CI or retire                                                        |
+
+---
+
+## 3. Frontend (`apps/web`) — accounted for
+
+| Tree                                                                                                                                                  | Files                       | Verdict                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
+| `components/l1`                                                                                                                                       | 215 tsx                     | Routed via `domain-view-registry` — **reorganize** (drop L-naming, D4) |
+| `components/core`, `connectivity`                                                                                                                     | 21                          | Routed                                                                 |
+| `components/ui`, `common`, `shells`                                                                                                                   | 74                          | Shared primitives (transitive) — consolidate with `packages/ui`        |
+| `components/workbench`                                                                                                                                | 23                          | **Duplicates** `l1/workbench` — merge                                  |
+| `components/l2/l4/l7/layers`                                                                                                                          | 38                          | Orphaned layer trees — **remove** (D4)                                 |
+| `components/_deprecated`                                                                                                                              | 90                          | **Delete**                                                             |
+| `hooks`                                                                                                                                               | 42 files, 0 direct app refs | Used transitively; audit for dead hooks                                |
+| `legacy-pages`                                                                                                                                        | 23                          | Migration remnant — migrate or delete                                  |
+| `clients`, `content`                                                                                                                                  | 14                          | 0 app refs — triage                                                    |
+| `components/activation`, `billing`, `bi`, `entity-detail`, `marketplace`, `platform`, `proactive-capabilities`, `capability-shell`, `inline-executor` | ~26                         | Built, not route-imported — **promote to routes or retire**            |
+
+---
+
+## 4. Concrete defects found (fix with the wiring)
+
+1. **`PROVIDER_MANAGEMENT` binding absent from `mcp-pool`** → the 15
+   `oauth.*` / `connections.*` / `provider.*` capabilities resolve to
+   _"Service binding not available"_. Root cause: the worker is never deployed.
+   **This is why connector marketplace activation cannot complete an OAuth
+   connection.** Fix: add `provider-management-mcp` to the release lane, deploy,
+   then uncomment the binding.
+2. **`INTEGRATION_MANAGEMENT` targets `integratewise-integration-management-mcp-prod`
+   in _every_ environment** (default, `env.dev`, `env.prod`) — a production
+   binding used by non-prod, contradicting the isolation rule in `CLAUDE.md`
+   (_"Do not make a warning disappear by copying a production binding into
+   `env.test`"_). Fix: per-env worker names once each env is deployed.
+3. **`mcp-pool` has no `env.test`** (only default/`dev`/`prod`) while the
+   platform mandates a `test` surface.
+4. **The 55-capability claim is currently ~12 reachable** (`task-management` 12 +
+   `SPINE`), since 15 + 28 sit behind the two unbound MCPs.
+
+---
+
+## 5. The wiring sequence (dependency-ordered, so nothing stalls)
+
+**Phase 1 — deploy lane (unblocks everything else).** Extend `CORE_SERVICES` with
+`spine`, `mcp-pool`, `iw-agent-runtime`, `task-management`, `webhook-ingress`,
+`tenants`, then `provider-management-mcp`, `integration-management-mcp`,
+`twin-orchestrator`, `hermes`, `agent-registry`, `signals`,
+`marketplace-installation`. Add `env.test` where missing. Validate with
+`pnpm release:deploy -- --environment test --service core --dry-run` (must be
+warning-free) before any non-dry run.
+
+**Phase 2 — bindings.** Uncomment `PROVIDER_MANAGEMENT`; fix
+`INTEGRATION_MANAGEMENT` per-env; bind `twin-orchestrator` + `agent-registry`
+from gateway/pool; bind `signals`, `hermes`, `marketplace-installation`.
+→ Capability Fabric reaches all 55; **OAuth/connection path goes live**.
+
+**Phase 3 — adopt the four idle core packages.** `config` (env SSOT — enforce it),
+`rbac`, `tenancy`, `spine-schema`. Each removes a class of drift.
+
+**Phase 4 — agent mesh.** `handoff-adapters` + resolver → agent-to-agent;
+`hermes-spine-memory` reconciled to operational/canonical + promotion.
+
+**Phase 5 — frontend consolidation (D4).** Delete `_deprecated`, drop
+`l2/l4/l7/layers`, merge `workbench` duplication, one sidebar, remove
+`TwinSidebar`, consolidate the three UI packages.
+
+**Phase 6 — retire honestly.** `vercel-mcp` (Vercel dropped), `db`'s Supabase
+framing, `legacy-pages`. Retiring is also a decision — an island left unlabeled
+is what makes work feel stale.
+
+---
+
+## 6. Scoreboard
+
+| Layer          | Total | Active                | Reachable, off-lane      | Island  |
+| -------------- | ----- | --------------------- | ------------------------ | ------- |
+| Services       | 30    | 9                     | 11                       | **10**  |
+| Packages       | 37    | 15                    | 3 (declared, unimported) | **19**  |
+| Frontend trees | 21    | 3 routed + primitives | —                        | **~12** |
+
+Every row above has an owner action. Nothing is unlisted; nothing stays idle
+without an explicit "retire" decision.

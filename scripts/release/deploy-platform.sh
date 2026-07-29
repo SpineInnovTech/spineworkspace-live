@@ -96,6 +96,11 @@ fi
   --environment "$ENVIRONMENT" \
   --service "$SERVICE"
 
+# Canonical core release order. Gateway is ALWAYS last.
+# Only services with both [env.test] and [env.prod] belong here: the lane runs
+# test-first, so a service without env.test would break the test release.
+# Pending (need [env.test] added before they can join): mcp-pool,
+# task-management, tenants, admin, billing, store, loader.
 CORE_SERVICES=(
   pipeline
   connector
@@ -105,6 +110,9 @@ CORE_SERVICES=(
   continuity
   intelligence
   workflow
+  spine
+  iw-agent-runtime
+  webhook-ingress
   gateway
 )
 
