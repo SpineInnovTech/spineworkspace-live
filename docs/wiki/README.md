@@ -10,7 +10,9 @@
 `IMPLEMENTATION_CONTRACT_v1.1.md`, with the current derived environment and
 lifecycle standards in `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` and
 `TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`, and marketplace publication
-in `IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`
+in `IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`. Customer
+Zero/external Product profiles and repository promotion are governed by
+`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`.
 
 This directory is the source-traced publishing pack for the complete IntegrateWise
 company wiki. It is designed to be migrated into Coda as one page per numbered

@@ -14,6 +14,9 @@ Read these before any other file in this directory:
 5. [Four Buttons](FOUR_BUTTONS.md) and [Twin Behavior](TWIN_BEHAVIOR.md)
 6. [Tenant Spine: Fortress, Operational Cache and Flow Model](TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
 7. [IW-Spine-Network Plugin and MCP Marketplace Contract](IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
+8. [Customer Zero to External Product and Marketplace Specification](CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md)
+9. [Customer Zero Hosted Plugin Code Brief](CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md)
+10. [Browser Frontend and MCP Product Code Brief](BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md)
 
 Files in `source/`, files explicitly marked Historical/Superseded and older
 versioned architecture documents are lineage, not current authority.

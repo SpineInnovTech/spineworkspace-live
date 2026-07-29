@@ -2,6 +2,14 @@
 
 This directory is the implementation handoff for the v0 Workbench frontend.
 
+The Customer Zero/external audience profiles and the hosted Plugin versus
+browser Workbench repository split are governed by
+[`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](../architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md).
+The hosted Plugin runtime and shared-SaaS provisioning handoff is
+[`CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md`](../architecture/CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md).
+The complete browser Workbench and MCP-to-browser handoff is
+[`BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md`](../architecture/BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md).
+
 ## Scope
 
 These documents define the frontend only. They do not authorize backend, database, infrastructure, connector-runtime, agent-runtime, or canonical Spine implementation.
