@@ -8,16 +8,22 @@
 
 ## 1. Purpose
 
-This document defines exactly how IntegrateWise runs as **Customer Zero** first, then as the **external product** for marketplace users. It specifies:
+This document defines the canonical **three runtime profiles** for IntegrateWise:
 
-- The two runtime splits inside one codebase
-- The two frontend splits inside one codebase
+1. **Dev Internal**
+2. **Customer Zero**
+3. **External Product**
+
+It specifies:
+
+- The three runtime profiles inside one codebase
+- The two frontend activation modes inside one app
 - The two marketplace lanes: Plugin marketplace vs MCP marketplace
-- How the platform repo maps to both
+- How the platform repo maps to all profiles
 
 ---
 
-## 2. Canonical Execution Paths
+## 2. Canonical Runtime Profiles
 
 | Path | Audience | Isolation | Purpose |
 | --- | --- | --- | --- |
@@ -25,13 +31,13 @@ This document defines exactly how IntegrateWise runs as **Customer Zero** first,
 | **Customer Zero** | IW’s own production tenant (`iw-customer-zero`) | Isolated tenant, isolated operational partition | Prove the exact runtime shape external users will receive |
 | **Product to Users / External GTM** | External customers | Tenant-isolated shared Platform or dedicated deployment | Public install/connect via Vercel/Cursor/MCP Directory/ChatGPT |
 
-**Rule:** Customer Zero is not a separate product. It is a real isolated tenant used to prove the reference activation profile. External users receive the same software, compiled for their tenant, not a fork.
+**Rule:** The platform repo is the single source of truth for all three profiles. The split is runtime-context-driven, not branch-driven. Customer Zero is not a separate product; it is the reference activation profile. External users receive the same software, parameterized by tenant.
 
 ---
 
 ## 3. Repository Split Strategy
 
-One repository, `integratewise-live`, serves both lanes. The split is **tenant/runtime-context-driven**, not branch-driven.
+One repository, `integratewise-live`, serves all three profiles. The split is **tenant/runtime-context-driven**, not branch-driven.
 
 ```text
 integratewise-live/
@@ -47,22 +53,26 @@ integratewise-live/
 └── migrations/
 ```
 
-**Rule:** Every commit must be valid for both lanes unless explicitly gated by tenant/context headers.
+**Rule:** Every commit must be valid for all three profiles unless explicitly gated by tenant/context headers.
 
-### 3.1 Single Codebase, Two Runtime Profiles
+### 3.1 Single Codebase, Three Runtime Profiles
 
 | Profile | How selected | Tenant | Data | Deployment |
 | --- | --- | --- | --- | --- |
+| **Dev Internal** | Local env / seed auth | Local dev tenant | Local Neon or Docker Postgres; seed data allowed | Local Workers / turbo dev |
 | **Customer Zero** | Header `x-tenant-id: iw-customer-zero` or dedicated host `customer-zero.integratewise.ai` | `iw-customer-zero` | Real isolated operational partition; real providers, real audit, real queues | Cloudflare Workers + dedicated Neon database |
 | **External Product** | Header `x-tenant-id: <external-tenant>` or marketplace installation JWT | `<tenant-slug>` generated at install/activation | Tenant-isolated data in shared schema; strict row-level isolation | Cloudflare Workers shared stateless deployment + shared Neon with RLS, or dedicated physical deployment if approved isolation policy requires |
 
 ### 3.2 Feature/Config Gating
 
 ```text
-IF tenant == 'iw-customer-zero'
+IF profile == Dev Internal
+  → allow local seed data, local DB, full diagnostic routes, internal pool access
+  → skip production-only gates
+ELSE IF tenant == 'iw-customer-zero'
   → enable internal telemetry, raw diagnostic routes, debug surfaces, seed tools
   → allow internal-only connector bindings
-ELSE IF tenant matches external tenant pattern
+ELSE IF profile == External Product
   → disable diagnostic routes
   → enforce 19-tool public contract only
   → enforce scoped OAuth
