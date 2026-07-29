@@ -232,7 +232,7 @@ app.get("/oauth/authorize", (c) => {
       {
         error: "private_alpha_only",
         message:
-          "Public IW-Continuity-Bridge OAuth authorization is disabled pending verified tenant-membership consent.",
+          "Public IW-Spine-Network MCP OAuth authorization is disabled pending verified tenant-membership consent.",
       },
       403
     );
@@ -392,7 +392,7 @@ app.get("/", (c) => {
   const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
   const issuer = resolveOAuthIssuer(url.hostname, c.env.OAUTH_ISSUER);
   return c.json({
-    name: "IW-Continuity-Bridge",
+    name: "IW-Spine-Network MCP",
     version: "1.0.0",
     status: "ok",
     availability: "private_alpha",
@@ -416,7 +416,7 @@ app.get("/", (c) => {
 app.get("/health", (c) => {
   return c.json({
     status: "ok",
-    worker: "iw-continuity-bridge",
+    worker: "iw-spine-network",
     version: "1.0.0",
     environment: c.env.ENVIRONMENT,
     timestamp: new Date().toISOString(),
@@ -473,13 +473,13 @@ app.get("/config/mcp-server", (c) => {
 // ============================================================================
 
 // Legacy raw tool endpoints are deliberately retired from the public contract.
-// The MCP root exposes the smaller, semantic Continuity Bridge catalog instead.
+// The MCP root exposes the smaller, semantic IW-Spine-Network catalog instead.
 app.get("/tools", (c) =>
   c.json(
     {
       error: "deprecated_surface",
       message:
-        "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw storage tools are not part of the public contract.",
+        "Use the IW-Spine-Network MCP endpoint at POST /. Raw storage tools are not part of the public contract.",
     },
     410
   )

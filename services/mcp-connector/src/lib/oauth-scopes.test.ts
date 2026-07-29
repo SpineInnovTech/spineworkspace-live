@@ -54,7 +54,7 @@ describe("Continuity Bridge distribution profiles", () => {
         ALL_BRIDGE_TOOLS.map((name) => ({ name }))
       );
       expect(tools).toHaveLength(9);
-      expect(new Set(tools.map((tool) => tool.name))).toEqual(
+      expect(new Set(tools.map((tool: any) => tool.name))).toEqual(
         new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed)
       );
     }
@@ -90,7 +90,7 @@ describe("Continuity Bridge distribution profiles", () => {
       "chatgpt",
       ALL_BRIDGE_TOOLS.map((name) => ({ name }))
     );
-    const exposed = new Set(tools.map((tool) => tool.name));
+    const exposed = new Set(tools.map((tool: any) => tool.name));
 
     for (const tool of elevated) {
       expect(exposed.has(tool)).toBe(false);

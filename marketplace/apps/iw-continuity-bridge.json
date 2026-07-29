@@ -1,10 +1,10 @@
 {
   "id": "iw-continuity-bridge",
-  "name": "IW Continuity Bridge",
+  "name": "IW Continuity Bridge (legacy — superseded by IW-Spine-Network MCP)",
   "kind": "plugin",
   "version": "1.0.0",
   "publisher": "IntegrateWise",
-  "description": "Bridge external agents and tools into the Spine via MCP. Agent-to-agent communication, tool communication, and governed data sharing — memory that survives models, providers, and sessions.",
+  "description": "Legacy continuity bridge artifact. Retired in favor of the single IW-Spine-Network MCP publication lane.",
   "icon": "bridge",
   "categories": ["continuity", "mcp", "agents"],
   "capabilities": ["mcp.serve", "agent.bridge", "memory.share", "twin.ground"],

@@ -1088,7 +1088,7 @@ const InvokeRequestSchema = z.object({
 
 // ── Descope MCP Adapter — internal runtime tool schemas ──
 // These tools are reachable only via the gateway-trusted /invoke transport.
-// They are NOT part of the public IW-Continuity-Bridge semantic surface.
+// They are NOT part of the public IW-Spine-Network semantic surface.
 
 const DescopeResolveSchema = z.object({
   tenant_id: z.string().min(1),

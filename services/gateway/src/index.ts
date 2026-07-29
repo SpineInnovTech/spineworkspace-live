@@ -161,7 +161,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/workspace", "BFF"],
   // Semantic continuity facade used by the Product Workbench. This precedes
   // the generic /api route so context never falls through to Hub Controller.
-  ["/api/v1/continuity-bridge", "MCP_CONNECTOR"],
+  ["/api/v1/spine-network", "MCP_CONNECTOR"],
   ["/api/v1/connectors", "CONNECTOR"],
   ["/api/v1/connector", "CONNECTOR"],
   ["/api/v1/loader", "CONNECTOR"],
@@ -813,16 +813,16 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
   const isContinuityBridge =
-    rewrittenPath === "/api/v1/continuity-bridge" ||
-    rewrittenPath.startsWith("/api/v1/continuity-bridge/");
+    rewrittenPath === "/api/v1/spine-network" ||
+    rewrittenPath.startsWith("/api/v1/spine-network/");
 
-  // Workbench → Gateway → IW-Continuity-Bridge. The connector is the single
+  // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
   // resolved by this Gateway, not in the browser event payload.
-  if (rewrittenPath.startsWith("/api/v1/continuity-bridge/")) {
-    rewrittenPath = rewrittenPath.replace("/api/v1/continuity-bridge/", "/v1/continuity-bridge/");
-  } else if (rewrittenPath === "/api/v1/continuity-bridge") {
-    rewrittenPath = "/v1/continuity-bridge";
+  if (rewrittenPath.startsWith("/api/v1/spine-network/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/spine-network/", "/v1/spine-network/");
+  } else if (rewrittenPath === "/api/v1/spine-network") {
+    rewrittenPath = "/v1/spine-network";
   }
 
   if (isContinuityBridge) {
@@ -1261,7 +1261,7 @@ const handler = {
         path === "/config/mcp-server" ||
         path.startsWith("/config/") ||
         path.startsWith("/v1/mcp/") ||
-        path.startsWith("/v1/continuity-bridge/");
+        path.startsWith("/v1/spine-network/");
 
       if (isMcpPath) {
         const authHeader = request.headers.get("Authorization");
@@ -1329,7 +1329,7 @@ const handler = {
       "/sessions",
       "/config",
       "/v1/mcp",
-      "/v1/continuity-bridge",
+      "/v1/spine-network",
       "/admin/",
       "/stream/",
       "/health",
@@ -1690,7 +1690,7 @@ const handler = {
       return new Response(
         JSON.stringify({
           error: "deprecated_surface",
-          message: "Use the semantic IW-Continuity-Bridge interface.",
+          message: "Use the semantic IW-Spine-Network MCP interface.",
         }),
         {
           status: 410,
@@ -1715,8 +1715,8 @@ const handler = {
       url.pathname === "/config/mcp-server" ||
       url.pathname.startsWith("/config/") ||
       url.pathname.startsWith("/v1/mcp/") ||
-      url.pathname.startsWith("/v1/continuity-bridge/") ||
-      url.pathname.startsWith("/api/v1/continuity-bridge/")
+      url.pathname.startsWith("/v1/spine-network/") ||
+      url.pathname.startsWith("/api/v1/spine-network/")
     ) {
       const mcpAuthHeader = request.headers.get("Authorization");
       if (!mcpAuthHeader || !mcpAuthHeader.startsWith("Bearer ")) {
