@@ -2,11 +2,11 @@
  * Descope MCP Adapter — internal execution surface.
  *
  * This is NOT a public MCP server. External AI clients (ChatGPT, Claude,
- * Perplexity, Hermes) connect to the IW-Continuity-Bridge package, never to
+ * Perplexity, Hermes) connect to the IW-Spine-Network MCP package, never to
  * this adapter. The three tools exposed here are internal runtime tools used
  * by Hermes / the capability execution path only.
  *
- * Canonical law: IW-Continuity-Bridge exposes IntegrateWise semantics.
+ * Canonical law: IW-Spine-Network MCP exposes IntegrateWise semantics.
  * Capability Fabric resolves bounded action. Governance authorizes
  * consequence. Hermes coordinates. Descope MCP resolves outbound
  * authorization and executes the activated provider route.

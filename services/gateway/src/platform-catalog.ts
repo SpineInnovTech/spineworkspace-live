@@ -294,10 +294,10 @@ const PLATFORM_ENDPOINTS: readonly PlatformEndpoint[] = Object.freeze([
     summary: "Search tenant knowledge and evidence through the Gateway.",
   },
   {
-    id: "continuity_bridge",
+    id: "spine_network",
     serviceId: "knowledge",
     methods: ["GET", "POST"],
-    path: "/api/v1/continuity-bridge/{operation}",
+    path: "/api/v1/spine-network/{operation}",
     authentication: "bearer",
     governance: "gateway_enforced",
     summary: "Access the semantic continuity interface without direct storage-tool access.",

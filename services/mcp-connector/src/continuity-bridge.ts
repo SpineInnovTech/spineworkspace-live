@@ -1,5 +1,5 @@
 /**
- * IW-Continuity-Bridge
+ * IW-Spine-Network MCP
  *
  * The single semantic, identity-resolved MCP surface for IntegrateWise. Tools
  * receive no tenant_id or user_id arguments: the authenticated actor is the
@@ -874,7 +874,7 @@ export async function resolveWorkbenchContinuity(
       reason:
         action === "NO_INFERENCE"
           ? "The event does not justify reasoning output."
-          : "Context was assembled under the Continuity Bridge trigger policy.",
+          : "Context was assembled under the IW-Spine-Network trigger policy.",
       suppressed: action !== "INVOKE_TWIN",
       policyVersion: "continuity-trigger.v1",
     },
@@ -1191,7 +1191,7 @@ export async function dispatchBridgeTool(
           target_entity_id: input.target_entity_id,
           confidence: 0.5,
           evidence_chain: input.evidence_refs,
-          source_context: "iw-continuity-bridge",
+          source_context: "iw-spine-network",
         },
         env,
         log
@@ -1260,7 +1260,7 @@ export async function dispatchBridgeTool(
       );
     }
     default:
-      throw new Error(`Unknown Continuity Bridge tool: ${name}`);
+      throw new Error(`Unknown IW-Spine-Network tool: ${name}`);
   }
 }
 
@@ -1270,7 +1270,7 @@ export function createContinuityBridgeServer(
   log: Log
 ): Server {
   const server = new Server(
-    { name: "iw-continuity-bridge", version: "1.0.0" },
+    { name: "iw-spine-network", version: "1.0.0" },
     { capabilities: { tools: {} } }
   );
 
@@ -1300,7 +1300,7 @@ export function createContinuityBridgeServer(
       return { content: [{ type: "text", text: JSON.stringify(result) }] };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown Continuity Bridge error";
-      log.error("Continuity Bridge tool invocation error", { tool: name, error: message });
+      log.error("IW-Spine-Network tool invocation error", { tool: name, error: message });
       return {
         content: [{ type: "text", text: JSON.stringify({ error: message }) }],
         isError: true,

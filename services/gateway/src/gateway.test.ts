@@ -387,9 +387,9 @@ describe("Gateway", () => {
       expect(res.status).toBe(401);
     });
 
-    it("rejects forged identity headers on a main-domain Continuity Bridge request", async () => {
+    it("rejects forged identity headers on a main-domain IW-Spine-Network request", async () => {
       const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/continuity-bridge/resolve", {
+      const req = new Request("https://gateway.integratewise.ai/api/v1/spine-network/resolve", {
         method: "POST",
         headers: {
           Authorization: "Bearer not-a-valid-token",
@@ -407,9 +407,9 @@ describe("Gateway", () => {
       expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
     });
 
-    it("derives Continuity Bridge identity from the verified application JWT", async () => {
+    it("derives IW-Spine-Network identity from the verified application JWT", async () => {
       const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/continuity-bridge/resolve", {
+      const req = new Request("https://gateway.integratewise.ai/api/v1/spine-network/resolve", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${validToken}`,

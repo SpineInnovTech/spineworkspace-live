@@ -33,7 +33,7 @@ const TOOL_SCOPE_MAP: Record<string, string[]> = {
 };
 
 /**
- * IW-Continuity-Bridge deliberately does not treat `mcp:tools` as a blanket
+ * IW-Spine-Network MCP deliberately does not treat `mcp:tools` as a blanket
  * grant for state promotion, cross-boundary sharing, or approval. Those
  * capabilities must be explicitly consented to and remain subject to runtime
  * authority checks.
@@ -193,7 +193,7 @@ export function filterToolsByScope<T extends { name: string }>(
   return tools.filter((t) => hasToolScope(t.name, tokenScopes));
 }
 
-/** Scope check for the semantic Continuity Bridge facade. */
+/** Scope check for the semantic IW-Spine-Network facade. */
 export function hasContinuityBridgeToolScope(
   toolName: string,
   tokenScopes: string | undefined
@@ -215,7 +215,7 @@ export function hasContinuityBridgeToolScope(
   return requiredScopes.some((scope) => scopes.has(scope));
 }
 
-/** Filter the Bridge catalog without accidentally granting privileged tools. */
+/** Filter the Bridge catalog by distribution profile without accidentally granting privileged tools. */
 export function filterContinuityBridgeToolsByProfile<T extends { name: string }>(
   tools: T[],
   profile: ContinuityBridgeDistributionProfile
@@ -228,8 +228,16 @@ export function filterContinuityBridgeToolsByProfile<T extends { name: string }>
   return tools.filter((tool) => allowed.has(tool.name));
 }
 
-/** Filter the Bridge catalog without accidentally granting privileged tools. */
+/** Filter the Bridge catalog by OAuth token scopes. */
 export function filterContinuityBridgeToolsByScope<T extends { name: string }>(
+  tools: T[],
+  tokenScopes: string | undefined
+): T[] {
+  return tools.filter((tool) => hasContinuityBridgeToolScope(tool.name, tokenScopes));
+}
+
+/** Filter the Bridge catalog without accidentally granting privileged tools. */
+export function filterIwSpineNetworkToolsByScope<T extends { name: string }>(
   tools: T[],
   tokenScopes: string | undefined
 ): T[] {

@@ -1,5 +1,5 @@
 /**
- * Active Work Context persistence for the IW-Continuity-Bridge.
+ * Active Work Context persistence for IW-Spine-Network.
  *
  * This stores the latest bounded work reference per authenticated user. It is
  * intentionally not a memory store and never accepts a prompt, authority, or
