@@ -1,17 +1,14 @@
 name = "integratewise-mcp-pool"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
+workers_dev = false
 
-# Internal MCP service bindings. registrations.ts looks these up by binding
-# name at startup and silently skips any that are missing, so:
-#   - bindings MUST be [[services]] blocks (bare `KEY = "value"` lines are
-#     not wrangler bindings — the pool previously started empty because of
-#     exactly that), and
-#   - a binding may only target a worker that is actually deployed, or the
-#     deploy itself fails on the dangling reference.
-#
-# Not yet deployed (uncomment once their workers exist in the account):
-#   PROVIDER_MANAGEMENT → integratewise-provider-management-mcp
+# Internal MCP service bindings. The Pool is reachable only from sibling Workers
+# through Cloudflare service bindings; it has no public route or workers.dev URL.
+
+[[services]]
+binding = "PROVIDER_MANAGEMENT"
+service = "integratewise-provider-management-mcp"
 
 [[services]]
 binding = "TASK_MANAGEMENT"
@@ -29,6 +26,10 @@ service = "integratewise-spine"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.services]]
+binding = "PROVIDER_MANAGEMENT"
+service = "integratewise-provider-management-mcp"
+
+[[env.dev.services]]
 binding = "TASK_MANAGEMENT"
 service = "integratewise-task-management"
 
@@ -42,6 +43,10 @@ service = "integratewise-spine"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
+
+[[env.prod.services]]
+binding = "PROVIDER_MANAGEMENT"
+service = "integratewise-provider-management-mcp"
 
 [[env.prod.services]]
 binding = "TASK_MANAGEMENT"
