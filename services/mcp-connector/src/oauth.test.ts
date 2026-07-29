@@ -96,6 +96,26 @@ describe("MCP Connector - OAuth Resource Server", () => {
     expect(body.token_endpoint).toBe("https://auth.integratewise.ai/oauth/token");
   });
 
+  it("does not expose a second authorization server on the MCP resource host", async () => {
+    const metadata = await app.request(
+      "https://mcp.integratewise.ai/.well-known/oauth-authorization-server",
+      { method: "GET" },
+      createOAuthEnv()
+    );
+    const token = await app.request(
+      "https://mcp.integratewise.ai/oauth/token",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=client_credentials",
+      },
+      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
+    );
+
+    expect(metadata.status).toBe(404);
+    expect(token.status).toBe(404);
+  });
+
   it("returns 401 with WWW-Authenticate when /tools has no token", async () => {
     const res = await app.request(
       "https://mcp.integratewise.ai/tools",

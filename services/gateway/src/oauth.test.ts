@@ -18,7 +18,7 @@ function createMockEnv(overrides: Record<string, any> = {}) {
   const activeSessions = overrides.SESSIONS || mockSessions;
 
   return {
-    CONNECTOR: {
+    MCP_CONNECTOR: {
       fetch: vi.fn(async (req: Request) => {
         const url = new URL(req.url);
 
@@ -103,6 +103,9 @@ function createMockEnv(overrides: Record<string, any> = {}) {
         return new Response(JSON.stringify({ status: "ok" }), { status: 200 });
       }),
     },
+    CONNECTOR: {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ status: "ok" }), { status: 200 })),
+    },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
@@ -174,6 +177,19 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(body.keys).toBeDefined();
       expect(body.keys[0].kid).toBe(PUBLIC_JWK.kid);
       expect(body.keys[0].alg).toBe("RS256");
+    });
+
+    it("should expose the same single-node contract on the isolated test host", async () => {
+      const env = createMockEnv();
+      const req = new Request(
+        "https://auth.test.integratewise.ai/.well-known/oauth-authorization-server"
+      );
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.issuer).toBe("https://auth.test.integratewise.ai");
+      expect(body.token_endpoint).toBe("https://auth.test.integratewise.ai/oauth/token");
     });
   });
 
