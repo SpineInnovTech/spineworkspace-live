@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.json",
+  "name": "ai.integratewise/spine-network",
+  "description": "IntegrateWise IW-Spine-Network MCP — governed Spine continuity, context, memory, knowledge, Silent Twin reasoning, and approval-gated actions. Exposes exactly the 19 IW Spine Tools; the Twin never acts without explicit approval.",
+  "version": "1.0.0",
+  "websiteUrl": "https://integratewise.ai",
+  "repository": {
+    "url": "https://github.com/integratewise/integratewise-live",
+    "source": "github",
+    "subfolder": "services/mcp-connector"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.integratewise.ai/mcp"
+    }
+  ]
+}
