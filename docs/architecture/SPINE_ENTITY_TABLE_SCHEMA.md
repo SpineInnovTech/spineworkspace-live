@@ -34,7 +34,7 @@ The tenant-level lifecycle extension register is:
 - `tenant_id` is mandatory on tenant-owned rows.
 - `tenant_account_id` and `spine_network_id` are mandatory on new
   tenant-owned writes. They identify the tenant operating account and its
-  IntegrateWise Spine Network.
+  IW-Spine-Network.
 - every entity scope binding carries a versioned `app_category`,
   `business_domain` and `lifecycle_stage` classification; domain is RBAC, not
   a department-specific schema boundary.
@@ -63,11 +63,11 @@ The user comes to:
 
 So the user-facing source of truth is split deliberately:
 
-| Concern | SSOT | Why it exists |
-| --- | --- | --- |
-| Identity of the user | `spine_users` + `spine_memberships` | who the user is, which tenant/workspace they belong to, and what authority they have |
-| Operational work of the user | `spine_work_items` + work dependencies + approvals + notifications + decisions | the primary action ledger for what the user is here to do |
-| Business context behind that work | typed entity tables + relationships + knowledge + promoted memory + evidence | the facts, records, and continuity that explain the work |
+| Concern                           | SSOT                                                                           | Why it exists                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Identity of the user              | `spine_users` + `spine_memberships`                                            | who the user is, which tenant/workspace they belong to, and what authority they have |
+| Operational work of the user      | `spine_work_items` + work dependencies + approvals + notifications + decisions | the primary action ledger for what the user is here to do                            |
+| Business context behind that work | typed entity tables + relationships + knowledge + promoted memory + evidence   | the facts, records, and continuity that explain the work                             |
 
 Product rule:
 
@@ -93,53 +93,53 @@ The live additive migration is:
 
 It introduces these typed entity tables:
 
-| Entity family | Table | Purpose |
-| --- | --- | --- |
-| Person | `spine_persons` | Durable person/contact/employee/customer identity |
-| Team | `spine_teams` | Organizational and working groups |
-| Process | `spine_processes` | Repeatable operational flows |
-| Project | `spine_projects` | Time-bounded initiatives and workstreams |
-| Objective | `spine_objectives` | Goals and measurable targets |
-| Outcome | `spine_outcomes` | Verified results and completions |
-| Asset | `spine_assets` | Durable resources, files, systems, artifacts |
-| Signal | `spine_signals` | Scored or detected meaningful deltas |
-| Conversation | `spine_conversations` | Durable communication threads |
-| Activity | `spine_activities` | Atomic work/activity records |
-| Timeline | `spine_timelines` | Subject-centric event history containers |
-| Task | `spine_tasks` | Day-to-day actionable work |
-| Meeting | `spine_meetings` | Scheduled or completed meeting records |
-| Account | `spine_accounts` | Customer, client, partner, or commercial account truth |
-| Lead | `spine_leads` | Early-stage commercial interest and qualification state |
-| Opportunity | `spine_opportunities` | Deals, pipeline, and forecastable commercial motion |
-| Campaign | `spine_campaigns` | GTM campaigns and attributed spend/revenue context |
-| Workflow | `spine_workflows` | Durable operational and automation definitions |
-| Ticket | `spine_tickets` | Service/support issue records |
-| Incident | `spine_incidents` | Operational or system incident records |
-| Subscription | `spine_subscriptions` | Recurring commercial contract instances |
-| Invoice | `spine_invoices` | Billing documents and revenue recognition state |
-| Renewal | `spine_renewals` | Renewal-specific risk, stage, and forecast records |
-| Vendor | `spine_vendors` | Procurement and external supplier records |
-| Contract | `spine_contracts` | Commercial and procurement agreement truth |
-| Order | `spine_orders` | Purchase and fulfillment records |
-| Product | `spine_products` | Product or SKU catalog truth |
-| Feature | `spine_features` | Roadmap / delivery feature records |
-| Release | `spine_releases` | Release train and shipment truth |
-| Sprint | `spine_sprints` | Time-boxed engineering delivery windows |
-| Budget | `spine_budgets` | Finance planning and variance records |
-| Expense | `spine_expenses` | Spend and reimbursement records |
+| Entity family | Table                 | Purpose                                                 |
+| ------------- | --------------------- | ------------------------------------------------------- |
+| Person        | `spine_persons`       | Durable person/contact/employee/customer identity       |
+| Team          | `spine_teams`         | Organizational and working groups                       |
+| Process       | `spine_processes`     | Repeatable operational flows                            |
+| Project       | `spine_projects`      | Time-bounded initiatives and workstreams                |
+| Objective     | `spine_objectives`    | Goals and measurable targets                            |
+| Outcome       | `spine_outcomes`      | Verified results and completions                        |
+| Asset         | `spine_assets`        | Durable resources, files, systems, artifacts            |
+| Signal        | `spine_signals`       | Scored or detected meaningful deltas                    |
+| Conversation  | `spine_conversations` | Durable communication threads                           |
+| Activity      | `spine_activities`    | Atomic work/activity records                            |
+| Timeline      | `spine_timelines`     | Subject-centric event history containers                |
+| Task          | `spine_tasks`         | Day-to-day actionable work                              |
+| Meeting       | `spine_meetings`      | Scheduled or completed meeting records                  |
+| Account       | `spine_accounts`      | Customer, client, partner, or commercial account truth  |
+| Lead          | `spine_leads`         | Early-stage commercial interest and qualification state |
+| Opportunity   | `spine_opportunities` | Deals, pipeline, and forecastable commercial motion     |
+| Campaign      | `spine_campaigns`     | GTM campaigns and attributed spend/revenue context      |
+| Workflow      | `spine_workflows`     | Durable operational and automation definitions          |
+| Ticket        | `spine_tickets`       | Service/support issue records                           |
+| Incident      | `spine_incidents`     | Operational or system incident records                  |
+| Subscription  | `spine_subscriptions` | Recurring commercial contract instances                 |
+| Invoice       | `spine_invoices`      | Billing documents and revenue recognition state         |
+| Renewal       | `spine_renewals`      | Renewal-specific risk, stage, and forecast records      |
+| Vendor        | `spine_vendors`       | Procurement and external supplier records               |
+| Contract      | `spine_contracts`     | Commercial and procurement agreement truth              |
+| Order         | `spine_orders`        | Purchase and fulfillment records                        |
+| Product       | `spine_products`      | Product or SKU catalog truth                            |
+| Feature       | `spine_features`      | Roadmap / delivery feature records                      |
+| Release       | `spine_releases`      | Release train and shipment truth                        |
+| Sprint        | `spine_sprints`       | Time-boxed engineering delivery windows                 |
+| Budget        | `spine_budgets`       | Finance planning and variance records                   |
+| Expense       | `spine_expenses`      | Spend and reimbursement records                         |
 
 ## Existing platform tables that remain part of the canonical model
 
 These already existed in the consolidated Fortress migration and remain valid:
 
-| Concern | Existing table(s) |
-| --- | --- |
-| Tenant / organization identity | `spine_organizations`, `spine_workspaces`, `spine_users`, `spine_memberships` |
-| Relationships | `spine_relationships`, `spine_relationship_versions` |
-| Provenance / evidence | `spine_provenance`, `spine_evidence_links` |
-| Governance / decisions | `spine_decisions`, `governance_policies`, approvals/tokens/audit tables |
-| Knowledge / memory | `knowledge_documents`, `knowledge_chunks`, `memory_items`, `memory_versions`, `memory_promotion_queue` |
-| Connector network | connector catalog, installations, connections, schemas, sync, MCP binding tables |
+| Concern                        | Existing table(s)                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Tenant / organization identity | `spine_organizations`, `spine_workspaces`, `spine_users`, `spine_memberships`                          |
+| Relationships                  | `spine_relationships`, `spine_relationship_versions`                                                   |
+| Provenance / evidence          | `spine_provenance`, `spine_evidence_links`                                                             |
+| Governance / decisions         | `spine_decisions`, `governance_policies`, approvals/tokens/audit tables                                |
+| Knowledge / memory             | `knowledge_documents`, `knowledge_chunks`, `memory_items`, `memory_versions`, `memory_promotion_queue` |
+| Connector network              | connector catalog, installations, connections, schemas, sync, MCP binding tables                       |
 
 ## Kernel and typed-domain boundary
 

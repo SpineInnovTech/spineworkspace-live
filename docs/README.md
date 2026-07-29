@@ -1,148 +1,123 @@
 # IntegrateWise Documentation
 
-**Status:** Current documentation entry point — legacy reconciliation appendix retained below
-**Last updated:** July 28, 2026
+**Status:** Current repository documentation entry point
+**Last updated:** 2026-07-29
 
 ## Start here
 
-The frozen authority order is:
+The authority order is:
 
-1. [`AGENTS.md`](../AGENTS.md)
-2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md)
-3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md) for later implementation detail
-4. [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md) and [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md)
-5. [`Consolidated Product–Platform Contract v1.2`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) for the final environment, runtime, marketplace and frontend/API implementation standard
+1. [`AGENTS.md`](../AGENTS.md) — pointer, hard rules and contributor protocol.
+2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md) — frozen kernel,
+   product and runtime doctrine.
+3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md) —
+   identity, storage, public MCP, projection and execution alignment.
+4. [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) —
+   current derived Product/Platform, environment, marketplace and frontend
+   standard.
+5. [`SOURCE_PACK_RECONCILIATION_2026-07-28.md`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md) —
+   source classification, conflict resolution and deliberate exclusions.
+6. [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md) and
+   [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md) — specialized OODA
+   control grammar and Silent Twin behavior.
+7. [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md) —
+   corrected Flow A/B/C/D, Operational Spine, Fortress, promotion, retention
+   and environment lifecycle.
+8. [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) —
+   two-lane Plugin Directory/MCP Marketplace publication, embedded host UI,
+   browser Workbench and connected-app discovery boundary.
 
-Use the maintained company-wiki pack for complete, source-traced operational documentation:
+When any other document disagrees with this order, the sources above win.
 
-- [`Consolidated Product–Platform Contract v1.2`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
-- [`Source-Pack Reconciliation — 2026-07-28`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
-- [`Frontend Platform API and Discovery Specification`](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
-- [`Workbench Role–Capability Map`](architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)
-- [`docs/wiki/README.md`](wiki/README.md)
-- [`00 — Master Canon and Source Registry`](wiki/00-master-canon-and-source-registry.md)
-- [`20 — Release Readiness and Verification Evidence`](wiki/20-release-readiness-and-verification-evidence.md)
-- [`Documentation Completion Manifest`](architecture/DOCUMENTATION_COMPLETION_MANIFEST.md)
+## Canonical operating summary
 
-The Tier A/B/C inventory below is a historical reconciliation record. It must not
-override the frozen authority order above where it names older or conflicting
-documents.
+```text
+Development proof
+→ Customer Zero validation
+→ Customer Production release
 
----
+External source / Workbench / AI client
+→ one identity and tenant authority path
+→ Flow D binding
+→ Flow A / B / C processing
+→ Operational Spine
+→ promotion record + required authority
+→ Governed Spine Writer
+→ Neon Fortress
+→ projection/search rehydration
+→ RBAC Workbench + contextual Silent Twin
+→ Capability → Governance → approval token → Hermes
+→ provider outcome → re-ingestion → reconciliation
+```
 
-## 1. HOW TO USE THESE DOCUMENTS
+Canonical rules:
 
-Every document belongs to one tier:
+- Product is IntegrateWise: Onboarding, one User Workbench and the contextual
+  Silent Twin.
+- The distribution identity is **IW-Spine-Network**. Publish
+  **IW-Spine-Network Plugin** in plugin marketplaces/directories and
+  **IW-Spine-Network MCP** in MCP marketplaces/registries. Both use the
+  **IW Spine Tools** semantic interface of exactly 19 tools.
+- Twin is the AI Co-worker behavior. Co-worker is not a separate runtime.
+- Schemas are tenant-level and entity-based. Role, department and industry
+  alter projections, never physical storage.
+- Neon Postgres is the Canonical Spine/Fortress. D1/KV are bounded,
+  reconstructable Operational Spine state. R2 owns evidence bytes.
+- Triage classifies and routes candidates. It cannot authorize or write
+  canonical truth.
+- Aging controls expiry, compaction, storage-class transition and deletion; it
+  never grants promotion authority.
+- The browser calls the Gateway through one typed client. It never calls a
+  database, provider, credential wall, Hermes or the internal MCP Pool directly.
+- Customer Zero is a real isolated tenant/environment, not a separate product
+  or shared test tenant.
+- Workers for Platforms is optional for isolated customer/agent-generated code;
+  it is not required for ordinary multi-tenant Platform Workers.
 
-| Tier               | Meaning                              | Rule                                         |
-| ------------------ | ------------------------------------ | -------------------------------------------- |
-| **A — Canon**      | Authoritative architecture set       | Code points here; when conflicts, canon wins |
-| **B — Derived**    | Specs, marketing, design, ops guides | Must reference Canon; align when touched     |
-| **C — Historical** | Dated snapshots of a past era        | Archive with banner; never trust as current  |
+## Documentation classes
 
-When any document contradicts the canon below, **the canon wins**.
+| Class                         | Locations                                                                                                                                                                                                | Rule                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Canonical**                 | The authority set above and approved ADRs                                                                                                                                                                | Must stay current; conflicts require an approved versioned decision.                                           |
+| **Active derived**            | `docs/architecture/**`, `docs/wiki/**`, `docs/frontend-v0/**`, `docs/api/**`, `docs/internal/operations/**`, `docs/internal/playbooks/**`, `docs/internal/runbooks/**`, `docs/site/**`, `docs/public/**` | May add implementation, operating, design or commercial detail but cannot redefine canon.                      |
+| **Extracted target material** | `docs/platform-specs/**`                                                                                                                                                                                 | Design input only until reconciled; headings such as “canonical” inside an extraction do not confer authority. |
+| **Historical evidence**       | `docs/archive/**`, `docs/outbox/**`, `docs/ip/**`, `docs/internal/status/**`, `docs/architecture/source/**` and dated root snapshots                                                                     | Preserve as written for lineage. Never use as current implementation authority.                                |
 
----
+Historical documents are not rewritten merely to make their old state look
+current. Their collection indexes and supersession notices route readers back
+to the authority set.
 
-## 2. CANONICAL DOCUMENT SET
+## Maintained implementation handoffs
 
-These documents are the authoritative source for IntegrateWise architecture, product, and platform truth.
+- [Frontend Platform API and Discovery](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
+- [Runtime Substrate and Surface Contract](architecture/RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
+- [Product–Platform Boundary and Go-Live Standard](architecture/PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md)
+- [Platform Product Data and Projection Reference](architecture/PLATFORM_PRODUCT_DATA_AND_PROJECTION_REFERENCE.md)
+- [Workbench Role–Capability Map](architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)
+- [Source-Pack Reconciliation](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
+- [IW-Spine-Network Plugin and MCP Marketplace Contract](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
+- [Documentation Completion Manifest](architecture/DOCUMENTATION_COMPLETION_MANIFEST.md)
+- [Complete Company Wiki source pack](wiki/README.md)
+- [Release Readiness and Verification Evidence](wiki/20-release-readiness-and-verification-evidence.md)
 
-| Document                                             | Subject                              | Tier | Status               | Canonical Owner  |
-| ---------------------------------------------------- | ------------------------------------ | ---- | -------------------- | ---------------- |
-| `docs/architecture/PRODUCT_ARCHITECTURE.md`          | Historical product front door        | C    | HISTORICAL (lineage) | Product          |
-| `docs/architecture/WORKBENCH_DOCTRINE.md`            | Workbench doctrine                   | A    | CURRENT              | Product          |
-| `docs/architecture/PROJECTION_MODEL.md`              | Projection model                     | A    | CURRENT              | Platform         |
-| `docs/architecture/SPINE_MODEL.md`                   | Spine data model                     | A    | CURRENT              | SPINE            |
-| `docs/architecture/ONBOARDING_FLOW.md`               | Onboarding flow                      | A    | CURRENT              | Product          |
-| `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` | Layers and stages                    | A    | HISTORICAL (lineage) | Platform         |
-| `docs/architecture/END_TO_END_ARCHITECTURE.md`       | End-to-end systems view              | A    | MIGRATING            | Platform/Product |
-| `AGENTS.md`                                          | Agent protocol, decisions, bindings  | A    | CURRENT              | Nirmal + Hermes  |
-| `docs/CANON.md`                                      | Canon doc map and tiers              | A    | CURRENT              | Tier A canon     |
-| `docs/CANONICAL_STATE.md`                            | Canonical launch state               | A    | CURRENT              | Tier A canon     |
-| `docs/FINAL_E2E_SYSTEM.md`                           | Master end-to-end system contract    | A    | CURRENT              | Tier A canon     |
-| `docs/FEATURE_MAP.md`                                | Feature mapping                      | A    | CURRENT              | Tier A canon     |
-| `docs/migrations/DE_SUPABASE_MIGRATION.md`           | De-Supabase migration tracker        | A    | CURRENT              | Platform         |
-| `docs/operations/CF_WIRE_STATUS.md`                  | Live Cloudflare wiring               | A    | CURRENT              | Platform         |
-| `docs/product/FUNDRAISE.md`                          | Fundraise strategy and scenarios     | A    | CURRENT              | Product          |
-| `docs/product/TECHNICAL_COFOUNDER.md`                | Technical co-founder role and equity | A    | CURRENT              | Product          |
+## Status language
 
-### Canonical Topology and State Documents
+| State                       | Meaning                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| **Defined**                 | The required contract is decided.                                                   |
+| **Implemented**             | Repository code, migration or configuration evidence exists.                        |
+| **Live verified**           | The intended environment passed the required runtime, isolation and negative tests. |
+| **Historical / Superseded** | Retained for lineage; not current authority.                                        |
 
-| Document                 | Subject                                    | Tier | Status  | Canonical Owner |
-| ------------------------ | ------------------------------------------ | ---- | ------- | --------------- |
-| `RUNTIME-TOPOLOGY.md`    | Runtime identities                         | A    | CURRENT | Platform        |
-| `DEPLOYMENT-STATE.md`    | Deployed Cloudflare infrastructure         | A    | CURRENT | Platform        |
-| `SPINE.md`               | Canonical truth and write authority        | A    | CURRENT | SPINE           |
-| `CONTINUITY.md`          | Platform capability and L1 expression      | A    | CURRENT | Platform        |
-| `HERMES.md`              | Cognitive orchestration runtime            | A    | CURRENT | Hermes          |
-| `GOVERNANCE.md`          | Policy, HITL, semantic stages              | A    | CURRENT | Governance      |
-| `CAPABILITY-FABRIC.md`   | Capability discovery, selection, execution | A    | CURRENT | Platform        |
-| `INTEGRATION-MANAGER.md` | Connection and hydration lifecycle         | A    | CURRENT | Platform        |
-| `MCP.md`                 | MCP protocol role                          | A    | CURRENT | Platform        |
-| `CUSTOMER-ZERO.md`       | First real tenant activation               | A    | CURRENT | Platform        |
-| `MIGRATION-STATE.md`     | Option B and product reconciliation state  | A    | CURRENT | Platform        |
-| `READINESS.md`           | Evidence-based operational readiness       | A    | CURRENT | Platform        |
-| `PRODUCT.md`             | What IntegrateWise is                      | A    | CURRENT | Product         |
-| `PLATFORM.md`            | Platform capability model                  | A    | CURRENT | Platform        |
-| `ARCHITECTURE.md`        | System composition and architectural laws  | A    | CURRENT | Platform        |
-| `L1-WORKBENCH.md`        | Human product grammar                      | A    | CURRENT | Product         |
+Documentation is not implementation proof. Code presence is not deployment
+proof. A deployment is not accepted without the required end-to-end evidence.
 
----
+## Change discipline
 
-## 3. TIER B — DERIVED
-
-These documents are active and real, but they are **downstream of Tier A**. They may describe how and for whom, never redefine what.
-
-| Category                 | Location                                                                                 | Must match                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Feature specs            | `docs/platform-specs/00-vision-doctrine.md` through `34-system-lifecycle.md`             | Current Tier A canon                                               |
-| Public / marketing / GTM | `docs/public/**`                                                                         | `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` |
-| Design specs             | `docs/public/design/**`                                                                  | `docs/architecture/PROJECTION_MODEL.md`                            |
-| Developer docs           | `docs/internal/operations/**`, `docs/internal/runbooks/**`, `docs/internal/playbooks/**` | `AGENTS.md`, `DEPLOYMENT-STATE.md`                                 |
-| Product catalog          | `docs/public/product/**`                                                                 | `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` |
-
----
-
-## 4. TIER C — HISTORICAL
-
-These are dated records kept for lineage only. Describe state at time of writing; do not maintain them as current truth.
-
-- `docs/archive/**`
-- `docs/ip/**`
-- `docs/internal/status/**`
-- `_archive/**`
-- `archive/workspace_backups/**`
-- `reference/frontend-consolidated/**`
-- Root architectural history files superseded by Tier A docs
-
-If you need the current answer, go to Tier A.
-
----
-
-## 5. READ THIS FIRST CHECKLIST
-
-- [ ] Read `AGENTS.md` and obey control statements.
-- [ ] Read `docs/CANON.md` and confirm current tier labels.
-- [ ] Read `docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`
-      for product identity and the final runtime handoff.
-- [ ] Read `docs/architecture/WORKBENCH_DOCTRINE.md` for Workbench doctrine.
-- [ ] Read `docs/architecture/SPINE_MODEL.md` for Spine write authority.
-- [ ] Read `docs/migrations/DE_SUPABASE_MIGRATION.md` for retired-tech boundary.
-- [ ] Read `OPTION_B_BRANCH_DIVERGENCE_AUDIT.md` and `docs/CANONICAL_STATE.md` for runtime state claims.
-- [ ] Read `DOCUMENTATION_TRUTH_CENSUS.md` and `DOCUMENTATION_CONTRADICTION_MAP.md` for known contradictions.
-- [ ] Start from Tier A; treat Tier C as lineage only.
-
----
-
-## 6. DOCUMENTATION RECONCILIATION PROVENANCE
-
-This canonical set was produced by D0–D8 of the documentation truth reconciliation.
-
-- D0: `DOCUMENTATION_TRUTH_CENSUS.md`
-- D1: `DOCUMENTATION_CONTRADICTION_MAP.md`
-- D2: `docs/README.md`
-- D3+ : canonical docs `PRODUCT.md`, `PLATFORM.md`, `ARCHITECTURE.md`, `L1-WORKBENCH.md`, `SPINE.md`, `CONTINUITY.md`, `HERMES.md`, `GOVERNANCE.md`, `CAPABILITY-FABRIC.md`, `INTEGRATION-MANAGER.md`, `MCP.md`, `RUNTIME-TOPOLOGY.md`, `DEPLOYMENT-STATE.md`, `MIGRATION-STATE.md`, `READINESS.md`, `CUSTOMER-ZERO.md`
-- D7: Root `README.md`
-
-Repository evidence at census time: branch `option-b/wave0-gateway-decoupling`, `OPTION_B_BRANCH_DIVERGENCE_AUDIT.md` present, README conflict markers present, `docs/CANON.md` presents Tier A/B/C canon, service wrangler manifests show current runtime identities.
+1. Update the governing canonical document first.
+2. Update affected active derived documents and their acceptance criteria.
+3. Record source adoption and conflict resolution in the reconciliation record.
+4. Mark losing historical claims as superseded; do not blend incompatible
+   models.
+5. Keep implementation state and live verification state separate.
+6. Run formatting, local-link and contradiction checks before commit.

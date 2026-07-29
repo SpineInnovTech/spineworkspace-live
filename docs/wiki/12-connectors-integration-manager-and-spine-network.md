@@ -88,6 +88,12 @@ and Provenance.
 Host capability inheritance is not assumed. It remains Unverified until each host
 proves explicit delegation or orchestration.
 
+The **IW-Spine-Network Plugin** may be composed by ChatGPT with other enabled
+apps in the same conversation, but that does not create a persistent IW
+connection. Persistence requires an explicit delegated-capability binding or a
+direct connector. The **IW-Spine-Network MCP** provides the remote 19-tool
+surface and launches the standalone browser Workbench.
+
 ## Source anchors
 
 - `docs/superpowers/specs/2026-07-27-auth-connector-spine-binding-design.md`

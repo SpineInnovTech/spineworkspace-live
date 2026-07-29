@@ -2,13 +2,16 @@
 
 ## Publication model
 
-IntegrateWise uses three distinct publication surfaces. They serve different audiences and should not be collapsed into one registry.
+IntegrateWise publishes two channel-native artifacts under the
+**IW-Spine-Network** distribution identity. They use one Platform backend and
+the same exact 19-tool **IW Spine Tools** semantic contract.
 
-| Surface | Purpose | Current action |
-| --- | --- | --- |
-| IntegrateWise `/marketplace` | Customer discovery, activation, publication state, and connection state | Published by this codebase |
-| ChatGPT Plugin Directory | Discovery of the IW Continuity workflow package across ChatGPT and Codex | Package and submit after MCP review assets are complete |
-| Official MCP Registry | Protocol-level discovery of the versioned IntegrateWise MCP server | Publish after runtime metadata and publisher authentication are verified |
+| Surface                        | Purpose                                                                                                                     | Current action                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Plugin Marketplace / Directory | Publish **IW-Spine-Network Plugin** as an MCP-backed app with a focused embedded UI, workflow skills and optional templates | Submit the Plugin package, host UI resources, OAuth/consent flow and reviewer evidence                         |
+| MCP Marketplace / Registry     | Publish **IW-Spine-Network MCP** with the exact IW Spine Tools contract                                                     | Publish the remote MCP package with text/JSON fallback, optional widgets and browser Workbench launch metadata |
+| IntegrateWise `/marketplace`   | Customer discovery, activation, publication state, and connection state                                                     | Published by this codebase                                                                                     |
+| Tool/developer marketplaces    | Vercel, Notion, Coda, GitHub and compatible hosts                                                                           | Publish the native IW package and inbound connector only when host semantics require it                        |
 
 ## Owned marketplace
 
@@ -24,21 +27,36 @@ The connector package catalog proves that an implementation exists in code. The 
 - `available`: the Spine registry permits activation.
 - `preview`: connector implementation metadata exists in code but has not passed the operational publication gate.
 
-## ChatGPT Plugin Directory
+## Plugin host surface
 
-OpenAI moved discovery from the App Directory to the Plugin Directory on July 9, 2026. Plugins are now the primary discovery container across ChatGPT and Codex. Public plugins are published to one universal directory; repo and local marketplaces remain authoring and testing sources.
+When the user installs **IW-Spine-Network Plugin** inside ChatGPT or another
+compatible AI host, the host may render an IW MCP App UI. That surface is
+focused: the host remains the conversation and agent controller, and the IW
+surface is the governed control interface.
 
-The IntegrateWise submission should be one focused continuity plugin around the MCP-backed app and bundled workflow skills, rather than dozens of disconnected connector listings. A distributable plugin has a `.codex-plugin/plugin.json` manifest and may include skills plus an `.app.json` or `.mcp.json` MCP dependency.
+The Plugin UI is sandboxed. It cannot inspect the host DOM, cookies, local
+storage, private app registry or unrelated credentials. Applications already
+connected to the host participate only through host composition, an explicit
+delegated capability binding or a direct IW Connector Marketplace connection.
 
-Before submission, prepare:
+## MCP and browser surface
+
+When the user connects **IW-Spine-Network MCP** from an MCP registry or client,
+the client receives the exact 19-tool contract. Ordinary clients use text/JSON,
+compatible clients may render focused widgets, and **Open Workbench** launches
+the complete browser-based IntegrateWise product.
+
+Before any MCP publication, prepare:
 
 - verified IntegrateWise business identity and Apps Management write access
 - public MCP server URL, domain verification access, authentication details, CSP, and accurate tool metadata
 - `readOnlyHint`, `openWorldHint`, and `destructiveHint` annotations for every tool
-- plugin name, descriptions, logo, category, website, support URL, privacy policy, and terms
+- listing name, descriptions, logo, category, website, support URL, privacy policy, and terms
 - starter prompts, five positive tests, three negative tests, country availability, and release notes
 
-Submission and approval are completed through the OpenAI Platform plugin submission portal.
+Submission and approval are completed through the appropriate Plugin Directory
+submission flow for **IW-Spine-Network Plugin**, and through the MCP registry
+publish flow for **IW-Spine-Network MCP**.
 
 ## Official MCP Registry
 

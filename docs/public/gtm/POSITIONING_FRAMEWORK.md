@@ -397,8 +397,8 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               |     Conflict detection (contradicts existing verified fact?)
               |
               +-- Routing decision:
-              |     High confidence + trusted source = auto-approve (configurable)
-              |     Low confidence = human review queue
+              |     High confidence + trusted source = prioritized human review
+              |     Low confidence = human review with evidence gaps
               |     New/unknown source = human review queue
               |     Conflicts with existing memory = human review queue
               |
@@ -436,11 +436,11 @@ Market validation numbers:
 
 ### TruthLayer Access by Tier
 
-| Tier       | Access               | What it means                                                                                                                           |
-| ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| No Twin    | Read-only            | Products see verified memory in Entity 360 but do not generate new memory proposals                                                     |
-| Basic Twin | Read + limited write | Twin proposes memory entries, auto-approve for high-confidence from trusted sources, human review for rest                              |
-| Full Twin  | Full TruthLayer      | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. Conflict detection. Memory versioning. |
+| Tier       | Access           | What it means                                                                                                                           |
+| ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| No Twin    | Read-only        | Products see verified memory in Entity 360 but do not generate new memory proposals                                                     |
+| Basic Twin | Read + proposals | Twin proposes memory entries; a human approves every canonical promotion                                                                |
+| Full Twin  | Full TruthLayer  | Twin proposes, drafts, learns. Full triage pipeline. Full approval workflow. Full learning loop. Conflict detection. Memory versioning. |
 
 ### The Upgrade Trigger
 
@@ -498,12 +498,12 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 The pricing maps directly to Twin tiers. TruthLayer is the upgrade trigger from Growth to Command.
 
-|                 | STARTER (No Twin)                                    | GROWTH (Basic Twin)                          | COMMAND (Full Twin + TruthLayer)         |
-| --------------- | ---------------------------------------------------- | -------------------------------------------- | ---------------------------------------- |
-| Account Success | DataSentinel, VaultGuard, ArchitectIQ, TemplateForge | + SuccessPilot, DealDesk                     | + ChurnShield, SuccessCommand            |
-| Business Ops    | ComplianceVault, VendorGuard, PartnerBridge          | + GrowthDesk, HirePilot                      | + FinPulse, OpsCore                      |
-| Personal Space  | WealthPilot, WellnessCore                            | + LearningDesk, RelationshipMap              | + LifeOps + personal knowledge workspace |
-| TruthLayer      | Read-only                                            | Limited write (auto-approve high confidence) | Full TruthLayer                          |
+|                 | STARTER (No Twin)                                    | GROWTH (Basic Twin)                 | COMMAND (Full Twin + TruthLayer)         |
+| --------------- | ---------------------------------------------------- | ----------------------------------- | ---------------------------------------- |
+| Account Success | DataSentinel, VaultGuard, ArchitectIQ, TemplateForge | + SuccessPilot, DealDesk            | + ChurnShield, SuccessCommand            |
+| Business Ops    | ComplianceVault, VendorGuard, PartnerBridge          | + GrowthDesk, HirePilot             | + FinPulse, OpsCore                      |
+| Personal Space  | WealthPilot, WellnessCore                            | + LearningDesk, RelationshipMap     | + LifeOps + personal knowledge workspace |
+| TruthLayer      | Read-only                                            | Governed proposals + human approval | Full TruthLayer                          |
 
 ### Price Points
 

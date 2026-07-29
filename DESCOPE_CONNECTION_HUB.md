@@ -1,6 +1,7 @@
 # Descope as Universal Connection Hub Architecture
 
-**Status**: SUPERSEDED — see DESCOPE_CONNECTION_HUB_REFINED.md (CANONICAL)  
+**Status**: SUPERSEDED — both this file and the refined Descope snapshot are
+historical; use `docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md`.
 **Date**: July 17, 2026  
 **Version**: v1.0 (Foundation)  
 **Canonical Path**: docs/architecture/CONNECTION_ARCHITECTURE.md

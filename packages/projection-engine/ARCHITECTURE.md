@@ -16,7 +16,7 @@
 | `morningContext()`       | Daily standup projection for `/desk`                              |
 | `entity360()`            | Single-entity deep view                                           |
 | `inbox()`                | Prioritized attention items                                       |
-| Entity Assembly          | Read canonical entities from Spine (D1/KV/R2)                     |
+| Entity Assembly          | Read tenant-authorized canonical entities from Neon through Spine |
 | Relationship Resolution  | Build entity relationship graph                                   |
 | Knowledge Enrichment     | Attach IQ Hub context (topic summaries, learnings, conversations) |
 | Signal Enrichment        | Attach intelligence signals (critical, high, medium, low)         |
@@ -39,7 +39,7 @@
 | Constructing SharedWorkbench externally | This package is the SOLE producer                  |
 | Importing UI packages                   | Composition layer must be backend-only             |
 | Calling external APIs directly          | Read from Spine, not from external systems         |
-| Storing projection results              | Projections are computed views, never materialized |
+| Treating projection snapshots as truth  | D1/KV snapshots are bounded, reconstructable views |
 | Mutating capability state               | Capabilities are resolved, not mutated             |
 | Bypassing governance evaluation         | Every capability must be governance-evaluated      |
 

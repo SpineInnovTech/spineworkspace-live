@@ -1,4 +1,17 @@
-# Canonical State — IW Continuity Bridge Launch Control
+# Historical Launch-Control Snapshot — Superseded
+
+> **Status:** HISTORICAL — retained for June 18, 2026 implementation lineage
+> **Current authority:** [`docs/CANON.md`](CANON.md),
+> [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md),
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md)
+> and
+> [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md).
+>
+> Do not implement this snapshot's IW Continuity Bridge product name, D1
+> canonical truth, domain partitions, Descope authority, direct D1 execution,
+> layered UI or service-count claims.
+
+# Original Snapshot: Canonical State — IW Continuity Bridge Launch Control
 
 > **Last Updated:** 2026-06-18T21:13:00+05:30  
 > **Status:** Authoritative Active State  

@@ -191,7 +191,7 @@ Every module view shows the four buttons contextually:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## In Twin Panel
+## In a Contextual Twin Proposal Card
 
 When Twin proposes an action:
 

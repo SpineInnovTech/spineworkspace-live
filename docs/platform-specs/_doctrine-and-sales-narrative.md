@@ -1,4 +1,7 @@
-⁠
+> **EXTRACTED / NOT CANONICAL.** This narrative is preserved as source material.
+> Its old product naming, Descope authority, storage and UI-layer claims must not
+> override [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md).
+
 IntegrateWise
 The Operational Continuity Platform
 Canonical Doctrine, Architecture, and Sales Narrative — Final v2

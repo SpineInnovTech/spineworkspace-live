@@ -1,4 +1,17 @@
-# IntegrateWise Enterprise Architecture
+# Historical Enterprise Architecture Snapshot — Superseded
+
+> **Status:** HISTORICAL — retained for enterprise-design lineage
+> **Current authority:** [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md),
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md),
+> [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](../architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+> and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](../architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+>
+> Do not implement the D1-truth, Descope, per-domain partition, layered UI,
+> permanent Twin panel or historical performance/SLA claims below without
+> current evidence.
+
+# Original Snapshot: IntegrateWise Enterprise Architecture
 
 ## The Business Operating System Map
 

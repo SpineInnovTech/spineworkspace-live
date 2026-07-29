@@ -24,13 +24,25 @@ The Spine holds what they write. And it holds it in a way that adapts.
 
 **What makes it adaptive:**
 
-**Schema-driven from day one.** During onboarding, the user picks department + industry. The system composes a schema — 12 department bases × 11 industry overlays. A SaaS CSM gets `cs` schema entities (account_master, success_plan, risk_register, renewal). A CA gets `finance` entities (client, invoice, document, filing). A retail owner gets different entities again. The schema tells the Loader what to extract, tells the Normalizer what to keep and what to drop, and tells the Spine how to store it. The Spine is shaped by the schema before any data arrives.
+**Projection-driven from day one.** During onboarding, tenant membership resolves
+role and the user confirms department and industry context. The system composes
+an RBAC projection profile — 12 role/department configurations × 11 industry
+overlays. A SaaS CSM sees accounts, success plans, risks and renewals; a CA sees
+clients, invoices, documents and filings. These profiles guide connector
+recommendations, extraction depth, KPIs, fields and Workbench views. They do not
+create department databases: every tenant hydrates the same entity-based Spine
+contract.
 
 **Three layers accumulate in it.** The Spine doesn't just hold CRM records. It holds three distinct layers:
 
-- **Truth** — structured data written by the Normalizer at S8. Accounts, contacts, deals, invoices, tasks, tickets. From 70+ connected tools. Cleaned, deduplicated, schema-routed.
+- **Truth** — structured data proposed by the deterministic pipeline and
+  committed only by Governed Spine Writers. Accounts, contacts, deals, invoices,
+  tasks and tickets from connected tools are cleaned, deduplicated and mapped to
+  tenant-level entity tables.
 - **Context** — unstructured data linked by the Knowledge Service. Emails, Slack messages, meeting notes, documents. Metadata in the Spine, content in embeddings. Connected to entities.
-- **Knowledge Memory** — AI session knowledge written by the Triage Bot (the sole writer). Decisions, preferences, insights, facts. Governed — the Twin proposes, you approve, only then it enters. Never written to the Spine tables directly — lives in `consolidated_memories`, read by Entity 360.
+- **Knowledge Memory** — AI/session outcomes staged by Triage as candidates.
+  Triage is not a writer of canonical truth. The Twin proposes, a human approves
+  and only Governed Spine Writers may promote eligible knowledge or memory.
 
 **It grows every day.** Every connector sync adds Truth. Every email and document adds Context. Every approved AI session adds Knowledge Memory. The Spine only grows. After a month, it knows the business. After six months, it's institutional memory.
 

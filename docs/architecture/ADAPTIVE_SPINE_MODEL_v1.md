@@ -197,8 +197,9 @@ Policy:     draft → active ⇄ suspended → retired
 
 - SyncJob retries are **new attempts** (attempt counter on the job), never a
   transition out of a terminal state.
-- Memory governance thresholds are the existing doctrine: auto-approve ≥ 0.85,
-  HITL 0.60–0.84, reject < 0.60.
+- Memory confidence thresholds prioritize review and may reject weak
+  candidates. They never confer promotion authority: every canonical memory
+  promotion requires the governed record and applicable human approval.
 - Every transition above **must** emit exactly one TimelineEvent (§6). A state
   change without an event is a contract violation.
 

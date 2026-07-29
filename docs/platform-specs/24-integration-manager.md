@@ -1,5 +1,9 @@
 # 24 — Integration Manager
 
+> **EXTRACTED / NOT CANONICAL.** Descope-as-canonical authorization is
+> superseded. Retain this file only as source material for Integration Manager
+> responsibilities.
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3139

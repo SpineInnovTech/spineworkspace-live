@@ -1,4 +1,16 @@
-# IntegrateWise Continuity Bridge — Final End-to-End System
+# Historical End-to-End System Snapshot — Superseded
+
+> **Status:** HISTORICAL — retained for July 2, 2026 lineage
+> **Current authority:** [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md),
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md),
+> [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
+> and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+>
+> The historical product name, dynamic MCP catalogue, old endpoint, layered
+> surface, provider/auth and D1-truth claims below are not current.
+
+# Original Snapshot: IntegrateWise Continuity Bridge — Final End-to-End System
 
 **Version:** 1.0.0-FINAL  
 **Date:** 2026-07-02  

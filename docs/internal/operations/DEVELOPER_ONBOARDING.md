@@ -34,16 +34,23 @@ integratewise-live/
 ## Key Concepts
 
 1. **Schema as Backend IP**: Frontend never sees entity_type names. BFF transforms to organic labels.
-2. **Three Flows**: A (structured → Spine), B (context → Spine + Knowledge), C (AI → Knowledge only)
+2. **Four Flows**: D resolves authority/bindings; A carries structured truth;
+   B carries context/evidence; C carries cognitive candidates.
 3. **Entity 360**: Single unified view. Twin reads only from here.
 4. **8-Stage Pipeline**: Every record passes through all 8 stages. No shortcuts.
 5. **Govern Gate**: Every autonomous action requires approval.
 
 ## Surface Boundaries
 
-- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
-- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
-- Governance is embedded at every layer — not a separate workbench.
+- The User Workbench is one projection-native work surface.
+- Twin is a silent contextual capability, not a sidebar, destination or separate
+  Workbench. It surfaces only through material context or the Four Buttons.
+- Governance is both a shared platform module and the hard execution gate.
+- Neon owns canonical tenant truth; D1/KV hold bounded reconstructable
+  operational state; R2 holds evidence bytes.
+- Department, industry and role select RBAC projections, KPIs, fields,
+  connectors and capabilities. They do not create physical schemas.
+- L1/L2/L4/L7 remain engineering genealogy and never appear in product UI.
 - The Twin is Cloudflare-native (`iw-agent-runtime`); there is no OpenWebUI in the product.
 - Twin runtime surfaces use Forest + Paper.
 

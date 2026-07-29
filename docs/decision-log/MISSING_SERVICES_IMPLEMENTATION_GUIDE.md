@@ -21,7 +21,8 @@
 
 - Entity mutations from workflows, actions, decisions
 - Spine schema (entity types, relationships)
-- D1 database connection for canonical writes
+- Neon Fortress connection for canonical writes; D1/KV only for bounded
+  operational state
 - Continuity event publishing for audit
 
 **Required Outputs**:
@@ -35,7 +36,8 @@
 
 1. Create `services/spine-writer/src/index.ts`
 2. Implement entity write handler (POST /entities)
-3. Connect to D1 Spine database
+3. Connect the governed writer to Neon Fortress and emit bounded D1/KV
+   invalidation/rehydration events
 4. Publish continuity events
 5. Deploy as `integratewise-spine-writer`
 

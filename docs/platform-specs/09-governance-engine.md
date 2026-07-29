@@ -1,5 +1,9 @@
 # 09 — Governance Engine
 
+> **EXTRACTED / NOT CANONICAL.** Confidence-based auto-approval below is
+> superseded. Current Governance requires explicit human approval for actions
+> and canonical promotion.
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 998

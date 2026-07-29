@@ -329,15 +329,15 @@ Remove PostgreSQL and Zapier from the connector list (not in the unified registr
 
 **Add tier differentiation by three layers:**
 
-|                         | Starter       | Growth                               | Command                            |
-| ----------------------- | ------------- | ------------------------------------ | ---------------------------------- |
-| Truth (your data)       | Yes           | Yes                                  | Yes                                |
-| Context (conversations) | Yes           | Yes                                  | Yes                                |
-| Knowledge Memory        | Read-only     | Basic (auto-approve high confidence) | Full TruthLayer with governance    |
-| AI insights             | Basic signals | Context-aware insights               | Full reasoning across all 3 layers |
-| Connectors              | Up to 5       | Up to 15                             | Unlimited                          |
-| Sync frequency          | 4h            | 1h                                   | 15min                              |
-| Duplicate resolution    | Basic         | Advanced                             | Advanced + human review            |
+|                         | Starter       | Growth                              | Command                            |
+| ----------------------- | ------------- | ----------------------------------- | ---------------------------------- |
+| Truth (your data)       | Yes           | Yes                                 | Yes                                |
+| Context (conversations) | Yes           | Yes                                 | Yes                                |
+| Knowledge Memory        | Read-only     | Governed proposals + human approval | Full TruthLayer with governance    |
+| AI insights             | Basic signals | Context-aware insights              | Full reasoning across all 3 layers |
+| Connectors              | Up to 5       | Up to 15                            | Unlimited                          |
+| Sync frequency          | 4h            | 1h                                  | 15min                              |
+| Duplicate resolution    | Basic         | Advanced                            | Advanced + human review            |
 
 ### About (/about)
 

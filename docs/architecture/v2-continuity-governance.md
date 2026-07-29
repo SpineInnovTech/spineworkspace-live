@@ -1,5 +1,10 @@
 # §5 — Continuity Layer & Governance (The Moat)
 
+> **Status: SUPERSEDED DEEP-DIVE.** Confidence-based auto-approval, old
+> layer/product language and conflicting storage rules are historical. Current
+> Governance requires the frozen approval path in
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md).
+
 **Status:** DRAFT — Stage 1/2 Deep-Dive for v2.0 Canonical Architecture  
 **Domain Owner:** Continuity & Governance Architecture Team  
 **Scope:** Adaptive Spine, Connectors, Loader, Synchronization, Normalizer, Schema Provider, Workspace, Memory, Knowledge, Governance Rules, Approval Gates, HITL Orchestrator, 0.70/0.85 Confidence Law, Audit, Compliance  

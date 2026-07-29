@@ -1,12 +1,19 @@
 # IntegrateWise — Task Registry
 
+> **Status: HISTORICAL TASK SNAPSHOT.** This May 2026 registry is preserved for
+> traceability and is not the current execution plan or architecture authority.
+> D1, legacy service, product-surface and deployment claims must be validated
+> against [`../../architecture/MASTER_EXECUTION_PLAN.md`](../../architecture/MASTER_EXECUTION_PLAN.md)
+> and [`../../architecture/ARCHITECTURE_LOCK.md`](../../architecture/ARCHITECTURE_LOCK.md).
+
 **Version:** 1.0  
 **Date:** May 28, 2026  
 **Authority:** Nirmal (Founder)  
 **Branch:** `feat/continuity-convergence`  
 **Total Tasks:** 58
 
-> This is the canonical task inventory. Update status in-place as tasks complete.  
+> **Original operating note:** This was the canonical task inventory for its
+> dated branch.
 > Next session: start with P1. Read `AGENTS.md` and `HANDOVER_2026-05-28.md` first.
 
 ---

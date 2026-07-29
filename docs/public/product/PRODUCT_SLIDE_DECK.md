@@ -130,7 +130,8 @@ Revenue target: $13.5K MRR by week 16
 
 - 70+ connectors. 150+ entity types. 10 Twin triggers. 8-stage pipeline.
 - Entity 360 API live. Approval-Based Personal Memory live.
-- Identity Resolution with HITL live. 12 department schemas.
+- Identity Resolution with HITL live. One tenant entity model with 12
+  role/department projection configurations.
 - 6 services deployed to Cloudflare. Typecheck: 31/31.
 
 ## Slide 14: Competitive Position

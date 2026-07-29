@@ -142,6 +142,18 @@ The broader MCP Pool and capability registries remain internal. Context relay,
 agent handoff, provider operations, transport details, raw table access, and
 connector implementation tools are not public MCP tools.
 
+The same 19 tools back two public packages:
+
+- **IW-Spine-Network Plugin** for plugin marketplaces/directories, with an
+  MCP-backed app, focused sandboxed UI resources and workflow skills;
+- **IW-Spine-Network MCP** for MCP marketplaces/registries, with the remote
+  server, optional MCP App UI resources, text/JSON fallback and browser
+  Workbench launch.
+
+UI resources do not add public tools. An embedded widget may communicate only
+through the host's declared MCP App bridge. It cannot access the host DOM,
+cookies, app credentials, Neon, provider credentials or internal MCP Pool.
+
 ## 7. Read and Projection Path
 
 ```text
@@ -182,6 +194,8 @@ Hermes is the only coordinator of approved external execution.
 - `services/gateway`: public control boundary, identity, tenant resolution,
   routing, and projection entry.
 - `services/mcp-connector`: exact public 19-tool semantic Spine MCP.
+- public package/app resources: IW-Spine-Network Plugin and MCP manifests,
+  focused widgets, OAuth metadata and Workbench launch/configuration.
 - `services/mcp-pool`: internal capability registry and routing.
 - `services/pipeline`: normalization, triage, promotion, and canonical writes.
 - `services/spine`: canonical Neon read model and internal Spine operations.
@@ -196,6 +210,8 @@ A release is not aligned if any of the following is true:
 
 - the browser selects Descope while Clerk is configured;
 - the public MCP lists anything other than the 19 tools above;
+- the Plugin claims automatic inheritance of other host-app credentials or the
+  MCP lane omits its standalone browser Workbench/fallback path;
 - a UI or Twin route writes Neon directly;
 - D1 is described or used as canonical business truth;
 - failed live projections silently become demo data;

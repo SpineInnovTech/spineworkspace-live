@@ -29,7 +29,8 @@ The UI must never label a code-only connector as production-ready.
 3. Add Spine-only connectors so the public catalog is complete.
 4. Render search, kind, category, and availability filters.
 5. Permit activation only for `available` connectors.
-6. Preserve package activation for IW Spine Network and IW Continuity Bridge.
+6. Preserve package activation for IW-Spine-Network Plugin and
+   IW-Spine-Network MCP.
 7. Continue rendering the code catalog when live Spine state is unavailable.
 
 ## Design system
@@ -40,7 +41,10 @@ Use the existing Paper and Forest tokens and existing Next.js/Tailwind conventio
 
 The repository marketplace is the owned discovery surface. External publication is a separate release process:
 
-- ChatGPT: submit the IW Continuity plugin/app package to the Plugin Directory with MCP connectivity, test instructions, privacy policy, terms, and country availability.
-- MCP ecosystem: publish the remote MCP server metadata to the official MCP Registry after the server package or remote-server manifest is versioned and publisher authentication is available.
+- Plugin ecosystem: submit IW-Spine-Network Plugin with MCP-backed app UI,
+  skills, OAuth, test instructions, privacy policy, terms and availability.
+- MCP ecosystem: publish IW-Spine-Network MCP with the exact 19-tool remote
+  server, optional focused UI resources, text/JSON fallback and browser
+  Workbench launch.
 
 External directory submission is not performed by this UI change because it requires publisher authentication and platform review.

@@ -35,8 +35,8 @@ Evaluates:
 
 Possible results:
 
-- AUTO_APPROVE
-- REQUIRE_HUMAN_APPROVAL
+- AWAITING_HUMAN_APPROVAL
+- HUMAN_APPROVED
 - DENY
 
 Confidence never grants authority. High confidence does not remove approval requirements for consequential actions automatically.

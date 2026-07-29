@@ -1,4 +1,14 @@
-# IntegrateWise v0 Frontend Spec
+# Historical v0 Frontend Specification — Superseded
+
+> **Status:** HISTORICAL IMPLEMENTATION HANDOFF
+> **Current frontend authority:** [`docs/frontend-v0/README.md`](frontend-v0/README.md),
+> [`FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
+> and [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md).
+>
+> Do not implement the permanent Twin sidebar/panel or one-to-one UI/table
+> authority described below.
+
+# Original Snapshot: IntegrateWise v0 Frontend Spec
 
 **Status:** Definitive alignment spec  
 **Date:** July 23, 2026  

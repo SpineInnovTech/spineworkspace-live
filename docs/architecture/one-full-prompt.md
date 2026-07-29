@@ -1,9 +1,16 @@
 # IntegrateWise Continuity Bridge — One Full Prompt to Replit
 
+> **Status: SUPERSEDED BUILD HANDOFF.** This prompt must not be used as a current
+> implementation source. Its product name, Descope authority, UI layers and
+> storage assumptions are historical. Start from
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md) and
+> [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](./CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md).
+
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
 > _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
 
-> **Handoff package.** This is the single source of truth. Everything built must be traceable to a section here. If a decision conflicts with this doc, this doc wins.
+> **Original handoff claim (superseded):** This was once treated as a build
+> handoff. It no longer overrides the frozen architecture.
 
 ---
 

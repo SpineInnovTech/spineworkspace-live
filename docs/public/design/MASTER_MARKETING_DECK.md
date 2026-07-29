@@ -174,7 +174,8 @@ BUSINESS OPS (any business)
 - Entity 360 API live
 - Approval-Based Personal Memory live
 - Identity Resolution with HITL live
-- 12 department schemas
+- One tenant-level entity model with 12 role/department projection
+  configurations
 - 6 services deployed to Cloudflare
 - Typecheck: 31/31, Tests: passing
 

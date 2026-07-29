@@ -1,5 +1,9 @@
 # 08 — Connector Framework
 
+> **EXTRACTED / NOT CANONICAL.** Descope-authority and other conflicting claims
+> below are superseded. Use
+> [`../architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](../architecture/IMPLEMENTATION_CONTRACT_v1.1.md).
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 929

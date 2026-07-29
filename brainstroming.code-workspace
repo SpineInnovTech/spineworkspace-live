@@ -1,14 +1,8 @@
 {
   "folders": [
     {
-      "path": ".",
-    },
-    {
-      "path": "../IntegrateWise Business Operations Design",
-    },
-    {
-      "path": "../../Desktop/Design System SaaS Landing Page (Community)",
-    },
+      "path": "../../customerzero"
+    }
   ],
   "settings": {
     "chat.agent.maxRequests": 1000,

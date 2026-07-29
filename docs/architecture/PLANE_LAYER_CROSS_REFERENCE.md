@@ -1,6 +1,11 @@
 # Platform Plane ↔ Layer Stack Cross-Reference
 
-> **Status:** Canonical cross-reference  
+> **Status: SUPERSEDED CROSS-REFERENCE.** The 19-plane/6-layer taxonomy is
+> historical engineering genealogy, not the frozen product or runtime model.
+> Use [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md) for the 12 kernel terms,
+> one Workbench surface and frozen runtime sequence.
+>
+> **Original status:** Canonical cross-reference
 > **Date:** July 12, 2026  
 > **Authority:** Nirmal (Founder)  
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)  

@@ -548,25 +548,31 @@ Actions cross the Governance and Platform execution boundaries. Twin does not di
 
 ### 19.1 Twin Placement
 
-Twin occupies the contextual right intelligence surface already present in the Live UI.
+Twin is a silent, contextual capability of the Workbench. It has no permanent
+placement. It may surface a compact proposal card, inline explanation or
+temporary contextual detail only when the user invokes **Ask your Twin** /
+**Assign your Twin**, or when material value passes the Silence Law.
 
 Do not introduce:
 
 - a bottom Twin panel
+- a permanent right Twin panel
 - a global AI drawer
 - a standalone chat interface
 - a separate Twin screen
 
-The existing right-side intelligence panel is the correct Twin location.
+### 19.2 Contextual Twin Content
 
-### 19.2 Twin Runtime Layers
-
-The Twin panel must expose four runtime layers:
+When Twin surfaces contextually, the response may expose four bounded groups:
 
 1. Context — what Twin currently understands
 2. Capabilities — what connected tools can do now
-3. Actions — four concrete, context-resolved actions
-4. Execution — live capability/action progress
+3. Proposal — a concrete, context-resolved recommendation or assignment
+4. Execution status — only after governance has issued approval and Hermes has
+   begun governed execution
+
+This content must not become permanent navigation or compete with the active
+work surface.
 
 ### 19.3 Action Labels Are Concrete Verbs
 

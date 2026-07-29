@@ -1,5 +1,11 @@
 # §E — Ecosystem Architecture & SDK Specification
 
+> **Status: SUPERSEDED DEEP-DIVE.** The old product name, layer model and
+> permanent Twin-panel examples are historical only. Current Capability,
+> Workbench and Silent Twin rules live in
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md) and
+> [`TWIN_BEHAVIOR.md`](./TWIN_BEHAVIOR.md).
+
 ## IntegrateWise Continuity Bridge v2.0 — Capability Fabric, Knowledge Protocol, A2A, SDK Variants, Composition Patterns
 
 **Status:** DRAFT v2.0 — Stage 1/2 Deep-Dive  

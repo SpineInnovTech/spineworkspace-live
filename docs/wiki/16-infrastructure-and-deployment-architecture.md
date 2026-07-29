@@ -4,18 +4,18 @@
 
 ## July 30 ownership
 
-| Concern | Owner / runtime |
-| --- | --- |
-| Browser identity | Clerk production |
-| Account and tenant resolution | Gateway on Cloudflare |
-| Workbench | Next.js on Vercel at `app.integratewise.ai` |
-| Provider OAuth | Nango credential wall |
-| Canonical truth | Neon, written through Pipeline |
-| Bounded edge state | D1 and KV |
-| Files and immutable evidence | R2 |
-| Retrieval indexes | Vectorize / AI Search |
-| Public OAuth-protected MCP | Gateway + MCP Connector |
-| Approval and execution | Governance → Hermes |
+| Concern                       | Owner / runtime                             |
+| ----------------------------- | ------------------------------------------- |
+| Browser identity              | Clerk production                            |
+| Account and tenant resolution | Gateway on Cloudflare                       |
+| Workbench                     | Next.js on Vercel at `app.integratewise.ai` |
+| Provider OAuth                | Nango credential wall                       |
+| Canonical truth               | Neon, written through Pipeline              |
+| Bounded edge state            | D1 and KV                                   |
+| Files and immutable evidence  | R2                                          |
+| Retrieval indexes             | Vectorize / AI Search                       |
+| Public OAuth-protected MCP    | Gateway + MCP Connector                     |
+| Approval and execution        | Governance → Hermes                         |
 
 This is a hosting correction for the server-rendered Workbench, not a backend
 migration.
@@ -44,6 +44,19 @@ Every environment has independent secrets, callback URLs, audit, tenant data,
 deployment version, migration state, rollback target, monitoring, and test-data
 policy.
 
+The three governing operating environments are:
+
+| Environment         | Rule                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Development         | Synthetic/test data and isolated Development Neon, D1/KV/R2/queues/search only.                                          |
+| Customer Zero       | Dedicated production-shaped internal tenant resources; never a general test tenant.                                      |
+| Customer Production | Tenant-isolated production resources, with dedicated cells for contractual, residency, scale or regulatory requirements. |
+
+Shared stateless Cloudflare Platform Workers are the default compute topology.
+Workers for Platforms is reserved for customer-supplied or agent-generated code
+that must be deployed in isolated Workers; ordinary multi-tenant Platform
+services do not require one Worker per tenant.
+
 ## Shared configuration
 
 One controlled environment registry supplies service bindings and validated
@@ -66,6 +79,5 @@ files, Workbench bundles, or documentation.
 
 ## Vercel note
 
-The repository's Vercel CLI was observed at `54.18.6`, behind `57.0.0`. Upgrade
-before deployment verification to reduce compatibility risk.
-
+The repository's Vercel CLI was observed at `54.18.6`, behind `58.1.0`. Upgrade
+with `pnpm add -g vercel@latest` before deployment verification.

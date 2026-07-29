@@ -17,7 +17,7 @@ infrastructure/
 │   ├── mcp/
 │   │   └── tools-registry.yaml    # MCP tools exposed by Spine Network
 │   ├── spine-network/
-│   │   └── manifest.yaml          # IW Spine Network distribution manifest
+│   │   └── manifest.yaml          # IW-Spine-Network Plugin + MCP manifests
 │   └── adk/
 │       └── manifest.yaml          # Application Development Kit configuration
 │
@@ -52,20 +52,23 @@ cp infrastructure/config/.env.template .env.local
 **Purpose:** Single source of truth for all infrastructure credentials
 
 **Contains:**
-- Database URLs (Neon, Supabase, Aurora)
+
+- Canonical Neon and bounded operational-store configuration
 - Redis connection strings (Upstash)
 - Blob storage credentials (R2)
-- API keys (Descope, Nango, OpenAI, Anthropic)
+- Clerk identity, Nango/provider OAuth and approved model-provider secrets
 - Service tokens (MCP, Spine Network)
 - Webhook secrets (per provider)
 - Feature flags and configuration
 
 **Distribution Map:**
+
 - Cloudflare Workers → Secrets Store (wrangler.toml)
 - External Tools → Secrets API (secrets.infra.integratewise.ai)
 - Local Dev → .env.local (secrets-manager.sh sync)
 
 **Example:**
+
 ```yaml
 secrets:
   database_url:
@@ -82,6 +85,7 @@ secrets:
 **Purpose:** Central registry for all 65+ connectors
 
 **Contains:**
+
 - Connector metadata (id, name, category, provider)
 - Authentication type (OAuth2, API key)
 - Supported entities (Account, Contact, Opportunity, etc.)
@@ -92,12 +96,14 @@ secrets:
 - Field mappings
 
 **Used By:**
+
 - Marketplace UI (marketplace.integratewise.ai)
 - ADK discovery
 - Connector activation pipeline
 - Connector health monitoring
 
 **Status Values:**
+
 - `available` — Production-ready, verified with provider
 - `beta` — Implemented, basic testing, awaiting provider verification
 - `private_alpha` — Internal testing only
@@ -105,6 +111,7 @@ secrets:
 - `coming_soon` — Planned, not yet implemented
 
 **Example:**
+
 ```yaml
 connectors:
   salesforce:
@@ -120,46 +127,50 @@ connectors:
 
 ### 3. MCP Tools Registry (`infrastructure/config/mcp/tools-registry.yaml`)
 
-**Purpose:** Define all MCP tools exposed by IW Spine Network
+**Purpose:** Define the exact 19 public IW Spine Tools exposed by
+IW-Spine-Network
 
 **Contains:**
+
 - Tool definitions (name, version, description)
 - Input/output schemas (JSON schema)
-- Tool groups (Spine, Memory, Twin, Actions, ADK, Continuity)
+- Semantic groups for Continuity, Context, Twin preparation, governed actions
+  and Store in Spine
 - Authentication requirements
 - Rate limits
 
 **Used By:**
+
 - MCP clients (ChatGPT, Claude, Cursor, etc.)
 - Tool discovery (/.well-known/mcp-manifest.json)
-- IW Spine Network MCP server
+- IW-Spine-Network Plugin and IW-Spine-Network MCP
 
-**Tool Groups:**
-- **Spine:** Query entities, traverse relationships, Entity 360
-- **Memory:** Organizational, agent, and conversation memory
-- **Intelligence:** Twin queries, recommendations, insights
-- **Actions:** Propose and execute governed actions
-- **ADK:** Capability discovery, connector status
-- **Continuity:** Workspace resolution, identity
+**Public inventory:** exactly the 19 names frozen in
+`docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md`. UI resources are additive
+and never add tools. Provider tools, internal ADK operations and the 55-tool MCP
+Pool remain private.
 
 **Example:**
+
 ```yaml
 tools:
-  query_spine:
-    name: query-spine
+  get_active_context:
+    name: get_active_context
     version: 1.0.0
-    description: Query entities from Spine with filters and pagination
+    description: Return the tenant-authorized active context projection
     input_schema: { ... }
     output_schema: { ... }
 ```
 
-### 4. IW Spine Network Manifest (`infrastructure/config/spine-network/manifest.yaml`)
+### 4. IW-Spine-Network Manifests (`infrastructure/config/spine-network/manifest.yaml`)
 
 **Purpose:** Distribution manifest for publishing Spine Network to marketplaces
 
 **Contains:**
+
 - Connector definition (name, description, authentication)
-- Distribution packages (ChatGPT, Claude, Notion, MCP, SDKs, mobile apps)
+- Plugin-directory package (MCP app UI, skills and optional templates)
+- MCP-marketplace package (remote 19 tools, optional UI, browser Workbench)
 - Capabilities exposed in each distribution
 - Endpoints (auth, API, MCP, marketplace)
 - Rate limits and quotas
@@ -167,30 +178,33 @@ tools:
 - Support resources
 
 **Used By:**
+
 - Marketplace submission process
 - Distribution package builders
 - Public documentation
 
 **Distributions:**
-- ChatGPT Plugin
-- Claude Connector
-- Notion AI Integration
-- MCP Server
-- JavaScript/TypeScript SDK (npm)
-- Python SDK (PyPI)
-- iOS App
-- Android App
+
+- **IW-Spine-Network Plugin** for compatible Plugin Directories
+- **IW-Spine-Network MCP** for MCP marketplaces/registries
+- channel-native provider packages only when deeper OAuth/webhook/install
+  semantics require them
 
 **Example:**
+
 ```yaml
 connector:
   id: iw-spine-network
-  name: IntegrateWise Spine Network
+  name: IW-Spine-Network
   distributions:
-    chatgpt_plugin:
-      platform: chatgpt
+    plugin:
+      platform: compatible_plugin_directory
       status: ready_for_submission
-      capabilities_subset: [spine, memory, twin, actions, connectors]
+      includes: [mcp_app, ui_resources, skills]
+    mcp:
+      platform: mcp_registry
+      status: ready_for_submission
+      tool_contract: iw-spine-tools-19
 ```
 
 ### 5. ADK Manifest (`infrastructure/config/adk/manifest.yaml`)
@@ -198,6 +212,7 @@ connector:
 **Purpose:** Application Development Kit configuration for external applications
 
 **Contains:**
+
 - Capability registry (what's available)
 - Workspace configuration
 - User permissions matrix
@@ -206,12 +221,14 @@ connector:
 - Enterprise configuration
 
 **Used By:**
+
 - External apps at connection time (GET /api/v1/adk/manifest)
 - Capability resolver
 - Permission validation
 - Quota enforcement
 
 **Returned to External Apps:**
+
 ```json
 {
   "adk_version": "1.0.0",
@@ -261,6 +278,7 @@ Centralized distribution tool: `./scripts/secrets-manager.sh`
 ## APIs Exposed to External Applications
 
 ### Secrets API
+
 **Endpoint:** `secrets.infra.integratewise.ai`
 
 ```bash
@@ -274,6 +292,7 @@ Authorization: Bearer SERVICE_TOKEN
 ```
 
 ### Registry API
+
 **Endpoint:** `registry.integratewise.ai`
 
 ```bash
@@ -299,6 +318,7 @@ Authorization: Bearer ACCESS_TOKEN
 ### How Services Use Secrets
 
 **Cloudflare Workers:**
+
 ```toml
 # services/gateway/wrangler.toml
 [env.prod.vars]
@@ -311,6 +331,7 @@ NANGO_SECRET_KEY
 ```
 
 **Node.js Services:**
+
 ```bash
 # Load from .env.local or process.env
 const dbUrl = process.env.DATABASE_URL
@@ -318,6 +339,7 @@ const redisUrl = process.env.REDIS_URL
 ```
 
 **External Tools (v0, Cursor):**
+
 ```bash
 # Call Secrets API with service token
 curl -H "Authorization: Bearer SERVICE_TOKEN" \
@@ -327,6 +349,7 @@ curl -H "Authorization: Bearer SERVICE_TOKEN" \
 ## Adding a New Connector
 
 1. **Add to catalog:**
+
 ```yaml
 # infrastructure/config/connectors/catalog.yaml
 connectors:
@@ -344,6 +367,7 @@ connectors:
 ```
 
 2. **Add webhook secret (if applicable):**
+
 ```yaml
 # infrastructure/secrets/registry.yaml
 secrets:
@@ -356,12 +380,14 @@ secrets:
 ```
 
 3. **Update connector catalog distribution:**
+
 - Marketplace automatically loads from registry
 - No code changes needed
 
 ## Rotation & Security
 
 ### Secret Rotation
+
 ```bash
 ./scripts/secrets-manager.sh rotate DESCOPE_PROJECT_ID
 ```
@@ -372,11 +398,13 @@ secrets:
 4. Syncs to all targets (dev/test/prod)
 
 ### Audit Trail
+
 ```bash
 ./scripts/secrets-manager.sh audit 30
 ```
 
 Shows all secret access, rotations, and changes in last 30 days:
+
 ```json
 {
   "timestamp": "2026-07-25T10:30:00Z",
@@ -397,10 +425,11 @@ secrets:
     environments:
       dev: "P3FsuxiG33B1n0G6601XP9bn75Yp"
       test: "P3FsuxiG33B1n0G6601XP9bn75Yp"
-      prod: "P2XyZ1234567890abcdefg"  # Different prod value
+      prod: "P2XyZ1234567890abcdefg" # Different prod value
 ```
 
 When syncing:
+
 ```bash
 ./scripts/secrets-manager.sh sync all prod
 # Uses prod-specific values from registry

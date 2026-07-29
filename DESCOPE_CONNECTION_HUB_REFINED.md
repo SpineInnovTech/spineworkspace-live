@@ -1,6 +1,12 @@
 # Descope Connection Hub Architecture (Refined v1.1)
 
-**Status**: CANONICAL — supersedes DESCOPE_CONNECTION_HUB.md and DESCOPE_ARCHITECTURE_SUMMARY.md  
+> **Status: SUPERSEDED AUTH SNAPSHOT.** Descope is not the canonical user or
+> workspace identity root. Clerk identity is verified at Gateway; connector
+> authorization follows the current provider-management/connection contract.
+> See
+> [`docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md).
+
+**Original Status**: CANONICAL — supersedes DESCOPE_CONNECTION_HUB.md and DESCOPE_ARCHITECTURE_SUMMARY.md
 **Date**: July 17, 2026  
 **Version**: v1.1 (Provider-Abstracted with Refined Ownership)  
 **Canonical Path**: docs/architecture/CONNECTION_ARCHITECTURE.md

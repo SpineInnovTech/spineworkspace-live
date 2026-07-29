@@ -1,6 +1,11 @@
 # IntegrateWise — Final Canonical Model
 
-Status: CANONICAL — Supersedes all prior decks, specs, and architectural documents.
+> **Status: SUPERSEDED PLATFORM SYNTHESIS.** This file does not supersede the
+> frozen architecture. Any conflicting product, Twin, schema, storage or
+> execution claims are historical. Current authority starts at
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md).
+
+Original status: CANONICAL — Supersedes all prior decks, specs, and architectural documents.
 Owner: IntegrateWise Platform
 Last Verified: 2026-07-25
 UX Reference: Workbench should be similar to UI Bakery style
@@ -268,6 +273,7 @@ Chat AI conversation
 ```
 
 The user can move seamlessly between Chat AI and Twin:
+
 - Chat AI generates a proposal → Twin surfaces it in context
 - Twin identifies a gap → User opens Chat AI to explore
 - Chat AI creates a task → Twin shows it in the entity detail

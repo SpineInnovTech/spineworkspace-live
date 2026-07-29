@@ -4,14 +4,18 @@
 
 ## Public product boundary
 
-The product name is **IntegrateWise**. Continuity Bridge and Spine Network are
-technical or distribution boundaries, not competing product names.
+The product name is **IntegrateWise**. **IW-Spine-Network** is the public
+distribution identity, not a competing product name.
 
 ## Distribution lanes
 
-1. **IntegrateWise product:** Workbench and internal Integration Manager.
-2. **Public semantic MCP:** the exact nineteen-tool OAuth-protected server.
-3. **AI-host packages:** host-specific packaging of the same public contract.
+1. **IntegrateWise product:** browser Workbench and internal Integration Manager.
+2. **Plugin marketplaces/directories:** **IW-Spine-Network Plugin**, containing
+   an MCP-backed app, focused embedded host UI, workflow skills and optional
+   templates.
+3. **MCP marketplaces/registries:** **IW-Spine-Network MCP**, containing the
+   exact nineteen-tool OAuth-protected server, text/JSON fallback, optional
+   widgets and browser Workbench launch.
 4. **Direct provider apps:** only where deeper provider installation, webhooks,
    sync, or permissions require them.
 5. **Developer assets:** SDKs, ADK, connector and capability kits, schemas,
@@ -22,19 +26,21 @@ technical or distribution boundaries, not competing product names.
 Do not publish sixty-five independent marketplace products. Classify each
 connector as:
 
-| Class | Treatment |
-| --- | --- |
-| Catalog definition | Visible only with accurate state |
-| Direct strategic connector | IntegrateWise marketplace |
-| Provider marketplace app | Publish only for required deeper access |
-| Internal / Customer Zero MCP | Register internally; never public |
-| Host-delegated capability | Register only after explicit host proof |
+| Class                        | Treatment                               |
+| ---------------------------- | --------------------------------------- |
+| Catalog definition           | Visible only with accurate state        |
+| Direct strategic connector   | IntegrateWise marketplace               |
+| Provider marketplace app     | Publish only for required deeper access |
+| Internal / Customer Zero MCP | Register internally; never public       |
+| Host-delegated capability    | Register only after explicit host proof |
 
 ## Initial publication targets
 
 - IntegrateWise product website and documentation;
-- public MCP package or remote server metadata;
-- selected AI-host private/certification packages;
+- IW-Spine-Network Plugin package, embedded UI resources, OAuth/consent flow,
+  skills and reviewer evidence;
+- IW-Spine-Network MCP remote-server metadata, ordinary-client fallback,
+  optional widgets and browser Workbench launch;
 - GitHub App if repository installation and webhooks are required;
 - initial Customer Zero connector listings;
 - small public SDK/ADK package set;
@@ -42,6 +48,17 @@ connector as:
 
 Third-party review completion is not part of the July 30 core product availability
 promise.
+
+## Installation promise
+
+Plugin or MCP installation applies the Customer Zero-proven reference activation
+profile to a new or existing isolated customer tenant. In ChatGPT, the Plugin
+provides the focused embedded control surface while ChatGPT remains the
+conversation and agent controller. In the MCP marketplace lane, IntegrateWise
+provides the standalone browser Workbench. Neither package shares Customer Zero
+data or automatically inherits other host-app credentials. Those apps
+participate only through host composition, explicit delegation or a direct IW
+connector binding.
 
 ## Publication states
 
@@ -60,4 +77,3 @@ for catalog cards or imply write/sync support before certification.
 Name, logos, descriptions, categories, screenshots, demo, starter prompts, tool
 and scope descriptions, privacy summary, support, docs, status, terms, reviewer
 instructions, test tenant, safe sample data, negative cases, and release notes.
-

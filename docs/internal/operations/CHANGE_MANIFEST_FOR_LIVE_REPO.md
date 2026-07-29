@@ -1,5 +1,9 @@
 # Change Manifest — IntegrateWise Live Repo
 
+> **Status: HISTORICAL SESSION MANIFEST.** Counts, approval labels and runtime
+> claims record one past session and do not define current architecture or agent
+> authority.
+
 > Changelog of all changes made in this session. Build fixes, APIs, engines, UIs, views, and documentation.
 
 ---

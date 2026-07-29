@@ -28,6 +28,15 @@
 
 Any different public inventory is a stop-ship defect.
 
+The tool contract is packaged in two ways:
+
+- **IW-Spine-Network Plugin** for plugin directories: MCP-backed app, focused
+  sandboxed widgets, workflow skills and optional templates inside the AI host;
+- **IW-Spine-Network MCP** for MCP registries: remote server, optional MCP App
+  widgets, meaningful text/JSON fallback and browser Workbench launch.
+
+UI resources do not increase the nineteen-tool inventory.
+
 ## ADK and agents
 
 The ADK defines governed agent registration, context scope, tool scope, memory
@@ -69,12 +78,12 @@ A distributable skill includes:
 - failure and escalation behavior;
 - examples, tests, owner, and version.
 
-Plugins package capabilities; they do not create a second platform or bypass the
-public Bridge contract.
+Plugins package capabilities; they do not create a second Platform or bypass
+the public Spine Network contract. An embedded widget cannot inspect host DOM,
+cookies or unrelated app credentials.
 
 ## Publication state
 
 Code-backed packages may be Implemented while still private. “Published” means a
 versioned artifact is publicly retrievable, documented, install-tested, and
 supported.
-

@@ -1,5 +1,11 @@
 # Capability Layer and OODA Runtime — IntegrateWise Continuity Bridge v2.0
 
+> **Status: SUPERSEDED DEEP-DIVE.** Retained for implementation genealogy only.
+> The frozen OODA grammar, Capability boundary and execution path are defined by
+> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md),
+> [`FOUR_BUTTONS.md`](./FOUR_BUTTONS.md) and
+> [`IMPLEMENTATION_CONTRACT_v1.1.md`](./IMPLEMENTATION_CONTRACT_v1.1.md).
+
 **Domain:** Capability Layer and OODA Runtime — Capability Registry, Platform SDK, Platform Contracts, Context Assembly, Capability Runtime, ADK Runtime, MCP Runtime, Execution Routing, OODA Phase Mapping, Agent vs Pipeline Boundaries  
 **Status:** STAGE 1/2 DEEP-DIVE — PRODUCTION SPECIFICATION  
 **Version:** 2.0.0-DRAFT  

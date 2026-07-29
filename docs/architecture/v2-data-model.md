@@ -1,5 +1,12 @@
 # Data Model and Entity Relationships — IntegrateWise Continuity Bridge v2.0
 
+> **Status: SUPERSEDED DATA-MODEL DEEP-DIVE.** D1 as the primary relational
+> store, per-domain schemas and any older memory/promotion rules below are not
+> current. Use
+> [`CANONICAL_SPINE_SCHEMA_FOUNDATION.md`](./CANONICAL_SPINE_SCHEMA_FOUNDATION.md)
+> and
+> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](./TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+
 **Domain:** Data Model, Entity Relationships, Spine Schema, Memory Schema, Tenant Schema, Governance Schema, D1 Table Definitions  
 **Version:** 2.0.0  
 **Date:** 2026-07-02  

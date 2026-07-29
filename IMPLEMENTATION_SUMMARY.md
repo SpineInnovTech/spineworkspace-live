@@ -1,5 +1,9 @@
 # AI Connectors & Routing Fix - Implementation Summary
 
+> **Status: HISTORICAL IMPLEMENTATION SUMMARY.** This file records a bounded code
+> change and is not a current architecture, connector-catalog or deployment
+> authority. Verify present behavior from code and the frozen contracts.
+
 ## Overview
 
 Successfully resolved the connector loading issue and added full AI model connector support (Claude, OpenAI, Perplexity, Kimi) with proper marketing alignment.

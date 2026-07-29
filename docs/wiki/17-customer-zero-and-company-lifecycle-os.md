@@ -11,6 +11,24 @@ customer.
 
 The canonical tenant is `iw-customer-zero`.
 
+Customer Zero is an operating tenant plus an isolated production-shaped
+environment. It is not a separate Product, a single special application or a
+shared test tenant. It has dedicated credentials, data, queues, caches, search,
+evidence and audit boundaries.
+
+## Four-flow lifecycle
+
+| Flow | Customer Zero material                                                                                     | Boundary                                                                             |
+| ---- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| A    | IntegrateWise operational entities, relationships, events and lifecycle state                              | Deterministic Normalizer prepares governed candidates.                               |
+| B    | Internal messages, meetings, documents, attachments and evidence                                           | Raw bytes remain in R2; extracted meaning retains lineage.                           |
+| C    | Twin sessions, model output, plans, proposals, agent outcomes and memory candidates                        | Triage routes to Promotion Queue and required human approval; no direct truth write. |
+| D    | Internal identity, tenant, workspace, membership, role, consent, connector, capability and policy bindings | Establishes the authority envelope for A/B/C.                                        |
+
+Operational D1/KV state expires or rebuilds according to policy. Age and
+lifecycle closure never promote truth. Governed Spine Writers commit approved
+canonical state to the dedicated Customer Zero Neon Fortress.
+
 ## Required journey
 
 1. Clean user signs in through Clerk.
@@ -57,3 +75,6 @@ Sense → Frame → Decide → Build → Verify → Release → Operate → Lear
 Work advances when state-specific evidence and exit criteria exist, not because
 activity was recorded.
 
+Only reviewed code, schema, configuration and policy artifacts may move from
+Customer Zero validation into Customer Production. Customer Zero data, memory
+and evidence never do.

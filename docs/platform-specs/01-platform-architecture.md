@@ -1,5 +1,9 @@
 # 01 — Platform Architecture
 
+> **EXTRACTED / NOT CANONICAL.** Preserve as source material only. D1/DO are
+> operational state, not canonical entities. See
+> [`../architecture/ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md).
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 535

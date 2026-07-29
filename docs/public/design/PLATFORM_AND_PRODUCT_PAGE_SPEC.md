@@ -30,16 +30,23 @@
 **Headline:** "The Spine — Single Source of Truth"
 
 **Body:**
-The Spine is the canonical data layer. Every entity from every connected tool lands here — normalized, deduplicated, and schema-routed.
+The Spine is the canonical tenant data model. Every connected source is
+normalized, entity-resolved and promoted through governance before it becomes
+canonical truth.
 
 **What to cover:**
 
-- 150+ entity types across 12 department schemas
-- 12 schemas: Customer Success, Sales, Marketing, RevOps, Product Engineering, Finance, Support, Procurement, IT Admin, BizOps, Education, Personal
+- 150+ entity types in one tenant-level Spine
+- 12 role/department projection configurations: Customer Success, Sales,
+  Marketing, RevOps, Product Engineering, Finance, Support, Procurement, IT
+  Admin, BizOps, Education, Personal
 - 11 industry overlays: SaaS, Healthcare, Manufacturing, Automotive, Logistics, Retail, Financial Services, Media, Public Sector, Education, Professional Services
-- Adaptive schema — `getSpineConfig(industry, department)` composes the final schema at onboarding
-- Each department has its own entity types and priority fields
-- Schema controls everything downstream: what gets extracted, what gets filtered, what the workspace shows, what the Twin reasons over
+- Adaptive projection profile — role × industry × department composes
+  connectors, KPIs, fields, capabilities and Workbench views at onboarding
+- Departments share canonical entity contracts; RBAC selects visibility and
+  permitted operations
+- Projection configuration controls extraction depth and presentation; it never
+  creates a department database
 - Row-Level Security — tenant isolation at the database level. Workspace A cannot see Workspace B.
 - Monotonic versioning — every entity gets a version number, highest version wins on conflict
 
@@ -108,7 +115,7 @@ AI conversation or Twin reasoning
         Confidence scoring (0.0 — 1.0)
     → D1 edge buffer → Spine DB ai_memories
         memory_type: decision | preference | insight | action | rule | fact
-        status: pending (human review) or approved (auto-approve rules)
+        status: pending (human review) or approved (human approval recorded)
     → Memory Consolidator (scheduled worker)
         Reads approved ai_memories → writes consolidated_memories
         Session, daily, and weekly summaries
@@ -199,8 +206,8 @@ AI conversation or Twin reasoning
 **How it works:**
 
 - Triage Bot processes every AI output: entity extraction, sentiment analysis, key fact extraction, confidence scoring
-- High confidence + trusted source → auto-approve (configurable per tenant)
-- Low confidence or new source → human review queue
+- High confidence + trusted source → prioritized human review
+- Low confidence or new source → human review with uncertainty/evidence gaps
 - Approved → enters consolidated_memories → feeds Entity 360 Memory layer → Twin reads it
 - Rejected → logged but never stored as fact
 - Memory types: decision, preference, insight, action, rule, fact
@@ -278,7 +285,8 @@ When you log in, you see your workspace — not a dashboard, not a report, not a
 - Domain-specific views: a CSM sees accounts and health scores, a founder sees revenue and pipeline, a CA sees clients and filings
 - Progressive hydration: connect Gmail → tasks section appears. Connect Salesforce → accounts appear. Connect Stripe → revenue appears.
 - Personal vs Work toggle — everyone gets a private Personal space plus their Work workspace
-- 12 department schemas available — the workspace adapts during onboarding
+- 12 role/department projection configurations — the workspace adapts during
+  onboarding without changing the tenant-level schema
 
 **Visual:** Interactive workspace mockup. Show the actual L1 workspace with sidebar, account cards, health scores, task queue. Animate the progressive hydration — tools connecting one by one, sections lighting up.
 

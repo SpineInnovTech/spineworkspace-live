@@ -1,5 +1,13 @@
 # IntegrateWise Spec-vs-Code Gap Analysis
 
+> **Status: HISTORICAL GAP SNAPSHOT.** This report compares code to a superseded
+> product specification. Its layer names and permanent Twin-panel requirements
+> are not current acceptance criteria. Use
+> [`docs/architecture/MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)
+> and
+> [`docs/architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](docs/architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
+> for current delivery gates.
+
 **Date:** 2026-07-13
 **Spec:** IntegrateWise_Canonical_Product_and_Platform_Spec_v1.0_CLEAN.md
 **Codebase:** apps/web/src/components/

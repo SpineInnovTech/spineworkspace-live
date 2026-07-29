@@ -159,7 +159,9 @@ Same product. Different connectors. Different lens. Same value.
 
 ## Slide 12: Platform (Technical — For CTOs and Architects)
 
-- **Spine**: Single source of truth. 150+ entity types. 12 department schemas. 11 industry overlays. Adaptive schema.
+- **Spine**: Single source of truth. 150+ entity types in one tenant-level
+  model. 12 role/department projection configurations. 11 industry overlays.
+  Adaptive projections.
 - **8-Stage Pipeline**: Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize. S7.5 Identity Resolution.
 - **Entity 360**: 6 layers assembled in parallel. < 200ms. KV cached. Source-attributed.
 - **Twin Trigger Engine**: 10 triggers. Evidence-backed. Confidence scoring. Max 3/entity/day.

@@ -50,11 +50,17 @@ Supports merging multiple objects into consolidated knowledge.
 **Input:** `UnderstandingObject`  
 **Output:** `PromotionResult`
 
-Decides promotion path:
+Classifies the candidate path:
 
-- **AUTO_APPROVED**: High confidence + safe domain + within rate limits
-- **HITL_REQUIRED**: Low confidence, governance domain, or daily cap reached
+- **PRIORITIZED_FOR_REVIEW**: High confidence + safe domain + within rate limits
+- **HITL_REQUIRED**: Every promotable candidate waits for human approval;
+  uncertainty changes review priority, not authority
 - **REJECTED**: Contains rejection keywords (test/draft/temporary)
+
+If implementation still emits an automatic-approval outcome, treat that as a
+legacy enum and release blocker. The knowledge service cannot grant canonical
+authority.
+
 - **DEFERRED**: Explicitly deferred for later review
 
 ### 4. Lineage Tracker (`lineage-tracker.ts`)

@@ -1,5 +1,9 @@
 # 28 — Identity Platform
 
+> **EXTRACTED / NOT CANONICAL.** Descope-as-identity-root is superseded. Clerk
+> owns person/workspace identity at the Gateway boundary; IntegrateWise owns
+> tenant and authorization semantics.
+
 > **Extracted from:** IntegrateWise Platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3330

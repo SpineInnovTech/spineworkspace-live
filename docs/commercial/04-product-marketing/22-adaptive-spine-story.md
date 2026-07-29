@@ -22,7 +22,10 @@ The Adaptive Spine is where the real story lives. It ingests from every connecte
 
 And one thing the Spine will never do: let an AI write to it directly. Models read projections; models propose; only approved changes become truth (TruthLayer). **AI never owns organizational truth. The Adaptive Spine owns truth** — and the Spine belongs to you: exportable, provider-agnostic, portable.
 
-_"Adaptive"_ is earned, not decorative: the schema adapts to your entities and vocabulary (150+ entity types across department schemas), and the Spine grows richer with every sync — which is why its value compounds with tenure.
+_"Adaptive"_ is earned, not decorative: one tenant-level entity model adapts
+through RBAC projections, field vocabulary and connector-driven hydration
+(150+ entity types), and the Spine grows richer with every sync — which is why
+its value compounds with tenure.
 
 ## 2. Why It Exists (the argument)
 

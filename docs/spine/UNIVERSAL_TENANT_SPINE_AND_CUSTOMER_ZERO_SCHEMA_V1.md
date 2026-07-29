@@ -291,7 +291,8 @@ Each connection seeds connector capabilities, sync policy, health, cursors, sour
 ### 6.3 Cross-Department Seed Entities
 
 - **Company:** IntegrateWise LLP.
-- **Products:** IW Spine Network, Connector Marketplace, Work-Bench, Continuity Bridge/Fabric.
+- **Products/surfaces:** IntegrateWise Workbench, IW-Spine-Network Plugin,
+  IW-Spine-Network MCP and Connector Marketplace.
 - **Projects:** Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
 - **Customers/Prospects:** Customer Zero plus realistic SaaS accounts and current founder-led opportunities.
 - **Repositories:** `integratewise-live`, `work-bench`, AI workspace and marketplace packages.
@@ -344,7 +345,7 @@ Projection response envelope:
   "tenant": {},
   "workspace": {},
   "role": {},
-  "continuity": {"score": 0, "lastSyncAt": null},
+  "continuity": { "score": 0, "lastSyncAt": null },
   "pulse": [],
   "records": [],
   "signals": [],
@@ -374,7 +375,8 @@ Required replacement seams:
 3. Implement projection queries for Home, My Work, Communications, twelve departments, Platform, and Administration.
 4. Wire Work-Bench to those contracts.
 5. Validate one complete loop: connector event → pipeline → Spine → projection → proposal → approval → capability → source write-back → timeline/memory.
-6. Publish IW Spine Network and connector surfaces only after this tenant loop is demonstrable.
+6. Publish IW-Spine-Network Plugin, IW-Spine-Network MCP and provider connector
+   surfaces only after this tenant loop is demonstrable.
 
 ## 10. Acceptance Criteria
 

@@ -97,7 +97,7 @@ full registry is [APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md](APP_CATEGORY_ENT
 The distinction matters:
 
 ```text
-spine_network_id     = the tenant's IntegrateWise Spine Network
+spine_network_id     = the tenant's IW-Spine-Network
 spine_connection_id  = one connector/provider connection inside that network
 ```
 

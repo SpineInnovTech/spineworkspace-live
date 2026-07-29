@@ -504,7 +504,8 @@ Same structure but with Personal Space products:
 
 **Sections:**
 
-1. **The Spine** — Single source of truth. 150+ entity types. 12 departments. Industry overlays. Adaptive schema.
+1. **The Spine** — Single source of truth. 150+ entity types in one tenant-level
+   model. Role/department and industry projections. Adaptive hydration.
 
 2. **Entity 360** — 6 layers (Truth, Context, Signals, Memory, Goals, Relationships). Parallel assembly. < 200ms. Visual diagram of the 6 layers around a central entity.
 

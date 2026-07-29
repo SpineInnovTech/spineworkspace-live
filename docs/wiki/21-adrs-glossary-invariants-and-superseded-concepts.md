@@ -15,20 +15,20 @@ acceptance, and supersession links.
 
 ## Kernel glossary
 
-| Term | Meaning |
-| --- | --- |
-| WORK | An objective moving through state |
-| CONTEXT | Minimum connected state needed to understand current work |
-| SPINE | Canonical connected model of operational work state |
-| CONTINUITY | Bounded preservation and transfer of relevant context |
-| WORKBENCH | Role-specific human projection of work and context |
-| TWIN | Non-authoritative cognitive participant |
-| CAPABILITY | Registered operation over work state |
-| GOVERNANCE | Authority that permits or denies consequence |
-| HERMES | Coordinator of authorised execution |
-| SYNC | Reconciliation across connected systems |
-| BRIDGE | Governed exchange boundary |
-| OUTCOME | Observed result that may become canonical state |
+| Term       | Meaning                                                   |
+| ---------- | --------------------------------------------------------- |
+| WORK       | An objective moving through state                         |
+| CONTEXT    | Minimum connected state needed to understand current work |
+| SPINE      | Canonical connected model of operational work state       |
+| CONTINUITY | Bounded preservation and transfer of relevant context     |
+| WORKBENCH  | Role-specific human projection of work and context        |
+| TWIN       | Non-authoritative cognitive participant                   |
+| CAPABILITY | Registered operation over work state                      |
+| GOVERNANCE | Authority that permits or denies consequence              |
+| HERMES     | Coordinator of authorised execution                       |
+| SYNC       | Reconciliation across connected systems                   |
+| BRIDGE     | Governed exchange boundary                                |
+| OUTCOME    | Observed result that may become canonical state           |
 
 ## Frozen invariants
 
@@ -41,6 +41,10 @@ acceptance, and supersession links.
 - One platform, one boundary, different projections.
 - Product is broad underneath and narrow at the surface.
 - Pipeline is the sole canonical writer.
+- Flow D binds every Flow A/B/C event to tenant and authority context.
+- Triage cannot authorize or commit its own candidates.
+- Aging never promotes operational state into canonical truth.
+- Department, role and industry never create physical storage partitions.
 - Governance and Hermes gate execution.
 - Public MCP is exactly nineteen semantic tools.
 - Every operational connector is bound to user, account, tenant, provider
@@ -59,9 +63,14 @@ acceptance, and supersession links.
 - sixty-five public marketplace apps → classified catalog and selected direct apps.
 - assumed host credential inheritance → explicit delegated/orchestrated proof or
   direct fallback.
+- “Co-worker” as a second runtime → Twin is the contextual AI Co-worker behavior.
+- one Worker or database per department → tenant entity model plus RBAC
+  projections.
+- Workers for Platforms as mandatory multi-tenancy → optional isolated
+  customer/agent code runtime.
+- age-based canonical promotion → policy/evidence/authority-based promotion.
 
 ## Change discipline
 
 If a new source conflicts with this page, do not silently update terminology.
 Open an ADR or mark the new material Draft until authority resolves the conflict.
-
