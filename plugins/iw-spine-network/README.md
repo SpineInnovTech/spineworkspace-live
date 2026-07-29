@@ -42,6 +42,6 @@ audited. Internal MCP Pool, provider operations, and transport details are
 ## Activation profiles
 
 The same backend serves three isolated runtime profiles — **Development →
-Customer Zero → Customer Production (external)**. External activation is gated
-on the platform's public OAuth being enabled and on the server surfacing the
-canonical 19 tool names (see the repo's `CLAUDE_MARKETPLACE.md`).
+Customer Zero → Customer Production (external)**. The server already exposes
+exactly the canonical 19 tools; external activation is gated only on the
+platform's public OAuth being enabled (see the repo's `CLAUDE_MARKETPLACE.md`).
