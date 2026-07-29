@@ -14,10 +14,8 @@
 
 import { Hono } from "hono";
 import { Pool } from "./pool";
-import {
-  missingRequiredBindings,
-  registerPreWired,
-} from "./registrations";
+import { registerPreWired } from "./registrations";
+import { missingRequiredBindings } from "./required-bindings";
 import type { InvocationRequest, PoolApiResponse } from "./types";
 
 export interface Bindings {
