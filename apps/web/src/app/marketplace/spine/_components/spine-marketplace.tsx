@@ -192,9 +192,9 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
                 (app.manifest as { governance?: { requiresApproval?: boolean } })?.governance
                   ?.requiresApproval === true;
               const busy = activatingApp === app.id;
-              const install = installs.find((item) => item.app_id === app.id);
-              const isActive = install?.status === "active";
-              const isActivating = install?.status === "activating";
+              const install = installs.find((item) => item.marketplace_app_id === app.id);
+              const isActive = install?.status === "installed";
+              const isActivating = install?.status === "pending";
 
               return (
                 <article
@@ -209,7 +209,7 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
                         <Cable className="h-5 w-5" />
                       )}
                     </div>
-                    <span className="text-xs text-muted-foreground">v{app.version}</span>
+                    <span className="text-xs text-muted-foreground">v{app.version ?? "1.0.0"}</span>
                   </div>
                   <div className="mt-5 flex-1">
                     <h3 className="text-lg font-semibold">{app.name}</h3>

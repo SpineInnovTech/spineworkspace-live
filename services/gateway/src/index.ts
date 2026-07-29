@@ -383,6 +383,29 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
   }
 }
 
+function routeServiceAliasRequest(
+  request: Request,
+  env: Env,
+  target: keyof Env,
+  pathname: string
+): Promise<Response> {
+  const fetcher = env[target] as Fetcher | undefined;
+  if (!fetcher) {
+    return Promise.resolve(new Response(`${String(target)} service unavailable`, { status: 503 }));
+  }
+
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = pathname;
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+
+  return resilientFetch(
+    TARGET_TO_SERVICE[String(target)] || String(target),
+    fetcher,
+    rewrittenRequest,
+    getTenantId(request)
+  );
+}
+
 /**
  * Route webhook requests to the ingress service
  * Handles: /webhooks/:provider (hubspot, stripe, github, salesforce)
@@ -2259,6 +2282,50 @@ const handler = {
       corsHandoff.headers.set("Access-Control-Allow-Credentials", "true");
       corsHandoff.headers.set("Vary", "Origin");
       return corsHandoff;
+    }
+
+    if (url.pathname === "/api/v1/workspace/discovery") {
+      const discoveryResponse = await routeServiceAliasRequest(
+        enrichedRequest,
+        env,
+        "SPINE",
+        "/api/v1/spine/discovery"
+      );
+      const corsDiscovery = new Response(discoveryResponse.body, discoveryResponse);
+      corsDiscovery.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsDiscovery.headers.set("Access-Control-Allow-Credentials", "true");
+      corsDiscovery.headers.set("Vary", "Origin");
+      return corsDiscovery;
+    }
+
+    if (url.pathname.startsWith("/api/v1/marketplace/apps")) {
+      const suffix = url.pathname.slice("/api/v1/marketplace/apps".length);
+      const appsResponse = await routeServiceAliasRequest(
+        enrichedRequest,
+        env,
+        "SPINE",
+        `/api/v1/spine/marketplace_apps${suffix}`
+      );
+      const corsApps = new Response(appsResponse.body, appsResponse);
+      corsApps.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsApps.headers.set("Access-Control-Allow-Credentials", "true");
+      corsApps.headers.set("Vary", "Origin");
+      return corsApps;
+    }
+
+    if (url.pathname.startsWith("/api/v1/marketplace/installations")) {
+      const suffix = url.pathname.slice("/api/v1/marketplace/installations".length);
+      const installsResponse = await routeServiceAliasRequest(
+        enrichedRequest,
+        env,
+        "SPINE",
+        `/api/v1/spine/app_installs${suffix}`
+      );
+      const corsInstalls = new Response(installsResponse.body, installsResponse);
+      corsInstalls.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsInstalls.headers.set("Access-Control-Allow-Credentials", "true");
+      corsInstalls.headers.set("Vary", "Origin");
+      return corsInstalls;
     }
 
     // ─── Workspace Spine Schema (D1-direct, no Supabase/ETL) ──────────────

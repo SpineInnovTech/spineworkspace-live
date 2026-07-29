@@ -44,7 +44,23 @@ async function gatewayFetch<T>(
     throw new Error(`Gateway error ${response.status}: ${text}`);
   }
 
-  return response.json();
+  const payload = await response.json();
+
+  if (payload && typeof payload === "object" && "success" in payload) {
+    if ((payload as { success?: boolean }).success === false) {
+      throw new Error(
+        typeof (payload as { error?: unknown }).error === "string"
+          ? (payload as { error: string }).error
+          : "Gateway request failed"
+      );
+    }
+
+    if ("data" in payload) {
+      return (payload as { data: T }).data;
+    }
+  }
+
+  return payload as T;
 }
 
 function withTenant<T extends object>(
@@ -60,14 +76,12 @@ export const spineStore = {
   // ──────────────────────────────────────────────────────────────────────────
 
   async listMarketplaceApps(): Promise<MarketplaceApp[]> {
-    return gatewayFetch<MarketplaceApp[]>("/api/v1/spine/marketplace_apps");
+    return gatewayFetch<MarketplaceApp[]>("/api/v1/marketplace/apps");
   },
 
   async getMarketplaceApp(id: string): Promise<MarketplaceApp | null> {
     try {
-      return await gatewayFetch<MarketplaceApp>(
-        `/api/v1/spine/marketplace_apps/${id}`
-      );
+      return await gatewayFetch<MarketplaceApp>(`/api/v1/marketplace/apps/${id}`);
     } catch {
       return null;
     }
@@ -118,6 +132,53 @@ export const spineStore = {
     });
   },
 
+  async activateApp(input: {
+    tenantSlug: string;
+    appId: string;
+    actorId?: string;
+  }): Promise<{
+    appId: string;
+    install: AppInstall;
+    onboardingTriggered: boolean;
+  }> {
+    const result = await gatewayFetch<{ install: AppInstall; connection: SpineConnection | null }>(
+      "/api/v1/marketplace/installations",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          tenant_id: input.tenantSlug,
+          marketplace_app_id: input.appId,
+          connection_config: {},
+          connection_display_name: input.appId,
+          installed_by: input.actorId,
+        }),
+      }
+    );
+
+    return {
+      appId: input.appId,
+      install: result.install,
+      onboardingTriggered: true,
+    };
+  },
+
+  async activateConnector(input: {
+    tenantSlug: string;
+    connectorId: string;
+    actorId?: string;
+  }): Promise<SpineConnection> {
+    return gatewayFetch<SpineConnection>("/api/v1/spine/connections", {
+      method: "POST",
+      body: JSON.stringify({
+        tenant_id: input.tenantSlug,
+        connector_id: input.connectorId,
+        display_name: input.connectorId,
+        config: {},
+        installed_by: input.actorId,
+      }),
+    });
+  },
+
   // ──────────────────────────────────────────────────────────────────────────
   // APP INSTALLS
   // ──────────────────────────────────────────────────────────────────────────
@@ -126,7 +187,7 @@ export const spineStore = {
     tenantId: string
   ): Promise<AppInstall[]> {
     return gatewayFetch<AppInstall[]>(
-      `/api/v1/spine/app_installs?tenant_id=${encodeURIComponent(tenantId)}`
+      `/api/v1/marketplace/installations?tenant_id=${encodeURIComponent(tenantId)}`
     );
   },
 
@@ -136,7 +197,7 @@ export const spineStore = {
   ): Promise<AppInstall | null> {
     try {
       return await gatewayFetch<AppInstall>(
-        `/api/v1/spine/app_installs/${installId}?tenant_id=${encodeURIComponent(tenantId)}`
+        `/api/v1/marketplace/installations/${installId}?tenant_id=${encodeURIComponent(tenantId)}`
       );
     } catch {
       return null;
@@ -146,9 +207,9 @@ export const spineStore = {
   async completeAppOnboarding(
     tenantId: string,
     input: CompleteOnboardingInput
-  ): Promise<{ install: AppInstall; connection: SpineConnection }> {
-    return gatewayFetch<{ install: AppInstall; connection: SpineConnection }>(
-      "/api/v1/spine/app_installs",
+  ): Promise<{ install: AppInstall; connection: SpineConnection | null }> {
+    return gatewayFetch<{ install: AppInstall; connection: SpineConnection | null }>(
+      "/api/v1/marketplace/installations",
       {
         method: "POST",
         body: JSON.stringify(withTenant(input, tenantId)),
@@ -171,6 +232,12 @@ export interface MarketplaceApp {
   status: "available" | "preview" | "deprecated";
   required_scopes?: string[];
   config_schema?: Record<string, unknown>;
+  version?: string;
+  icon?: string;
+  onboarding_trigger?: boolean;
+  published?: boolean;
+  tools?: string[];
+  manifest?: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 }

@@ -211,12 +211,46 @@ export function buildApp(env: Bindings) {
 
   /**
    * GET /api/v1/spine/marketplace_apps
-   * Returns marketplace apps - platform apps + connector-based apps
+   * Returns marketplace apps from the canonical marketplace package registry,
+   * plus connector-backed entries exposed through the connector catalog.
    */
   app.get("/api/v1/spine/marketplace_apps", async (c) => {
     try {
       const sql = await neon();
-      const rows = await sql`
+      const packageRows = await sql`
+        SELECT
+          mp.key as id,
+          COALESCE(mpv.manifest_jsonb->>'name', mp.key) as name,
+          COALESCE(mpv.manifest_jsonb->>'description', mp.key) as description,
+          COALESCE(mpv.manifest_jsonb->>'category', mp.package_type) as category,
+          COALESCE(
+            mpv.manifest_jsonb->>'logo_url',
+            'https://integratewise.ai/logos/' || mp.key || '.svg'
+          ) as logo_url,
+          NULL::text as connector_id,
+          CASE
+            WHEN mp.status = 'active' THEN 'available'
+            WHEN mp.status = 'deprecated' THEN 'deprecated'
+            ELSE 'preview'
+          END as status,
+          COALESCE(mpv.manifest_jsonb->'requiredScopes', '[]'::jsonb) as required_scopes,
+          COALESCE(mpv.manifest_jsonb, '{}'::jsonb) as config_schema,
+          mp.created_at,
+          COALESCE(mpv.created_at, mp.updated_at, mp.created_at) as updated_at
+        FROM marketplace_packages mp
+        LEFT JOIN LATERAL (
+          SELECT package_version_id, manifest_jsonb, created_at
+          FROM marketplace_package_versions
+          WHERE package_id = mp.package_id
+          ORDER BY created_at DESC
+          LIMIT 1
+        ) mpv ON TRUE
+        WHERE mp.tenant_id IN ('global', 'iw-customer-zero')
+          AND mp.visibility = 'public'
+        ORDER BY mp.created_at DESC
+      `;
+
+      const connectorRows = await sql`
         SELECT
           cc.connector_id as id,
           cc.connector_id as name,
@@ -233,7 +267,7 @@ export function buildApp(env: Bindings) {
         WHERE cc.status = 'active'
         ORDER BY cc.category, cc.connector_id
       `;
-      // Add the platform Spine Network app
+      const packageIds = new Set(packageRows.map((row) => String(row.id)));
       const platformApp = {
         id: "iw-spine-network",
         name: "IntegrateWise Spine Network",
@@ -251,9 +285,112 @@ export function buildApp(env: Bindings) {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
-      return c.json({ success: true, data: [platformApp, ...rows] });
+
+      const data = [
+        ...(packageIds.has("iw-spine-network") ? [] : [platformApp]),
+        ...packageRows,
+        ...connectorRows,
+      ];
+
+      return c.json({ success: true, data });
     } catch (error) {
       console.error("[spine] marketplace_apps failed", error);
+      return c.json({ success: false, error: "spine_request_failed" }, 500);
+    }
+  });
+
+  app.get("/api/v1/spine/marketplace_apps/:id", async (c) => {
+    try {
+      const id = c.req.param("id");
+      const sql = await neon();
+      const [packageRow] = await sql`
+        SELECT
+          mp.key as id,
+          COALESCE(mpv.manifest_jsonb->>'name', mp.key) as name,
+          COALESCE(mpv.manifest_jsonb->>'description', mp.key) as description,
+          COALESCE(mpv.manifest_jsonb->>'category', mp.package_type) as category,
+          COALESCE(
+            mpv.manifest_jsonb->>'logo_url',
+            'https://integratewise.ai/logos/' || mp.key || '.svg'
+          ) as logo_url,
+          NULL::text as connector_id,
+          CASE
+            WHEN mp.status = 'active' THEN 'available'
+            WHEN mp.status = 'deprecated' THEN 'deprecated'
+            ELSE 'preview'
+          END as status,
+          COALESCE(mpv.manifest_jsonb->'requiredScopes', '[]'::jsonb) as required_scopes,
+          COALESCE(mpv.manifest_jsonb, '{}'::jsonb) as config_schema,
+          mp.created_at,
+          COALESCE(mpv.created_at, mp.updated_at, mp.created_at) as updated_at
+        FROM marketplace_packages mp
+        LEFT JOIN LATERAL (
+          SELECT package_version_id, manifest_jsonb, created_at
+          FROM marketplace_package_versions
+          WHERE package_id = mp.package_id
+          ORDER BY created_at DESC
+          LIMIT 1
+        ) mpv ON TRUE
+        WHERE mp.key = ${id}
+          AND mp.tenant_id IN ('global', 'iw-customer-zero')
+          AND mp.visibility = 'public'
+        LIMIT 1
+      `;
+
+      if (packageRow) {
+        return c.json({ success: true, data: packageRow });
+      }
+
+      const [connectorRow] = await sql`
+        SELECT
+          cc.connector_id as id,
+          cc.connector_id as name,
+          cc.connector_id as description,
+          cc.category,
+          'https://integratewise.ai/logos/' || cc.connector_id || '.svg' as logo_url,
+          cc.connector_id as connector_id,
+          cc.status,
+          '[]'::jsonb as required_scopes,
+          '{}'::jsonb as config_schema,
+          cc.created_at,
+          cc.updated_at
+        FROM spine_connector_catalog cc
+        WHERE cc.connector_id = ${id}
+          AND cc.status = 'active'
+        LIMIT 1
+      `;
+
+      if (connectorRow) {
+        return c.json({ success: true, data: connectorRow });
+      }
+
+      if (id === "iw-spine-network") {
+        return c.json({
+          success: true,
+          data: {
+            id: "iw-spine-network",
+            name: "IntegrateWise Spine Network",
+            description:
+              "Activate the governed continuity network and begin workspace onboarding from one install.",
+            category: "continuity",
+            logo_url: "https://integratewise.ai/logos/spine-network.svg",
+            connector_id: null,
+            status: "available",
+            required_scopes: [],
+            config_schema: {
+              publisher: "IntegrateWise",
+              categories: ["continuity", "activation"],
+              governance: { requiresApproval: false, auditActions: true },
+            },
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+        });
+      }
+
+      return c.json({ success: false, error: "not_found" }, 404);
+    } catch (error) {
+      console.error("[spine] marketplace_app failed", error);
       return c.json({ success: false, error: "spine_request_failed" }, 500);
     }
   });
@@ -276,10 +413,14 @@ export function buildApp(env: Bindings) {
           cc.connector_id as display_name,
           ci.config_jsonb as config,
           ci.state as status,
-          'healthy' as health_status,
-          ci.last_sync_at,
-          ci.error_message,
-          ci.metadata_jsonb as metadata,
+          CASE
+            WHEN ci.state IN ('active', 'connected') THEN 'healthy'
+            WHEN ci.state IN ('degraded', 'error') THEN 'degraded'
+            ELSE 'unhealthy'
+          END as health_status,
+          NULL::timestamptz as last_sync_at,
+          NULL::text as error_message,
+          '{}'::jsonb as metadata,
           ci.created_at,
           ci.updated_at
         FROM spine_connector_installations ci
@@ -290,6 +431,49 @@ export function buildApp(env: Bindings) {
       return c.json({ success: true, data: rows });
     } catch (error) {
       console.error("[spine] connections failed", error);
+      return c.json({ success: false, error: "spine_request_failed" }, 500);
+    }
+  });
+
+  app.get("/api/v1/spine/connections/:id", async (c) => {
+    try {
+      const tenantId = c.req.query("tenant_id");
+      const installationId = c.req.param("id");
+      if (!tenantId) return c.json({ success: false, error: "tenant_id required" }, 400);
+
+      const sql = await neon();
+      const [row] = await sql`
+        SELECT
+          ci.installation_id as id,
+          ci.tenant_id,
+          cc.connector_id,
+          cc.connector_id as display_name,
+          ci.config_jsonb as config,
+          ci.state as status,
+          CASE
+            WHEN ci.state IN ('active', 'connected') THEN 'healthy'
+            WHEN ci.state IN ('degraded', 'error') THEN 'degraded'
+            ELSE 'unhealthy'
+          END as health_status,
+          NULL::timestamptz as last_sync_at,
+          NULL::text as error_message,
+          '{}'::jsonb as metadata,
+          ci.created_at,
+          ci.updated_at
+        FROM spine_connector_installations ci
+        JOIN spine_connector_catalog cc ON ci.connector_id = cc.connector_id
+        WHERE ci.tenant_id = ${tenantId}
+          AND ci.installation_id = ${installationId}
+        LIMIT 1
+      `;
+
+      if (!row) {
+        return c.json({ success: false, error: "not_found" }, 404);
+      }
+
+      return c.json({ success: true, data: row });
+    } catch (error) {
+      console.error("[spine] connection failed", error);
       return c.json({ success: false, error: "spine_request_failed" }, 500);
     }
   });
@@ -311,13 +495,29 @@ export function buildApp(env: Bindings) {
       await sql`
         INSERT INTO spine_connector_installations (
           installation_id, connector_id, tenant_id, workspace_id,
-          state, config_jsonb, metadata_jsonb, installed_by
+          state, config_jsonb, installed_by
         ) VALUES (
           ${installationId}, ${connector_id}, ${tenant_id}, ${tenant_id},
-          'pending', ${JSON.stringify(config || {})}, ${JSON.stringify(metadata || {})}, ${body.installed_by || null}
+          'pending', ${JSON.stringify(config || {})}, ${body.installed_by || null}
         )
       `;
-      return c.json({ success: true, data: { id: installationId, tenant_id, connector_id, display_name, config, status: "pending" } }, 201);
+      return c.json({
+        success: true,
+        data: {
+          id: installationId,
+          tenant_id,
+          connector_id,
+          display_name,
+          config,
+          status: "pending",
+          health_status: "unhealthy",
+          last_sync_at: null,
+          error_message: null,
+          metadata: metadata || {},
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      }, 201);
     } catch (error) {
       console.error("[spine] create connection failed", error);
       return c.json({ success: false, error: "spine_request_failed" }, 500);
@@ -326,7 +526,8 @@ export function buildApp(env: Bindings) {
 
   /**
    * GET /api/v1/spine/app_installs
-   * Returns app installations for a tenant (alias for connector_installations)
+   * Returns app installations for a tenant from the canonical marketplace
+   * installation tables.
    */
   app.get("/api/v1/spine/app_installs", async (c) => {
     try {
@@ -336,19 +537,25 @@ export function buildApp(env: Bindings) {
       const sql = await neon();
       const rows = await sql`
         SELECT
-          ci.installation_id as id,
-          ci.tenant_id,
-          cc.connector_id as marketplace_app_id,
-          ci.installation_id as connection_id,
-          ci.state as status,
-          ci.config_jsonb as config,
-          ci.installed_by,
-          ci.created_at,
-          ci.updated_at
-        FROM spine_connector_installations ci
-        JOIN spine_connector_catalog cc ON ci.connector_id = cc.connector_id
-        WHERE ci.tenant_id = ${tenantId}
-        ORDER BY ci.created_at DESC
+          mi.installation_id as id,
+          mi.tenant_id,
+          mp.key as marketplace_app_id,
+          NULL::text as connection_id,
+          CASE
+            WHEN mi.state IN ('installed', 'active') THEN 'installed'
+            WHEN mi.state IN ('pending', 'initiated', 'identity_required', 'workspace_required', 'consent_required', 'binding', 'hydrating') THEN 'pending'
+            WHEN mi.state IN ('revoked', 'removed', 'uninstalled') THEN 'removed'
+            ELSE 'failed'
+          END as status,
+          mi.config_jsonb as config,
+          mi.installed_by,
+          mi.created_at,
+          mi.updated_at
+        FROM marketplace_installations mi
+        JOIN marketplace_package_versions mpv ON mi.package_version_id = mpv.package_version_id
+        JOIN marketplace_packages mp ON mpv.package_id = mp.package_id
+        WHERE mi.tenant_id = ${tenantId}
+        ORDER BY mi.created_at DESC
       `;
       return c.json({ success: true, data: rows });
     } catch (error) {
@@ -357,44 +564,120 @@ export function buildApp(env: Bindings) {
     }
   });
 
+  app.get("/api/v1/spine/app_installs/:id", async (c) => {
+    try {
+      const tenantId = c.req.query("tenant_id");
+      const installationId = c.req.param("id");
+      if (!tenantId) return c.json({ success: false, error: "tenant_id required" }, 400);
+
+      const sql = await neon();
+      const [row] = await sql`
+        SELECT
+          mi.installation_id as id,
+          mi.tenant_id,
+          mp.key as marketplace_app_id,
+          NULL::text as connection_id,
+          CASE
+            WHEN mi.state IN ('installed', 'active') THEN 'installed'
+            WHEN mi.state IN ('pending', 'initiated', 'identity_required', 'workspace_required', 'consent_required', 'binding', 'hydrating') THEN 'pending'
+            WHEN mi.state IN ('revoked', 'removed', 'uninstalled') THEN 'removed'
+            ELSE 'failed'
+          END as status,
+          mi.config_jsonb as config,
+          mi.installed_by,
+          mi.created_at,
+          mi.updated_at
+        FROM marketplace_installations mi
+        JOIN marketplace_package_versions mpv ON mi.package_version_id = mpv.package_version_id
+        JOIN marketplace_packages mp ON mpv.package_id = mp.package_id
+        WHERE mi.tenant_id = ${tenantId}
+          AND mi.installation_id = ${installationId}
+        LIMIT 1
+      `;
+
+      if (!row) {
+        return c.json({ success: false, error: "not_found" }, 404);
+      }
+
+      return c.json({ success: true, data: row });
+    } catch (error) {
+      console.error("[spine] app_install failed", error);
+      return c.json({ success: false, error: "spine_request_failed" }, 500);
+    }
+  });
+
   /**
    * POST /api/v1/spine/app_installs
-   * Complete onboarding - creates installation + connection
+   * Complete onboarding - creates a canonical marketplace installation and,
+   * when applicable, the connector installation bound to it.
    */
   app.post("/api/v1/spine/app_installs", async (c) => {
     try {
       const body = await c.req.json();
       const { tenant_id, marketplace_app_id, connector_id, connection_config, connection_display_name, app_config } = body;
-      if (!tenant_id || !marketplace_app_id || !connector_id) {
-        return c.json({ success: false, error: "tenant_id, marketplace_app_id, connector_id required" }, 400);
+      if (!tenant_id || !marketplace_app_id) {
+        return c.json({ success: false, error: "tenant_id and marketplace_app_id required" }, 400);
       }
 
       const sql = await neon();
-      const installationId = `inst_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      const [packageVersion] = await sql`
+        SELECT mpv.package_version_id
+        FROM marketplace_packages mp
+        JOIN marketplace_package_versions mpv ON mp.package_id = mpv.package_id
+        WHERE mp.key = ${marketplace_app_id}
+          AND mp.status = 'active'
+        ORDER BY mpv.created_at DESC
+        LIMIT 1
+      `;
+
+      if (!packageVersion?.package_version_id) {
+        return c.json(
+          { success: false, error: "marketplace_package_not_registered" },
+          404
+        );
+      }
+
+      const installationId = `mpinst_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
       await sql`
-        INSERT INTO spine_connector_installations (
-          installation_id, connector_id, tenant_id, workspace_id,
-          state, config_jsonb, metadata_jsonb, installed_by
+        INSERT INTO marketplace_installations (
+          installation_id, package_version_id, tenant_id, workspace_id,
+          state, config_jsonb, installed_by
         ) VALUES (
-          ${installationId}, ${connector_id}, ${tenant_id}, ${tenant_id},
-          'active', ${JSON.stringify(connection_config || {})},
-          ${JSON.stringify({ app_config, display_name: connection_display_name })},
+          ${installationId}, ${packageVersion.package_version_id}, ${tenant_id}, ${tenant_id},
+          'installed', ${JSON.stringify(app_config || {})},
           ${body.installed_by || null}
         )
       `;
 
-      // Also create connection record
-      const connectionId = `conn_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      await sql`
-        INSERT INTO spine_connections (
-          id, tenant_id, connector_id, display_name,
-          config, status, health_status, metadata, connected_by
-        ) VALUES (
-          ${connectionId}, ${tenant_id}, ${connector_id}, ${connection_display_name},
-          ${JSON.stringify(connection_config || {})}, 'connected', 'healthy',
-          ${JSON.stringify({ app_config })}, ${body.installed_by || null}
-        )
-      `;
+      let connection: Record<string, unknown> | null = null;
+      let connectorInstallationId: string | null = null;
+
+      if (connector_id) {
+        connectorInstallationId = `inst_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        await sql`
+          INSERT INTO spine_connector_installations (
+            installation_id, connector_id, tenant_id, workspace_id,
+            state, config_jsonb, installed_by
+          ) VALUES (
+            ${connectorInstallationId}, ${connector_id}, ${tenant_id}, ${tenant_id},
+            'active', ${JSON.stringify(connection_config || {})},
+            ${body.installed_by || null}
+          )
+        `;
+
+        connection = {
+          id: connectorInstallationId,
+          tenant_id,
+          connector_id,
+          display_name: connection_display_name || connector_id,
+          config: connection_config || {},
+          status: "connected",
+          health_status: "healthy",
+          metadata: { app_config: app_config || {} },
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+      }
 
       return c.json({
         success: true,
@@ -403,25 +686,14 @@ export function buildApp(env: Bindings) {
             id: installationId,
             tenant_id,
             marketplace_app_id,
-            connection_id: connectionId,
-            status: "active",
+            connection_id: connectorInstallationId,
+            status: "installed",
             config: app_config || {},
             installed_by: body.installed_by || null,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           },
-          connection: {
-            id: connectionId,
-            tenant_id,
-            connector_id,
-            display_name: connection_display_name,
-            config: connection_config || {},
-            status: "connected",
-            health_status: "healthy",
-            metadata: { app_config },
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          }
+          connection,
         }
       });
     } catch (error) {
