@@ -1,0 +1,16 @@
+# Cloudflare is the only deployment platform for this repo (see CLAUDE.md).
+# Legacy Netlify sites are still connected to this repository and post
+# "Pages changed" / "Header rules" / "Redirect rules" checks on every push.
+#
+# Netlify reads netlify.toml from the SITE'S BASE DIRECTORY, not the repo root,
+# so this file is duplicated into each app directory that a legacy site may be
+# based in. Two layers of defence:
+#   1. `ignore` exits 0, so Netlify skips the build entirely.
+#   2. If a dashboard setting overrides that, the no-op `command` still
+#      SUCCEEDS and publishes a trivial directory, so the deploy cannot fail.
+#
+# Disconnect the sites in the Netlify dashboard to remove the checks completely.
+[build]
+  ignore = "exit 0"
+  command = "mkdir -p netlify-noop && printf '%s' 'IntegrateWise deploys on Cloudflare Workers/Pages. This Netlify site is inactive.' > netlify-noop/index.html"
+  publish = "netlify-noop"

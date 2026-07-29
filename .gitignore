@@ -117,3 +117,6 @@ apps/web/src/components/marketing/
 .hermes/
 docs/status/
 .tmp/
+
+# Netlify no-op publish dir (created at build time by netlify.toml)
+netlify-noop/
