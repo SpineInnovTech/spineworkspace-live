@@ -168,6 +168,16 @@ const PLATFORM_ENDPOINTS: readonly PlatformEndpoint[] = Object.freeze([
     summary: "Retrieve the OpenAPI 3.1 description for the public Gateway contract.",
   },
   {
+    id: "platform_client_config",
+    serviceId: "gateway",
+    methods: ["GET"],
+    path: "/api/v1/platform/client-config",
+    authentication: "none",
+    governance: "read_only",
+    summary:
+      "Public frontend bootstrap: canonical API base URL, auth provider, publishable keys, feature flags, and runtime profile. Never returns secrets.",
+  },
+  {
     id: "gateway_health",
     serviceId: "gateway",
     methods: ["GET"],
@@ -391,6 +401,81 @@ export function routePlatformDiscoveryRequest(request: Request): Response | null
   }
 
   return publicJson(createOpenApi(origin), "application/vnd.oai.openapi+json;version=3.1");
+}
+
+// ─── Client-Config bootstrap ─────────────────────────────────────────────────
+//
+// The single public, pre-auth endpoint every frontend calls first to learn its
+// canonical API base URL, auth provider, and PUBLISHABLE keys. It is
+// intentionally handled outside routePlatformDiscoveryRequest because it needs
+// environment values. ClientConfigEnv exposes only public-safe fields, so this
+// path structurally cannot leak a secret (no secret binding is in scope here).
+
+const CLIENT_CONFIG_PATH = "/api/v1/platform/client-config";
+
+/** Public-safe subset of the Gateway env. Deliberately excludes every secret. */
+export interface ClientConfigEnv {
+  /** Canonical base URL for all frontend↔backend calls (packages/config SSOT). */
+  PLATFORM_API_BASE_URL?: string;
+  /** Auth provider selection; when absent it is inferred from the keys present. */
+  AUTH_PROVIDER?: string;
+  /** Descope project id — publishable, safe to expose to the browser. */
+  DESCOPE_PROJECT_ID?: string;
+  /** Clerk publishable key — publishable, safe to expose to the browser. */
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
+  /** Deployment environment, mapped to a runtime profile. */
+  ENVIRONMENT?: string;
+}
+
+export function isClientConfigPath(path: string): boolean {
+  return path === CLIENT_CONFIG_PATH;
+}
+
+export function clientConfigOptionsResponse(path: string): Response | null {
+  if (path !== CLIENT_CONFIG_PATH) return null;
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Accept, Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Cache-Control": "public, max-age=86400",
+    },
+  });
+}
+
+function mapProfile(environment?: string): "development" | "customer-zero" | "external" {
+  switch (environment) {
+    case "prod":
+    case "production":
+      return "external";
+    case "test":
+    case "customer-zero":
+      return "customer-zero";
+    default:
+      return "development";
+  }
+}
+
+export function buildClientConfigResponse(env: ClientConfigEnv, origin: string): Response {
+  const clerkPublishableKey = env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? null;
+  const descopeProjectId = env.DESCOPE_PROJECT_ID ?? null;
+  const provider =
+    env.AUTH_PROVIDER === "clerk" || env.AUTH_PROVIDER === "descope"
+      ? env.AUTH_PROVIDER
+      : clerkPublishableKey
+        ? "clerk"
+        : "descope";
+
+  return publicJson({
+    version: CATALOG_VERSION,
+    contractVersion: "1.0",
+    apiBaseUrl: env.PLATFORM_API_BASE_URL ?? origin,
+    auth: { provider, descopeProjectId, clerkPublishableKey },
+    features: {},
+    profile: mapProfile(env.ENVIRONMENT),
+  });
 }
 
 function publicJson(payload: unknown, contentType = "application/json; charset=utf-8"): Response {

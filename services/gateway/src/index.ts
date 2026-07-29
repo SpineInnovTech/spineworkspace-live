@@ -57,6 +57,9 @@ import {
   isPlatformDiscoveryPath,
   platformDiscoveryOptionsResponse,
   routePlatformDiscoveryRequest,
+  isClientConfigPath,
+  clientConfigOptionsResponse,
+  buildClientConfigResponse,
 } from "./platform-catalog";
 
 export interface Env {
@@ -813,8 +816,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
   const isContinuityBridge =
-    rewrittenPath === "/api/v1/spine-network" ||
-    rewrittenPath.startsWith("/api/v1/spine-network/");
+    rewrittenPath === "/api/v1/spine-network" || rewrittenPath.startsWith("/api/v1/spine-network/");
 
   // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
@@ -1365,6 +1367,9 @@ const handler = {
       const discoveryOptions = platformDiscoveryOptionsResponse(path);
       if (discoveryOptions) return discoveryOptions;
 
+      const clientConfigOptions = clientConfigOptionsResponse(path);
+      if (clientConfigOptions) return clientConfigOptions;
+
       // SECURITY FIX (C1-c): Only allow preflight for allowlisted origins.
       const preflightOrigin = allowedOrigins.includes(requestOrigin)
         ? requestOrigin
@@ -1462,6 +1467,12 @@ const handler = {
     if (isPlatformDiscoveryPath(path)) {
       const platformResponse = routePlatformDiscoveryRequest(request);
       if (platformResponse) return platformResponse;
+    }
+
+    // Public, pre-auth frontend bootstrap. Returns only public-safe values
+    // (base URL, auth provider, publishable keys); never secrets.
+    if (isClientConfigPath(path) && request.method === "GET") {
+      return buildClientConfigResponse(env, new URL(request.url).origin);
     }
 
     // Readiness check — probes all downstream services
