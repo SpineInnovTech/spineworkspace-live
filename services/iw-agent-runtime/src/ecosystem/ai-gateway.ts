@@ -1,4 +1,5 @@
 import type { Env } from "../types";
+import { chatComplete, parseModelId } from "./model-router";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -27,63 +28,21 @@ export const CF_MODELS = {
 export type CFModel = (typeof CF_MODELS)[keyof typeof CF_MODELS];
 
 /**
- * Primary chat completion using Cloudflare Workers AI directly.
+ * Primary chat completion — provider-agnostic.
  *
- * Model selection order:
- *   1. model param (explicit override)
- *   2. env.DEFAULT_CHAT_MODEL (wrangler.toml var)
- *   3. CF_MODELS.PRIMARY (hardcoded fallback)
- *
- * No OpenRouter. All inference runs on the CF edge via the AI binding.
+ * Delegates to the model router, which honors the requested model whatever its
+ * provider (`@cf/…` → Cloudflare Workers AI; `openrouter/…`, `anthropic/…`,
+ * `openai/…`, `x-ai/…` → OpenRouter) with an explicit, reported fallback chain.
+ * The previous CF-only path silently ignored any non-`@cf/` DEFAULT_CHAT_MODEL;
+ * that override is gone.
  */
 export async function gatewayChat(
   env: Env,
   messages: ChatMessage[],
   model?: string
 ): Promise<{ reply: string; model: string }> {
-  if (!env.AI) {
-    throw new Error("AI binding is not configured — ensure [ai] binding = 'AI' in wrangler.toml");
-  }
-
-  const targetModel: string =
-    model ||
-    (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
-    CF_MODELS.PRIMARY;
-
-  // Primary path: CF Workers AI
-  try {
-    const result = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-      messages,
-      max_tokens: 1500,
-    })) as { response?: string; text?: string };
-
-    return {
-      reply: result.response || result.text || "",
-      model: targetModel,
-    };
-  } catch (primaryError: any) {
-    console.error(`[AI Gateway] Primary model ${targetModel} failed:`, primaryError.message);
-
-    // Fallback 1: 8B fast model
-    if (targetModel !== CF_MODELS.FAST) {
-      try {
-        const fallback = (await env.AI.run(CF_MODELS.FAST, { messages, max_tokens: 1500 })) as {
-          response?: string;
-          text?: string;
-        };
-        return {
-          reply: fallback.response || fallback.text || "",
-          model: `${CF_MODELS.FAST} (fallback-1)`,
-        };
-      } catch (f1: any) {
-        console.error("[AI Gateway] Fallback-1 (8B) failed:", f1.message);
-      }
-    }
-
-    throw new Error(
-      `AI_COMPLETION_ERROR: All CF Workers AI models failed. Last: ${primaryError.message}`
-    );
-  }
+  const { reply, model: served } = await chatComplete(env, messages, model);
+  return { reply, model: served };
 }
 
 /**
@@ -99,18 +58,27 @@ export async function gatewayChatStream(
     throw new Error("AI binding is not configured");
   }
 
-  const targetModel: string =
-    model ||
-    (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
-    CF_MODELS.PRIMARY;
+  const requested = model || env.DEFAULT_CHAT_MODEL || CF_MODELS.PRIMARY;
+  const { provider, model: resolved } = parseModelId(requested);
 
-  const stream = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-    messages,
-    max_tokens: 1500,
-    stream: true,
-  })) as ReadableStream<Uint8Array>;
+  // Cloudflare Workers AI streams natively.
+  if (provider === "cloudflare") {
+    return (await env.AI.run(resolved as Parameters<typeof env.AI.run>[0], {
+      messages,
+      max_tokens: 1500,
+      stream: true,
+    })) as ReadableStream<Uint8Array>;
+  }
 
-  return stream;
+  // Non-CF providers: complete via the router, then emit as a single chunk so
+  // callers keep one streaming contract regardless of provider.
+  const { reply } = await chatComplete(env, messages, requested);
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(reply));
+      controller.close();
+    },
+  });
 }
 
 /**

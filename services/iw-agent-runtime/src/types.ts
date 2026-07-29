@@ -99,6 +99,11 @@ export interface Env {
 
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;
+
+  // Provider-agnostic model access. Cloudflare Workers AI (env.AI) needs no
+  // key. Non-CF providers are reached through OpenRouter (itself a multi-
+  // provider aggregator); the key is a secret binding, never in code.
+  OPENROUTER_API_KEY?: string | { get(): Promise<string> };
 }
 
 export interface SessionLogParams {
