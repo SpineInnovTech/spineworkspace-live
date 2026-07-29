@@ -55,7 +55,11 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
           ),
         })
       );
-      const result = await status.json();
+      const result = (await status.json()) as {
+        status?: string;
+        outcome?: unknown;
+        error?: string;
+      };
 
       if (result.status === "completed") {
         // Propose memory update (does NOT write directly)

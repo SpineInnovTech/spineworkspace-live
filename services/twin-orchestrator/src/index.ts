@@ -11,7 +11,7 @@ import { buildTwinContext } from "./context";
 import { reasonAboutContext } from "./reasoning";
 import { generateProposals } from "./proposals";
 import { dispatchApproved, monitorOutcomes } from "./coordination";
-import type { Env, TwinContext, Reasoning } from "./types";
+import type { Env } from "./types";
 
 export { TwinState };
 
@@ -254,7 +254,11 @@ async function callIntelligence(
     throw new Error(`Intelligence worker call failed: ${response.status}`);
   }
 
-  const data = await response.json();
+  const data = (await response.json()) as {
+    content?: string;
+    choices?: { message?: { content?: string } }[];
+    usage?: any;
+  };
   return {
     content: data.content || data.choices?.[0]?.message?.content || "",
     usage: data.usage || {},
@@ -282,8 +286,8 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
     const context = await buildTwinContext(env, tenantId);
     console.log("[Twin] Context built:", {
       memory_items: context.memory?.recent?.length || 0,
-      signals: context.signals?.unprocessed?.length || 0,
-      proposals: context.proposals?.pending_approval?.length || 0,
+      signals: context.signals?.length || 0,
+      proposals: context.proposals?.length || 0,
     });
 
     // Step 2: Reason about context
@@ -322,103 +326,6 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
 // Internal Functions for Scheduled Loop
 // ============================================================================
 
-async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext> {
-  const now = new Date();
-
-  const mcpInvoke = (toolName: string, args: Record<string, unknown>) => ({
-    request_id: `twin-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    actor: { tenant_id: tenantId, user_id: "twin-orchestrator", roles: ["Admin"] as const },
-    tool: { name: toolName, arguments: args },
-  });
-
-  const SERVICE_HEADERS = { "cf-worker": "twin-orchestrator" };
-
-  const mcpFetch = (toolName: string, args: Record<string, unknown>) =>
-    env.MCP_CONNECTOR.fetch(
-      new Request("http://internal/invoke", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": tenantId,
-          ...SERVICE_HEADERS,
-        },
-        body: JSON.stringify(mcpInvoke(toolName, { tenant_id: tenantId, ...args })),
-      })
-    );
-
-  const [memory, signals, proposals, spineHealth, continuityState] = await Promise.all([
-    mcpFetch("memory.search_org", { query: "recent changes pending objectives", limit: 20 })
-      .then((r) => r.json())
-      .catch(() => ({ results: [] })),
-
-    mcpFetch("signal.list", { status: "pending", limit: 50 })
-      .then((r) => r.json())
-      .catch(() => ({ signals: [] })),
-
-    mcpFetch("proposal.list", { status: "pending", limit: 20 })
-      .then((r) => r.json())
-      .catch(() => ({ proposals: [] })),
-
-    env.PIPELINE.fetch(
-      new Request("http://internal/v1/spine/health", {
-        method: "GET",
-        headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
-      })
-    )
-      .then((r) => r.json())
-      .catch(() => ({ status: "unknown" })),
-
-    env.CONTINUITY.fetch(
-      new Request("http://internal/v1/state", {
-        method: "GET",
-        headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
-      })
-    )
-      .then((r) => r.json())
-      .catch(() => ({ sessions: 0 })),
-  ]);
-
-  const timeTriggers = [];
-  const hour = now.getHours();
-  const lastBrief = await env.TWIN_KV?.get("last_morning_brief");
-
-  if (hour === 7 && (!lastBrief || !isToday(lastBrief))) {
-    timeTriggers.push({ type: "morning_brief", reason: "7am schedule" });
-  }
-
-  const pendingItems = (signals.signals || []).filter((s: any) => {
-    const age = now.getTime() - new Date(s.created_at).getTime();
-    return age > 24 * 60 * 60 * 1000;
-  });
-
-  if (pendingItems.length > 0) {
-    timeTriggers.push({
-      type: "staleness_review",
-      count: pendingItems.length,
-      reason: "Items pending > 24h",
-    });
-  }
-
-  return {
-    timestamp: now.toISOString(),
-    memory,
-    signals: signals.signals || [],
-    proposals: proposals.proposals || [],
-    spineChanges: spineHealth,
-    operationsHealth: {
-      continuity_sessions: continuityState.sessions || 0,
-      pipeline_status: spineHealth.status,
-    },
-    timeTriggers,
-  };
-}
-
-function isToday(isoString: string): boolean {
-  const d = new Date(isoString);
-  const now = new Date();
-  return d.toDateString() === now.toDateString();
-}
-
 async function coordinateApprovedActions(env: Env, tenantId: string): Promise<void> {
   try {
     const mcpInvoke = (toolName: string, args: Record<string, unknown>) => ({
@@ -443,7 +350,7 @@ async function coordinateApprovedActions(env: Env, tenantId: string): Promise<vo
 
     if (!proposalsRes.ok) return;
 
-    const proposalsData = await proposalsRes.json();
+    const proposalsData = (await proposalsRes.json()) as { proposals?: { id: string }[] };
     const approved = proposalsData.proposals || [];
 
     for (const proposal of approved) {

@@ -35,7 +35,7 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
         body: JSON.stringify(mcpInvoke(tid, "memory.search_org", { tenant_id: tid, limit: 20 })),
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ results?: unknown[] }>)
       .catch(() => ({ results: [] })),
 
     // Query MCP: pending signals via /invoke
@@ -48,7 +48,7 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
         ),
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ signals?: any[] }>)
       .catch(() => ({ signals: [] })),
 
     // Query MCP: active proposals via /invoke
@@ -61,7 +61,7 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
         ),
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ proposals?: any[] }>)
       .catch(() => ({ proposals: [] })),
 
     // Query Pipeline: spine health / recent changes
@@ -71,7 +71,7 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
         headers: { "x-tenant-id": tid, ...SERVICE_HEADERS },
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ status?: string }>)
       .catch(() => ({ status: "unknown" })),
 
     // Query Continuity: session state
@@ -81,7 +81,7 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
         headers: { "x-tenant-id": tid, ...SERVICE_HEADERS },
       })
     )
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ sessions?: number }>)
       .catch(() => ({ sessions: 0 })),
   ]);
 
