@@ -1,0 +1,36 @@
+name = "integratewise-marketplace-installation"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+# D1 Database for marketplace installation state
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-marketplace-installation"
+database_id = "placeholder-marketplace-installation-db"
+
+[env.dev]
+name = "integratewise-marketplace-installation"
+vars = { ENVIRONMENT = "development" }
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "integratewise-marketplace-installation"
+database_id = "placeholder-marketplace-installation-db"
+
+[env.test]
+name = "integratewise-marketplace-installation-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-marketplace-installation"
+database_id = "placeholder-marketplace-installation-db"
+
+[env.prod]
+name = "integratewise-marketplace-installation-prod"
+vars = { ENVIRONMENT = "production" }
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-marketplace-installation-prod"
+database_id = "placeholder-marketplace-installation-prod-db"
