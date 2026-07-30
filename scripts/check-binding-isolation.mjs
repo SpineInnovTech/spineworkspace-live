@@ -12,6 +12,9 @@
  *                   actually point at one resource. CLAUDE.md forbids this.
  *   3. PROD-IN-TEST — an env.test block binding a `-prod` Worker.
  *
+ * SHARED covers D1, KV, R2 buckets, Vectorize indexes AND queues: a queue reused
+ * across environments lets test events enter the production pipeline.
+ *
  * Services in the core release lane FAIL the check. Services outside the lane
  * are reported as warnings, so the backlog stays visible without blocking.
  *
@@ -97,8 +100,8 @@ for (const service of readdirSync(servicesDir).sort()) {
     rows.filter(
       (r) =>
         r.env === e &&
-        /d1_databases|kv_namespaces|r2_buckets|vectorize/.test(r.table) &&
-        (r.key === "database_id" || r.key === "id" || r.key === "index_name")
+        /d1_databases|kv_namespaces|r2_buckets|vectorize|queues/.test(r.table) &&
+        ["database_id", "id", "index_name", "bucket_name", "queue"].includes(r.key)
     );
   for (const t of byEnv("test")) {
     for (const p of byEnv("prod")) {

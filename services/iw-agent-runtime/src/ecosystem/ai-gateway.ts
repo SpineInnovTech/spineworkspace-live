@@ -54,15 +54,12 @@ export async function gatewayChatStream(
   messages: ChatMessage[],
   model?: string
 ): Promise<ReadableStream<Uint8Array>> {
-  if (!env.AI) {
-    throw new Error("AI binding is not configured");
-  }
-
   const requested = model || env.DEFAULT_CHAT_MODEL || CF_MODELS.PRIMARY;
   const { provider, model: resolved } = parseModelId(requested);
 
   // Cloudflare Workers AI streams natively.
   if (provider === "cloudflare") {
+    if (!env.AI) throw new Error("AI binding is not configured");
     return (await env.AI.run(resolved as Parameters<typeof env.AI.run>[0], {
       messages,
       max_tokens: 1500,

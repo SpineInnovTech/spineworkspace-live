@@ -281,7 +281,7 @@ Core-lane findings FAIL; off-lane findings are warnings so the backlog stays
 visible without blocking. `CORE_SERVICES` is parsed from `deploy-platform.sh`, so
 the two cannot drift.
 
-### Current result: 31 core-lane failures — systemic and pre-existing
+### Current result: 54 core-lane failures — systemic and pre-existing
 
 This is the single largest correctness gap found so far, and it contradicts the
 hardest deployment rule in `CLAUDE.md`: _"Test and prod must never share KV

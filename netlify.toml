@@ -2,14 +2,11 @@
 # Legacy Netlify sites are still connected to this repository and post
 # "Pages changed" / "Header rules" / "Redirect rules" checks on every push.
 #
-# Netlify reads netlify.toml from the SITE'S BASE DIRECTORY, not the repo root,
-# so this file is duplicated into each app directory that a legacy site may be
-# based in. Two layers of defence:
-#   1. `ignore` exits 0, so Netlify skips the build entirely.
-#   2. If a dashboard setting overrides that, the no-op `command` still
-#      SUCCEEDS and publishes a trivial directory, so the deploy cannot fail.
-#
-# Disconnect the sites in the Netlify dashboard to remove the checks completely.
+# NOTE: Netlify reads netlify.toml from the SITE'S BASE DIRECTORY. Sites whose
+# base is an app subdirectory do NOT read this root file, so this config does
+# not reach them. Duplicating it per app directory was tried and did not clear
+# the checks, so it was reverted rather than left as unverified config.
+# Clearing the checks requires disconnecting the sites in the Netlify dashboard.
 [build]
   ignore = "exit 0"
   command = "mkdir -p netlify-noop && printf '%s' 'IntegrateWise deploys on Cloudflare Workers/Pages. This Netlify site is inactive.' > netlify-noop/index.html"

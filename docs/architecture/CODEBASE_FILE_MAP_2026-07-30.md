@@ -13,6 +13,14 @@
 > orphaned but may be live. **Every row needs a dynamic-reference pass before
 > anyone acts on it.**
 >
+> **Correction (2026-07-30):** the first run did not resolve `@integratewise/*`
+> workspace imports, so package-internal files were over-reported. Fixed; the
+> resolver now maps workspace package names to their directories. Effect was
+> smaller than expected — 416 → 414 orphans, `packages/types` 31 → 29 — because
+> those files are reached through relative imports inside the package, which
+> were already counted. Residual limitation: `export * from` re-export chains
+> are not always followed, so a re-exported file may still appear orphaned.
+>
 > Scope: `apps/web/src`, `services`, `packages`. Excludes `node_modules`, build
 > output, and the `web-backup*` / `web.old` / `web-frontend-reference` trees.
 
@@ -24,9 +32,9 @@
 | ------------------------------------------------------ | ----------- |
 | Source files                                           | **1,713**   |
 | Total lines                                            | **438,451** |
-| Files with **zero inbound imports** (not entry points) | **416**     |
-| Lines in those files                                   | **117,562** |
-| Share of codebase unreachable by static analysis       | **26.8%**   |
+| Files with **zero inbound imports** (not entry points) | **414**     |
+| Lines in those files                                   | **117,233** |
+| Share of codebase unreachable by static analysis       | **26.7%**   |
 
 Entry points are excluded from the orphan count: `index.*`, `main.*`, `App.tsx`,
 tests, `middleware.ts`, and App Router `page/layout/route/loading/error/template`.
@@ -38,7 +46,7 @@ tests, `middleware.ts`, and App Router `page/layout/route/loading/error/template
 | 214   | 50,339 | `apps/web/src`                                             |
 | 44    | 15,816 | `packages/ui/src`                                          |
 | 1     | 13,202 | `services/knowledge/worker-configuration.d.ts` (generated) |
-| 31    | 9,650  | `packages/types/src`                                       |
+| 29    | 9,321  | `packages/types/src`                                       |
 | 21    | 3,434  | `services/loader/src`                                      |
 | 5     | 2,438  | `services/twin-orchestrator/src`                           |
 | 8     | 2,293  | `services/mcp-connector/src`                               |

@@ -39,6 +39,22 @@ function walk(dir, out = []) {
   return out;
 }
 
+// map workspace package name -> directory, so @integratewise/* imports resolve
+const WORKSPACE = new Map();
+for (const base of ["packages", "services", "apps", "packages/connectors"]) {
+  const d = join(ROOT, base);
+  if (!existsSync(d)) continue;
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const pj = join(d, e.name, "package.json");
+    if (!existsSync(pj)) continue;
+    try {
+      const name = JSON.parse(readFileSync(pj, "utf8")).name;
+      if (name) WORKSPACE.set(name, join(base, e.name));
+    } catch {}
+  }
+}
+
 const files = [];
 for (const s of SCOPES) {
   const d = join(ROOT, s);
@@ -84,6 +100,18 @@ function resolveSpec(fromRel, spec) {
   } else if (spec.startsWith("@/")) {
     // apps/web alias
     baseAbs = join(ROOT, "apps/web/src", spec.slice(2));
+  } else if (WORKSPACE.size) {
+    // workspace package: @scope/name[/subpath] -> <pkgDir>/src/<subpath>
+    const m = spec.match(/^(@[^/]+\/[^/]+|[^@][^/]*)(?:\/(.+))?$/);
+    const dir = m && WORKSPACE.get(m[1]);
+    if (!dir) return null;
+    const sub = m[2] ? m[2] : "index";
+    baseAbs = join(ROOT, dir, "src", sub);
+    for (const c of CANDIDATES(baseAbs)) {
+      const r = relative(ROOT, c);
+      if (meta.has(r)) return r;
+    }
+    baseAbs = join(ROOT, dir, sub);
   } else return null;
   for (const c of CANDIDATES(baseAbs)) {
     const r = relative(ROOT, c);

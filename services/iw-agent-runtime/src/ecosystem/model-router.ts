@@ -41,6 +41,11 @@ async function resolveSecret(v?: string | { get(): Promise<string> }): Promise<s
 }
 
 async function cfChat(env: Env, model: string, messages: ChatMessage[]): Promise<string> {
+  // Required only on the Cloudflare path: an OpenRouter-only deployment has no
+  // AI binding and must still complete.
+  if (!env.AI) {
+    throw new Error("AI binding is not configured — ensure [ai] binding = 'AI' in wrangler.toml");
+  }
   const r = (await env.AI.run(model, { messages, max_tokens: 1500 })) as {
     response?: string;
     text?: string;
@@ -97,9 +102,6 @@ export async function chatComplete(
   messages: ChatMessage[],
   requestedModel?: string
 ): Promise<{ reply: string; model: string; provider: Provider }> {
-  if (!env.AI) {
-    throw new Error("AI binding is not configured — ensure [ai] binding = 'AI' in wrangler.toml");
-  }
   const chain = buildFallbackChain(env, requestedModel);
   let lastError: unknown;
   for (let i = 0; i < chain.length; i++) {
