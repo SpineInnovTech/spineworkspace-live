@@ -1,4 +1,3 @@
-
 /**
  * Spine — Worker Entry Point.
  *
@@ -8,7 +7,11 @@
 
 import { Hono } from "hono";
 import { EntityStore } from "./entity-store";
-import { mountNeonWorkbenchRoutes } from "./neon-workbench";
+import {
+  mountNeonWorkbenchRoutes,
+  resolveDatabaseUrl,
+  type NeonWorkbenchBindings,
+} from "./neon-workbench";
 import { ensureSchema } from "./schema.sql.ts";
 import type {
   Connection,
@@ -34,10 +37,8 @@ function mapPrefixToCategory(prefix: string): TimelineEventCategory {
   return PREFIX_TO_CATEGORY[prefix] ?? "system";
 }
 
-export interface Bindings {
+export interface Bindings extends NeonWorkbenchBindings {
   DB: D1Database;
-  /** Canonical PostgreSQL Spine. Stored as a Worker secret, never browser-visible. */
-  DATABASE_URL?: string;
   ENVIRONMENT?: string;
 }
 
@@ -68,9 +69,10 @@ export function buildApp(env: Bindings) {
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   const neon = async () => {
-    if (!env.DATABASE_URL) throw new Error("spine_database_unavailable");
+    const url = await resolveDatabaseUrl(env);
+    if (!url) throw new Error("spine_database_unavailable");
     const { neon } = await import("@neondatabase/serverless");
-    return neon(env.DATABASE_URL);
+    return neon(url);
   };
 
   const list = (store: EntityStore<any>) => (c: any) => {
@@ -271,7 +273,8 @@ export function buildApp(env: Bindings) {
       const platformApp = {
         id: "iw-spine-network",
         name: "IntegrateWise Spine Network",
-        description: "Activate the governed continuity network and begin workspace onboarding from one install.",
+        description:
+          "Activate the governed continuity network and begin workspace onboarding from one install.",
         category: "continuity",
         logo_url: "https://integratewise.ai/logos/spine-network.svg",
         connector_id: null,
@@ -280,7 +283,7 @@ export function buildApp(env: Bindings) {
         config_schema: {
           publisher: "IntegrateWise",
           categories: ["continuity", "activation"],
-          governance: { requiresApproval: false, auditActions: true }
+          governance: { requiresApproval: false, auditActions: true },
         },
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -501,23 +504,26 @@ export function buildApp(env: Bindings) {
           'pending', ${JSON.stringify(config || {})}, ${body.installed_by || null}
         )
       `;
-      return c.json({
-        success: true,
-        data: {
-          id: installationId,
-          tenant_id,
-          connector_id,
-          display_name,
-          config,
-          status: "pending",
-          health_status: "unhealthy",
-          last_sync_at: null,
-          error_message: null,
-          metadata: metadata || {},
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+      return c.json(
+        {
+          success: true,
+          data: {
+            id: installationId,
+            tenant_id,
+            connector_id,
+            display_name,
+            config,
+            status: "pending",
+            health_status: "unhealthy",
+            last_sync_at: null,
+            error_message: null,
+            metadata: metadata || {},
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
         },
-      }, 201);
+        201
+      );
     } catch (error) {
       console.error("[spine] create connection failed", error);
       return c.json({ success: false, error: "spine_request_failed" }, 500);
@@ -614,7 +620,14 @@ export function buildApp(env: Bindings) {
   app.post("/api/v1/spine/app_installs", async (c) => {
     try {
       const body = await c.req.json();
-      const { tenant_id, marketplace_app_id, connector_id, connection_config, connection_display_name, app_config } = body;
+      const {
+        tenant_id,
+        marketplace_app_id,
+        connector_id,
+        connection_config,
+        connection_display_name,
+        app_config,
+      } = body;
       if (!tenant_id || !marketplace_app_id) {
         return c.json({ success: false, error: "tenant_id and marketplace_app_id required" }, 400);
       }
@@ -631,10 +644,7 @@ export function buildApp(env: Bindings) {
       `;
 
       if (!packageVersion?.package_version_id) {
-        return c.json(
-          { success: false, error: "marketplace_package_not_registered" },
-          404
-        );
+        return c.json({ success: false, error: "marketplace_package_not_registered" }, 404);
       }
 
       const installationId = `mpinst_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
@@ -694,7 +704,7 @@ export function buildApp(env: Bindings) {
             updated_at: new Date().toISOString(),
           },
           connection,
-        }
+        },
       });
     } catch (error) {
       console.error("[spine] complete onboarding failed", error);

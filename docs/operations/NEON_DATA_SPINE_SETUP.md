@@ -19,9 +19,23 @@
 | **Vectorize**         | AI / semantic search over memory + knowledge                                            | `VECTORIZE_INDEX`                                                        | `twin-orchestrator`, `folder-watcher`            |
 | **KV**                | Hot cache (short-lived context)                                                         | `kv_namespaces`                                                          | `knowledge`, `mcp-connector` (idempotency), etc. |
 
-All of these are already declared in the service `wrangler.toml` files. Nothing
-about the binding _names_ needs to change to adopt Data-Spine — only the
-**secret values** behind `FORTRESS_DATABASE_URL` / `FORTRESS_DATABASE_AUTH_TOKEN`.
+Most of these are already declared in the service `wrangler.toml` files, so
+adopting Data-Spine is mostly a matter of the **secret values** behind
+`FORTRESS_DATABASE_URL` / `FORTRESS_DATABASE_AUTH_TOKEN`.
+
+> **Exception — `services/spine` has no secret binding at all.** Its
+> `wrangler.toml` declares only the D1 `DB` binding; the comment at the top of
+> that file names `FORTRESS_DATABASE_URL` as the source of canonical truth, but
+> no `[[secrets_store_secrets]]` block declares it in any environment. The
+> service code reads `FORTRESS_DATABASE_URL`, falling back to `DATABASE_URL`, so
+> until one of those is bound every canonical Workbench route returns
+> `spine_database_unavailable` (HTTP 503).
+>
+> Adding the block needs the **per-environment Secrets Store id**, which only
+> the account owner has. Do not copy the id used by `services/pipeline` — it
+> currently uses one store for both `env.test` and `env.prod`, which is exactly
+> the sharing `CLAUDE.md` forbids; propagating it would spread the violation
+> rather than fix it.
 
 ## 2. What only you can do (credentialed / dashboard — I cannot from the repo)
 

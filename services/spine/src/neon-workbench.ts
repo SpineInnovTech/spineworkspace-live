@@ -7,8 +7,25 @@ import { neon } from "@neondatabase/serverless";
 import type { Hono } from "hono";
 import { z } from "zod";
 
+/** A Secrets Store binding resolves to an object; a plain Worker secret is a string. */
+type SecretValue = string | { get(): Promise<string> };
+
 export interface NeonWorkbenchBindings {
-  DATABASE_URL?: string;
+  /**
+   * Canonical Neon Spine connection string. `FORTRESS_DATABASE_URL` is the name
+   * used everywhere else in the platform (gateway, pipeline, and this service's
+   * own wrangler.toml), so it is the one the runbook provisions. `DATABASE_URL`
+   * is retained as a fallback for deployments that already set it.
+   */
+  FORTRESS_DATABASE_URL?: SecretValue;
+  DATABASE_URL?: SecretValue;
+}
+
+/** Resolve either binding shape to the connection string, or undefined. */
+export async function resolveDatabaseUrl(env: NeonWorkbenchBindings): Promise<string | undefined> {
+  const raw = env.FORTRESS_DATABASE_URL ?? env.DATABASE_URL;
+  if (!raw) return undefined;
+  return typeof raw === "string" ? raw : await raw.get();
 }
 
 interface DiscoveryPrincipal {
@@ -151,9 +168,10 @@ function requireActor(request: Request): string {
   return actorId;
 }
 
-function database(env: NeonWorkbenchBindings) {
-  if (!env.DATABASE_URL) throw new Error("spine_database_unavailable");
-  return neon(env.DATABASE_URL);
+async function database(env: NeonWorkbenchBindings) {
+  const url = await resolveDatabaseUrl(env);
+  if (!url) throw new Error("spine_database_unavailable");
+  return neon(url);
 }
 
 function activityResponse(row: Record<string, unknown>) {
@@ -185,7 +203,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/workbench", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const [overview, definitions, activities, signals, knowledge, memories] = await Promise.all([
         sql`SELECT * FROM product.workbench_overview WHERE tenant_id = ${tenantId} LIMIT 1`,
         sql`SELECT workbench_key, role, department, modules, entity_types, capability_keys, kpi_definitions, field_visibility
@@ -237,7 +255,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/activities", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const limit = boundedLimit(c.req.query("limit"));
       const status = c.req.query("status");
       const rows = status
@@ -267,7 +285,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         return c.json({ error: "invalid_activity", details: parsed.error.flatten() }, 400);
 
       const input = parsed.data;
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const [activity] = await sql`
         INSERT INTO spine.activities (
           tenant_id, activity_type, title, description, priority, due_at,
@@ -312,7 +330,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
           : {}),
         ...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
       };
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const [activity] = await sql`
         SELECT * FROM spine.update_activity(
           ${tenantId}::text,
@@ -331,7 +349,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/entities", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const limit = boundedLimit(c.req.query("limit"));
       const entityType = c.req.query("type");
       const rows = entityType
@@ -353,7 +371,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/knowledge", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const rows =
         await sql`SELECT id, canonical_id, title, document_type, source_provider, source_reference,
                                     storage_provider, storage_key, mime_type, metadata, updated_at
@@ -370,7 +388,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/memories", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
       const rows =
         await sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence,
                                     relevance, related_canonical_ids, evidence_ids, metadata, updated_at
@@ -388,43 +406,50 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const actorId = c.req.raw.headers.get("x-user-id")?.trim() || "system";
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const sql = await database(c.env as NeonWorkbenchBindings);
 
-      const [overview, _activities, _entities, _knowledge, memories, connectors, marketplaceInstalls] =
-        await Promise.all([
-          sql`SELECT tenant_id, workspace_id, spine_network_id, name, environment, owner_id,
+      const [
+        overview,
+        _activities,
+        _entities,
+        _knowledge,
+        memories,
+        connectors,
+        marketplaceInstalls,
+      ] = await Promise.all([
+        sql`SELECT tenant_id, workspace_id, spine_network_id, name, environment, owner_id,
                       completed_steps, total_steps, last_progress_at, created_at, updated_at
                FROM product.workbench_overview
                WHERE tenant_id = ${tenantId}
                LIMIT 1`,
-          sql`SELECT id, canonical_id, activity_type, title, description, status, priority, due_at,
+        sql`SELECT id, canonical_id, activity_type, title, description, status, priority, due_at,
                       completed_at, assigned_to, related_canonical_id, source_provider, metadata, created_at, updated_at
                FROM spine.activities
                WHERE tenant_id = ${tenantId}
                ORDER BY CASE status WHEN 'done' THEN 1 ELSE 0 END, due_at NULLS LAST, updated_at DESC
                LIMIT 25`,
-          sql`SELECT canonical_id, entity_type, name, status, domain, industry, data, metadata,
+        sql`SELECT canonical_id, entity_type, name, status, domain, industry, data, metadata,
                       provenance, valid_from
                FROM spine.current_entities
                WHERE tenant_id = ${tenantId} AND status = 'active'
                ORDER BY valid_from DESC
                LIMIT 25`,
-          sql`SELECT id, canonical_id, title, document_type, source_provider, mime_type, metadata, updated_at
+        sql`SELECT id, canonical_id, title, document_type, source_provider, mime_type, metadata, updated_at
                FROM knowledge.documents
                WHERE tenant_id = ${tenantId} AND status = 'active'
                ORDER BY updated_at DESC
                LIMIT 25`,
-          sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence, relevance,
+        sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence, relevance,
                       related_canonical_ids, evidence_ids, metadata, updated_at
                FROM continuity.memories
                WHERE tenant_id = ${tenantId} AND lifecycle IN ('triaged', 'promoted')
                ORDER BY relevance DESC, updated_at DESC
                LIMIT 25`,
-          sql`SELECT connector_id, category, auth_type, status, supported_entities_jsonb, created_at, updated_at
+        sql`SELECT connector_id, category, auth_type, status, supported_entities_jsonb, created_at, updated_at
                FROM spine_connector_catalog
                WHERE status = 'active'
                ORDER BY category, connector_id`,
-          sql`SELECT
+        sql`SELECT
                 mi.installation_id,
                 mi.state,
                 mi.created_at,
@@ -438,7 +463,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
               WHERE mi.tenant_id = ${tenantId}
               ORDER BY mi.created_at DESC
               LIMIT 25`,
-        ]);
+      ]);
 
       let availableConnectors = 0;
       let connectedConnectors = 0;
@@ -475,11 +500,12 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         contractVersion: "2026-07-29.1",
         traceId: c.req.raw.headers.get("x-trace-id") || `spine-discovery-${Date.now()}`,
         generatedAt: new Date().toISOString(),
-        state: overview.length === 1 && overview[0].completed_steps === overview[0].total_steps
-          ? "ready"
-          : overview.length === 1
-            ? "partial"
-            : "pending",
+        state:
+          overview.length === 1 && overview[0].completed_steps === overview[0].total_steps
+            ? "ready"
+            : overview.length === 1
+              ? "partial"
+              : "pending",
         principal: {
           userId: actorId,
           displayName: actorId,
@@ -506,10 +532,38 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
             id: "operational",
             label: "Operational",
             items: [
-              { id: "activities", label: "Activities", route: "/api/v1/spine/activities", projectionId: "spine.activities", visibility: "visible", access: "read" },
-              { id: "entities", label: "Entities", route: "/api/v1/spine/entities", projectionId: "spine.current_entities", visibility: "visible", access: "read" },
-              { id: "knowledge", label: "Knowledge", route: "/api/v1/spine/knowledge", projectionId: "knowledge.documents", visibility: "visible", access: "read" },
-              { id: "memories", label: "Continuity", route: "/api/v1/spine/memories", projectionId: "continuity.memories", visibility: "visible", access: "read" },
+              {
+                id: "activities",
+                label: "Activities",
+                route: "/api/v1/spine/activities",
+                projectionId: "spine.activities",
+                visibility: "visible",
+                access: "read",
+              },
+              {
+                id: "entities",
+                label: "Entities",
+                route: "/api/v1/spine/entities",
+                projectionId: "spine.current_entities",
+                visibility: "visible",
+                access: "read",
+              },
+              {
+                id: "knowledge",
+                label: "Knowledge",
+                route: "/api/v1/spine/knowledge",
+                projectionId: "knowledge.documents",
+                visibility: "visible",
+                access: "read",
+              },
+              {
+                id: "memories",
+                label: "Continuity",
+                route: "/api/v1/spine/memories",
+                projectionId: "continuity.memories",
+                visibility: "visible",
+                access: "read",
+              },
             ],
           },
         ],
@@ -525,12 +579,15 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
           urgent: 0,
         },
         continuity: {
-          freshness: memories[0]?.updated_at ? new Date(memories[0].updated_at as string).toISOString() : new Date().toISOString(),
+          freshness: memories[0]?.updated_at
+            ? new Date(memories[0].updated_at as string).toISOString()
+            : new Date().toISOString(),
           lastHydratedAt: memories[0]?.updated_at || undefined,
           contextAvailable: memories.length > 0,
         },
         activation: {
-          complete: overview.length === 1 && overview[0].completed_steps === overview[0].total_steps,
+          complete:
+            overview.length === 1 && overview[0].completed_steps === overview[0].total_steps,
           blockers: [],
         },
         health: {

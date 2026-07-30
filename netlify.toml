@@ -1,12 +1,28 @@
 # Cloudflare is the only deployment platform for this repo (see CLAUDE.md).
-# Legacy Netlify sites are still connected to this repository and post
+# Three legacy Netlify sites — `integratewisea`, `integratewiseai` and
+# `rococo-tulumba-4d5719` — are still connected to this repository and post
 # "Pages changed" / "Header rules" / "Redirect rules" checks on every push.
 #
-# NOTE: Netlify reads netlify.toml from the SITE'S BASE DIRECTORY. Sites whose
-# base is an app subdirectory do NOT read this root file, so this config does
-# not reach them. Duplicating it per app directory was tried and did not clear
-# the checks, so it was reverted rather than left as unverified config.
-# Clearing the checks requires disconnecting the sites in the Netlify dashboard.
+# What has been established, in order:
+#
+#  1. `ignore = "exit 0"` below cancels a build — but only for a site whose base
+#     directory is the repo root. Netlify reads netlify.toml from the SITE'S
+#     BASE DIRECTORY, so a site based in an app subdirectory never sees it.
+#  2. Duplicating this file per app directory was tried and did not clear the
+#     checks, so it was reverted rather than left as unverified config.
+#  3. Remaining repo-side lever: Netlify honours a `[skip netlify]` (or
+#     `[skip ci]`) directive in the COMMIT MESSAGE, which it evaluates before
+#     resolving any base directory. That is the only mechanism here that does
+#     not depend on where a site is based.
+#
+# Per-commit opt-out is a workaround, not a fix. Removing these checks for good
+# means disconnecting the three sites in the Netlify dashboard — repository
+# configuration cannot revoke a build hook the site owns.
+#
+# Vercel is a separate problem with no repo-side lever at all: root vercel.json
+# already sets `git.deploymentEnabled: false`, yet four projects still post
+# "Account is blocked". That status is emitted before any config is read, so it
+# can only be resolved in the Vercel account.
 [build]
   ignore = "exit 0"
   command = "mkdir -p netlify-noop && printf '%s' 'IntegrateWise deploys on Cloudflare Workers/Pages. This Netlify site is inactive.' > netlify-noop/index.html"
