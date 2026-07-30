@@ -43,7 +43,8 @@
     "deploy:pipeline:test": "pnpm run release:deploy -- --environment test --service pipeline",
     "deploy:pipeline:prod": "pnpm run release:deploy -- --environment prod --service pipeline --confirm-production",
     "verify-env": "bash scripts/verify-env.sh",
-    "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
+    "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
+    "map:codebase": "node scripts/map-codebase.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
