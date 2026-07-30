@@ -1,11 +1,37 @@
 # IntegrateWise Documentation
 
 **Status:** Current repository documentation entry point
-**Last updated:** 2026-07-29
+**Last updated:** 2026-07-30
 
-## Start here
+## Read these four, in this order
 
-The authority order is:
+This repository has ~690 markdown files, including **15 documents in
+`architecture/` whose names all claim to be the canonical architecture**
+(`CANONICAL_ARCHITECTURE`, `_V4`, `CANONICAL_PLATFORM_ARCHITECTURE`,
+`PRODUCT_ARCHITECTURE`, `_V1`, `END_TO_END_ARCHITECTURE`, `SINGLE_END_TO_END_MAP`,
+`integratewise-architecture-v2.0`, …). That ambiguity is the main source of
+confusion. **These four derived views are the orientation path — outermost
+inward.** They do not replace doctrine; they make it navigable.
+
+| Order | Document                             | Answers                                                                                                                               |
+| ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | [`MARKETPLACE.md`](MARKETPLACE.md)   | How is it discovered, installed and **activated**? Two marketplaces, two products, one backend                                        |
+| 2     | [`PRODUCT.md`](PRODUCT.md)           | What does the **user** experience? Three concepts, four controls, one surface                                                         |
+| 3     | [`PLATFORM.md`](PLATFORM.md)         | What makes it real? Services, two stores, capabilities, environments                                                                  |
+| 4     | [`LOGICAL_VIEW.md`](LOGICAL_VIEW.md) | **The closed loop** — ingest → process → store → compose → communicate → think → govern → act → loop, each stage mapped to real files |
+
+For _what is actually wired today_ (versus intended), see
+[`architecture/COMPONENT_WIRING_LEDGER_2026-07-29.md`](architecture/COMPONENT_WIRING_LEDGER_2026-07-29.md).
+
+Three numbers that are constantly confused — see `MARKETPLACE.md` §7:
+**19** public MCP tools · **23** connectors · **55** internal Pool capabilities.
+
+---
+
+## Authority order (doctrine — wins over the views above)
+
+The four views orient; the documents below govern. When a view and a frozen
+document disagree, **the frozen document wins**:
 
 1. [`AGENTS.md`](../AGENTS.md) — pointer, hard rules and contributor protocol.
 2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md) — frozen kernel,
