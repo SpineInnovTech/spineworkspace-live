@@ -277,6 +277,12 @@ service = "integratewise-webhook-ingress"
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool"
 
+# MarketplaceInstallation state machine. Owns the governed onboarding sequence
+# for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
+# consent_required is a governance gate; only this service enforces it.
+[[services]]
+binding = "MARKETPLACE_INSTALLATION"
+service = "integratewise-marketplace-installation"
 
 [[services]]
 binding = "HUB_CONTROLLER"
@@ -602,6 +608,10 @@ service = "integratewise-tenants-staging"
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool"
 
+[[env.test.services]]
+binding = "MARKETPLACE_INSTALLATION"
+service = "integratewise-marketplace-installation-test"
+
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
@@ -916,6 +926,10 @@ service = "folder-watcher-prod"
 [[env.prod.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool"
+
+[[env.prod.services]]
+binding = "MARKETPLACE_INSTALLATION"
+service = "integratewise-marketplace-installation-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"
