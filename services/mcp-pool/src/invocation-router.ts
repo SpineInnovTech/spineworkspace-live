@@ -33,7 +33,11 @@ export class InvocationRouter {
     try {
       // 1. Governance enforcement
       const resolutionOrError = this.registry.resolveWithGovernance(
-        { capability: request.capability, version: request.version },
+        {
+          capability: request.capability,
+          version: request.version,
+          service: request.service,
+        },
         request.context
       );
 

@@ -32,6 +32,23 @@ Add a custom connector pointing at the remote server:
 
 Source of truth: [`docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md` §6](../../docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md).
 
+### What the three Twin tools return
+
+The Bridge grounds a Twin request against the caller's real continuity and
+context; it does **not** run the Twin. That is deliberate, not unfinished: the
+Bridge holds a delegated read identity and will not mint a second execution
+identity for a marketplace client. Concretely:
+
+| Tool                | Returns                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `ask_twin`          | `status: "requires_interactive_twin"` plus the grounded active context — no answer.              |
+| `assign_twin`       | `status: "preparation_requested"` plus active context — the objective is recorded, not executed. |
+| `get_prepared_work` | Prepared work when an authenticated Twin runtime has produced any; otherwise empty.              |
+
+Reasoning, delegation and execution happen on the authenticated Workbench Twin
+surface. Use these tools to hand a grounded request across; expect a status, not
+a completion.
+
 ## Governance
 
 The Twin never acts without approval. `prepare_action` → `approve_action` is a

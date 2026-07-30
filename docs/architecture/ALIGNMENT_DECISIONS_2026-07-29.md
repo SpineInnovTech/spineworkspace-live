@@ -37,23 +37,25 @@ record supersedes it.
 
 **Decision.** Two stores, one truth:
 
-| Store | Role | Backing |
-| --- | --- | --- |
-| **Canonical Spine** | The only structured source of truth: approved entity state, versions, relationships, evidence, audit, and **promotion records**. | **Neon Postgres / Fortress** |
-| **Operational Spine** | Rebuildable projection cache / read model. Hot Entity 360, hydration views, context bundles, receipts, idempotency. **It cannot become a second truth store.** | **D1 / KV** |
+| Store                 | Role                                                                                                                                                           | Backing                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **Canonical Spine**   | The only structured source of truth: approved entity state, versions, relationships, evidence, audit, and **promotion records**.                               | **Neon Postgres / Fortress** |
+| **Operational Spine** | Rebuildable projection cache / read model. Hot Entity 360, hydration views, context bundles, receipts, idempotency. **It cannot become a second truth store.** | **D1 / KV**                  |
 
 - **User-facing views read the Operational Spine only.** They never bind directly
   to the canonical store.
 - Writes flow to Canonical; the Operational Spine is derived and disposable.
 
 **Evidence (frozen).**
-- `CANONICAL_SPINE_SCHEMA_FOUNDATION.md:76` — *"Neon Postgres / Fortress — The only canonical structured source of truth… approved entity state, versions, relationships, evidence, audit and **promotion records**."*
-- `CANONICAL_SPINE_SCHEMA_FOUNDATION.md:77` — *"D1/KV / Operational Spine — Rebuildable cache… **It cannot become a second truth store.**"*
-- `ARCHITECTURE_DOCUMENTATION_PLAN.md:64` — *Projection = "A derived read model assembled from canonical sources."*
+
+- `CANONICAL_SPINE_SCHEMA_FOUNDATION.md:76` — _"Neon Postgres / Fortress — The only canonical structured source of truth… approved entity state, versions, relationships, evidence, audit and **promotion records**."_
+- `CANONICAL_SPINE_SCHEMA_FOUNDATION.md:77` — _"D1/KV / Operational Spine — Rebuildable cache… **It cannot become a second truth store.**"_
+- `ARCHITECTURE_DOCUMENTATION_PLAN.md:64` — _Projection = "A derived read model assembled from canonical sources."_
 
 **Gap (code).**
-- `apps/web/src/components/l1/domains/spine-projection.ts` states domains *"read the SAME **canonical** Spine entities"* — should read the **operational** projection.
-- `packages/projection-engine/src/types.ts` labels `SpineEntity` as *"Canonical Operational Truth"* and `SharedWorkbench.entities` as *"Canonical Spine State"* — the two terms are collapsed into one and must be disambiguated.
+
+- `apps/web/src/components/l1/domains/spine-projection.ts` states domains _"read the SAME **canonical** Spine entities"_ — should read the **operational** projection.
+- `packages/projection-engine/src/types.ts` labels `SpineEntity` as _"Canonical Operational Truth"_ and `SharedWorkbench.entities` as _"Canonical Spine State"_ — the two terms are collapsed into one and must be disambiguated.
 
 **Execution.** (a) Rename/annotate the projection-engine types to separate
 `CanonicalSpine*` (write truth) from `OperationalSpine*` / `Projection*` (read
@@ -76,8 +78,9 @@ on the operational layer**.
   approval token, no promotion (Governance is a hard gate).
 
 **Evidence (frozen).**
-- `APP_CATEGORY_ENTITY_DOMAIN_MODEL.md:1250` — *"operational memory scope … gateway + KV cache. Operational DB projection cache active. TTL and invalidation working."*
-- Neon holds *"promotion records"* (`CANONICAL_SPINE_SCHEMA_FOUNDATION.md:76`).
+
+- `APP_CATEGORY_ENTITY_DOMAIN_MODEL.md:1250` — _"operational memory scope … gateway + KV cache. Operational DB projection cache active. TTL and invalidation working."_
+- Neon holds _"promotion records"_ (`CANONICAL_SPINE_SCHEMA_FOUNDATION.md:76`).
 - Runtime sequence ends `Hermes → Sync → Promotion` (AGENTS.md §11).
 
 **Gap (code).** `packages/hermes-spine-memory/` and `services/hermes/` exist but
@@ -91,10 +94,10 @@ governed step.
 **Decision.** There are **two distinct public products**, both already listed in
 `marketplace/apps/`:
 
-| Product | What it is |
-| --- | --- |
+| Product                                          | What it is                                                                                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **IW-Spine-Network Plugin** (Plugin marketplace) | An **MCP-backed app that runs** — a focused embedded control surface + workflow skills + optional templates, with a launch path to the full browser Workbench. |
-| **IW-Spine-Network MCP** (MCP marketplace) | The remote MCP exposing exactly the **19-tool** IW Spine Tools contract, with text/JSON fallback and optional widget UI. |
+| **IW-Spine-Network MCP** (MCP marketplace)       | The remote MCP exposing exactly the **19-tool** IW Spine Tools contract, with text/JSON fallback and optional widget UI.                                       |
 
 Each must **activate across three runtime profiles**, kept on isolated infra:
 
@@ -105,8 +108,9 @@ Each must **activate across three runtime profiles**, kept on isolated infra:
 Promotion path: **Development → Customer Zero → Customer Production**.
 
 **Evidence (frozen).**
-- `IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md:16-17` — Plugin = *"an MCP-backed app…"*, MCP = *"remote MCP exposing the exact IW Spine Tools 19-tool contract."*
-- `IMPLEMENTATION_CONTRACT_v1.1.md:119` — *"The public IW Spine Tools MCP exposes exactly these 19 semantic tools."*
+
+- `IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md:16-17` — Plugin = _"an MCP-backed app…"_, MCP = _"remote MCP exposing the exact IW Spine Tools 19-tool contract."_
+- `IMPLEMENTATION_CONTRACT_v1.1.md:119` — _"The public IW Spine Tools MCP exposes exactly these 19 semantic tools."_
 - `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md:76-96` — Development / Customer Zero / Customer Production profiles + isolated infra + promotion path.
 
 **Gap (code).** `services/marketplace-installation/src/index.ts` implements the
@@ -125,6 +129,7 @@ profile (per Deployment rules — test and prod never share KV/Queues/D1/R2/etc.
 ## D4 — Frontend organized by domain/surface, not by L1–L7; one sidebar; no TwinSidebar
 
 **Decision.**
+
 - **Remove the `l1/l2/l4/l7/layers` folder taxonomy** from `apps/web/src/components`.
   Reorganize by **domain / feature / surface** (e.g. `components/domains/<domain>/views/…`).
   L1/L2/L4/L7 remain **internal engineering labels only** — never a UI structure.
@@ -135,11 +140,13 @@ profile (per Deployment rules — test and prod never share KV/Queues/D1/R2/etc.
   default, surfaced via the Four Buttons — **never a sidebar destination**.
 
 **Evidence (frozen).**
-- Architecture Lock / AGENTS.md §5: *"Workbench is ONE surface. No L1/L2/L4/L7 in the UI… Sidebar = Operational sections + Platform sections."*
-- AGENTS.md §6 / `TWIN_BEHAVIOR.md`: Twin is a capability, *"not a panel, layer, or sidebar destination."*
-- `REPO_STRUCTURE_CLARIFICATION.md:98` flags `TwinSidebar` as a *critical* violation.
+
+- Architecture Lock / AGENTS.md §5: _"Workbench is ONE surface. No L1/L2/L4/L7 in the UI… Sidebar = Operational sections + Platform sections."_
+- AGENTS.md §6 / `TWIN_BEHAVIOR.md`: Twin is a capability, _"not a panel, layer, or sidebar destination."_
+- `REPO_STRUCTURE_CLARIFICATION.md:98` flags `TwinSidebar` as a _critical_ violation.
 
 **Gap (code).**
+
 - `components/l1` (215 `.tsx`), `l2`, `l4`, `l7`, `layers/` exist as the primary tree.
 - Multiple sidebars: `l1/navigation/global-nav-bar.tsx`, `l1/workspace/feature-bag-sidebar.tsx`, `l1/domains/domain-sidebar.tsx`, `platform/PlatformNav.tsx`, `proactive-capabilities/proactive-capabilities-sidebar.tsx`.
 - `components/shells/shared/TwinSidebar.tsx` present — **remove**.
@@ -154,8 +161,8 @@ profile (per Deployment rules — test and prod never share KV/Queues/D1/R2/etc.
 
 Everything downstream depends on the read model, so:
 
-1. **D1 — Canonical/Operational spine split** (types + `spine-projection.ts` bind to operational). *Foundation.*
-2. **D4 — Sidebar consolidation + drop L-layer tree + remove TwinSidebar.** *Highest-visibility cleanup; unblocks a single coherent surface.*
+1. **D1 — Canonical/Operational spine split** (types + `spine-projection.ts` bind to operational). _Foundation._
+2. **D4 — Sidebar consolidation + drop L-layer tree + remove TwinSidebar.** _Highest-visibility cleanup; unblocks a single coherent surface._
 3. **D2 — Operational/canonical memory + Hermes promotion.**
 4. **D3 — Marketplace activation across two products × three profiles.**
 5. **D0** is already settled; fold the correction into the stale clarification doc.

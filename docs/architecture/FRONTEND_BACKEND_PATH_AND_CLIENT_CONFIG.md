@@ -8,10 +8,10 @@
 
 ## 1. The problem (current drift)
 
-- **Server SSOT exists** — `packages/config/src/env.ts`: *"single source of truth
-  for every server env var. No service may read process.env directly"*, and it
-  already defines **`PLATFORM_API_BASE_URL`** = *"single canonical URL for all
-  frontend↔backend calls."*
+- **Server SSOT exists** — `packages/config/src/env.ts`: _"single source of truth
+  for every server env var. No service may read process.env directly"_, and it
+  already defines **`PLATFORM_API_BASE_URL`** = _"single canonical URL for all
+  frontend↔backend calls."_
 - **Frontend ignores it and drifts** — clients read four different vars with
   hardcoded fallbacks: `NEXT_PUBLIC_API_BASE_URL` (most), `NEXT_PUBLIC_IW_API_URL`,
   `NEXT_PUBLIC_AUTH_URL`, `NEXT_PUBLIC_IW_AUTH_URL` — defaults split across
@@ -49,18 +49,21 @@ every frontend and returns **only public-safe values**:
 ```jsonc
 {
   "contractVersion": "1.0",
-  "apiBaseUrl": "https://gateway.integratewise.ai",   // from PLATFORM_API_BASE_URL
+  "apiBaseUrl": "https://gateway.integratewise.ai", // from PLATFORM_API_BASE_URL
   "auth": {
-    "provider": "descope",                            // from AUTH_PROVIDER
-    "descopeProjectId": "P2...",                       // publishable, public-safe
-    "clerkPublishableKey": null                        // publishable, public-safe
+    "provider": "descope", // from AUTH_PROVIDER
+    "descopeProjectId": "P2...", // publishable, public-safe
+    "clerkPublishableKey": null, // publishable, public-safe
   },
-  "features": { /* public feature flags */ },
-  "profile": "customer-zero | external"                // runtime profile (D3)
+  "features": {
+    /* public feature flags */
+  },
+  "profile": "customer-zero | external", // runtime profile (D3)
 }
 ```
 
 **Hard rules for this service:**
+
 - **Never** returns secrets — no client secrets, management keys, DB URLs,
   Worker bindings, or connection credentials. Publishable keys only (Clerk
   publishable key, Descope project id are designed to be public).
@@ -74,21 +77,21 @@ This makes the service **priority**: a frontend may hardcode nothing except
 
 ## 4. Shared env & deployment keys model
 
-| Layer | Where it lives | Rule |
-| --- | --- | --- |
-| **Server env** | `packages/config/src/env.ts` (SSOT) | No service reads `process.env` directly; validated at entry |
-| **Secrets** | Cloudflare Secrets Store bindings (per `wrangler.toml`) | Never in code, never in committed `.env`; test/prod stores isolated |
-| **Client build-time** | one var: `NEXT_PUBLIC_IW_API_URL` | The only value baked into a frontend build |
-| **Client runtime** | `GET /api/v1/platform/client-config` | Base URL, provider, publishable keys, flags, profile |
+| Layer                 | Where it lives                                          | Rule                                                                |
+| --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Server env**        | `packages/config/src/env.ts` (SSOT)                     | No service reads `process.env` directly; validated at entry         |
+| **Secrets**           | Cloudflare Secrets Store bindings (per `wrangler.toml`) | Never in code, never in committed `.env`; test/prod stores isolated |
+| **Client build-time** | one var: `NEXT_PUBLIC_IW_API_URL`                       | The only value baked into a frontend build                          |
+| **Client runtime**    | `GET /api/v1/platform/client-config`                    | Base URL, provider, publishable keys, flags, profile                |
 
 ### Deprecate (drift → canonical)
 
-| Retire | Use instead |
-| --- | --- |
+| Retire                                                                                                            | Use instead                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_IW_API_URL` fallbacks, `NEXT_PUBLIC_AUTH_URL`, `NEXT_PUBLIC_IW_AUTH_URL` | `NEXT_PUBLIC_IW_API_URL` (build) + `client-config` (runtime) |
-| all `VITE_*` (incl. `VITE_API_BASE_URL`) | `NEXT_PUBLIC_IW_API_URL` |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | **remove** — Supabase is retired (AGENTS.md §13) |
-| hardcoded `gateway.*.integratewise.ai` fallbacks in `apps/web/src/lib/*` | resolve from `client-config` |
+| all `VITE_*` (incl. `VITE_API_BASE_URL`)                                                                          | `NEXT_PUBLIC_IW_API_URL`                                     |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`                                                                     | **remove** — Supabase is retired (AGENTS.md §13)             |
+| hardcoded `gateway.*.integratewise.ai` fallbacks in `apps/web/src/lib/*`                                          | resolve from `client-config`                                 |
 
 ## 5. Execution slices
 

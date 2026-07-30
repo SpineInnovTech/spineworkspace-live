@@ -5,16 +5,19 @@
     "url": "https://integratewise.ai"
   },
   "metadata": {
-    "description": "IW-Spine-Network for Claude — the IntegrateWise Silent Twin and Spine continuity surface, backed by a single governed Cloudflare backend.",
+    "description": "IW-Spine-Network for Claude \u2014 the IntegrateWise Silent Twin and Spine continuity surface, backed by a single governed Cloudflare backend.",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "iw-spine-network",
       "source": "./plugins/iw-spine-network",
-      "description": "Connect Claude to your IntegrateWise Workbench: continuity, context, memory, knowledge, Twin reasoning, and approval-gated actions over the exact 19 IW Spine Tools.",
+      "description": "Connect Claude to your IntegrateWise Workbench: continuity, context, memory, knowledge, and approval-gated actions over the exact 19 IW Spine Tools. The Twin tools ground a request and hand it to the authenticated Twin surface; they return a status, not a completion.",
       "version": "1.0.0",
-      "author": { "name": "IntegrateWise", "url": "https://integratewise.ai" },
+      "author": {
+        "name": "IntegrateWise",
+        "url": "https://integratewise.ai"
+      },
       "homepage": "https://integratewise.ai",
       "category": "productivity",
       "keywords": ["mcp", "spine", "continuity", "twin", "governance", "knowledge", "integratewise"]

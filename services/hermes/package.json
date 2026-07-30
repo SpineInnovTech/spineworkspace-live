@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
-    "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy --env production",
+    "deploy:test": "wrangler deploy --env test",
+    "deploy:prod": "wrangler deploy --env prod",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"

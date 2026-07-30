@@ -108,15 +108,21 @@ export class Registry {
   // ── Resolution ──────────────────────────────────────────────────────────
 
   /**
-   * Resolve a capability query to the best-matching MCP.
-   * Uses first-registered-wins for services providing the same capability.
-   * Version resolution is exact-match currently (semver range TBD).
+   * Every registered service that satisfies the query, in registration order.
+   *
+   * Several MCPs legitimately declare the same capability name — Spine, Provider
+   * Management and Integration Management all expose `connections.*` /
+   * `connectors.*` over different stores. The caller must say which one it
+   * means; see `resolve`.
    */
-  resolve(query: CapabilityQuery): CapabilityResolution | null {
+  candidates(query: CapabilityQuery): CapabilityResolution[] {
     const providers = this.capabilityIndex.get(query.capability);
-    if (!providers || providers.length === 0) return null;
+    if (!providers || providers.length === 0) return [];
 
+    const matches: CapabilityResolution[] = [];
     for (const serviceId of providers) {
+      if (query.service && serviceId !== query.service) continue;
+
       const entry = this.services.get(serviceId);
       if (!entry) continue;
 
@@ -126,14 +132,29 @@ export class Registry {
       // If version constraint specified, check exact match for now
       if (query.version && match.version !== query.version) continue;
 
-      return {
+      matches.push({
         declaration: match,
         service: entry.manifest,
         targetBinding: entry.targetBinding,
-      };
+      });
     }
+    return matches;
+  }
 
-    return null;
+  /**
+   * Resolve a capability query to exactly one MCP.
+   *
+   * Fails closed on ambiguity: if two registered services declare the same
+   * capability name and the query does not name one, this returns `null`
+   * rather than picking the first registration. Silently preferring whichever
+   * MCP registered first would route canonical Spine reads and writes to a
+   * different store the moment another service is bound.
+   *
+   * Version resolution is exact-match currently (semver range TBD).
+   */
+  resolve(query: CapabilityQuery): CapabilityResolution | null {
+    const matches = this.candidates(query);
+    return matches.length === 1 ? matches[0] : null;
   }
 
   /**
@@ -149,7 +170,18 @@ export class Registry {
     query: CapabilityQuery,
     context: InvocationContext
   ): CapabilityResolution | { status: "error"; error: string } {
-    const resolution = this.resolve(query);
+    const matches = this.candidates(query);
+    if (matches.length > 1) {
+      return {
+        status: "error",
+        error:
+          `Capability "${query.capability}" is provided by ${matches.length} services ` +
+          `(${matches.map((m) => m.service.id).join(", ")}); ` +
+          `specify "service" to choose one`,
+      };
+    }
+
+    const resolution = matches[0];
     if (!resolution) {
       return {
         status: "error",
@@ -167,10 +199,7 @@ export class Registry {
       };
     }
 
-    if (
-      entry.allowedTenants.length > 0 &&
-      !entry.allowedTenants.includes(context.tenantId)
-    ) {
+    if (entry.allowedTenants.length > 0 && !entry.allowedTenants.includes(context.tenantId)) {
       return {
         status: "error",
         error: `Tenant "${context.tenantId}" is not allowed to invoke service "${service.id}"`,

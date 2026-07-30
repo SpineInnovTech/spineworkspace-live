@@ -77,6 +77,12 @@ export interface CapabilityQuery {
   capability: string;
   /** Optional semver constraint (e.g. "^1.0.0", ">=2.0.0"). */
   version?: string;
+  /**
+   * Service id to resolve against (e.g. "spine"). Required when more than one
+   * registered MCP declares the same capability name — the Pool refuses to
+   * guess, because guessing silently routes canonical Spine traffic elsewhere.
+   */
+  service?: string;
 }
 
 export interface CapabilityResolution {
@@ -106,6 +112,8 @@ export interface InvocationRequest {
   capability: string;
   /** Optional version constraint. */
   version?: string;
+  /** Service id to disambiguate a capability offered by more than one MCP. */
+  service?: string;
   /** Arguments to pass to the capability handler. */
   args: Record<string, unknown>;
   /** Execution context. */

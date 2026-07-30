@@ -164,7 +164,7 @@ const toolMap: Record<string, ToolHandler> = {
 };
 
 // ── Build app ──
-function buildApp(_env: Bindings) {
+export function buildApp(_env: Bindings) {
   const app = new Hono<{ Bindings: Bindings }>();
 
   // Health
@@ -212,16 +212,31 @@ function buildApp(_env: Bindings) {
     return c.json({ error: "Method not found" }, 404);
   });
 
-  // MCP Pool invoke endpoint
+  // MCP Pool invoke endpoint.
+  //
+  // Every handler below scopes its work by `args.tenantId`, but `args` is
+  // caller-supplied. The Pool authorizes the invocation against
+  // `context.tenantId` and forwards BOTH fields, so trusting `args.tenantId`
+  // would let a caller authorized for tenant A read and mutate tenant B by
+  // sending `{ context: { tenantId: "A" }, args: { tenantId: "B" } }`.
+  //
+  // The governed context is the only tenant authority: it overrides whatever
+  // the caller put in `args`, and an invocation without one is rejected.
   app.post("/invoke", async (c) => {
     const body = await c.req.json<{
       capability: string;
       args: Record<string, unknown>;
+      context?: { tenantId?: string };
     }>();
-    const { capability, args } = body;
+    const { capability, args, context } = body;
 
     if (!capability) {
       return c.json({ error: "Missing 'capability'" }, 400);
+    }
+
+    const tenantId = context?.tenantId;
+    if (!tenantId) {
+      return c.json({ error: "Missing 'context.tenantId'" }, 400);
     }
 
     const handler = toolMap[capability];
@@ -229,8 +244,10 @@ function buildApp(_env: Bindings) {
       return c.json({ error: `Unknown capability: ${capability}` }, 400);
     }
 
+    const scopedArgs = { ...(args ?? {}), tenantId };
+
     try {
-      const result = handler(args);
+      const result = handler(scopedArgs);
       return c.json({ result });
     } catch (e: any) {
       return c.json({ error: e.message }, 400);

@@ -74,3 +74,59 @@ describe("MCP Pool governance scopes", () => {
     expect(result.targetBinding).toBe("SCOPED_SERVICE");
   });
 });
+
+/**
+ * Provider Management, Integration Management and Spine all declare
+ * `connections.*` / `connectors.*`. First-registered-wins would silently route
+ * canonical Spine traffic to whichever bound first.
+ */
+describe("MCP Pool capability collisions", () => {
+  const shared = (id: string): MCPServiceManifest => ({
+    id,
+    name: id,
+    version: "1.0.0",
+    visibility: "internal",
+    capabilities: [{ name: "connections.list", version: "1.0.0", plane: "operational" }],
+  });
+
+  const context = { tenantId: "tenant-a", userId: "user-a", plane: "operational" as const };
+
+  const collidingRegistry = () => {
+    const registry = new Registry();
+    registry.register(shared("provider-management"), "PROVIDER_MANAGEMENT", [], []);
+    registry.register(shared("spine"), "SPINE", [], []);
+    return registry;
+  };
+
+  it("refuses to guess between two services offering the same capability", () => {
+    const result = collidingRegistry().resolveWithGovernance(
+      { capability: "connections.list" },
+      context
+    );
+
+    expect(result).toEqual({
+      status: "error",
+      error:
+        'Capability "connections.list" is provided by 2 services ' +
+        '(provider-management, spine); specify "service" to choose one',
+    });
+  });
+
+  it("resolves to the named service when the query disambiguates", () => {
+    const result = collidingRegistry().resolveWithGovernance(
+      { capability: "connections.list", service: "spine" },
+      context
+    );
+
+    expect("status" in result).toBe(false);
+    if ("status" in result) return;
+    expect(result.targetBinding).toBe("SPINE");
+  });
+
+  it("still resolves an unambiguous capability without a service hint", () => {
+    const registry = new Registry();
+    registry.register(shared("spine"), "SPINE", [], []);
+
+    expect(registry.resolve({ capability: "connections.list" })?.targetBinding).toBe("SPINE");
+  });
+});

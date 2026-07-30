@@ -329,7 +329,29 @@ Then re-run `pnpm check:binding-isolation` — it should report zero core-lane
 failures — followed by
 `pnpm release:deploy -- --environment test --service core --dry-run`.
 
-> The check currently exits non-zero **by design**: the violations it reports are
-> real. It is deliberately **not** wired into `preflight` or the git hooks yet,
-> because doing so would block all work until the resources above exist. Wire it
-> into the release gate once the manifest is complete.
+> The check exits non-zero **by design**: the violations it reports are real.
+
+### It is now a release gate (2026-07-30)
+
+`deploy-platform.sh` runs the check immediately after the validator, before any
+Wrangler preflight or publication. The validator only proves each config is
+well-formed; it never compared `env.test` against `env.prod`, so nothing on the
+deploy path stopped a release that shared production state with test.
+
+Behaviour:
+
+| Invocation                         | Result                                                        |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `--dry-run`                        | reports the failures, continues (a dry run publishes nothing) |
+| non-dry, no override               | **blocked before the first Wrangler call** — exit 1           |
+| non-dry, `--allow-shared-bindings` | publishes, logging that the override was accepted             |
+
+**Consequence, stated plainly:** `pnpm deploy:test` and `pnpm deploy:prod` are
+blocked until the provisioning manifest above is executed in the Cloudflare
+account. That is the intended behaviour of a hard gate — the previous state let
+a test release write to production D1, KV, Vectorize and queues. The override
+exists for the same reason `--allow-wrangler-warnings` does: an operator with
+explicit approval can proceed, and the log records that they did.
+
+It is still deliberately **not** wired into `preflight` or the git hooks, so
+ordinary development is unaffected.

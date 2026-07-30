@@ -1,8 +1,11 @@
 {
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "IW-Spine-Network — the IntegrateWise Silent Twin and Spine continuity network. Exposes exactly the 19 IW Spine Tools over a governed, approval-gated backend deployed on Cloudflare (https://mcp.integratewise.ai). The Twin is silent by default and never acts without explicit approval.",
-  "author": { "name": "IntegrateWise", "url": "https://integratewise.ai" },
+  "description": "IW-Spine-Network \u2014 the IntegrateWise Silent Twin and Spine continuity network. Exposes exactly the 19 IW Spine Tools over a governed, approval-gated backend deployed on Cloudflare (https://mcp.integratewise.ai). The Twin is silent by default and never acts without explicit approval; ask_twin and assign_twin ground a request for the authenticated Twin surface rather than answering it here.",
+  "author": {
+    "name": "IntegrateWise",
+    "url": "https://integratewise.ai"
+  },
   "homepage": "https://integratewise.ai",
   "keywords": ["mcp", "spine", "continuity", "twin", "governance", "knowledge", "integratewise"]
 }

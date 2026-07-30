@@ -11,6 +11,7 @@ SERVICE="core"
 DRY_RUN=false
 CONFIRM_PRODUCTION=false
 ALLOW_WRANGLER_WARNINGS=false
+ALLOW_SHARED_BINDINGS=false
 
 usage() {
   cat <<'EOF'
@@ -22,6 +23,7 @@ Options:
   --dry-run                  Build and validate with Wrangler without publishing
   --confirm-production       Required for a non-dry production deployment
   --allow-wrangler-warnings  Publish despite Wrangler configuration warnings
+  --allow-shared-bindings    Publish despite test/prod binding-isolation failures
   --help                     Show this help
 
 Local development is run with `pnpm dev` or `wrangler dev`; it is not a
@@ -53,6 +55,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --allow-wrangler-warnings)
       ALLOW_WRANGLER_WARNINGS=true
+      shift
+      ;;
+    --allow-shared-bindings)
+      ALLOW_SHARED_BINDINGS=true
       shift
       ;;
     --help|-h)
@@ -95,6 +101,29 @@ fi
 "$ROOT_DIR/scripts/release/validate-platform-deployment.sh" \
   --environment "$ENVIRONMENT" \
   --service "$SERVICE"
+
+# Binding isolation is a release gate, not an advisory report. The validator
+# checks that each core Worker's config is well-formed; it does NOT check that
+# env.test and env.prod point at different resources. Wrangler binds by ID, so a
+# config can read as isolated (`-test` / `-prod` names) while both environments
+# share one D1 database, KV namespace, R2 bucket, Vectorize index or queue —
+# test traffic then reads and writes production state. CLAUDE.md forbids this.
+#
+# A dry run publishes nothing, so it reports without blocking.
+if ! isolation_report="$(node "$ROOT_DIR/scripts/check-binding-isolation.mjs" 2>&1)"; then
+  printf '%s\n' "$isolation_report" >&2
+  if [[ "$DRY_RUN" == true ]]; then
+    echo "Binding isolation failed; continuing because --dry-run publishes nothing." >&2
+  elif [[ "$ALLOW_SHARED_BINDINGS" == true ]]; then
+    echo "Binding isolation override accepted; publishing despite shared test/prod resources." >&2
+  else
+    echo "Deployment blocked: core-lane Workers share resources between test and prod." >&2
+    echo "Provision isolated resources, or use --allow-shared-bindings only with explicit operational approval." >&2
+    exit 1
+  fi
+else
+  printf '%s\n' "$isolation_report"
+fi
 
 # Canonical core release order. Gateway is ALWAYS last.
 #
