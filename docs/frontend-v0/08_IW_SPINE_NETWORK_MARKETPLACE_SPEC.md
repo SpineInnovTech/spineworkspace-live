@@ -1,21 +1,45 @@
 # 08 — IW-Spine-Network Marketplace Specification
 
-**Status:** Active frontend handoff
+**Status:** Active frontend handoff  
 **Governing contract:**
-`../architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`
+[`../architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](../architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
 
 ## Product identity
 
-IW-Spine-Network is the public distribution identity. It has two marketplace
-artifacts:
+The public display name is **IntegrateWise Spine Network**. The listing alias is
+**IW-Spine-Network**, the technical identifier is `iw-spine-network`, and the
+public MCP surface is **IW Spine Tools**.
 
-| Lane                         | Artifact                    | Surface                                                                                         |
-| ---------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
-| Plugin marketplace/directory | **IW-Spine-Network Plugin** | MCP-backed app with a focused embedded host UI, workflow skills and optional templates          |
-| MCP marketplace/registry     | **IW-Spine-Network MCP**    | Remote 19-tool MCP, text/JSON fallback, optional focused widgets and the full browser Workbench |
+It has two marketplace artifacts:
+
+| Lane | Artifact | Surface |
+| --- | --- | --- |
+| Plugin marketplace/directory | **IW-Spine-Network Plugin** | MCP-backed app with a focused embedded host UI, workflow skills and optional templates |
+| MCP marketplace/registry | **IW-Spine-Network MCP** | Remote exact 19-tool MCP, text/JSON fallback, optional focused widgets and the full browser Workbench |
 
 Users never install Loader, Normalizer, Triage, Projection Engine, Governance,
 Hermes, credentials or the internal MCP Pool.
+
+## Shared runtime
+
+Both packages use one Platform and one governed runtime:
+
+```text
+Marketplace identity and consent
+→ Gateway tenant/workspace/membership resolution
+→ Activation profile
+→ Operational Spine
+→ Connector and Capability discovery
+→ Projection / Context
+→ Governance approval
+→ Hermes execution
+→ outcome reconciliation and governed promotion
+```
+
+Customer Zero is the production reference activation profile. External
+installation creates or resolves an isolated customer tenant and applies the
+same versioned profile without copying Customer Zero data, credentials, memory,
+queues, caches, evidence or audit history.
 
 ## Plugin marketplace experience
 
@@ -23,15 +47,15 @@ Hermes, credentials or the internal MCP Pool.
 Plugin Directory
 → Install IW-Spine-Network Plugin
 → host/workspace permission check
-→ connect IW app and complete OAuth
-→ Gateway resolves or creates isolated customer tenant
+→ connect IntegrateWise and complete consent
+→ Gateway resolves or creates isolated customer tenant/workspace
 → Activation applies Customer Zero-proven reference profile
-→ discover authorised IW and explicitly delegated host capabilities
-→ render embedded IW control surface
+→ discover authorised direct and explicitly delegated capabilities
+→ render embedded IntegrateWise control surface
 ```
 
-The embedded surface is a sandboxed MCP App UI, not a browser/DOM patch. It may
-show:
+The embedded surface is a sandboxed host UI resource, not a browser/DOM patch.
+It may show:
 
 - active work and context summary;
 - connected-source/network status;
@@ -41,45 +65,40 @@ show:
 - governed execution progress;
 - **Open Workbench**.
 
-ChatGPT or the compatible AI host controls conversation and declared tool
-orchestration. The IW widget sends user intent/context through the host bridge
-and calls only declared IW server tools.
+ChatGPT or another compatible AI host controls conversation and declared tool
+orchestration. The IntegrateWise widget sends bounded user intent/context
+through the host bridge and calls only declared IW server tools.
 
-If the host has ten or twenty other apps connected, IW does not automatically
-inherit their credentials or enumerate them. The host may compose those apps in
-the same conversation when permitted. A persistent IW network binding requires
-explicit host delegation or a direct connector through Integration Manager.
+If the host has ten or twenty other apps connected, IntegrateWise does not
+automatically inherit their credentials or enumerate them. An application can
+participate through:
+
+1. permitted host composition in the current conversation/session;
+2. an explicit host-delegated capability binding; or
+3. a direct connector through IntegrateWise Integration Manager.
+
+A persistent Spine Network binding requires explicit authority and provenance.
 
 ## MCP marketplace experience
 
 ```text
 MCP Marketplace / Registry
 → Connect IW-Spine-Network MCP
-→ complete OAuth, tenant selection and consent
+→ complete IntegrateWise authentication, tenant selection and consent
 → receive exact 19-tool IW Spine Tools catalog
 → use text/JSON in ordinary MCP clients
-→ render focused widgets in MCP App-compatible clients
+→ render focused widgets in compatible clients
 → open full browser Workbench when a complete UI is needed
 ```
 
 The browser Workbench is the primary standalone control surface and does not
 require ChatGPT. It calls Gateway through the one typed frontend client.
 
-## Customer Zero relationship
-
-Customer Zero validates the exact deployment profile, activation sequence,
-widgets, browser Workbench, 19 tools, discovery, approval and reconciliation
-path.
-
-External installation instantiates that **reference profile** for an isolated
-customer tenant. It never copies or shares Customer Zero data, credentials,
-memory, queues, D1/KV state, R2 evidence or audit history.
-
 ## Connector Marketplace distinction
 
 ```text
-IW-Spine-Network Plugin = embedded host experience
-IW-Spine-Network MCP    = remote MCP + optional widget + browser Workbench
+IW-Spine-Network Plugin = embedded AI-host experience
+IW-Spine-Network MCP    = remote public MCP + browser Workbench entry
 Connector Marketplace  = in-product provider connector tray
 Internal MCP Pool       = Customer Zero/Platform operations only
 ```
@@ -89,11 +108,12 @@ Internal MCP Pool       = Customer Zero/Platform operations only
 The frontend supports:
 
 - marketplace origin and package type;
-- install/connect/consent state;
+- installation/connect/consent state;
 - tenant/workspace selection;
 - activation profile and progress;
-- discovered, delegated, direct and duplicate connection origins;
-- operational/degraded/revoked/partial-discovery state;
+- direct, delegated and host-composed capability origins;
+- duplicate-connection provenance and precedence;
+- operational, partial, degraded, failed, revoked and unavailable states;
 - embedded-widget versus full-Workbench presentation;
 - human approval and governed execution status.
 
@@ -102,22 +122,30 @@ The frontend supports:
 ### Plugin listing
 
 ```text
-Name: IW-Spine-Network
+Name: IntegrateWise Spine Network
+Alias: IW-Spine-Network
 Type: Plugin with MCP-backed app and interactive UI
 Primary action: Install and connect
+Promise: Operate connected work through a governed IntegrateWise control surface
+         inside the AI host while the host remains the conversation controller.
 ```
 
 ### MCP listing
 
 ```text
-Name: IW-Spine-Network
-Type: Remote MCP server + optional MCP App UI
+Name: IntegrateWise Spine Network
+Alias: IW-Spine-Network
+Type: Remote MCP server + optional focused UI
 Technical surface: IW Spine Tools — exactly 19 tools
 Primary actions: Connect MCP · Open Workbench
 ```
 
-## V0 rule
+## Real-state rule
 
-Development may simulate installation only behind an explicit development flag
-and visible demo state. Customer Zero and Production must use real marketplace
-identity, OAuth, tenant activation, discovery and Platform responses.
+Customer Zero and Production use real marketplace identity, OAuth, tenant
+activation, connection discovery, sync, projections and Platform responses.
+
+No mock, fake, deterministic demo response or simulated success may substitute
+for a missing contract. The UI must show the actual `pending`, `partial`,
+`degraded`, `failed`, `revoked` or `unavailable` state and provide remediation
+where possible.
