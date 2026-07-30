@@ -14,6 +14,7 @@
     "typecheck": "turbo typecheck",
     "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
+    "check:binding-isolation": "node scripts/check-binding-isolation.mjs",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",

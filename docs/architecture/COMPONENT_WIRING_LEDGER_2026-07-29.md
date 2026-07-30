@@ -263,3 +263,73 @@ half-wiring, so it was deliberately not done.
   (`integratewise-spine-cache`) and one Vectorize index
   (`integratewise-knowledge`) across test and prod; `mcp-connector` shares the
   `MCP_IDEMPOTENCY` KV id.
+
+---
+
+## 8. Binding isolation audit (automated)
+
+`pnpm check:binding-isolation` (`scripts/check-binding-isolation.mjs`) turns the
+manual audit into a repeatable check. It detects three defect classes:
+
+| Class            | Meaning                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UNUSABLE**     | a stateful binding whose id is empty or a placeholder — `wrangler deploy` cannot bind it                                                                                                                   |
+| **SHARED**       | the **same resource id** used by both `env.test` and `env.prod`. Wrangler binds by **ID, not name**, so a config can look isolated (`-test` / `-prod` names) while both environments point at one resource |
+| **PROD-IN-TEST** | an `env.test` block binding a `-prod` Worker                                                                                                                                                               |
+
+Core-lane findings FAIL; off-lane findings are warnings so the backlog stays
+visible without blocking. `CORE_SERVICES` is parsed from `deploy-platform.sh`, so
+the two cannot drift.
+
+### Current result: 31 core-lane failures — systemic and pre-existing
+
+This is the single largest correctness gap found so far, and it contradicts the
+hardest deployment rule in `CLAUDE.md`: _"Test and prod must never share KV
+namespaces, Queues, or D1 databases… must also use distinct R2, Vectorize,
+Durable Object, secret-store and service-binding targets."_
+
+| Shared resource                                                                                                                     | Used by test **and** prod in                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1 `ed1f534a-df1e-4783-8a74-8d6d70d067ff` (the **dev** spine-cache)                                                                 | pipeline, gateway, knowledge, workflow, connector, connector-sync, continuity, intelligence, mcp-connector, iw-agent-runtime, twin-orchestrator, agent-registry |
+| Vectorize `integratewise-knowledge`                                                                                                 | knowledge, twin-orchestrator                                                                                                                                    |
+| KV `16510bf2…`, `f7a3d773…`, `18aa20df…`, `747166a3…`, `e80ee409…`, `8f61d841…`, `508ba759…`, `d610b2da…`, `d546c00b…`, `39608aa6…` | gateway, pipeline, connector, knowledge, workflow, webhook-ingress, mcp-connector, iw-agent-runtime                                                             |
+| D1 `b829f7b0-7889-43d5-ba65-5ff31a2be8d6`                                                                                           | workflow                                                                                                                                                        |
+
+**Note the disguised case:** `agent-registry` declares
+`database_name = "integratewise-spine-cache-test"` / `"-prod"` but the **same
+`database_id`** in both — the names imply isolation that does not exist.
+
+### Provisioning manifest (only the account owner can do this)
+
+Create one resource per environment, then paste the returned id into the matching
+`[env.test.*]` / `[env.prod.*]` block:
+
+```bash
+# D1 — operational spine cache (the most widely shared resource)
+wrangler d1 create integratewise-spine-cache-test
+wrangler d1 create integratewise-spine-cache-prod
+# D1 — workflow state
+wrangler d1 create integratewise-workflow-test
+wrangler d1 create integratewise-workflow-prod
+# D1 — currently unusable (empty / placeholder ids)
+wrangler d1 create integratewise-schema-ai-test        # + -prod
+wrangler d1 create integratewise-marketplace-installation-test   # + -prod
+wrangler d1 create integratewise-tasks-test            # + -prod  (task-management)
+# Vectorize — AI search
+wrangler vectorize create integratewise-knowledge-test --dimensions=768 --metric=cosine
+wrangler vectorize create integratewise-knowledge-prod --dimensions=768 --metric=cosine
+# KV — one namespace per shared id above, per environment
+wrangler kv namespace create <BINDING_NAME> --env test    # repeat --env prod
+# Queues — hermes execution outcomes + task-management dlq
+wrangler queues create execution-outcomes-test          # + -prod
+wrangler queues create ops-dlq-test                     # + -prod
+```
+
+Then re-run `pnpm check:binding-isolation` — it should report zero core-lane
+failures — followed by
+`pnpm release:deploy -- --environment test --service core --dry-run`.
+
+> The check currently exits non-zero **by design**: the violations it reports are
+> real. It is deliberately **not** wired into `preflight` or the git hooks yet,
+> because doing so would block all work until the resources above exist. Wire it
+> into the release gate once the manifest is complete.
