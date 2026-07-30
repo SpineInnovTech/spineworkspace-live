@@ -75,6 +75,15 @@ export interface Env {
   /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
   SPINE?: Fetcher;
   MCP_POOL?: Fetcher;
+  /**
+   * MarketplaceInstallation state machine. Owns the governed onboarding
+   * sequence for every entry channel:
+   *   initiated → identity_required → workspace_required → consent_required
+   *            → binding → hydrating → active
+   * Installation state must never be written as generic Spine table CRUD;
+   * `consent_required` is a governance gate and only this service enforces it.
+   */
+  MARKETPLACE_INSTALLATION?: Fetcher;
   // Real-time Webhook Ingress
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
@@ -353,6 +362,7 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   BFF: "integratewise-bff",
   AGENT_RUNTIME: "iw-agent-runtime",
   WEBHOOK_INGRESS: "integratewise-webhook-ingress",
+  MARKETPLACE_INSTALLATION: "integratewise-marketplace-installation",
 
   HUB_CONTROLLER: "hub-controller-api",
 };
@@ -2329,13 +2339,35 @@ const handler = {
       return corsApps;
     }
 
+    // Installation state is owned by the MarketplaceInstallation state machine,
+    // never by generic Spine table CRUD. Every entry channel — connected-tool
+    // OAuth, MCP workbench, plugin host — enters the same governed sequence, so
+    // `consent_required` cannot be skipped by writing rows directly.
     if (url.pathname.startsWith("/api/v1/marketplace/installations")) {
-      const suffix = url.pathname.slice("/api/v1/marketplace/installations".length);
+      if (!env.MARKETPLACE_INSTALLATION) {
+        return new Response(
+          JSON.stringify({
+            error: "marketplace installation service unavailable",
+            detail:
+              "MARKETPLACE_INSTALLATION binding is not configured for this surface. " +
+              "Installation state must not fall back to Spine table writes: " +
+              "consent_required is a governance gate.",
+          }),
+          {
+            status: 503,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+              Vary: "Origin",
+            },
+          }
+        );
+      }
       const installsResponse = await routeServiceAliasRequest(
         enrichedRequest,
         env,
-        "SPINE",
-        `/api/v1/spine/app_installs${suffix}`
+        "MARKETPLACE_INSTALLATION",
+        url.pathname
       );
       const corsInstalls = new Response(installsResponse.body, installsResponse);
       corsInstalls.headers.set("Access-Control-Allow-Origin", corsOrigin);
