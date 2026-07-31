@@ -1,12 +1,19 @@
 /**
  * Schema AI — Worker Entry Point
  *
+ * v2.0: Added tenant-aware schema generation, multi-agent support,
+ *       and dynamic lifecycle event generation.
+ *
  * Endpoints:
  *   POST /schema/infer        — Infer canonical schema from raw connector data
  *   POST /schema/register     — Register normalized schema into D1
  *   GET  /schema/:tenant      — Get registered schemas for a tenant
  *   POST /schema/drift        — Detect drift between current and new schema
- *   GET  /schema/capabilities — Get registered capabilities for a tenant
+ *   GET  /schema/:tenant/capabilities — Get registered capabilities for a tenant
+ *   POST /schema/adapt        — Adapt schema based on tenant context (NEW)
+ *   POST /schema/generate     — Generate tenant-specific schema with AI (NEW)
+ *   GET  /schema/:tenant/lifecycle — Get lifecycle events for a tenant (NEW)
+ *   POST /schema/discover     — Discover and normalize host platform tools (NEW)
  */
 
 import { normalizeSchema } from "./normalizer.js";
@@ -18,7 +25,16 @@ import {
   SCHEMA_REGISTRY_DDL,
 } from "./registry.js";
 import { detectDrift, isDriftSignificant } from "./drift.js";
-import type { Env, SchemaAIRequest, NormalizedSchemaResult } from "./types.js";
+import { adaptSchemaForTenant } from "./tenant-adapter.js";
+import type {
+  Env,
+  SchemaGenerationRequest,
+  NormalizedSchemaResult,
+  NormalizedEntityType,
+  NormalizedCapability,
+  TenantContext,
+  LifecycleEvent,
+} from "./types.js";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -40,8 +56,10 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
 
     try {
+      // ─── Original Endpoints ───────────────────────────────
+
       if (path === "/schema/infer" && request.method === "POST") {
-        const body = (await request.json()) as SchemaAIRequest;
+        const body = (await request.json()) as SchemaGenerationRequest;
         const result = normalizeSchema(body.connectorId, body.rawSchema);
         return json({
           connectorId: body.connectorId,
@@ -55,7 +73,7 @@ export default {
       }
 
       if (path === "/schema/register" && request.method === "POST") {
-        const body = (await request.json()) as SchemaAIRequest;
+        const body = (await request.json()) as SchemaGenerationRequest;
         const inferred = normalizeSchema(body.connectorId, body.rawSchema);
         const normalized: NormalizedSchemaResult = {
           connectorId: body.connectorId,
@@ -91,7 +109,7 @@ export default {
       }
 
       if (path === "/schema/drift" && request.method === "POST") {
-        const body = (await request.json()) as SchemaAIRequest;
+        const body = (await request.json()) as SchemaGenerationRequest;
         const previousEntities = await getLastSnapshot(
           env.SCHEMA_DB,
           body.tenantId,
@@ -126,19 +144,176 @@ export default {
         });
       }
 
-      if (path === "/health") return json({ status: "ok", service: "schema-ai", version: "1.0.0" });
+      // ─── NEW: Tenant-Aware Endpoints ─────────────────────
+
+      if (path === "/schema/adapt" && request.method === "POST") {
+        const body = (await request.json()) as SchemaGenerationRequest;
+        const inferred = normalizeSchema(body.connectorId, body.rawSchema);
+
+        if (!body.tenantContext) {
+          return json({ error: "tenantContext required for adapt mode" }, 400);
+        }
+
+        const adapted = adaptSchemaForTenant(
+          inferred.entities,
+          inferred.capabilities,
+          body.tenantContext
+        );
+
+        return json({
+          connectorId: body.connectorId,
+          tenantId: body.tenantId,
+          entities: adapted.entities,
+          capabilities: adapted.capabilities,
+          lifecycleEvents: adapted.lifecycleEvents,
+          adaptedFor: body.tenantContext,
+          confidence: adapted.entities.length
+            ? adapted.entities.reduce((s, e) => s + e.confidence, 0) / adapted.entities.length
+            : 0,
+        });
+      }
+
+      if (path === "/schema/generate" && request.method === "POST") {
+        const body = (await request.json()) as SchemaGenerationRequest;
+        const inferred = normalizeSchema(body.connectorId, body.rawSchema);
+
+        // Use AI to generate tenant-specific schema
+        const aiPrompt = buildSchemaGenerationPrompt(inferred, body.tenantContext);
+        const aiResponse = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages: [{ role: "user", content: aiPrompt }],
+          max_tokens: 2048,
+        });
+
+        const generatedSchema = parseAIResponse(aiResponse);
+
+        // Merge AI-generated schema with normalized schema
+        const merged = mergeSchemas(inferred, {
+          additionalEntities: (generatedSchema.additionalEntities || []) as NormalizedEntityType[],
+          capabilitySuggestions: (generatedSchema.capabilitySuggestions || []) as NormalizedCapability[],
+        });
+
+        // Adapt based on tenant context
+        let adaptedEntities = merged.entities;
+        let adaptedCapabilities = merged.capabilities;
+        let lifecycleEvents: LifecycleEvent[] = [];
+
+        if (body.tenantContext) {
+          const adapted = adaptSchemaForTenant(merged.entities, merged.capabilities, body.tenantContext);
+          adaptedEntities = adapted.entities;
+          adaptedCapabilities = adapted.capabilities;
+          lifecycleEvents = adapted.lifecycleEvents;
+        }
+
+        return json({
+          connectorId: body.connectorId,
+          tenantId: body.tenantId,
+          entities: adaptedEntities,
+          capabilities: adaptedCapabilities,
+          lifecycleEvents,
+          aiGenerated: true,
+          confidence: adaptedEntities.length
+            ? adaptedEntities.reduce((s, e) => s + e.confidence, 0) / adaptedEntities.length
+            : 0,
+        });
+      }
+
+      const lifecycleMatch = path.match(/^\/schema\/([^/]+)\/lifecycle$/);
+      if (lifecycleMatch && request.method === "GET") {
+        const tenantId = lifecycleMatch[1];
+        const industry = searchParams.get("industry") || "other";
+        const goalsParam = searchParams.get("goals") || "";
+        const goals = goalsParam ? goalsParam.split(",") : [];
+
+        const context: TenantContext = {
+          tenantId,
+          industry: industry as TenantContext["industry"],
+          needs: [],
+          goals,
+          milestones: [],
+        };
+
+        // Get registered schemas and generate lifecycle events
+        const schemas = await getRegisteredSchemas(env.SCHEMA_DB, tenantId);
+        const capabilities = await getRegisteredCapabilities(env.SCHEMA_DB, tenantId);
+
+        const adapted = adaptSchemaForTenant(schemas, capabilities, context);
+
+        return json({
+          tenantId,
+          lifecycleEvents: adapted.lifecycleEvents,
+          count: adapted.lifecycleEvents.length,
+        });
+      }
+
+      // ─── NEW: Host Platform Discovery ─────────────────────
+
+      if (path === "/schema/discover" && request.method === "POST") {
+        const body = (await request.json()) as {
+          tenantId: string;
+          hostPlatform: string;
+          hostTools: Array<{ id: string; name: string; type: string; config: unknown }>;
+        };
+
+        const discoveries: Array<{
+          toolId: string;
+          name: string;
+          type: string;
+          normalized: NormalizedSchemaResult;
+        }> = [];
+
+        for (const tool of body.hostTools) {
+          // Infer schema from tool configuration
+          const rawSchema = {
+            connectorId: tool.id,
+            schemaType: "raw-objects" as const,
+            schema: tool.config,
+          };
+
+          const result = normalizeSchema(tool.id, rawSchema);
+
+          discoveries.push({
+            toolId: tool.id,
+            name: tool.name,
+            type: tool.type,
+            normalized: {
+              connectorId: tool.id,
+              tenantId: body.tenantId,
+              entityTypes: result.entities,
+              capabilities: result.capabilities,
+              confidence: result.entities.length
+                ? result.entities.reduce((s, e) => s + e.confidence, 0) / result.entities.length
+                : 0,
+            },
+          });
+        }
+
+        return json({
+          tenantId: body.tenantId,
+          hostPlatform: body.hostPlatform,
+          discovered: discoveries.length,
+          tools: discoveries,
+        });
+      }
+
+      // ─── Health & Index ───────────────────────────────────
+
+      if (path === "/health") return json({ status: "ok", service: "schema-ai", version: "2.0.0" });
 
       if (path === "/")
         return json({
           service: "integratewise-schema-ai",
-          version: "1.0.0",
+          version: "2.0.0",
           endpoints: [
             "POST /schema/infer",
             "POST /schema/register",
-            "GET /schema/:tenant",
-            "GET /schema/:tenant/capabilities",
+            "GET  /schema/:tenant",
+            "GET  /schema/:tenant/capabilities",
             "POST /schema/drift",
-            "GET /health",
+            "POST /schema/adapt",
+            "POST /schema/generate",
+            "GET  /schema/:tenant/lifecycle",
+            "POST /schema/discover",
+            "GET  /health",
           ],
         });
 
@@ -157,3 +332,66 @@ export default {
     }
   },
 };
+
+// ─── AI Helpers ────────────────────────────────────────────────
+
+function buildSchemaGenerationPrompt(
+  inferred: { entities: Array<{ name: string; fields: Array<{ canonical: string; role: string }> }> },
+  tenantContext?: TenantContext
+): string {
+  const entityList = inferred.entities
+    .map((e) => `- ${e.name}: ${e.fields.map((f) => `${f.canonical}(${f.role})`).join(", ")}`)
+    .join("\n");
+
+  const contextBlock = tenantContext
+    ? `\nTenant Context:\n- Industry: ${tenantContext.industry}\n- Goals: ${tenantContext.goals.join(", ")}\n- Needs: ${tenantContext.needs.join(", ")}`
+    : "";
+
+  return `You are a schema generation agent for IntegrateWise Spine Workspace.
+
+Given the following normalized entities from a connector:
+${entityList}
+${contextBlock}
+
+Generate a tenant-specific schema that:
+1. Adds industry-relevant lifecycle events
+2. Prioritizes entities based on goals
+3. Suggests additional fields for tracking milestones
+4. Recommends capabilities for automation
+
+Return a JSON object with:
+{
+  "additionalEntities": [...],
+  "additionalFields": { "entityName": [...] },
+  "lifecycleEvents": [...],
+  "capabilitySuggestions": [...]
+}`;
+}
+
+function parseAIResponse(response: unknown): {
+  additionalEntities: unknown[];
+  additionalFields: Record<string, unknown[]>;
+  lifecycleEvents: unknown[];
+  capabilitySuggestions: unknown[];
+} {
+  try {
+    const text = (response as { response?: string })?.response || JSON.stringify(response);
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0]);
+    }
+  } catch {
+    // Fall back to empty
+  }
+  return { additionalEntities: [], additionalFields: {}, lifecycleEvents: [], capabilitySuggestions: [] };
+}
+
+function mergeSchemas(
+  inferred: { entities: NormalizedEntityType[]; capabilities: NormalizedCapability[] },
+  generated: { additionalEntities: NormalizedEntityType[]; capabilitySuggestions: NormalizedCapability[] }
+): { entities: NormalizedEntityType[]; capabilities: NormalizedCapability[] } {
+  return {
+    entities: [...inferred.entities, ...(generated.additionalEntities || [])],
+    capabilities: [...inferred.capabilities, ...(generated.capabilitySuggestions || [])],
+  };
+}

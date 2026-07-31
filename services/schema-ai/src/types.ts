@@ -3,19 +3,62 @@
  *
  * Canonical types for the Schema AI service — the platform layer
  * between Discovery and Capability Registry.
+ *
+ * v2.0: Added tenant context, dynamic schema generation, multi-agent support.
  */
 
 export interface Env {
   SCHEMA_CACHE: KVNamespace;
   SCHEMA_DB: D1Database;
+  AI: Ai;
   ENVIRONMENT: string;
 }
 
-export interface SchemaAIRequest {
+// ─── Tenant Context ────────────────────────────────────────────
+
+export interface TenantContext {
+  tenantId: string;
+  industry: IndustryVertical;
+  needs: string[];
+  goals: string[];
+  milestones: Milestone[];
+  companySize?: "solo" | "small" | "medium" | "large" | "enterprise";
+  region?: string;
+  complianceRequirements?: string[];
+}
+
+export type IndustryVertical =
+  | "saas"
+  | "ecommerce"
+  | "healthcare"
+  | "fintech"
+  | "education"
+  | "manufacturing"
+  | "real-estate"
+  | "legal"
+  | "consulting"
+  | "marketing"
+  | "media"
+  | "nonprofit"
+  | "government"
+  | "other";
+
+export interface Milestone {
+  id: string;
+  name: string;
+  targetDate?: string;
+  metrics: string[];
+  status: "pending" | "in_progress" | "achieved" | "missed";
+}
+
+// ─── Schema Generation ─────────────────────────────────────────
+
+export interface SchemaGenerationRequest {
   tenantId: string;
   connectorId: string;
   rawSchema: RawConnectorSchema;
-  mode: "infer" | "register" | "drift-check";
+  tenantContext?: TenantContext;
+  mode: "infer" | "register" | "drift-check" | "adapt" | "generate";
 }
 
 export interface RawConnectorSchema {
@@ -31,6 +74,7 @@ export interface NormalizedSchemaResult {
   entityTypes: NormalizedEntityType[];
   capabilities: NormalizedCapability[];
   confidence: number;
+  adaptedFor?: TenantContext;
 }
 
 export interface NormalizedEntityType {
@@ -41,6 +85,8 @@ export interface NormalizedEntityType {
   primaryKey: string[];
   relationships: EntityRelationship[];
   confidence: number;
+  lifecycleEvents?: LifecycleEvent[];
+  industryRelevance?: number;
 }
 
 export interface NormalizedField {
@@ -86,6 +132,41 @@ export interface EntityRelationship {
   foreignKey?: string;
 }
 
+// ─── Lifecycle Events ──────────────────────────────────────────
+
+export interface LifecycleEvent {
+  id: string;
+  name: string;
+  entityType: string;
+  trigger: EventTrigger;
+  actions: EventAction[];
+  conditions: EventCondition[];
+  priority: "low" | "medium" | "high" | "critical";
+  industrySpecific: boolean;
+}
+
+export interface EventTrigger {
+  type: "field_change" | "time_based" | "relationship" | "threshold" | "manual";
+  field?: string;
+  operator?: "eq" | "neq" | "gt" | "lt" | "contains" | "changed";
+  value?: unknown;
+  schedule?: string;
+}
+
+export interface EventAction {
+  type: "notify" | "update" | "create" | "route" | "score" | "automate";
+  target: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface EventCondition {
+  field: string;
+  operator: "eq" | "neq" | "gt" | "lt" | "exists" | "not_exists";
+  value?: unknown;
+}
+
+// ─── Drift ─────────────────────────────────────────────────────
+
 export interface DriftReport {
   connectorId: string;
   detectedAt: string;
@@ -109,4 +190,30 @@ export interface SchemaSnapshot {
   tenantId: string;
   entityTypes: NormalizedEntityType[];
   timestamp: string;
+}
+
+// ─── Multi-Agent ───────────────────────────────────────────────
+
+export interface SchemaAgentResult {
+  agentId: string;
+  agentType: "normalizer" | "adapter" | "validator" | "composer";
+  output: NormalizedSchemaResult;
+  confidence: number;
+  reasoning: string;
+}
+
+export interface SchemaGenerationPlan {
+  tenantId: string;
+  connectorId: string;
+  steps: SchemaAgentStep[];
+  estimatedConfidence: number;
+}
+
+export interface SchemaAgentStep {
+  agentId: string;
+  agentType: string;
+  input: unknown;
+  output: unknown;
+  confidence: number;
+  duration: number;
 }
