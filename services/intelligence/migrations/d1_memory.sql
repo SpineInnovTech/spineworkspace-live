@@ -59,3 +59,30 @@ CREATE INDEX IF NOT EXISTS idx_cm_tenant_model
 
 CREATE INDEX IF NOT EXISTS idx_cm_session_role
   ON conversational_memory (session_id, role, created_at);
+
+-- ─── Agent Memory ────────────────────────────────────────────────────────────
+-- One agent/Twin instance within one tenant. Working state, learned routing,
+-- tool outcomes. Not promotable directly to org truth; must pass through triage
+-- as evidence.
+
+CREATE TABLE IF NOT EXISTS agent_memory (
+  id                    TEXT PRIMARY KEY,
+  tenant_id             TEXT NOT NULL,
+  agent_id              TEXT NOT NULL,
+  session_id            TEXT NOT NULL,
+  type                  TEXT NOT NULL
+    CHECK (type IN ('working_state', 'tool_outcome', 'learned_route', 'context_snapshot')),
+  key                   TEXT NOT NULL,
+  value                 TEXT NOT NULL,
+  confidence            REAL NOT NULL DEFAULT 1.0,
+  provenance            TEXT NOT NULL DEFAULT '{}',
+  metadata              TEXT NOT NULL DEFAULT '{}',
+  created_at            TEXT NOT NULL,
+  updated_at            TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_am_tenant_agent
+  ON agent_memory (tenant_id, agent_id, session_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_am_agent_type
+  ON agent_memory (agent_id, type, updated_at DESC);

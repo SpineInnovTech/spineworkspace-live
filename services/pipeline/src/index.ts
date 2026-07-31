@@ -1913,28 +1913,21 @@ export default {
         }));
 
         for (const rec of normalizedRecords) {
-          try {
-            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
-          } catch (wErr) {
-            console.warn("[Pipeline] D1 writeToEntityCache failed:", wErr);
-          }
+          await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
 
-          // Write to canonical spine (16 root concepts + relationship graph)
           if (env.CANONICAL_SPINE_DB) {
-            try {
-              const canonicalWriter = new CanonicalSpineWriter(env.CANONICAL_SPINE_DB);
-              await canonicalWriter.write(rec as any, {
-                correlation_id: body?.correlation_id,
-                create_relationships: true,
-              });
-            } catch (cErr) {
-              console.warn("[Pipeline] Canonical spine write failed:", cErr);
+            const result = await new CanonicalSpineWriter(env.CANONICAL_SPINE_DB).write(rec as any, {
+              correlation_id: body?.correlation_id,
+              create_relationships: true,
+            });
+            if (!result.success) {
+              throw new Error(`[Pipeline] Canonical spine write failed: ${result.error}`);
             }
           }
         }
+
       }
 
-      // For writes, D1 is authoritative. Return success. (No legacy spine-v2 call for writes.)
       return json({ success: true, written: entities.length, via: "d1-primary" });
     }
 

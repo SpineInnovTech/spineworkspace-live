@@ -3,19 +3,14 @@ main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
 # D1 Database for marketplace installation state
-[[d1_databases]]
-binding = "DB"
-database_name = "integratewise-marketplace-installation"
-database_id = "placeholder-marketplace-installation-db"
-
 [env.dev]
-name = "integratewise-marketplace-installation"
+name = "integratewise-marketplace-installation-dev"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.d1_databases]]
 binding = "DB"
-database_name = "integratewise-marketplace-installation"
-database_id = "placeholder-marketplace-installation-db"
+database_name = "integratewise-marketplace-installation-dev"
+database_id = "to-be-created-marketplace-installation-dev"
 
 [env.test]
 name = "integratewise-marketplace-installation-test"
@@ -23,8 +18,8 @@ vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-marketplace-installation"
-database_id = "placeholder-marketplace-installation-db"
+database_name = "integratewise-marketplace-installation-test"
+database_id = "to-be-created-marketplace-installation-test"
 
 [env.prod]
 name = "integratewise-marketplace-installation-prod"
@@ -33,4 +28,4 @@ vars = { ENVIRONMENT = "production" }
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-marketplace-installation-prod"
-database_id = "placeholder-marketplace-installation-prod-db"
+database_id = "to-be-created-marketplace-installation-prod"

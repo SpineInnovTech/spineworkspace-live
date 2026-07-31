@@ -33,6 +33,7 @@ interface Env {
   AI: Ai;
   OPENROUTER_API_KEY: string;
   AI_GATEWAY_ID?: string;
+  AI_GATEWAY_ACCOUNT_ID?: string;
   AI_SEARCH?: any; // AI Search namespace binding
 }
 
@@ -151,9 +152,11 @@ async function callOpenRouter(request: AIRequest, env: Env, model: string): Prom
   ];
 
   // Use AI Gateway for caching and logging
-  const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ID}/openrouter`;
+  const gatewayId = env.AI_GATEWAY_ID || "iw-cognition";
+  const accountId = env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+  const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
 
-  const response = await fetch(`${gatewayUrl}/api/v1/chat/completions`, {
+  const response = await fetch(`${gatewayUrl}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,

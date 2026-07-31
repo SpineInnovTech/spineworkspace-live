@@ -49,6 +49,8 @@ type Bindings = {
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;
   OPENROUTER_API_KEY?: string;
+  AI_GATEWAY_ID?: string;
+  AI_GATEWAY_ACCOUNT_ID?: string;
 };
 
 // ============================================================================
@@ -519,8 +521,11 @@ Response Style:
 - End with 2-3 actionable suggestions`;
 
           try {
+            const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
+            const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+            const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
             const openrouterResponse = await fetch(
-              "https://openrouter.ai/api/v1/chat/completions",
+              `${gatewayUrl}/chat/completions`,
               {
                 method: "POST",
                 headers: {
@@ -807,7 +812,10 @@ Respond ONLY with valid JSON.`;
       const apiKey = c.env.OPENROUTER_API_KEY;
       if (apiKey) {
         try {
-          const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
+          const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+          const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
+          const aiResponse = await fetch(`${gatewayUrl}/chat/completions`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -1685,8 +1693,11 @@ Response Guidelines:
             // Current user message
             messages.push({ role: "user", content: message });
 
+            const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
+            const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+            const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
             const openrouterResponse = await fetch(
-              "https://openrouter.ai/api/v1/chat/completions",
+              `${gatewayUrl}/chat/completions`,
               {
                 method: "POST",
                 headers: {
