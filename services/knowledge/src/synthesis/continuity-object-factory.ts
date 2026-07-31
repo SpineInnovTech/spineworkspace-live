@@ -63,8 +63,8 @@ export interface ActionItemRecord {
 }
 
 export interface RelationshipRecord {
-  from: { entityType: string; entityId: string };
-  to: { entityType: string; entityId: string };
+  from: string | { entityType: string; entityId: string };
+  to: string | { entityType: string; entityId: string };
   relationType: string;
   confidence: number;
 }
@@ -364,7 +364,9 @@ function deduplicateActionItems(actions: ActionItemRecord[]): ActionItemRecord[]
 function deduplicateRelationships(rels: RelationshipRecord[]): RelationshipRecord[] {
   const seen = new Set<string>();
   return rels.filter((r) => {
-    const key = `${r.from.entityType}:${r.from.entityId}-${r.to.entityType}:${r.to.entityId}-${r.relationType}`;
+    const fromKey = typeof r.from === "string" ? r.from : `${r.from.entityType}:${r.from.entityId}`;
+    const toKey = typeof r.to === "string" ? r.to : `${r.to.entityType}:${r.to.entityId}`;
+    const key = `${fromKey}-${toKey}-${r.relationType}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
