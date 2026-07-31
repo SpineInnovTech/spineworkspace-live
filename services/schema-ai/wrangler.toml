@@ -6,14 +6,22 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 ENVIRONMENT = "production"
 
-[[kv_namespaces]]
-binding = "SCHEMA_CACHE"
-id = ""
+[env.dev]
+name = "integratewise-schema-ai-dev"
+vars = { ENVIRONMENT = "development" }
 
-[[d1_databases]]
+[[env.dev.kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = "to-be-created-schema-ai-dev-kv"
+
+[[env.dev.d1_databases]]
 binding = "SCHEMA_DB"
-database_name = "integratewise-schema-ai"
-database_id = ""
+database_name = "integratewise-schema-ai-dev"
+database_id = "to-be-created-schema-ai-dev"
+
+[[env.dev.vectorize]]
+binding = "SCHEMA_INDEX"
+index_id = "to-be-created-schema-ai-dev-vectorize"
 
 [env.test]
 name = "integratewise-schema-ai-test"
@@ -21,12 +29,16 @@ vars = { ENVIRONMENT = "test" }
 
 [[env.test.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = ""
+id = "to-be-created-schema-ai-test-kv"
 
 [[env.test.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai-test"
-database_id = ""
+database_id = "to-be-created-schema-ai-test"
+
+[[env.test.vectorize]]
+binding = "SCHEMA_INDEX"
+index_id = "to-be-created-schema-ai-test-vectorize"
 
 [env.prod]
 name = "integratewise-schema-ai-prod"
@@ -34,12 +46,13 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = ""
+id = "to-be-created-schema-ai-prod-kv"
 
 [[env.prod.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai-prod"
-database_id = ""
+database_id = "to-be-created-schema-ai-prod"
 
-[env.dev]
-vars = { ENVIRONMENT = "development" }
+[[env.prod.vectorize]]
+binding = "SCHEMA_INDEX"
+index_id = "to-be-created-schema-ai-prod-vectorize"

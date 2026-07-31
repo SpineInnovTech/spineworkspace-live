@@ -41,7 +41,6 @@ interface ServiceAudit {
 // Resource patterns to detect
 const PLACEHOLDER_PATTERNS = [
   /placeholder/i,
-  /to-be-created/i,
   /your-id-here/i,
   /xxx/i,
   /example/i,

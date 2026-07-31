@@ -1,22 +1,32 @@
 # IntegrateWise Architecture and Product Documentation
 
-**Status:** Active derived documentation index
-**Updated:** 2026-07-29
+**Status:** Pointer index
+**Updated:** 2026-07-31
 
 ## Authority
 
-Read these before any other file in this directory:
+> ### → [**INTEGRATEWISE_ARCHITECTURE.md**](INTEGRATEWISE_ARCHITECTURE.md)
+>
+> One document. It supersedes every other file in this directory. If anything here
+> disagrees with it, it wins.
 
-1. [Architecture Lock](ARCHITECTURE_LOCK.md)
-2. [Implementation Contract v1.1](IMPLEMENTATION_CONTRACT_v1.1.md)
-3. [Consolidated Product–Platform Contract v1.2](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
-4. [Source-Pack Reconciliation](SOURCE_PACK_RECONCILIATION_2026-07-28.md)
-5. [Four Buttons](FOUR_BUTTONS.md) and [Twin Behavior](TWIN_BEHAVIOR.md)
-6. [Tenant Spine: Fortress, Operational Cache and Flow Model](TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
+Ten specifications remain authoritative for their own implementation detail, subordinate to
+the document above:
+
+1. [Tenant Spine: Fortress, Operational Cache and Flow Model](TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
+2. [Canonical Spine Schema Foundation](CANONICAL_SPINE_SCHEMA_FOUNDATION.md)
+3. [Spine Entity Table Schema](SPINE_ENTITY_TABLE_SCHEMA.md)
+4. [Tenant Lifecycle Schema Register](TENANT_LIFECYCLE_SCHEMA_REGISTER.md)
+5. [App Category / Entity Domain Classification](APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md)
+6. [Workbench Role Capability Map](WORKBENCH_ROLE_CAPABILITY_MAP.md)
 7. [IW-Spine-Network Plugin and MCP Marketplace Contract](IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
-8. [Customer Zero to External Product and Marketplace Specification](CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md)
-9. [Customer Zero Hosted Plugin Code Brief](CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md)
-10. [Browser Frontend and MCP Product Code Brief](BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md)
+8. [Frontend Platform API and Discovery Spec](FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
+9. [Runtime Substrate and Surface Contract](RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
+10. [Codebase Excavation](CODEBASE_EXCAVATION.md) — the drift baseline
+
+Everything else in this directory is absorbed, superseded or lineage. See
+[Appendix L](INTEGRATEWISE_ARCHITECTURE.md#appendix-l--document-disposition) for the
+disposition of all 94 files.
 
 Files in `source/`, files explicitly marked Historical/Superseded and older
 versioned architecture documents are lineage, not current authority.

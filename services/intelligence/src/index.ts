@@ -75,6 +75,7 @@ export interface Env {
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
   AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
+  AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare AI Gateway account id
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
   FORTRESS_DATABASE_URL?: string;
@@ -208,8 +209,11 @@ export default {
           route?: string;
         };
 
-        // Use OpenRouter agent routing (ecosystem agent)
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        // Use OpenRouter agent routing (ecosystem agent) via Cloudflare AI Gateway
+        const gatewayId = env.AI_GATEWAY_ID || "iw-cognition";
+        const accountId = env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+        const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
+        const response = await fetch(`${gatewayUrl}/chat/completions`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,

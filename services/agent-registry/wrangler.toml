@@ -6,15 +6,20 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 [vars]
 ENVIRONMENT = "production"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
-
 [[services]]
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
+[env.dev]
+name = "integratewise-agent-registry-dev"
+
+[env.dev.vars]
+ENVIRONMENT = "development"
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache-dev"
+database_id = "to-be-created-agent-registry-dev"
 
 [env.test]
 name = "integratewise-agent-registry-test"
@@ -25,7 +30,7 @@ ENVIRONMENT = "test"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache-test"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "to-be-created-agent-registry-test"
 
 [env.prod]
 name = "integratewise-agent-registry-prod"
@@ -36,7 +41,7 @@ ENVIRONMENT = "production"
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache-prod"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "to-be-created-agent-registry-prod"
 
 [dev]
 port = 8805

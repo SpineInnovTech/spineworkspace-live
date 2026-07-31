@@ -25,7 +25,7 @@ The investment thesis as a narrative — the story an investor retells their par
 
 ## 3. The Product (the Day in 60 seconds — [19 §2](../04-product-marketing/19-product-narrative.md))
 
-One workspace. Shared workbenches projected from the Adaptive Spine — canonical truth assembled across every connected tool, provenance on every field. Every person works with a governed Twin: it prepares, proposes with evidence, and executes only what a human approves. Live today: 70+ connectors, sub-200ms Entity360, approval-gated memory, full audit lifecycle.
+One workspace. Shared workbenches projected from the Adaptive Spine — canonical truth assembled across every connected tool, provenance on every field. Every person works with a governed Twin: it prepares, proposes with evidence, and executes only what a human approves. Note: Specific connector counts and performance benchmarks will be evidenced at go-live.
 
 ## 4. Why Now (three curves crossing — [05 §4](../02-category-market/05-category-definition.md))
 
