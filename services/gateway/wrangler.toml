@@ -306,6 +306,59 @@ service = "integratewise-tenants"
 # binding = "FOLDER_WATCHER"
 # service = "folder-watcher"
 
+# Bound services — orchestration and infrastructure
+[[services]]
+binding = "HERMES"
+service = "integratewise-hermes"
+
+[[services]]
+binding = "AGENT_REGISTRY"
+service = "integratewise-agent-registry"
+
+[[services]]
+binding = "CONTINUITY"
+service = "continuity"
+
+[[services]]
+binding = "LOADER"
+service = "integratewise-loader"
+
+[[services]]
+binding = "STORE"
+service = "integratewise-store"
+
+[[services]]
+binding = "SIGNALS"
+service = "integratewise-signals"
+
+[[services]]
+binding = "TELEMETRY"
+service = "integratewise-telemetry"
+
+[[services]]
+binding = "TWIN_ORCHESTRATOR"
+service = "twin-orchestrator"
+
+[[services]]
+binding = "INTEGRATION_MANAGEMENT_MCP"
+service = "integratewise-integration-management-mcp"
+
+[[services]]
+binding = "PROVIDER_MANAGEMENT_MCP"
+service = "integratewise-provider-management-mcp"
+
+[[services]]
+binding = "SCHEMA_AI"
+service = "integratewise-schema-ai"
+
+[[services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management"
+
+[[services]]
+binding = "VERCEL_MCP"
+service = "integratewise-vercel-mcp"
+
 # AI binding (routes through AI Gateway in code)
 [ai]
 binding = "AI"
@@ -590,7 +643,7 @@ service = "webhook-ingress-test"
 
 [[env.test.services]]
 binding = "HUB_CONTROLLER"
-service = "hub-controller-api"
+service = "hub-controller-api-test"
 
 [[env.test.services]]
 binding = "ADMIN"
@@ -606,7 +659,7 @@ service = "integratewise-tenants-staging"
 
 [[env.test.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "integratewise-mcp-pool-test"
 
 [[env.test.services]]
 binding = "MARKETPLACE_INSTALLATION"
@@ -616,6 +669,57 @@ service = "integratewise-marketplace-installation-test"
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
 # service = "folder-watcher-test"
+[[env.test.services]]
+binding = "HERMES"
+service = "integratewise-hermes-test"
+
+[[env.test.services]]
+binding = "AGENT_REGISTRY"
+service = "integratewise-agent-registry-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "LOADER"
+service = "integratewise-loader-test"
+
+[[env.test.services]]
+binding = "STORE"
+service = "integratewise-store-test"
+
+[[env.test.services]]
+binding = "SIGNALS"
+service = "integratewise-signals-test"
+
+[[env.test.services]]
+binding = "TELEMETRY"
+service = "integratewise-telemetry-test"
+
+[[env.test.services]]
+binding = "TWIN_ORCHESTRATOR"
+service = "twin-orchestrator-test"
+
+[[env.test.services]]
+binding = "INTEGRATION_MANAGEMENT_MCP"
+service = "integratewise-integration-management-mcp-test"
+
+[[env.test.services]]
+binding = "PROVIDER_MANAGEMENT_MCP"
+service = "integratewise-provider-management-mcp-test"
+
+[[env.test.services]]
+binding = "SCHEMA_AI"
+service = "integratewise-schema-ai-test"
+
+[[env.test.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management-test"
+
+[[env.test.services]]
+binding = "VERCEL_MCP"
+service = "integratewise-vercel-mcp-test"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"
@@ -896,16 +1000,15 @@ service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "iw-agent-runtime-prod"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
 [[env.prod.services]]
-
 binding = "HUB_CONTROLLER"
-service = "hub-controller-api"
+service = "hub-controller-api-prod"
 
 [[env.prod.services]]
 binding = "ADMIN"
@@ -919,13 +1022,66 @@ service = "integratewise-billing"
 binding = "TENANTS"
 service = "integratewise-tenants"
 
+
+[[env.prod.services]]
+binding = "HERMES"
+service = "integratewise-hermes-prod"
+
+[[env.prod.services]]
+binding = "AGENT_REGISTRY"
+service = "integratewise-agent-registry-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "LOADER"
+service = "integratewise-loader-prod"
+
+[[env.prod.services]]
+binding = "STORE"
+service = "integratewise-store-prod"
+
+[[env.prod.services]]
+binding = "SIGNALS"
+service = "integratewise-signals-prod"
+
+[[env.prod.services]]
+binding = "TELEMETRY"
+service = "integratewise-telemetry-prod"
+
+[[env.prod.services]]
+binding = "TWIN_ORCHESTRATOR"
+service = "twin-orchestrator-prod"
+
+[[env.prod.services]]
+binding = "INTEGRATION_MANAGEMENT_MCP"
+service = "integratewise-integration-management-mcp-prod"
+
+[[env.prod.services]]
+binding = "PROVIDER_MANAGEMENT_MCP"
+service = "integratewise-provider-management-mcp-prod"
+
+[[env.prod.services]]
+binding = "SCHEMA_AI"
+service = "integratewise-schema-ai-prod"
+
+[[env.prod.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management-prod"
+
+[[env.prod.services]]
+binding = "VERCEL_MCP"
+service = "integratewise-vercel-mcp-prod"
+
 [[env.prod.services]]
 binding = "FOLDER_WATCHER"
 service = "folder-watcher-prod"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "integratewise-mcp-pool-prod"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"

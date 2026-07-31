@@ -58,6 +58,7 @@ import {
   platformDiscoveryOptionsResponse,
   routePlatformDiscoveryRequest,
 } from "./platform-catalog";
+import { handleWorkspaceDiscovery } from "./platform-discovery";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -115,6 +116,20 @@ export interface Env {
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
+  // Orchestration and infrastructure services
+  HERMES?: Fetcher;
+  AGENT_REGISTRY?: Fetcher;
+  CONTINUITY?: Fetcher;
+  LOADER?: Fetcher;
+  STORE?: Fetcher;
+  SIGNALS?: Fetcher;
+  TELEMETRY?: Fetcher;
+  TWIN_ORCHESTRATOR?: Fetcher;
+  INTEGRATION_MANAGEMENT_MCP?: Fetcher;
+  PROVIDER_MANAGEMENT_MCP?: Fetcher;
+  SCHEMA_AI?: Fetcher;
+  TASK_MANAGEMENT?: Fetcher;
+  VERCEL_MCP?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
@@ -2311,12 +2326,7 @@ const handler = {
     }
 
     if (url.pathname === "/api/v1/workspace/discovery") {
-      const discoveryResponse = await routeServiceAliasRequest(
-        enrichedRequest,
-        env,
-        "SPINE",
-        "/api/v1/spine/discovery"
-      );
+      const discoveryResponse = await handleWorkspaceDiscovery(enrichedRequest, env);
       const corsDiscovery = new Response(discoveryResponse.body, discoveryResponse);
       corsDiscovery.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsDiscovery.headers.set("Access-Control-Allow-Credentials", "true");
