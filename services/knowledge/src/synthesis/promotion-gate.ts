@@ -8,3 +8,12 @@
  * Retained only as historical reference. Delete after confirming no importers
  * outside `services/knowledge/src/synthesis/`.
  */
+
+export interface PromotionResult {
+  approved: boolean;
+  approvedBy: string;
+  reason: string;
+  timestamp: string;
+  decision: "auto_approved" | "hitl_required" | "rejected" | "deferred";
+  approvedAt?: string;
+}
