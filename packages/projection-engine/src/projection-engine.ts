@@ -30,6 +30,7 @@ import { CapabilityResolver } from "./resolvers/capability-resolver";
 import { ReadinessCalculator } from "./resolvers/readiness-calculator";
 import { KnowledgeEnricher } from "./enrichers/knowledge-enricher";
 import { SignalEnricher } from "./enrichers/signal-enricher";
+import { AIProjectionEnricher } from "./enrichers/ai-projection-enricher";
 import { GovernanceEvaluator } from "./evaluators/governance-evaluator";
 
 /**
@@ -49,6 +50,7 @@ export class ProjectionEngine {
   private readinessCalculator: ReadinessCalculator;
   private knowledgeEnricher: KnowledgeEnricher;
   private signalEnricher: SignalEnricher;
+  private aiProjectionEnricher: AIProjectionEnricher;
   private governanceEvaluator: GovernanceEvaluator;
 
   constructor(env: any) {
@@ -58,6 +60,7 @@ export class ProjectionEngine {
     this.readinessCalculator = new ReadinessCalculator(env);
     this.knowledgeEnricher = new KnowledgeEnricher(env);
     this.signalEnricher = new SignalEnricher(env);
+    this.aiProjectionEnricher = new AIProjectionEnricher(env);
     this.governanceEvaluator = new GovernanceEvaluator(env);
   }
 
@@ -73,6 +76,9 @@ export class ProjectionEngine {
 
       // 2. RESOLVE — Build relationship graph
       const relationships = await this.relationshipResolver.resolve(entities, request);
+
+      // 2.5 AI PROJECTION — Enrich entities with AI insights
+      const aiProjections = await this.aiProjectionEnricher.enrich(entities, request);
 
       // 3. ENRICH — Knowledge, Signals, Capabilities, Governance (parallel)
       const { topic_summaries, learnings, conversations } = await this.knowledgeEnricher.enrich(
