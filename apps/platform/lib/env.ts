@@ -1,12 +1,14 @@
 /**
  * Shared environment configuration for IntegrateWise Platform.
  * Supports profile-aware routing, connector configuration, and user preferences.
- * 
- * Environment variables are loaded from:
- * - .env.development.local (dev)
- * - .env.production (prod)
- * - Vercel deployment env vars (prod/preview)
+ *
+ * Team-shared NEXT_PUBLIC_* values (workspace, tenant, gateway, spine) are
+ * sourced from `@integratewise/config` — the single source of truth linked
+ * across every repo/app that communicates with the platform. Platform-specific
+ * concerns (profiles, routing, connectors, feature flags) are layered on top.
  */
+
+import { getClientEnv } from '@integratewise/config'
 
 /* ============================================================================
  * Profile Types & Routing
@@ -138,59 +140,66 @@ function parseEnvNumber(value: string | undefined, defaultValue: number): number
 }
 
 export function loadEnvironmentConfig(): EnvironmentConfig {
+  // Team-shared values from the linked config package (single source of truth)
+  const shared = getClientEnv()
+
   // Determine environment
   const nodeEnv = process.env.NODE_ENV || 'development'
-  const deploymentEnv: 'development' | 'preview' | 'production' = 
+  const deploymentEnv: 'development' | 'preview' | 'production' =
     nodeEnv === 'development' ? 'development' :
     process.env.VERCEL_ENV === 'production' ? 'production' :
     'preview'
 
-  // Get API base URL
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 
-    process.env.VITE_API_BASE_URL ||
-    (deploymentEnv === 'production' 
+  // API base URL from shared config (falls back to local gateway in dev)
+  const apiBaseUrl = shared.NEXT_PUBLIC_API_BASE_URL ||
+    (deploymentEnv === 'production'
       ? 'https://api.integratewise.ai'
       : 'http://localhost:8786')
+
+  // Shared identity values reused across every profile
+  const workspaceId = shared.NEXT_PUBLIC_WORKSPACE_ID
+  const tenantId = shared.NEXT_PUBLIC_TENANT_ID
+  const spineNetworkId = shared.NEXT_PUBLIC_SPINE_NETWORK_ID
 
   // Profile configuration
   const profiles: Record<UserProfile, ProfileConfig> = {
     operator: {
       profile: 'operator',
-      workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID || 'ws_core',
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero',
-      spineNetworkId: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID || 'spn_0xA1B',
+      workspaceId,
+      tenantId,
+      spineNetworkId,
       role: 'Operator',
       permissions: ['work.read', 'work.operate', 'governance.decide', 'admin.read'],
     },
     integrator: {
       profile: 'integrator',
-      workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID || 'ws_core',
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero',
-      spineNetworkId: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID || 'spn_0xA1B',
+      workspaceId,
+      tenantId,
+      spineNetworkId,
       role: 'Integrator',
       permissions: ['work.read', 'capability.manage', 'connector.configure'],
     },
     admin: {
       profile: 'admin',
-      workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID || 'ws_core',
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero',
-      spineNetworkId: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID || 'spn_0xA1B',
+      workspaceId,
+      tenantId,
+      spineNetworkId,
       role: 'Administrator',
       permissions: ['*'],
     },
     analyst: {
       profile: 'analyst',
-      workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID || 'ws_core',
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero',
-      spineNetworkId: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID || 'spn_0xA1B',
+      workspaceId,
+      tenantId,
+      spineNetworkId,
       role: 'Analyst',
       permissions: ['work.read', 'reporting.view', 'insights.view'],
     },
     guest: {
       profile: 'guest',
-      workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID || 'ws_core',
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero',
-      spineNetworkId: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID || 'spn_0xA1B',
+      workspaceId,
+      tenantId,
+      spineNetworkId,
       role: 'Guest',
       permissions: ['work.read'],
     },
@@ -316,7 +325,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
   const config: EnvironmentConfig = {
     app: {
       name: 'IntegrateWise Platform',
-      version: process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0',
+      version: shared.NEXT_PUBLIC_APP_VERSION,
       environment: deploymentEnv,
       debug: parseEnvBoolean(process.env.NEXT_PUBLIC_DEBUG, nodeEnv === 'development'),
     },
@@ -324,25 +333,25 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
     api: {
       baseUrl: apiBaseUrl,
       gateway: {
-        endpoint: process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT || `${apiBaseUrl}/api/v1`,
-        timeout: parseEnvNumber(process.env.NEXT_PUBLIC_GATEWAY_TIMEOUT, 30000),
-        retries: parseEnvNumber(process.env.NEXT_PUBLIC_GATEWAY_RETRIES, 3),
+        endpoint: shared.NEXT_PUBLIC_GATEWAY_ENDPOINT || `${apiBaseUrl}/api/v1`,
+        timeout: shared.NEXT_PUBLIC_GATEWAY_TIMEOUT,
+        retries: shared.NEXT_PUBLIC_GATEWAY_RETRIES,
         apiKey: process.env.AI_GATEWAY_API_KEY,
       },
       spine: {
-        endpoint: process.env.NEXT_PUBLIC_SPINE_ENDPOINT || `${apiBaseUrl}/api/v1/spine`,
-        provider: (process.env.NEXT_PUBLIC_SPINE_PROVIDER as 'gateway-proxy' | 'direct') || 'gateway-proxy',
+        endpoint: shared.NEXT_PUBLIC_SPINE_ENDPOINT || `${apiBaseUrl}/api/v1/spine`,
+        provider: shared.NEXT_PUBLIC_SPINE_PROVIDER,
       },
     },
 
     auth: {
       provider: (process.env.NEXT_PUBLIC_AUTH_PROVIDER as 'clerk' | 'auth0' | 'supabase') || 'clerk',
       publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
-      callbackUrl: process.env.NEXT_PUBLIC_AUTH_CALLBACK_URL || 
+      callbackUrl: process.env.NEXT_PUBLIC_AUTH_CALLBACK_URL ||
         `${process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:3002'}/api/auth/callback`,
-      sessionTimeout: parseEnvNumber(process.env.NEXT_PUBLIC_SESSION_TIMEOUT, 3600000), // 1 hour
+      sessionTimeout: shared.NEXT_PUBLIC_SESSION_TIMEOUT,
       profiles,
-      defaultProfile: (process.env.NEXT_PUBLIC_DEFAULT_PROFILE as UserProfile) || 'operator',
+      defaultProfile: shared.NEXT_PUBLIC_DEFAULT_PROFILE,
     },
 
     connectors: {

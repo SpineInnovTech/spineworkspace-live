@@ -26,6 +26,7 @@ export const SHARED_CLIENT_ENV_KEYS = [
   "NEXT_PUBLIC_GATEWAY_TIMEOUT",
   "NEXT_PUBLIC_SESSION_TIMEOUT",
   "NEXT_PUBLIC_SPINE_ENDPOINT",
+  "NEXT_PUBLIC_SPINE_NETWORK_ID",
   "NEXT_PUBLIC_SPINE_PROVIDER",
   "NEXT_PUBLIC_TENANT_ID",
   "NEXT_PUBLIC_WORKSPACE_ID",
@@ -73,7 +74,10 @@ export const clientEnvSchema = z.object({
     .string()
     .url()
     .default("https://api.integratewise.ai/api/v1/spine"),
-  NEXT_PUBLIC_SPINE_PROVIDER: z.string().default("gateway-proxy"),
+  NEXT_PUBLIC_SPINE_NETWORK_ID: z.string().default("spn_0xA1B"),
+  NEXT_PUBLIC_SPINE_PROVIDER: z
+    .enum(["gateway-proxy", "direct"])
+    .default("gateway-proxy"),
 
   // Workspace identity — same tenant/workspace everywhere
   NEXT_PUBLIC_TENANT_ID: z.string().default("iw-customer-zero"),
@@ -101,6 +105,7 @@ export function getClientEnv(): ClientEnv {
     NEXT_PUBLIC_GATEWAY_TIMEOUT: process.env.NEXT_PUBLIC_GATEWAY_TIMEOUT,
     NEXT_PUBLIC_SESSION_TIMEOUT: process.env.NEXT_PUBLIC_SESSION_TIMEOUT,
     NEXT_PUBLIC_SPINE_ENDPOINT: process.env.NEXT_PUBLIC_SPINE_ENDPOINT,
+    NEXT_PUBLIC_SPINE_NETWORK_ID: process.env.NEXT_PUBLIC_SPINE_NETWORK_ID,
     NEXT_PUBLIC_SPINE_PROVIDER: process.env.NEXT_PUBLIC_SPINE_PROVIDER,
     NEXT_PUBLIC_TENANT_ID: process.env.NEXT_PUBLIC_TENANT_ID,
     NEXT_PUBLIC_WORKSPACE_ID: process.env.NEXT_PUBLIC_WORKSPACE_ID,
@@ -129,7 +134,9 @@ export const getGatewayEndpoint = (): string => getClientEnv().NEXT_PUBLIC_GATEW
 export const getGatewayTimeout = (): number => getClientEnv().NEXT_PUBLIC_GATEWAY_TIMEOUT;
 export const getGatewayRetries = (): number => getClientEnv().NEXT_PUBLIC_GATEWAY_RETRIES;
 export const getSpineEndpoint = (): string => getClientEnv().NEXT_PUBLIC_SPINE_ENDPOINT;
-export const getSpineProvider = (): string => getClientEnv().NEXT_PUBLIC_SPINE_PROVIDER;
+export const getSpineNetworkId = (): string => getClientEnv().NEXT_PUBLIC_SPINE_NETWORK_ID;
+export const getSpineProvider = (): ClientEnv["NEXT_PUBLIC_SPINE_PROVIDER"] =>
+  getClientEnv().NEXT_PUBLIC_SPINE_PROVIDER;
 export const getTenantId = (): string => getClientEnv().NEXT_PUBLIC_TENANT_ID;
 export const getWorkspaceId = (): string => getClientEnv().NEXT_PUBLIC_WORKSPACE_ID;
 export const getDefaultProfile = (): ClientEnv["NEXT_PUBLIC_DEFAULT_PROFILE"] =>
