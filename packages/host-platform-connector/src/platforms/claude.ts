@@ -121,7 +121,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return null;
   }
 
-  private async fetchMCPServers(credentials: HostPlatformCredentials): Promise<any[]> {
+  private async fetchMCPServers(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
     try {
       // Claude MCP server list API
       const response = await fetch(`${CLAUDE_API_BASE}/mcp/servers`, {
@@ -143,7 +143,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchAnthropicResources(credentials: HostPlatformCredentials): Promise<any[]> {
+  private async fetchAnthropicResources(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
     try {
       // Anthropic API for organization resources/tools
       const response = await fetch(`${ANTHROPIC_API_BASE}/organizations/${credentials.workspaceId}/resources`, {
@@ -163,7 +163,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchCustomTools(credentials: HostPlatformCredentials): Promise<any[]> {
+  private async fetchCustomTools(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
     try {
       // Custom integrations/tools in Claude
       const response = await fetch(`${CLAUDE_API_BASE}/integrations`, {
@@ -182,7 +182,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchMCPServerById(serverId: string, credentials: HostPlatformCredentials): Promise<any | null> {
+  private async fetchMCPServerById(serverId: string, credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${CLAUDE_API_BASE}/mcp/servers/${serverId}`, {
         headers: {
@@ -198,7 +198,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchCustomToolById(toolId: string, credentials: HostPlatformCredentials): Promise<any | null> {
+  private async fetchCustomToolById(toolId: string, credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${CLAUDE_API_BASE}/integrations/${toolId}`, {
         headers: {
@@ -214,7 +214,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  async normalizeMCPServer(server: any, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async normalizeMCPServer(server: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
     if (!server.id || !server.name) return null;
 
     const capabilities = this.extractMCPCapabilities(server);
@@ -248,7 +248,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     };
   }
 
-  async normalizeCustomTool(tool: any, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async normalizeCustomTool(tool: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
     if (!tool.id || !tool.name) return null;
 
     const capabilities = this.extractCustomToolCapabilities(tool);
@@ -273,7 +273,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     };
   }
 
-  private extractMCPCapabilities(server: any): DiscoveredTool["capabilities"] {
+  private extractMCPCapabilities(server: Record<string, unknown>): DiscoveredTool["capabilities"] {
     const capabilities: DiscoveredTool["capabilities"] = [];
 
     // From MCP server manifest (tools, resources, prompts)
@@ -332,7 +332,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return capabilities;
   }
 
-  private extractCustomToolCapabilities(tool: any): DiscoveredTool["capabilities"] {
+  private extractCustomToolCapabilities(tool: Record<string, unknown>): DiscoveredTool["capabilities"] {
     const capabilities: DiscoveredTool["capabilities"] = [];
 
     if (tool.functions && Array.isArray(tool.functions)) {
@@ -360,7 +360,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return capabilities;
   }
 
-  private categorizeMCPServer(server: any): string {
+  private categorizeMCPServer(server: Record<string, unknown>): string {
     const name = (server.name || "").toLowerCase();
     const desc = (server.description || "").toLowerCase();
     const repo = (server.repository || "").toLowerCase();
@@ -378,7 +378,7 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return "other";
   }
 
-  private mapMCPAuthType(server: any): "oauth" | "api_key" | "personal_access_token" {
+  private mapMCPAuthType(server: Record<string, unknown>): "oauth" | "api_key" | "personal_access_token" {
     if (server.auth_type) {
       const lower = server.auth_type.toLowerCase();
       if (lower.includes("api_key") || lower === "api") return "api_key";

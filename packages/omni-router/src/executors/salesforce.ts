@@ -18,7 +18,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
 
   async execute(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
 
     try {
       switch (call.tool) {
