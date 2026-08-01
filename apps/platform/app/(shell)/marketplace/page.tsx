@@ -1,4 +1,4 @@
-import { Store, Terminal, ArrowUpRight, Puzzle, Wrench, Check } from 'lucide-react'
+import { Store, Terminal, ArrowUpRight, Puzzle, Wrench, Check, Cpu } from 'lucide-react'
 import { marketplace } from '@/lib/data'
 
 export const metadata = {
@@ -55,11 +55,15 @@ export default function MarketplacePage() {
               key={listing.id}
               className="flex flex-col rounded-lg border border-border bg-card p-4"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex size-8 items-center justify-center rounded-md bg-secondary">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary">
                   <Terminal className="size-4 text-muted-foreground" />
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/8 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#a78bfa]">
+                    <Cpu className="size-2.5" aria-hidden />
+                    MCP
+                  </span>
                   {listing.tools && (
                     <span className="font-mono text-[11px] text-muted-foreground">
                       {listing.tools} tools

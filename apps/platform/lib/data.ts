@@ -267,76 +267,98 @@ export type ConnectorCategory =
   | 'Support'
   | 'MCP'
 
+/**
+ * Connector type taxonomy per the IW connector architecture:
+ * - managed: OAuth handled by SpineWorkspace, credentials stored securely
+ * - mcp: AI-native structured tools via MCP protocol
+ * - oauth: Generic OAuth provider (user supplies tenant credentials)
+ * - api_key: API key / token auth (no OAuth)
+ * - custom: Customer-built, private to their workspace
+ */
+export type ConnectorType = 'managed' | 'mcp' | 'oauth' | 'api_key' | 'custom'
+
+export const connectorTypeLabel: Record<ConnectorType, string> = {
+  managed: 'Managed',
+  mcp: 'MCP',
+  oauth: 'OAuth',
+  api_key: 'API Key',
+  custom: 'Custom',
+}
+
 export interface Connector {
   id: string
   name: string
   category: ConnectorCategory
+  /** Connector type defines authentication and ownership model */
+  type: ConnectorType
   state: ConnectorState
   origin: ConnectorOrigin | null
+  /** True when this connector also exposes an MCP server */
   mcp: boolean
 }
 
 const connectorSeed: Array<
-  [string, ConnectorCategory, ConnectorState, ConnectorOrigin | null, boolean]
+  [string, ConnectorCategory, ConnectorType, ConnectorState, ConnectorOrigin | null, boolean]
 > = [
-  ['Salesforce', 'CRM', 'connected', 'iw_direct', true],
-  ['HubSpot', 'CRM', 'connected', 'iw_direct', true],
-  ['Pipedrive', 'CRM', 'available', null, false],
-  ['Zoho CRM', 'CRM', 'available', null, false],
-  ['Slack', 'Messaging', 'connected', 'host_delegated', true],
-  ['Microsoft Teams', 'Messaging', 'degraded', 'iw_direct', false],
-  ['Discord', 'Messaging', 'available', null, true],
-  ['Telegram', 'Messaging', 'available', null, false],
-  ['GitHub', 'Dev Tools', 'connected', 'iw_direct', true],
-  ['GitLab', 'Dev Tools', 'available', null, true],
-  ['Jira', 'Dev Tools', 'connected', 'iw_direct', true],
-  ['Linear', 'Dev Tools', 'connected', 'host_composed', true],
-  ['Sentry', 'Dev Tools', 'degraded', 'iw_direct', true],
-  ['CircleCI', 'Dev Tools', 'available', null, false],
-  ['Google Drive', 'Storage', 'connected', 'host_delegated', false],
-  ['Dropbox', 'Storage', 'available', null, false],
-  ['Box', 'Storage', 'available', null, false],
-  ['OneDrive', 'Storage', 'unavailable', null, false],
-  ['Stripe', 'Finance', 'connected', 'iw_direct', true],
-  ['QuickBooks', 'Finance', 'available', null, false],
-  ['Xero', 'Finance', 'available', null, false],
-  ['Brex', 'Finance', 'available', null, false],
-  ['Notion', 'Productivity', 'connected', 'iw_direct', true],
-  ['Coda', 'Productivity', 'available', null, false],
-  ['Airtable', 'Productivity', 'connected', 'iw_direct', true],
-  ['Asana', 'Productivity', 'available', null, false],
-  ['Monday.com', 'Productivity', 'available', null, false],
-  ['Trello', 'Productivity', 'available', null, false],
-  ['Snowflake', 'Data', 'available', null, true],
-  ['BigQuery', 'Data', 'available', null, true],
-  ['Postgres', 'Data', 'connected', 'iw_direct', true],
-  ['MySQL', 'Data', 'available', null, false],
-  ['Zendesk', 'Support', 'connected', 'iw_direct', true],
-  ['Intercom', 'Support', 'available', null, true],
-  ['Freshdesk', 'Support', 'available', null, false],
-  ['Help Scout', 'Support', 'available', null, false],
-  // MCP pool entries
-  ['IW MCP Bridge', 'MCP', 'connected', 'iw_direct', true],
-  ['Cloudflare MCP', 'MCP', 'connected', 'iw_direct', true],
-  ['GitHub Copilot MCP', 'MCP', 'connected', 'iw_direct', true],
-  ['Memory MCP', 'MCP', 'connected', 'iw_direct', true],
-  ['Sequential Thinking MCP', 'MCP', 'connected', 'iw_direct', true],
-  ['Playwright MCP', 'MCP', 'connected', 'iw_direct', true],
-  ['Brave Search MCP', 'MCP', 'available', null, true],
-  ['Firecrawl MCP', 'MCP', 'available', null, true],
-  ['Linear MCP', 'MCP', 'available', null, true],
-  ['Notion MCP', 'MCP', 'available', null, true],
-  ['Sentry MCP', 'MCP', 'available', null, true],
-  ['PostHog MCP', 'MCP', 'available', null, true],
-  ['HubSpot MCP', 'MCP', 'available', null, true],
-  ['Grafana MCP', 'MCP', 'available', null, true],
+  ['Salesforce',       'CRM',         'managed', 'connected',   'iw_direct',      true],
+  ['HubSpot',          'CRM',         'managed', 'connected',   'iw_direct',      true],
+  ['Pipedrive',        'CRM',         'managed', 'available',   null,             false],
+  ['Zoho CRM',         'CRM',         'oauth',   'available',   null,             false],
+  ['Slack',            'Messaging',   'managed', 'connected',   'host_delegated', true],
+  ['Microsoft Teams',  'Messaging',   'managed', 'degraded',    'iw_direct',      false],
+  ['Discord',          'Messaging',   'oauth',   'available',   null,             true],
+  ['Telegram',         'Messaging',   'api_key', 'available',   null,             false],
+  ['GitHub',           'Dev Tools',   'managed', 'connected',   'iw_direct',      true],
+  ['GitLab',           'Dev Tools',   'oauth',   'available',   null,             true],
+  ['Jira',             'Dev Tools',   'managed', 'connected',   'iw_direct',      true],
+  ['Linear',           'Dev Tools',   'managed', 'connected',   'host_composed',  true],
+  ['Sentry',           'Dev Tools',   'managed', 'degraded',    'iw_direct',      true],
+  ['CircleCI',         'Dev Tools',   'oauth',   'available',   null,             false],
+  ['Google Drive',     'Storage',     'managed', 'connected',   'host_delegated', false],
+  ['Dropbox',          'Storage',     'oauth',   'available',   null,             false],
+  ['Box',              'Storage',     'oauth',   'available',   null,             false],
+  ['OneDrive',         'Storage',     'oauth',   'unavailable', null,             false],
+  ['Stripe',           'Finance',     'managed', 'connected',   'iw_direct',      true],
+  ['QuickBooks',       'Finance',     'oauth',   'available',   null,             false],
+  ['Xero',             'Finance',     'oauth',   'available',   null,             false],
+  ['Brex',             'Finance',     'api_key', 'available',   null,             false],
+  ['Notion',           'Productivity','managed', 'connected',   'iw_direct',      true],
+  ['Coda',             'Productivity','oauth',   'available',   null,             false],
+  ['Airtable',         'Productivity','managed', 'connected',   'iw_direct',      true],
+  ['Asana',            'Productivity','oauth',   'available',   null,             false],
+  ['Monday.com',       'Productivity','oauth',   'available',   null,             false],
+  ['Trello',           'Productivity','oauth',   'available',   null,             false],
+  ['Snowflake',        'Data',        'api_key', 'available',   null,             true],
+  ['BigQuery',         'Data',        'oauth',   'available',   null,             true],
+  ['Postgres',         'Data',        'api_key', 'connected',   'iw_direct',      true],
+  ['MySQL',            'Data',        'api_key', 'available',   null,             false],
+  ['Zendesk',          'Support',     'managed', 'connected',   'iw_direct',      true],
+  ['Intercom',         'Support',     'managed', 'available',   null,             true],
+  ['Freshdesk',        'Support',     'managed', 'available',   null,             false],
+  ['Help Scout',       'Support',     'managed', 'available',   null,             false],
+  // MCP pool entries — all type 'mcp'
+  ['IW MCP Bridge',          'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['Cloudflare MCP',          'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['GitHub Copilot MCP',      'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['Memory MCP',              'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['Sequential Thinking MCP', 'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['Playwright MCP',          'MCP', 'mcp', 'connected', 'iw_direct', true],
+  ['Brave Search MCP',        'MCP', 'mcp', 'available', null,        true],
+  ['Firecrawl MCP',           'MCP', 'mcp', 'available', null,        true],
+  ['Linear MCP',              'MCP', 'mcp', 'available', null,        true],
+  ['Notion MCP',              'MCP', 'mcp', 'available', null,        true],
+  ['Sentry MCP',              'MCP', 'mcp', 'available', null,        true],
+  ['PostHog MCP',             'MCP', 'mcp', 'available', null,        true],
+  ['HubSpot MCP',             'MCP', 'mcp', 'available', null,        true],
+  ['Grafana MCP',             'MCP', 'mcp', 'available', null,        true],
 ]
 
 export const connectors: Connector[] = connectorSeed.map(
-  ([name, category, state, origin, mcp]) => ({
+  ([name, category, type, state, origin, mcp]) => ({
     id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     name,
     category,
+    type,
     state,
     origin,
     mcp,
