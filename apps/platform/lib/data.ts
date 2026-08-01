@@ -367,6 +367,155 @@ export const connectors: Connector[] = connectorSeed.map(
 
 export const connectorTotal = 64
 
+/* ----------------------------------------------------------------------------
+ * Extended connector catalog — sourced from iw-plugin-marketplace (customer-zero)
+ * 65 connectors with features, Spine-native flags, and Network publication status.
+ * Used by the rich NetworkCatalog Connect tab and Marketplace surfaces.
+ * --------------------------------------------------------------------------- */
+
+export type ExtendedCategory =
+  | 'All'
+  | 'CRM'
+  | 'Communication'
+  | 'Productivity'
+  | 'Finance'
+  | 'DevOps'
+  | 'Marketing'
+  | 'Data'
+  | 'AI'
+  | 'Infrastructure'
+
+export type ExtendedAuthType = 'oauth2' | 'api_key' | 'webhook'
+
+export interface ExtendedConnector {
+  id: string
+  name: string
+  provider: string
+  description: string
+  category: ExtendedCategory
+  /** Brand hex color for fallback logo */
+  color: string
+  authType: ExtendedAuthType
+  features: string[]
+  docsUrl: string
+  popular?: boolean
+  /** Connector has first-class Spine integration */
+  spineNative?: boolean
+  /** Connector capability graph is published to IW-Spine-Network */
+  publishedToNetwork?: boolean
+}
+
+export const extendedCatalog: ExtendedConnector[] = [
+  // CRM
+  { id: 'hubspot',    name: 'HubSpot',    provider: 'HubSpot',    description: 'Contacts, deals, companies and tickets', category: 'CRM', color: '#FF7A59', authType: 'oauth2',  features: ['Contacts', 'Deals', 'Companies', 'Tickets', 'Pipeline'], docsUrl: 'https://developers.hubspot.com',   popular: true, publishedToNetwork: true },
+  { id: 'salesforce', name: 'Salesforce', provider: 'Salesforce', description: 'CRM records, opportunities and cases',   category: 'CRM', color: '#00A1E0', authType: 'oauth2',  features: ['Leads', 'Opportunities', 'Accounts', 'Cases'],            docsUrl: 'https://developer.salesforce.com', publishedToNetwork: true },
+  { id: 'pipedrive',  name: 'Pipedrive',  provider: 'Pipedrive',  description: 'Deals, people and organizations',        category: 'CRM', color: '#2B2D42', authType: 'api_key', features: ['Deals', 'People', 'Organizations', 'Activities'],         docsUrl: 'https://developers.pipedrive.com' },
+  { id: 'attio',      name: 'Attio',      provider: 'Attio',      description: 'Modern CRM with relationship intelligence', category: 'CRM', color: '#6C47FF', authType: 'api_key', features: ['Records', 'Lists', 'Notes', 'Tasks'], docsUrl: 'https://developers.attio.com', spineNative: true },
+  { id: 'zoho-crm',   name: 'Zoho CRM',   provider: 'Zoho',       description: 'Leads, accounts, deals and contacts',   category: 'CRM', color: '#E42527', authType: 'oauth2',  features: ['Leads', 'Accounts', 'Deals', 'Contacts'],                 docsUrl: 'https://www.zoho.com/crm/developer' },
+  { id: 'close',      name: 'Close',      provider: 'Close',      description: 'Leads, contacts, opportunities',        category: 'CRM', color: '#5CC05C', authType: 'api_key', features: ['Leads', 'Contacts', 'Opportunities'],                     docsUrl: 'https://developer.close.com' },
+  // Communication
+  { id: 'slack',      name: 'Slack',            provider: 'Slack',     description: 'Messages, channels, and commands',       category: 'Communication', color: '#4A154B', authType: 'oauth2',  features: ['Messages', 'Channels', 'Commands', 'Mentions'],       docsUrl: 'https://api.slack.com',    popular: true, publishedToNetwork: true },
+  { id: 'gmail',      name: 'Gmail',            provider: 'Google',    description: 'Email send, read, and manage',           category: 'Communication', color: '#EA4335', authType: 'oauth2',  features: ['Read', 'Send', 'Labels', 'Threads'],                  docsUrl: 'https://developers.google.com/gmail', popular: true, publishedToNetwork: true },
+  { id: 'discord',    name: 'Discord',          provider: 'Discord',   description: 'Server messages and interactions',       category: 'Communication', color: '#5865F2', authType: 'oauth2',  features: ['Messages', 'Guilds', 'Interactions'],                 docsUrl: 'https://discord.com/developers' },
+  { id: 'teams',      name: 'Microsoft Teams',  provider: 'Microsoft', description: 'Teams messages and meetings',            category: 'Communication', color: '#6264A7', authType: 'oauth2',  features: ['Messages', 'Channels', 'Meetings'],                   docsUrl: 'https://learn.microsoft.com/en-us/graph' },
+  { id: 'intercom',   name: 'Intercom',         provider: 'Intercom',  description: 'Customer conversations and support',     category: 'Communication', color: '#1F8EED', authType: 'oauth2',  features: ['Conversations', 'Users', 'Companies', 'Events'],      docsUrl: 'https://developers.intercom.com', publishedToNetwork: true },
+  { id: 'zendesk',    name: 'Zendesk',          provider: 'Zendesk',   description: 'Tickets, users and organizations',       category: 'Communication', color: '#03363D', authType: 'oauth2',  features: ['Tickets', 'Users', 'Organizations'],                  docsUrl: 'https://developer.zendesk.com' },
+  { id: 'helpscout',  name: 'Help Scout',       provider: 'Help Scout', description: 'Conversations, customers, mailboxes',  category: 'Communication', color: '#1292EE', authType: 'oauth2',  features: ['Conversations', 'Customers', 'Mailboxes'],            docsUrl: 'https://developer.helpscout.com' },
+  { id: 'front',      name: 'Front',            provider: 'Front',     description: 'Conversations, inboxes, teammates',      category: 'Communication', color: '#FA3B1B', authType: 'oauth2',  features: ['Conversations', 'Inboxes', 'Teammates'],              docsUrl: 'https://dev.frontapp.com' },
+  { id: 'twilio',     name: 'Twilio',           provider: 'Twilio',    description: 'SMS, voice, and messaging',              category: 'Communication', color: '#F22F46', authType: 'api_key', features: ['SMS', 'Voice', 'Messaging', 'Verify'],               docsUrl: 'https://www.twilio.com/docs' },
+  { id: 'zoom',       name: 'Zoom',             provider: 'Zoom',      description: 'Meetings, webinars and recordings',      category: 'Communication', color: '#2D8CFF', authType: 'oauth2',  features: ['Meetings', 'Webinars', 'Recordings'],                 docsUrl: 'https://marketplace.zoom.us/docs/api-reference' },
+  // Productivity
+  { id: 'notion',          name: 'Notion',          provider: 'Notion',    description: 'Pages, databases and knowledge',     category: 'Productivity', color: '#191919', authType: 'oauth2',  features: ['Pages', 'Databases', 'Comments', 'Search'],      docsUrl: 'https://developers.notion.com', popular: true },
+  { id: 'google-calendar', name: 'Google Calendar', provider: 'Google',    description: 'Events, schedules and availability', category: 'Productivity', color: '#4285F4', authType: 'oauth2',  features: ['Events', 'Calendars', 'RSVP', 'Availability'],   docsUrl: 'https://developers.google.com/calendar', publishedToNetwork: true },
+  { id: 'linear',          name: 'Linear',          provider: 'Linear',    description: 'Issues, projects and cycles',        category: 'Productivity', color: '#5E6AD2', authType: 'api_key', features: ['Issues', 'Projects', 'Cycles', 'Roadmaps'],      docsUrl: 'https://developers.linear.app', spineNative: true },
+  { id: 'asana',           name: 'Asana',           provider: 'Asana',     description: 'Tasks, projects and portfolios',     category: 'Productivity', color: '#FC636B', authType: 'oauth2',  features: ['Tasks', 'Projects', 'Portfolios'],                docsUrl: 'https://developers.asana.com' },
+  { id: 'todoist',         name: 'Todoist',         provider: 'Doist',     description: 'Tasks, labels and projects',         category: 'Productivity', color: '#DB4035', authType: 'oauth2',  features: ['Tasks', 'Projects', 'Labels'],                    docsUrl: 'https://developer.todoist.com' },
+  { id: 'google-drive',    name: 'Google Drive',    provider: 'Google',    description: 'Files, folders and documents',       category: 'Productivity', color: '#34A853', authType: 'oauth2',  features: ['Files', 'Folders', 'Sharing', 'Search'],          docsUrl: 'https://developers.google.com/drive' },
+  { id: 'coda',            name: 'Coda',            provider: 'Coda',      description: 'Docs, tables and automations',       category: 'Productivity', color: '#F46A54', authType: 'api_key', features: ['Docs', 'Tables', 'Rows', 'Automations'],          docsUrl: 'https://coda.io/developers', spineNative: true },
+  { id: 'clickup',         name: 'ClickUp',         provider: 'ClickUp',   description: 'Tasks, docs, goals and spaces',      category: 'Productivity', color: '#7B68EE', authType: 'api_key', features: ['Tasks', 'Docs', 'Goals', 'Spaces'],               docsUrl: 'https://clickup.com/api' },
+  { id: 'trello',          name: 'Trello',          provider: 'Atlassian', description: 'Boards, lists and cards',            category: 'Productivity', color: '#0052CC', authType: 'oauth2',  features: ['Boards', 'Lists', 'Cards'],                       docsUrl: 'https://developer.atlassian.com/cloud/trello' },
+  { id: 'confluence',      name: 'Confluence',      provider: 'Atlassian', description: 'Pages, spaces and templates',        category: 'Productivity', color: '#0052CC', authType: 'oauth2',  features: ['Pages', 'Spaces', 'Templates'],                   docsUrl: 'https://developer.atlassian.com/cloud/confluence' },
+  { id: 'dropbox',         name: 'Dropbox',         provider: 'Dropbox',   description: 'Files, folders and sharing',         category: 'Productivity', color: '#0061FF', authType: 'oauth2',  features: ['Files', 'Folders', 'Sharing'],                    docsUrl: 'https://www.dropbox.com/developers' },
+  { id: 'box',             name: 'Box',             provider: 'Box',       description: 'Files, folders and collaboration',   category: 'Productivity', color: '#0061D5', authType: 'oauth2',  features: ['Files', 'Folders', 'Collaboration'],              docsUrl: 'https://developer.box.com' },
+  // Finance
+  { id: 'stripe',     name: 'Stripe',     provider: 'Stripe',    description: 'Payments, subscriptions and invoices', category: 'Finance', color: '#635BFF', authType: 'api_key', features: ['Payments', 'Subscriptions', 'Invoices', 'Customers'], docsUrl: 'https://stripe.com/docs/api',  popular: true, publishedToNetwork: true },
+  { id: 'quickbooks', name: 'QuickBooks', provider: 'Intuit',    description: 'Accounting, invoices and expenses',    category: 'Finance', color: '#2CA01C', authType: 'oauth2',  features: ['Invoices', 'Expenses', 'Reports', 'Customers'],       docsUrl: 'https://developer.intuit.com' },
+  { id: 'xero',       name: 'Xero',       provider: 'Xero',      description: 'Accounting and payroll',               category: 'Finance', color: '#13B5EA', authType: 'oauth2',  features: ['Invoices', 'Contacts', 'Bank Feeds', 'Payroll'],      docsUrl: 'https://developer.xero.com' },
+  { id: 'chargebee',  name: 'Chargebee',  provider: 'Chargebee', description: 'Subscription billing and revenue ops', category: 'Finance', color: '#FF6B2B', authType: 'api_key', features: ['Subscriptions', 'Invoices', 'Customers', 'Plans'],    docsUrl: 'https://apidocs.chargebee.com' },
+  // DevOps
+  { id: 'github',     name: 'GitHub',     provider: 'GitHub',    description: 'Repos, issues, PRs and CI',               category: 'DevOps', color: '#24292F', authType: 'oauth2',  features: ['Repos', 'Issues', 'PRs', 'Deployments'],      docsUrl: 'https://docs.github.com/en/rest', popular: true, publishedToNetwork: true },
+  { id: 'vercel',     name: 'Vercel',     provider: 'Vercel',    description: 'Deployments, projects and domains',        category: 'DevOps', color: '#000000', authType: 'api_key', features: ['Deployments', 'Projects', 'Domains', 'Logs'],  docsUrl: 'https://vercel.com/docs/rest-api', spineNative: true },
+  { id: 'jira',       name: 'Jira',       provider: 'Atlassian', description: 'Issues, sprints and epics',                category: 'DevOps', color: '#0052CC', authType: 'oauth2',  features: ['Issues', 'Sprints', 'Epics', 'Boards'],        docsUrl: 'https://developer.atlassian.com/cloud/jira' },
+  { id: 'pagerduty',  name: 'PagerDuty',  provider: 'PagerDuty', description: 'Incidents, alerts and on-call',            category: 'DevOps', color: '#06AC38', authType: 'api_key', features: ['Incidents', 'Alerts', 'Services', 'On-Call'],   docsUrl: 'https://developer.pagerduty.com' },
+  { id: 'sentry',     name: 'Sentry',     provider: 'Sentry',    description: 'Errors, performance and sessions',         category: 'DevOps', color: '#362D59', authType: 'api_key', features: ['Errors', 'Performance', 'Sessions', 'Releases'], docsUrl: 'https://docs.sentry.io/api' },
+  { id: 'gitlab',     name: 'GitLab',     provider: 'GitLab',    description: 'Repos, CI/CD and merge requests',          category: 'DevOps', color: '#FC6D26', authType: 'oauth2',  features: ['Repos', 'CI/CD', 'Merge Requests'],            docsUrl: 'https://docs.gitlab.com/ee/api' },
+  { id: 'datadog',    name: 'Datadog',    provider: 'Datadog',   description: 'Metrics, logs and APM',                    category: 'DevOps', color: '#632CA6', authType: 'api_key', features: ['Metrics', 'Logs', 'APM', 'Alerts'],            docsUrl: 'https://docs.datadoghq.com/api' },
+  // Marketing
+  { id: 'apollo',    name: 'Apollo.io', provider: 'Apollo',    description: 'Prospecting, sequences and enrichment',  category: 'Marketing', color: '#FF6B35', authType: 'api_key', features: ['Contacts', 'Sequences', 'Enrichment', 'Lists'],    docsUrl: 'https://apolloio.github.io/apollo-api-docs', spineNative: true },
+  { id: 'mailchimp', name: 'Mailchimp', provider: 'Mailchimp', description: 'Campaigns, lists and automation',        category: 'Marketing', color: '#FFE01B', authType: 'api_key', features: ['Campaigns', 'Lists', 'Automation', 'Reports'],    docsUrl: 'https://mailchimp.com/developer' },
+  { id: 'sendgrid',  name: 'SendGrid',  provider: 'Twilio',    description: 'Email delivery and analytics',           category: 'Marketing', color: '#1A82E2', authType: 'api_key', features: ['Send', 'Templates', 'Stats', 'Suppressions'],     docsUrl: 'https://docs.sendgrid.com' },
+  { id: 'mixpanel',  name: 'Mixpanel',  provider: 'Mixpanel',  description: 'Product analytics and cohorts',          category: 'Marketing', color: '#7856FF', authType: 'api_key', features: ['Events', 'Users', 'Funnels', 'Cohorts'],           docsUrl: 'https://developer.mixpanel.com' },
+  { id: 'amplitude', name: 'Amplitude', provider: 'Amplitude', description: 'Product analytics and experiments',      category: 'Marketing', color: '#1954A0', authType: 'api_key', features: ['Events', 'Users', 'Funnels', 'Experiments'],       docsUrl: 'https://www.docs.developers.amplitude.com' },
+  { id: 'segment',   name: 'Segment',   provider: 'Twilio',    description: 'Customer data platform',                 category: 'Marketing', color: '#52BD95', authType: 'api_key', features: ['Tracks', 'Identifies', 'Sources', 'Destinations'], docsUrl: 'https://segment.com/docs/connections/sources/catalog' },
+  { id: 'klaviyo',   name: 'Klaviyo',   provider: 'Klaviyo',   description: 'Email, SMS and loyalty for ecommerce',   category: 'Marketing', color: '#000000', authType: 'api_key', features: ['Campaigns', 'Flows', 'Lists', 'Profiles'],         docsUrl: 'https://developers.klaviyo.com' },
+  // Data
+  { id: 'postgres',  name: 'PostgreSQL', provider: 'PostgreSQL', description: 'SQL database queries and writes',   category: 'Data', color: '#336791', authType: 'api_key', features: ['Query', 'Write', 'Schema', 'Functions'],          docsUrl: 'https://www.postgresql.org/docs', spineNative: true },
+  { id: 'snowflake', name: 'Snowflake',  provider: 'Snowflake',  description: 'Cloud data warehouse',             category: 'Data', color: '#29B5E8', authType: 'api_key', features: ['Query', 'Warehouses', 'Schemas', 'Tasks'],         docsUrl: 'https://docs.snowflake.com' },
+  { id: 'bigquery',  name: 'BigQuery',   provider: 'Google',     description: 'Analytics data warehouse',         category: 'Data', color: '#669DF6', authType: 'oauth2',  features: ['Query', 'Jobs', 'Tables', 'Datasets'],             docsUrl: 'https://cloud.google.com/bigquery/docs' },
+  { id: 'airtable',  name: 'Airtable',   provider: 'Airtable',   description: 'Bases, tables and records',        category: 'Data', color: '#FFBF00', authType: 'api_key', features: ['Records', 'Tables', 'Views', 'Automations'],       docsUrl: 'https://airtable.com/developers' },
+  { id: 'mongodb',   name: 'MongoDB',    provider: 'MongoDB',    description: 'Document database and Atlas',      category: 'Data', color: '#00ED64', authType: 'api_key', features: ['Collections', 'Documents', 'Indexes', 'Atlas'],    docsUrl: 'https://www.mongodb.com/docs/atlas' },
+  // AI
+  { id: 'openai',      name: 'OpenAI',       provider: 'OpenAI',       description: 'GPT models, embeddings and fine-tuning',  category: 'AI', color: '#10A37F', authType: 'api_key', features: ['Chat', 'Embeddings', 'Images', 'Fine-tune'],           docsUrl: 'https://platform.openai.com/docs', spineNative: true },
+  { id: 'anthropic',   name: 'Anthropic',    provider: 'Anthropic',    description: 'Claude models and constitutional AI',     category: 'AI', color: '#D4A574', authType: 'api_key', features: ['Messages', 'Vision', 'Tool Use', 'Streaming'],         docsUrl: 'https://docs.anthropic.com', spineNative: true, publishedToNetwork: true },
+  { id: 'huggingface', name: 'Hugging Face', provider: 'Hugging Face', description: 'Models, datasets and spaces',            category: 'AI', color: '#FFD21E', authType: 'api_key', features: ['Inference', 'Models', 'Datasets', 'Spaces'],           docsUrl: 'https://huggingface.co/docs/api-inference' },
+  { id: 'perplexity',  name: 'Perplexity',   provider: 'Perplexity AI', description: 'AI search and research',               category: 'AI', color: '#1FB8CD', authType: 'api_key', features: ['Search', 'Research', 'Citations'],                      docsUrl: 'https://docs.perplexity.ai', spineNative: true },
+  { id: 'mistral',     name: 'Mistral AI',   provider: 'Mistral',      description: 'Open-source frontier models',            category: 'AI', color: '#FF7000', authType: 'api_key', features: ['Chat', 'Embeddings', 'Code', 'Streaming'],              docsUrl: 'https://docs.mistral.ai' },
+  { id: 'cohere',      name: 'Cohere',       provider: 'Cohere',       description: 'Language AI for enterprise',             category: 'AI', color: '#D18EE2', authType: 'api_key', features: ['Generate', 'Embed', 'Classify', 'Rerank'],              docsUrl: 'https://docs.cohere.com' },
+  // Infrastructure
+  { id: 'cloudflare', name: 'Cloudflare',    provider: 'Cloudflare', description: 'Workers, KV, D1 and R2 storage',       category: 'Infrastructure', color: '#F48120', authType: 'api_key', features: ['Workers', 'KV', 'D1', 'R2', 'Pages'],        docsUrl: 'https://developers.cloudflare.com', spineNative: true },
+  { id: 'aws',        name: 'AWS',           provider: 'Amazon',     description: 'S3, Lambda, SQS and more',              category: 'Infrastructure', color: '#FF9900', authType: 'api_key', features: ['S3', 'Lambda', 'SQS', 'DynamoDB'],            docsUrl: 'https://docs.aws.amazon.com' },
+  { id: 'supabase',   name: 'Supabase',      provider: 'Supabase',   description: 'Postgres, Auth, Storage and Realtime',  category: 'Infrastructure', color: '#3ECF8E', authType: 'api_key', features: ['Postgres', 'Auth', 'Storage', 'Realtime'],    docsUrl: 'https://supabase.com/docs', spineNative: true },
+  { id: 'neon',       name: 'Neon',          provider: 'Neon',       description: 'Serverless Postgres with branching',    category: 'Infrastructure', color: '#00E59B', authType: 'api_key', features: ['Postgres', 'Branches', 'Compute', 'Pooling'],  docsUrl: 'https://neon.tech/docs', spineNative: true },
+  { id: 'upstash',    name: 'Upstash Redis', provider: 'Upstash',    description: 'Serverless Redis for edge',             category: 'Infrastructure', color: '#00E9A3', authType: 'api_key', features: ['Redis', 'Kafka', 'QStash', 'Search'],          docsUrl: 'https://docs.upstash.com', spineNative: true },
+  { id: 'n8n',        name: 'n8n',           provider: 'n8n',        description: 'Workflow automation and integrations',  category: 'Infrastructure', color: '#EA4B71', authType: 'api_key', features: ['Workflows', 'Triggers', 'Actions', 'Webhooks'],  docsUrl: 'https://docs.n8n.io', spineNative: true },
+  { id: 'zapier',     name: 'Zapier',        provider: 'Zapier',     description: '5000+ app automations',                category: 'Infrastructure', color: '#FF4A00', authType: 'api_key', features: ['Triggers', 'Actions', 'Zaps', 'Webhooks'],       docsUrl: 'https://zapier.com/developer' },
+  { id: 'make',       name: 'Make',          provider: 'Make',       description: 'No-code workflow automation',           category: 'Infrastructure', color: '#6D00CC', authType: 'api_key', features: ['Scenarios', 'Modules', 'Webhooks', 'Connections'], docsUrl: 'https://www.make.com/en/api-documentation' },
+]
+
+export const extendedCatalogCategories: Exclude<ExtendedCategory, 'All'>[] = [
+  'CRM', 'Communication', 'Productivity', 'Finance', 'DevOps', 'Marketing', 'Data', 'AI', 'Infrastructure',
+]
+
+/** IW Spine tool manifest — the 19 verbs published at mcp.integratewise.ai */
+export interface SpineTool {
+  name: string
+  badge: 'read' | 'write'
+  description: string
+  example: string
+}
+
+export const spineTools: SpineTool[] = [
+  { name: 'spine.query',      badge: 'read',  description: 'Query canonical entities from the Spine — deals, accounts, contacts, tasks, meetings, and more. Returns governed, de-duplicated records regardless of source system.', example: '{"entity": "deals", "filters": {"status": "active"}, "limit": 10}' },
+  { name: 'spine.search',     badge: 'read',  description: 'Semantic search across all Spine entities using natural language. Returns ranked results with provenance.', example: '{"query": "enterprise accounts at risk of churn this quarter"}' },
+  { name: 'entity.get',       badge: 'read',  description: 'Fetch complete details of a single Spine entity including relationships, timeline, and provenance chain.', example: '{"entity": "accounts", "id": "acc_123", "includeRelationships": true}' },
+  { name: 'memory.read',      badge: 'read',  description: 'Read working memory for the session — user context, active work items, recent decisions, org-level signals.', example: '{"scope": "all"}' },
+  { name: 'memory.propose',   badge: 'write', description: 'Propose a write to Spine or working memory. All writes go through governance: proposal → triage → HITL approval → execution. Returns a proposalId.', example: '{"scope": "spine", "action": "update", "entity": "deals", "data": {"stage": "negotiation"}, "rationale": "Customer confirmed verbal agreement", "urgency": "normal"}' },
+  { name: 'inbox.list',       badge: 'read',  description: 'List items in the IntegrateWise inbox — pending approvals, triage items, signals awaiting review, and proposals queued for HITL.', example: '{"filter": "pending", "type": "all", "limit": 20}' },
+  { name: 'connectors.status', badge: 'read', description: 'List connected systems and their sync status. Shows which source apps are feeding data into the Spine.', example: '{"filter": "connected", "category": "CRM"}' },
+  { name: 'twin.ask',         badge: 'read',  description: 'Ask the IntegrateWise Twin a question about your business data. Answers are grounded in Spine records — all claims traceable.', example: '{"question": "Which deals closed last month and what were the key blockers?"}' },
+  { name: 'twin.assign',      badge: 'write', description: 'Delegate a governed task to the Twin. Returns a proposal ID — no action runs until approved.', example: '{"task": "prepare renewal summary for Acme", "urgency": "high"}' },
+  { name: 'governance.approve', badge: 'write', description: 'Record a human approval token for a queued proposal. Unlocks execution.', example: '{"proposalId": "gov-1041", "decision": "approve"}' },
+  { name: 'entity.read',      badge: 'read',  description: 'Read a canonical entity projection from Spine.', example: '{"entity": "opportunities", "id": "opp_abc"}' },
+  { name: 'entity.propose',   badge: 'write', description: 'Propose a governed entity mutation. Goes through HITL before touching Spine.', example: '{"entity": "accounts", "id": "acc_123", "changes": {"tier": "enterprise"}}' },
+  { name: 'connector.status', badge: 'read',  description: 'Check health of a single connected tool.', example: '{"provider": "salesforce"}' },
+  { name: 'workspace.page.read',    badge: 'read',  description: 'Read a Workbench canvas page.', example: '{"pageId": "page_q3_rollout"}' },
+  { name: 'workspace.page.propose', badge: 'write', description: 'Propose a page block change on a Workbench canvas.', example: '{"pageId": "page_q3_rollout", "blockId": "b7", "change": {"content": "Done"}}' },
+  { name: 'inbox.read',       badge: 'read',  description: 'Read cross-channel communications projection.', example: '{"channel": "slack", "limit": 10}' },
+  { name: 'signal.list',      badge: 'read',  description: 'List recent classified signals.', example: '{"since": "1h", "category": "CRM"}' },
+  { name: 'memory.promote',   badge: 'write', description: 'Propose an operational-memory candidate for Spine.', example: '{"content": "Acme prefers async communication over calls", "entity": "acc_123"}' },
+  { name: 'audit.query',      badge: 'read',  description: 'Query immutable governance audit log.', example: '{"since": "7d", "type": "approval"}' },
+]
+
 export const originLabel: Record<ConnectorOrigin, string> = {
   iw_direct: 'IW Direct',
   host_delegated: 'Host Delegated',
