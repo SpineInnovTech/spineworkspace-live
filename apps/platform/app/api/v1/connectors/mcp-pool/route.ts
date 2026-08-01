@@ -1,7 +1,18 @@
 /**
  * GET /api/v1/connectors/mcp-pool
  *
- * Publish the MCP pool connector manifest for the requesting tenant.
+ * INTERNAL — Platform → MCP channel only.
+ *
+ * This endpoint is consumed by the iw-spine-network-mcp channel frontend and
+ * by authenticated operator tooling (e.g. claude_desktop_config generation).
+ * It MUST NOT be called by unauthenticated external consumers or by the
+ * one-auth frontend. External MCP clients discover the platform via
+ * /.well-known/oauth-protected-resource (RFC 9449), then authenticate through
+ * the Gateway authorization server — they never call this route directly.
+ *
+ * Tool contract: the 19 canonical IW Spine Tools are defined in
+ * packages/gateway-sdk/spine-tools.ts. Any tool not in that set is not
+ * publishable through this route.
  *
  * Query params:
  *   profile  "dev" | "customer-zero"  (default: "customer-zero")
