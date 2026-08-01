@@ -32,6 +32,7 @@ import {
   connectorTypeLabel,
   extendedCatalog,
   extendedCatalogCategories,
+  connectCategoryCounts,
   type Connector,
   type ConnectorCategory,
   type ConnectorOrigin,
@@ -228,18 +229,18 @@ function ExtendedCard({
                 <Zap className="size-2" />Spine
               </span>
             )}
-            {connector.publishedToNetwork && (
+            {connector.managed && (
               <span className="inline-flex items-center gap-0.5 rounded-full border border-[#22d3ee]/20 bg-[#22d3ee]/10 px-1.5 py-0.5 text-[9px] font-semibold text-[#22d3ee]">
-                <Network className="size-2" />Network
+                <Shield className="size-2" />Managed
               </span>
             )}
           </div>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{connector.description}</p>
         </div>
         <div className="hidden shrink-0 items-center gap-1 sm:flex">
-          {connector.features.slice(0, 3).map((f) => (
-            <span key={f} className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
-              {f}
+          {connector.authTags?.slice(0, 2).map((t) => (
+            <span key={t} className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground uppercase">
+              {t === 'oauth2' ? 'OAuth' : t === 'api_key' ? 'API Key' : 'MCP'}
             </span>
           ))}
         </div>
@@ -283,8 +284,8 @@ function ExtendedCard({
               <span className="size-1.5 rounded-full bg-success" />Connected
             </span>
           )}
-          {connector.popular && !connected && (
-            <span className="text-[10px] text-muted-foreground">Popular</span>
+          {connector.featured && !connected && (
+            <span className="text-[10px] text-muted-foreground">Featured</span>
           )}
         </div>
       </div>
@@ -297,9 +298,9 @@ function ExtendedCard({
             <Zap className="size-2.5" />Spine
           </span>
         )}
-        {connector.publishedToNetwork && (
+        {connector.managed && (
           <span className="inline-flex items-center gap-0.5 rounded-full border border-[#22d3ee]/20 bg-[#22d3ee]/10 px-1.5 py-0.5 text-[9px] font-semibold text-[#22d3ee]">
-            <Network className="size-2.5" />Network
+            <Shield className="size-2.5" />Managed
           </span>
         )}
       </div>
@@ -308,11 +309,22 @@ function ExtendedCard({
         {connector.description}
       </p>
 
-      {/* Feature chips */}
+      {/* Auth tags */}
       <div className="mb-4 flex flex-wrap gap-1">
-        {connector.features.slice(0, 4).map((f) => (
-          <span key={f} className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            {f}
+        <span className={`rounded border px-1.5 py-0.5 text-[10px] uppercase ${
+          connector.authType === 'oauth2' ? 'border-[#38bdf8]/30 bg-[#38bdf8]/8 text-[#38bdf8]'
+          : connector.authType === 'mcp'  ? 'border-[#a78bfa]/30 bg-[#a78bfa]/8 text-[#a78bfa]'
+          : 'border-[#fb923c]/30 bg-[#fb923c]/8 text-[#fb923c]'
+        }`}>
+          {connector.authType === 'oauth2' ? 'OAuth' : connector.authType === 'mcp' ? 'MCP' : 'API Key'}
+        </span>
+        {connector.authTags?.map((t) => (
+          <span key={t} className={`rounded border px-1.5 py-0.5 text-[10px] uppercase ${
+            t === 'oauth2' ? 'border-[#38bdf8]/30 bg-[#38bdf8]/8 text-[#38bdf8]'
+            : t === 'mcp'  ? 'border-[#a78bfa]/30 bg-[#a78bfa]/8 text-[#a78bfa]'
+            : 'border-[#fb923c]/30 bg-[#fb923c]/8 text-[#fb923c]'
+          }`}>
+            {t === 'oauth2' ? 'OAuth' : t === 'mcp' ? 'MCP' : 'API Key'}
           </span>
         ))}
       </div>
@@ -339,7 +351,8 @@ function ExtendedCard({
 function PublishPanel({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const mcpUrl = 'https://mcp.integratewise.ai/pool'
-  const networkCount = extendedCatalog.filter((c) => c.publishedToNetwork).length
+  const managedCount = extendedCatalog.filter((c) => c.managed).length
+  const mcpCount     = extendedCatalog.filter((c) => c.spineNative).length
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -400,7 +413,8 @@ function PublishPanel({ onClose }: { onClose: () => void }) {
                 { icon: Shield,   label: 'Spine entities & memory (scoped, governed)' },
                 { icon: Zap,      label: 'Connected tool capabilities (tenant-authorized)' },
                 { icon: Activity, label: '19 Spine verbs (spine.query, memory.read, …)' },
-                { icon: Globe,    label: `Connector graph (${networkCount} integrations on network)` },
+                { icon: Shield,   label: `${managedCount} Vercel-managed connectors (auto token refresh)` },
+                { icon: Cpu,      label: `${mcpCount} MCP-native connectors (tool schemas exposed)` },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Icon className="size-3.5 shrink-0 text-primary" />
@@ -444,22 +458,22 @@ function ConnectTab() {
 
   const statusOptions: Array<{ value: typeof statusFilter; label: string }> = [
     { value: 'all',     label: 'All' },
-    { value: 'network', label: `Network (${extendedCatalog.filter((c) => c.publishedToNetwork).length})` },
-    { value: 'spine',   label: `Spine (${extendedCatalog.filter((c) => c.spineNative).length})` },
+    { value: 'network', label: `Managed (${extendedCatalog.filter((c) => c.managed).length})` },
+    { value: 'spine',   label: `MCP (${extendedCatalog.filter((c) => c.spineNative).length})` },
   ]
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return extendedCatalog.filter((c) => {
       if (category !== 'All' && c.category !== category) return false
-      if (statusFilter === 'network' && !c.publishedToNetwork) return false
+      if (statusFilter === 'network' && !c.managed) return false
       if (statusFilter === 'spine' && !c.spineNative) return false
       if (q && !c.name.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q)) return false
       return true
     })
   }, [query, category, statusFilter])
 
-  const networkCount = extendedCatalog.filter((c) => c.publishedToNetwork).length
+  const managedCount = extendedCatalog.filter((c) => c.managed).length
 
   return (
     <div className="flex flex-col gap-3">
@@ -473,8 +487,8 @@ function ConnectTab() {
             {extendedCatalog.length} connectors
           </span>
           <span className="flex items-center gap-1">
-            <Network className="size-3.5 text-[#22d3ee]" />
-            {networkCount} on network
+            <Shield className="size-3.5 text-[#22d3ee]" />
+            {managedCount} managed
           </span>
         </div>
         <button
