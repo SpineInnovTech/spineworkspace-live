@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Search, Plug, Check, AlertTriangle } from 'lucide-react'
+import { Search, Check, AlertTriangle } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 import {
   connectors,
   originLabel,
@@ -96,9 +97,7 @@ function ConnectorCard({ connector }: { connector: Connector }) {
   return (
     <div className="flex flex-col rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <div className="flex size-8 items-center justify-center rounded-md bg-secondary">
-          <Plug className="size-4 text-muted-foreground" />
-        </div>
+        <BrandLogo id={connector.id} name={connector.name} />
         <div className="flex items-center gap-2">
           {connector.mcp && (
             <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
