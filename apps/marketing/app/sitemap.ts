@@ -7,28 +7,30 @@ export const dynamic = "force-static";
 
 const BASE_URL = "https://integratewise.ai";
 
+const ROOT_ROUTE = "/";
+
 const PRIORITY_MAP: Record<string, number> = {
-  "/marketing": 1.0,
-  "/marketing/platform": 0.9,
-  "/marketing/product": 0.9,
-  "/marketing/pricing": 0.9,
-  "/marketing/solutions": 0.9,
+  "/": 1.0,
+  "/platform": 0.9,
+  "/product": 0.9,
+  "/pricing": 0.9,
+  "/solutions": 0.9,
 };
 
 const CHANGE_FREQ_MAP: Record<string, "weekly" | "monthly" | "yearly"> = {
-  "/marketing": "weekly",
-  "/marketing/platform": "weekly",
-  "/marketing/product": "weekly",
-  "/marketing/pricing": "weekly",
-  "/marketing/solutions": "weekly",
-  "/marketing/blog": "weekly",
-  "/marketing/changelog": "weekly",
-  "/marketing/resources": "monthly",
-  "/marketing/about": "monthly",
-  "/marketing/contact": "monthly",
-  "/marketing/privacy": "yearly",
-  "/marketing/terms": "yearly",
-  "/marketing/security": "yearly",
+  "/": "weekly",
+  "/platform": "weekly",
+  "/product": "weekly",
+  "/pricing": "weekly",
+  "/solutions": "weekly",
+  "/blog": "weekly",
+  "/changelog": "weekly",
+  "/resources": "monthly",
+  "/about": "monthly",
+  "/contact": "monthly",
+  "/privacy": "yearly",
+  "/terms": "yearly",
+  "/security": "yearly",
 };
 
 function discoverRoutes(dir: string, basePath: string = ""): string[] {
@@ -83,18 +85,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     fs.existsSync(path.join(appDir, "page.tsx")) || fs.existsSync(path.join(appDir, "page.ts"));
   const discoveredRoutes = discoverRoutes(appDir);
   if (hasRootPage) {
-    discoveredRoutes.unshift("/marketing");
+    discoveredRoutes.unshift(ROOT_ROUTE);
   }
 
   const staticEntries = discoveredRoutes.map((route) => {
     const routeDir =
-      route === "/marketing" ? appDir : path.join(appDir, ...route.split("/").filter(Boolean));
+      route === ROOT_ROUTE ? appDir : path.join(appDir, ...route.split("/").filter(Boolean));
     const pageFile = fs.existsSync(path.join(routeDir, "page.tsx"))
       ? path.join(routeDir, "page.tsx")
       : path.join(routeDir, "page.ts");
 
     return {
-      url: `${BASE_URL}${route}`,
+      // The home page canonical is the bare origin, so keep the sitemap identical.
+      url: route === ROOT_ROUTE ? BASE_URL : `${BASE_URL}${route}`,
       lastModified: getLastModified(pageFile),
       changeFrequency: getChangeFrequency(route),
       priority: getPriority(route),

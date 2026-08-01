@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { DomainRouteShell } from "@/components/l1/domains/domain-route-shell";
+import { DomainViewSlot } from "@/components/l1/domains/domain-route-shell";
 import {
   domainRouteManifest,
   isValidDomainRoute,
@@ -18,5 +18,5 @@ export default async function DomainViewPage({
 }) {
   const { domain, view } = await params;
   if (!isValidDomainRoute(domain, view)) notFound();
-  return <DomainRouteShell domainId={domain} viewId={view} />;
+  return <DomainViewSlot domainId={domain} viewId={view} />;
 }

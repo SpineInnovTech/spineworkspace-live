@@ -257,6 +257,48 @@ export const connector = {
   health: async () => ({ ok: true }),
 };
 
+export const omni = {
+  execute: async <T = any>(tool: string, args: Record<string, unknown>, caller: any) => {
+    return apiFetch<T>(
+      "/api/omni/execute",
+      {
+        method: "POST",
+        body: { tool, args, caller },
+      },
+      `Omni:${tool}`
+    );
+  },
+  listConnectors: async () => {
+    const res = await fetch(resolveUrl("/api/omni/connectors") as string);
+    if (!res.ok) return [];
+    return res.json();
+  },
+};
+
+export const model = {
+  chat: async <T = any>(params: {
+    model: string;
+    messages: Array<{ role: string; content: string }>;
+    temperature?: number;
+    max_tokens?: number;
+    stream?: boolean;
+  }) => {
+    return apiFetch<T>(
+      "/api/model-gateway/chat",
+      {
+        method: "POST",
+        body: params,
+      },
+      "ModelGateway:chat"
+    );
+  },
+  listModels: async () => {
+    const res = await fetch(resolveUrl("/api/model-gateway/models") as string);
+    if (!res.ok) return [];
+    return res.json();
+  },
+};
+
 export const getStreamUrl = () => "/api/stream";
 
 const unknownNamespace = (name: string) => ({ name });

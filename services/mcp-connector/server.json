@@ -1,0 +1,129 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schema/2025-03-26/server.json",
+  "name": "iw-spine-network",
+  "version": "1.0.0",
+  "description": "IntegrateWise Spine Network — 19 semantic tools for governed AI workspace operations. Connects people, AI surfaces, systems, and approved outcomes through a single operational fabric.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/integratewise/integratewise-live"
+  },
+  "website": "https://integratewise.ai",
+  "support": {
+    "url": "https://integratewise.ai/support",
+    "email": "support@integratewise.ai"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://mcp.integratewise.ai/mcp"
+  },
+  "authentication": {
+    "type": "oauth",
+    "issuer": "https://auth.integratewise.ai",
+    "resource": "https://mcp.integratewise.ai"
+  },
+  "tools": [
+    {
+      "name": "get_my_continuity",
+      "description": "Get the governed continuity relevant to the authenticated actor's work.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_active_context",
+      "description": "Get the authenticated actor's latest active work context.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_my_focus",
+      "description": "Get the current work, entity, or view in focus for the authenticated actor.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_context",
+      "description": "Get context for a specific entity, view, or work item.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_changes",
+      "description": "Get recent changes and updates across connected systems.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_related",
+      "description": "Get related entities, items, or context for a given entity.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_history",
+      "description": "Get the history and timeline of an entity or work item.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_commitments",
+      "description": "Get active commitments and promises across connected systems.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_decisions",
+      "description": "Get recent decisions and their outcomes across connected systems.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_permitted_memory",
+      "description": "Get memory and knowledge permitted for the authenticated actor's scope.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_relevant_knowledge",
+      "description": "Get relevant knowledge and insights for the current work context.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "ask_twin",
+      "description": "Ask the Twin to analyze, reason about, or prepare work based on operational context.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "assign_twin",
+      "description": "Assign the Twin to prepare work, analyze a situation, or draft a proposal.",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_prepared_work",
+      "description": "Get work prepared by the Twin for review and approval.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_available_actions",
+      "description": "Get available governed actions that can be taken on an entity or work item.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "prepare_action",
+      "description": "Prepare a governed action for approval. The action will not execute until approved.",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "get_action_plan",
+      "description": "Get the detailed plan for a prepared action before approval.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+    },
+    {
+      "name": "approve_action",
+      "description": "Approve a prepared action for execution. This is the human approval gate.",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "store_in_spine",
+      "description": "Store information, observations, or decisions in the canonical Spine.",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+    }
+  ],
+  "capabilities": {
+    "tools": {}
+  },
+  "metadata": {
+    "category": "productivity",
+    "tags": ["ai", "workspace", "governance", "continuity", "twin"],
+    "icon": "https://cdn.simpleicons.org/integratewise/1a3a2a"
+  }
+}

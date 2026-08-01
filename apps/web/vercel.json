@@ -3,6 +3,13 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm run build",
+  "outputDirectory": ".next",
+  "rewrites": [
+    {
+      "source": "/((?!assets/|_next/|robots\\.txt|sitemap\\.xml|favicon\\.svg|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ],
   "git": {
     "deploymentEnabled": false
   }

@@ -274,6 +274,8 @@ async function updateInstallationStatus(
 
 const app = new Hono<{ Bindings: Bindings }>();
 
+app.get("/health", (c) => c.json({ ok: true, service: "marketplace-installation" }));
+
 // ---------------------------------------------------------------------------
 // POST /api/v1/marketplace/installations — start installation
 // ---------------------------------------------------------------------------
