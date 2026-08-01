@@ -30,8 +30,8 @@ const mcpTools = [
 
 const plugins = marketplace.filter((m) => m.lane === 'plugin')
 const mcpListings = marketplace.filter((m) => m.lane === 'mcp')
-const networkCount = extendedCatalog.filter((c) => c.publishedToNetwork).length
-const spineCount = extendedCatalog.filter((c) => c.spineNative).length
+const managedCount = extendedCatalog.filter((c) => c.managed).length
+const mcpCount     = extendedCatalog.filter((c) => c.spineNative).length
 
 export default function MarketplacePage() {
   return (
@@ -48,9 +48,9 @@ export default function MarketplacePage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { icon: Store,   label: 'Connectors', value: extendedCatalog.length },
-          { icon: Network, label: 'On Network',  value: networkCount },
-          { icon: Zap,     label: 'Spine-native', value: spineCount },
-          { icon: Cpu,     label: 'MCP tools',   value: spineTools.length },
+          { icon: Zap,     label: 'Managed',    value: managedCount },
+          { icon: Cpu,     label: 'MCP-native', value: mcpCount },
+          { icon: Network, label: 'Spine tools', value: spineTools.length },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
             <div className="flex items-center gap-1.5 text-muted-foreground">
