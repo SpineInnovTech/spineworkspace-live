@@ -8,7 +8,30 @@ export {
   validateServerEnv,
   type SecretRef,
   type ServerEnv,
-} from "./env.js";
+} from "./env";
+
+// Team-shared client environment (NEXT_PUBLIC_* linked across repos)
+export {
+  SHARED_CLIENT_ENV_KEYS,
+  clientEnvSchema,
+  getApiBaseUrl,
+  getAppVersion,
+  getClientEnv,
+  getDefaultProfile,
+  getGatewayEndpoint,
+  getGatewayRetries,
+  getGatewayTimeout,
+  getSessionTimeout,
+  getSharedRequestHeaders,
+  getSpineEndpoint,
+  getSpineNetworkId,
+  getSpineProvider,
+  getTenantId,
+  getWorkspaceId,
+  resetClientEnvCache,
+  type ClientEnv,
+  type SharedClientEnvKey,
+} from "./client-env";
 
 // --- Feature flags stubs ---
 export const featureFlagsSchema = {};

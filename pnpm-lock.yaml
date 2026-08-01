@@ -112,6 +112,9 @@ importers:
 
   apps/marketing:
     dependencies:
+      '@integratewise/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@radix-ui/react-accordion':
         specifier: 1.2.2
         version: 1.2.2(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -237,6 +240,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@integratewise/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       lucide-react:
         specifier: ^0.487.0
         version: 0.487.0(react@18.3.1)
