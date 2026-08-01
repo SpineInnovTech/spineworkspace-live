@@ -82,7 +82,7 @@ export function ConnectorCatalog() {
 }
 
 function ConnectorCard({ connector }: { connector: Connector }) {
-  const [connected, setConnected] = useState(connector.status === 'connected')
+  const [connected, setConnected] = useState(connector.state === 'connected')
 
   return (
     <div className="flex flex-col rounded-lg border border-border bg-card p-4">
@@ -98,7 +98,8 @@ function ConnectorCard({ connector }: { connector: Connector }) {
       </div>
       <h3 className="mt-3 text-sm font-medium">{connector.name}</h3>
       <p className="mt-0.5 flex-1 text-xs text-muted-foreground">
-        {connector.category} · {connector.installs.toLocaleString()} installs
+        {connector.category}
+        {connector.origin ? ` · ${connector.origin.replace(/_/g, ' ')}` : ''}
       </p>
       <button
         type="button"

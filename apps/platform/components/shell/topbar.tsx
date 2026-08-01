@@ -45,7 +45,7 @@ export function Topbar({
           className={`flex size-8 items-center justify-center rounded-md transition-colors hover:bg-accent ${
             twinOpen ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
           }`}
-          aria-label="Toggle Twin context panel"
+          aria-label="Toggle Active Context panel"
         >
           <PanelRight className="size-4" />
         </button>

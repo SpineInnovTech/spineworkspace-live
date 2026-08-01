@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { Check, X, ShieldAlert } from 'lucide-react'
-import { approvals as initialApprovals, type Approval } from '@/lib/data'
+import { proposals as initialProposals, type Proposal } from '@/lib/data'
 
 type Decision = 'approved' | 'rejected'
 
 export function ApprovalQueue() {
-  const [items, setItems] = useState<Approval[]>(initialApprovals)
+  const [items, setItems] = useState<Proposal[]>(initialProposals)
   const [decided, setDecided] = useState<Record<string, Decision>>({})
 
   const decide = (id: string, decision: Decision) => {
@@ -39,7 +39,7 @@ export function ApprovalQueue() {
             className={`rounded-lg border bg-card p-4 transition-opacity ${
               decision ? 'opacity-40' : 'opacity-100'
             } ${
-              apr.risk === 'high'
+              apr.post.risk === 'high'
                 ? 'border-destructive/40'
                 : 'border-border'
             }`}
@@ -48,21 +48,21 @@ export function ApprovalQueue() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    {apr.agent} · {apr.id}
+                    {apr.requestedBy} · {apr.id}
                   </span>
                   <span
                     className={`flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                      apr.risk === 'high'
+                      apr.post.risk === 'high'
                         ? 'bg-destructive/10 text-destructive'
-                        : apr.risk === 'medium'
+                        : apr.post.risk === 'medium'
                           ? 'bg-primary/10 text-primary'
                           : 'bg-success/10 text-success'
                     }`}
                   >
-                    {apr.risk === 'high' && (
+                    {apr.post.risk === 'high' && (
                       <ShieldAlert className="size-3" />
                     )}
-                    {apr.risk} risk
+                    {apr.post.risk} risk
                   </span>
                 </div>
                 <h2 className="mt-1.5 text-sm font-medium">{apr.title}</h2>
