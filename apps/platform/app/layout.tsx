@@ -28,6 +28,9 @@ export default function RootLayout({
       lang="en"
       className={`bg-background ${geistSans.variable} ${geistMono.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   )
