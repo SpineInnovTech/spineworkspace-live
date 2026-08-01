@@ -59,7 +59,7 @@ export abstract class BaseProviderClient {
   }
 
   /** Make HTTP request with timeout */
-  protected async request<T>(
+  protected async request(
     method: string,
     path: string,
     body?: unknown,
@@ -85,34 +85,34 @@ export abstract class BaseProviderClient {
   // ─── Abstract Methods (must be implemented by subclasses) ────────────────
 
   abstract chatCompletion(
-    request: ChatCompletionRequest
+    _request: ChatCompletionRequest
   ): Promise<ChatCompletionResponse>;
 
   abstract chatCompletionStream(
-    request: ChatCompletionRequest
+    _request: ChatCompletionRequest
   ): Promise<ReadableStream<ChatCompletionChunk>>;
 
-  abstract embeddings(request: EmbeddingRequest): Promise<EmbeddingResponse>;
+  abstract embeddings(_request: EmbeddingRequest): Promise<EmbeddingResponse>;
 
   // ─── Optional Methods ────────────────────────────────────────────────────
 
   /** Generate images (default: not supported) */
   async generateImages(
-    request: ImageGenerationRequest
+    _request: ImageGenerationRequest
   ): Promise<ImageGenerationResponse> {
     throw new Error(`${this.config.type} provider does not support image generation`);
   }
 
   /** Transcribe audio (default: not supported) */
   async transcribeAudio(
-    request: AudioTranscriptionRequest
+    _request: AudioTranscriptionRequest
   ): Promise<AudioResponse> {
     throw new Error(`${this.config.type} provider does not support audio transcription`);
   }
 
   /** Translate audio (default: not supported) */
   async translateAudio(
-    request: AudioTranslationRequest
+    _request: AudioTranslationRequest
   ): Promise<AudioResponse> {
     throw new Error(`${this.config.type} provider does not support audio translation`);
   }

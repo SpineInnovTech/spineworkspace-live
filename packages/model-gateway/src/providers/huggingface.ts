@@ -11,8 +11,6 @@
  */
 
 import type {
-  ModelProviderConfig,
-  ModelEntry,
   ChatCompletionRequest,
   ChatCompletionResponse,
   ChatCompletionChunk,

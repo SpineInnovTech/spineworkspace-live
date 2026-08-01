@@ -5,7 +5,6 @@
 import type {
   ConnectorRegistration,
   ConnectorCredentials,
-  AgentIdentity,
 } from "./types";
 
 export class ConnectorRegistry {
