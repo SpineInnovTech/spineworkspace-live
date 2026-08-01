@@ -7,19 +7,14 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx"
   },
-  "include": ["src/components/*", "src/components/**/*", "src/*.ts", "src/*.tsx", "src/index.ts"],
+  "include": ["src/components/*", "src/components/**/*", "src/*.ts", "src/*.tsx", "src/index.ts", "src/views/connector-tray.tsx"],
   "exclude": [
     "src/components/sonner.tsx",
-
     "src/components/resizable.tsx",
-
-    "src/views/**/*",
-    "src/views",
-
-    "node_modules",
-    "dist",
     "src/views/cs-account-detail-view.tsx",
     "src/views/cs-contacts-view.tsx",
-    "src/views/cs-meetings-view.tsx"
+    "src/views/cs-meetings-view.tsx",
+    "node_modules",
+    "dist"
   ]
 }

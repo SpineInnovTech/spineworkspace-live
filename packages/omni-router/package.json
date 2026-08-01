@@ -1,0 +1,22 @@
+{
+  "name": "@integratewise/omni-router",
+  "version": "0.1.0",
+  "description": "Provider-agnostic tool execution layer — routes any agent call to the correct connector",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@integratewise/connectors": "workspace:*",
+    "@integratewise/connector-contracts": "workspace:*",
+    "@integratewise/types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.0.0"
+  }
+}

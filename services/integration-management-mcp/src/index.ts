@@ -161,6 +161,31 @@ const toolMap: Record<string, ToolHandler> = {
     const a = args as any;
     return schemaManager.diff(a.oldSchemaId, a.newSchemaId);
   },
+
+  // Host Platform Discovery (Cascade Discovery)
+  "discovery.register": (args) => {
+    const a = args as any;
+    const tenantId = a.tenantId || "default";
+    return connectorManager.registerDiscoveredTool({
+      tenantId,
+      toolId: a.toolId,
+      platform: a.platform,
+      config: a.config,
+    });
+  },
+  "discovery.list": (args) => {
+    const a = args as any;
+    const tenantId = a.tenantId || "default";
+    return connectorManager.listDiscoveredTools(tenantId, a.platform);
+  },
+  "discovery.get": (args) => {
+    const a = args as any;
+    return connectorManager.getDiscoveredTool(a.id);
+  },
+  "discovery.connect": (args) => {
+    const a = args as any;
+    return connectorManager.updateDiscoveredToolStatus(a.id, true);
+  },
 };
 
 // ── Build app ──
@@ -169,6 +194,93 @@ function buildApp(_env: Bindings) {
 
   // Health
   app.get("/health", (c) => c.json({ ok: true }));
+
+  // ── Host Platform Discovery (Cascade Discovery) ──
+  // POST /api/v1/integrations/discover — Discover tools from host platform
+  app.post("/api/v1/integrations/discover", async (c) => {
+    const body = await c.req.json<{
+      toolId: string;
+      platform: string;
+      config: Record<string, unknown>;
+      tenantId?: string;
+    }>();
+
+    const tenantId = c.req.header("x-tenant-id") || body.tenantId;
+    if (!tenantId) {
+      return c.json({ success: false, error: "Missing tenantId" }, 400);
+    }
+
+    const entry = connectorManager.registerDiscoveredTool({
+      tenantId,
+      toolId: body.toolId,
+      platform: body.platform as any,
+      config: body.config,
+    });
+
+    return c.json({
+      success: true,
+      connectorId: entry.integrationManagerId,
+      tool: entry,
+    });
+  });
+
+  // GET /api/v1/integrations/tools — List all discovered tools
+  app.get("/api/v1/integrations/tools", (c) => {
+    const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId");
+    const platform = c.req.query("platform");
+
+    if (!tenantId) {
+      return c.json({ success: false, error: "Missing tenantId" }, 400);
+    }
+
+    const tools = connectorManager.listDiscoveredTools(tenantId, platform as any);
+    return c.json({
+      success: true,
+      tools,
+      total: tools.length,
+    });
+  });
+
+  // GET /api/v1/integrations/tools/:id — Get tool details
+  app.get("/api/v1/integrations/tools/:id", (c) => {
+    const id = c.req.param("id");
+    const tool = connectorManager.getDiscoveredTool(id);
+
+    if (!tool) {
+      return c.json({ success: false, error: "Tool not found" }, 404);
+    }
+
+    return c.json({ success: true, tool });
+  });
+
+  // POST /api/v1/integrations/tools/:id/connect — Mark tool as connected
+  app.post("/api/v1/integrations/tools/:id/connect", (c) => {
+    const id = c.req.param("id");
+    const tool = connectorManager.updateDiscoveredToolStatus(id, true);
+
+    if (!tool) {
+      return c.json({ success: false, error: "Tool not found" }, 404);
+    }
+
+    return c.json({ success: true, tool });
+  });
+
+  // GET /api/v1/integrations/tools/:id/health — Check tool health
+  app.get("/api/v1/integrations/tools/:id/health", (c) => {
+    const id = c.req.param("id");
+    const tool = connectorManager.getDiscoveredTool(id);
+
+    if (!tool) {
+      return c.json({ success: false, error: "Tool not found" }, 404);
+    }
+
+    return c.json({
+      success: true,
+      healthy: tool.isConnected,
+      lastChecked: new Date().toISOString(),
+      toolId: tool.id,
+    });
+  });
 
   // Streamable HTTP MCP transport
   app.post("/mcp", async (c) => {

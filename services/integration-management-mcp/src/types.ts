@@ -170,6 +170,58 @@ export interface Provider {
   marketplace: boolean;
 }
 
+// ─── Host Platform Discovery (Cascade Discovery) ───────────────────────────
+
+/** Host platform types for cascade discovery. */
+export type HostPlatform = "chatgpt" | "claude" | "github" | "vercel" | "notion" | "coda";
+
+/** Credentials for accessing a host platform. */
+export interface HostPlatformCredentials {
+  platform: HostPlatform;
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt?: number;
+  scope?: string[];
+  workspaceId?: string;
+  teamId?: string;
+}
+
+/** A tool discovered from a host platform. */
+export interface DiscoveredTool {
+  /** Unique tool identifier (platform-specific). */
+  id: string;
+  /** Human-readable name. */
+  name: string;
+  /** Tool type (plugin, gpt, mcp-server, integration, etc.). */
+  type: string;
+  /** Category (crm, communication, productivity, etc.). */
+  category: string;
+  /** Description of what the tool does. */
+  description?: string;
+  /** Icon URL. */
+  iconUrl?: string;
+  /** Configuration for connecting to this tool. */
+  config: Record<string, unknown>;
+  /** Capabilities this tool provides. */
+  capabilities: DiscoveredCapability[];
+  /** Authentication type required. */
+  authType: "oauth" | "api_key" | "personal_access_token";
+  /** Whether the tool is currently connected/enabled. */
+  isConnected: boolean;
+  /** When the tool was connected. */
+  connectedAt?: string;
+  /** Additional metadata. */
+  metadata?: Record<string, unknown>;
+}
+
+/** A capability provided by a discovered tool. */
+export interface DiscoveredCapability {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
+}
+
 // ─── API Response ────────────────────────────────────────────────────────────
 
 export interface IntegrationApiResponse<T = unknown> {
