@@ -1,4 +1,5 @@
-// @integratewise/ui — shared component library
+// Views
+export { ConnectorTray } from "./views/connector-tray";
 
 // UI Primitives
 export * from "./components/alert";

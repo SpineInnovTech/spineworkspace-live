@@ -32,7 +32,9 @@ Configuration
 → Silent Twin preparation
 → Governance approval
 → Hermes execution
-→ Provider connector
+→ Omni Router (tool execution)
+→ Model Gateway (LLM inference)
+→ Provider connector / MCP capability
 → Sync and outcome return
 → Pipeline promotion
 → Spine learning
@@ -47,7 +49,8 @@ interaction_observation
 → Twin draft
 → governed proposal
 → approval
-→ capability execution
+→ capability execution (Omni Router)
+→ model inference (Model Gateway)
 → outcome
 → triage promotion when appropriate
 ```
@@ -201,6 +204,8 @@ Hermes is the only coordinator of approved external execution.
 - `services/spine`: canonical Neon read model and internal Spine operations.
 - `packages/projection-engine`: sole `SharedWorkbench` composer.
 - `services/govern` / `services/hermes`: authority decision and execution.
+- `packages/model-gateway`: Model Gateway — routes LLM inference to llama.cpp, HF, OpenAI, or any OpenAI-compatible provider.
+- `packages/omni-router`: Omni Router — provider-agnostic tool execution layer for any agent.
 - connector services: provider credentials, synchronization, and source-system
   transport.
 

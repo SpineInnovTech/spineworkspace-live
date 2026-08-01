@@ -85,13 +85,15 @@ Promotion
 
 ## The Four Planes
 
-```
+```text
 ┌─────────────────────────────────────────────┐
 │  EXPERIENCE PLANE                           │
 │  User Workbench · Twin · Admin · Mobile     │
+│  AI Chat · Model Selector · Agent Canvas    │
 ├─────────────────────────────────────────────┤
 │  INTELLIGENCE PLANE                         │
 │  Hermes · Knowledge · Memory · Signals      │
+│  Model Gateway · Omni Router                │
 ├─────────────────────────────────────────────┤
 │  EXECUTION PLANE                            │
 │  Gateway · MCP Pool · Provider MCP          │
@@ -166,6 +168,28 @@ Promotion
 | `/oauth`                      | INTERNAL_AUTH        | OAuth flows              |
 | `/ws`, `/sse`, `/stream`      | BFF                  | Real-time connections    |
 
+### Model Gateway Routes (Added)
+
+| Route                         | Target               | Purpose                  |
+| ----------------------------- | -------------------- | ------------------------ |
+| `/api/v1/models`              | MODEL_GATEWAY        | Model registry & selection |
+| `/api/v1/models/providers`    | MODEL_GATEWAY        | Provider management       |
+| `/v1/chat/completions`        | MODEL_GATEWAY        | OpenAI-compatible chat    |
+| `/v1/completions`             | MODEL_GATEWAY        | OpenAI-compatible completions |
+| `/v1/embeddings`              | MODEL_GATEWAY        | Embeddings                |
+| `/v1/images/generations`      | MODEL_GATEWAY        | Image generation          |
+| `/v1/audio/transcriptions`    | MODEL_GATEWAY        | Audio transcription       |
+| `/v1/audio/translations`      | MODEL_GATEWAY        | Audio translation         |
+
+### Omni Router Routes (Added)
+
+| Route                         | Target               | Purpose                  |
+| ----------------------------- | -------------------- | ------------------------ |
+| `/api/v1/omni/tools`          | OMNI_ROUTER          | Tool registry & discovery |
+| `/api/v1/omni/execute`        | OMNI_ROUTER          | Tool execution            |
+| `/api/v1/omni/connectors`     | OMNI_ROUTER          | Connector management      |
+| `/api/v1/omni/stats`          | OMNI_ROUTER          | Execution statistics      |
+
 ---
 
 # III. CAPABILITY FABRIC
@@ -226,6 +250,36 @@ pool.capabilities();
 | Domain    | Capabilities                                                                                         |
 | --------- | ---------------------------------------------------------------------------------------------------- |
 | `tasks.*` | create, get, list, update, delete, pause, resume, runNow, history, getDue, markCompleted, markFailed |
+
+## Model Gateway (Added)
+
+**Service**: `packages/model-gateway/` (NEW)
+**Routes**: `/api/v1/models`, `/v1/chat/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/transcriptions`
+**Providers**: llama.cpp, Hugging Face, OpenAI, OpenAI-compatible
+
+| Capability              | Endpoint                        | Description                          |
+| ----------------------- | ------------------------------- | ------------------------------------ |
+| Model Registry          | `GET /api/v1/models`            | List all registered models           |
+| Provider Management     | `GET /api/v1/models/providers`  | List all registered providers        |
+| Chat Completions        | `POST /v1/chat/completions`     | OpenAI-compatible chat               |
+| Completions             | `POST /v1/completions`          | OpenAI-compatible completions        |
+| Embeddings              | `POST /v1/embeddings`           | Text embeddings                      |
+| Image Generation        | `POST /v1/images/generations`   | Image generation (DALL-E compatible) |
+| Audio Transcription     | `POST /v1/audio/transcriptions` | Speech to text (Whisper compatible)  |
+| Audio Translation       | `POST /v1/audio/translations`   | Translation (Whisper compatible)     |
+
+## Omni Router (Added)
+
+**Service**: `packages/omni-router/` (NEW)
+**Routes**: `/api/v1/omni/tools`, `/api/v1/omni/execute`, `/api/v1/omni/connectors`, `/api/v1/omni/stats`
+**Providers**: Salesforce, GitHub, Slack, MCP servers (via connector executors)
+
+| Capability              | Endpoint                        | Description                          |
+| ----------------------- | ------------------------------- | ------------------------------------ |
+| Tool Registry           | `GET /api/v1/omni/tools`        | List all available tools             |
+| Tool Execution          | `POST /api/v1/omni/execute`     | Execute any tool via provider-agnostic router |
+| Connector Management    | `GET/POST /api/v1/omni/connectors` | Register/manage connectors         |
+| Execution Statistics    | `GET /api/v1/omni/stats`        | Execution metrics & tracing          |
 
 ---
 

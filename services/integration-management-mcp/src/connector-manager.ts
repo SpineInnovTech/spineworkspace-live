@@ -2,14 +2,31 @@
  * Integration Management MCP — Connector Manager.
  *
  * Handles connector lifecycle: install, configure, enable, disable, remove.
+ * Also handles host platform discovery for cascade discovery.
  * Uses in-memory store backed by D1/KV in production.
  */
 
-import type { Connector, ConnectorCapability, ConnectorStatus } from "./types";
+import type {
+  Connector,
+  ConnectorCapability,
+  ConnectorStatus,
+  DiscoveredTool,
+  DiscoveredCapability,
+  HostPlatform,
+} from "./types";
+
+export interface DiscoveredToolEntry extends DiscoveredTool {
+  integrationManagerId: string;
+  discoveredAt: string;
+  platform: HostPlatform;
+}
 
 export class ConnectorManager {
   /** connectorId → Connector */
   private connectors = new Map<string, Connector>();
+
+  /** integrationManagerId → DiscoveredToolEntry */
+  private discoveredTools = new Map<string, DiscoveredToolEntry>();
 
   /**
    * Install a new connector.
@@ -170,5 +187,64 @@ export class ConnectorManager {
       installed: all.filter((c) => c.status === "installed").length,
       configured: all.filter((c) => c.status === "configured").length,
     };
+  }
+
+  // ─── Host Platform Discovery (Cascade Discovery) ──────────────────────────
+
+  /** Register a tool discovered from a host platform. */
+  registerDiscoveredTool(params: {
+    tenantId: string;
+    toolId: string;
+    platform: HostPlatform;
+    config: Record<string, unknown>;
+  }): DiscoveredToolEntry {
+    const integrationManagerId = `discovered_${params.platform}_${params.toolId}_${Date.now()}`;
+    const entry: DiscoveredToolEntry = {
+      id: params.toolId,
+      name: (params.config.name as string) || params.toolId,
+      type: (params.config.type as string) || "unknown",
+      category: (params.config.category as string) || "other",
+      description: params.config.description as string,
+      iconUrl: params.config.iconUrl as string,
+      config: params.config,
+      capabilities: (params.config.capabilities as DiscoveredCapability[]) || [],
+      authType: (params.config.authType as "oauth" | "api_key" | "personal_access_token") || "oauth",
+      isConnected: false,
+      metadata: (params.config.metadata as Record<string, unknown>) || undefined,
+      integrationManagerId,
+      discoveredAt: new Date().toISOString(),
+      platform: params.platform,
+    };
+
+    this.discoveredTools.set(integrationManagerId, entry);
+    return entry;
+  }
+
+  /** List all discovered tools for a tenant, optionally filtered by platform. */
+  listDiscoveredTools(tenantId: string, platform?: HostPlatform): DiscoveredTool[] {
+    let result = Array.from(this.discoveredTools.values())
+      .filter((tool) => tool.metadata?.tenantId === tenantId || tool.config.tenantId === tenantId);
+
+    if (platform) {
+      result = result.filter((tool) => tool.platform === platform);
+    }
+
+    return result.sort((a, b) => new Date(b.discoveredAt).getTime() - new Date(a.discoveredAt).getTime());
+  }
+
+  /** Get a specific discovered tool by integration manager ID. */
+  getDiscoveredTool(integrationManagerId: string): DiscoveredToolEntry | undefined {
+    return this.discoveredTools.get(integrationManagerId);
+  }
+
+  /** Update a discovered tool's connection status. */
+  updateDiscoveredToolStatus(integrationManagerId: string, isConnected: boolean): DiscoveredToolEntry | undefined {
+    const tool = this.discoveredTools.get(integrationManagerId);
+    if (tool) {
+      tool.isConnected = isConnected;
+      tool.connectedAt = isConnected ? new Date().toISOString() : tool.connectedAt;
+      return tool;
+    }
+    return undefined;
   }
 }

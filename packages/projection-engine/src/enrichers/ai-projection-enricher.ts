@@ -113,8 +113,8 @@ export class AIProjectionEnricher {
     // Group entities by type for batch fetch
     const byType = new Map<string, string[]>();
     for (const entity of entities) {
-      const type = entity.entity_type || entity.type || "unknown";
-      const id = entity.entity_id || entity.id;
+      const type = entity.entity_type;
+      const id = entity.id;
       if (!byType.has(type)) byType.set(type, []);
       byType.get(type)!.push(id);
     }

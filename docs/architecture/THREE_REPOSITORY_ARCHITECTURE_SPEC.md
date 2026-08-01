@@ -202,7 +202,8 @@ services/
 ├── knowledge
 ├── institutional-memory
 ├── projection-engine
-├── model-router
+├── model-gateway
+├── omni-router
 ├── agent-runtime
 ├── capability-fabric
 ├── governance
@@ -344,6 +345,8 @@ The public inventory remains exactly 19 semantic tools:
 | Canonical entity schema | Own | Consume | Consume |
 | Institutional memory | Own | Propose promotion | Propose promotion |
 | Model provider registry | Own | Forbidden | Forbidden |
+| **Model Gateway** | **Own** | **Forbidden** | **Forbidden** |
+| **Omni Router** | **Own** | **Forbidden** | **Forbidden** |
 | Projection Engine | Own | Consume | Consume |
 | Platform SDK | Publish | Consume | Consume |
 | Authentication authority | Own | Handoff and session | Handoff and session |
