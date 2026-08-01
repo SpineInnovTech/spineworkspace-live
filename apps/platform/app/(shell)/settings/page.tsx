@@ -1,3 +1,6 @@
+import { ApiKeysPanel } from '@/components/settings/api-keys-panel'
+import { SharedConnectionsPanel } from '@/components/settings/shared-connections-panel'
+
 export const metadata = {
   title: 'Settings — IntegrateWise Platform',
 }
@@ -11,10 +14,6 @@ const sections = [
     title: 'Agent policies',
     desc: 'Risk thresholds, auto-approval rules, and Fortress Spine boundaries.',
   },
-  {
-    title: 'API & MCP keys',
-    desc: 'Credentials for the gateway, Omni Router, and MCP server.',
-  },
 ]
 
 export default function SettingsPage() {
@@ -27,6 +26,8 @@ export default function SettingsPage() {
         </p>
       </div>
       <div className="flex flex-col gap-3">
+        <SharedConnectionsPanel />
+        <ApiKeysPanel />
         {sections.map((section) => (
           <div
             key={section.title}
