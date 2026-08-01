@@ -243,6 +243,9 @@ importers:
       '@integratewise/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@integratewise/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
       lucide-react:
         specifier: ^0.487.0
         version: 0.487.0(react@18.3.1)

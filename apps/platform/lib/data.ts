@@ -265,6 +265,7 @@ export type ConnectorCategory =
   | 'Productivity'
   | 'Data'
   | 'Support'
+  | 'MCP'
 
 export interface Connector {
   id: string
@@ -314,6 +315,21 @@ const connectorSeed: Array<
   ['Intercom', 'Support', 'available', null, true],
   ['Freshdesk', 'Support', 'available', null, false],
   ['Help Scout', 'Support', 'available', null, false],
+  // MCP pool entries
+  ['IW MCP Bridge', 'MCP', 'connected', 'iw_direct', true],
+  ['Cloudflare MCP', 'MCP', 'connected', 'iw_direct', true],
+  ['GitHub Copilot MCP', 'MCP', 'connected', 'iw_direct', true],
+  ['Memory MCP', 'MCP', 'connected', 'iw_direct', true],
+  ['Sequential Thinking MCP', 'MCP', 'connected', 'iw_direct', true],
+  ['Playwright MCP', 'MCP', 'connected', 'iw_direct', true],
+  ['Brave Search MCP', 'MCP', 'available', null, true],
+  ['Firecrawl MCP', 'MCP', 'available', null, true],
+  ['Linear MCP', 'MCP', 'available', null, true],
+  ['Notion MCP', 'MCP', 'available', null, true],
+  ['Sentry MCP', 'MCP', 'available', null, true],
+  ['PostHog MCP', 'MCP', 'available', null, true],
+  ['HubSpot MCP', 'MCP', 'available', null, true],
+  ['Grafana MCP', 'MCP', 'available', null, true],
 ]
 
 export const connectors: Connector[] = connectorSeed.map(
@@ -471,6 +487,7 @@ export interface MarketplaceListing {
 }
 
 export const marketplace: MarketplaceListing[] = [
+  { id: 'm0', name: 'IW MCP Pool Connector', lane: 'mcp', summary: 'Published pool of 25+ MCP servers for dev and customer-zero. One manifest — all environments. Download client config or query the live manifest from /api/v1/connectors/mcp-pool.', installs: 0, tools: 25, installed: true },
   { id: 'm1', name: 'IW-Spine-Network MCP', lane: 'mcp', summary: 'Remote 19-tool protocol endpoint. Text/JSON fallback plus Open Workbench handoff.', installs: 12840, tools: 19, installed: true },
   { id: 'm2', name: 'IW-Spine-Network Plugin', lane: 'plugin', summary: 'Focused control surface inside ChatGPT, Claude and compatible hosts.', installs: 9310, installed: true },
   { id: 'm3', name: 'Salesforce Revenue Pack', lane: 'plugin', summary: 'Opportunity, renewal and pipeline projections with governed writeback.', installs: 4120, installed: false },
