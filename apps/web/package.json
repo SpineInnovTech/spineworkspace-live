@@ -21,6 +21,7 @@
     "@integratewise/config": "workspace:*",
     "@integratewise/connectors": "workspace:*",
     "@integratewise/core": "workspace:*",
+    "@integratewise/omni-router": "workspace:*",
     "@integratewise/rbac": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@integratewise/workbench-config": "workspace:*",

@@ -1,15 +1,22 @@
 "use client";
 
 /**
- * DomainRouteShell — route-based domain workspace shell.
+ * Domain workspace chrome and view slot.
  *
- * Renders the domain sidebar + active view for /domains/[domain]/[view].
- * Navigation happens via the URL (router.push), replacing the old
- * component-switching pattern in the deprecated domain shells.
+ * The chrome (DomainWorkspaceShell) is mounted by app/domains/[domain]/layout.tsx
+ * so it persists across view navigation; the page renders only DomainViewSlot.
+ *
+ * ActiveContextProvider lives here rather than in a page because the Twin's
+ * four canonical controls and the contextual capabilities read it through
+ * useActiveContext(), which throws when no provider is mounted. A provider in
+ * the layout also keeps the active work context continuous across a view
+ * change instead of tearing it down on every navigation.
  */
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { AuthProvider } from "@/contexts/auth-context";
+import { ActiveContextProvider } from "@/components/l1/workbench/active-context-provider";
 import {
   LayoutDashboard,
   Users,
@@ -151,12 +158,32 @@ const iconMap: Record<string, React.ReactNode> = {
   "at-risk": <AlertTriangle className="w-4 h-4" />,
 };
 
-export function DomainRouteShell({ domainId, viewId }: { domainId: string; viewId: string }) {
+/** Resolve the active view id from the URL so the layout never needs the child param. */
+function activeViewIdFrom(pathname: string | null, domainId: string): string {
+  if (!pathname) return "dashboard";
+  const prefix = `/domains/${domainId}`;
+  if (!pathname.startsWith(prefix)) return "dashboard";
+  const rest = pathname.slice(prefix.length).replace(/^\/+|\/+$/g, "");
+  return rest || "dashboard";
+}
+
+/**
+ * Persistent domain chrome. Mounted by the layout, so the sidebar and the
+ * active work context survive navigation between views.
+ */
+export function DomainWorkspaceShell({
+  domainId,
+  children,
+}: {
+  domainId: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
+  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
   const domain = getDomain(domainId);
-  const view = domain ? getDomainView(domainId, viewId) : undefined;
+  const activeView = activeViewIdFrom(pathname, domainId);
 
   const navItems: NavItem[] = useMemo(() => {
     if (!domain) return [];
@@ -189,26 +216,39 @@ export function DomainRouteShell({ domainId, viewId }: { domainId: string; viewI
     defaultRole: "business-ops",
   };
 
-  const ActiveView = (view ?? domain.views[0]).component;
-
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden">
-      <DomainSidebar
-        domain={sidebarConfig}
-        navItems={navItems}
-        activeView={view?.id ?? domain.views[0].id}
-        onViewChange={(next) =>
-          router.push(
-            next === "dashboard" ? `/domains/${domainId}` : `/domains/${domainId}/${next}`
-          )
-        }
-        onBackToConsole={() => router.push("/domains")}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-      />
-      <main className="flex-1 min-w-0 overflow-hidden">
-        <ActiveView />
-      </main>
-    </div>
+    <AuthProvider>
+      <ActiveContextProvider domain={domainId} department={domainId}>
+        <div className="flex h-screen bg-background text-foreground overflow-hidden">
+          <DomainSidebar
+            domain={sidebarConfig}
+            navItems={navItems}
+            activeView={activeView}
+            onViewChange={(next) =>
+              router.push(
+                next === "dashboard" ? `/domains/${domainId}` : `/domains/${domainId}/${next}`
+              )
+            }
+            onBackToConsole={() => router.push("/domains")}
+            collapsed={collapsed}
+            onToggleCollapse={() => setCollapsed((c) => !c)}
+          />
+          <main className="flex-1 min-w-0 overflow-hidden">{children}</main>
+        </div>
+      </ActiveContextProvider>
+    </AuthProvider>
   );
+}
+
+/**
+ * The routed view itself. Rendered by the page inside the layout's chrome,
+ * so it is the only part of the tree that changes on navigation.
+ */
+export function DomainViewSlot({ domainId, viewId }: { domainId: string; viewId: string }) {
+  const domain = getDomain(domainId);
+  if (!domain) return null;
+
+  const view = getDomainView(domainId, viewId) ?? domain.views[0];
+  const ActiveView = view.component;
+  return <ActiveView />;
 }

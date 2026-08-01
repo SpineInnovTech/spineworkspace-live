@@ -7,16 +7,17 @@
  *   /onboarding          → WelcomeStep (use case selection)
  *   /onboarding/profile  → ProfileStep (industry, department, company size)
  *   /onboarding/workspace → GoalsStep (workspace name, goals)
+ *   /onboarding/connectors → ConnectorsStep (role + industry projected connectors)
  *   /onboarding/complete → Completion screen → redirect to /app
  *
  * Responsibilities:
  *   - Identity provisioning (user + tenant + workspace)
+ *   - Connector decision (projected from role + industry) feeding Spine init
  *   - Spine schema initialization
  *   - Subscription creation
  *
  * Does NOT handle:
- *   - Connector selection (→ Marketplace)
- *   - OAuth flows (→ Marketplace → ConnectorsStep)
+ *   - Browsing the full connector catalogue (→ Marketplace)
  *   - Data ingestion / creamy / normalizer (→ Connector Activation Pipeline)
  */
 
@@ -32,6 +33,10 @@ import { Logo } from "@/components/common/brand/logo";
 import { WelcomeStep } from "@/components/activation/onboarding/steps/WelcomeStep";
 import { ProfileStep } from "@/components/activation/onboarding/steps/ProfileStep";
 import { GoalsStep } from "@/components/activation/onboarding/steps/GoalsStep";
+import {
+  ConnectorsStep,
+  type ConnectorSelection,
+} from "@/components/activation/onboarding/steps/ConnectorsStep";
 import {
   clearOnboardingIntent,
   getOnboardingIntent,
@@ -179,6 +184,7 @@ const STEPS = [
   { path: "/onboarding", label: "Welcome" },
   { path: "/onboarding/profile", label: "Profile" },
   { path: "/onboarding/workspace", label: "Workspace" },
+  { path: "/onboarding/connectors", label: "Connect" },
   { path: "/onboarding/complete", label: "Done" },
 ];
 
@@ -303,14 +309,27 @@ export function OnboardingShell() {
   );
 
   const handleGoalsComplete = useCallback(
-    async (goalsData: { goal: string; workspaceName: string; workspaceType: string }) => {
+    (goalsData: { goal: string; workspaceName: string; workspaceType: string }) => {
       setData((prev) => ({
         ...prev,
         goal: goalsData.goal,
         workspaceName: goalsData.workspaceName,
         workspaceType: goalsData.workspaceType,
       }));
+      void updateOnboardingState({
+        currentStep: "connectors",
+        completedSteps: ["workspace", "configuration"],
+        preferences: goalsData,
+      });
+      navigate("/onboarding/connectors");
+    },
+    [navigate]
+  );
 
+  // Activation runs once a connector decision exists — the projected selection is
+  // what the Spine is initialized with.
+  const handleConnectorsComplete = useCallback(
+    async (selection: { connectors: ConnectorSelection[]; decisionRecorded: boolean }) => {
       setIsLoading(true);
 
       const useCase = data.useCase || "business";
@@ -320,15 +339,16 @@ export function OnboardingShell() {
       await updateOnboardingState({
         currentStep: "activation",
         completedSteps: ["workspace", "configuration", "connectors"],
+        connectorsConfig: selection.connectors,
         preferences: {
           useCase: data.useCase,
           industry: data.industry,
           department: data.department,
           companySize: data.companySize,
-          goal: goalsData.goal,
-          workspaceName: goalsData.workspaceName,
-          workspaceType: goalsData.workspaceType,
-          connectorDecisionRecorded: true,
+          goal: data.goal,
+          workspaceName: data.workspaceName,
+          workspaceType: data.workspaceType,
+          connectorDecisionRecorded: selection.decisionRecorded,
         },
       });
 
@@ -338,7 +358,7 @@ export function OnboardingShell() {
         domain: domain as any,
         industry: data.industry,
         department,
-        connectors: [],
+        connectors: selection.connectors,
       });
 
       // Persist onboarding metadata
@@ -349,7 +369,7 @@ export function OnboardingShell() {
             domain,
             department,
             useCase: data.useCase as any,
-            userName: goalsData.workspaceName || user.name || user.email?.split("@")[0] || "User",
+            userName: data.workspaceName || user.name || user.email?.split("@")[0] || "User",
           });
         } catch (err) {
           console.error("[Onboarding] updateUser sync failed:", err);
@@ -363,11 +383,11 @@ export function OnboardingShell() {
           industry: data.industry,
           department: data.department,
           companySize: data.companySize,
-          goal: goalsData.goal,
-          workspaceName: goalsData.workspaceName,
-          workspaceType: goalsData.workspaceType,
-          connectors: [],
-          connectorDecisionRecorded: true,
+          goal: data.goal,
+          workspaceName: data.workspaceName,
+          workspaceType: data.workspaceType,
+          connectors: selection.connectors,
+          connectorDecisionRecorded: selection.decisionRecorded,
         },
       }).catch((err) => {
         console.error("[Onboarding] completeOnboarding failed:", err);

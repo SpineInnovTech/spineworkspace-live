@@ -89,6 +89,17 @@ export const PLATFORM_MODULES_REGISTRY: PlatformModule[] = [
     placeholderView: "activation",
   },
   {
+    id: "marketplace",
+    title: "Marketplace",
+    icon: "ShoppingCart",
+    workRoute: "/work/marketplace",
+    personalRoute: "/personal/marketplace",
+    loader: () =>
+      import("@/components/l1/views/marketplace-module").then((m) => ({
+        default: m.MarketplaceModule,
+      })),
+  },
+  {
     id: "spine-explorer",
     title: "Spine Explorer",
     icon: "Activity",
