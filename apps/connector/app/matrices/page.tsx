@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Badge, MatrixStateBadge, Panel } from '@integratewise/one-access-ui'
+import { MatrixStateBadge, Panel } from '@integratewise/one-access-ui'
 import { ConnectorSubpage } from '../../components/subpage'
 import { CAPABILITY_MATRIX, MATRIX_COLUMNS, type MatrixRow } from '../../lib/fixtures'
 import type { MatrixCellState } from '@integratewise/one-access-ui'
