@@ -46,9 +46,11 @@ export async function GET(request: NextRequest) {
     ],
   };
 
+  const filters = { tenant_id: tenantId, host_id: hostId, type };
+
   if (type !== "all") {
-    return NextResponse.json({ [type]: discovery[type as keyof typeof discovery] });
+    return NextResponse.json({ [type]: discovery[type as keyof typeof discovery], filters });
   }
 
-  return NextResponse.json({ discovery });
+  return NextResponse.json({ discovery, filters });
 }
