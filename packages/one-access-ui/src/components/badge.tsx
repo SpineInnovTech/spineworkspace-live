@@ -20,23 +20,61 @@ const tone: Record<string, string> = {
     'border-[color:var(--oa-warning)]/40 bg-[color:var(--oa-warning)]/10 text-[color:var(--oa-warning)]',
   destructive:
     'border-[color:var(--oa-destructive)]/40 bg-[color:var(--oa-destructive)]/10 text-[color:var(--oa-destructive)]',
+  danger:
+    'border-[color:var(--oa-destructive)]/40 bg-[color:var(--oa-destructive)]/10 text-[color:var(--oa-destructive)]',
   info: 'border-[color:var(--oa-info)]/40 bg-[color:var(--oa-info)]/10 text-[color:var(--oa-info)]',
   neutral: 'border-border bg-muted text-muted-foreground',
   primary: 'border-primary/40 bg-primary/10 text-primary',
+  forest: 'border-primary/40 bg-primary/10 text-primary',
 }
+
+export type BadgeTone = keyof typeof tone
 
 export function Badge({
   children,
-  variant = 'neutral',
+  variant,
+  tone: toneProp,
   className,
 }: {
   children: ReactNode
-  variant?: keyof typeof tone
+  variant?: BadgeTone
+  tone?: BadgeTone
   className?: string
 }) {
+  const resolved = variant ?? toneProp ?? 'neutral'
   return (
-    <span className={cx(base, tone[variant], className)}>{children}</span>
+    <span className={cx(base, tone[resolved], className)}>{children}</span>
   )
+}
+
+const statusMap: Record<string, { label?: string; variant: BadgeTone }> = {
+  healthy: { variant: 'success' },
+  active: { variant: 'success' },
+  connected: { variant: 'success' },
+  published: { variant: 'success' },
+  approved: { variant: 'primary' },
+  degraded: { variant: 'warning' },
+  expired: { variant: 'warning' },
+  restricted: { variant: 'warning' },
+  draft: { variant: 'neutral' },
+  'in-review': { variant: 'info' },
+  'pending-approval': { variant: 'info' },
+  'configuration-required': { variant: 'info' },
+  available: { variant: 'neutral' },
+  installed: { variant: 'success' },
+  revoked: { variant: 'danger' },
+  denied: { variant: 'danger' },
+  rejected: { variant: 'danger' },
+  suspended: { variant: 'danger' },
+  deprecated: { variant: 'warning' },
+  unknown: { variant: 'neutral' },
+}
+
+export function StatusBadge({ status }: { status: string }) {
+  const s = statusMap[status] ?? { variant: 'neutral' as BadgeTone }
+  const label =
+    s.label ?? status.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  return <Badge variant={s.variant}>{label}</Badge>
 }
 
 const healthMap: Record<HealthStatus, { label: string; variant: keyof typeof tone }> = {

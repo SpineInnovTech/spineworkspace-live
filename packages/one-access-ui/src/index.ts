@@ -24,7 +24,9 @@ export {
   HealthBadge,
   LifecycleBadge,
   MatrixStateBadge,
+  StatusBadge,
 } from './components/badge'
+export type { BadgeTone } from './components/badge'
 export { Banner, EmptyState, Panel } from './components/banner'
 export { Button, IconButton } from './components/button'
 export { OneAccessHeader, OneAccessMark, PageHeader } from './components/shell'
