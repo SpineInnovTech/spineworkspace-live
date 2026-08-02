@@ -69,6 +69,9 @@ import type { Domain } from "@/components/l1/workspace/workspace-config";
 import { resolveContext } from "@/lib/projection/context-resolver";
 import { MODULE_ROUTES, resolveSlugFromPath } from "@/lib/router-config";
 
+// Platform Provider — mock/remote mode interchangeability per FRONTEND_CREATOR_INSTRUCTIONS §14
+import { PlatformProvider } from "@/lib/platform/platform-provider";
+
 // ─── Domain/Department → View Context (CTX) ────────────────────────────────
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
 // workspace shell key and can collapse multiple departments (e.g. SUPPORT + SERVICE_OPS → SERVICE).
@@ -454,30 +457,32 @@ function WorkspaceApp({ routeBase = "/app" }: { routeBase?: string }) {
       return (
         <GoalProvider initialOrgType="PRODUCT">
           <TenantProvider initialTenantId={auth.user?.tenant_id || undefined}>
-            <HydrationFabric
-              initialContext={{
-                domain,
-                role: userRole,
-                department,
-                userName,
-                connectedApps: Object.values(connectors).filter(Boolean) as string[],
-                tenantId: auth.user?.tenant_id || "default",
-              }}
-            >
-              <WorkspaceShellNew
-                domain={domain}
-                userName={userName}
-                department={department}
-                userRole={userRole}
-                initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-                initialPath={initialPath}
-                routeBase={routeBase}
-                onLogout={handleLogout}
-                useCase={useCase}
-              />
-              <HelpWidget />
-              <ActionRealtimeWatcher />
-            </HydrationFabric>
+            <PlatformProvider mode={import.meta.env.VITE_PLATFORM_MODE === "remote" ? "remote" : "mock"}>
+              <HydrationFabric
+                initialContext={{
+                  domain,
+                  role: userRole,
+                  department,
+                  userName,
+                  connectedApps: Object.values(connectors).filter(Boolean) as string[],
+                  tenantId: auth.user?.tenant_id || "default",
+                }}
+              >
+                <WorkspaceShellNew
+                  domain={domain}
+                  userName={userName}
+                  department={department}
+                  userRole={userRole}
+                  initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+                  initialPath={initialPath}
+                  routeBase={routeBase}
+                  onLogout={handleLogout}
+                  useCase={useCase}
+                />
+                <HelpWidget />
+                <ActionRealtimeWatcher />
+              </HydrationFabric>
+            </PlatformProvider>
           </TenantProvider>
         </GoalProvider>
       );
@@ -531,28 +536,30 @@ export function MockWorkspaceApp() {
         <QueryClientProvider client={queryClient}>
           <GoalProvider initialOrgType="PRODUCT">
             <TenantProvider initialTenantId="mock-tenant">
-              <HydrationFabric
-                initialContext={{
-                  domain,
-                  role: userRole,
-                  department,
-                  userName,
-                  connectedApps: Object.values(connectors).filter(Boolean) as string[],
-                  tenantId: "mock-tenant",
-                }}
-              >
-                <WorkspaceShellNew
-                  domain={domain}
-                  userName={userName}
-                  department={department}
-                  userRole={userRole}
-                  initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-                  initialPath={undefined}
-                  routeBase="/dev/workspace"
-                  onLogout={handleLogout}
-                  useCase={useCase}
-                />
-              </HydrationFabric>
+              <PlatformProvider mode="mock">
+                <HydrationFabric
+                  initialContext={{
+                    domain,
+                    role: userRole,
+                    department,
+                    userName,
+                    connectedApps: Object.values(connectors).filter(Boolean) as string[],
+                    tenantId: "mock-tenant",
+                  }}
+                >
+                  <WorkspaceShellNew
+                    domain={domain}
+                    userName={userName}
+                    department={department}
+                    userRole={userRole}
+                    initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+                    initialPath={undefined}
+                    routeBase="/dev/workspace"
+                    onLogout={handleLogout}
+                    useCase={useCase}
+                  />
+                </HydrationFabric>
+              </PlatformProvider>
             </TenantProvider>
           </GoalProvider>
         </QueryClientProvider>
