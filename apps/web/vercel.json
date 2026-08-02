@@ -3,6 +3,13 @@
   "framework": "nextjs",
   "installCommand": "corepack enable && corepack prepare pnpm@10.4.1 --activate && pnpm --filter @integratewise/web... install --no-frozen-lockfile",
   "buildCommand": "pnpm run build",
+  "outputDirectory": ".next",
+  "rewrites": [
+    {
+      "source": "/((?!assets/|_next/|robots\\.txt|sitemap\\.xml|favicon\\.svg|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ],
   "git": {
     "deploymentEnabled": true
   }

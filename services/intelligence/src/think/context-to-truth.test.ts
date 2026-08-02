@@ -62,7 +62,9 @@ describe("Context-to-Truth Endpoint", () => {
   it("should process messages and return extracted data", async () => {
     // Mock AI response with extracted data
     mockFetch.mockImplementation(async (url: string) => {
-      if (typeof url === "string" && url.includes("openrouter.ai")) {
+      const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
+      // Match both direct openrouter and Cloudflare AI Gateway routes
+      if (urlStr.includes("chat/completions")) {
         return new Response(
           JSON.stringify({
             choices: [
@@ -127,7 +129,8 @@ describe("Context-to-Truth Endpoint", () => {
   it("should use fallback extraction when AI fails", async () => {
     // Mock AI failure
     mockFetch.mockImplementation(async (url: string) => {
-      if (typeof url === "string" && url.includes("openrouter.ai")) {
+      const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
+      if (urlStr.includes("chat/completions")) {
         return new Response("Server Error", { status: 500 });
       }
       return new Response("{}", { status: 201 });
@@ -153,7 +156,7 @@ describe("Context-to-Truth Endpoint", () => {
     const auditCalls: string[] = [];
     mockFetch.mockImplementation(async (url: string) => {
       const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
-      if (urlStr.includes("openrouter.ai")) {
+      if (urlStr.includes("chat/completions")) {
         return new Response("Error", { status: 500 });
       }
       if (urlStr.includes("audit_log")) {

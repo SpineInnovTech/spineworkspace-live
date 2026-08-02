@@ -16,7 +16,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   async execute(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
 
     try {
       switch (call.tool) {
@@ -64,7 +64,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async listRepos(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { org, type, sort, per_page } = call.args as {
       org?: string;
       type?: "all" | "public" | "private" | "forks" | "sources" | "member";
@@ -97,7 +97,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async getRepo(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo } = call.args as { owner: string; repo: string };
 
     if (!owner || !repo) {
@@ -119,7 +119,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async createRepo(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { name, description, private: isPrivate, org } = call.args as {
       name: string;
       description?: string;
@@ -152,7 +152,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async listIssues(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, state, labels, per_page } = call.args as {
       owner: string;
       repo: string;
@@ -185,7 +185,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async createIssue(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, title, body, labels, assignees } = call.args as {
       owner: string;
       repo: string;
@@ -215,7 +215,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async getIssue(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, issue_number } = call.args as {
       owner: string;
       repo: string;
@@ -241,7 +241,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async updateIssue(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, issue_number, title, body, state, labels, assignees } = call.args as {
       owner: string;
       repo: string;
@@ -273,7 +273,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async listPullRequests(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, state, head, base, per_page } = call.args as {
       owner: string;
       repo: string;
@@ -308,7 +308,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async createPullRequest(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, title, head, base, body, draft } = call.args as {
       owner: string;
       repo: string;
@@ -339,7 +339,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async getWorkflowRuns(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, workflow_id, per_page } = call.args as {
       owner: string;
       repo: string;
@@ -374,7 +374,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
 
   private async triggerWorkflow(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { owner, repo, workflow_id, ref, inputs } = call.args as {
       owner: string;
       repo: string;

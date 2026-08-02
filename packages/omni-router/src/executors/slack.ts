@@ -16,7 +16,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   async execute(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
 
     try {
       switch (call.tool) {
@@ -58,7 +58,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async postMessage(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { channel, text, blocks, thread_ts, reply_broadcast } = call.args as {
       channel: string;
       text: string;
@@ -92,7 +92,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async getChannels(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { exclude_archived, types, limit } = call.args as {
       exclude_archived?: boolean;
       types?: string;
@@ -119,7 +119,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async getChannel(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { channel } = call.args as { channel: string };
 
     if (!channel) {
@@ -141,7 +141,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async createChannel(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { name, is_private } = call.args as {
       name: string;
       is_private?: boolean;
@@ -167,7 +167,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async getUsers(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { limit, cursor } = call.args as {
       limit?: number;
       cursor?: string;
@@ -192,7 +192,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async getUser(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { user } = call.args as { user: string };
 
     if (!user) {
@@ -214,7 +214,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async addReaction(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { channel, timestamp, name } = call.args as {
       channel: string;
       timestamp: string;
@@ -241,7 +241,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
 
   private async getThreadReplies(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
-    const { call, credentials, connector } = ctx;
+    const { call, credentials: _credentials, connector } = ctx;
     const { channel, ts, limit } = call.args as {
       channel: string;
       ts: string;

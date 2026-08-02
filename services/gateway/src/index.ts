@@ -374,12 +374,27 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   INTELLIGENCE: "integratewise-intelligence",
   KNOWLEDGE: "integratewise-knowledge",
   SPINE: "integratewise-spine",
-  BFF: "integratewise-bff",
+  BFF: "workflow",
   AGENT_RUNTIME: "iw-agent-runtime",
   WEBHOOK_INGRESS: "integratewise-webhook-ingress",
   MARKETPLACE_INSTALLATION: "integratewise-marketplace-installation",
-
+  MCP_POOL: "integratewise-mcp-pool",
   HUB_CONTROLLER: "hub-controller-api",
+  ADMIN: "integratewise-admin",
+  BILLING: "integratewise-billing",
+  TENANTS: "integratewise-tenants",
+  HERMES: "integratewise-hermes",
+  CONTINUITY: "continuity",
+  LOADER: "integratewise-loader",
+  STORE: "integratewise-store",
+  SIGNALS: "integratewise-signals",
+  TELEMETRY: "integratewise-telemetry",
+  TWIN_ORCHESTRATOR: "twin-orchestrator",
+  INTEGRATION_MANAGEMENT_MCP: "integratewise-integration-management-mcp",
+  PROVIDER_MANAGEMENT_MCP: "integratewise-provider-management-mcp",
+  SCHEMA_AI: "integratewise-schema-ai",
+  TASK_MANAGEMENT: "integratewise-task-management",
+  VERCEL_MCP: "integratewise-vercel-mcp",
 };
 
 function getTenantId(request: Request): string | undefined {
@@ -1899,17 +1914,8 @@ const handler = {
       }
     }
 
-    // Skip gateway auth for hub-controller-api routes (non-v1 /api/* paths).
-    // The hub-controller-api handles its own JWT verification (HS256) with its own secret.
-    const isHubControllerPath = path.startsWith("/api/") && !path.startsWith("/api/v1/");
-    if (isHubControllerPath) {
-      const response = await routeRequest(request, env, "HUB_CONTROLLER");
-      const corsResponse = new Response(response.body, response);
-      corsResponse.headers.set("Access-Control-Allow-Origin", requestOrigin || corsOrigin);
-      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
-      corsResponse.headers.set("Vary", "Origin");
-      return corsResponse;
-    }
+    // Non-/api/v1 API paths remain subject to Gateway auth/billing/RBAC.
+    // hub-controller-api is not an unauthenticated bypass.
 
     let user = { id: "", email: "" };
     let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };

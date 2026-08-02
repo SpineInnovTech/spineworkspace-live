@@ -166,7 +166,257 @@ export async function routeWorkspaceSpineRequest(
     return getCustomerZeroVerification(env, tenantId);
   }
 
+  // ─── Canvas CRUD ────────────────────────────────────────────────────────
+  // GET /canvases — list canvases for tenant
+  if (path === "/canvases" && request.method === "GET") {
+    return listCanvases(env, tenantId);
+  }
+  // POST /canvases — create a new canvas
+  if (path === "/canvases" && request.method === "POST") {
+    return createCanvas(request, env, tenantId);
+  }
+  // GET /canvases/:id — get a canvas with its blocks
+  const canvasGetMatch = path.match(/^\/canvases\/([^/]+)$/);
+  if (canvasGetMatch && request.method === "GET") {
+    return getCanvas(canvasGetMatch[1], env, tenantId);
+  }
+  // PUT /canvases/:id — update canvas metadata
+  const canvasUpdateMatch = path.match(/^\/canvases\/([^/]+)$/);
+  if (canvasUpdateMatch && request.method === "PUT") {
+    return updateCanvas(canvasUpdateMatch[1], request, env, tenantId);
+  }
+  // POST /canvases/:id/blocks — add a block to a canvas
+  const canvasBlocksMatch = path.match(/^\/canvases\/([^/]+)\/blocks$/);
+  if (canvasBlocksMatch && request.method === "POST") {
+    return createBlock(canvasBlocksMatch[1], request, env, tenantId);
+  }
+  // PUT /canvases/:id/blocks/:blockId — update a block
+  const blockUpdateMatch = path.match(/^\/canvases\/([^/]+)\/blocks\/([^/]+)$/);
+  if (blockUpdateMatch && request.method === "PUT") {
+    return updateBlock(blockUpdateMatch[1], blockUpdateMatch[2], request, env, tenantId);
+  }
+  // DELETE /canvases/:id/blocks/:blockId — delete a block
+  if (blockUpdateMatch && request.method === "DELETE") {
+    return deleteBlock(blockUpdateMatch[1], blockUpdateMatch[2], env, tenantId);
+  }
+  // POST /canvases/:id/blocks/:blockId/move — reorder a block
+  const blockMoveMatch = path.match(/^\/canvases\/([^/]+)\/blocks\/([^/]+)\/move$/);
+  if (blockMoveMatch && request.method === "POST") {
+    return moveBlock(blockMoveMatch[1], blockMoveMatch[2], request, env, tenantId);
+  }
+
+  // ─── Search ────────────────────────────────────────────────────────────
+  if (path === "/search" && request.method === "POST") {
+    return searchEntities(request, env, tenantId);
+  }
+
+  // ─── AI Projections ──────────────────────────────────────────────────
+  // GET /projections?entity_type=deal&entity_id=123 — get AI projections for entities
+  if (path === "/projections" && request.method === "GET") {
+    return getAIProjections(request, env, tenantId);
+  }
+  // POST /projections — generate/refresh AI projections for entities
+  if (path === "/projections" && request.method === "POST") {
+    return generateAIProjections(request, env, tenantId);
+  }
+
+  // ─── Twin Proposals ─────────────────────────────────────────────────
+  // GET /twin/proposals — get pending Twin proposals for user
+  if (path === "/twin/proposals" && request.method === "GET") {
+    return getTwinProposals(request, env, tenantId);
+  }
+  // POST /twin/proposals/:id/approve — approve a Twin proposal
+  const approveMatch = path.match(/^\/twin\/proposals\/([^/]+)\/approve$/);
+  if (approveMatch && request.method === "POST") {
+    return approveTwinProposal(approveMatch[1], request, env, tenantId);
+  }
+  // POST /twin/proposals/:id/reject — reject a Twin proposal
+  const rejectMatch = path.match(/^\/twin\/proposals\/([^/]+)\/reject$/);
+  if (rejectMatch && request.method === "POST") {
+    return rejectTwinProposal(rejectMatch[1], request, env, tenantId);
+  }
+
   return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Canvas CRUD handlers
+// ═══════════════════════════════════════════════════════════════════════════
+
+function jsonResp(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+async function listCanvases(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const res = await env.DB.prepare(
+    `SELECT id, title, description, owner_id, created_at, updated_at
+     FROM canvases WHERE tenant_id = ? ORDER BY updated_at DESC`
+  ).bind(tenantId).all();
+  return jsonResp({ canvases: res.results });
+}
+
+async function createCanvas(
+  request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const body = await request.json<{ title: string; description?: string; owner_id: string }>();
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO canvases (id, tenant_id, title, description, owner_id)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(id, tenantId, body.title, body.description || null, body.owner_id).run();
+  return jsonResp({ id, title: body.title, description: body.description }, 201);
+}
+
+async function getCanvas(
+  canvasId: string, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const canvas = await env.DB.prepare(
+    `SELECT id, title, description, owner_id, created_at, updated_at
+     FROM canvases WHERE id = ? AND tenant_id = ?`
+  ).bind(canvasId, tenantId).first();
+  if (!canvas) return jsonResp({ error: "Canvas not found" }, 404);
+
+  const blocks = await env.DB.prepare(
+    `SELECT id, type, content, position FROM canvas_blocks
+     WHERE canvas_id = ? ORDER BY position`
+  ).bind(canvasId).all();
+
+  return jsonResp({ ...canvas, blocks: blocks.results });
+}
+
+async function updateCanvas(
+  canvasId: string, request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const body = await request.json<{ title?: string; description?: string }>();
+  const sets: string[] = [];
+  const binds: unknown[] = [];
+  if (body.title !== undefined) { sets.push("title = ?"); binds.push(body.title); }
+  if (body.description !== undefined) { sets.push("description = ?"); binds.push(body.description); }
+  if (sets.length === 0) return jsonResp({ error: "Nothing to update" }, 400);
+  sets.push("updated_at = datetime('now')");
+  binds.push(canvasId, tenantId);
+  await env.DB.prepare(
+    `UPDATE canvases SET ${sets.join(", ")} WHERE id = ? AND tenant_id = ?`
+  ).bind(...binds).run();
+  return jsonResp({ ok: true });
+}
+
+async function createBlock(
+  canvasId: string, request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  // Verify canvas belongs to tenant
+  const canvas = await env.DB.prepare(
+    `SELECT id FROM canvases WHERE id = ? AND tenant_id = ?`
+  ).bind(canvasId, tenantId).first();
+  if (!canvas) return jsonResp({ error: "Canvas not found" }, 404);
+
+  const body = await request.json<{ type: string; content?: Record<string, unknown>; position?: number }>();
+  const id = crypto.randomUUID();
+  const pos = body.position ?? 0;
+  await env.DB.prepare(
+    `INSERT INTO canvas_blocks (id, canvas_id, type, content, position)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(id, canvasId, body.type, JSON.stringify(body.content || {}), pos).run();
+  // Touch canvas updated_at
+  await env.DB.prepare(
+    `UPDATE canvases SET updated_at = datetime('now') WHERE id = ?`
+  ).bind(canvasId).run();
+  return jsonResp({ id, type: body.type, content: body.content, position: pos }, 201);
+}
+
+async function updateBlock(
+  canvasId: string, blockId: string, request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const canvas = await env.DB.prepare(
+    `SELECT id FROM canvases WHERE id = ? AND tenant_id = ?`
+  ).bind(canvasId, tenantId).first();
+  if (!canvas) return jsonResp({ error: "Canvas not found" }, 404);
+
+  const body = await request.json<{ content?: Record<string, unknown>; type?: string }>();
+  const sets: string[] = [];
+  const binds: unknown[] = [];
+  if (body.content !== undefined) { sets.push("content = ?"); binds.push(JSON.stringify(body.content)); }
+  if (body.type !== undefined) { sets.push("type = ?"); binds.push(body.type); }
+  if (sets.length === 0) return jsonResp({ error: "Nothing to update" }, 400);
+  sets.push("updated_at = datetime('now')");
+  binds.push(blockId, canvasId);
+  await env.DB.prepare(
+    `UPDATE canvas_blocks SET ${sets.join(", ")} WHERE id = ? AND canvas_id = ?`
+  ).bind(...binds).run();
+  await env.DB.prepare(
+    `UPDATE canvases SET updated_at = datetime('now') WHERE id = ?`
+  ).bind(canvasId).run();
+  return jsonResp({ ok: true });
+}
+
+async function deleteBlock(
+  canvasId: string, blockId: string, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const canvas = await env.DB.prepare(
+    `SELECT id FROM canvases WHERE id = ? AND tenant_id = ?`
+  ).bind(canvasId, tenantId).first();
+  if (!canvas) return jsonResp({ error: "Canvas not found" }, 404);
+
+  await env.DB.prepare(
+    `DELETE FROM canvas_blocks WHERE id = ? AND canvas_id = ?`
+  ).bind(blockId, canvasId).run();
+  await env.DB.prepare(
+    `UPDATE canvases SET updated_at = datetime('now') WHERE id = ?`
+  ).bind(canvasId).run();
+  return jsonResp({ ok: true });
+}
+
+async function moveBlock(
+  canvasId: string, blockId: string, request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const canvas = await env.DB.prepare(
+    `SELECT id FROM canvases WHERE id = ? AND tenant_id = ?`
+  ).bind(canvasId, tenantId).first();
+  if (!canvas) return jsonResp({ error: "Canvas not found" }, 404);
+
+  const body = await request.json<{ position: number }>();
+  await env.DB.prepare(
+    `UPDATE canvas_blocks SET position = ?, updated_at = datetime('now')
+     WHERE id = ? AND canvas_id = ?`
+  ).bind(body.position, blockId, canvasId).run();
+  await env.DB.prepare(
+    `UPDATE canvases SET updated_at = datetime('now') WHERE id = ?`
+  ).bind(canvasId).run();
+  return jsonResp({ ok: true });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Search handler (keyword search on spine_entities)
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function searchEntities(
+  request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const body = await request.json<{ query: string; entity_type?: string; limit?: number }>();
+  const q = `%${body.query}%`;
+  const limit = Math.min(body.limit || 20, 100);
+
+  let stmt;
+  if (body.entity_type) {
+    stmt = env.DB.prepare(
+      `SELECT id, entity_type, name, status, metadata, updated_at
+       FROM spine_entities
+       WHERE tenant_id = ? AND entity_type = ? AND (name LIKE ? OR metadata LIKE ?)
+       ORDER BY updated_at DESC LIMIT ?`
+    ).bind(tenantId, body.entity_type, q, q, limit);
+  } else {
+    stmt = env.DB.prepare(
+      `SELECT id, entity_type, name, status, metadata, updated_at
+       FROM spine_entities
+       WHERE tenant_id = ? AND (name LIKE ? OR metadata LIKE ?)
+       ORDER BY updated_at DESC LIMIT ?`
+    ).bind(tenantId, q, q, limit);
+  }
+  const res = await stmt.all();
+  return jsonResp({ results: res.results, total: res.results.length, query: body.query });
 }
 
 /**
@@ -1363,4 +1613,122 @@ export async function getEngineeringProjection(
     },
     source: "spine:build_data",
   });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AI Projection handlers
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function getAIProjections(
+  request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const url = new URL(request.url);
+  const entityType = url.searchParams.get("entity_type");
+  const entityId = url.searchParams.get("entity_id");
+
+  if (entityId && entityType) {
+    // Single entity projection
+    const proj = await env.DB.prepare(
+      `SELECT * FROM ai_entity_projection
+       WHERE tenant_id = ? AND entity_type = ? AND entity_id = ?`
+    ).bind(tenantId, entityType, entityId).first();
+    return jsonResp(proj || null);
+  }
+
+  if (entityType) {
+    // All projections for entity type
+    const limit = Math.min(Number(url.searchParams.get("limit") || "50"), 200);
+    const res = await env.DB.prepare(
+      `SELECT * FROM ai_entity_projection
+       WHERE tenant_id = ? AND entity_type = ?
+       ORDER BY projected_at DESC LIMIT ?`
+    ).bind(tenantId, entityType, limit).all();
+    return jsonResp({ projections: res.results });
+  }
+
+  // All projections for tenant
+  const limit = Math.min(Number(url.searchParams.get("limit") || "50"), 200);
+  const res = await env.DB.prepare(
+    `SELECT * FROM ai_entity_projection
+     WHERE tenant_id = ?
+     ORDER BY projected_at DESC LIMIT ?`
+  ).bind(tenantId, limit).all();
+  return jsonResp({ projections: res.results });
+}
+
+async function generateAIProjections(
+  request: Request, _env: WorkspaceEnv, _tenantId: string
+): Promise<Response> {
+  // Stub: In production, this triggers the Projection Engine + AI enricher
+  // For now, acknowledge the request
+  const body = await request.json<{ entity_type?: string; entity_ids?: string[] }>();
+  return jsonResp({
+    status: "queued",
+    message: "AI projection generation queued",
+    entity_type: body.entity_type,
+    entity_count: body.entity_ids?.length || 0,
+  }, 202);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Twin Proposal handlers
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function getTwinProposals(
+  request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  const url = new URL(request.url);
+  const userId = url.searchParams.get("user_id");
+  const status = url.searchParams.get("status") || "pending";
+
+  // Try D1 twin_proposals table if it exists, else return empty
+  try {
+    let stmt;
+    if (userId) {
+      stmt = env.DB.prepare(
+        `SELECT * FROM twin_proposals
+         WHERE tenant_id = ? AND user_id = ? AND status = ?
+         ORDER BY created_at DESC LIMIT 50`
+      ).bind(tenantId, userId, status);
+    } else {
+      stmt = env.DB.prepare(
+        `SELECT * FROM twin_proposals
+         WHERE tenant_id = ? AND status = ?
+         ORDER BY created_at DESC LIMIT 50`
+      ).bind(tenantId, status);
+    }
+    const res = await stmt.all();
+    return jsonResp({ proposals: res.results });
+  } catch {
+    // Table may not exist yet — return empty
+    return jsonResp({ proposals: [], note: "twin_proposals table not provisioned" });
+  }
+}
+
+async function approveTwinProposal(
+  proposalId: string, _request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  try {
+    await env.DB.prepare(
+      `UPDATE twin_proposals SET status = 'approved', approved_at = datetime('now')
+       WHERE id = ? AND tenant_id = ?`
+    ).bind(proposalId, tenantId).run();
+    return jsonResp({ ok: true, status: "approved" });
+  } catch {
+    return jsonResp({ ok: false, error: "Failed to approve proposal" }, 500);
+  }
+}
+
+async function rejectTwinProposal(
+  proposalId: string, _request: Request, env: WorkspaceEnv, tenantId: string
+): Promise<Response> {
+  try {
+    await env.DB.prepare(
+      `UPDATE twin_proposals SET status = 'rejected', rejected_at = datetime('now')
+       WHERE id = ? AND tenant_id = ?`
+    ).bind(proposalId, tenantId).run();
+    return jsonResp({ ok: true, status: "rejected" });
+  } catch {
+    return jsonResp({ ok: false, error: "Failed to reject proposal" }, 500);
+  }
 }

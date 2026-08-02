@@ -289,7 +289,7 @@ class ActivationManagerClient {
           "x-tenant-id": params.tenantId,
         },
         body: JSON.stringify({
-          channel: params.channel as any,
+          channel: params.channel as string,
           externalInstallationId: params.externalInstallationId,
           requestedScopes: params.requestedScopes,
           returnUrl: params.returnUrl,

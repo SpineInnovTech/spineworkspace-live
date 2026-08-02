@@ -66,19 +66,19 @@ export interface ModelRegistry {
   models: Map<string, ModelEntry>;
 
   // Provider management
-  registerProvider(config: ModelProviderConfig): void;
-  unregisterProvider(providerId: string): boolean;
-  getProvider(providerId: string): ModelProviderConfig | undefined;
+  registerProvider(_config: ModelProviderConfig): void;
+  unregisterProvider(_providerId: string): boolean;
+  getProvider(_providerId: string): ModelProviderConfig | undefined;
   listProviders(): ModelProviderConfig[];
   listEnabledProviders(): ModelProviderConfig[];
 
   // Model management
-  registerModel(model: ModelEntry): void;
-  unregisterModel(modelId: string): boolean;
-  getModel(modelId: string): ModelEntry | undefined;
+  registerModel(_model: ModelEntry): void;
+  unregisterModel(_modelId: string): boolean;
+  getModel(_modelId: string): ModelEntry | undefined;
   listModels(): ModelEntry[];
-  listModelsByProvider(providerId: string): ModelEntry[];
-  listModelsByCapability(capability: ModelCapability): ModelEntry[];
+  listModelsByProvider(_providerId: string): ModelEntry[];
+  listModelsByCapability(_capability: ModelCapability): ModelEntry[];
 }
 
 // ─── Chat Completion Types (OpenAI-compatible) ────────────────────────────
