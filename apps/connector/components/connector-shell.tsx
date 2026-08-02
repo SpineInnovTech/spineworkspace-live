@@ -21,10 +21,10 @@ import { APP_URLS, DEFAULT_CONTEXT } from '../lib/fixtures'
 
 const NAV = [
   { id: 'marketplace', name: 'Marketplace', href: '/marketplace', icon: Store },
-  { id: 'connectors', name: 'Connections', href: '/connectors', icon: Boxes },
+  { id: 'connections', name: 'Connections', href: '/connections', icon: Boxes },
   { id: 'discovery', name: 'Discovery', href: '/discovery', icon: Compass },
   { id: 'capabilities', name: 'Capabilities', href: '/capabilities', icon: LayoutGrid },
-  { id: 'matrices', name: 'Matrices', href: '/capability-matrix', icon: Grid3x3 },
+  { id: 'matrices', name: 'Matrices', href: '/matrices', icon: Grid3x3 },
   { id: 'hosts', name: 'Hosts', href: '/hosts', icon: Network },
   { id: 'grants', name: 'Grants', href: '/grants', icon: KeyRound },
   { id: 'publications', name: 'Publications', href: '/publications', icon: ScrollText },

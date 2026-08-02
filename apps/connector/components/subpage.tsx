@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '@integratewise/one-access-ui'
 import { ConnectorShell } from './connector-shell'
 
-export function SubPage({
+export function ConnectorSubpage({
   active,
   title,
   description,
@@ -18,7 +18,7 @@ export function SubPage({
   return (
     <ConnectorShell active={active}>
       <PageHeader title={title} description={description} actions={actions} />
-      <div className="px-4 py-6 lg:px-6">{children}</div>
+      <div className="space-y-6 px-4 py-6 lg:px-6">{children}</div>
     </ConnectorShell>
   )
 }
