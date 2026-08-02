@@ -11,6 +11,7 @@ import {
 
 const categories: Array<'All' | ConnectorCategory> = [
   'All',
+  'MCP',
   'CRM',
   'Messaging',
   'Dev Tools',

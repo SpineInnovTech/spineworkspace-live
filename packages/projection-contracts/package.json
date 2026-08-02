@@ -1,0 +1,14 @@
+{
+  "name": "@integratewise/projection-contracts",
+  "version": "1.0.0",
+  "description": "Canonical projection, command bus and workspace discovery types for every IntegrateWise surface.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./index.ts",
+      "types": "./index.ts"
+    }
+  },
+  "files": ["index.ts"],
+  "sideEffects": false
+}

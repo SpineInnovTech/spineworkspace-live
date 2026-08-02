@@ -1,5 +1,6 @@
-import { Store, Terminal, ArrowUpRight, Puzzle, Wrench, Check } from 'lucide-react'
-import { marketplace } from '@/lib/data'
+import { Store, Terminal, ArrowUpRight, Puzzle, Wrench, Check, Cpu, Network, Zap } from 'lucide-react'
+import Link from 'next/link'
+import { marketplace, extendedCatalog, spineTools } from '@/lib/data'
 
 export const metadata = {
   title: 'Marketplace — IntegrateWise Platform',
@@ -29,6 +30,8 @@ const mcpTools = [
 
 const plugins = marketplace.filter((m) => m.lane === 'plugin')
 const mcpListings = marketplace.filter((m) => m.lane === 'mcp')
+const managedCount = extendedCatalog.filter((c) => c.managed).length
+const mcpCount     = extendedCatalog.filter((c) => c.spineNative).length
 
 export default function MarketplacePage() {
   return (
@@ -39,6 +42,48 @@ export default function MarketplacePage() {
           Two activation paths: install plugins into your workspace, or expose platform capabilities
           to any agent via MCP.
         </p>
+      </div>
+
+      {/* Catalog stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { icon: Store,   label: 'Connectors', value: extendedCatalog.length },
+          { icon: Zap,     label: 'Managed',    value: managedCount },
+          { icon: Cpu,     label: 'MCP-native', value: mcpCount },
+          { icon: Network, label: 'Spine tools', value: spineTools.length },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <Icon className="size-3.5" />
+              <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
+            </div>
+            <span className="text-xl font-semibold tabular-nums">{value}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* MCP Connection Hub callout */}
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-[#a78bfa]/20 bg-[#a78bfa]/5 px-4 py-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <Cpu className="size-4 text-[#a78bfa]" />
+            <span className="text-sm font-medium text-[#a78bfa]">MCP Connection Hub</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-2 py-0.5 text-[9px] font-medium text-[#a78bfa]">
+              <span className="size-1.5 animate-pulse rounded-full bg-[#a78bfa]" />
+              Live
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Connect Claude, Cursor, ChatGPT, and any MCP-compatible AI tool to your Spine in one step.
+          </p>
+        </div>
+        <Link
+          href="/network/mcp"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-3 py-2 text-xs font-medium text-[#a78bfa] transition-colors hover:bg-[#a78bfa]/20"
+        >
+          Connect AI
+          <ArrowUpRight className="size-3.5" />
+        </Link>
       </div>
 
       {/* MCP listings */}
@@ -55,11 +100,15 @@ export default function MarketplacePage() {
               key={listing.id}
               className="flex flex-col rounded-lg border border-border bg-card p-4"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex size-8 items-center justify-center rounded-md bg-secondary">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary">
                   <Terminal className="size-4 text-muted-foreground" />
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/8 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#a78bfa]">
+                    <Cpu className="size-2.5" aria-hidden />
+                    MCP
+                  </span>
                   {listing.tools && (
                     <span className="font-mono text-[11px] text-muted-foreground">
                       {listing.tools} tools

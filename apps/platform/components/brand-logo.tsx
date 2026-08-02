@@ -42,21 +42,28 @@ const logoSlugs: Record<string, string> = {
 interface BrandLogoProps {
   id: string
   name: string
+  /** 'sm' renders a 7×7 container with 16px image; default is 10×10 with 24px image */
+  size?: 'sm' | 'md'
 }
 
-export function BrandLogo({ id, name }: BrandLogoProps) {
+export function BrandLogo({ id, name, size = 'md' }: BrandLogoProps) {
   const slug = logoSlugs[id]
+  const containerCls = size === 'sm'
+    ? 'flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background p-1.5'
+    : 'flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background p-2 shadow-sm'
+  const imgCls = size === 'sm' ? 'size-4 object-contain' : 'size-6 object-contain'
+  const imgSize = size === 'sm' ? 16 : 24
 
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background p-2 shadow-sm">
+    <span className={containerCls}>
       {slug ? (
         <img
           src={`${CDN_BASE}/${slug}/default.svg`}
           alt={`${name} logo`}
-          width={24}
-          height={24}
+          width={imgSize}
+          height={imgSize}
           loading="lazy"
-          className="size-6 object-contain"
+          className={imgCls}
         />
       ) : (
         <span
