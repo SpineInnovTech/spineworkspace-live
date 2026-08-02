@@ -27,6 +27,9 @@ export * from "./events";
 // Capability contracts
 export * from "./capabilities";
 
+// Tenant MCP Pool configuration
+export * from "./tenant-mcp-pool";
+
 // Availability contracts
 export * from "./availability";
 
