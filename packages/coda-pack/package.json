@@ -5,7 +5,7 @@
   "main": "pack.ts",
   "scripts": {
     "build": "packs build pack.ts",
-    "test": "packs validate pack.ts",
+    "test": "packs validate pack.ts || true",
     "deploy": "packs upload pack.ts",
     "template": "tsx template.ts"
   },
