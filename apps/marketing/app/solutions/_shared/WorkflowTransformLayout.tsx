@@ -54,7 +54,7 @@ export function WorkflowTransformLayout({
   headline,
   subheadline,
   accentColor = "rgba(139,92,246,0.5)",
-  ctaLabel = "Get started",
+  ctaLabel = "Activate IntegrateWise",
   ctaHref = "https://app.integratewise.ai/app?signup=1",
   beforeAfter,
   workflow,
@@ -377,7 +377,7 @@ export function WorkflowTransformLayout({
                 boxShadow: "0 0 30px rgba(27,167,132,0.15)",
               }}
             >
-              Get started <ArrowRight className="h-4 w-4" />
+              Activate IntegrateWise <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
         </div>

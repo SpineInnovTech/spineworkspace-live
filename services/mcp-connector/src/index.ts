@@ -29,6 +29,8 @@ import {
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
+import { extractDescopeSessionToken, verifyDescopeSession } from "./lib/descope-session";
+import { mapDescopePrincipal } from "../../gateway/src/descope-auth";
 import {
   resolveOAuthIssuer,
   resolveOAuthResource,
@@ -225,7 +227,7 @@ app.get("/.well-known/jwks.json", (c) => {
   });
 });
 
-app.get("/oauth/authorize", (c) => {
+app.get("/oauth/authorize", async (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
@@ -243,9 +245,31 @@ app.get("/oauth/authorize", (c) => {
     return c.text("Missing redirect_uri parameter", 400);
   }
 
-  // Extract user identity from headers (passed by Gateway for authenticated requests)
-  const userEmail = c.req.header("x-user-email");
-  const tenantId = c.req.header("x-tenant-id");
+  // Bind the consent screen to a VERIFIED Descope session. Display values are
+  // derived from the verified token — never from spoofable request headers.
+  const sessionToken = extractDescopeSessionToken(
+    c.req.raw,
+    url.searchParams.get("session_token")
+  );
+  let userEmail: string | undefined;
+  let tenantId: string | undefined;
+  if (sessionToken && c.env.DESCOPE_PROJECT_ID) {
+    const session = await verifyDescopeSession(sessionToken, c.env.DESCOPE_PROJECT_ID);
+    if (session) {
+      const principal = mapDescopePrincipal(
+        {
+          userId: session.userId,
+          email: session.email,
+          name: session.name,
+          roles: session.roles,
+          tenants: session.tenantIds,
+        },
+        { surface: "iw-mcp" }
+      );
+      userEmail = principal.email;
+      tenantId = principal.tenantId;
+    }
+  }
 
   return c.html(
     renderAuthorizeConsentHtml({
@@ -255,6 +279,7 @@ app.get("/oauth/authorize", (c) => {
       scope: url.searchParams.get("scope") || "",
       user_email: userEmail,
       tenant_id: tenantId,
+      descope_session: sessionToken,
     })
   );
 });
@@ -288,6 +313,56 @@ app.post("/oauth/register", async (c) => {
       403
     );
   }
+  // Dynamic registration must bind the client to a real, verified workspace.
+  // Require an authenticated Descope session and derive the tenant from it —
+  // never default to Customer Zero for externally registered clients.
+  if (!c.env.DESCOPE_PROJECT_ID) {
+    return c.json(
+      { error: "server_error", error_description: "Descope is not configured" },
+      503
+    );
+  }
+  const registrationSession = extractDescopeSessionToken(c.req.raw);
+  if (!registrationSession) {
+    return c.json(
+      {
+        error: "invalid_client_metadata",
+        error_description:
+          "Dynamic client registration requires an authenticated Descope session (Authorization: Bearer <session JWT>).",
+      },
+      401
+    );
+  }
+  const verifiedRegistrant = await verifyDescopeSession(
+    registrationSession,
+    c.env.DESCOPE_PROJECT_ID
+  );
+  if (!verifiedRegistrant || !verifiedRegistrant.userId) {
+    return c.json(
+      { error: "invalid_client_metadata", error_description: "Descope session is invalid or expired" },
+      401
+    );
+  }
+  const registrantPrincipal = mapDescopePrincipal(
+    {
+      userId: verifiedRegistrant.userId,
+      email: verifiedRegistrant.email,
+      name: verifiedRegistrant.name,
+      roles: verifiedRegistrant.roles,
+      tenants: verifiedRegistrant.tenantIds,
+    },
+    { surface: "iw-mcp" }
+  );
+  if (!registrantPrincipal.tenantId) {
+    return c.json(
+      {
+        error: "invalid_client_metadata",
+        error_description: "Authenticated user has no resolvable workspace tenant",
+      },
+      403
+    );
+  }
+
   try {
     const body = (await c.req.json()) as {
       client_name?: string;
@@ -322,7 +397,7 @@ app.post("/oauth/register", async (c) => {
         body.client_name || "dynamic-mcp-client",
         JSON.stringify(body.redirect_uris || []),
         JSON.stringify(scopes),
-        "iw-customer-zero",
+        registrantPrincipal.tenantId,
         JSON.stringify(body.grant_types || ["authorization_code"])
       )
       .run();
