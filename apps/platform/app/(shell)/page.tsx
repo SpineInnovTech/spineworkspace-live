@@ -1,24 +1,29 @@
 import Link from 'next/link'
 import {
-  Bell,
-  ArrowUpRight,
   CheckCircle2,
   Radio,
   Briefcase,
   MessageSquare,
   Clock,
   User,
+  ShieldCheck,
+  ArrowUpRight,
+  TrendingUp,
 } from 'lucide-react'
 import {
   discovery,
   homeAttention,
   myWork,
   activity,
+  connectors,
+  proposals,
   type AttentionItem,
   type WorkItem,
 } from '@/lib/data'
+import { CommandRail } from '@/components/home/command-rail'
+import { SpineFlow } from '@/components/home/spine-flow'
 
-const kindIcons: Record<AttentionItem['kind'], typeof Bell> = {
+const kindIcons: Record<AttentionItem['kind'], typeof Radio> = {
   approval: CheckCircle2,
   signal: Radio,
   work: Briefcase,
@@ -39,47 +44,93 @@ const statusColors: Record<WorkItem['status'], string> = {
   done: 'bg-muted text-muted-foreground',
 }
 
+const riskColors: Record<'low' | 'medium' | 'high', string> = {
+  low: 'text-success bg-success/10',
+  medium: 'text-primary bg-primary/10',
+  high: 'text-destructive bg-destructive/10',
+}
+
 export default function HomePage() {
   const pendingApprovals = homeAttention.filter((a) => a.kind === 'approval').length
   const liveSignals = homeAttention.filter((a) => a.freshness === 'live').length
+  const connected = connectors.filter((c) => c.state === 'connected').length
+  const degraded = connectors.filter((c) => c.state === 'degraded').length
+  const awaiting = proposals.filter((p) => p.state === 'AWAIT_HUMAN_APPROVAL')
+  const approvedToday = activity.filter((a) => a.kind === 'approved').length
+
+  const metrics = [
+    { label: 'Attention items', value: homeAttention.length, hint: 'across surfaces', accent: false },
+    { label: 'Pending approvals', value: awaiting.length, hint: 'need your decision', accent: true },
+    { label: 'Live signals', value: liveSignals, hint: 'streaming now', accent: false },
+    { label: 'Connected tools', value: connected, hint: `${degraded} degraded`, accent: false },
+  ]
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-balance">
-          Good morning, {discovery.identity.name}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {discovery.activation.state === 'ready'
-            ? 'Spine is healthy — AI proposes, you decide.'
-            : 'Activation in progress.'}
-        </p>
+      {/* Command-center header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-balance">
+            Good morning, {discovery.identity.name}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {discovery.activation.state === 'ready'
+              ? 'Spine is healthy — AI proposes, you decide.'
+              : 'Activation in progress.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-success">
+            <span className="size-1.5 rounded-full bg-success" aria-hidden />
+            {discovery.activation.state}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            {discovery.tenant.name}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted-foreground">
+            spn·{discovery.spineNetworkId.slice(-6)}
+          </span>
+        </div>
       </div>
 
-      {/* Summary row */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Attention items
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{homeAttention.length}</p>
-        </div>
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70">
-            Pending approvals
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-primary">
-            {pendingApprovals}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Live signals
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{liveSignals}</p>
-        </div>
+      {/* KPI strip */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {metrics.map((m) => (
+          <div
+            key={m.label}
+            className={`rounded-lg border px-4 py-3 ${
+              m.accent ? 'border-primary/30 bg-primary/5' : 'border-border bg-card'
+            }`}
+          >
+            <p
+              className={`font-mono text-[10px] uppercase tracking-widest ${
+                m.accent ? 'text-primary/70' : 'text-muted-foreground'
+              }`}
+            >
+              {m.label}
+            </p>
+            <p
+              className={`mt-1 text-2xl font-semibold tabular-nums ${
+                m.accent ? 'text-primary' : 'text-foreground'
+              }`}
+            >
+              {m.value}
+            </p>
+            <p className="mt-0.5 font-mono text-[10px] text-muted-foreground/70">{m.hint}</p>
+          </div>
+        ))}
       </div>
+
+      {/* OODA control grammar */}
+      <CommandRail />
+
+      {/* Spine flow visualization */}
+      <SpineFlow
+        connected={connected}
+        degraded={degraded}
+        proposals={awaiting.length}
+        approvedToday={approvedToday}
+      />
 
       <div className="grid gap-4 lg:grid-cols-5">
         {/* Attention feed — 3 col */}
@@ -165,6 +216,49 @@ export default function HomePage() {
           </ul>
         </section>
       </div>
+
+      {/* Governance preview */}
+      <section className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <h2 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <ShieldCheck className="size-3.5" />
+            Awaiting your decision
+          </h2>
+          <Link
+            href="/governance"
+            className="flex items-center gap-1 text-xs text-primary hover:underline"
+          >
+            Governance
+            <ArrowUpRight className="size-3" />
+          </Link>
+        </div>
+        <ul className="divide-y divide-border">
+          {awaiting.map((p) => (
+            <li key={p.id}>
+              <Link
+                href="/governance"
+                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm text-foreground">{p.title}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                    {p.capability} · {p.target} · {p.requestedAt}
+                  </p>
+                </div>
+                <span className="hidden items-center gap-1 font-mono text-[10px] text-muted-foreground sm:flex">
+                  <TrendingUp className="size-3" />
+                  {Math.round(p.post.confidence * 100)}%
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${riskColors[p.post.risk]}`}
+                >
+                  {p.post.risk} risk
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Activity stream */}
       <section className="rounded-lg border border-border bg-card">
