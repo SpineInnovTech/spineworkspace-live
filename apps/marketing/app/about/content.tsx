@@ -397,7 +397,7 @@ export function AboutContent() {
                   boxShadow: "0 0 30px rgba(27,167,132,0.15)",
                 }}
               >
-                Get started <ArrowRight className="h-4 w-4" />
+                Activate IntegrateWise <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/platform"

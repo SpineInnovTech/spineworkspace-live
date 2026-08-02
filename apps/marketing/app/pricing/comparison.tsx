@@ -154,7 +154,7 @@ export function PricingComparison() {
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-10 items-center rounded-xl bg-primary px-5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
             >
-              Get started
+              Activate IntegrateWise
             </Link>
           </div>
         </motion.div>

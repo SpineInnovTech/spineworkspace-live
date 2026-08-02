@@ -19,6 +19,11 @@ import {
   validateUserTenantAccess,
 } from "./oauth-clients";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
+import {
+  extractDescopeSessionToken,
+  verifyDescopeSession,
+} from "./descope-session";
+import { mapDescopePrincipal } from "../../../gateway/src/descope-auth";
 
 type OAuthStore = {
   get(key: string): Promise<string | null>;
@@ -109,8 +114,9 @@ export function renderAuthorizeConsentHtml(params: {
   scope: string;
   user_email?: string | null;
   tenant_id?: string | null;
+  descope_session?: string | null;
 }) {
-  const { client_id, redirect_uri, state, scope, user_email, tenant_id } = params;
+  const { client_id, redirect_uri, state, scope, user_email, tenant_id, descope_session } = params;
   const displayTenant = tenant_id || "unresolved";
   const displayUser = user_email || "unknown";
   
@@ -144,8 +150,7 @@ export function renderAuthorizeConsentHtml(params: {
       <input type="hidden" name="redirect_uri" value="${redirect_uri}">
       <input type="hidden" name="state" value="${state || ""}">
       <input type="hidden" name="scope" value="${scope}">
-      <input type="hidden" name="user_email" value="${user_email || ""}">
-      <input type="hidden" name="tenant_id" value="${tenant_id || ""}">
+      <input type="hidden" name="descope_session" value="${descope_session || ""}">
       <div class="info">
         <div class="info-row">
           <span class="info-label">User:</span>
@@ -173,7 +178,7 @@ export async function handleAuthorizeConfirm(
   const redirect_uri = formData.get("redirect_uri")?.toString() || "";
   const state = formData.get("state")?.toString() || "";
   const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
-  const userTenantId = formData.get("tenant_id")?.toString();
+  const descopeSessionField = formData.get("descope_session")?.toString();
 
   // Validate required fields
   const violations: string[] = [];
@@ -205,24 +210,54 @@ export async function handleAuthorizeConfirm(
     return new Response("Invalid redirect_uri for this client", { status: 400 });
   }
 
-  // When public OAuth is enabled, validate user's tenant membership
+  // When public OAuth is enabled, bind consent to a VERIFIED Descope session.
+  // The user's tenant is derived from the verified token — never from
+  // client-supplied headers or form fields, which external callers control.
   let tenant_id = client.tenant_id;
+  let user_id: string | undefined;
   if (publicOAuthEnabled(env)) {
-    // User must have provided their tenant from authenticated session
-    if (!userTenantId) {
+    if (!env.DESCOPE_PROJECT_ID) {
       return new Response(
-        "Public OAuth requires authenticated user tenant binding. Did you go through /oauth/authorize first?",
-        { status: 400 }
+        "Public OAuth requires Descope configuration (DESCOPE_PROJECT_ID)",
+        { status: 503 }
       );
     }
-    
-    // Validate tenant access using centralized membership logic
+
+    const sessionToken = extractDescopeSessionToken(request, descopeSessionField);
+    if (!sessionToken) {
+      return new Response(
+        "Public OAuth requires an authenticated Descope session. Sign in and retry the authorization flow.",
+        { status: 401 }
+      );
+    }
+
+    const session = await verifyDescopeSession(sessionToken, env.DESCOPE_PROJECT_ID);
+    if (!session || !session.userId) {
+      return new Response("Descope session is invalid or expired", { status: 401 });
+    }
+
+    // Resolve the user's canonical tenant via the shared gateway mapping
+    // (handles Customer Zero and tenant-claim resolution consistently).
+    const principal = mapDescopePrincipal(
+      {
+        userId: session.userId,
+        email: session.email,
+        name: session.name,
+        roles: session.roles,
+        tenants: session.tenantIds,
+      },
+      { surface: "iw-mcp" }
+    );
+
+    // Validate tenant access using centralized membership logic. The client
+    // is bound to one workspace; the verified user must be a member of it.
     try {
-      tenant_id = validateUserTenantAccess(client, userTenantId);
+      tenant_id = validateUserTenantAccess(client, principal.tenantId);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Tenant validation failed";
       return new Response(message, { status: 403 });
     }
+    user_id = principal.userId;
   }
 
   const resolvedScope = resolveScopes(client, scope);
@@ -235,6 +270,7 @@ export async function handleAuthorizeConfirm(
       JSON.stringify({
         client_id: clientId,
         tenant_id,
+        user_id,
         scope: resolvedScope,
         expires_at: Date.now() + 10 * 60 * 1000,
       }),
@@ -272,6 +308,7 @@ export async function handleTokenExchange(
   let tenant_id = "";
   let scope = "";
   let clientId = body.client_id || "";
+  let boundUserId: string | undefined;
 
   // Client authentication (Basic auth or body params)
   const authHeader = request.headers.get("Authorization") || "";
@@ -319,6 +356,7 @@ export async function handleTokenExchange(
     tenant_id = cached.tenant_id;
     scope = cached.scope;
     clientId = cached.client_id || clientId;
+    boundUserId = cached.user_id;
     if (store) await store.delete(`oauth_code:${code}`);
   } else if (grant_type === "client_credentials") {
     // Machine credentials are only valid for an explicitly provisioned
@@ -372,7 +410,8 @@ export async function handleTokenExchange(
     {
       iss: issuer,
       aud: audience,
-      sub: clientId || "mcp-client",
+      sub: boundUserId || clientId || "mcp-client",
+      client_id: clientId || "mcp-client",
       tenant_id,
       role: grant_type === "client_credentials" ? "Admin" : "Member",
       scope,

@@ -36,7 +36,7 @@ export function FinalCTA() {
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">Activate IntegrateWise</Link>
             </Button>
           </div>
         </motion.div>

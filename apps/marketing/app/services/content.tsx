@@ -110,7 +110,7 @@ export function ServicesContent() {
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
             >
-              Get started →
+              Activate IntegrateWise →
             </Link>
           </motion.div>
         </div>
@@ -205,7 +205,7 @@ export function ServicesContent() {
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:opacity-80"
             >
-              Get started <ArrowRight className="h-4 w-4" />
+              Activate IntegrateWise <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
         </div>

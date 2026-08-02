@@ -98,7 +98,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Whether you want to get started, have a question, or want to explore how IntegrateWise
+            Whether you want to activate IntegrateWise, have a question, or want to explore how IntegrateWise
             fits your apps — we&apos;re here.
           </motion.p>
         </div>
@@ -110,9 +110,9 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             {[
               {
                 icon: MessageSquare,
-                title: "Get started",
+                title: "Activate IntegrateWise",
                 desc: "Sign up free and connect your tools in minutes — no sales call required.",
-                cta: "Get started",
+                cta: "Activate IntegrateWise",
                 href: "https://app.integratewise.ai/app?signup=1",
                 external: true,
               },
@@ -127,10 +127,10 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
               {
                 icon: MapPin,
                 title: "Visit us",
-                desc: "Based in India, serving teams globally. Available for in-person meetings by appointment.",
-                cta: "Get directions",
-                href: "mailto:connect@integratewise.ai?subject=Meeting%20Request",
-                external: true,
+                desc: "Based in India, serving teams globally. Explore the Spine Network from anywhere.",
+                cta: "Explore the marketplace",
+                href: "/marketplace",
+                external: false,
               },
             ].map(({ icon: Icon, title, desc, cta, href, external }, i) => (
               <motion.div

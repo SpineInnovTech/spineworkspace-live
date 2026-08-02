@@ -51,7 +51,7 @@ export function IndustrySolutionLayout({
   category,
   headline,
   subheadline,
-  ctaLabel = "Get started",
+  ctaLabel = "Activate IntegrateWise",
   ctaHref = "https://app.integratewise.ai/app?signup=1",
   problem,
   capabilities,
@@ -308,7 +308,7 @@ export function IndustrySolutionLayout({
                 boxShadow: "0 0 30px rgba(27,167,132,0.15)",
               }}
             >
-              Get started <ArrowRight className="h-4 w-4" />
+              Activate IntegrateWise <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
         </div>

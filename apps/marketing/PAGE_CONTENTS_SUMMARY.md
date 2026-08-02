@@ -101,7 +101,7 @@ This document contains the structure and metadata for all pages in the Integrate
 ### 7. Contact (/contact)
 
 - **Title**: Contact | IntegrateWise
-- **Description**: Book a demo or request a connector. We connect your tools live.
+- **Description**: Activate IntegrateWise or request a connector. We connect your tools live.
 - **Components**:
   - ContactContent (with defaultIntent="contact")
   - ContactOnboardingGather (sticky)
@@ -510,7 +510,7 @@ This document contains the structure and metadata for all pages in the Integrate
 ### Contact Information
 
 - **Email**: connect@integratewise.ai
-- **Demo CTA**: Book a demo (button at /contact?intent=demo)
+- **Activation CTA**: Activate IntegrateWise (button at /contact?intent=demo)
 
 ### Branding
 
