@@ -9,3 +9,6 @@ export * from "./entities.js";
 export * from "./field-semantics.js";
 export * from "./workbenches.js";
 export * from "./registry.js";
+
+// Tenant Spine Schema (business context-driven, not hardcoded)
+export * from "./tenant-schema.js";

@@ -2,6 +2,11 @@
 
 import useSWR, { mutate } from 'swr'
 
+import type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+
+// Re-export for consumers that only import from this client.
+export type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+
 /**
  * Typed frontend client for the shared platform API.
  *
@@ -154,4 +159,36 @@ export async function connectProvider(
 export async function disconnectProvider(provider: string): Promise<void> {
   await request(`/connections/${provider}`, { method: 'DELETE' })
   await mutate('/connections')
+}
+
+// ---------------------------------------------------------------------------
+// Workspace discovery
+//
+// The canonical first browser read — resolves tenant, workspace, role,
+// entitlements, capabilities, connectors and server-authoritative navigation.
+// Every surface calls this once after authentication instead of computing
+// its own identity/capability state.
+// ---------------------------------------------------------------------------
+
+/**
+ * useWorkspaceDiscovery — fetches the canonical workspace discovery projection.
+ *
+ * @param enabled Pass `false` (or an unauthenticated SWR null-key pattern)
+ *   to skip fetching until the session is confirmed.
+ */
+export function useWorkspaceDiscovery(enabled = true) {
+  return useSWR<WorkspaceDiscoveryProjection>(
+    enabled ? '/workspace/discovery' : null,
+    fetcher,
+    {
+      // Respect freshUntil from the projection — default 5 min dedupe window.
+      dedupingInterval: 5 * 60 * 1000,
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+    },
+  )
+}
+
+export async function refreshWorkspaceDiscovery(): Promise<void> {
+  await mutate('/workspace/discovery')
 }

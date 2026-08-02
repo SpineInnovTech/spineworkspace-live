@@ -98,3 +98,103 @@ export interface CapabilityPolicyMatrix {
   effect: "allow" | "deny" | "require_approval";
   conditions?: Record<string, unknown>;
 }
+
+/**
+ * PlatformCapability — The central abstraction that connects everything.
+ * Answers: Who can do what, using which provider, against which object,
+ * in which environment, through which channel, under which policy.
+ */
+export interface PlatformCapability {
+  id: string;
+  name: string;
+  description: string;
+
+  subjectTypes: string[];
+  operation: string;
+
+  providers: CapabilityProvider[];
+
+  channels: {
+    web: boolean;
+    platform: boolean;
+    plugin: boolean;
+    mcp: boolean;
+    agent: boolean;
+    automation: boolean;
+    sdk: boolean;
+    api: boolean;
+  };
+
+  inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
+
+  permissions: string[];
+  requiredScopes: string[];
+
+  governance: {
+    risk: "low" | "medium" | "high" | "critical";
+    approvalPolicy?: string;
+    auditRequired: boolean;
+  };
+
+  spine: {
+    entityType?: string;
+    reconciliationMode?: "none" | "read" | "write" | "bidirectional";
+  };
+}
+
+export interface CapabilityProvider {
+  id: string;
+  name: string;
+  type: "connector" | "agent" | "mcp" | "internal";
+  status: "active" | "deprecated" | "experimental";
+  config?: Record<string, unknown>;
+}
+
+/**
+ * ApplicationManifest — Each application registers with the ecosystem.
+ */
+export interface IntegrateWiseApplicationManifest {
+  appId: string;
+  name: string;
+  audience: string;
+
+  origins: string[];
+  environments: string[];
+
+  requestedPermissions: string[];
+  requestedCapabilities: string[];
+
+  routes?: ApplicationRoute[];
+  contextualActions?: ContextualActionRegistration[];
+
+  webhooks?: WebhookRegistration[];
+  eventSubscriptions?: string[];
+
+  mcp?: {
+    servers?: string[];
+    resources?: string[];
+    tools?: string[];
+  };
+}
+
+export interface ApplicationRoute {
+  path: string;
+  label: string;
+  icon?: string;
+  requiredCapabilities?: string[];
+}
+
+export interface ContextualActionRegistration {
+  actionId: string;
+  name: string;
+  description: string;
+  subjectTypes: string[];
+  requiredCapabilities: string[];
+}
+
+export interface WebhookRegistration {
+  event: string;
+  url: string;
+  secret?: string;
+}
