@@ -17,6 +17,7 @@
     "@integratewise/normalizer": "workspace:*",
     "@integratewise/orchestrator": "workspace:*",
     "@integratewise/contracts": "workspace:*",
+    "@integratewise/spine-schema": "workspace:*",
     "@integratewise/types": "workspace:*"
   },
   "devDependencies": {

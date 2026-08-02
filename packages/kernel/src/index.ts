@@ -32,6 +32,12 @@ import {
   type GatewayConfig,
   type SpineConfig,
 } from "@integratewise/contracts";
+import {
+  getTenantSpineSchema,
+  type TenantSpineSchema,
+  type BusinessContext,
+  type BusinessKPIs,
+} from "@integratewise/spine-schema";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -483,6 +489,37 @@ export class KernelConnector {
       gateway: this.config.gateway,
       spine: this.config.spine,
     };
+  }
+
+  /**
+   * Get tenant spine schema (business context-driven)
+   * Development → generic dev schema with dev details as first-class
+   * Customer Zero → production schema with business context
+   */
+  getTenantSchema(): TenantSpineSchema | undefined {
+    return getTenantSpineSchema(this.kernelConfig.tenant_id);
+  }
+
+  /**
+   * Get business context for this tenant
+   */
+  getBusinessContext(): BusinessContext | undefined {
+    const schema = this.getTenantSchema();
+    return schema?.business_context;
+  }
+
+  /**
+   * Get business KPIs for this tenant
+   */
+  getBusinessKPIs(): BusinessKPIs | undefined {
+    const schema = this.getTenantSchema();
+    if (!schema) return undefined;
+
+    const kpis: BusinessKPIs = {};
+    for (const kpi of schema.business_context.kpis) {
+      kpis[kpi] = 0; // Default value, would be populated from D1 in production
+    }
+    return kpis;
   }
 }
 
