@@ -223,22 +223,40 @@ export const DEVELOPMENT_SPINE_SCHEMA: TenantSpineSchema = {
 
   agent_types: [
     {
-      type: "triage",
-      name: "Triage Agent",
-      business_context_operates_on: ["signals", "intents", "priorities"],
-      business_context_modifies: ["priorities", "assignments"],
+      type: "twin-orchestrator",
+      name: "Twin Orchestrator",
+      business_context_operates_on: ["context", "memory", "relationships", "proposals", "approvals"],
+      business_context_modifies: ["context", "proposals", "orchestration-plans"],
     },
     {
-      type: "twin",
-      name: "Twin Agent",
-      business_context_operates_on: ["context", "memory", "relationships"],
-      business_context_modifies: ["context", "proposals"],
+      type: "schema-generator",
+      name: "Schema Generator",
+      business_context_operates_on: ["source-schemas", "tenant-context", "business-knowledge"],
+      business_context_modifies: ["tenant-schema", "field-mappings", "transforms"],
+    },
+    {
+      type: "schema-orchestrator",
+      name: "Schema Orchestrator",
+      business_context_operates_on: ["tenant-schema", "schema-mappings", "source-changes"],
+      business_context_modifies: ["schema-mappings", "mapping-status", "sync-triggers"],
+    },
+    {
+      type: "adaptive-auto-tuner",
+      name: "Adaptive Auto-Tuner",
+      business_context_operates_on: ["performance-metrics", "execution-patterns", "kpi-trends", "cost-metrics"],
+      business_context_modifies: ["tuning-parameters", "resource-allocation", "execution-strategies"],
     },
     {
       type: "co-worker",
       name: "Co-Worker Agent",
       business_context_operates_on: ["tasks", "actions", "executions"],
       business_context_modifies: ["tasks", "actions", "executions"],
+    },
+    {
+      type: "triage",
+      name: "Triage Agent",
+      business_context_operates_on: ["signals", "intents", "priorities"],
+      business_context_modifies: ["priorities", "assignments"],
     },
   ],
 };
