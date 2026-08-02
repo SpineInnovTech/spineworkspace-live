@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { DomainRouteShell } from "@/components/l1/domains/domain-route-shell";
+import { DomainViewSlot } from "@/components/l1/domains/domain-route-shell";
 import { domainRouteIds, isValidDomainRoute } from "@/components/l1/domains/domain-route-manifest";
 
 export function generateStaticParams() {
@@ -13,5 +13,5 @@ export default async function DomainDashboardPage({
 }) {
   const { domain } = await params;
   if (!isValidDomainRoute(domain)) notFound();
-  return <DomainRouteShell domainId={domain} viewId="dashboard" />;
+  return <DomainViewSlot domainId={domain} viewId="dashboard" />;
 }

@@ -120,3 +120,4 @@ apps/web/src/components/marketing/
 .hermes/
 docs/status/
 .tmp/
+.env*

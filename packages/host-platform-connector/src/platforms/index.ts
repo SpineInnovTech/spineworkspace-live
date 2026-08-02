@@ -42,7 +42,7 @@ export function registerBuiltinPlatforms(credentialsMap: Map<HostPlatform, HostP
   }
 }
 
-export function getPlatformClient(platform: HostPlatform, credentials: any): HostPlatformClient | null {
+export function getPlatformClient(platform: HostPlatform, credentials: Record<string, unknown>): HostPlatformClient | null {
   switch (platform) {
     case "chatgpt":
       return new ChatGPTPlatformClient(credentials);

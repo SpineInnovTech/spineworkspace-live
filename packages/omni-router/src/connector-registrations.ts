@@ -5,7 +5,11 @@
  * Use these to quickly register connectors with the Omni Router.
  */
 
-import type { ConnectorRegistration } from "./types";
+import type { ConnectorRegistration, ConnectorExecutor } from "./types";
+
+interface ConnectorRegistrable {
+  registerConnector(connector: ConnectorRegistration, executor: ConnectorExecutor): void;
+}
 import { SalesforceExecutor } from "./executors/salesforce";
 import { GitHubExecutor } from "./executors/github";
 import { SlackExecutor } from "./executors/slack";
@@ -114,7 +118,7 @@ export function createSlackConnector(): ConnectorRegistration {
 }
 
 /** Register all built-in connectors with the Omni Router */
-export function registerBuiltinConnectors(router: any): void {
+export function registerBuiltinConnectors(router: ConnectorRegistrable): void {
   const salesforceReg = createSalesforceConnector();
   const githubReg = createGitHubConnector();
   const slackReg = createSlackConnector();

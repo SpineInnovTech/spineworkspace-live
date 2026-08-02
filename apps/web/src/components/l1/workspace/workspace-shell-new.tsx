@@ -111,6 +111,9 @@ import { WorkShell } from "@/components/shells/WorkShell";
 import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
 import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";
 
+// ─── Connector Tray ────────────────────────────────────────────────────────
+import { ConnectorTray } from "@/components/connectivity/connector-tray";
+
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
 
 interface WorkspaceShellNewProps {
@@ -1257,6 +1260,15 @@ export function WorkspaceShellNew({
                   </div>
                 </div>
               ))}
+
+              {/* Connector Tray — Connected Tools */}
+              <div className="mt-auto px-3 pt-4 border-t border-border">
+                <ConnectorTray
+                  compact
+                  onAddConnector={() => handleNavigate("/app/marketplace")}
+                  onOpenMarketplace={() => handleNavigate("/app/marketplace")}
+                />
+              </div>
             </div>
 
             {/* Bottom Profile Block */}

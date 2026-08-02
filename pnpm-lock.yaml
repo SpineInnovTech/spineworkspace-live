@@ -499,6 +499,9 @@ importers:
       '@integratewise/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@integratewise/omni-router':
+        specifier: workspace:*
+        version: link:../../packages/omni-router
       '@integratewise/rbac':
         specifier: workspace:*
         version: link:../../packages/rbac
@@ -1999,9 +2002,6 @@ importers:
       '@integratewise/spine-entities':
         specifier: workspace:*
         version: link:../../packages/spine-entities
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4

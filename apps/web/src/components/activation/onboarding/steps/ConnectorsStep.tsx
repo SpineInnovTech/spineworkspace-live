@@ -18,12 +18,18 @@ export interface ConnectorSelection {
 }
 
 interface ConnectorsStepProps {
-  onComplete: (data: { connectors: ConnectorSelection[] }) => void;
+  /**
+   * `decisionRecorded` is true only when the user actually acted on a projected
+   * set — connecting or skipping. A catalog that never loaded is not a decision.
+   */
+  onComplete: (data: { connectors: ConnectorSelection[]; decisionRecorded: boolean }) => void;
   onBack: () => void;
   /** Resolved role (domain key) — drives connector relevance. */
   role?: string;
   /** Resolved industry vertical — drives connector relevance. */
   industry?: string;
+  /** Connector the user arrived with (marketplace entry) — kept in view and pre-selected. */
+  preselectConnectorId?: string;
 }
 
 interface ConnectorCapabilities {
@@ -336,7 +342,13 @@ const FLOW_CATEGORIES: FlowCategory[] = [
   },
 ];
 
-export function ConnectorsStep({ onComplete, onBack, role, industry }: ConnectorsStepProps) {
+export function ConnectorsStep({
+  onComplete,
+  onBack,
+  role,
+  industry,
+  preselectConnectorId,
+}: ConnectorsStepProps) {
   const [catalog, setCatalog] = useState<CatalogConnector[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -402,6 +414,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
   }, []);
 
   // Project exactly five connectors matched to role + industry (randomized among ties).
+  // A marketplace entry point always keeps its own connector in the projected set.
   const projected = React.useMemo(() => {
     const picked = selectConnectors({
       catalog: catalog.map((c) => ({
@@ -414,8 +427,25 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
       industry: industry || "",
     });
     const byId = new Set(picked.map((p) => p.id));
+    if (preselectConnectorId && catalog.some((c) => c.id === preselectConnectorId)) {
+      byId.add(preselectConnectorId);
+    }
     return catalog.filter((c) => byId.has(c.id));
-  }, [catalog, role, industry]);
+  }, [catalog, role, industry, preselectConnectorId]);
+
+  // The connector the user came in for is selected once the catalog resolves. The
+  // effect does not re-run on toggle, so a deselect stays deselected.
+  useEffect(() => {
+    if (!preselectConnectorId) return;
+    const entry = catalog.find((c) => c.id === preselectConnectorId);
+    if (!entry) return;
+    setSelectedConnectors((prev) => {
+      if (prev.has(entry.id)) return prev;
+      const next = new Map(prev);
+      next.set(entry.id, getFlowForConnector(entry));
+      return next;
+    });
+  }, [catalog, preselectConnectorId]);
 
   const connectorsByFlow = FLOW_CATEGORIES.map((cat) => ({
     ...cat,
@@ -515,13 +545,17 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
     }
 
     // Proceed with whatever connected — creamy hydration runs for those providers.
-    onComplete({ connectors: connected });
+    onComplete({ connectors: connected, decisionRecorded: projected.length > 0 });
     setIsSubmitting(false);
   };
 
-  const handleSkip = () => {
-    onComplete({ connectors: [] });
-  };
+  // Skipping a projected set is a decision; skipping because nothing loaded is not.
+  const handleSkip = useCallback(
+    (decisionRecorded: boolean) => {
+      onComplete({ connectors: [], decisionRecorded });
+    },
+    [onComplete]
+  );
 
   const selectedCount = selectedConnectors.size;
 
@@ -552,7 +586,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
               Retry
             </button>
             <button
-              onClick={handleSkip}
+              onClick={() => handleSkip(false)}
               className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted bg-card transition-all"
             >
               Skip for Now
@@ -695,6 +729,15 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
         })}
       </div>
 
+      {projected.length === 0 && (
+        <div className="p-4 border border-border rounded-xl mb-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            No connectors are available for this workspace yet. You can add tools later from the
+            Marketplace.
+          </p>
+        </div>
+      )}
+
       {selectedCount > 0 && (
         <div className="flex items-center gap-2 p-3 bg-primary/5 border border-primary/10 rounded-xl mb-6">
           <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
@@ -738,7 +781,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
 
       <div className="text-center mt-6">
         <button
-          onClick={handleSkip}
+          onClick={() => handleSkip(projected.length > 0)}
           className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
         >
           Skip — I'll connect tools later

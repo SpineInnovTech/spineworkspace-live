@@ -48,6 +48,12 @@ const ChangelogPage = React.lazy(() => import("@/legacy-pages/marketing/Changelo
 const PortfolioPage = React.lazy(() => import("@/legacy-pages/marketing/PortfolioPage"));
 const MarketplacePage = React.lazy(() => import("@/legacy-pages/marketplace/MarketplacePage"));
 const OnboardingShell = React.lazy(() => import("@/OnboardingShell"));
+const PluginHostShell = React.lazy(() =>
+  import("@/components/plugin/plugin-host-shell").then((m) => ({ default: m.PluginHostShell }))
+);
+const MarketplaceModule = React.lazy(() =>
+  import("@/components/l1/views/marketplace-module").then((m) => ({ default: m.MarketplaceModule }))
+);
 
 type MarketingPageSlug =
   | "platform"
@@ -187,6 +193,18 @@ export function createAppRouter() {
     {
       path: "/marketplace/:connectorId",
       element: <ErrorBoundary>{workspaceSuspense(<MarketplacePage />)}</ErrorBoundary>,
+    },
+    {
+      path: "/plugin/*",
+      element: <ErrorBoundary>{workspaceSuspense(<PluginHostShell />)}</ErrorBoundary>,
+    },
+    {
+      path: "/app/marketplace",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
+    },
+    {
+      path: "/app/marketplace/:connectorId",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
     {
       path: "/onboarding",

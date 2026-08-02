@@ -1,7 +1,9 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FinalCTA } from "@/components/final-cta";
+import { posts } from "@/content/blog";
 
 export const metadata: Metadata = {
   title: "Blog | IntegrateWise",
@@ -27,51 +29,31 @@ export default function BlogPage() {
             </p>
           </div>
           <div className="mx-auto max-w-3xl space-y-8">
-            <article className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] transition-colors">
-              <time className="text-sm font-medium text-primary mb-2 text-white/40 block">
-                January 2025
-              </time>
-              <h2 className="text-2xl font-bold text-white mb-3">
-                The Spine Architecture: Why We Built It
-              </h2>
-              <p className="text-white/60 mb-4">
-                How a canonical record layer survives vendor changes and compounds knowledge daily.
-              </p>
-              <a
-                href="#"
-                className="text-primary font-medium hover:text-primary/80 inline-flex items-center gap-1"
-              >
-                Read more <span>→</span>
-              </a>
-            </article>
-            <article className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] transition-colors">
-              <time className="text-sm font-medium text-primary block mb-2">December 2024</time>
-              <h2 className="text-2xl font-bold text-white mb-3">AI That Cannot Act Without You</h2>
-              <p className="text-white/60 mb-4">
-                The governance layer that makes AI a proposer, never an executor.
-              </p>
-              <a
-                href="#"
-                className="text-primary font-medium hover:text-primary/80 inline-flex items-center gap-1"
-              >
-                Read more <span>→</span>
-              </a>
-            </article>
-            <article className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] transition-colors">
-              <time className="text-sm font-medium text-primary block mb-2">November 2024</time>
-              <h2 className="text-2xl font-bold text-white mb-3">
-                Twin Activation: Context on Every Click
-              </h2>
-              <p className="text-white/60 mb-4">
-                How per-object Twin activation brings full evidence to every decision point.
-              </p>
-              <a
-                href="#"
-                className="text-primary font-medium hover:text-primary/80 inline-flex items-center gap-1"
-              >
-                Read more <span>→</span>
-              </a>
-            </article>
+            {[...posts]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map((post) => (
+                <article
+                  key={post.slug}
+                  className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] transition-colors"
+                >
+                  <time dateTime={post.date} className="text-sm font-medium text-white/40 block mb-2">
+                    {new Date(post.date).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      timeZone: "UTC",
+                    })}
+                  </time>
+                  <h2 className="text-2xl font-bold text-white mb-3">{post.title}</h2>
+                  <p className="text-white/60 mb-4">{post.description}</p>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="text-primary font-medium hover:text-primary/80 inline-flex items-center gap-1"
+                  >
+                    Read more <span>→</span>
+                  </Link>
+                </article>
+              ))}
           </div>
         </section>
         <FinalCTA />

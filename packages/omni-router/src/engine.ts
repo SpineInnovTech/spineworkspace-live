@@ -6,7 +6,6 @@ import type {
   ToolCall,
   ToolResult,
   ToolError,
-  ToolExecutionMeta,
   ConnectorExecutionContext,
   ConnectorExecutor,
   OmniRouterConfig,

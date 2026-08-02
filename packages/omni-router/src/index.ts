@@ -16,7 +16,7 @@ import type {
   ConnectorExecutor,
 } from "./types";
 import { connectorRegistry } from "./registry";
-import { executionEngine, ExecutionEngine } from "./engine";
+import { executionEngine as _executionEngine, ExecutionEngine } from "./engine";
 import { BaseConnectorExecutor } from "./base-executor";
 
 export class OmniRouter {
