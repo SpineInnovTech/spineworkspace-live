@@ -277,7 +277,7 @@ export function PlatformSecurityContent() {
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-white"
               style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
             >
-              Get started <ArrowRight className="w-4 h-4" />
+              Activate IntegrateWise <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
         </div>

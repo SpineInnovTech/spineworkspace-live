@@ -88,7 +88,7 @@ This document contains the complete text content from all 45 pages of the Integr
 
 **FINAL QUOTE**: "We built it to save ourselves. Now it saves you."
 
-**CTAs**: "Book a demo" | "See how it works"
+**CTAs**: "Activate IntegrateWise" | "See how it works"
 
 ---
 
@@ -98,7 +98,7 @@ This document contains the complete text content from all 45 pages of the Integr
 
 - **Headline**: "See, review, and act on canonical truth."
 - **Description**: "The Product layer is how your teams see, review, and act on the Spine's canonical truth. The Workspace, Cognitive Layer, Twin, and Approval Gate work together — the Spine cleans and unifies data; the Product turns that into a daily surface, an always-on detection engine, and a governed execution path that never bypasses human judgment."
-- **CTAs**: "Book a demo" | "See how it works"
+- **CTAs**: "Activate IntegrateWise" | "See how it works"
 
 **STAT STRIP**:
 
@@ -145,7 +145,7 @@ This document contains the complete text content from all 45 pages of the Integr
 
 - **Tagline**: "Value per connected truth, not seat sprawl."
 - **Description**: "Plans scale with entity volume and connected tools. Start by wiring a few high-leverage systems into the Spine and expand coverage over time. The same Product stack stays consistent as you grow from a single team pilot to organization-wide rollout."
-- **CTAs**: "View pricing →" | "Book a demo →"
+- **CTAs**: "View pricing →" | "Activate IntegrateWise →"
 
 ---
 
@@ -167,13 +167,13 @@ This document contains the complete text content from all 45 pages of the Integr
    **A**: Yes. You can upgrade or downgrade at any time. When upgrading, you get immediate access to the new tier's features. When downgrading, changes take effect at your next billing cycle.
 
 2. **Q**: Is there a free trial?
-   **A**: We offer guided demos where you can see IntegrateWise working with your actual tools and data. Book a demo and we'll walk you through a personalized setup.
+   **A**: We offer guided demos where you can see IntegrateWise working with your actual tools and data. Activate IntegrateWise and we'll walk you through a personalized setup.
 
 3. **Q**: What counts as a 'connector'?
    **A**: Each app you connect counts as one connector — for example, Salesforce is one connector, Slack is another. Connecting multiple instances of the same app (e.g., two Salesforce orgs) counts as two connectors.
 
 4. **Q**: Do you offer annual billing?
-   **A**: Yes. Annual plans come with a discount. Book a demo and we'll walk you through annual pricing.
+   **A**: Yes. Annual plans come with a discount. Activate IntegrateWise and we'll walk you through annual pricing.
 
 5. **Q**: What's included in the Implementation packages?
    **A**: Workspace setup covers your initial app connections, data mapping, and workspace configuration. Connector workshop is a hands-on session to integrate your specific tools. Custom add-ons cover advanced configurations like custom data flows or enterprise SSO setup.
@@ -272,7 +272,7 @@ This document contains the complete text content from all 45 pages of the Integr
 
 **CONTACT OPTIONS**:
 
-1. **Book a demo** — "See IntegrateWise in action with a live walkthrough tailored to your use case."
+1. **Activate IntegrateWise** — "See IntegrateWise in action with a live walkthrough tailored to your use case."
 2. **Email us** — "General questions, partnership inquiries, or anything else — we respond within 24 hours."
 3. **Visit us** — "Based in India, serving teams globally. Available for in-person meetings by appointment."
 
@@ -358,7 +358,7 @@ This document contains the complete text content from all 45 pages of the Integr
 - **Tagline**: "One Spine. One workspace. Governed AI."
 - **Description**: "The Spine accumulates your data. The product renders insights. You approve. Knowledge compounds."
 
-**CTAs**: "Book a demo" | "How the Spine works"
+**CTAs**: "Activate IntegrateWise" | "How the Spine works"
 
 ---
 
@@ -407,7 +407,7 @@ This document contains the complete text content from all 45 pages of the Integr
 - **Step 2**: "Scoped proposal" — "Fixed-scope SOW with timeline and deliverables."
 - **Step 3**: "Delivery and handoff" — "We build, test, document, and train your team."
 
-**CTAs**: "Book a demo" | "Visit resources →"
+**CTAs**: "Activate IntegrateWise" | "Visit resources →"
 
 ---
 
@@ -547,7 +547,7 @@ This document contains the complete text content from all 45 pages of the Integr
 - Cross-system risk radar
 - Board pack generation
 
-**CTAs**: "Book a demo" | "See pricing"
+**CTAs**: "Activate IntegrateWise" | "See pricing"
 
 ---
 
@@ -588,7 +588,7 @@ This document contains the complete text content from all 45 pages of the Integr
 - Promise and follow-up tracker
 - Weekly planning
 
-**CTAs**: "Book a demo" | "See how it works"
+**CTAs**: "Activate IntegrateWise" | "See how it works"
 
 ---
 
@@ -671,7 +671,7 @@ This document contains the complete text content from all 45 pages of the Integr
 - Human review queue
 - Canonical entity assembly
 
-**CTAs**: "Book a demo" | "See pricing"
+**CTAs**: "Activate IntegrateWise" | "See pricing"
 
 ---
 
@@ -705,7 +705,7 @@ This document contains the complete text content from all 45 pages of the Integr
 
 - "Security that doesn't require trust — it proves itself."
 - "Every action logged. Every proposal governed. Every approval traceable."
-- "Book a demo" | "Security details"
+- "Activate IntegrateWise" | "Security details"
 
 ---
 
@@ -1574,15 +1574,15 @@ This document contains the complete text content from all 45 pages of the Integr
 **FINAL CTA SECTION**:
 
 - "Ready to see it in action?"
-- "These are real campaign designs showing real IntegrateWise capabilities. Book a demo to see the Workspace live."
-- **CTAs**: "Book a demo" | "See pricing"
+- "These are real campaign designs showing real IntegrateWise capabilities. Activate IntegrateWise to see the Workspace live."
+- **CTAs**: "Activate IntegrateWise" | "See pricing"
 
 ---
 
 ## KEY CONTACT INFORMATION
 
 **Email**: connect@integratewise.ai
-**Demo CTA**: Book a demo (usually directs to /contact?intent=demo)
+**Activation CTA**: Activate IntegrateWise (usually directs to /contact?intent=demo)
 **Location**: Bengaluru, India (serving teams globally)
 
 ---

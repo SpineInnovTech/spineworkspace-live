@@ -5,7 +5,7 @@
  * This module owns server-side session validation and principal mapping only.
  */
 
-import { CUSTOMER_ZERO_DOMAIN, isCustomerZeroEmail } from "@integratewise/types";
+import { isCustomerZeroEmail } from "@integratewise/types";
 
 export type Surface = "integratewise-web" | "integratewise-api" | "iw-mcp";
 
