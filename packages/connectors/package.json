@@ -20,6 +20,10 @@
     "./catalog-types": {
       "types": "./src/catalog-types.ts",
       "default": "./src/catalog-types.ts"
+    },
+    "./mcp-pool": {
+      "types": "./src/mcp-pool.ts",
+      "default": "./src/mcp-pool.ts"
     }
   },
   "scripts": {

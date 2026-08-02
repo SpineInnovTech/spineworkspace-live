@@ -9,25 +9,27 @@ export default function NetworkPage() {
   const connected = connectors.filter((c) => c.state === 'connected').length
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Network</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {connected} connected of {connectorTotal} in the catalog. Cascade discovery: host
-          platform → connected tools → workspace.
+          {connected} active of {connectorTotal} in the catalog.{' '}
+          <span className="text-muted-foreground/60">
+            Connect to provision, Manage active connections, Build private definitions.
+          </span>
         </p>
       </div>
 
-      {/* Origin legend */}
-      <div className="flex flex-wrap gap-3">
+      {/* Origin legend — compact, secondary context */}
+      <div className="flex flex-wrap gap-2">
         {(Object.entries(originLabel) as [keyof typeof originLabel, string][]).map(
           ([key, label]) => (
             <span
               key={key}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
             >
               <span
-                className={`size-1.5 rounded-full ${
+                className={`size-1.5 shrink-0 rounded-full ${
                   key === 'iw_direct'
                     ? 'bg-primary'
                     : key === 'host_delegated'
