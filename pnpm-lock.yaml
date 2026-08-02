@@ -349,6 +349,43 @@ importers:
         specifier: ^5.3.0
         version: 5.9.3
 
+  apps/one-access:
+    dependencies:
+      '@integratewise/one-access-ui':
+        specifier: workspace:*
+        version: link:../../packages/one-access-ui
+      lucide-react:
+        specifier: ^0.487.0
+        version: 0.487.0(react@18.3.1)
+      next:
+        specifier: 16.0.11
+        version: 16.0.11(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@tailwindcss/postcss':
+        specifier: ^4.1.9
+        version: 4.3.3
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.15
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.28
+      '@types/react-dom':
+        specifier: ^18.3.0
+        version: 18.3.7(@types/react@18.3.28)
+      tailwindcss:
+        specifier: ^4.1.9
+        version: 4.3.3
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+
   apps/platform:
     dependencies:
       '@integratewise/config':
