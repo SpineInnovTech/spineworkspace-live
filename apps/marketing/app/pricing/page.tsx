@@ -20,7 +20,7 @@ const pricingFAQData = [
   {
     question: "Is there a free trial?",
     answer:
-      "Yes — sign up free and connect your actual tools and data right away. No credit card required to get started.",
+      "Yes — sign up free and connect your actual tools and data right away. No credit card required to activate.",
   },
   {
     question: "What counts as a 'connector'?",
