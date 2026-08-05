@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { Entity, Metric, Activity, EntityType, EntityStatus, Priority } from "./types";
-=======
 import { Entity, Metric, Activity, EntityType, EntityStatus, Priority, OnboardingSession, TenantSpineConfig, RBACUser, RBACRole } from "./types";
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 
 function generateId(): string {
   return crypto.randomUUID();
@@ -11,10 +7,7 @@ function generateId(): string {
 // Entity CRUD operations
 export async function createEntity(
   db: D1Database,
-<<<<<<< HEAD
-=======
   tenantId: string,
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   data: Omit<Entity, "id" | "created_at" | "updated_at">
 ): Promise<Entity> {
   const id = generateId();
@@ -23,25 +16,16 @@ export async function createEntity(
   await db
     .prepare(
       `
-<<<<<<< HEAD
-    INSERT INTO entities (id, type, title, description, status, priority, category, tags, metadata, parent_id, owner, source, source_id, due_date, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-=======
     INSERT INTO entities (id, tenant_id, entity_type, entity_key, type, title, description, status, priority, category, tags, metadata, parent_id, owner, source, source_id, due_date, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   `
     )
     .bind(
       id,
-<<<<<<< HEAD
-      data.type,
-=======
       tenantId,
       data.type,  // entity_type
       id,        // entity_key
       data.type, // type
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       data.title,
       data.description || null,
       data.status || "active",
@@ -136,10 +120,7 @@ export async function deleteEntity(db: D1Database, id: string): Promise<boolean>
 
 export async function listEntities(
   db: D1Database,
-<<<<<<< HEAD
-=======
   tenantId: string,
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   filters: {
     type?: EntityType;
     status?: EntityStatus;
@@ -150,13 +131,8 @@ export async function listEntities(
     offset?: number;
   } = {}
 ): Promise<Entity[]> {
-<<<<<<< HEAD
-  let query = "SELECT * FROM entities WHERE 1=1";
-  const values: unknown[] = [];
-=======
   let query = "SELECT * FROM entities WHERE tenant_id = ?";
   const values: unknown[] = [tenantId];
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 
   if (filters.type) {
     query += " AND type = ?";
@@ -366,26 +342,16 @@ export async function getActivities(
 }
 
 // Dashboard aggregations
-<<<<<<< HEAD
-export async function getDashboardStats(db: D1Database): Promise<{
-=======
 export async function getDashboardStats(db: D1Database, tenantId: string): Promise<{
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   totalEntities: number;
   byType: Record<string, number>;
   byStatus: Record<string, number>;
   recentActivity: Activity[];
 }> {
   const [total, byType, byStatus, activity] = await Promise.all([
-<<<<<<< HEAD
-    db.prepare("SELECT COUNT(*) as count FROM entities").first(),
-    db.prepare("SELECT type, COUNT(*) as count FROM entities GROUP BY type").all(),
-    db.prepare("SELECT status, COUNT(*) as count FROM entities GROUP BY status").all(),
-=======
     db.prepare("SELECT COUNT(*) as count FROM entities WHERE tenant_id = ?").bind(tenantId).first(),
     db.prepare("SELECT type, COUNT(*) as count FROM entities WHERE tenant_id = ? GROUP BY type").bind(tenantId).all(),
     db.prepare("SELECT status, COUNT(*) as count FROM entities WHERE tenant_id = ? GROUP BY status").bind(tenantId).all(),
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     getActivities(db, undefined, 10),
   ]);
 
@@ -418,8 +384,6 @@ function parseEntity(row: Record<string, unknown>): Entity {
     updated_at: row.updated_at as string,
   };
 }
-<<<<<<< HEAD
-=======
 
 // ============ Onboarding ============
 export async function createOnboardingSession(
@@ -724,4 +688,3 @@ export async function getRBACRole(db: D1Database, roleId: string): Promise<RBACR
     created_at: result.created_at as string,
   };
 }
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
