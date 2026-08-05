@@ -1,17 +1,24 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { Metadata, Viewport } from 'next'
+import { GeistSans } from 'geist/font/sans'
+import { GeistMono } from 'geist/font/mono'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Platform Console",
-  description: "Internal control plane for operating IntegrateWise services and infrastructure.",
-};
+  title: { default: 'Platform Console', template: '%s — Platform Console' },
+  description: 'Internal operator surface for IntegrateWise platform services.',
+}
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export const viewport: Viewport = {
+  themeColor: '#090c0a',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, background: "#0b100d", color: "#edf3ee", fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`bg-background ${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <body className="font-sans">{children}</body>
     </html>
-  );
+  )
 }
