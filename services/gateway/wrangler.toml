@@ -71,12 +71,6 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
-# --- Clerk auth secrets ---
-[[secrets_store_secrets]]
-binding = "CLERK_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CLERK_SECRET_KEY"
-
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 [[secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
@@ -232,73 +226,73 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integ
 # DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
 
 # Service bindings to sibling Workers (dev instances)
-[[services]]
-binding = "PIPELINE"
-service = "pipeline"
+# [[services]]
+# binding = "PIPELINE"
+# service = "pipeline"
 
-[[services]]
-binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+# [[services]]
+# binding = "AGENT_RUNTIME"
+# service = "iw-agent-runtime"
 
-[[services]]
-binding = "INTELLIGENCE"
-service = "intelligence"
+# [[services]]
+# binding = "INTELLIGENCE"
+# service = "intelligence"
 
 # Additional service bindings (v3.6 consolidated model)
-[[services]]
-binding = "CONNECTOR"
-service = "connector"
+# [[services]]
+# binding = "CONNECTOR"
+# service = "connector"
 
-[[services]]
-binding = "MCP_CONNECTOR"
-service = "mcp-connector"
+# [[services]]
+# binding = "MCP_CONNECTOR"
+# service = "mcp-connector"
 
-[[services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync"
+# [[services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync"
 
-[[services]]
-binding = "KNOWLEDGE"
-service = "knowledge"
+# [[services]]
+# binding = "KNOWLEDGE"
+# service = "knowledge"
 
-[[services]]
-binding = "SPINE"
-service = "integratewise-spine"
+# [[services]]
+# binding = "SPINE"
+# service = "integratewise-spine"
 
-[[services]]
-binding = "BFF"
-service = "workflow"
+# [[services]]
+# binding = "BFF"
+# service = "workflow"
 
-[[services]]
-binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+# [[services]]
+# binding = "WEBHOOK_INGRESS"
+# service = "integratewise-webhook-ingress"
 
-[[services]]
-binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+# [[services]]
+# binding = "MCP_POOL"
+# service = "integratewise-mcp-pool"
 
 # MarketplaceInstallation state machine. Owns the governed onboarding sequence
 # for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
 # consent_required is a governance gate; only this service enforces it.
-[[services]]
-binding = "MARKETPLACE_INSTALLATION"
-service = "integratewise-marketplace-installation"
+# [[services]]
+# binding = "MARKETPLACE_INSTALLATION"
+# service = "integratewise-marketplace-installation"
 
-[[services]]
-binding = "HUB_CONTROLLER"
-service = "hub-controller-api"
+# [[services]]
+# binding = "HUB_CONTROLLER"
+# service = "hub-controller-api"
 
-[[services]]
-binding = "ADMIN"
-service = "integratewise-admin"
+# [[services]]
+# binding = "ADMIN"
+# service = "integratewise-admin"
 
-[[services]]
-binding = "BILLING"
-service = "integratewise-billing"
+# [[services]]
+# binding = "BILLING"
+# service = "integratewise-billing"
 
-[[services]]
-binding = "TENANTS"
-service = "integratewise-tenants"
+# [[services]]
+# binding = "TENANTS"
+# service = "integratewise-tenants"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live on Cloudflare.
@@ -307,57 +301,57 @@ service = "integratewise-tenants"
 # service = "folder-watcher"
 
 # Bound services — orchestration and infrastructure
-[[services]]
-binding = "HERMES"
-service = "integratewise-hermes"
+# [[services]]
+# binding = "HERMES"
+# service = "integratewise-hermes"
 
-[[services]]
-binding = "AGENT_REGISTRY"
-service = "integratewise-agent-registry"
+# [[services]]
+# binding = "AGENT_REGISTRY"
+# service = "integratewise-agent-registry"
 
-[[services]]
-binding = "CONTINUITY"
-service = "continuity"
+# [[services]]
+# binding = "CONTINUITY"
+# service = "continuity"
 
-[[services]]
-binding = "LOADER"
-service = "integratewise-loader"
+# [[services]]
+# binding = "LOADER"
+# service = "integratewise-loader"
 
-[[services]]
-binding = "STORE"
-service = "integratewise-store"
+# [[services]]
+# binding = "STORE"
+# service = "integratewise-store"
 
-[[services]]
-binding = "SIGNALS"
-service = "integratewise-signals"
+# [[services]]
+# binding = "SIGNALS"
+# service = "integratewise-signals"
 
-[[services]]
-binding = "TELEMETRY"
-service = "integratewise-telemetry"
+# [[services]]
+# binding = "TELEMETRY"
+# service = "integratewise-telemetry"
 
-[[services]]
-binding = "TWIN_ORCHESTRATOR"
-service = "twin-orchestrator"
+# [[services]]
+# binding = "TWIN_ORCHESTRATOR"
+# service = "twin-orchestrator"
 
-[[services]]
-binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "integratewise-integration-management-mcp"
+# [[services]]
+# binding = "INTEGRATION_MANAGEMENT_MCP"
+# service = "integratewise-integration-management-mcp"
 
-[[services]]
-binding = "PROVIDER_MANAGEMENT_MCP"
-service = "integratewise-provider-management-mcp"
+# [[services]]
+# binding = "PROVIDER_MANAGEMENT_MCP"
+# service = "integratewise-provider-management-mcp"
 
-[[services]]
-binding = "SCHEMA_AI"
-service = "integratewise-schema-ai"
+# [[services]]
+# binding = "SCHEMA_AI"
+# service = "integratewise-schema-ai"
 
-[[services]]
-binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+# [[services]]
+# binding = "TASK_MANAGEMENT"
+# service = "integratewise-task-management"
 
-[[services]]
-binding = "VERCEL_MCP"
-service = "integratewise-vercel-mcp"
+# [[services]]
+# binding = "VERCEL_MCP"
+# service = "integratewise-vercel-mcp"
 
 # AI binding (routes through AI Gateway in code)
 [ai]
@@ -399,14 +393,14 @@ port = 8786
 # Deploy: wrangler deploy --env=test
 # ═══════════════════════════════════════════════
 
-[env.test]
+[env.customer-zero]
 name = "gateway-test"
 routes = [
   { pattern = "gateway.test.integratewise.ai", custom_domain = true },
   "auth.test.integratewise.ai/*",
 ]
 
-[env.test.vars]
+[env.customer-zero.vars]
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"
@@ -416,336 +410,333 @@ ENABLE_SIGNALS = "true"
 ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
 
 # AI binding
-[env.test.ai]
+[env.customer-zero.ai]
 binding = "AI"
 
 # Secrets Store Secrets for test
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "HUBSPOT_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_WEBHOOK_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SALESFORCE_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_WEBHOOK_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "STRIPE_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_WEBHOOK_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "RAZORPAY_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "RAZORPAY_WEBHOOK_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
-[[env.test.secrets_store_secrets]]
-binding = "CLERK_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CLERK_SECRET_KEY"
+[[env.customer-zero.secrets_store_secrets]]
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SALESFORCE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SALESFORCE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NOTION_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "NOTION_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NOTION_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ASANA_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ASANA_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ASANA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ASANA_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "LINEAR_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "LINEAR_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "LINEAR_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "LINEAR_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "JIRA_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "GOOGLE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "GOOGLE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "OAUTH_PRIVATE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ZENDESK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZENDESK_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ZENDESK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZENDESK_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "INTERCOM_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "INTERCOM_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "INTERCOM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "INTERCOM_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ZOHO_CRM_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_ID"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
-[[env.test.secrets_store_secrets]]
+[[env.customer-zero.secrets_store_secrets]]
 binding = "NANGO_SECRET_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NANGO_SECRET_KEY"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "AGENT_RUNTIME"
 service = "iw-agent-runtime-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "INTELLIGENCE"
 service = "intelligence-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "CONNECTOR"
 service = "connector-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "CONNECTOR_SYNC"
 service = "connector-sync-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "SPINE"
 service = "integratewise-spine-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "BFF"
 service = "workflow-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-test"
 
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "ADMIN"
 service = "integratewise-admin-staging"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "BILLING"
 service = "integratewise-billing-staging"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "TENANTS"
 service = "integratewise-tenants-staging"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "MARKETPLACE_INSTALLATION"
 service = "integratewise-marketplace-installation-test"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
-# [[env.test.services]]
+# [[env.customer-zero.services]]
 # binding = "FOLDER_WATCHER"
 # service = "folder-watcher-test"
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "AGENT_REGISTRY"
 service = "integratewise-agent-registry-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "CONTINUITY"
 service = "continuity-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "LOADER"
 service = "integratewise-loader-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "STORE"
 service = "integratewise-store-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "SIGNALS"
 service = "integratewise-signals-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "TELEMETRY"
 service = "integratewise-telemetry-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "TWIN_ORCHESTRATOR"
 service = "twin-orchestrator-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
 service = "integratewise-integration-management-mcp-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
 service = "integratewise-provider-management-mcp-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "SCHEMA_AI"
 service = "integratewise-schema-ai-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "TASK_MANAGEMENT"
 service = "integratewise-task-management-test"
 
-[[env.test.services]]
+[[env.customer-zero.services]]
 binding = "VERCEL_MCP"
 service = "integratewise-vercel-mcp-test"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "RATE_LIMITS"
 id = "8f61d841d2574061ac1d547187d72a58"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "SESSIONS"
 id = "508ba759f7a44ca8aaaf8502d603077b"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "SIGNAL_CACHE"
 id = "747166a3165444d1a9c9c8c54abbd93a"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
 
-[[env.test.kv_namespaces]]
+[[env.customer-zero.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
-[[env.test.d1_databases]]
+[[env.customer-zero.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
@@ -755,14 +746,14 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 # Deploy: wrangler deploy --env=prod
 # ═══════════════════════════════════════════════
 
-[env.prod]
+[env.external]
 name = "gateway-prod"
 routes = [
   { pattern = "gateway.integratewise.ai", custom_domain = true },
   "auth.integratewise.ai/*",
 ]
 
-[env.prod.vars]
+[env.external.vars]
 ENVIRONMENT = "prod"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"
@@ -779,343 +770,340 @@ ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai
 # DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
 
 # AI binding
-[env.prod.ai]
+[env.external.ai]
 binding = "AI"
 
 # Secrets Store Secrets for prod
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "HUBSPOT_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SALESFORCE_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "STRIPE_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "RAZORPAY_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "RAZORPAY_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
 # --- Descope (session validation) ---
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.
-[[env.prod.secrets_store_secrets]]
-binding = "CLERK_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CLERK_SECRET_KEY"
+[[env.external.secrets_store_secrets]]
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "HUBSPOT_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SALESFORCE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SALESFORCE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NOTION_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "NOTION_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NOTION_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ASANA_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ASANA_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ASANA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ASANA_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "LINEAR_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "LINEAR_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "LINEAR_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "LINEAR_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "JIRA_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "GOOGLE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "GOOGLE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "OAUTH_PRIVATE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ZENDESK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZENDESK_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ZENDESK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZENDESK_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "INTERCOM_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "INTERCOM_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "INTERCOM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "INTERCOM_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ZOHO_CRM_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_ID"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
-[[env.prod.secrets_store_secrets]]
+[[env.external.secrets_store_secrets]]
 binding = "NANGO_SECRET_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NANGO_SECRET_KEY"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "INTELLIGENCE"
 service = "intelligence-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "CONNECTOR"
 service = "connector-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "CONNECTOR_SYNC"
 service = "connector-sync-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "SPINE"
 service = "integratewise-spine-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "BFF"
 service = "workflow-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "AGENT_RUNTIME"
 service = "iw-agent-runtime-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "ADMIN"
 service = "integratewise-admin"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "BILLING"
 service = "integratewise-billing"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "TENANTS"
 service = "integratewise-tenants"
 
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "HERMES"
 service = "integratewise-hermes-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "AGENT_REGISTRY"
 service = "integratewise-agent-registry-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "CONTINUITY"
 service = "continuity-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "LOADER"
 service = "integratewise-loader-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "STORE"
 service = "integratewise-store-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "SIGNALS"
 service = "integratewise-signals-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "TELEMETRY"
 service = "integratewise-telemetry-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "TWIN_ORCHESTRATOR"
 service = "twin-orchestrator-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
 service = "integratewise-integration-management-mcp-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
 service = "integratewise-provider-management-mcp-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "SCHEMA_AI"
 service = "integratewise-schema-ai-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "TASK_MANAGEMENT"
 service = "integratewise-task-management-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "VERCEL_MCP"
 service = "integratewise-vercel-mcp-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "FOLDER_WATCHER"
 service = "folder-watcher-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool-prod"
 
-[[env.prod.services]]
+[[env.external.services]]
 binding = "MARKETPLACE_INSTALLATION"
 service = "integratewise-marketplace-installation-prod"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "RATE_LIMITS"
 id = "8f61d841d2574061ac1d547187d72a58"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "SESSIONS"
 id = "508ba759f7a44ca8aaaf8502d603077b"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "SIGNAL_CACHE"
 id = "747166a3165444d1a9c9c8c54abbd93a"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
 
-[[env.prod.kv_namespaces]]
+[[env.external.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
-[[env.prod.d1_databases]]
+[[env.external.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[env.prod.r2_buckets]]
+[[env.external.r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-prod"

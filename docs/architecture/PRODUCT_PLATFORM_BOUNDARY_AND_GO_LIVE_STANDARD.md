@@ -1,6 +1,6 @@
 # Product–Platform Boundary and Go-Live Standard
 
-**Status:** Derived implementation standard — does not supersede frozen architecture
+**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
 **Date:** July 28, 2026
 **Purpose:** Turn the canonical Product/Platform separation into release gates, ownership rules, and a minimum viable production sequence.
 

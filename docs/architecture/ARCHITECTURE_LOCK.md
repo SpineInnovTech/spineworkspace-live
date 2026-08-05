@@ -1,6 +1,6 @@
 # IntegrateWise — Architecture Lock v1.1
 
-**Status**: FROZEN — implementation details amended by
+**Status**: SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Implementation details amended by
 [`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md); runtime
 terminology clarified by
 [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
@@ -78,6 +78,100 @@ Sync
     ↓
 Promotion
 ```
+
+## The Go-Live Sequence (Frozen)
+
+Go-live promotes the same verified Product and Platform versions through three
+isolated environments:
+
+```text
+Development proof
+→ Customer Zero validation
+→ Customer Production release
+```
+
+The mandatory promotion sequence is:
+
+```text
+source commit
+→ CI and contract tests
+→ Development artifacts
+→ Customer Zero private installation
+→ Customer Zero evidence
+→ version freeze
+→ external clean-tenant test
+→ Plugin and MCP submission-ready
+→ public publication
+```
+
+| Phase | Required result |
+| ----- | --------------- |
+| **Shared contracts** | Freeze the exact 19 public tools, resource schemas, UI intents, discovery envelope, tenant binding contract and versioned activation profiles. |
+| **Customer Zero Plugin** | Privately install the focused embedded UI and prove identity, host composition, explicit delegation, approval, Hermes execution and outcome reconciliation. |
+| **Customer Zero MCP and Workbench** | Deploy the OAuth-protected remote MCP, verify exactly 19 tools, prove ordinary-client fallback, launch the browser Workbench and verify discovery-first RBAC projections. |
+| **Externalization** | Install the same artifacts into a clean external tenant and prove dynamic tenant resolution, customer-owned connectors and complete Customer Zero isolation. |
+| **Publication** | Freeze compatible versions, submit the Plugin, publish the MCP, verify a new-tenant installation and operate governed monitoring, rollback, revocation and deprecation. |
+
+### Go-Live Laws
+
+1. **Same-Artifact Law**: Customer Zero and external customers use the same build with server-selected profiles. Do not create Product forks.
+2. **One-Way Promotion Law**: Promote only code, manifests, definitions, schemas and versioned activation defaults. Never promote tenant data, credentials, connector bindings, queues, caches, evidence, audit records or runtime state.
+3. **Customer Zero Proof Law**: Customer Zero must run daily work through both the Plugin and browser Workbench before external publication.
+4. **Clean-Tenant Law**: The frozen Customer Zero-verified versions must install into an unrelated tenant without code changes or Customer Zero-only dependencies.
+5. **Governed Execution Law**: Every external action requires a scoped human approval token, Hermes execution, audit evidence and outcome reconciliation into the Spine.
+6. **Compatibility Law**: The release manifest records compatible Plugin, MCP, frontend, Gateway and Platform versions and the last compatible rollback set.
+
+### Stop-Ship Gate
+
+Do not begin external testing or publication if environment isolation, tenant
+authority, the exact 19-tool contract, clean installation, connector lifecycle,
+projection/RBAC enforcement, governed execution, reconciliation, observability,
+revocation or rollback lacks live evidence. The detailed evidence gates are
+defined in
+[`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md#18-customer-zero-exit-gates)
+and
+[`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md#15-testing-environment-event-gate).
+
+## The GTM Marketplace Model (Frozen)
+
+Go-to-market (GTM) is the complete path from discovery to retained governed
+value. A marketplace listing is one acquisition mechanism within that path.
+
+IntegrateWise has three marketplace surfaces with different jobs:
+
+| Marketplace | GTM role | Published or activated item | Primary experience |
+| ----------- | -------- | --------------------------- | ------------------ |
+| **Plugin Marketplace** | External acquisition and embedded activation | **IW-Spine-Network Plugin** | A focused MCP-backed UI, skills and approvals inside an AI host. The host controls conversation and model orchestration. |
+| **MCP Marketplace** | External acquisition and tool-first activation | **IW-Spine-Network MCP** | The exact 19 public tools, meaningful text/JSON fallback, optional widgets and launch into the full browser Workbench. |
+| **Connector Marketplace** | In-product capability activation and expansion | A tenant-scoped provider `Connection`, connector binding, schema mapping and capability grant | Users connect, reuse, monitor, revoke and replace operational systems inside IntegrateWise. It does not install IntegrateWise itself. |
+
+Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace
+expands what an activated IntegrateWise workspace can observe and govern. They
+converge on the same tenant, Workspace, Adaptive Spine, Gateway, public tool
+semantics and governed execution path.
+
+```text
+Category and demand
+→ Plugin Marketplace, MCP Marketplace or direct Workbench activation
+→ identity, tenant, consent and workspace activation
+→ Connector Marketplace connection or eligible connection reuse
+→ Spine hydration and role projections
+→ first grounded value
+→ first approved governed outcome
+→ additional connectors, roles and recurring use
+```
+
+The shared north-star metric is **time to first approved governed outcome**.
+Channel metrics diagnose that path:
+
+- Plugin and MCP marketplaces: listing view → install → `active`
+- Connector Marketplace: discover → consent → bind or reuse → healthy → hydrated
+- Product: first grounded response → first approval → reconciled outcome → recurring use
+
+Provider or developer marketplaces may require a channel-native package, OAuth
+lifecycle or webhook contract. That package is a distribution adapter over the
+same Product and Platform contracts, not a fourth product or a new source of
+truth.
 
 ---
 

@@ -30,6 +30,8 @@ export interface Env {
   // Active writes prefer writeToEntityCache (D1). spine-v2 (this module) is legacy.
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
+  /** Neon PostgreSQL connection string (canonical Spine database) */
+  DATABASE_URL?: string;
   SERVICE_SECRET?: string; // Internal auth — rejects external requests without this
   SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;

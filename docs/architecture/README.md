@@ -5,6 +5,11 @@
 
 ## Authority
 
+> ### → [**Final Architecture (visual + canonical)**](../../final-architecture.html)
+>
+> The definitive architecture reference with SVG diagrams, 13 sections, and the supersession ledger.
+> Supersedes all prior framings where they conflict.
+
 > ### → [**INTEGRATEWISE_ARCHITECTURE.md**](INTEGRATEWISE_ARCHITECTURE.md)
 >
 > One document. It supersedes every other file in this directory. If anything here
@@ -23,6 +28,18 @@ the document above:
 8. [Frontend Platform API and Discovery Spec](FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
 9. [Runtime Substrate and Surface Contract](RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
 10. [Codebase Excavation](CODEBASE_EXCAVATION.md) — the drift baseline
+
+## Microfrontends (three invokable surfaces)
+
+Three host-neutral, composable microfrontends — other surfaces invoke them:
+
+| # | Package | Role | Status |
+| --- | --- | --- | --- |
+| 1 | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
+| 2 | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow | ✅ Scaffolded |
+| 3 | `@integratewise/platform-mfe` | Platform Control Board — all kernel features | ✅ Scaffolded |
+
+Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
 
 Everything else in this directory is absorbed, superseded or lineage. See
 [Appendix L](INTEGRATEWISE_ARCHITECTURE.md#appendix-l--document-disposition) for the

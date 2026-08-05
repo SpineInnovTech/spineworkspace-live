@@ -1,6 +1,6 @@
 # IntegrateWise Consolidated Product–Platform Contract v1.2
 
-**Status:** Current consolidated derived standard; subordinate to the frozen architecture
+**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
 
 **Date:** 2026-07-28
 

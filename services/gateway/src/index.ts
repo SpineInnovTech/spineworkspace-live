@@ -143,7 +143,6 @@ export interface Env {
   /** Clerk secret key for server-side session validation. */
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
   /** Clerk publishable key (for frontend). */
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -171,7 +170,13 @@ type RouteTarget =
   | "INTERNAL_TENANTS"
   | "INTERNAL_SUPPORT"
   | "INTERNAL_PROJECTIONS"
-  | "INTERNAL_CAPABILITY_STATUS";
+  | "INTERNAL_CAPABILITY_STATUS"
+  | "CONNECTOR"
+  | "INTELLIGENCE"
+  | "KNOWLEDGE"
+  | "WEBHOOK_INGRESS"
+  | "AGENT_RUNTIME"
+  | "HERMES";
 const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/auth", "INTERNAL_AUTH"],
   ["/api/v1/projections", "INTERNAL_PROJECTIONS"],
@@ -227,6 +232,14 @@ const ROUTES: [string, RouteTarget][] = [
   ["/webhooks/slack/interactivity", "WEBHOOK_INGRESS"],
   ["/webhooks/billing", "INTERNAL_BILLING"],
   ["/webhooks", "WEBHOOK_INGRESS"],
+
+  // Hermes orchestration layer
+  ["/api/v1/hermes/execute", "HERMES"],
+  ["/api/v1/hermes/stream/:taskId", "HERMES"],
+  ["/api/v1/hermes/orchestrate", "HERMES"],
+  ["/api/v1/hermes/health", "HERMES"],
+  ["/api/v1/hermes/tasks/:taskId", "HERMES"],
+  ["/api/v1/hermes", "HERMES"],
 
   ["/api", "HUB_CONTROLLER"],
 ];

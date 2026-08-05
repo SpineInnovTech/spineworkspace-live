@@ -1,6 +1,6 @@
 # IntegrateWise Implementation Contract v1.1
 
-**Status:** Canonical implementation alignment  
+**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.  
 **Date:** July 23, 2026  
 **Supersedes:** storage, identity, public MCP, and execution details in v1.0 where they conflict
 

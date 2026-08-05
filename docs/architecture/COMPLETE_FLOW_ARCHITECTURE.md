@@ -1,7 +1,7 @@
 # IntegrateWise Complete Flow Architecture
 
 **Date:** 2026-07-31
-**Status:** Canonical binding and flow specification
+**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
 **Supersedes:** Previous ad-hoc routing and binding decisions
 
 ---
