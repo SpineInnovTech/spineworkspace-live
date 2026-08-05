@@ -50,10 +50,15 @@
       "import": "./dist/runtime-status/index.mjs",
       "require": "./dist/runtime-status/index.js",
       "types": "./dist/runtime-status/index.d.ts"
+    },
+    "./tenant-mcp-pool": {
+      "import": "./dist/tenant-mcp-pool.mjs",
+      "require": "./dist/tenant-mcp-pool.js",
+      "types": "./dist/tenant-mcp-pool.d.ts"
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "build": "tsup",
     "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",

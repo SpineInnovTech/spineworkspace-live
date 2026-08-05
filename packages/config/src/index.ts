@@ -8,7 +8,7 @@ export {
   validateServerEnv,
   type SecretRef,
   type ServerEnv,
-} from "./env";
+} from "./env.ts";
 
 // Team-shared client environment (NEXT_PUBLIC_* linked across repos)
 export {
@@ -31,7 +31,7 @@ export {
   resetClientEnvCache,
   type ClientEnv,
   type SharedClientEnvKey,
-} from "./client-env";
+} from "./client-env.ts";
 
 // --- Feature flags stubs ---
 export const featureFlagsSchema = {};

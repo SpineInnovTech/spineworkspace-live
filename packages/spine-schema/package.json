@@ -36,5 +36,9 @@
   ],
   "author": "IntegrateWise",
   "license": "UNLICENSED",
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0"
+  }
 }

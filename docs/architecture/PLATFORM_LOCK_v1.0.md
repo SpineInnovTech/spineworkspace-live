@@ -54,6 +54,7 @@ User Workbench
 | 5   | Capability Runtime         | Governed operation invocation                    |
 | 6   | Department Projections     | Customer Success, Sales, Finance, HR, Operations |
 | 7   | Role-Specific Compositions | Different views over same Spine                  |
+| 8   | **Microfrontends**         | Three invokable surfaces (Auth+Connectors, Onboarding, Platform) | ✅ Scaffolded |
 
 ## The Tagline
 

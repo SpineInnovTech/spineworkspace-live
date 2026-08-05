@@ -30,7 +30,31 @@ All architecture is frozen under [`docs/architecture/`](docs/architecture/). Rea
 | [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)                                                   | Role → module → capability mapping.                                                                                                                                               |
 | [`CANONICAL_ARCHITECTURE.md`](docs/architecture/CANONICAL_ARCHITECTURE.md)                                                                 | End-to-end canonical architecture reference.                                                                                                                                      |
 | [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                                                                   | 10 execution phases, four planes, definition of done.                                                                                                                             |
-| [`source/`](docs/architecture/source/)                                                                                                     | Excavated source documents (data flow, code map, service offers).                                                                                                                 |
+|| [`source/`](docs/architecture/source/)                                                                                                     | Excavated source documents (data flow, code map, service offers).                                                                                                                 ||
+
+## 1a. Microfrontends (three invokable surfaces)
+
+Three host-neutral, composable microfrontends — other surfaces invoke them:
+
+| # | Package | Role | Docs |
+| --- | --- | --- | --- |
+| 1 | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+| 2 | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+| 3 | `@integratewise/platform-mfe` | Platform Control Board — all kernel features | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+
+Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
+
+### OneAuth → Total Continuity (core product vision)
+
+**One connection per host. Entire ecosystem discovers. No N×M re-connections.**
+
+When ChatGPT is connected to 50 apps and Claude is connected to 50 apps, the user
+does NOT need to reconnect all 100 apps. OneAuth establishes identity once per host.
+The Discovery Engine discovers all connected apps from the host. Connectors are
+projections, not re-connections. Agent-to-agent communication happens through the Spine.
+
+See [`MICROFRONTENDS.md §OneAuth → Total Continuity`](docs/architecture/MICROFRONTENDS.md#oneauth--total-continuity)
+and [`INTEGRATEWISE_ARCHITECTURE.md §2.6`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md#26-oneauth--total-continuity).
 
 ---
 

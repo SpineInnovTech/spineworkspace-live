@@ -127,6 +127,34 @@ survives the model being wrong.
 enforced server-side — because in a plugin host, the reasoning model is someone else's and
 cannot be trusted to respect a client-side gate.
 
+### 2.6 OneAuth → Total Continuity
+
+**One connection per host. Entire ecosystem discovers. No N×M re-connections.**
+
+Today, every host (ChatGPT, Claude, DIA, etc.) requires its own set of OAuth connections.
+If ChatGPT is connected to 50 apps and Claude is connected to 50 apps, the user must
+authenticate separately for each host × each app. This is N×M complexity.
+
+IntegrateWise solves this with OneAuth: a single identity entry point that hydrates the
+Spine, discovers all connected apps from the host, and projects them as connectors. The
+user never re-authenticates. The host's existing OAuth grants are discovered, not duplicated.
+
+```text
+Host A (ChatGPT: 50 apps) → OneAuth → Spine → Discovery → 50 connectors projected
+Host B (Claude: 50 apps)   → Same OneAuth → Same Spine → 50 more connectors projected
+Host C (DIA: 3 apps)       → Same OneAuth → Same Spine → 3 more connectors projected
+
+Total: 3 hosts, 103 apps, 3 connections (not 309)
+```
+
+**Buys:** the user connects once per host; the entire IntegrateWise ecosystem (Spine, Twin,
+agents, memory, workbench) immediately has access to all data from all connected apps.
+Agent-to-agent communication happens through the Spine — Claude's work is visible to
+ChatGPT, and vice versa, without separate integrations.
+**Costs:** IntegrateWise must trust the host's identity and connection grants, which means
+the security boundary is at the host level, not the individual connector level. A compromised
+host grants access to all its connections.
+
 ## 3. The kernel vocabulary
 
 Twelve terms. Every concept in the system reduces to one of them. This is not a glossary —
@@ -1049,7 +1077,7 @@ an N×N integration, and not a credential-sharing arrangement.
 
 | Layer | Contract |
 | --- | --- |
-| Browser identity | Clerk is the identity authority |
+| Browser identity | Descope is the identity authority |
 | Authority derivation | Gateway validates the session and resolves tenant membership; injects trusted identity headers downstream |
 | Browser claims | Non-authoritative. Tenant, user, role and permission values from the browser are rejected |
 | AI / MCP consumers | Public OAuth-protected MCP boundary |
@@ -1358,6 +1386,37 @@ contract, the same governance path and the same Workbench composition model. Mar
 as distinct products creates the competing-authority problem at the commercial layer that
 this document exists to prevent at the architectural one.
 
+The three marketplace surfaces have different commercial jobs:
+
+| Marketplace | GTM role | What it installs or activates | Where value appears |
+| --- | --- | --- | --- |
+| **Plugin Marketplace** | External acquisition and embedded activation | `IW-Spine-Network Plugin` | Focused UI, skills and approvals inside the AI host |
+| **MCP Marketplace** | External acquisition and tool-first activation | `IW-Spine-Network MCP` | Exact 19-tool interface, fallback results, optional widgets and browser Workbench launch |
+| **Connector Marketplace** | In-product capability activation and expansion | Tenant-scoped provider connection, connector binding, schema mapping and capability grant | Hydrated Spine context and governed provider capabilities inside IntegrateWise |
+
+Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace does not
+install IntegrateWise; it expands what an activated workspace can observe and govern.
+Direct Workbench activation remains a non-marketplace entry path. Provider or developer
+marketplaces may wrap the Plugin or MCP contract in channel-native installation, OAuth and
+webhook semantics, but they do not create another product or authority.
+
+The full GTM motion is:
+
+```text
+Category and demand
+→ Plugin Marketplace, MCP Marketplace or direct Workbench activation
+→ identity, tenant, consent and workspace activation
+→ Connector Marketplace connection or eligible connection reuse
+→ Spine hydration and role projections
+→ first grounded value
+→ first approved governed outcome
+→ additional connectors, roles and recurring use
+```
+
+The north-star metric is time to first approved governed outcome. Channel metrics support
+it: listing view → install → `active` for Plugin and MCP, and discover → consent → bind or
+reuse → healthy → hydrated for Connector Marketplace.
+
 ### 16.4 Acquisition to value
 
 ```
@@ -1474,6 +1533,62 @@ Test and prod must never share KV namespaces, Queues, D1 databases, R2 buckets, 
 indexes, Durable Objects, secret stores, or service-binding targets. Every feature completes
 in three directions: development readiness, platform release readiness, customer activation
 readiness.
+
+### 17.1 Frozen go-live sequence
+
+Go-live promotes the same Product and Platform versions through isolated environments. It
+does not copy Customer Zero or create a separate external product.
+
+```text
+source commit
+→ CI and contract tests
+→ Development artifacts
+→ Customer Zero private installation
+→ Customer Zero evidence
+→ version freeze
+→ external clean-tenant test
+→ Plugin and MCP submission-ready
+→ public publication
+```
+
+The release completes five phases in order:
+
+1. **Shared contracts:** freeze the exact 19 public tools, resources, UI intents, discovery
+   envelope, tenant binding contract and versioned activation profiles
+2. **Customer Zero Plugin:** prove the private embedded UI, identity, host composition,
+   explicit delegation and the governed proposal-to-reconciliation loop
+3. **Customer Zero MCP and Workbench:** prove OAuth, exactly 19 tools, ordinary-client
+   fallback, browser launch, discovery-first composition and role-based access control
+   (RBAC) projections
+4. **Externalization:** install the same artifacts into a clean tenant and prove dynamic
+   tenant resolution, customer-owned connections and complete Customer Zero isolation
+5. **Publication:** freeze compatible versions, publish the Plugin and MCP, verify a new
+   tenant installation and operate governed monitoring, rollback, revocation and deprecation
+
+Only code, manifests, definitions, schemas and versioned activation defaults cross the
+promotion boundary. Tenant data, credentials, bindings, queues, caches, evidence, audit
+records and runtime state never cross it.
+
+### 17.2 Mandatory release gates
+
+Customer Production release requires all of the following evidence:
+
+- Customer Zero runs daily work through the Plugin and browser Workbench
+- the frozen versions install into an unrelated tenant without code changes
+- identity, tenant authority, RBAC and environment isolation pass negative tests
+- the public MCP returns exactly 19 tools and supports browser launch and ordinary-client
+  fallback
+- one real connector passes consent, mapping, hydration, delta sync, health, revoke and
+  reconciliation
+- every external action follows proposal → approval token → Hermes → provider outcome →
+  Spine re-ingestion → projection refresh
+- observability, audit, rate limits, rollback, deletion, export, offboarding and revocation
+  have live evidence
+- the release manifest records compatible Plugin, MCP, frontend, Gateway and Platform
+  versions
+
+Any missing gate is a stop-ship condition. Appendix I remains the complete invariant-level
+stop-ship list.
 
 Claims about the system use one of three states, and **code presence is not live proof**:
 
@@ -1810,7 +1925,7 @@ Genuine forks, not deferred work. Each blocks something.
 | **M4** | Does Personal Memory ever widen to Org, and by what act? | §8.2c | The hard boundary is currently absolute, and that is defensible |
 | **M5** | Canonical Spine on Neon only, or Neon plus a D1 read projection? | S0 step 2 | |
 | **M6** | Is the Chat surface the Triage Hub, per `contracts/src/surfaces/chat.ts`? | Sidebar structure, §11.2 | Better than a separate Triage nav entry; connects `Personal → Brainstorming Sessions` to the pipeline |
-| ~~D8~~ | ~~Repository structure~~ | — | **RESOLVED 2026-07-31.** Two repositories split by **write authority, not by channel**: Platform owns canonical truth and everything authorised to write it; Product owns operational state, agent working memory and all three channel adapters. Channels are adapters, never peer repositories. Profiles are runtime data, never build variants. Split proceeds now with the S0 hard-fail landing in the split commit. See [Repository Topology and Migration](../specifications/deployment/REPOSITORY_TOPOLOGY_AND_MIGRATION_SPEC.md) |
+| ~~D8~~ | ~~Repository structure~~ | — | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`integratewise-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@integratewise/auth-connectors-mfe`, `@integratewise/auth-onboarding-mfe`, `@integratewise/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md) |
 | **D9** | Is `IW-Continuity-Bridge` a live product name? | Naming | The spec's header carries it; `CONSOLIDATED v1.2 §2` retires it as *"historical/superseded wording only."* Pick one |
 | ~~D6~~ | ~~MCP Pool: one control plane or three per-profile pools?~~ | — | **RESOLVED 2026-07-31.** One control plane. The public MCP surface is byte-identical across all three profiles; Pool is an operator control plane whose *administration UI* is exposed only in `development` and `customer_zero`. Pool is never a tool surface, never a public route, and never named in a published artifact. `MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md` is superseded. See [MCP and Plugin Publishing Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md) |
 

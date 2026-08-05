@@ -4,9 +4,9 @@
  * for all canonical entity types.
  */
 
+import { neon } from "@neondatabase/serverless";
 import { schemas, entityTypes } from "./schemas";
 import { runNormalizerAccelerator, type NormalizerContext } from "./normalizer-accelerator";
-import { resolveTenantAdaptiveSchema } from "@integratewise/types";
 import type {
   EntityType,
   NormalizeResponse,
@@ -15,6 +15,160 @@ import type {
   VersionInfo,
 } from "./types";
 import { writeToDLQ } from "./dlq";
+
+// =============================================================================
+// NEON CLIENT FOR CANONICAL SCHEMA RESOLUTION
+// =============================================================================
+
+async function resolveTenantAdaptiveSchemaViaNeon(
+  databaseUrl: string,
+  tenantId: string
+): Promise<any | null> {
+  try {
+    const sql = neon(databaseUrl);
+
+    // Fetch tenant config from Neon (canonical Spine)
+    const [tenantConfigResult, registryResult, expectedResult] = await Promise.all([
+      sql`
+        SELECT domains, industry, connected_connectors, depth_matrix_snapshot
+        FROM tenant_spine_config
+        WHERE tenant_id = ${tenantId}
+        LIMIT 1
+      `,
+      sql`
+        SELECT entity_type, field_path, field_key
+        FROM spine_schema_registry
+        WHERE tenant_id = ${tenantId}
+      `,
+      sql`
+        SELECT entity_type, expected_fields
+        FROM spine_expected_fields
+      `,
+    ]);
+
+    if (!tenantConfigResult || tenantConfigResult.length === 0) {
+      return null;
+    }
+
+    const configRow = tenantConfigResult[0] as {
+      domains: string;
+      industry: string | null;
+      connected_connectors: string;
+      depth_matrix_snapshot: string | null;
+    };
+
+    let domains: string[] = [];
+    try {
+      domains = JSON.parse(configRow.domains) ?? [];
+    } catch {
+      /* ignore malformed JSON */
+    }
+
+    let connected_connectors: string[] = [];
+    try {
+      connected_connectors = JSON.parse(configRow.connected_connectors) ?? [];
+    } catch {
+      /* ignore malformed JSON */
+    }
+
+    let depth_matrix_snapshot: Record<string, unknown> = {};
+    if (configRow.depth_matrix_snapshot) {
+      try {
+        depth_matrix_snapshot = JSON.parse(configRow.depth_matrix_snapshot) ?? {};
+      } catch {
+        /* ignore malformed JSON */
+      }
+    }
+
+    // D1 table lacks active_ctx; resolve it from depth_matrix_snapshot or default to CTX_BIZOPS
+    const active_ctx = (depth_matrix_snapshot.active_ctx ||
+      depth_matrix_snapshot.activeCtx ||
+      "CTX_BIZOPS") as string;
+
+    const tenantConfig = {
+      domains,
+      industry: configRow.industry,
+      connected_connectors,
+      active_ctx,
+    };
+
+    const registryRows = registryResult as { entity_type: string; field_path: string; field_key: string }[];
+    const expectedFieldRows = expectedResult as { entity_type: string; expected_fields: string }[];
+
+    // Use the existing adaptive schema resolution logic
+    const { resolveSuccessSchema, normalizeAdaptiveSchemaDomains, getBaselineAdaptiveEntityTypes } =
+      await import("@integratewise/types");
+
+    const domainKeys = normalizeAdaptiveSchemaDomains(domains);
+    const baselineEntityTypes = new Set<string>(
+      getBaselineAdaptiveEntityTypes(domains, tenantConfig?.industry ?? null)
+    );
+    const grownEntityTypes = new Set<string>();
+    const fieldsByEntity = new Map<string, Set<string>>();
+
+    for (const row of expectedFieldRows) {
+      const entityType = row.entity_type || "";
+      if (!entityType || (!baselineEntityTypes.has(entityType) && baselineEntityTypes.size > 0))
+        continue;
+      const fields = JSON.parse(row.expected_fields || "[]") as string[];
+      if (!fieldsByEntity.has(entityType)) fieldsByEntity.set(entityType, new Set());
+      const fieldSet = fieldsByEntity.get(entityType)!;
+      for (const field of fields) {
+        for (const normalized of field.split(".").map((p) => p.trim()).filter(Boolean)) {
+          fieldSet.add(normalized);
+        }
+      }
+    }
+
+    for (const row of registryRows) {
+      const entityType = row.entity_type || "";
+      const field = row.field_path || row.field_key || "";
+      if (!entityType) continue;
+      grownEntityTypes.add(entityType);
+      if (!fieldsByEntity.has(entityType)) fieldsByEntity.set(entityType, new Set());
+      if (field) {
+        const fieldSet = fieldsByEntity.get(entityType)!;
+        for (const normalized of field.split(".").map((p) => p.trim()).filter(Boolean)) {
+          fieldSet.add(normalized);
+        }
+      }
+    }
+
+    const preliminaryAllowedEntityTypes = Array.from(
+      new Set([...baselineEntityTypes, ...grownEntityTypes])
+    );
+    const mergedFieldsByEntity = Object.fromEntries(
+      Array.from(fieldsByEntity.entries()).map(([entityType, fieldSet]) => [
+        entityType,
+        Array.from(fieldSet).sort(),
+      ])
+    );
+
+    const successSchema = resolveSuccessSchema({
+      domains,
+      industry: tenantConfig?.industry ?? null,
+      activeCtx: tenantConfig?.active_ctx ?? null,
+      connectedConnectors: connected_connectors,
+      allowedEntityTypes: preliminaryAllowedEntityTypes,
+      fieldsByEntity: mergedFieldsByEntity,
+    });
+
+    return {
+      tenantId,
+      domains,
+      domainKeys,
+      industry: tenantConfig?.industry ?? null,
+      activeCtx: tenantConfig?.active_ctx ?? null,
+      connectedConnectors: connected_connectors,
+      allowedEntityTypes: successSchema.allowedEntityTypes,
+      fieldsByEntity: successSchema.allowedFieldsByEntity,
+      successSchema,
+    };
+  } catch (err) {
+    console.error("[Normalizer] Neon schema resolution failed:", err);
+    return null;
+  }
+}
 
 // =============================================================================
 // VALIDATOR SETUP (Cloudflare Workers compatible)
@@ -282,14 +436,13 @@ export async function normalize(
 
   // 1.5. Golden Path: Run Normalizer Accelerator (NA0-NA5)
   const source = (dataToProcess.source_system as string) || "unknown";
+
+  // Use Neon serverless driver for canonical schema resolution (Neon = canonical DB)
   const resolvedSchema =
-    env?.FORTRESS_DATABASE_URL && env?.FORTRESS_DATABASE_AUTH_TOKEN
-      ? await resolveTenantAdaptiveSchema({
-          supabaseUrl: env.FORTRESS_DATABASE_URL,
-          serviceRoleKey: env.FORTRESS_DATABASE_AUTH_TOKEN,
-          tenantId,
-        })
+    env?.DATABASE_URL
+      ? await resolveTenantAdaptiveSchemaViaNeon(env.DATABASE_URL, tenantId)
       : null;
+
   const acceleratedData = await runNormalizerAccelerator(dataToProcess, {
     tenant_id: tenantId,
     entity_type: entityType,

@@ -10,235 +10,193 @@ import type { Capability } from "./types";
 
 /** Built-in capabilities — the stable contract */
 export const BUILTIN_CAPABILITIES: Capability[] = [
-  // ─── SPINE (operational truth) ─────────────────────────────────────
+  // ─── TOOL CAPABILITIES (CRM, email, calendar, project, document, task, file, contact, deal) ───────────────────────────────
   {
-    name: "spine.entity.read",
-    description:
-      "Query normalized entities from the operational truth layer. Source identity erased — returns canonical entities only.",
+    name: "crm.read",
+    description: "Read CRM data (HubSpot, Salesforce, Pipedrive, Zoho, etc.)",
+    min_tier: "starter",
+    scopes: ["read:crm"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "salesforce", strategy: "service_call" },
+    },
+  },
+  {
+    name: "crm.write",
+    description: "Write/create CRM records (HubSpot, Salesforce, etc.)",
+    min_tier: "starter",
+    scopes: ["write:crm"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
+    },
+  },
+  {
+    name: "email.read",
+    description: "Read emails and threads (Gmail, Outlook, etc.)",
+    min_tier: "starter",
+    scopes: ["read:email"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "gmail", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "outlook", strategy: "service_call" },
+    },
+  },
+  {
+    name: "email.send",
+    description: "Send emails (Gmail, Outlook, etc.)",
+    min_tier: "starter",
+    scopes: ["write:email"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "gmail", strategy: "service_call" },
+    },
+  },
+  {
+    name: "calendar.read",
+    description: "Read calendar events and schedules (Google Calendar, etc.)",
+    min_tier: "starter",
+    scopes: ["read:calendar"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-calendar", strategy: "service_call" },
+    },
+  },
+  {
+    name: "calendar.write",
+    description: "Create/update calendar events (Google Calendar, etc.)",
+    min_tier: "starter",
+    scopes: ["write:calendar"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-calendar", strategy: "service_call" },
+    },
+  },
+  {
+    name: "project.read",
+    description: "Read project data (Jira, Asana, Monday.com, ClickUp, etc.)",
+    min_tier: "starter",
+    scopes: ["read:project"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "jira", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "asana", strategy: "service_call" },
+    },
+  },
+  {
+    name: "project.write",
+    description: "Create/update projects and tasks (Jira, Asana, etc.)",
+    min_tier: "starter",
+    scopes: ["write:project"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "jira", strategy: "service_call" },
+    },
+  },
+  {
+    name: "document.read",
+    description: "Read documents and files (Google Drive, Notion, Dropbox, etc.)",
+    min_tier: "starter",
+    scopes: ["read:document"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-drive", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "notion", strategy: "service_call" },
+    },
+  },
+  {
+    name: "document.write",
+    description: "Create/upload documents (Google Drive, Notion, Dropbox, etc.)",
+    min_tier: "starter",
+    scopes: ["write:document"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-drive", strategy: "service_call" },
+    },
+  },
+  {
+    name: "task.read",
+    description: "Read tasks and todo items (Todoist, Trello, Asana, etc.)",
+    min_tier: "starter",
+    scopes: ["read:task"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "todoist", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "trello", strategy: "service_call" },
+    },
+  },
+  {
+    name: "task.write",
+    description: "Create/update tasks and todo items (Todoist, Trello, Asana, etc.)",
+    min_tier: "starter",
+    scopes: ["write:task"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "todoist", strategy: "service_call" },
+    },
+  },
+  {
+    name: "file.read",
+    description: "Read files and attachments (Google Drive, Dropbox, OneDrive, etc.)",
+    min_tier: "starter",
+    scopes: ["read:file"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-drive", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "dropbox", strategy: "service_call" },
+    },
+  },
+  {
+    name: "file.write",
+    description: "Upload/create files (Google Drive, Dropbox, OneDrive, etc.)",
+    min_tier: "starter",
+    scopes: ["write:file"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "NANGO_PROXY", target: "google-drive", strategy: "service_call" },
+    },
+  },
+  {
+    name: "contact.read",
+    description: "Read contacts and people data (HubSpot, Salesforce, Gmail, etc.)",
     min_tier: "free",
-    scopes: ["read:spine"],
+    scopes: ["read:contact"],
     requires_connector: false,
     routing: {
-      primary: { type: "ENCRYPTED_VAULT", target: "spine_vault", strategy: "index_lookup" },
-      fallback: { type: "LOCAL_D1", target: "entity_cache", strategy: "full_scan" },
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "salesforce", strategy: "service_call" },
     },
   },
   {
-    name: "spine.entity.get",
-    description: "Get full state of a specific entity by source + source_id.",
-    min_tier: "free",
-    scopes: ["read:spine"],
-    requires_connector: true,
-    routing: {
-      primary: { type: "ENCRYPTED_VAULT", target: "spine_vault", strategy: "index_lookup" },
-    },
-  },
-  {
-    name: "spine.entity.search",
-    description: "Search entities by name or attributes across all connected sources.",
+    name: "contact.write",
+    description: "Create/update contacts (HubSpot, Salesforce, Gmail, etc.)",
     min_tier: "starter",
-    scopes: ["read:spine"],
+    scopes: ["write:contact"],
     requires_connector: false,
     routing: {
-      primary: { type: "ENCRYPTED_VAULT", target: "spine_vault", strategy: "full_scan" },
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
     },
   },
   {
-    name: "spine.signals.list",
-    description:
-      "List active intelligence signals for the tenant. Signals fire when entity state changes.",
+    name: "deal.read",
+    description: "Read deals and opportunities (HubSpot, Salesforce, Pipedrive, etc.)",
     min_tier: "starter",
-    scopes: ["read:spine"],
+    scopes: ["read:deal"],
     requires_connector: false,
     routing: {
-      primary: { type: "LOCAL_D1", target: "signals", strategy: "index_lookup" },
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
+      fallback: { type: "NANGO_PROXY", target: "salesforce", strategy: "service_call" },
     },
   },
   {
-    name: "spine.summary",
-    description: "Get high-level summary: entity counts, connected sources, system state.",
-    min_tier: "free",
-    scopes: ["read:spine"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "tenant_spine_config", strategy: "index_lookup" },
-    },
-  },
-
-  // ─── TWIN (silent partner) ───────────────────────────────────────────
-  {
-    name: "cap_twin_query",
-    description: "Ask the Silent Twin a single-turn question inline. No chat window, no greeting.",
+    name: "deal.write",
+    description: "Create/update deals and opportunities (HubSpot, Salesforce, etc.)",
     min_tier: "starter",
-    scopes: ["read:twin"],
+    scopes: ["write:deal"],
     requires_connector: false,
     routing: {
-      primary: { type: "SERVICE_BINDING", target: "iw-agent-runtime", strategy: "service_call" },
-    },
-  },
-  {
-    name: "cap_twin_delegate",
-    description: "Assign the Silent Twin a task. Twin stages a proposal for human review.",
-    min_tier: "starter",
-    scopes: ["write:twin"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "iw-agent-runtime", strategy: "service_call" },
-    },
-  },
-  {
-    name: "cap_twin_review",
-    description:
-      "Review pending Twin proposals surfaced as badge-only signals on the Check button.",
-    min_tier: "starter",
-    scopes: ["write:twin", "read:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "intelligence", strategy: "service_call" },
-    },
-  },
-
-  // ─── MEMORY (institutional knowledge) ──────────────────────────────
-  {
-    name: "memory.search",
-    description:
-      "Semantic search across institutional memory. Returns decisions, patterns, commitments, learnings.",
-    min_tier: "pro",
-    scopes: ["read:memory"],
-    requires_connector: false,
-    routing: {
-      primary: {
-        type: "VECTOR_INDEX",
-        target: "integratewise-knowledge",
-        strategy: "semantic_query",
-      },
-    },
-  },
-  {
-    name: "memory.read_org",
-    description: "Read governed organizational memory entries. Filtered by category.",
-    min_tier: "starter",
-    scopes: ["read:memory"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "org_memory", strategy: "index_lookup" },
-    },
-  },
-  {
-    name: "memory.read_conversational",
-    description: "Read conversational memory (session transcripts, working context).",
-    min_tier: "starter",
-    scopes: ["read:memory"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "conversational_memory", strategy: "index_lookup" },
-    },
-  },
-  {
-    name: "memory.propose",
-    description:
-      "Propose new knowledge for governance review. Does NOT write directly — enters Triage Bot queue.",
-    min_tier: "starter",
-    scopes: ["write:memory"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "proposals", strategy: "service_call" },
-    },
-  },
-
-  // ─── GOVERNANCE (trust layer) ──────────────────────────────────────
-  {
-    name: "governance.proposals.list",
-    description: "List pending proposals waiting for human review.",
-    min_tier: "starter",
-    scopes: ["read:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "proposals", strategy: "index_lookup" },
-    },
-  },
-  {
-    name: "governance.proposals.approve",
-    description: "Approve a proposal. Requires human authority.",
-    min_tier: "starter",
-    scopes: ["write:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "intelligence", strategy: "service_call" },
-    },
-  },
-  {
-    name: "governance.proposals.reject",
-    description: "Reject a proposal with reason.",
-    min_tier: "starter",
-    scopes: ["write:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "intelligence", strategy: "service_call" },
-    },
-  },
-  {
-    name: "governance.tasks.list",
-    description: "List shared tasks between Real Twin and Digital Twin.",
-    min_tier: "starter",
-    scopes: ["read:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "tasks", strategy: "index_lookup" },
-    },
-  },
-  {
-    name: "governance.decisions.list",
-    description: "List recorded decisions with lineage.",
-    min_tier: "starter",
-    scopes: ["read:governance"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "LOCAL_D1", target: "decisions", strategy: "index_lookup" },
-    },
-  },
-
-  // ─── CONNECTORS (tool management) ─────────────────────────────────
-  {
-    name: "connector.list",
-    description: "List connected data sources and their sync status.",
-    min_tier: "free",
-    scopes: ["read:connector"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "KV_CACHE", target: "CONNECTOR_STATUS", strategy: "kv_get" },
-    },
-  },
-  {
-    name: "connector.sync",
-    description: "Trigger a sync for a specific connected source.",
-    min_tier: "starter",
-    scopes: ["write:connector"],
-    requires_connector: true,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "connector-sync", strategy: "service_call" },
-    },
-  },
-
-  // ─── ASSEMBLY (projections) ────────────────────────────────────────
-  {
-    name: "assembly.morning_context",
-    description: "Assemble the morning briefing: signals + entities + commitments + renewals.",
-    min_tier: "free",
-    scopes: ["read:spine", "read:memory"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "gateway", strategy: "service_call" },
-    },
-  },
-  {
-    name: "assembly.entity360",
-    description: "Assemble full Entity 360: Spine + Memory + Signals for one entity.",
-    min_tier: "starter",
-    scopes: ["read:spine", "read:memory"],
-    requires_connector: false,
-    routing: {
-      primary: { type: "SERVICE_BINDING", target: "pipeline", strategy: "service_call" },
+      primary: { type: "NANGO_PROXY", target: "hubspot", strategy: "service_call" },
     },
   },
 ];

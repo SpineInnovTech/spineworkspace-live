@@ -1,130 +1,86 @@
 # IntegrateWise Documentation
 
-**Status:** Current repository documentation entry point
-**Last updated:** 2026-07-29
+> A Knowledge Workspace over the Spine, powered by AI.
 
-## Start here
+---
 
-The authority order is:
+## Product
 
-1. [`AGENTS.md`](../AGENTS.md) — pointer, hard rules and contributor protocol.
-2. [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md) — frozen kernel,
-   product and runtime doctrine.
-3. [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md) —
-   identity, storage, public MCP, projection and execution alignment.
-4. [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) —
-   current derived Product/Platform, environment, marketplace and frontend
-   standard.
-5. [`SOURCE_PACK_RECONCILIATION_2026-07-28.md`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md) —
-   source classification, conflict resolution and deliberate exclusions.
-6. [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md) and
-   [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md) — specialized OODA
-   control grammar and Silent Twin behavior.
-7. [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md) —
-   corrected Flow A/B/C/D, Operational Spine, Fortress, promotion, retention
-   and environment lifecycle.
-8. [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) —
-   two-lane Plugin Directory/MCP Marketplace publication, embedded host UI,
-   browser Workbench and connected-app discovery boundary.
-9. [`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md) —
-   Customer Zero-first implementation across the hosted Plugin and browser
-   Frontend repositories, audience profiles, promotion and external release
-   gates.
+What we sell. 3 surfaces, 20 products, 1 TruthLayer.
 
-When any other document disagrees with this order, the sources above win.
+- [Product Catalog — 20 Products](product/PRODUCT_CATALOG_20.md)
+- [TruthLayer Spec (Approval-Gated Memory)](product/SPINEVAULT_PRODUCT_SPEC.md)
+- [Platform Features (Complete)](product/PLATFORM_FEATURES_COMPLETE.md)
+- [Solutions & Product Overview](product/SOLUTIONS_AND_PRODUCT.md)
+- [Product Family](product/MULESOFT_PRODUCT_FAMILY.md)
+- [Product Slide Deck](product/PRODUCT_SLIDE_DECK.md)
+- [Account Success + Business Ops](product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md)
+- [Feature Deck — Account Success](product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
 
-## Canonical operating summary
+## Go-To-Market
 
-```text
-Development proof
-→ Customer Zero validation
-→ Customer Production release
+How we sell. Three markets, universal products, multi-market pricing.
 
-External source / Workbench / AI client
-→ one identity and tenant authority path
-→ Flow D binding
-→ Flow A / B / C processing
-→ Operational Spine
-→ promotion record + required authority
-→ Governed Spine Writer
-→ Neon Fortress
-→ projection/search rehydration
-→ RBAC Workbench + contextual Silent Twin
-→ Capability → Governance → approval token → Hermes
-→ provider outcome → re-ingestion → reconciliation
-```
+- [Account Success GTM](gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md)
+- [Business Ops GTM](gtm/BIZOPS_GTM.md)
+- [Positioning Framework](gtm/POSITIONING_FRAMEWORK.md)
+- [Launch Phase Addendum (6 Gap Fixes)](gtm/LAUNCH_PHASE_ADDENDUM.md)
+- [India SMB GTM + Connector Roadmap](gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md)
+- [UAE SMB/FZE GTM](gtm/UAE_SMB_FZE_GTM.md)
+- [Selling Deck — Account Success](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
+- [Sales & Marketing Content](gtm/SALES_AND_MARKETING_CONTENT.md)
+- [Website & Marketing Playbook](gtm/WEBSITE_AND_MARKETING_PLAYBOOK.md)
 
-Canonical rules:
+## Technical Architecture
 
-- Product is IntegrateWise: Onboarding, one User Workbench and the contextual
-  Silent Twin.
-- The distribution identity is **IW-Spine-Network**. Publish
-  **IW-Spine-Network Plugin** in plugin marketplaces/directories and
-  **IW-Spine-Network MCP** in MCP marketplaces/registries. Both use the
-  **IW Spine Tools** semantic interface of exactly 19 tools.
-- Twin is the AI Co-worker behavior. Co-worker is not a separate runtime.
-- Schemas are tenant-level and entity-based. Role, department and industry
-  alter projections, never physical storage.
-- Neon Postgres is the Canonical Spine/Fortress. D1/KV are bounded,
-  reconstructable Operational Spine state. R2 owns evidence bytes.
-- Triage classifies and routes candidates. It cannot authorize or write
-  canonical truth.
-- Aging controls expiry, compaction, storage-class transition and deletion; it
-  never grants promotion authority.
-- The browser calls the Gateway through one typed client. It never calls a
-  database, provider, credential wall, Hermes or the internal MCP Pool directly.
-- Customer Zero is a real isolated tenant/environment, not a separate product
-  or shared test tenant.
-- Workers for Platforms is optional for isolated customer/agent-generated code;
-  it is not required for ordinary multi-tenant Platform Workers.
+How it works. Architecture decisions, data flows, boundaries.
 
-## Documentation classes
+- [Data Access Patterns (Supabase vs Gateway vs Cloudflare)](tech/DATA_ACCESS_PATTERNS.md)
+- [Definitive System Flow (Every Step, Every DB Call)](tech/SYSTEM_FLOW_DEFINITIVE.md)
+- [Architecture Decisions](tech/ARCHITECTURE_DECISIONS.md)
+- [System Data Flow & Twin Activation](tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md)
+- [Entity 360 + Twin Trigger Scoring](tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md)
+- [Entity Dedup & Identity Resolution](tech/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION.md)
+- [AI Memory & Triage (Flow C)](tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md)
+- [Spine → Twin Boundary](tech/SPINE_TO_TWIN_BOUNDARY.md)
+- [Firebase Architecture Spec](tech/FIREBASE_ARCHITECTURE_SPEC.md)
+- [Account Success Flow Trace](tech/ACCOUNT_SUCCESS_FLOW_TRACE.md)
+- [Flow Trace & BizOps Steps](tech/FLOW_TRACE_AND_BIZOPS_STEPS.md)
 
-| Class                         | Locations                                                                                                                                                                                                | Rule                                                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Canonical**                 | The authority set above and approved ADRs                                                                                                                                                                | Must stay current; conflicts require an approved versioned decision.                                           |
-| **Active derived**            | `docs/architecture/**`, `docs/wiki/**`, `docs/frontend-v0/**`, `docs/api/**`, `docs/internal/operations/**`, `docs/internal/playbooks/**`, `docs/internal/runbooks/**`, `docs/site/**`, `docs/public/**` | May add implementation, operating, design or commercial detail but cannot redefine canon.                      |
-| **Extracted target material** | `docs/platform-specs/**`                                                                                                                                                                                 | Design input only until reconciled; headings such as “canonical” inside an extraction do not confer authority. |
-| **Historical evidence**       | `docs/archive/**`, `docs/outbox/**`, `docs/ip/**`, `docs/internal/status/**`, `docs/architecture/source/**` and dated root snapshots                                                                     | Preserve as written for lineage. Never use as current implementation authority.                                |
+## Operations
 
-Historical documents are not rewritten merely to make their old state look
-current. Their collection indexes and supersession notices route readers back
-to the authority set.
+How we run. Deployment, onboarding, API reference, verification.
 
-## Maintained implementation handoffs
+- [API Reference](operations/API_REFERENCE.md)
+- [Deployment Guide](operations/DEPLOYMENT_GUIDE.md)
+- [Developer Onboarding](operations/DEVELOPER_ONBOARDING.md)
+- [Onboarding to Sync Specification](operations/ONBOARDING_TO_SYNC_SPECIFICATION.md)
+- [Verification Checklist (94 checks)](operations/VERIFICATION_ACCOUNT_SUCCESS_AND_BIZOPS.md)
+- [UI Defect & Reorg Plan](operations/UI_DEFECT_AND_REORG_PLAN.md)
+- [Change Manifest](operations/CHANGE_MANIFEST_FOR_LIVE_REPO.md)
 
-- [Frontend Platform API and Discovery](architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
-- [Runtime Substrate and Surface Contract](architecture/RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
-- [Product–Platform Boundary and Go-Live Standard](architecture/PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md)
-- [Platform Product Data and Projection Reference](architecture/PLATFORM_PRODUCT_DATA_AND_PROJECTION_REFERENCE.md)
-- [Workbench Role–Capability Map](architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)
-- [Source-Pack Reconciliation](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
-- [IW-Spine-Network Plugin and MCP Marketplace Contract](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
-- [Customer Zero to External Product and Marketplace Specification](architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md)
-- [Customer Zero Hosted Plugin Code Brief](architecture/CUSTOMER_ZERO_HOSTED_PLUGIN_CODE_BRIEF.md)
-- [Browser Frontend and MCP Product Code Brief](architecture/BROWSER_FRONTEND_AND_MCP_PRODUCT_CODE_BRIEF.md)
-- [Documentation Completion Manifest](architecture/DOCUMENTATION_COMPLETION_MANIFEST.md)
-- [Complete Company Wiki source pack](wiki/README.md)
-- [Release Readiness and Verification Evidence](wiki/20-release-readiness-and-verification-evidence.md)
+## Design
 
-## Status language
+How it looks. Figma context, marketing deck, website build spec.
 
-| State                       | Meaning                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| **Defined**                 | The required contract is decided.                                                   |
-| **Implemented**             | Repository code, migration or configuration evidence exists.                        |
-| **Live verified**           | The intended environment passed the required runtime, isolation and negative tests. |
-| **Historical / Superseded** | Retained for lineage; not current authority.                                        |
+- [Website Figma Build Spec (Complete)](design/WEBSITE_FIGMA_BUILD_SPEC.md)
+- [Figma Design Context](design/FIGMA_DESIGN_CONTEXT.md)
+- [Master Marketing Deck](design/MASTER_MARKETING_DECK.md)
 
-Documentation is not implementation proof. Code presence is not deployment
-proof. A deployment is not accepted without the required end-to-end evidence.
+## Playbooks
 
-## Change discipline
+- [Connector Go-Live](playbooks/connector-go-live.md)
+- [Release Readiness](playbooks/release-readiness.md)
+- [Tenant Onboarding](playbooks/tenant-onboarding-and-initial-hydration.md)
 
-1. Update the governing canonical document first.
-2. Update affected active derived documents and their acceptance criteria.
-3. Record source adoption and conflict resolution in the reconciliation record.
-4. Mark losing historical claims as superseded; do not blend incompatible
-   models.
-5. Keep implementation state and live verification state separate.
-6. Run formatting, local-link and contradiction checks before commit.
+## Runbooks
+
+- [Connector OAuth Troubleshooting](runbooks/connector-oauth-troubleshooting.md)
+- [Data Recovery](runbooks/data-recovery.md)
+- [Deployment & Rollback](runbooks/deployment-and-rollback.md)
+- [Incident Response](runbooks/incident-response.md)
+- [Sync Failure & DLQ Redrive](runbooks/sync-failure-and-dlq-redrive.md)
+
+## Archive
+
+Old docs preserved in `_archive/`. Not deleted, just organized.

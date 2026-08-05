@@ -27,7 +27,7 @@ Both artifacts use the deployed IntegrateWise Platform:
 
 ```text
 Host or browser
-→ Clerk / marketplace identity hand-off
+→ Descope / marketplace identity hand-off
 → Gateway tenant and membership resolution
 → Configuration + Integration + Activation
 → Operational Spine
@@ -207,7 +207,7 @@ Required records are: Vercel installation/team reference, IW tenant/workspace re
 | Conversation and model interaction | Host                                        | Optional frontend interaction only          | Model/provider routing policy          |
 | Render focused IW controls         | Host sandbox + IW UI resource               | Product frontend                            | Supplies typed data/resources          |
 | Full tables/pages/canvas           | Launch or bounded widget only               | Owns full experience                        | Projection contracts                   |
-| Identity hand-off                  | Host + OAuth                                | Clerk                                       | Gateway resolves tenant/membership     |
+| Identity hand-off                  | Host + OAuth                                | Descope                                     | Gateway resolves tenant/membership     |
 | Capability discovery               | Host-visible apps plus IW response          | IW discovery response                       | Spine Network resolver                 |
 | Connector credentials              | Never                                       | Never                                       | Credential wall                        |
 | Canonical truth                    | Never                                       | Never                                       | Neon through Governed Spine Writers    |

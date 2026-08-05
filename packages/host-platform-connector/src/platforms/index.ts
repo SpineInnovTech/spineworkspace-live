@@ -4,7 +4,7 @@
  * Central registry for all host platform clients.
  */
 
-import type { HostPlatform, HostPlatformClient, HostPlatformRegistry } from "../types";
+import type { HostPlatform, HostPlatformClient, HostPlatformCredentials, HostPlatformRegistry } from "../types";
 import { ChatGPTPlatformClient } from "./chatgpt";
 import { ClaudePlatformClient } from "./claude";
 
@@ -42,12 +42,12 @@ export function registerBuiltinPlatforms(credentialsMap: Map<HostPlatform, HostP
   }
 }
 
-export function getPlatformClient(platform: HostPlatform, credentials: Record<string, unknown>): HostPlatformClient | null {
+export function getPlatformClient(platform: HostPlatform, credentials: HostPlatformCredentials | Record<string, unknown>): HostPlatformClient | null {
   switch (platform) {
     case "chatgpt":
-      return new ChatGPTPlatformClient(credentials);
+      return new ChatGPTPlatformClient(credentials as HostPlatformCredentials);
     case "claude":
-      return new ClaudePlatformClient(credentials);
+      return new ClaudePlatformClient(credentials as HostPlatformCredentials);
     default:
       return null;
   }

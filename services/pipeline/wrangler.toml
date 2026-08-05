@@ -36,6 +36,12 @@ binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
+# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
+[[secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV
 # Deploy: wrangler deploy (no flags needed)
@@ -117,7 +123,7 @@ migrations_dir = "migrations"
 [[d1_databases]]
 binding = "CANONICAL_SPINE_DB"
 database_name = "integratewise-canonical-spine"
-database_id = "YOUR_D1_DATABASE_ID_HERE"  # Create via: wrangler d1 create integratewise-canonical-spine
+database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
 
 # --- KV hot entity cache (dev) ---
 [[kv_namespaces]]
@@ -175,6 +181,12 @@ secret_name = "FORTRESS_DATABASE_URL"
 binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
+[[env.test.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -250,6 +262,12 @@ binding = "CACHE_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
+# --- Canonical Spine D1 (test) ---
+[[env.test.d1_databases]]
+binding = "CANONICAL_SPINE_DB"
+database_name = "integratewise-canonical-spine"
+database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
+
 [[env.test.kv_namespaces]]
 binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
@@ -288,6 +306,12 @@ secret_name = "FORTRESS_DATABASE_URL"
 binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
+[[env.prod.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -362,6 +386,12 @@ service = "intelligence-prod"
 binding = "CACHE_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# --- Canonical Spine D1 (prod) ---
+[[env.prod.d1_databases]]
+binding = "CANONICAL_SPINE_DB"
+database_name = "integratewise-canonical-spine"
+database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
 
 [[env.prod.kv_namespaces]]
 binding = "CACHE"

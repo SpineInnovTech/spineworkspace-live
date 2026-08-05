@@ -80,6 +80,12 @@ const navigation: NavItem[] = [
     href: "/product",
     items: [
       {
+        name: "IntegrateWise Workbench",
+        href: "/spine-workspace",
+        icon: Globe,
+        desc: "Connected context, governed action",
+      },
+      {
         name: "The Adaptive Workspace",
         href: "/product/the-adaptive-workspace",
         icon: Cpu,

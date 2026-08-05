@@ -1,7 +1,7 @@
 # Projection Context Audit — Current Flow (as-built)
 
 > **Tier:** B (Audit / Derived). Target behavior: `PROJECTION_MODEL.md` §5. Map: `docs/CANON.md`.
-> **Date:** June 12, 2026 | **Status:** Audit only — no code changed.
+> **Date:** June 12, 2026 | **Status:** SUPERSEDED — historical audit. Current authority is INTEGRATEWISE_ARCHITECTURE.md v2.1.
 > **Purpose:** Prove where context (identity → department → persona → workspace → projection) is
 > resolved today, and pinpoint where it diverges (the `CUSTOMER_SUCCESS → Business Operations` bug).
 
