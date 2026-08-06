@@ -124,7 +124,7 @@ export interface CommandJournalEntry {
 
 export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'analyst' | 'guest'
 
-export type EntitlementLevel = 'none' | 'starter' | 'growth' | 'enterprise'
+export type EntitlementLevel = 'none' | 'starter' | 'growth' | 'enterprise' | 'unknown'
 
 export interface WorkspaceCapability {
   id: string
