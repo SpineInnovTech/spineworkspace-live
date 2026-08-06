@@ -53,8 +53,13 @@ Anti-pattern: Worker-to-Worker HTTP on the same account.
 
 ## 5. Tenant Isolation
 
-- Tenant boundaries are enforced in D1 and Durable Objects.
-- Cross-tenant memory reads are impossible by architecture.
+- Each tenant receives an isolated D1 database via Workers for Platforms dispatch.
+- Cross-tenant SQL access is eliminated because each tenant runtime is bound to a
+  different D1 database resource (independent database-resource isolation with
+  separate D1 namespaces, independent lifecycle controls, and encryption at rest).
+- Authorization remains necessary for user and workspace isolation within a tenant.
+- Every durable D1 business record carries `tenant_id` even in a per-tenant database
+  (defense in depth, portable exports, forensic inspection).
 - Row-level partition verification is mandatory in Workspace Activation.
 
 ---

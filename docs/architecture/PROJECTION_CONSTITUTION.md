@@ -67,11 +67,19 @@ interface ProjectionContract {
 
 ---
 
-## 5. Fallback Rules
+## 5. Fallback Rules (corrected by Amendment 13)
 
-1. When Spine data is empty, UI shows seeded operational data.
-2. When Spine data fails, UI shows operational data without raw errors.
-3. When connectors are unavailable, UI shows last known good projection with explicit source state.
+A stale projection must never silently masquerade as current state.
+
+1. **Fresh projection succeeds** → `freshness = CURRENT`. Normal rendering.
+2. **Fresh projection fails but policy permits stale read** → return cached
+   projection with `freshness = STALE`, `stale_since`, `stale_reason`.
+   Disable unsafe actions that depend on current state as required.
+3. **No permitted cached projection** → explicit projection failure. The
+   Workbench must display the failure state, not silently substitute seed data
+   or fabricate a synthetic record.
+4. When connectors are unavailable, show last known good projection with
+   explicit connector state and freshness indicators visible to the user.
 
 ---
 

@@ -2284,12 +2284,39 @@ this document. `CANONICAL_SPINE_SCHEMA.sql` is an artifact, not a document.
 
 ---
 
+## Specification amendments (2026-08-06)
+
+[`SPEC_AMENDMENTS_v1.md`](SPEC_AMENDMENTS_v1.md) contains 15 required implementation
+corrections. These amendments are canonical and supersede conflicting statements in all
+prior architecture documents. Key changes:
+
+1. Per-tenant D1 routing uses Workers for Platforms dispatch, not dynamic KV binding
+2. Isolation claims corrected to database-resource isolation, not physical boundary
+3. D1 fleet capacity policy added (thresholds, overflow strategy)
+4. Catalog versioning uses separate identity and release tables
+5. Idempotency persistence via `processed_commands` table in per-tenant D1
+6. Transactional outbox pattern for atomic domain-write-plus-event
+7. WorkService separated from ExecutionService
+8. Capability invocation ownership frozen between CapabilityService and ExecutionService
+9. Reconciliation model strengthened (missing transitions, observation history)
+10. Complete event envelope (`PlatformEvent` type) with required tracing fields
+11. Consistent `tenant_id` on every durable D1 record
+12. Search service renamed to Tenant-Scoped with per-tenant AI Search instances
+13. Cached projection fallback requires explicit freshness indicators
+14. Cryptographic approval semantics specified (hash chain, signing, verification)
+15. Frontend deployment target frozen (Vercel for product, Workers for platform)
+
+Supporting schemas: [`TENANT_D1_OPERATIONAL_SCHEMA.sql`](TENANT_D1_OPERATIONAL_SCHEMA.sql)
+and [`CONTROL_PLANE_SCHEMA_AMENDMENTS.sql`](CONTROL_PLANE_SCHEMA_AMENDMENTS.sql).
+
+---
+
 ## Consolidation record
 
 | Before | After |
 | --- | --- |
-| 94 documents, 265,000 words | 1 document + 10 retained specifications |
-| 16 declared canonical | 1 canonical |
+| 94 documents, 265,000 words | 1 document + 10 retained specifications + 1 amendment |
+| 16 declared canonical | 1 canonical + 1 amendment |
 | 6 files with "canonical" in the name | 0 |
 | Conflicts resolved by precedence chains | Conflicts resolved in place; evolutions recorded |
 | Drift discoverable only by excavation | Drift register, dated, in Part III |
