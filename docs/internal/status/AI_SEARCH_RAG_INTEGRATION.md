@@ -371,11 +371,14 @@ async function criticalDecision(env: Env, context: unknown) {
 
 ## Cost Analysis
 
-| Tier     | Provider   | Model             | Cost            | Use Case                               |
-| -------- | ---------- | ----------------- | --------------- | -------------------------------------- |
-| Fast     | Workers AI | llama-3.1-8b      | **FREE**        | Default, morning briefs, quick queries |
-| Balanced | OpenRouter | openrouter/auto   | **FREE** (tier) | Signal analysis, medium reasoning      |
-| Critical | OpenRouter | openrouter/fusion | **Paid**        | Critical decisions only                |
+| Tier     | Provider   | Model                          | Cost            | Use Case                               |
+| -------- | ---------- | ------------------------------ | --------------- | -------------------------------------- |
+| Fast     | Workers AI | llama-3.1-8b                   | **FREE**        | Default, morning briefs, quick queries |
+| Balanced | Workers AI | moonshotai/kimi-k3             | **Paid** (per-token) | Signal analysis, medium reasoning, 1M context |
+| Critical | Workers AI | moonshotai/kimi-k3 (`reasoning_effort: 'max'`) | **Paid** (per-token) | Critical decisions, deep deliberation |
+| Fallback | OpenRouter | openrouter/auto                | **FREE** (tier) | Fallback when Workers AI unavailable  |
+
+> **Kimi K3** (`moonshotai/kimi-k3`): 2.8T parameter frontier model on Workers AI. 1M token context window, always-on reasoning with `reasoning_effort` parameter. Edge-native — no external API call needed. See [Cloudflare docs](https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3/).
 
 **AI Gateway Benefits:**
 

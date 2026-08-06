@@ -569,9 +569,97 @@ Ensure you're authenticated via Clerk before making requests to AI endpoints.
 - [ ] Integration with external data sources
 - [ ] Custom agent training
 
+## Workers AI Model Catalog
+
+All inference runs on Cloudflare Workers AI via the `env.AI` binding. No external API calls from the edge.
+
+### Available Models
+
+| Model ID | Role | Context Window | Key Features |
+| --- | --- | --- | --- |
+| `moonshotai/kimi-k3` | **Primary reasoning** (Twin, critical decisions) | 1,048,576 tokens (1M) | 2.8T params, always-on reasoning, `reasoning_effort` param, native vision, Kimi Delta Attention |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | **Fast reasoning** (general chat, signal analysis) | 128k tokens | 70B params, FP8 quantized, best speed/quality on CF edge |
+| `@cf/meta/llama-3.1-8b-instruct` | **Lightweight** (triage, draft generation, embeddings fallback) | 128k tokens | 8B params, low-latency, free tier |
+| `@cf/deepseek-ai/deepseek-r1-distill-qwen-32b` | **Structured reasoning** (spine analysis, entity extraction) | 128k tokens | Distilled R1, chain-of-thought |
+| `@cf/mistral/mistral-nemo-instruct-2407` | **Function calling** (MCP orchestration, tool use) | 128k tokens | Nemo, native tool-calling |
+| `@cf/qwen/qwen2.5-coder-32b-instruct` | **Code generation** (engineering assistant) | 128k tokens | Qwen 2.5 Coder, code-specialized |
+| `@cf/baai/bge-base-en-v1.5` | **Embeddings** (AI Search, semantic memory) | — | BGE base, English embeddings |
+
+### Model Selection Order
+
+1. Explicit `model` param (per-request override)
+2. `env.DEFAULT_CHAT_MODEL` (wrangler.toml var, must start with `@cf/` or be a Workers AI model ID)
+3. `CF_MODELS.PRIMARY` (hardcoded fallback — currently `moonshotai/kimi-k3`)
+
+### Reasoning Effort (Kimi K3)
+
+Kimi K3 supports configurable reasoning depth via the `reasoning_effort` parameter (replaces the K2.x `thinking` parameter):
+
+```ts
+// Max reasoning for hard problems (proofs, deep analysis)
+const response = await env.AI.run('moonshotai/kimi-k3', {
+  messages: [{ content: 'Prove that the square root of 2 is irrational.', role: 'user' }],
+  reasoning_effort: 'max',
+});
+
+// Default reasoning for general tasks
+const response = await env.AI.run('moonshotai/kimi-k3', {
+  messages: [{ content: 'Explain quantum entanglement in simple terms.', role: 'user' }],
+});
+```
+
+**When to use `reasoning_effort: 'max'`:**
+- Critical decisions (tier: "critical")
+- Mathematical/logical proofs
+- Complex multi-step analysis
+- Deep spine entity reasoning
+
+**When to use default reasoning:**
+- General chat and Q&A
+- Morning briefs
+- Signal triage summaries
+- Standard Twin responses
+
+### Fallback Chain
+
+```
+moonshotai/kimi-k3 (primary)
+  ↓ on failure
+@cf/meta/llama-3.3-70b-instruct-fp8-fast (fallback-1)
+  ↓ on failure
+@cf/meta/llama-3.1-8b-instruct (fallback-2)
+  ↓ on failure
+Error: AI_COMPLETION_ERROR
+```
+
+### REST API (Workers AI)
+
+Models can also be called via the Cloudflare REST API (OpenAI-compatible):
+
+```bash
+curl https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/v1/chat/completions \
+  --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data '{
+  "model": "moonshotai/kimi-k3",
+  "messages": [
+    {
+      "content": "Explain quantum entanglement in simple terms.",
+      "role": "user"
+    }
+  ]
+}'
+```
+
+### Implementation
+
+The model catalog and fallback logic live in `services/iw-agent-runtime/src/ecosystem/ai-gateway.ts`. The multi-tier AI router is in `services/intelligence/src/lib/ai-router.ts`.
+
 ## References
 
 - AI SDK: https://ai-sdk.dev
 - Vercel AI Gateway: https://vercel.com/ai-gateway
 - Feature Flags: See `lib/ai-features.ts`
 - Agent Tools: See `lib/agent/tools.ts`
+- Workers AI Model Catalog: https://developers.cloudflare.com/workers-ai/models/
+- Kimi K3: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3/

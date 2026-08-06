@@ -1,6 +1,6 @@
 # Cursor Models Configuration (for IntegrateWise workspace)
 
-> Last updated: 2026-06-20
+> Last updated: 2026-08-06
 > Purpose: Recommended model choices inside the Cursor IDE when working on this repo.
 
 ## Why Model Choice Matters Here
@@ -88,6 +88,8 @@ These are **for the IntegrateWise product** (Twin, intelligence, etc.). Separate
 | Twin (iw-agent-runtime)        | `openrouter/openai/gpt-5-mini`      | `wrangler.toml`, `capability-contract.ts`              |
 | Shared OpenRouterClient        | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/openrouter.ts` (DEFAULT_MODELS.chat) |
 | AIProvider (openrouter)        | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/ai-provider.ts`                      |
+| CF Workers AI (primary)        | `moonshotai/kimi-k3`                | `services/iw-agent-runtime/src/ecosystem/ai-gateway.ts` (CF_MODELS.PRIMARY) |
+| CF Workers AI (fast fallback)  | `@cf/meta/llama-3.1-8b-instruct`    | `services/iw-agent-runtime/src/ecosystem/ai-gateway.ts` (CF_MODELS.FAST) |
 | Intelligence router (examples) | Workers AI llama or free OpenRouter | `services/intelligence/src/lib/ai-router.ts`           |
 | .env.example comment           | `anthropic/claude-3.5-sonnet`       | `.env.example`                                         |
 
