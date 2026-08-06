@@ -27,3 +27,12 @@ export { createCapability } from "./capability";
 
 export type { TimelineEvent, TimelineEventCategory } from "./timeline";
 export { createTimelineEvent } from "./timeline";
+
+export type {
+  PlatformEvent,
+  EventActor,
+  ActorType,
+  ReconciliationStatus,
+  ProjectionFreshness,
+} from "./platform-event";
+export { createPlatformEvent } from "./platform-event";
