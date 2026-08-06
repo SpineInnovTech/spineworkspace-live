@@ -51,6 +51,26 @@ name = "TWIN_AGENT"
 class_name = "TwinAgent"
 
 [[durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[durable_objects.bindings]]
 name = "TENANT_BRAIN"
 class_name = "TenantBrainDO"
 
@@ -62,6 +82,16 @@ bucket_name = "integratewise-files-prod"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = [
+  "DiscoveryAgent",
+  "SchemaAgent",
+  "TriageAgent",
+  "CoworkerAgent",
+  "AdaptiveAutotunerAgent",
+]
 
 # ─── Test environment ──────────────────────────────────────────────────────
 [env.test]

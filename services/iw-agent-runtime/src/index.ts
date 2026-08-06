@@ -1,14 +1,27 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { routeAgentRequest, getAgentByName } from "agents";
 import type { Env } from "./types";
 import { TwinAgent } from "./twin-agent";
+import { DiscoveryAgent } from "./agents/discovery-agent";
+import { SchemaAgent } from "./agents/schema-agent";
+import { TriageAgent } from "./agents/triage-agent";
+import { CoworkerAgent } from "./agents/coworker-agent";
+import { AdaptiveAutotunerAgent } from "./agents/adaptive-autotuner-agent";
 import { TenantBrainDO } from "./tenant-brain-do";
 import { AISDKRuntime } from "./runtime";
 
 console.log("[Runtime Worker] Loading index.ts...");
 
-// Export Durable Object classes for Cloudflare registration
+// Export Durable Object / Agent classes for Cloudflare registration.
 export { TwinAgent, TenantBrainDO };
+export {
+  DiscoveryAgent,
+  SchemaAgent,
+  TriageAgent,
+  CoworkerAgent,
+  AdaptiveAutotunerAgent,
+};
 export { AISDKRuntime } from "./runtime";
 export type {
   RuntimeInvocationRequest,
@@ -17,6 +30,16 @@ export type {
 } from "./runtime";
 
 const app = new Hono<{ Bindings: Env; Variables: { tenantId: string; userId?: string } }>();
+
+/** Modern Agents SDK helper to retrieve a typed TwinAgent instance. */
+async function getTwin(env: Env, tenantId: string, userId: string) {
+  const twin = await getAgentByName<Env, TwinAgent>(
+    env.TWIN_AGENT as DurableObjectNamespace<TwinAgent>,
+    `${tenantId}_${userId}`
+  );
+  await twin.initTwin(userId, tenantId);
+  return twin;
+}
 
 app.use("*", cors());
 
@@ -244,11 +267,7 @@ app.post("/v1/twin/:userId/chat", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id) as any;
-
-  // Initialize twin state
-  await twin.initTwin(userId, tenantId);
+  const twin = await getTwin(c.env, tenantId, userId);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -412,10 +431,7 @@ app.get("/v1/twin/:userId/state", async (c) => {
   const tenantId = c.get("tenantId");
   const userId = c.req.param("userId");
 
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id) as any;
-
-  await twin.initTwin(userId, tenantId);
+  const twin = await getTwin(c.env, tenantId, userId);
   const state = await twin.getState();
 
   return c.json(state);
@@ -426,10 +442,7 @@ app.get("/v1/twin/:userId/profile", async (c) => {
   const tenantId = c.get("tenantId");
   const userId = c.req.param("userId");
 
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id) as any;
-
-  await twin.initTwin(userId, tenantId);
+  const twin = await getTwin(c.env, tenantId, userId);
   const profile = await twin.getLearnedProfile();
 
   return c.json(profile);
@@ -441,10 +454,7 @@ app.post("/v1/twin/:userId/handoff/generate", async (c) => {
   const userId = c.req.param("userId");
   const body = await c.req.json().catch(() => ({}));
 
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id) as any;
-
-  await twin.initTwin(userId, tenantId);
+  const twin = await getTwin(c.env, tenantId, userId);
   const pkg = await twin.generateExecutionHandoff(body);
 
   return c.json(pkg);
@@ -454,10 +464,7 @@ app.get("/v1/twin/:userId/handoffs", async (c) => {
   const tenantId = c.get("tenantId");
   const userId = c.req.param("userId");
 
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id) as any;
-
-  await twin.initTwin(userId, tenantId);
+  const twin = await getTwin(c.env, tenantId, userId);
   const handoffs = await twin.listHandoffs();
 
   return c.json({ handoffs });
@@ -593,11 +600,21 @@ app.all("/v1/twin/:userId/*", async (c) => {
   const tenantId = c.get("tenantId");
   const userId = c.req.param("userId");
 
-  // Route deterministically using a composite key of tenant + user
-  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
-  const twin = c.env.TWIN_AGENT.get(id);
+  // Route deterministically using a composite key of tenant + user via the Agents SDK
+  const twin = await getTwin(c.env, tenantId, userId);
 
   return await twin.fetch(c.req.raw);
 });
 
-export default app;
+// Default handler routes /agents/* through the Agents SDK router so clients can
+// connect via WebSocket/RPC to TwinAgent instances as first-class agents, while
+// the existing REST surface remains available through the Hono app.
+export default {
+  async fetch(req: Request, env: Env) {
+    const pathname = new URL(req.url).pathname;
+    if (pathname.startsWith("/agents/")) {
+      return (await routeAgentRequest(req, env)) ?? app.fetch(req, env);
+    }
+    return app.fetch(req, env);
+  },
+};
