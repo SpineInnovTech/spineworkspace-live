@@ -13,7 +13,7 @@ import {
   Settings2,
   Shield,
 } from 'lucide-react'
-import { discovery } from '@/lib/data'
+import { discovery, type NavItem } from '@/lib/data'
 
 // Icon map keyed to discovery nav IDs
 const navIcons: Record<string, typeof Home> = {
@@ -27,13 +27,26 @@ const navIcons: Record<string, typeof Home> = {
   admin: Settings2,
 }
 
+const controlNavItems: NavItem[] = [
+  { id: 'control-overview', label: 'Overview', route: '/control/overview', mode: 'admin' },
+  { id: 'control-marketplace', label: 'Marketplace', route: '/control/marketplace', mode: 'admin' },
+  { id: 'control-connectors', label: 'Connectors', route: '/control/connectors', mode: 'admin' },
+  { id: 'control-mcp-servers', label: 'MCP Servers', route: '/control/mcp-servers', mode: 'admin' },
+  { id: 'control-agents', label: 'Agents', route: '/control/agents', mode: 'admin' },
+  { id: 'control-governance', label: 'Governance', route: '/control/governance', mode: 'admin' },
+  { id: 'control-settings', label: 'Settings', route: '/control/settings', mode: 'admin' },
+]
+
 export function Sidebar() {
   const pathname = usePathname()
 
   const operateItems = discovery.navigation.filter(
     (n) => n.mode === 'read' || n.mode === 'operate',
   )
-  const adminItems = discovery.navigation.filter((n) => n.mode === 'admin')
+  const adminItems = [
+    ...discovery.navigation.filter((n) => n.mode === 'admin'),
+    ...controlNavItems,
+  ]
 
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-card md:flex">
@@ -96,7 +109,10 @@ export function Sidebar() {
             </span>
             {adminItems.map((item) => {
               const Icon = navIcons[item.id] ?? Settings2
-              const active = pathname.startsWith(item.route)
+              const active =
+                item.route === '/'
+                  ? pathname === '/'
+                  : pathname === item.route || pathname.startsWith(`${item.route}/`)
               return (
                 <Link
                   key={item.id}
