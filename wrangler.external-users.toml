@@ -1,0 +1,128 @@
+name = "integratewise-external-users"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+# Cloudflare Account - External Users (Production)
+account_id = "${CLOUDFLARE_ACCOUNT_ID_EXTERNAL_USERS}"
+workers_dev = false
+
+# Environments
+[env.external-users]
+name = "integratewise-external-users"
+routes = [
+  { pattern = "app.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "api.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "mcp.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "*.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" }
+]
+
+# KV Namespace (External Users - Multi-region)
+[[kv_namespaces]]
+binding = "KV_EXTERNAL_USERS"
+id = "${KV_NAMESPACE_ID_EXTERNAL_USERS}"
+
+# D1 Database (External Users - Multi-region)
+[[d1_databases]]
+binding = "D1_EXTERNAL_USERS"
+database_id = "${D1_DATABASE_ID_EXTERNAL_USERS}"
+database_name = "multi_tenant_db"
+
+# Durable Objects (External Users - Multi-region)
+[[durable_objects.bindings]]
+name = "MCP_POOL_EXTERNAL_USERS"
+class_name = "MCPPoolExternalUsers"
+script_name = "integratewise-external-users"
+environment = "external-users"
+
+[[durable_objects.bindings]]
+name = "CONNECTOR_STATE_EXTERNAL_USERS"
+class_name = "ConnectorStateExternalUsers"
+script_name = "integratewise-external-users"
+environment = "external-users"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+script_name = "integratewise-external-users"
+environment = "external-users"
+
+# Environment Variables (External Users - Production)
+[env.external-users.vars]
+DEPLOYMENT_PROFILE = "external-users"
+ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
+NEON_TUNNEL_ENDPOINT = "neon.integratewise.io"
+NEON_TUNNEL_REGIONS = "us-east,eu-west,ap-south"
+NEON_CONNECTION_POOL_MIN = "50"
+NEON_CONNECTION_POOL_MAX = "500"
+MCP_POOL_ENDPOINT = "mcp.integratewise.com"
+MCP_POOL_REPLICAS = "auto"
+MCP_POOL_MAX_REPLICAS = "50"
+MCP_POOL_MIN_REPLICAS = "10"
+RATE_LIMIT_REQUESTS_PER_SEC = "50"
+RATE_LIMIT_BURST = "100"
+RATE_LIMIT_PER_TENANT = "true"
+FF_EXPERIMENTAL_FEATURES = "false"
+FF_DEBUG_MODE = "false"
+FF_PERFORMANCE_MONITORING = "true"
+FF_ERROR_REPORTING = "true"
+SENTRY_ENVIRONMENT = "production"
+SENTRY_SAMPLE_RATE = "0.1"
+ENABLE_PROFILING = "false"
+ENABLE_TRACING = "true"
+
+# Secrets (stored separately - rotated every 90 days)
+# NEON_TUNNEL_AUTH_TOKEN = "..."
+# NEON_TUNNEL_CERT = "..."
+# NEON_TUNNEL_KEY = "..."
+# NEON_TUNNEL_BACKUP_CERT_1 = "..."
+# NEON_TUNNEL_BACKUP_CERT_2 = "..."
+# NEON_DATABASE_URL = "..."
+# CLOUDFLARE_API_TOKEN = "..."
+# SENTRY_DSN = "..."
+
+# Observability (External Users - Full)
+[observability]
+enabled = true
+
+# Triggers (External Users - Automated)
+[triggers]
+crons = [
+  "*/5 * * * *",     # Health check every 5 minutes
+  "0 */1 * * *",     # Hourly backup verification
+  "0 0 * * *",       # Daily metrics aggregation
+  "0 0 1 * *"        # Monthly report generation
+]
+
+# Analytics Engine (External Users)
+[analytics_engine_datasets]
+binding = "ANALYTICS_EXTERNAL_USERS"
+
+# Limits (External Users - Production)
+[limits]
+cpu_ms = 50000          # 50 second CPU time per request
+max_requests_per_sec = 10000
+
+# Service Bindings (External Users)
+[[services]]
+binding = "AUTH_SERVICE"
+service = "integratewise-auth"
+environment = "external-users"
+
+[[services]]
+binding = "BILLING_SERVICE"
+service = "integratewise-billing"
+environment = "external-users"
+
+# Queues (External Users - Event processing)
+[[queues.producers]]
+binding = "EVENTS_QUEUE"
+queue = "integratewise-events"
+
+[[queues.consumers]]
+max_batch_size = 100
+max_batch_timeout = 30
+max_retries = 5
+dead_letter_queue = "integratewise-events-dlq"
+queue = "integratewise-events"
+script_name = "integratewise-external-users"
