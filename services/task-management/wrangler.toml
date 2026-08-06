@@ -40,5 +40,84 @@ script_name = "integratewise-task-management"
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
+[[env.dev.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-dev"
+database_id = ""
+
+[[env.dev.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
+[[env.dev.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-dev"
+
+[[env.dev.queues.consumers]]
+binding = "DLQ"
+queue = "ops-dlq-dev"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-dev"
+
+[[env.dev.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-dev"
+
+# customer-zero profile. Deploys as integratewise-task-management-test and is the
+# TASK_MANAGEMENT target for integratewise-mcp-pool-test.
+[env.test]
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-test"
+database_id = ""
+
+[[env.test.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-test"
+
+[[env.test.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-test"
+
+[[env.test.queues.consumers]]
+binding = "DLQ"
+queue = "ops-dlq-test"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-test"
+
+[[env.test.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-test"
+
 [env.prod]
 vars = { ENVIRONMENT = "production" }
+
+[[env.prod.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-prod"
+database_id = ""
+
+[[env.prod.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-prod"
+
+[[env.prod.queues.consumers]]
+binding = "DLQ"
+queue = "ops-dlq-prod"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-prod"
+
+[[env.prod.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-prod"
