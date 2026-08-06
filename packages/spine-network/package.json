@@ -1,7 +1,7 @@
 {
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "IntegrateWise Spine Network — Platform engine and published plugin for Vercel, ChatGPT, Claude, MCP directories",
+  "description": "Public IW-Spine-Network entry package for the 19 governed IntegrateWise semantic tools",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,7 +32,8 @@
   "devDependencies": {
     "@types/node": "^22.10.10",
     "tsup": "^8.0.0",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.9"
   },
   "publishConfig": {
     "access": "public"

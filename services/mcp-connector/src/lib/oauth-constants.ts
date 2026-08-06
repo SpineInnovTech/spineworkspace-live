@@ -62,7 +62,8 @@ export function isProtectedMcpPath(path: string): boolean {
     path === "/config/mcp-server" ||
     path.startsWith("/config/") ||
     path.startsWith("/v1/mcp/") ||
-    path.startsWith("/v1/spine-network/")
+    path.startsWith("/v1/spine-network/") ||
+    path.startsWith("/v1/continuity-bridge/tools/")
   );
 }
 

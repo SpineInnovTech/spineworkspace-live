@@ -4,7 +4,8 @@ pre-commit:
   parallel: true
   commands:
     format:
-      run: pnpm run format:check
+      glob: "*.{ts,tsx,js,jsx,json,md,css,mjs}"
+      run: pnpm exec prettier --check {staged_files}
     lint:
       run: pnpm run lint
     typecheck:

@@ -137,6 +137,8 @@ export interface ContinuityBundle {
   activeContext: ActiveWorkContext;
   activeView: { id: string; route: string };
   activeWork?: { id: string; state?: string; title?: string };
+  /** Governed viewer and subject context that qualifies how the active work is interpreted. */
+  businessContext: Record<string, unknown>;
   canonicalState: Record<string, unknown>;
   relationships: ContinuityRelationship[];
   recentChanges: ContinuityFact[];

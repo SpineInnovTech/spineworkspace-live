@@ -428,6 +428,7 @@ describe("Gateway", () => {
       expect(forwarded.headers.get("x-user-id")).toBe("user-1");
       expect(forwarded.headers.get("x-user-role")).toBe("member");
       expect(forwarded.headers.get("x-iw-gateway-auth")).toBe("test-bridge-secret");
+      expect(new URL(forwarded.url).pathname).toBe("/v1/continuity-bridge/resolve");
       expect(await forwarded.json()).toEqual({ event: {} });
     });
 

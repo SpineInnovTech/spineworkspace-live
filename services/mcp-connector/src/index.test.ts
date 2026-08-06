@@ -276,6 +276,91 @@ describe("MCP Connector - Session Memory Capture", () => {
     expect(body.error).toBe("invalid_canonical_control");
   });
 
+  it("dispatches a public semantic tool with governed business context", async () => {
+    const continuityFetch = vi.fn(async () =>
+      Response.json({
+        role: "ACCOUNT_SUCCESS",
+        twinContext: { department: "CUSTOMER_SUCCESS", industry: "saas" },
+        scopes: { org: [], team: [], role: [], personal: [] },
+      })
+    );
+    const res = await app.request(
+      "/v1/continuity-bridge/tools/get_my_continuity",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "member",
+          "x-oauth-scope": "continuity:read",
+        },
+        body: JSON.stringify({ arguments: {} }),
+      },
+      {
+        ...env,
+        GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
+        CONTINUITY: { fetch: continuityFetch },
+      } as any
+    );
+
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.business_context).toMatchObject({
+      role: "ACCOUNT_SUCCESS",
+      department: "CUSTOMER_SUCCESS",
+      industry: "saas",
+    });
+  });
+
+  it("does not expose provider-specific operations as public semantic tools", async () => {
+    const res = await app.request(
+      "/v1/continuity-bridge/tools/crm.read",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "member",
+          "x-oauth-scope": "continuity:read",
+        },
+        body: JSON.stringify({ arguments: {} }),
+      },
+      { ...env, GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret" } as any
+    );
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "unknown_public_tool" });
+  });
+
+  it("enforces semantic tool scopes before dispatch", async () => {
+    const res = await app.request(
+      "/v1/continuity-bridge/tools/approve_action",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "member",
+          "x-oauth-scope": "continuity:read",
+        },
+        body: JSON.stringify({ arguments: { execution_plan_ref: "plan-1" } }),
+      },
+      { ...env, GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret" } as any
+    );
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "insufficient_scope" });
+  });
+
   it("retires the public raw kb.list_recent invoke surface", async () => {
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url =

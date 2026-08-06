@@ -83,52 +83,49 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
 
 export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "perplexity" | "internal";
 
+const PUBLIC_SPINE_TOOL_NAMES = [
+  "get_my_continuity",
+  "get_active_context",
+  "get_my_focus",
+  "get_context",
+  "get_changes",
+  "get_related",
+  "get_history",
+  "get_commitments",
+  "get_decisions",
+  "get_permitted_memory",
+  "get_relevant_knowledge",
+  "ask_twin",
+  "assign_twin",
+  "get_prepared_work",
+  "get_available_actions",
+  "prepare_action",
+  "get_action_plan",
+  "approve_action",
+  "store_in_spine",
+] as const;
+
+const PUBLIC_SPINE_SCOPES = [
+  "continuity:read",
+  "continuity:think",
+  "continuity:write",
+  "continuity:approve",
+] as const;
+
+function publicDistributionProfile() {
+  return {
+    allowed: [...PUBLIC_SPINE_TOOL_NAMES],
+    publicScopes: [...PUBLIC_SPINE_SCOPES],
+  };
+}
+
 const BRIDGE_DISTRIBUTION_PROFILES: Record<
   Exclude<ContinuityBridgeDistributionProfile, "internal">,
   { allowed: string[]; publicScopes: string[] }
 > = {
-  chatgpt: {
-    allowed: [
-      "get_active_context",
-      "get_my_continuity",
-      "get_available_actions",
-      "ask_twin",
-      "assign_twin",
-      "get_prepared_work",
-      "prepare_action",
-      "approve_action",
-      "store_in_spine",
-    ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
-  },
-  claude: {
-    allowed: [
-      "get_active_context",
-      "get_my_continuity",
-      "get_available_actions",
-      "ask_twin",
-      "assign_twin",
-      "get_prepared_work",
-      "prepare_action",
-      "approve_action",
-      "store_in_spine",
-    ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
-  },
-  perplexity: {
-    allowed: [
-      "get_active_context",
-      "get_my_continuity",
-      "get_available_actions",
-      "ask_twin",
-      "assign_twin",
-      "get_prepared_work",
-      "prepare_action",
-      "approve_action",
-      "store_in_spine",
-    ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
-  },
+  chatgpt: publicDistributionProfile(),
+  claude: publicDistributionProfile(),
+  perplexity: publicDistributionProfile(),
 };
 
 export { BRIDGE_DISTRIBUTION_PROFILES };

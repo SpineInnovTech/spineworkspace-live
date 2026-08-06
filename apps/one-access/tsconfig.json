@@ -11,6 +11,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "esModuleInterop": true,
+    "composite": false,
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
@@ -18,7 +19,14 @@
       "@integratewise/contracts": ["../../packages/contracts/src"],
       "@integratewise/spine-schema": ["../../packages/spine-schema/src"],
       "@integratewise/kernel": ["../../packages/kernel/src"]
-    }
+    },
+    "allowJs": true,
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules"]

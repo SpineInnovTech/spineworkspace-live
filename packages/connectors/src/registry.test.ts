@@ -5,6 +5,7 @@ import {
   DOMAIN_CONNECTOR_MAP,
   CONNECTOR_CATALOG,
   getSerializableCatalog,
+  MCP_SERVERS,
 } from "./registry";
 
 const MIN_CATALOG_SIZE = 50;
@@ -63,5 +64,14 @@ describe("registry", () => {
       expect(s).toHaveProperty("authType");
       expect(s).not.toHaveProperty("class");
     }
+  });
+
+  it("advertises only the canonical public MCP entry", () => {
+    expect(MCP_SERVERS).toEqual([
+      expect.objectContaining({
+        id: "iw-spine-network",
+        name: "IW-Spine-Network MCP",
+      }),
+    ]);
   });
 });

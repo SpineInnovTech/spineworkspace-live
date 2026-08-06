@@ -402,21 +402,19 @@ export async function handleNangoCallback(request: Request, env: Env): Promise<R
   const provider = separatorIdx > 0 ? connectionId.substring(separatorIdx + 1) : providerConfigKey;
 
   const db = env.DB;
+  let verified = false;
   if (db && tenantId) {
     // Verify the connection is live in Nango before marking active
     const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
-    let verified = false;
     if (nangoSecret) {
       try {
         const nango = createNangoClient(nangoSecret);
         const conn = await nango.getConnection(connectionId, providerConfigKey);
         verified = Boolean(conn?.credentials?.access_token);
       } catch {
-        // Nango may not have synced yet — mark active anyway, status check will correct later
-        verified = true;
+        // Verification failure must never advertise an executable connection.
+        verified = false;
       }
-    } else {
-      verified = true;
     }
 
     const status = verified ? "active" : "pending";
@@ -435,7 +433,8 @@ export async function handleNangoCallback(request: Request, env: Env): Promise<R
     });
   }
 
-  const redirectUrl = `${appBase}/integrations?connected=${encodeURIComponent(provider)}`;
+  const statusParam = verified ? "connected" : "pending";
+  const redirectUrl = `${appBase}/integrations?${statusParam}=${encodeURIComponent(provider)}`;
   return Response.redirect(redirectUrl, 302);
 }
 

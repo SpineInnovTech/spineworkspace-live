@@ -26,13 +26,7 @@ import { z } from "zod";
 // Types
 // ---------------------------------------------------------------------------
 
-type InstallationChannel =
-  | "vercel"
-  | "chatgpt"
-  | "github"
-  | "notion"
-  | "coda"
-  | "mcp-directory";
+type InstallationChannel = "vercel" | "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
 
 type InstallationStatus =
   | "initiated"
@@ -91,7 +85,6 @@ const VALID_CHANNELS: InstallationChannel[] = [
   "mcp-directory",
 ];
 
-
 const StartInstallationSchema = z.object({
   channel: z.enum(VALID_CHANNELS as [string, ...string[]]),
   externalInstallationId: z.string().trim().min(1).max(512),
@@ -117,8 +110,8 @@ const ConsentSchema = z.object({
 });
 
 const ActivateSchema = z.object({
-  connectorBindingId: z.string().trim().max(512).optional(),
-  spineConnectionId: z.string().trim().max(512).optional(),
+  connectorBindingId: z.string().trim().min(1).max(512),
+  spineConnectionId: z.string().trim().min(1).max(512),
   credentialRef: z.string().trim().max(512).optional(),
 });
 
@@ -173,7 +166,6 @@ function rowToInstallation(row: D1InstallationRow) {
     expiresAt: row.expires_at ?? undefined,
   };
 }
-
 
 // ---------------------------------------------------------------------------
 // Database helpers
@@ -285,19 +277,11 @@ app.post("/api/v1/marketplace/installations", async (c) => {
     const body = await c.req.json();
     const parsed = StartInstallationSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json(
-        { error: "invalid_request", details: parsed.error.flatten() },
-        400
-      );
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
-    const {
-      channel,
-      externalInstallationId,
-      externalTeamId,
-      requestedScopes,
-      returnUrl,
-    } = parsed.data;
+    const { channel, externalInstallationId, externalTeamId, requestedScopes, returnUrl } =
+      parsed.data;
 
     const installationId = generateId();
     const installationAttemptId = generateId();
@@ -319,12 +303,11 @@ app.post("/api/v1/marketplace/installations", async (c) => {
 
     // Store optional external_team_id via an update (avoids nullable bind issues)
     if (externalTeamId) {
-      await c.env.DB
-        .prepare(
-          `UPDATE marketplace_installations
+      await c.env.DB.prepare(
+        `UPDATE marketplace_installations
            SET external_team_id = ?
            WHERE installation_id = ? AND tenant_id = ?`
-        )
+      )
         .bind(externalTeamId, installationId, tenantId)
         .run();
     }
@@ -402,24 +385,15 @@ app.post("/api/v1/marketplace/installations/:id/identity", async (c) => {
     const body = await c.req.json();
     const parsed = IdentitySchema.safeParse(body);
     if (!parsed.success) {
-      return c.json(
-        { error: "invalid_request", details: parsed.error.flatten() },
-        400
-      );
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
     const { externalAccountId, externalTeamId } = parsed.data;
 
-    await updateInstallationStatus(
-      c.env.DB,
-      tenantId,
-      installationId,
-      "workspace_required",
-      {
-        external_account_id: externalAccountId,
-        external_team_id: externalTeamId ?? row.external_team_id,
-      }
-    );
+    await updateInstallationStatus(c.env.DB, tenantId, installationId, "workspace_required", {
+      external_account_id: externalAccountId,
+      external_team_id: externalTeamId ?? row.external_team_id,
+    });
 
     const updated = await getInstallation(c.env.DB, tenantId, installationId);
     return c.json({ data: rowToInstallation(updated!) });
@@ -461,24 +435,15 @@ app.post("/api/v1/marketplace/installations/:id/workspace", async (c) => {
     const body = await c.req.json();
     const parsed = WorkspaceSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json(
-        { error: "invalid_request", details: parsed.error.flatten() },
-        400
-      );
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
     const { workspaceId, spineNetworkId } = parsed.data;
 
-    await updateInstallationStatus(
-      c.env.DB,
-      tenantId,
-      installationId,
-      "consent_required",
-      {
-        workspace_id: workspaceId,
-        spine_network_id: spineNetworkId,
-      }
-    );
+    await updateInstallationStatus(c.env.DB, tenantId, installationId, "consent_required", {
+      workspace_id: workspaceId,
+      spine_network_id: spineNetworkId,
+    });
 
     const updated = await getInstallation(c.env.DB, tenantId, installationId);
     return c.json({ data: rowToInstallation(updated!) });
@@ -520,25 +485,16 @@ app.post("/api/v1/marketplace/installations/:id/consent", async (c) => {
     const body = await c.req.json();
     const parsed = ConsentSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json(
-        { error: "invalid_request", details: parsed.error.flatten() },
-        400
-      );
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
     const { grantedScopes, consentPayload, redirectUrl } = parsed.data;
 
-    await updateInstallationStatus(
-      c.env.DB,
-      tenantId,
-      installationId,
-      "binding",
-      {
-        granted_scopes: JSON.stringify(grantedScopes),
-        consent_payload: JSON.stringify(consentPayload),
-        redirect_url: redirectUrl ?? null,
-      }
-    );
+    await updateInstallationStatus(c.env.DB, tenantId, installationId, "binding", {
+      granted_scopes: JSON.stringify(grantedScopes),
+      consent_payload: JSON.stringify(consentPayload),
+      redirect_url: redirectUrl ?? null,
+    });
 
     const updated = await getInstallation(c.env.DB, tenantId, installationId);
     return c.json({ data: rowToInstallation(updated!) });
@@ -580,40 +536,27 @@ app.post("/api/v1/marketplace/installations/:id/activate", async (c) => {
     const body = await c.req.json();
     const parsed = ActivateSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json(
-        { error: "invalid_request", details: parsed.error.flatten() },
-        400
-      );
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
     const { connectorBindingId, spineConnectionId, credentialRef } = parsed.data;
 
     // Transition: binding → hydrating
-    await updateInstallationStatus(
-      c.env.DB,
-      tenantId,
-      installationId,
-      "hydrating",
-      {
-        connector_binding_id: connectorBindingId ?? null,
-        spine_connection_id: spineConnectionId ?? null,
-        credential_ref: credentialRef ?? null,
-      }
-    );
+    await updateInstallationStatus(c.env.DB, tenantId, installationId, "hydrating", {
+      connector_binding_id: connectorBindingId ?? null,
+      spine_connection_id: spineConnectionId ?? null,
+      credential_ref: credentialRef ?? null,
+    });
 
-    // In a real implementation, binding and hydration would involve calls
-    // to the Connector and Spine services. For now, the worker advances
-    // directly to "active" — the orchestration layer is expected to call
-    // this endpoint only after the actual binding/hydration is complete.
-    //
-    // Future: wire to CONNECTOR and SPINE service bindings here.
+    // Both lineage identifiers are mandatory. Their owning services must
+    // verify binding and hydration before calling this transition; this state
+    // machine records the evidence references but does not validate them.
     const ts = now();
-    await c.env.DB
-      .prepare(
-        `UPDATE marketplace_installations
+    await c.env.DB.prepare(
+      `UPDATE marketplace_installations
          SET status = 'active', activated_at = ?, updated_at = ?
          WHERE installation_id = ? AND tenant_id = ?`
-      )
+    )
       .bind(ts, ts, installationId, tenantId)
       .run();
 

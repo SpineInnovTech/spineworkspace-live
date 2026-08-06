@@ -16,16 +16,11 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
     "dev": "tsup src/index.ts --format esm --watch --external react --external react-dom",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src"
   },
   "dependencies": {
-    "@integratewise/auth": "workspace:*",
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/contracts": "workspace:*",
-    "@integratewise/types": "workspace:*",
-    "@integratewise/ui": "workspace:*",
-    "hono": "^4.7.0",
     "lucide-react": "^0.400.0"
   },
   "devDependencies": {
@@ -34,7 +29,8 @@
     "tsup": "^8.3.0",
     "typescript": "^5.7.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react-dom": "^18.3.0",
+    "vitest": "^4.1.9"
   },
   "peerDependencies": {
     "react": "^18.3.0",

@@ -1,0 +1,136 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+
+import { createSpineMcpServer } from "./index.js";
+
+const TOOL_CALLS: Array<{ name: string; args: Record<string, unknown> }> = [
+  { name: "get_my_continuity", args: {} },
+  { name: "get_active_context", args: {} },
+  { name: "get_my_focus", args: {} },
+  { name: "get_context", args: { context_type: "account", context_id: "acct_123" } },
+  { name: "get_changes", args: { context_id: "acct_123", limit: 10 } },
+  { name: "get_related", args: { context_type: "account", context_id: "acct_123" } },
+  { name: "get_history", args: {} },
+  { name: "get_commitments", args: {} },
+  { name: "get_decisions", args: {} },
+  { name: "get_permitted_memory", args: {} },
+  { name: "get_relevant_knowledge", args: { query: "renewal risk", limit: 5 } },
+  { name: "ask_twin", args: { question: "What changed?" } },
+  { name: "assign_twin", args: { objective: "Prepare the renewal review" } },
+  { name: "get_prepared_work", args: {} },
+  { name: "get_available_actions", args: {} },
+  {
+    name: "prepare_action",
+    args: { capability_id: "crm.account.update", intent: "Update the renewal stage" },
+  },
+  { name: "get_action_plan", args: { execution_plan_ref: "plan_123" } },
+  { name: "approve_action", args: { execution_plan_ref: "plan_123" } },
+  {
+    name: "store_in_spine",
+    args: { content_type: "decision", title: "Renewal owner", body: "Assign to Maya" },
+  },
+];
+
+async function connectClient() {
+  const server = createSpineMcpServer({
+    gatewayUrl: "https://gateway.example.test",
+    apiKey: "access-token",
+    tenantId: "tenant-123",
+  });
+  const client = new Client({ name: "spine-network-test", version: "1.0.0" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+  return { client, server };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("IW-Spine-Network public entry contract", () => {
+  it("publishes exactly the frozen 19 tools with marketplace permission annotations", async () => {
+    const { client, server } = await connectClient();
+
+    try {
+      const { tools } = await client.listTools();
+
+      expect(tools.map((tool) => tool.name)).toEqual(TOOL_CALLS.map((tool) => tool.name));
+      expect(tools).toHaveLength(19);
+      for (const tool of tools) {
+        expect(tool.annotations?.title).toEqual(expect.any(String));
+        expect(tool.annotations?.readOnlyHint).toEqual(expect.any(Boolean));
+        expect(tool.annotations?.destructiveHint).toEqual(expect.any(Boolean));
+        expect(tool.annotations?.openWorldHint).toBe(false);
+      }
+      expect(
+        tools.filter((tool) => tool.annotations?.readOnlyHint === false).map((tool) => tool.name)
+      ).toEqual(["ask_twin", "assign_twin", "prepare_action", "approve_action", "store_in_spine"]);
+      expect(
+        tools.filter((tool) => tool.annotations?.destructiveHint === true).map((tool) => tool.name)
+      ).toEqual(["prepare_action", "approve_action", "store_in_spine"]);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("routes every public tool through the authenticated Gateway semantic endpoint", async () => {
+    const requests: Request[] = [];
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      const request = new Request(input, init);
+      requests.push(request);
+      const tool = new URL(request.url).pathname.split("/").at(-1);
+      return Response.json({ tool, accepted: true });
+    });
+    const { client, server } = await connectClient();
+
+    try {
+      for (const tool of TOOL_CALLS) {
+        const result = await client.callTool({ name: tool.name, arguments: tool.args });
+        const content = result.content as Array<{ type: string; text?: string }>;
+        expect(result.isError).not.toBe(true);
+        expect(JSON.parse(String(content[0]?.text))).toEqual({
+          tool: tool.name,
+          accepted: true,
+        });
+      }
+
+      expect(requests).toHaveLength(19);
+      for (const [index, request] of requests.entries()) {
+        const tool = TOOL_CALLS[index];
+        expect(request.method).toBe("POST");
+        expect(request.url).toBe(
+          `https://gateway.example.test/api/v1/spine-network/tools/${tool.name}`
+        );
+        expect(request.headers.get("authorization")).toBe("Bearer access-token");
+        expect(request.headers.get("x-tenant-id")).toBe("tenant-123");
+        expect(await request.json()).toEqual({ arguments: tool.args });
+      }
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("returns an MCP tool error when the Gateway rejects a call", async () => {
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ error: "insufficient_scope" }, { status: 403 })
+    );
+    const { client, server } = await connectClient();
+
+    try {
+      const result = await client.callTool({ name: "get_my_continuity", arguments: {} });
+      const content = result.content as Array<{ type: string; text?: string }>;
+
+      expect(result.isError).toBe(true);
+      expect(String(content[0]?.text)).toContain("Gateway error 403");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});

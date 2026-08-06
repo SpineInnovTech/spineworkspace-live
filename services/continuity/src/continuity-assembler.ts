@@ -39,6 +39,8 @@ export interface ContinuityBundle {
   generatedAt: string;
   /** Resolved Twin identity context from tenant_spine_config.twin_context. */
   twinContext?: Record<string, unknown>;
+  /** Governed tenant dimensions that qualify how work should be interpreted. */
+  businessContext: Record<string, unknown>;
   /** Per-identity Twin activation thresholds (from twin_context). */
   activationThresholds?: { minMemories: number; minSignals: number; requireCreamy: boolean };
 }
@@ -52,6 +54,42 @@ function safeParse<T>(value: unknown, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function recordValue(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function nonEmptyString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function tenantBusinessContext(
+  config: Record<string, unknown> | null,
+  twinContext: Record<string, unknown>
+): Record<string, unknown> {
+  const parsedDomains = safeParse<unknown>(config?.domains, []);
+  const domains = Array.isArray(parsedDomains)
+    ? parsedDomains.filter((value): value is string => typeof value === "string" && Boolean(value))
+    : [];
+  const declared = recordValue(twinContext.businessContext || twinContext.business_context);
+  const organizationType = nonEmptyString(config?.org_type);
+  const industry = nonEmptyString(config?.industry);
+  const companySize = nonEmptyString(config?.company_size);
+  const userType = nonEmptyString(config?.user_type);
+  const department = nonEmptyString(config?.department) || nonEmptyString(twinContext.department);
+
+  return {
+    ...(domains.length ? { domains } : {}),
+    ...(organizationType ? { organization_type: organizationType } : {}),
+    ...(industry ? { industry } : {}),
+    ...(companySize ? { company_size: companySize } : {}),
+    ...(userType ? { user_type: userType } : {}),
+    ...(department ? { department } : {}),
+    ...declared,
+  };
 }
 
 function mapOrgRow(r: Record<string, unknown>): ContinuityMemory {
@@ -81,19 +119,22 @@ export async function assembleContinuity(
   // caller doesn't pass a role, fall back to the tenant's department so the
   // role scope still populates (closes the Twin role-scope gap).
   let twinContext: Record<string, unknown> | undefined;
+  let businessContext: Record<string, unknown> = {};
   let activationThresholds: ContinuityBundle["activationThresholds"];
   try {
     const cfg = await db
-      .prepare(`SELECT twin_context FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+      .prepare(`SELECT * FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
       .bind(q.tenantId)
-      .first<{ twin_context: string | null }>();
+      .first<Record<string, unknown>>();
     twinContext = safeParse<Record<string, unknown>>(cfg?.twin_context ?? null, {});
+    businessContext = tenantBusinessContext(cfg, twinContext);
     const at = (twinContext.activationThresholds || twinContext.activation_thresholds) as
       | ContinuityBundle["activationThresholds"]
       | undefined;
     if (at) activationThresholds = at;
   } catch {
     twinContext = {};
+    businessContext = {};
   }
 
   const role =
@@ -184,6 +225,7 @@ export async function assembleContinuity(
     totalMemories,
     generatedAt: new Date().toISOString(),
     twinContext,
+    businessContext,
     activationThresholds,
   };
 }
