@@ -1,4 +1,5 @@
 import type { Env } from "./index";
+import { resolveConnectedEcosystemEvidence } from "./connected-ecosystem";
 
 export type PlatformResponse<T> = {
   contractVersion: string;
@@ -35,6 +36,12 @@ export type WorkspaceDiscoveryResponse = {
   navigation: NavigationSection[];
   projections: { id: string; route: string; state: string }[];
   connectors: { available: number; connected: number; degraded: number; syncRunning: number };
+  connectedTools: {
+    id: string;
+    name: string;
+    status: "active" | "connected";
+    capabilityIds: string[];
+  }[];
   capabilities: { id: string; title: string; access: string }[];
   approvals: { pending: number; urgent: number };
   continuity: { freshness: string; lastHydratedAt?: string; contextAvailable: boolean };
@@ -53,8 +60,20 @@ const DEFAULT_NAV: NavigationSection[] = [
       { id: "home", label: "Home", route: "/", visibility: "visible", access: "read" },
       { id: "inbox", label: "Inbox", route: "/inbox", visibility: "visible", access: "read" },
       { id: "tasks", label: "Tasks", route: "/tasks", visibility: "visible", access: "operate" },
-      { id: "approvals", label: "Approvals", route: "/approvals", visibility: "visible", access: "operate" },
-      { id: "notifications", label: "Notifications", route: "/notifications", visibility: "visible", access: "read" },
+      {
+        id: "approvals",
+        label: "Approvals",
+        route: "/approvals",
+        visibility: "visible",
+        access: "operate",
+      },
+      {
+        id: "notifications",
+        label: "Notifications",
+        route: "/notifications",
+        visibility: "visible",
+        access: "read",
+      },
     ],
   },
   {
@@ -62,8 +81,20 @@ const DEFAULT_NAV: NavigationSection[] = [
     label: "Communications",
     items: [
       { id: "email", label: "Email", route: "/email", visibility: "visible", access: "operate" },
-      { id: "calendar", label: "Calendar", route: "/calendar", visibility: "visible", access: "operate" },
-      { id: "meetings", label: "Meetings", route: "/meetings", visibility: "visible", access: "read" },
+      {
+        id: "calendar",
+        label: "Calendar",
+        route: "/calendar",
+        visibility: "visible",
+        access: "operate",
+      },
+      {
+        id: "meetings",
+        label: "Meetings",
+        route: "/meetings",
+        visibility: "visible",
+        access: "read",
+      },
       { id: "chat", label: "Chat", route: "/chat", visibility: "visible", access: "operate" },
       { id: "calls", label: "Calls", route: "/calls", visibility: "visible", access: "read" },
     ],
@@ -72,20 +103,62 @@ const DEFAULT_NAV: NavigationSection[] = [
     id: "knowledge",
     label: "Knowledge",
     items: [
-      { id: "documents-shared", label: "Documents Shared", route: "/documents", visibility: "visible", access: "read" },
+      {
+        id: "documents-shared",
+        label: "Documents Shared",
+        route: "/documents",
+        visibility: "visible",
+        access: "read",
+      },
       { id: "notes", label: "Notes", route: "/notes", visibility: "visible", access: "operate" },
-      { id: "knowledge-base", label: "Knowledge Base", route: "/knowledge", visibility: "visible", access: "read" },
-      { id: "brainstorming", label: "Brainstorming Sessions", route: "/brainstorming", visibility: "visible", access: "operate" },
+      {
+        id: "knowledge-base",
+        label: "Knowledge Base",
+        route: "/knowledge",
+        visibility: "visible",
+        access: "read",
+      },
+      {
+        id: "brainstorming",
+        label: "Brainstorming Sessions",
+        route: "/brainstorming",
+        visibility: "visible",
+        access: "operate",
+      },
     ],
   },
   {
     id: "platform",
     label: "Platform",
     items: [
-      { id: "integration-manager", label: "Integration Manager", route: "/integrations", visibility: "visible", access: "admin" },
-      { id: "capabilities", label: "Capability Manager", route: "/capabilities", visibility: "visible", access: "admin" },
-      { id: "governance", label: "Governance", route: "/governance", visibility: "visible", access: "admin" },
-      { id: "observability", label: "Observability", route: "/observability", visibility: "visible", access: "read" },
+      {
+        id: "integration-manager",
+        label: "Integration Manager",
+        route: "/integrations",
+        visibility: "visible",
+        access: "admin",
+      },
+      {
+        id: "capabilities",
+        label: "Capability Manager",
+        route: "/capabilities",
+        visibility: "visible",
+        access: "admin",
+      },
+      {
+        id: "governance",
+        label: "Governance",
+        route: "/governance",
+        visibility: "visible",
+        access: "admin",
+      },
+      {
+        id: "observability",
+        label: "Observability",
+        route: "/observability",
+        visibility: "visible",
+        access: "read",
+      },
     ],
   },
 ];
@@ -136,6 +209,14 @@ function isAccessLevel(value: string | null): value is NavigationItem["access"] 
   return value === "read" || value === "operate" || value === "admin";
 }
 
+function displayName(value: string): string {
+  return value
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 export async function handleWorkspaceDiscovery(request: Request, env: Env): Promise<Response> {
   // Identity arrives as trusted headers the Gateway derived from a verified
   // session. It is never client-authoritative, and it is never defaulted:
@@ -172,6 +253,9 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   let approvalsUrgent = 0;
   let lastHydratedAt: string | undefined;
   let bffAvailable = false;
+  let connectedTools: WorkspaceDiscoveryResponse["connectedTools"] = [];
+  let capabilities: WorkspaceDiscoveryResponse["capabilities"] = [];
+  let connectedToolsAvailable = false;
 
   if (bff) {
     try {
@@ -205,6 +289,28 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     // best-effort continuity metadata
   }
 
+  try {
+    const evidence = await resolveConnectedEcosystemEvidence(env, { tenantId, userId });
+    connectedTools = evidence.integrations
+      .map((integration) => ({
+        id: integration.provider,
+        name: displayName(integration.provider),
+        status: integration.health,
+        capabilityIds: [...integration.activatedCapabilityIds].sort(),
+      }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+    capabilities = evidence.routes
+      .map((route) => ({
+        id: route.capabilityId,
+        title: displayName(route.capabilityId),
+        access: "operate",
+      }))
+      .sort((left, right) => left.title.localeCompare(right.title));
+    connectedToolsAvailable = true;
+  } catch {
+    // Discovery fails closed: unavailable activation evidence exposes no tools.
+  }
+
   const payload: WorkspaceDiscoveryResponse = {
     navigation: projectNavigation(DEFAULT_NAV, actorAccess),
     projections: [
@@ -214,8 +320,14 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
       { id: "communications", route: "/communications", state: "partial" },
       { id: "knowledge", route: "/knowledge", state: "partial" },
     ],
-    connectors: { available: 0, connected: 0, degraded: 0, syncRunning: 0 },
-    capabilities: [],
+    connectors: {
+      available: 0,
+      connected: connectedTools.length,
+      degraded: 0,
+      syncRunning: 0,
+    },
+    connectedTools,
+    capabilities,
     approvals: { pending: approvalsPending, urgent: approvalsUrgent },
     continuity: {
       freshness: lastHydratedAt ? "fresh" : "stale",
@@ -225,7 +337,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     health: {
       gateway: healthyStatus(true),
       spine: healthyStatus(Boolean(env.SPINE)),
-      integrations: healthyStatus(Boolean(env.CONNECTOR)),
+      integrations: healthyStatus(Boolean(env.CONNECTOR) && connectedToolsAvailable),
     },
   };
 
@@ -234,9 +346,17 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   // meant "nothing resolved them" — Architecture §2.1: unknown is a legitimate
   // answer the system must be able to give, and §8.2 keeps that distinction
   // visible rather than collapsing it into a default.
+  // Name what could not be resolved instead of returning a confident-looking
+  // empty set. `capabilities: []` previously read as "you have none" when it
+  // meant "nothing resolved them" — Architecture §2.1: unknown is a legitimate
+  // answer the system must be able to give, and §8.2 keeps that distinction
+  // visible rather than collapsing it into a default.
   const errors: Record<string, string> = {};
   if (!bffAvailable) {
     errors.approvals = "Approval summary unavailable; counts shown are not authoritative.";
+  }
+  if (!connectedToolsAvailable) {
+    errors.connectedTools = "Activated connected tools are temporarily unavailable.";
   }
   if (payload.capabilities.length === 0) {
     errors.capabilities =
@@ -252,16 +372,20 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     workspaceId: workspaceIdFromTenant(tenantId),
     generatedAt: new Date().toISOString(),
     freshness: payload.continuity.freshness,
-    state: degraded ? "degraded" : payload.continuity.contextAvailable ? "ready" : "partial",
+    state: degraded
+      ? "degraded"
+      : payload.continuity.contextAvailable && connectedToolsAvailable
+        ? "ready"
+        : "partial",
     data: payload,
-    ...(degraded ? { errors } : {}),
+    ...(Object.keys(errors).length > 0 ? { errors } : {}),
   };
 
   return new Response(JSON.stringify(body), {
     status: 200,
     headers: {
       "content-type": "application/json",
-      // CORS is set by the Gateway entry point, which knows the allowed origin
+// CORS is set by the Gateway entry point, which knows the allowed origin
       // and pairs it with Allow-Credentials. A wildcard here was both invalid
       // alongside credentials and wrong for a tenant-scoped response.
       "cache-control": "no-store",

@@ -66,13 +66,24 @@ type ContinuityMemory = {
 };
 
 type MemoryAssembly = {
+  role?: string | null;
   scopes?: Record<string, ContinuityMemory[]>;
+  twinContext?: Record<string, unknown>;
+  businessContext?: Record<string, unknown>;
   generatedAt?: string;
 };
 
 type ToolShape = Tool & {
   outputSchema?: NonNullable<Tool["outputSchema"]>;
 };
+
+function titleForTool(name: string): string {
+  return name
+    .split(/[._]/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
 
 function defineTool(options: {
   name: string;
@@ -92,7 +103,7 @@ function defineTool(options: {
       required,
       additionalProperties: false,
     },
-    annotations,
+    annotations: { title: titleForTool(name), ...annotations },
     outputSchema,
   } as ToolShape;
 }
@@ -115,12 +126,14 @@ const GOVERNED_WRITE = {
 export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "get_my_continuity",
-    description: "Get the governed continuity relevant to the authenticated actor's work.",
+    description:
+      "Get the governed continuity and permitted business context relevant to the authenticated actor's work.",
     annotations: READ_ONLY,
     outputSchema: {
       type: "object",
       properties: {
         active_context: { type: "object" },
+        business_context: { type: "object" },
         continuity: { type: "object" },
         authority: { type: "object" },
       },
@@ -252,7 +265,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "ask_twin",
     description:
-      "Open an explicit, context-inheriting Twin inquiry. This does not grant execution authority.",
+      "Open an explicit Twin inquiry that inherits permitted work and business context. This does not grant execution authority.",
     properties: { question: { type: "string" } },
     required: ["question"],
     annotations: READ_WRITE,
@@ -262,6 +275,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         question: { type: "string" },
         active_context: { type: "object" },
+        business_context: { type: "object" },
         message: { type: "string" },
       },
       additionalProperties: false,
@@ -270,7 +284,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "assign_twin",
     description:
-      "Request a reviewable preparation artifact; Twin never executes the assignment directly.",
+      "Request a reviewable preparation artifact grounded in permitted work and business context; Twin never executes the assignment directly.",
     properties: { objective: { type: "string" } },
     required: ["objective"],
     annotations: READ_WRITE,
@@ -280,6 +294,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         objective: { type: "string" },
         active_context: { type: "object" },
+        business_context: { type: "object" },
         message: { type: "string" },
       },
       additionalProperties: false,
@@ -387,7 +402,14 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       additionalProperties: false,
     },
   }),
-  // ─── TOOL CAPABILITIES (CRM, email, calendar, project, document, task, file, contact, deal) ───────────────────────────────
+];
+
+/**
+ * Provider-specific operations remain inside the capability fabric. Public
+ * clients express semantic intent through the 19 Spine tools and never select
+ * a provider operation directly.
+ */
+export const INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "crm.read",
     description: "Read CRM data (HubSpot, Salesforce, Pipedrive, Zoho, etc.)",
@@ -407,14 +429,10 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "crm.write",
     description: "Write/create CRM records (HubSpot, Salesforce, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["data"],
-      properties: {
-        data: { type: "object" },
-        entity_type: { type: "string", enum: ["contact", "deal", "company", "deal", "task"] },
-      },
+    required: ["data"],
+    properties: {
+      data: { type: "object" },
+      entity_type: { type: "string", enum: ["contact", "deal", "company", "deal", "task"] },
     },
     outputSchema: {
       type: "object",
@@ -446,19 +464,15 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "email.send",
     description: "Send emails (Gmail, Outlook, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["to", "subject", "body"],
-      properties: {
-        to: { type: "array", items: { type: "string" } },
-        cc: { type: "array", items: { type: "string" } },
-        bcc: { type: "array", items: { type: "string" } },
-        subject: { type: "string" },
-        body: { type: "string" },
-        html: { type: "boolean", default: false },
-        attachments: { type: "array", items: { type: "string" } },
-      },
+    required: ["to", "subject", "body"],
+    properties: {
+      to: { type: "array", items: { type: "string" } },
+      cc: { type: "array", items: { type: "string" } },
+      bcc: { type: "array", items: { type: "string" } },
+      subject: { type: "string" },
+      body: { type: "string" },
+      html: { type: "boolean", default: false },
+      attachments: { type: "array", items: { type: "string" } },
     },
     outputSchema: {
       type: "object",
@@ -490,22 +504,18 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "calendar.write",
     description: "Create/update calendar events (Google Calendar, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["title", "start", "end"],
-      properties: {
-        title: { type: "string" },
-        description: { type: "string" },
-        start: { type: "string", format: "date-time" },
-        end: { type: "string", format: "date-time" },
-        location: { type: "string" },
-        attendees: { type: "array", items: { type: "object" } },
-        recurrence: { type: "string" },
-        reminders: { type: "array", items: { type: "object" } },
-        conference_data: { type: "object" },
-        visibility: { type: "string", enum: ["private", "public", "default"] },
-      },
+    required: ["title", "start", "end"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      start: { type: "string", format: "date-time" },
+      end: { type: "string", format: "date-time" },
+      location: { type: "string" },
+      attendees: { type: "array", items: { type: "object" } },
+      recurrence: { type: "string" },
+      reminders: { type: "array", items: { type: "object" } },
+      conference_data: { type: "object" },
+      visibility: { type: "string", enum: ["private", "public", "default"] },
     },
     outputSchema: {
       type: "object",
@@ -538,21 +548,17 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "project.write",
     description: "Create/update projects and tasks (Jira, Asana, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["title"],
-      properties: {
-        title: { type: "string" },
-        description: { type: "string" },
-        status: { type: "string", enum: ["todo", "in_progress", "done", "blocked", "review"] },
-        priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
-        assignee: { type: "string" },
-        due_date: { type: "string", format: "date-time" },
-        project_id: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-        metadata: { type: "object" },
-      },
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: { type: "string", enum: ["todo", "in_progress", "done", "blocked", "review"] },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      assignee: { type: "string" },
+      due_date: { type: "string", format: "date-time" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -585,19 +591,15 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "document.write",
     description: "Create/upload documents (Google Drive, Notion, Dropbox, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["title"],
-      properties: {
-        title: { type: "string" },
-        content: { type: "string" },
-        description: { type: "string" },
-        file_type: { type: "string" },
-        folder_id: { type: "string" },
-        visibility: { type: "string", enum: ["private", "public", "shared"] },
-        metadata: { type: "object" },
-      },
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      content: { type: "string" },
+      description: { type: "string" },
+      file_type: { type: "string" },
+      folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -631,22 +633,21 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "task.write",
     description: "Create/update tasks and todo items (Todoist, Trello, Asana, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["title"],
-      properties: {
-        title: { type: "string" },
-        description: { type: "string" },
-        status: { type: "string", enum: ["todo", "in_progress", "completed", "blocked", "cancelled"] },
-        priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
-        due_date: { type: "string", format: "date-time" },
-        assignee: { type: "string" },
-        project_id: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-        dependencies: { type: "array", items: { type: "string" } },
-        metadata: { type: "object" },
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: {
+        type: "string",
+        enum: ["todo", "in_progress", "completed", "blocked", "cancelled"],
       },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      due_date: { type: "string", format: "date-time" },
+      assignee: { type: "string" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      dependencies: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -680,19 +681,15 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "file.write",
     description: "Upload/create files (Google Drive, Dropbox, OneDrive, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["name"],
-      properties: {
-        name: { type: "string" },
-        content: { type: "string" },
-        content_type: { type: "string" },
-        parent_folder_id: { type: "string" },
-        visibility: { type: "string", enum: ["private", "public", "shared"] },
-        encoding: { type: "string" },
-        metadata: { type: "object" },
-      },
+    required: ["name"],
+    properties: {
+      name: { type: "string" },
+      content: { type: "string" },
+      content_type: { type: "string" },
+      parent_folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      encoding: { type: "string" },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -727,22 +724,18 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "contact.write",
     description: "Create/update contacts (HubSpot, Salesforce, Gmail, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["first_name"],
-      properties: {
-        first_name: { type: "string" },
-        last_name: { type: "string" },
-        email: { type: "string", format: "email" },
-        phone: { type: "string" },
-        company: { type: "string" },
-        title: { type: "string" },
-        department: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-        source: { type: "string" },
-        metadata: { type: "object" },
-      },
+    required: ["first_name"],
+    properties: {
+      first_name: { type: "string" },
+      last_name: { type: "string" },
+      email: { type: "string", format: "email" },
+      phone: { type: "string" },
+      company: { type: "string" },
+      title: { type: "string" },
+      department: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      source: { type: "string" },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -776,21 +769,28 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     name: "deal.write",
     description: "Create/update deals and opportunities (HubSpot, Salesforce, etc.)",
     annotations: GOVERNED_WRITE,
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["amount"],
-      properties: {
-        amount: { type: "number" },
-        stage: { type: "string", enum: ["lead", "qualified", "proposal", "negotiation", "closed_won", "closed_lost", "on_hold"] },
-        close_date: { type: "string", format: "date" },
-        contact_id: { type: "string" },
-        company_id: { type: "string" },
-        description: { type: "string" },
-        probability: { type: "number", minimum: 0, maximum: 100 },
-        source: { type: "string" },
-        metadata: { type: "object" },
+    required: ["amount"],
+    properties: {
+      amount: { type: "number" },
+      stage: {
+        type: "string",
+        enum: [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation",
+          "closed_won",
+          "closed_lost",
+          "on_hold",
+        ],
       },
+      close_date: { type: "string", format: "date" },
+      contact_id: { type: "string" },
+      company_id: { type: "string" },
+      description: { type: "string" },
+      probability: { type: "number", minimum: 0, maximum: 100 },
+      source: { type: "string" },
+      metadata: { type: "object" },
     },
     outputSchema: {
       type: "object",
@@ -919,6 +919,7 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS = PUBLIC_CONTINUITY_BRIDGE_TOOL_
 
 export const ALL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS = [
   ...PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+  ...INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS,
   ...INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
 ];
 
@@ -1048,6 +1049,25 @@ function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
       occurredAt: memory.updatedAt,
     }))
   );
+}
+
+function userBusinessContext(
+  actor: ContinuityBridgeActor,
+  active: StoredActiveContext | null,
+  assembly: MemoryAssembly | null
+): Record<string, unknown> {
+  const twinContext = assembly?.twinContext || {};
+  const role = assembly?.role || stringValue(twinContext.role) || primaryRole(actor);
+  const department = stringValue(twinContext.department);
+  const industry = stringValue(twinContext.industry);
+
+  return {
+    ...(assembly?.businessContext || {}),
+    role,
+    ...(department ? { department } : {}),
+    ...(industry ? { industry } : {}),
+    current_work: active ? activeContextReference(active) : null,
+  };
 }
 
 function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
@@ -1256,6 +1276,7 @@ export async function resolveWorkbenchContinuity(
       activeWork: activeContext.workId
         ? { id: activeContext.workId, state: activeContext.metadata?.workState }
         : undefined,
+      businessContext: userBusinessContext(actor, activeContext, assembly),
       canonicalState: {
         contextType: activeContext.contextType,
         entityType: activeContext.entityType,
@@ -1451,9 +1472,11 @@ export async function dispatchBridgeTool(
       const active = env.DB
         ? await getActiveContext(env.DB, { tenantId: actor.tenant_id, userId: actor.user_id })
         : null;
+      const continuity = await loadMemoryAssembly(env, actor);
       return {
         active_context: active,
-        continuity: await loadMemoryAssembly(env, actor),
+        business_context: userBusinessContext(actor, active, continuity),
+        continuity,
         authority: { tenant_id: actor.tenant_id, user_id: actor.user_id, role: primaryRole(actor) },
       };
     }
@@ -1538,20 +1561,25 @@ export async function dispatchBridgeTool(
     case "ask_twin": {
       const input = AskSchema.parse(rawArgs);
       const active = await activeContextOrThrow(env, actor);
+      const continuity = await loadMemoryAssembly(env, actor);
       return {
         status: "requires_interactive_twin",
         question: input.question,
         active_context: active,
+        business_context: userBusinessContext(actor, active, continuity),
         message:
           "The request is grounded and ready for the authenticated Twin surface; this Bridge does not mint a second execution identity.",
       };
     }
     case "assign_twin": {
       const input = AssignSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      const continuity = await loadMemoryAssembly(env, actor);
       return {
         status: "preparation_requested",
         objective: input.objective,
-        active_context: await activeContextOrThrow(env, actor),
+        active_context: active,
+        business_context: userBusinessContext(actor, active, continuity),
         message: "Assignment may produce prepared work for review; it cannot execute directly.",
       };
     }

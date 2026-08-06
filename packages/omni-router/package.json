@@ -2,8 +2,15 @@
   "name": "@integratewise/omni-router",
   "version": "0.1.0",
   "description": "Provider-agnostic tool execution layer — routes any agent call to the correct connector",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",

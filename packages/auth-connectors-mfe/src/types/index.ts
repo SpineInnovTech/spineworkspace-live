@@ -3,9 +3,32 @@
  * Separate invokable surface for authentication and connector management
  */
 
-import type { ConnectorCatalogEntry, Department, Industry } from '@integratewise/connectors';
-import type { ConnectorAvailability } from '@integratewise/contracts';
-import type React from 'react';
+import type React from "react";
+export type {
+  ConnectedTool,
+  ConnectedToolsSnapshot,
+  WorkspaceDiscoveryLoader,
+  WorkspaceDiscoveryState,
+} from "../lib/workspace-discovery";
+
+export type ConnectorAvailability = "healthy" | "degraded" | "unhealthy" | "unknown";
+
+export interface ConnectorCatalogEntry {
+  id: string;
+  name: string;
+  domain: string;
+  category: string;
+  authType: "oauth" | "api_key";
+  class: new (config: Record<string, unknown>) => unknown;
+  departments?: string[];
+  industries?: string[];
+  supportedEntities?: string[];
+  icon?: string;
+  scopes?: string[];
+  webhookSupport?: boolean;
+  syncMode?: string;
+  mcpTools?: string[];
+}
 
 // Auth Types
 export interface AuthState {
@@ -30,7 +53,7 @@ export interface UserMetadata {
   onboardingComplete: boolean;
   domain?: string;
   department?: string;
-  useCase?: 'personal' | 'work' | 'business';
+  useCase?: "personal" | "work" | "business";
   connectors?: Record<string, string>;
   userName?: string;
   userRole?: string;
@@ -55,7 +78,7 @@ export interface SignUpCredentials {
 }
 
 export interface OAuthProvider {
-  id: 'google' | 'github' | 'microsoft' | 'slack';
+  id: "google" | "github" | "microsoft" | "slack";
   label: string;
   icon: React.ReactNode;
 }
@@ -66,9 +89,9 @@ export interface ConnectorUI extends ConnectorCatalogEntry {
   description?: string;
   logoUrl?: string;
   availability: ConnectorAvailability;
-  installationStatus: 'not_installed' | 'installing' | 'installed' | 'error';
+  installationStatus: "not_installed" | "installing" | "installed" | "error";
   lastSync?: string;
-  syncStatus: 'idle' | 'syncing' | 'success' | 'error';
+  syncStatus: "idle" | "syncing" | "success" | "error";
   configSchema?: ConnectorConfigSchema;
 }
 
@@ -80,7 +103,7 @@ export interface ConnectorConfigSchema {
 export interface ConfigField {
   key: string;
   label: string;
-  type: 'text' | 'password' | 'select' | 'multiselect' | 'url' | 'textarea' | 'boolean';
+  type: "text" | "password" | "select" | "multiselect" | "url" | "textarea" | "boolean";
   placeholder?: string;
   options?: { value: string; label: string }[];
   required: boolean;
@@ -94,7 +117,7 @@ export interface ConfigField {
 
 export interface ConnectorInstallation {
   connectorId: string;
-  status: 'pending' | 'authorizing' | 'configuring' | 'complete' | 'failed';
+  status: "pending" | "authorizing" | "configuring" | "complete" | "failed";
   config?: Record<string, unknown>;
   error?: string;
   startedAt: string;
@@ -107,7 +130,7 @@ export interface ConnectorsState {
   installations: Record<string, ConnectorInstallation>;
   loading: boolean;
   error: string | null;
-  selectedCategory: string | 'all';
+  selectedCategory: string | "all";
   searchQuery: string;
 }
 
@@ -132,7 +155,7 @@ export interface OnboardingStepProps {
 
 export interface OnboardingData {
   // Step 1: Welcome / Use Case
-  useCase?: 'personal' | 'work' | 'business';
+  useCase?: "personal" | "work" | "business";
 
   // Step 2: Role / Department
   domain?: string;
@@ -146,7 +169,7 @@ export interface OnboardingData {
   userName: string;
 
   // Step 5: Preferences
-  workspacePreference: 'WORK' | 'PERSONAL' | 'BOTH';
+  workspacePreference: "WORK" | "PERSONAL" | "BOTH";
   notifications: boolean;
 
   // Step 6: Complete
@@ -164,53 +187,53 @@ export interface HostEnvironment {
 
 export const HOST_ENVIRONMENTS: HostEnvironment[] = [
   {
-    id: 'integratewise-web',
-    label: 'IntegrateWise Web',
-    description: 'Full browser workbench experience',
+    id: "integratewise-web",
+    label: "IntegrateWise Web",
+    description: "Full browser workbench experience",
     icon: null as any,
-    capabilities: ['workbench', 'context', 'agents', 'marketplace'],
+    capabilities: ["workbench", "context", "agents", "marketplace"],
   },
   {
-    id: 'integratewise-platform',
-    label: 'IntegrateWise Platform',
-    description: 'Platform Control Board (privileged)',
+    id: "integratewise-platform",
+    label: "IntegrateWise Platform",
+    description: "Platform Control Board (privileged)",
     icon: null as any,
-    capabilities: ['governance', 'spine-admin', 'agent-mgmt', 'observability'],
+    capabilities: ["governance", "spine-admin", "agent-mgmt", "observability"],
   },
   {
-    id: 'chatgpt',
-    label: 'ChatGPT',
-    description: 'OpenAI ChatGPT integration',
+    id: "chatgpt",
+    label: "ChatGPT",
+    description: "OpenAI ChatGPT integration",
     icon: null as any,
-    capabilities: ['chat', 'tools', 'memory'],
+    capabilities: ["chat", "tools", "memory"],
   },
   {
-    id: 'claude',
-    label: 'Claude',
-    description: 'Anthropic Claude integration',
+    id: "claude",
+    label: "Claude",
+    description: "Anthropic Claude integration",
     icon: null as any,
-    capabilities: ['chat', 'tools', 'artifacts'],
+    capabilities: ["chat", "tools", "artifacts"],
   },
   {
-    id: 'mcp-client',
-    label: 'MCP Client',
-    description: 'Generic MCP client connection',
+    id: "mcp-client",
+    label: "MCP Client",
+    description: "Generic MCP client connection",
     icon: null as any,
-    capabilities: ['mcp-tools', 'resources', 'prompts'],
+    capabilities: ["mcp-tools", "resources", "prompts"],
   },
   {
-    id: 'agent-runtime',
-    label: 'Agent Runtime',
-    description: 'Self-hosted agent runtime',
+    id: "agent-runtime",
+    label: "Agent Runtime",
+    description: "Self-hosted agent runtime",
     icon: null as any,
-    capabilities: ['agents', 'orchestration', 'tools'],
+    capabilities: ["agents", "orchestration", "tools"],
   },
   {
-    id: 'external-app',
-    label: 'External Application',
-    description: 'Custom external application',
+    id: "external-app",
+    label: "External Application",
+    description: "Custom external application",
     icon: null as any,
-    capabilities: ['api', 'webhooks', 'custom'],
+    capabilities: ["api", "webhooks", "custom"],
   },
 ];
 
@@ -220,7 +243,7 @@ export interface AuthProviderInterface {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  signInWithOAuth: (provider: 'google' | 'github') => Promise<void>;
+  signInWithOAuth: (provider: "google" | "github") => Promise<void>;
   resetPassword: (email: string) => Promise<boolean>;
   refreshSession: () => Promise<Session | null>;
 
@@ -244,7 +267,10 @@ export interface ConnectorProviderInterface {
   searchConnectors: (query: string, category?: string) => Promise<ConnectorUI[]>;
 
   // Installation
-  installConnector: (connectorId: string, config: Record<string, unknown>) => Promise<ConnectorInstallation>;
+  installConnector: (
+    connectorId: string,
+    config: Record<string, unknown>
+  ) => Promise<ConnectorInstallation>;
   uninstallConnector: (connectorId: string) => Promise<void>;
   reconfigureConnector: (connectorId: string, config: Record<string, unknown>) => Promise<void>;
 
@@ -255,13 +281,14 @@ export interface ConnectorProviderInterface {
 }
 
 // Composed provider for the full Auth + Connectors surface
-export interface AuthConnectorsProviderInterface extends AuthProviderInterface, ConnectorProviderInterface {
+export interface AuthConnectorsProviderInterface
+  extends AuthProviderInterface, ConnectorProviderInterface {
   // Connector state (added for direct access)
   availableConnectors: ConnectorUI[];
   installedConnectors: ConnectorUI[];
-  selectedCategory: string | 'all';
+  selectedCategory: string | "all";
   searchQuery: string;
-  
+
   // Host/Environment selection
   setHostEnvironment: (host: HostEnvironment) => void;
   hostEnvironment: HostEnvironment | null;

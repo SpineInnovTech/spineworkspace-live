@@ -28,6 +28,7 @@ export interface ContinuityBundle {
   totalMemories: number;
   generatedAt: string;
   twinContext?: Record<string, unknown>;
+  businessContext: Record<string, unknown>;
   activationThresholds?: { minMemories: number; minSignals: number; requireCreamy: boolean };
 }
 
@@ -65,8 +66,27 @@ export async function assembleContinuity(
  * Empty bundle → "" (the caller reports the gap rather than inventing context).
  */
 export function continuityContext(bundle: ContinuityBundle | null): string {
-  if (!bundle || bundle.totalMemories === 0) return "";
-  const lines: string[] = ["Continuity (governed memory — primary grounding):"];
+  if (!bundle) return "";
+  const lines: string[] = [];
+  const businessContext = Object.entries(bundle.businessContext || {})
+    .filter(([, value]) => value !== undefined && value !== null && value !== "")
+    .sort(([left], [right]) => left.localeCompare(right));
+
+  if (businessContext.length) {
+    lines.push("Business context (governed dimensions):");
+    for (const [key, value] of businessContext.slice(0, 24)) {
+      const rendered = Array.isArray(value)
+        ? value.map(String).join(", ")
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value);
+      lines.push(`- ${key}: ${rendered.slice(0, 1_000)}`);
+    }
+  }
+
+  if (bundle.totalMemories === 0) return lines.join("\n");
+  if (lines.length) lines.push("");
+  lines.push("Continuity (governed memory — primary grounding):");
   const sections: Array<[ContinuityScope, string]> = [
     ["org", "Org memory"],
     ["role", "Role memory"],

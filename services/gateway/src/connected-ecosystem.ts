@@ -241,6 +241,79 @@ async function readVerifiedRelationshipSummary(
   }
 }
 
+export async function resolveConnectedEcosystemEvidence(
+  env: ConnectedEcosystemEnv,
+  actor: ConnectedEcosystemActor
+): Promise<ConnectedEcosystemResponse> {
+  const db = env.DB;
+  if (!db) throw new Error("connected_ecosystem_unavailable");
+
+  const [runtime, activeWorkContext] = await Promise.all([
+    getActivatedWorkbenchRuntimeEvidence(db, actor.tenantId),
+    readActiveWorkContext(db, actor),
+  ]);
+  const healthByProviderKey = new Map(
+    runtime.integrations.map((integration) => [
+      integration.providerConfigKey.trim().toLowerCase(),
+      healthState(integration.status),
+    ])
+  );
+  const routes = runtime.manifest.bindings.map((route) => {
+    const descriptor = capabilityEvidence(route.capabilityId);
+    const health =
+      healthByProviderKey.get(route.providerConfigKey.trim().toLowerCase()) || "connected";
+    return {
+      capabilityId: route.capabilityId,
+      provider: route.provider,
+      contribution: descriptor.contribution,
+      capabilities: [...descriptor.capabilities],
+      path: [
+        "Workbench",
+        "Capability Fabric",
+        "Governance approval",
+        "Hermes",
+        "Activated Nango adapter",
+        `Provider: ${route.provider}`,
+      ],
+      health: { state: health, source: "tenant_integration_registry" as const },
+    } satisfies ConnectedEcosystemRouteEvidence;
+  });
+
+  const integrations = [
+    ...new Map(
+      routes.map((route) => [
+        route.provider,
+        {
+          provider: route.provider,
+          activatedCapabilityIds: routes
+            .filter((candidate) => candidate.provider === route.provider)
+            .map((candidate) => candidate.capabilityId),
+          health: route.health.state,
+        } satisfies ConnectedEcosystemIntegrationEvidence,
+      ])
+    ).values(),
+  ];
+
+  const verifiedRelationshipSummary = await readVerifiedRelationshipSummary(
+    db,
+    actor.tenantId,
+    activeWorkContext
+  );
+  return {
+    version: "connected-ecosystem-evidence.v1",
+    generatedAt: new Date().toISOString(),
+    activation: {
+      source: runtime.manifest.source,
+      configVersion: runtime.manifest.configVersion,
+      routeCount: routes.length,
+    },
+    routes,
+    integrations,
+    activeWorkContext,
+    ...(verifiedRelationshipSummary ? { verifiedRelationshipSummary } : {}),
+  };
+}
+
 export async function routeConnectedEcosystemRequest(
   request: Request,
   env: ConnectedEcosystemEnv,
@@ -252,71 +325,7 @@ export async function routeConnectedEcosystemRequest(
   if (!env.DB) return json({ error: "connected_ecosystem_unavailable" }, 503);
 
   try {
-    const [runtime, activeWorkContext] = await Promise.all([
-      getActivatedWorkbenchRuntimeEvidence(env.DB, actor.tenantId),
-      readActiveWorkContext(env.DB, actor),
-    ]);
-    const healthByProviderKey = new Map(
-      runtime.integrations.map((integration) => [
-        integration.providerConfigKey.trim().toLowerCase(),
-        healthState(integration.status),
-      ])
-    );
-    const routes = runtime.manifest.bindings.map((route) => {
-      const descriptor = capabilityEvidence(route.capabilityId);
-      const health =
-        healthByProviderKey.get(route.providerConfigKey.trim().toLowerCase()) || "connected";
-      return {
-        capabilityId: route.capabilityId,
-        provider: route.provider,
-        contribution: descriptor.contribution,
-        capabilities: [...descriptor.capabilities],
-        path: [
-          "Workbench",
-          "Capability Fabric",
-          "Governance approval",
-          "Hermes",
-          "Activated Nango adapter",
-          `Provider: ${route.provider}`,
-        ],
-        health: { state: health, source: "tenant_integration_registry" as const },
-      } satisfies ConnectedEcosystemRouteEvidence;
-    });
-
-    const integrations = [
-      ...new Map(
-        routes.map((route) => [
-          route.provider,
-          {
-            provider: route.provider,
-            activatedCapabilityIds: routes
-              .filter((candidate) => candidate.provider === route.provider)
-              .map((candidate) => candidate.capabilityId),
-            health: route.health.state,
-          } satisfies ConnectedEcosystemIntegrationEvidence,
-        ])
-      ).values(),
-    ];
-
-    const verifiedRelationshipSummary = await readVerifiedRelationshipSummary(
-      env.DB,
-      actor.tenantId,
-      activeWorkContext
-    );
-    const response: ConnectedEcosystemResponse = {
-      version: "connected-ecosystem-evidence.v1",
-      generatedAt: new Date().toISOString(),
-      activation: {
-        source: runtime.manifest.source,
-        configVersion: runtime.manifest.configVersion,
-        routeCount: routes.length,
-      },
-      routes,
-      integrations,
-      activeWorkContext,
-      ...(verifiedRelationshipSummary ? { verifiedRelationshipSummary } : {}),
-    };
-    return json(response);
+    return json(await resolveConnectedEcosystemEvidence(env, actor));
   } catch (error) {
     return runtimeErrorResponse(error);
   }

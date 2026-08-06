@@ -17,7 +17,7 @@ export interface ExecutionPlan {
   user_id: string;
   capability: string;
   steps: ExecutionStep[];
-  status: "pending" | "running" | "completed" | "failed" | "cancelled";
+  status: "pending" | "running" | "awaiting_approval" | "completed" | "failed" | "cancelled";
   created_at: string;
   completed_at?: string;
   audit_trail: AuditEntry[];
@@ -25,7 +25,13 @@ export interface ExecutionPlan {
 
 export interface ExecutionStep {
   id: string;
-  type: "connector_call" | "agent_invoke" | "mcp_tool" | "spine_read" | "spine_write" | "approval_gate";
+  type:
+    | "connector_call"
+    | "agent_invoke"
+    | "mcp_tool"
+    | "spine_read"
+    | "spine_write"
+    | "approval_gate";
   target: string;
   input: Record<string, unknown>;
   output?: Record<string, unknown>;
@@ -86,7 +92,7 @@ export class Orchestrator {
     };
 
     // Check governance policy
-    const policy = this.config.governance_policies.find(p => p.capability === request.capability);
+    const policy = this.config.governance_policies.find((p) => p.capability === request.capability);
     if (policy?.approval_required) {
       plan.steps.push({
         id: crypto.randomUUID(),
@@ -128,8 +134,20 @@ export class Orchestrator {
 
     for (const step of plan.steps) {
       if (step.type === "approval_gate") {
-        // Wait for approval
-        step.status = "pending";
+        if (step.status !== "completed") {
+          step.status = "pending";
+          plan.status = "awaiting_approval";
+          plan.audit_trail.push({
+            timestamp: new Date().toISOString(),
+            actor: plan.user_id,
+            action: "approval_required",
+            target: step.target,
+            result: "denied",
+            metadata: { blocked_step_id: step.id },
+          });
+          return plan;
+        }
+
         continue;
       }
 
@@ -164,12 +182,19 @@ export class Orchestrator {
     const plan = this.executions.get(planId);
     if (!plan) throw new Error(`Plan not found: ${planId}`);
 
-    const step = plan.steps.find(s => s.id === stepId);
+    const step = plan.steps.find((s) => s.id === stepId);
     if (!step || step.type !== "approval_gate") throw new Error(`Invalid step: ${stepId}`);
 
     step.status = "completed";
     step.completed_at = new Date().toISOString();
     step.output = { approved_by: approver };
+
+    if (
+      plan.status === "awaiting_approval" &&
+      plan.steps.every((s) => s.type !== "approval_gate" || s.status === "completed")
+    ) {
+      plan.status = "pending";
+    }
 
     plan.audit_trail.push({
       timestamp: new Date().toISOString(),
@@ -191,7 +216,7 @@ export class Orchestrator {
    * List executions for a tenant.
    */
   listExecutions(tenantId: string): ExecutionPlan[] {
-    return Array.from(this.executions.values()).filter(e => e.tenant_id === tenantId);
+    return Array.from(this.executions.values()).filter((e) => e.tenant_id === tenantId);
   }
 }
 

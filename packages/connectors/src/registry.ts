@@ -68,12 +68,13 @@ export interface McpToolEntry {
   required_connector_ids: string[];
 }
 
-/** Known MCP servers (mcp-connector, loader MCP, dev-portal MCP, integratewise-mcp-tool-connector). */
+/** Public MCP entries. Backend MCP services never appear in the Product catalog. */
 export const MCP_SERVERS: McpServerEntry[] = [
-  { id: "mcp-connector", name: "MCP Connector Service" },
-  { id: "loader-mcp", name: "Loader MCP" },
-  { id: "dev-portal-mcp", name: "Dev Portal MCP" },
-  { id: "integratewise-mcp-tool-connector", name: "IntegrateWise MCP Tool Connector" },
+  {
+    id: "iw-spine-network",
+    name: "IW-Spine-Network MCP",
+    description: "IntegrateWise entry with 19 governed semantic tools.",
+  },
 ];
 
 /** MCP tools with required_connector_ids (must exist in CONNECTOR_CATALOG). */

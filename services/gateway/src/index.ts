@@ -867,15 +867,19 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenMethod = request.method;
   const isContinuityBridge =
     rewrittenPath === "/api/v1/spine-network" ||
-    rewrittenPath.startsWith("/api/v1/spine-network/");
+    rewrittenPath.startsWith("/api/v1/spine-network/") ||
+    rewrittenPath === "/v1/spine-network" ||
+    rewrittenPath.startsWith("/v1/spine-network/");
 
   // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
   // resolved by this Gateway, not in the browser event payload.
   if (rewrittenPath.startsWith("/api/v1/spine-network/")) {
-    rewrittenPath = rewrittenPath.replace("/api/v1/spine-network/", "/v1/spine-network/");
-  } else if (rewrittenPath === "/api/v1/spine-network") {
-    rewrittenPath = "/v1/spine-network";
+    rewrittenPath = rewrittenPath.replace("/api/v1/spine-network/", "/v1/continuity-bridge/");
+  } else if (rewrittenPath.startsWith("/v1/spine-network/")) {
+    rewrittenPath = rewrittenPath.replace("/v1/spine-network/", "/v1/continuity-bridge/");
+  } else if (rewrittenPath === "/api/v1/spine-network" || rewrittenPath === "/v1/spine-network") {
+    rewrittenPath = "/";
   }
 
   if (isContinuityBridge) {
