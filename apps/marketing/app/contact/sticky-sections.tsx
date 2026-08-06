@@ -7,7 +7,7 @@ const onboardingNodes = [
   {
     label: "Connect Apps",
     icon: Plug,
-    color: "#1BA784",
+    color: "#3C68D9",
     description: "Link your existing tools via OAuth",
   },
   {

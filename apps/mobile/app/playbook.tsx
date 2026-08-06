@@ -6,18 +6,7 @@ import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-
-const COLORS = {
-  bg: "#0C1222",
-  card: "#141C2E",
-  border: "#1F2937",
-  text: "#F9FAFB",
-  muted: "#9CA3AF",
-  green: "#059669",
-  amber: "#D97706",
-  red: "#DC2626",
-  blue: "#3B82F6",
-};
+import { COLORS } from "../lib/theme";
 
 type PlaybookAction = {
   id: string;

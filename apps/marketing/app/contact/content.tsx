@@ -63,7 +63,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
     <>
       <section
         className="relative overflow-hidden pt-[160px] pb-28"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -104,7 +104,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
         </div>
       </section>
 
-      <section className="py-28 px-6 md:px-16" style={{ background: "#05070A" }}>
+      <section className="py-28 px-6 md:px-16" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[1100px]">
           <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-3">
             {[
@@ -161,7 +161,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
                     style={{
                       background: "var(--gradient-primary)",
-                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                      boxShadow: "0 0 20px rgba(60,104,217,0.12)",
                     }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />
@@ -172,7 +172,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
                     style={{
                       background: "var(--gradient-primary)",
-                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                      boxShadow: "0 0 20px rgba(60,104,217,0.12)",
                     }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />
@@ -183,7 +183,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
                     style={{
                       background: "var(--gradient-primary)",
-                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                      boxShadow: "0 0 20px rgba(60,104,217,0.12)",
                     }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />

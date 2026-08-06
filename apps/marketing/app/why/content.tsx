@@ -92,7 +92,7 @@ export function WhyContent() {
     <>
       <section
         className="relative overflow-hidden pb-28 pt-[160px]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -130,7 +130,7 @@ export function WhyContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36" style={{ background: "#05070A" }}>
+      <section className="py-28 md:py-36" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
@@ -170,7 +170,7 @@ export function WhyContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
@@ -200,7 +200,7 @@ export function WhyContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
@@ -241,7 +241,7 @@ export function WhyContent() {
 
       <section
         className="relative overflow-hidden py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -290,7 +290,7 @@ export function WhyContent() {
               className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",
-                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                boxShadow: "0 0 30px rgba(60,104,217,0.15)",
               }}
             >
               Activate IntegrateWise <ArrowRight className="h-4 w-4" />
@@ -305,7 +305,7 @@ export function WhyContent() {
         </div>
       </section>
 
-      <section className="py-20 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section className="py-20 border-t border-white/[0.04]" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[700px] px-6 text-center">
           <motion.div {...fade(0)}>
             <div className="flex items-center justify-center gap-3 text-primary mb-4">

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function SpineWorkspacePage() {
   return (
-    <div className="min-h-screen bg-[#05070a]">
+    <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "https://integratewise.ai" },

@@ -83,7 +83,7 @@ const emergencyItems = [
 
 export function ProductSecurityContent() {
   return (
-    <div className="min-h-screen text-white" style={{ background: "#05070A" }}>
+    <div className="min-h-screen text-white" style={{ background: "rgb(var(--dark-section))" }}>
       <Header />
 
       <section className="pt-32 pb-20 px-6">

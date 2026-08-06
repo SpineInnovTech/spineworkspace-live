@@ -23,21 +23,21 @@ const areas = [
 
 const styles: Record<string, CSSProperties> = {
   shell: { minHeight: "100vh", display: "grid", gridTemplateColumns: "240px 1fr" },
-  sidebar: { borderRight: "1px solid #d8d1c0", padding: "28px 20px", background: "#ebe6d8" },
+  sidebar: { borderRight: "1px solid var(--sidebar-border)", padding: "28px 20px", background: "var(--sidebar)" },
   brand: { fontSize: 18, fontWeight: 750, letterSpacing: "-0.02em", marginBottom: 6 },
-  badge: { display: "inline-block", fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "#355a3c", border: "1px solid #9caf9b", borderRadius: 999, padding: "5px 9px", marginBottom: 26 },
+  badge: { display: "inline-block", fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--accent-foreground)", border: "1px solid var(--ring)", borderRadius: 999, padding: "5px 9px", marginBottom: 26 },
   nav: { display: "grid", gap: 5 },
-  navItem: { padding: "9px 11px", borderRadius: 8, color: "#566057", fontSize: 14 },
-  active: { background: "#dce4d6", color: "#1d3522", border: "1px solid #b9c8b7" },
+  navItem: { padding: "9px 11px", borderRadius: 8, color: "var(--sidebar-foreground)", fontSize: 14 },
+  active: { background: "var(--sidebar-accent)", color: "var(--sidebar-accent-foreground)", border: "1px solid var(--sidebar-border)" },
   main: { padding: "44px", maxWidth: 1180 },
-  eyebrow: { color: "#53735a", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" },
-  title: { fontSize: 42, lineHeight: 1.08, letterSpacing: "-0.04em", margin: "12px 0" },
-  intro: { maxWidth: 760, color: "#59635b", fontSize: 17, lineHeight: 1.65, margin: 0 },
-  status: { marginTop: 30, padding: "15px 18px", border: "1px solid #bac8b7", background: "#e4eadf", borderRadius: 12, color: "#35553a", fontSize: 14 },
+  eyebrow: { color: "var(--muted-foreground)", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" },
+  title: { fontSize: 42, lineHeight: 1.08, letterSpacing: "-0.04em", margin: "12px 0", color: "var(--foreground)" },
+  intro: { maxWidth: 760, color: "var(--muted-foreground)", fontSize: 17, lineHeight: 1.65, margin: 0 },
+  status: { marginTop: 30, padding: "15px 18px", border: "1px solid var(--border)", background: "var(--card)", borderRadius: 12, color: "var(--secondary-foreground)", fontSize: 14 },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginTop: 28 },
-  card: { border: "1px solid #d5cebd", background: "#faf8f1", borderRadius: 14, padding: 22 },
-  cardTitle: { fontSize: 17, margin: "0 0 9px", color: "#233027" },
-  cardText: { color: "#667068", lineHeight: 1.55, fontSize: 14, margin: 0 },
+  card: { border: "1px solid var(--border)", background: "var(--card)", borderRadius: 14, padding: 22 },
+  cardTitle: { fontSize: 17, margin: "0 0 9px", color: "var(--foreground)" },
+  cardText: { color: "var(--muted-foreground)", lineHeight: 1.55, fontSize: 14, margin: 0 },
 };
 
 export default function WorkspacePage() {

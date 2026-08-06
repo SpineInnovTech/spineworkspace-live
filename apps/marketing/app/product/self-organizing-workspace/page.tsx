@@ -32,7 +32,7 @@ export default function SelfOrganizingWorkspacePage() {
         ]}
       />
 
-      <div className="min-h-screen bg-[#05070A]">
+      <div className="min-h-screen bg-dark-section">
         <Header />
         <main id="main">
           <TheSelfOrganizingWorkspaceContent />

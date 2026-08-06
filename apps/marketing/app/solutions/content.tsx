@@ -180,7 +180,7 @@ export function SolutionsContent() {
     <>
       <section
         className="relative overflow-hidden pb-28 pt-[160px]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -219,7 +219,7 @@ export function SolutionsContent() {
         </div>
       </section>
 
-      <section className="border-y border-white/[0.04] py-6" style={{ background: "#05070A" }}>
+      <section className="border-y border-white/[0.04] py-6" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div
             {...fade(0)}
@@ -244,7 +244,7 @@ export function SolutionsContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36" style={{ background: "#05070A" }}>
+      <section className="py-28 md:py-36" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">
             <p className="mb-4 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
@@ -264,7 +264,7 @@ export function SolutionsContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">
@@ -285,7 +285,7 @@ export function SolutionsContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">

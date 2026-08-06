@@ -22,7 +22,7 @@ const valueItems = [
     description:
       "Connect your apps, get the Workspace, and see every customer as an Entity 360 — unified across all your tools.",
     icon: Zap,
-    color: "#1BA784",
+    color: "#3C68D9",
     features: ["Unlimited connectors", "Entity 360 views", "Workspace access"],
   },
   {
@@ -55,7 +55,7 @@ const valueItems = [
 ];
 
 const includedNodes = [
-  { label: "Spine", icon: Database, color: "#1BA784", description: "Canonical data layer" },
+  { label: "Spine", icon: Database, color: "#3C68D9", description: "Canonical data layer" },
   { label: "Workspace", icon: Layers, color: "#3b82f6", description: "Daily operating surface" },
   { label: "Entity 360", icon: Eye, color: "#06b6d4", description: "Unified entity views" },
   { label: "The Twin", icon: Brain, color: "#8b5cf6", description: "AI-powered insights" },

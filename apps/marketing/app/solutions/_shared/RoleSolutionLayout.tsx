@@ -67,7 +67,7 @@ export function RoleSolutionLayout({
 
   return (
     <>
-      <section className="relative overflow-hidden" style={{ background: "#05070A" }}>
+      <section className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
@@ -118,7 +118,7 @@ export function RoleSolutionLayout({
               className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold tracking-[-0.02em] text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",
-                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                boxShadow: "0 0 30px rgba(60,104,217,0.15)",
               }}
             >
               {ctaLabel} <ArrowRight className="h-4 w-4" />
@@ -129,7 +129,7 @@ export function RoleSolutionLayout({
 
       <section
         className="relative overflow-hidden py-28 md:py-36"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -179,7 +179,7 @@ export function RoleSolutionLayout({
         </div>
       </section>
 
-      <section className="border-t border-white/[0.04] py-20" style={{ background: "#05070A" }}>
+      <section className="border-t border-white/[0.04] py-20" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[900px] px-6">
           <motion.div
             {...fade(0)}
@@ -187,7 +187,7 @@ export function RoleSolutionLayout({
             style={{
               background: "linear-gradient(135deg, rgba(45,212,191,0.04), rgba(139,92,246,0.03))",
               backdropFilter: "blur(12px)",
-              boxShadow: "0 0 40px rgba(27,167,132,0.06)",
+              boxShadow: "0 0 40px rgba(60,104,217,0.06)",
             }}
           >
             <div className="px-8 py-8 sm:px-10">
@@ -212,7 +212,7 @@ export function RoleSolutionLayout({
       {connects?.length || metrics?.length ? (
         <section
           className="border-t border-white/[0.04] pb-28 pt-20"
-          style={{ background: "#05070A" }}
+          style={{ background: "rgb(var(--dark-section))" }}
         >
           <div className="mx-auto max-w-[1100px] px-6">
             <div className="grid gap-12 sm:grid-cols-2">
@@ -257,7 +257,7 @@ export function RoleSolutionLayout({
         </section>
       ) : null}
 
-      <section className="relative overflow-hidden py-28" style={{ background: "#05070A" }}>
+      <section className="relative overflow-hidden py-28" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
@@ -284,7 +284,7 @@ export function RoleSolutionLayout({
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",
-                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                boxShadow: "0 0 30px rgba(60,104,217,0.15)",
               }}
             >
               Activate IntegrateWise <ArrowRight className="h-4 w-4" />

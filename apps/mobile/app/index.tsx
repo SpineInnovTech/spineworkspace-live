@@ -16,18 +16,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { getClient } from "../lib/api-client";
 import type { Stat, Signal, Connector } from "../lib/api-client";
-
-const COLORS = {
-  bg: "#0C1222",
-  card: "#141C2E",
-  border: "#1F2937",
-  text: "#F9FAFB",
-  muted: "#9CA3AF",
-  green: "#059669",
-  amber: "#D97706",
-  red: "#DC2626",
-  blue: "#3B82F6",
-};
+import { COLORS } from "../lib/theme";
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();

@@ -6,18 +6,7 @@ import { View, Text, ScrollView, StyleSheet, RefreshControl, Pressable } from "r
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
-
-const COLORS = {
-  bg: "#0C1222",
-  card: "#141C2E",
-  border: "#1F2937",
-  text: "#F9FAFB",
-  muted: "#9CA3AF",
-  green: "#059669",
-  amber: "#D97706",
-  red: "#DC2626",
-  blue: "#3B82F6",
-};
+import { COLORS } from "../lib/theme";
 
 type Signal = {
   id: string;
@@ -233,7 +222,7 @@ const styles = StyleSheet.create({
   },
   entities: { flexDirection: "row", gap: 6, flex: 1 },
   entityChip: {
-    backgroundColor: "#1F2937",
+    backgroundColor: COLORS.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,

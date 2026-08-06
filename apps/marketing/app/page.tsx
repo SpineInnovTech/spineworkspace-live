@@ -7,7 +7,7 @@ import { Footer } from "@/components/footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen" style={{ background: "#05070A" }}>
+    <div className="min-h-screen" style={{ background: "rgb(var(--dark-section))" }}>
       <Header initiallyHidden />
       <main id="main">
         <HeroSection />
