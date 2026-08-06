@@ -26,6 +26,7 @@ import {
   Activity,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
+import { getConnectorLogo } from '@/lib/connector-logos'
 import {
   connectors,
   originLabel,
@@ -207,15 +208,29 @@ function ExtendedCard({
   onToggle: () => void
 }) {
   if (view === 'list') {
+    const logoUrl = getConnectorLogo(connector.name)
     return (
       <div
         className={`flex items-center gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-muted/20 ${
           connected ? 'border-primary/20 bg-primary/[0.02]' : 'border-border/50'
         }`}
       >
-        {/* Logo fallback — branded color block */}
+        {/* CDN Logo with fallback */}
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt={connector.name}
+            className="size-8 shrink-0 rounded-md object-contain"
+            loading="lazy"
+            crossOrigin="anonymous"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+              e.currentTarget.nextElementSibling?.classList.remove('hidden')
+            }}
+          />
+        ) : null}
         <div
-          className="flex size-8 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
+          className={`flex size-8 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white ${logoUrl ? 'hidden' : ''}`}
           style={{ backgroundColor: connector.color }}
           aria-hidden="true"
         >
@@ -263,6 +278,8 @@ function ExtendedCard({
     )
   }
 
+  const logoUrl = getConnectorLogo(connector.name)
+  
   return (
     <div
       className={`group flex flex-col rounded-xl border p-4 transition-all hover:shadow-sm ${
@@ -271,8 +288,21 @@ function ExtendedCard({
     >
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt={connector.name}
+            className="size-10 shrink-0 rounded-lg object-contain"
+            loading="lazy"
+            crossOrigin="anonymous"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+              e.currentTarget.nextElementSibling?.classList.remove('hidden')
+            }}
+          />
+        ) : null}
         <div
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
+          className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white ${logoUrl ? 'hidden' : ''}`}
           style={{ backgroundColor: connector.color }}
           aria-hidden="true"
         >
