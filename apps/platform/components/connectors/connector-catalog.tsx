@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Search, Check } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
+import { getConnectorLogo } from '@/lib/connector-logos'
 import {
   connectors,
   type Connector,
@@ -89,14 +90,35 @@ function ConnectorCard({ connector }: { connector: Connector }) {
   return (
     <div className="flex flex-col rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <BrandLogo id={connector.id} name={connector.name} />
+        {getConnectorLogo(connector.name) ? (
+          <img
+            src={getConnectorLogo(connector.name)!}
+            alt={connector.name}
+            className="h-6 w-6 object-contain rounded"
+            loading="lazy"
+            crossOrigin="anonymous"
+          />
+        ) : (
+          <BrandLogo id={connector.id} name={connector.name} />
+        )}
         {connector.mcp && (
           <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             MCP
           </span>
         )}
       </div>
-      <h3 className="mt-3 text-sm font-medium">{connector.name}</h3>
+      <h3 className="mt-3 text-sm font-medium flex items-center gap-2">
+        {getConnectorLogo(connector.name) && (
+          <img
+            src={getConnectorLogo(connector.name)!}
+            alt=""
+            className="h-4 w-4 object-contain rounded"
+            loading="lazy"
+            crossOrigin="anonymous"
+          />
+        )}
+        {connector.name}
+      </h3>
       <p className="mt-0.5 flex-1 text-xs text-muted-foreground">
         {connector.category}
         {connector.origin ? ` · ${connector.origin.replace(/_/g, ' ')}` : ''}

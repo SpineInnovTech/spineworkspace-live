@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { getConfig, type UserProfile } from '@/lib/env'
+import { getConnectorLogo } from '@/lib/connector-logos'
 import {
   filterConnectors,
   groupConnectorsByOrigin,
@@ -100,7 +101,18 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="font-medium">{connector.name}</div>
+                          <div className="font-medium flex items-center gap-2">
+                            {getConnectorLogo(connector.name) && (
+                              <img
+                                src={getConnectorLogo(connector.name)!}
+                                alt=""
+                                className="h-4 w-4 object-contain rounded"
+                                loading="lazy"
+                                crossOrigin="anonymous"
+                              />
+                            )}
+                            {connector.name}
+                          </div>
                           <div className="mt-1 text-xs text-muted-foreground">
                             Auth: {connector.authType}
                           </div>
