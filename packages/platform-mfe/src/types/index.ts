@@ -127,6 +127,59 @@ export interface DiscoveryEngineResponse {
     spine: 'healthy' | 'degraded' | 'unavailable';
     integrations: 'healthy' | 'degraded' | 'unavailable';
   };
+
+  // Marketplace summary (connectors + MCP packages + plugins)
+  marketplaceSummary?: {
+    total: number;
+    installed: number;
+    active: number;
+    degraded: number;
+    byType: {
+      connector: number;
+      mcp_package: number;
+      plugin: number;
+    };
+  };
+
+  // Grouped marketplace items for Platform surfaces
+  marketplaceByKind?: {
+    connectors: MarketplaceItem[];
+    mcps: MarketplaceItem[];
+    plugins: MarketplaceItem[];
+    packs: MarketplaceItem[];
+  };
+}
+
+export interface MarketplaceItem {
+  id: string;
+  tenantId: string;
+  workspaceId?: string;
+  itemType: "connector" | "mcp_package" | "plugin";
+  sourceId: string;
+  state: "available" | "installed" | "active" | "degraded" | "uninstalled";
+  kind: "connector" | "mcp" | "plugin" | "pack";
+  status: "draft" | "published" | "archived";
+  origin: "iw_direct" | "host_delegated" | "host_composed";
+  metadata: {
+    name?: string;
+    description?: string;
+    category?: string;
+    domain?: string;
+    authType?: "oauth" | "api_key" | "managed" | "none";
+    logoUrl?: string;
+    mcpTools?: string[];
+    capabilities?: string[];
+    permissions?: string[];
+    manifestUrl?: string;
+    version?: string;
+    [key: string]: unknown;
+  };
+  installedAt?: string;
+  uninstalledAt?: string;
+  publishedAt?: string;
+  archivedAt?: string;
+  updatedAt: string;
+  createdAt: string;
 }
 
 export interface CapabilityDescriptor {
