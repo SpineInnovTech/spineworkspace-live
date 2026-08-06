@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { getConnectorLogo } from '@/lib/connector-logos'
 import { spineTools } from '@/lib/data'
 
 // ─── AI platform connection data ─────────────────────────────────────────────
@@ -15,6 +16,7 @@ const AI_PLATFORMS = [
     abbr: 'CL',
     color: '#D4A574',
     bgColor: 'bg-[#D4A574]',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_Logo.svg/1024px-Claude_Logo.svg.png',
     status: 'supported' as const,
     protocol: 'MCP (native)',
     description:
@@ -48,6 +50,7 @@ const AI_PLATFORMS = [
     abbr: 'CR',
     color: '#2D8CFF',
     bgColor: 'bg-[#2D8CFF]',
+    logo: 'https://www.cursor.com/favicon.ico',
     status: 'supported' as const,
     protocol: 'MCP (native)',
     description:
@@ -80,6 +83,7 @@ const AI_PLATFORMS = [
     abbr: 'GP',
     color: '#10A37F',
     bgColor: 'bg-[#10A37F]',
+    logo: 'https://cdn.worldvectorlogo.com/logos/openai-2.svg',
     status: 'supported' as const,
     protocol: 'ChatGPT Plugin',
     description:
@@ -101,6 +105,7 @@ const AI_PLATFORMS = [
     abbr: 'PX',
     color: '#1FB8CD',
     bgColor: 'bg-[#1FB8CD]',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Perplexity_AI_logo.svg',
     status: 'coming' as const,
     protocol: 'MCP (planned)',
     description:
@@ -198,15 +203,39 @@ function PlatformCard({
     >
       <div className="p-4">
         <div className="flex items-start gap-3">
+          {platform.logo ? (
+            <img
+              src={platform.logo}
+              alt={platform.name}
+              className="size-9 shrink-0 rounded-lg object-contain"
+              loading="lazy"
+              crossOrigin="anonymous"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+                e.currentTarget.nextElementSibling?.classList.remove('hidden')
+              }}
+            />
+          ) : null}
           <div
-            className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${platform.bgColor}`}
+            className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${platform.bgColor} ${platform.logo ? 'hidden' : ''}`}
             aria-hidden="true"
           >
             {platform.abbr}
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold">{platform.name}</span>
+              <span className="text-sm font-semibold flex items-center gap-1.5">
+                {platform.logo && (
+                  <img
+                    src={platform.logo}
+                    alt=""
+                    className="h-4 w-4 object-contain rounded"
+                    loading="lazy"
+                    crossOrigin="anonymous"
+                  />
+                )}
+                {platform.name}
+              </span>
               <span className="text-xs text-muted-foreground">{platform.vendor}</span>
               <span
                 className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium ${
