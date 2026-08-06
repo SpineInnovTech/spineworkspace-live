@@ -138,7 +138,7 @@ export function TheAdaptiveWorkspaceContent() {
         <div className="absolute inset-0 pointer-events-none">
           <div
             className="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full blur-[220px]"
-            style={{ background: "rgba(27,167,132,0.07)" }}
+            style={{ background: "rgba(60,104,217,0.07)" }}
           />
         </div>
         <div className="mx-auto max-w-[820px] px-4 text-center">

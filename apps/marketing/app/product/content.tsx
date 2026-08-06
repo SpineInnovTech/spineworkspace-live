@@ -220,7 +220,7 @@ export function ProductContent() {
 
   return (
     <>
-      <section ref={heroRef} className="relative overflow-hidden" style={{ background: "#05070A" }}>
+      <section ref={heroRef} className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
         <FloatingParticles count={25} />
         <div className="pointer-events-none absolute inset-0">
           <div

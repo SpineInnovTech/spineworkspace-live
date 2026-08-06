@@ -309,12 +309,12 @@ export function PlatformContent() {
     <>
       <section
         className="relative overflow-hidden pb-28 pt-[160px]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
-            style={{ background: "radial-gradient(circle, rgba(27,167,132,0.4), transparent 70%)" }}
+            style={{ background: "radial-gradient(circle, rgba(60,104,217,0.4), transparent 70%)" }}
           />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
@@ -392,7 +392,7 @@ export function PlatformContent() {
           <div
             className="absolute left-[20%] top-[15%] h-[400px] w-[500px] rounded-full opacity-15 blur-[120px]"
             style={{
-              background: "radial-gradient(circle, rgba(27,167,132,0.15), transparent 70%)",
+              background: "radial-gradient(circle, rgba(60,104,217,0.15), transparent 70%)",
             }}
           />
         </div>
@@ -501,7 +501,7 @@ export function PlatformContent() {
                 }`}
               >
                 {highlight && (
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(27,167,132,0.08),transparent_60%)]" />
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(60,104,217,0.08),transparent_60%)]" />
                 )}
                 <div className="relative">
                   <div className="mb-4 flex items-center gap-3">

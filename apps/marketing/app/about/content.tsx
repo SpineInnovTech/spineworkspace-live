@@ -64,7 +64,7 @@ export function AboutContent() {
     <>
       <section
         className="relative overflow-hidden pt-[160px] pb-28"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -105,7 +105,7 @@ export function AboutContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
@@ -136,7 +136,7 @@ export function AboutContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
@@ -217,7 +217,7 @@ export function AboutContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
@@ -247,7 +247,7 @@ export function AboutContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
@@ -312,7 +312,7 @@ export function AboutContent() {
 
       <section
         className="py-28 md:py-36 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
@@ -339,7 +339,7 @@ export function AboutContent() {
         </div>
       </section>
 
-      <section className="py-20 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section className="py-20 border-t border-white/[0.04]" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <blockquote className="border-l-2 border-primary pl-6 text-[18px] italic font-medium text-white/60 leading-[1.7]">
@@ -370,7 +370,7 @@ export function AboutContent() {
 
       <section
         className="relative overflow-hidden py-28 border-t border-white/[0.04]"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div
@@ -394,7 +394,7 @@ export function AboutContent() {
                 className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold text-white transition-all hover:opacity-90"
                 style={{
                   background: "var(--gradient-primary)",
-                  boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                  boxShadow: "0 0 30px rgba(60,104,217,0.15)",
                 }}
               >
                 Activate IntegrateWise <ArrowRight className="h-4 w-4" />

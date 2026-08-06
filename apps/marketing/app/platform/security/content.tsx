@@ -90,7 +90,7 @@ export function PlatformSecurityContent() {
   return (
     <div
       className="relative min-h-screen text-white overflow-hidden"
-      style={{ background: "#05070A" }}
+      style={{ background: "rgb(var(--dark-section))" }}
     >
       <div className="absolute inset-0 pointer-events-none">
         <div
@@ -99,7 +99,7 @@ export function PlatformSecurityContent() {
         />
         <div
           className="absolute top-[50%] left-1/4 w-[500px] h-[500px] rounded-full blur-[180px]"
-          style={{ background: "rgba(27,167,132,0.05)" }}
+          style={{ background: "rgba(60,104,217,0.05)" }}
         />
       </div>
 
@@ -182,7 +182,7 @@ export function PlatformSecurityContent() {
             <div className="flex items-center gap-3 mb-8">
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: "rgba(27,167,132,0.12)" }}
+                style={{ background: "rgba(60,104,217,0.12)" }}
               >
                 <Users className="w-5 h-5 text-primary" />
               </div>

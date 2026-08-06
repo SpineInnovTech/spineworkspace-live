@@ -5,19 +5,20 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { COLORS } from "../lib/theme";
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: "#059669",
-          tabBarInactiveTintColor: "#6B7280",
+          tabBarActiveTintColor: COLORS.primary,
+          tabBarInactiveTintColor: COLORS.muted,
           tabBarStyle: {
-            backgroundColor: "#0C1222",
-            borderTopColor: "#1F2937",
+            backgroundColor: COLORS.card,
+            borderTopColor: COLORS.border,
             borderTopWidth: 1,
             height: 88,
             paddingBottom: 24,

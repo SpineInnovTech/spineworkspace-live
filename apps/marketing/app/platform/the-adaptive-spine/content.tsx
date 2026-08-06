@@ -95,7 +95,7 @@ export function TheAdaptiveSpineContent() {
         <div className="absolute inset-0 pointer-events-none">
           <div
             className="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full blur-[220px]"
-            style={{ background: "rgba(27,167,132,0.07)" }}
+            style={{ background: "rgba(60,104,217,0.07)" }}
           />
         </div>
         <div className="mx-auto max-w-[820px] px-4 text-center">
@@ -212,8 +212,8 @@ export function TheAdaptiveSpineContent() {
                 <div
                   className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
                   style={{
-                    background: "rgba(27,167,132,0.12)",
-                    boxShadow: "0 0 30px rgba(27,167,132,0.12)",
+                    background: "rgba(60,104,217,0.12)",
+                    boxShadow: "0 0 30px rgba(60,104,217,0.12)",
                   }}
                 >
                   <c.icon className="w-6 h-6 text-primary" />
@@ -248,7 +248,7 @@ export function TheAdaptiveSpineContent() {
             <div className="flex items-center gap-3 mb-10">
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: "rgba(27,167,132,0.12)" }}
+                style={{ background: "rgba(60,104,217,0.12)" }}
               >
                 <Layers className="w-5 h-5 text-primary" />
               </div>

@@ -62,7 +62,7 @@ export function DayInLifeLayout({
 }: DayInLifeProps) {
   return (
     <>
-      <section className="relative overflow-hidden" style={{ background: "#05070A" }}>
+      <section className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-[25%] h-[600px] w-[900px] -translate-x-1/2 rounded-full opacity-[0.06] blur-[160px]"
@@ -100,7 +100,7 @@ export function DayInLifeLayout({
                 className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold tracking-[-0.02em] text-white transition-all hover:opacity-90"
                 style={{
                   background: "var(--gradient-primary)",
-                  boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                  boxShadow: "0 0 30px rgba(60,104,217,0.15)",
                 }}
               >
                 {ctaLabel} <ArrowRight className="h-4 w-4" />
@@ -112,7 +112,7 @@ export function DayInLifeLayout({
 
       <section
         className="border-t border-white/[0.04] py-24 md:py-32"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14 text-center">
@@ -163,7 +163,7 @@ export function DayInLifeLayout({
       </section>
 
       {outcomes?.length ? (
-        <section className="border-t border-white/[0.04] py-14" style={{ background: "#05070A" }}>
+        <section className="border-t border-white/[0.04] py-14" style={{ background: "rgb(var(--dark-section))" }}>
           <div className="mx-auto max-w-[1100px] px-6">
             <motion.div {...fade(0)} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {outcomes.map((o, i) => (
@@ -187,7 +187,7 @@ export function DayInLifeLayout({
 
       <section
         className="border-t border-white/[0.04] py-24 md:py-32"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[900px] px-6">
           <motion.div {...fade(0)} className="mb-14 text-center">
@@ -234,7 +234,7 @@ export function DayInLifeLayout({
 
       <section
         className="border-t border-white/[0.04] py-24 md:py-32"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">
@@ -266,7 +266,7 @@ export function DayInLifeLayout({
         </div>
       </section>
 
-      <section className="border-t border-white/[0.04] py-16" style={{ background: "#05070A" }}>
+      <section className="border-t border-white/[0.04] py-16" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[900px] px-6">
           <motion.div
             {...fade(0)}
@@ -293,7 +293,7 @@ export function DayInLifeLayout({
 
       <section
         className="border-t border-white/[0.04] pb-20 pt-16"
-        style={{ background: "#05070A" }}
+        style={{ background: "rgb(var(--dark-section))" }}
       >
         <div className="mx-auto max-w-[1100px] px-6">
           <div className="grid gap-12 sm:grid-cols-2">
@@ -333,7 +333,7 @@ export function DayInLifeLayout({
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28" style={{ background: "#05070A" }}>
+      <section className="relative overflow-hidden py-28" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
@@ -359,7 +359,7 @@ export function DayInLifeLayout({
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",
-                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                boxShadow: "0 0 30px rgba(60,104,217,0.15)",
               }}
             >
               Activate IntegrateWise <ArrowRight className="h-4 w-4" />

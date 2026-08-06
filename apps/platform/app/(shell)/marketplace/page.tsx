@@ -63,13 +63,13 @@ export default function MarketplacePage() {
       </div>
 
       {/* MCP Connection Hub callout */}
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-[#a78bfa]/20 bg-[#a78bfa]/5 px-4 py-4">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--primary)]/20 bg-[var(--primary)]/5 px-4 py-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <Cpu className="size-4 text-[#a78bfa]" />
-            <span className="text-sm font-medium text-[#a78bfa]">MCP Connection Hub</span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-2 py-0.5 text-[9px] font-medium text-[#a78bfa]">
-              <span className="size-1.5 animate-pulse rounded-full bg-[#a78bfa]" />
+            <Cpu className="size-4 text-[var(--primary)]" />
+            <span className="text-sm font-medium text-[var(--primary)]">MCP Connection Hub</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-2 py-0.5 text-[9px] font-medium text-[var(--primary)]">
+              <span className="size-1.5 animate-pulse rounded-full bg-[var(--primary)]" />
               Live
             </span>
           </div>
@@ -79,7 +79,7 @@ export default function MarketplacePage() {
         </div>
         <Link
           href="/network/mcp"
-          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-3 py-2 text-xs font-medium text-[#a78bfa] transition-colors hover:bg-[#a78bfa]/20"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-3 py-2 text-xs font-medium text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/20"
         >
           Connect AI
           <ArrowUpRight className="size-3.5" />
@@ -105,7 +105,7 @@ export default function MarketplacePage() {
                   <Terminal className="size-4 text-muted-foreground" />
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/8 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#a78bfa]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/8 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--primary)]">
                     <Cpu className="size-2.5" aria-hidden />
                     MCP
                   </span>

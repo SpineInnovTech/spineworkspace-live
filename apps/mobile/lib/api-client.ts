@@ -306,7 +306,7 @@ export class IntegrateWiseMobileClient {
       {
         label: "Entities",
         value: data.entity_count || 0,
-        color: "#3B82F6",
+        color: "#3C68D9",
         icon: "people-outline",
       },
       {
@@ -324,7 +324,7 @@ export class IntegrateWiseMobileClient {
       {
         label: "Tools",
         value: data.connector_count || 0,
-        color: "#059669",
+        color: "#3C68D9",
         icon: "link-outline",
       },
     ];

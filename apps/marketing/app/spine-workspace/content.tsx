@@ -19,7 +19,7 @@ import {
 import { SpineLogo } from "@/components/spine-logo";
 
 const hostExamples = [
-  { name: "ChatGPT", detail: "Connected apps discovered", tone: "text-[#8bd3ff]" },
+  { name: "ChatGPT", detail: "Connected apps discovered", tone: "text-[#9DC8F8]" },
   { name: "Claude", detail: "Connected apps discovered", tone: "text-[#f0a886]" },
   { name: "DIA", detail: "Connected apps discovered", tone: "text-[#d7c7ff]" },
 ];
@@ -111,7 +111,7 @@ const runtimeStages = ["Load", "Normalize", "Store", "Think", "Approve", "Act", 
 
 function ContinuityDiagram() {
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-white/[0.1] bg-[#090d12] p-5 shadow-[0_40px_120px_rgba(0,0,0,0.45)] sm:p-7">
+    <div className="relative overflow-hidden rounded-[28px] border border-white/[0.1] bg-dark-section p-5 shadow-[0_40px_120px_rgba(0,0,0,0.45)] sm:p-7">
       <div
         className="pointer-events-none absolute inset-0 opacity-50"
         style={{
@@ -123,10 +123,10 @@ function ContinuityDiagram() {
 
       <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
-          <CircleDot className="h-3.5 w-3.5 text-[#52dca9]" />
+          <CircleDot className="h-3.5 w-3.5 text-[#628BEA]" />
           Continuity ledger
         </div>
-        <div className="rounded-full border border-[#52dca9]/20 bg-[#52dca9]/[0.07] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#78e8bd]">
+        <div className="rounded-full border border-[#628BEA]/20 bg-[#628BEA]/[0.07] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#A9C8F9]">
           Tenant scoped
         </div>
       </div>
@@ -153,17 +153,17 @@ function ContinuityDiagram() {
           ))}
         </div>
 
-        <div className="flex items-center justify-center py-1 text-[#52dca9]/60 lg:rotate-[-90deg]">
+        <div className="flex items-center justify-center py-1 text-[#628BEA]/60 lg:rotate-[-90deg]">
           <ArrowDown className="h-5 w-5" aria-hidden="true" />
         </div>
 
-        <div className="min-w-0 rounded-[22px] border border-[#52dca9]/25 bg-[#52dca9]/[0.06] p-5 shadow-[inset_0_0_48px_rgba(82,220,169,0.035)]">
+        <div className="min-w-0 rounded-[22px] border border-[#628BEA]/25 bg-[#628BEA]/[0.06] p-5 shadow-[inset_0_0_48px_rgba(98,139,234,0.035)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#52dca9]/20 bg-[#05070a] text-[#72e5b9]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#628BEA]/20 bg-dark-section text-[#9FC0F6]">
               <SpineLogo className="h-7 w-7" variant="on-dark" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#79e5bb]/60">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A9CCFA]/60">
                 OneAuth entry
               </p>
               <p className="text-[16px] font-semibold tracking-[-0.03em] text-white">Tenant Spine</p>
@@ -174,7 +174,7 @@ function ContinuityDiagram() {
             {["Identity resolved", "Tools discovered", "Context normalized", "Provenance retained"].map(
               (line) => (
                 <div key={line} className="flex items-center gap-2 text-[11px] font-medium text-white/55">
-                  <Check className="h-3.5 w-3.5 text-[#52dca9]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
                   {line}
                 </div>
               )
@@ -186,7 +186,7 @@ function ContinuityDiagram() {
           </p>
         </div>
 
-        <div className="flex items-center justify-center py-1 text-[#52dca9]/60 lg:rotate-[-90deg]">
+        <div className="flex items-center justify-center py-1 text-[#628BEA]/60 lg:rotate-[-90deg]">
           <ArrowDown className="h-5 w-5" aria-hidden="true" />
         </div>
 
@@ -209,7 +209,7 @@ function ContinuityDiagram() {
                   <div
                     key={item}
                     className={`mb-1 rounded-md px-2 py-1.5 text-[8px] font-semibold ${
-                      index === 1 ? "bg-[#52dca9]/10 text-[#75e4ba]" : "text-white/25"
+                      index === 1 ? "bg-[#628BEA]/10 text-[#A5C6F7]" : "text-white/25"
                     }`}
                   >
                     {item}
@@ -222,8 +222,8 @@ function ContinuityDiagram() {
                   <div className="h-14 rounded-lg border border-white/[0.06] bg-white/[0.025]" />
                   <div className="h-14 rounded-lg border border-white/[0.06] bg-white/[0.025]" />
                 </div>
-                <div className="mt-2 h-20 rounded-lg border border-[#52dca9]/15 bg-[#52dca9]/[0.025] p-2">
-                  <div className="h-1.5 w-16 rounded-full bg-[#52dca9]/25" />
+                <div className="mt-2 h-20 rounded-lg border border-[#628BEA]/15 bg-[#628BEA]/[0.025] p-2">
+                  <div className="h-1.5 w-16 rounded-full bg-[#628BEA]/25" />
                   <div className="mt-2 h-1.5 w-full rounded-full bg-white/[0.06]" />
                   <div className="mt-1.5 h-1.5 w-3/4 rounded-full bg-white/[0.06]" />
                 </div>
@@ -231,7 +231,7 @@ function ContinuityDiagram() {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-white/35">
-            <Bot className="h-3.5 w-3.5 text-[#52dca9]" aria-hidden="true" />
+            <Bot className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
             Silent Twin, surfaced only with material value
           </div>
         </div>
@@ -243,19 +243,19 @@ function ContinuityDiagram() {
 export function SpineWorkspaceContent() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/[0.06] bg-[#05070a] pb-24 pt-36 sm:pb-32 sm:pt-44">
+      <section className="relative overflow-hidden border-b border-white/[0.06] bg-dark-section pb-24 pt-36 sm:pb-32 sm:pt-44">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 18% 18%, rgba(82,220,169,0.10), transparent 28%), radial-gradient(circle at 82% 52%, rgba(109,125,255,0.08), transparent 30%)",
+              "radial-gradient(circle at 18% 18%, rgba(98,139,234,0.10), transparent 28%), radial-gradient(circle at 82% 52%, rgba(109,125,255,0.08), transparent 30%)",
           }}
         />
         <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.2fr] lg:gap-16">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/50">
-                <Sparkles className="h-3.5 w-3.5 text-[#52dca9]" aria-hidden="true" />
+                <Sparkles className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
                 IntegrateWise Workbench · Early access
               </div>
               <h1 className="mt-7 max-w-[700px] text-[48px] font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[64px] lg:text-[68px]">
@@ -269,7 +269,7 @@ export function SpineWorkspaceContent() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/contact"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#52dca9] px-6 text-[14px] font-bold text-[#04100b] shadow-[0_14px_40px_rgba(82,220,169,0.2)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#52dca9]/50"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#628BEA] px-6 text-[14px] font-bold text-foreground shadow-[0_14px_40px_rgba(98,139,234,0.2)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#628BEA]/50"
                 >
                   Request early access
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function SpineWorkspaceContent() {
                 {["Host grants stay with the host", "Spine owns canonical truth", "Approval before execution"].map(
                   (claim) => (
                     <span key={claim} className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#52dca9]/80" aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#628BEA]/80" aria-hidden="true" />
                       {claim}
                     </span>
                   )
@@ -298,11 +298,11 @@ export function SpineWorkspaceContent() {
         </div>
       </section>
 
-      <section className="bg-[#f3f5f2] py-24 text-[#101512] sm:py-32">
+      <section className="bg-[#f3f5f2] py-24 text-foreground sm:py-32">
         <div className="mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#187c5d]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2B4EA7]">
                 OneAuth to Total Continuity
               </p>
               <h2 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.05em] sm:text-[52px]">
@@ -321,7 +321,7 @@ export function SpineWorkspaceContent() {
                   key={step.number}
                   className="grid gap-3 border-b border-[#17241d]/15 py-7 sm:grid-cols-[70px_190px_1fr] sm:gap-6"
                 >
-                  <span className="font-mono text-[11px] font-bold text-[#187c5d]">{step.number}</span>
+                  <span className="font-mono text-[11px] font-bold text-[#2B4EA7]">{step.number}</span>
                   <h3 className="text-[17px] font-semibold tracking-[-0.025em]">{step.title}</h3>
                   <p className="text-[14px] font-medium leading-[1.65] text-[#4c5b53]">
                     {step.description}
@@ -333,10 +333,10 @@ export function SpineWorkspaceContent() {
         </div>
       </section>
 
-      <section className="border-y border-white/[0.06] bg-[#070a0e] py-24 sm:py-32">
+      <section className="border-y border-white/[0.06] bg-dark-section py-24 sm:py-32">
         <div className="mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#52dca9]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#628BEA]">
               What changes for you
             </p>
             <h2 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[52px]">
@@ -350,7 +350,7 @@ export function SpineWorkspaceContent() {
                 key={title}
                 className="min-h-[280px] border-b border-r border-white/[0.08] p-6 transition-colors hover:bg-white/[0.025] lg:p-7"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#52dca9]/20 bg-[#52dca9]/[0.07] text-[#68e1b4]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#628BEA]/20 bg-[#628BEA]/[0.07] text-[#93BAF0]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="mt-8 text-[18px] font-semibold tracking-[-0.03em] text-white">
@@ -365,11 +365,11 @@ export function SpineWorkspaceContent() {
         </div>
       </section>
 
-      <section className="bg-[#f3f5f2] py-24 text-[#101512] sm:py-32">
+      <section className="bg-[#f3f5f2] py-24 text-foreground sm:py-32">
         <div className="mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#187c5d]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2B4EA7]">
                 The only AI controls
               </p>
               <h2 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.05em] sm:text-[52px]">
@@ -388,10 +388,10 @@ export function SpineWorkspaceContent() {
                   className="group rounded-[20px] border border-[#18251e]/12 bg-white p-6 shadow-[0_12px_40px_rgba(35,54,44,0.05)]"
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#187c5d]">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#2B4EA7]">
                       {control.phase}
                     </span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#187c5d]/20 text-[10px] font-bold text-[#187c5d]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#2B4EA7]/20 text-[10px] font-bold text-[#2B4EA7]">
                       {index + 1}
                     </span>
                   </div>
@@ -408,11 +408,11 @@ export function SpineWorkspaceContent() {
         </div>
       </section>
 
-      <section id="runtime" className="scroll-mt-20 bg-[#05070a] py-24 sm:py-32">
+      <section id="runtime" className="scroll-mt-20 bg-dark-section py-24 sm:py-32">
         <div className="mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#52dca9]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#628BEA]">
                 One governed loop
               </p>
               <h2 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[52px]">
@@ -426,7 +426,7 @@ export function SpineWorkspaceContent() {
             </p>
           </div>
 
-          <div className="mt-14 overflow-hidden rounded-[24px] border border-white/[0.09] bg-[#090c10] p-5 sm:p-8">
+          <div className="mt-14 overflow-hidden rounded-[24px] border border-white/[0.09] bg-dark-section p-5 sm:p-8">
             <div className="grid gap-2 sm:grid-cols-4 lg:grid-cols-7">
               {runtimeStages.map((stage, index) => (
                 <div key={stage} className="relative">
@@ -460,7 +460,7 @@ export function SpineWorkspaceContent() {
 
           <div className="mt-16 grid gap-5 border-t border-white/[0.08] pt-10 md:grid-cols-3">
             <div className="flex gap-4">
-              <Fingerprint className="mt-0.5 h-5 w-5 shrink-0 text-[#52dca9]" aria-hidden="true" />
+              <Fingerprint className="mt-0.5 h-5 w-5 shrink-0 text-[#628BEA]" aria-hidden="true" />
               <div>
                 <h3 className="text-[14px] font-semibold text-white">You see one surface</h3>
                 <p className="mt-2 text-[12px] font-medium leading-[1.65] text-white/50">
@@ -469,7 +469,7 @@ export function SpineWorkspaceContent() {
               </div>
             </div>
             <div className="flex gap-4">
-              <Orbit className="mt-0.5 h-5 w-5 shrink-0 text-[#52dca9]" aria-hidden="true" />
+              <Orbit className="mt-0.5 h-5 w-5 shrink-0 text-[#628BEA]" aria-hidden="true" />
               <div>
                 <h3 className="text-[14px] font-semibold text-white">The platform composes it</h3>
                 <p className="mt-2 text-[12px] font-medium leading-[1.65] text-white/50">
@@ -478,7 +478,7 @@ export function SpineWorkspaceContent() {
               </div>
             </div>
             <div className="flex gap-4">
-              <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-[#52dca9]" aria-hidden="true" />
+              <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-[#628BEA]" aria-hidden="true" />
               <div>
                 <h3 className="text-[14px] font-semibold text-white">Authority never disappears</h3>
                 <p className="mt-2 text-[12px] font-medium leading-[1.65] text-white/50">
@@ -490,13 +490,13 @@ export function SpineWorkspaceContent() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-[#52dca9] py-24 text-[#07110c] sm:py-28">
+      <section className="relative overflow-hidden bg-[#628BEA] py-24 text-foreground sm:py-28">
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-black/10" />
         <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full border border-black/10" />
         <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
           <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0d5c43]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2B4EA7]">
                 Truth you own. AI you rent. Approval in between.
               </p>
               <h2 className="mt-5 max-w-3xl text-[42px] font-semibold leading-[1.02] tracking-[-0.055em] sm:text-[58px]">

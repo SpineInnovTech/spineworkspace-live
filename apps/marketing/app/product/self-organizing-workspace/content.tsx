@@ -258,10 +258,10 @@ function HeroSpine() {
           />
           <defs>
             <linearGradient id="hero-spine-gradient" x1="0" y1="0" x2="0" y2="420">
-              <stop offset="0%" stopColor="#34D399" stopOpacity="0" />
-              <stop offset="30%" stopColor="#34D399" stopOpacity="0.8" />
-              <stop offset="70%" stopColor="#1BA784" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#1BA784" stopOpacity="0" />
+              <stop offset="0%" stopColor="#628BEA" stopOpacity="0" />
+              <stop offset="30%" stopColor="#628BEA" stopOpacity="0.8" />
+              <stop offset="70%" stopColor="#3C68D9" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#3C68D9" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>
@@ -273,7 +273,7 @@ function HeroSpine() {
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 1.4, type: "spring", stiffness: 200, damping: 18 }}
-          className="absolute left-[158px] top-[188px] flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/40 bg-[#0B0D12] shadow-[0_0_40px_rgba(27,167,132,0.25)]"
+          className="absolute left-[158px] top-[188px] flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/40 bg-dark-section shadow-[0_0_40px_rgba(60,104,217,0.25)]"
         >
           <Brain className="h-5 w-5 text-emerald-300" />
         </motion.div>
@@ -303,7 +303,7 @@ function Node({
       className="absolute flex flex-col items-center gap-2"
       style={{ left: x - 24, top: y - 24 }}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#0B0D12] shadow-lg">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-dark-section shadow-lg">
         <Icon className="h-5 w-5 text-white/80" />
       </div>
       <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">{label}</span>
@@ -375,7 +375,7 @@ function TablesSection() {
         >
           <div className="relative">
             <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
@@ -452,7 +452,7 @@ function ViewsSection() {
         >
           <div className="relative">
             <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="border-b border-white/[0.06] px-4 py-3">
                 <div className="flex flex-wrap gap-2">
                   {roles.map((role) => {
@@ -606,7 +606,7 @@ function DocsSection() {
         >
           <div className="relative">
             <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="border-b border-white/[0.06] px-4 py-3">
                 <span className="font-mono text-[11px] uppercase tracking-widest text-white/30">
                   QBR brief — Acme Corp
@@ -751,7 +751,7 @@ function TwinSection() {
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
               >
                 <div className="flex flex-col items-center gap-2">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/30 bg-[#0B0D12] shadow-[0_0_60px_rgba(27,167,132,0.3)]">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/30 bg-dark-section shadow-[0_0_60px_rgba(60,104,217,0.3)]">
                     <Brain className="h-8 w-8 text-emerald-300" />
                   </div>
                   <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">
@@ -776,7 +776,7 @@ function PrimitiveNode({
 }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.12] bg-[#0B0D12]">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.12] bg-dark-section">
         <Icon className="h-5 w-5 text-white/80" />
       </div>
       <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">{label}</span>
@@ -822,7 +822,7 @@ function HowItOrganizesSection() {
             <motion.div
               key={step.title}
               variants={fadeUp}
-              className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D12] p-6 transition-colors hover:border-emerald-500/30"
+              className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section p-6 transition-colors hover:border-emerald-500/30"
             >
               <span className="font-mono text-sm font-semibold text-emerald-400/80">
                 {String(index + 1).padStart(2, "0")}
@@ -877,7 +877,7 @@ function PromiseSection() {
             <motion.div
               key={item.title}
               variants={fadeUp}
-              className="rounded-2xl border border-white/[0.08] bg-[#0B0D12] p-8"
+              className="rounded-2xl border border-white/[0.08] bg-dark-section p-8"
             >
               <h3 className="text-xl font-semibold tracking-[-0.02em] text-white">{item.title}</h3>
               <p className="mt-3 text-base leading-relaxed text-white/60">{item.description}</p>

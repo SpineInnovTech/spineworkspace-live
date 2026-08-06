@@ -11,45 +11,45 @@
   --card-foreground: 10 11 16;
   --popover: 255 255 255;
   --popover-foreground: 10 11 16;
-  --primary: 27 167 132;
-  --primary-light: 52 211 153;
+  --primary: 60 104 217;
+  --primary-light: 98 139 234;
   --primary-foreground: 255 255 255;
   --secondary: 248 248 250;
   --secondary-foreground: 10 11 16;
   --muted: 240 240 240;
   --muted-foreground: 122 122 122;
-  --accent: 27 167 132;
+  --accent: 60 104 217;
   --accent-foreground: 255 255 255;
   --destructive: 239 68 68;
   --destructive-foreground: 255 255 255;
   --border: 232 232 233;
   --input: 232 232 233;
-  --ring: 27 167 132;
+  --ring: 60 104 217;
   --radius: 0.75rem;
 
   --shadow-card:
-    0px 0px 0px 5px rgb(248 248 250), 0px 0.42px 1.26px -0.42px rgba(27, 167, 132, 0.01),
-    0px 1.6px 4.8px -0.83px rgba(27, 167, 132, 0.01), 0px 7px 21px -1.25px rgba(27, 167, 132, 0.03);
+    0px 0px 0px 5px rgb(248 248 250), 0px 0.42px 1.26px -0.42px rgba(60, 104, 217, 0.01),
+    0px 1.6px 4.8px -0.83px rgba(60, 104, 217, 0.01), 0px 7px 21px -1.25px rgba(60, 104, 217, 0.03);
   --shadow-card-elevated:
-    0px 0px 0px 3px rgb(255 255 255), 0px 0.42px 1.26px -0.42px rgba(27, 167, 132, 0.09),
-    0px 1.6px 4.8px -0.83px rgba(27, 167, 132, 0.12), 0px 7px 21px -1.25px rgba(27, 167, 132, 0.24);
+    0px 0px 0px 3px rgb(255 255 255), 0px 0.42px 1.26px -0.42px rgba(60, 104, 217, 0.09),
+    0px 1.6px 4.8px -0.83px rgba(60, 104, 217, 0.12), 0px 7px 21px -1.25px rgba(60, 104, 217, 0.24);
   --shadow-button:
-    0px 0.42px 0.93px -0.42px rgba(27, 167, 132, 0.13),
-    0px 1.6px 3.52px -0.83px rgba(27, 167, 132, 0.17),
-    0px 7px 15.4px -1.25px rgba(27, 167, 132, 0.36);
+    0px 0.42px 0.93px -0.42px rgba(60, 104, 217, 0.13),
+    0px 1.6px 3.52px -0.83px rgba(60, 104, 217, 0.17),
+    0px 7px 15.4px -1.25px rgba(60, 104, 217, 0.36);
   --shadow-nav:
     0px -0.42px 1.26px -0.42px rgba(0, 0, 0, 0.01), 0px -1.6px 4.8px -0.83px rgba(0, 0, 0, 0.01),
     0px -7px 21px -1.25px rgba(0, 0, 0, 0.03);
 
   --gradient-primary: radial-gradient(
     88% 75% at 50% 50%,
-    rgb(27, 167, 132) 37.4%,
-    rgb(52, 211, 153) 100%
+    rgb(60, 104, 217) 37.4%,
+    rgb(98, 139, 234) 100%
   );
   --gradient-primary-icon: radial-gradient(
     75% 75% at 50% 50%,
-    rgb(27, 167, 132) 53%,
-    rgb(52, 211, 153) 100%
+    rgb(60, 104, 217) 53%,
+    rgb(98, 139, 234) 100%
   );
 
   --dark-section: 5 7 10;
@@ -62,20 +62,20 @@
   --card-foreground: 248 248 250;
   --popover: 12 14 18;
   --popover-foreground: 248 248 250;
-  --primary: 52 211 153;
-  --primary-light: 110 231 183;
+  --primary: 98 139 234;
+  --primary-light: 134 174 244;
   --primary-foreground: 10 11 16;
   --secondary: 16 18 22;
   --secondary-foreground: 248 248 250;
   --muted: 16 18 22;
   --muted-foreground: 156 156 160;
-  --accent: 52 211 153;
+  --accent: 98 139 234;
   --accent-foreground: 10 11 16;
   --destructive: 220 38 38;
   --destructive-foreground: 248 248 250;
   --border: 30 32 38;
   --input: 30 32 38;
-  --ring: 52 211 153;
+  --ring: 98 139 234;
 }
 
 @theme inline {
@@ -184,8 +184,8 @@
     transform: translateY(-2px);
     box-shadow:
       0px 0px 0px 5px rgb(248 248 250),
-      0 12px 40px -8px rgba(27, 167, 132, 0.12),
-      0 4px 16px -4px rgba(27, 167, 132, 0.08);
+      0 12px 40px -8px rgba(60, 104, 217, 0.12),
+      0 4px 16px -4px rgba(60, 104, 217, 0.08);
   }
   .arvio-card-elevated {
     background: rgb(255 255 255);
@@ -290,10 +290,10 @@
 }
 .dark-section .arvio-card:hover {
   background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(27, 167, 132, 0.25) !important;
+  border-color: rgba(60, 104, 217, 0.25) !important;
   box-shadow:
-    0 20px 60px -15px rgba(27, 167, 132, 0.12),
-    0 0 0 1px rgba(27, 167, 132, 0.08) !important;
+    0 20px 60px -15px rgba(60, 104, 217, 0.12),
+    0 0 0 1px rgba(60, 104, 217, 0.08) !important;
   transform: translateY(-4px) scale(1.01);
 }
 
@@ -368,9 +368,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(27, 167, 132, 0.3) 30%,
-    rgba(52, 211, 153, 0.2) 50%,
-    rgba(27, 167, 132, 0.3) 70%,
+    rgba(60, 104, 217, 0.3) 30%,
+    rgba(98, 139, 234, 0.2) 50%,
+    rgba(60, 104, 217, 0.3) 70%,
     transparent 100%
   );
 }
@@ -415,11 +415,11 @@
     box-shadow 0.4s ease;
 }
 .glass-card:hover {
-  border-color: rgba(27, 167, 132, 0.25);
+  border-color: rgba(60, 104, 217, 0.25);
   transform: translateY(-4px) scale(1.01);
   box-shadow:
-    0 20px 60px -15px rgba(27, 167, 132, 0.12),
-    0 0 0 1px rgba(27, 167, 132, 0.08);
+    0 20px 60px -15px rgba(60, 104, 217, 0.12),
+    0 0 0 1px rgba(60, 104, 217, 0.08);
 }
 
 .glow-card {
@@ -433,24 +433,24 @@
     box-shadow 0.4s ease;
 }
 .glow-card:hover {
-  border-color: rgba(27, 167, 132, 0.3);
+  border-color: rgba(60, 104, 217, 0.3);
   transform: translateY(-4px) scale(1.01);
   box-shadow:
-    0 20px 60px -15px rgba(27, 167, 132, 0.12),
-    0 0 0 1px rgba(27, 167, 132, 0.08);
+    0 20px 60px -15px rgba(60, 104, 217, 0.12),
+    0 0 0 1px rgba(60, 104, 217, 0.08);
 }
 .glow-card-emerald {
   position: relative;
   border-radius: 20px;
-  background: rgba(27, 167, 132, 0.04);
-  border: 1px solid rgba(27, 167, 132, 0.15);
+  background: rgba(60, 104, 217, 0.04);
+  border: 1px solid rgba(60, 104, 217, 0.15);
 }
 .glow-card-emerald::before {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: 21px;
-  background: linear-gradient(135deg, rgba(27, 167, 132, 0.2), transparent 60%);
+  background: linear-gradient(135deg, rgba(60, 104, 217, 0.2), transparent 60%);
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s;
@@ -527,13 +527,13 @@
   0%,
   100% {
     box-shadow:
-      0 0 20px rgba(27, 167, 132, 0.15),
-      0 0 60px rgba(27, 167, 132, 0.05);
+      0 0 20px rgba(60, 104, 217, 0.15),
+      0 0 60px rgba(60, 104, 217, 0.05);
   }
   50% {
     box-shadow:
-      0 0 40px rgba(27, 167, 132, 0.3),
-      0 0 100px rgba(27, 167, 132, 0.1);
+      0 0 40px rgba(60, 104, 217, 0.3),
+      0 0 100px rgba(60, 104, 217, 0.1);
   }
 }
 .animate-pulse-glow {
@@ -553,9 +553,9 @@
   padding: 1px;
   background: linear-gradient(
     135deg,
-    rgba(27, 167, 132, 0.4),
+    rgba(60, 104, 217, 0.4),
     rgba(139, 92, 246, 0.2),
-    rgba(27, 167, 132, 0.1)
+    rgba(60, 104, 217, 0.1)
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -593,8 +593,8 @@
 
 .text-glow-emerald {
   text-shadow:
-    0 0 40px rgba(52, 211, 153, 0.3),
-    0 0 80px rgba(27, 167, 132, 0.15);
+    0 0 40px rgba(98, 139, 234, 0.3),
+    0 0 80px rgba(60, 104, 217, 0.15);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -57,7 +57,7 @@ const journeyItems = [
     description:
       "Both signals resolved manually. Contract signed. Relationship rebuilt. The account renewed in full — because one person became the integration layer.",
     icon: CheckCircle2,
-    color: "#1BA784",
+    color: "#3C68D9",
     features: [
       "Full $8M renewal",
       "Relationship restored",
@@ -70,7 +70,7 @@ const platformNodes = [
   {
     label: "Spine",
     icon: Database,
-    color: "#1BA784",
+    color: "#3C68D9",
     description: "Canonical data layer connecting every source",
   },
   {
