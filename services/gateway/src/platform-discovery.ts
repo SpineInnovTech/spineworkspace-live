@@ -104,10 +104,68 @@ function healthyStatus(available: boolean): "healthy" | "degraded" | "unavailabl
   return available ? "healthy" : "unavailable";
 }
 
+/**
+ * Navigation is projection, not authorisation — but an item the actor cannot
+ * use must not be presented as usable. Where the actor's access level is not
+ * established, items above `read` are disabled with a stated reason rather than
+ * shown. Absence of evidence is not a grant (Authority Law).
+ */
+function projectNavigation(
+  sections: NavigationSection[],
+  actorAccess: NavigationItem["access"] | null
+): NavigationSection[] {
+  const rank: Record<NavigationItem["access"], number> = { read: 0, operate: 1, admin: 2 };
+  const actorRank = actorAccess ? rank[actorAccess] : 0;
+
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => {
+      if (rank[item.access] <= actorRank) return item;
+      return {
+        ...item,
+        visibility: "disabled" as const,
+        reasonDisabled: actorAccess
+          ? `Requires ${item.access} access.`
+          : "Your access level could not be established for this workspace.",
+      };
+    }),
+  }));
+}
+
+function isAccessLevel(value: string | null): value is NavigationItem["access"] {
+  return value === "read" || value === "operate" || value === "admin";
+}
+
 export async function handleWorkspaceDiscovery(request: Request, env: Env): Promise<Response> {
-  const tenantId = request.headers.get("x-tenant-id") || "iw-customer-zero";
-  const userId = request.headers.get("x-user-id") || "";
+  // Identity arrives as trusted headers the Gateway derived from a verified
+  // session. It is never client-authoritative, and it is never defaulted:
+  // a missing tenant previously fell through to `iw-customer-zero`, which
+  // silently resolved unauthenticated reads to the Customer Zero tenant.
+  // OneAuth spec stop-ship #3 and §4.3 (One trust-boundary law).
+  const tenantId = request.headers.get("x-tenant-id");
+  const userId = request.headers.get("x-user-id");
   const id = traceId();
+
+  if (!tenantId || !userId) {
+    return new Response(
+      JSON.stringify({
+        contractVersion: "workspace-discovery.v1",
+        traceId: id,
+        error: "unresolved_principal",
+        detail:
+          "Workspace discovery requires a Gateway-verified tenant and actor. " +
+          "No tenant is inferred or defaulted.",
+      }),
+      {
+        status: 401,
+        headers: { "content-type": "application/json", "cache-control": "no-store" },
+      }
+    );
+  }
+
+  const actorAccess = isAccessLevel(request.headers.get("x-actor-access"))
+    ? (request.headers.get("x-actor-access") as NavigationItem["access"])
+    : null;
 
   const bff = (env as any).BFF as Fetcher | undefined;
   let approvalsPending = 0;
@@ -148,7 +206,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   }
 
   const payload: WorkspaceDiscoveryResponse = {
-    navigation: DEFAULT_NAV,
+    navigation: projectNavigation(DEFAULT_NAV, actorAccess),
     projections: [
       { id: "inbox", route: "/inbox", state: "ready" },
       { id: "tasks", route: "/tasks", state: "ready" },
@@ -171,6 +229,22 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     },
   };
 
+  // Name what could not be resolved instead of returning a confident-looking
+  // empty set. `capabilities: []` previously read as "you have none" when it
+  // meant "nothing resolved them" — Architecture §2.1: unknown is a legitimate
+  // answer the system must be able to give, and §8.2 keeps that distinction
+  // visible rather than collapsing it into a default.
+  const errors: Record<string, string> = {};
+  if (!bffAvailable) {
+    errors.approvals = "Approval summary unavailable; counts shown are not authoritative.";
+  }
+  if (payload.capabilities.length === 0) {
+    errors.capabilities =
+      "No capability resolver is wired to discovery yet. Absence here does not mean denial.";
+  }
+
+  const degraded = Object.keys(errors).length > 0;
+
   const body: PlatformResponse<WorkspaceDiscoveryResponse> = {
     contractVersion: "workspace-discovery.v1",
     traceId: id,
@@ -178,18 +252,20 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     workspaceId: workspaceIdFromTenant(tenantId),
     generatedAt: new Date().toISOString(),
     freshness: payload.continuity.freshness,
-    state: payload.continuity.contextAvailable ? "ready" : "partial",
+    state: degraded ? "degraded" : payload.continuity.contextAvailable ? "ready" : "partial",
     data: payload,
+    ...(degraded ? { errors } : {}),
   };
 
   return new Response(JSON.stringify(body), {
     status: 200,
     headers: {
       "content-type": "application/json",
-      "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET, OPTIONS",
-      "access-control-allow-headers": "authorization, content-type, x-tenant-id, x-user-id, x-correlation-id",
+      // CORS is set by the Gateway entry point, which knows the allowed origin
+      // and pairs it with Allow-Credentials. A wildcard here was both invalid
+      // alongside credentials and wrong for a tenant-scoped response.
       "cache-control": "no-store",
+      vary: "Origin",
     },
   });
 }

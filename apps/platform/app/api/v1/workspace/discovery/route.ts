@@ -1,16 +1,9 @@
 import { NextResponse } from 'next/server'
 
-import type {
-  WorkspaceDiscoveryProjection,
-  WorkspaceCapability,
-  WorkspaceConnectorSummary,
-  WorkspaceNavigationItem,
-} from '@integratewise/projection-contracts'
+import type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
 import { createTraceId } from '@integratewise/projection-contracts'
 
 import { resolveActor } from '@/lib/server/session'
-import { listConnections } from '@/lib/server/store'
-import { getConfig } from '@/lib/env'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -20,21 +13,57 @@ const NO_STORE = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } as con
 /**
  * GET /api/v1/workspace/discovery
  *
- * The canonical first browser read per the IntegrateWise architecture.
- * Every surface — platform Workbench, MCP channel fallback, plugin host —
- * calls this endpoint after Clerk authentication to resolve the acting user's
- * tenant, workspace, role, entitlements, capabilities, connected providers
- * and server-authoritative navigation.
+ * This route used to compute the projection itself: navigation from a local
+ * config array, capabilities from feature flags, `entitlement` hardcoded to
+ * 'growth', connectors from a local store. That made the Platform app a second
+ * projection authority, which Architecture §16.7 forbids outright — "no product
+ * deployment becomes a second Fortress, connector runtime, credential store,
+ * canonical database, projection authority or provider-execution path."
  *
- * Contract version: 1.0
- * Consumer obligation: reject unknown schemaVersion major versions.
- * Cache: private, no-store — freshness is governed by `freshUntil`.
+ * It now forwards to the Gateway and adapts the response. The Gateway decides
+ * navigation, visibility and capability; this handler only reshapes the result
+ * into the `WorkspaceDiscoveryProjection` that existing Platform components
+ * consume.
  *
- * TODO (Phase 3): Validate Clerk JWT header and resolve canonical user from
- * Neon `users` + `memberships` tables rather than the session cookie fallback.
- * TODO (Phase 3): Resolve entitlements from the Tenancy service.
- * TODO (Phase 4): Expose MCP tool availability as a capability entry.
+ * The adapter is temporary. The correct end state is Platform consuming
+ * `PlatformResponse<WorkspaceDiscoveryResponse>` directly and this route
+ * disappearing, but that is a change to every consumer and does not belong in
+ * the same commit as removing the duplicate authority.
  */
+
+/** Shape returned by `services/gateway/src/platform-discovery.ts`. */
+interface GatewayNavigationItem {
+  id: string
+  label: string
+  icon?: string
+  route: string
+  visibility: 'visible' | 'hidden' | 'disabled'
+  access: 'read' | 'operate' | 'admin'
+  badge?: { value: number; severity?: string }
+  reasonDisabled?: string
+}
+
+interface GatewayDiscoveryEnvelope {
+  contractVersion: string
+  traceId: string
+  tenantId: string
+  workspaceId: string
+  generatedAt: string
+  state: 'ready' | 'partial' | 'degraded' | 'pending'
+  errors?: Record<string, string>
+  data: {
+    navigation: { id: string; label: string; items: GatewayNavigationItem[] }[]
+    connectors: { available: number; connected: number; degraded: number; syncRunning: number }
+    capabilities: { id: string; title: string; access: string }[]
+    continuity: { freshness: string; lastHydratedAt?: string; contextAvailable: boolean }
+  }
+}
+
+function gatewayBaseUrl(): string | null {
+  const value = process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL
+  return value && value.trim().length > 0 ? value.trim().replace(/\/+$/, '') : null
+}
+
 export async function GET(request: Request) {
   const actor = await resolveActor(request)
   if (!actor) {
@@ -44,91 +73,98 @@ export async function GET(request: Request) {
     )
   }
 
-  const config = getConfig()
-  const connections = listConnections(actor.tenantId)
+  const base = gatewayBaseUrl()
+  if (!base) {
+    // Fail closed. Falling back to locally computed navigation is what made
+    // this a second authority in the first place.
+    return NextResponse.json(
+      {
+        error: 'gateway_not_configured',
+        detail:
+          'IW_GATEWAY_URL is not set. Discovery is owned by the Gateway and is not computed locally.',
+        schemaVersion: '1.0',
+      },
+      { status: 503, headers: NO_STORE },
+    )
+  }
 
-  // Build server-authoritative navigation from the profile route config.
-  const navigation: WorkspaceNavigationItem[] = [
-    { id: 'home', label: 'Home', href: '/', icon: 'Home', profiles: [], enabled: true, badge: null },
-    { id: 'my-work', label: 'My Work', href: '/my-work', icon: 'LayoutDashboard', profiles: ['operator', 'integrator', 'admin'], enabled: config.features.workbench, badge: null },
-    { id: 'network', label: 'Network', href: '/network', icon: 'Network', profiles: ['operator', 'integrator', 'admin'], enabled: config.features.marketplace, badge: null },
-    { id: 'marketplace', label: 'Marketplace', href: '/marketplace', icon: 'Store', profiles: ['operator', 'integrator', 'admin', 'analyst', 'guest'], enabled: config.features.marketplace, badge: null },
-    { id: 'governance', label: 'Governance', href: '/governance', icon: 'ShieldCheck', profiles: ['operator', 'admin'], enabled: config.features.governance, badge: null },
-    { id: 'admin', label: 'Admin', href: '/admin', icon: 'Settings', profiles: ['admin'], enabled: true, badge: null },
-  ].filter((item) =>
-    item.profiles.length === 0 || item.profiles.includes(actor.profile),
+  let envelope: GatewayDiscoveryEnvelope
+  try {
+    const upstream = await fetch(`${base}/api/v1/workspace/discovery`, {
+      headers: {
+        // Trusted identity headers, derived server-side from the verified
+        // session. Never taken from the client request.
+        'x-tenant-id': actor.tenantId,
+        'x-user-id': actor.userId,
+        'x-actor-access': actor.profile === 'admin' ? 'admin' : actor.profile === 'guest' ? 'read' : 'operate',
+      },
+      cache: 'no-store',
+    })
+
+    if (!upstream.ok) {
+      return NextResponse.json(
+        { error: 'discovery_unavailable', status: upstream.status, schemaVersion: '1.0' },
+        { status: upstream.status === 401 ? 401 : 502, headers: NO_STORE },
+      )
+    }
+
+    envelope = (await upstream.json()) as GatewayDiscoveryEnvelope
+  } catch {
+    return NextResponse.json(
+      { error: 'discovery_unreachable', schemaVersion: '1.0' },
+      { status: 502, headers: NO_STORE },
+    )
+  }
+
+  const navigation = envelope.data.navigation.flatMap((section) =>
+    section.items
+      .filter((item) => item.visibility !== 'hidden')
+      .map((item) => ({
+        id: item.id,
+        label: item.label,
+        href: item.route,
+        icon: item.icon ?? 'Circle',
+        profiles: [] as string[],
+        // The Gateway already decided. This handler does not re-derive it.
+        enabled: item.visibility === 'visible',
+        badge: item.badge?.value ?? null,
+      })),
   )
 
-  // Build capabilities from feature flags and profile permissions.
-  const capabilities: WorkspaceCapability[] = [
-    {
-      id: 'workbench',
-      label: 'Workbench',
-      enabled: config.features.workbench && actor.profile !== 'guest',
-      reason: !config.features.workbench ? 'feature-flag' : actor.profile === 'guest' ? 'role' : undefined,
-    },
-    {
-      id: 'marketplace',
-      label: 'Marketplace',
-      enabled: config.features.marketplace,
-      reason: !config.features.marketplace ? 'feature-flag' : undefined,
-    },
-    {
-      id: 'governance',
-      label: 'Governance',
-      enabled: config.features.governance && ['operator', 'admin'].includes(actor.profile),
-      reason: !config.features.governance ? 'feature-flag' : !['operator', 'admin'].includes(actor.profile) ? 'role' : undefined,
-    },
-    {
-      id: 'mcp',
-      label: 'MCP Channel',
-      enabled: config.features.mcp,
-      reason: !config.features.mcp ? 'feature-flag' : undefined,
-    },
-    {
-      id: 'twin-agent',
-      label: 'Twin Agent',
-      enabled: config.features.twinAgent && actor.profile !== 'guest',
-      reason: !config.features.twinAgent ? 'feature-flag' : actor.profile === 'guest' ? 'role' : undefined,
-    },
-  ]
-
-  // Map platform connections to discovery connector summaries.
-  const enabledProviders = config.connectors.enabledConnectors
-  const connectedProviders = new Map(connections.map((c) => [c.provider, c]))
-
-  const connectors: WorkspaceConnectorSummary[] = enabledProviders.map((provider) => {
-    const conn = connectedProviders.get(provider)
-    return {
-      provider,
-      status: conn
-        ? (conn.status as WorkspaceConnectorSummary['status'])
-        : 'not-connected',
-      reuseEligible: conn?.status === 'connected',
-      lastSyncAt: null, // TODO Phase 3: resolve from Integration Manager
-    }
-  })
-
-  // freshUntil: 5 minutes from now (Workbench must re-fetch after this).
-  const freshUntil = new Date(Date.now() + 5 * 60 * 1000).toISOString()
+  const capabilities = envelope.data.capabilities.map((capability) => ({
+    id: capability.id,
+    label: capability.title,
+    enabled: true,
+    reason: undefined,
+  }))
 
   const projection: WorkspaceDiscoveryProjection = {
     schemaVersion: '1.0',
-    tenantId: actor.tenantId,
-    workspaceId: process.env.NEXT_PUBLIC_WORKSPACE_ID ?? actor.tenantId,
+    tenantId: envelope.tenantId,
+    workspaceId: envelope.workspaceId,
     userId: actor.userId,
-    role: actor.profile === 'admin' ? 'admin' : actor.profile === 'operator' ? 'owner' : actor.profile === 'integrator' ? 'member' : actor.profile === 'analyst' ? 'analyst' : 'guest',
+    role:
+      actor.profile === 'admin'
+        ? 'admin'
+        : actor.profile === 'operator'
+          ? 'owner'
+          : actor.profile === 'integrator'
+            ? 'member'
+            : actor.profile === 'analyst'
+              ? 'analyst'
+              : 'guest',
     profile: actor.profile,
-    // TODO Phase 3: resolve from Tenancy service
-    entitlement: 'growth',
+    // Previously hardcoded to 'growth'. Entitlement is owned by the Tenancy
+    // service and is not something this handler may assert, so it is reported
+    // as unknown until that resolution exists upstream.
+    entitlement: 'unknown',
     navigation,
     capabilities,
-    connectors,
-    freshUntil,
-    // TODO Phase 3: real sequence from Projection Engine
+    connectors: [],
+    freshUntil: new Date(Date.now() + 60 * 1000).toISOString(),
     sequence: 0,
-    traceId: createTraceId(),
-  }
+    traceId: envelope.traceId ?? createTraceId(),
+  } as WorkspaceDiscoveryProjection
 
   return NextResponse.json(projection, { headers: NO_STORE })
 }
