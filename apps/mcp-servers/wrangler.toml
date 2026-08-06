@@ -1,0 +1,73 @@
+name = "integratewise-mcp-servers"
+main = "src/index.ts"
+compatibility_date = "2024-08-06"
+
+# Cloudflare Workers configuration
+account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+workers_dev = true
+
+# Environment configurations
+[env.production]
+name = "integratewise-mcp-servers-prod"
+routes = [
+  { pattern = "mcp-*.integratewise.workers.dev/*", zone_id = "YOUR_ZONE_ID" }
+]
+vars = { ENVIRONMENT = "production" }
+
+[env.staging]
+name = "integratewise-mcp-servers-staging"
+routes = [
+  { pattern = "mcp-staging-*.integratewise.workers.dev/*", zone_id = "YOUR_ZONE_ID" }
+]
+vars = { ENVIRONMENT = "staging" }
+
+[env.development]
+name = "integratewise-mcp-servers-dev"
+vars = { ENVIRONMENT = "development" }
+
+# Secrets (set via `wrangler secret put`)
+# - ANTHROPIC_API_KEY
+# - OPENAI_API_KEY
+# - GITHUB_TOKEN
+# - SLACK_BOT_TOKEN
+# - SLACK_SIGNING_SECRET
+# - DATABASE_URL
+# - BRAVE_SEARCH_API_KEY
+# - SENTRY_AUTH_TOKEN
+# - GRAFANA_API_TOKEN
+
+# Queues for async processing
+[[queues.producers]]
+binding = "MCP_QUEUE"
+queue = "mcp-processing"
+
+[[queues.consumers]]
+queue = "mcp-processing"
+max_batch_size = 30
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "mcp-dead-letter"
+
+# KV Namespace for caching
+[[kv_namespaces]]
+binding = "MCP_CACHE"
+id = "YOUR_KV_NAMESPACE_ID"
+preview_id = "YOUR_KV_PREVIEW_ID"
+
+# R2 Storage for file uploads
+[[r2_buckets]]
+binding = "MCP_STORAGE"
+bucket_name = "integratewise-mcp-files"
+jurisdiction = "eu"
+
+# Analytics
+[analytics]
+enabled = true
+
+# Build
+[build]
+command = "npm run build"
+cwd = "./apps/mcp-servers"
+
+# Limits
+limits = { cpu_seconds = 50 }
