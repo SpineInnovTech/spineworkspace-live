@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Tenant } from '@/lib/data/types';
 import { getDataProvider } from '@/lib/data';
-import { headers } from 'next/headers';
 
 interface TenantContextType {
   tenant: Tenant | null;
@@ -13,19 +12,26 @@ interface TenantContextType {
 
 const TenantContext = createContext<TenantContextType | undefined>(undefined);
 
-export function TenantProvider({ children }: { children: React.ReactNode }) {
-  const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function TenantProvider({ children, initialTenant }: { children: React.ReactNode; initialTenant?: Tenant | null }) {
+  const [tenant, setTenant] = useState<Tenant | null>(initialTenant || null);
+  const [isLoading, setIsLoading] = useState(!initialTenant);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialTenant) {
+      setTenant(initialTenant);
+      setIsLoading(false);
+      return;
+    }
+
     const loadTenant = async () => {
       try {
-        // Get tenant slug from header (injected by middleware)
-        const headerList = await headers();
-        const tenantSlug = headerList.get('x-tenant-slug');
+        // Get tenant slug from window location (subdomain)
+        const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+        const parts = hostname.split('.');
+        const subdomain = parts.length > 2 ? parts[0] : null;
 
-        if (!tenantSlug) {
+        if (!subdomain || subdomain === 'localhost' || subdomain === 'app') {
           setError('No tenant context found');
           setIsLoading(false);
           return;
@@ -33,10 +39,10 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
         // Load tenant from DataProvider
         const provider = getDataProvider();
-        const loadedTenant = await provider.tenants.getBySlug(tenantSlug);
+        const loadedTenant = await provider.tenants.getBySlug(subdomain);
 
         if (!loadedTenant) {
-          setError(`Tenant not found: ${tenantSlug}`);
+          setError(`Tenant not found: ${subdomain}`);
         } else {
           setTenant(loadedTenant);
         }
@@ -52,7 +58,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     };
 
     loadTenant();
-  }, []);
+  }, [initialTenant]);
 
   return (
     <TenantContext.Provider value={{ tenant, isLoading, error }}>
