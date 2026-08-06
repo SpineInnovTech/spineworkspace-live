@@ -12,6 +12,14 @@ import {
   ShieldCheck,
   Settings2,
   Shield,
+  GitBranch,
+  Workflow,
+  Activity,
+  UsersRound,
+  Cable,
+  Server,
+  BrainCircuit,
+  LayoutDashboard,
 } from 'lucide-react'
 import { discovery, type NavItem } from '@/lib/data'
 
@@ -25,6 +33,18 @@ const navIcons: Record<string, typeof Home> = {
   marketplace: Store,
   governance: ShieldCheck,
   admin: Settings2,
+  'control-overview': LayoutDashboard,
+  'control-marketplace': Store,
+  'control-connectors': Cable,
+  'control-mcp-servers': Server,
+  'control-agents': BrainCircuit,
+  'control-pipelines': GitBranch,
+  'control-automations': Workflow,
+  'control-observability': Activity,
+  'control-governance': ShieldCheck,
+  'control-settings': Settings2,
+  'control-organizations': UsersRound,
+  'control-users': UsersRound,
 }
 
 const controlNavItems: NavItem[] = [
@@ -33,8 +53,13 @@ const controlNavItems: NavItem[] = [
   { id: 'control-connectors', label: 'Connectors', route: '/control/connectors', mode: 'admin' },
   { id: 'control-mcp-servers', label: 'MCP Servers', route: '/control/mcp-servers', mode: 'admin' },
   { id: 'control-agents', label: 'Agents', route: '/control/agents', mode: 'admin' },
+  { id: 'control-pipelines', label: 'Pipelines', route: '/control/pipelines', mode: 'admin' },
+  { id: 'control-automations', label: 'Automations', route: '/control/automations', mode: 'admin' },
+  { id: 'control-observability', label: 'Observability', route: '/control/observability', mode: 'admin' },
   { id: 'control-governance', label: 'Governance', route: '/control/governance', mode: 'admin' },
   { id: 'control-settings', label: 'Settings', route: '/control/settings', mode: 'admin' },
+  { id: 'control-organizations', label: 'Organizations', route: '/control/organizations', mode: 'admin' },
+  { id: 'control-users', label: 'Users', route: '/control/users', mode: 'admin' },
 ]
 
 export function Sidebar() {
