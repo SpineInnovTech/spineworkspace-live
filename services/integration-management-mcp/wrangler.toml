@@ -8,5 +8,10 @@ compatibility_date = "2026-04-01"
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
+# customer-zero profile. Deploys as integratewise-integration-management-mcp-test
+# and is the INTEGRATION_MANAGEMENT target for integratewise-mcp-pool-test.
+[env.test]
+vars = { ENVIRONMENT = "test" }
+
 [env.prod]
 vars = { ENVIRONMENT = "production" }

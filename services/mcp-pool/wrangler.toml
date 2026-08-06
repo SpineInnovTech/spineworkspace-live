@@ -2,6 +2,17 @@ name = "integratewise-mcp-pool"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
+# MCP Pool is the internal Operational Spine Capability Fabric. It is Platform and
+# Customer Zero operational infrastructure, not a customer-facing control plane
+# (PRODUCT_PLATFORM_BOUNDARY_AND_GO_LIVE_STANDARD.md §65). It therefore deploys to
+# the dev and customer-zero profiles only — there is deliberately no external/prod
+# surface. External tenants reach capabilities through the governed Gateway and the
+# public 19-tool Spine MCP; they never discover this Worker's topology.
+#
+# Reachable through Cloudflare service bindings only. No public route, no
+# workers.dev subdomain.
+workers_dev = false
+
 # Internal MCP service bindings. registrations.ts looks these up by binding
 # name at startup and silently skips any that are missing, so:
 #   - bindings MUST be [[services]] blocks (bare `KEY = "value"` lines are
@@ -19,12 +30,16 @@ service = "integratewise-task-management"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "integratewise-integration-management-mcp"
 
+# The Spine Worker is named `integratewise-live` (services/spine/wrangler.toml),
+# not `integratewise-spine`. The old value was a dangling binding left by the
+# core-nine rename (drift register S2) and would fail the deploy.
 [[services]]
 binding = "SPINE"
-service = "integratewise-spine"
+service = "integratewise-live"
 
+# --- dev profile -------------------------------------------------------------
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
@@ -34,23 +49,31 @@ service = "integratewise-task-management"
 
 [[env.dev.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "integratewise-integration-management-mcp"
 
 [[env.dev.services]]
 binding = "SPINE"
-service = "integratewise-spine"
+service = "integratewise-live"
 
-[env.prod]
-vars = { ENVIRONMENT = "production" }
+# --- customer-zero profile ---------------------------------------------------
+# BLOCKED: not deployable until the two targets below exist. Neither
+# services/integration-management-mcp/wrangler.toml nor
+# services/task-management/wrangler.toml declares an [env.test] section, so
+# `-test` deployments of them do not exist and these bindings would dangle.
+# Do not add mcp-pool to CORE_SERVICES in validate-platform-deployment.sh
+# until both are deployed to the customer-zero surface.
+[env.test]
+name = "integratewise-mcp-pool-test"
+vars = { ENVIRONMENT = "test" }
 
-[[env.prod.services]]
+[[env.test.services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+service = "integratewise-task-management-test"
 
-[[env.prod.services]]
+[[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "integratewise-integration-management-mcp-test"
 
-[[env.prod.services]]
+[[env.test.services]]
 binding = "SPINE"
-service = "integratewise-spine"
+service = "integratewise-live-test"

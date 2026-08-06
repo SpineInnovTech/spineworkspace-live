@@ -178,6 +178,123 @@ else
   failed=1
 fi
 
+# --- Custom-domain route uniqueness -----------------------------------------
+# A custom domain claimed in more than one section means the last deploy wins,
+# so a routine default-env deploy can silently repoint a published endpoint.
+section_route_patterns() {
+  local config="$1" header="$2"
+  awk -v header="$header" '
+    header == "" {
+      if ($0 ~ /^\[/) exit
+      if ($0 ~ /custom_domain[[:space:]]*=[[:space:]]*true/) print
+      next
+    }
+    $0 == header { in_section = 1; next }
+    in_section && /^\[/ { exit }
+    in_section && /custom_domain[[:space:]]*=[[:space:]]*true/ { print }
+  ' "$config" | grep -o 'pattern[[:space:]]*=[[:space:]]*"[^"]*"' | sed 's/.*"\(.*\)"/\1/'
+}
+
+for service in "${TARGET_SERVICES[@]}"; do
+  config="services/${service}/wrangler.toml"
+  [[ -f "$config" ]] || continue
+
+  duplicate_routes="$(
+    {
+      section_route_patterns "$config" ""
+      section_route_patterns "$config" "[env.test]"
+      section_route_patterns "$config" "[env.prod]"
+    } | sort | uniq -d
+  )"
+
+  if [[ -n "$duplicate_routes" ]]; then
+    echo "FAIL  ${service}: custom domain claimed in more than one section:"
+    echo "$duplicate_routes" | sed 's/^/        /'
+    failed=1
+  else
+    echo "OK    ${service} route uniqueness"
+  fi
+done
+
+# --- Test/prod binding-target disjointness ----------------------------------
+# Platform rule: test and prod must never share a D1, KV, R2, Queue or service
+# binding target. A friendly resource name is not isolation; the physical
+# binding ID must differ.
+env_binding_targets() {
+  local config="$1" environment="$2"
+  awk -v env_re="^\\[+env\\.${environment}\\." '
+    /^\[/ { in_section = ($0 ~ env_re) ? 1 : 0; next }
+    in_section && ($1 == "database_id" || $1 == "id" || $1 == "bucket_name" || \
+                   $1 == "queue" || $1 == "service") {
+      gsub(/"/, "", $3); print $1 "=" $3
+    }
+  ' "$config" | sort -u
+}
+
+for service in "${TARGET_SERVICES[@]}"; do
+  config="services/${service}/wrangler.toml"
+  [[ -f "$config" ]] || continue
+
+  shared="$(comm -12 \
+    <(env_binding_targets "$config" test) \
+    <(env_binding_targets "$config" prod))"
+
+  if [[ -n "$shared" ]]; then
+    echo "FAIL  ${service}: test and prod share binding targets:"
+    echo "$shared" | sed 's/^/        /'
+    failed=1
+  else
+    echo "OK    ${service} test/prod binding isolation"
+  fi
+done
+
+# --- Placeholder and empty binding IDs --------------------------------------
+# An empty or scaffold database_id resolves to nothing at runtime. The guard
+# around it then stays permanently false and the write is silently skipped.
+for service in "${TARGET_SERVICES[@]}"; do
+  config="services/${service}/wrangler.toml"
+  [[ -f "$config" ]] || continue
+
+  if placeholders="$(rg -n '^\s*(database_id|id)\s*=\s*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config")"; then
+    echo "FAIL  ${service}: placeholder or empty binding ID:"
+    echo "$placeholders" | sed 's/^/        /'
+    failed=1
+  else
+    echo "OK    ${service} no placeholder binding IDs"
+  fi
+done
+
+# --- Published manifest contract --------------------------------------------
+# Exactly 19 public tools; no internal topology in a public artifact.
+MANIFEST="marketplace/apps/iw-spine-network.json"
+if [[ -f "$MANIFEST" ]]; then
+  if node -e '
+    const m = require("./marketplace/apps/iw-spine-network.json");
+    const errors = [];
+    if (!Array.isArray(m.tools) || m.tools.length !== 19) {
+      errors.push(`tools array must hold exactly 19 entries (found ${
+        Array.isArray(m.tools) ? m.tools.length : "none"})`);
+    }
+    const claimed = /(\d+)-tool/.exec(m.description || "");
+    if (claimed && claimed[1] !== "19") {
+      errors.push(`description advertises ${claimed[1]} tools; the contract is 19`);
+    }
+    const internal = /mcp-pool|mcp_pool|integratewise-(spine|live|pipeline|gateway)\b/;
+    if (internal.test(JSON.stringify(m.ownership || {}))) {
+      errors.push("ownership names an internal service; public manifests must not leak topology");
+    }
+    if (errors.length) { errors.forEach((e) => console.error("        " + e)); process.exit(1); }
+  '; then
+    echo "OK    published manifest contract"
+  else
+    echo "FAIL  ${MANIFEST}: manifest contract violations above"
+    failed=1
+  fi
+else
+  echo "FAIL  missing ${MANIFEST}"
+  failed=1
+fi
+
 if [[ "$failed" -ne 0 ]]; then
   echo
   echo "Release surface validation failed. Do not deploy this target." >&2

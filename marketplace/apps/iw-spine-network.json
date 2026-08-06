@@ -4,7 +4,7 @@
   "kind": "plugin",
   "version": "1.0.0",
   "publisher": "IntegrateWise",
-  "description": "The IntegrateWise activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory.",
+  "description": "The IntegrateWise activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
   "icon": "spine",
   "categories": ["continuity", "activation"],
   "capabilities": [
@@ -38,7 +38,6 @@
   "governance": { "requiresApproval": true, "auditActions": true },
   "ownership": {
     "credentials": "provider",
-    "metadata": "integratewise",
-    "routing": "mcp-pool"
+    "metadata": "integratewise"
   }
 }

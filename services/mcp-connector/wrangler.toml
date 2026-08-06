@@ -3,7 +3,9 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
-routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
+# The public custom domain is claimed by [env.prod] only. A top-level route here
+# let a routine default-env deploy silently repoint the published MCP endpoint
+# (publication blocker F1). Test binds mcp.test.integratewise.ai in [env.test].
 
 [observability]
 enabled = true
