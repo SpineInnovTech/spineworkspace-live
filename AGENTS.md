@@ -179,6 +179,7 @@ The frontend knows only six concepts: `Entity · Projection · Capability · Sig
 - **Spine is SSOT.** Memory informs truth; memory is not truth.
 - **Governance is a hard gate.** No approval token = no execution.
 - **Twin never acts without approval.**
+- **No AI or agent has direct access to the Neon canonical database.** Agents read from the Spine cache (D1) and emit write intent to the governed Pipeline. The only operational DB paths run through the Pipeline/Triage layer.
 - **Do not introduce new platform concepts.** Platform Lock v1.0 is frozen — new work assembles from existing contracts.
 - **L1/L2/L4/L7 never appear in user-facing UI.** Engineering docs may use them; product/UI never does.
 - TypeScript/Node only. No Python in the product path.
