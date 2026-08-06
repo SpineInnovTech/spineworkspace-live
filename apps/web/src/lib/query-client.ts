@@ -79,6 +79,20 @@ export const queryKeys = {
     status: (provider: string) => ["connectors", provider, "status"] as const,
   },
 
+  /**
+   * Workspace discovery: the first canonical read after sign-in or workspace
+   * switch (Architecture §16.7). Keyed by tenant so a workspace switch cannot
+   * serve the previous tenant's navigation or capability set from cache.
+   */
+  workspaceDiscovery: (tenantId?: string) =>
+    tenantId
+      ? (["workspace-discovery", tenantId] as const)
+      : (["workspace-discovery"] as const),
+
+  /** Composed SharedWorkbench projection: ['workbench', tenantId, contextKey] */
+  workbench: (tenantId: string, contextKey: string) =>
+    ["workbench", tenantId, contextKey] as const,
+
   /** Morning context: ['morning-context'] */
   morningContext: () => ["morning-context"] as const,
 
