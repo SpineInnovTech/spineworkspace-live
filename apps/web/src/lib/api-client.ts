@@ -16,50 +16,23 @@ export class ApiError extends Error {
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 
-// ─── Spine Seed Fallback (mock wiring) ───────────────────────────────────────
-// When the gateway/projection API is unreachable, fall back to canonical seed
-// data so every department view renders realistic, KPI-aligned mock data.
-// See lib/spine/department-seed.ts (base schema + seed per role/department).
-import { DEPARTMENT_SEED } from "@/lib/spine/department-seed";
-
-/**
- * Intercept projection + entity reads and return seed data when no gateway is
- * configured or the request fails. Returns the seed payload or null.
- */
-async function trySpineSeedFallback(input: RequestInfo | URL): Promise<unknown | null> {
-  const url = typeof input === "string" ? input : input.toString();
-  const isProjection = url.includes("/workspace/projection/");
-  const isEntities = url.includes("/pipeline/entities");
-
-  if (!isProjection && !isEntities) return null;
-
-  // Only intercept when NO real gateway base is configured for relative URLs.
-  const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
-  if (API_BASE && url.startsWith("/")) return null;
-
-  if (isProjection) {
-    const m = url.match(/\/workspace\/projection\/([^/?]+)/);
-    if (m) {
-      const dept = m[1].toUpperCase();
-      const seed = DEPARTMENT_SEED[dept];
-      if (seed) return seed.projection;
-    }
-    return { summary: {}, entities: {} };
-  }
-
-  if (isEntities) {
-    const typeMatch = url.match(/[?&]type=([^&]+)/);
-    const type = typeMatch ? decodeURIComponent(typeMatch[1]) : null;
-    const collected: any[] = [];
-    for (const seed of Object.values(DEPARTMENT_SEED)) {
-      if (type && seed.entities[type]) collected.push(...seed.entities[type]);
-    }
-    if (type) return { entities: collected, provenance: { source: "seed", confidence: 0.9 } };
-    return { entities: [], provenance: {} };
-  }
-
-  return null;
-}
+// The Spine seed fallback that used to live here has been removed.
+//
+// It intercepted `/workspace/projection/*` and `/pipeline/entities` reads
+// *before* the network call and returned `DEPARTMENT_SEED` data whenever no
+// gateway base was configured — tagged `provenance: { source: "seed",
+// confidence: 0.9 }`. That made an unconfigured or disconnected deployment
+// render as a working one with fabricated confidence attached to fabricated
+// facts.
+//
+// OneAuth spec stop-ship #11 forbids a mock or simulated-success path being
+// reachable in production, and §4.11 (Real-state law) makes mock success a
+// stop-ship defect in Customer Zero. Architecture §2.1 is the positive form of
+// the same rule: "unknown" is a legitimate answer the system must be able to
+// give. A read with no gateway must fail loudly so the surface can say so.
+//
+// `lib/spine/department-seed.ts` is retained for tests and local fixtures only.
+// Do not re-import it into a runtime read path.
 
 async function timeout(ms: number): Promise<never> {
   return new Promise((_, reject) => {
@@ -137,10 +110,15 @@ export async function apiFetch<T>(
     fetchInit.body = JSON.stringify(body);
   }
 
-  // Seed fallback for Spine projection + entity reads when no gateway is wired.
-  if (!(init?.method && init.method !== "GET") && !init?.skipAuth) {
-    const seed = await trySpineSeedFallback(requestUrl);
-    if (seed !== null) return seed as T;
+  // A relative path that never got resolved means no gateway is configured.
+  // Fail here rather than issuing a request to the page's own origin, which
+  // would 404 into a confusing parse error instead of naming the real fault.
+  if (typeof requestUrl === "string" && requestUrl.startsWith("/")) {
+    throw new ApiError(
+      "NEXT_PUBLIC_IW_API_URL is not set, so canonical data cannot be reached. " +
+        "There is no seed or mock fallback.",
+      "GATEWAY_NOT_CONFIGURED"
+    );
   }
 
   const fetchPromise = fetch(requestUrl, fetchInit);

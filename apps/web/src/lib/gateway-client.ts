@@ -13,6 +13,7 @@
  */
 
 import { authManager } from "./auth-manager";
+import { GatewayNotConfiguredError, getGatewayBaseUrl, isGatewayConfigured } from "./iw-api-url";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -308,7 +309,10 @@ class GatewayHttpClient implements GatewayHttpClientInterface {
   // ─── Private: URL Building ───────────────────────────────────────────────
 
   private _buildUrl(path: string, params?: Record<string, string>): string {
-    const url = new URL(`${this._baseUrl}${path}`);
+    // Resolved per request, not at construction, so a late-injected runtime
+    // config still works and a missing one throws a typed, catchable error.
+    const base = this._baseUrl || getGatewayBaseUrl();
+    const url = new URL(`${base}${path}`);
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
         url.searchParams.set(key, value);
@@ -403,20 +407,11 @@ class GatewayHttpClient implements GatewayHttpClientInterface {
 // ─── Singleton Export ────────────────────────────────────────────────────────
 
 function createGatewayClient(): GatewayHttpClient {
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  const spineProvider = process.env.NEXT_PUBLIC_SPINE_PROVIDER || "spine-db";
-
-  if (!baseUrl && spineProvider !== "local-mock") {
-    // Warn but do not throw — a missing URL must never crash React at module
-    // evaluation time. Requests will fail gracefully at call-site instead.
-    console.warn(
-      "[GatewayHttpClient] VITE_API_BASE_URL is not configured. " +
-        "Set it to the CF Gateway URL, or set VITE_SPINE_PROVIDER=local-mock " +
-        "for development without a gateway. Falling back to localhost:8786."
-    );
-  }
-
-  return new GatewayHttpClient(baseUrl || "http://localhost:8786");
+  // Architecture §16.7: one typed client, one variable. Resolution is deferred
+  // to call time so a missing URL never crashes React at module evaluation —
+  // but it does fail loudly on the first request rather than silently
+  // succeeding against localhost or a mock (OneAuth spec stop-ship #11).
+  return new GatewayHttpClient(isGatewayConfigured() ? getGatewayBaseUrl() : "");
 }
 
 export const gatewayClient: GatewayHttpClientInterface = createGatewayClient();

@@ -1,5 +1,34 @@
 'use client'
 
+/**
+ * Active Context panel.
+ *
+ * This file was `TwinPanel` — a permanent Twin destination in the shell, which
+ * the Twin Law rules out: "Twin is a capability of the Workbench, not a panel."
+ * A persistent Twin presence turns a capability into a second product.
+ *
+ * What this surface actually is, and what its own header and aria-label already
+ * called it, is **Active Context**. Architecture §12.2 keeps the two apart:
+ * "Active Context hydration is not Twin activation." Context is always present
+ * because the user is always working on something. Twin is not, and appears
+ * here only as `twinSignal` — rendered only when there is one, which is the
+ * Silence Law holding.
+ *
+ * Twin is otherwise reached through the four canonical controls below, which is
+ * the only sanctioned way in.
+ *
+ * `ActiveContextPanel` is the name. `TwinPanel` remains exported as a
+ * deprecated alias so existing imports keep working; remove it once
+ * `components/shell/app-shell.tsx` is updated.
+ *
+ * REMAINING DEFECT — `activeContext` and `fourButtons` come from `@/lib/data`,
+ * which is a static fixture. Everything this panel renders is currently
+ * fabricated: entity label, freshness, relationships, evidence sources and
+ * timeline. That is stop-ship #11 and the Real-state law. The props below exist
+ * so the shell can pass real projection data; the fixture defaults must be
+ * deleted once it does. Do not ship this panel to a customer tenant as-is.
+ */
+
 import { Sparkles, ArrowUpRight, Database, HelpCircle, UserCheck, Zap } from 'lucide-react'
 import { activeContext, fourButtons, type OodaAction } from '@/lib/data'
 
@@ -22,8 +51,17 @@ const freshnessColors = {
   stale: 'bg-muted-foreground',
 }
 
-export function TwinPanel() {
-  const ctx = activeContext
+export interface ActiveContextPanelProps {
+  /**
+   * Real Active Context from the projection. When omitted the panel falls back
+   * to the static fixture — a development-only path that must not survive to a
+   * customer tenant.
+   */
+  context?: typeof activeContext
+}
+
+export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
+  const ctx = context ?? activeContext
 
   return (
     <aside
@@ -69,7 +107,9 @@ export function TwinPanel() {
         </div>
       </div>
 
-      {/* Twin signal — silent by default, only shown when present */}
+      {/* Twin surfaces here only when it has something material to say.
+          Silence Law: it prefers silence over low-value commentary, so the
+          absence of this block is the normal state, not an empty one. */}
       {ctx.twinSignal && (
         <div className="border-b border-border px-4 py-3">
           <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 p-2.5">
@@ -166,3 +206,10 @@ export function TwinPanel() {
     </aside>
   )
 }
+
+/**
+ * @deprecated Renamed to `ActiveContextPanel`. This surface is Active Context,
+ * not a Twin destination — Twin is a capability of the Workbench, not a panel.
+ * Update `components/shell/app-shell.tsx` and remove this alias.
+ */
+export const TwinPanel = ActiveContextPanel

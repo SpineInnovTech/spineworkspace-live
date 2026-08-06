@@ -1,3 +1,23 @@
+/**
+ * PLACEHOLDER — NOT A SHIPPING SURFACE.
+ *
+ * This page renders a hardcoded navigation array and inline-styled cards. It
+ * reads no data, calls no Gateway, and resolves no identity. Its own copy says
+ * "route migration will be attached", which never happened.
+ *
+ * `apps/platform` is the real operator UI: it has a shell, session resolution,
+ * approvals, governance and connector surfaces. Two apps claiming the operator
+ * surface is the duplication the Product–Platform Law exists to prevent, and
+ * the static one is not the one to keep.
+ *
+ * Do not build on this. Either fold anything useful into `apps/platform` and
+ * delete this app, or make it a real projection consumer — but it must not
+ * remain a mockup that looks like a product in a demo.
+ *
+ * The navigation below is illustrative only. It is NOT the Gateway's
+ * server-authoritative navigation and must never be treated as such.
+ */
+
 import type { CSSProperties } from "react";
 
 const navigation = [
