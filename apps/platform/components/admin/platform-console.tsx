@@ -34,6 +34,19 @@ import { Card } from '@/components/admin/card'
 import { DataTable } from '@/components/admin/data-table'
 import { StatusPill } from '@/components/admin/status-pill'
 
+// Logo mapping for external services/products using CDN URLs
+const logoMap: Record<string, string> = {
+  Slack: 'https://cdn.worldvectorlogo.com/logos/slack-new-logo.svg',
+  GitHub: 'https://cdn.worldvectorlogo.com/logos/github-icon-1.svg',
+  Salesforce: 'https://cdn.worldvectorlogo.com/logos/salesforce-2.svg',
+  Okta: 'https://cdn.worldvectorlogo.com/logos/okta.svg',
+  Sentry: 'https://cdn.worldvectorlogo.com/logos/sentry.svg',
+  Vercel: 'https://cdn.worldvectorlogo.com/logos/vercel.svg',
+  Anthropic: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_Logo.svg/1024px-Claude_Logo.svg.png',
+  'GitHub Copilot MCP': 'https://github.githubassets.com/images/modules/copilot/copilot-icon.svg',
+  'Sentry MCP': 'https://cdn.worldvectorlogo.com/logos/sentry.svg',
+}
+
 const iconMap = {
   Activity,
   BookOpen,
@@ -391,14 +404,28 @@ export function PlatformConsole({ view }: { view: ConsoleView }) {
                 {
                   key: 'name',
                   label: 'Name',
-                  render: (_value, row) => (
-                    <div>
-                      <p className="font-medium">{row.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {row.id}
-                      </p>
-                    </div>
-                  ),
+                  render: (_value, row) => {
+                    const logoUrl = logoMap[row.name]
+                    return (
+                      <div className="flex items-center gap-3">
+                        {logoUrl && (
+                          <img 
+                            src={logoUrl} 
+                            alt={row.name}
+                            className="h-6 w-6 object-contain rounded"
+                            loading="lazy"
+                            crossOrigin="anonymous"
+                          />
+                        )}
+                        <div>
+                          <p className="font-medium">{row.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {row.id}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  },
                 },
                 {
                   key: 'type',
