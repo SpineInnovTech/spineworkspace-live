@@ -1,12 +1,8 @@
 import { Agent, callable } from "agents";
-import { withVoice, WorkersAIFluxSTT, WorkersAITTS } from "@cloudflare/voice";
-import { CAPABILITY_CONTRACT } from "./capability-contract";
 import { gatewayChat, emitTriageInput, retrieveContext } from "./ecosystem";
 import { assembleContinuity, continuityContext } from "./ecosystem/continuity";
 import { evaluateActivation } from "./activation";
-import type { ChatParams, Env, TwinState } from "./types";
-
-const VoiceTwin = withVoice(Agent);
+import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
 
 /**
  * TWIN RUNTIME = 100% CLOUDFLARE ONLY
@@ -81,11 +77,7 @@ Profile version: ${p.profile_version || 1}
 `.trim();
 }
 
-export class TwinAgent extends VoiceTwin<Env, TwinState> {
-  // Voice providers
-  transcriber = new WorkersAIFluxSTT(this.env.AI);
-  tts = new WorkersAITTS(this.env.AI);
-
+export class TwinAgent extends Agent<Env, TwinState> {
   initialState: TwinState = {
     tenant_id: "iw-customer-zero",
     user_id: "founder",
@@ -115,8 +107,9 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
 
-    // Initialize custom SQLite schemas inside the DO local storage
-    ctx.storage.sql.exec(`
+    // Initialize custom SQLite schemas inside the DO local storage using the
+    // modern Agent.sql template tag (synchronous, parameterized, auto-serialized).
+    this.sql`
       CREATE TABLE IF NOT EXISTS conversation_turns (
         id TEXT PRIMARY KEY,
         session_id TEXT,
@@ -126,9 +119,9 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         context_hits INTEGER,
         created_at TEXT
       )
-    `);
+    `;
 
-    ctx.storage.sql.exec(`
+    this.sql`
       CREATE TABLE IF NOT EXISTS session_proposals (
         id TEXT PRIMARY KEY,
         title TEXT,
@@ -138,9 +131,9 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         created_at TEXT,
         decided_at TEXT
       )
-    `);
+    `;
 
-    ctx.storage.sql.exec(`
+    this.sql`
       CREATE TABLE IF NOT EXISTS reasoning_logs (
         id TEXT PRIMARY KEY,
         query TEXT,
@@ -149,7 +142,7 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         context_hits INTEGER,
         created_at TEXT
       )
-    `);
+    `;
   }
 
   @callable()
@@ -197,16 +190,10 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         activation.reasons.join(" ") +
         " Once your connectors finish hydrating and a few memories form, I'll activate automatically.";
       const nowTs = new Date().toISOString();
-      this.ctx.storage.sql.exec(
-        "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        crypto.randomUUID(),
-        sessionId,
-        "user",
-        params.message,
-        "",
-        0,
-        nowTs
-      );
+      this.sql`
+        INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at)
+        VALUES (${crypto.randomUUID()}, ${sessionId}, ${"user"}, ${params.message}, ${""}, ${0}, ${nowTs})
+      `;
       this.setState({
         ...this.state,
         session_id: sessionId,
@@ -250,14 +237,16 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     }
 
     // 2. Query recent turns from DO SQLite for warm history
-    const historyCursor = this.ctx.storage.sql.exec(
-      "SELECT role, content FROM conversation_turns WHERE session_id = ? ORDER BY created_at DESC LIMIT 10",
-      sessionId
-    );
-    const history: Array<{ role: string; content: string }> = [];
-    for (const row of historyCursor) {
-      history.unshift({ role: String(row.role), content: String(row.content) });
-    }
+    const historyRows = this.sql<{ role: string; content: string }>`
+      SELECT role, content FROM conversation_turns
+      WHERE session_id = ${sessionId}
+      ORDER BY created_at DESC
+      LIMIT 10
+    `;
+    const history = historyRows.reverse().map((row) => ({
+      role: row.role,
+      content: row.content,
+    }));
 
     // 3. Assemble system prompt
     const profileBlock = buildLearnedProfileBlock(this.state.learned_profile);
@@ -277,26 +266,14 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     const assistantTurnId = crypto.randomUUID();
 
     // 5. Persist turns into DO SQLite
-    this.ctx.storage.sql.exec(
-      "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      userTurnId,
-      sessionId,
-      "user",
-      params.message,
-      "",
-      0,
-      now
-    );
-    this.ctx.storage.sql.exec(
-      "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      assistantTurnId,
-      sessionId,
-      "assistant",
-      result.reply,
-      result.model,
-      retrieved.count,
-      now
-    );
+    this.sql`
+      INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at)
+      VALUES (${userTurnId}, ${sessionId}, ${"user"}, ${params.message}, ${""}, ${0}, ${now})
+    `;
+    this.sql`
+      INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at)
+      VALUES (${assistantTurnId}, ${sessionId}, ${"assistant"}, ${result.reply}, ${result.model}, ${retrieved.count}, ${now})
+    `;
 
     // 6. Update general DO state
     this.setState({
@@ -416,15 +393,10 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     const result = await gatewayChat(this.env, messages as any);
     const logId = crypto.randomUUID();
 
-    this.ctx.storage.sql.exec(
-      "INSERT INTO reasoning_logs (id, query, reasoning, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      logId,
-      params.message,
-      result.reply,
-      result.model,
-      retrieved.count,
-      new Date().toISOString()
-    );
+    this.sql`
+      INSERT INTO reasoning_logs (id, query, reasoning, model, context_hits, created_at)
+      VALUES (${logId}, ${params.message}, ${result.reply}, ${result.model}, ${retrieved.count}, ${new Date().toISOString()})
+    `;
 
     this.setState({
       ...this.state,
@@ -444,15 +416,10 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     const proposalId = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    this.ctx.storage.sql.exec(
-      "INSERT INTO session_proposals (id, title, summary, confidence, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      proposalId,
-      params.title,
-      params.summary,
-      params.confidence ?? 0.7,
-      "proposed",
-      now
-    );
+    this.sql`
+      INSERT INTO session_proposals (id, title, summary, confidence, status, created_at)
+      VALUES (${proposalId}, ${params.title}, ${params.summary}, ${params.confidence ?? 0.7}, ${"proposed"}, ${now})
+    `;
 
     const updatedProposals = [
       {
@@ -642,6 +609,85 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     } catch (err: any) {
       console.error("[Twin Reflection] Reflection failed:", err.message);
       return { success: false, error: err.message };
+    }
+  }
+
+  // ─── Four Buttons: OODA control grammar callable surface ─────────────────────
+
+  /** Observe / Store in Spine: capture a truth signal into the governed pipeline. */
+  @callable()
+  async storeInSpine(signal: {
+    title: string;
+    content?: string;
+    kind?: SessionLogParams["kind"];
+    source?: string;
+  }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const sessionId = this.state.session_id || crypto.randomUUID();
+    const userId = this.state.user_id;
+
+    await emitTriageInput(this.env, tenantId, {
+      session_id: sessionId,
+      agent_id: signal.source || `twin:${userId}`,
+      content: signal.content || signal.title,
+      kind: signal.kind || "twin_session",
+    });
+
+    return { stored: true, sessionId, tenantId };
+  }
+
+  /** Orient / Ask your Twin: retrieve grounded context (no answer, just context). */
+  @callable()
+  async getContext(params: { message: string; use_knowledge?: boolean }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const result = await retrieveContext(this.env, tenantId, params.message);
+    return {
+      ...result,
+      user_id: this.state.user_id,
+      tenant_id: tenantId,
+    };
+  }
+
+  /** Orient / Ask your Twin: chat with continuity-first grounding. */
+  @callable()
+  async askTwin(params: ChatParams) {
+    return this.chat(params);
+  }
+
+  /** Decide / Assign your Twin: turn intent into a governed proposal. */
+  @callable()
+  async assignTwin(intent: { title: string; summary: string; confidence?: number }) {
+    return this.propose(intent);
+  }
+
+  /** Act / Approve Twin's Action: interact with TenantBrainDO governance gate. */
+  @callable()
+  async approveTwinAction(params: {
+    approval_id: string;
+    action: "approve" | "reject";
+  }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    if (!this.env.TENANT_BRAIN) {
+      return { success: false, error: "TenantBrain binding not available" };
+    }
+
+    try {
+      const brainId = this.env.TENANT_BRAIN.idFromName(tenantId);
+      const brain = this.env.TENANT_BRAIN.get(brainId);
+      const res = await brain.fetch(
+        new Request(`http://internal/do/brain/${tenantId}/approval/${params.approval_id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": tenantId,
+          },
+          body: JSON.stringify({ action: params.action }),
+        })
+      );
+      return { success: res.ok, approval_id: params.approval_id, action: params.action };
+    } catch (err: any) {
+      console.error("[TwinAgent approveTwinAction] failed:", err.message);
+      return { success: false, error: err.message || String(err) };
     }
   }
 
