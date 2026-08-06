@@ -21,13 +21,27 @@ export interface UserProfile {
   updatedAt: string;
 }
 
-// Tenant
+// Tenant with branding and landing config
 export interface Tenant {
   id: string;
   name: string;
   slug: string;
   industry: Industry;
   environment: Environment;
+  branding?: {
+    logoUrl?: string;
+    primaryColor?: string;
+    backgroundColor?: string;
+    tagline?: string;
+  };
+  landing?: {
+    headline?: string;
+    subhead?: string;
+    featuredPluginIds?: string[];
+    featuredAgentIds?: string[];
+  };
+  customDomain?: string;
+  status: 'active' | 'suspended' | 'provisioning';
   createdAt: string;
   updatedAt: string;
 }
@@ -170,8 +184,11 @@ export interface ProfileRepo {
 
 export interface TenantRepo {
   get(tenantId: string): Promise<Tenant | null>;
+  getBySlug(slug: string): Promise<Tenant | null>;
   create(tenant: Omit<Tenant, 'id' | 'createdAt' | 'updatedAt'>): Promise<Tenant>;
+  update(tenantId: string, updates: Partial<Tenant>): Promise<Tenant | null>;
   listAll(): Promise<Tenant[]>;
+  validateSlug(slug: string): Promise<boolean>;
 }
 
 export interface UserRepo {

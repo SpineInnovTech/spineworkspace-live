@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getDataProvider } from './lib/data';
 
-// Role subdomain mapping
+// Role subdomain mapping for legacy routing
 const ROLE_SUBDOMAINS: Record<string, string> = {
   'founder': 'founder',
   'sales': 'sales',
@@ -13,9 +14,10 @@ const ROLE_SUBDOMAINS: Record<string, string> = {
   'admin': 'admin',
 };
 
-const VALID_SUBDOMAINS = Object.keys(ROLE_SUBDOMAINS);
+const VALID_ROLE_SUBDOMAINS = Object.keys(ROLE_SUBDOMAINS);
+const RESERVED_SUBDOMAINS = ['www', 'app', 'api', 'admin', 'docs', 'localhost', 'staging', 'dev'];
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const host = request.headers.get('host') || '';
   const url = request.nextUrl;
 
@@ -23,19 +25,42 @@ export function middleware(request: NextRequest) {
   const parts = host.split('.');
   const subdomain = parts.length > 2 ? parts[0] : null;
 
-  // If valid subdomain detected, redirect to /workbench/[role]
-  if (subdomain && VALID_SUBDOMAINS.includes(subdomain)) {
+  // Skip middleware for localhost without subdomain and API routes
+  if (!subdomain || subdomain === 'localhost') {
+    return NextResponse.next();
+  }
+
+  // Check if it's a legacy role subdomain
+  if (VALID_ROLE_SUBDOMAINS.includes(subdomain)) {
     const role = ROLE_SUBDOMAINS[subdomain];
-    
-    // Preserve the original pathname but prepend /workbench/[role]
     const pathname = url.pathname === '/' ? '' : url.pathname;
     const newPathname = `/workbench/${role}${pathname}`;
-    
     return NextResponse.rewrite(new URL(newPathname, request.url));
   }
 
-  // Allow all other requests to pass through
-  return NextResponse.next();
+  // Check if it's a reserved subdomain (not a tenant)
+  if (RESERVED_SUBDOMAINS.includes(subdomain)) {
+    return NextResponse.next();
+  }
+
+  // Try to resolve as a tenant
+  try {
+    const provider = getDataProvider();
+    const tenant = await provider.tenants.getBySlug(subdomain);
+
+    if (tenant && tenant.status === 'active') {
+      // Inject tenant ID header for tenant-scoped downstream code
+      const response = NextResponse.next();
+      response.headers.set('x-tenant-id', tenant.id);
+      response.headers.set('x-tenant-slug', tenant.slug);
+      return response;
+    }
+  } catch (error) {
+    console.error('[v0] Tenant resolution error:', error);
+  }
+
+  // Unknown subdomain or tenant not active → 404
+  return NextResponse.rewrite(new URL('/404-workspace', request.url));
 }
 
 export const config = {

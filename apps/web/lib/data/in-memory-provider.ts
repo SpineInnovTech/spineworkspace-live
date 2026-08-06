@@ -13,6 +13,18 @@ const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
     slug: 'saas-corp',
     industry: 'saas',
     environment: 'customer-zero',
+    status: 'active',
+    branding: {
+      primaryColor: '#2563EB',
+      backgroundColor: '#F0F9FF',
+      tagline: 'Streamline your SaaS operations',
+    },
+    landing: {
+      headline: 'Run your SaaS with confidence',
+      subhead: 'Connect your tools, automate workflows, and scale without limits',
+      featuredPluginIds: [],
+      featuredAgentIds: [],
+    },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
@@ -21,6 +33,18 @@ const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
     slug: 'healthtech',
     industry: 'healthcare',
     environment: 'customer-zero',
+    status: 'active',
+    branding: {
+      primaryColor: '#DC2626',
+      backgroundColor: '#FEF2F2',
+      tagline: 'Healthcare at scale',
+    },
+    landing: {
+      headline: 'Transform healthcare delivery',
+      subhead: 'Integrate your clinical and business systems for better patient outcomes',
+      featuredPluginIds: [],
+      featuredAgentIds: [],
+    },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
@@ -29,6 +53,18 @@ const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
     slug: 'fintech-solutions',
     industry: 'fintech',
     environment: 'customer-zero',
+    status: 'active',
+    branding: {
+      primaryColor: '#059669',
+      backgroundColor: '#F0FDF4',
+      tagline: 'Financial operations reimagined',
+    },
+    landing: {
+      headline: 'Build fintech your way',
+      subhead: 'Connect banking, payments, compliance, and trading in one platform',
+      featuredPluginIds: [],
+      featuredAgentIds: [],
+    },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
@@ -276,6 +312,10 @@ class InMemoryTenantRepo implements TenantRepo {
     return storage.getTenants().get(tenantId) || null;
   }
 
+  async getBySlug(slug: string) {
+    return Array.from(storage.getTenants().values()).find(t => t.slug === slug) || null;
+  }
+
   async create(tenant: Omit<Tenant, 'id' | 'createdAt' | 'updatedAt'>) {
     const now = new Date().toISOString();
     const fullTenant: Tenant = {
@@ -288,8 +328,32 @@ class InMemoryTenantRepo implements TenantRepo {
     return fullTenant;
   }
 
+  async update(tenantId: string, updates: Partial<Tenant>) {
+    const existing = storage.getTenants().get(tenantId);
+    if (!existing) return null;
+    const updated: Tenant = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    storage.getTenants().set(tenantId, updated);
+    return updated;
+  }
+
   async listAll() {
     return Array.from(storage.getTenants().values());
+  }
+
+  async validateSlug(slug: string) {
+    // Check if slug is DNS-safe and unique
+    const dnsRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+    const reserved = ['www', 'app', 'api', 'admin', 'docs', 'localhost', 'staging', 'dev'];
+    
+    if (!dnsRegex.test(slug)) return false;
+    if (reserved.includes(slug)) return false;
+    if (await this.getBySlug(slug)) return false;
+    
+    return true;
   }
 }
 
