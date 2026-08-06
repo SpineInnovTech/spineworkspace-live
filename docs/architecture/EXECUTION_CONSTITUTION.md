@@ -100,9 +100,34 @@ interface ExecutionStep {
 
 ---
 
-## 8. Invariants
+## 8. Service Ownership (Amendment 7 & 8)
+
+**WorkService** owns human operational work:
+- Commands: CreateTask, UpdateTask, AssignWork, CompleteWork, ReopenWork, RouteQueueItem
+- Storage: tasks, work_items, assignments, queues, task_dependencies
+- Events: work.created, work.assigned, work.started, work.completed, work.blocked
+
+**ExecutionService** owns machine execution:
+- Storage: capability_invocations, provider dispatch attempts, execution status,
+  provider acceptance, retry state
+- Does not own: tasks, work_items, assignments (those belong to WorkService)
+
+**CapabilityService** owns capability definitions:
+- Storage: capability_registry, capability_grants, capability dependencies, capability schemas
+- Does not own: capability_invocations (those belong to ExecutionService)
+
+CapabilityService validates what may execute. ExecutionService records and manages
+the actual execution. WorkService tracks human work independently.
+
+---
+
+## 9. Invariants
 
 1. Execution never writes directly to external systems before Spine commit.
 2. Every execution plan is immutable after approval.
 3. Every step has a defined rollback path.
 4. Every execution emits an outcome event.
+5. Every event is published through the transactional outbox (Amendment 6).
+6. Every consumer is idempotent via the processed_commands table (Amendment 5).
+7. Provider acceptance is never presented as completed work until reconciliation
+   confirms the expected outcome (Amendment 9).

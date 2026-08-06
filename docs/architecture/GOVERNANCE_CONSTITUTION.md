@@ -68,6 +68,21 @@ Gate 2: Post-Proposal
 4. Cross-department actions require cross-department approval.
 5. Emergency override is Founder-only with full audit trail.
 
+## 5a. Cryptographic Approval Semantics (Amendment 14)
+
+Every approval record includes:
+- `payload_hash`: SHA-256 of the canonical payload (deterministic serialization)
+- `previous_event_hash`: hash-chain predecessor for tamper detection
+- `signature_algorithm`: algorithm identifier
+- `signature_key_id`: signing key identifier
+- `signature`: signature value
+- `signed_at`: signature timestamp
+
+Human approval identity comes from the validated session and is bound into
+the signed canonical payload. SHA-256 verifies content integrity; the
+signature provides non-repudiation. Key rotation and verification procedures
+must be documented before production deployment.
+
 ---
 
 ## 6. Invariants
