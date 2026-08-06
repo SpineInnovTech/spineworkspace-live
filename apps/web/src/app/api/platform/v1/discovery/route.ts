@@ -1,39 +1,42 @@
 /**
- * GET /api/platform/v1/discovery — Discover connectors, capabilities, agents, tools per tenant
+ * REMOVED — this endpoint exposed tenant configuration without authentication.
+ *
+ * It read `tenant_id` from a query parameter, called `getTenantConfig(tenantId)`
+ * and returned that tenant's connectors, tools and agents. There was no session
+ * check, no membership check, and no verified principal — any caller could
+ * enumerate any tenant by guessing or iterating an ID.
+ *
+ * Stop-ship conditions:
+ *
+ *  - #3  — client-provided `tenant_id` trusted without verified server-side
+ *    mapping.
+ *  - #12 — cross-tenant isolation failure: tenant configuration was readable
+ *    across tenant boundaries.
+ *
+ * It was also a fourth discovery implementation. Discovery is owned by the
+ * Gateway (`/api/v1/workspace/discovery`), the sole projection authority under
+ * Architecture §16.7, which derives tenant and actor from trusted headers set
+ * after session verification — never from the request URL.
+ *
+ * Retained as a tombstone so the route fails closed. Delete once no client
+ * calls it.
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { getTenantConfig } from "@integratewise/contracts/tenant-mcp-pool";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const tenantId = searchParams.get("tenant_id");
-    const type = searchParams.get("type"); // connectors | capabilities | agents | tools | all
+export const dynamic = "force-dynamic";
 
-    if (!tenantId) {
-      return NextResponse.json({ error: "tenant_id required" }, { status: 400 });
-    }
-
-    const config = getTenantConfig(tenantId);
-    if (!config) {
-      return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
-    }
-
-    const discovery = {
-      tenant_id: tenantId,
-      discovered_at: new Date().toISOString(),
-      connectors: type === "all" || type === "connectors" || !type ? config.connectors : undefined,
-      tools: type === "all" || type === "tools" || !type ? config.tools : undefined,
-      agents: type === "all" || type === "agents" || !type ? config.agents : undefined,
-      capabilities: type === "all" || type === "capabilities" || !type ? [] : undefined, // Will be populated from D1
-    };
-
-    return NextResponse.json(discovery);
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Internal error" },
-      { status: 500 }
-    );
-  }
+export function GET() {
+  return NextResponse.json(
+    {
+      error: "endpoint_removed",
+      detail:
+        "This endpoint accepted an unauthenticated tenant_id query parameter and " +
+        "has been removed. Discovery is served by the Gateway at " +
+        "/api/v1/workspace/discovery, which resolves tenant and actor from a " +
+        "verified session.",
+      replacement: "/api/v1/workspace/discovery",
+    },
+    { status: 410, headers: { "cache-control": "no-store" } }
+  );
 }
