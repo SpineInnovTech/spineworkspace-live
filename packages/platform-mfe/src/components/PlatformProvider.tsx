@@ -229,9 +229,27 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
   continuity: { freshness: '2m ago', lastHydratedAt: new Date().toISOString(), contextAvailable: true },
   activation: { complete: true, blockers: [] },
   health: { gateway: 'healthy', spine: 'healthy', integrations: 'healthy' },
+  marketplaceSummary: {
+    total: 5,
+    installed: 5,
+    active: 5,
+    degraded: 0,
+    byType: { connector: 3, mcp_package: 1, plugin: 1 },
+  },
+  marketplaceByKind: {
+    connectors: [],
+    mcps: [],
+    plugins: [],
+    packs: [],
+  },
 };
 
-export function PlatformProvider({ children }: { children: ReactNode }) {
+interface PlatformProviderProps {
+  children: ReactNode;
+  bootstrapUrl?: string;
+}
+
+export function PlatformProvider({ children, bootstrapUrl = '/api/v1/workspace/bootstrap' }: PlatformProviderProps) {
   const [discovery, setDiscovery] = useState<DiscoveryEngineResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -251,15 +269,27 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      // Mock: in production, call /v1/bootstrap
-      await new Promise(r => setTimeout(r, 800));
-      setDiscovery(MOCK_DISCOVERY);
+      // Try the real bootstrap endpoint first. If it fails (e.g. local dev or
+      // host has not wired it), fall back to the mock discovery so the UI still
+      // renders.
+      const res = await fetch(bootstrapUrl, {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'include',
+      });
+      if (res.ok) {
+        const data = await res.json() as DiscoveryEngineResponse;
+        setDiscovery(data);
+      } else {
+        console.warn(`[PlatformProvider] bootstrap endpoint returned ${res.status}; falling back to mock discovery`);
+        setDiscovery(MOCK_DISCOVERY);
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load discovery');
+      console.warn('[PlatformProvider] bootstrap fetch failed; falling back to mock discovery:', e);
+      setDiscovery(MOCK_DISCOVERY);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [bootstrapUrl]);
 
   useEffect(() => {
     refreshDiscovery();

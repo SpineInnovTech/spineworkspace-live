@@ -2,15 +2,25 @@ import { HITLGate } from "./durable-objects/hitl";
 import { analytics, runDailyAggregation, type AnalyticsEnv } from "./analytics";
 import streamGatewayApp, { SignalStreamDO, PresenceDO, RoomDO } from "./stream-gateway";
 import {
+  getMarketplaceItems,
+  getMarketplaceItemById,
+  listMarketplaceItemsByKind,
+  publishMarketplaceItem,
+  installMarketplaceItem,
+  uninstallMarketplaceItem,
+  getMarketplaceSummary,
+  type MarketplaceItem,
+  type MarketplaceItemType,
+  type MarketplaceItemKind,
+} from "./marketplace";
+import {
   resolveTenantAdaptiveSchema,
   DOMAIN_SPINE_CONFIG,
   getSpineConfig,
   DEPARTMENT_TO_CONFIG_KEY,
-  INDUSTRY_SPINE_BASE,
   ORGANIC_CAPABILITY_MAP,
   normalizeDepartmentId,
   resolveEntityTypeAlias,
-  validateEntityType,
   type SpineConfigShape,
   SignalAnalyzer,
 } from "@integratewise/types";
@@ -336,6 +346,36 @@ export default {
 
     if (url.pathname === "/api/v1/workspace/connectors" && request.method === "GET") {
       return getWorkspaceConnectors(env, tenantId);
+    }
+
+    // Marketplace registry: list published marketplace items (optionally filtered by kind)
+    if (url.pathname === "/api/v1/workspace/marketplace-items" && request.method === "GET") {
+      return getMarketplaceItemsResponse(env, tenantId, url.searchParams);
+    }
+
+    // Marketplace publication: publish a connector / MCP package / plugin / pack
+    if (url.pathname === "/api/v1/workspace/marketplace-items" && request.method === "POST") {
+      return publishMarketplaceItemFromRequest(env, tenantId, request);
+    }
+
+    // Marketplace publication: get a single published item by id
+    if (url.pathname.startsWith("/api/v1/workspace/marketplace-items/") && request.method === "GET") {
+      const id = url.pathname.slice("/api/v1/workspace/marketplace-items/".length);
+      return getMarketplaceItemByIdResponse(env, tenantId, id);
+    }
+
+    // Marketplace install/uninstall: record connector/mcp/plugin state
+    if (url.pathname === "/api/v1/workspace/marketplace-install" && request.method === "POST") {
+      return installMarketplaceItemFromRequest(env, tenantId, request);
+    }
+
+    if (url.pathname === "/api/v1/workspace/marketplace-uninstall" && request.method === "POST") {
+      return uninstallMarketplaceItemFromRequest(env, tenantId, request);
+    }
+
+    // Platform Control Board bootstrap: discovery-driven state for platform-mfe
+    if (url.pathname === "/api/v1/workspace/bootstrap" && request.method === "GET") {
+      return getBootstrapDiscovery(env, tenantId, request);
     }
 
     return new Response(
@@ -1087,7 +1127,6 @@ async function getSchemaTemplate(
 
   // Get internal config (entity_types) - Backend IP, NOT exposed to frontend
   const configKey = DEPARTMENT_TO_CONFIG_KEY[department] || department;
-  const config = getSpineConfig(industry, department);
 
   // Return ORGANIC capabilities - user-friendly descriptions
   // Frontend sees: "Account Management", "Pipeline Management"
@@ -1913,12 +1952,13 @@ async function initializeWorkspace(
     body = {};
   }
 
+  const userId = request.headers.get("x-user-id") || body.userId || "system";
+
   try {
     const connectedApps = body.connectedApps || [];
     const role = body.role || "business-ops";
     const userName = body.userName || "User";
     const activeCtx = body.activeCtx || "CTX_BIZOPS";
-    const orgType = body.orgType || "PRODUCT";
 
     // Onboarding fields (4-screen optimized flow)
     const industry = body.industry || null;
@@ -1934,18 +1974,6 @@ async function initializeWorkspace(
       Array.isArray(body.departments) && body.departments.length > 0
         ? body.departments
         : activeCtxToDepartments(activeCtx);
-
-    const depthMatrixSnapshot = {
-      domains: departments,
-      connected_connectors: connectedApps,
-      industry,
-      company_size: companySize,
-      desired_outcome: desiredOutcome ?? undefined,
-      workspace_name: workspaceName ?? undefined,
-      workspace_type: workspaceType ?? undefined,
-      link_knowledge_ui_to_entity360: linkKnowledgeUIToEntity360 === "yes",
-      version: 2,
-    };
 
     // Audit log: workspace.initialized event (non-blocking)
     if (env.DB) {
@@ -2208,7 +2236,7 @@ function computeTenantBucket(
   const hasFlowB = connectorList.some((c: string) =>
     ["notion", "google_drive", "dropbox", "confluence"].includes(c.toLowerCase())
   );
-  const liveCount = Object.values(domainReadiness).filter(
+  const _liveCount = Object.values(domainReadiness).filter(
     (d: any) => d?.overallState === "live" || d?.overallState === "seeded"
   ).length;
 
@@ -2288,4 +2316,430 @@ async function streamEvents(_env: Env, tenantId: string): Promise<Response> {
       Connection: "keep-alive",
     },
   });
+}
+
+// ─── Marketplace helpers ─────────────────────────────────────────────────────
+
+async function getMarketplaceItemsResponse(
+  env: Env,
+  tenantId: string,
+  params: URLSearchParams
+): Promise<Response> {
+  try {
+    if (!env.DB) {
+      return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+    }
+    const itemType = params.get("item_type") as MarketplaceItemType | null;
+    const state = params.get("state") as MarketplaceItem["state"] | null;
+    const kind = params.get("kind") as MarketplaceItemKind | "all" | null;
+    const status = params.get("status") as MarketplaceItem["status"] | null;
+
+    let items: MarketplaceItem[];
+    if (kind) {
+      items = await listMarketplaceItemsByKind(env.DB, tenantId, kind, {
+        status: status || "published",
+      });
+    } else {
+      items = await getMarketplaceItems(env.DB, tenantId, {
+        itemType: itemType || undefined,
+        state: state || undefined,
+        status: status || undefined,
+      });
+    }
+
+    const summary = await getMarketplaceSummary(env.DB, tenantId);
+    return new Response(JSON.stringify({ items, summary }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] getMarketplaceItemsResponse error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function publishMarketplaceItemFromRequest(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
+  try {
+    if (!env.DB) {
+      return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+    }
+    const body = (await request.json()) as {
+      itemType: MarketplaceItemType;
+      sourceId: string;
+      state?: MarketplaceItem["state"];
+      kind?: MarketplaceItem["kind"];
+      status?: MarketplaceItem["status"];
+      origin?: MarketplaceItem["origin"];
+      workspaceId?: string;
+      metadata?: Record<string, unknown>;
+    };
+
+    if (!body.itemType || !body.sourceId) {
+      return new Response(JSON.stringify({ error: "itemType and sourceId are required" }), {
+        status: 400,
+      });
+    }
+
+    const kindMap: Record<MarketplaceItemType, MarketplaceItem["kind"]> = {
+      connector: "connector",
+      mcp_package: "mcp",
+      plugin: "plugin",
+    };
+
+    const item = await publishMarketplaceItem(env.DB, tenantId, {
+      workspaceId: body.workspaceId,
+      itemType: body.itemType,
+      sourceId: body.sourceId,
+      state: (body.state as MarketplaceItem["state"]) || "available",
+      kind: (body.kind as MarketplaceItem["kind"]) || kindMap[body.itemType] || "connector",
+      origin: (body.origin as MarketplaceItem["origin"]) || "iw_direct",
+      metadata: (body.metadata || {}) as MarketplaceItem["metadata"],
+    } as const);
+
+    return new Response(JSON.stringify({ success: true, item }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] publishMarketplaceItemFromRequest error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function getMarketplaceItemByIdResponse(
+  env: Env,
+  tenantId: string,
+  id: string
+): Promise<Response> {
+  try {
+    if (!env.DB) {
+      return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+    }
+    const item = await getMarketplaceItemById(env.DB, tenantId, id);
+    if (!item) {
+      return new Response(JSON.stringify({ error: "Marketplace item not found" }), { status: 404 });
+    }
+    return new Response(JSON.stringify({ item }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] getMarketplaceItemByIdResponse error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function installMarketplaceItemFromRequest(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
+  try {
+    if (!env.DB) {
+      return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+    }
+    const body = (await request.json()) as {
+      itemType: MarketplaceItemType;
+      sourceId: string;
+      kind?: MarketplaceItemKind;
+      state?: MarketplaceItem["state"];
+      status?: MarketplaceItem["status"];
+      origin?: MarketplaceItem["origin"];
+      metadata?: Record<string, unknown>;
+      workspaceId?: string;
+    };
+
+    if (!body.itemType || !body.sourceId) {
+      return new Response(JSON.stringify({ error: "itemType and sourceId are required" }), {
+        status: 400,
+      });
+    }
+
+    const item = await installMarketplaceItem(env.DB, tenantId, {
+      workspaceId: body.workspaceId,
+      itemType: body.itemType,
+      sourceId: body.sourceId,
+      state: (body.state as MarketplaceItem["state"]) || "installed",
+      kind: (body.kind as MarketplaceItemKind) || "connector",
+      status: (body.status as MarketplaceItem["status"]) || "draft",
+      origin: (body.origin as MarketplaceItem["origin"]) || "iw_direct",
+      metadata: (body.metadata || {}) as MarketplaceItem["metadata"],
+    } as const);
+
+    return new Response(JSON.stringify({ success: true, item }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] installMarketplaceItemFromRequest error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function uninstallMarketplaceItemFromRequest(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
+  try {
+    if (!env.DB) {
+      return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+    }
+    const body = (await request.json()) as {
+      itemType: MarketplaceItemType;
+      sourceId: string;
+      workspaceId?: string;
+    };
+
+    if (!body.itemType || !body.sourceId) {
+      return new Response(JSON.stringify({ error: "itemType and sourceId are required" }), {
+        status: 400,
+      });
+    }
+
+    await uninstallMarketplaceItem(env.DB, tenantId, body.itemType, body.sourceId, body.workspaceId);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] uninstallMarketplaceItemFromRequest error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+// ─── Platform Control Board bootstrap ────────────────────────────────────────
+
+async function getBootstrapDiscovery(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
+  try {
+    if (!tenantId) {
+      return new Response(JSON.stringify({ error: "Missing x-tenant-id" }), { status: 400 });
+    }
+
+    const userId = request.headers.get("x-user-id") || "usr_unknown";
+
+    // 1. Tenant config
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const workspaces = tenantConfig.domains?.length ? tenantConfig.domains : ["default"];
+
+    // 2. Marketplace items (connectors, mcp packages, plugins)
+    let marketplaceItems: Awaited<ReturnType<typeof getMarketplaceItems>> = [];
+    let marketplaceSummary = { total: 0, installed: 0, active: 0, degraded: 0, byType: { connector: 0, mcp_package: 0, plugin: 0 } };
+    const groupedMarketplaceItems = {
+      connectors: [] as MarketplaceItem[],
+      mcps: [] as MarketplaceItem[],
+      plugins: [] as MarketplaceItem[],
+      packs: [] as MarketplaceItem[],
+    };
+    try {
+      if (env.DB) {
+        marketplaceItems = await getMarketplaceItems(env.DB, tenantId, { status: "published" });
+        marketplaceSummary = await getMarketplaceSummary(env.DB, tenantId);
+
+        for (const item of marketplaceItems) {
+          switch (item.kind) {
+            case "connector":
+              groupedMarketplaceItems.connectors.push(item);
+              break;
+            case "mcp":
+              groupedMarketplaceItems.mcps.push(item);
+              break;
+            case "plugin":
+              groupedMarketplaceItems.plugins.push(item);
+              break;
+            case "pack":
+              groupedMarketplaceItems.packs.push(item);
+              break;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("[workflow/bootstrap] marketplace query failed:", err);
+    }
+
+    // 3. Connector catalog + marketplace state → projected connectors
+    const catalog = getSerializableCatalog();
+    const installedMap = new Map(
+      marketplaceItems
+        .filter((i) => i.itemType === "connector" && i.state !== "uninstalled")
+        .map((i) => [i.sourceId, i])
+    );
+
+    const projectedConnectors = catalog.map((entry) => {
+      const installed = installedMap.get(entry.id);
+      const isConnected = installed?.state === "installed" || installed?.state === "active";
+      const raw = entry as unknown as Record<string, unknown>;
+      const connectionStatus: "connected" | "disconnected" | "degraded" = isConnected
+        ? "connected"
+        : "disconnected";
+      return {
+        connectorId: entry.id,
+        hostId: "integratewise-web",
+        hostLabel: "IntegrateWise Web",
+        hostCapabilities: ["workbench", "context", "agents"],
+        name: entry.name || entry.id,
+        domain: entry.domain || entry.category || "General",
+        category: entry.category || "Other",
+        authType: ((entry.authType || "oauth") as "oauth" | "api_key"),
+        description: (raw.description as string) || "",
+        availability: (isConnected ? "available" : "available") as "available",
+        connectionStatus,
+        lastSyncedAt: installed?.installedAt,
+        syncStatus: isConnected ? ("success" as const) : ("never" as const),
+        mcpTools: (installed?.metadata?.mcpTools || (entry.mcpTools as string[]) || []) as string[],
+        capabilities: (installed?.metadata?.capabilities ||
+          (raw.supportedCapabilities as string[]) ||
+          []) as string[],
+      };
+    });
+
+    const connectedConnectors = projectedConnectors.filter((c) => c.connectionStatus === "connected");
+
+    // 4. Capabilities from installed marketplace items (best-effort until kernel is real)
+    const capabilities = marketplaceItems
+      .filter((i) => i.state === "installed" || i.state === "active")
+      .flatMap((item) => {
+        const caps = item.metadata.capabilities || [];
+        return caps.map((capName: string, idx: number) => ({
+          id: `${item.itemType}:${item.sourceId}:cap:${idx}`,
+          name: capName,
+          description: `Capability from ${item.metadata.name || item.sourceId}`,
+          mode: "execute" as const,
+          availability: "available" as const,
+          requiredPermissions: [],
+          requiredConnections: [item.sourceId],
+          governance: { approvalRequired: item.itemType === "plugin" },
+        }));
+      });
+
+    // 5. Spine network nodes from tenant + connectors + agents
+    const spineNetwork = {
+      nodes: [
+        { id: `n_tenant_${tenantId}`, type: "tenant" as const, label: tenantId, metadata: {}, status: "active" as const, tenantId },
+        { id: `n_ws_${workspaces[0]}`, type: "workspace" as const, label: workspaces[0], metadata: {}, status: "active" as const, tenantId },
+        { id: "n_ctx", type: "context" as const, label: "Business Context", metadata: {}, status: "active" as const, tenantId },
+        { id: "n_know", type: "knowledge" as const, label: "Knowledge Base", metadata: {}, status: "active" as const, tenantId },
+        { id: "n_mem", type: "memory" as const, label: "Organizational Memory", metadata: {}, status: "active" as const, tenantId },
+        { id: "n_agent_twin", type: "agent" as const, label: "Twin", metadata: {}, status: "active" as const, tenantId },
+        { id: "n_agent_triage", type: "agent" as const, label: "Triage", metadata: {}, status: "active" as const, tenantId },
+        ...connectedConnectors.map((c) => ({
+          id: `n_tool_${c.connectorId}`,
+          type: "tool" as const,
+          label: c.name,
+          metadata: { category: c.category },
+          status: "active" as const,
+          tenantId,
+        })),
+      ],
+      edges: [
+        { id: "e1", source: `n_tenant_${tenantId}`, target: `n_ws_${workspaces[0]}`, type: "contains" as const, label: "owns", metadata: {}, status: "active" as const },
+        { id: "e2", source: `n_ws_${workspaces[0]}`, target: "n_ctx", type: "references" as const, label: "context", metadata: {}, status: "active" as const },
+        { id: "e3", source: `n_ws_${workspaces[0]}`, target: "n_know", type: "references" as const, label: "knowledge", metadata: {}, status: "active" as const },
+        { id: "e4", source: `n_ws_${workspaces[0]}`, target: "n_mem", type: "references" as const, label: "memory", metadata: {}, status: "active" as const },
+        { id: "e5", source: "n_agent_twin", target: "n_ctx", type: "references" as const, label: "reads", metadata: {}, status: "active" as const },
+        { id: "e6", source: "n_agent_triage", target: `n_ws_${workspaces[0]}`, type: "provides" as const, label: "routes", metadata: {}, status: "active" as const },
+        ...connectedConnectors.map((c) => ({
+          id: `e_tool_${c.connectorId}`,
+          source: `n_tool_${c.connectorId}`,
+          target: `n_ws_${workspaces[0]}`,
+          type: "syncs" as const,
+          label: "syncs",
+          metadata: {},
+          status: "active" as const,
+        })),
+      ],
+    };
+
+    // 6. Approvals (best-effort from D1 actions)
+    let pendingApprovals = 0;
+    try {
+      if (env.DB) {
+        const res = await env.DB.prepare(
+          "SELECT COUNT(*) as c FROM actions WHERE tenant_id = ? AND status = 'pending_approval'"
+        )
+          .bind(tenantId)
+          .first<{ c: number }>();
+        pendingApprovals = res?.c || 0;
+      }
+    } catch {
+      /* actions table may be missing */
+    }
+
+    const discovery = {
+      contractVersion: "1.0.0",
+      traceId: crypto.randomUUID(),
+      generatedAt: new Date().toISOString(),
+      state: connectedConnectors.length > 0 ? ("ready" as const) : ("partial" as const),
+      principal: {
+        userId,
+        displayName: userId,
+        email: undefined,
+        roles: ["operator"],
+        permissions: ["*"],
+      },
+      workspace: {
+        tenantId,
+        workspaceId: workspaces[0] || "default",
+        spineNetworkId: `sn_${tenantId.slice(0, 8)}`,
+        name: tenantConfig.active_ctx || "Customer Zero",
+        environment: "customer-zero" as const,
+      },
+      connectors: {
+        available: catalog.length,
+        connected: connectedConnectors.length,
+        degraded: 0,
+        syncRunning: 0,
+        projected: projectedConnectors,
+      },
+      capabilities: capabilities.length > 0 ? capabilities : [
+        {
+          id: "cap_default",
+          name: "Search Spine",
+          description: "Search across connected sources",
+          mode: "read" as const,
+          availability: "available" as const,
+          requiredPermissions: [],
+          requiredConnections: [],
+          governance: { approvalRequired: false },
+        },
+      ],
+      spineNetwork,
+      agentCommunications: [],
+      toolDataShares: [],
+      approvals: { pending: pendingApprovals, urgent: 0 },
+      continuity: {
+        freshness: "just now",
+        lastHydratedAt: new Date().toISOString(),
+        contextAvailable: connectedConnectors.length > 0,
+      },
+      activation: {
+        complete: connectedConnectors.length > 0,
+        blockers: connectedConnectors.length > 0
+          ? []
+          : [{ code: "NO_CONNECTORS", message: "Connect your first tool to activate the workspace." }],
+      },
+      health: {
+        gateway: "healthy" as const,
+        spine: env.DB ? ("healthy" as const) : ("degraded" as const),
+        integrations: connectedConnectors.length > 0 ? ("healthy" as const) : ("degraded" as const),
+      },
+      marketplaceSummary,
+      marketplaceByKind: {
+        connectors: marketplaceItems.filter((i) => i.kind === "connector" || i.itemType === "connector"),
+        mcps: marketplaceItems.filter((i) => i.kind === "mcp" || i.itemType === "mcp_package"),
+        plugins: marketplaceItems.filter((i) => i.kind === "plugin"),
+        packs: marketplaceItems.filter((i) => i.kind === "pack"),
+      },
+    };
+
+    return new Response(JSON.stringify(discovery), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("[workflow] getBootstrapDiscovery error:", err);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
 }
