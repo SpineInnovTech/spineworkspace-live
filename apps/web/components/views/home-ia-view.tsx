@@ -68,7 +68,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     { label: 'Open Tasks', value: '12', trend: 'up', color: 'bg-blue-500/20 text-blue-600' },
     { label: 'Pending Approvals', value: '3', trend: 'up', color: 'bg-orange-500/20 text-orange-600' },
     { label: 'Unread Signals', value: '7', trend: 'down', color: 'bg-green-500/20 text-green-600' },
-    { label: 'Today's Events', value: '5', trend: 'neutral', color: 'bg-purple-500/20 text-purple-600' },
+    { label: "Today's Events", value: '5', trend: 'neutral', color: 'bg-purple-500/20 text-purple-600' },
   ])
 
   const typeIcon = {
