@@ -49,11 +49,18 @@ Safety filter trigger: warn returns redacted content, block denies, quarantine s
 Eval regression detected on stable prompt version → auto-rollback to last known-good version.
 22.10 Fallback hierarchy (default)
 Primary (provider × model) per tenant*spine_config.model_profile.
+  Default primary: `moonshotai/kimi-k3` (Workers AI, 2.8T params, 1M context, always-on reasoning)
 Cheap secondary (smaller/cheaper model same vendor).
+  Default secondary: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (Workers AI, 70B, fast)
+  Tertiary: `@cf/meta/llama-3.1-8b-instruct` (Workers AI, 8B, lightweight)
 Cross-vendor secondary.
+  OpenRouter free models (openrouter/auto)
 Cached prior good response (cache TTL ≤ 7 d).
-Persona-template static fallback (“Last Good Answer”).
+Persona-template static fallback ("Last Good Answer").
 Quarantine + alert.
+
+> **Kimi K3** (`moonshotai/kimi-k3`): Moonshot's flagship 2.8T parameter model available on Workers AI. Key capabilities: 1M token context window (1,048,576 tokens), always-on reasoning via `reasoning_effort` parameter (replaces K2.x `thinking`), native visual understanding, Kimi Delta Attention with Attention Residuals. Available via `env.AI.run()`, REST API, and OpenAI-compatible endpoint. See [Cloudflare docs](https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3/).
+
 22.11 Cost & latency routing
 Per-route cost_budget_per_turn_cents and p95_latency_ms.
 Router picks provider/model by (capability_needed × cost × latency × traffic_class).

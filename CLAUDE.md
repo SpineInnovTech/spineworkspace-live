@@ -10,7 +10,31 @@ Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](doc
 - The Workbench is one surface. Never expose `L1`, `L2`, `L4`, or `L7` in user-facing UI.
 - Twin is a contextual capability, not a persistent panel or sidebar destination. It is silent by default and never acts without explicit approval.
 - The four user controls are: **Store in Spine**, **Ask your Twin**, **Assign your Twin**, and **Approve Twin's Action**.
-- The frontend knows only: `Entity`, `Projection`, `Capability`, `Signal`, `Context`, and `Twin`.
+- The Workbench is built from three user primitives: **Tables**, **Views**, and **Docs**.
+- The frontend knows only: `Entity`, `Projection`, `Capability`, `Signal`, `Context`, `Doc`, and `Twin`.
+
+### Product vocabulary maps to kernel vocabulary
+
+Users say Tables, Views and Docs. The system says Entity, Projection and Doc.
+Two of these are the same thing named for the person using it; one is new.
+
+| User primitive | Kernel term | Status |
+| -------------- | ----------- | ------ |
+| **Table** | `Entity` | Renamed at the surface. A Table is the structured face of Spine entities of one type. Not a database view, not a new store. |
+| **View** | `Projection` | Renamed at the surface. A View *is* a Projection — "the role-specific projection of work and context presented to a human". Do not introduce a `View` type alongside `Projection` in code. |
+| **Doc** | `Doc` | **New primitive.** No existing kernel term covers an authored narrative artifact bound to entities. Flow B ingests documents as evidence; a Doc is authored in the product and writes back. |
+
+`Doc` is a new kernel concept and therefore a **major version** under the
+versioning rules below. It adds a write path that did not previously exist:
+
+```text
+Doc → Twin proposal → governed structure → Spine
+```
+
+That path is Flow C and inherits every Flow C constraint: it never writes
+operational truth directly, the proposed structure is reviewed by a human, and
+promotion runs through the governed writer. A decision captured in a Doc becomes
+a decision record only after approval — never on save.
 
 ## Platform rules
 

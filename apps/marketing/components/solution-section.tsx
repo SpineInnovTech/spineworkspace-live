@@ -45,7 +45,7 @@ export function SolutionSection() {
           </p>
         </motion.div>
 
-        {/* Dashboard Mockup — L1 workspace + L2 intelligence drawer */}
+        {/* Workbench mockup — one surface, with Twin surfacing contextually */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}

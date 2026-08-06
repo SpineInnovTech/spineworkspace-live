@@ -95,11 +95,13 @@ Provider: workers-ai (OpenRouter not needed for this query)
 
 ### ✅ AI Router (intelligence)
 
-- **Tier 1 (fast):** Workers AI via `env.AI` binding — FREE, instant
-- **Tier 2 (balanced):** OpenRouter free via AI Gateway — FREE, fallback
-- **Tier 3 (critical):** OpenRouter fusion — PAID, deliberation
+- **Tier 1 (fast):** Workers AI `@cf/meta/llama-3.1-8b-instruct` via `env.AI` binding — FREE, instant
+- **Tier 2 (balanced):** Workers AI `moonshotai/kimi-k3` (default reasoning) or OpenRouter free — frontier-scale 2.8T param model with 1M context window
+- **Tier 3 (critical):** Workers AI `moonshotai/kimi-k3` with `reasoning_effort: 'max'` or OpenRouter fusion — deep deliberation
 - **RAG support:** `useRAG: true` queries AI Search (when populated)
 - **Source attribution:** Returns sources array with RAG results
+
+> **Kimi K3 (2026-08-06):** `moonshotai/kimi-k3` is now available on Workers AI. It is Moonshot's flagship 2.8T parameter model with always-on reasoning (`reasoning_effort` parameter), 1M token context window, and native visual understanding. It replaces the OpenRouter-only critical tier as the primary reasoning model. See [Cloudflare docs](https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3/).
 
 ### ✅ Test Endpoints
 
@@ -197,6 +199,7 @@ curl -X POST \
 | Service            | Cost     | Usage                    |
 | ------------------ | -------- | ------------------------ |
 | Workers AI         | **FREE** | Unlimited (fair use)     |
+| Workers AI (Kimi K3) | **Paid** | Per-token pricing for 2.8T frontier model |
 | OpenRouter free    | **FREE** | openrouter/auto model    |
 | AI Search          | **FREE** | Beta (namespace created) |
 | AI Gateway         | **FREE** | Logs + caching           |
@@ -206,12 +209,13 @@ curl -X POST \
 
 ### If We Add Paid Tiers
 
-| Service           | Cost             | When                 |
-| ----------------- | ---------------- | -------------------- |
-| OpenRouter fusion | ~$0.50/1M tokens | tier="critical" only |
-| AI Search (GA)    | TBD              | After beta           |
+| Service             | Cost             | When                       |
+| ------------------- | ---------------- | -------------------------- |
+| Workers AI (Kimi K3) | Per-token pricing | tier="balanced"/"critical" |
+| OpenRouter fusion   | ~$0.50/1M tokens | tier="critical" only       |
+| AI Search (GA)      | TBD              | After beta                 |
 
-**Recommendation:** Stay on free tier until usage justifies paid upgrades.
+**Recommendation:** Use Kimi K3 on Workers AI for balanced/critical tiers (edge-native, no external API). Fall back to OpenRouter free for cost-sensitive workloads. Stay on free llama-3.1-8b for fast tier until usage justifies paid upgrades.
 
 ---
 
