@@ -1,4 +1,5 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from './types'
+import { mergeDonorViews } from './donor-view-inventory'
 import { founder } from './work/founder'
 import { sales } from './work/sales'
 import { cs } from './work/cs'
@@ -18,25 +19,29 @@ import { brandstore } from './work/brandstore'
 import { bookOfRecords } from './work/book-of-records'
 import { ops } from './work/ops'
 
+function enrich(manifest: ProjectionManifest): ProjectionManifest {
+  return { ...manifest, views: mergeDonorViews(manifest) }
+}
+
 export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
-  founder,
-  sales,
-  cs,
-  marketing,
-  finance,
-  operations,
-  product,
-  engineering,
-  'account-success': accountSuccess,
-  'technical-account-success': technicalAccountSuccess,
-  'business-intelligence': businessIntelligence,
-  campaigns,
-  'knowledge-management': knowledgeManagement,
-  revops,
-  support,
-  brandstore,
-  'book-of-records': bookOfRecords,
-  ops,
+  founder: enrich(founder),
+  sales: enrich(sales),
+  cs: enrich(cs),
+  marketing: enrich(marketing),
+  finance: enrich(finance),
+  operations: enrich(operations),
+  product: enrich(product),
+  engineering: enrich(engineering),
+  'account-success': enrich(accountSuccess),
+  'technical-account-success': enrich(technicalAccountSuccess),
+  'business-intelligence': enrich(businessIntelligence),
+  campaigns: enrich(campaigns),
+  'knowledge-management': enrich(knowledgeManagement),
+  revops: enrich(revops),
+  support: enrich(support),
+  brandstore: enrich(brandstore),
+  'book-of-records': enrich(bookOfRecords),
+  ops: enrich(ops),
 }
 
 export function getProjection(id: ProjectionId): ProjectionManifest {
