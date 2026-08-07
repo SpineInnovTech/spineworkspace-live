@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { IASidebar } from './ia-sidebar'
+import { useDepartment } from '@/components/providers/department-provider'
 import { Button } from '@/components/ui/button'
 import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -14,6 +15,7 @@ interface IAAppShellProps {
 export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellProps) {
   const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const { department } = useDepartment()
 
   return (
     <div className="flex h-screen bg-background">
@@ -43,34 +45,42 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <div className="border-b border-border bg-card h-16 flex items-center px-4 gap-4">
-          {/* Mobile Menu Button */}
+        <div className="border-b border-border bg-card h-14 flex items-center px-4 gap-3">
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="md:hidden h-8 w-8"
             onClick={() => setIsMobileOpen(!isMobileOpen)}
           >
-            {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </Button>
 
-          {/* Desktop Collapse Button */}
           <Button
             variant="ghost"
             size="icon"
-            className="hidden md:inline-flex"
+            className="hidden md:inline-flex h-8 w-8"
             onClick={() => setIsCollapsed(!isCollapsed)}
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {isCollapsed ? '→' : '←'}
           </Button>
 
-          {/* Spacer */}
+          {department && (
+            <div className="flex items-center gap-2">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: department.color }}
+              />
+              <span className="text-sm font-medium text-foreground">
+                {department.name}
+              </span>
+            </div>
+          )}
+
           <div className="flex-1" />
 
-          {/* Top Bar Actions - Add here as needed */}
           <div className="flex items-center gap-2">
-            {/* User menu, notifications, etc. */}
+            {/* Top bar actions */}
           </div>
         </div>
 

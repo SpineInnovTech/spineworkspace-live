@@ -1,560 +1,179 @@
 /**
- * Workbench Information Architecture & Spine Projection Map
- * Maps every navigation item to Spine domains, views, and Twin behavior
- * Updated: 2026-07-28
+ * Workbench Information Architecture — 3-zone sidebar
+ *
+ * Zone 1: Common  — universal operations, identical on every subdomain
+ * Zone 2: Work    — department-specific projections (injected at runtime)
+ * Zone 3: Platform — shared infrastructure + administration
+ *
+ * Per SPINEWORKSPACE_INFORMATION_ARCHITECTURE.md §3
  */
 
-export type NavigationLayer = 'personal' | 'communications' | 'knowledge' | 'work' | 'platform' | 'admin'
+export type SidebarZone = 'common' | 'work' | 'platform'
 
 export interface NavigationItem {
   id: string
   label: string
   href: string
-  layer: NavigationLayer
+  zone: SidebarZone
   icon: string
   description?: string
   spineDomains: string[]
   requiresAuth?: boolean
   badge?: 'beta' | 'new' | 'updated'
+  parentId?: string
 }
 
 export interface NavigationGroup {
-  layer: NavigationLayer
+  id: string
+  zone: SidebarZone
   label: string
   description: string
+  items: NavigationItem[]
+  subGroups?: NavigationSubGroup[]
+}
+
+export interface NavigationSubGroup {
+  id: string
+  label: string
   items: NavigationItem[]
 }
 
 /**
- * PERSONAL LAYER
- * Scoped to user_id first, then workspace_id.
- * Answers: "What do I need to do right now?"
+ * COMMON ZONE — §4
+ * Universal operations identical across all department subdomains.
  */
-export const personalLayer: NavigationGroup = {
-  layer: 'personal',
-  label: 'Personal',
-  description: 'Your work, communications, and knowledge',
+export const commonZone: NavigationGroup = {
+  id: 'common',
+  zone: 'common',
+  label: 'Common',
+  description: 'Universal operations',
   items: [
-    {
-      id: 'home',
-      label: 'Home',
-      href: '/home',
-      layer: 'personal',
-      icon: 'Home',
-      description: 'Operational command centre - daily brief assembled by Twin',
-      spineDomains: ['Work', 'Communication', 'Signal', 'Memory'],
-      requiresAuth: true,
-    },
-    {
-      id: 'my-work',
-      label: 'My Work',
-      href: '/my-work',
-      layer: 'personal',
-      icon: 'CheckSquare',
-      description: 'Everything assigned to you across all functions',
-      spineDomains: ['Work'],
-      requiresAuth: true,
-    },
-    {
-      id: 'inbox',
-      label: 'Inbox',
-      href: '/inbox',
-      layer: 'personal',
-      icon: 'Mail',
-      description: 'Unified communication intake from all channels',
-      spineDomains: ['Communication', 'Work', 'Signal'],
-      requiresAuth: true,
-    },
-    {
-      id: 'tasks',
-      label: 'Tasks',
-      href: '/tasks',
-      layer: 'personal',
-      icon: 'ListTodo',
-      description: 'All tasks across projects, departments, and entities',
-      spineDomains: ['Work'],
-      requiresAuth: true,
-    },
-    {
-      id: 'queue',
-      label: 'My Queue',
-      href: '/queue',
-      layer: 'personal',
-      icon: 'Zap',
-      description: 'Work routed to you by automation or Twin',
-      spineDomains: ['Work', 'Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'approvals',
-      label: 'Approvals',
-      href: '/approvals',
-      layer: 'personal',
-      icon: 'Check',
-      description: 'Pending decisions requiring your sign-off',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'notifications',
-      label: 'Notifications',
-      href: '/notifications',
-      layer: 'personal',
-      icon: 'Bell',
-      description: 'Signals and system notifications',
-      spineDomains: ['Signal'],
-      requiresAuth: true,
-    },
-    {
-      id: 'recent-work',
-      label: 'Recent Work',
-      href: '/recent-work',
-      layer: 'personal',
-      icon: 'Clock',
-      description: 'Temporal navigation - where you left off',
-      spineDomains: ['Memory', 'Work'],
-      requiresAuth: true,
-    },
-    {
-      id: 'favorites',
-      label: 'Favorites',
-      href: '/favorites',
-      layer: 'personal',
-      icon: 'Star',
-      description: 'Your pinned entities and views',
-      spineDomains: ['Memory'],
-      requiresAuth: true,
-    },
+    { id: 'home', label: 'Home', href: '/home', zone: 'common', icon: 'Home', description: 'Personal operational dashboard', spineDomains: ['Work', 'Communication', 'Signal', 'Memory'], requiresAuth: true },
+    { id: 'my-work', label: 'My Work', href: '/my-work', zone: 'common', icon: 'CheckSquare', description: 'Personal execution surface', spineDomains: ['Work'], requiresAuth: true },
+    { id: 'inbox', label: 'Inbox', href: '/inbox', zone: 'common', icon: 'Mail', description: 'Unified operational inbox', spineDomains: ['Communication', 'Work', 'Signal'], requiresAuth: true },
+    { id: 'tasks', label: 'Tasks', href: '/tasks', zone: 'common', icon: 'ListTodo', description: 'Universal task execution', spineDomains: ['Work'], requiresAuth: true },
+    { id: 'queue', label: 'My Queue', href: '/queue', zone: 'common', icon: 'Zap', description: 'Dynamic execution queue', spineDomains: ['Work', 'Governance'], requiresAuth: true },
+    { id: 'approvals', label: 'Approvals', href: '/approvals', zone: 'common', icon: 'Check', description: 'Human-in-the-loop governance', spineDomains: ['Governance'], requiresAuth: true },
+    { id: 'notifications', label: 'Notifications', href: '/notifications', zone: 'common', icon: 'Bell', description: 'Workspace event stream', spineDomains: ['Signal'], requiresAuth: true },
+    { id: 'recent-work', label: 'Recent Work', href: '/recent-work', zone: 'common', icon: 'Clock', description: 'Continuity surface', spineDomains: ['Memory', 'Work'], requiresAuth: true },
+    { id: 'favorites', label: 'Favorites', href: '/favorites', zone: 'common', icon: 'Star', description: 'Pinned operational assets', spineDomains: ['Memory'], requiresAuth: true },
   ],
-}
-
-/**
- * COMMUNICATIONS LAYER
- * Channel-aware surfaces with Spine context attached to every item
- */
-export const communicationsLayer: NavigationGroup = {
-  layer: 'communications',
-  label: 'Communications',
-  description: 'Channels with Spine context',
-  items: [
+  subGroups: [
     {
-      id: 'activity-feed',
-      label: 'Activity Feed',
-      href: '/activity-feed',
-      layer: 'communications',
-      icon: 'Zap',
-      description: 'Real-time operational pulse across workspace',
-      spineDomains: ['Signal', 'Work', 'Communication'],
-      requiresAuth: true,
-    },
-    {
-      id: 'email',
-      label: 'Email',
-      href: '/email',
-      layer: 'communications',
-      icon: 'Mail',
-      description: 'Email rendered with Spine context',
-      spineDomains: ['Communication'],
-      requiresAuth: true,
-    },
-    {
-      id: 'calendar',
-      label: 'Calendar',
-      href: '/calendar',
-      layer: 'communications',
-      icon: 'Calendar',
-      description: 'Calendar with Spine context - linked to entities',
-      spineDomains: ['Communication'],
-      requiresAuth: true,
-    },
-    {
-      id: 'meetings',
-      label: 'Meetings',
-      href: '/meetings',
-      layer: 'communications',
-      icon: 'Users',
-      description: 'Meeting records with transcripts and outcomes',
-      spineDomains: ['Communication', 'Knowledge'],
-      requiresAuth: true,
-    },
-    {
-      id: 'chat',
-      label: 'Chat',
-      href: '/chat',
-      layer: 'communications',
-      icon: 'MessageSquare',
-      description: 'Chat with Spine context',
-      spineDomains: ['Communication'],
-      requiresAuth: true,
-    },
-    {
-      id: 'calls',
-      label: 'Calls',
-      href: '/calls',
-      layer: 'communications',
-      icon: 'Phone',
-      description: 'Call records with transcripts and sentiment',
-      spineDomains: ['Communication'],
-      requiresAuth: true,
+      id: 'communications',
+      label: 'Communications',
+      items: [
+        { id: 'activity-feed', label: 'Activity Feed', href: '/activity-feed', zone: 'common', icon: 'Zap', description: 'Operational timeline', spineDomains: ['Signal', 'Work', 'Communication'], requiresAuth: true },
+        { id: 'email', label: 'Email', href: '/email', zone: 'common', icon: 'Mail', description: 'Multi-provider inbox with AI', spineDomains: ['Communication'], requiresAuth: true },
+        { id: 'calendar', label: 'Calendar', href: '/calendar', zone: 'common', icon: 'Calendar', description: 'Multi-provider scheduling', spineDomains: ['Communication'], requiresAuth: true },
+        { id: 'meetings', label: 'Meetings', href: '/meetings', zone: 'common', icon: 'Users', description: 'Meeting operating system', spineDomains: ['Communication', 'Knowledge'], requiresAuth: true },
+        { id: 'chat', label: 'Chat', href: '/chat', zone: 'common', icon: 'MessageSquare', description: 'Unified conversation', spineDomains: ['Communication'], requiresAuth: true },
+        { id: 'calls', label: 'Calls', href: '/calls', zone: 'common', icon: 'Phone', description: 'Voice communication', spineDomains: ['Communication'], requiresAuth: true },
+      ],
     },
     {
       id: 'documents',
-      label: 'Documents Shared',
-      href: '/documents',
-      layer: 'communications',
-      icon: 'FileText',
-      description: 'Shared documents across all connected sources',
-      spineDomains: ['Knowledge'],
-      requiresAuth: true,
+      label: 'Documents',
+      items: [
+        { id: 'documents', label: 'Shared', href: '/documents', zone: 'common', icon: 'FileText', description: 'Collaborative document workspace', spineDomains: ['Knowledge'], requiresAuth: true },
+      ],
+    },
+    {
+      id: 'personal',
+      label: 'Personal',
+      items: [
+        { id: 'notes', label: 'Notes', href: '/notes', zone: 'common', icon: 'BookOpen', description: 'Personal operational memory', spineDomains: ['Knowledge', 'Memory'], requiresAuth: true },
+        { id: 'knowledge-base', label: 'Knowledge Base', href: '/knowledge-base', zone: 'common', icon: 'Library', description: 'Workspace knowledge graph', spineDomains: ['Knowledge'], requiresAuth: true },
+        { id: 'brainstorming', label: 'Brainstorming', href: '/brainstorming', zone: 'common', icon: 'Lightbulb', description: 'Collaborative ideation', spineDomains: ['Knowledge', 'Memory'], requiresAuth: true },
+      ],
+    },
+    {
+      id: 'activity',
+      label: 'Activity',
+      items: [
+        { id: 'activity-log', label: 'Activity', href: '/activity-log', zone: 'common', icon: 'History', description: 'Personal operational timeline', spineDomains: ['Memory'], requiresAuth: true },
+      ],
     },
   ],
 }
 
 /**
- * PERSONAL KNOWLEDGE LAYER
- * User's personal Spine before promotion to organizational memory
+ * WORK ZONE — §5
+ * Department-specific projections. Items are injected at runtime from the
+ * department registry based on the resolved subdomain.
  */
-export const knowledgeLayer: NavigationGroup = {
-  layer: 'knowledge',
-  label: 'Knowledge',
-  description: 'Personal and organizational knowledge',
-  items: [
-    {
-      id: 'notes',
-      label: 'Notes',
-      href: '/notes',
-      layer: 'knowledge',
-      icon: 'BookOpen',
-      description: 'Personal notes - unstructured capture',
-      spineDomains: ['Knowledge', 'Memory'],
-      requiresAuth: true,
-    },
-    {
-      id: 'knowledge-base',
-      label: 'Knowledge Base',
-      href: '/knowledge-base',
-      layer: 'knowledge',
-      icon: 'Library',
-      description: 'Organizational knowledge - articles, playbooks, policies',
-      spineDomains: ['Knowledge'],
-      requiresAuth: true,
-    },
-    {
-      id: 'brainstorming',
-      label: 'Brainstorming',
-      href: '/brainstorming',
-      layer: 'knowledge',
-      icon: 'Lightbulb',
-      description: 'Collaborative thinking sessions',
-      spineDomains: ['Knowledge', 'Memory'],
-      requiresAuth: true,
-    },
-    {
-      id: 'activity-log',
-      label: 'Activity Log',
-      href: '/activity-log',
-      layer: 'knowledge',
-      icon: 'History',
-      description: 'Your personal activity history',
-      spineDomains: ['Memory'],
-      requiresAuth: true,
-    },
-  ],
-}
-
-/**
- * WORK LAYER
- * Role-based departmental workbenches (routes by Role × Department × Industry)
- */
-export const workLayer: NavigationGroup = {
-  layer: 'work',
+export const workZone: NavigationGroup = {
+  id: 'work',
+  zone: 'work',
   label: 'Work',
-  description: 'Departmental workbenches - role and department driven',
-  items: [
-    {
-      id: 'workbench',
-      label: 'Workbench',
-      href: '/workbench',
-      layer: 'work',
-      icon: 'Grid',
-      description: 'Your departmental workbench with views and KPIs',
-      spineDomains: ['Work', 'Signal', 'Memory', 'Governance'],
-      requiresAuth: true,
-    },
-  ],
+  description: 'Department-specific projections',
+  items: [],
 }
 
 /**
- * PLATFORM LAYER
- * Platform configuration and system operations
- * Sourced from apps/platform
+ * PLATFORM ZONE — §6
+ * Shared platform capability layer + Administration.
+ * Identical across all department subdomains.
  */
-export const platformLayer: NavigationGroup = {
-  layer: 'platform',
+export const platformZone: NavigationGroup = {
+  id: 'platform',
+  zone: 'platform',
   label: 'Platform',
-  description: 'Platform configuration and operations',
+  description: 'Shared infrastructure and administration',
   items: [
+    { id: 'integration-manager', label: 'Integration Manager', href: '/platform/integrations', zone: 'platform', icon: 'Plug', description: 'Connector lifecycle management', spineDomains: ['Capability', 'Platform'], requiresAuth: true },
+    { id: 'connector-marketplace', label: 'Connector Marketplace', href: '/platform/marketplace', zone: 'platform', icon: 'Store', description: 'Connector discovery', spineDomains: ['Capability'], requiresAuth: true },
+    { id: 'activation-hub', label: 'Activation Hub', href: '/platform/activation', zone: 'platform', icon: 'Rocket', description: 'Workspace onboarding', spineDomains: ['Platform'], requiresAuth: true, badge: 'new' },
+    { id: 'capability-manager', label: 'Capability Manager', href: '/platform/capabilities', zone: 'platform', icon: 'Zap', description: 'Capability fabric', spineDomains: ['Capability'], requiresAuth: true },
+    { id: 'mcp-pool', label: 'MCP Pool', href: '/platform/mcp', zone: 'platform', icon: 'Network', description: 'Unified MCP runtime', spineDomains: ['Capability'], requiresAuth: true },
+    { id: 'ai-models', label: 'AI Models', href: '/platform/models', zone: 'platform', icon: 'Brain', description: 'Model management', spineDomains: ['Platform'], requiresAuth: true },
+    { id: 'knowledge-infra', label: 'Knowledge', href: '/platform/knowledge', zone: 'platform', icon: 'BookOpen', description: 'Knowledge infrastructure', spineDomains: ['Knowledge'], requiresAuth: true },
+    { id: 'memory-continuity', label: 'Memory & Continuity', href: '/platform/memory', zone: 'platform', icon: 'Brain', description: 'Continuity infrastructure', spineDomains: ['Memory', 'Governance'], requiresAuth: true },
+    { id: 'automation', label: 'Automation', href: '/platform/automation', zone: 'platform', icon: 'Cog', description: 'Automation runtime', spineDomains: ['Work', 'Governance'], requiresAuth: true },
+    { id: 'pipelines', label: 'Pipelines', href: '/platform/pipelines', zone: 'platform', icon: 'Share2', description: 'Operational data pipelines', spineDomains: ['Platform'], requiresAuth: true },
+    { id: 'governance', label: 'Governance', href: '/platform/governance', zone: 'platform', icon: 'Lock', description: 'Operational governance', spineDomains: ['Governance'], requiresAuth: true },
+    { id: 'observability', label: 'Observability', href: '/platform/observability', zone: 'platform', icon: 'Eye', description: 'Platform intelligence', spineDomains: ['Platform'], requiresAuth: true },
+  ],
+  subGroups: [
     {
-      id: 'integration-manager',
-      label: 'Integrations',
-      href: '/platform/integrations',
-      layer: 'platform',
-      icon: 'Plug',
-      description: 'Manage connected integrations',
-      spineDomains: ['Capability', 'Platform'],
-      requiresAuth: true,
-    },
-    {
-      id: 'connector-marketplace',
-      label: 'Marketplace',
-      href: '/platform/marketplace',
-      layer: 'platform',
-      icon: 'Store',
-      description: 'Connector marketplace',
-      spineDomains: ['Capability'],
-      requiresAuth: true,
-    },
-    {
-      id: 'agents',
-      label: 'Agents',
-      href: '/platform/agents',
-      layer: 'platform',
-      icon: 'Bot',
-      description: 'AI agents and Twin management',
-      spineDomains: ['Platform', 'Capability'],
-      requiresAuth: true,
-      badge: 'new',
-    },
-    {
-      id: 'deployments',
-      label: 'Deployments',
-      href: '/platform/deployments',
-      layer: 'platform',
-      icon: 'Rocket',
-      description: 'Deployment history and status',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
-      badge: 'new',
-    },
-    {
-      id: 'capabilities',
-      label: 'Capabilities',
-      href: '/platform/capabilities',
-      layer: 'platform',
-      icon: 'Zap',
-      description: 'Capability manager',
-      spineDomains: ['Capability'],
-      requiresAuth: true,
-    },
-    {
-      id: 'mcp-pool',
-      label: 'MCP Pool',
-      href: '/platform/mcp',
-      layer: 'platform',
-      icon: 'Network',
-      description: 'MCP servers and tools',
-      spineDomains: ['Capability'],
-      requiresAuth: true,
-    },
-    {
-      id: 'ai-models',
-      label: 'AI Models',
-      href: '/platform/models',
-      layer: 'platform',
-      icon: 'Brain',
-      description: 'AI model routing and providers',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
-    },
-    {
-      id: 'knowledge-management',
-      label: 'Knowledge',
-      href: '/platform/knowledge',
-      layer: 'platform',
-      icon: 'BookOpen',
-      description: 'Knowledge management and embeddings',
-      spineDomains: ['Knowledge'],
-      requiresAuth: true,
-    },
-    {
-      id: 'memory-continuity',
-      label: 'Memory & Continuity',
-      href: '/platform/memory',
-      layer: 'platform',
-      icon: 'Brain',
-      description: 'Memory governance and continuity threads',
-      spineDomains: ['Memory', 'Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'automation',
-      label: 'Automation',
-      href: '/platform/automation',
-      layer: 'platform',
-      icon: 'Cog',
-      description: 'Automation runs and playbooks',
-      spineDomains: ['Work', 'Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'pipelines',
-      label: 'Pipelines',
-      href: '/platform/pipelines',
-      layer: 'platform',
-      icon: 'Share2',
-      description: 'Data pipelines and ETL',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
-    },
-    {
-      id: 'governance',
-      label: 'Governance',
-      href: '/platform/governance',
-      layer: 'platform',
-      icon: 'Lock',
-      description: 'Policies and audit logs',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'observability',
-      label: 'Observability',
-      href: '/platform/observability',
-      layer: 'platform',
-      icon: 'Eye',
-      description: 'System health and observability',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
+      id: 'administration',
+      label: 'Administration',
+      items: [
+        { id: 'admin-organizations', label: 'Organizations', href: '/admin/organizations', zone: 'platform', icon: 'Building2', description: 'Workspace and tenant management', spineDomains: ['Identity'], requiresAuth: true },
+        { id: 'admin-users', label: 'Users', href: '/admin/users', zone: 'platform', icon: 'Users', description: 'Members, invitations, sessions', spineDomains: ['Identity'], requiresAuth: true },
+        { id: 'admin-roles', label: 'Roles', href: '/admin/roles', zone: 'platform', icon: 'Shield', description: 'Role definitions and assignments', spineDomains: ['Governance'], requiresAuth: true },
+        { id: 'admin-permissions', label: 'Permissions', href: '/admin/permissions', zone: 'platform', icon: 'Lock', description: 'Resource-level access control', spineDomains: ['Governance'], requiresAuth: true },
+        { id: 'admin-audit', label: 'Audit', href: '/admin/audit', zone: 'platform', icon: 'FileText', description: 'Immutable audit trail', spineDomains: ['Governance'], requiresAuth: true },
+        { id: 'admin-billing', label: 'Billing', href: '/admin/billing', zone: 'platform', icon: 'CreditCard', description: 'Plans, usage, invoices', spineDomains: ['Platform'], requiresAuth: true },
+        { id: 'admin-deployments', label: 'Deployments', href: '/admin/deployments', zone: 'platform', icon: 'Rocket', description: 'Release management', spineDomains: ['Platform'], requiresAuth: true },
+        { id: 'admin-api-keys', label: 'API Keys', href: '/admin/api-keys', zone: 'platform', icon: 'Key', description: 'API key lifecycle', spineDomains: ['Platform'], requiresAuth: true },
+        { id: 'admin-security', label: 'Security', href: '/admin/security', zone: 'platform', icon: 'Shield', description: 'Security policies, SSO, MFA', spineDomains: ['Governance'], requiresAuth: true },
+        { id: 'admin-admin', label: 'Admin', href: '/admin/admin', zone: 'platform', icon: 'Cog', description: 'Platform-level administration', spineDomains: ['Platform'], requiresAuth: true },
+        { id: 'admin-paywall', label: 'Paywall', href: '/admin/paywall', zone: 'platform', icon: 'Lock', description: 'Feature access control', spineDomains: ['Platform'], requiresAuth: true },
+      ],
     },
   ],
 }
 
-/**
- * ADMINISTRATION LAYER
- * Tenant control plane - sourced from apps/platform
- */
-export const administrationLayer: NavigationGroup = {
-  layer: 'admin',
-  label: 'Administration',
-  description: 'Tenant control plane',
-  items: [
-    {
-      id: 'organizations',
-      label: 'Organizations',
-      href: '/admin/organizations',
-      layer: 'admin',
-      icon: 'Building2',
-      description: 'Manage organizations',
-      spineDomains: ['Identity'],
-      requiresAuth: true,
-    },
-    {
-      id: 'users',
-      label: 'Users',
-      href: '/admin/users',
-      layer: 'admin',
-      icon: 'Users',
-      description: 'User management',
-      spineDomains: ['Identity'],
-      requiresAuth: true,
-    },
-    {
-      id: 'roles',
-      label: 'Roles',
-      href: '/admin/roles',
-      layer: 'admin',
-      icon: 'Shield',
-      description: 'Role definitions and permissions',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'permissions',
-      label: 'Permissions',
-      href: '/admin/permissions',
-      layer: 'admin',
-      icon: 'Lock',
-      description: 'Permission management',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'audit',
-      label: 'Audit',
-      href: '/admin/audit',
-      layer: 'admin',
-      icon: 'FileText',
-      description: 'Audit logs and compliance',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-    {
-      id: 'billing',
-      label: 'Billing',
-      href: '/admin/billing',
-      layer: 'admin',
-      icon: 'CreditCard',
-      description: 'Billing and subscription management',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
-    },
-    {
-      id: 'api-keys',
-      label: 'API Keys',
-      href: '/admin/api-keys',
-      layer: 'admin',
-      icon: 'Key',
-      description: 'API key management',
-      spineDomains: ['Platform'],
-      requiresAuth: true,
-    },
-    {
-      id: 'security',
-      label: 'Security',
-      href: '/admin/security',
-      layer: 'admin',
-      icon: 'Shield',
-      description: 'Security settings and credentials',
-      spineDomains: ['Governance'],
-      requiresAuth: true,
-    },
-  ],
-}
-
-/**
- * Complete navigation structure
- */
 export const navigationStructure: NavigationGroup[] = [
-  personalLayer,
-  communicationsLayer,
-  knowledgeLayer,
-  workLayer,
-  platformLayer,
-  administrationLayer,
+  commonZone,
+  workZone,
+  platformZone,
 ]
 
-/**
- * Flat list of all navigation items for searching/routing
- */
-export const allNavigationItems: NavigationItem[] = navigationStructure.flatMap((group) => group.items)
+export const allNavigationItems: NavigationItem[] = navigationStructure.flatMap((group) => [
+  ...group.items,
+  ...(group.subGroups?.flatMap((sg) => sg.items) ?? []),
+])
 
-/**
- * Get items for a specific layer
- */
-export function getLayerItems(layer: NavigationLayer): NavigationItem[] {
-  return allNavigationItems.filter((item) => item.layer === layer)
+export function getZoneItems(zone: SidebarZone): NavigationItem[] {
+  return allNavigationItems.filter((item) => item.zone === zone)
 }
 
-/**
- * Get item by ID
- */
 export function getNavigationItemById(id: string): NavigationItem | undefined {
   return allNavigationItems.find((item) => item.id === id)
 }
 
-/**
- * Get all items for a specific Spine domain
- */
 export function getItemsBySpineDomain(domain: string): NavigationItem[] {
   return allNavigationItems.filter((item) => item.spineDomains.includes(domain))
 }
