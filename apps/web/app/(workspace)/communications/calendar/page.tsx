@@ -7,7 +7,7 @@ export default function CalendarPage() {
     <CalendarWorkbench
       destination={{
         label: 'Calendar',
-        href: '/calendar',
+        href: '/communications/calendar',
         entity: 'CalendarEvent',
         projection: 'calendar',
         capability: 'work:read',

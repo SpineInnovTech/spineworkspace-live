@@ -7,7 +7,7 @@ export default function MeetingsPage() {
     <MeetingsWorkbench
       destination={{
         label: 'Meetings',
-        href: '/meetings',
+        href: '/communications/meetings',
         entity: 'Meeting',
         projection: 'feed',
         capability: 'work:read',

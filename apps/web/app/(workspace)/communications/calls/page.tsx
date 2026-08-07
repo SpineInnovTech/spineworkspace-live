@@ -7,7 +7,7 @@ export default function CallsPage() {
     <CallsWorkbench
       destination={{
         label: 'Calls',
-        href: '/calls',
+        href: '/communications/calls',
         entity: 'CallRecord',
         projection: 'feed',
         capability: 'work:read',
