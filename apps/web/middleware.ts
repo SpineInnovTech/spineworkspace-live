@@ -8,7 +8,6 @@ const RESERVED_SUBDOMAINS = new Set([
 
 export async function middleware(request: NextRequest) {
   const host = request.headers.get('host') || ''
-
   const parts = host.split('.')
   const subdomain = parts.length > 2 ? parts[0] : null
 
@@ -27,6 +26,12 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-projection-id', projectionId)
     requestHeaders.set('x-department', projectionId)
     requestHeaders.set('x-department-subdomain', subdomain)
+
+    if (request.nextUrl.pathname === '/') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/dashboard'
+      return NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+    }
 
     return NextResponse.next({ request: { headers: requestHeaders } })
   }
