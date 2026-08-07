@@ -8,41 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function WorkViewPage() {
   const params = useParams()
-  const viewSegments = (params.view as string[] | undefined) ?? []
+  const viewSegments = params.view as string[]
   const { department, slug } = useDepartment()
 
   const viewPath = viewSegments.join('/')
-
-  if (!viewPath) {
-    return (
-      <div className="space-y-6 p-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">
-            {department ? `${department.name} Workspace` : 'IntegrateWise'}
-          </h1>
-          <p className="text-muted-foreground">
-            {department
-              ? department.description
-              : 'Select a department subdomain to access your workspace projections.'}
-          </p>
-        </div>
-        {department && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {department.workViews.map((view) => (
-              <a
-                key={view.id}
-                href={view.href}
-                className="block rounded-lg border bg-card p-4 hover:border-primary/50 hover:bg-accent/50 transition-colors"
-              >
-                <h3 className="font-semibold text-sm mb-1">{view.label}</h3>
-                <p className="text-xs text-muted-foreground">{view.description}</p>
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    )
-  }
 
   if (!slug) {
     return (
