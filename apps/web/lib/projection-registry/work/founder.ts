@@ -1,0 +1,31 @@
+import type { ProjectionManifest } from '../types'
+
+export const founder: ProjectionManifest = {
+  id: 'founder',
+  host: 'founder',
+  name: 'Founder',
+  description: 'Executive workspace — company overview, strategic decisions, cross-department visibility',
+  icon: 'Crown',
+  color: '#8B5CF6',
+  views: [
+    { id: 'company-overview', label: 'Company Overview', path: 'company-overview', icon: 'Building2', kind: 'dashboard', entity: 'workspace', description: 'Metrics, KPIs, company health' },
+    { id: 'strategic-priorities', label: 'Strategic Priorities', path: 'priorities', icon: 'Target', kind: 'canvas', entity: 'strategic_objective', description: 'OKRs and company priorities' },
+    { id: 'revenue', label: 'Revenue', path: 'revenue', icon: 'TrendingUp', kind: 'dashboard', entity: 'revenue_metric', description: 'MRR, ARR, financial metrics' },
+    { id: 'pipeline-overview', label: 'Pipeline Overview', path: 'pipeline', icon: 'Workflow', kind: 'dashboard', entity: 'pipeline_metric', description: 'Sales pipeline and opportunities' },
+    { id: 'agent-activity', label: 'Agent Activity', path: 'agents', icon: 'Zap', kind: 'feed', entity: 'agent_run', description: 'Deployed agents and automation' },
+  ],
+  skills: [
+    { id: 'executive-brief', label: 'Executive Brief', capabilityRef: 'twin.executive-brief', description: 'Generate executive summary across all departments' },
+    { id: 'board-report', label: 'Board Report', capabilityRef: 'twin.board-report', description: 'Compile board-ready company report' },
+  ],
+  agents: [
+    { id: 'strategy-twin', label: 'Strategy Twin', capabilityRef: 'twin.strategy', description: 'Strategic analysis and recommendation' },
+  ],
+  workflows: [
+    { id: 'weekly-review', label: 'Weekly Review', trigger: 'schedule', description: 'Automated weekly company review' },
+    { id: 'kpi-alert', label: 'KPI Alert', trigger: 'signal', description: 'Alert on KPI threshold breach' },
+  ],
+  capabilityRefs: ['workspace.home', 'strategy.*', 'analytics.*', 'sales.*', 'cs.*'],
+  roleRules: ['founder', 'executive', 'ceo', 'coo'],
+  industryRules: [],
+}

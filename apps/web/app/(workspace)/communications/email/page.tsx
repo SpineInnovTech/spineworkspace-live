@@ -7,7 +7,7 @@ export default function EmailPage() {
     <EmailWorkbench
       destination={{
         label: 'Email',
-        href: '/email',
+        href: '/communications/email',
         entity: 'EmailThread',
         projection: 'feed',
         capability: 'work:read',
