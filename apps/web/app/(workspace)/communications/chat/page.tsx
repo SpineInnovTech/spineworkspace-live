@@ -7,7 +7,7 @@ export default function ChatPage() {
     <ChatWorkbench
       destination={{
         label: 'Chat',
-        href: '/chat',
+        href: '/communications/chat',
         entity: 'Conversation',
         projection: 'feed',
         capability: 'work:read',

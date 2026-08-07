@@ -4,21 +4,22 @@ import { IAAppShell } from '@/components/shell/ia-app-shell'
 import { DepartmentProvider } from '@/components/providers/department-provider'
 import type { DepartmentSlug } from '@/lib/department-context'
 
-interface WorkbenchLayoutProps {
+interface WorkspaceLayoutProps {
   children: ReactNode
 }
 
 export const metadata = {
   title: {
-    template: '%s | IntegrateWise Workbench',
-    default: 'IntegrateWise Workbench',
+    template: '%s | IntegrateWise',
+    default: 'IntegrateWise',
   },
-  description: 'Unified workbench — subdomain-routed department workspace',
+  description: 'SpineWorkspace — subdomain-routed projection workspace',
 }
 
-export default async function WorkbenchLayout({ children }: WorkbenchLayoutProps) {
+export default async function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const headersList = await headers()
-  const departmentSlug = (headersList.get('x-department') as DepartmentSlug) || null
+  const projectionId = headersList.get('x-projection-id') || headersList.get('x-department')
+  const departmentSlug = (projectionId as DepartmentSlug) || null
 
   return (
     <DepartmentProvider departmentSlug={departmentSlug}>
