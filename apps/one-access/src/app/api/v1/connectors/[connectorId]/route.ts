@@ -1,8 +1,16 @@
-import { NextResponse } from "next/server";
-import { MOCK_CONNECTIONS } from "../connection-data";
+/**
+ * Universal Connector Detail API
+ *
+ * GET /api/v1/connectors/[connectorId] - Get connection detail
+ */
 
-// GET /api/v1/connectors/[connectorId] - Get connection detail
-export async function GET(_request: Request, { params }: { params: { connectorId: string } }) {
+import { NextRequest, NextResponse } from "next/server";
+import { MOCK_CONNECTIONS } from "../_data";
+
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: { connectorId: string } }
+) {
   const connection = MOCK_CONNECTIONS.find((c) => c.id === params.connectorId);
 
   if (!connection) {

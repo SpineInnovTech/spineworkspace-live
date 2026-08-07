@@ -1,7 +1,8 @@
 /**
  * Universal Capability Matrix API
  *
- * Effective capability access by host, role, or agent.
+ * Capability × dimension (hosts | roles | agents) effective-access matrix.
+ * GET /api/v1/capabilities/matrix?dimension=hosts
  */
 
 import { NextRequest, NextResponse } from "next/server";
