@@ -1,37 +1,41 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { SUBDOMAIN_TO_DEPARTMENT } from './lib/department-context';
+import { NextRequest, NextResponse } from 'next/server'
+import { HOST_TO_PROJECTION } from './lib/projection-registry/hosts'
 
-const RESERVED_SUBDOMAINS = ['www', 'app', 'api', 'auth', 'platform', 'docs', 'localhost', 'staging', 'dev'];
+const RESERVED_SUBDOMAINS = new Set([
+  'www', 'app', 'api', 'auth', 'platform', 'docs',
+  'localhost', 'staging', 'dev',
+])
 
 export async function middleware(request: NextRequest) {
-  const host = request.headers.get('host') || '';
-  const url = request.nextUrl;
+  const host = request.headers.get('host') || ''
 
-  const parts = host.split('.');
-  const subdomain = parts.length > 2 ? parts[0] : null;
+  const parts = host.split('.')
+  const subdomain = parts.length > 2 ? parts[0] : null
 
   if (!subdomain || subdomain === 'localhost') {
-    return NextResponse.next();
+    return NextResponse.next()
   }
 
-  if (RESERVED_SUBDOMAINS.includes(subdomain)) {
-    return NextResponse.next();
+  if (RESERVED_SUBDOMAINS.has(subdomain)) {
+    return NextResponse.next()
   }
 
-  const departmentSlug = SUBDOMAIN_TO_DEPARTMENT[subdomain];
+  const projectionId = HOST_TO_PROJECTION[subdomain]
 
-  if (departmentSlug) {
-    const response = NextResponse.next();
-    response.headers.set('x-department', departmentSlug);
-    response.headers.set('x-department-subdomain', subdomain);
-    return response;
+  if (projectionId) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-projection-id', projectionId)
+    requestHeaders.set('x-department', projectionId)
+    requestHeaders.set('x-department-subdomain', subdomain)
+
+    return NextResponse.next({ request: { headers: requestHeaders } })
   }
 
-  return NextResponse.rewrite(new URL('/404-workspace', request.url));
+  return NextResponse.rewrite(new URL('/404-workspace', request.url))
 }
 
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|api/|favicon.ico).*)',
   ],
-};
+}

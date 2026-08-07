@@ -1,0 +1,30 @@
+import type { ProjectionManifest } from '../types'
+
+export const businessIntelligence: ProjectionManifest = {
+  id: 'business-intelligence',
+  host: 'business-intelligence',
+  name: 'Business Intelligence',
+  description: 'BI workspace — dashboards, reports, data analysis',
+  icon: 'BarChart3',
+  color: '#8B5CF6',
+  views: [
+    { id: 'dashboards', label: 'Dashboards', path: 'dashboards', icon: 'LayoutDashboard', kind: 'dashboard', entity: 'dashboard', description: 'Business dashboards' },
+    { id: 'reports', label: 'Reports', path: 'reports', icon: 'FileText', kind: 'table', entity: 'report', description: 'Business reports' },
+    { id: 'data-explorer', label: 'Data Explorer', path: 'data-explorer', icon: 'Search', kind: 'canvas', entity: 'query', description: 'Ad-hoc data exploration' },
+    { id: 'metrics', label: 'Metrics', path: 'metrics', icon: 'TrendingUp', kind: 'dashboard', entity: 'kpi', description: 'KPI tracking' },
+  ],
+  skills: [
+    { id: 'data-query', label: 'Data Query', capabilityRef: 'twin.data-query', description: 'Natural language data queries' },
+    { id: 'report-gen', label: 'Report Generation', capabilityRef: 'twin.report-gen', description: 'Generate reports from data' },
+  ],
+  agents: [
+    { id: 'bi-twin', label: 'BI Twin', capabilityRef: 'twin.bi', description: 'Business intelligence analysis' },
+  ],
+  workflows: [
+    { id: 'scheduled-report', label: 'Scheduled Report', trigger: 'schedule', description: 'Automated report generation' },
+    { id: 'anomaly-alert', label: 'Anomaly Alert', trigger: 'signal', description: 'Alert on metric anomalies' },
+  ],
+  capabilityRefs: ['analytics.*', 'observability.*'],
+  roleRules: ['bi', 'data-analyst', 'data-engineer'],
+  industryRules: [],
+}
