@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { MOCK_CONNECTIONS } from "./connection-data";
+import { MOCK_CONNECTIONS } from "./_data";
 
 // GET /api/v1/connectors - List all connections
 export async function GET(request: NextRequest) {

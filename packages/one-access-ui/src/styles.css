@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--oa-background);
+  --color-foreground: var(--oa-foreground);
+  --color-card: var(--oa-card);
+  --color-card-foreground: var(--oa-card-foreground);
+  --color-popover: var(--oa-popover);
+  --color-popover-foreground: var(--oa-popover-foreground);
+  --color-primary: var(--oa-primary);
+  --color-primary-foreground: var(--oa-primary-foreground);
+  --color-secondary: var(--oa-secondary);
+  --color-secondary-foreground: var(--oa-secondary-foreground);
+  --color-muted: var(--oa-muted);
+  --color-muted-foreground: var(--oa-muted-foreground);
+  --color-accent: var(--oa-accent);
+  --color-accent-foreground: var(--oa-accent-foreground);
+  --color-destructive: var(--oa-destructive);
+  --color-destructive-foreground: var(--oa-destructive-foreground);
+  --color-success: var(--oa-success);
+  --color-warning: var(--oa-warning);
+  --color-info: var(--oa-info);
+  --color-border: var(--oa-border);
+  --color-input: var(--oa-input);
+  --color-ring: var(--oa-ring);
+
+  --radius-sm: calc(var(--oa-radius) - 2px);
+  --radius-md: var(--oa-radius);
+  --radius-lg: calc(var(--oa-radius) + 4px);
+}
+
+/* Paper (light) — default */
+:root {
+  --oa-background: #f7f6f3;
+  --oa-foreground: #1c1c1a;
+  --oa-card: #ffffff;
+  --oa-card-foreground: #1c1c1a;
+  --oa-popover: #ffffff;
+  --oa-popover-foreground: #1c1c1a;
+  --oa-primary: #1f6f43;
+  --oa-primary-foreground: #f7f6f3;
+  --oa-secondary: #eceae4;
+  --oa-secondary-foreground: #1c1c1a;
+  --oa-muted: #efede8;
+  --oa-muted-foreground: #6b6b64;
+  --oa-accent: #e4e9e5;
+  --oa-accent-foreground: #1c1c1a;
+  --oa-destructive: #b3382e;
+  --oa-destructive-foreground: #f7f6f3;
+  --oa-success: #2f7d4f;
+  --oa-warning: #b07a1e;
+  --oa-info: #2f5f8a;
+  --oa-border: #ddd9d0;
+  --oa-input: #ddd9d0;
+  --oa-ring: #1f6f43;
+  --oa-radius: 0.5rem;
+}
+
+/* Forest ink (dark) */
+.dark {
+  --oa-background: #101311;
+  --oa-foreground: #eceae4;
+  --oa-card: #161a17;
+  --oa-card-foreground: #eceae4;
+  --oa-popover: #1a1f1b;
+  --oa-popover-foreground: #eceae4;
+  --oa-primary: #4caf7d;
+  --oa-primary-foreground: #101311;
+  --oa-secondary: #1f2420;
+  --oa-secondary-foreground: #eceae4;
+  --oa-muted: #1c211d;
+  --oa-muted-foreground: #8f948c;
+  --oa-accent: #222a24;
+  --oa-accent-foreground: #eceae4;
+  --oa-destructive: #e5484d;
+  --oa-destructive-foreground: #eceae4;
+  --oa-success: #46a758;
+  --oa-warning: #d3a04a;
+  --oa-info: #5b8fc0;
+  --oa-border: #262c27;
+  --oa-input: #262c27;
+  --oa-ring: #4caf7d;
+}
+
+body {
+  background: var(--oa-background);
+  color: var(--oa-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--oa-primary) 25%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--oa-border) transparent;
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--oa-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
