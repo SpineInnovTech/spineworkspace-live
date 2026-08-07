@@ -20,6 +20,50 @@ export type ProjectionId =
 
 export type ViewKind = 'table' | 'board' | 'calendar' | 'dashboard' | 'canvas' | 'feed'
 
+export type DonorId =
+  | 'iw-spine-network-mcp'
+  | 'account-success-app'
+  | 'technical-account-success-app'
+  | 'business-intelligence-app'
+  | 'book-of-projects-app'
+  | 'branding-app'
+  | 'real-next-app'
+  | 'integratewise-live'
+
+export interface DonorSource {
+  donorId: DonorId
+  repo: string
+  sourcePath: string
+  sourceView?: string
+  mode: 'direct' | 'composed' | 'derived'
+}
+
+export interface ViewMetricDefinition {
+  id: string
+  label: string
+  format: 'number' | 'currency' | 'percent' | 'duration' | 'score'
+  emphasis?: 'positive' | 'neutral' | 'attention'
+}
+
+export interface ViewFieldDefinition {
+  id: string
+  label: string
+  type: 'text' | 'status' | 'owner' | 'date' | 'number' | 'score' | 'currency' | 'percent'
+}
+
+export interface ViewActionDefinition {
+  id: string
+  label: string
+  intent?: 'primary' | 'secondary' | 'danger'
+  requiresApproval?: boolean
+}
+
+export interface CanvasBlockDefinition {
+  id: string
+  type: 'metric' | 'chart' | 'table' | 'timeline' | 'signals' | 'notes' | 'twin'
+  title: string
+}
+
 export interface ViewManifest {
   id: string
   label: string
@@ -28,6 +72,13 @@ export interface ViewManifest {
   kind: ViewKind
   entity: string
   description: string
+  group?: string
+  source?: DonorSource
+  metrics?: ViewMetricDefinition[]
+  fields?: ViewFieldDefinition[]
+  actions?: ViewActionDefinition[]
+  signals?: string[]
+  canvas?: CanvasBlockDefinition[]
 }
 
 export interface SkillManifest {
@@ -65,4 +116,6 @@ export interface ProjectionManifest {
   capabilityRefs: string[]
   roleRules: string[]
   industryRules: string[]
+  donors?: DonorSource[]
+  homeView?: string
 }
