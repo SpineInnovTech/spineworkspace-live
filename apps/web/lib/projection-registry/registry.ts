@@ -1,22 +1,42 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from './types'
-import { founder } from './work/founder'
-import { sales } from './work/sales'
-import { cs } from './work/cs'
-import { marketing } from './work/marketing'
-import { finance } from './work/finance'
-import { operations } from './work/operations'
-import { product } from './work/product'
-import { engineering } from './work/engineering'
-import { accountSuccess } from './work/account-success'
-import { technicalAccountSuccess } from './work/technical-account-success'
-import { businessIntelligence } from './work/business-intelligence'
-import { campaigns } from './work/campaigns'
-import { knowledgeManagement } from './work/knowledge-management'
-import { revops } from './work/revops'
-import { support } from './work/support'
-import { brandstore } from './work/brandstore'
-import { bookOfRecords } from './work/book-of-records'
-import { ops } from './work/ops'
+import { completeProjectionManifest } from './complete-manifest'
+import { founder as founderBase } from './work/founder'
+import { sales as salesBase } from './work/sales'
+import { cs as csBase } from './work/cs'
+import { marketing as marketingBase } from './work/marketing'
+import { finance as financeBase } from './work/finance'
+import { operations as operationsBase } from './work/operations'
+import { product as productBase } from './work/product'
+import { engineering as engineeringBase } from './work/engineering'
+import { accountSuccess as accountSuccessBase } from './work/account-success'
+import { technicalAccountSuccess as technicalAccountSuccessBase } from './work/technical-account-success'
+import { businessIntelligence as businessIntelligenceBase } from './work/business-intelligence'
+import { campaigns as campaignsBase } from './work/campaigns'
+import { knowledgeManagement as knowledgeManagementBase } from './work/knowledge-management'
+import { revops as revopsBase } from './work/revops'
+import { support as supportBase } from './work/support'
+import { brandstore as brandstoreBase } from './work/brandstore'
+import { bookOfRecords as bookOfRecordsBase } from './work/book-of-records'
+import { ops as opsBase } from './work/ops'
+
+const founder = completeProjectionManifest(founderBase)
+const sales = completeProjectionManifest(salesBase)
+const cs = completeProjectionManifest(csBase)
+const marketing = completeProjectionManifest(marketingBase)
+const finance = completeProjectionManifest(financeBase)
+const operations = completeProjectionManifest(operationsBase)
+const product = completeProjectionManifest(productBase)
+const engineering = completeProjectionManifest(engineeringBase)
+const accountSuccess = completeProjectionManifest(accountSuccessBase)
+const technicalAccountSuccess = completeProjectionManifest(technicalAccountSuccessBase)
+const businessIntelligence = completeProjectionManifest(businessIntelligenceBase)
+const campaigns = completeProjectionManifest(campaignsBase)
+const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase)
+const revops = completeProjectionManifest(revopsBase)
+const support = completeProjectionManifest(supportBase)
+const brandstore = completeProjectionManifest(brandstoreBase)
+const bookOfRecords = completeProjectionManifest(bookOfRecordsBase)
+const ops = completeProjectionManifest(opsBase)
 
 export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
   founder,
