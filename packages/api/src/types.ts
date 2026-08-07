@@ -4,10 +4,7 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
   ENVIRONMENT: string;
-<<<<<<< HEAD
-=======
   JWT_SECRET?: string;
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   // Webhook secrets
   HUBSPOT_CLIENT_SECRET?: string;
   LINKEDIN_CLIENT_SECRET?: string;
@@ -16,8 +13,6 @@ export interface Env {
   PIPEDRIVE_WEBHOOK_TOKEN?: string;
   META_VERIFY_TOKEN?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
-<<<<<<< HEAD
-=======
   // Billing & checkout
   CHECKOUT_RETURN_URL?: string;
   STRIPE_SECRET_KEY?: string;
@@ -26,7 +21,6 @@ export interface Env {
   RAZORPAY_PLAN_ID?: string;
   PHONEPE_WEBHOOK_SECRET?: string;
   CASHFREE_WEBHOOK_SECRET?: string;
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 export type EntityType =
@@ -137,8 +131,6 @@ export interface CommandResult {
   message: string;
   data?: unknown;
 }
-<<<<<<< HEAD
-=======
 
 export interface OnboardingSession {
   id: string;
@@ -193,4 +185,3 @@ export interface RBACPermission {
   scope?: string;
   gate_posture?: string;
 }
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688

@@ -1,13 +1,5 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-<<<<<<< HEAD
-import { Env, Entity, Metric, EntityType } from "./types";
-import * as db from "./db";
-import { processCommand, processWithClaude } from "./ai";
-
-const app = new Hono<{ Bindings: Env }>();
-
-=======
 import { Env, Entity, Metric, EntityType, OnboardingSession, TenantSpineConfig } from "./types";
 import * as db from "./db";
 import { processCommand, processWithClaude } from "./ai";
@@ -177,8 +169,6 @@ function derivePersona(department: string, subRole: string, industry: string) {
 
   return { enabled_entities, north_star_metric, twin_greeting_id, governance_posture };
 }
-
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 // CORS for frontend
 app.use(
   "*",
@@ -187,10 +177,7 @@ app.use(
       "http://localhost:3000",
       "https://hub-controller.pages.dev",
       "https://1d15f5c7.hub-controller.pages.dev",
-<<<<<<< HEAD
-=======
       "https://integratewise-platform.pages.dev",
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     ],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
@@ -233,28 +220,12 @@ app.post("/api/command", async (c) => {
   return c.json(result);
 });
 
-<<<<<<< HEAD
 // ============ Entities CRUD ============
-app.get("/api/entities", async (c) => {
-=======
-// Helper: extract tenantId from JWT
-async function getTenantIdFromAuth(c: any): Promise<string | null> {
-  const authHeader = c.req.header("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const jwt = authHeader.slice(7);
-  const jwtSecret = c.env.JWT_SECRET || "dev-secret";
-  const claims = await verifyJWT(jwt, jwtSecret);
-  if (!claims) return null;
-  return (claims.tenantId || claims.tenant_id) as string || null;
-}
-
 app.get("/api/entities", async (c) => {
   const tenantId = await getTenantIdFromAuth(c);
   if (!tenantId) {
     return c.json({ error: "Unauthorized" }, 401);
   }
-
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   const type = c.req.query("type") as EntityType | undefined;
   const status = c.req.query("status") as
     | "active"
@@ -269,11 +240,7 @@ app.get("/api/entities", async (c) => {
   const limit = parseInt(c.req.query("limit") || "100");
   const offset = parseInt(c.req.query("offset") || "0");
 
-<<<<<<< HEAD
-  const entities = await db.listEntities(c.env.DB, {
-=======
   const entities = await db.listEntities(c.env.DB, tenantId, {
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     type,
     status,
     category: category || undefined,
@@ -304,15 +271,6 @@ app.get("/api/entities/:id", async (c) => {
 });
 
 app.post("/api/entities", async (c) => {
-<<<<<<< HEAD
-  const data = await c.req.json();
-  const entity = await db.createEntity(c.env.DB, data);
-  await db.logActivity(c.env.DB, {
-    entity_id: entity.id,
-    action: "created",
-  });
-  return c.json(entity, 201);
-=======
   try {
     const tenantId = await getTenantIdFromAuth(c);
     if (!tenantId) {
@@ -329,7 +287,6 @@ app.post("/api/entities", async (c) => {
     console.error("Create entity error:", err);
     return c.json({ error: err.message || "Create failed", stack: err.stack }, 500);
   }
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 });
 
 app.put("/api/entities/:id", async (c) => {
@@ -357,44 +314,31 @@ app.delete("/api/entities/:id", async (c) => {
 // ============ Type-specific aliases ============
 // Projects
 app.get("/api/projects", async (c) => {
-<<<<<<< HEAD
-  const entities = await db.listEntities(c.env.DB, { type: "project" });
-=======
   const tenantId = await getTenantIdFromAuth(c);
   if (!tenantId) {
     return c.json({ error: "Unauthorized" }, 401);
   }
   const entities = await db.listEntities(c.env.DB, tenantId, { type: "project" });
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   return c.json(entities);
 });
 
 app.post("/api/projects", async (c) => {
-<<<<<<< HEAD
-  const data = await c.req.json();
-  const entity = await db.createEntity(c.env.DB, { ...data, type: "project" });
-=======
   const tenantId = await getTenantIdFromAuth(c);
   if (!tenantId) {
     return c.json({ error: "Unauthorized" }, 401);
   }
   const data = await c.req.json();
   const entity = await db.createEntity(c.env.DB, tenantId, { ...data, type: "project" });
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   return c.json(entity, 201);
 });
 
 // Tasks
 app.get("/api/tasks", async (c) => {
-<<<<<<< HEAD
-  const entities = await db.listEntities(c.env.DB, { type: "task" });
-=======
   const tenantId = await getTenantIdFromAuth(c);
   if (!tenantId) {
     return c.json({ error: "Unauthorized" }, 401);
   }
   const entities = await db.listEntities(c.env.DB, tenantId, { type: "task" });
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   return c.json(entities);
 });
 
@@ -556,10 +500,6 @@ app.get("/api/activities", async (c) => {
 
 // ============ Dashboard ============
 app.get("/api/dashboard", async (c) => {
-<<<<<<< HEAD
-  const stats = await db.getDashboardStats(c.env.DB);
-  return c.json(stats);
-=======
   try {
     const tenantId = await getTenantIdFromAuth(c);
     if (!tenantId) {
@@ -571,7 +511,6 @@ app.get("/api/dashboard", async (c) => {
     console.error("Dashboard error:", err);
     return c.json({ error: err.message || "Dashboard failed", stack: err.stack }, 500);
   }
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 });
 
 // ============ Integrations ============
@@ -594,7 +533,6 @@ app.post("/api/integrations", async (c) => {
   return c.json({ id, name, type, status: "active" }, 201);
 });
 
-<<<<<<< HEAD
 // ============ Webhooks ============
 
 // HubSpot Webhook - CRM contacts, deals, forms
@@ -801,7 +739,14 @@ app.post("/webhooks/meta", async (c) => {
         priority: "medium",
         category: "marketing",
         metadata: { meta_event: entry, change, received_at: new Date().toISOString() },
-=======
+      });
+    }
+  }
+
+  await db.logActivity(c.env.DB, { action: "webhook_received", details: { provider: "meta" } });
+  return c.json({ success: true, provider: "meta" });
+});
+
 // ============ Search ============
 app.get("/api/search", async (c) => {
   const tenantId = await getTenantIdFromAuth(c);
@@ -1169,12 +1114,9 @@ app.post("/api/onboarding/step/:step", async (c) => {
         schema_version: "v2.0",
         onboarding_complete: 0,
         ...spineUpdates,
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       });
     }
   }
-
-<<<<<<< HEAD
   await db.logActivity(c.env.DB, { action: "webhook_received", details: { provider: "meta" } });
   return c.json({ success: true, provider: "meta" });
 });
@@ -1305,7 +1247,9 @@ app.get("/api/webhooks/providers", async (c) => {
     },
   ];
   return c.json(providers);
-=======
+});
+
+// ============ Onboarding ============
   const committedFields = Object.keys(spineUpdates);
 
   return c.json({
@@ -1453,7 +1397,6 @@ app.get("/api/tenant-spine-config", async (c) => {
     ...spineConfig,
     greetingLines: greeting,
   });
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 });
 
 export default app;
