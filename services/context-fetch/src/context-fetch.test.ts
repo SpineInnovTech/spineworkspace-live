@@ -364,7 +364,14 @@ describe("bounded context fetch", () => {
       projection: formedProjection,
       formedAt: "2026-08-08T10:00:00.000Z",
       expiresAt: "2026-08-10T10:00:00.000Z",
-      freshness: { status: "stale" as const, sources: [] },
+      freshness: {
+        status: "stale" as const,
+        sources: [
+          { sourceRef: "crm:account-1", observedAt: NOW, status: "stale" as const },
+          { sourceRef: "crm:contact-1", observedAt: NOW, status: "stale" as const },
+          { sourceRef: "crm:contact-2", observedAt: NOW, status: "stale" as const },
+        ],
+      },
     };
     const permittedPorts = ports(snapshot({ entityInput: degradedInput }), {
       authorize: vi.fn(async () => ({
@@ -385,6 +392,15 @@ describe("bounded context fetch", () => {
         readLastFormedEntity360: vi.fn(async () => lastFormedSnapshot),
       })
     ).fetch(identity, request);
+    const inconsistent = await createContextFetchService(
+      ports(snapshot({ entityInput: degradedInput }), {
+        authorize: permittedPorts.authorize,
+        readLastFormedEntity360: vi.fn(async () => ({
+          ...lastFormedSnapshot,
+          freshness: { status: "stale" as const, sources: [] },
+        })),
+      })
+    ).fetch(identity, request);
 
     expect(permitted.formation.state).toBe("degraded");
     expect(permitted.entity360).toEqual(formedProjection);
@@ -393,10 +409,12 @@ describe("bounded context fetch", () => {
       lastFormedAt: "2026-08-08T10:00:00.000Z",
       snapshotAgeSeconds: 86400,
       expiresAt: "2026-08-10T10:00:00.000Z",
-      storedFreshness: { status: "stale", sources: [] },
+      storedFreshness: lastFormedSnapshot.freshness,
     });
     expect(denied.entity360).toBeNull();
     expect(denied.freshness.degradedEntity360).toEqual({ returned: false });
+    expect(inconsistent.entity360).toBeNull();
+    expect(inconsistent.freshness.degradedEntity360).toEqual({ returned: false });
   });
 
   it("keeps only AI output whose evidence references are present in the bundle", async () => {

@@ -54,6 +54,7 @@ import {
   type AuthorizedContextFetchRequest,
   type TrustedContextIdentity,
 } from "./request-validator.js";
+import { hasCompleteStoredProvenanceFreshness } from "./entity360-gate.js";
 
 export { ContextFetchError, createContextFetchService } from "./context-plan.js";
 export type { ContextFetchPorts, ContextPlan, ContextReadSnapshot } from "./context-plan.js";
@@ -1042,12 +1043,13 @@ function validateFormedSnapshot(
   ) {
     return null;
   }
-  return {
+  const snapshot: LastFormedEntity360Snapshot = {
     projection,
     formedAt: row.formed_at,
     expiresAt: row.expires_at,
     freshness: storedFreshness,
   };
+  return hasCompleteStoredProvenanceFreshness(snapshot) ? snapshot : null;
 }
 
 async function loadValidLastFormedSnapshot(
@@ -1240,15 +1242,22 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         .filter((value): value is number => value !== null && Number.isFinite(value));
       const entity360Policy = objectValue(view.fetchPlan.entity360);
       const prior = await loadValidLastFormedSnapshot(env.DB, plan, now);
+      const allowUnresolvedDetails =
+        compiledAccess.allowedEntitySections.includes("unresolvedLinks");
+      const allowUncertaintyDetails =
+        compiledAccess.allowedEntitySections.includes("uncertainties");
+      const disclosedUncertainties = allowUncertaintyDetails
+        ? [
+            ...unresolved.uncertainties,
+            ...evidenceTimestampUncertainties,
+            ...provenanceUncertainties,
+          ]
+        : [];
       const entityInput: Entity360FormationInput = {
         anchor: anchorEntity,
         resolvedRelatedEntities: relatedEntities,
-        unresolvedLinks: unresolved.links,
-        uncertainties: [
-          ...unresolved.uncertainties,
-          ...evidenceTimestampUncertainties,
-          ...provenanceUncertainties,
-        ],
+        unresolvedLinks: allowUnresolvedDetails ? unresolved.links : [],
+        uncertainties: disclosedUncertainties,
         coverage,
         freshness: entityFreshness.length ? Math.min(...entityFreshness) : 0,
         confidence: confidenceValues.length
@@ -1351,11 +1360,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           compiledAccess
         ),
         freshnessSources,
-        uncertainties: [
-          ...unresolved.uncertainties,
-          ...evidenceTimestampUncertainties,
-          ...provenanceUncertainties,
-        ],
+        uncertainties: disclosedUncertainties,
       };
     },
 
@@ -1605,6 +1610,31 @@ export default {
 
 /** Retained Durable Object class for deployed binding compatibility. */
 export class ContextMemoryDO extends DurableObject<Env> {
+  private async withClaimedScopeOwner<T>(
+    owner: {
+      version: "context-memory-owner.v1";
+      tenantId: string;
+      scope: "session" | "user" | "work";
+      ownerId: string;
+    },
+    operation: (transaction: DurableObjectTransaction) => Promise<T>
+  ): Promise<{ allowed: boolean; value?: T }> {
+    return this.ctx.storage.transaction(async (transaction) => {
+      const existing = await transaction.get<typeof owner>("__context_memory_owner_v1");
+      if (!existing) {
+        await transaction.put("__context_memory_owner_v1", owner);
+      } else if (
+        existing.version !== owner.version ||
+        existing.tenantId !== owner.tenantId ||
+        existing.scope !== owner.scope ||
+        existing.ownerId !== owner.ownerId
+      ) {
+        return { allowed: false };
+      }
+      return { allowed: true, value: await operation(transaction) };
+    });
+  }
+
   async fetch(request: Request): Promise<Response> {
     if (request.method !== "POST" || !new URL(request.url).pathname.endsWith("/context")) {
       return json({ error: "NOT_FOUND" }, 404);
@@ -1626,25 +1656,13 @@ export class ContextMemoryDO extends DurableObject<Env> {
     }
     const scope = body.scope as "session" | "user" | "work";
     const owner = {
-      version: "context-memory-owner.v1",
+      version: "context-memory-owner.v1" as const,
       tenantId: body.tenant_id,
       scope,
       ownerId: body.owner_id,
     };
-    const ownsScope = await this.ctx.storage.transaction(async (transaction) => {
-      const existing = await transaction.get<typeof owner>("__context_memory_owner_v1");
-      if (!existing) {
-        await transaction.put("__context_memory_owner_v1", owner);
-        return true;
-      }
-      return (
-        existing.version === owner.version &&
-        existing.tenantId === owner.tenantId &&
-        existing.scope === owner.scope &&
-        existing.ownerId === owner.ownerId
-      );
-    });
-    if (!ownsScope) return json({ error: "MEMORY_SCOPE_FORBIDDEN" }, 403);
+    const ownership = await this.withClaimedScopeOwner(owner, async () => undefined);
+    if (!ownership.allowed) return json({ error: "MEMORY_SCOPE_FORBIDDEN" }, 403);
 
     const limit = Math.max(1, Math.min(50, body.limit ?? 12));
     const output: Record<string, Array<Record<string, JsonValue>>> = {
@@ -1661,15 +1679,26 @@ export class ContextMemoryDO extends DurableObject<Env> {
   }
 
   async contextPut(
-    scope: "session" | "user" | "work",
+    owner: {
+      tenantId: string;
+      scope: "session" | "user" | "work";
+      ownerId: string;
+    },
     entry: Record<string, JsonValue>
   ): Promise<void> {
-    const owner = await this.ctx.storage.get<{ scope?: string }>("__context_memory_owner_v1");
-    if (owner?.scope !== scope) throw new Error("MEMORY_SCOPE_FORBIDDEN");
-    const key = `${scope}:entries`;
-    const entries = (await this.ctx.storage.get<Array<Record<string, JsonValue>>>(key)) ?? [];
-    entries.unshift(entry);
-    entries.splice(200);
-    await this.ctx.storage.put(key, entries);
+    if (!owner.tenantId || !owner.ownerId || !["session", "user", "work"].includes(owner.scope)) {
+      throw new Error("MEMORY_SCOPE_FORBIDDEN");
+    }
+    const ownership = await this.withClaimedScopeOwner(
+      { version: "context-memory-owner.v1", ...owner },
+      async (transaction) => {
+        const key = `${owner.scope}:entries`;
+        const entries = (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
+        entries.unshift(entry);
+        entries.splice(200);
+        await transaction.put(key, entries);
+      }
+    );
+    if (!ownership.allowed) throw new Error("MEMORY_SCOPE_FORBIDDEN");
   }
 }
