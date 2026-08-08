@@ -123,8 +123,8 @@
       }
     },
     "donorRuntimePolicy": {
+      "independentDonorAppDeploymentAllowed": false,
       "appsWeb": {
-        "independentDeploymentAllowed": false,
         "prohibited": [
           "copied_donor_shells",
           "copied_donor_authentication",
@@ -207,7 +207,7 @@
       "bounded_context",
       "evidence",
       "approval",
-      "execution_status",
+      "status",
       "results"
     ]
   },

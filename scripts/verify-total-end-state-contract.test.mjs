@@ -298,14 +298,40 @@ test("rejects a governed write that bypasses its execution path or payload bound
   assert.equal(result.valid, false);
 });
 
+test("accepts status and rejects execution_status as a Spine traversal-field substitute", async () => {
+  const canonical = clone(await readContract());
+  canonical.security.allowedSpineTraversalFields = [
+    "descriptors",
+    "opaque_route_references",
+    "intent",
+    "bounded_context",
+    "evidence",
+    "approval",
+    "status",
+    "results",
+  ];
+  assert.equal(validateTotalEndStateContract(canonical).valid, true);
+
+  const substituted = clone(canonical);
+  substituted.security.allowedSpineTraversalFields[6] = "execution_status";
+  assert.equal(validateTotalEndStateContract(substituted).valid, false);
+});
+
 test("rejects donor runtime policy that permits copied donor boundaries in apps/web", async () => {
   const contract = clone(await readContract());
   contract.runtime.donorRuntimePolicy = {
+    independentDonorAppDeploymentAllowed: false,
     appsWeb: {
-      independentDeploymentAllowed: true,
       prohibited: ["copied_donor_shells", "copied_donor_authentication"],
     },
   };
+
+  assert.equal(validateTotalEndStateContract(contract).valid, false);
+});
+
+test("rejects donor runtime policy that enables independent donor app deployment", async () => {
+  const contract = clone(await readContract());
+  contract.runtime.donorRuntimePolicy.independentDonorAppDeploymentAllowed = true;
 
   assert.equal(validateTotalEndStateContract(contract).valid, false);
 });

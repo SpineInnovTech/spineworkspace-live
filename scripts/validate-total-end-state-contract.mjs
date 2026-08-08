@@ -71,7 +71,7 @@ const EXPECTED_ALLOWED_SPINE_TRAVERSAL_FIELDS = [
   "bounded_context",
   "evidence",
   "approval",
-  "execution_status",
+  "status",
   "results",
 ];
 const EXPECTED_DONOR_RUNTIME_PROHIBITIONS = [
@@ -231,9 +231,9 @@ export function validateTotalEndStateContract(contract) {
   const appsWebDonorPolicy = recordOrEmpty(donorRuntimePolicy.appsWeb);
   addIf(
     errors,
-    appsWebDonorPolicy.independentDeploymentAllowed === false &&
+    donorRuntimePolicy.independentDonorAppDeploymentAllowed === false &&
       sameValues(appsWebDonorPolicy.prohibited, EXPECTED_DONOR_RUNTIME_PROHIBITIONS),
-    "apps/web must prohibit copied donor runtime boundaries."
+    "Donor apps must not deploy independently and apps/web must prohibit copied donor runtime boundaries."
   );
 
   const entity360 = recordOrEmpty(contractObject.entity360);
