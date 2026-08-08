@@ -14,6 +14,11 @@ const migration0002 = readFileSync(
   resolve(migrationsDirectory, "0002_active_context_operational.sql"),
   "utf8"
 );
+// Exact 0001 from pre-Task-5 repository commit a1b2b8d9abcdfa58674b20c8bc2bb3ae54d4bd3c.
+const priorMigration0001 = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/0001_prior_to_active_context.sql"),
+  "utf8"
+);
 
 const ACTIVE_CONTEXT_TABLES = [
   "entity_context_unresolved_links",
@@ -47,8 +52,9 @@ describe("Active Context migrations", () => {
 
   it("upgrades a database that already ran the prior 0001 and is idempotent", () => {
     const db = new DatabaseSync(":memory:");
-    db.exec(migration0001);
-    for (const table of [...ACTIVE_CONTEXT_TABLES].reverse()) db.exec(`DROP TABLE ${table}`);
+    db.exec(priorMigration0001);
+
+    expect(existingTables(db)).toEqual([]);
 
     db.exec(migration0002);
     db.exec(migration0002);
