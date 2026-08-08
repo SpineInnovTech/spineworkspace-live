@@ -22,6 +22,7 @@ import type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./re
 import type { ContextPlan } from "./context-plan.js";
 import contextFetchWorker, {
   ContextMemoryDO,
+  createContextFetchService,
   createD1ContextFetchPorts,
   type Env as ContextFetchAdapterEnv,
 } from "./index.js";
@@ -607,6 +608,20 @@ describe("D1 context authorization boundary", () => {
         '2026-08-08T00:00:00.000Z', 1, 1)`
     ).run();
     db.prepare(
+      `INSERT INTO entity_context_unresolved_links VALUES
+       ('tenant-a', 'account-a', 'secret:member-link', 'restricted member reason',
+        'open', '2026-08-09T00:00:00.000Z'),
+       ('tenant-a', 'account-shared', 'secret:admin-link', 'restricted admin reason',
+        'open', '2026-08-09T00:00:00.000Z')`
+    ).run();
+    db.prepare(
+      `INSERT INTO entity_context_uncertainties VALUES
+       ('tenant-a', 'account-a', 'restricted_member', 'restricted member uncertainty',
+        '["secret:member"]', 'open', '2026-08-09T00:00:00.000Z'),
+       ('tenant-a', 'account-shared', 'restricted_admin', 'restricted admin uncertainty',
+        '["secret:admin"]', 'open', '2026-08-09T00:00:00.000Z')`
+    ).run();
+    db.prepare(
       `UPDATE tenant_view_registry SET field_projection_json = ?
         WHERE tenant_id = 'tenant-a' AND view_id = 'accounts'`
     ).run(
@@ -637,7 +652,22 @@ describe("D1 context authorization boundary", () => {
       expect(snapshot.entityInput.anchor.externalIdentities).toEqual([]);
       expect(snapshot.entityInput.anchor.provenance).toEqual([]);
       expect(snapshot.entityInput.anchor.evidence).toEqual([]);
+      expect(snapshot.entityInput.anchor.unresolvedLinks).toEqual([]);
+      expect(snapshot.entityInput.anchor.uncertainties).toEqual([]);
+      expect(snapshot.entityInput.unresolvedLinks).toEqual([]);
+      expect(snapshot.entityInput.uncertainties).toEqual([]);
+      expect(snapshot.uncertainties).toEqual([]);
     }
+
+    const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      identity(),
+      request
+    );
+    expect(bundle.entityContext.unresolvedLinks).toEqual([]);
+    expect(bundle.entityContext.uncertainties).toEqual([]);
+    expect(bundle.formation.unresolvedLinks).toEqual([]);
+    expect(bundle.formation.uncertainties).toEqual([]);
+    expect(bundle.uncertainty).toEqual({ items: [], unresolvedLinkCount: 0 });
   });
 
   it("enforces relationship types and a frontier budget before graph expansion", async () => {
@@ -878,6 +908,29 @@ describe("D1 context authorization boundary", () => {
     await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
   });
 
+  it("rejects a formed snapshot whose freshness omits returned provenance", async () => {
+    const projection = structuredClone(formedBundle().entity360!);
+    projection.entityContext.anchor.provenance = [
+      { sourceRef: "crm:account-a", observedAt: "2026-01-01T00:00:00.000Z" },
+    ];
+    projection.entityContext.provenance = [...projection.entityContext.anchor.provenance];
+    projection.formation.evaluatedAt = "2026-01-01T00:00:00.000Z";
+    db.prepare(
+      `INSERT INTO entity360_projection_snapshots VALUES
+       ('missing-provenance-freshness', 'tenant-a', 'account-a', ?, ?, ?, ?, ?)`
+    ).run(
+      JSON.stringify(projection),
+      JSON.stringify(projection.formation),
+      JSON.stringify({ status: "stale", sources: [] }),
+      "2026-01-01T00:00:00.000Z",
+      "2099-01-01T00:00:00.000Z"
+    );
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(identity(), request);
+
+    await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
+  });
+
   it("rolls back bundle and formed-snapshot persistence when either D1 write fails", async () => {
     const ports = createD1ContextFetchPorts({
       DB: makeD1(db, { failSql: /INSERT INTO entity360_projection_snapshots/ }),
@@ -1033,6 +1086,65 @@ describe("D1 context authorization boundary", () => {
     expect(wrongOwner.status).toBe(403);
     expect(await wrongOwner.json()).toEqual({ error: "MEMORY_SCOPE_FORBIDDEN" });
   });
+
+  it.each([
+    ["session", "session-a"],
+    ["user", "principal-a"],
+    ["work", "workspace-a"],
+  ] as const)(
+    "atomically claims a new %s scope on first write and rejects a second owner",
+    async (scope, ownerId) => {
+      const values = new Map<string, unknown>();
+      const storage = {
+        async get<T>(key: string): Promise<T | undefined> {
+          const value = values.get(key);
+          return value === undefined ? undefined : (structuredClone(value) as T);
+        },
+        async put(key: string, value: unknown): Promise<void> {
+          values.set(key, structuredClone(value));
+        },
+        async transaction<T>(callback: (transaction: DurableObjectTransaction) => Promise<T>) {
+          return callback(storage as unknown as DurableObjectTransaction);
+        },
+      };
+      const durable = new ContextMemoryDO({ storage } as unknown as DurableObjectState, {
+        DB: makeD1(db),
+      });
+      const write = durable.contextPut as unknown as (
+        owner: { tenantId: string; scope: HotMemoryScope; ownerId: string },
+        entry: Record<string, unknown>
+      ) => Promise<void>;
+      const owner = { tenantId: "tenant-a", scope, ownerId };
+      const entry = hotMemoryEntry(`first-${scope}`);
+
+      await expect(write.call(durable, owner, entry)).resolves.toBeUndefined();
+      const read = await durable.fetch(
+        new Request("https://memory.internal/context", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            scope,
+            tenant_id: owner.tenantId,
+            owner_id: owner.ownerId,
+            limit: 12,
+          }),
+        })
+      );
+      const secondOwner = { ...owner, ownerId: `${owner.ownerId}-other` };
+
+      expect(read.status).toBe(200);
+      expect(await read.json()).toEqual({
+        session: scope === "session" ? [entry] : [],
+        user: scope === "user" ? [entry] : [],
+        work: scope === "work" ? [entry] : [],
+        entity: [],
+        org: [],
+      });
+      await expect(
+        write.call(durable, secondOwner, hotMemoryEntry(`second-${scope}`))
+      ).rejects.toThrow("MEMORY_SCOPE_FORBIDDEN");
+    }
+  );
 
   it("allows capabilities only after explicit role and permission policy evaluation", async () => {
     db.prepare(
