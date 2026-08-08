@@ -27,8 +27,10 @@ import {
   type ContextGatewayAssertionClaim,
 } from "@integratewise/context-contracts";
 import type {
+  Entity360FormationAssessment,
   Entity360FormationInput,
   Entity360Projection,
+  EntityContext,
   EntityContextEvidence,
   EntityContextProvenance,
   EntityContextUncertainty,
@@ -141,8 +143,10 @@ interface CompiledViewAccess {
   permissions: string[];
   acceptedAnchorTypes: string[];
   allowedFields: string[];
+  allowedEntitySections: string[];
+  recordPolicyMode: "workspace" | "workspace_and_principal";
   principalField?: string;
-  workspaceField?: string;
+  workspaceField: string;
   principalRestrictedRoles: string[];
   relationshipTypes: string[];
   maximumRelationshipNodes: number;
@@ -264,6 +268,20 @@ function compileViewAccess(
   }
 
   const rowPolicy = nestedObject(view.projectionQuery, "rowPolicy");
+  const recordPolicyMode = rowPolicy.mode;
+  const workspaceField = safeJsonField(rowPolicy.workspaceField);
+  const principalField = safeJsonField(rowPolicy.principalField);
+  const principalRestrictedRoles = stringArray(rowPolicy.principalRestrictedRoles);
+  if (
+    (recordPolicyMode !== "workspace" && recordPolicyMode !== "workspace_and_principal") ||
+    !workspaceField ||
+    !identity.workspaceId ||
+    (recordPolicyMode === "workspace_and_principal" &&
+      (!principalField || !principalRestrictedRoles.length)) ||
+    !view.acceptedAnchorTypes.length
+  ) {
+    throw new ContextFetchError("PROJECTION_POLICY_INVALID", 403);
+  }
   const relationPlan = nestedObject(view.fetchPlan, "relations");
   return {
     principalId: identity.principalId,
@@ -272,13 +290,20 @@ function compileViewAccess(
     permissions: [...identity.permissions],
     acceptedAnchorTypes: [...view.acceptedAnchorTypes],
     allowedFields: stringArray(view.fieldProjection.allowed),
-    ...(safeJsonField(rowPolicy.principalField)
-      ? { principalField: safeJsonField(rowPolicy.principalField) }
-      : {}),
-    ...(safeJsonField(rowPolicy.workspaceField)
-      ? { workspaceField: safeJsonField(rowPolicy.workspaceField) }
-      : {}),
-    principalRestrictedRoles: stringArray(rowPolicy.principalRestrictedRoles),
+    allowedEntitySections: stringArray(view.fieldProjection.sections).filter((section) =>
+      [
+        "externalIdentities",
+        "provenance",
+        "evidence",
+        "knownRelationships",
+        "unresolvedLinks",
+        "uncertainties",
+      ].includes(section)
+    ),
+    recordPolicyMode,
+    ...(principalField ? { principalField } : {}),
+    workspaceField,
+    principalRestrictedRoles,
     relationshipTypes: stringArray(relationPlan.types),
     maximumRelationshipNodes: Math.max(
       1,
@@ -314,12 +339,11 @@ async function loadEntity(
   const bindings: unknown[] = [plan.tenantId, plan.selectedEntityId];
   predicates.push(`canonical_type IN (${access.acceptedAnchorTypes.map(() => "?").join(",")})`);
   bindings.push(...access.acceptedAnchorTypes);
-  if (access.workspaceField) {
-    if (!access.workspaceId) throw new ContextFetchError("ENTITY_NOT_ACCESSIBLE", 404);
-    predicates.push(`json_extract(attributes_json, ?) = ?`);
-    bindings.push(jsonPath(access.workspaceField), access.workspaceId);
-  }
+  if (!access.workspaceId) throw new ContextFetchError("ENTITY_NOT_ACCESSIBLE", 404);
+  predicates.push(`json_extract(attributes_json, ?) = ?`);
+  bindings.push(jsonPath(access.workspaceField), access.workspaceId);
   if (
+    access.recordPolicyMode === "workspace_and_principal" &&
     access.principalField &&
     access.roles.some((role) => access.principalRestrictedRoles.includes(role))
   ) {
@@ -576,23 +600,31 @@ function buildLiveEntity(
   unresolvedLinks: UnresolvedEntityLink[],
   uncertainties: EntityContextUncertainty[],
   now: Date,
-  freshnessPolicy: Record<string, JsonValue>
+  freshnessPolicy: Record<string, JsonValue>,
+  access: CompiledViewAccess
 ): LiveEntity {
-  const externalIdentities: ExternalIdentity[] = identities.map((identity) => ({
-    source: identity.provider,
-    externalId: identity.external_id,
-  }));
-  const provenance: EntityContextProvenance[] = identities.length
+  const sectionAllowed = (section: string) => access.allowedEntitySections.includes(section);
+  const externalIdentities: ExternalIdentity[] = sectionAllowed("externalIdentities")
     ? identities.map((identity) => ({
-        sourceRef: `${identity.provider}:${identity.external_id}`,
-        observedAt: identity.observed_at,
+        source: identity.provider,
+        externalId: identity.external_id,
       }))
-    : [{ sourceRef: `spine:${row.entity_spine_id}`, observedAt: row.updated_at }];
-  const evidence: EntityContextEvidence[] = sourceLinks.map((link) => ({
-    sourceRef: link.source_link_id,
-    observedAt: sourceObservation(link, now, freshnessPolicy).observedAt,
-    ...(link.preview_text ? { summary: link.preview_text } : {}),
-  }));
+    : [];
+  const provenance: EntityContextProvenance[] = sectionAllowed("provenance")
+    ? identities.length
+      ? identities.map((identity) => ({
+          sourceRef: `${identity.provider}:${identity.external_id}`,
+          observedAt: identity.observed_at,
+        }))
+      : [{ sourceRef: `spine:${row.entity_spine_id}`, observedAt: row.updated_at }]
+    : [];
+  const evidence: EntityContextEvidence[] = sectionAllowed("evidence")
+    ? sourceLinks.map((link) => ({
+        sourceRef: link.source_link_id,
+        observedAt: sourceObservation(link, now, freshnessPolicy).observedAt,
+        ...(link.preview_text ? { summary: link.preview_text } : {}),
+      }))
+    : [];
   const status = freshnessStatus(row.updated_at, now, freshnessPolicy);
   return {
     canonicalId: row.entity_spine_id,
@@ -602,10 +634,26 @@ function buildLiveEntity(
     provenance,
     freshness: freshnessScore(status),
     evidence,
-    knownRelationships,
-    unresolvedLinks,
-    uncertainties,
+    knownRelationships: sectionAllowed("knownRelationships") ? knownRelationships : [],
+    unresolvedLinks: sectionAllowed("unresolvedLinks") ? unresolvedLinks : [],
+    uncertainties: sectionAllowed("uncertainties") ? uncertainties : [],
   };
+}
+
+function externalIdentityTimestampUncertainties(
+  identities: ExternalIdentityRow[]
+): EntityContextUncertainty[] {
+  return identities.flatMap((identity) => {
+    if (isValidTimestamp(identity.observed_at)) return [];
+    const sourceRef = `${identity.provider}:${identity.external_id}`;
+    return [
+      {
+        code: "external_identity_timestamp_unknown",
+        summary: `External identity ${sourceRef} has no valid observation timestamp`,
+        sourceRefs: [sourceRef],
+      },
+    ];
+  });
 }
 
 async function loadMemory(
@@ -622,38 +670,42 @@ async function loadMemory(
   };
   if (!plan.scopes.includes("memory")) return output;
   if (env.MEMORY) {
-    const durableId = env.MEMORY.idFromName(
-      `${plan.tenantId}:${access.principalId}:${access.workspaceId ?? "none"}`
+    const addresses = [
+      { scope: "session" as const, ownerId: plan.sessionId },
+      { scope: "user" as const, ownerId: access.principalId },
+      ...(access.workspaceId ? [{ scope: "work" as const, ownerId: access.workspaceId }] : []),
+    ];
+    const hotResponses = await Promise.all(
+      addresses.map(async ({ scope, ownerId }) => {
+        const durableId = env.MEMORY!.idFromName(`${plan.tenantId}:${scope}:${ownerId}`);
+        const response = await env.MEMORY!.get(durableId).fetch("https://memory.internal/context", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            tenant_id: plan.tenantId,
+            scope,
+            owner_id: ownerId,
+            limit: 12,
+          }),
+        });
+        return { scope, response };
+      })
     );
-    const response = await env.MEMORY.get(durableId).fetch("https://memory.internal/context", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        tenant_id: plan.tenantId,
-        principal_id: access.principalId,
-        session_id: plan.sessionId,
-        workspace_id: access.workspaceId ?? null,
-        subject_spine_id: plan.selectedEntityId,
-        scopes: ["session", "user", "work"],
-        limit: 12,
-      }),
-    });
-    if (response.ok) {
+    for (const { scope, response } of hotResponses) {
+      if (!response.ok) continue;
       const hot = (await response.json()) as Record<string, unknown[]>;
-      for (const scope of ["session", "user", "work"] as const) {
-        for (const value of hot[scope] ?? []) {
-          if (!isRecord(value)) continue;
-          const memoryId = value.memoryId ?? value.memory_id;
-          const observedAt = value.observedAt ?? value.updated_at;
-          if (typeof memoryId !== "string" || typeof observedAt !== "string") continue;
-          output[scope].push({
-            memoryId,
-            summary: typeof value.summary === "string" ? value.summary : "",
-            sourceRefs: stringArray(value.sourceRefs ?? value.source_refs),
-            observedAt,
-            ...(typeof value.confidence === "number" ? { confidence: value.confidence } : {}),
-          });
-        }
+      for (const value of hot[scope] ?? []) {
+        if (!isRecord(value)) continue;
+        const memoryId = value.memoryId ?? value.memory_id;
+        const observedAt = value.observedAt ?? value.updated_at;
+        if (typeof memoryId !== "string" || typeof observedAt !== "string") continue;
+        output[scope].push({
+          memoryId,
+          summary: typeof value.summary === "string" ? value.summary : "",
+          sourceRefs: stringArray(value.sourceRefs ?? value.source_refs),
+          observedAt,
+          ...(typeof value.confidence === "number" ? { confidence: value.confidence } : {}),
+        });
       }
     }
   }
@@ -785,6 +837,155 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function isNonemptyString(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+
+function isValidTimestamp(value: unknown): value is string {
+  return isNonemptyString(value) && Number.isFinite(Date.parse(value));
+}
+
+function isFiniteUnitNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+function isNonnegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isStrictStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isNonemptyString);
+}
+
+function isExternalIdentity(value: unknown): value is ExternalIdentity {
+  return isRecord(value) && isNonemptyString(value.source) && isNonemptyString(value.externalId);
+}
+
+function isProvenance(value: unknown): value is EntityContextProvenance {
+  return isRecord(value) && isNonemptyString(value.sourceRef) && isValidTimestamp(value.observedAt);
+}
+
+function isEvidence(value: unknown): value is EntityContextEvidence {
+  return (
+    isRecord(value) &&
+    isNonemptyString(value.sourceRef) &&
+    isValidTimestamp(value.observedAt) &&
+    (value.summary === undefined || typeof value.summary === "string")
+  );
+}
+
+function isUnresolvedLink(value: unknown): value is UnresolvedEntityLink {
+  return isRecord(value) && isNonemptyString(value.sourceRef) && isNonemptyString(value.reason);
+}
+
+function isUncertainty(value: unknown): value is EntityContextUncertainty {
+  return (
+    isRecord(value) &&
+    isNonemptyString(value.code) &&
+    isNonemptyString(value.summary) &&
+    (value.sourceRefs === undefined || isStrictStringArray(value.sourceRefs))
+  );
+}
+
+function isKnownRelationship(value: unknown): value is KnownEntityRelationship {
+  return (
+    isRecord(value) &&
+    isNonemptyString(value.targetEntityId) &&
+    isNonemptyString(value.relationshipType) &&
+    (value.relationshipGroup === undefined || isNonemptyString(value.relationshipGroup)) &&
+    (value.relationshipClass === undefined || isNonemptyString(value.relationshipClass))
+  );
+}
+
+function isLiveEntity(value: unknown): value is LiveEntity {
+  return (
+    isRecord(value) &&
+    isNonemptyString(value.canonicalId) &&
+    isNonemptyString(value.canonicalType) &&
+    isNonemptyString(value.lifecycleState) &&
+    Array.isArray(value.externalIdentities) &&
+    value.externalIdentities.every(isExternalIdentity) &&
+    Array.isArray(value.provenance) &&
+    value.provenance.every(isProvenance) &&
+    isFiniteUnitNumber(value.freshness) &&
+    Array.isArray(value.evidence) &&
+    value.evidence.every(isEvidence) &&
+    Array.isArray(value.knownRelationships) &&
+    value.knownRelationships.every(isKnownRelationship) &&
+    Array.isArray(value.unresolvedLinks) &&
+    value.unresolvedLinks.every(isUnresolvedLink) &&
+    Array.isArray(value.uncertainties) &&
+    value.uncertainties.every(isUncertainty)
+  );
+}
+
+function isResolvedRelatedEntity(value: unknown): value is ResolvedRelatedEntity {
+  if (!isLiveEntity(value)) return false;
+  const relationship = (value as unknown as Record<string, unknown>).relationship;
+  return (
+    isRecord(relationship) &&
+    isNonemptyString(relationship.relationshipType) &&
+    (relationship.relationshipGroup === undefined ||
+      isNonemptyString(relationship.relationshipGroup)) &&
+    isNonemptyString(relationship.relationshipClass)
+  );
+}
+
+function isEntityContext(value: unknown): value is EntityContext {
+  return (
+    isRecord(value) &&
+    isLiveEntity(value.anchor) &&
+    Array.isArray(value.resolvedRelatedEntities) &&
+    value.resolvedRelatedEntities.every(isResolvedRelatedEntity) &&
+    isFiniteUnitNumber(value.coverage) &&
+    isFiniteUnitNumber(value.freshness) &&
+    isFiniteUnitNumber(value.confidence) &&
+    Array.isArray(value.evidence) &&
+    value.evidence.every(isEvidence) &&
+    Array.isArray(value.provenance) &&
+    value.provenance.every(isProvenance) &&
+    Array.isArray(value.knownRelationships) &&
+    value.knownRelationships.every(isKnownRelationship) &&
+    Array.isArray(value.unresolvedLinks) &&
+    value.unresolvedLinks.every(isUnresolvedLink) &&
+    Array.isArray(value.uncertainties) &&
+    value.uncertainties.every(isUncertainty)
+  );
+}
+
+function isFormationAssessment(value: unknown): value is Entity360FormationAssessment {
+  return (
+    isRecord(value) &&
+    ["not_formed", "forming", "partial", "formed", "degraded"].includes(String(value.state)) &&
+    isNonemptyString(value.anchorEntityId) &&
+    isNonnegativeInteger(value.resolvedRelatedEntityCount) &&
+    isStrictStringArray(value.requiredRelationshipGroups) &&
+    isStrictStringArray(value.satisfiedRelationshipGroups) &&
+    isStrictStringArray(value.missingRelationshipGroups) &&
+    isStrictStringArray(value.requiredRelationshipClasses) &&
+    isStrictStringArray(value.satisfiedRelationshipClasses) &&
+    isStrictStringArray(value.missingRelationshipClasses) &&
+    Array.isArray(value.unresolvedLinks) &&
+    value.unresolvedLinks.every(isUnresolvedLink) &&
+    Array.isArray(value.uncertainties) &&
+    value.uncertainties.every(isUncertainty) &&
+    isFiniteUnitNumber(value.coverage) &&
+    isFiniteUnitNumber(value.freshness) &&
+    isFiniteUnitNumber(value.confidence) &&
+    isNonnegativeInteger(value.evidenceCount) &&
+    isValidTimestamp(value.evaluatedAt) &&
+    isNonemptyString(value.policyVersion)
+  );
+}
+
+function isEntity360Projection(value: unknown): value is Entity360Projection {
+  return (
+    isRecord(value) &&
+    isEntityContext(value.entityContext) &&
+    isFormationAssessment(value.formation)
+  );
+}
+
 function validFreshnessSummary(
   value: unknown
 ): Omit<import("@integratewise/context-contracts").FreshnessSummary, "degradedEntity360"> | null {
@@ -795,8 +996,8 @@ function validFreshnessSummary(
     !value.sources.every(
       (source) =>
         isRecord(source) &&
-        typeof source.sourceRef === "string" &&
-        typeof source.observedAt === "string" &&
+        isNonemptyString(source.sourceRef) &&
+        isValidTimestamp(source.observedAt) &&
         typeof source.status === "string" &&
         validStatuses.has(source.status) &&
         !["mixed", "unknown"].includes(source.status)
@@ -816,37 +1017,33 @@ function validateFormedSnapshot(
   now: Date
 ): LastFormedEntity360Snapshot | null {
   if (
-    !Number.isFinite(Date.parse(row.formed_at)) ||
-    !Number.isFinite(Date.parse(row.expires_at)) ||
-    Date.parse(row.expires_at) <= now.getTime()
+    !isValidTimestamp(row.formed_at) ||
+    !isValidTimestamp(row.expires_at) ||
+    Date.parse(row.formed_at) > now.getTime() ||
+    Date.parse(row.expires_at) <= now.getTime() ||
+    Date.parse(row.expires_at) <= Date.parse(row.formed_at)
   ) {
     return null;
   }
   const projection = parseJsonStrict(row.projection_json);
   const storedFormation = parseJsonStrict(row.formation_json);
   const storedFreshness = validFreshnessSummary(parseJsonStrict(row.freshness_json));
+  if (!isEntity360Projection(projection) || !isFormationAssessment(storedFormation)) return null;
+  const anchor = projection.entityContext.anchor;
   if (
-    !isRecord(projection) ||
-    !isRecord(projection.entityContext) ||
-    !isRecord(projection.formation)
-  ) {
-    return null;
-  }
-  const anchor = isRecord(projection.entityContext.anchor) ? projection.entityContext.anchor : null;
-  if (
-    !anchor ||
     anchor.canonicalId !== plan.selectedEntityId ||
     projection.formation.state !== "formed" ||
     projection.formation.anchorEntityId !== plan.selectedEntityId ||
-    !isRecord(storedFormation) ||
     storedFormation.state !== "formed" ||
     storedFormation.anchorEntityId !== plan.selectedEntityId ||
+    projection.formation.evaluatedAt !== row.formed_at ||
+    storedFormation.evaluatedAt !== row.formed_at ||
     !storedFreshness
   ) {
     return null;
   }
   return {
-    projection: projection as unknown as Entity360Projection,
+    projection,
     formedAt: row.formed_at,
     expiresAt: row.expires_at,
     freshness: storedFreshness,
@@ -917,9 +1114,10 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
     async read(plan): Promise<ContextReadSnapshot> {
       view ??= await loadView(env.DB, plan.tenantId, plan.viewId ?? plan.projectionId);
       if (!access) throw new ContextFetchError("CONTEXT_NOT_AUTHORIZED", 403);
+      const compiledAccess = access;
       const now = new Date();
-      const selected = await loadEntity(env.DB, plan, access);
-      const relatedRows = await loadRelated(env.DB, plan, access);
+      const selected = await loadEntity(env.DB, plan, compiledAccess);
+      const relatedRows = await loadRelated(env.DB, plan, compiledAccess);
       const entityIds = [
         selected.entity_spine_id,
         ...relatedRows.map((row) => row.entity_spine_id),
@@ -929,20 +1127,33 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           loadExternalIdentities(env.DB, plan.tenantId, entityIds),
           loadSourceLinks(env.DB, plan.tenantId, entityIds),
           loadUnresolved(env.DB, plan.tenantId, selected.entity_spine_id),
-          loadMemory(env, plan, access),
+          loadMemory(env, plan, compiledAccess),
           loadAiOutputs(env.DB, plan),
         ]);
 
       const relationshipDisclosures = relatedRows.map(relationshipDisclosure);
+      const provenanceUncertaintiesByEntity = new Map(
+        entityIds.map((entityId) => [
+          entityId,
+          compiledAccess.allowedEntitySections.includes("provenance")
+            ? externalIdentityTimestampUncertainties(externalByEntity.get(entityId) ?? [])
+            : [],
+        ])
+      );
+      const provenanceUncertainties = [...provenanceUncertaintiesByEntity.values()].flat();
       const anchorEntity = buildLiveEntity(
         selected,
         externalByEntity.get(selected.entity_spine_id) ?? [],
         sourceLinksByEntity.get(selected.entity_spine_id) ?? [],
         relationshipDisclosures,
         unresolved.links,
-        unresolved.uncertainties,
+        [
+          ...unresolved.uncertainties,
+          ...(provenanceUncertaintiesByEntity.get(selected.entity_spine_id) ?? []),
+        ],
         now,
-        view.freshnessPolicy
+        view.freshnessPolicy,
+        compiledAccess
       );
       const relatedEntities: ResolvedRelatedEntity[] = relatedRows.map((row) => {
         const disclosure = relationshipDisclosure(row);
@@ -958,17 +1169,21 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
             sourceLinksByEntity.get(row.entity_spine_id) ?? [],
             [],
             [],
-            missingClass
-              ? [
-                  {
-                    code: "relationship_class_unresolved",
-                    summary: `Relationship ${row.relationship_type} has no classified relationship class`,
-                    sourceRefs: [row.entity_spine_id],
-                  },
-                ]
-              : [],
+            [
+              ...(missingClass
+                ? [
+                    {
+                      code: "relationship_class_unresolved",
+                      summary: `Relationship ${row.relationship_type} has no classified relationship class`,
+                      sourceRefs: [row.entity_spine_id],
+                    },
+                  ]
+                : []),
+              ...(provenanceUncertaintiesByEntity.get(row.entity_spine_id) ?? []),
+            ],
             now,
-            view!.freshnessPolicy
+            view!.freshnessPolicy,
+            compiledAccess
           ),
           relationship: {
             relationshipType: disclosure.relationshipType,
@@ -1029,7 +1244,11 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         anchor: anchorEntity,
         resolvedRelatedEntities: relatedEntities,
         unresolvedLinks: unresolved.links,
-        uncertainties: [...unresolved.uncertainties, ...evidenceTimestampUncertainties],
+        uncertainties: [
+          ...unresolved.uncertainties,
+          ...evidenceTimestampUncertainties,
+          ...provenanceUncertainties,
+        ],
         coverage,
         freshness: entityFreshness.length ? Math.min(...entityFreshness) : 0,
         confidence: confidenceValues.length
@@ -1059,6 +1278,14 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         observedAt: row.updated_at,
         status: freshnessStatus(row.updated_at, now, view!.freshnessPolicy),
       }));
+      const provenanceFreshnessSources: FreshnessSource[] = [anchorEntity, ...relatedEntities]
+        .flatMap((entity) => entity.provenance)
+        .filter((provenance) => isValidTimestamp(provenance.observedAt))
+        .map((provenance) => ({
+          sourceRef: provenance.sourceRef,
+          observedAt: provenance.observedAt,
+          status: freshnessStatus(provenance.observedAt, now, view!.freshnessPolicy),
+        }));
       const evidenceFreshnessSources: FreshnessSource[] = plan.scopes.includes("evidence")
         ? allLinks.map((link) => {
             const observation = sourceObservation(link, now, view!.freshnessPolicy);
@@ -1090,10 +1317,17 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         : [];
       const freshnessSources = [
         ...spineFreshnessSources,
+        ...provenanceFreshnessSources,
         ...evidenceFreshnessSources,
         ...knowledgeFreshnessSources,
         ...memoryFreshnessSources,
-      ];
+      ].filter(
+        (source, index, sources) =>
+          sources.findIndex(
+            (candidate) =>
+              candidate.sourceRef === source.sourceRef && candidate.observedAt === source.observedAt
+          ) === index
+      );
 
       const selectionFields: Record<string, JsonValue> = {
         entityId: selected.entity_spine_id,
@@ -1106,7 +1340,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
       };
 
       return {
-        selectionFields: projectFields(selectionFields, access.allowedFields),
+        selectionFields: projectFields(selectionFields, compiledAccess.allowedFields),
         entityInput,
         knowledge,
         memory,
@@ -1114,10 +1348,14 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         capabilities: resolveCapabilities(
           view.actionProjection,
           plan.scopes.includes("capabilities"),
-          access
+          compiledAccess
         ),
         freshnessSources,
-        uncertainties: [...unresolved.uncertainties, ...evidenceTimestampUncertainties],
+        uncertainties: [
+          ...unresolved.uncertainties,
+          ...evidenceTimestampUncertainties,
+          ...provenanceUncertainties,
+        ],
       };
     },
 
@@ -1371,14 +1609,44 @@ export class ContextMemoryDO extends DurableObject<Env> {
     if (request.method !== "POST" || !new URL(request.url).pathname.endsWith("/context")) {
       return json({ error: "NOT_FOUND" }, 404);
     }
-    let body: { scopes?: string[]; limit?: number };
+    let body: { tenant_id?: unknown; scope?: unknown; owner_id?: unknown; limit?: number };
     try {
       body = await request.json();
     } catch {
       return json({ error: "INVALID_REQUEST" }, 400);
     }
+    if (
+      typeof body.tenant_id !== "string" ||
+      !body.tenant_id ||
+      !["session", "user", "work"].includes(String(body.scope)) ||
+      typeof body.owner_id !== "string" ||
+      !body.owner_id
+    ) {
+      return json({ error: "INVALID_REQUEST" }, 400);
+    }
+    const scope = body.scope as "session" | "user" | "work";
+    const owner = {
+      version: "context-memory-owner.v1",
+      tenantId: body.tenant_id,
+      scope,
+      ownerId: body.owner_id,
+    };
+    const ownsScope = await this.ctx.storage.transaction(async (transaction) => {
+      const existing = await transaction.get<typeof owner>("__context_memory_owner_v1");
+      if (!existing) {
+        await transaction.put("__context_memory_owner_v1", owner);
+        return true;
+      }
+      return (
+        existing.version === owner.version &&
+        existing.tenantId === owner.tenantId &&
+        existing.scope === owner.scope &&
+        existing.ownerId === owner.ownerId
+      );
+    });
+    if (!ownsScope) return json({ error: "MEMORY_SCOPE_FORBIDDEN" }, 403);
+
     const limit = Math.max(1, Math.min(50, body.limit ?? 12));
-    const scopes = body.scopes ?? ["session", "user", "work"];
     const output: Record<string, Array<Record<string, JsonValue>>> = {
       session: [],
       user: [],
@@ -1386,12 +1654,9 @@ export class ContextMemoryDO extends DurableObject<Env> {
       entity: [],
       org: [],
     };
-    for (const scope of scopes) {
-      if (!Object.hasOwn(output, scope)) continue;
-      const entries =
-        (await this.ctx.storage.get<Array<Record<string, JsonValue>>>(`${scope}:entries`)) ?? [];
-      output[scope] = entries.slice(0, limit);
-    }
+    const entries =
+      (await this.ctx.storage.get<Array<Record<string, JsonValue>>>(`${scope}:entries`)) ?? [];
+    output[scope] = entries.slice(0, limit);
     return json(output);
   }
 
@@ -1399,6 +1664,8 @@ export class ContextMemoryDO extends DurableObject<Env> {
     scope: "session" | "user" | "work",
     entry: Record<string, JsonValue>
   ): Promise<void> {
+    const owner = await this.ctx.storage.get<{ scope?: string }>("__context_memory_owner_v1");
+    if (owner?.scope !== scope) throw new Error("MEMORY_SCOPE_FORBIDDEN");
     const key = `${scope}:entries`;
     const entries = (await this.ctx.storage.get<Array<Record<string, JsonValue>>>(key)) ?? [];
     entries.unshift(entry);

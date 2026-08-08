@@ -58,6 +58,50 @@ function stringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(nonempty);
 }
 
+function compareCodePoints(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/**
+ * Deterministic JSON for context assertions. Object keys are recursively
+ * code-point sorted. Array order is semantic and is therefore preserved;
+ * authority-set normalization is applied separately only to roles/permissions.
+ */
+export function canonicalizeContextAssertionValue(value: unknown): string {
+  if (value === null) return "null";
+  if (typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("Non-finite context assertion number");
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(canonicalizeContextAssertionValue).join(",")}]`;
+  }
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([left], [right]) => compareCodePoints(left, right));
+    return `{${entries
+      .map(([key, item]) => `${JSON.stringify(key)}:${canonicalizeContextAssertionValue(item)}`)
+      .join(",")}}`;
+  }
+  throw new Error("Unsupported context assertion value");
+}
+
+function normalizeAuthoritySet(values: string[]): string[] {
+  return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort(compareCodePoints);
+}
+
+function normalizeContextGatewayAssertionClaim(
+  claim: ContextGatewayAssertionClaim
+): ContextGatewayAssertionClaim {
+  return {
+    ...claim,
+    roles: normalizeAuthoritySet(claim.roles),
+    permissions: normalizeAuthoritySet(claim.permissions),
+  };
+}
+
 function isContextGatewayAssertionClaim(value: unknown): value is ContextGatewayAssertionClaim {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const claim = value as Record<string, unknown>;
@@ -101,8 +145,13 @@ export async function signContextGatewayAssertion(
   secret: string,
   claim: ContextGatewayAssertionClaim
 ): Promise<string> {
-  if (!isContextGatewayAssertionClaim(claim)) throw new Error("Invalid context Gateway claim");
-  const payload = encodeBase64Url(new TextEncoder().encode(JSON.stringify(claim)));
+  const normalizedClaim = normalizeContextGatewayAssertionClaim(claim);
+  if (!isContextGatewayAssertionClaim(normalizedClaim)) {
+    throw new Error("Invalid context Gateway claim");
+  }
+  const payload = encodeBase64Url(
+    new TextEncoder().encode(canonicalizeContextAssertionValue(normalizedClaim))
+  );
   const signature = await crypto.subtle.sign(
     "HMAC",
     await hmacKey(secret, ["sign"]),
@@ -123,17 +172,22 @@ export async function verifyContextGatewayAssertion(
   const payloadBytes = decodeBase64Url(payload);
   if (!signature || !payloadBytes) return null;
   try {
+    const parsed = JSON.parse(new TextDecoder().decode(payloadBytes)) as unknown;
+    if (!isContextGatewayAssertionClaim(parsed)) return null;
+    const claim = normalizeContextGatewayAssertionClaim(parsed);
+    const canonicalPayload = encodeBase64Url(
+      new TextEncoder().encode(canonicalizeContextAssertionValue(claim))
+    );
     // Web Crypto's HMAC verification compares authentication material without
     // exposing a timing-dependent JavaScript string comparison.
     const valid = await crypto.subtle.verify(
       "HMAC",
       await hmacKey(secret, ["verify"]),
       signature.slice().buffer as ArrayBuffer,
-      new TextEncoder().encode(payload)
+      new TextEncoder().encode(canonicalPayload)
     );
     if (!valid) return null;
-    const claim = JSON.parse(new TextDecoder().decode(payloadBytes)) as unknown;
-    return isContextGatewayAssertionClaim(claim) ? claim : null;
+    return claim;
   } catch {
     return null;
   }
