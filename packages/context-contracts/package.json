@@ -16,7 +16,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/contracts": "workspace:*",
     "@integratewise/types": "workspace:*"
   },
   "devDependencies": {

@@ -1,0 +1,114 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  deriveContextPermissions,
+  routeContextFetchRequest,
+  type OneAccessContext,
+} from "./context-fetch.js";
+
+const oneAccess: OneAccessContext = {
+  tenantId: "tenant-a",
+  principalId: "principal-1",
+  sessionId: "one-access:principal-1",
+  roles: ["member"],
+  permissions: ["context:read", "evidence:read"],
+};
+
+function body(overrides: Record<string, unknown> = {}) {
+  return {
+    tenantId: "tenant-a",
+    projection: { projectionId: "sales", viewId: "accounts" },
+    selection: { entityId: "account-1", entityType: "account" },
+    requestedScopes: ["entity", "evidence"],
+    relationshipDepth: 2,
+    returnState: { route: "/accounts", scrollOffset: 240 },
+    ...overrides,
+  };
+}
+
+function request(payload = body()) {
+  return new Request("https://gateway.integratewise.ai/api/v1/context:fetch", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+describe("Gateway context-fetch boundary", () => {
+  it("rejects a browser tenant that conflicts with the One Access session", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+
+    const response = await routeContextFetchRequest(
+      request(body({ tenantId: "tenant-attacker" })),
+      binding,
+      oneAccess,
+      "gateway-secret"
+    );
+
+    expect(response.status).toBe(403);
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("derives principal, roles, and permissions from One Access and strips browser overrides", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-1" }))),
+    } as unknown as Fetcher;
+    const hostile = body({
+      principalId: "principal-attacker",
+      roles: ["owner"],
+      permissions: ["store:read", "provider:invoke"],
+    });
+
+    const response = await routeContextFetchRequest(
+      request(hostile),
+      binding,
+      oneAccess,
+      "gateway-secret"
+    );
+
+    expect(response.status).toBe(200);
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-a/context:fetch");
+    expect(forwarded.headers.get("x-iw-principal-id")).toBe("principal-1");
+    expect(forwarded.headers.get("x-iw-role-ids")).toBe("member");
+    expect(forwarded.headers.get("x-iw-permissions")).toBe("context:read,evidence:read");
+    expect(forwarded.headers.get("x-iw-session-id")).toBe("one-access:principal-1");
+    expect(forwarded.headers.get("x-iw-gateway-auth")).toBe("gateway-secret");
+    expect(await forwarded.json()).toEqual(body());
+  });
+
+  it("rejects browser requests for direct storage or provider access", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+
+    const response = await routeContextFetchRequest(
+      request(body({ store: { binding: "DB" }, provider: "crm" })),
+      binding,
+      oneAccess,
+      "gateway-secret"
+    );
+
+    expect(response.status).toBe(400);
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("derives the role permission set server-side", () => {
+    expect(deriveContextPermissions("member")).toEqual(["context:read"]);
+    expect(deriveContextPermissions("owner")).toEqual([
+      "context:read",
+      "knowledge:read",
+      "memory:read",
+      "evidence:read",
+      "capability:read",
+      "entity360:degraded:read",
+    ]);
+  });
+
+  it("fails closed when the private Gateway-to-service assertion is unavailable", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+
+    const response = await routeContextFetchRequest(request(), binding, oneAccess, undefined);
+
+    expect(response.status).toBe(503);
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+});

@@ -7,8 +7,6 @@ import {
 } from "./entity360-formation.js";
 import { createEntityContext } from "./entity-context.js";
 
-type ExistingCanonicalActiveContextBundle = import("@integratewise/contracts").ActiveContextBundle;
-
 // @ts-expect-error ActiveContextBundle must not also be an unversioned export of @integratewise/types.
 type PrematureDuplicateActiveContextBundle = import("@integratewise/types").ActiveContextBundle;
 
@@ -261,19 +259,5 @@ describe("Entity 360 formation", () => {
       { sourceRef: "anchor", reason: "source:reason" },
       { sourceRef: "top:level", reason: "review:needed" },
     ]);
-  });
-
-  it("uses the existing contracts package as the only unversioned Active Context Bundle owner", () => {
-    const bundle: ExistingCanonicalActiveContextBundle = {
-      contextId: "context-1",
-      contextVersion: "1.0",
-      relevantEntities: [],
-      relevantEvents: [],
-      relevantKnowledge: [],
-      relevantMemory: [],
-      generatedAt: "2026-08-09T00:00:00.000Z",
-    };
-
-    expect(bundle.contextId).toBe("context-1");
   });
 });

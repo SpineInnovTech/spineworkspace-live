@@ -20,6 +20,7 @@
     "@integratewise/connectors": "workspace:*",
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connector-utils": "workspace:*",
+    "@integratewise/context-contracts": "workspace:*",
     "@integratewise/projection-engine": "workspace:*",
     "@integratewise/sdk": "workspace:*",
     "@integratewise/types": "workspace:*",
