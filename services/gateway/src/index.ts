@@ -59,6 +59,7 @@ import {
   routePlatformDiscoveryRequest,
 } from "./platform-catalog";
 import { handleWorkspaceDiscovery } from "./platform-discovery";
+import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -71,6 +72,8 @@ export interface Env {
   PIPELINE: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
+  /** Bounded Active Context Bundle service; callable only through this Gateway. */
+  CONTEXT_FETCH?: Fetcher;
   BFF: Fetcher;
   AGENT_RUNTIME: Fetcher;
   /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
@@ -2178,6 +2181,27 @@ const handler = {
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+
+    if (url.pathname === "/api/v1/context:fetch") {
+      const role = profile?.role || "member";
+      const contextResponse = await routeContextFetchRequest(
+        enrichedRequest,
+        env.CONTEXT_FETCH,
+        {
+          tenantId,
+          principalId: user.id,
+          sessionId: `one-access:${user.id}`,
+          roles: [role],
+          permissions: deriveContextPermissions(role),
+        },
+        env.GATEWAY_CONNECTOR_AUTH_SECRET
+      );
+      const corsResponse = new Response(contextResponse.body, contextResponse);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
+      return corsResponse;
+    }
 
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
     if (url.pathname.startsWith("/api/v1/integrations")) {

@@ -2,9 +2,15 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",
+    "composite": false,
     "module": "ESNext",
     "lib": ["ES2022"],
     "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@integratewise/context-contracts": ["../../packages/context-contracts/index.ts"],
+      "@integratewise/types": ["../../packages/types/src/index.ts"]
+    },
     "types": ["@cloudflare/workers-types"],
     "strict": true,
     "skipLibCheck": true,
