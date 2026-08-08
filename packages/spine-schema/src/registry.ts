@@ -1,7 +1,9 @@
 // packages/spine-schema/src/registry.ts
 
 import type { RootConcept } from "./entities.js";
+import { assertCanonicalEntityAdmission, isCanonicalEntity } from "./entity-policy.js";
 import type { FieldDefinition, FieldSemantics } from "./field-semantics.js";
+import type { CanonicalObjectDefinition } from "./object-kind.js";
 import type { WorkbenchDefinition, WorkbenchId } from "./workbenches.js";
 import { WORKBENCH_DEFINITIONS } from "./workbenches.js";
 
@@ -17,9 +19,34 @@ export interface ResolvedWorkbench {
 }
 
 const FIELD_DEFINITIONS: FieldDefinition[] = [];
+const CANONICAL_OBJECTS = new Map<string, CanonicalObjectDefinition>();
+const CANONICAL_ENTITIES = new Map<string, CanonicalObjectDefinition>();
 
 export function registerField(definition: FieldDefinition): void {
   FIELD_DEFINITIONS.push(definition);
+}
+
+/**
+ * Registers every canonical object definition while admitting only durable
+ * lifecycle entities to the entity registry.
+ */
+export function registerCanonicalObject(definition: CanonicalObjectDefinition): void {
+  assertCanonicalEntityAdmission(definition);
+  CANONICAL_OBJECTS.set(definition.id, definition);
+
+  if (isCanonicalEntity(definition)) {
+    CANONICAL_ENTITIES.set(definition.id, definition);
+  } else {
+    CANONICAL_ENTITIES.delete(definition.id);
+  }
+}
+
+export function getCanonicalObject(id: string): CanonicalObjectDefinition | undefined {
+  return CANONICAL_OBJECTS.get(id);
+}
+
+export function getCanonicalEntities(): CanonicalObjectDefinition[] {
+  return [...CANONICAL_ENTITIES.values()];
 }
 
 export function getFieldsForEntity(entityType: RootConcept): ResolvedField[] {
