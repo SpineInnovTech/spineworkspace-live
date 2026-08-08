@@ -1,4 +1,4 @@
-import type { ProjectionRequest } from "../types";
+import type { LegacyProjectionRequest } from "../types";
 
 /**
  * Governance Evaluator — Evaluates policy gates for each capability.
@@ -12,7 +12,7 @@ import type { ProjectionRequest } from "../types";
 export class GovernanceEvaluator {
   constructor(private env: any) {}
 
-  async evaluate(capabilities: any[], request: ProjectionRequest): Promise<any[]> {
+  async evaluate(capabilities: any[], request: LegacyProjectionRequest): Promise<any[]> {
     if (capabilities.length === 0) return [];
 
     const policy = await this.getTenantGovernancePolicy(request.tenant_id);
@@ -26,7 +26,7 @@ export class GovernanceEvaluator {
     return decisions;
   }
 
-  private evaluateCapability(capability: any, policy: any, _request: ProjectionRequest): any {
+  private evaluateCapability(capability: any, policy: any, _request: LegacyProjectionRequest): any {
     // Default: allowed if no policy says otherwise
     let decision: "allowed" | "approval_required" | "denied" | "escalated" = "allowed";
     let reason = "No policy constraint";

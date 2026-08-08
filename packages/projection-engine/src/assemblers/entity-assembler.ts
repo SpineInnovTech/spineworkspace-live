@@ -1,4 +1,4 @@
-import type { ProjectionRequest, SpineEntity } from "../types";
+import type { LegacyProjectionRequest, SpineEntity } from "../types";
 
 /**
  * Entity Assembler — Retrieves canonical entities from the Adaptive Spine.
@@ -19,7 +19,7 @@ import type { ProjectionRequest, SpineEntity } from "../types";
 export class EntityAssembler {
   constructor(private env: any) {}
 
-  async assemble(request: ProjectionRequest): Promise<any[]> {
+  async assemble(request: LegacyProjectionRequest): Promise<any[]> {
     const { tenant_id, department, include = {}, options = {} } = request;
     const entityTypes = this.getEntityTypesForDepartment(department);
     const limit = options.entity_limit || 100;

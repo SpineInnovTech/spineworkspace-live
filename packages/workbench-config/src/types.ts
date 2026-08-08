@@ -250,3 +250,211 @@ export interface RoleConfig {
   /** Default role for RBAC. */
   defaultRole: string;
 }
+
+// ─── Adaptive Projection Profile ─────────────────────────────────────────────
+
+/** Opaque registry identifier. The apps/web manifest registry owns the values. */
+export type ProjectionId = string;
+
+export type ProjectionViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
+
+export interface SharedHostDefinition {
+  hostname: string;
+  surface: "public_marketing" | "one_access" | "platform_control_plane";
+  owner: "apps/marketing" | "apps/auth" | "apps/platform";
+}
+
+export interface OperationalHostDefinition {
+  hostname: string;
+  projectionId: ProjectionId;
+  runtimeOwner: "apps/web";
+}
+
+export type WorkbenchHostResolution =
+  | ({ kind: "shared" } & SharedHostDefinition)
+  | ({ kind: "operational" } & OperationalHostDefinition)
+  | { kind: "unconfigured"; hostname: string | null };
+
+export interface ProjectionSourceField {
+  id: string;
+  label: string;
+  type: string;
+}
+
+export type ProjectionContextRequirement = "none" | "active_entity" | "active_work";
+
+/**
+ * Structural adapter over the PR #128/#130 manifest inventory. Optional policy
+ * fields let a server-side registry add restrictions without changing the
+ * browser-owned presentation metadata.
+ */
+export interface ProjectionSourceView {
+  id: string;
+  label: string;
+  path: string;
+  kind: ProjectionViewKind;
+  entity: string;
+  description: string;
+  fields?: ProjectionSourceField[];
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
+  requiredCapabilities?: string[];
+  roleRules?: string[];
+  departmentRules?: string[];
+  industryRules?: string[];
+  contextRequirement?: ProjectionContextRequirement;
+}
+
+export interface ProjectionSourceBinding {
+  id: string;
+  label: string;
+  description: string;
+  capabilityRef?: string;
+  executableBindingRef?: string;
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
+}
+
+export interface ProjectionSourceWorkflow extends ProjectionSourceBinding {
+  trigger: "manual" | "signal" | "schedule" | "event";
+}
+
+export interface ProjectionSourceManifest {
+  id: ProjectionId;
+  name: string;
+  description: string;
+  homeView?: string;
+  views: ProjectionSourceView[];
+  skills: ProjectionSourceBinding[];
+  agents: ProjectionSourceBinding[];
+  workflows: ProjectionSourceWorkflow[];
+  pipelines?: ProjectionSourceBinding[];
+  capabilityRefs: string[];
+  roleRules: string[];
+  departmentRules?: string[];
+  industryRules: string[];
+}
+
+/** Server-side adapter; it points at the existing manifest registry rather than copying it. */
+export interface ProjectionManifestSource {
+  /** Resolve a normalized hostname through the authoritative host registry. */
+  resolveProjectionId(hostname: string): ProjectionId | null;
+  getProjection(projectionId: ProjectionId): ProjectionSourceManifest | null;
+}
+
+export interface ProjectionProfileFieldPolicy {
+  allowedFieldIds: string[];
+  deniedFieldIds: string[];
+}
+
+export interface ProjectionContextLimits {
+  maxEntities: number;
+  maxRelationships: number;
+  relationshipDepth: number;
+  maxFields: number;
+  maxContextBytes: number;
+}
+
+export interface ProjectionInteractionContext {
+  materialSignal: boolean;
+  pendingProposalId: string | null;
+  canApprovePendingProposal: boolean;
+}
+
+/** Values in this structure are supplied only by the authenticated Gateway boundary. */
+export interface ProjectionProfileAuthority {
+  permissions: string[];
+  entitlements: string[];
+  effectiveCapabilities: string[];
+  fieldPolicy: ProjectionProfileFieldPolicy;
+  contextLimits: ProjectionContextLimits;
+  interaction: ProjectionInteractionContext;
+  executableBindings: string[];
+}
+
+export interface ProjectionDimensions {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+  hostname: string;
+  roleIds: string[];
+  departmentIds: string[];
+  industryId: string | null;
+  activeEntityId: string | null;
+  activeWorkId: string | null;
+  policySnapshotId: string;
+}
+
+export interface CommonNavigationItem {
+  id: string;
+  label: string;
+  href: string;
+  requiredPermission: string;
+}
+
+export interface PlatformNavigationItem extends CommonNavigationItem {
+  owner: "apps/platform";
+}
+
+export interface ResolvedWorkView {
+  id: string;
+  label: string;
+  path: string;
+  kind: ProjectionViewKind;
+  entity: string;
+  description: string;
+}
+
+export interface ResolvedFieldVisibility extends ProjectionSourceField {
+  visible: boolean;
+}
+
+export interface ResolvedBindingDescriptor {
+  id: string;
+  label: string;
+  description: string;
+  capabilityRef?: string;
+  trigger?: "manual" | "signal" | "schedule" | "event";
+  execution: { kind: "descriptor" } | { kind: "executable_binding"; bindingRef: string };
+}
+
+export interface InteractionControl {
+  id: "store-in-spine" | "ask-twin" | "assign-twin" | "approve-twin-action";
+  label: "Store in Spine" | "Ask your Twin" | "Assign your Twin" | "Approve Twin's Action";
+  proposalId?: string;
+}
+
+export interface ResolvedInteractionPolicy {
+  placement: "contextual";
+  globalSticky: false;
+  twinState: "silent" | "material_signal";
+  controls: InteractionControl[];
+}
+
+export type ResolvedProjectionProfileStatus =
+  | "configured"
+  | "invalid_view"
+  | "forbidden_view"
+  | "shared_surface"
+  | "unconfigured";
+
+export interface ResolvedProjectionProfile {
+  status: ResolvedProjectionProfileStatus;
+  projectionId: ProjectionId | null;
+  sharedOwner?: SharedHostDefinition["owner"];
+  dimensions: ProjectionDimensions;
+  navigation: {
+    common: CommonNavigationItem[];
+    work: ResolvedWorkView[];
+    platform: PlatformNavigationItem[];
+  };
+  selectedView: ResolvedWorkView | null;
+  fieldVisibility: ResolvedFieldVisibility[];
+  contextLimits: ProjectionContextLimits;
+  capabilities: string[];
+  skills: ResolvedBindingDescriptor[];
+  agents: ResolvedBindingDescriptor[];
+  workflows: ResolvedBindingDescriptor[];
+  pipelines: ResolvedBindingDescriptor[];
+  interactionPolicy: ResolvedInteractionPolicy;
+}

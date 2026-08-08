@@ -1,7 +1,7 @@
 export class CapabilityResolver {
   constructor(private env: any) {}
 
-  async resolve(request: ProjectionRequest): Promise<Capability[]> {
+  async resolve(request: LegacyProjectionRequest): Promise<Capability[]> {
     const tenantId = request.tenant_id;
     if (!tenantId) return [];
 
@@ -327,7 +327,7 @@ interface Capability {
   metadata: Record<string, any>;
 }
 
-interface ProjectionRequest {
+interface LegacyProjectionRequest {
   tenant_id: string;
   user_id?: string;
   department: string;

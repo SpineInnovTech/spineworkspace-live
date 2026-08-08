@@ -12,7 +12,48 @@ export type {
   OperationalFeature,
   McpCapability,
   RoleConfig,
+  ProjectionId,
+  ProjectionViewKind,
+  SharedHostDefinition,
+  OperationalHostDefinition,
+  WorkbenchHostResolution,
+  ProjectionSourceField,
+  ProjectionContextRequirement,
+  ProjectionSourceView,
+  ProjectionSourceBinding,
+  ProjectionSourceWorkflow,
+  ProjectionSourceManifest,
+  ProjectionManifestSource,
+  ProjectionProfileFieldPolicy,
+  ProjectionContextLimits,
+  ProjectionInteractionContext,
+  ProjectionProfileAuthority,
+  ProjectionDimensions,
+  CommonNavigationItem,
+  PlatformNavigationItem,
+  ResolvedWorkView,
+  ResolvedFieldVisibility,
+  ResolvedBindingDescriptor,
+  InteractionControl,
+  ResolvedInteractionPolicy,
+  ResolvedProjectionProfileStatus,
+  ResolvedProjectionProfile,
 } from "./types";
+
+export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "./hosts";
+
+export {
+  COMMON_NAVIGATION,
+  PLATFORM_NAVIGATION,
+  resolveCommonNavigation,
+  resolvePlatformNavigation,
+} from "./navigation";
+
+export {
+  MAX_PROJECTION_CONTEXT_LIMITS,
+  boundProjectionContextLimits,
+  createEmptyProjectionProfile,
+} from "./projection-profile";
 
 export {
   founderConfig,
