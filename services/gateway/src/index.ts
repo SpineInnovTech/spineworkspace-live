@@ -136,6 +136,8 @@ export interface Env {
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
+  CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
@@ -2184,6 +2186,10 @@ const handler = {
 
     if (url.pathname === "/api/v1/context:fetch") {
       const role = profile?.role || "member";
+      const contextAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
       const contextResponse = await routeContextFetchRequest(
         enrichedRequest,
         env.CONTEXT_FETCH,
@@ -2191,10 +2197,13 @@ const handler = {
           tenantId,
           principalId: user.id,
           sessionId: `one-access:${user.id}`,
+          ...(profileTeamId || profileOrgId
+            ? { workspaceId: profileTeamId || profileOrgId || undefined }
+            : {}),
           roles: [role],
           permissions: deriveContextPermissions(role),
         },
-        env.GATEWAY_CONNECTOR_AUTH_SECRET
+        contextAssertionSecret
       );
       const corsResponse = new Response(contextResponse.body, contextResponse);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);

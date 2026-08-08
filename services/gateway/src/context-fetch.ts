@@ -1,9 +1,15 @@
-import type { ContextScope } from "@integratewise/context-contracts";
+import {
+  digestContextRequestBody,
+  signContextGatewayAssertion,
+  type ContextGatewayAssertionClaim,
+  type ContextScope,
+} from "@integratewise/context-contracts";
 
 export interface OneAccessContext {
   tenantId: string;
   principalId: string;
   sessionId: string;
+  workspaceId?: string;
   roles: string[];
   permissions: string[];
 }
@@ -152,24 +158,36 @@ export async function routeContextFetchRequest(
 
   const headers = new Headers({
     "content-type": "application/json",
-    "x-iw-tenant-id": oneAccess.tenantId,
-    "x-iw-principal-id": oneAccess.principalId,
-    "x-iw-session-id": oneAccess.sessionId,
-    "x-iw-role-ids": oneAccess.roles.join(","),
-    "x-iw-permissions": oneAccess.permissions.join(","),
     "x-iw-gateway-context": "active-context.v1",
-    "x-iw-gateway-auth": gatewayAssertion,
   });
   const correlationId = request.headers.get("x-correlation-id");
   if (correlationId) headers.set("x-correlation-id", correlationId);
 
   const url = new URL(request.url);
   url.pathname = `/v1/tenants/${encodeURIComponent(oneAccess.tenantId)}/context:fetch`;
+  const forwardedBody = JSON.stringify(sanitized.body);
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const claim: ContextGatewayAssertionClaim = {
+    version: "context-gateway.v1",
+    nonce: crypto.randomUUID(),
+    issuedAt,
+    expiresAt: issuedAt + 30,
+    method: "POST",
+    path: url.pathname,
+    bodyDigest: await digestContextRequestBody(forwardedBody),
+    tenantId: oneAccess.tenantId,
+    principalId: oneAccess.principalId,
+    sessionId: oneAccess.sessionId,
+    ...(oneAccess.workspaceId ? { workspaceId: oneAccess.workspaceId } : {}),
+    roles: [...oneAccess.roles],
+    permissions: [...oneAccess.permissions],
+  };
+  headers.set("x-iw-context-assertion", await signContextGatewayAssertion(gatewayAssertion, claim));
   return binding.fetch(
     new Request(url.toString(), {
       method: "POST",
       headers,
-      body: JSON.stringify(sanitized.body),
+      body: forwardedBody,
     })
   );
 }
