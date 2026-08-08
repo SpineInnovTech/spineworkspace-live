@@ -22,6 +22,7 @@
     "@integratewise/connector-utils": "workspace:*",
     "@integratewise/context-contracts": "workspace:*",
     "@integratewise/projection-engine": "workspace:*",
+    "@integratewise/workbench-config": "workspace:*",
     "@integratewise/sdk": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",

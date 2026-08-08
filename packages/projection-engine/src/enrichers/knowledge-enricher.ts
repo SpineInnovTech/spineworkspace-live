@@ -1,4 +1,4 @@
-import type { ProjectionRequest, SpineEntity, Signal } from "../types";
+import type { LegacyProjectionRequest, SpineEntity, Signal } from "../types";
 
 /**
  * Knowledge Enricher — Augments Spine entities with organizational intelligence from IQ Hub.
@@ -14,7 +14,7 @@ export class KnowledgeEnricher {
 
   async enrich(
     entities: any[],
-    _request: ProjectionRequest
+    _request: LegacyProjectionRequest
   ): Promise<{
     topic_summaries: any[];
     learnings: any[];
@@ -41,7 +41,7 @@ export class KnowledgeEnricher {
 export class SignalEnricher {
   constructor(private env: any) {}
 
-  async enrich(entities: any[], request: ProjectionRequest): Promise<any[]> {
+  async enrich(entities: any[], request: LegacyProjectionRequest): Promise<any[]> {
     if (!this.env.INTELLIGENCE) {
       console.warn("[SignalEnricher] INTELLIGENCE binding not available");
       return [];
@@ -72,7 +72,7 @@ export class SignalEnricher {
   }
 }
 
-function buildHeaders(request: ProjectionRequest): Record<string, string> {
+function buildHeaders(request: LegacyProjectionRequest): Record<string, string> {
   return {
     "Content-Type": "application/json",
     "x-tenant-id": request.tenant_id,

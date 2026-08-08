@@ -9,7 +9,7 @@
 // Consumers: ProjectionEngine.compose()
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import type { ProjectionRequest, SpineEntity } from "../types";
+import type { LegacyProjectionRequest, SpineEntity } from "../types";
 
 /**
  * AI Projection fields — stored in ai_entity_projection table,
@@ -104,7 +104,7 @@ export class AIProjectionEnricher {
    */
   async enrich(
     entities: SpineEntity[],
-    request: ProjectionRequest
+    request: LegacyProjectionRequest
   ): Promise<Map<string, AIProjection>> {
     const projections = new Map<string, AIProjection>();
 
@@ -123,12 +123,7 @@ export class AIProjectionEnricher {
     const fetches: Promise<void>[] = [];
     for (const [entityType, entityIds] of byType) {
       fetches.push(
-        this.fetchProjectionsByType(
-          request.tenant_id,
-          entityType,
-          entityIds,
-          projections
-        )
+        this.fetchProjectionsByType(request.tenant_id, entityType, entityIds, projections)
       );
     }
 
@@ -164,19 +159,13 @@ export class AIProjectionEnricher {
       if (result.results) {
         for (const row of result.results) {
           const projection = this.rowToProjection(row);
-          projections.set(
-            `${projection.entity_type}:${projection.entity_id}`,
-            projection
-          );
+          projections.set(`${projection.entity_type}:${projection.entity_id}`, projection);
         }
       }
     } catch (error) {
       // If table doesn't exist or query fails, return empty projections
       // This allows the system to work without AI projections
-      console.warn(
-        `AI projection fetch failed for ${entityType}:`,
-        error
-      );
+      console.warn(`AI projection fetch failed for ${entityType}:`, error);
     }
   }
 
@@ -205,10 +194,7 @@ export class AIProjectionEnricher {
         return this.rowToProjection(result);
       }
     } catch (error) {
-      console.warn(
-        `AI projection fetch failed for ${entityType}:${entityId}:`,
-        error
-      );
+      console.warn(`AI projection fetch failed for ${entityType}:${entityId}:`, error);
     }
 
     return null;
@@ -217,9 +203,7 @@ export class AIProjectionEnricher {
   /**
    * Write or update an AI projection.
    */
-  async upsert(
-    projection: Omit<AIProjection, "id" | "projected_at">
-  ): Promise<void> {
+  async upsert(projection: Omit<AIProjection, "id" | "projected_at">): Promise<void> {
     const id = crypto.randomUUID();
     const projectedAt = new Date().toISOString();
 

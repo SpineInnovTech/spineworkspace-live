@@ -1,4 +1,4 @@
-import type { ProjectionRequest, Signal } from "../types";
+import type { LegacyProjectionRequest, Signal } from "../types";
 
 /**
  * Signal Enricher — Augments entities with operational signals from Intelligence service.
@@ -6,7 +6,7 @@ import type { ProjectionRequest, Signal } from "../types";
 export class SignalEnricher {
   constructor(private env: any) {}
 
-  async enrich(entities: any[], request: ProjectionRequest): Promise<Signal[]> {
+  async enrich(entities: any[], request: LegacyProjectionRequest): Promise<Signal[]> {
     if (!this.env.INTELLIGENCE) {
       console.warn("[SignalEnricher] INTELLIGENCE binding not available");
       return [];
@@ -37,7 +37,7 @@ export class SignalEnricher {
   }
 }
 
-function buildHeaders(request: ProjectionRequest): Record<string, string> {
+function buildHeaders(request: LegacyProjectionRequest): Record<string, string> {
   return {
     "Content-Type": "application/json",
     "x-tenant-id": request.tenant_id,

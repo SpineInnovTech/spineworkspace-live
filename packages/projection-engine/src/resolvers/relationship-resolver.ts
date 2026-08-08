@@ -1,4 +1,4 @@
-import type { ProjectionRequest } from "../types";
+import type { LegacyProjectionRequest } from "../types";
 
 /**
  * Relationship Resolver — Builds the relationship graph from Spine entities.
@@ -11,7 +11,7 @@ import type { ProjectionRequest } from "../types";
 export class RelationshipResolver {
   constructor(private env: any) {}
 
-  async resolve(entities: any[], _request: ProjectionRequest): Promise<any[]> {
+  async resolve(entities: any[], _request: LegacyProjectionRequest): Promise<any[]> {
     if (entities.length === 0) return [];
 
     const relationships: any[] = [];

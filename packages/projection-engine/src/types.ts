@@ -1,4 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════════
+
+import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
 // Projection Engine — Canonical Type Contracts
 //
 // This file defines the SOLE contract between the Projection Engine and all
@@ -12,6 +14,21 @@
 // ─── Projection Request ──────────────────────────────────────────────────────
 
 export interface ProjectionRequest {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+  hostname: string;
+  roleIds: string[];
+  departmentIds: string[];
+  industryId: string | null;
+  activeEntityId: string | null;
+  activeWorkId: string | null;
+  policySnapshotId: string;
+  requestedViewPath: string;
+}
+
+/** Compatibility input for existing data-composition callers during migration. */
+export interface LegacyProjectionRequest {
   tenant_id: string;
   workspace_id?: string;
   user_id?: string;
@@ -40,6 +57,8 @@ export interface ProjectionRequest {
   entityId?: string; // for entity360
 }
 
+export type ProjectionEngineRequest = ProjectionRequest | LegacyProjectionRequest;
+
 // ─── Shared Workbench (Canonical Output) ─────────────────────────────────────
 //
 // The SharedWorkbench is the single composition output of the Projection Engine.
@@ -54,6 +73,8 @@ export interface SharedWorkbench {
   department: string;
   domain: string;
   user?: WorkbenchUser;
+  /** Server-composed adaptive profile; consumers render it but never construct it. */
+  profile: ResolvedProjectionProfile;
 
   // Canonical Spine State (read-only projection)
   entities: Map<string, SpineEntity[]>;

@@ -384,15 +384,21 @@ const operations = withSource(
   REAL_NEXT,
 )
 
-const product = withSource(
-  pick(productEngineering, ['dashboard', 'roadmap', 'features', 'feedback', 'analytics', 'projects', 'sprints', 'tasks', 'releases']),
-  REAL_NEXT,
-).concat(view(REAL_NEXT, ['experiments', 'Experiments', 'board', 'Experiment', 'Target']))
+const product: ViewManifest[] = [
+  ...withSource(
+    pick(productEngineering, ['dashboard', 'roadmap', 'features', 'feedback', 'analytics', 'projects', 'sprints', 'tasks', 'releases']),
+    REAL_NEXT,
+  ),
+  view(REAL_NEXT, ['experiments', 'Experiments', 'board', 'Experiment', 'Target']),
+]
 
-const engineering = withSource(
-  pick(productEngineering, ['dashboard', 'architecture', 'data-flow', 'projects', 'sprints', 'tasks', 'releases', 'incidents', 'bugs', 'analytics']),
-  REAL_NEXT,
-).concat(view(IW.itAdmin, ['platform-health', 'Platform Health', 'dashboard', 'Platform Signal', 'Activity']))
+const engineering: ViewManifest[] = [
+  ...withSource(
+    pick(productEngineering, ['dashboard', 'architecture', 'data-flow', 'projects', 'sprints', 'tasks', 'releases', 'incidents', 'bugs', 'analytics']),
+    REAL_NEXT,
+  ),
+  view(IW.itAdmin, ['platform-health', 'Platform Health', 'dashboard', 'Platform Signal', 'Activity']),
+]
 
 const technicalAccountSuccess = [
   view(TAS_APP, ['dashboard', 'Technical Account Success Overview', 'dashboard', 'Technical Account', 'LayoutDashboard']),
