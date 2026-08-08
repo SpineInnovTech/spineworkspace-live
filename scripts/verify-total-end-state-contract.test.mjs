@@ -77,7 +77,7 @@ test("rejects unvalidated machine-contract metadata changes", async () => {
   contract.schemaVersion = "0.0";
   contract.topology.sharedHosts[0].surface = "unknown_surface";
   contract.topology.operationalHosts[0].projectionId = "unknown_projection";
-  contract.entity360.liveEntity.requires = [];
+  contract.entity360.liveEntity.disclosures = [];
   contract.capabilityModel.capability = "unknown_contract";
 
   const result = validateTotalEndStateContract(contract);
@@ -92,7 +92,7 @@ test("rejects unvalidated machine-contract metadata changes", async () => {
 
 test("rejects a runtime that bypasses the Projection Engine", async () => {
   const contract = clone(await readContract());
-  contract.runtime.projectionReadPath = ["Gateway", "Spine"];
+  contract.runtime.readPath = ["Browser", "Gateway", "Spine"];
 
   const result = validateTotalEndStateContract(contract);
 
@@ -140,4 +140,172 @@ test("rejects controls that are global or can approve without matching authority
   assert.equal(result.valid, false);
   assert.match(result.errors.join("\n"), /controls must be contextual/);
   assert.match(result.errors.join("\n"), /matching authority/);
+});
+
+test("rejects missing or substituted Live Entity and Entity 360 disclosures", async () => {
+  const disclosureSets = [
+    {
+      location: "live entity",
+      disclosures: [
+        "canonical_identity",
+        "lifecycle_state",
+        "external_identities",
+        "source_provenance",
+        "freshness_or_sync_status",
+        "evidence",
+        "known_relationships",
+        "unresolved_link_state",
+      ],
+      assign(contract, value) {
+        contract.entity360.liveEntity.disclosures = value;
+      },
+    },
+    {
+      location: "Entity 360",
+      disclosures: [
+        "coverage",
+        "freshness",
+        "provenance",
+        "confidence",
+        "uncertainty",
+        "missing_relationship_classes",
+        "unresolved_links",
+      ],
+      assign(contract, value) {
+        contract.entity360.disclosures = value;
+      },
+    },
+  ];
+
+  for (const { location, disclosures, assign } of disclosureSets) {
+    const missing = clone(await readContract());
+    assign(
+      missing,
+      disclosures.filter((disclosure) => disclosure !== disclosures[0])
+    );
+    assert.equal(
+      validateTotalEndStateContract(missing).valid,
+      false,
+      `${location} rejects a missing disclosure`
+    );
+
+    const substituted = clone(await readContract());
+    assign(substituted, ["unapproved_disclosure", ...disclosures.slice(1)]);
+    assert.equal(
+      validateTotalEndStateContract(substituted).valid,
+      false,
+      `${location} rejects a substituted disclosure`
+    );
+  }
+});
+
+test("rejects each missing or substituted Workbench composition input", async () => {
+  const inputs = [
+    "hostname",
+    "role",
+    "department",
+    "industry",
+    "active_entity_or_work",
+    "policy",
+    "permissions",
+    "available_capabilities",
+  ];
+  const navigation = {
+    common: "shared_across_operational_hosts",
+    work: "from_active_projection",
+    platform: { hostname: "platform.spineworkspace.com", owner: "apps/platform" },
+  };
+
+  for (const input of inputs) {
+    const missing = clone(await readContract());
+    missing.runtime.workbenchComposition = {
+      inputs: inputs.filter((value) => value !== input),
+      navigation,
+    };
+    assert.equal(validateTotalEndStateContract(missing).valid, false, `rejects missing ${input}`);
+
+    const substituted = clone(await readContract());
+    substituted.runtime.workbenchComposition = {
+      inputs: inputs.map((value) => (value === input ? "unapproved_input" : value)),
+      navigation,
+    };
+    assert.equal(
+      validateTotalEndStateContract(substituted).valid,
+      false,
+      `rejects substituted ${input}`
+    );
+  }
+});
+
+test("rejects navigation that does not use its governed source", async () => {
+  const navigation = {
+    common: "shared_across_operational_hosts",
+    work: "from_active_projection",
+    platform: { hostname: "platform.spineworkspace.com", owner: "apps/platform" },
+  };
+  const mutations = [
+    (value) => ({ ...value, common: "from_active_projection" }),
+    (value) => ({ ...value, work: "shared_across_operational_hosts" }),
+    (value) => ({
+      ...value,
+      platform: { ...value.platform, hostname: "founder.spineworkspace.com" },
+    }),
+    (value) => ({ ...value, platform: { ...value.platform, owner: "apps/web" } }),
+  ];
+
+  for (const mutate of mutations) {
+    const contract = clone(await readContract());
+    contract.runtime.workbenchComposition = {
+      inputs: [
+        "hostname",
+        "role",
+        "department",
+        "industry",
+        "active_entity_or_work",
+        "policy",
+        "permissions",
+        "available_capabilities",
+      ],
+      navigation: mutate(navigation),
+    };
+    assert.equal(validateTotalEndStateContract(contract).valid, false);
+  }
+});
+
+test("rejects a governed write that bypasses its execution path or payload boundary", async () => {
+  const contract = clone(await readContract());
+  contract.governance.writePath = [
+    "Browser/Twin",
+    "governed command",
+    "owning integration/host",
+    "reconciliation",
+    "Spine",
+  ];
+  contract.security.allowedSpineTraversalFields = [
+    "descriptors",
+    "opaque_route_references",
+    "intent",
+    "bounded_context",
+    "evidence",
+    "approval",
+    "execution_status",
+    "results",
+    "host_credentials",
+  ];
+
+  const result = validateTotalEndStateContract(contract);
+
+  assert.equal(result.valid, false);
+});
+
+test("rejects donor runtime policy that permits copied donor boundaries in apps/web", async () => {
+  const contract = clone(await readContract());
+  contract.runtime.donorRuntimePolicy = {
+    appsWeb: {
+      independentDeploymentAllowed: true,
+      prohibited: ["copied_donor_shells", "copied_donor_authentication"],
+    },
+  };
+
+  assert.equal(validateTotalEndStateContract(contract).valid, false);
 });

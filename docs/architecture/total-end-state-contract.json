@@ -102,23 +102,62 @@
   },
   "runtime": {
     "operationalProjectionRuntime": "apps/web",
-    "projectionReadPath": ["Gateway", "Projection Engine", "Spine"],
+    "readPath": ["Browser", "Gateway", "Projection Engine", "Spine"],
     "browserDataAccess": "gateway_only",
-    "unknownHostPolicy": "fail_closed"
+    "unknownHostPolicy": "fail_closed",
+    "workbenchComposition": {
+      "inputs": [
+        "hostname",
+        "role",
+        "department",
+        "industry",
+        "active_entity_or_work",
+        "policy",
+        "permissions",
+        "available_capabilities"
+      ],
+      "navigation": {
+        "common": "shared_across_operational_hosts",
+        "work": "from_active_projection",
+        "platform": { "hostname": "platform.spineworkspace.com", "owner": "apps/platform" }
+      }
+    },
+    "donorRuntimePolicy": {
+      "appsWeb": {
+        "independentDeploymentAllowed": false,
+        "prohibited": [
+          "copied_donor_shells",
+          "copied_donor_authentication",
+          "direct_database_clients",
+          "provider_specific_backend_assumptions"
+        ]
+      }
+    }
   },
   "entity360": {
     "maturityStates": ["not_formed", "forming", "partial", "formed", "degraded"],
     "liveEntity": {
-      "requires": [
+      "disclosures": [
         "canonical_identity",
         "lifecycle_state",
+        "external_identities",
         "source_provenance",
         "freshness_or_sync_status",
         "evidence",
+        "known_relationships",
         "unresolved_link_state"
       ],
       "isEntity360": false
     },
+    "disclosures": [
+      "coverage",
+      "freshness",
+      "provenance",
+      "confidence",
+      "uncertainty",
+      "missing_relationship_classes",
+      "unresolved_links"
+    ],
     "formation": {
       "minimumResolvedRelatedCanonicalEntities": 2,
       "requiresSufficientEvidence": true,
@@ -139,6 +178,14 @@
   "governance": {
     "readBoundary": "governed_read",
     "writeBoundary": "governed_write",
+    "writePath": [
+      "Browser/Twin",
+      "governed command",
+      "Capability Fabric",
+      "owning integration/host",
+      "reconciliation",
+      "Spine"
+    ],
     "approval": {
       "requiresConcretePendingProposal": true,
       "requiresMatchingAuthority": true,
@@ -152,7 +199,17 @@
   },
   "security": {
     "hostCredentialsTraverseSpine": false,
-    "directBrowserDatabaseOrProviderReads": false
+    "directBrowserDatabaseOrProviderReads": false,
+    "allowedSpineTraversalFields": [
+      "descriptors",
+      "opaque_route_references",
+      "intent",
+      "bounded_context",
+      "evidence",
+      "approval",
+      "execution_status",
+      "results"
+    ]
   },
   "supersedes": [
     "fixed_per_role_entity360_navigation",
