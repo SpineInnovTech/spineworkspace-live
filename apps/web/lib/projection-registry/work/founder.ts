@@ -9,9 +9,15 @@ export const founder: ProjectionManifest = {
   color: '#8B5CF6',
   views: [
     { id: 'company-overview', label: 'Company Overview', path: 'company-overview', icon: 'Building2', kind: 'dashboard', entity: 'workspace', description: 'Metrics, KPIs, company health' },
+    { id: 'founder-ops', label: 'Founder Ops', path: 'founder-ops', icon: 'Command', kind: 'dashboard', entity: 'workspace', description: 'Founder operational command center' },
+    { id: 'strategic-hub', label: 'Strategic Hub', path: 'strategic-hub', icon: 'Compass', kind: 'canvas', entity: 'strategic_objective', description: 'Strategic planning and initiatives' },
+    { id: 'strategy-leadership', label: 'Strategy & Leadership', path: 'strategy-leadership', icon: 'Crown', kind: 'dashboard', entity: 'strategic_objective', description: 'Leadership decisions and strategy' },
     { id: 'strategic-priorities', label: 'Strategic Priorities', path: 'priorities', icon: 'Target', kind: 'canvas', entity: 'strategic_objective', description: 'OKRs and company priorities' },
     { id: 'revenue', label: 'Revenue', path: 'revenue', icon: 'TrendingUp', kind: 'dashboard', entity: 'revenue_metric', description: 'MRR, ARR, financial metrics' },
     { id: 'pipeline-overview', label: 'Pipeline Overview', path: 'pipeline', icon: 'Workflow', kind: 'dashboard', entity: 'pipeline_metric', description: 'Sales pipeline and opportunities' },
+    { id: 'command-center', label: 'Command Center', path: 'command-center', icon: 'Monitor', kind: 'dashboard', entity: 'ops_metric', description: 'Operational command center' },
+    { id: 'metrics', label: 'Metrics', path: 'metrics', icon: 'BarChart3', kind: 'dashboard', entity: 'kpi', description: 'Company-wide metrics and KPIs' },
+    { id: 'analytics', label: 'Analytics', path: 'analytics', icon: 'LineChart', kind: 'dashboard', entity: 'analytics_metric', description: 'Cross-department analytics' },
     { id: 'agent-activity', label: 'Agent Activity', path: 'agents', icon: 'Zap', kind: 'feed', entity: 'agent_run', description: 'Deployed agents and automation' },
   ],
   skills: [
