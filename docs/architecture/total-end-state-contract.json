@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "1.0",
+  "topology": {
+    "domain": "spineworkspace.com",
+    "sharedHosts": [
+      {
+        "hostname": "www.spineworkspace.com",
+        "surface": "public_marketing",
+        "owner": "apps/marketing"
+      },
+      { "hostname": "auth.spineworkspace.com", "surface": "one_access", "owner": "apps/auth" },
+      {
+        "hostname": "platform.spineworkspace.com",
+        "surface": "platform_control_plane",
+        "owner": "apps/platform"
+      }
+    ],
+    "operationalHosts": [
+      {
+        "hostname": "founder.spineworkspace.com",
+        "projectionId": "founder",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "sales.spineworkspace.com",
+        "projectionId": "sales",
+        "runtimeOwner": "apps/web"
+      },
+      { "hostname": "cs.spineworkspace.com", "projectionId": "cs", "runtimeOwner": "apps/web" },
+      {
+        "hostname": "marketing.spineworkspace.com",
+        "projectionId": "marketing",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "finance.spineworkspace.com",
+        "projectionId": "finance",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "operations.spineworkspace.com",
+        "projectionId": "operations",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "product.spineworkspace.com",
+        "projectionId": "product",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "engineering.spineworkspace.com",
+        "projectionId": "engineering",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "account-success.spineworkspace.com",
+        "projectionId": "account-success",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "technical-account-success.spineworkspace.com",
+        "projectionId": "technical-account-success",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "business-intelligence.spineworkspace.com",
+        "projectionId": "business-intelligence",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "campaigns.spineworkspace.com",
+        "projectionId": "campaigns",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "knowledge-management.spineworkspace.com",
+        "projectionId": "knowledge-management",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "revops.spineworkspace.com",
+        "projectionId": "revops",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "support.spineworkspace.com",
+        "projectionId": "support",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "brandstore.spineworkspace.com",
+        "projectionId": "brandstore",
+        "runtimeOwner": "apps/web"
+      },
+      {
+        "hostname": "book-of-records.spineworkspace.com",
+        "projectionId": "book-of-records",
+        "runtimeOwner": "apps/web"
+      },
+      { "hostname": "ops.spineworkspace.com", "projectionId": "ops", "runtimeOwner": "apps/web" }
+    ]
+  },
+  "runtime": {
+    "operationalProjectionRuntime": "apps/web",
+    "projectionReadPath": ["Gateway", "Projection Engine", "Spine"],
+    "browserDataAccess": "gateway_only",
+    "unknownHostPolicy": "fail_closed"
+  },
+  "entity360": {
+    "maturityStates": ["not_formed", "forming", "partial", "formed", "degraded"],
+    "liveEntity": {
+      "requires": [
+        "canonical_identity",
+        "lifecycle_state",
+        "source_provenance",
+        "freshness_or_sync_status",
+        "evidence",
+        "unresolved_link_state"
+      ],
+      "isEntity360": false
+    },
+    "formation": {
+      "minimumResolvedRelatedCanonicalEntities": 2,
+      "requiresSufficientEvidence": true,
+      "visibleStates": ["formed", "degraded"],
+      "degradedRequiresFreshnessMetadata": true
+    }
+  },
+  "informationClasses": {
+    "knowledge": { "kind": "curated_knowledge", "isOperationalTruth": false },
+    "memory": { "kind": "bounded_continuity_memory", "isOperationalTruth": false }
+  },
+  "capabilityModel": {
+    "capability": "registered_operation",
+    "tool": "invocation_interface",
+    "integration": "credential_boundary_connection",
+    "action": "governed_proposed_or_authorized_effect"
+  },
+  "governance": {
+    "readBoundary": "governed_read",
+    "writeBoundary": "governed_write",
+    "approval": {
+      "requiresConcretePendingProposal": true,
+      "requiresMatchingAuthority": true,
+      "visibility": "only_for_matching_concrete_pending_governed_proposal_or_action"
+    },
+    "controls": {
+      "placement": "contextual",
+      "globalSticky": false,
+      "controls": ["Store in Spine", "Ask your Twin", "Assign your Twin", "Approve Twin's Action"]
+    }
+  },
+  "security": {
+    "hostCredentialsTraverseSpine": false,
+    "directBrowserDatabaseOrProviderReads": false
+  },
+  "supersedes": [
+    "fixed_per_role_entity360_navigation",
+    "twin_only_reads_entity360",
+    "global_or_sticky_four_button_controls",
+    "role_workbook_role_domain_entity_classification",
+    "direct_browser_database_or_provider_reads",
+    "independent_donor_app_deployment",
+    "generic_fallback_to_another_projection_on_unknown_hostname"
+  ]
+}
