@@ -5,6 +5,12 @@ import {
   assessEntity360Formation,
   type Entity360FormationInput,
 } from "./entity360-formation.js";
+import { createEntityContext } from "./entity-context.js";
+
+type ExistingCanonicalActiveContextBundle = import("@integratewise/contracts").ActiveContextBundle;
+
+// @ts-expect-error ActiveContextBundle must not also be an unversioned export of @integratewise/types.
+type PrematureDuplicateActiveContextBundle = import("@integratewise/types").ActiveContextBundle;
 
 const policy = {
   version: "entity360-policy.v1",
@@ -31,6 +37,7 @@ function fixture(overrides: Partial<Entity360FormationInput> = {}): Entity360For
       ],
       knownRelationships: [],
       unresolvedLinks: [],
+      uncertainties: [],
     },
     resolvedRelatedEntities: [
       {
@@ -43,7 +50,12 @@ function fixture(overrides: Partial<Entity360FormationInput> = {}): Entity360For
         evidence: [],
         knownRelationships: [],
         unresolvedLinks: [],
-        relationship: { relationshipType: "sponsors", relationshipGroup: "stakeholder" },
+        uncertainties: [],
+        relationship: {
+          relationshipType: "sponsors",
+          relationshipGroup: "stakeholder",
+          relationshipClass: "stakeholder",
+        },
       },
       {
         canonicalId: "prj_launch",
@@ -55,7 +67,12 @@ function fixture(overrides: Partial<Entity360FormationInput> = {}): Entity360For
         evidence: [],
         knownRelationships: [],
         unresolvedLinks: [],
-        relationship: { relationshipType: "has_project", relationshipGroup: "work" },
+        uncertainties: [],
+        relationship: {
+          relationshipType: "has_project",
+          relationshipGroup: "work",
+          relationshipClass: "work-item",
+        },
       },
     ],
     coverage: 1,
@@ -125,7 +142,14 @@ describe("Entity 360 formation", () => {
     const input = fixture({
       resolvedRelatedEntities: [
         related[0],
-        { ...related[0], relationship: { relationshipType: "owns", relationshipGroup: "work" } },
+        {
+          ...related[0],
+          relationship: {
+            relationshipType: "owns",
+            relationshipGroup: "work",
+            relationshipClass: "work-item",
+          },
+        },
         { ...related[1], canonicalId: "org_anchor" },
       ],
     });
@@ -159,5 +183,97 @@ describe("Entity 360 formation", () => {
     });
 
     expect(assessEntity360Formation(input).unresolvedLinks).toEqual(input.unresolvedLinks);
+  });
+
+  it("withholds formation when a required relationship class is missing and discloses uncertainty", () => {
+    const input = fixture({
+      policy: {
+        ...policy,
+        requiredRelationshipClasses: ["stakeholder", "decision"],
+      },
+      unresolvedLinks: [{ sourceRef: "source:unknown", reason: "Relationship class is pending" }],
+      uncertainties: [
+        {
+          code: "relationship_class_pending",
+          summary: "The pending relationship cannot be classified yet.",
+          sourceRefs: ["source:unknown"],
+        },
+      ],
+    });
+
+    const assessment = assessEntity360Formation(input);
+
+    expect(assessment.state).toBe("partial");
+    expect(assessment.requiredRelationshipClasses).toEqual(["stakeholder", "decision"]);
+    expect(assessment.satisfiedRelationshipClasses).toEqual(["stakeholder", "work-item"]);
+    expect(assessment.missingRelationshipClasses).toEqual(["decision"]);
+    expect(assessment.uncertainties).toEqual(input.uncertainties);
+    expect(assembleEntity360(input)).toBeNull();
+  });
+
+  it("forms at class thresholds and carries structured uncertainty in the derived projection", () => {
+    const input = fixture({
+      policy: {
+        ...policy,
+        requiredRelationshipClasses: ["stakeholder", "work-item"],
+      },
+      uncertainties: [
+        {
+          code: "optional_source_pending",
+          summary: "An optional source is not connected.",
+        },
+      ],
+    });
+
+    const projection = assembleEntity360(input);
+
+    expect(projection?.formation.state).toBe("formed");
+    expect(projection?.formation.missingRelationshipClasses).toEqual([]);
+    expect(projection?.entityContext.uncertainties).toEqual(input.uncertainties);
+  });
+
+  it("preserves delimiter-bearing disclosures from anchor, related, and top-level context", () => {
+    const related = fixture().resolvedRelatedEntities[0];
+    const input = fixture({
+      anchor: {
+        ...fixture().anchor,
+        evidence: [{ sourceRef: "anchor:source", observedAt: "time", summary: "" }],
+        provenance: [{ sourceRef: "anchor:source", observedAt: "time" }],
+        unresolvedLinks: [{ sourceRef: "anchor:source", reason: "reason" }],
+      },
+      resolvedRelatedEntities: [
+        {
+          ...related,
+          evidence: [{ sourceRef: "anchor", observedAt: "source:time", summary: "" }],
+          provenance: [{ sourceRef: "anchor", observedAt: "source:time" }],
+          unresolvedLinks: [{ sourceRef: "anchor", reason: "source:reason" }],
+        },
+      ],
+      unresolvedLinks: [{ sourceRef: "top:level", reason: "review:needed" }],
+    });
+
+    const context = createEntityContext(input);
+
+    expect(context.evidence).toHaveLength(2);
+    expect(context.provenance).toHaveLength(2);
+    expect(context.unresolvedLinks).toEqual([
+      { sourceRef: "anchor:source", reason: "reason" },
+      { sourceRef: "anchor", reason: "source:reason" },
+      { sourceRef: "top:level", reason: "review:needed" },
+    ]);
+  });
+
+  it("uses the existing contracts package as the only unversioned Active Context Bundle owner", () => {
+    const bundle: ExistingCanonicalActiveContextBundle = {
+      contextId: "context-1",
+      contextVersion: "1.0",
+      relevantEntities: [],
+      relevantEvents: [],
+      relevantKnowledge: [],
+      relevantMemory: [],
+      generatedAt: "2026-08-09T00:00:00.000Z",
+    };
+
+    expect(bundle.contextId).toBe("context-1");
   });
 });

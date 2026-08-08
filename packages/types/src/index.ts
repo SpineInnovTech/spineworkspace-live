@@ -13,7 +13,6 @@ export * from "./entity360.js";
 
 // Explicit public entry points for the maturity-gated Entity 360 boundary.
 export type {
-  ActiveContextBundle,
   Entity360FormationAssessment,
   Entity360FormationInput,
   Entity360FormationPolicy,
