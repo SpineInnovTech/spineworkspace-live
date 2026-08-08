@@ -26,12 +26,31 @@ vector store, or provider directly. Unknown hostnames return an
 unconfigured-projection response and fail closed; they never select a different
 operational projection.
 
+The Projection Engine composes every operational Workbench from
+`hostname × role × department × industry × active entity/work × policy ×
+permissions × available capabilities`. Common navigation is shared across the
+operational hosts, Work navigation comes from the active projection, and
+Platform navigation belongs to `platform.spineworkspace.com` and `apps/platform`.
+
+`apps/web` is the single operational projection runtime. It must not recreate a
+donor application boundary: copied donor shells, copied donor authentication,
+direct database clients, and provider-specific backend assumptions are all
+prohibited there. Donor applications are not independently deployed to supply
+an operational host.
+
 ## Boundaries and continuity
 
 Reads are governed reads. Writes are governed writes: intent becomes a
 proposal, policy and matching authority determine whether it may be approved,
 and an owning integration or host executes only the authorized action. Outcome
 receipts reconcile into the Spine.
+
+The governed write path is fixed:
+
+```text
+Browser/Twin → governed command → Capability Fabric → owning integration/host
+→ reconciliation → Spine
+```
 
 Host-owned credentials and secrets stay inside their owning host. The Spine
 network may receive only descriptors, opaque route references, intent, bounded

@@ -26,14 +26,59 @@ const EXPECTED_OPERATIONAL_HOSTS = [
 ];
 
 const EXPECTED_MATURITY_STATES = ["not_formed", "forming", "partial", "formed", "degraded"];
-const EXPECTED_PROJECTION_READ_PATH = ["Gateway", "Projection Engine", "Spine"];
+const EXPECTED_READ_PATH = ["Browser", "Gateway", "Projection Engine", "Spine"];
 const EXPECTED_LIVE_ENTITY_DISCLOSURE = [
   "canonical_identity",
   "lifecycle_state",
+  "external_identities",
   "source_provenance",
   "freshness_or_sync_status",
   "evidence",
+  "known_relationships",
   "unresolved_link_state",
+];
+const EXPECTED_ENTITY360_DISCLOSURES = [
+  "coverage",
+  "freshness",
+  "provenance",
+  "confidence",
+  "uncertainty",
+  "missing_relationship_classes",
+  "unresolved_links",
+];
+const EXPECTED_WORKBENCH_COMPOSITION_INPUTS = [
+  "hostname",
+  "role",
+  "department",
+  "industry",
+  "active_entity_or_work",
+  "policy",
+  "permissions",
+  "available_capabilities",
+];
+const EXPECTED_WRITE_PATH = [
+  "Browser/Twin",
+  "governed command",
+  "Capability Fabric",
+  "owning integration/host",
+  "reconciliation",
+  "Spine",
+];
+const EXPECTED_ALLOWED_SPINE_TRAVERSAL_FIELDS = [
+  "descriptors",
+  "opaque_route_references",
+  "intent",
+  "bounded_context",
+  "evidence",
+  "approval",
+  "execution_status",
+  "results",
+];
+const EXPECTED_DONOR_RUNTIME_PROHIBITIONS = [
+  "copied_donor_shells",
+  "copied_donor_authentication",
+  "direct_database_clients",
+  "provider_specific_backend_assumptions",
 ];
 const EXPECTED_CONTROLS = [
   "Store in Spine",
@@ -145,8 +190,8 @@ export function validateTotalEndStateContract(contract) {
   );
   addIf(
     errors,
-    sameValues(runtime.projectionReadPath, EXPECTED_PROJECTION_READ_PATH),
-    "Read path must be Gateway → Projection Engine → Spine."
+    sameValues(runtime.readPath, EXPECTED_READ_PATH),
+    "Read path must be Browser → Gateway → Projection Engine → Spine."
   );
   addIf(
     errors,
@@ -157,6 +202,38 @@ export function validateTotalEndStateContract(contract) {
     errors,
     runtime.unknownHostPolicy === "fail_closed",
     "Unknown host policy must be fail_closed."
+  );
+  const workbenchComposition = recordOrEmpty(runtime.workbenchComposition);
+  addIf(
+    errors,
+    sameValues(workbenchComposition.inputs, EXPECTED_WORKBENCH_COMPOSITION_INPUTS),
+    "Workbench composition inputs must remain complete."
+  );
+  const navigation = recordOrEmpty(workbenchComposition.navigation);
+  addIf(
+    errors,
+    navigation.common === "shared_across_operational_hosts",
+    "Common navigation must be shared across operational hosts."
+  );
+  addIf(
+    errors,
+    navigation.work === "from_active_projection",
+    "Work navigation must come from the active projection."
+  );
+  const platformNavigation = recordOrEmpty(navigation.platform);
+  addIf(
+    errors,
+    platformNavigation.hostname === "platform.spineworkspace.com" &&
+      platformNavigation.owner === "apps/platform",
+    "Platform navigation must be owned by platform.spineworkspace.com."
+  );
+  const donorRuntimePolicy = recordOrEmpty(runtime.donorRuntimePolicy);
+  const appsWebDonorPolicy = recordOrEmpty(donorRuntimePolicy.appsWeb);
+  addIf(
+    errors,
+    appsWebDonorPolicy.independentDeploymentAllowed === false &&
+      sameValues(appsWebDonorPolicy.prohibited, EXPECTED_DONOR_RUNTIME_PROHIBITIONS),
+    "apps/web must prohibit copied donor runtime boundaries."
   );
 
   const entity360 = recordOrEmpty(contractObject.entity360);
@@ -172,8 +249,13 @@ export function validateTotalEndStateContract(contract) {
   );
   addIf(
     errors,
-    sameValues(entity360.liveEntity?.requires, EXPECTED_LIVE_ENTITY_DISCLOSURE),
+    sameValues(entity360.liveEntity?.disclosures, EXPECTED_LIVE_ENTITY_DISCLOSURE),
     "Live entity disclosure requirements must remain complete."
+  );
+  addIf(
+    errors,
+    sameValues(entity360.disclosures, EXPECTED_ENTITY360_DISCLOSURES),
+    "Entity 360 disclosure requirements must remain complete."
   );
   addIf(
     errors,
@@ -220,6 +302,11 @@ export function validateTotalEndStateContract(contract) {
   );
   addIf(
     errors,
+    sameValues(governance.writePath, EXPECTED_WRITE_PATH),
+    "Governed writes must use the Capability Fabric, owning integration or host, reconciliation, and Spine."
+  );
+  addIf(
+    errors,
     governance.approval?.requiresConcretePendingProposal === true,
     "Approval requires a concrete pending proposal."
   );
@@ -255,6 +342,11 @@ export function validateTotalEndStateContract(contract) {
     errors,
     security.directBrowserDatabaseOrProviderReads === false,
     "Browser code must not read databases or providers directly."
+  );
+  addIf(
+    errors,
+    sameValues(security.allowedSpineTraversalFields, EXPECTED_ALLOWED_SPINE_TRAVERSAL_FIELDS),
+    "Spine traversal fields must remain bounded to approved descriptors and outcomes."
   );
   addIf(
     errors,
