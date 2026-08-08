@@ -5,7 +5,9 @@ import {
   createCanonicalObjectDefinition,
   getCanonicalEntities,
   getCanonicalObject,
+  getWorkbench,
   registerCanonicalObject,
+  ROOT_CONCEPTS,
   type CanonicalObjectDefinition,
 } from "./index.js";
 
@@ -36,9 +38,31 @@ describe("canonical object classification", () => {
       'No canonical object kind is registered for "Unreviewed Noun"'
     );
   });
+
+  it.each([
+    ["Account", "entity"],
+    ["Company", "entity"],
+    ["Contact", "entity"],
+    ["Deal", "entity"],
+  ] as const)("classifies declared root source alias %s as %s", (sourceType, expectedKind) => {
+    expect(
+      createCanonicalObjectDefinition({
+        id: sourceType.toLowerCase(),
+        candidateTypeName: sourceType,
+        hasDurableIdentity: true,
+        hasLifecycle: true,
+        sourceTypes: [sourceType],
+        version: 1,
+      }).kind
+    ).toBe(expectedKind);
+  });
 });
 
 describe("canonical entity admission", () => {
+  it("exposes every declared canonical root immediately after import", () => {
+    expect(getCanonicalEntities()).toEqual(Object.values(ROOT_CONCEPTS));
+  });
+
   it("preserves a role classification even when its source has a lifecycle", () => {
     expect(
       createCanonicalObjectDefinition({
@@ -102,5 +126,16 @@ describe("canonical entity admission", () => {
     expect(() => registerCanonicalObject(incompleteEntity)).toThrow(
       "Canonical entities require durable identity and lifecycle metadata"
     );
+  });
+});
+
+describe("resolved workbenches", () => {
+  it("exposes only admitted entity references as entity types", () => {
+    const founder = getWorkbench("founder");
+
+    expect(founder?.entityTypes).toEqual(["Organization", "Project", "Objective", "Outcome"]);
+    expect(founder?.entityTypes).not.toContain("Knowledge");
+    expect(founder?.entityTypes).not.toContain("Decision");
+    expect(founder?.entityTypes).not.toContain("Signal");
   });
 });

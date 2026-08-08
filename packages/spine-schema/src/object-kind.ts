@@ -1,3 +1,5 @@
+import { ROOT_CONCEPTS } from "./entities.js";
+
 export type CanonicalObjectKind =
   | "entity"
   | "relationship"
@@ -25,10 +27,7 @@ export interface CanonicalObjectCandidate extends Omit<CanonicalObjectDefinition
   candidateTypeName: string;
 }
 
-const OBJECT_KIND_BY_CANDIDATE_NAME: Record<string, CanonicalObjectKind> = {
-  organization: "entity",
-  person: "entity",
-  opportunity: "entity",
+const NON_ROOT_OBJECT_KIND_BY_CANDIDATE_NAME: Record<string, CanonicalObjectKind> = {
   relationship: "relationship",
   customer: "relationship_role",
   prospect: "relationship_role",
@@ -55,6 +54,12 @@ function normalizeCandidateTypeName(candidateTypeName: string): string {
   return candidateTypeName.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
+function getCanonicalRootKind(sourceType: string): CanonicalObjectKind | undefined {
+  return Object.values(ROOT_CONCEPTS).find((definition) =>
+    definition.sourceTypes.some((alias) => normalizeCandidateTypeName(alias) === sourceType)
+  )?.kind;
+}
+
 /**
  * Maps an explicitly recognized source noun to its canonical object kind.
  * Unrecognized nouns must be classified by a mapping owner; they never default
@@ -62,7 +67,8 @@ function normalizeCandidateTypeName(candidateTypeName: string): string {
  */
 export function classify(candidateTypeName: string): CanonicalObjectKind {
   const normalizedName = normalizeCandidateTypeName(candidateTypeName);
-  const kind = OBJECT_KIND_BY_CANDIDATE_NAME[normalizedName];
+  const kind =
+    getCanonicalRootKind(normalizedName) ?? NON_ROOT_OBJECT_KIND_BY_CANDIDATE_NAME[normalizedName];
 
   if (!kind) {
     throw new Error(`No canonical object kind is registered for "${candidateTypeName}"`);
