@@ -21,6 +21,11 @@ import type {
   MemoryScopes,
   PolicySnapshot,
 } from "@integratewise/context-contracts";
+import {
+  digestContextRequestBody,
+  verifyContextGatewayAssertion,
+  type ContextGatewayAssertionClaim,
+} from "@integratewise/context-contracts";
 import type {
   Entity360FormationInput,
   Entity360Projection,
@@ -40,6 +45,7 @@ import {
   type ContextFetchPorts,
   type ContextPlan,
   type ContextReadSnapshot,
+  type LastFormedEntity360Snapshot,
 } from "./context-plan.js";
 import {
   parseAuthorizedContextFetchRequest,
@@ -57,8 +63,8 @@ export interface Env {
   CONTEXT_CACHE?: KVNamespace;
   MEMORY?: DurableObjectNamespace<ContextMemoryDO>;
   VECTORIZE?: VectorizeIndex;
-  /** Private assertion shared only with Gateway; requests fail closed without it. */
-  GATEWAY_CONNECTOR_AUTH_SECRET?: string | { get(): Promise<string> };
+  /** Context-only HMAC key; requests fail closed without it. */
+  CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
 }
 
 interface EntityRow {
@@ -83,6 +89,9 @@ interface RelatedRow extends EntityRow {
 interface ViewRow {
   view_id: string;
   view_version: number;
+  accepted_anchor_types_json: string;
+  data_contract_json: string;
+  projection_query_json: string;
   fetch_plan_json: string;
   field_projection_json: string;
   action_projection_json: string;
@@ -91,6 +100,9 @@ interface ViewRow {
 
 interface ViewConfiguration {
   row: ViewRow;
+  acceptedAnchorTypes: string[];
+  dataContract: Record<string, JsonValue>;
+  projectionQuery: Record<string, JsonValue>;
   fetchPlan: Record<string, JsonValue>;
   fieldProjection: Record<string, JsonValue>;
   actionProjection: Record<string, JsonValue>;
@@ -104,6 +116,7 @@ interface SourceLinkRow {
   source_layer: string;
   preview_text: string | null;
   relevance_confidence: number | null;
+  source_timestamp_ref: string | null;
   created_at: string;
 }
 
@@ -119,6 +132,20 @@ interface RelationshipDisclosure {
   relationshipType: string;
   relationshipGroup?: string;
   relationshipClass?: string;
+}
+
+interface CompiledViewAccess {
+  principalId: string;
+  workspaceId?: string;
+  roles: string[];
+  permissions: string[];
+  acceptedAnchorTypes: string[];
+  allowedFields: string[];
+  principalField?: string;
+  workspaceField?: string;
+  principalRestrictedRoles: string[];
+  relationshipTypes: string[];
+  maximumRelationshipNodes: number;
 }
 
 const PERMISSION_BY_SCOPE: Partial<Record<ContextScope, string>> = {
@@ -191,7 +218,8 @@ async function loadView(
   const row = await db
     .prepare(
       `SELECT view_id, view_version, fetch_plan_json, field_projection_json,
-              action_projection_json, freshness_policy_json
+              action_projection_json, freshness_policy_json,
+              accepted_anchor_types_json, data_contract_json, projection_query_json
          FROM tenant_view_registry
         WHERE tenant_id = ?1 AND view_id = ?2 AND status = 'active'
         ORDER BY view_version DESC LIMIT 1`
@@ -201,6 +229,9 @@ async function loadView(
   if (!row) throw new ContextFetchError("PROJECTION_NOT_FOUND", 404);
   return {
     row,
+    acceptedAnchorTypes: parseJson(row.accepted_anchor_types_json, []),
+    dataContract: parseJson(row.data_contract_json, {}),
+    projectionQuery: parseJson(row.projection_query_json, {}),
     fetchPlan: parseJson(row.fetch_plan_json, {}),
     fieldProjection: parseJson(row.field_projection_json, {}),
     actionProjection: parseJson(row.action_projection_json, {}),
@@ -208,31 +239,170 @@ async function loadView(
   };
 }
 
-async function loadEntity(db: D1Database, plan: ContextPlan): Promise<EntityRow> {
+function safeJsonField(value: unknown): string | undefined {
+  return typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_.]*$/.test(value) ? value : undefined;
+}
+
+function nestedObject(value: Record<string, JsonValue>, key: string): Record<string, JsonValue> {
+  return objectValue(value[key]);
+}
+
+function compileViewAccess(
+  view: ViewConfiguration,
+  identity: TrustedContextIdentity
+): CompiledViewAccess {
+  const access = nestedObject(view.dataContract, "access");
+  const allowedRoles = stringArray(view.dataContract.allowedRoles ?? access.roles);
+  const requiredPermissions = stringArray(
+    view.dataContract.requiredPermissions ?? access.permissions
+  );
+  if (!allowedRoles.length || !identity.roles.some((role) => allowedRoles.includes(role))) {
+    throw new ContextFetchError("PROJECTION_FORBIDDEN", 403);
+  }
+  if (requiredPermissions.some((permission) => !identity.permissions.includes(permission))) {
+    throw new ContextFetchError("PROJECTION_FORBIDDEN", 403);
+  }
+
+  const rowPolicy = nestedObject(view.projectionQuery, "rowPolicy");
+  const relationPlan = nestedObject(view.fetchPlan, "relations");
+  return {
+    principalId: identity.principalId,
+    ...(identity.workspaceId ? { workspaceId: identity.workspaceId } : {}),
+    roles: [...identity.roles],
+    permissions: [...identity.permissions],
+    acceptedAnchorTypes: [...view.acceptedAnchorTypes],
+    allowedFields: stringArray(view.fieldProjection.allowed),
+    ...(safeJsonField(rowPolicy.principalField)
+      ? { principalField: safeJsonField(rowPolicy.principalField) }
+      : {}),
+    ...(safeJsonField(rowPolicy.workspaceField)
+      ? { workspaceField: safeJsonField(rowPolicy.workspaceField) }
+      : {}),
+    principalRestrictedRoles: stringArray(rowPolicy.principalRestrictedRoles),
+    relationshipTypes: stringArray(relationPlan.types),
+    maximumRelationshipNodes: Math.max(
+      1,
+      Math.min(100, numberValue(relationPlan.maximumNodes, 25))
+    ),
+  };
+}
+
+function jsonPath(field: string): string {
+  return `$.${field.split(".").join(".")}`;
+}
+
+function assertPlanAuthority(plan: ContextPlan, access: CompiledViewAccess): void {
+  if (
+    plan.principalId !== access.principalId ||
+    plan.workspaceId !== access.workspaceId ||
+    JSON.stringify(plan.roles) !== JSON.stringify(access.roles)
+  ) {
+    throw new ContextFetchError("CONTEXT_AUTHORITY_MISMATCH", 403);
+  }
+}
+
+async function loadEntity(
+  db: D1Database,
+  plan: ContextPlan,
+  access: CompiledViewAccess
+): Promise<EntityRow> {
+  assertPlanAuthority(plan, access);
+  if (!access.acceptedAnchorTypes.length) {
+    throw new ContextFetchError("ENTITY_NOT_ACCESSIBLE", 404);
+  }
+  const predicates = ["tenant_id = ?", "entity_spine_id = ?", "deleted_at IS NULL"];
+  const bindings: unknown[] = [plan.tenantId, plan.selectedEntityId];
+  predicates.push(`canonical_type IN (${access.acceptedAnchorTypes.map(() => "?").join(",")})`);
+  bindings.push(...access.acceptedAnchorTypes);
+  if (access.workspaceField) {
+    if (!access.workspaceId) throw new ContextFetchError("ENTITY_NOT_ACCESSIBLE", 404);
+    predicates.push(`json_extract(attributes_json, ?) = ?`);
+    bindings.push(jsonPath(access.workspaceField), access.workspaceId);
+  }
+  if (
+    access.principalField &&
+    access.roles.some((role) => access.principalRestrictedRoles.includes(role))
+  ) {
+    predicates.push(`json_extract(attributes_json, ?) = ?`);
+    bindings.push(jsonPath(access.principalField), access.principalId);
+  }
   const row = await db
     .prepare(
       `SELECT entity_spine_id, tenant_id, canonical_type, canonical_key,
               display_label, lifecycle_state, attributes_json,
               source_summary_json, updated_at
          FROM entity_spine
-        WHERE tenant_id = ?1 AND entity_spine_id = ?2 AND deleted_at IS NULL`
+        WHERE ${predicates.join(" AND ")}`
     )
-    .bind(plan.tenantId, plan.selectedEntityId)
+    .bind(...bindings)
     .first<EntityRow>();
-  if (!row) throw new ContextFetchError("ENTITY_NOT_FOUND", 404);
+  if (!row) throw new ContextFetchError("ENTITY_NOT_ACCESSIBLE", 404);
   if (plan.selectedEntityType && row.canonical_type !== plan.selectedEntityType) {
     throw new ContextFetchError("ENTITY_TYPE_MISMATCH", 409);
   }
   return row;
 }
 
-async function loadRelated(db: D1Database, plan: ContextPlan): Promise<RelatedRow[]> {
+function getPath(value: Record<string, JsonValue>, path: string[]): JsonValue | undefined {
+  let cursor: JsonValue = value;
+  for (const segment of path) {
+    if (!cursor || typeof cursor !== "object" || Array.isArray(cursor)) return undefined;
+    cursor = cursor[segment];
+  }
+  return cursor;
+}
+
+function setPath(target: Record<string, JsonValue>, path: string[], value: JsonValue): void {
+  let cursor = target;
+  for (const segment of path.slice(0, -1)) {
+    const next = cursor[segment];
+    if (!next || typeof next !== "object" || Array.isArray(next)) cursor[segment] = {};
+    cursor = cursor[segment] as Record<string, JsonValue>;
+  }
+  cursor[path[path.length - 1]] = structuredClone(value);
+}
+
+function projectFields(
+  source: Record<string, JsonValue>,
+  allowedFields: string[]
+): Record<string, JsonValue> {
+  const result: Record<string, JsonValue> = {};
+  for (const allowed of allowedFields) {
+    const path = allowed.split(".").filter(Boolean);
+    if (!path.length) continue;
+    const value = getPath(source, path);
+    if (value !== undefined) setPath(result, path, value);
+  }
+  return result;
+}
+
+async function loadRelated(
+  db: D1Database,
+  plan: ContextPlan,
+  access: CompiledViewAccess
+): Promise<RelatedRow[]> {
   if (!plan.scopes.includes("relationships") || plan.relationshipDepth === 0) return [];
+  if (!access.relationshipTypes.length) return [];
+  const typePlaceholders = access.relationshipTypes.map(() => "?").join(",");
+  const rowPredicates: string[] = [];
+  const rowBindings: unknown[] = [];
+  if (access.workspaceField) {
+    if (!access.workspaceId) return [];
+    rowPredicates.push("json_extract(es.attributes_json, ?) = ?");
+    rowBindings.push(jsonPath(access.workspaceField), access.workspaceId);
+  }
+  if (
+    access.principalField &&
+    access.roles.some((role) => access.principalRestrictedRoles.includes(role))
+  ) {
+    rowPredicates.push("json_extract(es.attributes_json, ?) = ?");
+    rowBindings.push(jsonPath(access.principalField), access.principalId);
+  }
   const result = await db
     .prepare(
       `WITH RECURSIVE reachable(entity_id, traversal_depth, path,
              relationship_type, relationship_data_json, relationship_provenance_json) AS (
-         SELECT ?2, 0, ',' || ?2 || ',', '', '{}', '{}'
+         SELECT ?1, 0, ',' || ?1 || ',', '', '{}', '{}'
          UNION ALL
          SELECT CASE WHEN r.source_spine_id = reachable.entity_id
                      THEN r.target_spine_id ELSE r.source_spine_id END,
@@ -242,11 +412,13 @@ async function loadRelated(db: D1Database, plan: ContextPlan): Promise<RelatedRo
                 r.relationship_type, r.relationship_data_json, r.provenance_json
            FROM reachable
            JOIN spine_relationships r
-             ON r.tenant_id = ?1 AND r.valid_to IS NULL
+             ON r.tenant_id = ?2 AND r.valid_to IS NULL
+            AND r.relationship_type IN (${typePlaceholders})
             AND (r.source_spine_id = reachable.entity_id OR r.target_spine_id = reachable.entity_id)
-          WHERE reachable.traversal_depth < ?3
+          WHERE reachable.traversal_depth < ?
             AND instr(reachable.path, ',' || CASE WHEN r.source_spine_id = reachable.entity_id
                                                  THEN r.target_spine_id ELSE r.source_spine_id END || ',') = 0
+          LIMIT ?
        )
        SELECT es.entity_spine_id, es.tenant_id, es.canonical_type, es.canonical_key,
               es.display_label, es.lifecycle_state, es.attributes_json,
@@ -254,13 +426,23 @@ async function loadRelated(db: D1Database, plan: ContextPlan): Promise<RelatedRo
               reachable.relationship_type, reachable.relationship_data_json,
               reachable.relationship_provenance_json, MIN(reachable.traversal_depth) AS traversal_depth
          FROM reachable
-         JOIN entity_spine es ON es.entity_spine_id = reachable.entity_id AND es.tenant_id = ?1
+         JOIN entity_spine es ON es.entity_spine_id = reachable.entity_id AND es.tenant_id = ?
         WHERE reachable.traversal_depth > 0 AND es.deleted_at IS NULL
+          ${rowPredicates.length ? `AND ${rowPredicates.join(" AND ")}` : ""}
         GROUP BY es.entity_spine_id
         ORDER BY traversal_depth, es.entity_spine_id
-        LIMIT 100`
+        LIMIT ?`
     )
-    .bind(plan.tenantId, plan.selectedEntityId, plan.relationshipDepth)
+    .bind(
+      plan.selectedEntityId,
+      plan.tenantId,
+      ...access.relationshipTypes,
+      plan.relationshipDepth,
+      access.maximumRelationshipNodes + 1,
+      plan.tenantId,
+      ...rowBindings,
+      access.maximumRelationshipNodes
+    )
     .all<RelatedRow>();
   return result.results;
 }
@@ -299,7 +481,7 @@ async function loadSourceLinks(
   const rows = await db
     .prepare(
       `SELECT source_link_id, entity_spine_id, source_ref, source_layer,
-              preview_text, relevance_confidence, created_at
+              preview_text, relevance_confidence, source_timestamp_ref, created_at
          FROM source_links
         WHERE tenant_id = ? AND entity_spine_id IN (${placeholders})
           AND (expires_at IS NULL OR expires_at > datetime('now'))
@@ -313,6 +495,32 @@ async function loadSourceLinks(
     output.set(row.entity_spine_id, [...(output.get(row.entity_spine_id) ?? []), row]);
   }
   return output;
+}
+
+function sourceObservation(
+  link: SourceLinkRow,
+  now: Date,
+  policy: Record<string, JsonValue>
+): {
+  observedAt: string;
+  status: FreshnessSource["status"];
+  uncertainty?: EntityContextUncertainty;
+} {
+  if (link.source_timestamp_ref && Number.isFinite(Date.parse(link.source_timestamp_ref))) {
+    return {
+      observedAt: link.source_timestamp_ref,
+      status: freshnessStatus(link.source_timestamp_ref, now, policy),
+    };
+  }
+  return {
+    observedAt: link.created_at,
+    status: "historical",
+    uncertainty: {
+      code: "evidence_timestamp_unknown",
+      summary: `Evidence ${link.source_link_id} has no valid source observation timestamp`,
+      sourceRefs: [link.source_ref],
+    },
+  };
 }
 
 async function loadUnresolved(
@@ -382,7 +590,7 @@ function buildLiveEntity(
     : [{ sourceRef: `spine:${row.entity_spine_id}`, observedAt: row.updated_at }];
   const evidence: EntityContextEvidence[] = sourceLinks.map((link) => ({
     sourceRef: link.source_link_id,
-    observedAt: link.created_at,
+    observedAt: sourceObservation(link, now, freshnessPolicy).observedAt,
     ...(link.preview_text ? { summary: link.preview_text } : {}),
   }));
   const status = freshnessStatus(row.updated_at, now, freshnessPolicy);
@@ -400,7 +608,11 @@ function buildLiveEntity(
   };
 }
 
-async function loadMemory(db: D1Database, plan: ContextPlan): Promise<MemoryScopes> {
+async function loadMemory(
+  env: Env,
+  plan: ContextPlan,
+  access: CompiledViewAccess
+): Promise<MemoryScopes> {
   const output: MemoryScopes = {
     session: [],
     user: [],
@@ -409,16 +621,56 @@ async function loadMemory(db: D1Database, plan: ContextPlan): Promise<MemoryScop
     organization: [],
   };
   if (!plan.scopes.includes("memory")) return output;
-  const rows = await db
-    .prepare(
-      `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence
+  if (env.MEMORY) {
+    const durableId = env.MEMORY.idFromName(
+      `${plan.tenantId}:${access.principalId}:${access.workspaceId ?? "none"}`
+    );
+    const response = await env.MEMORY.get(durableId).fetch("https://memory.internal/context", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        tenant_id: plan.tenantId,
+        principal_id: access.principalId,
+        session_id: plan.sessionId,
+        workspace_id: access.workspaceId ?? null,
+        subject_spine_id: plan.selectedEntityId,
+        scopes: ["session", "user", "work"],
+        limit: 12,
+      }),
+    });
+    if (response.ok) {
+      const hot = (await response.json()) as Record<string, unknown[]>;
+      for (const scope of ["session", "user", "work"] as const) {
+        for (const value of hot[scope] ?? []) {
+          if (!isRecord(value)) continue;
+          const memoryId = value.memoryId ?? value.memory_id;
+          const observedAt = value.observedAt ?? value.updated_at;
+          if (typeof memoryId !== "string" || typeof observedAt !== "string") continue;
+          output[scope].push({
+            memoryId,
+            summary: typeof value.summary === "string" ? value.summary : "",
+            sourceRefs: stringArray(value.sourceRefs ?? value.source_refs),
+            observedAt,
+            ...(typeof value.confidence === "number" ? { confidence: value.confidence } : {}),
+          });
+        }
+      }
+    }
+  }
+  const rows = await env.DB.prepare(
+    `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence
          FROM memory_entries
         WHERE tenant_id = ?1 AND status = 'active'
           AND (expires_at IS NULL OR expires_at > datetime('now'))
-          AND (subject_spine_id = ?2 OR memory_scope IN ('user', 'work', 'org'))
+          AND (
+            (memory_scope = 'entity' AND subject_spine_id = ?2)
+            OR (memory_scope = 'user' AND user_id = ?3)
+            OR (memory_scope = 'work' AND workspace_id = ?4)
+            OR memory_scope = 'org'
+          )
         ORDER BY updated_at DESC LIMIT 100`
-    )
-    .bind(plan.tenantId, plan.selectedEntityId)
+  )
+    .bind(plan.tenantId, plan.selectedEntityId, access.principalId, access.workspaceId ?? null)
     .all<{
       memory_id: string;
       memory_scope: string;
@@ -476,21 +728,155 @@ async function loadAiOutputs(db: D1Database, plan: ContextPlan): Promise<Evidenc
 
 function resolveCapabilities(
   actions: Record<string, JsonValue>,
-  include: boolean
+  include: boolean,
+  access: CompiledViewAccess
 ): EffectiveCapability[] {
   if (!include) return [];
   return Object.entries(actions)
     .filter(([, value]) => value !== false && value !== null)
-    .map(([action, value]) => ({
-      capabilityId: typeof value === "string" ? value : action,
-      allowed: true,
-      reason: "authorized_projection",
-      requiresApproval: action !== "read",
-    }));
+    .map(([action, value]) => {
+      if (typeof value === "string") {
+        return {
+          capabilityId: value,
+          allowed: false,
+          reason: "policy_not_evaluated",
+          requiresApproval: true,
+        };
+      }
+      const policy = objectValue(value);
+      const allowedRoles = stringArray(policy.allowedRoles);
+      const requiredPermissions = stringArray(policy.requiredPermissions);
+      const evaluated =
+        policy.enabled === true && allowedRoles.length > 0 && requiredPermissions.length > 0;
+      const allowed =
+        evaluated &&
+        access.roles.some((role) => allowedRoles.includes(role)) &&
+        requiredPermissions.every((permission) => access.permissions.includes(permission));
+      return {
+        capabilityId: typeof policy.capabilityId === "string" ? policy.capabilityId : action,
+        allowed,
+        reason: evaluated
+          ? allowed
+            ? "effective_policy_allowed"
+            : "effective_policy_denied"
+          : "policy_not_evaluated",
+        requiresApproval: policy.requiresApproval !== false,
+      };
+    });
+}
+
+interface FormedSnapshotRow {
+  projection_json: string;
+  formation_json: string;
+  freshness_json: string;
+  formed_at: string;
+  expires_at: string;
+}
+
+function parseJsonStrict(value: string): unknown | undefined {
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function validFreshnessSummary(
+  value: unknown
+): Omit<import("@integratewise/context-contracts").FreshnessSummary, "degradedEntity360"> | null {
+  if (!isRecord(value) || !Array.isArray(value.sources)) return null;
+  const validStatuses = new Set(["live", "recent", "stale", "historical", "mixed", "unknown"]);
+  if (typeof value.status !== "string" || !validStatuses.has(value.status)) return null;
+  if (
+    !value.sources.every(
+      (source) =>
+        isRecord(source) &&
+        typeof source.sourceRef === "string" &&
+        typeof source.observedAt === "string" &&
+        typeof source.status === "string" &&
+        validStatuses.has(source.status) &&
+        !["mixed", "unknown"].includes(source.status)
+    )
+  ) {
+    return null;
+  }
+  return value as Omit<
+    import("@integratewise/context-contracts").FreshnessSummary,
+    "degradedEntity360"
+  >;
+}
+
+function validateFormedSnapshot(
+  row: FormedSnapshotRow,
+  plan: ContextPlan,
+  now: Date
+): LastFormedEntity360Snapshot | null {
+  if (
+    !Number.isFinite(Date.parse(row.formed_at)) ||
+    !Number.isFinite(Date.parse(row.expires_at)) ||
+    Date.parse(row.expires_at) <= now.getTime()
+  ) {
+    return null;
+  }
+  const projection = parseJsonStrict(row.projection_json);
+  const storedFormation = parseJsonStrict(row.formation_json);
+  const storedFreshness = validFreshnessSummary(parseJsonStrict(row.freshness_json));
+  if (
+    !isRecord(projection) ||
+    !isRecord(projection.entityContext) ||
+    !isRecord(projection.formation)
+  ) {
+    return null;
+  }
+  const anchor = isRecord(projection.entityContext.anchor) ? projection.entityContext.anchor : null;
+  if (
+    !anchor ||
+    anchor.canonicalId !== plan.selectedEntityId ||
+    projection.formation.state !== "formed" ||
+    projection.formation.anchorEntityId !== plan.selectedEntityId ||
+    !isRecord(storedFormation) ||
+    storedFormation.state !== "formed" ||
+    storedFormation.anchorEntityId !== plan.selectedEntityId ||
+    !storedFreshness
+  ) {
+    return null;
+  }
+  return {
+    projection: projection as unknown as Entity360Projection,
+    formedAt: row.formed_at,
+    expiresAt: row.expires_at,
+    freshness: storedFreshness,
+  };
+}
+
+async function loadValidLastFormedSnapshot(
+  db: D1Database,
+  plan: ContextPlan,
+  now: Date
+): Promise<LastFormedEntity360Snapshot | null> {
+  const rows = await db
+    .prepare(
+      `SELECT projection_json, formation_json, freshness_json, formed_at, expires_at
+         FROM entity360_projection_snapshots
+        WHERE tenant_id = ?1 AND anchor_spine_id = ?2 AND expires_at > ?3
+        ORDER BY formed_at DESC LIMIT 20`
+    )
+    .bind(plan.tenantId, plan.selectedEntityId, now.toISOString())
+    .all<FormedSnapshotRow>();
+  for (const row of rows.results) {
+    const snapshot = validateFormedSnapshot(row, plan, now);
+    if (snapshot) return snapshot;
+  }
+  return null;
 }
 
 export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
   let view: ViewConfiguration | null = null;
+  let access: CompiledViewAccess | null = null;
 
   return {
     async authorize(identity, request): Promise<PolicySnapshot> {
@@ -508,6 +894,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         identity.tenantId,
         request.projection.viewId ?? request.projection.projectionId
       );
+      access = compileViewAccess(view, identity);
       const relationPlan = objectValue(view.fetchPlan.relations);
       const configuredDepth = Math.max(0, Math.min(4, numberValue(relationPlan.depth, 1)));
       const allowedScopes = request.requestedScopes.filter((scope) => {
@@ -529,9 +916,10 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
 
     async read(plan): Promise<ContextReadSnapshot> {
       view ??= await loadView(env.DB, plan.tenantId, plan.viewId ?? plan.projectionId);
+      if (!access) throw new ContextFetchError("CONTEXT_NOT_AUTHORIZED", 403);
       const now = new Date();
-      const selected = await loadEntity(env.DB, plan);
-      const relatedRows = await loadRelated(env.DB, plan);
+      const selected = await loadEntity(env.DB, plan, access);
+      const relatedRows = await loadRelated(env.DB, plan, access);
       const entityIds = [
         selected.entity_spine_id,
         ...relatedRows.map((row) => row.entity_spine_id),
@@ -541,7 +929,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           loadExternalIdentities(env.DB, plan.tenantId, entityIds),
           loadSourceLinks(env.DB, plan.tenantId, entityIds),
           loadUnresolved(env.DB, plan.tenantId, selected.entity_spine_id),
-          loadMemory(env.DB, plan),
+          loadMemory(env, plan, access),
           loadAiOutputs(env.DB, plan),
         ]);
 
@@ -592,16 +980,23 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         };
       });
       const allLinks = [...sourceLinksByEntity.values()].flat();
+      const evidenceTimestampUncertainties = allLinks.flatMap((link) => {
+        const observation = sourceObservation(link, now, view!.freshnessPolicy);
+        return observation.uncertainty ? [observation.uncertainty] : [];
+      });
       const evidenceItems: EvidenceItem[] = plan.scopes.includes("evidence")
-        ? allLinks.map((link) => ({
-            evidenceId: link.source_link_id,
-            sourceRef: link.source_ref,
-            observedAt: link.created_at,
-            freshness: freshnessStatus(link.created_at, now, view!.freshnessPolicy),
-            authority: link.source_layer === "spine" ? "canonical" : "derived",
-            ...(link.preview_text ? { summary: link.preview_text } : {}),
-            redacted: false,
-          }))
+        ? allLinks.map((link) => {
+            const observation = sourceObservation(link, now, view!.freshnessPolicy);
+            return {
+              evidenceId: link.source_link_id,
+              sourceRef: link.source_ref,
+              observedAt: observation.observedAt,
+              freshness: observation.status,
+              authority: link.source_layer === "spine" ? "canonical" : "derived",
+              ...(link.preview_text ? { summary: link.preview_text } : {}),
+              redacted: false,
+            };
+          })
         : [];
       const knowledgeLinks = allLinks.filter((link) => link.source_layer === "knowledge");
       const knowledge: KnowledgeContext = plan.scopes.includes("knowledge")
@@ -629,18 +1024,12 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         .map((link) => link.relevance_confidence)
         .filter((value): value is number => value !== null && Number.isFinite(value));
       const entity360Policy = objectValue(view.fetchPlan.entity360);
-      const prior = await env.DB.prepare(
-        `SELECT formed_at FROM entity360_projection_snapshots
-          WHERE tenant_id = ?1 AND anchor_spine_id = ?2
-          ORDER BY formed_at DESC LIMIT 1`
-      )
-        .bind(plan.tenantId, plan.selectedEntityId)
-        .first<{ formed_at: string }>();
+      const prior = await loadValidLastFormedSnapshot(env.DB, plan, now);
       const entityInput: Entity360FormationInput = {
         anchor: anchorEntity,
         resolvedRelatedEntities: relatedEntities,
         unresolvedLinks: unresolved.links,
-        uncertainties: unresolved.uncertainties,
+        uncertainties: [...unresolved.uncertainties, ...evidenceTimestampUncertainties],
         coverage,
         freshness: entityFreshness.length ? Math.min(...entityFreshness) : 0,
         confidence: confidenceValues.length
@@ -665,56 +1054,87 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           minimumConfidence: numberValue(entity360Policy.minimumConfidence, 0),
         },
       };
-      const freshnessSources: FreshnessSource[] = [selected, ...relatedRows].map((row) => ({
+      const spineFreshnessSources: FreshnessSource[] = [selected, ...relatedRows].map((row) => ({
         sourceRef: `spine:${row.entity_spine_id}`,
         observedAt: row.updated_at,
         status: freshnessStatus(row.updated_at, now, view!.freshnessPolicy),
       }));
+      const evidenceFreshnessSources: FreshnessSource[] = plan.scopes.includes("evidence")
+        ? allLinks.map((link) => {
+            const observation = sourceObservation(link, now, view!.freshnessPolicy);
+            return {
+              sourceRef: `evidence:${link.source_link_id}`,
+              observedAt: observation.observedAt,
+              status: observation.status,
+            };
+          })
+        : [];
+      const knowledgeFreshnessSources: FreshnessSource[] = plan.scopes.includes("knowledge")
+        ? knowledgeLinks.map((link) => {
+            const observation = sourceObservation(link, now, view!.freshnessPolicy);
+            return {
+              sourceRef: `knowledge:${link.source_link_id}`,
+              observedAt: observation.observedAt,
+              status: observation.status,
+            };
+          })
+        : [];
+      const memoryFreshnessSources: FreshnessSource[] = plan.scopes.includes("memory")
+        ? Object.values(memory)
+            .flat()
+            .map((item) => ({
+              sourceRef: `memory:${item.memoryId}`,
+              observedAt: item.observedAt,
+              status: freshnessStatus(item.observedAt, now, view!.freshnessPolicy),
+            }))
+        : [];
+      const freshnessSources = [
+        ...spineFreshnessSources,
+        ...evidenceFreshnessSources,
+        ...knowledgeFreshnessSources,
+        ...memoryFreshnessSources,
+      ];
+
+      const selectionFields: Record<string, JsonValue> = {
+        entityId: selected.entity_spine_id,
+        canonicalType: selected.canonical_type,
+        displayLabel: selected.display_label,
+        lifecycleState: selected.lifecycle_state,
+        attributes: parseJson(selected.attributes_json, {}),
+        sourceSummary: parseJson(selected.source_summary_json, {}),
+        updatedAt: selected.updated_at,
+      };
 
       return {
-        selectionFields: {
-          entityId: selected.entity_spine_id,
-          canonicalType: selected.canonical_type,
-          displayLabel: selected.display_label,
-          lifecycleState: selected.lifecycle_state,
-          attributes: parseJson(selected.attributes_json, {}),
-          sourceSummary: parseJson(selected.source_summary_json, {}),
-          updatedAt: selected.updated_at,
-        },
+        selectionFields: projectFields(selectionFields, access.allowedFields),
         entityInput,
         knowledge,
         memory,
         evidence: { items: evidenceItems, aiOutputs },
         capabilities: resolveCapabilities(
           view.actionProjection,
-          plan.scopes.includes("capabilities")
+          plan.scopes.includes("capabilities"),
+          access
         ),
         freshnessSources,
-        uncertainties: unresolved.uncertainties,
+        uncertainties: [...unresolved.uncertainties, ...evidenceTimestampUncertainties],
       };
     },
 
-    async readLastFormedEntity360(plan): Promise<Entity360Projection | null> {
-      const row = await env.DB.prepare(
-        `SELECT projection_json FROM entity360_projection_snapshots
-          WHERE tenant_id = ?1 AND anchor_spine_id = ?2
-          ORDER BY formed_at DESC LIMIT 1`
-      )
-        .bind(plan.tenantId, plan.selectedEntityId)
-        .first<{ projection_json: string }>();
-      return row ? parseJson<Entity360Projection | null>(row.projection_json, null) : null;
+    async readLastFormedEntity360(plan): Promise<LastFormedEntity360Snapshot | null> {
+      return loadValidLastFormedSnapshot(env.DB, plan, new Date());
     },
 
     async persist(bundle): Promise<void> {
       const createdAt = new Date().toISOString();
-      await env.DB.prepare(
-        `INSERT INTO view_context_snapshots (
+      const statements: D1PreparedStatement[] = [
+        env.DB.prepare(
+          `INSERT INTO view_context_snapshots (
            context_id, tenant_id, workspace_id, principal_id, source_view_id,
            target_view_id, selected_spine_id, context_bundle_json, policy_snapshot_json,
            freshness_summary_json, return_state_json, created_at, expires_at
          ) VALUES (?1, ?2, NULL, ?3, ?4, NULL, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`
-      )
-        .bind(
+        ).bind(
           bundle.contextId,
           bundle.tenantId,
           bundle.principal.principalId,
@@ -726,16 +1146,16 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           JSON.stringify(bundle.returnState),
           createdAt,
           bundle.expiresAt
-        )
-        .run();
+        ),
+      ];
       if (bundle.entity360 && bundle.formation.state === "formed") {
-        await env.DB.prepare(
-          `INSERT INTO entity360_projection_snapshots (
+        statements.push(
+          env.DB.prepare(
+            `INSERT INTO entity360_projection_snapshots (
              projection_snapshot_id, tenant_id, anchor_spine_id, projection_json,
              formation_json, freshness_json, formed_at, expires_at
            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
-        )
-          .bind(
+          ).bind(
             crypto.randomUUID(),
             bundle.tenantId,
             bundle.selection.entityId,
@@ -745,18 +1165,26 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
             bundle.formation.evaluatedAt,
             bundle.expiresAt
           )
-          .run();
+        );
       }
-      await env.CONTEXT_CACHE?.put(
-        `active-context:${bundle.tenantId}:${bundle.principal.principalId}:${bundle.contextId}`,
-        JSON.stringify(bundle),
-        {
-          expirationTtl: Math.max(
-            60,
-            Math.floor((Date.parse(bundle.expiresAt) - Date.now()) / 1000)
-          ),
-        }
-      );
+      await env.DB.batch(statements);
+      try {
+        await env.CONTEXT_CACHE?.put(
+          `active-context:${bundle.tenantId}:${bundle.principal.principalId}:${bundle.contextId}`,
+          JSON.stringify(bundle),
+          {
+            expirationTtl: Math.max(
+              60,
+              Math.floor((Date.parse(bundle.expiresAt) - Date.now()) / 1000)
+            ),
+          }
+        );
+      } catch (error) {
+        console.error("[context-fetch] cache publication failed", {
+          contextId: bundle.contextId,
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+      }
     },
 
     now: () => new Date(),
@@ -765,28 +1193,104 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
   };
 }
 
-function trustedIdentity(
+interface TrustedAssertionResult {
+  identity?: TrustedContextIdentity;
+  error?: string;
+  status?: number;
+}
+
+function constantTimeEqual(left: string, right: string): boolean {
+  const leftBytes = new TextEncoder().encode(left);
+  const rightBytes = new TextEncoder().encode(right);
+  const length = Math.max(leftBytes.length, rightBytes.length);
+  let difference = leftBytes.length ^ rightBytes.length;
+  for (let index = 0; index < length; index += 1) {
+    difference |= (leftBytes[index] ?? 0) ^ (rightBytes[index] ?? 0);
+  }
+  return difference === 0;
+}
+
+function claimMatchesRequest(
+  claim: ContextGatewayAssertionClaim,
   request: Request,
   tenantId: string,
-  gatewayAssertion: string
-): TrustedContextIdentity | null {
-  if (request.headers.get("x-iw-gateway-auth") !== gatewayAssertion) return null;
-  if (request.headers.get("x-iw-gateway-context") !== "active-context.v1") return null;
-  if (request.headers.get("x-iw-tenant-id") !== tenantId) return null;
-  const principalId = request.headers.get("x-iw-principal-id");
-  const sessionId = request.headers.get("x-iw-session-id");
-  if (!principalId || !sessionId) return null;
-  const list = (name: string) =>
-    (request.headers.get(name) ?? "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
+  bodyDigest: string,
+  now: number
+): boolean {
+  const path = new URL(request.url).pathname;
+  return (
+    claim.method === request.method &&
+    claim.path === path &&
+    claim.tenantId === tenantId &&
+    constantTimeEqual(claim.bodyDigest, bodyDigest) &&
+    claim.issuedAt <= now + 5 &&
+    claim.expiresAt > now &&
+    claim.expiresAt > claim.issuedAt &&
+    claim.expiresAt - claim.issuedAt <= 60
+  );
+}
+
+async function consumeAssertionNonce(
+  db: D1Database,
+  claim: ContextGatewayAssertionClaim,
+  now: number
+): Promise<"accepted" | "replayed" | "unavailable"> {
+  try {
+    await db.batch([
+      db
+        .prepare("DELETE FROM context_gateway_assertion_nonces WHERE expires_at <= ?1")
+        .bind(new Date(now * 1000).toISOString()),
+      db
+        .prepare(
+          `INSERT INTO context_gateway_assertion_nonces
+             (nonce, tenant_id, principal_id, expires_at, created_at)
+           VALUES (?1, ?2, ?3, ?4, ?5)`
+        )
+        .bind(
+          claim.nonce,
+          claim.tenantId,
+          claim.principalId,
+          new Date(claim.expiresAt * 1000).toISOString(),
+          new Date(now * 1000).toISOString()
+        ),
+    ]);
+    return "accepted";
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    return /unique|primary key|constraint/i.test(message) ? "replayed" : "unavailable";
+  }
+}
+
+async function trustedIdentity(
+  request: Request,
+  tenantId: string,
+  assertionSecret: string,
+  body: string,
+  db: D1Database
+): Promise<TrustedAssertionResult> {
+  if (request.headers.get("x-iw-gateway-context") !== "active-context.v1") {
+    return { error: "GATEWAY_AUTH_REQUIRED", status: 401 };
+  }
+  const assertion = request.headers.get("x-iw-context-assertion");
+  if (!assertion) return { error: "GATEWAY_AUTH_REQUIRED", status: 401 };
+  const claim = await verifyContextGatewayAssertion(assertionSecret, assertion);
+  const now = Math.floor(Date.now() / 1000);
+  const bodyDigest = await digestContextRequestBody(body);
+  if (!claim || !claimMatchesRequest(claim, request, tenantId, bodyDigest, now)) {
+    return { error: "GATEWAY_ASSERTION_INVALID", status: 401 };
+  }
+  const nonce = await consumeAssertionNonce(db, claim, now);
+  if (nonce === "replayed") return { error: "GATEWAY_ASSERTION_REPLAYED", status: 401 };
+  if (nonce === "unavailable") return { error: "GATEWAY_AUTH_UNAVAILABLE", status: 503 };
   return {
-    tenantId,
-    principalId,
-    sessionId,
-    roles: list("x-iw-role-ids"),
-    permissions: list("x-iw-permissions"),
+    identity: {
+      tenantId: claim.tenantId,
+      principalId: claim.principalId,
+      sessionId: claim.sessionId,
+      ...(claim.workspaceId ? { workspaceId: claim.workspaceId } : {}),
+      roles: [...claim.roles],
+      permissions: [...claim.permissions],
+    },
   };
 }
 
@@ -797,17 +1301,27 @@ export default {
     if (!match || request.method !== "POST") return json({ error: "NOT_FOUND" }, 404);
 
     const tenantId = decodeURIComponent(match[1]);
-    const gatewayAssertion =
-      typeof env.GATEWAY_CONNECTOR_AUTH_SECRET === "object"
-        ? await env.GATEWAY_CONNECTOR_AUTH_SECRET.get()
-        : env.GATEWAY_CONNECTOR_AUTH_SECRET;
-    if (!gatewayAssertion) return json({ error: "GATEWAY_AUTH_UNAVAILABLE" }, 503);
-    const identity = trustedIdentity(request, tenantId, gatewayAssertion);
-    if (!identity) return json({ error: "GATEWAY_AUTH_REQUIRED" }, 401);
+    const assertionSecret =
+      typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+        ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+        : env.CONTEXT_FETCH_ASSERTION_SECRET;
+    if (!assertionSecret) return json({ error: "GATEWAY_AUTH_UNAVAILABLE" }, 503);
+    let rawBody: string;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return json({ error: "INVALID_REQUEST" }, 400);
+    }
+    const trusted = await trustedIdentity(request, tenantId, assertionSecret, rawBody, env.DB);
+    if (!trusted.identity) {
+      return json({ error: trusted.error }, trusted.status ?? 401);
+    }
+    const identity = trusted.identity;
 
     let body: AuthorizedContextFetchRequest;
+    const correlationId = request.headers.get("x-correlation-id") ?? crypto.randomUUID();
     try {
-      body = parseAuthorizedContextFetchRequest(await request.json(), {
+      body = parseAuthorizedContextFetchRequest(JSON.parse(rawBody) as unknown, {
         rejectIdentityFields: true,
       });
     } catch (error) {
@@ -836,6 +1350,16 @@ export default {
               500,
               error instanceof Error ? error.message : String(error)
             );
+      if (contextError.status >= 500) {
+        console.error("[context-fetch] request failed", {
+          correlationId,
+          code: contextError.code,
+          cause: contextError.message,
+        });
+        return json({ error: "CONTEXT_FETCH_FAILED", correlationId }, 500, {
+          "x-correlation-id": correlationId,
+        });
+      }
       return json({ error: contextError.code, message: contextError.message }, contextError.status);
     }
   },
@@ -859,6 +1383,8 @@ export class ContextMemoryDO extends DurableObject<Env> {
       session: [],
       user: [],
       work: [],
+      entity: [],
+      org: [],
     };
     for (const scope of scopes) {
       if (!Object.hasOwn(output, scope)) continue;

@@ -31,6 +31,10 @@ import {
 export interface ContextPlan {
   tenantId: string;
   principalId: string;
+  sessionId: string;
+  workspaceId?: string;
+  roles: string[];
+  permissions: string[];
   projectionId: string;
   viewId?: string;
   selectedEntityId: string;
@@ -50,13 +54,20 @@ export interface ContextReadSnapshot {
   uncertainties: EntityContextUncertainty[];
 }
 
+export interface LastFormedEntity360Snapshot {
+  projection: Entity360Projection;
+  formedAt: string;
+  expiresAt: string;
+  freshness: Omit<FreshnessSummary, "degradedEntity360">;
+}
+
 export interface ContextFetchPorts {
   authorize(
     identity: TrustedContextIdentity,
     request: AuthorizedContextFetchRequest
   ): Promise<PolicySnapshot>;
   read(plan: ContextPlan): Promise<ContextReadSnapshot>;
-  readLastFormedEntity360(plan: ContextPlan): Promise<Entity360Projection | null>;
+  readLastFormedEntity360(plan: ContextPlan): Promise<LastFormedEntity360Snapshot | null>;
   persist(bundle: ActiveContextBundle): Promise<void>;
   now(): Date;
   newContextId(): string;
@@ -74,23 +85,55 @@ function asContextError(error: unknown): ContextFetchError {
   return new ContextFetchError("CONTEXT_FETCH_FAILED", 500, message);
 }
 
-function redact(
-  fields: Record<string, JsonValue>,
+function redactPath(value: unknown, path: string[], replacement: unknown = undefined): boolean {
+  if (Array.isArray(value)) {
+    return value.reduce((changed, item) => redactPath(item, path, replacement) || changed, false);
+  }
+  if (!value || typeof value !== "object" || !path.length) return false;
+  const record = value as Record<string, unknown>;
+  const [segment, ...remaining] = path;
+  if (!(segment in record)) return false;
+  if (!remaining.length) {
+    if (replacement === undefined) delete record[segment];
+    else record[segment] = replacement;
+    return true;
+  }
+  return redactPath(record[segment], remaining, replacement);
+}
+
+function applyBundleRedaction(
+  bundle: ActiveContextBundle,
   redactedFields: string[]
-): Record<string, JsonValue> {
-  const result = structuredClone(fields);
+): ActiveContextBundle {
+  const result = structuredClone(bundle);
+  const typedSections = new Set(["entityContext", "entity360", "knowledge", "memory"]);
+
   for (const fieldPath of redactedFields) {
     const path = fieldPath.split(".").filter(Boolean);
-    let cursor: Record<string, JsonValue> | undefined = result;
-    for (const segment of path.slice(0, -1)) {
-      const next: JsonValue | undefined = cursor[segment];
-      cursor =
-        next && typeof next === "object" && !Array.isArray(next)
-          ? (next as Record<string, JsonValue>)
-          : undefined;
-      if (!cursor) break;
+    if (!path.length) continue;
+
+    if (path[0] === "evidence" && path[1] === "items") {
+      const itemPath = path.slice(2);
+      for (const item of result.evidence.items) {
+        if (redactPath(item, itemPath)) item.redacted = true;
+      }
+      continue;
     }
-    if (cursor && path.length) delete cursor[path[path.length - 1]];
+    if (path[0] === "evidence" && path[1] === "aiOutputs") {
+      redactPath(result.evidence.aiOutputs, path.slice(2), "[REDACTED]");
+      continue;
+    }
+    if (path[0] === "selection" && path[1] === "fields") {
+      redactPath(result.selection.fields, path.slice(2));
+      continue;
+    }
+    if (typedSections.has(path[0])) {
+      redactPath(result as unknown as Record<string, unknown>, path, "[REDACTED]");
+      continue;
+    }
+
+    // Existing view contracts express selection fields relative to `fields`.
+    redactPath(result.selection.fields, path);
   }
   return result;
 }
@@ -136,6 +179,21 @@ function dedupeUncertainty(values: EntityContextUncertainty[]): EntityContextUnc
   });
 }
 
+function withoutEntityEvidence<T extends { evidence: unknown[] }>(entity: T): T {
+  return { ...entity, evidence: [] };
+}
+
+function stripEntityContextEvidence(
+  context: ReturnType<typeof createEntityContext>
+): ReturnType<typeof createEntityContext> {
+  return {
+    ...context,
+    anchor: withoutEntityEvidence(context.anchor),
+    resolvedRelatedEntities: context.resolvedRelatedEntities.map(withoutEntityEvidence),
+    evidence: [],
+  };
+}
+
 export function createContextFetchService(ports: ContextFetchPorts) {
   return {
     async fetch(
@@ -164,6 +222,10 @@ export function createContextFetchService(ports: ContextFetchPorts) {
         const plan: ContextPlan = {
           tenantId: identity.tenantId,
           principalId: identity.principalId,
+          sessionId: identity.sessionId,
+          ...(identity.workspaceId ? { workspaceId: identity.workspaceId } : {}),
+          roles: [...identity.roles],
+          permissions: [...identity.permissions],
           projectionId: request.projection.projectionId,
           ...(request.projection.viewId ? { viewId: request.projection.viewId } : {}),
           selectedEntityId: request.selection.entityId,
@@ -177,12 +239,33 @@ export function createContextFetchService(ports: ContextFetchPorts) {
         const entityContext = createEntityContext(snapshot.entityInput);
         const formation = assessEntity360Formation(snapshot.entityInput);
         const formedProjection = assembleEntity360(snapshot.entityInput);
+        const now = ports.now();
         const lastFormed =
           formation.state === "degraded" && policy.allowDegradedEntity360
             ? await ports.readLastFormedEntity360(plan)
             : null;
-        const gated = gateEntity360(formation, formedProjection, lastFormed, policy);
-        const boundedEvidence = evidenceBound(snapshot.evidence);
+        const gated = gateEntity360(formation, formedProjection, lastFormed, policy, now);
+        const includeEvidence = plan.scopes.includes("evidence");
+        const includeEntity360 = plan.scopes.includes("entity360");
+        const outboundEntityContext = includeEvidence
+          ? entityContext
+          : stripEntityContextEvidence(entityContext);
+        const outboundEntity360 = includeEntity360
+          ? gated.entity360 && !includeEvidence
+            ? {
+                ...gated.entity360,
+                entityContext: stripEntityContextEvidence(gated.entity360.entityContext),
+              }
+            : gated.entity360
+          : null;
+        const boundedEvidence = evidenceBound(
+          includeEvidence
+            ? {
+                items: snapshot.evidence.items,
+                aiOutputs: plan.scopes.includes("ai_output") ? snapshot.evidence.aiOutputs : [],
+              }
+            : { items: [], aiOutputs: [] }
+        );
         const freshness = summarizeFreshness(snapshot.freshnessSources);
         if (gated.degradedFreshness) {
           freshness.degradedEntity360 = gated.degradedFreshness;
@@ -192,8 +275,6 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           ...snapshot.uncertainties,
           ...boundedEvidence.uncertainties,
         ]);
-        const now = ports.now();
-
         const bundle: ActiveContextBundle = {
           contextId: ports.newContextId(),
           tenantId: identity.tenantId,
@@ -216,15 +297,19 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           selection: {
             entityId: request.selection.entityId,
             ...(request.selection.entityType ? { entityType: request.selection.entityType } : {}),
-            fields: redact(snapshot.selectionFields, policy.redactedFields),
+            fields: structuredClone(snapshot.selectionFields),
           },
-          entityContext,
-          entity360: gated.entity360,
+          entityContext: outboundEntityContext,
+          entity360: outboundEntity360,
           formation,
-          knowledge: snapshot.knowledge,
-          memory: snapshot.memory,
+          knowledge: plan.scopes.includes("knowledge")
+            ? snapshot.knowledge
+            : { items: [], completeness: "none", missingSources: [] },
+          memory: plan.scopes.includes("memory")
+            ? snapshot.memory
+            : { session: [], user: [], work: [], entity: [], organization: [] },
           evidence: boundedEvidence.evidence,
-          capabilities: snapshot.capabilities,
+          capabilities: plan.scopes.includes("capabilities") ? snapshot.capabilities : [],
           policy,
           freshness,
           uncertainty: {
@@ -235,8 +320,9 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           expiresAt: ports.expiresAt(now),
         };
 
-        await ports.persist(bundle);
-        return bundle;
+        const redactedBundle = applyBundleRedaction(bundle, policy.redactedFields);
+        await ports.persist(redactedBundle);
+        return redactedBundle;
       } catch (error) {
         throw asContextError(error);
       }

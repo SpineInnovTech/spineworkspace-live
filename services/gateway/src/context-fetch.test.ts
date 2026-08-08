@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { verifyContextGatewayAssertion } from "@integratewise/context-contracts";
 
 import {
   deriveContextPermissions,
@@ -10,9 +11,12 @@ const oneAccess: OneAccessContext = {
   tenantId: "tenant-a",
   principalId: "principal-1",
   sessionId: "one-access:principal-1",
+  workspaceId: "workspace-1",
   roles: ["member"],
   permissions: ["context:read", "evidence:read"],
 };
+
+const ASSERTION_SECRET = "context-secret-at-least-16";
 
 function body(overrides: Record<string, unknown> = {}) {
   return {
@@ -42,7 +46,7 @@ describe("Gateway context-fetch boundary", () => {
       request(body({ tenantId: "tenant-attacker" })),
       binding,
       oneAccess,
-      "gateway-secret"
+      ASSERTION_SECRET
     );
 
     expect(response.status).toBe(403);
@@ -63,17 +67,32 @@ describe("Gateway context-fetch boundary", () => {
       request(hostile),
       binding,
       oneAccess,
-      "gateway-secret"
+      ASSERTION_SECRET
     );
 
     expect(response.status).toBe(200);
     const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
     expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-a/context:fetch");
-    expect(forwarded.headers.get("x-iw-principal-id")).toBe("principal-1");
-    expect(forwarded.headers.get("x-iw-role-ids")).toBe("member");
-    expect(forwarded.headers.get("x-iw-permissions")).toBe("context:read,evidence:read");
-    expect(forwarded.headers.get("x-iw-session-id")).toBe("one-access:principal-1");
-    expect(forwarded.headers.get("x-iw-gateway-auth")).toBe("gateway-secret");
+    expect(forwarded.headers.get("x-iw-principal-id")).toBeNull();
+    expect(forwarded.headers.get("x-iw-role-ids")).toBeNull();
+    expect(forwarded.headers.get("x-iw-permissions")).toBeNull();
+    expect(forwarded.headers.get("x-iw-session-id")).toBeNull();
+    expect(forwarded.headers.get("x-iw-workspace-id")).toBeNull();
+    expect(forwarded.headers.get("x-iw-gateway-auth")).toBeNull();
+    const assertion = forwarded.headers.get("x-iw-context-assertion");
+    expect(assertion).toBeTruthy();
+    const claim = await verifyContextGatewayAssertion(ASSERTION_SECRET, assertion!);
+    expect(claim).toMatchObject({
+      version: "context-gateway.v1",
+      method: "POST",
+      path: "/v1/tenants/tenant-a/context:fetch",
+      tenantId: "tenant-a",
+      principalId: "principal-1",
+      sessionId: "one-access:principal-1",
+      workspaceId: "workspace-1",
+      roles: ["member"],
+      permissions: ["context:read", "evidence:read"],
+    });
     expect(await forwarded.json()).toEqual(body());
   });
 
@@ -84,7 +103,7 @@ describe("Gateway context-fetch boundary", () => {
       request(body({ store: { binding: "DB" }, provider: "crm" })),
       binding,
       oneAccess,
-      "gateway-secret"
+      ASSERTION_SECRET
     );
 
     expect(response.status).toBe(400);

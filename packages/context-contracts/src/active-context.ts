@@ -126,6 +126,9 @@ export interface FreshnessSummary {
   degradedEntity360?: {
     returned: boolean;
     lastFormedAt?: string;
+    snapshotAgeSeconds?: number;
+    expiresAt?: string;
+    storedFreshness?: Omit<FreshnessSummary, "degradedEntity360">;
   };
 }
 

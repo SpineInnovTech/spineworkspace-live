@@ -1,0 +1,936 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ActiveContextBundle } from "@integratewise/context-contracts";
+import {
+  digestContextRequestBody,
+  signContextGatewayAssertion,
+  type ContextGatewayAssertionClaim,
+} from "@integratewise/context-contracts";
+
+vi.mock("cloudflare:workers", () => ({
+  DurableObject: class {
+    protected ctx: unknown;
+    protected env: unknown;
+
+    constructor(ctx: unknown, env: unknown) {
+      this.ctx = ctx;
+      this.env = env;
+    }
+  },
+}));
+
+import type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./request-validator.js";
+import type { ContextPlan } from "./context-plan.js";
+import contextFetchWorker, {
+  ContextMemoryDO,
+  createD1ContextFetchPorts,
+  type Env as ContextFetchAdapterEnv,
+} from "./index.js";
+
+const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+
+function makeD1(
+  db: InstanceType<typeof DatabaseSync>,
+  options: { failSql?: RegExp } = {}
+): D1Database {
+  return {
+    prepare(sql: string) {
+      let params: import("node:sqlite").SQLInputValue[] = [];
+      const statement = {
+        bind(...values: unknown[]) {
+          params = values as import("node:sqlite").SQLInputValue[];
+          return statement;
+        },
+        async first<T>() {
+          return (db.prepare(sql).get(...params) ?? null) as T | null;
+        },
+        async all<T>() {
+          return { results: db.prepare(sql).all(...params) as T[], success: true, meta: {} };
+        },
+        async run() {
+          if (options.failSql?.test(sql)) throw new Error("sensitive adapter write failure");
+          db.prepare(sql).run(...params);
+          return { success: true, meta: {} };
+        },
+      };
+      return statement;
+    },
+    async batch(statements: D1PreparedStatement[]) {
+      db.exec("BEGIN");
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        db.exec("COMMIT");
+        return results;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  } as unknown as D1Database;
+}
+
+function formedBundle(): ActiveContextBundle {
+  const anchor = {
+    canonicalId: "account-a",
+    canonicalType: "account",
+    lifecycleState: "active",
+    externalIdentities: [],
+    provenance: [],
+    freshness: 1,
+    evidence: [],
+    knownRelationships: [],
+    unresolvedLinks: [],
+    uncertainties: [],
+  };
+  const entityContext = {
+    anchor,
+    resolvedRelatedEntities: [],
+    coverage: 1,
+    freshness: 1,
+    confidence: 1,
+    evidence: [],
+    provenance: [],
+    knownRelationships: [],
+    unresolvedLinks: [],
+    uncertainties: [],
+  };
+  const formation = {
+    state: "formed" as const,
+    anchorEntityId: "account-a",
+    resolvedRelatedEntityCount: 0,
+    requiredRelationshipGroups: [],
+    satisfiedRelationshipGroups: [],
+    missingRelationshipGroups: [],
+    requiredRelationshipClasses: [],
+    satisfiedRelationshipClasses: [],
+    missingRelationshipClasses: [],
+    unresolvedLinks: [],
+    uncertainties: [],
+    coverage: 1,
+    freshness: 1,
+    confidence: 1,
+    evidenceCount: 1,
+    evaluatedAt: "2026-08-09T00:00:00.000Z",
+    policyVersion: "1",
+  };
+  return {
+    contextId: "context-atomic",
+    tenantId: "tenant-a",
+    principal: {
+      principalId: "principal-a",
+      sessionId: "session-a",
+      roles: ["admin"],
+      permissions: ["context:read"],
+    },
+    projection: {
+      projectionId: "accounts",
+      viewId: "accounts",
+      requestedScopes: ["entity", "entity360"],
+      relationshipTraversal: { requested: 0, applied: 0, maximum: 0 },
+    },
+    selection: { entityId: "account-a", entityType: "account", fields: {} },
+    entityContext,
+    entity360: { entityContext, formation },
+    formation,
+    knowledge: { items: [], completeness: "none", missingSources: [] },
+    memory: { session: [], user: [], work: [], entity: [], organization: [] },
+    evidence: { items: [], aiOutputs: [] },
+    capabilities: [],
+    policy: {
+      policyId: "policy-1",
+      version: "1",
+      evaluatedAt: "2026-08-09T00:00:00.000Z",
+      maximumRelationshipDepth: 0,
+      redactedFields: [],
+      allowDegradedEntity360: false,
+      allowedScopes: ["entity", "entity360"],
+    },
+    freshness: { status: "live", sources: [] },
+    uncertainty: { items: [], unresolvedLinkCount: 0 },
+    returnState: { route: "/accounts" },
+    expiresAt: "2099-01-01T00:00:00.000Z",
+  };
+}
+
+const workerBody = JSON.stringify({
+  projection: { projectionId: "accounts", viewId: "accounts" },
+  selection: { entityId: "account-a", entityType: "account" },
+  requestedScopes: ["entity"],
+  relationshipDepth: 0,
+  returnState: { route: "/accounts" },
+});
+
+async function signedWorkerRequest(
+  overrides: Partial<ContextGatewayAssertionClaim> = {},
+  options: { body?: string; requestPath?: string; requestMethod?: string } = {}
+): Promise<Request> {
+  const now = Math.floor(Date.now() / 1000);
+  const body = options.body ?? workerBody;
+  const requestPath = options.requestPath ?? "/v1/tenants/tenant-a/context:fetch";
+  const claim: ContextGatewayAssertionClaim = {
+    version: "context-gateway.v1",
+    nonce: crypto.randomUUID(),
+    issuedAt: now,
+    expiresAt: now + 30,
+    method: "POST",
+    path: requestPath,
+    bodyDigest: await digestContextRequestBody(body),
+    tenantId: "tenant-a",
+    principalId: "principal-a",
+    sessionId: "session-a",
+    workspaceId: "workspace-a",
+    roles: ["member"],
+    permissions: ["context:read"],
+    ...overrides,
+  };
+  const assertion = await signContextGatewayAssertion("context-only-secret", claim);
+  return new Request(`https://context.internal${requestPath}`, {
+    method: options.requestMethod ?? "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-iw-gateway-context": "active-context.v1",
+      "x-iw-context-assertion": assertion,
+    },
+    body,
+  });
+}
+
+function tamperAssertionAuthority(
+  request: Request,
+  update: (claim: Record<string, unknown>) => void
+): Request {
+  const headers = new Headers(request.headers);
+  const assertion = headers.get("x-iw-context-assertion")!;
+  const [encoded, signature] = assertion.split(".");
+  const claim = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as Record<
+    string,
+    unknown
+  >;
+  update(claim);
+  headers.set(
+    "x-iw-context-assertion",
+    `${Buffer.from(JSON.stringify(claim)).toString("base64url")}.${signature}`
+  );
+  return new Request(request.url, { method: request.method, headers, body: workerBody });
+}
+
+function setupDatabase(): InstanceType<typeof DatabaseSync> {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`
+    CREATE TABLE tenants (tenant_id TEXT PRIMARY KEY, status TEXT NOT NULL);
+    CREATE TABLE tenant_view_registry (
+      tenant_id TEXT NOT NULL,
+      view_id TEXT NOT NULL,
+      view_version INTEGER NOT NULL,
+      accepted_anchor_types_json TEXT NOT NULL,
+      data_contract_json TEXT NOT NULL,
+      projection_query_json TEXT NOT NULL,
+      fetch_plan_json TEXT NOT NULL,
+      field_projection_json TEXT NOT NULL,
+      action_projection_json TEXT NOT NULL,
+      memory_policy_json TEXT NOT NULL,
+      evidence_policy_json TEXT NOT NULL,
+      freshness_policy_json TEXT NOT NULL,
+      status TEXT NOT NULL
+    );
+    CREATE TABLE entity_spine (
+      entity_spine_id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      canonical_type TEXT NOT NULL,
+      canonical_key TEXT NOT NULL,
+      display_label TEXT NOT NULL,
+      lifecycle_state TEXT,
+      attributes_json TEXT NOT NULL,
+      source_summary_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+    CREATE TABLE spine_relationships (
+      relationship_id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      source_spine_id TEXT NOT NULL,
+      target_spine_id TEXT NOT NULL,
+      relationship_type TEXT NOT NULL,
+      relationship_data_json TEXT NOT NULL,
+      provenance_json TEXT NOT NULL,
+      valid_to TEXT
+    );
+    CREATE TABLE external_identities (
+      tenant_id TEXT NOT NULL, entity_spine_id TEXT NOT NULL, provider TEXT NOT NULL,
+      external_id TEXT NOT NULL, observed_at TEXT NOT NULL, source_priority INTEGER NOT NULL,
+      active INTEGER NOT NULL
+    );
+    CREATE TABLE source_links (
+      source_link_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_spine_id TEXT,
+      source_ref TEXT NOT NULL, source_layer TEXT NOT NULL, preview_text TEXT,
+      relevance_confidence REAL, source_timestamp_ref TEXT, created_at TEXT NOT NULL,
+      expires_at TEXT, is_primary INTEGER NOT NULL
+    );
+    CREATE TABLE entity_context_unresolved_links (
+      tenant_id TEXT NOT NULL, anchor_spine_id TEXT NOT NULL, source_ref TEXT NOT NULL,
+      reason TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE TABLE entity_context_uncertainties (
+      tenant_id TEXT NOT NULL, anchor_spine_id TEXT NOT NULL, code TEXT NOT NULL,
+      summary TEXT NOT NULL, source_refs_json TEXT NOT NULL, status TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE memory_entries (
+      memory_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT, user_id TEXT,
+      subject_spine_id TEXT, memory_scope TEXT NOT NULL, summary TEXT,
+      source_refs_json TEXT NOT NULL, updated_at TEXT NOT NULL, confidence REAL,
+      status TEXT NOT NULL, expires_at TEXT
+    );
+    CREATE TABLE evidence_bound_ai_outputs (
+      output_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_spine_id TEXT NOT NULL,
+      content TEXT NOT NULL, evidence_ids_json TEXT NOT NULL, uncertainty_json TEXT NOT NULL,
+      status TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT
+    );
+    CREATE TABLE entity360_projection_snapshots (
+      projection_snapshot_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,
+      anchor_spine_id TEXT NOT NULL, projection_json TEXT NOT NULL, formation_json TEXT NOT NULL,
+      freshness_json TEXT NOT NULL, formed_at TEXT NOT NULL, expires_at TEXT NOT NULL
+    );
+    CREATE TABLE view_context_snapshots (
+      context_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT,
+      principal_id TEXT NOT NULL, source_view_id TEXT NOT NULL, target_view_id TEXT,
+      selected_spine_id TEXT, context_bundle_json TEXT NOT NULL,
+      policy_snapshot_json TEXT NOT NULL, freshness_summary_json TEXT NOT NULL,
+      return_state_json TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+    );
+    CREATE TABLE context_gateway_assertion_nonces (
+      nonce TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
+      expires_at TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+  `);
+  db.prepare("INSERT INTO tenants VALUES (?, ?)").run("tenant-a", "active");
+  db.prepare(`INSERT INTO tenant_view_registry VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+    "tenant-a",
+    "accounts",
+    1,
+    JSON.stringify(["account"]),
+    JSON.stringify({ allowedRoles: ["member", "admin"] }),
+    JSON.stringify({
+      rowPolicy: {
+        workspaceField: "workspaceId",
+        principalField: "ownerUserId",
+        principalRestrictedRoles: ["member"],
+      },
+    }),
+    JSON.stringify({ relations: { depth: 2, types: ["contact"], maximumNodes: 3 } }),
+    JSON.stringify({
+      allowed: ["entityId", "canonicalType", "displayLabel", "lifecycleState", "attributes.region"],
+      sensitive: ["attributes.secret"],
+    }),
+    "{}",
+    "{}",
+    "{}",
+    JSON.stringify({ liveWithinMinutes: 15, recentWithinHours: 24 }),
+    "active"
+  );
+
+  const insertEntity = db.prepare(
+    `INSERT INTO entity_spine VALUES (?, ?, 'account', ?, ?, 'active', ?, ?, ?, NULL)`
+  );
+  insertEntity.run(
+    "account-a",
+    "tenant-a",
+    "account-a",
+    "Account A",
+    JSON.stringify({
+      workspaceId: "workspace-a",
+      ownerUserId: "principal-a",
+      region: "APAC",
+      secret: "red",
+    }),
+    JSON.stringify({ privateScore: 99 }),
+    "2026-08-09T00:00:00.000Z"
+  );
+  insertEntity.run(
+    "account-b",
+    "tenant-a",
+    "account-b",
+    "Account B",
+    JSON.stringify({
+      workspaceId: "workspace-b",
+      ownerUserId: "principal-b",
+      region: "EMEA",
+      secret: "blue",
+    }),
+    JSON.stringify({ privateScore: 12 }),
+    "2026-08-09T00:00:00.000Z"
+  );
+  insertEntity.run(
+    "account-shared",
+    "tenant-a",
+    "account-shared",
+    "Account Shared",
+    JSON.stringify({
+      workspaceId: "workspace-a",
+      ownerUserId: "principal-b",
+      region: "US",
+      secret: "green",
+    }),
+    "{}",
+    "2026-08-09T00:00:00.000Z"
+  );
+
+  const insertMemory = db.prepare(
+    `INSERT INTO memory_entries VALUES (?, 'tenant-a', ?, ?, ?, ?, ?, '[]',
+      '2026-08-09T00:00:00.000Z', 1, 'active', NULL)`
+  );
+  insertMemory.run("user-a", null, "principal-a", null, "user", "principal-a memory");
+  insertMemory.run("user-b", null, "principal-b", null, "user", "principal-b memory");
+  insertMemory.run("work-a", "workspace-a", null, null, "work", "workspace-a memory");
+  insertMemory.run("work-b", "workspace-b", null, null, "work", "workspace-b memory");
+  insertMemory.run("entity-a", null, null, "account-a", "entity", "entity memory");
+  insertMemory.run("org-a", null, null, null, "org", "organization memory");
+  return db;
+}
+
+const request: AuthorizedContextFetchRequest = {
+  projection: { projectionId: "accounts", viewId: "accounts" },
+  selection: { entityId: "account-a", entityType: "account" },
+  requestedScopes: ["entity", "memory"],
+  relationshipDepth: 0,
+  returnState: { route: "/accounts" },
+};
+
+function identity(overrides: Partial<TrustedContextIdentity> = {}): TrustedContextIdentity {
+  return {
+    tenantId: "tenant-a",
+    principalId: "principal-a",
+    sessionId: "session-a",
+    workspaceId: "workspace-a",
+    roles: ["member"],
+    permissions: ["context:read", "memory:read"],
+    ...overrides,
+  };
+}
+
+function plan(overrides: Partial<ContextPlan> = {}): ContextPlan {
+  return {
+    tenantId: "tenant-a",
+    principalId: "principal-a",
+    sessionId: "session-a",
+    workspaceId: "workspace-a",
+    roles: ["member"],
+    permissions: ["context:read", "memory:read"],
+    projectionId: "accounts",
+    viewId: "accounts",
+    selectedEntityId: "account-a",
+    selectedEntityType: "account",
+    scopes: ["entity", "memory"],
+    relationshipDepth: 0,
+    ...overrides,
+  };
+}
+
+describe("D1 context authorization boundary", () => {
+  let db: InstanceType<typeof DatabaseSync>;
+  let env: ContextFetchAdapterEnv;
+
+  beforeEach(() => {
+    db = setupDatabase();
+    env = { DB: makeD1(db) };
+  });
+
+  it("isolates user and work memory for two principals in two workspaces", async () => {
+    const portsA = createD1ContextFetchPorts(env);
+    await portsA.authorize(identity(), request);
+    const snapshotA = await portsA.read(plan());
+
+    const portsB = createD1ContextFetchPorts(env);
+    await portsB.authorize(
+      identity({ principalId: "principal-b", sessionId: "session-b", workspaceId: "workspace-b" }),
+      { ...request, selection: { entityId: "account-b", entityType: "account" } }
+    );
+    const snapshotB = await portsB.read(
+      plan({
+        principalId: "principal-b",
+        sessionId: "session-b",
+        workspaceId: "workspace-b",
+        selectedEntityId: "account-b",
+      })
+    );
+
+    expect(snapshotA.memory.user.map((item) => item.summary)).toEqual(["principal-a memory"]);
+    expect(snapshotA.memory.work.map((item) => item.summary)).toEqual(["workspace-a memory"]);
+    expect(snapshotB.memory.user.map((item) => item.summary)).toEqual(["principal-b memory"]);
+    expect(snapshotB.memory.work.map((item) => item.summary)).toEqual(["workspace-b memory"]);
+  });
+
+  it("rejects a role that the selected view does not authorize", async () => {
+    const ports = createD1ContextFetchPorts(env);
+
+    await expect(ports.authorize(identity({ roles: ["guest"] }), request)).rejects.toMatchObject({
+      code: "PROJECTION_FORBIDDEN",
+      status: 403,
+    });
+  });
+
+  it("hides an entity outside the compiled principal and workspace row policy", async () => {
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(identity(), request);
+
+    await expect(ports.read(plan({ selectedEntityId: "account-b" }))).rejects.toMatchObject({
+      code: "ENTITY_NOT_ACCESSIBLE",
+      status: 404,
+    });
+    await expect(ports.read(plan({ selectedEntityId: "account-shared" }))).rejects.toMatchObject({
+      code: "ENTITY_NOT_ACCESSIBLE",
+      status: 404,
+    });
+  });
+
+  it("allows an admin within the workspace but returns only allowlisted fields", async () => {
+    const adminIdentity = identity({
+      principalId: "admin-a",
+      roles: ["admin"],
+      permissions: ["context:read", "memory:read"],
+    });
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(adminIdentity, {
+      ...request,
+      selection: { entityId: "account-shared", entityType: "account" },
+    });
+
+    const snapshot = await ports.read(
+      plan({ principalId: "admin-a", roles: ["admin"], selectedEntityId: "account-shared" })
+    );
+
+    expect(snapshot.selectionFields).toEqual({
+      entityId: "account-shared",
+      canonicalType: "account",
+      displayLabel: "Account Shared",
+      lifecycleState: "active",
+      attributes: { region: "US" },
+    });
+  });
+
+  it("enforces relationship types and a frontier budget before graph expansion", async () => {
+    const insertEntity = db.prepare(
+      `INSERT INTO entity_spine VALUES (?, 'tenant-a', 'person', ?, ?, 'active', ?, '{}',
+       '2026-08-09T00:00:00.000Z', NULL)`
+    );
+    const insertRelationship = db.prepare(
+      `INSERT INTO spine_relationships VALUES (?, 'tenant-a', 'account-a', ?, ?,
+       '{"relationshipGroup":"people","relationshipClass":"commercial"}', '{}', NULL)`
+    );
+    for (let index = 1; index <= 8; index += 1) {
+      const entityId = `person-${index}`;
+      insertEntity.run(
+        entityId,
+        entityId,
+        `Person ${index}`,
+        JSON.stringify({ workspaceId: "workspace-a", ownerUserId: "principal-a" })
+      );
+      insertRelationship.run(`relationship-${index}`, entityId, "contact");
+    }
+    insertEntity.run(
+      "internal-1",
+      "internal-1",
+      "Internal",
+      JSON.stringify({ workspaceId: "workspace-a", ownerUserId: "principal-a" })
+    );
+    insertRelationship.run("relationship-internal", "internal-1", "internal_only");
+
+    const relationshipRequest: AuthorizedContextFetchRequest = {
+      ...request,
+      requestedScopes: ["entity", "relationships"],
+      relationshipDepth: 2,
+    };
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(identity(), relationshipRequest);
+    const snapshot = await ports.read(
+      plan({ scopes: ["entity", "relationships"], relationshipDepth: 2 })
+    );
+
+    expect(snapshot.entityInput.resolvedRelatedEntities).toHaveLength(3);
+    expect(
+      snapshot.entityInput.resolvedRelatedEntities.every(
+        (entity) => entity.relationship.relationshipType === "contact"
+      )
+    ).toBe(true);
+  });
+
+  it("uses source observation time and summarizes evidence, knowledge, and memory freshness", async () => {
+    db.prepare(
+      `INSERT INTO source_links VALUES (
+        'evidence-old', 'tenant-a', 'account-a', 'crm:account-a', 'knowledge',
+        'Historical account evidence', 0.9, '2025-01-01T00:00:00.000Z',
+        '2026-08-09T00:00:00.000Z', NULL, 1
+      )`
+    ).run();
+    db.prepare(
+      `INSERT INTO source_links VALUES (
+        'evidence-unknown', 'tenant-a', 'account-a', 'crm:unknown', 'evidence',
+        'Unknown observation time', 0.8, NULL, '2026-08-09T00:00:00.000Z', NULL, 0
+      )`
+    ).run();
+    const scopedRequest: AuthorizedContextFetchRequest = {
+      ...request,
+      requestedScopes: ["entity", "evidence", "knowledge", "memory"],
+    };
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(identity(), scopedRequest);
+    const snapshot = await ports.read(
+      plan({ scopes: ["entity", "evidence", "knowledge", "memory"] })
+    );
+
+    expect(snapshot.evidence.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          evidenceId: "evidence-old",
+          observedAt: "2025-01-01T00:00:00.000Z",
+          freshness: "historical",
+        }),
+      ])
+    );
+    expect(snapshot.uncertainties).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "evidence_timestamp_unknown" })])
+    );
+    expect(snapshot.freshnessSources.map((source) => source.sourceRef)).toEqual(
+      expect.arrayContaining([
+        "evidence:evidence-old",
+        "knowledge:evidence-old",
+        "memory:user-a",
+        "memory:work-a",
+      ])
+    );
+  });
+
+  it("ignores expired and malformed last-formed snapshots", async () => {
+    const validProjection = {
+      entityContext: {
+        anchor: {
+          canonicalId: "account-a",
+          canonicalType: "account",
+          lifecycleState: "active",
+          externalIdentities: [],
+          provenance: [],
+          freshness: 1,
+          evidence: [],
+          knownRelationships: [],
+          unresolvedLinks: [],
+          uncertainties: [],
+        },
+        resolvedRelatedEntities: [],
+        coverage: 1,
+        freshness: 1,
+        confidence: 1,
+        evidence: [],
+        provenance: [],
+        knownRelationships: [],
+        unresolvedLinks: [],
+        uncertainties: [],
+      },
+      formation: {
+        state: "formed",
+        anchorEntityId: "account-a",
+        resolvedRelatedEntityCount: 0,
+        requiredRelationshipGroups: [],
+        satisfiedRelationshipGroups: [],
+        missingRelationshipGroups: [],
+        requiredRelationshipClasses: [],
+        satisfiedRelationshipClasses: [],
+        missingRelationshipClasses: [],
+        unresolvedLinks: [],
+        uncertainties: [],
+        coverage: 1,
+        freshness: 1,
+        confidence: 1,
+        evidenceCount: 1,
+        evaluatedAt: "2026-01-01T00:00:00.000Z",
+        policyVersion: "1",
+      },
+    };
+    const insert = db.prepare(
+      `INSERT INTO entity360_projection_snapshots VALUES (?, 'tenant-a', 'account-a', ?, ?, ?, ?, ?)`
+    );
+    insert.run(
+      "expired",
+      JSON.stringify(validProjection),
+      JSON.stringify(validProjection.formation),
+      JSON.stringify({ status: "stale", sources: [] }),
+      "2026-01-01T00:00:00.000Z",
+      "2026-02-01T00:00:00.000Z"
+    );
+    insert.run(
+      "malformed",
+      "{}",
+      JSON.stringify({ state: "formed" }),
+      "{}",
+      "2026-08-09T00:00:00.000Z",
+      "2099-01-01T00:00:00.000Z"
+    );
+
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(identity(), request);
+    const snapshot = await ports.read(plan());
+
+    expect(snapshot.entityInput.previouslyFormed).toBe(false);
+    await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
+  });
+
+  it("rolls back bundle and formed-snapshot persistence when either D1 write fails", async () => {
+    const ports = createD1ContextFetchPorts({
+      DB: makeD1(db, { failSql: /INSERT INTO entity360_projection_snapshots/ }),
+    });
+
+    await expect(ports.persist(formedBundle())).rejects.toThrow("sensitive adapter write failure");
+
+    expect(db.prepare("SELECT COUNT(*) AS count FROM view_context_snapshots").get()).toEqual({
+      count: 0,
+    });
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM entity360_projection_snapshots").get()
+    ).toEqual({ count: 0 });
+  });
+
+  it("keeps committed D1 state when cache publication fails", async () => {
+    const ports = createD1ContextFetchPorts({
+      DB: makeD1(db),
+      CONTEXT_CACHE: {
+        put: vi.fn(async () => {
+          throw new Error("cache unavailable");
+        }),
+      } as unknown as KVNamespace,
+    });
+
+    await expect(ports.persist({ ...formedBundle(), entity360: null })).resolves.toBeUndefined();
+    expect(db.prepare("SELECT COUNT(*) AS count FROM view_context_snapshots").get()).toEqual({
+      count: 1,
+    });
+  });
+
+  it("returns a generic correlation-bearing 500 without adapter exception text", async () => {
+    const correlationId = "correlation-1";
+    const failingDb = setupDatabase();
+    failingDb.exec("DROP TABLE tenants");
+    const signed = await signedWorkerRequest();
+    const headers = new Headers(signed.headers);
+    headers.set("x-correlation-id", correlationId);
+    const response = await contextFetchWorker.fetch(
+      new Request(signed.url, { method: signed.method, headers, body: workerBody }),
+      {
+        DB: makeD1(failingDb),
+        CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+      } as unknown as ContextFetchAdapterEnv
+    );
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get("x-correlation-id")).toBe(correlationId);
+    expect(await response.json()).toEqual({ error: "CONTEXT_FETCH_FAILED", correlationId });
+  });
+
+  it("fans out to isolated hot session, user, and work Durable Object memory", async () => {
+    const memoryNamespace = {
+      idFromName(name: string) {
+        return name as unknown as DurableObjectId;
+      },
+      get(id: DurableObjectId) {
+        return {
+          async fetch(input: RequestInfo | URL, init?: RequestInit) {
+            const hotRequest = input instanceof Request ? input : new Request(input, init);
+            const body = (await hotRequest.json()) as Record<string, unknown>;
+            if (
+              String(id) !== "tenant-a:principal-a:workspace-a" ||
+              body.principal_id !== "principal-a" ||
+              body.session_id !== "session-a" ||
+              body.workspace_id !== "workspace-a"
+            ) {
+              return new Response("forbidden", { status: 403 });
+            }
+            return Response.json({
+              session: [
+                {
+                  memory_id: "hot-session",
+                  summary: "hot session memory",
+                  source_refs: ["event:1"],
+                  updated_at: "2026-08-09T00:00:00.000Z",
+                },
+              ],
+              user: [],
+              work: [],
+              entity: [],
+              org: [],
+            });
+          },
+        };
+      },
+    } as unknown as DurableObjectNamespace<ContextMemoryDO>;
+    const ports = createD1ContextFetchPorts({ DB: makeD1(db), MEMORY: memoryNamespace });
+    await ports.authorize(identity(), request);
+
+    const snapshot = await ports.read(plan());
+
+    expect(snapshot.memory.session).toEqual([
+      {
+        memoryId: "hot-session",
+        summary: "hot session memory",
+        sourceRefs: ["event:1"],
+        observedAt: "2026-08-09T00:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("preserves the five-scope ContextMemoryDO response contract", async () => {
+    const storage = {
+      async get(key: string) {
+        return key === "session:entries" ? [{ memory_id: "hot-session" }] : [];
+      },
+      async put() {},
+    };
+    const durable = new ContextMemoryDO({ storage } as unknown as DurableObjectState, {
+      DB: makeD1(db),
+    });
+
+    const response = await durable.fetch(
+      new Request("https://memory.internal/context", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ scopes: ["session"] }),
+      })
+    );
+
+    expect(await response.json()).toEqual({
+      session: [{ memory_id: "hot-session" }],
+      user: [],
+      work: [],
+      entity: [],
+      org: [],
+    });
+  });
+
+  it("allows capabilities only after explicit role and permission policy evaluation", async () => {
+    db.prepare(
+      `UPDATE tenant_view_registry SET action_projection_json = ?
+        WHERE tenant_id = 'tenant-a' AND view_id = 'accounts'`
+    ).run(
+      JSON.stringify({
+        read: {
+          capabilityId: "account.read",
+          enabled: true,
+          allowedRoles: ["member", "admin"],
+          requiredPermissions: ["account:read"],
+          requiresApproval: false,
+        },
+        update: {
+          capabilityId: "account.update",
+          enabled: true,
+          allowedRoles: ["admin"],
+          requiredPermissions: ["account:update"],
+          requiresApproval: true,
+        },
+        legacy: "legacy.capability",
+      })
+    );
+    const authorizedIdentity = identity({
+      permissions: ["context:read", "capability:read", "account:read"],
+    });
+    const capabilityRequest: AuthorizedContextFetchRequest = {
+      ...request,
+      requestedScopes: ["entity", "capabilities"],
+    };
+    const ports = createD1ContextFetchPorts(env);
+    await ports.authorize(authorizedIdentity, capabilityRequest);
+    const snapshot = await ports.read(
+      plan({
+        permissions: authorizedIdentity.permissions,
+        scopes: ["entity", "capabilities"],
+      })
+    );
+
+    expect(snapshot.capabilities).toEqual([
+      {
+        capabilityId: "account.read",
+        allowed: true,
+        reason: "effective_policy_allowed",
+        requiresApproval: false,
+      },
+      {
+        capabilityId: "account.update",
+        allowed: false,
+        reason: "effective_policy_denied",
+        requiresApproval: true,
+      },
+      {
+        capabilityId: "legacy.capability",
+        allowed: false,
+        reason: "policy_not_evaluated",
+        requiresApproval: true,
+      },
+    ]);
+  });
+
+  it("accepts one exact signed request and rejects its replay", async () => {
+    const request = await signedWorkerRequest();
+    const replay = request.clone();
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+
+    const first = await contextFetchWorker.fetch(request, workerEnv);
+    const second = await contextFetchWorker.fetch(replay, workerEnv);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(401);
+    expect(await second.json()).toEqual({ error: "GATEWAY_ASSERTION_REPLAYED" });
+  });
+
+  it("rejects signed claims that are expired or too far in the future", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+
+    const expired = await contextFetchWorker.fetch(
+      await signedWorkerRequest({ issuedAt: now - 60, expiresAt: now - 30 }),
+      workerEnv
+    );
+    const future = await contextFetchWorker.fetch(
+      await signedWorkerRequest({ issuedAt: now + 60, expiresAt: now + 90 }),
+      workerEnv
+    );
+
+    expect(expired.status).toBe(401);
+    expect(future.status).toBe(401);
+  });
+
+  it("rejects tampering with method, path, body, tenant, principal, or permissions", async () => {
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+    const methodClaim = await signedWorkerRequest({ method: "GET" });
+    const pathClaim = await signedWorkerRequest({ path: "/v1/tenants/tenant-b/context:fetch" });
+    const bodyClaim = await signedWorkerRequest();
+    const tamperedBody = new Request(bodyClaim.url, {
+      method: "POST",
+      headers: bodyClaim.headers,
+      body: workerBody.replace("account-a", "account-b"),
+    });
+    const tenantClaim = await signedWorkerRequest({ tenantId: "tenant-b" });
+    const principalClaim = tamperAssertionAuthority(await signedWorkerRequest(), (claim) => {
+      claim.principalId = "principal-attacker";
+    });
+    const permissionsClaim = tamperAssertionAuthority(await signedWorkerRequest(), (claim) => {
+      claim.permissions = ["context:read", "memory:read"];
+    });
+
+    for (const request of [
+      methodClaim,
+      pathClaim,
+      tamperedBody,
+      tenantClaim,
+      principalClaim,
+      permissionsClaim,
+    ]) {
+      const response = await contextFetchWorker.fetch(request, workerEnv);
+      expect(response.status).toBe(401);
+    }
+  });
+});

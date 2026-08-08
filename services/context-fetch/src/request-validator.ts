@@ -9,6 +9,7 @@ export interface TrustedContextIdentity {
   tenantId: string;
   principalId: string;
   sessionId: string;
+  workspaceId?: string;
   roles: string[];
   permissions: string[];
 }

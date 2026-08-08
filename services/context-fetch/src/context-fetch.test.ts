@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type {
   ActiveContextBundle,
+  ContextScope,
   EvidenceBoundOutput,
   EvidenceItem,
   FreshnessSource,
@@ -359,6 +360,12 @@ describe("bounded context fetch", () => {
       },
     };
     const degradedInput = formationInput([], { previouslyFormed: true, freshness: 0.2 });
+    const lastFormedSnapshot = {
+      projection: formedProjection,
+      formedAt: "2026-08-08T10:00:00.000Z",
+      expiresAt: "2026-08-10T10:00:00.000Z",
+      freshness: { status: "stale" as const, sources: [] },
+    };
     const permittedPorts = ports(snapshot({ entityInput: degradedInput }), {
       authorize: vi.fn(async () => ({
         policyId: "policy-1",
@@ -369,13 +376,13 @@ describe("bounded context fetch", () => {
         allowDegradedEntity360: true,
         allowedScopes: [...request.requestedScopes],
       })),
-      readLastFormedEntity360: vi.fn(async () => formedProjection),
+      readLastFormedEntity360: vi.fn(async () => lastFormedSnapshot),
     });
 
     const permitted = await createContextFetchService(permittedPorts).fetch(identity, request);
     const denied = await createContextFetchService(
       ports(snapshot({ entityInput: degradedInput }), {
-        readLastFormedEntity360: vi.fn(async () => formedProjection),
+        readLastFormedEntity360: vi.fn(async () => lastFormedSnapshot),
       })
     ).fetch(identity, request);
 
@@ -384,6 +391,9 @@ describe("bounded context fetch", () => {
     expect(permitted.freshness.degradedEntity360).toEqual({
       returned: true,
       lastFormedAt: "2026-08-08T10:00:00.000Z",
+      snapshotAgeSeconds: 86400,
+      expiresAt: "2026-08-10T10:00:00.000Z",
+      storedFreshness: { status: "stale", sources: [] },
     });
     expect(denied.entity360).toBeNull();
     expect(denied.freshness.degradedEntity360).toEqual({ returned: false });
@@ -424,5 +434,123 @@ describe("bounded context fetch", () => {
     const bundle = await service.fetch(identity, request);
 
     expect(bundle.returnState).toEqual(request.returnState);
+  });
+
+  it("strips evidence and Entity 360 when their scopes were not requested", async () => {
+    const entityOnlyRequest: AuthorizedContextFetchRequest = {
+      ...request,
+      requestedScopes: ["entity"],
+    };
+    const formedInput = formationInput([related(1), related(2)]);
+    const entityOnlyPorts = ports(snapshot({ entityInput: formedInput }), {
+      authorize: vi.fn(async () => ({
+        policyId: "policy-1",
+        version: "1",
+        evaluatedAt: NOW,
+        maximumRelationshipDepth: 2,
+        redactedFields: [],
+        allowDegradedEntity360: true,
+        allowedScopes: ["entity"] as ContextScope[],
+      })),
+    });
+
+    const bundle = await createContextFetchService(entityOnlyPorts).fetch(
+      identity,
+      entityOnlyRequest
+    );
+
+    expect(bundle.entityContext.evidence).toEqual([]);
+    expect(bundle.entityContext.anchor.evidence).toEqual([]);
+    expect(
+      bundle.entityContext.resolvedRelatedEntities.every((entity) => !entity.evidence.length)
+    ).toBe(true);
+    expect(bundle.entity360).toBeNull();
+    expect(bundle.evidence).toEqual({ items: [], aiOutputs: [] });
+  });
+
+  it("redacts array members and every outbound truth-bearing section", async () => {
+    const allScopes: AuthorizedContextFetchRequest = {
+      ...request,
+      requestedScopes: [
+        "entity",
+        "relationships",
+        "knowledge",
+        "memory",
+        "evidence",
+        "entity360",
+        "ai_output",
+      ],
+    };
+    const secretAnchor = anchor({
+      externalIdentities: [{ source: "crm", externalId: "secret-external-id" }],
+      evidence: [{ sourceRef: "evidence-1", observedAt: NOW, summary: "secret entity evidence" }],
+    });
+    const redactionSnapshot = snapshot({
+      selectionFields: {
+        contacts: [{ public: "visible", secret: "secret array value" }],
+      },
+      entityInput: formationInput([related(1), related(2)], { anchor: secretAnchor }),
+      knowledge: {
+        items: [
+          {
+            knowledgeId: "knowledge-1",
+            summary: "secret knowledge",
+            sourceRefs: ["evidence-1"],
+          },
+        ],
+        completeness: "partial",
+        missingSources: [],
+      },
+      memory: {
+        session: [],
+        user: [
+          {
+            memoryId: "memory-1",
+            summary: "secret memory",
+            sourceRefs: ["evidence-1"],
+            observedAt: NOW,
+          },
+        ],
+        work: [],
+        entity: [],
+        organization: [],
+      },
+      evidence: {
+        items: [{ ...evidence[0], summary: "secret evidence summary" }],
+        aiOutputs: [{ ...aiOutputs[0], content: "secret AI conclusion" }],
+      },
+    });
+    const redactionPorts = ports(redactionSnapshot, {
+      authorize: vi.fn(async () => ({
+        policyId: "policy-1",
+        version: "1",
+        evaluatedAt: NOW,
+        maximumRelationshipDepth: 2,
+        redactedFields: [
+          "selection.fields.contacts.secret",
+          "entityContext.anchor.externalIdentities.externalId",
+          "entity360.entityContext.anchor.externalIdentities.externalId",
+          "knowledge.items.summary",
+          "memory.user.summary",
+          "evidence.items.summary",
+          "evidence.aiOutputs.content",
+        ],
+        allowDegradedEntity360: false,
+        allowedScopes: [...allScopes.requestedScopes],
+      })),
+    });
+
+    const bundle = await createContextFetchService(redactionPorts).fetch(identity, allScopes);
+
+    expect(bundle.selection.fields.contacts).toEqual([{ public: "visible" }]);
+    expect(bundle.entityContext.anchor.externalIdentities[0].externalId).toBe("[REDACTED]");
+    expect(bundle.entity360?.entityContext.anchor.externalIdentities[0].externalId).toBe(
+      "[REDACTED]"
+    );
+    expect(bundle.knowledge.items[0].summary).toBe("[REDACTED]");
+    expect(bundle.memory.user[0].summary).toBe("[REDACTED]");
+    expect(bundle.evidence.items[0].summary).toBeUndefined();
+    expect(bundle.evidence.items[0].redacted).toBe(true);
+    expect(bundle.evidence.aiOutputs[0].content).toBe("[REDACTED]");
   });
 });

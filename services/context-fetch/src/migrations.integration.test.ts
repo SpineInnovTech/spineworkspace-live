@@ -1,0 +1,58 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+
+const migrationsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
+const migration0001 = readFileSync(
+  resolve(migrationsDirectory, "0001_tenant_linked_views.sql"),
+  "utf8"
+);
+const migration0002 = readFileSync(
+  resolve(migrationsDirectory, "0002_active_context_operational.sql"),
+  "utf8"
+);
+
+const ACTIVE_CONTEXT_TABLES = [
+  "entity_context_unresolved_links",
+  "entity_context_uncertainties",
+  "evidence_bound_ai_outputs",
+  "entity360_projection_snapshots",
+  "context_gateway_assertion_nonces",
+] as const;
+
+function existingTables(db: InstanceType<typeof DatabaseSync>): string[] {
+  return (
+    db
+      .prepare(
+        `SELECT name FROM sqlite_master
+          WHERE type = 'table' AND name IN (${ACTIVE_CONTEXT_TABLES.map(() => "?").join(",")})
+          ORDER BY name`
+      )
+      .all(...ACTIVE_CONTEXT_TABLES) as Array<{ name: string }>
+  ).map((row) => row.name);
+}
+
+describe("Active Context migrations", () => {
+  it("installs all operational tables on a fresh database", () => {
+    const db = new DatabaseSync(":memory:");
+
+    db.exec(migration0001);
+    db.exec(migration0002);
+
+    expect(existingTables(db)).toEqual([...ACTIVE_CONTEXT_TABLES].sort());
+  });
+
+  it("upgrades a database that already ran the prior 0001 and is idempotent", () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(migration0001);
+    for (const table of [...ACTIVE_CONTEXT_TABLES].reverse()) db.exec(`DROP TABLE ${table}`);
+
+    db.exec(migration0002);
+    db.exec(migration0002);
+
+    expect(existingTables(db)).toEqual([...ACTIVE_CONTEXT_TABLES].sort());
+  });
+});

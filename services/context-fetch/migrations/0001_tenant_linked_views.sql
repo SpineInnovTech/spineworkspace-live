@@ -896,6 +896,19 @@ CREATE TABLE IF NOT EXISTS entity360_projection_snapshots (
 CREATE INDEX IF NOT EXISTS idx_entity360_last_formed
   ON entity360_projection_snapshots (tenant_id, anchor_spine_id, formed_at DESC);
 
+-- Short-lived, one-use Gateway assertions are consumed transactionally in D1
+-- so replay protection spans Worker isolates.
+CREATE TABLE IF NOT EXISTS context_gateway_assertion_nonces (
+  nonce TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  principal_id TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_context_gateway_assertion_expiry
+  ON context_gateway_assertion_nonces (expires_at);
+
 CREATE TABLE IF NOT EXISTS governed_write_intents (
   write_intent_id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
