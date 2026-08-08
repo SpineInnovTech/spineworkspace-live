@@ -3,13 +3,12 @@ import type {
   EntityContext,
   EntityContextEvidence,
   EntityContextProvenance,
+  EntityContextUncertainty,
   KnownEntityRelationship,
   UnresolvedEntityLink,
 } from "@integratewise/types";
 
 export type {
-  ActiveContextBundle,
-  ActiveContextReference,
   Entity360FormationAssessment,
   Entity360FormationInput,
   Entity360FormationPolicy,
@@ -18,6 +17,7 @@ export type {
   EntityContext,
   EntityContextEvidence,
   EntityContextProvenance,
+  EntityContextUncertainty,
   ExternalIdentity,
   KnownEntityRelationship,
   LiveEntity,
@@ -25,9 +25,11 @@ export type {
   UnresolvedEntityLink,
 } from "@integratewise/types";
 
-function uniqueByKey<T>(values: T[], key: (value: T) => string): T[] {
+function uniqueByTuple<T>(values: T[], tuple: (value: T) => string[]): T[] {
   return values.filter(
-    (value, index) => values.findIndex((item) => key(item) === key(value)) === index
+    (value, index) =>
+      values.findIndex((item) => JSON.stringify(tuple(item)) === JSON.stringify(tuple(value))) ===
+      index
   );
 }
 
@@ -52,6 +54,7 @@ export function createEntityContext(input: Entity360FormationInput): EntityConte
     targetEntityId: related.canonicalId,
     relationshipType: related.relationship.relationshipType,
     relationshipGroup: related.relationship.relationshipGroup,
+    relationshipClass: related.relationship.relationshipClass,
   }));
   const evidence: EntityContextEvidence[] = [
     ...input.anchor.evidence,
@@ -66,6 +69,11 @@ export function createEntityContext(input: Entity360FormationInput): EntityConte
     ...relatedEntities.flatMap((related) => related.unresolvedLinks),
     ...(input.unresolvedLinks ?? []),
   ];
+  const uncertainties: EntityContextUncertainty[] = [
+    ...input.anchor.uncertainties,
+    ...relatedEntities.flatMap((related) => related.uncertainties),
+    ...(input.uncertainties ?? []),
+  ];
 
   return {
     anchor: input.anchor,
@@ -73,15 +81,21 @@ export function createEntityContext(input: Entity360FormationInput): EntityConte
     coverage: input.coverage,
     freshness: input.freshness,
     confidence: input.confidence,
-    evidence: uniqueByKey(
-      evidence,
-      (item) => `${item.sourceRef}:${item.observedAt}:${item.summary ?? ""}`
-    ),
-    provenance: uniqueByKey(provenance, (item) => `${item.sourceRef}:${item.observedAt}`),
+    evidence: uniqueByTuple(evidence, (item) => [
+      item.sourceRef,
+      item.observedAt,
+      item.summary ?? "",
+    ]),
+    provenance: uniqueByTuple(provenance, (item) => [item.sourceRef, item.observedAt]),
     knownRelationships: uniqueRelationships([
       ...input.anchor.knownRelationships,
       ...relationshipDisclosure,
     ]),
-    unresolvedLinks: uniqueByKey(unresolvedLinks, (item) => `${item.sourceRef}:${item.reason}`),
+    unresolvedLinks: uniqueByTuple(unresolvedLinks, (item) => [item.sourceRef, item.reason]),
+    uncertainties: uniqueByTuple(uncertainties, (item) => [
+      item.code,
+      item.summary,
+      ...(item.sourceRefs ?? []),
+    ]),
   };
 }

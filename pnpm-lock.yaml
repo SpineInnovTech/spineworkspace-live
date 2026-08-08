@@ -1315,6 +1315,9 @@ importers:
 
   packages/context-contracts:
     dependencies:
+      '@integratewise/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@integratewise/types':
         specifier: workspace:*
         version: link:../types

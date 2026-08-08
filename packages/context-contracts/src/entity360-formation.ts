@@ -12,6 +12,7 @@ export type { Entity360FormationInput };
 const DEFAULT_POLICY = {
   minimumResolvedRelatedEntities: 2,
   requiredRelationshipGroups: [] as string[],
+  requiredRelationshipClasses: [] as string[],
   minimumEvidenceCount: 1,
   minimumCoverage: 0,
   minimumFreshness: 0,
@@ -32,6 +33,8 @@ function resolvePolicy(policy: Entity360FormationPolicy): ResolvedFormationPolic
     ),
     requiredRelationshipGroups:
       policy.requiredRelationshipGroups ?? DEFAULT_POLICY.requiredRelationshipGroups,
+    requiredRelationshipClasses:
+      policy.requiredRelationshipClasses ?? DEFAULT_POLICY.requiredRelationshipClasses,
   };
 }
 
@@ -52,6 +55,7 @@ function hasMetProjectionThresholds(
   return (
     assessment.resolvedRelatedEntityCount >= policy.minimumResolvedRelatedEntities &&
     assessment.missingRelationshipGroups.length === 0 &&
+    assessment.missingRelationshipClasses.length === 0 &&
     assessment.evidenceCount >= policy.minimumEvidenceCount &&
     assessment.coverage >= policy.minimumCoverage &&
     assessment.freshness >= policy.minimumFreshness &&
@@ -76,13 +80,25 @@ export function assessEntity360Formation(
   const missingRelationshipGroups = policy.requiredRelationshipGroups.filter(
     (group) => !satisfiedRelationshipGroups.includes(group)
   );
+  const satisfiedRelationshipClasses = [
+    ...new Set(
+      entityContext.resolvedRelatedEntities.map((related) => related.relationship.relationshipClass)
+    ),
+  ];
+  const missingRelationshipClasses = policy.requiredRelationshipClasses.filter(
+    (relationshipClass) => !satisfiedRelationshipClasses.includes(relationshipClass)
+  );
   const assessment = {
     anchorEntityId: input.anchor.canonicalId,
     resolvedRelatedEntityCount,
     requiredRelationshipGroups: [...policy.requiredRelationshipGroups],
     satisfiedRelationshipGroups,
     missingRelationshipGroups,
+    requiredRelationshipClasses: [...policy.requiredRelationshipClasses],
+    satisfiedRelationshipClasses,
+    missingRelationshipClasses,
     unresolvedLinks: entityContext.unresolvedLinks,
+    uncertainties: entityContext.uncertainties,
     coverage: entityContext.coverage,
     freshness: entityContext.freshness,
     confidence: entityContext.confidence,

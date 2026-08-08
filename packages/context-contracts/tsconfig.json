@@ -6,6 +6,7 @@
     "composite": false,
     "baseUrl": ".",
     "paths": {
+      "@integratewise/contracts": ["../contracts/src/index.ts"],
       "@integratewise/types": ["../types/src/index.ts"]
     }
   },

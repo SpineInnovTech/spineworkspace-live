@@ -254,11 +254,19 @@ export interface UnresolvedEntityLink {
   reason: string;
 }
 
+/** A bounded statement of what is unknown or not yet resolvable. */
+export interface EntityContextUncertainty {
+  code: string;
+  summary: string;
+  sourceRefs?: string[];
+}
+
 /** A relationship known to the Live Entity boundary. */
 export interface KnownEntityRelationship {
   targetEntityId: string;
   relationshipType: string;
   relationshipGroup?: string;
+  relationshipClass?: string;
 }
 
 /**
@@ -276,6 +284,7 @@ export interface LiveEntity {
   evidence: EntityContextEvidence[];
   knownRelationships: KnownEntityRelationship[];
   unresolvedLinks: UnresolvedEntityLink[];
+  uncertainties: EntityContextUncertainty[];
 }
 
 /** A resolved canonical entity and its typed relationship to the anchor. */
@@ -283,6 +292,7 @@ export interface ResolvedRelatedEntity extends LiveEntity {
   relationship: {
     relationshipType: string;
     relationshipGroup?: string;
+    relationshipClass: string;
   };
 }
 
@@ -300,6 +310,7 @@ export interface EntityContext {
   provenance: EntityContextProvenance[];
   knownRelationships: KnownEntityRelationship[];
   unresolvedLinks: UnresolvedEntityLink[];
+  uncertainties: EntityContextUncertainty[];
 }
 
 export type Entity360FormationState = "not_formed" | "forming" | "partial" | "formed" | "degraded";
@@ -311,7 +322,11 @@ export interface Entity360FormationAssessment {
   requiredRelationshipGroups: string[];
   satisfiedRelationshipGroups: string[];
   missingRelationshipGroups: string[];
+  requiredRelationshipClasses: string[];
+  satisfiedRelationshipClasses: string[];
+  missingRelationshipClasses: string[];
   unresolvedLinks: Array<{ sourceRef: string; reason: string }>;
+  uncertainties: EntityContextUncertainty[];
   coverage: number;
   freshness: number;
   confidence: number;
@@ -325,6 +340,7 @@ export interface Entity360FormationPolicy {
   version: string;
   minimumResolvedRelatedEntities?: number;
   requiredRelationshipGroups?: string[];
+  requiredRelationshipClasses?: string[];
   minimumEvidenceCount?: number;
   minimumCoverage?: number;
   minimumFreshness?: number;
@@ -336,6 +352,7 @@ export interface Entity360FormationInput {
   anchor: LiveEntity;
   resolvedRelatedEntities: ResolvedRelatedEntity[];
   unresolvedLinks?: UnresolvedEntityLink[];
+  uncertainties?: EntityContextUncertainty[];
   coverage: number;
   freshness: number;
   confidence: number;
@@ -351,21 +368,4 @@ export interface Entity360FormationInput {
 export interface Entity360Projection {
   entityContext: EntityContext;
   formation: Entity360FormationAssessment;
-}
-
-/** Separate context references preserve the Memory Law at the Twin boundary. */
-export interface ActiveContextReference {
-  id: string;
-  sourceRef?: string;
-}
-
-/**
- * The sole bounded context input for Twin. Entity 360 is optional because the
- * truthful live EntityContext exists before the multi-entity graph is mature.
- */
-export interface ActiveContextBundle {
-  entityContext: EntityContext;
-  entity360?: Entity360Projection;
-  knowledge: ActiveContextReference[];
-  memory: ActiveContextReference[];
 }
