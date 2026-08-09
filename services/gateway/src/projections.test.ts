@@ -4,13 +4,13 @@ import {
   adaptProjectionManifest,
   adaptRegistryProjection,
   createExplicitProjectionPolicyOverlay,
-  EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
   parseProjectionAuthorityGrant,
   resolveAuthenticatedProjectionContext,
   routeProjectionRequest,
   type AuthenticatedProjectionContext,
   type ProjectionPolicyOverlay,
 } from "./projections";
+import { EXPLICIT_VIEW_POLICY_REFERENCES } from "./projection-view-policy";
 import type { Env } from "./index";
 import {
   HOST_TO_PROJECTION,
@@ -381,16 +381,21 @@ describe("trusted projection authority boundary", () => {
 
   it("requires exact two-way coverage between the real registry and explicit production policy", () => {
     expect(
-      adaptRegistryProjection("sales", PROJECTION_REGISTRY, EXPLICIT_PROJECTION_POLICY_VIEW_IDS)
+      adaptRegistryProjection("sales", PROJECTION_REGISTRY, EXPLICIT_VIEW_POLICY_REFERENCES)
     ).not.toBeNull();
 
     const missing = {
-      ...EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
-      sales: EXPLICIT_PROJECTION_POLICY_VIEW_IDS.sales.filter((id) => id !== "pipeline"),
+      ...EXPLICIT_VIEW_POLICY_REFERENCES,
+      sales: Object.fromEntries(
+        Object.entries(EXPLICIT_VIEW_POLICY_REFERENCES.sales).filter(([id]) => id !== "pipeline")
+      ),
     };
     const extra = {
-      ...EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
-      sales: [...EXPLICIT_PROJECTION_POLICY_VIEW_IDS.sales, "not-in-registry"],
+      ...EXPLICIT_VIEW_POLICY_REFERENCES,
+      sales: {
+        ...EXPLICIT_VIEW_POLICY_REFERENCES.sales,
+        "not-in-registry": "context_free" as const,
+      },
     };
 
     expect(adaptRegistryProjection("sales", PROJECTION_REGISTRY, missing)).toBeNull();
@@ -409,4 +414,37 @@ describe("trusted projection authority boundary", () => {
     };
     expect(adaptProjectionManifest(manifest, malformed)).toBeNull();
   });
+
+  it("uses explicit restrictive policy references for dashboard, record, execution, and governance views", () => {
+    const sales = createExplicitProjectionPolicyOverlay(getProjection("sales"));
+    const operations = createExplicitProjectionPolicyOverlay(getProjection("operations"));
+    const campaigns = createExplicitProjectionPolicyOverlay(getProjection("campaigns"));
+    expect(sales.views.dashboard.contextRequirement).toBe("none");
+    expect(sales.views["client-detail"].contextRequirement).toBe("active_entity");
+    expect(campaigns.views["campaign-builder"].contextRequirement).toBe("active_work");
+    expect(operations.views.governance.requiredPermissions).toContain("platform:governance:read");
+  });
+
+  it.each([
+    ["context-free dashboard", "sales", "dashboard", "active_entity"],
+    ["entity detail", "sales", "client-detail", "context_free"],
+    ["execution canvas", "campaigns", "campaign-builder", "context_free"],
+    ["governance surface", "operations", "governance", "context_free"],
+    ["malformed", "sales", "pipeline", "wildcard"],
+  ] as const)(
+    "rejects a semantically inconsistent %s policy reference",
+    (_label, projectionId, viewId, reference) => {
+      const inconsistent = {
+        ...EXPLICIT_VIEW_POLICY_REFERENCES,
+        [projectionId]: {
+          ...EXPLICIT_VIEW_POLICY_REFERENCES[projectionId],
+          [viewId]: reference,
+        },
+      };
+
+      expect(
+        adaptRegistryProjection(projectionId, PROJECTION_REGISTRY, inconsistent as any)
+      ).toBeNull();
+    }
+  );
 });

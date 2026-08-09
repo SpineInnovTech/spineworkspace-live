@@ -195,6 +195,29 @@ describe("Projection Engine", () => {
     ).rejects.toMatchObject({ code: "PROJECTION_CONTEXT_BUDGET_EXCEEDED" });
   });
 
+  it("deterministically trims optional final Workbench and Twin material to the actual byte budget", async () => {
+    const rows = Array.from({ length: 8 }, (_, index) =>
+      entityRow(`e${index}`, "account", { public: "x".repeat(500), secret: "denied" })
+    );
+    const engine = new ProjectionEngine(
+      { DB: queryDatabase(rows), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    );
+    const response = await engine.compose(adaptiveRequest, {
+      ...authority,
+      contextLimits: { ...authority.contextLimits, maxEntities: 8, maxContextBytes: 6_000 },
+    });
+    const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
+    expect(bytes(response.workbench)).toBeLessThanOrEqual(6_000);
+    expect(bytes(response.workbench.twinContext)).toBeLessThanOrEqual(6_000);
+    expect(JSON.stringify(response)).not.toContain("denied");
+    const remainingIds = response.workbench.timeline.map((event) => event.entity_id);
+    expect(remainingIds.length).toBeLessThan(8);
+    expect(remainingIds).toEqual(
+      Array.from({ length: remainingIds.length }, (_, index) => `e${index}`)
+    );
+  });
+
   it("maps legacy entity classes from the resolved projection, not membership order", async () => {
     const engine = new ProjectionEngine(
       { DB: queryDatabase([]), CANONICAL_SPINE_DB: queryDatabase([]) },
