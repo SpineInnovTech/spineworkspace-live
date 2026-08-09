@@ -1,4 +1,106 @@
 import { describe, it, expect } from "vitest";
+import type {
+  ProjectionManifestSource,
+  ProjectionProfileAuthority,
+  ProjectionSourceManifest,
+} from "@integratewise/workbench-config";
+
+import { adaptiveDepartmentToLegacy, ProjectionEngine } from "./projection-engine";
+import type { ProjectionRequest } from "./types";
+
+describe("adaptive department compatibility", () => {
+  it.each([
+    ["founder", "BIZOPS"],
+    ["sales", "SALES"],
+    ["cs", "CUSTOMER_SUCCESS"],
+    ["marketing", "MARKETING"],
+    ["finance", "FINANCE"],
+    ["operations", "BIZOPS"],
+    ["product", "PRODUCT_ENGINEERING"],
+    ["engineering", "PRODUCT_ENGINEERING"],
+    ["account-success", "CUSTOMER_SUCCESS"],
+    ["technical-account-success", "SERVICE"],
+    ["business-intelligence", "BIZOPS"],
+    ["campaigns", "MARKETING"],
+    ["knowledge-management", "BIZOPS"],
+    ["revops", "REVOPS"],
+    ["support", "SERVICE"],
+    ["brandstore", "MARKETING"],
+    ["book-of-records", "BIZOPS"],
+    ["ops", "BIZOPS"],
+  ])("maps %s to %s", (adaptive, legacy) => {
+    expect(adaptiveDepartmentToLegacy(adaptive)).toBe(legacy);
+  });
+
+  it("fails closed for an unknown adaptive department", () => {
+    expect(() => adaptiveDepartmentToLegacy("unknown")).toThrow("UNSUPPORTED_ADAPTIVE_DEPARTMENT");
+  });
+});
+
+const manifest: ProjectionSourceManifest = {
+  id: "sales",
+  name: "Sales",
+  description: "Sales work",
+  homeView: "pipeline",
+  views: [
+    {
+      id: "pipeline",
+      label: "Pipeline",
+      path: "pipeline",
+      kind: "board",
+      entity: "deal",
+      description: "Pipeline",
+    },
+  ],
+  skills: [],
+  agents: [],
+  workflows: [],
+  capabilityRefs: ["sales_pipeline_intelligence"],
+  roleRules: ["sales"],
+  industryRules: [],
+};
+
+const source: ProjectionManifestSource = {
+  resolveProjectionId: (hostname) => (hostname === "sales.spineworkspace.com" ? "sales" : null),
+  getProjection: (projectionId) => (projectionId === "sales" ? manifest : null),
+};
+
+const adaptiveRequest: ProjectionRequest = {
+  tenantId: "tenant-1",
+  workspaceId: "workspace-1",
+  principalId: "principal-1",
+  hostname: "sales.spineworkspace.com",
+  roleIds: ["sales"],
+  departmentIds: ["sales"],
+  industryId: null,
+  activeEntityId: null,
+  activeWorkId: null,
+  policySnapshotId: "policy-1",
+  requestedViewPath: "pipeline",
+};
+
+const authority: ProjectionProfileAuthority = {
+  permissions: ["common:read", "work:read"],
+  entitlements: [],
+  effectiveCapabilities: ["sales_pipeline_intelligence"],
+  fieldPolicy: {
+    allowedFieldIds: ["name", "metadata.public", "metadata.parent_id"],
+    deniedFieldIds: ["secret"],
+  },
+  contextLimits: {
+    maxEntities: 2,
+    maxRelationships: 1,
+    relationshipDepth: 1,
+    maxFields: 3,
+    maxContextBytes: 4_000,
+  },
+  interaction: {
+    materialSignal: false,
+    pendingProposalId: null,
+    canApprovePendingProposal: false,
+  },
+  executableBindings: [],
+};
 
 describe("Projection Engine", () => {
   it("exports ProjectionEngine class", async () => {
@@ -23,4 +125,91 @@ describe("Projection Engine", () => {
     expect(mod.SignalEnricher).toBeDefined();
     expect(mod.GovernanceEvaluator).toBeDefined();
   });
+
+  it("rejects an adaptive compose without authority before reading Spine", async () => {
+    let reads = 0;
+    const engine = new ProjectionEngine(
+      {
+        DB: {
+          prepare() {
+            reads += 1;
+            throw new Error("SPINE_READ");
+          },
+        },
+      },
+      source
+    );
+
+    await expect(engine.compose(adaptiveRequest)).rejects.toMatchObject({
+      code: "PROJECTION_AUTHORITY_REQUIRED",
+    });
+    expect(reads).toBe(0);
+  });
+
+  it("applies data limits and field redaction to both Workbench and Twin outputs", async () => {
+    const rows = [
+      entityRow("e1", "account", { public: "one", secret: "do-not-return" }),
+      entityRow("e2", "person", {
+        public: "two",
+        parent_id: "e1",
+        secret: "also-secret",
+      }),
+      entityRow("e3", "deal", { public: "three", parent_id: "e2" }),
+    ];
+    const engine = new ProjectionEngine(
+      {
+        DB: queryDatabase(rows),
+        CANONICAL_SPINE_DB: queryDatabase([]),
+      },
+      source
+    );
+
+    const response = await engine.compose(adaptiveRequest, authority);
+    const workbenchEntities = [...response.workbench.entities.values()].flat();
+
+    expect(workbenchEntities.map((entity) => entity.id)).toEqual(["e1", "e2"]);
+    expect(response.workbench.relationships).toHaveLength(1);
+    expect(response.workbench.twinContext.entities).toEqual(workbenchEntities);
+    expect(response.workbench.twinContext.relationships).toEqual(response.workbench.relationships);
+    expect(JSON.stringify(response.workbench)).not.toContain("do-not-return");
+    expect(JSON.stringify(response.workbench)).not.toContain("also-secret");
+    expect(response.workbench.capabilities.map((capability) => capability.id)).toEqual([
+      "sales_pipeline_intelligence",
+    ]);
+    expect(response.workbench.twinContext.active_capabilities).toEqual(
+      response.workbench.capabilities
+    );
+  });
 });
+
+function entityRow(id: string, entityType: string, metadata: Record<string, unknown>) {
+  return {
+    id,
+    entity_type: entityType,
+    name: id.toUpperCase(),
+    status: "active",
+    metadata: JSON.stringify(metadata),
+    source_tool: "test",
+    source_id: id,
+    tenant_id: "tenant-1",
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-02T00:00:00.000Z",
+  };
+}
+
+function queryDatabase(entityRows: ReturnType<typeof entityRow>[]) {
+  return {
+    prepare(query: string) {
+      return {
+        bind() {
+          return {
+            all: async () => ({
+              results: query.includes("FROM spine_entities") ? entityRows : [],
+            }),
+            first: async () => null,
+          };
+        },
+      };
+    },
+  };
+}

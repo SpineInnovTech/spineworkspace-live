@@ -43,7 +43,12 @@ import {
   getConnectorCatalog,
   getSpineEntities,
 } from "./workspace-spine";
-import { routeProjectionRequest, type AuthenticatedProjectionContext } from "./projections";
+import {
+  resolveAuthenticatedProjectionContext,
+  routeProjectionRequest,
+  type AuthenticatedProjectionContext,
+  type ProjectionAuthorityPorts,
+} from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
@@ -119,6 +124,10 @@ export interface Env {
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
+  /** Authenticated membership/policy/billing/capability/field authority aggregate. */
+  PROJECTION_AUTHORITY?: Fetcher;
+  /** Session/ingress-bound operational hostname audience. */
+  PROJECTION_AUDIENCE?: Fetcher;
   // Orchestration and infrastructure services
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
@@ -419,97 +428,53 @@ function getTenantId(request: Request): string | undefined {
   return request.headers.get("x-tenant-id") || undefined;
 }
 
-function buildAuthenticatedProjectionContext(input: {
-  tenantId: string;
-  workspaceId: string;
-  principalId: string;
-  hostname: string;
-  role: string;
-}): AuthenticatedProjectionContext {
-  const normalizedRole = input.role.trim().toLowerCase().replaceAll("_", "-");
-  const departmentIds = projectionDepartmentsForRole(normalizedRole);
-  const elevated = normalizedRole === "owner" || normalizedRole === "admin";
-  const permissions = ["common:read", "work:read", "context:read", "twin:ask"];
-  if (elevated) {
-    permissions.push(
-      "spine:store:propose",
-      "twin:assign",
-      "proposal:read",
-      "proposal:approve",
-      "platform:integrations:read",
-      "platform:configuration:read",
-      "platform:activation:read",
-      "platform:network-graphs:read",
-      "platform:governance:read",
-      "platform:continuity:read"
-    );
-  }
-
+function projectionAuthorityPorts(env: Env): ProjectionAuthorityPorts {
+  const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
+    if (!binding) return null;
+    const response = await binding.fetch(`https://projection-authority.internal${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(identity),
+    });
+    if (!response.ok) return null;
+    const value: unknown = await response.json();
+    return value && typeof value === "object" ? value : null;
+  };
   return {
-    tenantId: input.tenantId,
-    workspaceId: input.workspaceId,
-    principalId: input.principalId,
-    hostname: input.hostname,
-    roleIds: [normalizedRole],
-    departmentIds,
-    industryId: null,
-    policySnapshotId: `gateway-default:${input.tenantId}`,
-    activeEntityId: null,
-    activeWorkId: null,
-    permissions,
-    // Billing/activation services have not supplied an effective grant here,
-    // so these fail closed rather than being inferred from browser input.
-    entitlements: [],
-    effectiveCapabilities: [],
-    fieldPolicy: { allowedFieldIds: ["*"], deniedFieldIds: [] },
-    contextLimits: {
-      maxEntities: 100,
-      maxRelationships: 500,
-      relationshipDepth: 2,
-      maxFields: 50,
-      maxContextBytes: 131_072,
+    authority: {
+      resolve: async (identity) => {
+        const value = await resolve(env.PROJECTION_AUTHORITY, "/resolve", identity);
+        if (!value) return null;
+        const candidate = value as Record<string, unknown>;
+        const requiredArrays = [
+          "roleIds",
+          "departmentIds",
+          "permissions",
+          "entitlements",
+          "effectiveCapabilities",
+          "executableBindings",
+        ];
+        if (!requiredArrays.every((key) => Array.isArray(candidate[key]))) return null;
+        if (
+          typeof candidate.policySnapshotId !== "string" ||
+          !candidate.fieldPolicy ||
+          !candidate.contextLimits ||
+          !candidate.interaction
+        )
+          return null;
+        return candidate as unknown as Awaited<
+          ReturnType<ProjectionAuthorityPorts["authority"]["resolve"]>
+        >;
+      },
     },
-    interaction: {
-      materialSignal: false,
-      pendingProposalId: null,
-      canApprovePendingProposal: false,
+    audience: {
+      resolve: async (identity) => {
+        const value = await resolve(env.PROJECTION_AUDIENCE, "/resolve", identity);
+        if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
+        return { hostname: (value as { hostname: string }).hostname };
+      },
     },
-    executableBindings: [],
   };
-}
-
-function projectionDepartmentsForRole(role: string): string[] {
-  const map: Record<string, string[]> = {
-    owner: ["founder"],
-    admin: ["founder"],
-    founder: ["founder"],
-    sales: ["sales"],
-    "customer-success": ["cs"],
-    support: ["support"],
-    marketing: ["marketing"],
-    finance: ["finance"],
-    operations: ["operations"],
-    product: ["product"],
-    engineering: ["engineering"],
-    revops: ["revops"],
-    ops: ["ops"],
-  };
-  return map[role] ? [...map[role]] : [];
-}
-
-function projectionHostnameFromAllowedOrigin(
-  origin: string,
-  allowedOrigins: readonly string[]
-): string {
-  if (!origin || !allowedOrigins.includes(origin)) return "";
-  try {
-    const hostname = new URL(origin).hostname;
-    return hostname === "spineworkspace.com" || hostname.endsWith(".spineworkspace.com")
-      ? hostname
-      : "";
-  } catch {
-    return "";
-  }
 }
 
 function routeRequest(
@@ -2580,20 +2545,35 @@ const handler = {
     // Route to downstream service (consolidated or internal)
     for (const [prefix, target] of ROUTES) {
       if (url.pathname.startsWith(prefix)) {
-        const response = await routeRequest(
-          enrichedRequest,
-          env,
-          target,
-          target === "INTERNAL_PROJECTIONS"
-            ? buildAuthenticatedProjectionContext({
-                tenantId,
-                workspaceId: profileTeamId || profileOrgId || tenantId,
-                principalId: user.id,
-                hostname: projectionHostnameFromAllowedOrigin(requestOrigin, allowedOrigins),
-                role: profile?.role || "member",
-              })
-            : undefined
-        );
+        let projectionContext: AuthenticatedProjectionContext | undefined;
+        if (target === "INTERNAL_PROJECTIONS") {
+          const resolution = await resolveAuthenticatedProjectionContext(
+            {
+              tenantId,
+              workspaceId: profileTeamId || profileOrgId || tenantId,
+              principalId: user.id,
+            },
+            requestOrigin,
+            projectionAuthorityPorts(env)
+          );
+          if (resolution.status !== "ok") {
+            const status = resolution.status === "forbidden" ? 403 : 503;
+            return new Response(
+              JSON.stringify({
+                error:
+                  resolution.status === "forbidden"
+                    ? "PROJECTION_AUDIENCE_MISMATCH"
+                    : "PROJECTION_AUTHORITY_UNAVAILABLE",
+              }),
+              {
+                status,
+                headers: { "Content-Type": "application/json" },
+              }
+            );
+          }
+          projectionContext = resolution.context;
+        }
+        const response = await routeRequest(enrichedRequest, env, target, projectionContext);
 
         // Add CORS headers to response. ACAC must be present on the ACTUAL response
         // (not just preflight) because the web clients send credentials:"include";
