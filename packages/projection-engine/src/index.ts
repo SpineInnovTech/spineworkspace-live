@@ -12,7 +12,11 @@ export { ReadinessCalculator } from "./resolvers/readiness-calculator";
 export { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
 export { KnowledgeEnricher, SignalEnricher } from "./enrichers/knowledge-enricher";
 export { GovernanceEvaluator } from "./evaluators/governance-evaluator";
-export { ProjectionEngine } from "./projection-engine";
+export {
+  ProjectionEngine,
+  ProjectionCompositionError,
+  adaptiveDepartmentToLegacy,
+} from "./projection-engine";
 
 export type {
   // Core contracts

@@ -42,6 +42,7 @@ import { SignalEnricher } from "./enrichers/signal-enricher";
 import { AIProjectionEnricher } from "./enrichers/ai-projection-enricher";
 import { GovernanceEvaluator } from "./evaluators/governance-evaluator";
 import { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
+import { applyProjectionDataPolicy } from "./projection-data-policy";
 
 /**
  * Projection Engine — The composition layer that transforms the Adaptive Spine
@@ -114,11 +115,17 @@ export class ProjectionEngine {
   ): Promise<ProjectionResponse> {
     const startTime = Date.now();
     try {
-      const dataRequest = toLegacyProjectionRequest(request);
-      const profile =
-        isAdaptiveProjectionRequest(request) && authority
-          ? this.resolveProfile(request, authority)
-          : legacyUnconfiguredProfile(request);
+      const profile = requirePermittedProfile(request, authority, this.projectionProfileResolver);
+      const baseDataRequest = toLegacyProjectionRequest(request);
+      const dataRequest = isAdaptiveProjectionRequest(request)
+        ? {
+            ...baseDataRequest,
+            options: {
+              ...baseDataRequest.options,
+              entity_limit: profile.contextLimits.maxEntities,
+            },
+          }
+        : baseDataRequest;
       // 1. ASSEMBLE — Get canonical entities from Spine
       const entities = await this.entityAssembler.assemble(dataRequest);
 
@@ -153,32 +160,74 @@ export class ProjectionEngine {
         governanceDecisions as any[]
       );
 
-      // 6. TIMELINE — Build entity timeline from Spine
-      const timeline = this.buildTimeline(entities as any[]);
-
-      // 7. MEMORY — Assemble memory from Knowledge
+      // 6. MEMORY — Assemble memory from Knowledge
       const memory = this.assembleMemory(learnings, conversations);
 
-      // 8. TWIN CONTEXT — Compose Twin-facing projection
+      // 7. POLICY — Bound and redact actual data before Workbench or Twin composition
+      const governedData =
+        isAdaptiveProjectionRequest(request) && authority
+          ? applyProjectionDataPolicy(
+              {
+                entities: entities as SpineEntity[],
+                relationships: relationships as any[],
+                signals: signals as any[],
+                capabilities: resolvedCapabilities as any[],
+                memory,
+                knowledge: {
+                  topic_summaries,
+                  learnings,
+                  recent_conversations: conversations,
+                  embeddings_available: true,
+                },
+              },
+              {
+                fieldPolicy: authority.fieldPolicy,
+                contextLimits: profile.contextLimits,
+                activeEntityId: request.activeEntityId,
+                permittedCapabilities: profile.capabilities,
+              }
+            )
+          : {
+              entities: entities as SpineEntity[],
+              relationships: relationships as any[],
+              signals: signals as any[],
+              capabilities: resolvedCapabilities as any[],
+              memory,
+              knowledge: {
+                topic_summaries,
+                learnings,
+                recent_conversations: conversations,
+                embeddings_available: true,
+              },
+            };
+      const governedCapabilityIds = new Set(
+        governedData.capabilities.map((capability) => capability.id)
+      );
+      const governedGovernance = governanceDecisions.filter((decision: any) =>
+        governedCapabilityIds.has(decision.capability_id)
+      );
+      const governedActions = actions.filter((action) =>
+        governedCapabilityIds.has(action.capability_id)
+      );
+
+      // 8. TIMELINE — Build only from policy-filtered Spine entities
+      const timeline = this.buildTimeline(governedData.entities);
+
+      // 9. TWIN CONTEXT — Compose from the same bounded data as the Workbench
       const twinContext = this.composeTwinContext({
         department: dataRequest.department,
         domain: this.departmentToDomain(dataRequest.department),
-        entities: entities as any[],
-        relationships: relationships as any[],
-        signals: signals as any[],
-        memory,
-        knowledge: {
-          topic_summaries,
-          learnings,
-          recent_conversations: conversations,
-          embeddings_available: true,
-        },
+        entities: governedData.entities,
+        relationships: governedData.relationships,
+        signals: governedData.signals,
+        memory: governedData.memory,
+        knowledge: governedData.knowledge,
         recent_proposals: [],
-        active_capabilities: resolvedCapabilities as any[],
-        governance_summary: governanceDecisions as any[],
+        active_capabilities: governedData.capabilities,
+        governance_summary: governedGovernance,
       });
 
-      // 9. PROVENANCE — Track data lineage
+      // 10. PROVENANCE — Track data lineage
       const provenance: WorkbenchProvenance = {
         spine_read_at: new Date().toISOString(),
         knowledge_read_at: new Date().toISOString(),
@@ -186,15 +235,15 @@ export class ProjectionEngine {
         composed_at: new Date().toISOString(),
         projection_version: "1.0.0",
         source_tenants: [dataRequest.tenant_id],
-        entity_counts: this.countEntitiesByType(entities as any[]),
-        signal_counts: this.countSignalsBySeverity(signals as any[]),
-        knowledge_topics: topic_summaries.length,
+        entity_counts: this.countEntitiesByType(governedData.entities),
+        signal_counts: this.countSignalsBySeverity(governedData.signals),
+        knowledge_topics: governedData.knowledge.topic_summaries.length,
         compose_duration_ms: Date.now() - startTime,
         cache_hits: [],
         cache_misses: [],
       };
 
-      // 10. COMPOSE — Build the Shared Workbench (the ONLY output)
+      // 11. COMPOSE — Build the Shared Workbench (the ONLY output)
       const workbench: SharedWorkbench = {
         workspace_id: dataRequest.workspace_id ?? dataRequest.tenant_id,
         tenant_id: dataRequest.tenant_id,
@@ -202,20 +251,15 @@ export class ProjectionEngine {
         domain: this.departmentToDomain(dataRequest.department),
         user: undefined, // Set by BFF after auth resolution
         profile,
-        entities: this.groupEntitiesByType(entities as any[]),
-        relationships: relationships as any[],
+        entities: this.groupEntitiesByType(governedData.entities),
+        relationships: governedData.relationships,
         timeline,
-        memory,
-        knowledge: {
-          topic_summaries,
-          learnings,
-          recent_conversations: conversations,
-          embeddings_available: true,
-        },
-        signals: signals as any[],
-        capabilities: resolvedCapabilities as any[],
-        governance: governanceDecisions as any[],
-        actions,
+        memory: governedData.memory,
+        knowledge: governedData.knowledge,
+        signals: governedData.signals,
+        capabilities: governedData.capabilities,
+        governance: governedGovernance,
+        actions: governedActions,
         twinContext,
         readiness: readiness as any,
         provenance,
@@ -448,10 +492,64 @@ export class ProjectionEngine {
 
 export type { ProjectionRequest, ProjectionResponse, SharedWorkbench } from "./types";
 
+export class ProjectionCompositionError extends Error {
+  constructor(
+    public readonly code:
+      | "PROJECTION_AUTHORITY_REQUIRED"
+      | "PROJECTION_UNCONFIGURED"
+      | "PROJECTION_SHARED_SURFACE"
+      | "PROJECTION_INVALID_VIEW"
+      | "PROJECTION_FORBIDDEN_VIEW",
+    public readonly profile?: ResolvedProjectionProfile
+  ) {
+    super(code);
+    this.name = "ProjectionCompositionError";
+  }
+}
+
 function isAdaptiveProjectionRequest(
   request: ProjectionEngineRequest
 ): request is ProjectionRequest {
   return "tenantId" in request;
+}
+
+function requirePermittedProfile(
+  request: ProjectionEngineRequest,
+  authority: ProjectionProfileAuthority | undefined,
+  resolver: ProjectionProfileResolver | null
+): ResolvedProjectionProfile {
+  if (!isAdaptiveProjectionRequest(request)) return legacyUnconfiguredProfile(request);
+  if (!authority) throw new ProjectionCompositionError("PROJECTION_AUTHORITY_REQUIRED");
+
+  const profile = resolver
+    ? resolver.resolve(request, authority)
+    : createEmptyProjectionProfile(
+        "unconfigured",
+        {
+          tenantId: request.tenantId,
+          workspaceId: request.workspaceId,
+          principalId: request.principalId,
+          hostname: request.hostname.trim().toLowerCase(),
+          roleIds: [...request.roleIds],
+          departmentIds: [...request.departmentIds],
+          industryId: request.industryId,
+          activeEntityId: request.activeEntityId,
+          activeWorkId: request.activeWorkId,
+          policySnapshotId: request.policySnapshotId,
+        },
+        boundProjectionContextLimits(authority.contextLimits)
+      );
+
+  const errorByStatus = {
+    unconfigured: "PROJECTION_UNCONFIGURED",
+    shared_surface: "PROJECTION_SHARED_SURFACE",
+    invalid_view: "PROJECTION_INVALID_VIEW",
+    forbidden_view: "PROJECTION_FORBIDDEN_VIEW",
+  } as const;
+  if (profile.status !== "configured") {
+    throw new ProjectionCompositionError(errorByStatus[profile.status], profile);
+  }
+  return profile;
 }
 
 function toLegacyProjectionRequest(request: ProjectionEngineRequest): LegacyProjectionRequest {
@@ -461,9 +559,37 @@ function toLegacyProjectionRequest(request: ProjectionEngineRequest): LegacyProj
     tenant_id: request.tenantId,
     workspace_id: request.workspaceId,
     user_id: request.principalId,
-    department: department ? department.toUpperCase().replaceAll("-", "_") : "BIZOPS",
+    department: adaptiveDepartmentToLegacy(department ?? ""),
     entityId: request.activeEntityId ?? undefined,
   };
+}
+
+const ADAPTIVE_TO_LEGACY_DEPARTMENT: Readonly<Record<string, string>> = {
+  founder: "BIZOPS",
+  sales: "SALES",
+  cs: "CUSTOMER_SUCCESS",
+  marketing: "MARKETING",
+  finance: "FINANCE",
+  operations: "BIZOPS",
+  product: "PRODUCT_ENGINEERING",
+  engineering: "PRODUCT_ENGINEERING",
+  "account-success": "CUSTOMER_SUCCESS",
+  "technical-account-success": "SERVICE",
+  "business-intelligence": "BIZOPS",
+  campaigns: "MARKETING",
+  "knowledge-management": "BIZOPS",
+  revops: "REVOPS",
+  support: "SERVICE",
+  brandstore: "MARKETING",
+  "book-of-records": "BIZOPS",
+  ops: "BIZOPS",
+};
+
+export function adaptiveDepartmentToLegacy(department: string): string {
+  const canonical = department.trim().toLowerCase().replaceAll("_", "-");
+  const legacy = ADAPTIVE_TO_LEGACY_DEPARTMENT[canonical];
+  if (!legacy) throw new Error(`UNSUPPORTED_ADAPTIVE_DEPARTMENT: ${department || "missing"}`);
+  return legacy;
 }
 
 function legacyUnconfiguredProfile(request: ProjectionEngineRequest): ResolvedProjectionProfile {

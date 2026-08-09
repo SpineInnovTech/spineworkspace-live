@@ -6,7 +6,11 @@
  * ProjectionEngine remains the sole SharedWorkbench/profile composer.
  */
 
-import { ProjectionEngine, type ProjectionRequest } from "@integratewise/projection-engine";
+import {
+  ProjectionCompositionError,
+  ProjectionEngine,
+  type ProjectionRequest,
+} from "@integratewise/projection-engine";
 import type {
   ProjectionContextLimits,
   ProjectionManifestSource,
@@ -16,6 +20,7 @@ import type {
 
 import {
   HOST_TO_PROJECTION,
+  PROJECTION_REGISTRY,
   getProjectionOrNull,
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
@@ -45,6 +50,97 @@ export interface AuthenticatedProjectionContext {
   executableBindings: string[];
 }
 
+type ProjectionAuthorityGrant = Omit<
+  AuthenticatedProjectionContext,
+  "tenantId" | "workspaceId" | "principalId" | "hostname"
+>;
+
+export interface ProjectionAuthorityPorts {
+  authority: {
+    resolve(identity: ProjectionIdentity): Promise<ProjectionAuthorityGrant | null>;
+  };
+  audience: {
+    resolve(identity: ProjectionIdentity): Promise<{ hostname: string } | null>;
+  };
+}
+
+export interface ProjectionIdentity {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+}
+
+export type ProjectionContextResolution =
+  | { status: "ok"; context: AuthenticatedProjectionContext }
+  | { status: "forbidden" }
+  | { status: "unavailable" };
+
+export interface ProjectionViewPolicy {
+  requiredPermissions: string[];
+  requiredEntitlements: string[];
+  requiredCapabilities: string[];
+  roleRules: string[];
+  departmentRules: string[];
+  industryRules: string[];
+  contextRequirement: "none" | "active_entity" | "active_work";
+}
+
+export interface ProjectionPolicyOverlay {
+  views: Record<string, ProjectionViewPolicy>;
+}
+
+export async function resolveAuthenticatedProjectionContext(
+  identity: ProjectionIdentity,
+  requestOrigin: string,
+  ports: ProjectionAuthorityPorts
+): Promise<ProjectionContextResolution> {
+  let authority: ProjectionAuthorityGrant | null;
+  let audience: { hostname: string } | null;
+  try {
+    [authority, audience] = await Promise.all([
+      ports.authority.resolve(identity),
+      ports.audience.resolve(identity),
+    ]);
+  } catch {
+    return { status: "unavailable" };
+  }
+  if (!authority || !audience || !audience.hostname) return { status: "unavailable" };
+
+  const hostname = audience.hostname.trim().toLowerCase().replace(/:\d+$/, "");
+  if (requestOrigin) {
+    try {
+      if (new URL(requestOrigin).hostname.toLowerCase() !== hostname)
+        return { status: "forbidden" };
+    } catch {
+      return { status: "forbidden" };
+    }
+  }
+  return { status: "ok", context: { ...identity, hostname, ...authority } };
+}
+
+function createPolicyOverlay(manifest: ProjectionManifest): ProjectionPolicyOverlay {
+  return {
+    views: Object.fromEntries(
+      manifest.views.map((view) => [
+        view.id,
+        {
+          requiredPermissions: ["work:read"],
+          requiredEntitlements: [`${manifest.id}-workbench`],
+          requiredCapabilities: [],
+          roleRules: [...manifest.roleRules],
+          departmentRules: [manifest.id],
+          industryRules: [],
+          contextRequirement: "none" as const,
+        },
+      ])
+    ),
+  };
+}
+
+const PROJECTION_POLICY_OVERLAYS = Object.fromEntries(
+  Object.values(PROJECTION_REGISTRY).map((manifest) => [manifest.id, createPolicyOverlay(manifest)])
+) as Record<string, ProjectionPolicyOverlay>;
+
 /**
  * Adapter over the existing PR #128/#130 inventory. It validates the shape and
  * passes the original view/binding arrays through; it does not maintain a
@@ -58,7 +154,10 @@ const projectionManifestSource: ProjectionManifestSource = {
     return HOST_TO_PROJECTION[subdomain] ?? null;
   },
   getProjection(projectionId) {
-    return adaptProjectionManifest(getProjectionOrNull(projectionId));
+    return adaptProjectionManifest(
+      getProjectionOrNull(projectionId),
+      PROJECTION_POLICY_OVERLAYS[projectionId]
+    );
   },
 };
 
@@ -129,9 +228,26 @@ export async function routeProjectionRequest(
 
     return json({ error: "Unknown projection" }, 404);
   } catch (error) {
+    if (error instanceof ProjectionCompositionError) {
+      return projectionCompositionErrorResponse(error);
+    }
     console.error(`[projections] Engine error on ${path}:`, error);
     return json({ error: "Projection failed", detail: String(error) }, 500);
   }
+}
+
+function projectionCompositionErrorResponse(error: ProjectionCompositionError): Response {
+  const statusByCode: Record<ProjectionCompositionError["code"], number> = {
+    PROJECTION_AUTHORITY_REQUIRED: 401,
+    PROJECTION_UNCONFIGURED: 404,
+    PROJECTION_SHARED_SURFACE: 404,
+    PROJECTION_INVALID_VIEW: 400,
+    PROJECTION_FORBIDDEN_VIEW: 403,
+  };
+  return json(
+    { error: error.code, ...(error.profile ? { profile: error.profile } : {}) },
+    statusByCode[error.code]
+  );
 }
 
 function buildProjectionRequest(
@@ -168,14 +284,19 @@ function toProfileAuthority(authenticated: AuthenticatedProjectionContext) {
   };
 }
 
-function adaptProjectionManifest(
-  manifest: ProjectionManifest | null
+export function adaptProjectionManifest(
+  manifest: ProjectionManifest | null,
+  overlay?: ProjectionPolicyOverlay
 ): ProjectionSourceManifest | null {
-  if (!manifest || !Array.isArray(manifest.views)) return null;
+  if (!manifest || !overlay || !Array.isArray(manifest.views)) return null;
   if (manifest.views.some((view) => !view.id || !view.path || !view.kind || !view.entity)) {
     return null;
   }
-  return manifest as unknown as ProjectionSourceManifest;
+  if (manifest.views.some((view) => !overlay.views[view.id])) return null;
+  return {
+    ...manifest,
+    views: manifest.views.map((view) => ({ ...view, ...overlay.views[view.id] })),
+  } as ProjectionSourceManifest;
 }
 
 function matchesTrustedDepartment(requested: string, trusted: readonly string[]): boolean {
