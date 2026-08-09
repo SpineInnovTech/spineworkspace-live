@@ -270,6 +270,7 @@ export class ProjectionEngine {
 
       if (isAdaptiveProjectionRequest(request)) {
         const maxBytes = profile.contextLimits.maxContextBytes;
+        trimOptionalFinalPayload(workbench, maxBytes);
         if (
           serializedBytes(workbench) > maxBytes ||
           serializedBytes(workbench.twinContext) > maxBytes
@@ -520,6 +521,43 @@ export class ProjectionCompositionError extends Error {
 
 function serializedBytes(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+function trimOptionalFinalPayload(workbench: SharedWorkbench, maxBytes: number): void {
+  const overBudget = () =>
+    serializedBytes(workbench) > maxBytes || serializedBytes(workbench.twinContext) > maxBytes;
+  while (overBudget()) {
+    const entity = workbench.twinContext.entities.pop();
+    if (entity) {
+      const grouped = workbench.entities.get(entity.entity_type);
+      if (grouped)
+        workbench.entities.set(
+          entity.entity_type,
+          grouped.filter((item) => item.id !== entity.id)
+        );
+      workbench.timeline = workbench.timeline.filter((event) => event.entity_id !== entity.id);
+      workbench.relationships = workbench.relationships.filter(
+        (relationship) =>
+          relationship.source_entity_id !== entity.id && relationship.target_entity_id !== entity.id
+      );
+      workbench.twinContext.relationships = workbench.relationships;
+      continue;
+    }
+    if (workbench.timeline.length) workbench.timeline.pop();
+    else if (workbench.actions.length) workbench.actions.pop();
+    else if (workbench.governance.length) workbench.governance.pop();
+    else if (workbench.signals.length) workbench.signals.pop();
+    else if (workbench.relationships.length) workbench.relationships.pop();
+    else if (workbench.memory.length) workbench.memory.pop();
+    else if (workbench.knowledge.recent_conversations.length)
+      workbench.knowledge.recent_conversations.pop();
+    else if (workbench.knowledge.learnings.length) workbench.knowledge.learnings.pop();
+    else if (workbench.knowledge.topic_summaries.length) workbench.knowledge.topic_summaries.pop();
+    else if (workbench.capabilities.length) workbench.capabilities.pop();
+    else if (workbench.twinContext.recent_proposals.length)
+      workbench.twinContext.recent_proposals.pop();
+    else break;
+  }
 }
 
 function isAdaptiveProjectionRequest(

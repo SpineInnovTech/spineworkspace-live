@@ -26,6 +26,10 @@ import {
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
+import {
+  EXPLICIT_VIEW_POLICY_REFERENCES,
+  type ExplicitViewPolicyReference,
+} from "./projection-view-policy";
 
 export interface AuthenticatedProjectionContext {
   tenantId: string;
@@ -250,392 +254,37 @@ export function createExplicitProjectionPolicyOverlay(
 ): ProjectionPolicyOverlay {
   return {
     views: Object.fromEntries(
-      EXPLICIT_PROJECTION_POLICY_VIEW_IDS[manifest.id].map((viewId) => [
+      Object.entries(EXPLICIT_VIEW_POLICY_REFERENCES[manifest.id]).map(([viewId, reference]) => [
         viewId,
-        {
-          requiredPermissions: ["work:read"],
-          requiredEntitlements: [`${manifest.id}-workbench`],
-          requiredCapabilities: [`${manifest.id}.*`],
-          roleRules: [...EXPLICIT_PROJECTION_ROLE_RULES[manifest.id]],
-          departmentRules: [manifest.id],
-          industryScope: "all_authenticated" as const,
-          contextRequirement: "none" as const,
-        },
+        policyFromExplicitReference(manifest, reference),
       ])
     ),
   };
 }
 
-export const EXPLICIT_PROJECTION_POLICY_VIEW_IDS = {
-  founder: [
-    "company-overview",
-    "founder-ops",
-    "strategic-hub",
-    "strategy-leadership",
-    "strategic-priorities",
-    "revenue",
-    "pipeline-overview",
-    "command-center",
-    "metrics",
-    "analytics",
-    "agent-activity",
-    "cockpit",
-    "business-intelligence",
-    "operations-center",
-    "company-health",
-    "decisions",
-    "commitments",
-    "risks",
-    "initiatives",
-  ],
-  sales: [
-    "dashboard",
-    "pipeline",
-    "deals",
-    "accounts",
-    "contacts",
-    "leads",
-    "activities",
-    "sequences",
-    "forecast",
-    "opportunities",
-    "playbooks",
-    "analytics",
-    "sales-hub",
-    "clients",
-    "client-detail",
-  ],
-  cs: [
-    "dashboard",
-    "csm-accounts-hub",
-    "intelligence-center",
-    "portfolio",
-    "account-health",
-    "at-risk",
-    "contacts",
-    "renewals",
-    "success-plans",
-    "risk-matrix",
-    "engagement-log",
-    "meetings",
-    "onboarding",
-    "stakeholder-outcomes",
-    "value-streams",
-    "expansion",
-    "satisfaction",
-    "analytics",
-    "account-360",
-    "health",
-    "qbrs",
-    "accounts",
-    "risk-register",
-    "insights",
-  ],
-  marketing: [
-    "dashboard",
-    "campaigns",
-    "leads",
-    "email-studio",
-    "social",
-    "content",
-    "website",
-    "forms",
-    "attribution",
-    "audiences",
-    "marketing-calendar",
-    "launches",
-    "analytics",
-    "email",
-    "blog",
-  ],
-  finance: [
-    "dashboard",
-    "revenue",
-    "expenses",
-    "invoices",
-    "invoice-approvals",
-    "budgets",
-    "forecasting",
-    "subscriptions",
-    "payroll",
-    "banking",
-    "tax",
-    "compliance",
-    "reports",
-    "budget",
-  ],
-  operations: [
-    "dashboard",
-    "operations-center",
-    "command-center",
-    "queues",
-    "projects",
-    "tasks",
-    "workflows",
-    "accounts",
-    "clients",
-    "crm",
-    "calendar",
-    "documents",
-    "incidents",
-    "integrations",
-    "processes",
-    "metrics",
-    "analytics",
-    "bizops-today",
-    "governance",
-    "data-sources",
-  ],
-  product: [
-    "dashboard",
-    "roadmap",
-    "features",
-    "feedback",
-    "releases",
-    "decisions",
-    "analytics",
-    "projects",
-    "sprints",
-    "tasks",
-    "experiments",
-  ],
-  engineering: [
-    "dashboard",
-    "sprints",
-    "tasks",
-    "bugs",
-    "incidents",
-    "code-reviews",
-    "deployments",
-    "architecture",
-    "projects",
-    "connections",
-    "capabilities",
-    "data-flow",
-    "runs",
-    "logs",
-    "analytics",
-    "releases",
-    "platform-health",
-  ],
-  "account-success": [
-    "dashboard",
-    "cs-today",
-    "csm-accounts-hub",
-    "intelligence-center",
-    "accounts",
-    "account-master",
-    "account-health",
-    "at-risk",
-    "contacts",
-    "account-team",
-    "renewals",
-    "success-plans",
-    "risk-matrix",
-    "risk-register",
-    "engagement-log",
-    "meetings",
-    "initiatives",
-    "strategic-objectives",
-    "stakeholder-outcomes",
-    "business-context",
-    "projects",
-    "tasks",
-    "documents",
-    "capabilities",
-    "platform-health",
-    "value-streams",
-    "insights",
-    "company-growth",
-    "expansion",
-    "calendar",
-    "cs-accounts-hub",
-    "cs-account-detail",
-    "cs-contacts",
-    "cs-meetings",
-    "people-team",
-    "task-manager",
-    "strategic-account-success",
-  ],
-  "technical-account-success": [
-    "dashboard",
-    "accounts",
-    "implementations",
-    "integration-health",
-    "api-portfolio",
-    "technical-reviews",
-    "escalations",
-    "connectors",
-    "inbox",
-    "tasks",
-    "memory",
-    "account-detail",
-    "implementation-health",
-    "risks",
-    "adoption",
-    "milestones",
-    "architecture",
-    "success-plan",
-  ],
-  "business-intelligence": [
-    "dashboard",
-    "dashboards",
-    "reports",
-    "data-explorer",
-    "data-sources",
-    "metrics",
-    "analytics",
-    "command-center",
-    "iq-hub",
-    "forecast",
-    "benchmarks",
-    "insights",
-    "cohorts",
-    "executive-summary",
-    "signal-explorer",
-  ],
-  campaigns: [
-    "dashboard",
-    "active-campaigns",
-    "campaign-builder",
-    "content-library",
-    "email",
-    "social",
-    "audience",
-    "forms",
-    "attribution",
-    "performance",
-    "campaigns",
-    "content",
-    "audiences",
-    "experiments",
-    "analytics",
-    "calendar",
-    "assets",
-    "approvals",
-  ],
-  "knowledge-management": [
-    "dashboard",
-    "knowledge-hub",
-    "articles",
-    "documents",
-    "policies",
-    "procedures",
-    "taxonomy",
-    "knowledge-home",
-    "knowledge-base",
-    "book-of-projects",
-    "episodes",
-    "decisions",
-    "commitments",
-    "learnings",
-    "facts",
-    "doctrine",
-    "search",
-    "triage",
-    "activity",
-  ],
-  revops: [
-    "dashboard",
-    "pipeline",
-    "forecast",
-    "quota",
-    "cohorts",
-    "deals",
-    "territories",
-    "commissions",
-    "capacity",
-    "team",
-    "metrics",
-    "analytics",
-    "pending-review",
-    "decision-log",
-    "funnel",
-  ],
-  support: [
-    "dashboard",
-    "tickets",
-    "customers",
-    "knowledge",
-    "sla-tracker",
-    "satisfaction",
-    "escalations",
-    "analytics",
-    "csat",
-    "sla",
-    "sessions",
-  ],
-  brandstore: [
-    "dashboard",
-    "assets",
-    "guidelines",
-    "templates",
-    "content-library",
-    "design-system",
-    "media",
-    "campaigns",
-    "reviews",
-    "brand-home",
-    "brand-system",
-    "logo-system",
-    "colors",
-    "typography",
-    "asset-library",
-    "requests",
-    "approvals",
-    "usage",
-  ],
-  "book-of-records": [
-    "dashboard",
-    "entities",
-    "projects",
-    "episodes",
-    "decisions",
-    "learnings",
-    "audit-trail",
-    "lineage",
-    "snapshots",
-    "reconciliation",
-    "compliance",
-    "overview",
-    "commitments",
-    "facts",
-    "doctrines",
-    "patterns",
-    "evolution",
-    "triage",
-    "entity-links",
-    "governance",
-  ],
-  ops: [
-    "dashboard",
-    "systems",
-    "incidents",
-    "security",
-    "devices",
-    "network",
-    "certificates",
-    "licenses",
-    "software",
-    "access",
-    "vendors",
-    "requests",
-    "runbooks",
-    "on-call",
-    "audits",
-    "data-flow",
-    "analytics",
-    "command-center",
-    "platform-health",
-    "vulnerabilities",
-    "admin",
-    "settings",
-    "deployments",
-    "observability",
-    "changes",
-    "release-control",
-  ],
-} as const;
+function policyFromExplicitReference(
+  manifest: ProjectionManifest,
+  reference: ExplicitViewPolicyReference
+): ProjectionViewPolicy {
+  const elevated = reference === "elevated";
+  return {
+    requiredPermissions: ["work:read", ...(elevated ? ["platform:governance:read"] : [])],
+    requiredEntitlements: [
+      `${manifest.id}-workbench`,
+      ...(elevated ? [`${manifest.id}-governance`] : []),
+    ],
+    requiredCapabilities: [`${manifest.id}.*`, ...(elevated ? [`${manifest.id}.governance`] : [])],
+    roleRules: [...EXPLICIT_PROJECTION_ROLE_RULES[manifest.id]],
+    departmentRules: [manifest.id],
+    industryScope: "all_authenticated",
+    contextRequirement:
+      reference === "active_entity"
+        ? "active_entity"
+        : reference === "active_work"
+          ? "active_work"
+          : "none",
+  };
+}
 
 const EXPLICIT_PROJECTION_ROLE_RULES = {
   founder: ["founder", "executive", "ceo", "coo"],
@@ -674,7 +323,7 @@ const projectionManifestSource: ProjectionManifestSource = {
     return adaptRegistryProjection(
       projectionId,
       PROJECTION_REGISTRY,
-      EXPLICIT_PROJECTION_POLICY_VIEW_IDS
+      EXPLICIT_VIEW_POLICY_REFERENCES
     );
   },
 };
@@ -682,25 +331,56 @@ const projectionManifestSource: ProjectionManifestSource = {
 export function adaptRegistryProjection(
   projectionId: string,
   registry: Record<string, ProjectionManifest>,
-  coverage: Record<string, readonly string[]>
+  coverage: Record<string, Record<string, ExplicitViewPolicyReference>>
 ): ProjectionSourceManifest | null {
   const registryIds = Object.keys(registry).sort();
   const policyIds = Object.keys(coverage).sort();
   if (JSON.stringify(registryIds) !== JSON.stringify(policyIds)) return null;
   for (const id of registryIds) {
-    const live = registry[id].views.map((view) => view.id).sort();
-    const explicit = [...(coverage[id] ?? [])].sort();
+    const views = registry[id].views;
+    const live = views.map((view) => view.id).sort();
+    const explicit = Object.keys(coverage[id] ?? {}).sort();
     if (
       new Set(explicit).size !== explicit.length ||
       JSON.stringify(live) !== JSON.stringify(explicit)
     ) {
       return null;
     }
+    for (const view of views) {
+      const reference = coverage[id][view.id];
+      if (!isExplicitPolicyReference(reference) || !isDeclaredPolicyConsistent(view, reference)) {
+        return null;
+      }
+    }
   }
   const manifest = registry[projectionId] ?? null;
   return manifest
     ? adaptProjectionManifest(manifest, createExplicitProjectionPolicyOverlay(manifest))
     : null;
+}
+
+function isExplicitPolicyReference(value: unknown): value is ExplicitViewPolicyReference {
+  return (
+    value === "context_free" ||
+    value === "active_entity" ||
+    value === "active_work" ||
+    value === "elevated"
+  );
+}
+
+function isDeclaredPolicyConsistent(
+  view: ProjectionManifest["views"][number],
+  reference: ExplicitViewPolicyReference
+): boolean {
+  const semanticKey = `${view.id}/${view.path}`.toLowerCase();
+  if (view.id === "dashboard" || view.path === "dashboard") return reference === "context_free";
+  if (/(^|[-/])(governance|approvals?|admin|compliance|risks?)([-/]|$)/.test(semanticKey)) {
+    return reference === "elevated";
+  }
+  if (/(^|[-/])(detail|360)([-/]|$)/.test(semanticKey)) return reference === "active_entity";
+  if (view.kind === "canvas") return reference === "active_work";
+  if (reference === "active_entity" || reference === "active_work") return Boolean(view.entity);
+  return true;
 }
 
 function getEngine(env: Env): ProjectionEngine {

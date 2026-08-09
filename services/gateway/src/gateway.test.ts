@@ -192,6 +192,36 @@ describe("Gateway", () => {
       const projectionId = HOST_TO_PROJECTION[hostname.split(".")[0]] ?? "sales";
       const manifest = getProjection(projectionId);
       let spineReads = 0;
+      let projectionPhase = false;
+      const projectionDatabase = () => {
+        const record = () => {
+          if (projectionPhase) spineReads += 1;
+        };
+        const statement = {
+          bind: () => statement,
+          first: async () => null,
+          all: async () => ({ results: [] }),
+          run: async () => ({ success: true }),
+        };
+        return {
+          query: () => {
+            record();
+            return Promise.resolve([]);
+          },
+          prepare: () => {
+            record();
+            return statement;
+          },
+          batch: async () => {
+            record();
+            return [];
+          },
+          exec: async () => {
+            record();
+            return { count: 0, duration: 0 };
+          },
+        };
+      };
       const authority = {
         roleIds: [...manifest.roleRules],
         departmentIds: [projectionId],
@@ -220,16 +250,20 @@ describe("Gateway", () => {
       };
       const env = createMockEnv({
         ALLOWED_ORIGINS: `https://${hostname}`,
-        DB: {
-          prepare(query: string) {
-            if (query.includes("spine_entities")) spineReads += 1;
-            return {
-              bind: () => ({ first: async () => null, all: async () => ({ results: [] }) }),
-            };
-          },
+        DB: projectionDatabase(),
+        CANONICAL_SPINE_DB: projectionDatabase(),
+        PROJECTION_AUTHORITY: {
+          fetch: vi.fn(async () => {
+            projectionPhase = true;
+            return Response.json(authority);
+          }),
         },
-        PROJECTION_AUTHORITY: { fetch: vi.fn(async () => Response.json(authority)) },
-        PROJECTION_AUDIENCE: { fetch: vi.fn(async () => Response.json({ hostname })) },
+        PROJECTION_AUDIENCE: {
+          fetch: vi.fn(async () => {
+            projectionPhase = true;
+            return Response.json({ hostname });
+          }),
+        },
       });
       return { env, manifest, spineReads: () => spineReads };
     }
@@ -266,6 +300,12 @@ describe("Gateway", () => {
       ["unknown host", "unknown.spineworkspace.com", {}, 404],
       ["malformed nested authority", "sales.spineworkspace.com", { fieldPolicy: {} }, 503],
       ["authority identity override", "sales.spineworkspace.com", { tenantId: "attacker" }, 503],
+      [
+        "authority hostname override",
+        "sales.spineworkspace.com",
+        { hostname: "founder.spineworkspace.com" },
+        503,
+      ],
       ["forbidden view", "sales.spineworkspace.com", { roleIds: ["support"] }, 403],
     ])("rejects %s with zero Spine reads", async (_label, hostname, overrides, status) => {
       const tracker = projectionEnv(hostname as string, overrides as Record<string, unknown>);
@@ -292,6 +332,20 @@ describe("Gateway", () => {
         expect(tracker.spineReads()).toBe(0);
       }
     );
+
+    it("counts every configured projection Spine database access operation", async () => {
+      const tracker = projectionEnv("sales.spineworkspace.com");
+      await tracker.env.PROJECTION_AUTHORITY.fetch();
+      tracker.env.DB.query("SELECT 1");
+      tracker.env.DB.prepare("SELECT 1");
+      await tracker.env.DB.batch([]);
+      await tracker.env.DB.exec("SELECT 1");
+      tracker.env.CANONICAL_SPINE_DB.query("SELECT 1");
+      tracker.env.CANONICAL_SPINE_DB.prepare("SELECT 1");
+      await tracker.env.CANONICAL_SPINE_DB.batch([]);
+      await tracker.env.CANONICAL_SPINE_DB.exec("SELECT 1");
+      expect(tracker.spineReads()).toBe(8);
+    });
 
     it("rejects unconfigured governance through the outer Gateway before Spine reads", async () => {
       const tracker = projectionEnv("unknown.spineworkspace.com");
