@@ -66,9 +66,23 @@ export function DepartmentProvider({
 
     const requestedView = pathname.replace(/^\/+|\/+$/g, "");
     void profileClient
-      .getProfile(requestedView)
-      .then((result) => {
-        if (current && result.status === "configured" && result.selectedView) setProfile(result);
+      .getProfile("")
+      .then(async (initial) => {
+        if (!current || initial.status !== "configured" || !initial.selectedView) return;
+        const isCommon = initial.navigation.common.some((item) => item.href === pathname);
+        if (isCommon || initial.selectedView.path === requestedView) {
+          setProfile(initial);
+          return;
+        }
+        if (!initial.navigation.work.some((view) => view.path === requestedView)) return;
+        const selected = await profileClient.getProfile(requestedView);
+        if (
+          current &&
+          selected.status === "configured" &&
+          selected.selectedView?.path === requestedView
+        ) {
+          setProfile(selected);
+        }
       })
       .catch(() => {
         if (current) setProfile(null);

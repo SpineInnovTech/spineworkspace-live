@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   adaptProjectionManifest,
+  adaptRegistryProjection,
+  createExplicitProjectionPolicyOverlay,
+  EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
+  parseProjectionAuthorityGrant,
   resolveAuthenticatedProjectionContext,
   routeProjectionRequest,
   type AuthenticatedProjectionContext,
@@ -10,6 +14,7 @@ import {
 import type { Env } from "./index";
 import {
   HOST_TO_PROJECTION,
+  PROJECTION_REGISTRY,
   getProjection,
 } from "../../../apps/web/lib/projection-registry/registry";
 
@@ -239,6 +244,18 @@ describe("Gateway projection profile boundary", () => {
     expect(response.status).toBe(404);
     expect(tracker.reads()).toBe(0);
   });
+
+  it("returns a typed response and no partial data when the serialized envelope cannot fit", async () => {
+    const response = await routeProjectionRequest(
+      new Request(
+        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=pipeline"
+      ),
+      spineReadTracker().env,
+      { ...trusted, contextLimits: { ...trusted.contextLimits, maxContextBytes: 0 } }
+    );
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toEqual({ error: "PROJECTION_CONTEXT_BUDGET_EXCEEDED" });
+  });
 });
 
 describe("trusted projection authority boundary", () => {
@@ -291,6 +308,50 @@ describe("trusted projection authority boundary", () => {
     ).resolves.toMatchObject({ status: "ok", context: { hostname: "sales.spineworkspace.com" } });
   });
 
+  it.each([
+    ["missing nested field policy", { ...authority, fieldPolicy: {} }],
+    [
+      "non-finite context limit",
+      { ...authority, contextLimits: { ...authority.contextLimits, maxFields: Number.NaN } },
+    ],
+    [
+      "out-of-range context limit",
+      { ...authority, contextLimits: { ...authority.contextLimits, maxEntities: 101 } },
+    ],
+    [
+      "malformed interaction",
+      {
+        ...authority,
+        interaction: {
+          materialSignal: "yes",
+          pendingProposalId: null,
+          canApprovePendingProposal: false,
+        },
+      },
+    ],
+    ["extra authority property", { ...authority, unexpectedGrant: true }],
+  ])("rejects %s instead of fabricating authority", (_label, candidate) => {
+    expect(parseProjectionAuthorityGrant(candidate)).toBeNull();
+  });
+
+  it("projects a valid authority payload onto the exact allowlisted shape", () => {
+    expect(parseProjectionAuthorityGrant(authority)).toEqual(authority);
+  });
+
+  it.each(["tenantId", "workspaceId", "principalId", "hostname"])(
+    "does not let authority override trusted %s",
+    async (key) => {
+      const result = await resolveAuthenticatedProjectionContext(identity, "", {
+        authority: { resolve: async () => ({ ...authority, [key]: "attacker" }) as any },
+        audience: { resolve: async () => ({ hostname: "sales.spineworkspace.com" }) },
+      });
+      expect(result).toMatchObject({
+        status: "ok",
+        context: { ...identity, hostname: "sales.spineworkspace.com" },
+      });
+    }
+  );
+
   it("fails closed when a live view lacks required server policy metadata", () => {
     const manifest = {
       id: "sales",
@@ -316,5 +377,36 @@ describe("trusted projection authority boundary", () => {
     const missing: ProjectionPolicyOverlay = { views: {} };
 
     expect(adaptProjectionManifest(manifest, missing)).toBeNull();
+  });
+
+  it("requires exact two-way coverage between the real registry and explicit production policy", () => {
+    expect(
+      adaptRegistryProjection("sales", PROJECTION_REGISTRY, EXPLICIT_PROJECTION_POLICY_VIEW_IDS)
+    ).not.toBeNull();
+
+    const missing = {
+      ...EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
+      sales: EXPLICIT_PROJECTION_POLICY_VIEW_IDS.sales.filter((id) => id !== "pipeline"),
+    };
+    const extra = {
+      ...EXPLICIT_PROJECTION_POLICY_VIEW_IDS,
+      sales: [...EXPLICIT_PROJECTION_POLICY_VIEW_IDS.sales, "not-in-registry"],
+    };
+
+    expect(adaptRegistryProjection("sales", PROJECTION_REGISTRY, missing)).toBeNull();
+    expect(adaptRegistryProjection("sales", PROJECTION_REGISTRY, extra)).toBeNull();
+  });
+
+  it("rejects malformed authority-bearing production policy metadata", () => {
+    const manifest = getProjection("sales");
+    const overlay = createExplicitProjectionPolicyOverlay(manifest);
+    const malformed = {
+      ...overlay,
+      views: {
+        ...overlay.views,
+        pipeline: { ...overlay.views.pipeline, requiredCapabilities: [] },
+      },
+    };
+    expect(adaptProjectionManifest(manifest, malformed)).toBeNull();
   });
 });
