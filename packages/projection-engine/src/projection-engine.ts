@@ -116,7 +116,7 @@ export class ProjectionEngine {
     const startTime = Date.now();
     try {
       const profile = requirePermittedProfile(request, authority, this.projectionProfileResolver);
-      const baseDataRequest = toLegacyProjectionRequest(request);
+      const baseDataRequest = toLegacyProjectionRequest(request, profile.projectionId);
       const dataRequest = isAdaptiveProjectionRequest(request)
         ? {
             ...baseDataRequest,
@@ -267,6 +267,16 @@ export class ProjectionEngine {
         composed_by: "projection-engine",
         projection_version: "1.0.0",
       };
+
+      if (isAdaptiveProjectionRequest(request)) {
+        const maxBytes = profile.contextLimits.maxContextBytes;
+        if (
+          serializedBytes(workbench) > maxBytes ||
+          serializedBytes(workbench.twinContext) > maxBytes
+        ) {
+          throw new ProjectionCompositionError("PROJECTION_CONTEXT_BUDGET_EXCEEDED", profile);
+        }
+      }
 
       return { workbench, metadata: provenance };
     } catch (error) {
@@ -499,12 +509,17 @@ export class ProjectionCompositionError extends Error {
       | "PROJECTION_UNCONFIGURED"
       | "PROJECTION_SHARED_SURFACE"
       | "PROJECTION_INVALID_VIEW"
-      | "PROJECTION_FORBIDDEN_VIEW",
+      | "PROJECTION_FORBIDDEN_VIEW"
+      | "PROJECTION_CONTEXT_BUDGET_EXCEEDED",
     public readonly profile?: ResolvedProjectionProfile
   ) {
     super(code);
     this.name = "ProjectionCompositionError";
   }
+}
+
+function serializedBytes(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
 }
 
 function isAdaptiveProjectionRequest(
@@ -552,9 +567,12 @@ function requirePermittedProfile(
   return profile;
 }
 
-function toLegacyProjectionRequest(request: ProjectionEngineRequest): LegacyProjectionRequest {
+function toLegacyProjectionRequest(
+  request: ProjectionEngineRequest,
+  resolvedProjectionId?: string | null
+): LegacyProjectionRequest {
   if (!isAdaptiveProjectionRequest(request)) return request;
-  const department = request.departmentIds[0]?.trim();
+  const department = resolvedProjectionId ?? request.departmentIds[0]?.trim();
   return {
     tenant_id: request.tenantId,
     workspace_id: request.workspaceId,

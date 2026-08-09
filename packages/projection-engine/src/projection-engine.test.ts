@@ -92,7 +92,7 @@ const authority: ProjectionProfileAuthority = {
     maxRelationships: 1,
     relationshipDepth: 1,
     maxFields: 3,
-    maxContextBytes: 4_000,
+    maxContextBytes: 20_000,
   },
   interaction: {
     materialSignal: false,
@@ -179,6 +179,33 @@ describe("Projection Engine", () => {
     expect(response.workbench.twinContext.active_capabilities).toEqual(
       response.workbench.capabilities
     );
+  });
+
+  it("fails closed when the mandatory serialized Workbench or Twin envelope exceeds the budget", async () => {
+    const engine = new ProjectionEngine(
+      { DB: queryDatabase([]), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    );
+
+    await expect(
+      engine.compose(adaptiveRequest, {
+        ...authority,
+        contextLimits: { ...authority.contextLimits, maxContextBytes: 0 },
+      })
+    ).rejects.toMatchObject({ code: "PROJECTION_CONTEXT_BUDGET_EXCEEDED" });
+  });
+
+  it("maps legacy entity classes from the resolved projection, not membership order", async () => {
+    const engine = new ProjectionEngine(
+      { DB: queryDatabase([]), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    );
+    const response = await engine.compose(
+      { ...adaptiveRequest, departmentIds: ["founder", "sales"] },
+      authority
+    );
+    expect(response.workbench.profile.projectionId).toBe("sales");
+    expect(response.workbench.department).toBe("SALES");
   });
 });
 

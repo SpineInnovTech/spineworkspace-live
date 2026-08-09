@@ -8,6 +8,10 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { createHmac } from "node:crypto";
 import { signJWT } from "./lib/jwt";
+import {
+  HOST_TO_PROJECTION,
+  getProjection,
+} from "../../../apps/web/lib/projection-registry/registry";
 
 // =============================================================================
 // MOCKS
@@ -181,6 +185,124 @@ describe("Gateway", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.fetch = originalFetch;
+  });
+
+  describe("outer adaptive projection boundary", () => {
+    function projectionEnv(hostname: string, authorityOverrides: Record<string, unknown> = {}) {
+      const projectionId = HOST_TO_PROJECTION[hostname.split(".")[0]] ?? "sales";
+      const manifest = getProjection(projectionId);
+      let spineReads = 0;
+      const authority = {
+        roleIds: [...manifest.roleRules],
+        departmentIds: [projectionId],
+        industryId: null,
+        policySnapshotId: "policy-live",
+        activeEntityId: null,
+        activeWorkId: null,
+        permissions: ["common:read", "work:read", "context:read"],
+        entitlements: [`${projectionId}-workbench`],
+        effectiveCapabilities: ["*"],
+        fieldPolicy: { allowedFieldIds: ["*"], deniedFieldIds: [] },
+        contextLimits: {
+          maxEntities: 100,
+          maxRelationships: 500,
+          relationshipDepth: 2,
+          maxFields: 50,
+          maxContextBytes: 262_144,
+        },
+        interaction: {
+          materialSignal: false,
+          pendingProposalId: null,
+          canApprovePendingProposal: false,
+        },
+        executableBindings: [],
+        ...authorityOverrides,
+      };
+      const env = createMockEnv({
+        ALLOWED_ORIGINS: `https://${hostname}`,
+        DB: {
+          prepare(query: string) {
+            if (query.includes("spine_entities")) spineReads += 1;
+            return {
+              bind: () => ({ first: async () => null, all: async () => ({ results: [] }) }),
+            };
+          },
+        },
+        PROJECTION_AUTHORITY: { fetch: vi.fn(async () => Response.json(authority)) },
+        PROJECTION_AUDIENCE: { fetch: vi.fn(async () => Response.json({ hostname })) },
+      });
+      return { env, manifest, spineReads: () => spineReads };
+    }
+
+    async function outerRequest(path: string, hostname: string, env: any) {
+      return gateway.fetch(
+        new Request(`https://gateway.integratewise.ai${path}`, {
+          headers: { Authorization: `Bearer ${validToken}`, Origin: `https://${hostname}` },
+        }),
+        env,
+        createMockCtx()
+      );
+    }
+
+    it.each(Object.entries(HOST_TO_PROJECTION))(
+      "resolves real %s through the outer Gateway",
+      async (subdomain, projectionId) => {
+        const hostname = `${subdomain}.spineworkspace.com`;
+        const { env, manifest } = projectionEnv(hostname);
+        const response = await outerRequest(
+          `/api/v1/projections/profile?view=${manifest.views[0].path}`,
+          hostname,
+          env
+        );
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toMatchObject({
+          profile: { status: "configured", projectionId },
+        });
+      }
+    );
+
+    it.each([
+      ["malformed host", "bad..spineworkspace.com", {}, 404],
+      ["unknown host", "unknown.spineworkspace.com", {}, 404],
+      ["malformed nested authority", "sales.spineworkspace.com", { fieldPolicy: {} }, 503],
+      ["authority identity override", "sales.spineworkspace.com", { tenantId: "attacker" }, 503],
+      ["forbidden view", "sales.spineworkspace.com", { roleIds: ["support"] }, 403],
+    ])("rejects %s with zero Spine reads", async (_label, hostname, overrides, status) => {
+      const tracker = projectionEnv(hostname as string, overrides as Record<string, unknown>);
+      const response = await outerRequest(
+        "/api/v1/projections/compose/sales?view=pipeline",
+        hostname as string,
+        tracker.env
+      );
+      expect(response.status).toBe(status);
+      expect(tracker.spineReads()).toBe(0);
+    });
+
+    it.each(["PROJECTION_AUTHORITY", "PROJECTION_AUDIENCE"])(
+      "fails closed when %s is missing",
+      async (binding) => {
+        const tracker = projectionEnv("sales.spineworkspace.com");
+        delete tracker.env[binding];
+        const response = await outerRequest(
+          "/api/v1/projections/compose/sales?view=pipeline",
+          "sales.spineworkspace.com",
+          tracker.env
+        );
+        expect(response.status).toBe(503);
+        expect(tracker.spineReads()).toBe(0);
+      }
+    );
+
+    it("rejects unconfigured governance through the outer Gateway before Spine reads", async () => {
+      const tracker = projectionEnv("unknown.spineworkspace.com");
+      const response = await outerRequest(
+        "/api/v1/projections/governance/board?view=pipeline",
+        "unknown.spineworkspace.com",
+        tracker.env
+      );
+      expect(response.status).toBe(404);
+      expect(tracker.spineReads()).toBe(0);
+    });
   });
 
   // ─── CORS ─────────────────────────────────────────────────

@@ -167,6 +167,23 @@ describe("server-resolved department profile", () => {
     expect(screen.getByText("Server Governance")).toBeTruthy();
   });
 
+  it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {
+    navigation.pathname = "/home";
+    navigation.view = ["home"];
+    const getProfile = vi.fn(async (requestedView: string) => configuredProfile);
+    render(
+      <DepartmentProvider departmentSlug="sales" profileClient={{ getProfile }}>
+        <ContextProbe />
+        <IASidebar />
+      </DepartmentProvider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId("resolved").textContent).toBe("true"));
+    expect(screen.getByText("Server Home")).toBeTruthy();
+    expect(getProfile).toHaveBeenCalledWith("");
+    expect(getProfile).not.toHaveBeenCalledWith("home");
+  });
+
   it("renders only server-permitted binding descriptors for the selected view", async () => {
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>

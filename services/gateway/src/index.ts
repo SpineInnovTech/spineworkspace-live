@@ -45,6 +45,7 @@ import {
 } from "./workspace-spine";
 import {
   resolveAuthenticatedProjectionContext,
+  parseProjectionAuthorityGrant,
   routeProjectionRequest,
   type AuthenticatedProjectionContext,
   type ProjectionAuthorityPorts,
@@ -444,27 +445,7 @@ function projectionAuthorityPorts(env: Env): ProjectionAuthorityPorts {
     authority: {
       resolve: async (identity) => {
         const value = await resolve(env.PROJECTION_AUTHORITY, "/resolve", identity);
-        if (!value) return null;
-        const candidate = value as Record<string, unknown>;
-        const requiredArrays = [
-          "roleIds",
-          "departmentIds",
-          "permissions",
-          "entitlements",
-          "effectiveCapabilities",
-          "executableBindings",
-        ];
-        if (!requiredArrays.every((key) => Array.isArray(candidate[key]))) return null;
-        if (
-          typeof candidate.policySnapshotId !== "string" ||
-          !candidate.fieldPolicy ||
-          !candidate.contextLimits ||
-          !candidate.interaction
-        )
-          return null;
-        return candidate as unknown as Awaited<
-          ReturnType<ProjectionAuthorityPorts["authority"]["resolve"]>
-        >;
+        return parseProjectionAuthorityGrant(value);
       },
     },
     audience: {
