@@ -5,7 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DepartmentProvider, useDepartment } from "./department-provider";
 import { IASidebar } from "@/components/shell/ia-sidebar";
-import WorkViewPage from "@/app/(workspace)/[...view]/page";
+import WorkViewPage, {
+  createProjectionRuntimeClient,
+  WorkViewRuntime,
+  type ProjectionRuntimeClient,
+  type ProjectionRuntimeResult,
+} from "@/app/(workspace)/[...view]/page";
+import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
+import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
 
 const navigation = vi.hoisted(() => ({ pathname: "/pipeline", view: ["pipeline"] }));
 
@@ -104,8 +111,92 @@ const configuredProfile = {
   },
 };
 
-function profileClient(profile: any) {
+function profileClient(profile: ResolvedProjectionProfile) {
   return { getProfile: async () => profile };
+}
+
+const composeProvenance = {
+  spine_read_at: "2026-08-09T07:55:00.000Z",
+  knowledge_read_at: "2026-08-09T07:55:00.000Z",
+  signals_read_at: "2026-08-09T07:55:00.000Z",
+  composed_at: "2026-08-09T07:56:00.000Z",
+  projection_version: "1.0.0",
+  source_tenants: ["tenant-1"],
+  entity_counts: { deal: 1 },
+  signal_counts: {},
+  knowledge_topics: 0,
+  compose_duration_ms: 12,
+  cache_hits: ["spine"],
+  cache_misses: [],
+};
+
+function authorizedPayload(selectedProfile = configuredProfile): AuthorizedProjectionPayload {
+  const record = {
+    id: "deal-1",
+    entity_type: "deal",
+    name: "Server authorized deal",
+    status: "open",
+    metadata: { stage: "review" },
+    tenant_id: "tenant-1",
+    created_at: "2026-08-09T07:00:00.000Z",
+    updated_at: "2026-08-09T07:55:00.000Z",
+  };
+  return {
+    workbench: {
+      workspace_id: "workspace-1",
+      tenant_id: "tenant-1",
+      department: "sales",
+      domain: "revenue",
+      profile: selectedProfile,
+      entities: { deal: [record] },
+      relationships: [],
+      timeline: [],
+      memory: [],
+      knowledge: {
+        topic_summaries: [],
+        learnings: [],
+        recent_conversations: [],
+        embeddings_available: true,
+      },
+      signals: [],
+      capabilities: [],
+      governance: [],
+      actions: [],
+      twinContext: {
+        department: "sales",
+        domain: "revenue",
+        entities: [record],
+        relationships: [],
+        signals: [],
+        memory: [],
+        knowledge: {
+          topic_summaries: [],
+          learnings: [],
+          recent_conversations: [],
+          embeddings_available: true,
+        },
+        recent_proposals: [],
+        active_capabilities: [],
+        governance_summary: [],
+      },
+      readiness: {
+        department: "sales",
+        overall_score: 1,
+        overall_state: "live",
+        buckets: [],
+        calculated_at: "2026-08-09T07:56:00.000Z",
+      },
+      provenance: composeProvenance,
+      composed_at: "2026-08-09T07:56:00.000Z",
+      composed_by: "projection-engine",
+      projection_version: "1.0.0",
+    },
+    metadata: composeProvenance,
+  };
+}
+
+function runtimeClient(result: ProjectionRuntimeResult): ProjectionRuntimeClient {
+  return { load: async () => result };
 }
 
 function ContextProbe() {
@@ -138,7 +229,7 @@ describe("server-resolved department profile", () => {
     expect(screen.getByTestId("views").textContent).not.toContain("Deals");
   });
 
-  it.each(["unconfigured", "forbidden_view", "invalid_view"])(
+  it.each(["unconfigured", "forbidden_view", "invalid_view"] as const)(
     "fails closed for a %s server profile",
     async (status) => {
       render(
@@ -170,7 +261,7 @@ describe("server-resolved department profile", () => {
   it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {
     navigation.pathname = "/home";
     navigation.view = ["home"];
-    const getProfile = vi.fn(async (requestedView: string) => configuredProfile);
+    const getProfile = vi.fn(async (_requestedView: string) => configuredProfile);
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={{ getProfile }}>
         <ContextProbe />
@@ -184,18 +275,86 @@ describe("server-resolved department profile", () => {
     expect(getProfile).not.toHaveBeenCalledWith("home");
   });
 
-  it("renders only server-permitted binding descriptors for the selected view", async () => {
+  it("renders the real view only after an authorized compose payload is returned", async () => {
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <WorkViewPage />
+        <WorkViewRuntime
+          runtimeClient={runtimeClient({
+            status: "ready",
+            payload: authorizedPayload(),
+            activeContext: null,
+          })}
+        />
       </DepartmentProvider>
     );
 
     expect(await screen.findByText("Server Pipeline")).toBeTruthy();
-    expect(screen.getByText("Server Permitted Skill")).toBeTruthy();
-    expect(screen.getByText("Server Permitted Agent")).toBeTruthy();
-    expect(screen.getByText("Server Permitted Workflow")).toBeTruthy();
+    expect(screen.getByText("Server authorized deal")).toBeTruthy();
+    expect(screen.queryByText("Server Permitted Skill")).toBeNull();
+    expect(screen.queryByText("Server Permitted Agent")).toBeNull();
+    expect(screen.queryByText("Server Permitted Workflow")).toBeNull();
     expect(screen.queryByText("Prospect Research")).toBeNull();
+  });
+
+  it("does not treat a configured profile as permission to show projection records", async () => {
+    render(
+      <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
+        <WorkViewRuntime runtimeClient={runtimeClient({ status: "forbidden" })} />
+      </DepartmentProvider>
+    );
+
+    expect(await screen.findByRole("status", { name: "Projection forbidden" })).toBeTruthy();
+    expect(screen.queryByText("Server authorized deal")).toBeNull();
+  });
+
+  it("fails closed when the authorized compose profile does not match the selected route profile", async () => {
+    const mismatchedProfile = {
+      ...configuredProfile,
+      selectedView: { ...configuredProfile.selectedView, path: "deals" },
+    };
+    render(
+      <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
+        <WorkViewRuntime
+          runtimeClient={runtimeClient({
+            status: "ready",
+            payload: authorizedPayload(mismatchedProfile),
+            activeContext: null,
+          })}
+        />
+      </DepartmentProvider>
+    );
+
+    expect(
+      await screen.findByRole("status", { name: "Authorized projection unavailable" })
+    ).toBeTruthy();
+    expect(screen.queryByText("Server authorized deal")).toBeNull();
+  });
+
+  it("rejects an incomplete compose envelope before it reaches the view shell", async () => {
+    const incompletePayload = {
+      ...authorizedPayload(),
+      metadata: {},
+    };
+    const fetcher = vi.fn(
+      async () =>
+        new Response(JSON.stringify(incompletePayload), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+    );
+
+    const result = await createProjectionRuntimeClient(fetcher).load({
+      projectionId: "sales",
+      viewId: "pipeline",
+      viewPath: "pipeline",
+      entityType: "deal",
+      activeEntityId: null,
+    });
+
+    expect(result).toEqual({
+      status: "error",
+      message: "The Gateway returned an invalid projection envelope.",
+    });
   });
 
   it("rejects a tampered route that does not match the server-selected view", async () => {
