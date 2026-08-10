@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { continuityContext, type ContinuityBundle } from "./continuity";
+import { continuityContext, type ContinuityBundle } from "./continuity.ts";
 
 function bundle(): ContinuityBundle {
   return {
