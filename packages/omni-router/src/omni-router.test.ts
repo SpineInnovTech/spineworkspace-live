@@ -101,4 +101,121 @@ describe('OmniRouter Engine and Registry', () => {
     expect(stats).toBeDefined()
     expect(stats.totalCalls).toBeGreaterThanOrEqual(0)
   })
+
+  it('refreshes invalid credentials before executing tool', async () => {
+    let refreshCalled = false
+    let executedWithToken = ''
+
+    class RefreshingExecutor extends BaseConnectorExecutor {
+      protected provider = 'auth_test'
+
+      async validateCredentials(creds: any) {
+        return creds.accessToken === 'fresh_token'
+      }
+
+      async refreshCredentials(creds: any) {
+        refreshCalled = true
+        return { ...creds, accessToken: 'fresh_token' }
+      }
+
+      async execute(ctx: any) {
+        executedWithToken = ctx.credentials.accessToken
+        return this.successResult({ ok: true }, 'auth-refresh-connector', Date.now())
+      }
+    }
+
+    router.registerConnector(
+      {
+        id: 'auth-refresh-connector',
+        provider: 'auth_test',
+        name: 'Auth Refresh Test',
+        version: '1.0.0',
+        tools: ['auth.test_call'],
+        healthy: true,
+        authConfig: { type: 'oauth' },
+      },
+      new RefreshingExecutor()
+    )
+
+    router.setCredentials('user_456', 'auth-refresh-connector', {
+      type: 'oauth',
+      accessToken: 'stale_token',
+    })
+
+    const caller = createAgentIdentity('agent_1', 'user_456')
+    const call = createToolCall('auth.test_call', {}, caller)
+    const result = await router.execute(call)
+
+    expect(result.success).toBe(true)
+    expect(refreshCalled).toBe(true)
+    expect(executedWithToken).toBe('fresh_token')
+  })
+
+  it('enforces sliding window rate limits per user', async () => {
+    router.registerConnector(
+      {
+        id: 'rate-limited-connector',
+        provider: 'rate_limit_test',
+        name: 'Rate Limited Connector',
+        version: '1.0.0',
+        tools: ['rate.limited_call'],
+        healthy: true,
+        rateLimit: { requests: 2, windowMs: 60000 },
+        authConfig: { type: 'none' },
+      },
+      new MockEchoExecutor()
+    )
+
+    const caller = createAgentIdentity('agent_1', 'user_rate_test')
+    const call1 = createToolCall('rate.limited_call', { n: 1 }, caller)
+    const call2 = createToolCall('rate.limited_call', { n: 2 }, caller)
+    const call3 = createToolCall('rate.limited_call', { n: 3 }, caller)
+
+    const res1 = await router.execute(call1)
+    const res2 = await router.execute(call2)
+    const res3 = await router.execute(call3)
+
+    expect(res1.success).toBe(true)
+    expect(res2.success).toBe(true)
+    expect(res3.success).toBe(false)
+    expect(res3.error?.code).toBe('RATE_LIMIT_EXCEEDED')
+  })
+
+  it('isolates cache keys by tenant ID', async () => {
+    let callCounter = 0
+    class CounterExecutor extends BaseConnectorExecutor {
+      protected provider = 'counter'
+      async execute() {
+        callCounter++
+        return this.successResult({ count: callCounter }, 'counter-connector', Date.now())
+      }
+    }
+
+    const cachingRouter = new OmniRouter({ enableCaching: true, cacheTtlMs: 10000 })
+    cachingRouter.registerConnector(
+      {
+        id: 'counter-connector',
+        provider: 'counter',
+        name: 'Counter Connector',
+        version: '1.0.0',
+        tools: ['counter.get'],
+        healthy: true,
+        authConfig: { type: 'none' },
+      },
+      new CounterExecutor()
+    )
+
+    const callerTenantA = createAgentIdentity('agent', 'user_1', { tenantId: 'tenant_A' })
+    const callerTenantB = createAgentIdentity('agent', 'user_1', { tenantId: 'tenant_B' })
+
+    const resA1 = await cachingRouter.execute(createToolCall('counter.get', {}, callerTenantA))
+    const resA2 = await cachingRouter.execute(createToolCall('counter.get', {}, callerTenantA))
+    const resB1 = await cachingRouter.execute(createToolCall('counter.get', {}, callerTenantB))
+
+    expect((resA1.data as any).count).toBe(1)
+    expect((resA2.data as any).count).toBe(1) // Cached for Tenant A
+    expect(resA2.meta.cached).toBe(true)
+    expect((resB1.data as any).count).toBe(2) // Distinct cache entry for Tenant B
+    expect(resB1.meta.cached).toBe(false)
+  })
 })

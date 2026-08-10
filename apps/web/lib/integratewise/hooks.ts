@@ -26,7 +26,11 @@ export function useAuthSession() {
     setLoading(false)
   }, [])
 
-  return { session, loading }
+  const client = session
+    ? new IntegrateWiseClient({ token: session.token, tenantId: session.tenantId, userId: session.userId })
+    : null
+
+  return { session, loading, client }
 }
 
 /**
