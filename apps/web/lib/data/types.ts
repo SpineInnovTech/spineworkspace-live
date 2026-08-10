@@ -5,6 +5,7 @@ export type Department = 'engineering' | 'sales' | 'marketing' | 'operations' | 
 export type Role = 'founder' | 'sales-rep' | 'sales-manager' | 'cs-manager' | 'marketing' | 'finance' | 'operations' | 'product' | 'engineering' | 'admin';
 export type CapabilityType = 'connector' | 'plugin' | 'mcp' | 'agent' | 'ai' | 'native';
 export type Environment = 'development' | 'customer-zero' | 'preview' | 'staging' | 'production' | 'tenant';
+export type CapabilityId = string;
 
 // User profile - persisted during onboarding
 export interface UserProfile {

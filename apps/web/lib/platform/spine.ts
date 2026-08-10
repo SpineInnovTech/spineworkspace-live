@@ -214,9 +214,7 @@ export async function deleteEntity(
   userId?: string
 ): Promise<void> {
   try {
-    await client.delete(`/api/v1/workspace/spine/entities/${type}/${id}`, {
-      deleted_by: userId,
-    })
+    await client.delete(`/api/v1/workspace/spine/entities/${type}/${id}`)
     
     invalidatePatternCache(`entity:${type}:${id}`)
     invalidatePatternCache(`entities:${type}`)
@@ -234,7 +232,7 @@ export async function getRelated(
   entityId: string,
   query?: SpineRelationshipQuery
 ): Promise<SpineRelationship[]> {
-  const cacheKey = `related:${entityId}:${query?.type || 'all'}`
+  const cacheKey = `related:${entityId}:${query?.relationshipType || 'all'}`
   const cached = getCached<SpineRelationship[]>(cacheKey)
   if (cached) return cached
 
@@ -243,8 +241,8 @@ export async function getRelated(
       entity_id: entityId,
     })
     
-    if (query?.type) {
-      params.append('relationship_type', query.type)
+    if (query?.relationshipType) {
+      params.append('relationship_type', query.relationshipType)
     }
 
     const response = await client.get(`/api/v1/workspace/spine/relationships?${params}`)

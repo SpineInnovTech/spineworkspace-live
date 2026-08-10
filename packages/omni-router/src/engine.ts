@@ -96,7 +96,7 @@ export class ExecutionEngine {
       }
 
       // 3. Check rate limits
-      const rateLimitError = this.checkRateLimit(connector);
+      const rateLimitError = this.checkRateLimit(connector, call.caller.userId);
       if (rateLimitError) {
         return this.createErrorResult(call, rateLimitError, startTime, 0, connector);
       }
@@ -146,6 +146,7 @@ export class ExecutionEngine {
         if (executor.refreshCredentials) {
           const refreshed = await executor.refreshCredentials(credentials);
           connectorRegistry.setCredentials(call.caller.userId, connector.id, refreshed);
+          credentials = refreshed;
         } else {
           return this.createErrorResult(call, {
             code: "CREDENTIALS_INVALID",
@@ -235,16 +236,34 @@ export class ExecutionEngine {
     return this.createErrorResult(call, lastError!, startTime, retryCount);
   }
 
-  private checkRateLimit(connector: ConnectorRegistration): ToolError | null {
+  private rateLimitWindows = new Map<string, number[]>();
+
+  private checkRateLimit(connector: ConnectorRegistration, userId: string): ToolError | null {
     if (!connector.rateLimit) return null;
-    // TODO: Implement rate limiting with sliding window
+
+    const { requests, windowMs } = connector.rateLimit;
+    const now = Date.now();
+    const key = `${connector.id}:${userId}`;
+    const windowStart = now - windowMs;
+
+    const timestamps = (this.rateLimitWindows.get(key) || []).filter((ts) => ts > windowStart);
+    if (timestamps.length >= requests) {
+      return {
+        code: "RATE_LIMIT_EXCEEDED",
+        message: `Rate limit of ${requests} requests per ${windowMs / 1000}s exceeded for connector ${connector.id}`,
+        retryable: true,
+      };
+    }
+
+    timestamps.push(now);
+    this.rateLimitWindows.set(key, timestamps);
     return null;
   }
 
   private checkConcurrency(connector: ConnectorRegistration): ToolError | null {
     const maxConcurrency = connector.maxConcurrency || this.config.defaultMaxConcurrency;
     const activeCount = Array.from(this.activeExecutions.values()).filter(
-      (e) => e.call.tool.startsWith(connector.provider + ".")
+      (e) => connector.tools.includes(e.call.tool) || e.call.tool.startsWith(connector.provider + ".")
     ).length;
 
     if (activeCount >= maxConcurrency) {
@@ -258,8 +277,8 @@ export class ExecutionEngine {
   }
 
   private getCacheKey(call: ToolCall): string {
-    // Simple cache key - could be enhanced with args hashing
-    return `${call.caller.userId}:${call.tool}:${JSON.stringify(call.args)}`;
+    const tenantPrefix = call.caller.tenantId ? `${call.caller.tenantId}:` : "";
+    return `${tenantPrefix}${call.caller.userId}:${call.tool}:${JSON.stringify(call.args)}`;
   }
 
   private createErrorResult(

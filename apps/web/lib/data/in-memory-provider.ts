@@ -154,11 +154,11 @@ const SEED_ROLES: Record<Role, Omit<RoleDefinition, 'id'>> = {
 };
 
 const SEED_PERMISSIONS: Omit<Permission, 'id'>[] = [
-  { key: 'view:dashboard', description: 'View dashboards' },
-  { key: 'view:reports', description: 'View reports' },
-  { key: 'edit:opportunities', description: 'Edit opportunities' },
-  { key: 'manage:users', description: 'Manage users' },
-  { key: 'view:admin', description: 'Access admin panel' },
+  { key: 'view:dashboard', description: 'View dashboards', createdAt: new Date().toISOString() },
+  { key: 'view:reports', description: 'View reports', createdAt: new Date().toISOString() },
+  { key: 'edit:opportunities', description: 'Edit opportunities', createdAt: new Date().toISOString() },
+  { key: 'manage:users', description: 'Manage users', createdAt: new Date().toISOString() },
+  { key: 'view:admin', description: 'Access admin panel', createdAt: new Date().toISOString() },
 ];
 
 // In-memory storage

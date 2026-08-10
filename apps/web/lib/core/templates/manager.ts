@@ -177,7 +177,7 @@ export class TemplateManager {
 
     return {
       department,
-      templates: templates.length,
+      totalTemplates: templates.length,
       activeInstances: instances.filter(i => i.status === 'active').length,
       totalInstances: instances.length,
       templates: templates.map(t => ({
