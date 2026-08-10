@@ -6,6 +6,51 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [1.1.0] — 2026-08-10
+
+### Refactored
+
+#### OmniRouter Execution Engine (`packages/omni-router/`)
+
+- Implemented per-user sliding-window rate limiting — returns `RATE_LIMIT_EXCEEDED` with retryable flag when threshold exceeded
+- Added automatic credential refresh prior to tool execution — stale tokens are transparently refreshed via `executor.refreshCredentials()` before retry
+- Tenant-isolated execution cache keys — prefixed with `tenantId` to prevent cross-tenant cache contamination
+- Corrected concurrency tracking to match against `connector.tools` list in addition to provider prefix
+
+#### MCP API Route (`apps/web/app/api/mcp/route.ts`)
+
+- MCP tool execution failures now return structured `${error.code}: ${error.message}` strings for downstream diagnostic clarity
+
+#### Monorepo Application Consolidation (`apps/`)
+
+- Removed `apps/one-access-console` — 100% duplicate clone of `apps/connector` (`@integratewise/one-access-connector`)
+- Consolidated `apps/platform-console` into `apps/platform` — operator surfaces unified under single canonical Platform Control Board
+- Removed stub `apps/workspace` — workspace runtime projections served directly by `apps/web`
+- `apps/` reduced from 15 to 12 canonical, distinct applications
+
+#### Platform API Clients & Types
+
+- Added `get()`, `post()`, `patch()`, `delete()` HTTP helpers to `IntegrateWiseClient`
+- Added `user` optional field to `AuthSession` interface; `useAuthSession()` now returns `client` instance
+- Fixed `SpineRelationshipQuery.type` → `SpineRelationshipQuery.relationshipType` alignment
+- Introduced `SpineSummaryEntity` interface in `lib/platform/data.ts` for dashboard-level entity projections
+- Added `CapabilityId` type export to `lib/data/types.ts`
+
+### Test Coverage
+
+- Added 3 new integration tests in `@integratewise/omni-router`:
+  - `refreshes invalid credentials before executing tool`
+  - `enforces sliding window rate limits per user`
+  - `isolates cache keys by tenant ID`
+- All 96 tests across monorepo passing (8 omni-router, 88 web)
+
+### Build Gate
+
+- `pnpm build`: 38/38 monorepo tasks clean
+- `pnpm test`: 96/96 tests passing
+
+---
+
 ## [1.0.0-alpha] — 2026-07-21
 
 ### Architecture Freeze
