@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 const cards = [
   {
     icon: KeyRound,
-    title: "OneAuth Connectivity",
+    title: "One Auth Connectivity",
     description:
       "One connection per host. Connect ChatGPT, Claude, or custom hosts once; the discovery engine resolves all connected tools without N×M re-connections.",
     detail: "Zero N×M re-connections",
@@ -92,7 +92,7 @@ export function IntegrationArchSection() {
             </span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
-            OneAuth Connectivity, Capability Fabric, and Continuity via Loop unite to create the Self-Organizing Workspace.
+            One Auth Connectivity, Capability Fabric, and Continuity via Loop unite to create the Self-Organizing Workspace.
           </p>
         </motion.div>
 

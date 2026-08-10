@@ -8,7 +8,7 @@ const pillars = [
   {
     num: "01",
     icon: KeyRound,
-    title: "OneAuth Connectivity",
+    title: "One Auth Connectivity",
     description: "One connection per host. Entire ecosystem discovers tools and projections without N×M re-connections.",
   },
   {

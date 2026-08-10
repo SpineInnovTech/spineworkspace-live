@@ -213,7 +213,7 @@ export function SolutionsContent() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.35 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
           >
-            One Adaptive Spine, dynamic role-projected views, OneAuth connectivity, and governed Continuity via Loop across every industry and function.
+            One Adaptive Spine, dynamic role-projected views, One Auth connectivity, and governed Continuity via Loop across every industry and function.
           </motion.p>
         </div>
       </section>
