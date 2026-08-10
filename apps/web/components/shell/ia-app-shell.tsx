@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { IASidebar } from './ia-sidebar'
 import { useDepartment } from '@/components/providers/department-provider'
 import { Button } from '@/components/ui/button'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Compass, Sparkles, Command } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TeleportSwitcher } from './teleport-switcher'
 
 interface IAAppShellProps {
   children: React.ReactNode
@@ -15,7 +16,20 @@ interface IAAppShellProps {
 export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellProps) {
   const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [isTeleportOpen, setIsTeleportOpen] = useState(false)
   const { department } = useDepartment()
+
+  // Global shortcut: ⌘K or Ctrl+K opens Teleport
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setIsTeleportOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   return (
     <div className="flex h-screen bg-background">
@@ -79,8 +93,20 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
           <div className="flex-1" />
 
+          {/* Teleport Quick-Jump Trigger */}
           <div className="flex items-center gap-2">
-            {/* Top bar actions */}
+            <button
+              type="button"
+              onClick={() => setIsTeleportOpen(true)}
+              className="flex items-center gap-2 rounded-lg border border-border/80 bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-foreground transition-all shadow-xs"
+              title="Teleport across all 18 domain workbenches (⌘K)"
+            >
+              <Compass className="size-3.5 text-primary animate-spin-slow" />
+              <span className="font-medium hidden sm:inline">Teleport</span>
+              <kbd className="rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border">
+                ⌘K
+              </kbd>
+            </button>
           </div>
         </div>
 
@@ -89,6 +115,13 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           {children}
         </div>
       </div>
+
+      {/* Teleport HUD Modal */}
+      <TeleportSwitcher
+        isOpen={isTeleportOpen}
+        onClose={() => setIsTeleportOpen(false)}
+        currentDomain={department?.slug}
+      />
     </div>
   )
 }

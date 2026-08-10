@@ -146,7 +146,7 @@ export class ObservabilityClient extends ServiceClient {
    * Get performance metrics
    */
   async getMetrics(
-    tenantId: string,
+    tenantIdOrMetric: string,
     filters?: {
       metric?: string
       startTime?: string
@@ -155,10 +155,13 @@ export class ObservabilityClient extends ServiceClient {
     page = 1,
     limit = 100,
   ): Promise<PaginatedResponse<PerformanceMetric>> {
+    const tenantId = filters?.metric ? tenantIdOrMetric : 'default'
+    const metric = filters?.metric || (filters ? undefined : tenantIdOrMetric)
     const query = new URLSearchParams({
       tenantId,
       page: String(page),
       limit: String(limit),
+      ...(metric && { metric }),
       ...Object.fromEntries(
         Object.entries(filters || {}).map(([k, v]) => [k, String(v)]),
       ),
@@ -222,7 +225,7 @@ export class ObservabilityClient extends ServiceClient {
    * Get security events
    */
   async getSecurityEvents(
-    tenantId: string,
+    tenantId = 'default',
     filters?: {
       eventType?: string
       severity?: string

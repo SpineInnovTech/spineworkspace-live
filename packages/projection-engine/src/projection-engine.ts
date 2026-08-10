@@ -247,6 +247,7 @@ export class ProjectionEngine {
       const workbench: SharedWorkbench = {
         workspace_id: dataRequest.workspace_id ?? dataRequest.tenant_id,
         tenant_id: dataRequest.tenant_id,
+        projection_id: profile.projectionId ?? dataRequest.department,
         department: dataRequest.department,
         domain: this.departmentToDomain(dataRequest.department),
         user: undefined, // Set by BFF after auth resolution
@@ -354,7 +355,7 @@ export class ProjectionEngine {
     });
     const workbench = response.workbench;
     const items = [
-      ...(workbench.entities.get("task")?.map((t) => ({ type: "task", ...(t as any) })) || []),
+      ...(workbench.entities.task?.map((t) => ({ type: "task", ...(t as any) })) || []),
       ...workbench.signals
         .filter((s) => s.severity === "critical" || s.severity === "high")
         .map((s) => ({ type: "signal", ...(s as any) })),
@@ -385,14 +386,14 @@ export class ProjectionEngine {
     return map[department] || "BIZOPS";
   }
 
-  private groupEntitiesByType(entities: SpineEntity[]): Map<string, SpineEntity[]> {
-    const map = new Map<string, SpineEntity[]>();
+  private groupEntitiesByType(entities: SpineEntity[]): Record<string, SpineEntity[]> {
+    const groups: Record<string, SpineEntity[]> = {};
     for (const entity of entities) {
-      const arr = map.get(entity.entity_type) || [];
+      const arr = groups[entity.entity_type] || [];
       arr.push(entity);
-      map.set(entity.entity_type, arr);
+      groups[entity.entity_type] = arr;
     }
-    return map;
+    return groups;
   }
 
   private countEntitiesByType(entities: SpineEntity[]): Record<string, number> {
@@ -529,12 +530,10 @@ function trimOptionalFinalPayload(workbench: SharedWorkbench, maxBytes: number):
   while (overBudget()) {
     const entity = workbench.twinContext.entities.pop();
     if (entity) {
-      const grouped = workbench.entities.get(entity.entity_type);
-      if (grouped)
-        workbench.entities.set(
-          entity.entity_type,
-          grouped.filter((item) => item.id !== entity.id)
-        );
+      const grouped = workbench.entities[entity.entity_type];
+      if (grouped) {
+        workbench.entities[entity.entity_type] = grouped.filter((item) => item.id !== entity.id);
+      }
       workbench.timeline = workbench.timeline.filter((event) => event.entity_id !== entity.id);
       workbench.relationships = workbench.relationships.filter(
         (relationship) =>

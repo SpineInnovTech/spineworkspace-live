@@ -35,6 +35,20 @@ export interface ContextActionCandidate {
 export interface ContextActionProposal {
   proposalId: string;
   status: "pending" | "approved" | "rejected" | "expired";
+  expiresAt?: string;
+  owner: Pick<ContextActionOwner, "kind" | "id">;
+  entityId?: string;
+  entityType?: string;
+  capabilityId: string;
+  actionId: string;
+  governanceDecision: "allowed" | "approval_required" | "denied" | "escalated";
+}
+
+export interface ContextActionBindings {
+  askTwin: boolean;
+  assignTwin: boolean;
+  storeInSpine: boolean;
+  approve: boolean;
 }
 
 export interface ContextActionDecisionInput {
@@ -42,14 +56,20 @@ export interface ContextActionDecisionInput {
   contextBundle: ActiveContextBundle | null;
   expected: {
     tenantId: string;
+    principalId?: string;
     projectionId: string;
     viewId: string;
     selectionId?: string;
+    selectionType?: string;
+    returnRoute?: string;
+    owner?: Pick<ContextActionOwner, "kind" | "id">;
   };
   objective?: string;
   capabilityIds: string[];
+  actionId?: string;
   candidate?: ContextActionCandidate;
   proposal?: ContextActionProposal;
+  bindings?: Partial<ContextActionBindings>;
   now?: string;
 }
 
@@ -82,12 +102,28 @@ function contextMatches(input: ContextActionDecisionInput): boolean {
   if (!context) return false;
   if (
     context.tenantId !== input.expected.tenantId ||
+    (input.expected.principalId && context.principal.principalId !== input.expected.principalId) ||
     context.projection.projectionId !== input.expected.projectionId ||
-    context.projection.viewId !== input.expected.viewId
+    context.projection.viewId !== input.expected.viewId ||
+    (input.expected.returnRoute && context.returnState.route !== input.expected.returnRoute) ||
+    (input.expected.owner?.id && context.returnState.ownerId && context.returnState.ownerId !== input.expected.owner.id)
   ) {
     return false;
   }
   if (input.expected.selectionId && context.selection.entityId !== input.expected.selectionId) {
+    return false;
+  }
+  if (
+    input.expected.selectionType &&
+    context.selection.entityType !== input.expected.selectionType
+  ) {
+    return false;
+  }
+  if (
+    input.expected.selectionId &&
+    context.returnState.selectionId &&
+    context.returnState.selectionId !== input.expected.selectionId
+  ) {
     return false;
   }
   const expiresAt = Date.parse(context.expiresAt);
@@ -117,6 +153,12 @@ function hasAuthorizedCandidateEvidence(input: ContextActionDecisionInput): bool
 export function decideContextActions(input: ContextActionDecisionInput): ContextActionDecision {
   const reasons: string[] = [];
   const permittedContext = contextMatches(input);
+  const bindings: ContextActionBindings = {
+    askTwin: input.bindings?.askTwin ?? true,
+    assignTwin: input.bindings?.assignTwin ?? true,
+    storeInSpine: input.bindings?.storeInSpine ?? true,
+    approve: input.bindings?.approve ?? true,
+  };
 
   let askTwin: ContextActionDecision["askTwin"];
   if (!hasControl(input.controls, "ask-twin")) {
@@ -129,6 +171,9 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
         ? "Ask Twin disabled: the context bundle does not match the current tenant, view, or selection."
         : "Ask Twin disabled: a permitted context bundle is required."
     );
+  } else if (!bindings.askTwin) {
+    askTwin = "disabled";
+    reasons.push("Ask Twin disabled: no executable contextual binding is available.");
   } else {
     askTwin = "available";
   }
@@ -140,7 +185,10 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   } else {
     const hasObjective = Boolean(input.objective?.trim());
     const hasCapability = hasAllowedCapabilities(input);
-    assignTwin = hasObjective && hasCapability ? "available" : "disabled";
+    assignTwin =
+      bindings.assignTwin && hasObjective && hasCapability ? "available" : "disabled";
+    if (!bindings.assignTwin)
+      reasons.push("Assign Twin disabled: no executable contextual binding is available.");
     if (!hasObjective) reasons.push("Assign Twin disabled: a concrete objective is required.");
     if (!hasCapability)
       reasons.push("Assign Twin disabled: an allowed contextual capability is required.");
@@ -153,6 +201,15 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   } else if (input.candidate?.canonical || input.candidate?.origin === "canonical") {
     storeInSpine = "already_canonical";
     reasons.push("Store in Spine unavailable: this record is already canonical.");
+  } else if (!bindings.storeInSpine) {
+    storeInSpine = "disabled";
+    reasons.push("Store in Spine disabled: no governed store binding is available.");
+  } else if (!input.candidate || input.candidate.evidenceIds.length === 0) {
+    storeInSpine = "disabled";
+    reasons.push("Store in Spine disabled: candidate evidence is required.");
+  } else if (!permittedContext) {
+    storeInSpine = "disabled";
+    reasons.push("Store in Spine disabled: candidate evidence does not match this owner.");
   } else if (
     input.candidate &&
     ["external", "manual", "ai"].includes(input.candidate.origin) &&
@@ -170,18 +227,40 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   if (!approveControl) {
     approve = "hidden";
     reasons.push("Approve Twin's Action hidden: the server profile did not permit it.");
-  } else if (
-    !approveControl.proposalId ||
-    input.proposal?.proposalId !== approveControl.proposalId ||
-    input.proposal.status !== "pending"
-  ) {
+  } else if (!bindings.approve) {
     approve = "disabled";
-    reasons.push(
-      "Approve Twin's Action disabled: the pending proposal does not match this authority."
-    );
+    reasons.push("Approve Twin's Action disabled: no governed approval binding is available.");
   } else {
-    approve = "available";
-    proposalId = approveControl.proposalId;
+    const proposal = input.proposal;
+    const evaluatedAt = Date.parse(input.now ?? new Date().toISOString());
+    const proposalExpiry = proposal?.expiresAt ? Date.parse(proposal.expiresAt) : Number.NaN;
+    const proposalMatches = Boolean(
+      permittedContext &&
+        approveControl.proposalId &&
+        proposal?.proposalId === approveControl.proposalId &&
+        proposal.status === "pending" &&
+        Number.isFinite(proposalExpiry) &&
+        Number.isFinite(evaluatedAt) &&
+        proposalExpiry > evaluatedAt &&
+        (!input.expected.owner || proposal.owner.kind === input.expected.owner.kind) &&
+        (!input.expected.owner || proposal.owner.id === input.expected.owner.id) &&
+        (!input.expected.selectionId || proposal.entityId === input.expected.selectionId) &&
+        (!input.expected.selectionType || proposal.entityType === input.expected.selectionType) &&
+        proposal.capabilityId.length > 0 &&
+        input.capabilityIds.includes(proposal.capabilityId) &&
+        (!input.actionId || proposal.actionId === input.actionId) &&
+        proposal.governanceDecision === "approval_required" &&
+        hasAllowedCapabilities({ ...input, capabilityIds: [proposal.capabilityId] })
+    );
+    if (!proposalMatches) {
+      approve = "disabled";
+      reasons.push(
+        "Approve Twin's Action disabled: the pending proposal does not match this authority."
+      );
+    } else {
+      approve = "available";
+      proposalId = approveControl.proposalId;
+    }
   }
 
   return {
@@ -215,7 +294,25 @@ export function ContextActionSlot({
   onStoreInSpine,
   onApprove,
 }: ContextActionSlotProps) {
-  const reasonId = `context-action-reasons-${owner.kind}-${owner.id}`;
+  const reasonBaseId = `context-action-reasons-${owner.kind}-${owner.id}`;
+  const reasons = {
+    ask: decision.reasons.filter((reason) => reason.startsWith("Ask Twin")),
+    assign: decision.reasons.filter((reason) => reason.startsWith("Assign Twin")),
+    store: decision.reasons.filter((reason) => reason.startsWith("Store in Spine")),
+    approve: decision.reasons.filter((reason) => reason.startsWith("Approve Twin's Action")),
+  };
+  const askEnabled = decision.askTwin === "available" && Boolean(onInvokeTwin);
+  const assignEnabled = decision.assignTwin === "available" && Boolean(onInvokeTwin);
+  const storeEnabled = decision.storeInSpine === "available" && Boolean(onStoreInSpine);
+  const approveEnabled = decision.approve === "available" && Boolean(onApprove);
+  if (decision.askTwin === "available" && !onInvokeTwin)
+    reasons.ask.push("Ask Twin disabled: no executable contextual handler is attached.");
+  if (decision.assignTwin === "available" && !onInvokeTwin)
+    reasons.assign.push("Assign Twin disabled: no executable contextual handler is attached.");
+  if (decision.storeInSpine === "available" && !onStoreInSpine)
+    reasons.store.push("Store in Spine disabled: no governed store handler is attached.");
+  if (decision.approve === "available" && !onApprove)
+    reasons.approve.push("Approve Twin's Action disabled: no governed approval handler is attached.");
   const hasVisibleAction =
     decision.askTwin !== "hidden" ||
     decision.assignTwin !== "hidden" ||
@@ -233,8 +330,8 @@ export function ContextActionSlot({
             size="sm"
             variant="outline"
             aria-label={`Ask your Twin about ${owner.label}`}
-            aria-describedby={decision.askTwin === "disabled" ? reasonId : undefined}
-            disabled={decision.askTwin === "disabled"}
+            aria-describedby={!askEnabled ? `${reasonBaseId}-ask` : undefined}
+            disabled={!askEnabled}
             onClick={(event) => onInvokeTwin?.("ask", invocation, event.currentTarget)}
           >
             Ask your Twin
@@ -246,32 +343,22 @@ export function ContextActionSlot({
             size="sm"
             variant="outline"
             aria-label={`Assign your Twin for ${owner.label}`}
-            aria-describedby={decision.assignTwin === "disabled" ? reasonId : undefined}
-            disabled={decision.assignTwin === "disabled"}
+            aria-describedby={!assignEnabled ? `${reasonBaseId}-assign` : undefined}
+            disabled={!assignEnabled}
             onClick={(event) => onInvokeTwin?.("assign", invocation, event.currentTarget)}
           >
             Assign your Twin
           </Button>
         )}
-        {decision.storeInSpine === "available" && (
+        {(decision.storeInSpine === "available" || decision.storeInSpine === "disabled") && (
           <Button
             type="button"
             size="sm"
             variant="outline"
             aria-label={`Store ${owner.label} in Spine`}
+            aria-describedby={!storeEnabled ? `${reasonBaseId}-store` : undefined}
+            disabled={!storeEnabled}
             onClick={() => onStoreInSpine?.(owner)}
-          >
-            Store in Spine
-          </Button>
-        )}
-        {decision.storeInSpine === "disabled" && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-label={`Store ${owner.label} in Spine`}
-            aria-describedby={reasonId}
-            disabled
           >
             Store in Spine
           </Button>
@@ -286,8 +373,8 @@ export function ContextActionSlot({
             type="button"
             size="sm"
             aria-label={`Approve Twin's Action for ${owner.label}`}
-            aria-describedby={decision.approve === "disabled" ? reasonId : undefined}
-            disabled={decision.approve === "disabled"}
+            aria-describedby={!approveEnabled ? `${reasonBaseId}-approve` : undefined}
+            disabled={!approveEnabled}
             onClick={() => {
               if (decision.proposalId) onApprove?.(decision.proposalId, owner);
             }}
@@ -296,12 +383,18 @@ export function ContextActionSlot({
           </Button>
         )}
       </div>
-      {decision.reasons.length > 0 && (
-        <ul id={reasonId} className="space-y-1 text-xs text-muted-foreground">
-          {decision.reasons.map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
-        </ul>
+      {Object.entries(reasons).map(([action, actionReasons]) =>
+        actionReasons.length ? (
+          <ul
+            key={action}
+            id={`${reasonBaseId}-${action}`}
+            className="space-y-1 text-xs text-muted-foreground"
+          >
+            {actionReasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        ) : null
       )}
     </div>
   );

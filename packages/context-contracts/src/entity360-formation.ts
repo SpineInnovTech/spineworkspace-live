@@ -5,7 +5,7 @@ import type {
   Entity360Projection,
 } from "@integratewise/types";
 
-import { createEntityContext } from "./entity-context.js";
+import { createEntityContext } from "./entity-context";
 
 export type { Entity360FormationInput };
 

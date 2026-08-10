@@ -149,6 +149,7 @@ function activeContext(overrides: Partial<ActiveContextBundle> = {}): ActiveCont
       route: "/pipeline",
       projectionId: "sales",
       selectionId: "opportunity-1",
+      ownerId: "opportunity-1",
     },
     expiresAt: "2026-08-09T09:00:00.000Z",
     ...overrides,
@@ -163,18 +164,39 @@ function decisionInput(
     contextBundle: activeContext(),
     expected: {
       tenantId: "tenant-1",
+      principalId: "principal-1",
       projectionId: "sales",
       viewId: "pipeline",
       selectionId: "opportunity-1",
+      selectionType: "opportunity",
+      returnRoute: "/pipeline",
+      owner: { kind: "record", id: "opportunity-1" },
     },
     objective: "Prepare the governed follow-up",
     capabilityIds: ["sales.follow-up.prepare"],
+    actionId: "action-1",
     candidate: {
       origin: "external",
       evidenceIds: ["evidence-1"],
       canonical: false,
     },
-    proposal: { proposalId: "proposal-1", status: "pending" },
+    proposal: {
+      proposalId: "proposal-1",
+      status: "pending",
+      expiresAt: "2026-08-09T08:30:00.000Z",
+      owner: { kind: "record", id: "opportunity-1" },
+      entityId: "opportunity-1",
+      entityType: "opportunity",
+      capabilityId: "sales.follow-up.prepare",
+      actionId: "action-1",
+      governanceDecision: "approval_required",
+    },
+    bindings: {
+      askTwin: true,
+      assignTwin: true,
+      storeInSpine: true,
+      approve: true,
+    },
     now,
     ...overrides,
   };
@@ -256,9 +278,83 @@ describe("ContextActionDecision", () => {
       "Store in Spine unavailable: this record is already canonical."
     );
   });
+
+  it("keeps server-permitted controls disabled without concrete executable bindings", () => {
+    const decision = decideContextActions(
+      decisionInput({
+        bindings: {
+          askTwin: false,
+          assignTwin: false,
+          storeInSpine: false,
+          approve: false,
+        },
+      })
+    );
+
+    expect(decision).toMatchObject({
+      askTwin: "disabled",
+      assignTwin: "disabled",
+      storeInSpine: "disabled",
+      approve: "disabled",
+    });
+    expect(decision.reasons).toEqual(
+      expect.arrayContaining([
+        "Ask Twin disabled: no executable contextual binding is available.",
+        "Assign Twin disabled: no executable contextual binding is available.",
+        "Store in Spine disabled: no governed store binding is available.",
+        "Approve Twin's Action disabled: no governed approval binding is available.",
+      ])
+    );
+  });
+
+  it.each([
+    [
+      "principal",
+      activeContext({
+        principal: { ...activeContext().principal, principalId: "principal-other" },
+      }),
+    ],
+    [
+      "entity type",
+      activeContext({ selection: { ...activeContext().selection, entityType: "account" } }),
+    ],
+    [
+      "return route",
+      activeContext({ returnState: { ...activeContext().returnState, route: "/other" } }),
+    ],
+    [
+      "return owner",
+      activeContext({ returnState: { ...activeContext().returnState, ownerId: "signal-other" } }),
+    ],
+  ])("rejects a context bundle with mismatched %s authority", (_label, contextBundle) => {
+    const decision = decideContextActions(decisionInput({ contextBundle }));
+
+    expect(decision.askTwin).toBe("disabled");
+    expect(decision.assignTwin).toBe("disabled");
+    expect(decision.storeInSpine).toBe("disabled");
+    expect(decision.approve).toBe("disabled");
+  });
+
+  it.each([
+    ["expired", { expiresAt: "2026-08-09T07:59:59.000Z" }],
+    ["owner", { owner: { kind: "record" as const, id: "opportunity-other" } }],
+    ["entity", { entityId: "opportunity-other" }],
+    ["capability", { capabilityId: "sales.other" }],
+    ["governance", { governanceDecision: "allowed" as const }],
+  ])("disables approval for a mismatched %s binding", (_label, proposalChange) => {
+    const current = decisionInput().proposal!;
+    const decision = decideContextActions(
+      decisionInput({ proposal: { ...current, ...proposalChange } })
+    );
+
+    expect(decision.approve).toBe("disabled");
+    expect(decision.proposalId).toBeUndefined();
+  });
 });
 
 describe("ContextActionSlot", () => {
+  afterEach(cleanup);
+
   it("exposes precise accessible names, disabled reasons, and keyboard invocation", async () => {
     const user = userEvent.setup();
     const onInvokeTwin = vi.fn();
@@ -307,5 +403,50 @@ describe("ContextActionSlot", () => {
       expect.objectContaining({ owner: expect.objectContaining({ id: "opportunity-1" }) }),
       expect.anything()
     );
+  });
+
+  it("invokes every enabled contextual action through its concrete handler", async () => {
+    const user = userEvent.setup();
+    const onInvokeTwin = vi.fn();
+    const onStoreInSpine = vi.fn();
+    const onApprove = vi.fn();
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{ owner, contextBundle: activeContext() }}
+        onInvokeTwin={onInvokeTwin}
+        onStoreInSpine={onStoreInSpine}
+        onApprove={onApprove}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Ask your Twin about Acme renewal" }));
+    await user.click(screen.getByRole("button", { name: "Assign your Twin for Acme renewal" }));
+    await user.click(screen.getByRole("button", { name: "Store Acme renewal in Spine" }));
+    await user.click(
+      screen.getByRole("button", { name: "Approve Twin's Action for Acme renewal" })
+    );
+
+    expect(onInvokeTwin.mock.calls.map(([intent]) => intent)).toEqual(["ask", "assign"]);
+    expect(onStoreInSpine).toHaveBeenCalledWith(owner);
+    expect(onApprove).toHaveBeenCalledWith("proposal-1", owner);
+  });
+
+  it("never enables an action whose concrete handler is absent", () => {
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{ owner, contextBundle: activeContext() }}
+      />
+    );
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button.hasAttribute("disabled")).toBe(true);
+    }
   });
 });

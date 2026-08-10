@@ -138,11 +138,12 @@ export interface SharedWorkbench {
   // Core identity
   tenant_id: string;
   workspace_id: string;
+  projection_id: string;
   department: string;
   domain: string;
 
   // Operational surface
-  entities: Map<string, SpineEntity[]>; // entity_type -> entities
+  entities: Record<string, SpineEntity[]>; // entity_type -> entities, JSON-safe
   relationships: EntityRelationship[];
 
   // Operational context

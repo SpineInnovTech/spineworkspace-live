@@ -70,6 +70,8 @@ export interface SharedWorkbench {
   // Identity
   workspace_id: string;
   tenant_id: string;
+  /** Adaptive projection authority identifier, distinct from legacy department. */
+  projection_id: string;
   department: string;
   domain: string;
   user?: WorkbenchUser;
@@ -77,7 +79,8 @@ export interface SharedWorkbench {
   profile: ResolvedProjectionProfile;
 
   // Canonical Spine State (read-only projection)
-  entities: Map<string, SpineEntity[]>;
+  /** Explicit JSON transport shape: entity_type -> authorized entities. */
+  entities: Record<string, SpineEntity[]>;
   relationships: Relationship[];
   timeline: TimelineEvent[];
 

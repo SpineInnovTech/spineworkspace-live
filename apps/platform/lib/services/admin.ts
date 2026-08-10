@@ -91,8 +91,10 @@ export class AdminClient extends ServiceClient {
   /**
    * List all users
    */
-  async listUsers(page = 1, limit = 20): Promise<PaginatedResponse<User>> {
-    return this.get<PaginatedResponse<User>>(`/admin/users?page=${page}&limit=${limit}`)
+  async listUsers(pageOrTenantId?: number | string, limit = 20): Promise<PaginatedResponse<User>> {
+    const page = typeof pageOrTenantId === 'number' ? pageOrTenantId : 1
+    const tenantQuery = typeof pageOrTenantId === 'string' ? `&tenantId=${pageOrTenantId}` : ''
+    return this.get<PaginatedResponse<User>>(`/admin/users?page=${page}&limit=${limit}${tenantQuery}`)
   }
 
   /**
@@ -107,11 +109,14 @@ export class AdminClient extends ServiceClient {
    */
   async createUser(input: {
     email: string
-    name: string
+    name?: string
     role: string
+    tenantId?: string
+    status?: string
     avatar?: string
   }): Promise<User> {
-    return this.post<User>('/admin/users', input)
+    const name = input.name || input.email.split('@')[0]
+    return this.post<User>('/admin/users', { ...input, name })
   }
 
   /**
@@ -143,6 +148,18 @@ export class AdminClient extends ServiceClient {
    */
   async listRoles(): Promise<UserRole[]> {
     return this.get<UserRole[]>('/admin/roles')
+  }
+
+  /**
+   * Create a new role
+   */
+  async createRole(input: {
+    name: string
+    description?: string
+    permissions: string[]
+  }): Promise<UserRole> {
+    const description = input.description || input.name
+    return this.post<UserRole>('/admin/roles', { ...input, description })
   }
 
   /**
@@ -199,6 +216,14 @@ export class AdminClient extends ServiceClient {
       ),
     })
     return this.get<PaginatedResponse<AuditEvent>>(`/admin/audit?${params}`)
+  }
+
+  /**
+   * Get audit log helper returning array
+   */
+  async getAuditLog(tenantId?: string): Promise<AuditEvent[]> {
+    const res = await this.getAuditEvents(1, 50, tenantId ? { resource: tenantId } : undefined)
+    return res.items || []
   }
 
   /**

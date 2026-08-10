@@ -100,6 +100,10 @@ export class MCPClient extends ServiceClient {
     return this.get<MCPServer[]>('/mcp/servers')
   }
 
+  async list(): Promise<MCPServer[]> {
+    return this.listServers()
+  }
+
   /**
    * Get a specific MCP server
    */
@@ -136,11 +140,12 @@ export class MCPClient extends ServiceClient {
   /**
    * Discover tools across all MCP servers
    */
-  async discoverTools(filter?: {
+  async discoverTools(filterOrId?: string | {
     category?: string
     serverId?: string
     tags?: string[]
   }): Promise<MCPTool[]> {
+    const filter = typeof filterOrId === 'string' ? { serverId: filterOrId } : filterOrId
     const params = filter ? `?${new URLSearchParams(filter as any)}` : ''
     return this.get<MCPTool[]>(`/mcp/tools${params}`)
   }

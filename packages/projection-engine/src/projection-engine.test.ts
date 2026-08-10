@@ -165,7 +165,7 @@ describe("Projection Engine", () => {
     );
 
     const response = await engine.compose(adaptiveRequest, authority);
-    const workbenchEntities = [...response.workbench.entities.values()].flat();
+    const workbenchEntities = Object.values(response.workbench.entities).flat();
 
     expect(workbenchEntities.map((entity) => entity.id)).toEqual(["e1", "e2"]);
     expect(response.workbench.relationships).toHaveLength(1);
