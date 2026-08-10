@@ -105,8 +105,14 @@ export class CapabilitiesClient extends ServiceClient {
   /**
    * Register a new capability
    */
-  async registerCapability(input: Omit<Capability, 'id' | 'status'>): Promise<Capability> {
-    return this.post<Capability>('/capabilities', input)
+  async registerCapability(input: any): Promise<Capability> {
+    return this.post<Capability>('/capabilities', {
+      description: input.description || input.name,
+      version: '1.0.0',
+      inputs: [],
+      outputs: [],
+      ...input,
+    })
   }
 
   /**
@@ -128,16 +134,23 @@ export class CapabilitiesClient extends ServiceClient {
   }
 
   /**
-   * Execute a capability within a session
+   * Execute a capability within a session or standalone
    */
-  async executeCapability(input: {
-    sessionId: string
-    capabilityId: string
-    params: Record<string, unknown>
-  }): Promise<AgentAction> {
-    return this.post<AgentAction>(`/capabilities/agents/sessions/${input.sessionId}/execute`, {
-      capabilityId: input.capabilityId,
-      params: input.params,
+  async executeCapability(
+    inputOrId: string | {
+      sessionId?: string
+      capabilityId: string
+      params: Record<string, unknown>
+    },
+    params?: any,
+  ): Promise<AgentAction> {
+    if (typeof inputOrId === 'string') {
+      return this.post<AgentAction>(`/capabilities/${inputOrId}/execute`, { params })
+    }
+    const sessionId = inputOrId.sessionId || 'default'
+    return this.post<AgentAction>(`/capabilities/agents/sessions/${sessionId}/execute`, {
+      capabilityId: inputOrId.capabilityId,
+      params: inputOrId.params,
     })
   }
 

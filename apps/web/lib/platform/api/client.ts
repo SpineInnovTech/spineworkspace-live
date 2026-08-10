@@ -32,15 +32,27 @@ export class PlatformClient {
   }
 
   private async request<T>(
-    method: string,
-    path: string,
-    body?: any,
+    methodOrPath: string,
+    pathOrBody?: any,
+    bodyOrOptions?: any,
     options?: { params?: Record<string, any> }
   ): Promise<T> {
+    let method = 'GET';
+    let path = methodOrPath;
+    let body = pathOrBody;
+    let opts = bodyOrOptions;
+
+    if (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(methodOrPath.toUpperCase())) {
+      method = methodOrPath.toUpperCase();
+      path = pathOrBody as string;
+      body = bodyOrOptions;
+      opts = options;
+    }
+
     const url = new URL(`${this.baseUrl}${path}`);
     
-    if (options?.params) {
-      Object.entries(options.params).forEach(([key, value]) => {
+    if (opts?.params) {
+      Object.entries(opts.params).forEach(([key, value]) => {
         url.searchParams.append(key, String(value));
       });
     }
@@ -52,8 +64,8 @@ export class PlatformClient {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.error || `API Error: ${response.status}`);
+      const error = (await response.json().catch(() => ({}))) as any;
+      throw new Error(error.error || error.message || `API Error: ${response.status}`);
     }
 
     return response.json();
@@ -62,31 +74,31 @@ export class PlatformClient {
   // === Workspace & Projection ===
 
   async getWorkspaceProjection(department: string) {
-    return this.request(`/workspace/projection/${department}`);
+    return this.request('GET', `/workspace/projection/${department}`);
   }
 
   async getWorkspaceEntities(type?: string, limit?: number) {
-    return this.request(`/workspace/entities`, undefined, {
+    return this.request<{ entities?: unknown[] }>('GET', `/workspace/entities`, undefined, {
       params: { ...(type && { type }), ...(limit && { limit }) },
     });
   }
 
   async getWorkspaceReadiness() {
-    return this.request(`/workspace/readiness`);
+    return this.request('GET', `/workspace/readiness`);
   }
 
   async getWorkspaceMetadata() {
-    return this.request(`/workspace/metadata`);
+    return this.request('GET', `/workspace/metadata`);
   }
 
   // === Connectors ===
 
   async listConnectors() {
-    return this.request(`/workspace/connectors`);
+    return this.request<{ connectors?: unknown[] }>('GET', `/workspace/connectors`);
   }
 
   async getConnectorCatalog(department?: string) {
-    return this.request(`/workspace/connectors/catalog`, undefined, {
+    return this.request('GET', `/workspace/connectors/catalog`, undefined, {
       params: { ...(department && { department }) },
     });
   }
@@ -109,7 +121,7 @@ export class PlatformClient {
   // === Integrations ===
 
   async listIntegrations() {
-    return this.request('GET', `/integrations`);
+    return this.request<unknown[]>('GET', `/integrations`);
   }
 
   async getIntegration(provider: string) {
@@ -127,7 +139,7 @@ export class PlatformClient {
   // === Capabilities ===
 
   async listCapabilities() {
-    return this.request('GET', `/capabilities`);
+    return this.request<{ capabilities?: unknown[] }>('GET', `/capabilities`);
   }
 
   async resolveCapability(capability: string, params?: any) {
@@ -191,7 +203,7 @@ export class PlatformClient {
   // === Onboarding ===
 
   async getOnboardingState() {
-    return this.request('GET', `/workspace/onboarding-state`);
+    return this.request<{ onboarding?: unknown }>('GET', `/workspace/onboarding-state`);
   }
 
   async initializeSpine(domain: string, industry: string, department: string, connectors: any[]) {

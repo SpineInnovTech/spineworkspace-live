@@ -10,6 +10,17 @@ export * from "./schema.js";
 export * from "./schema-accessor.js";
 export * from "./success-schema.js";
 export * from "./entity360.js";
+
+// Explicit public entry points for the maturity-gated Entity 360 boundary.
+export type {
+  Entity360FormationAssessment,
+  Entity360FormationInput,
+  Entity360FormationPolicy,
+  Entity360FormationState,
+  Entity360Projection,
+  EntityContext,
+  LiveEntity,
+} from "./entity360.js";
 export * from "./unified-connector-registry.js";
 export * from "./schema-updater.js";
 export * from "./sync-entitlements.js";

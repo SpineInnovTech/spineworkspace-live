@@ -109,22 +109,33 @@ export class KnowledgeClient extends ServiceClient {
    * Search documents with semantic search
    */
   async search(
-    tenantId: string,
-    query: string,
+    tenantIdOrQuery: string,
+    queryOrFilters?: string | {
+      tags?: string[]
+      source?: string
+      limit?: number
+    },
     filters?: {
       tags?: string[]
       source?: string
       limit?: number
     },
   ): Promise<SearchResult[]> {
+    const tenantId = typeof queryOrFilters === 'string' ? tenantIdOrQuery : 'default'
+    const query = typeof queryOrFilters === 'string' ? queryOrFilters : tenantIdOrQuery
+    const activeFilters = typeof queryOrFilters === 'object' ? queryOrFilters : filters
     const params = new URLSearchParams({
       tenantId,
       q: query,
-      ...(filters?.tags && { tags: filters.tags.join(',') }),
-      ...(filters?.source && { source: filters.source }),
-      ...(filters?.limit && { limit: String(filters.limit) }),
+      ...(activeFilters?.tags && { tags: activeFilters.tags.join(',') }),
+      ...(activeFilters?.source && { source: activeFilters.source }),
+      ...(activeFilters?.limit && { limit: String(activeFilters.limit) }),
     })
     return this.get<SearchResult[]>(`/knowledge/search?${params}`)
+  }
+
+  async uploadDocument(file: any): Promise<Document> {
+    return this.post<Document>('/knowledge/documents/upload', { name: file?.name || 'document' })
   }
 
   /**

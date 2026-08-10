@@ -137,8 +137,13 @@ export interface Connector {
   ownerDepartment: DepartmentId
 }
 
-/** Adaptive Spine surface */
-export interface SpineEntity {
+/**
+ * Adaptive Spine surface — summary view model.
+ *
+ * Distinct from `SpineEntity` above, which is the canonical Spine record.
+ * This is the aggregated per-entity-type rollup the dashboard renders.
+ */
+export interface SpineSummaryEntity {
   id: string
   name: string
   records: number

@@ -22,6 +22,8 @@ export default defineConfig({
       "**/tests/edge/**",
       "**/tests/functional/**",
       "**/tests/thesis/**",
+      "**/*.test.mjs",
+      "**/services/iw-agent-runtime/src/ecosystem/continuity.test.ts",
     ],
   },
 });

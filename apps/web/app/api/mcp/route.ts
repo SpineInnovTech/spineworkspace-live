@@ -14,9 +14,18 @@
 
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import {
+  omniRouter,
+  createToolCall,
+  createAgentIdentity,
+  registerBuiltinConnectors,
+} from '@integratewise/omni-router'
+
+// Initialize OmniRouter with builtin connectors
+registerBuiltinConnectors(omniRouter)
 
 // ---------------------------------------------------------------------------
-// Tool registry — Spine-native verbs only. AI runtimes never call vendor APIs.
+// Tool registry — Spine-native verbs and OmniRouter connectors.
 // ---------------------------------------------------------------------------
 
 const TOOL_DEFINITIONS = [
@@ -425,8 +434,24 @@ async function executeTool(
       }
     }
 
-    default:
+    default: {
+      const connector = omniRouter.findConnectorByTool(name)
+      if (connector) {
+        const caller = createAgentIdentity('mcp-client', 'mcp-user', {
+          tenantId: tenantId || undefined,
+        })
+        const toolCall = createToolCall(name, args, caller)
+        const result = await omniRouter.execute(toolCall)
+        if (!result.success) {
+          const errMsg = result.error
+            ? `${result.error.code}: ${result.error.message}`
+            : `Tool execution failed: ${name}`
+          throw new Error(errMsg)
+        }
+        return result.data
+      }
       throw new Error(`Unknown tool: ${name}`)
+    }
   }
 }
 
@@ -449,6 +474,21 @@ function resolveTenantId(request: Request): string | null {
 // GET — server manifest (used by Claude MCP and any MCP-compatible client)
 // ---------------------------------------------------------------------------
 
+function getAllToolDefinitions() {
+  const connectorTools = omniRouter.listConnectors().flatMap((connector) =>
+    connector.tools.map((toolName) => ({
+      name: toolName,
+      description: `${connector.name} connector tool: ${toolName}`,
+      inputSchema: {
+        type: 'object',
+        properties: {},
+        additionalProperties: true,
+      },
+    }))
+  )
+  return [...TOOL_DEFINITIONS, ...connectorTools]
+}
+
 export async function GET() {
   return NextResponse.json(
     {
@@ -462,7 +502,7 @@ export async function GET() {
         resources: { subscribe: false, listChanged: false },
         prompts: { listChanged: false },
       },
-      tools: TOOL_DEFINITIONS,
+      tools: getAllToolDefinitions(),
     },
     {
       headers: {
@@ -538,7 +578,7 @@ export async function POST(request: Request) {
           return {
             jsonrpc: '2.0',
             id,
-            result: { tools: TOOL_DEFINITIONS },
+            result: { tools: getAllToolDefinitions() },
           }
         }
 

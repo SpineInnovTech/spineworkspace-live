@@ -64,6 +64,9 @@
     "lint": "eslint src/",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@integratewise/context-contracts": "workspace:*"
+  },
   "peerDependencies": {
     "typescript": ">=5.0.0"
   },

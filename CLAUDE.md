@@ -84,3 +84,19 @@ The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md
 - Keep authentication, platform, deployment, and marketing changes in focused commits when possible.
 - Validate the smallest relevant surface before handing work off. For deployment changes, run shell syntax checks, JSON parsing, release-surface validation, and non-publishing Wrangler dry-runs.
 - Keep release evidence current in `docs/operations/GO_LIVE_AND_GTM_PLAN.md`; it is a go/no-go record, not launch marketing copy.
+
+## GStack Engineering Operating System (SDLC)
+
+All work follows the Garry Tan / YC **GStack 7-Stage Lifecycle**:
+
+```text
+Think (/office-hours) ➔ Plan (/plan-ceo-review, /plan-eng-review) ➔ Build (/build) ➔ Review (/review, /security-audit) ➔ Test (/qa) ➔ Ship (/ship) ➔ Reflect (/reflect)
+```
+
+1. **Think (`/office-hours`)**: Interrogate product problem, wedge, and user persona before touching code.
+2. **Plan (`/plan-ceo-review`, `/plan-eng-review`)**: Lock architecture, contracts, and schema boundaries to prevent hallucinations.
+3. **Build (`/build`)**: Strict TypeScript, zero `any`, zero-trust boundaries, and modular components.
+4. **Review (`/review`, `/security-audit`)**: Rigorous code quality, tenant isolation (`tenant_id`), and SAIF compliance audit.
+5. **Test (`/qa`)**: Browser-first verification and 100% automated test suite passing (`pnpm test`).
+6. **Ship (`/ship`)**: Full monorepo build verification (`pnpm build`) and clean deployment gating.
+7. **Reflect (`/reflect`)**: Post-ship synthesis and memory promotion to Fortress Spine.

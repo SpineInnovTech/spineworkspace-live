@@ -97,7 +97,7 @@ export class IntegrateWisePlatformClient {
       headers: this.headers(),
     })
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
+      const err = (await res.json().catch(() => ({}))) as any
       throw new Error(err.error || `Platform GET ${path} failed (${res.status})`)
     }
     return res.json()
@@ -110,7 +110,7 @@ export class IntegrateWisePlatformClient {
       body: JSON.stringify(body),
     })
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
+      const err = (await res.json().catch(() => ({}))) as any
       throw new Error(err.error || `Platform POST ${path} failed (${res.status})`)
     }
     return res.json()
@@ -122,7 +122,7 @@ export class IntegrateWisePlatformClient {
       headers: this.headers(),
     })
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
+      const err = (await res.json().catch(() => ({}))) as any
       throw new Error(err.error || `Platform DELETE ${path} failed (${res.status})`)
     }
     return res.json()

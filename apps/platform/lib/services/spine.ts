@@ -97,13 +97,13 @@ export class SpineClient extends ServiceClient {
   /**
    * Create an entity
    */
-  async createEntity(input: {
-    tenantId: string
-    type: string
-    attributes: Record<string, unknown>
-    metadata?: Record<string, unknown>
-  }): Promise<Entity> {
-    return this.post<Entity>('/spine/entities', input)
+  async createEntity(input: any): Promise<Entity> {
+    return this.post<Entity>('/spine/entities', {
+      tenantId: input.tenantId || 'default',
+      attributes: input.data || input.attributes || {},
+      type: input.type || 'generic',
+      ...input,
+    })
   }
 
   /**
@@ -117,7 +117,7 @@ export class SpineClient extends ServiceClient {
    * List entities
    */
   async listEntities(
-    tenantId: string,
+    tenantId = 'default',
     type?: string,
     page = 1,
     limit = 20,
@@ -174,7 +174,7 @@ export class SpineClient extends ServiceClient {
    * List relationships for entity
    */
   async listRelationships(
-    entityId: string,
+    entityId = 'default',
     direction: 'inbound' | 'outbound' | 'both' = 'both',
   ): Promise<EntityRelationship[]> {
     return this.get<EntityRelationship[]>(

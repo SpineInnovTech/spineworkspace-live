@@ -43,7 +43,13 @@ import {
   getConnectorCatalog,
   getSpineEntities,
 } from "./workspace-spine";
-import { routeProjectionRequest } from "./projections";
+import {
+  resolveAuthenticatedProjectionContext,
+  parseProjectionAuthorityGrant,
+  routeProjectionRequest,
+  type AuthenticatedProjectionContext,
+  type ProjectionAuthorityPorts,
+} from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
@@ -59,6 +65,7 @@ import {
   routePlatformDiscoveryRequest,
 } from "./platform-catalog";
 import { handleWorkspaceDiscovery } from "./platform-discovery";
+import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -71,6 +78,8 @@ export interface Env {
   PIPELINE: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
+  /** Bounded Active Context Bundle service; callable only through this Gateway. */
+  CONTEXT_FETCH?: Fetcher;
   BFF: Fetcher;
   AGENT_RUNTIME: Fetcher;
   /** Canonical Spine service; it owns the authenticated Neon Workbench boundary. */
@@ -116,6 +125,10 @@ export interface Env {
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
+  /** Authenticated membership/policy/billing/capability/field authority aggregate. */
+  PROJECTION_AUTHORITY?: Fetcher;
+  /** Session/ingress-bound operational hostname audience. */
+  PROJECTION_AUDIENCE?: Fetcher;
   // Orchestration and infrastructure services
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
@@ -133,6 +146,8 @@ export interface Env {
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
+  CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
@@ -414,7 +429,41 @@ function getTenantId(request: Request): string | undefined {
   return request.headers.get("x-tenant-id") || undefined;
 }
 
-function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
+function projectionAuthorityPorts(env: Env): ProjectionAuthorityPorts {
+  const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
+    if (!binding) return null;
+    const response = await binding.fetch(`https://projection-authority.internal${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(identity),
+    });
+    if (!response.ok) return null;
+    const value: unknown = await response.json();
+    return value && typeof value === "object" ? value : null;
+  };
+  return {
+    authority: {
+      resolve: async (identity) => {
+        const value = await resolve(env.PROJECTION_AUTHORITY, "/resolve", identity);
+        return parseProjectionAuthorityGrant(value);
+      },
+    },
+    audience: {
+      resolve: async (identity) => {
+        const value = await resolve(env.PROJECTION_AUDIENCE, "/resolve", identity);
+        if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
+        return { hostname: (value as { hostname: string }).hostname };
+      },
+    },
+  };
+}
+
+function routeRequest(
+  request: Request,
+  env: Env,
+  target: RouteTarget,
+  projectionContext?: AuthenticatedProjectionContext
+): Promise<Response> {
   const tenantId = getTenantId(request);
 
   switch (target) {
@@ -427,7 +476,7 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
     case "INTERNAL_BILLING":
       return routeBillingRequest(request, env);
     case "INTERNAL_PROJECTIONS":
-      return routeProjectionRequest(request, env);
+      return routeProjectionRequest(request, env, projectionContext);
     case "INTERNAL_CAPABILITY_STATUS":
       return handleCapabilityStatusRequest(request, env);
     case "CONNECTOR":
@@ -2179,6 +2228,34 @@ const handler = {
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
 
+    if (url.pathname === "/api/v1/context:fetch") {
+      const role = profile?.role || "member";
+      const contextAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const contextResponse = await routeContextFetchRequest(
+        enrichedRequest,
+        env.CONTEXT_FETCH,
+        {
+          tenantId,
+          principalId: user.id,
+          sessionId: `one-access:${user.id}`,
+          ...(profileTeamId || profileOrgId
+            ? { workspaceId: profileTeamId || profileOrgId || undefined }
+            : {}),
+          roles: [role],
+          permissions: deriveContextPermissions(role),
+        },
+        contextAssertionSecret
+      );
+      const corsResponse = new Response(contextResponse.body, contextResponse);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
+      return corsResponse;
+    }
+
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
     if (url.pathname.startsWith("/api/v1/integrations")) {
       const intResp = await routeIntegrationRequest(enrichedRequest, env, {
@@ -2449,7 +2526,35 @@ const handler = {
     // Route to downstream service (consolidated or internal)
     for (const [prefix, target] of ROUTES) {
       if (url.pathname.startsWith(prefix)) {
-        const response = await routeRequest(enrichedRequest, env, target);
+        let projectionContext: AuthenticatedProjectionContext | undefined;
+        if (target === "INTERNAL_PROJECTIONS") {
+          const resolution = await resolveAuthenticatedProjectionContext(
+            {
+              tenantId,
+              workspaceId: profileTeamId || profileOrgId || tenantId,
+              principalId: user.id,
+            },
+            requestOrigin,
+            projectionAuthorityPorts(env)
+          );
+          if (resolution.status !== "ok") {
+            const status = resolution.status === "forbidden" ? 403 : 503;
+            return new Response(
+              JSON.stringify({
+                error:
+                  resolution.status === "forbidden"
+                    ? "PROJECTION_AUDIENCE_MISMATCH"
+                    : "PROJECTION_AUTHORITY_UNAVAILABLE",
+              }),
+              {
+                status,
+                headers: { "Content-Type": "application/json" },
+              }
+            );
+          }
+          projectionContext = resolution.context;
+        }
+        const response = await routeRequest(enrichedRequest, env, target, projectionContext);
 
         // Add CORS headers to response. ACAC must be present on the ACTUAL response
         // (not just preflight) because the web clients send credentials:"include";

@@ -105,7 +105,7 @@ export class GovernanceClient extends ServiceClient {
   /**
    * List policies
    */
-  async listPolicies(tenantId: string, status?: string): Promise<Policy[]> {
+  async listPolicies(tenantId = 'default', status?: string): Promise<Policy[]> {
     const query = status ? `?status=${status}` : ''
     return this.get<Policy[]>(`/governance/policies?tenantId=${tenantId}${query}`)
   }
@@ -120,8 +120,14 @@ export class GovernanceClient extends ServiceClient {
   /**
    * Create a policy
    */
-  async createPolicy(input: Omit<Policy, 'id' | 'createdAt' | 'createdBy'>): Promise<Policy> {
-    return this.post<Policy>('/governance/policies', input)
+  async createPolicy(input: any): Promise<Policy> {
+    return this.post<Policy>('/governance/policies', {
+      tenantId: 'default',
+      type: 'access',
+      description: input.name,
+      priority: 1,
+      ...input,
+    })
   }
 
   /**
@@ -156,7 +162,7 @@ export class GovernanceClient extends ServiceClient {
    * List proposals
    */
   async listProposals(
-    tenantId: string,
+    tenantId = 'default',
     status?: string,
     page = 1,
     limit = 20,
