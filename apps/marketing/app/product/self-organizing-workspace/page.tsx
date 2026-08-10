@@ -8,12 +8,12 @@ import { TheSelfOrganizingWorkspaceContent } from "./content";
 export const metadata: Metadata = {
   title: "The Self-Organizing Workspace | For Human & AI Collaborative Work",
   description:
-    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
   alternates: { canonical: "/product/self-organizing-workspace" },
   openGraph: {
     title: "The Self-Organizing Workspace | IntegrateWise",
     description:
-      "For Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+      "For Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };

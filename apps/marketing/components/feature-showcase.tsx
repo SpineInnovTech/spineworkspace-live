@@ -92,10 +92,10 @@ function VisualCard({ type }: { type: string }) {
 
 const defaultShowcases: ShowcaseItem[] = [
   {
-    tag: "Adaptive Spine & OneAuth",
+    tag: "Adaptive Spine & One Auth",
     title: "One source of truth, zero re-connections.",
     description:
-      "OneAuth discovers your entire host tool catalog. The Adaptive Spine normalizes, deduplicates, and versions everything into canonical records.",
+      "One Auth discovers your entire host tool catalog. The Adaptive Spine normalizes, deduplicates, and versions everything into canonical records.",
     features: [
       "Host-discovery without N×M reconnects",
       "Normalized canonical entity graph",
