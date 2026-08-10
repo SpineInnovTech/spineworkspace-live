@@ -57,7 +57,14 @@ export const connectors: Connector[] = [
   { id: "linkedin", name: "LinkedIn", category: "Marketing", status: "healthy", lastSync: minutesAgo(22), syncsToday: 41, ownerDepartment: "marketing" },
 ]
 
-export const spineEntities: SpineEntity[] = [
+export interface SpineSummaryEntity {
+  id: string
+  name: string
+  records: number
+  updatedToday: number
+}
+
+export const spineEntities: SpineSummaryEntity[] = [
   { id: "accounts", name: "Accounts", records: 312, updatedToday: 18 },
   { id: "opportunities", name: "Opportunities", records: 47, updatedToday: 11 },
   { id: "contacts", name: "Contacts", records: 1840, updatedToday: 63 },

@@ -318,7 +318,7 @@ export class MCPPoolClient {
       })
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({}))
+        const error = (await response.json().catch(() => ({}))) as any
         throw new Error(
           error.message || `MCP Pool tool failed: ${toolName} (${response.status})`
         )
