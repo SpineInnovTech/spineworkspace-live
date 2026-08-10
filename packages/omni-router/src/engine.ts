@@ -92,29 +92,32 @@ export class ExecutionEngine {
           code: "CONNECTOR_UNHEALTHY",
           message: `Connector ${connector.id} is unhealthy`,
           retryable: true,
-        }, startTime);
+        }, startTime, 0, connector);
       }
 
       // 3. Check rate limits
       const rateLimitError = this.checkRateLimit(connector);
       if (rateLimitError) {
-        return this.createErrorResult(call, rateLimitError, startTime);
+        return this.createErrorResult(call, rateLimitError, startTime, 0, connector);
       }
 
       // 4. Check concurrency
       const concurrencyError = this.checkConcurrency(connector);
       if (concurrencyError) {
-        return this.createErrorResult(call, concurrencyError, startTime);
+        return this.createErrorResult(call, concurrencyError, startTime, 0, connector);
       }
 
       // 5. Get user credentials
-      const credentials = connectorRegistry.getCredentials(call.caller.userId, connector.id);
+      let credentials = connectorRegistry.getCredentials(call.caller.userId, connector.id);
+      if (!credentials && (!connector.authConfig || connector.authConfig.type === "none")) {
+        credentials = { type: "none" };
+      }
       if (!credentials) {
         return this.createErrorResult(call, {
           code: "CREDENTIALS_MISSING",
           message: `No credentials for connector ${connector.id} (user: ${call.caller.userId})`,
           retryable: false,
-        }, startTime);
+        }, startTime, 0, connector);
       }
 
       // 6. Check cache
@@ -133,7 +136,7 @@ export class ExecutionEngine {
           code: "EXECUTOR_NOT_FOUND",
           message: `No executor registered for connector: ${connector.id}`,
           retryable: false,
-        }, startTime);
+        }, startTime, 0, connector);
       }
 
       // 8. Validate credentials
@@ -148,7 +151,7 @@ export class ExecutionEngine {
             code: "CREDENTIALS_INVALID",
             message: `Invalid credentials for connector ${connector.id}`,
             retryable: false,
-          }, startTime);
+          }, startTime, 0, connector);
         }
       }
 
@@ -263,14 +266,15 @@ export class ExecutionEngine {
     call: ToolCall,
     error: ToolError,
     startTime: number,
-    retryCount = 0
+    retryCount = 0,
+    connector?: ConnectorRegistration
   ): ToolResult {
     return {
       success: false,
       error,
       meta: {
-        connectorId: "",
-        provider: "",
+        connectorId: connector?.id || "",
+        provider: connector?.provider || "",
         durationMs: Date.now() - startTime,
         executedAt: new Date().toISOString(),
         retryCount,

@@ -130,6 +130,8 @@ export interface ConnectorExecutionContext {
 
 /** User credentials for a specific connector */
 export interface ConnectorCredentials {
+  /** Credential type ("none" | "oauth" | "api_key" | "personal_access_token") */
+  type?: string;
   /** Access token (OAuth) or API key */
   accessToken?: string;
   /** Refresh token (OAuth) */

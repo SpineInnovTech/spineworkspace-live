@@ -22,10 +22,20 @@ export * from './mcp'
 export * from './capabilities'
 export * from './knowledge'
 export * from './memory'
-export * from './governance'
+export {
+  GovernanceClient,
+  governanceClient,
+  type Policy as GovernancePolicy,
+  type PolicyRule as GovernancePolicyRule,
+  type Proposal as GovernanceProposal,
+  type Approval as GovernanceApproval,
+  type ExecutionControl,
+  type Guardrail,
+  type ComplianceReport,
+} from './governance'
 export * from './observability'
 export * from './spine'
 export * from './agents'
 
 // Type definitions
-export type { ServiceError, ServiceResponse } from './types'
+export type { ServiceError, ServiceResponse, PaginatedResponse } from './types'

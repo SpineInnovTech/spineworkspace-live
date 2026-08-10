@@ -112,11 +112,12 @@ const statuses: PreviewRecord['status'][] = ['Healthy', 'On track', 'Needs atten
 
 function makeRecords(projection: ProjectionManifest, view: ViewManifest): PreviewRecord[] {
   const count = view.kind === 'dashboard' ? 8 : 10
+  const entityLabel = view.entity ? view.entity.charAt(0).toUpperCase() + view.entity.slice(1) : 'Entity'
   return Array.from({ length: count }, (_, index) => {
     const seed = `${projection.id}:${view.path}:record:${index}`
     return {
       id: `${view.path}-${index + 1}`,
-      name: `${view.entity} ${String(index + 1).padStart(2, '0')}`,
+      name: `${entityLabel} ${String(index + 1).padStart(2, '0')}`,
       status: statuses[seeded(`${seed}:status`, 0, statuses.length - 1)],
       owner: owners[seeded(`${seed}:owner`, 0, owners.length - 1)],
       score: seeded(`${seed}:score`, 52, 98),
@@ -176,7 +177,7 @@ export function buildDomainViewModel(
     preview: true,
     previewLabel: 'Shell preview — typed demo data, no persistence',
     runtimeStatus: 'not-invoked',
-    entity: view.entity,
+    entity: view.entity ? view.entity.charAt(0).toUpperCase() + view.entity.slice(1) : 'Entity',
     metrics,
     records,
     boardColumns: makeBoard(records),

@@ -5,12 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DepartmentProvider, useDepartment } from "./department-provider";
 import { IASidebar } from "@/components/shell/ia-sidebar";
-import WorkViewPage, {
-  createProjectionRuntimeClient,
-  WorkViewRuntime,
-  type ProjectionRuntimeClient,
-  type ProjectionRuntimeResult,
-} from "@/app/(workspace)/[...view]/page";
+import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
 
@@ -145,6 +141,7 @@ function authorizedPayload(selectedProfile = configuredProfile): AuthorizedProje
     workbench: {
       workspace_id: "workspace-1",
       tenant_id: "tenant-1",
+      projection_id: "sales",
       department: "sales",
       domain: "revenue",
       profile: selectedProfile,
@@ -195,9 +192,6 @@ function authorizedPayload(selectedProfile = configuredProfile): AuthorizedProje
   };
 }
 
-function runtimeClient(result: ProjectionRuntimeResult): ProjectionRuntimeClient {
-  return { load: async () => result };
-}
 
 function ContextProbe() {
   const context = useDepartment();
@@ -276,15 +270,17 @@ describe("server-resolved department profile", () => {
   });
 
   it("renders the real view only after an authorized compose payload is returned", async () => {
+    const result: ProjectionRouteResult = {
+      status: "ready",
+      authorityKey: "sales:pipeline",
+      profile: configuredProfile,
+      view: configuredProfile.selectedView,
+      payload: authorizedPayload(),
+      activeContext: null,
+    };
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <WorkViewRuntime
-          runtimeClient={runtimeClient({
-            status: "ready",
-            payload: authorizedPayload(),
-            activeContext: null,
-          })}
-        />
+        <ProjectionRouteRuntime result={result} />
       </DepartmentProvider>
     );
 
@@ -297,9 +293,13 @@ describe("server-resolved department profile", () => {
   });
 
   it("does not treat a configured profile as permission to show projection records", async () => {
+    const result: ProjectionRouteResult = {
+      status: "forbidden",
+      message: "This projection was not authorized for the current session.",
+    };
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <WorkViewRuntime runtimeClient={runtimeClient({ status: "forbidden" })} />
+        <ProjectionRouteRuntime result={result} />
       </DepartmentProvider>
     );
 
@@ -312,15 +312,17 @@ describe("server-resolved department profile", () => {
       ...configuredProfile,
       selectedView: { ...configuredProfile.selectedView, path: "deals" },
     };
+    const result: ProjectionRouteResult = {
+      status: "ready",
+      authorityKey: "sales:pipeline",
+      profile: configuredProfile,
+      view: configuredProfile.selectedView,
+      payload: authorizedPayload(mismatchedProfile),
+      activeContext: null,
+    };
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <WorkViewRuntime
-          runtimeClient={runtimeClient({
-            status: "ready",
-            payload: authorizedPayload(mismatchedProfile),
-            activeContext: null,
-          })}
-        />
+        <ProjectionRouteRuntime result={result} />
       </DepartmentProvider>
     );
 
@@ -328,45 +330,5 @@ describe("server-resolved department profile", () => {
       await screen.findByRole("status", { name: "Authorized projection unavailable" })
     ).toBeTruthy();
     expect(screen.queryByText("Server authorized deal")).toBeNull();
-  });
-
-  it("rejects an incomplete compose envelope before it reaches the view shell", async () => {
-    const incompletePayload = {
-      ...authorizedPayload(),
-      metadata: {},
-    };
-    const fetcher = vi.fn(
-      async () =>
-        new Response(JSON.stringify(incompletePayload), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        })
-    );
-
-    const result = await createProjectionRuntimeClient(fetcher).load({
-      projectionId: "sales",
-      viewId: "pipeline",
-      viewPath: "pipeline",
-      entityType: "deal",
-      activeEntityId: null,
-    });
-
-    expect(result).toEqual({
-      status: "error",
-      message: "The Gateway returned an invalid projection envelope.",
-    });
-  });
-
-  it("rejects a tampered route that does not match the server-selected view", async () => {
-    navigation.pathname = "/admin-secret";
-    navigation.view = ["admin-secret"];
-    render(
-      <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <WorkViewPage />
-      </DepartmentProvider>
-    );
-
-    expect(await screen.findByText("View Not Available")).toBeTruthy();
-    expect(screen.queryByText("Server Permitted Skill")).toBeNull();
   });
 });

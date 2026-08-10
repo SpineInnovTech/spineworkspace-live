@@ -1,4 +1,4 @@
-import { TailAdminArchitecture } from '@/components/TailAdminArchitecture'
+import MonorepoArchitecture from '@/components/MonorepoArchitecture'
 
 export const metadata = {
   title: 'TailAdmin Architecture',
@@ -6,5 +6,5 @@ export const metadata = {
 }
 
 export default function TailAdminPage() {
-  return <TailAdminArchitecture />
+  return <MonorepoArchitecture />
 }

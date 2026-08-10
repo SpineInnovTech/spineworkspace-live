@@ -17,7 +17,7 @@ export abstract class BaseConnectorExecutor implements ConnectorExecutor {
 
   /** Validate credentials - can be overridden for custom validation */
   async validateCredentials(credentials: ConnectorCredentials): Promise<boolean> {
-    // Basic validation - check if we have at least one credential type
+    if (credentials.type === "none") return true;
     return !!(
       credentials.accessToken ||
       credentials.apiKey ||

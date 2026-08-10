@@ -23,7 +23,7 @@ export default function TenantsPage() {
     const fetchTenants = async () => {
       try {
         const data = await services.tenants.list()
-        setTenants(data)
+        setTenants((data as any)?.tenants || (Array.isArray(data) ? (data as unknown as Tenant[]) : []))
       } catch (error) {
         console.error('[v0] Failed to fetch tenants:', error)
       } finally {

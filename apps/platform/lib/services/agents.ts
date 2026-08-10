@@ -124,7 +124,7 @@ export class AgentsClient extends ServiceClient {
    * List agents
    */
   async listAgents(
-    tenantId: string,
+    tenantId = 'default',
     type?: string,
     page = 1,
     limit = 20,
@@ -183,12 +183,12 @@ export class AgentsClient extends ServiceClient {
   /**
    * Deploy an agent
    */
-  async deployAgent(input: {
-    agentId: string
-    environment: 'development' | 'staging' | 'production'
-    replicas?: number
-  }): Promise<AgentDeployment> {
-    return this.post<AgentDeployment>('/agents/deployments', input)
+  async deployAgent(input: any): Promise<AgentDeployment> {
+    return this.post<AgentDeployment>('/agents/deployments', {
+      environment: 'production',
+      agentId: input.agentId || 'default',
+      ...input,
+    })
   }
 
   /**
@@ -217,13 +217,26 @@ export class AgentsClient extends ServiceClient {
   /**
    * Execute an agent
    */
-  async executeAgent(input: {
-    agentId: string
-    tenantId: string
-    sessionId?: string
-    input: Record<string, unknown>
-  }): Promise<AgentExecution> {
-    return this.post<AgentExecution>('/agents/execute', input)
+  async executeAgent(
+    inputOrId: string | {
+      agentId: string
+      tenantId?: string
+      sessionId?: string
+      input: Record<string, unknown>
+    },
+    inputData?: any,
+  ): Promise<AgentExecution> {
+    if (typeof inputOrId === 'string') {
+      return this.post<AgentExecution>('/agents/execute', {
+        agentId: inputOrId,
+        tenantId: 'default',
+        input: inputData || {},
+      })
+    }
+    return this.post<AgentExecution>('/agents/execute', {
+      tenantId: inputOrId.tenantId || 'default',
+      ...inputOrId,
+    })
   }
 
   /**

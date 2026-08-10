@@ -2,11 +2,15 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
 
-import { DomainViewShell, type AuthorizedProjectionPayload } from "./domain-view-shell";
+import {
+  DomainViewShell,
+  type AuthorizedProjectionPayload,
+  type DomainViewInteractions,
+} from "./domain-view-shell";
 import { ProjectionShell } from "./projection-shell";
 
 const now = new Date("2026-08-09T08:00:00.000Z");
@@ -152,6 +156,12 @@ function payload(
     status: "pending" as const,
     created_by: "twin",
     created_at: "2026-08-09T07:58:00.000Z",
+    expires_at: "2026-08-09T08:30:00.000Z",
+    owner: { kind: "record" as const, id: "opportunity-1" },
+    entity_id: "opportunity-1",
+    entity_type: "opportunity",
+    capability_id: "sales.follow-up.prepare",
+    action_id: "action-1",
   };
   const action = {
     id: "action-1",
@@ -160,6 +170,15 @@ function payload(
     description: "Prepare a follow-up without external execution.",
     type: "inline" as const,
     requires_approval: true,
+    binding_id: "binding-follow-up-1",
+    owner: {
+      kind: "record" as const,
+      id: "opportunity-1",
+      entity_id: "opportunity-1",
+      entity_type: "opportunity",
+    },
+    objective: "Prepare the governed follow-up",
+    risk: "high",
     metadata: {
       entityId: "opportunity-1",
       objective: "Prepare the governed follow-up",
@@ -170,6 +189,7 @@ function payload(
     workbench: {
       workspace_id: "workspace-1",
       tenant_id: "tenant-1",
+      projection_id: "sales",
       department: "sales",
       domain: "revenue",
       profile: authorizedProfile,
@@ -344,6 +364,7 @@ function activeContext(overrides: Partial<ActiveContextBundle> = {}): ActiveCont
       route: "/pipeline",
       projectionId: "sales",
       selectionId: "opportunity-1",
+      ownerId: "opportunity-1",
     },
     expiresAt: "2026-08-09T09:00:00.000Z",
     ...overrides,
@@ -355,6 +376,7 @@ function renderReady(
     authorizedPayload?: AuthorizedProjectionPayload | null;
     context?: ActiveContextBundle | null;
     requestedViewPath?: string;
+    interactions?: DomainViewInteractions;
   } = {}
 ) {
   return render(
@@ -366,6 +388,7 @@ function renderReady(
         options.authorizedPayload === undefined ? payload() : options.authorizedPayload
       }
       activeContext={options.context === undefined ? activeContext() : options.context}
+      interactions={options.interactions}
       now={now}
     />
   );
@@ -433,6 +456,43 @@ describe("DomainViewShell", () => {
     await user.click(within(panel).getByRole("button", { name: "Close Twin context" }));
     expect(screen.queryByRole("dialog", { name: "Twin context for Acme renewal" })).toBeNull();
     expect(invoker.ownerDocument.activeElement).toBe(invoker);
+  });
+
+  it("keeps mutation controls disabled until explicit owner-bound handlers are supplied", async () => {
+    const user = userEvent.setup();
+    renderReady();
+
+    await user.click(screen.getByRole("button", { name: "Select Acme renewal" }));
+    expect(
+      screen
+        .getByRole("button", { name: "Assign your Twin for Acme renewal" })
+        .hasAttribute("disabled")
+    ).toBe(true);
+
+    await user.click(screen.getByRole("tab", { name: "Execution" }));
+    expect(
+      screen
+        .getByRole("button", { name: "Approve Twin's Action for Acme renewal" })
+        .hasAttribute("disabled")
+    ).toBe(true);
+  });
+
+  it("preserves assign intent and invokes its explicit owner-bound handler", async () => {
+    const user = userEvent.setup();
+    const onAssignTwin = vi.fn();
+    renderReady({ interactions: { onAssignTwin } });
+
+    await user.click(screen.getByRole("button", { name: "Select Acme renewal" }));
+    await user.click(screen.getByRole("button", { name: "Assign your Twin for Acme renewal" }));
+
+    expect(onAssignTwin).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "assign",
+        owner: expect.objectContaining({ kind: "record", id: "opportunity-1" }),
+      })
+    );
+    expect(screen.getByRole("dialog", { name: "Twin assignment for Acme renewal" })).toBeTruthy();
+    expect(screen.getByText("Prepare the governed follow-up")).toBeTruthy();
   });
 
   it.each([
