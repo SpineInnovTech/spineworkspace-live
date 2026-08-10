@@ -1217,7 +1217,7 @@ const handler = {
       return descopeCallbackHealth(env);
     }
 
-    // ── CORS ──────────────────────────────────────────────────────────────
+    // ── CORS ───────────────────────────────────���──────────────────────────
     let allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
     let requestOrigin = request.headers.get("Origin") || "";
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
@@ -1227,19 +1227,7 @@ const handler = {
     if (isIntegrateWiseSurfaceHost(hostname, "auth")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
-        // SECURITY FIX (C3): Restrict auth domain CORS to allowlisted origins.
-        const authCorsOrigin = allowedOrigins.includes(requestOrigin)
-          ? requestOrigin
-          : allowedOrigins[0] || "https://app.integratewise.ai";
-        return new Response(null, {
-          headers: {
-            "Access-Control-Allow-Origin": authCorsOrigin,
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
-            "Access-Control-Max-Age": "86400",
-            Vary: "Origin",
-          },
-        });
+        return corsPreflight(request, allowedOrigins, { credentials: true });
       }
 
       // Serve OAuth metadata (local — no proxy needed, references this domain)
@@ -1275,22 +1263,18 @@ const handler = {
             "none",
           ],
         };
-        return new Response(JSON.stringify(metadata), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const metadataResponse = new Response(JSON.stringify(metadata), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(metadataResponse, request, allowedOrigins);
       }
 
       // Serve JWKS containing our public key
       if (path === "/.well-known/jwks.json") {
-        return new Response(JSON.stringify({ keys: [PUBLIC_JWK] }), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const jwksResponse = new Response(JSON.stringify({ keys: [PUBLIC_JWK] }), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(jwksResponse, request, allowedOrigins);
       }
 
       // ─── OAuth Endpoints: Proxy to the private OAuth implementation ─────────
@@ -1338,12 +1322,10 @@ const handler = {
             "context:share",
           ],
         };
-        return new Response(JSON.stringify(metadata), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const metadataResponse = new Response(JSON.stringify(metadata), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(metadataResponse, request, allowedOrigins);
       }
 
       // Intercept MCP routes
@@ -1453,10 +1435,10 @@ const handler = {
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
-    allowedOrigins = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
-    requestOrigin = request.headers.get("Origin") || "";
-    // SECURITY FIX (C1-b): Same allowlist-only CORS policy as the top of the handler.
-    corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || "";
+  allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
+  requestOrigin = request.headers.get("Origin") || "";
+  // Keep API responses credential-safe: only explicitly allowlisted origins are reflected.
+  corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
     // CORS preflight
     if (request.method === "OPTIONS") {
