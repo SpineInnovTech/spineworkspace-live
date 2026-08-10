@@ -418,7 +418,7 @@ const steps: StickyScrollStep[] = [
     label: "Personal Ops",
     title: "Contextual AI collaboration for every professional.",
     description:
-      "Start each day with context compiled across OneAuth hosts. Session summaries, unified tasks, and delegated actions under your authority.",
+      "Start each day with context compiled across One Auth hosts. Session summaries, unified tasks, and delegated actions under your authority.",
     visual: <PersonalOpsVisual />,
   },
 ];

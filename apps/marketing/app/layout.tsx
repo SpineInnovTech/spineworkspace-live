@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     types: { "application/rss+xml": "/rss.xml" },
   },
   title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-  description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+  description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
   },
   openGraph: {
     title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-    description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     siteName: "IntegrateWise",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-    description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    description: "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     images: ["/og.png"],
   },
 };
