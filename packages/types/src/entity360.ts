@@ -1,10 +1,14 @@
 /**
  * Entity 360 Types
  *
- * The unified data surface that Twin reads from.
- * Assembles: Spine Truth + Context + Signals + Memories + Goals
+ * Legacy assembled entity surface retained for source compatibility.
  *
- * PRINCIPLE: Twin ONLY reads from Entity360. Never from scattered sources.
+ * New consumers receive an ActiveContextBundle. A formed Entity360Projection is
+ * an optional derived member of that bundle; it is never a prerequisite for
+ * honest day-one EntityContext disclosure.
+ *
+ * Knowledge and Memory remain separate bounded context members. They do not
+ * become canonical entity truth merely by being available to a projection.
  */
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -219,4 +223,149 @@ export interface Entity360BatchResponse {
   success: boolean;
   entities: Entity360[];
   errors: Array<{ spine_id: string; error: string }>;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LIVE ENTITY CONTEXT AND MATURITY-GATED ENTITY 360
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/** A source identity that has been resolved to a canonical entity. */
+export interface ExternalIdentity {
+  source: string;
+  externalId: string;
+}
+
+/** The source and observation time supporting an entity-context claim. */
+export interface EntityContextProvenance {
+  sourceRef: string;
+  observedAt: string;
+}
+
+/** Evidence is retained as evidence; it does not assert canonical truth alone. */
+export interface EntityContextEvidence {
+  sourceRef: string;
+  observedAt: string;
+  summary?: string;
+}
+
+/** A link that could not yet be resolved to a canonical entity or relationship. */
+export interface UnresolvedEntityLink {
+  sourceRef: string;
+  reason: string;
+}
+
+/** A bounded statement of what is unknown or not yet resolvable. */
+export interface EntityContextUncertainty {
+  code: string;
+  summary: string;
+  sourceRefs?: string[];
+}
+
+/** A relationship known to the Live Entity boundary. */
+export interface KnownEntityRelationship {
+  targetEntityId: string;
+  relationshipType: string;
+  relationshipGroup?: string;
+  relationshipClass?: string;
+}
+
+/**
+ * Day-one honest disclosure for one resolved canonical entity. The lifecycle
+ * state is deliberately required: canonical entities have durable identity
+ * and lifecycle metadata.
+ */
+export interface LiveEntity {
+  canonicalId: string;
+  canonicalType: string;
+  lifecycleState: string;
+  externalIdentities: ExternalIdentity[];
+  provenance: EntityContextProvenance[];
+  freshness: number;
+  evidence: EntityContextEvidence[];
+  knownRelationships: KnownEntityRelationship[];
+  unresolvedLinks: UnresolvedEntityLink[];
+  uncertainties: EntityContextUncertainty[];
+}
+
+/** A resolved canonical entity and its typed relationship to the anchor. */
+export interface ResolvedRelatedEntity extends LiveEntity {
+  relationship: {
+    relationshipType: string;
+    relationshipGroup?: string;
+    relationshipClass: string;
+  };
+}
+
+/**
+ * Always-available truthful entity context. It never assumes that the graph is
+ * mature enough to be represented as a 360-degree projection.
+ */
+export interface EntityContext {
+  anchor: LiveEntity;
+  resolvedRelatedEntities: ResolvedRelatedEntity[];
+  coverage: number;
+  freshness: number;
+  confidence: number;
+  evidence: EntityContextEvidence[];
+  provenance: EntityContextProvenance[];
+  knownRelationships: KnownEntityRelationship[];
+  unresolvedLinks: UnresolvedEntityLink[];
+  uncertainties: EntityContextUncertainty[];
+}
+
+export type Entity360FormationState = "not_formed" | "forming" | "partial" | "formed" | "degraded";
+
+export interface Entity360FormationAssessment {
+  state: Entity360FormationState;
+  anchorEntityId: string;
+  resolvedRelatedEntityCount: number;
+  requiredRelationshipGroups: string[];
+  satisfiedRelationshipGroups: string[];
+  missingRelationshipGroups: string[];
+  requiredRelationshipClasses: string[];
+  satisfiedRelationshipClasses: string[];
+  missingRelationshipClasses: string[];
+  unresolvedLinks: Array<{ sourceRef: string; reason: string }>;
+  uncertainties: EntityContextUncertainty[];
+  coverage: number;
+  freshness: number;
+  confidence: number;
+  evidenceCount: number;
+  evaluatedAt: string;
+  policyVersion: string;
+}
+
+/** Domain policy for the optional Entity 360 projection. */
+export interface Entity360FormationPolicy {
+  version: string;
+  minimumResolvedRelatedEntities?: number;
+  requiredRelationshipGroups?: string[];
+  requiredRelationshipClasses?: string[];
+  minimumEvidenceCount?: number;
+  minimumCoverage?: number;
+  minimumFreshness?: number;
+  minimumConfidence?: number;
+}
+
+/** Input used to assess a graph and assemble its bounded context. */
+export interface Entity360FormationInput {
+  anchor: LiveEntity;
+  resolvedRelatedEntities: ResolvedRelatedEntity[];
+  unresolvedLinks?: UnresolvedEntityLink[];
+  uncertainties?: EntityContextUncertainty[];
+  coverage: number;
+  freshness: number;
+  confidence: number;
+  previouslyFormed?: boolean;
+  evaluatedAt: string;
+  policy: Entity360FormationPolicy;
+}
+
+/**
+ * A derived multi-entity projection. It can exist only after the formation
+ * policy reports `formed`; all disclosure remains available via EntityContext.
+ */
+export interface Entity360Projection {
+  entityContext: EntityContext;
+  formation: Entity360FormationAssessment;
 }

@@ -19,11 +19,14 @@ export interface Tenant {
   id: string
   name: string
   slug: string
+  profile?: string
+  settings?: Record<string, unknown>
   status: 'provisioning' | 'active' | 'paused' | 'archived'
   tier: 'free' | 'pro' | 'enterprise'
   createdAt: string
   updatedAt: string
   metadata?: Record<string, unknown>
+  [key: string]: any
 }
 
 export interface TenantRuntime {
@@ -75,6 +78,14 @@ export class TenantsClient extends ServiceClient {
   }
 
   /**
+   * List tenants helper returning array
+   */
+  async list(profile?: string): Promise<Tenant[]> {
+    const res = await this.listTenants(1, 100)
+    return res.items || []
+  }
+
+  /**
    * Get a single tenant
    */
   async getTenant(tenantId: string): Promise<Tenant> {
@@ -86,11 +97,34 @@ export class TenantsClient extends ServiceClient {
    */
   async createTenant(input: {
     name: string
-    slug: string
+    slug?: string
+    profile?: string
+    region?: string
     tier?: string
     metadata?: Record<string, unknown>
+    [key: string]: any
   }): Promise<Tenant> {
-    return this.post<Tenant>('/tenants', input)
+    const slug = input.slug || input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    return this.post<Tenant>('/tenants', { ...input, slug })
+  }
+
+  /**
+   * Create a new tenant with schema
+   */
+  async createTenantWithSchema(input: {
+    tenantId: string
+    tenantName: string
+    schema: any
+    profile?: string
+    [key: string]: any
+  }): Promise<Tenant> {
+    return this.createTenant({
+      name: input.tenantName,
+      slug: input.tenantId,
+      profile: input.profile,
+      metadata: { schema: input.schema },
+      ...input,
+    })
   }
 
   /**

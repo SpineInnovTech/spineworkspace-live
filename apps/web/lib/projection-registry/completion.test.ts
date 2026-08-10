@@ -73,4 +73,27 @@ describe('completed projection registry', () => {
       }
     }
   })
+
+  it('equips every projection with skills, agents, and workflows', () => {
+    for (const projection of getAllProjections()) {
+      expect(projection.skills.length, `${projection.id} skills`).toBeGreaterThanOrEqual(1)
+      expect(projection.agents.length, `${projection.id} agents`).toBeGreaterThanOrEqual(1)
+      expect(projection.workflows.length, `${projection.id} workflows`).toBeGreaterThanOrEqual(1)
+      for (const skill of projection.skills) {
+        expect(skill.id).toBeTruthy()
+        expect(skill.label).toBeTruthy()
+        expect(skill.capabilityRef).toBeTruthy()
+      }
+      for (const agent of projection.agents) {
+        expect(agent.id).toBeTruthy()
+        expect(agent.label).toBeTruthy()
+        expect(agent.capabilityRef).toBeTruthy()
+      }
+      for (const workflow of projection.workflows) {
+        expect(workflow.id).toBeTruthy()
+        expect(workflow.label).toBeTruthy()
+        expect(workflow.trigger).toBeTruthy()
+      }
+    }
+  })
 })

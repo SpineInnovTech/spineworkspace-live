@@ -11,6 +11,8 @@
 
 import type {
   ProjectionRequest,
+  LegacyProjectionRequest,
+  ProjectionEngineRequest,
   ProjectionResponse,
   SharedWorkbench,
   SpineEntity,
@@ -23,6 +25,13 @@ import type {
   AvailableAction,
   TwinContext,
 } from "./types";
+import {
+  boundProjectionContextLimits,
+  createEmptyProjectionProfile,
+  type ProjectionManifestSource,
+  type ProjectionProfileAuthority,
+  type ResolvedProjectionProfile,
+} from "@integratewise/workbench-config";
 
 import { EntityAssembler } from "./assemblers/entity-assembler";
 import { RelationshipResolver } from "./resolvers/relationship-resolver";
@@ -32,6 +41,8 @@ import { KnowledgeEnricher } from "./enrichers/knowledge-enricher";
 import { SignalEnricher } from "./enrichers/signal-enricher";
 import { AIProjectionEnricher } from "./enrichers/ai-projection-enricher";
 import { GovernanceEvaluator } from "./evaluators/governance-evaluator";
+import { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
+import { applyProjectionDataPolicy } from "./projection-data-policy";
 
 /**
  * Projection Engine — The composition layer that transforms the Adaptive Spine
@@ -52,8 +63,9 @@ export class ProjectionEngine {
   private signalEnricher: SignalEnricher;
   private aiProjectionEnricher: AIProjectionEnricher;
   private governanceEvaluator: GovernanceEvaluator;
+  private projectionProfileResolver: ProjectionProfileResolver | null;
 
-  constructor(env: any) {
+  constructor(env: any, projectionManifestSource?: ProjectionManifestSource) {
     this.entityAssembler = new EntityAssembler(env);
     this.relationshipResolver = new RelationshipResolver(env);
     this.capabilityResolver = new CapabilityResolver(env);
@@ -62,41 +74,84 @@ export class ProjectionEngine {
     this.signalEnricher = new SignalEnricher(env);
     this.aiProjectionEnricher = new AIProjectionEnricher(env);
     this.governanceEvaluator = new GovernanceEvaluator(env);
+    this.projectionProfileResolver = projectionManifestSource
+      ? new ProjectionProfileResolver(projectionManifestSource)
+      : null;
+  }
+
+  /** Resolve only the adaptive profile, without reading Spine data. */
+  resolveProfile(
+    request: ProjectionRequest,
+    authority: ProjectionProfileAuthority
+  ): ResolvedProjectionProfile {
+    if (this.projectionProfileResolver) {
+      return this.projectionProfileResolver.resolve(request, authority);
+    }
+    return createEmptyProjectionProfile(
+      "unconfigured",
+      {
+        tenantId: request.tenantId,
+        workspaceId: request.workspaceId,
+        principalId: request.principalId,
+        hostname: request.hostname.trim().toLowerCase(),
+        roleIds: [...request.roleIds],
+        departmentIds: [...request.departmentIds],
+        industryId: request.industryId,
+        activeEntityId: request.activeEntityId,
+        activeWorkId: request.activeWorkId,
+        policySnapshotId: request.policySnapshotId,
+      },
+      boundProjectionContextLimits(authority.contextLimits)
+    );
   }
 
   /**
    * Compose a department-specific Shared Workbench from the Adaptive Spine.
    * This is the primary entry point for the BFF /api/v1/workspace/projection/:dept endpoint.
    */
-  async compose(request: ProjectionRequest): Promise<ProjectionResponse> {
+  async compose(
+    request: ProjectionEngineRequest,
+    authority?: ProjectionProfileAuthority
+  ): Promise<ProjectionResponse> {
     const startTime = Date.now();
     try {
+      const profile = requirePermittedProfile(request, authority, this.projectionProfileResolver);
+      const baseDataRequest = toLegacyProjectionRequest(request, profile.projectionId);
+      const dataRequest = isAdaptiveProjectionRequest(request)
+        ? {
+            ...baseDataRequest,
+            options: {
+              ...baseDataRequest.options,
+              entity_limit: profile.contextLimits.maxEntities,
+            },
+          }
+        : baseDataRequest;
       // 1. ASSEMBLE — Get canonical entities from Spine
-      const entities = await this.entityAssembler.assemble(request);
+      const entities = await this.entityAssembler.assemble(dataRequest);
 
       // 2. RESOLVE — Build relationship graph
-      const relationships = await this.relationshipResolver.resolve(entities, request);
+      const relationships = await this.relationshipResolver.resolve(entities, dataRequest);
 
       // 2.5 AI PROJECTION — Enrich entities with AI insights
-      const aiProjections = await this.aiProjectionEnricher.enrich(entities, request);
+      const aiProjections = await this.aiProjectionEnricher.enrich(entities, dataRequest);
 
       // 3. ENRICH — Knowledge, Signals, Capabilities, Governance (parallel)
       const { topic_summaries, learnings, conversations } = await this.knowledgeEnricher.enrich(
         entities,
-        request
+        dataRequest
       );
-      const signals = await this.signalEnricher.enrich(entities, request);
-      const resolvedCapabilities = await this.capabilityResolver.resolve(request);
+      const signals = await this.signalEnricher.enrich(entities, dataRequest);
+      const resolvedCapabilities = await this.capabilityResolver.resolve(dataRequest);
       const governanceDecisions = await this.governanceEvaluator.evaluate(
         resolvedCapabilities,
-        request
+        dataRequest
       );
 
       // 4. READINESS — Department operational readiness
       const readiness = await this.readinessCalculator.calculate(
         entities,
         signals as any[],
-        request
+        dataRequest
       );
 
       // 5. ACTIONS — Derive available actions from capabilities + governance
@@ -105,68 +160,107 @@ export class ProjectionEngine {
         governanceDecisions as any[]
       );
 
-      // 6. TIMELINE — Build entity timeline from Spine
-      const timeline = this.buildTimeline(entities as any[]);
-
-      // 7. MEMORY — Assemble memory from Knowledge
+      // 6. MEMORY — Assemble memory from Knowledge
       const memory = this.assembleMemory(learnings, conversations);
 
-      // 8. TWIN CONTEXT — Compose Twin-facing projection
+      // 7. POLICY — Bound and redact actual data before Workbench or Twin composition
+      const governedData =
+        isAdaptiveProjectionRequest(request) && authority
+          ? applyProjectionDataPolicy(
+              {
+                entities: entities as SpineEntity[],
+                relationships: relationships as any[],
+                signals: signals as any[],
+                capabilities: resolvedCapabilities as any[],
+                memory,
+                knowledge: {
+                  topic_summaries,
+                  learnings,
+                  recent_conversations: conversations,
+                  embeddings_available: true,
+                },
+              },
+              {
+                fieldPolicy: authority.fieldPolicy,
+                contextLimits: profile.contextLimits,
+                activeEntityId: request.activeEntityId,
+                permittedCapabilities: profile.capabilities,
+              }
+            )
+          : {
+              entities: entities as SpineEntity[],
+              relationships: relationships as any[],
+              signals: signals as any[],
+              capabilities: resolvedCapabilities as any[],
+              memory,
+              knowledge: {
+                topic_summaries,
+                learnings,
+                recent_conversations: conversations,
+                embeddings_available: true,
+              },
+            };
+      const governedCapabilityIds = new Set(
+        governedData.capabilities.map((capability) => capability.id)
+      );
+      const governedGovernance = governanceDecisions.filter((decision: any) =>
+        governedCapabilityIds.has(decision.capability_id)
+      );
+      const governedActions = actions.filter((action) =>
+        governedCapabilityIds.has(action.capability_id)
+      );
+
+      // 8. TIMELINE — Build only from policy-filtered Spine entities
+      const timeline = this.buildTimeline(governedData.entities);
+
+      // 9. TWIN CONTEXT — Compose from the same bounded data as the Workbench
       const twinContext = this.composeTwinContext({
-        department: request.department,
-        domain: this.departmentToDomain(request.department),
-        entities: entities as any[],
-        relationships: relationships as any[],
-        signals: signals as any[],
-        memory,
-        knowledge: {
-          topic_summaries,
-          learnings,
-          recent_conversations: conversations,
-          embeddings_available: true,
-        },
+        department: dataRequest.department,
+        domain: this.departmentToDomain(dataRequest.department),
+        entities: governedData.entities,
+        relationships: governedData.relationships,
+        signals: governedData.signals,
+        memory: governedData.memory,
+        knowledge: governedData.knowledge,
         recent_proposals: [],
-        active_capabilities: resolvedCapabilities as any[],
-        governance_summary: governanceDecisions as any[],
+        active_capabilities: governedData.capabilities,
+        governance_summary: governedGovernance,
       });
 
-      // 9. PROVENANCE — Track data lineage
+      // 10. PROVENANCE — Track data lineage
       const provenance: WorkbenchProvenance = {
         spine_read_at: new Date().toISOString(),
         knowledge_read_at: new Date().toISOString(),
         signals_read_at: new Date().toISOString(),
         composed_at: new Date().toISOString(),
         projection_version: "1.0.0",
-        source_tenants: [request.tenant_id],
-        entity_counts: this.countEntitiesByType(entities as any[]),
-        signal_counts: this.countSignalsBySeverity(signals as any[]),
-        knowledge_topics: topic_summaries.length,
+        source_tenants: [dataRequest.tenant_id],
+        entity_counts: this.countEntitiesByType(governedData.entities),
+        signal_counts: this.countSignalsBySeverity(governedData.signals),
+        knowledge_topics: governedData.knowledge.topic_summaries.length,
         compose_duration_ms: Date.now() - startTime,
         cache_hits: [],
         cache_misses: [],
       };
 
-      // 10. COMPOSE — Build the Shared Workbench (the ONLY output)
+      // 11. COMPOSE — Build the Shared Workbench (the ONLY output)
       const workbench: SharedWorkbench = {
-        workspace_id: request.tenant_id,
-        tenant_id: request.tenant_id,
-        department: request.department,
-        domain: this.departmentToDomain(request.department),
+        workspace_id: dataRequest.workspace_id ?? dataRequest.tenant_id,
+        tenant_id: dataRequest.tenant_id,
+        projection_id: profile.projectionId ?? dataRequest.department,
+        department: dataRequest.department,
+        domain: this.departmentToDomain(dataRequest.department),
         user: undefined, // Set by BFF after auth resolution
-        entities: this.groupEntitiesByType(entities as any[]),
-        relationships: relationships as any[],
+        profile,
+        entities: this.groupEntitiesByType(governedData.entities),
+        relationships: governedData.relationships,
         timeline,
-        memory,
-        knowledge: {
-          topic_summaries,
-          learnings,
-          recent_conversations: conversations,
-          embeddings_available: true,
-        },
-        signals: signals as any[],
-        capabilities: resolvedCapabilities as any[],
-        governance: governanceDecisions as any[],
-        actions,
+        memory: governedData.memory,
+        knowledge: governedData.knowledge,
+        signals: governedData.signals,
+        capabilities: governedData.capabilities,
+        governance: governedGovernance,
+        actions: governedActions,
         twinContext,
         readiness: readiness as any,
         provenance,
@@ -174,6 +268,17 @@ export class ProjectionEngine {
         composed_by: "projection-engine",
         projection_version: "1.0.0",
       };
+
+      if (isAdaptiveProjectionRequest(request)) {
+        const maxBytes = profile.contextLimits.maxContextBytes;
+        trimOptionalFinalPayload(workbench, maxBytes);
+        if (
+          serializedBytes(workbench) > maxBytes ||
+          serializedBytes(workbench.twinContext) > maxBytes
+        ) {
+          throw new ProjectionCompositionError("PROJECTION_CONTEXT_BUDGET_EXCEEDED", profile);
+        }
+      }
 
       return { workbench, metadata: provenance };
     } catch (error) {
@@ -186,11 +291,12 @@ export class ProjectionEngine {
    * Compose morning context projection (for /desk).
    * Returns a focused view of the workbench for daily standup.
    */
-  async morningContext(request: ProjectionRequest): Promise<any> {
+  async morningContext(request: ProjectionEngineRequest): Promise<any> {
+    const dataRequest = toLegacyProjectionRequest(request);
     const response = await this.compose({
-      ...request,
+      ...dataRequest,
       include: {
-        ...request.include,
+        ...dataRequest.include,
         signals: true,
         knowledge: true,
         capabilities: true,
@@ -213,14 +319,15 @@ export class ProjectionEngine {
    * Compose Entity 360 projection.
    * Returns a comprehensive view of a single entity.
    */
-  async entity360(request: ProjectionRequest & { entityId: string }): Promise<any> {
+  async entity360(request: ProjectionEngineRequest & { entityId: string }): Promise<any> {
+    const dataRequest = toLegacyProjectionRequest(request);
     const entities = await this.entityAssembler.assemble({
-      ...request,
+      ...dataRequest,
       include: { entities: true },
     });
     const entity = entities.find((e) => e.id === request.entityId);
-    const signals = await this.signalEnricher.enrich(entity ? [entity] : [], request);
-    const knowledge = await this.knowledgeEnricher.enrich(entity ? [entity] : [], request);
+    const signals = await this.signalEnricher.enrich(entity ? [entity] : [], dataRequest);
+    const knowledge = await this.knowledgeEnricher.enrich(entity ? [entity] : [], dataRequest);
     return {
       spine: entity || { id: request.entityId, status: "not_found" },
       memory: [...knowledge.topic_summaries, ...knowledge.learnings],
@@ -234,11 +341,12 @@ export class ProjectionEngine {
    * Compose inbox projection.
    * Returns prioritized items for the user's attention.
    */
-  async inbox(request: ProjectionRequest): Promise<any> {
+  async inbox(request: ProjectionEngineRequest): Promise<any> {
+    const dataRequest = toLegacyProjectionRequest(request);
     const response = await this.compose({
-      ...request,
+      ...dataRequest,
       include: {
-        ...request.include,
+        ...dataRequest.include,
         entities: true,
         signals: true,
         knowledge: true,
@@ -247,7 +355,7 @@ export class ProjectionEngine {
     });
     const workbench = response.workbench;
     const items = [
-      ...(workbench.entities.get("task")?.map((t) => ({ type: "task", ...(t as any) })) || []),
+      ...(workbench.entities.task?.map((t) => ({ type: "task", ...(t as any) })) || []),
       ...workbench.signals
         .filter((s) => s.severity === "critical" || s.severity === "high")
         .map((s) => ({ type: "signal", ...(s as any) })),
@@ -278,14 +386,14 @@ export class ProjectionEngine {
     return map[department] || "BIZOPS";
   }
 
-  private groupEntitiesByType(entities: SpineEntity[]): Map<string, SpineEntity[]> {
-    const map = new Map<string, SpineEntity[]>();
+  private groupEntitiesByType(entities: SpineEntity[]): Record<string, SpineEntity[]> {
+    const groups: Record<string, SpineEntity[]> = {};
     for (const entity of entities) {
-      const arr = map.get(entity.entity_type) || [];
+      const arr = groups[entity.entity_type] || [];
       arr.push(entity);
-      map.set(entity.entity_type, arr);
+      groups[entity.entity_type] = arr;
     }
-    return map;
+    return groups;
   }
 
   private countEntitiesByType(entities: SpineEntity[]): Record<string, number> {
@@ -395,3 +503,195 @@ export class ProjectionEngine {
 }
 
 export type { ProjectionRequest, ProjectionResponse, SharedWorkbench } from "./types";
+
+export class ProjectionCompositionError extends Error {
+  constructor(
+    public readonly code:
+      | "PROJECTION_AUTHORITY_REQUIRED"
+      | "PROJECTION_UNCONFIGURED"
+      | "PROJECTION_SHARED_SURFACE"
+      | "PROJECTION_INVALID_VIEW"
+      | "PROJECTION_FORBIDDEN_VIEW"
+      | "PROJECTION_CONTEXT_BUDGET_EXCEEDED",
+    public readonly profile?: ResolvedProjectionProfile
+  ) {
+    super(code);
+    this.name = "ProjectionCompositionError";
+  }
+}
+
+function serializedBytes(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+function trimOptionalFinalPayload(workbench: SharedWorkbench, maxBytes: number): void {
+  const overBudget = () =>
+    serializedBytes(workbench) > maxBytes || serializedBytes(workbench.twinContext) > maxBytes;
+  while (overBudget()) {
+    const entity = workbench.twinContext.entities.pop();
+    if (entity) {
+      const grouped = workbench.entities[entity.entity_type];
+      if (grouped) {
+        workbench.entities[entity.entity_type] = grouped.filter((item) => item.id !== entity.id);
+      }
+      workbench.timeline = workbench.timeline.filter((event) => event.entity_id !== entity.id);
+      workbench.relationships = workbench.relationships.filter(
+        (relationship) =>
+          relationship.source_entity_id !== entity.id && relationship.target_entity_id !== entity.id
+      );
+      workbench.twinContext.relationships = workbench.relationships;
+      continue;
+    }
+    if (workbench.timeline.length) workbench.timeline.pop();
+    else if (workbench.actions.length) workbench.actions.pop();
+    else if (workbench.governance.length) workbench.governance.pop();
+    else if (workbench.signals.length) workbench.signals.pop();
+    else if (workbench.relationships.length) workbench.relationships.pop();
+    else if (workbench.memory.length) workbench.memory.pop();
+    else if (workbench.knowledge.recent_conversations.length)
+      workbench.knowledge.recent_conversations.pop();
+    else if (workbench.knowledge.learnings.length) workbench.knowledge.learnings.pop();
+    else if (workbench.knowledge.topic_summaries.length) workbench.knowledge.topic_summaries.pop();
+    else if (workbench.capabilities.length) workbench.capabilities.pop();
+    else if (workbench.twinContext.recent_proposals.length)
+      workbench.twinContext.recent_proposals.pop();
+    else break;
+  }
+}
+
+function isAdaptiveProjectionRequest(
+  request: ProjectionEngineRequest
+): request is ProjectionRequest {
+  return "tenantId" in request;
+}
+
+function requirePermittedProfile(
+  request: ProjectionEngineRequest,
+  authority: ProjectionProfileAuthority | undefined,
+  resolver: ProjectionProfileResolver | null
+): ResolvedProjectionProfile {
+  if (!isAdaptiveProjectionRequest(request)) return legacyUnconfiguredProfile(request);
+  if (!authority) throw new ProjectionCompositionError("PROJECTION_AUTHORITY_REQUIRED");
+
+  const profile = resolver
+    ? resolver.resolve(request, authority)
+    : createEmptyProjectionProfile(
+        "unconfigured",
+        {
+          tenantId: request.tenantId,
+          workspaceId: request.workspaceId,
+          principalId: request.principalId,
+          hostname: request.hostname.trim().toLowerCase(),
+          roleIds: [...request.roleIds],
+          departmentIds: [...request.departmentIds],
+          industryId: request.industryId,
+          activeEntityId: request.activeEntityId,
+          activeWorkId: request.activeWorkId,
+          policySnapshotId: request.policySnapshotId,
+        },
+        boundProjectionContextLimits(authority.contextLimits)
+      );
+
+  const errorByStatus = {
+    unconfigured: "PROJECTION_UNCONFIGURED",
+    shared_surface: "PROJECTION_SHARED_SURFACE",
+    invalid_view: "PROJECTION_INVALID_VIEW",
+    forbidden_view: "PROJECTION_FORBIDDEN_VIEW",
+  } as const;
+  if (profile.status !== "configured") {
+    throw new ProjectionCompositionError(errorByStatus[profile.status], profile);
+  }
+  return profile;
+}
+
+function toLegacyProjectionRequest(
+  request: ProjectionEngineRequest,
+  resolvedProjectionId?: string | null
+): LegacyProjectionRequest {
+  if (!isAdaptiveProjectionRequest(request)) return request;
+  const department = resolvedProjectionId ?? request.departmentIds[0]?.trim();
+  return {
+    tenant_id: request.tenantId,
+    workspace_id: request.workspaceId,
+    user_id: request.principalId,
+    department: adaptiveDepartmentToLegacy(department ?? ""),
+    entityId: request.activeEntityId ?? undefined,
+  };
+}
+
+const ADAPTIVE_TO_LEGACY_DEPARTMENT: Readonly<Record<string, string>> = {
+  founder: "BIZOPS",
+  sales: "SALES",
+  cs: "CUSTOMER_SUCCESS",
+  marketing: "MARKETING",
+  finance: "FINANCE",
+  operations: "BIZOPS",
+  product: "PRODUCT_ENGINEERING",
+  engineering: "PRODUCT_ENGINEERING",
+  "account-success": "CUSTOMER_SUCCESS",
+  "technical-account-success": "SERVICE",
+  "business-intelligence": "BIZOPS",
+  campaigns: "MARKETING",
+  "knowledge-management": "BIZOPS",
+  revops: "REVOPS",
+  support: "SERVICE",
+  brandstore: "MARKETING",
+  "book-of-records": "BIZOPS",
+  ops: "BIZOPS",
+};
+
+export function adaptiveDepartmentToLegacy(department: string): string {
+  const canonical = department.trim().toLowerCase().replaceAll("_", "-");
+  const legacy = ADAPTIVE_TO_LEGACY_DEPARTMENT[canonical];
+  if (!legacy) throw new Error(`UNSUPPORTED_ADAPTIVE_DEPARTMENT: ${department || "missing"}`);
+  return legacy;
+}
+
+function legacyUnconfiguredProfile(request: ProjectionEngineRequest): ResolvedProjectionProfile {
+  if (isAdaptiveProjectionRequest(request)) {
+    return createEmptyProjectionProfile(
+      "unconfigured",
+      {
+        tenantId: request.tenantId,
+        workspaceId: request.workspaceId,
+        principalId: request.principalId,
+        hostname: request.hostname.trim().toLowerCase(),
+        roleIds: [...request.roleIds],
+        departmentIds: [...request.departmentIds],
+        industryId: request.industryId,
+        activeEntityId: request.activeEntityId,
+        activeWorkId: request.activeWorkId,
+        policySnapshotId: request.policySnapshotId,
+      },
+      {
+        maxEntities: 0,
+        maxRelationships: 0,
+        relationshipDepth: 0,
+        maxFields: 0,
+        maxContextBytes: 0,
+      }
+    );
+  }
+  return createEmptyProjectionProfile(
+    "unconfigured",
+    {
+      tenantId: request.tenant_id,
+      workspaceId: request.workspace_id ?? request.tenant_id,
+      principalId: request.user_id ?? "",
+      hostname: "",
+      roleIds: [],
+      departmentIds: [request.department],
+      industryId: null,
+      activeEntityId: request.entityId ?? null,
+      activeWorkId: null,
+      policySnapshotId: "legacy-unconfigured",
+    },
+    {
+      maxEntities: 0,
+      maxRelationships: 0,
+      relationshipDepth: 0,
+      maxFields: 0,
+      maxContextBytes: 0,
+    }
+  );
+}

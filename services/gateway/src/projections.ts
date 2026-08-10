@@ -1,119 +1,590 @@
 /**
- * Projection Endpoints — Gateway BFF
+ * Projection Endpoints — authenticated Gateway boundary.
  *
- * This module routes projection requests to the Projection Engine.
- * The Gateway NEVER constructs SharedWorkbench directly.
- * It delegates all composition to ProjectionEngine.compose().
- *
- * Pattern: Gateway (auth + routing) → ProjectionEngine → SharedWorkbench → Frontend
- *
- * Communication hierarchy (frozen in CANONICAL_ARCHITECTURE_V4.md):
- *   1. In-process function call (ProjectionEngine methods)
- *   2. Repository D1/KV/R2/DO (direct Spine access via assemblers)
- *   3. Service binding (same-account Worker)
- *   4. Cloudflare Queue (async)
- *   5. External HTTP (browser boundary / SaaS only)
- *
- * NO direct HTTP between Gateway/Spine/Pipeline within the same account.
+ * Browser input selects a requested view only. Identity, hostname, membership,
+ * policy and authority are supplied explicitly by the verified Gateway session.
+ * ProjectionEngine remains the sole SharedWorkbench/profile composer.
  */
 
+import {
+  ProjectionCompositionError,
+  ProjectionEngine,
+  type ProjectionRequest,
+} from "@integratewise/projection-engine";
+import type {
+  ProjectionContextLimits,
+  ProjectionManifestSource,
+  ProjectionProfileFieldPolicy,
+  ProjectionSourceManifest,
+} from "@integratewise/workbench-config";
+import { MAX_PROJECTION_CONTEXT_LIMITS } from "@integratewise/workbench-config";
+
+import {
+  HOST_TO_PROJECTION,
+  PROJECTION_REGISTRY,
+  getProjectionOrNull,
+  type ProjectionManifest,
+} from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
-import { ProjectionEngine } from "@integratewise/projection-engine";
+import {
+  EXPLICIT_VIEW_POLICY_REFERENCES,
+  type ExplicitViewPolicyReference,
+} from "./projection-view-policy";
 
-// Lazy-initialized engine instance (per-request env, shared within worker)
-let engineInstance: ProjectionEngine | null = null;
-
-function getEngine(env: Env): ProjectionEngine {
-  // Each request may have different env bindings, so create per-request
-  // In production, env is stable per worker — but safety first
-  return new ProjectionEngine(env);
+export interface AuthenticatedProjectionContext {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+  hostname: string;
+  roleIds: string[];
+  departmentIds: string[];
+  industryId: string | null;
+  policySnapshotId: string;
+  activeEntityId?: string | null;
+  activeWorkId?: string | null;
+  permissions: string[];
+  entitlements: string[];
+  effectiveCapabilities: string[];
+  fieldPolicy: ProjectionProfileFieldPolicy;
+  contextLimits: ProjectionContextLimits;
+  interaction: {
+    materialSignal: boolean;
+    pendingProposalId: string | null;
+    canApprovePendingProposal: boolean;
+  };
+  executableBindings: string[];
 }
 
-/**
- * Route /api/v1/projections/* requests to the appropriate Projection Engine method.
- */
-export async function routeProjectionRequest(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url);
-  const path = url.pathname.replace("/api/v1/projections", "");
-  const tenantId = request.headers.get("x-tenant-id");
-  const userId = request.headers.get("x-user-id");
+export type ProjectionAuthorityGrant = Omit<
+  AuthenticatedProjectionContext,
+  "tenantId" | "workspaceId" | "principalId" | "hostname"
+>;
 
-  if (!tenantId) {
-    return json({ error: "Missing tenant ID" }, 401);
+export interface ProjectionAuthorityPorts {
+  authority: {
+    resolve(identity: ProjectionIdentity): Promise<ProjectionAuthorityGrant | null>;
+  };
+  audience: {
+    resolve(identity: ProjectionIdentity): Promise<{ hostname: string } | null>;
+  };
+}
+
+export interface ProjectionIdentity {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+}
+
+export type ProjectionContextResolution =
+  | { status: "ok"; context: AuthenticatedProjectionContext }
+  | { status: "forbidden" }
+  | { status: "unavailable" };
+
+export interface ProjectionViewPolicy {
+  requiredPermissions: string[];
+  requiredEntitlements: string[];
+  requiredCapabilities: string[];
+  roleRules: string[];
+  departmentRules: string[];
+  industryScope: "all_authenticated";
+  contextRequirement: "none" | "active_entity" | "active_work";
+}
+
+export interface ProjectionPolicyOverlay {
+  views: Record<string, ProjectionViewPolicy>;
+}
+
+export async function resolveAuthenticatedProjectionContext(
+  identity: ProjectionIdentity,
+  requestOrigin: string,
+  ports: ProjectionAuthorityPorts
+): Promise<ProjectionContextResolution> {
+  let authority: ProjectionAuthorityGrant | null;
+  let audience: { hostname: string } | null;
+  try {
+    [authority, audience] = await Promise.all([
+      ports.authority.resolve(identity),
+      ports.audience.resolve(identity),
+    ]);
+  } catch {
+    return { status: "unavailable" };
+  }
+  if (!authority || !audience || !audience.hostname) return { status: "unavailable" };
+
+  const hostname = audience.hostname.trim().toLowerCase().replace(/:\d+$/, "");
+  if (requestOrigin) {
+    try {
+      if (new URL(requestOrigin).hostname.toLowerCase() !== hostname)
+        return { status: "forbidden" };
+    } catch {
+      return { status: "forbidden" };
+    }
+  }
+  return { status: "ok", context: { ...authority, ...identity, hostname } };
+}
+
+export function parseProjectionAuthorityGrant(value: unknown): ProjectionAuthorityGrant | null {
+  if (
+    !isExactObject(value, [
+      "roleIds",
+      "departmentIds",
+      "industryId",
+      "policySnapshotId",
+      "activeEntityId",
+      "activeWorkId",
+      "permissions",
+      "entitlements",
+      "effectiveCapabilities",
+      "fieldPolicy",
+      "contextLimits",
+      "interaction",
+      "executableBindings",
+    ])
+  )
+    return null;
+
+  const candidate = value as Record<string, unknown>;
+  const arrayKeys = [
+    "roleIds",
+    "departmentIds",
+    "permissions",
+    "entitlements",
+    "effectiveCapabilities",
+    "executableBindings",
+  ];
+  if (!arrayKeys.every((key) => isStringArray(candidate[key]))) return null;
+  if (
+    !isNullableString(candidate.industryId) ||
+    !isNullableString(candidate.activeEntityId) ||
+    !isNullableString(candidate.activeWorkId)
+  )
+    return null;
+  if (typeof candidate.policySnapshotId !== "string" || !candidate.policySnapshotId) return null;
+  if (!isExactObject(candidate.fieldPolicy, ["allowedFieldIds", "deniedFieldIds"])) return null;
+  const fieldPolicy = candidate.fieldPolicy as Record<string, unknown>;
+  if (!isStringArray(fieldPolicy.allowedFieldIds) || !isStringArray(fieldPolicy.deniedFieldIds))
+    return null;
+  if (
+    !isExactObject(candidate.contextLimits, [
+      "maxEntities",
+      "maxRelationships",
+      "relationshipDepth",
+      "maxFields",
+      "maxContextBytes",
+    ])
+  )
+    return null;
+  const contextLimits = candidate.contextLimits as Record<string, unknown>;
+  for (const [key, maximum] of Object.entries(MAX_PROJECTION_CONTEXT_LIMITS)) {
+    const limit = contextLimits[key];
+    if (
+      typeof limit !== "number" ||
+      !Number.isFinite(limit) ||
+      !Number.isInteger(limit) ||
+      limit < 0 ||
+      limit > maximum
+    )
+      return null;
+  }
+  if (
+    !isExactObject(candidate.interaction, [
+      "materialSignal",
+      "pendingProposalId",
+      "canApprovePendingProposal",
+    ])
+  )
+    return null;
+  const interaction = candidate.interaction as Record<string, unknown>;
+  if (
+    typeof interaction.materialSignal !== "boolean" ||
+    !isNullableString(interaction.pendingProposalId) ||
+    typeof interaction.canApprovePendingProposal !== "boolean"
+  )
+    return null;
+
+  return {
+    roleIds: [...(candidate.roleIds as string[])],
+    departmentIds: [...(candidate.departmentIds as string[])],
+    industryId: candidate.industryId as string | null,
+    policySnapshotId: candidate.policySnapshotId,
+    activeEntityId: candidate.activeEntityId as string | null,
+    activeWorkId: candidate.activeWorkId as string | null,
+    permissions: [...(candidate.permissions as string[])],
+    entitlements: [...(candidate.entitlements as string[])],
+    effectiveCapabilities: [...(candidate.effectiveCapabilities as string[])],
+    fieldPolicy: {
+      allowedFieldIds: [...(fieldPolicy.allowedFieldIds as string[])],
+      deniedFieldIds: [...(fieldPolicy.deniedFieldIds as string[])],
+    },
+    contextLimits: {
+      maxEntities: contextLimits.maxEntities as number,
+      maxRelationships: contextLimits.maxRelationships as number,
+      relationshipDepth: contextLimits.relationshipDepth as number,
+      maxFields: contextLimits.maxFields as number,
+      maxContextBytes: contextLimits.maxContextBytes as number,
+    },
+    interaction: {
+      materialSignal: interaction.materialSignal,
+      pendingProposalId: interaction.pendingProposalId as string | null,
+      canApprovePendingProposal: interaction.canApprovePendingProposal,
+    },
+    executableBindings: [...(candidate.executableBindings as string[])],
+  };
+}
+
+function isExactObject(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...keys].sort())
+  );
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+export function createExplicitProjectionPolicyOverlay(
+  manifest: ProjectionManifest
+): ProjectionPolicyOverlay {
+  return {
+    views: Object.fromEntries(
+      Object.entries(EXPLICIT_VIEW_POLICY_REFERENCES[manifest.id]).map(([viewId, reference]) => [
+        viewId,
+        policyFromExplicitReference(manifest, reference),
+      ])
+    ),
+  };
+}
+
+function policyFromExplicitReference(
+  manifest: ProjectionManifest,
+  reference: ExplicitViewPolicyReference
+): ProjectionViewPolicy {
+  const elevated = reference === "elevated";
+  return {
+    requiredPermissions: ["work:read", ...(elevated ? ["platform:governance:read"] : [])],
+    requiredEntitlements: [
+      `${manifest.id}-workbench`,
+      ...(elevated ? [`${manifest.id}-governance`] : []),
+    ],
+    requiredCapabilities: [`${manifest.id}.*`, ...(elevated ? [`${manifest.id}.governance`] : [])],
+    roleRules: [...EXPLICIT_PROJECTION_ROLE_RULES[manifest.id]],
+    departmentRules: [manifest.id],
+    industryScope: "all_authenticated",
+    contextRequirement:
+      reference === "active_entity"
+        ? "active_entity"
+        : reference === "active_work"
+          ? "active_work"
+          : "none",
+  };
+}
+
+const EXPLICIT_PROJECTION_ROLE_RULES = {
+  founder: ["founder", "executive", "ceo", "coo"],
+  sales: ["sales", "ae", "sdr", "sales-manager", "vp-sales"],
+  cs: ["cs", "csm", "cs-manager", "vp-cs"],
+  marketing: ["marketing", "content", "demand-gen", "vp-marketing", "cmo"],
+  finance: ["finance", "controller", "cfo", "accounting"],
+  operations: ["operations", "ops-manager", "project-manager", "coo"],
+  product: ["product", "pm", "vp-product", "cpo"],
+  engineering: ["engineering", "developer", "sre", "vp-engineering", "cto"],
+  "account-success": ["account-success", "csm", "strategic-csm", "cs-manager", "vp-cs"],
+  "technical-account-success": ["technical-account-success", "tam", "solutions-engineer"],
+  "business-intelligence": ["bi", "data-analyst", "data-engineer"],
+  campaigns: ["campaigns", "demand-gen", "marketing"],
+  "knowledge-management": ["knowledge-management", "technical-writer", "documentation"],
+  revops: ["revops", "sales-ops", "revenue-ops"],
+  support: ["support", "support-agent", "support-manager"],
+  brandstore: ["brand", "marketing", "design", "creative"],
+  "book-of-records": ["admin", "data-steward", "compliance", "governance"],
+  ops: ["ops", "sre", "devops", "infrastructure", "it-admin"],
+} as const;
+
+/**
+ * Adapter over the existing PR #128/#130 inventory. It validates the shape and
+ * passes the original view/binding arrays through; it does not maintain a
+ * second host or view catalogue.
+ */
+const projectionManifestSource: ProjectionManifestSource = {
+  resolveProjectionId(hostname) {
+    if (!hostname.endsWith(".spineworkspace.com")) return null;
+    const subdomain = hostname.slice(0, -".spineworkspace.com".length);
+    if (!subdomain || subdomain.includes(".")) return null;
+    return HOST_TO_PROJECTION[subdomain] ?? null;
+  },
+  getProjection(projectionId) {
+    return adaptRegistryProjection(
+      projectionId,
+      PROJECTION_REGISTRY,
+      EXPLICIT_VIEW_POLICY_REFERENCES
+    );
+  },
+};
+
+export function adaptRegistryProjection(
+  projectionId: string,
+  registry: Record<string, ProjectionManifest>,
+  coverage: Record<string, Record<string, ExplicitViewPolicyReference>>
+): ProjectionSourceManifest | null {
+  const registryIds = Object.keys(registry).sort();
+  const policyIds = Object.keys(coverage).sort();
+  if (JSON.stringify(registryIds) !== JSON.stringify(policyIds)) return null;
+  for (const id of registryIds) {
+    const views = registry[id].views;
+    const live = views.map((view) => view.id).sort();
+    const explicit = Object.keys(coverage[id] ?? {}).sort();
+    if (
+      new Set(explicit).size !== explicit.length ||
+      JSON.stringify(live) !== JSON.stringify(explicit)
+    ) {
+      return null;
+    }
+    for (const view of views) {
+      const reference = coverage[id][view.id];
+      if (!isExplicitPolicyReference(reference) || !isDeclaredPolicyConsistent(view, reference)) {
+        return null;
+      }
+    }
+  }
+  const manifest = registry[projectionId] ?? null;
+  return manifest
+    ? adaptProjectionManifest(manifest, createExplicitProjectionPolicyOverlay(manifest))
+    : null;
+}
+
+function isExplicitPolicyReference(value: unknown): value is ExplicitViewPolicyReference {
+  return (
+    value === "context_free" ||
+    value === "active_entity" ||
+    value === "active_work" ||
+    value === "elevated"
+  );
+}
+
+function isDeclaredPolicyConsistent(
+  view: ProjectionManifest["views"][number],
+  reference: ExplicitViewPolicyReference
+): boolean {
+  const semanticKey = `${view.id}/${view.path}`.toLowerCase();
+  if (view.id === "dashboard" || view.path === "dashboard") return reference === "context_free";
+  if (/(^|[-/])(governance|approvals?|admin|compliance|risks?)([-/]|$)/.test(semanticKey)) {
+    return reference === "elevated";
+  }
+  if (/(^|[-/])(detail|360)([-/]|$)/.test(semanticKey)) return reference === "active_entity";
+  if (view.kind === "canvas") return reference === "active_work";
+  if (reference === "active_entity" || reference === "active_work") return Boolean(view.entity);
+  return true;
+}
+
+function getEngine(env: Env): ProjectionEngine {
+  return new ProjectionEngine(env, projectionManifestSource);
+}
+
+/** Route /api/v1/projections/* after Gateway authentication has completed. */
+export async function routeProjectionRequest(
+  request: Request,
+  env: Env,
+  authenticated?: AuthenticatedProjectionContext
+): Promise<Response> {
+  if (!authenticated) {
+    return json({ error: "AUTHENTICATED_CONTEXT_REQUIRED" }, 401);
   }
 
+  const url = new URL(request.url);
+  const path = url.pathname.replace("/api/v1/projections", "");
+  const requestedViewPath = url.searchParams.get("view") ?? "";
+  const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath);
+  const authority = toProfileAuthority(authenticated);
   const engine = getEngine(env);
-  const baseRequest = {
-    tenant_id: tenantId,
-    user_id: userId || undefined,
-    department: url.searchParams.get("department") || "BIZOPS",
-  };
 
   try {
-    // Route to specific Projection Engine methods
+    if (path === "/profile" || path === "/profile/") {
+      const profile = engine.resolveProfile(projectionRequest, authority);
+      return json({ profile }, profile.status === "unconfigured" ? 404 : 200);
+    }
+
     if (path === "/morning-context" || path === "/morning-context/") {
-      const result = await engine.morningContext(baseRequest);
+      const result = await engine.morningContext(projectionRequest);
       return json(result);
     }
 
     if (path.startsWith("/entity360/")) {
       const entityId = path.replace("/entity360/", "").replace(/\/$/, "");
-      if (!entityId) {
-        return json({ error: "Missing entity ID" }, 400);
-      }
-      const result = await engine.entity360({ ...baseRequest, entityId });
+      if (!entityId) return json({ error: "Missing entity ID" }, 400);
+      const result = await engine.entity360({ ...projectionRequest, entityId });
       return json(result);
     }
 
     if (path === "/inbox" || path === "/inbox/") {
-      const result = await engine.inbox(baseRequest);
+      const result = await engine.inbox(projectionRequest);
       return json(result);
     }
 
-    // Department composition — the canonical SharedWorkbench endpoint
     if (path.startsWith("/compose/") || path.startsWith("/department/")) {
-      const department = path.replace(/^\/(compose|department)\//, "").replace(/\/$/, "");
-      if (!department) {
-        return json({ error: "Missing department" }, 400);
+      const requestedDepartment = path.replace(/^\/(compose|department)\//, "").replace(/\/$/, "");
+      if (!requestedDepartment) return json({ error: "Missing department" }, 400);
+      if (!matchesTrustedDepartment(requestedDepartment, authenticated.departmentIds)) {
+        return json({ error: "DEPARTMENT_NOT_PERMITTED" }, 403);
       }
-      const result = await engine.compose({ ...baseRequest, department });
+      const result = await engine.compose(projectionRequest, authority);
       return json(result);
     }
 
-    // Governance board — use compose with governance focus
     if (path === "/governance/board" || path === "/governance/board/") {
-      const result = await engine.compose({
-        ...baseRequest,
-        department: baseRequest.department,
-        include: { governance: true, capabilities: true, readiness: true },
-      });
+      const result = await engine.compose(projectionRequest, authority);
       return json({
         governance: result.workbench.governance,
         capabilities: result.workbench.capabilities,
         readiness: result.workbench.readiness,
+        profile: result.workbench.profile,
         generatedAt: new Date().toISOString(),
       });
     }
 
     return json({ error: "Unknown projection" }, 404);
   } catch (error) {
+    if (error instanceof ProjectionCompositionError) {
+      return projectionCompositionErrorResponse(error);
+    }
     console.error(`[projections] Engine error on ${path}:`, error);
     return json({ error: "Projection failed", detail: String(error) }, 500);
   }
 }
 
-// ============================================================================
-// HELPERS
-// ============================================================================
+function projectionCompositionErrorResponse(error: ProjectionCompositionError): Response {
+  const statusByCode: Record<ProjectionCompositionError["code"], number> = {
+    PROJECTION_AUTHORITY_REQUIRED: 401,
+    PROJECTION_UNCONFIGURED: 404,
+    PROJECTION_SHARED_SURFACE: 404,
+    PROJECTION_INVALID_VIEW: 400,
+    PROJECTION_FORBIDDEN_VIEW: 403,
+    PROJECTION_CONTEXT_BUDGET_EXCEEDED: 413,
+  };
+  return json(
+    {
+      error: error.code,
+      ...(error.profile && error.code !== "PROJECTION_CONTEXT_BUDGET_EXCEEDED"
+        ? { profile: error.profile }
+        : {}),
+    },
+    statusByCode[error.code]
+  );
+}
 
-function json(data: any, status = 200): Response {
+function buildProjectionRequest(
+  authenticated: AuthenticatedProjectionContext,
+  requestedViewPath: string
+): ProjectionRequest {
+  return {
+    tenantId: authenticated.tenantId,
+    workspaceId: authenticated.workspaceId,
+    principalId: authenticated.principalId,
+    hostname: authenticated.hostname,
+    roleIds: [...authenticated.roleIds],
+    departmentIds: [...authenticated.departmentIds],
+    industryId: authenticated.industryId,
+    activeEntityId: authenticated.activeEntityId ?? null,
+    activeWorkId: authenticated.activeWorkId ?? null,
+    policySnapshotId: authenticated.policySnapshotId,
+    requestedViewPath,
+  };
+}
+
+function toProfileAuthority(authenticated: AuthenticatedProjectionContext) {
+  return {
+    permissions: [...authenticated.permissions],
+    entitlements: [...authenticated.entitlements],
+    effectiveCapabilities: [...authenticated.effectiveCapabilities],
+    fieldPolicy: {
+      allowedFieldIds: [...authenticated.fieldPolicy.allowedFieldIds],
+      deniedFieldIds: [...authenticated.fieldPolicy.deniedFieldIds],
+    },
+    contextLimits: { ...authenticated.contextLimits },
+    interaction: { ...authenticated.interaction },
+    executableBindings: [...authenticated.executableBindings],
+  };
+}
+
+export function adaptProjectionManifest(
+  manifest: ProjectionManifest | null,
+  overlay?: ProjectionPolicyOverlay
+): ProjectionSourceManifest | null {
+  if (!manifest || !overlay || !Array.isArray(manifest.views)) return null;
+  if (manifest.views.some((view) => !view.id || !view.path || !view.kind || !view.entity)) {
+    return null;
+  }
+  if (manifest.views.some((view) => !overlay.views[view.id])) return null;
+  if (manifest.views.some((view) => !isProjectionViewPolicy(overlay.views[view.id]))) return null;
+  return {
+    ...manifest,
+    views: manifest.views.map((view) => {
+      const policy = overlay.views[view.id];
+      return {
+        ...view,
+        requiredPermissions: [...policy.requiredPermissions],
+        requiredEntitlements: [...policy.requiredEntitlements],
+        requiredCapabilities: [...policy.requiredCapabilities],
+        roleRules: [...policy.roleRules],
+        departmentRules: [...policy.departmentRules],
+        industryRules: [],
+        contextRequirement: policy.contextRequirement,
+      };
+    }),
+  } as ProjectionSourceManifest;
+}
+
+function isProjectionViewPolicy(value: unknown): value is ProjectionViewPolicy {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const candidate = value as Record<string, unknown>;
+  if (
+    !isExactObject(candidate, [
+      "requiredPermissions",
+      "requiredEntitlements",
+      "requiredCapabilities",
+      "roleRules",
+      "departmentRules",
+      "industryScope",
+      "contextRequirement",
+    ])
+  )
+    return false;
+  for (const key of [
+    "requiredPermissions",
+    "requiredEntitlements",
+    "requiredCapabilities",
+    "roleRules",
+    "departmentRules",
+  ]) {
+    if (!isStringArray(candidate[key]) || (candidate[key] as string[]).length === 0) return false;
+  }
+  return (
+    candidate.industryScope === "all_authenticated" &&
+    ["none", "active_entity", "active_work"].includes(candidate.contextRequirement as string)
+  );
+}
+
+function matchesTrustedDepartment(requested: string, trusted: readonly string[]): boolean {
+  const normalized = requested.trim().toLowerCase().replaceAll("_", "-");
+  return trusted.some(
+    (department) => department.trim().toLowerCase().replaceAll("_", "-") === normalized
+  );
+}
+
+function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, x-tenant-id, x-user-id, x-correlation-id",
+      "Access-Control-Allow-Headers": "Content-Type, x-correlation-id",
     },
   });
 }

@@ -22,7 +22,8 @@
     "../../packages/coda-pack/template.ts",
     "../../packages/coda-pack/templates.ts",
     "../../packages/coda-pack/infisical.ts",
-    "../gateway/src/lib/jwt.ts"
+    "../gateway/src/lib/jwt.ts",
+    "../gateway/src/descope-auth.ts"
   ],
   "exclude": ["**/*.test.ts", "node_modules", "dist"]
 }

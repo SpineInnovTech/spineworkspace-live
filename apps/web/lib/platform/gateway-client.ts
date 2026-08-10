@@ -1,5 +1,3 @@
-import { createClient as createSupabaseClient } from '@/lib/supabase/client'
-
 const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || 'https://gateway.dev.integratewise.ai'
 
 export interface WorkspaceProjection {

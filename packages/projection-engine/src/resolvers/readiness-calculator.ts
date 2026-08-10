@@ -1,4 +1,4 @@
-import type { ProjectionRequest } from "../types";
+import type { LegacyProjectionRequest } from "../types";
 
 /**
  * Readiness Calculator — Computes department operational readiness from Spine state.
@@ -8,7 +8,11 @@ import type { ProjectionRequest } from "../types";
 export class ReadinessCalculator {
   constructor(private env: any) {}
 
-  async calculate(entities: any[], _signals: any[], request: ProjectionRequest): Promise<any> {
+  async calculate(
+    entities: any[],
+    _signals: any[],
+    request: LegacyProjectionRequest
+  ): Promise<any> {
     const tenantId = request.tenant_id;
     const department = request.department;
 

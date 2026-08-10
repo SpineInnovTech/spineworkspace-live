@@ -105,6 +105,13 @@ export class MemoryClient extends ServiceClient {
   }
 
   /**
+   * Save session data helper
+   */
+  async saveSession(sessionId: string, data: any): Promise<ConversationSession> {
+    return this.updateSession(sessionId, { metadata: data })
+  }
+
+  /**
    * Close/complete a session
    */
   async closeSession(sessionId: string): Promise<ConversationSession> {

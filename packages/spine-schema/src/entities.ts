@@ -1,5 +1,7 @@
 // packages/spine-schema/src/entities.ts
 
+import type { CanonicalObjectDefinition } from "./object-kind.js";
+
 export type RootConcept =
   | "Organization"
   | "Workspace"
@@ -10,13 +12,7 @@ export type RootConcept =
   | "Objective"
   | "Outcome"
   | "Asset"
-  | "Knowledge"
-  | "Decision"
-  | "Policy"
-  | "Capability"
-  | "Signal"
-  | "Memory"
-  | "Conversation";
+  | "Opportunity";
 
 export type EntityPrefix =
   | "org_"
@@ -28,31 +24,115 @@ export type EntityPrefix =
   | "obj_"
   | "out_"
   | "ast_"
-  | "knw_"
-  | "dec_"
-  | "pol_"
-  | "cap_"
-  | "sig_"
-  | "mem_"
-  | "conv_";
+  | "opp_";
 
-export const ROOT_CONCEPTS: Record<RootConcept, { prefix: EntityPrefix; description: string }> = {
-  Organization: { prefix: "org_", description: "Legal entity owning the tenant" },
-  Workspace: { prefix: "wsp_", description: "Bounded context inside Organization" },
-  Person: { prefix: "usr_", description: "First-class human" },
-  Team: { prefix: "team_", description: "Durable grouping of Persons" },
-  Process: { prefix: "proc_", description: "Repeatable set of capabilities" },
-  Project: { prefix: "prj_", description: "Temporary initiative with timeline" },
-  Objective: { prefix: "obj_", description: "Measurable goal" },
-  Outcome: { prefix: "out_", description: "Evidence-verified result" },
-  Asset: { prefix: "ast_", description: "Durable resource" },
-  Knowledge: { prefix: "knw_", description: "Curated institutional memory" },
-  Decision: { prefix: "dec_", description: "Governance-approved choice" },
-  Policy: { prefix: "pol_", description: "Declarative rule" },
-  Capability: { prefix: "cap_", description: "Declarable action on the fabric" },
-  Signal: { prefix: "sig_", description: "Derived delta with score" },
-  Memory: { prefix: "mem_", description: "Captured observation with lifecycle" },
-  Conversation: { prefix: "conv_", description: "Twin ↔ User dialog" },
+export interface CanonicalEntityDefinition extends CanonicalObjectDefinition {
+  kind: "entity";
+  prefix: EntityPrefix;
+  description: string;
+}
+
+export const ROOT_CONCEPTS: Record<RootConcept, CanonicalEntityDefinition> = {
+  Organization: {
+    id: "organization",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Organization", "Account", "Company"],
+    version: 1,
+    prefix: "org_",
+    description: "Legal entity owning the tenant",
+  },
+  Workspace: {
+    id: "workspace",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Workspace"],
+    version: 1,
+    prefix: "wsp_",
+    description: "Bounded context inside Organization",
+  },
+  Person: {
+    id: "person",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Person", "Contact"],
+    version: 1,
+    prefix: "usr_",
+    description: "First-class human",
+  },
+  Team: {
+    id: "team",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Team"],
+    version: 1,
+    prefix: "team_",
+    description: "Durable grouping of Persons",
+  },
+  Process: {
+    id: "process",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Process"],
+    version: 1,
+    prefix: "proc_",
+    description: "Repeatable set of capabilities",
+  },
+  Project: {
+    id: "project",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Project"],
+    version: 1,
+    prefix: "prj_",
+    description: "Temporary initiative with timeline",
+  },
+  Objective: {
+    id: "objective",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Objective"],
+    version: 1,
+    prefix: "obj_",
+    description: "Measurable goal",
+  },
+  Outcome: {
+    id: "outcome",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Outcome"],
+    version: 1,
+    prefix: "out_",
+    description: "Evidence-verified result",
+  },
+  Asset: {
+    id: "asset",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Asset"],
+    version: 1,
+    prefix: "ast_",
+    description: "Durable resource",
+  },
+  Opportunity: {
+    id: "opportunity",
+    kind: "entity",
+    hasDurableIdentity: true,
+    hasLifecycle: true,
+    sourceTypes: ["Opportunity", "Deal"],
+    version: 1,
+    prefix: "opp_",
+    description: "Commercial opportunity with a durable lifecycle",
+  },
 };
 
 export type EntityStatus = "draft" | "active" | "archived" | "suppressed";

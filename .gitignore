@@ -39,6 +39,7 @@ Thumbs.db
 # Test artifacts
 playwright-report
 test-results
+.playwright-mcp/
 .nyc_output
 
 # Logs
@@ -89,6 +90,7 @@ docs/archive/
 .agent-zero/
 .logs/
 .superpowers/
+.conductor/
 
 # Vercel
 .vercel

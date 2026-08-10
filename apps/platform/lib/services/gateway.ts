@@ -73,6 +73,17 @@ export class GatewayClient extends ServiceClient {
     const latency = performance.now() - start
     return { pong: true, latency }
   }
+
+  /**
+   * Check authentication status
+   */
+  async checkAuth(): Promise<{ authenticated: boolean; user?: any }> {
+    try {
+      return await this.get<{ authenticated: boolean; user?: any }>('/auth/me')
+    } catch {
+      return { authenticated: false }
+    }
+  }
 }
 
 export const gatewayClient = new GatewayClient()

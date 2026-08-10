@@ -1,33 +1,216 @@
-# customer-zero
+# @integratewise/web — Primary Workbench Product App
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+The primary Next.js 16 application for the IntegrateWise platform. This is the role-specific Workbench that every user lands in after onboarding — a unified, governed surface composed dynamically from the Projection Engine based on the authenticated user's role and connected systems.
 
-## Built with v0
+---
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+## Stack
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_5UOQAuPxG2xWEpjtmAfUKlPKjfTi)
+| Layer | Technology |
+|---|---|
+| **Framework** | Next.js 16 (App Router) |
+| **UI** | React 19, Tailwind CSS v4 |
+| **Identity** | Clerk |
+| **Data Fetching** | SWR |
+| **AI** | Vercel AI SDK |
+| **Type Safety** | TypeScript (strict) |
+| **Testing** | Vitest + Testing Library |
+| **Linting** | ESLint + Prettier |
 
-## Getting Started
+---
 
-First, run the development server:
+## Quick Start
+
+From the monorepo root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Install all dependencies (if not already done)
+pnpm install
+
+# Start the Workbench in development mode (localhost:3000)
+pnpm --filter @integratewise/web dev
+```
+
+Or navigate to the package directly:
+
+```bash
+cd apps/web
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server starts on **port 3000** by default.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-## Learn More
+## Commands
 
-To learn more, take a look at the following resources:
+```bash
+# Development server (localhost:3000)
+pnpm --filter @integratewise/web dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+# Production build
+pnpm --filter @integratewise/web build
+
+# Start production server (after build)
+pnpm --filter @integratewise/web start
+
+# Run test suite
+pnpm --filter @integratewise/web test
+
+# Type-check
+pnpm --filter @integratewise/web typecheck
+
+# Lint
+pnpm --filter @integratewise/web lint
+```
+
+---
+
+## Key Directories
+
+```
+apps/web/
+├── app/
+│   ├── (workspace)/        # Authenticated Workbench routes — role-projected layouts
+│   │   ├── dashboard/      # Workbench landing — morning context + entity overview
+│   │   ├── integrations/   # Integrations view (accessible from all workspace domains)
+│   │   ├── governance/     # Approval flows, audit trail, policy gates
+│   │   ├── continuity/     # Memory and context surface
+│   │   └── ...             # Department-specific views (Sales, HR, Partnerships, etc.)
+│   ├── api/
+│   │   ├── mcp/            # MCP tool execution endpoint — structured error responses
+│   │   ├── spine/          # Spine query and write-intent relay
+│   │   ├── twin/           # Twin engagement API (Four Buttons)
+│   │   └── ...
+│   ├── layout.tsx          # Root layout — Clerk provider, design system shell
+│   └── page.tsx            # Entry point — redirects to workspace or onboarding
+│
+├── components/
+│   ├── workbench/          # Workbench shell — sidebar, header, Twin surface
+│   ├── four-buttons/       # OODA Four Buttons UI controls
+│   ├── spine/              # Spine entity cards and relationship graph
+│   ├── governance/         # Approval panels and audit components
+│   └── ...
+│
+├── lib/
+│   ├── platform/           # Platform API client (IntegrateWiseClient), types, data helpers
+│   │   ├── client.ts       # IntegrateWiseClient — get/post/patch/delete helpers
+│   │   ├── data.ts         # SpineSummaryEntity, dashboard projections
+│   │   └── types.ts        # AuthSession, CapabilityId, platform types
+│   ├── integratewise/      # IntegrateWise SDK wrappers and hooks
+│   │   ├── useAuthSession.ts   # Returns AuthSession + client instance
+│   │   ├── useSpineData.ts     # Projection contract-driven Spine data hook
+│   │   └── useWorkbench.ts     # Role projection composition hook
+│   ├── omni-router/        # OmniRouter usage — tool execution, rate-limit handling
+│   └── ...
+│
+├── public/                 # Static assets
+├── next.config.ts          # Next.js configuration
+├── tailwind.config.ts      # Tailwind v4 configuration
+└── tsconfig.json           # TypeScript configuration (extends monorepo root)
+```
+
+---
+
+## Environment Variables
+
+Copy `.env.example` from the monorepo root and populate values for local development:
+
+```bash
+# Workbench API — points to services/gateway
+NEXT_PUBLIC_IW_API_URL=
+
+# Clerk Identity
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+
+# MCP Pool
+NEXT_PUBLIC_MCP_POOL_URL=
+
+# Spine / Gateway
+NEXT_PUBLIC_SPINE_URL=
+
+# Feature Flags (optional)
+NEXT_PUBLIC_ENABLE_TWIN=true
+NEXT_PUBLIC_ENABLE_GOVERNANCE=true
+```
+
+In production, secrets are injected via **Infisical**. Run `infisical run -- pnpm dev` to use managed secrets locally.
+
+---
+
+## Architecture Notes
+
+### Workbench is One Surface
+
+The Workbench is a **single surface** — not layers. The sidebar contains:
+- **Operational** sections: role-specific workspace, integrations, inbox
+- **Platform** sections: Integration Manager, Configuration Manager, Activation Hub, Network Graphs, Governance, Continuity
+
+`L1`/`L2`/`L4`/`L7` are internal engineering labels only — **never** appear in the UI.
+
+### Projection Engine
+
+All Workbench composition is delegated to `packages/projection-engine` via `services/gateway`. The web app consumes the composed `SharedWorkbench` — it **never** assembles entities directly.
+
+### Silent Twin
+
+The Twin is a **capability of the Workbench**, not a panel or sidebar destination. It surfaces only when there is material value, or when the user explicitly engages via the **Four Buttons**:
+
+| Button | OODA | Action |
+|---|---|---|
+| Store in Spine | Observe | Capture truth |
+| Ask your Twin | Orient | Understand the work |
+| Assign your Twin | Decide | Delegate intent |
+| Approve Twin's Action | Act | Authorize execution |
+
+The Twin **never** acts without explicit user approval.
+
+### MCP API Route
+
+`app/api/mcp/route.ts` — MCP tool execution failures return structured `${error.code}: ${error.message}` strings for downstream diagnostic clarity.
+
+### OmniRouter
+
+`lib/omni-router/` wraps `@integratewise/omni-router` for:
+- Per-user sliding-window rate limiting (returns `RATE_LIMIT_EXCEEDED` with retryable flag)
+- Automatic credential refresh before tool execution
+- Tenant-isolated cache keys (prefixed with `tenantId`)
+
+---
+
+## Deployment
+
+`apps/web` is deployed to **Vercel** on every push to `main`.
+
+```bash
+# Production build (validates correctness before deploy)
+pnpm --filter @integratewise/web build
+```
+
+Vercel preview deployments are created for every PR automatically.
+
+---
+
+## Related Packages
+
+| Package | Description |
+|---|---|
+| `packages/projection-engine` | Sole composition layer → produces `SharedWorkbench` |
+| `packages/design-system` | UI primitives and shell components consumed by this app |
+| `packages/workbench-config` | 12 roles × departmental modules = 132 views |
+| `packages/omni-router` | Provider-agnostic tool execution engine |
+| `packages/sdk` | Governed Workbench capability API client |
+| `packages/rbac` | Role-Based Access Control engine |
+| `services/gateway` | BFF this app talks to for all platform data |
+
+---
+
+## Architecture Documentation
+
+Before contributing, read:
+
+- [`docs/architecture/ARCHITECTURE_LOCK.md`](../../docs/architecture/ARCHITECTURE_LOCK.md) — Canonical spec
+- [`docs/architecture/TWIN_BEHAVIOR.md`](../../docs/architecture/TWIN_BEHAVIOR.md) — Twin silence law and surfacing rules
+- [`docs/architecture/FOUR_BUTTONS.md`](../../docs/architecture/FOUR_BUTTONS.md) — OODA control grammar
+- [`docs/architecture/WORKBENCH_MATRIX.md`](../../docs/architecture/WORKBENCH_MATRIX.md) — Role × module matrix

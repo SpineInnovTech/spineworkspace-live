@@ -1,134 +1,221 @@
 "use client"
 
 import useSWR from "swr"
-import { createClient } from "@/lib/supabase/client"
 
-// Generic fetcher for Supabase
-async function fetcher<T>(
-  table: string,
-  options?: {
-    select?: string
-    order?: { column: string; ascending?: boolean }
-    limit?: number
-    filters?: { column: string; value: unknown }[]
-  },
-): Promise<T[]> {
-  const supabase = createClient()
-  let query = supabase.from(table).select(options?.select || "*")
+/**
+ * Data hooks for the IntegrateWise Workbench.
+ *
+ * ARCHITECTURAL CHANGE (wiring audit 2026-08-11):
+ * These hooks previously called Supabase directly from the browser,
+ * violating the frozen architecture (AGENTS.md §12: "No AI or agent
+ * has direct access to the Neon canonical database").
+ *
+ * Now all hooks go through Next.js API routes which proxy to the
+ * Gateway Worker (gateway.dev.integratewise.ai) → D1 Spine cache.
+ *
+ * Entity-typed data (tasks, events, emails, etc.) is fetched via
+ * /api/spine/entities?type=<entityType> which returns canonical
+ * Spine entities from D1.
+ */
 
-  if (options?.filters) {
-    options.filters.forEach((f) => {
-      query = query.eq(f.column, f.value)
-    })
+// ── Generic fetcher ──────────────────────────────────────────────────────────
+
+async function apiFetcher<T>(url: string): Promise<T> {
+  const res = await fetch(url)
+  if (!res.ok) {
+    throw new Error(`API ${res.status}: ${res.statusText}`)
   }
-
-  if (options?.order) {
-    query = query.order(options.order.column, {
-      ascending: options.order.ascending ?? false,
-    })
-  }
-
-  if (options?.limit) {
-    query = query.limit(options.limit)
-  }
-
-  const { data, error } = await query
-
-  if (error) throw error
-  return data as T[]
+  return res.json()
 }
 
-// Tasks hook
+// ── Spine entity URL builder ────────────────────────────────────────────────
+// Pure, testable key builder. Distinct filter inputs MUST produce distinct
+// URLs so SWR keeps separate cache entries per parameter set. Exported so
+// use-data.test.ts can assert cache isolation without rendering React.
+
+/** Shape of a Spine entity row returned by /api/spine/entities. */
+export interface SpineEntityRow {
+  id: string
+  type: string
+  name: string
+  email?: string
+  workspace?: string
+  metadata?: Record<string, unknown>
+  updatedAt?: string
+  [key: string]: unknown
+}
+
+/** Response envelope from /api/spine/entities. */
+export interface SpineEntitiesResponse {
+  data: SpineEntityRow[]
+  total: number
+}
+
+export interface SpineEntitiesQuery {
+  type?: string
+  limit?: number
+  date?: string
+  category?: string
+  source?: string
+}
+
+export function spineEntitiesKey(query: SpineEntitiesQuery = {}): string {
+  const params = new URLSearchParams()
+  if (query.type) params.set("type", query.type)
+  if (query.limit != null) params.set("limit", String(query.limit))
+  if (query.date) params.set("date", query.date)
+  if (query.category) params.set("category", query.category)
+  if (query.source) params.set("source", query.source)
+  return `/api/spine/entities?${params}`
+}
+
+// ── Spine entity hooks ─────────────────────────────────────────────────────
+// These use the wired /api/spine/entities endpoint which proxies
+// to Gateway → D1. Each hook filters by entity type.
+
+export function useSpineEntities(entityType?: string, limit = 50) {
+  return useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: entityType, limit }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
+  )
+}
+
+// Tasks — Spine entity type "task"
 export function useTasks() {
-  return useSWR("tasks", () =>
-    fetcher("tasks", {
-      order: { column: "due_date", ascending: true },
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "task", limit: 50 }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Calendar events hook
+// Calendar events — Spine entity type "event"
 export function useCalendarEvents(date?: Date) {
-  const dateKey = date?.toISOString().split("T")[0] || "today"
-  return useSWR(`calendar_events_${dateKey}`, () =>
-    fetcher("calendar_events", {
-      order: { column: "start_time", ascending: true },
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({
+      type: "event",
+      limit: 50,
+      date: date ? date.toISOString().split("T")[0] : undefined,
     }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Emails hook
+// Emails — Spine entity type "email"
 export function useEmails(folder = "inbox") {
-  return useSWR(`emails_${folder}`, () =>
-    fetcher("emails", {
-      filters: [{ column: "folder", value: folder }],
-      order: { column: "received_at", ascending: false },
-      limit: 20,
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "email", limit: 20, category: folder }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Drive files hook
+// Drive files — Spine entity type "document"
 export function useDriveFiles() {
-  return useSWR("drive_files", () =>
-    fetcher("drive_files", {
-      order: { column: "updated_at", ascending: false },
-      limit: 20,
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "document", limit: 20 }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Activities hook
+// Activities — Spine entity type "activity"
 export function useActivities(limit = 10) {
-  return useSWR(`activities_${limit}`, () =>
-    fetcher("activities", {
-      order: { column: "created_at", ascending: false },
-      limit,
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "activity", limit }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 15000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Documents hook
+// Documents — Spine entity type "document" with optional category filter
 export function useDocuments(category?: string) {
-  const key = category ? `documents_${category}` : "documents"
-  return useSWR(key, () =>
-    fetcher("documents", {
-      ...(category && { filters: [{ column: "category", value: category }] }),
-      order: { column: "updated_at", ascending: false },
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "document", limit: 50, category }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Metrics hook
+// Metrics — Gateway workspace dashboard
 export function useMetrics() {
-  return useSWR("metrics", () =>
-    fetcher("metrics", {
-      order: { column: "recorded_at", ascending: false },
-    }),
+  const { data, error, isLoading, mutate } = useSWR<Record<string, unknown>>(
+    "/api/platform/api/v1/workspace/dashboard",
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 60000 }
   )
+  return {
+    data: data || {},
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Interactions hook
+// Interactions — Spine entity type "interaction"
 export function useInteractions(source?: string, limit = 50) {
-  const key = source ? `interactions_${source}_${limit}` : `interactions_${limit}`
-  return useSWR(key, () =>
-    fetcher("interactions", {
-      ...(source && { filters: [{ column: "source", value: source }] }),
-      order: { column: "created_at", ascending: false },
-      limit,
-    }),
+  const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
+    spineEntitiesKey({ type: "interaction", limit, source }),
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
   )
+  return {
+    data: data?.data || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }
 
-// Search hook
+// Search — uses the existing /api/search endpoint
 export function useSearch(query: string) {
-  return useSWR(
+  const { data, error, isLoading, mutate } = useSWR<{ results?: unknown[] } | unknown[]>(
     query ? `/api/search?q=${encodeURIComponent(query)}` : null,
-    async (url) => {
-      const res = await fetch(url)
-      if (!res.ok) throw new Error("Search failed")
-      return res.json()
-    },
-    { dedupingInterval: 500 },
+    apiFetcher,
+    { revalidateOnFocus: false, dedupingInterval: 10000 }
   )
+  return {
+    data: Array.isArray(data) ? data : data?.results || [],
+    error,
+    isLoading,
+    mutate,
+  }
 }

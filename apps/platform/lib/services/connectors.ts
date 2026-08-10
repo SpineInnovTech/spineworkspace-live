@@ -90,11 +90,32 @@ export class ConnectorsClient extends ServiceClient {
     return this.get<ConnectorCatalogItem[]>('/connectors/catalog')
   }
 
+  async list(): Promise<ConnectorCatalogItem[]> {
+    return this.getCatalog()
+  }
+
   /**
    * Get a specific connector from catalog
    */
   async getCatalogItem(connectorId: string): Promise<ConnectorCatalogItem> {
     return this.get<ConnectorCatalogItem>(`/connectors/catalog/${connectorId}`)
+  }
+
+  async getConnector(connectorId: string): Promise<ConnectorCatalogItem> {
+    return this.getCatalogItem(connectorId)
+  }
+
+  async createConnector(input: any): Promise<TenantConnection> {
+    return this.createConnection({
+      tenantId: input.tenantId || 'tenant-default',
+      connectorId: input.name || input.connectorId || 'custom',
+      authType: input.authType || 'api-key',
+      ...input,
+    })
+  }
+
+  async syncConnector(connectorId: string): Promise<any> {
+    return this.triggerSync(connectorId)
   }
 
   /**

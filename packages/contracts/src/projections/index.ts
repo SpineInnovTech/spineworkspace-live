@@ -1,59 +1,64 @@
 /**
  * Projection Contract — Shared Workbench Projection
- * 
+ *
  * The canonical projection shape returned by the Projection Engine.
  * Version: 1.0.0
  */
 
+import type { ActiveContextBundle } from "@integratewise/context-contracts";
+
+export type { ActiveContextBundle } from "@integratewise/context-contracts";
+export { ACTIVE_CONTEXT_CONTRACT_VERSION } from "@integratewise/context-contracts";
+
 export interface SharedWorkbenchProjection {
   /** Projection identifier */
   projectionId: string;
-  
+
   /** Projection version */
   projectionVersion: string;
-  
+
   /** Contract version for compatibility */
   contractVersion: string;
-  
+
   /** Tenant isolation */
   tenantId: string;
-  
+
   /** Workspace isolation */
   workspaceId: string;
-  
+
   /** User context */
   userId: string;
-  
+
   /** Projected entities */
   entities: ProjectedEntity[];
-  
+
   /** Relationships between entities */
   relationships: ProjectedRelationship[];
-  
+
   /** Timeline of events */
   timeline: ProjectedEvent[];
-  
+
   /** Knowledge references */
   knowledge: KnowledgeReference[];
-  
+
   /** Memory references */
   memory: MemoryReference[];
-  
+
   /** Resolved capabilities available to this user */
   capabilities: ResolvedCapability[];
-  
+
   /** Pending approvals */
   approvals: ApprovalReference[];
-  
+
   /** Active context bundle for Twin/L2 */
   activeContext: ActiveContextBundle;
-  
+
   /** Capability availability graph */
   availability: AvailabilityGraph;
-  
+
   /** Projection provenance */
   provenance: ProjectionProvenance;
-  
+
   /** Projection metadata */
   metadata: ProjectionMetadata;
 }
@@ -120,7 +125,8 @@ export interface ApprovalReference {
   requiredAuthority: "user" | "manager" | "admin" | "human_approval";
 }
 
-export interface ActiveContextBundle {
+/** @deprecated Use ActiveContextBundle from @integratewise/context-contracts. */
+export interface LegacyActiveContextBundleV1 {
   contextId: string;
   contextVersion: string;
   relevantEntities: string[];
