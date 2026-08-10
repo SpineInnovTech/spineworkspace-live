@@ -10,11 +10,6 @@ import type {
   PlatformState,
   DiscoveryEngineResponse,
   PlatformModuleId,
-  SpineNetworkNode,
-  SpineNetworkEdge,
-  ProjectedConnector,
-  AgentCommunicationEvent,
-  ToolDataShareEvent,
 } from '../types';
 
 interface PlatformContextValue extends PlatformState {
@@ -256,7 +251,7 @@ export function PlatformProvider({ children, bootstrapUrl = '/api/v1/workspace/b
   const [currentModule, setCurrentModule] = useState<PlatformModuleId | null>(null);
 
   // Agent status
-  const [agentStatus, setAgentStatus] = useState({
+  const [agentStatus] = useState({
     twin: 'idle' as const,
     triage: 'idle' as const,
     schemaGen: 'idle' as const,

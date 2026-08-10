@@ -5,7 +5,6 @@
 
 import type React from 'react';
 import type { ConnectorAvailability } from '@integratewise/contracts';
-import type { ConnectorCatalogEntry } from '@integratewise/connectors';
 
 // Host-based Connector Projection (from Discovery Engine)
 export interface ProjectedConnector {
