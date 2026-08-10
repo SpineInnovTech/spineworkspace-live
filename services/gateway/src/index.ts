@@ -66,6 +66,12 @@ import {
 } from "./platform-catalog";
 import { handleWorkspaceDiscovery } from "./platform-discovery";
 import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
+import {
+  applyCorsHeaders,
+  corsPreflight,
+  parseAllowedOrigins,
+  resolveCorsOrigin,
+} from "./cors-policy";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -1198,18 +1204,9 @@ const handler = {
         env as Env & { DB: D1Database },
         catalogTenant
       );
-      const catalogAllowedOrigins = env.ALLOWED_ORIGINS
-        ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
-        : [];
-      const catalogRequestOrigin = request.headers.get("Origin") || "";
-      const catalogCorsOrigin = catalogAllowedOrigins.includes(catalogRequestOrigin)
-        ? catalogRequestOrigin
-        : catalogAllowedOrigins[0] || "";
+      const catalogAllowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
       const corsResponse = new Response(catalogResponse.body, catalogResponse);
-      corsResponse.headers.set("Access-Control-Allow-Origin", catalogCorsOrigin);
-      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
-      corsResponse.headers.set("Vary", "Origin");
-      return corsResponse;
+      return applyCorsHeaders(corsResponse, request, catalogAllowedOrigins, { credentials: true });
     }
 
     // ── Descope OAuth callback ────────────────────────────────────────────
@@ -1220,34 +1217,17 @@ const handler = {
       return descopeCallbackHealth(env);
     }
 
-    // ── CORS ──────────────────────────────────────────────────────────────
-    let allowedOrigins = env.ALLOWED_ORIGINS
-      ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
-      : [];
+    // ── CORS ───────────────────────────────────���──────────────────────────
+    let allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
     let requestOrigin = request.headers.get("Origin") || "";
-    // SECURITY FIX (C1): Only reflect origins from the allowlist.
-    // Never echo an arbitrary Origin with credentials — that enables data exfiltration.
-    let corsOrigin = allowedOrigins.includes(requestOrigin)
-      ? requestOrigin
-      : allowedOrigins[0] || "";
+    // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
+    let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
     // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
     if (isIntegrateWiseSurfaceHost(hostname, "auth")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
-        // SECURITY FIX (C3): Restrict auth domain CORS to allowlisted origins.
-        const authCorsOrigin = allowedOrigins.includes(requestOrigin)
-          ? requestOrigin
-          : allowedOrigins[0] || "https://app.integratewise.ai";
-        return new Response(null, {
-          headers: {
-            "Access-Control-Allow-Origin": authCorsOrigin,
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
-            "Access-Control-Max-Age": "86400",
-            Vary: "Origin",
-          },
-        });
+        return corsPreflight(request, allowedOrigins, { credentials: true });
       }
 
       // Serve OAuth metadata (local — no proxy needed, references this domain)
@@ -1283,22 +1263,18 @@ const handler = {
             "none",
           ],
         };
-        return new Response(JSON.stringify(metadata), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const metadataResponse = new Response(JSON.stringify(metadata), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(metadataResponse, request, allowedOrigins);
       }
 
       // Serve JWKS containing our public key
       if (path === "/.well-known/jwks.json") {
-        return new Response(JSON.stringify({ keys: [PUBLIC_JWK] }), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const jwksResponse = new Response(JSON.stringify({ keys: [PUBLIC_JWK] }), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(jwksResponse, request, allowedOrigins);
       }
 
       // ─── OAuth Endpoints: Proxy to the private OAuth implementation ─────────
@@ -1346,12 +1322,10 @@ const handler = {
             "context:share",
           ],
         };
-        return new Response(JSON.stringify(metadata), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
+        const metadataResponse = new Response(JSON.stringify(metadata), {
+          headers: { "Content-Type": "application/json" },
         });
+        return applyCorsHeaders(metadataResponse, request, allowedOrigins);
       }
 
       // Intercept MCP routes
@@ -1461,31 +1435,17 @@ const handler = {
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
-    allowedOrigins = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
-    requestOrigin = request.headers.get("Origin") || "";
-    // SECURITY FIX (C1-b): Same allowlist-only CORS policy as the top of the handler.
-    corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || "";
+  allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
+  requestOrigin = request.headers.get("Origin") || "";
+  // Keep API responses credential-safe: only explicitly allowlisted origins are reflected.
+  corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
     // CORS preflight
     if (request.method === "OPTIONS") {
       const discoveryOptions = platformDiscoveryOptionsResponse(path);
       if (discoveryOptions) return discoveryOptions;
 
-      // SECURITY FIX (C1-c): Only allow preflight for allowlisted origins.
-      const preflightOrigin = allowedOrigins.includes(requestOrigin)
-        ? requestOrigin
-        : allowedOrigins[0] || "";
-      return new Response(null, {
-        headers: {
-          "Access-Control-Allow-Origin": preflightOrigin,
-          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-          "Access-Control-Allow-Headers":
-            "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-user-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token",
-          "Access-Control-Allow-Credentials": "true",
-          "Access-Control-Max-Age": "86400",
-          Vary: "Origin",
-        },
-      });
+      return corsPreflight(request, allowedOrigins, { credentials: true });
     }
 
     // IP-based edge throttling for all ingress requests.
@@ -1672,7 +1632,7 @@ const handler = {
     // ═══════════════════════════════════════════════════════════════════════════
     // ADK Capabilities API — exposes the capability resolver for introspection
     // and plan-tier gating. Authenticated endpoint.
-    // ═══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════��══
     if (url.pathname === "/api/v1/capabilities" && request.method === "GET") {
       const authHeader = request.headers.get("Authorization");
       const tenantId = getTenantId(request);
@@ -2395,7 +2355,7 @@ const handler = {
       }
     }
 
-    // ─── Connected Ecosystem evidence ────────────────────────────────────
+    // ─── Connected Ecosystem evidence ───────────��────────────────────────
     // This is a read-only projection of the tenant's activated runtime routes.
     // It intentionally cannot discover providers or expose connection details.
     if (url.pathname === "/api/v1/workbench/connected-ecosystem") {
@@ -2795,7 +2755,7 @@ function logGatewayEvent(event: string, details: Record<string, unknown>): void 
   );
 }
 
-// ─── CLOUDFLARE ZERO TRUST & GOOGLE WORKSPACE SSO HELPERS ────────────────────
+// ──�� CLOUDFLARE ZERO TRUST & GOOGLE WORKSPACE SSO HELPERS ────────────────────
 
 interface ZeroTrustPayload {
   email: string;
