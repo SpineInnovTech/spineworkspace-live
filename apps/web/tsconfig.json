@@ -41,6 +41,8 @@
     "lib/agents/**/*.ts",
     "lib/customer-zero/**/*.ts",
     "lib/projection-registry/**/*.ts",
+    "lib/entry-context.ts",
+    "proxy.ts",
     "lib/department-context.ts",
     "lib/projection-profile-client.ts",
     "lib/projection-route-loader.ts",

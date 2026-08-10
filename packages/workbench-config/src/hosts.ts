@@ -6,13 +6,18 @@ import type {
 
 export const SHARED_HOSTS = [
   {
-    hostname: "www.spineworkspace.com",
+    hostname: "integratewise.ai",
     surface: "public_marketing",
     owner: "apps/marketing",
   },
-  { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "apps/auth" },
   {
-    hostname: "platform.spineworkspace.com",
+    hostname: "www.integratewise.ai",
+    surface: "public_marketing",
+    owner: "apps/marketing",
+  },
+  { hostname: "auth.integratewise.ai", surface: "one_access", owner: "apps/auth" },
+  {
+    hostname: "platform.integratewise.ai",
     surface: "platform_control_plane",
     owner: "apps/platform",
   },
