@@ -9,14 +9,14 @@ import { TestimonialsSection } from "@/components/testimonials-section";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Solutions | IntegrateWise",
+  title: "Solutions — Self-Organizing Workspace for Human & AI Work | IntegrateWise",
   description:
-    "One Spine. Workspace for daily work, Cognitive Layer for AI. Built for every function, industry, and role.",
+    "One Spine. Dynamic Self-Organizing Workspaces for Human & AI collaborative work across every function, industry, and role.",
   alternates: { canonical: "/solutions" },
   openGraph: {
-    title: "Solutions | IntegrateWise",
+    title: "Solutions — Self-Organizing Workspace for Human & AI Work | IntegrateWise",
     description:
-      "One Spine. Workspace for daily work, Cognitive Layer for AI. Built for every function, industry, and role.",
+      "One Spine. Dynamic Self-Organizing Workspaces for Human & AI collaborative work across every function, industry, and role.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };

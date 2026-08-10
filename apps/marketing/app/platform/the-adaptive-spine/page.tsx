@@ -9,14 +9,14 @@ import { SpineStickyScroll } from "./sticky-sections";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "The Adaptive Spine | IntegrateWise Platform",
+  title: "The Adaptive Spine — Canonical Truth Backbone | IntegrateWise",
   description:
-    "The Adaptive Spine — vendor-neutral data layer converting fragmented SaaS into one versioned source of truth.",
+    "The Adaptive Spine: vendor-neutral canonical truth backbone powering the Self-Organizing Workspace for Human and AI Collaborative Work.",
   alternates: { canonical: "/platform/the-adaptive-spine" },
   openGraph: {
-    title: "The Adaptive Spine | IntegrateWise Platform",
+    title: "The Adaptive Spine — Canonical Truth Backbone | IntegrateWise",
     description:
-      "The Adaptive Spine — vendor-neutral data layer converting fragmented SaaS into one versioned source of truth.",
+      "The vendor-neutral data backbone converting fragmented SaaS into one versioned source of truth for Human and AI collaboration.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };

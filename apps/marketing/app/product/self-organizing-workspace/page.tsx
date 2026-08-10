@@ -6,14 +6,14 @@ import { BreadcrumbJsonLd } from "@/components/structured-data";
 import { TheSelfOrganizingWorkspaceContent } from "./content";
 
 export const metadata: Metadata = {
-  title: "The Self-Organizing Workspace | IntegrateWise",
+  title: "The Self-Organizing Workspace | For Human & AI Collaborative Work",
   description:
-    "Tables, views, and docs—unified by your Twin. A workspace that keeps truth, context, and action connected.",
+    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
   alternates: { canonical: "/product/self-organizing-workspace" },
   openGraph: {
     title: "The Self-Organizing Workspace | IntegrateWise",
     description:
-      "Tables, views, and docs—unified by your Twin. A workspace that keeps truth, context, and action connected.",
+      "For Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };

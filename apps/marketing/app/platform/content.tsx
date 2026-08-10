@@ -324,39 +324,36 @@ export function PlatformContent() {
             style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(12px)" }}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Platform — The Backend Engine
+            The Self-Organizing Platform Architecture
           </motion.div>
 
           <motion.h1
             {...heroFade(0.2)}
-            className="text-[48px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[60px] lg:text-[72px]"
+            className="text-[44px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[56px] lg:text-[68px]"
           >
-            Where your data becomes{" "}
-            <span className="text-primary">canonical, resilient, and queryable.</span>
+            Adaptive Spine, OneAuth, Capability Fabric & <span className="text-primary">Continuity via Loop.</span>
           </motion.h1>
 
           <motion.p
             {...heroFade(0.38)}
-            className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
+            className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/50"
           >
-            The Adaptive Spine ingests fragmented SaaS data, runs it through a governed
-            normalization pipeline, and emits schema-stable entities that the Product layer
-            consumes. Connect once. Never re-plumb.
+            The Self-Organizing Workspace for Human and AI Collaborative Work. OneAuth discovers all host tools; the Capability Fabric equips AI with 55+ MCP tools; the Continuity Platform via Loop preserves durable context and human approval.
           </motion.p>
 
           <motion.div
             {...heroFade(0.5)}
             className="mt-10 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold"
           >
-            {["Think", "Act", "Govern", "Repeat", "Adjust"].map((item, i, arr) => (
+            {["Observe", "Orient", "Decide", "Act", "Loop"].map((item, i, arr) => (
               <span key={item} className="flex items-center gap-2">
                 <span
                   className={`rounded-xl px-4 py-1.5 ${
-                    item === "Govern"
+                    item === "Act"
                       ? "bg-primary text-white"
                       : "border border-white/[0.08] text-white/60"
                   }`}
-                  style={item !== "Govern" ? { background: "rgba(255,255,255,0.03)" } : {}}
+                  style={item !== "Act" ? { background: "rgba(255,255,255,0.03)" } : {}}
                 >
                   {item}
                 </span>

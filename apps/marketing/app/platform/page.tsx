@@ -12,14 +12,14 @@ import { PlatformStickyScroll } from "./sticky-sections";
 import { BreadcrumbJsonLd, SoftwareApplicationJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Platform | IntegrateWise",
+  title: "Platform — The Adaptive Spine | IntegrateWise",
   description:
-    "The Adaptive Spine. Connects every app. Governs every AI action. Nothing happens without your approval.",
+    "The Self-Organizing Workspace Platform. Human and AI collaborative work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
   alternates: { canonical: "/platform" },
   openGraph: {
-    title: "Platform | IntegrateWise",
+    title: "Platform — The Adaptive Spine | IntegrateWise",
     description:
-      "The Adaptive Spine. Connects every app. Governs every AI action. Nothing happens without your approval.",
+      "The Self-Organizing Workspace Platform. Human and AI collaborative work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };

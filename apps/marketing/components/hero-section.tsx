@@ -280,12 +280,12 @@ export function HeroSection() {
           >
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-[13px] font-medium tracking-wide text-white/60">
-              One Connected Ecosystem + One Workbench + One Twin
+              The Self-Organizing Workspace · Human + AI Collaboration
             </span>
           </motion.div>
 
-          <h1 className="text-[48px] sm:text-[64px] lg:text-[80px] font-semibold leading-[0.95] tracking-[-0.04em] text-white">
-            {["Stop", "being", "the"].map((word, i) => (
+          <h1 className="text-[44px] sm:text-[60px] lg:text-[76px] font-semibold leading-[1.0] tracking-[-0.04em] text-white">
+            {["The", "Self-Organizing", "Workspace"].map((word, i) => (
               <motion.span
                 key={i}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -302,7 +302,7 @@ export function HeroSection() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {["human", "API"].map((word, i) => (
+            {["for", "Human", "&", "AI"].map((word, i) => (
               <motion.span
                 key={`h-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -318,7 +318,8 @@ export function HeroSection() {
                 {word}
               </motion.span>
             ))}
-            {["between", "your", "tools."].map((word, i) => (
+            <br className="hidden sm:block" />
+            {["Collaborative", "Work."].map((word, i) => (
               <motion.span
                 key={`g-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -327,7 +328,7 @@ export function HeroSection() {
                   type: "spring",
                   damping: 18,
                   stiffness: 60,
-                  delay: isReveal ? 0.9 + i * 0.08 : 0,
+                  delay: isReveal ? 0.94 + i * 0.08 : 0,
                 }}
                 className="mr-[0.22em] inline-block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-300 text-glow-emerald"
               >
@@ -340,9 +341,9 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={isReveal ? { opacity: 1, y: 0 } : {}}
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: isReveal ? 1.2 : 0 }}
-            className="mx-auto mt-8 max-w-xl text-[17px] sm:text-[19px] font-medium leading-[1.6] tracking-[-0.01em] text-white/40"
+            className="mx-auto mt-8 max-w-2xl text-[17px] sm:text-[19px] font-medium leading-[1.6] tracking-[-0.01em] text-white/50"
           >
-            One workspace. Full context. Every action under your control.
+            Built over the Adaptive Spine — empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop. One canonical truth, zero re-connections, governed execution.
           </motion.p>
 
           <motion.div

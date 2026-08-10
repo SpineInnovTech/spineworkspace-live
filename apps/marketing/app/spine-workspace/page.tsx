@@ -5,14 +5,14 @@ import { Header } from "@/components/header";
 import { SpineWorkspaceContent } from "./content";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Workbench | Connected context, governed action",
+  title: "IntegrateWise Workbench — The Self-Organizing Workspace",
   description:
-    "One role-specific workbench over the IntegrateWise Spine, with host-aware discovery, a Silent Twin, and approval before execution.",
+    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
   alternates: { canonical: "/spine-workspace" },
   openGraph: {
-    title: "IntegrateWise Workbench | Connected context, governed action",
+    title: "IntegrateWise Workbench — The Self-Organizing Workspace",
     description:
-      "Connect each host once. Discover permitted context. Work from one governed surface.",
+      "Human and AI collaborative work over the Adaptive Spine, empowered by OneAuth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise Workbench" }],
   },
 };

@@ -1,16 +1,16 @@
 "use client";
 
-import { Plug, Layers, Database } from "lucide-react";
+import { KeyRound, Wrench, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
 const cards = [
   {
-    icon: Plug,
-    title: "Loader Service",
+    icon: KeyRound,
+    title: "OneAuth Connectivity",
     description:
-      "Connect any SaaS tool via OAuth or API key. Data flows in automatically — no CSV exports, no manual sync, no code.",
-    detail: "70+ connectors available",
+      "One connection per host. Connect ChatGPT, Claude, or custom hosts once; the discovery engine resolves all connected tools without N×M re-connections.",
+    detail: "Zero N×M re-connections",
     color: {
       text: "#34d399",
       bg: "rgba(52,211,153,0.06)",
@@ -19,11 +19,11 @@ const cards = [
     },
   },
   {
-    icon: Layers,
-    title: "Adapter Pattern",
+    icon: Wrench,
+    title: "Capability Fabric",
     description:
-      "Every tool speaks a different language. The Adapter normalizes everything into one canonical schema — your single source of truth.",
-    detail: "Schema-aware transformation",
+      "55+ registered MCP capabilities and dynamic tools give AI and human teams governed execution powers across provider, integration, and task domains.",
+    detail: "55+ MCP pool capabilities",
     color: {
       text: "#8b5cf6",
       bg: "rgba(139,92,246,0.06)",
@@ -32,11 +32,11 @@ const cards = [
     },
   },
   {
-    icon: Database,
-    title: "Schema Registry",
+    icon: RefreshCw,
+    title: "Continuity Platform via Loop",
     description:
-      "Tracks every data shape from every connector. Detects drift, resolves conflicts, and keeps your truth layer clean — automatically.",
-    detail: "Auto-healing data contracts",
+      "Durable OODA loop (Observe, Orient, Decide, Act) preserving cross-host session memory, entity context, and strict human authorization gates.",
+    detail: "Governed OODA Loop",
     color: {
       text: "#3b82f6",
       bg: "rgba(59,130,246,0.06)",
@@ -83,16 +83,16 @@ export function IntegrationArchSection() {
             variant="outline"
             className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm"
           >
-            Integration Architecture
+            Connectivity & Capability Architecture
           </Badge>
           <h2 className="section-heading text-white">
-            Built to{" "}
+            Empowered by{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-400">
-              absorb any tool.
+              Three Foundational Pillars.
             </span>
           </h2>
-          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/35">
-            Three services work together to make every connector a first-class citizen.
+          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
+            OneAuth Connectivity, Capability Fabric, and Continuity via Loop unite to create the Self-Organizing Workspace.
           </p>
         </motion.div>
 

@@ -197,7 +197,7 @@ export function SolutionsContent() {
             style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(12px)" }}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Solutions
+            Solutions · Self-Organizing Workspace
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
@@ -205,7 +205,7 @@ export function SolutionsContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70, delay: 0.15 }}
             className="text-[48px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[64px] lg:text-[72px]"
           >
-            Built for how <span className="text-primary">you actually work.</span>
+            Shaped for how <span className="text-primary">Human & AI work together.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -213,8 +213,7 @@ export function SolutionsContent() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.35 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
           >
-            Every team has different tools, different metrics, and different daily priorities.
-            IntegrateWise connects them all and shows each person exactly what they need to see.
+            One Adaptive Spine, dynamic role-projected views, OneAuth connectivity, and governed Continuity via Loop across every industry and function.
           </motion.p>
         </div>
       </section>
@@ -226,14 +225,14 @@ export function SolutionsContent() {
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8"
           >
             <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary shrink-0">
-              How it works
+              The OODA Loop
             </span>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {[
-                { label: "Connect", note: "Link the apps your team already uses." },
-                { label: "Unify", note: "Everything becomes one live picture." },
-                { label: "Surface", note: "AI finds what needs your attention." },
-                { label: "Approve", note: "Nothing happens without your say-so." },
+                { label: "Observe", note: "Store in Spine continuously from connected apps." },
+                { label: "Orient", note: "Ask your Twin with deep cross-system context." },
+                { label: "Decide", note: "Assign your Twin to synthesize and prepare actions." },
+                { label: "Act", note: "Approve Twin's Action under strict human governance." },
               ].map(({ label, note }) => (
                 <span key={label} className="text-[13px] font-medium text-white/35">
                   <span className="font-semibold text-white/70">{label}</span> — {note}

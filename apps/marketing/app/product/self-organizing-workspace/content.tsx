@@ -177,7 +177,7 @@ function Hero() {
             variants={fadeUp}
             className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-emerald-400"
           >
-            IntegrateWise Workbench
+            Adaptive Spine · Human + AI Collaboration
           </motion.p>
 
           <motion.h1
@@ -189,10 +189,9 @@ function Hero() {
 
           <motion.p
             variants={fadeUp}
-            className="mt-8 max-w-[640px] text-xl leading-relaxed text-white/70 md:text-2xl"
+            className="mt-8 max-w-[680px] text-xl leading-relaxed text-white/70 md:text-2xl"
           >
-            Tables, views, and docs—unified by your Twin. Structured truth, operational lenses, and
-            narrative context stay connected so the workspace helps move work forward.
+            For Human and AI Collaborative Work over the Adaptive Spine — empowered by OneAuth Connectivity, Capability Fabric, and the Continuity Platform via Loop.
           </motion.p>
 
           <motion.div

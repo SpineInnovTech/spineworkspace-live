@@ -92,43 +92,43 @@ function VisualCard({ type }: { type: string }) {
 
 const defaultShowcases: ShowcaseItem[] = [
   {
-    tag: "The Spine",
-    title: "One source of truth for every tool.",
+    tag: "Adaptive Spine & OneAuth",
+    title: "One source of truth, zero re-connections.",
     description:
-      "Connect your apps once. The Spine normalizes, deduplicates, and versions everything into three data flows.",
+      "OneAuth discovers your entire host tool catalog. The Adaptive Spine normalizes, deduplicates, and versions everything into canonical records.",
     features: [
-      "Normalized canonical records",
-      "Auto-detected behavioral signals",
-      "AI sessions linked to entities",
+      "Host-discovery without N×M reconnects",
+      "Normalized canonical entity graph",
+      "Immutable temporal audit & event history",
     ],
     visual: "spine",
     cta: { label: "Explore the Spine", href: "/platform/the-adaptive-spine" },
   },
   {
-    tag: "Workspace",
-    title: "Where your team works every day.",
+    tag: "Self-Organizing Workspace",
+    title: "Where Human and AI collaborate seamlessly.",
     description:
-      "Accounts, tasks, workflows, and calendar — unified in one workspace powered by the Spine.",
+      "Dynamic, role-projected views over the Adaptive Spine. Accounts, tasks, workflows, and calendar unify into one actionable surface.",
     features: [
-      "Entity 360 for every account",
-      "AI-prioritized task queue",
-      "Workflow automation engine",
+      "Entity 360 for every customer and project",
+      "Role-tailored departmental projections",
+      "Context-aware workflow automation",
     ],
     visual: "workbench",
-    cta: { label: "See the Workspace", href: "/product/the-adaptive-workspace" },
+    cta: { label: "See the Workspace", href: "/product/self-organizing-workspace" },
   },
   {
-    tag: "Cognitive Layer",
-    title: "AI that shows its work.",
+    tag: "Capability Fabric & Loop",
+    title: "Governed execution via the OODA Loop.",
     description:
-      "The Twin analyzes patterns, proposes actions with evidence, and waits for your approval before anything executes.",
+      "55+ registered MCP capabilities and the Silent Twin observe, orient, decide, and act — with strict human approval gates before execution.",
     features: [
-      "Evidence chains on every insight",
-      "Confidence scores for trust",
-      "Session memory that compounds",
+      "55+ MCP tool capabilities in shared pool",
+      "Continuous OODA Loop with persistent memory",
+      "Human authorization required for every action",
     ],
     visual: "intelligence",
-    cta: { label: "Meet the Twin", href: "/product/how-it-works" },
+    cta: { label: "Meet the Twin & Loop", href: "/product/how-it-works" },
   },
 ];
 

@@ -1,27 +1,27 @@
 "use client";
 
-import { Database, Brain, ShieldCheck } from "lucide-react";
+import { KeyRound, Wrench, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { DashboardMockup } from "@/components/dashboard-mockup";
 
 const pillars = [
   {
     num: "01",
-    icon: Database,
-    title: "Unifies",
-    description: "One truth from many sources, so you stop reconciling.",
+    icon: KeyRound,
+    title: "OneAuth Connectivity",
+    description: "One connection per host. Entire ecosystem discovers tools and projections without N×M re-connections.",
   },
   {
     num: "02",
-    icon: Brain,
-    title: "Adapts",
-    description: "Survives tool changes, so your history never resets.",
+    icon: Wrench,
+    title: "Capability Fabric",
+    description: "55+ registered MCP capabilities and dynamic tools empower AI and humans with governed execution tokens.",
   },
   {
     num: "03",
-    icon: ShieldCheck,
-    title: "Remembers",
-    description: "Compounds knowledge daily, so tomorrow starts smarter than today.",
+    icon: RefreshCw,
+    title: "Continuity via Loop",
+    description: "Continuous OODA cycle (Observe, Orient, Decide, Act) retaining durable truth, memory, and human approval.",
   },
 ];
 
@@ -37,11 +37,10 @@ export function SolutionSection() {
           className="mx-auto max-w-2xl text-center"
         >
           <h2 className="section-heading">
-            The Spine <span className="text-primary">connects.</span>
+            The Self-Organizing Workspace <span className="text-primary">over the Adaptive Spine.</span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
-            Manage accounts, track tasks, run workflows. The Twin watches everything and proposes
-            what&apos;s next.
+            Manage work, track context, delegate intent. The Twin reasons through the Continuity Loop while humans authorize every action.
           </p>
         </motion.div>
 
