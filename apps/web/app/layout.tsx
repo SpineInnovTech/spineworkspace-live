@@ -11,9 +11,9 @@ const _geistMono = Geist_Mono({ subsets: ['latin'], weight: ["100","200","300","
 const _sourceSerif4 = Source_Serif_4({ subsets: ['latin'], weight: ["200","300","400","500","600","700","800","900"] })
 
 export const metadata: Metadata = {
-  title: "Customer Zero – IntegrateWise Internal Operations",
+  title: "IntegrateWise — The Self-Organizing Workspace",
   description:
-    "The internal operating workspace that runs IntegrateWise on its own Platform API — Customer Zero, the reference implementation.",
+    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
   generator: "v0.app",
   icons: {
     icon: "/favicon.jpg",
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
     apple: "/apple-icon.png",
   },
   openGraph: {
-    title: "Customer Zero – IntegrateWise Internal Operations",
+    title: "IntegrateWise — The Self-Organizing Workspace",
     description:
-      "The internal operating workspace that runs IntegrateWise on its own Platform API — Customer Zero, the reference implementation.",
+      "For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
     type: "website",
   },
 }

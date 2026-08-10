@@ -16,23 +16,26 @@ export const metadata: Metadata = {
     canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
   },
-  title: "IntegrateWise — Stop being the human API between your apps.",
-  description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
+  title: "IntegrateWise — The Self-Organizing Workspace",
+  description:
+    "The Self-Organizing Workspace — For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "IntegrateWise — Stop being the human API between your apps.",
-    description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
+    title: "IntegrateWise — The Self-Organizing Workspace",
+    description:
+      "For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
     siteName: "IntegrateWise",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "IntegrateWise — Stop being the human API between your apps.",
-    description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
+    title: "IntegrateWise — The Self-Organizing Workspace",
+    description:
+      "For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
     images: ["/og.png"],
   },
 };
@@ -54,6 +57,8 @@ export default function RootLayout({
               name: "IntegrateWise",
               url: "https://integratewise.ai",
               logo: "https://integratewise.ai/icon.svg",
+              description:
+                "The Self-Organizing Workspace — For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
               sameAs: [],
               contactPoint: [
                 {
