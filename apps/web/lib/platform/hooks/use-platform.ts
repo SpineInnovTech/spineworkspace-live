@@ -55,7 +55,7 @@ export function useWorkspaceEntities(
     setLoading(true);
     client
       .getWorkspaceEntities(type, limit)
-      .then(result => setEntities((result as any).entities || []))
+      .then(result => setEntities(result.entities ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client, type, limit]);
@@ -76,7 +76,7 @@ export function useConnectors(client: PlatformClient | null) {
     setLoading(true);
     client
       .listConnectors()
-      .then(result => setConnectors((result as any).connectors || []))
+      .then(result => setConnectors(result.connectors ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -147,7 +147,7 @@ export function useIntegrations(client: PlatformClient | null) {
     setLoading(true);
     client
       .listIntegrations()
-      .then(setIntegrations)
+      .then(result => setIntegrations(result ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -181,7 +181,7 @@ export function useCapabilities(client: PlatformClient | null) {
     setLoading(true);
     client
       .listCapabilities()
-      .then(result => setCapabilities((result as any).capabilities || []))
+      .then(result => setCapabilities(result.capabilities ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -263,7 +263,7 @@ export function useOnboarding(client: PlatformClient | null) {
     setLoading(true);
     client
       .getOnboardingState()
-      .then(result => setState((result as any).onboarding))
+      .then(result => setState(result.onboarding ?? null))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);

@@ -12,10 +12,8 @@ import { iwTokens, cssVars } from '../lib/design-tokens';
 import type { PlatformModuleId } from '../types';
 
 // Lazy-load actual views for platform kernel modules
-import { SpineFabricView } from './spine/SpineFabricView';
 import { SpineNetworkView } from './spine/SpineNetworkView';
 import { OODAPipelineView } from './pipeline/OODAPipelineView';
-import { AgentStatusView } from './agents/AgentStatusView';
 import { MemoryQueuesView } from './memory/MemoryQueuesView';
 import { ToolCapabilityMatrixView } from './capability/ToolCapabilityMatrixView';
 import { CapabilityExposerView } from './capability/CapabilityExposerView';
@@ -36,7 +34,7 @@ function PlaceholderModule({ title }: { title: string }) {
 }
 
 // Module registry — maps module IDs to actual or placeholder views
-const MODULE_REGISTRY: Record<PlatformModuleId, React.ComponentType<any>> = {
+const MODULE_REGISTRY: Record<PlatformModuleId, React.ComponentType<unknown>> = {
   // Home
   'my-work': () => <PlaceholderModule title="My Work" />,
   'inbox': () => <PlaceholderModule title="Inbox" />,

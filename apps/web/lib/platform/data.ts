@@ -20,7 +20,7 @@ import type {
   Metric,
   Notification,
   Organization,
-  SpineEntity,
+  SpineSummaryEntity,
 } from "./types"
 
 const now = Date.now()
@@ -56,13 +56,6 @@ export const connectors: Connector[] = [
   { id: "linear", name: "Linear", category: "Engineering", status: "healthy", lastSync: minutesAgo(3), syncsToday: 96, ownerDepartment: "technology" },
   { id: "linkedin", name: "LinkedIn", category: "Marketing", status: "healthy", lastSync: minutesAgo(22), syncsToday: 41, ownerDepartment: "marketing" },
 ]
-
-export interface SpineSummaryEntity {
-  id: string
-  name: string
-  records: number
-  updatedToday: number
-}
 
 export const spineEntities: SpineSummaryEntity[] = [
   { id: "accounts", name: "Accounts", records: 312, updatedToday: 18 },
