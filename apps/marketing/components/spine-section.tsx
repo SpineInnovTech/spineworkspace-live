@@ -31,16 +31,16 @@ export function SpineSection() {
             variant="outline"
             className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm"
           >
-            The Spine
+            The Adaptive Spine
           </Badge>
           <h2 className="section-heading text-white">
-            One layer{" "}
+            The Single Source of{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-300 text-glow-emerald">
-              connects everything.
+              Operational Truth.
             </span>
           </h2>
-          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/35">
-            Apps plug in. Data normalizes. Truth stays intact — even when tools change.
+          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
+            Connecting humans and AI twins across One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.
           </p>
         </motion.div>
 

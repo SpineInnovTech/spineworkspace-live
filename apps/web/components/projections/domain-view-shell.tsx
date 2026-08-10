@@ -885,9 +885,32 @@ export function DomainViewShell({
   return (
     <div className="flex min-h-full">
       <main className="min-w-0 flex-1 space-y-4 p-6">
-        <header>
-          <h1 className="text-2xl font-semibold">{view.label}</h1>
-          <p className="text-sm text-muted-foreground">{view.description}</p>
+        <header className="space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
+                  The Self-Organizing Workspace
+                </span>
+                <span className="text-[10px] text-muted-foreground">•</span>
+                <span className="text-[10px] text-muted-foreground font-mono">
+                  {profile.projectionId ? `${profile.projectionId}.spineworkspace.com` : "Adaptive Spine"}
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
+            </div>
+            <div className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground shadow-xs">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-medium text-foreground">Adaptive Spine</span>
+              <span className="text-border">|</span>
+              <span>One Auth</span>
+              <span className="text-border">|</span>
+              <span>Capability Fabric</span>
+              <span className="text-border">|</span>
+              <span>Loop Continuity</span>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
         </header>
 
         <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">
