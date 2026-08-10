@@ -39,15 +39,16 @@
     "lib/agents/**/*.ts",
     "lib/customer-zero/**/*.ts",
     "lib/projection-registry/**/*.ts",
-    "lib/*.ts",
+    "lib/department-context.ts",
+    "lib/projection-profile-client.ts",
+    "lib/projection-route-loader.ts",
+    "lib/projection-runtime-contract.ts",
+    "lib/utils.ts",
     ".next/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     "**/*.test.ts",
-    "**/*.test.tsx",
-    "lib/platform",
-    "lib/work",
-    "lib/mcp-pool"
+    "**/*.test.tsx"
   ]
 }
