@@ -402,23 +402,23 @@ function PersonalOpsVisual() {
 const steps: StickyScrollStep[] = [
   {
     label: "Account Success",
-    title: "Protect revenue. Spot risks early.",
+    title: "Resolution & churn defense over the Spine.",
     description:
-      "Scattered account data becomes a live, complete view. Health scores, renewal signals, and AI recommendations — nothing fires without your OK.",
+      "Scattered account entities unify into canonical truth. Health scores, renewal signals, and Twin proposals — governed by the Continuity Loop.",
     visual: <AccountSuccessVisual />,
   },
   {
     label: "Business Ops",
-    title: "Stop being the human API.",
+    title: "Self-organizing operational continuity.",
     description:
-      "CRM, billing, support, project management — one workspace. Cross-system workflows run automatically while you approve every action.",
+      "CRM, billing, support, and delivery projected into one collaborative surface. Cross-system workflows execute via Capability Fabric with human approval.",
     visual: <BusinessOpsVisual />,
   },
   {
     label: "Personal Ops",
-    title: "Your AI command center.",
+    title: "Contextual AI collaboration for every professional.",
     description:
-      "Start each day with an AI briefing pulled from every tool. Smart follow-ups, cross-tool search, and focus intelligence — spend time on work, not switching tabs.",
+      "Start each day with context compiled across OneAuth hosts. Session summaries, unified tasks, and delegated actions under your authority.",
     visual: <PersonalOpsVisual />,
   },
 ];
@@ -434,11 +434,10 @@ const sectionHeading = (
     className="mx-auto max-w-2xl text-center"
   >
     <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.04em] text-white sm:text-[44px]">
-      Three ways to <span className="text-primary">take control</span>
+      Self-Organizing Projections for <span className="text-primary">Human & AI</span>
     </h2>
     <p className="mt-4 text-[16px] font-medium leading-[1.6] text-white/45">
-      One Knowledge Workspace. Different views for individuals, account teams, and operations
-      leaders — all powered by the same Spine and AI Twin.
+      The Self-Organizing Workspace projects role-specific truth for individuals, account teams, and operations leaders over the Adaptive Spine.
     </p>
   </motion.div>
 );

@@ -110,14 +110,13 @@ export function TheAdaptiveSpineContent() {
             {...heroFade(0.22)}
             className="text-[44px] font-semibold leading-[1.08] tracking-[-0.05em] text-white sm:text-[64px]"
           >
-            The canonical record <span className="text-primary">everything maps to.</span>
+            The canonical backbone <span className="text-primary">Human & AI map to.</span>
           </motion.h1>
           <motion.p
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-xl text-[17px] font-medium leading-[1.55] tracking-[-0.02em] text-white/50"
           >
-            A vendor-neutral data layer converting fragmented SaaS into one versioned source of
-            truth.
+            A vendor-neutral data layer converting fragmented SaaS into one versioned source of truth for the Self-Organizing Workspace.
           </motion.p>
           <motion.div
             {...heroFade(0.5)}

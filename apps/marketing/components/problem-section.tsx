@@ -4,9 +4,10 @@ import { AlertTriangle, Eye, GitBranch, ShieldOff } from "lucide-react";
 import { motion } from "framer-motion";
 
 const problems = [
-  { icon: GitBranch, text: "Data scattered. You hunt across twelve tabs before every decision." },
-  { icon: Eye, text: "Intelligence blind. No full context, so nudges arrive late or wrong." },
-  { icon: ShieldOff, text: "Automation rogue. Things fire without you, so trust quietly erodes." },
+  { icon: GitBranch, text: "Data fragmented. You hunt across twelve tabs before every decision." },
+  { icon: Eye, text: "AI without context. Disconnected agents lack cross-system memory and truth." },
+  { icon: ShieldOff, text: "Ungoverned automation. AI actions execute blindly or hallucinate without human control." },
+  { icon: AlertTriangle, text: "Integration exhaustion. N×M credentials and fragile syncs break continuously." },
 ];
 
 export function ProblemSection() {
@@ -20,9 +21,9 @@ export function ProblemSection() {
           transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <h2 className="section-heading text-[rgba(246,239,239,1)]">The Core Problem of 2025</h2>
+          <h2 className="section-heading text-[rgba(246,239,239,1)]">The Fragmented Workspace Problem</h2>
           <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
-            You are the bridge. And it&apos;s exhausting.
+            Humans are stuck being the manual bridge between tools and isolated AI models.
           </p>
         </motion.div>
 

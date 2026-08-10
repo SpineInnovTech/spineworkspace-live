@@ -31,16 +31,16 @@ export function SpineSection() {
             variant="outline"
             className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm"
           >
-            The Spine
+            The Adaptive Spine · Backbone of Truth
           </Badge>
           <h2 className="section-heading text-white">
             One layer{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-300 text-glow-emerald">
-              connects everything.
+              connects Human and AI.
             </span>
           </h2>
-          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/35">
-            Apps plug in. Data normalizes. Truth stays intact — even when tools change.
+          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
+            Vendor-neutral data backbone. Ingest via OneAuth, execute through the Capability Fabric, and retain context across the Continuity Loop.
           </p>
         </motion.div>
 
@@ -62,9 +62,9 @@ export function SpineSection() {
           className="mx-auto mt-16 grid max-w-4xl gap-8 sm:grid-cols-3"
         >
           {[
-            { title: "Apps flow in", desc: "OAuth connect. No code. No CSV exports." },
-            { title: "Truth emerges", desc: "Duplicates merge. Conflicts resolve. One truth." },
-            { title: "Tools can change", desc: "Swap any app. The Spine adapts automatically." },
+            { title: "OneAuth Ingestion", desc: "One connection per host. Instant discovery. Zero N×M re-connections." },
+            { title: "Adaptive Canonical Truth", desc: "Entities deduplicate, conflicts resolve, temporal history stays intact." },
+            { title: "Governed Loop Execution", desc: "55+ MCP capabilities execute via Loop only upon human approval." },
           ].map((item, i) => (
             <motion.div
               key={i}

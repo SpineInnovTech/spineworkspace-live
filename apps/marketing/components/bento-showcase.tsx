@@ -133,9 +133,9 @@ function TwinMockup() {
 }
 
 export function BentoShowcase({
-  heading = "Everything in one screen.",
-  subheading = "The Workspace shows. The Cognitive Layer thinks. You decide.",
-  tag = "Product",
+  heading = "The Self-Organizing Workspace in action.",
+  subheading = "The Workspace projects. The Twin reasons via the Loop. You govern and approve.",
+  tag = "Self-Organizing Architecture",
 }: {
   heading?: string;
   subheading?: string;
@@ -177,22 +177,22 @@ export function BentoShowcase({
           {[
             {
               icon: LayoutDashboard,
-              title: "Unified View",
-              desc: "All accounts, tasks, workflows in one workspace.",
+              title: "OneAuth Discovery",
+              desc: "Zero N×M reconnects. Connect host once, discover full tool catalog.",
               color: "rgba(45,212,191,0.12)",
               glow: "rgba(45,212,191,0.15)",
             },
             {
               icon: Activity,
-              title: "Live Data Spine",
-              desc: "Three data flows keep everything in sync.",
+              title: "Capability Fabric",
+              desc: "55+ registered MCP tools and dynamic capabilities for AI & humans.",
               color: "rgba(52,211,153,0.12)",
               glow: "rgba(52,211,153,0.15)",
             },
             {
               icon: ShieldCheck,
-              title: "Full Governance",
-              desc: "Immutable audit trail. Every action logged.",
+              title: "Continuity via Loop",
+              desc: "Continuous OODA cycle with immutable audit trail and human approval gates.",
               color: "rgba(251,191,36,0.12)",
               glow: "rgba(251,191,36,0.15)",
             },
