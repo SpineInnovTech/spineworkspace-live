@@ -443,7 +443,10 @@ async function executeTool(
         const toolCall = createToolCall(name, args, caller)
         const result = await omniRouter.execute(toolCall)
         if (!result.success) {
-          throw new Error(result.error || `Tool execution failed: ${name}`)
+          const errMsg = result.error
+            ? `${result.error.code}: ${result.error.message}`
+            : `Tool execution failed: ${name}`
+          throw new Error(errMsg)
         }
         return result.data
       }

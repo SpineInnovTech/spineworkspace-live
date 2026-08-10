@@ -57,13 +57,30 @@ export class IntegrateWiseClient {
     })
 
     if (!response.ok) {
-      const error = await response.json()
+      const errorData = (await response.json().catch(() => ({}))) as any
       throw new Error(
-        error.error || `API Error: ${response.status}`
+        errorData.error || errorData.message || `API Error: ${response.status}`
       )
     }
 
     return response.json()
+  }
+
+  // Generic HTTP helpers
+  async get<T = any>(path: string): Promise<T> {
+    return this.request<T>('GET', path)
+  }
+
+  async post<T = any>(path: string, body?: any): Promise<T> {
+    return this.request<T>('POST', path, body)
+  }
+
+  async patch<T = any>(path: string, body?: any): Promise<T> {
+    return this.request<T>('PATCH', path, body)
+  }
+
+  async delete<T = any>(path: string): Promise<T> {
+    return this.request<T>('DELETE', path)
   }
 
   // Workspace & Projection

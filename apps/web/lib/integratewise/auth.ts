@@ -11,6 +11,7 @@ export interface AuthSession {
   token: string
   tenantId: string
   userId?: string
+  user?: { id: string; email?: string; name?: string }
   expiresAt?: number
 }
 
@@ -143,7 +144,7 @@ export async function refreshTokenIfNeeded(
 
     if (!response.ok) return null
 
-    const data = await response.json()
+    const data = (await response.json()) as any
     const newSession: AuthSession = {
       token: data.token || session.token,
       tenantId: session.tenantId,

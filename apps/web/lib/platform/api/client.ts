@@ -32,15 +32,27 @@ export class PlatformClient {
   }
 
   private async request<T>(
-    method: string,
-    path: string,
-    body?: any,
+    methodOrPath: string,
+    pathOrBody?: any,
+    bodyOrOptions?: any,
     options?: { params?: Record<string, any> }
   ): Promise<T> {
+    let method = 'GET';
+    let path = methodOrPath;
+    let body = pathOrBody;
+    let opts = bodyOrOptions;
+
+    if (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(methodOrPath.toUpperCase())) {
+      method = methodOrPath.toUpperCase();
+      path = pathOrBody as string;
+      body = bodyOrOptions;
+      opts = options;
+    }
+
     const url = new URL(`${this.baseUrl}${path}`);
     
-    if (options?.params) {
-      Object.entries(options.params).forEach(([key, value]) => {
+    if (opts?.params) {
+      Object.entries(opts.params).forEach(([key, value]) => {
         url.searchParams.append(key, String(value));
       });
     }
@@ -52,8 +64,8 @@ export class PlatformClient {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.error || `API Error: ${response.status}`);
+      const error = (await response.json().catch(() => ({}))) as any;
+      throw new Error(error.error || error.message || `API Error: ${response.status}`);
     }
 
     return response.json();
