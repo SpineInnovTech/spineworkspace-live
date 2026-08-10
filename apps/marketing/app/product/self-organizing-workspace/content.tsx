@@ -191,7 +191,7 @@ function Hero() {
             variants={fadeUp}
             className="mt-8 max-w-[680px] text-xl leading-relaxed text-white/70 md:text-2xl"
           >
-            For Human and AI Collaborative Work over the Adaptive Spine — empowered by OneAuth Connectivity, Capability Fabric, and the Continuity Platform via Loop.
+            For Human and AI Collaborative Work over the Adaptive Spine — empowered by One Auth Connectivity, Capability Fabric, and the Continuity Platform via Loop.
           </motion.p>
 
           <motion.div

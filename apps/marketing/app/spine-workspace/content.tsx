@@ -29,7 +29,7 @@ const continuitySteps = [
     number: "01",
     title: "Resolve the host",
     description:
-      "OneAuth establishes the permitted actor, tenant, workspace, and host context. The host stays the owner of its grants.",
+      "One Auth establishes the permitted actor, tenant, workspace, and host context. The host stays the owner of its grants.",
   },
   {
     number: "02",
@@ -164,7 +164,7 @@ function ContinuityDiagram() {
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A9CCFA]/60">
-                OneAuth entry
+                One Auth entry
               </p>
               <p className="text-[16px] font-semibold tracking-[-0.03em] text-white">Tenant Spine</p>
             </div>
@@ -262,7 +262,7 @@ export function SpineWorkspaceContent() {
                 One workbench. Every context. You approve what changes.
               </h1>
               <p className="mt-7 max-w-[620px] text-[17px] font-medium leading-[1.65] tracking-[-0.015em] text-white/50 sm:text-[18px]">
-                OneAuth resolves your identity once per host. The Spine discovers permitted tools,
+                One Auth resolves your identity once per host. The Spine discovers permitted tools,
                 preserves their work context, and projects what your role needs. The Silent Twin
                 prepares work. Governance controls execution.
               </p>
@@ -303,13 +303,13 @@ export function SpineWorkspaceContent() {
           <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2B4EA7]">
-                OneAuth to Total Continuity
+                One Auth to Total Continuity
               </p>
               <h2 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.05em] sm:text-[52px]">
                 Discover the ecosystem without copying its credentials.
               </h2>
               <p className="mt-6 max-w-lg text-[16px] font-medium leading-[1.7] text-[#34443c]">
-                OneAuth reduces repeated setup at the host boundary. The Spine becomes the interop
+                One Auth reduces repeated setup at the host boundary. The Spine becomes the interop
                 layer, so hosts exchange bounded context through IntegrateWise instead of sharing
                 provider tokens with one another.
               </p>

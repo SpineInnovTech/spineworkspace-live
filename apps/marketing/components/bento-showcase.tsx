@@ -177,7 +177,7 @@ export function BentoShowcase({
           {[
             {
               icon: LayoutDashboard,
-              title: "OneAuth Discovery",
+              title: "One Auth Discovery",
               desc: "Zero N×M reconnects. Connect host once, discover full tool catalog.",
               color: "rgba(45,212,191,0.12)",
               glow: "rgba(45,212,191,0.15)",
