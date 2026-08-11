@@ -33,8 +33,12 @@ PRODUCT PACKAGE
 Discovery + Capabilities + Spine Cache + ADK + Orchestrator
 + Business Context + Loader + Normalizer + MCP Connector + Tool Capability
   ↓
-USER WORKBENCH
-role/subdomain projection + Twin + Execution Mode
+FRONTEND RUNTIME
+shared Auth + Connectors + MCP + Platform context
++ frontend-owned domain/product projection
+  ↓
+USER WORKBENCH / OTHER FRONTENDS
+phase/lifecycle projection + continuity + Twin + Execution Mode
   ↓
 PLATFORM BACKEND
 Package Control Plane + Services + AI + Agents + Memory + Pipelines
@@ -53,6 +57,8 @@ Governance → orchestrated execution/Hermes → provider → reconciliation
 | Canonical business truth | Business Context / governed Spine writers | Memory, UI state, agents |
 | Operational cache | Spine Cache / D1/KV | Irreplaceable canonical history |
 | Memory | Platform Memory | Canonical operational truth |
+| Frontend shared runtime | Auth + Connector + MCP + Platform services | Domain-specific UI ownership |
+| Domain frontend | Domain/product UX and projection composition | Separate identity, connector, MCP or platform truth |
 | Workbench composition | Projection Engine | Provider credentials or canonical writes |
 | Capability contract | Capability Manager / registry | Policy bypass |
 | Execution authority | Governance | Model confidence |
@@ -80,22 +86,93 @@ Each Product Package composes ten responsibilities:
 9. **MCP Connector** — governed MCP exposure/consumption and protocol translation.
 10. **Tool Capability** — typed executable operation with schema, side-effect class, policy, idempotency, version and audit contract.
 
-## 6. User Workbench
+## 6. Shared frontend architecture
 
-There is one Workbench product surface. Role, department, industry, entity and subdomain alter the projection, not the underlying truth model.
+Every IntegrateWise frontend shares the same four platform capabilities:
 
-The Workbench should expose capabilities contextually, including an explicit Execution surface. It must not become a passive dashboard that hides executable Tool Capabilities behind a separate admin product.
+```text
+Auth + Connectors + MCP + Platform
+```
+
+The rest of the frontend may be independently owned.
+
+```text
+Frontend
+├── Shared Auth
+├── Shared Connectors
+├── Shared MCP
+├── Shared Platform access
+└── Frontend-owned domain/product UX and projections
+```
+
+A frontend may customize presentation, navigation and domain workflows, but it may not create an independent identity authority, connector registry, MCP registry, capability definition source, Governance truth or canonical business store.
+
+Replacing a frontend must not require users to reauthenticate into a new ecosystem identity, reconnect provider accounts, redefine MCP capabilities or migrate Platform Backend truth.
+
+See [`SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md).
+
+## 7. User Workbench and frontend projections
+
+There is one User Workbench product surface, while other frontends may own their own domain/product experiences. Role, department, industry, entity, subdomain, lifecycle and phase alter projections; they do not create independent truth models.
+
+The frontend is projection-based:
+
+```text
+backend canonical tables
++ relationships
++ lifecycle / phase
++ continuity
++ tenant / RBAC
++ connector availability
++ Tool Capability availability
+→ Projection Engine
+→ frontend view
+```
+
+Every frontend route must identify its lifecycle, phase, primary backend tables, supporting tables/relationships, continuity inputs, filters, projected capabilities, write path and rehydration trigger.
 
 The Twin is a contextual cognitive capability inside the Workbench. It can read grounded context, reason, draft and propose. It cannot bypass Governance or write canonical truth directly.
 
-## 7. Execution Mode
+See [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md).
+
+## 8. Lifecycle, phases and continuity
+
+User flow and execution are phase-, lifecycle- and continuity-driven rather than page-first.
+
+The generic operating loop is:
+
+```text
+Resume
+→ Orient
+→ Decide
+→ Govern
+→ Execute
+→ Reconcile
+→ Transition
+→ Continue
+```
+
+A lifecycle is durable backend progression. A phase is the current operational slice of that lifecycle. Continuity is the bounded state needed to resume the work across users, systems, hosts, sessions and agents.
+
+Capability availability is phase-aware:
+
+```text
+entity + lifecycle_stage + phase
++ connector/capability availability
++ tenant policy + RBAC
+→ available Tool Capabilities
+```
+
+A connector's technical capability alone is insufficient to expose an action. The action must be valid for the current business lifecycle phase.
+
+## 9. Execution Mode
 
 Every capability invocation follows:
 
 ```text
 select capability
-→ bind entity/subdomain context
-→ validate schema and policy inputs
+→ bind entity/subdomain + lifecycle/phase context
+→ validate schema, connector availability and policy inputs
 → optional dry-run
 → Governance
    ├─ allowed
@@ -105,7 +182,10 @@ select capability
 → structured result
 → telemetry + evidence + audit
 → reconciliation
+→ lifecycle transition when validated
+→ continuity update
 → outcome promotion
+→ projection rehydrate
 ```
 
 Governance is always mandatory. Approval is conditional on policy.
@@ -116,7 +196,7 @@ Governance is always mandatory. Approval is conditional on policy.
 
 Consequential external mutations should default to `approval_required`.
 
-## 8. Platform Backend
+## 10. Platform Backend
 
 Platform Backend consists of:
 
@@ -127,9 +207,9 @@ Platform Backend consists of:
 - Memory
 - Pipelines
 
-The Platform Management Console configures and operates these capabilities. It is distinct from the User Workbench.
+The Platform Management Console configures and operates these capabilities. It is distinct from the User Workbench and other product/domain frontends.
 
-## 9. Platform Management Console
+## 11. Platform Management Console
 
 Canonical modules:
 
@@ -158,15 +238,17 @@ Canonical modules:
 
 Connector-aware routing is a hard constraint across Configuration, Activation, Integration, Discovery and Schema flows.
 
-## 10. Truth and storage
+## 12. Truth and storage
 
 - Canonical governed business truth belongs in Neon/Postgres through approved writers/pipelines.
+- Durable business entity families belong in semantic tenant-scoped backend tables.
+- Frontend destinations are projections; do not create page-shaped truth tables solely for UI convenience.
 - D1/KV may hold bounded, reconstructable operational state and Spine Cache materializations.
 - Object storage may hold evidence bytes while canonical metadata/lineage remains governed.
 - Memory is subordinate to canonical business truth.
 - AI/model outputs are candidates/proposals until governed promotion.
 
-## 11. Runtime sequence
+## 13. Runtime sequence
 
 ```text
 Host identity/grants
@@ -177,38 +259,49 @@ Host identity/grants
 → Normalizer
 → Business Context / Spine promotion
 → Spine Cache
+→ lifecycle + continuity composition
 → Projection Engine
-→ User Workbench
+→ shared frontend runtime (Auth + Connectors + MCP + Platform)
+→ frontend-owned projection
 → Twin/user intent
-→ Tool Capability
+→ phase-valid Tool Capability
 → Governance
 → Orchestrator/Hermes
 → provider/internal service
 → Sync/reconciliation
+→ lifecycle transition
+→ continuity/timeline update
 → outcome promotion
 → refreshed projection
 ```
 
-## 12. Invariants
+## 14. Invariants
 
 1. One Auth is the ecosystem entry.
 2. Host connector authority is not duplicated.
 3. Connector projections never contain copied provider secrets.
-4. User Workbench is the product surface.
-5. Twin is contextual and non-authoritative.
-6. Business Context/Spine owns canonical business truth.
-7. Memory does not silently become truth.
-8. Tool Capabilities are first-class executable contracts.
-9. Every execution passes Governance.
-10. `approval_required` requires a scoped human approval artifact.
-11. `allowed` is explicit policy, not a bypass.
-12. Agents/models do not directly own provider credentials or canonical write authority.
-13. Outcomes are reconciled before becoming canonical.
-14. Connector-aware routing is mandatory across lifecycle/configuration flows.
-15. Public/client surfaces do not own provider credentials or canonical workflow truth.
-16. Generated/public documentation never overrides source documentation.
+4. Every frontend shares Auth + Connectors + MCP + Platform runtime capabilities.
+5. Domain/product frontends may own the remaining UX and projection composition.
+6. Replacing a frontend must not require migrating identity, connectors, MCP definitions or Platform Backend truth.
+7. Frontends project backend canonical tables; they do not own independent business truth.
+8. Every frontend route has a backend table/projection map.
+9. User flow and execution are lifecycle-, phase- and continuity-driven.
+10. Twin is contextual and non-authoritative.
+11. Business Context/Spine owns canonical business truth.
+12. Memory does not silently become truth.
+13. Tool Capabilities are first-class executable contracts.
+14. Capability availability is phase-aware, connector-aware and policy-aware.
+15. Every execution passes Governance.
+16. `approval_required` requires a scoped human approval artifact.
+17. `allowed` is explicit policy, not a bypass.
+18. Agents/models do not directly own provider credentials or canonical write authority.
+19. Outcomes are reconciled before becoming canonical.
+20. Reconciliation may drive validated lifecycle transition and continuity update.
+21. Connector-aware routing is mandatory across lifecycle/configuration flows.
+22. Public/client surfaces do not own provider credentials or canonical workflow truth.
+23. Generated/public documentation never overrides source documentation.
 
-## 13. Environment promotion
+## 15. Environment promotion
 
 The same versioned artifacts progress through:
 
@@ -218,6 +311,6 @@ Development → Customer Zero → Customer Production
 
 Only code, packages, schemas, manifests, policies/defaults and versioned configuration definitions move forward. Tenant data, secrets, runtime caches, queues, evidence and audit records do not.
 
-## 14. Change policy
+## 16. Change policy
 
-New services or UI surfaces may be introduced without an architecture version change when they preserve these ownership boundaries. A new authority, truth store, runtime stage, connector ownership model or Governance bypass requires an explicit architecture version update.
+New services or UI surfaces may be introduced without an architecture version change when they preserve these ownership boundaries. A new authority, truth store, runtime stage, connector ownership model, shared frontend authority or Governance bypass requires an explicit architecture version update.
