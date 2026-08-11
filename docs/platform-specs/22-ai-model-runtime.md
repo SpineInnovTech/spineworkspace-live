@@ -48,13 +48,13 @@ Fallback exhaustion → degrade to “Last Good Answer” projection (06.10).
 Safety filter trigger: warn returns redacted content, block denies, quarantine sends to admin review.
 Eval regression detected on stable prompt version → auto-rollback to last known-good version.
 22.10 Fallback hierarchy (default)
-Primary (provider × model) per tenant*spine_config.model_profile.
-  Default primary: `moonshotai/kimi-k3` (Workers AI, 2.8T params, 1M context, always-on reasoning)
+Primary (provider × model) per tenant\*spine_config.model_profile.
+Default primary: `moonshotai/kimi-k3` (Workers AI, 2.8T params, 1M context, always-on reasoning)
 Cheap secondary (smaller/cheaper model same vendor).
-  Default secondary: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (Workers AI, 70B, fast)
-  Tertiary: `@cf/meta/llama-3.1-8b-instruct` (Workers AI, 8B, lightweight)
+Default secondary: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (Workers AI, 70B, fast)
+Tertiary: `@cf/meta/llama-3.1-8b-instruct` (Workers AI, 8B, lightweight)
 Cross-vendor secondary.
-  OpenRouter free models (openrouter/auto)
+OpenRouter free models (openrouter/auto)
 Cached prior good response (cache TTL ≤ 7 d).
 Persona-template static fallback ("Last Good Answer").
 Quarantine + alert.
@@ -71,7 +71,7 @@ Browse + diffing in CLI (iw prompt diff v1.4 v1.5).
 Canary rollout through feature flags (15.3, 19.4).
 22.13 Evaluation
 evalset = golden prompts × expected behaviors (text, tool-calls, JSON schema, refusal). Runs on every prompt publish and every model swap.
-Run record: mod_evalrun*{id} with pass/fail per expectation; downstream alerting.
+Run record: mod_evalrun\*{id} with pass/fail per expectation; downstream alerting.
 22.14 Safety filters
 Categories: PII exfiltration, jailbreak, toxicity, secret-leak, prompt-injection, vendor-policy-violation.
 Levels: bypass (debug only), warn, block, quarantine.

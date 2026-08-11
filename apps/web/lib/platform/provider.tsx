@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { PlatformClient, PlatformConfig } from './api/client';
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { PlatformClient, PlatformConfig } from "./api/client";
 
 interface PlatformContextType {
   client: PlatformClient | null;
@@ -18,7 +18,7 @@ const PlatformContext = createContext<PlatformContextType>({
 export function usePlatform() {
   const context = useContext(PlatformContext);
   if (!context) {
-    throw new Error('usePlatform must be used within PlatformProvider');
+    throw new Error("usePlatform must be used within PlatformProvider");
   }
   return context;
 }
@@ -34,7 +34,7 @@ function PlatformProviderWithClerk({
   gatewayUrl,
 }: PlatformProviderProps & { gatewayUrl: string }) {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { useAuth } = require('@clerk/nextjs');
+  const { useAuth } = require("@clerk/nextjs");
   const { user } = useAuth();
   const [client, setClient] = useState<PlatformClient | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -49,7 +49,7 @@ function PlatformProviderWithClerk({
         token,
         tenantId,
         userId: user.id,
-        userRole: 'owner',
+        userRole: "owner",
       };
       setClient(new PlatformClient(config));
       setIsReady(true);
@@ -62,8 +62,8 @@ function PlatformProviderWithClerk({
         client,
         isReady,
         config: {
-          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || '',
-          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || '',
+          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || "",
+          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || "",
         },
       }}
     >
@@ -74,15 +74,13 @@ function PlatformProviderWithClerk({
 
 export function PlatformProvider({
   children,
-  gatewayUrl = 'https://gateway.dev.integratewise.ai/api/v1',
+  gatewayUrl = "https://gateway.dev.integratewise.ai/api/v1",
 }: PlatformProviderProps) {
   const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   if (hasClerk) {
     return (
-      <PlatformProviderWithClerk gatewayUrl={gatewayUrl}>
-        {children}
-      </PlatformProviderWithClerk>
+      <PlatformProviderWithClerk gatewayUrl={gatewayUrl}>{children}</PlatformProviderWithClerk>
     );
   }
 
@@ -93,8 +91,8 @@ export function PlatformProvider({
         client: null,
         isReady: false,
         config: {
-          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || '',
-          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || '',
+          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || "",
+          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || "",
         },
       }}
     >

@@ -18,29 +18,29 @@ The one-page-deep answer to "how does IntegrateWise get to market?" — motion, 
 
 > **Founder-led, content-fed, proof-gated:** the founder sells directly into the CS wedge of B2B SaaS companies, fed by founder-led category content, with every deal passing through a 30-day proof-of-value on the customer's real stack — then expansion does the growing.
 
-Why this motion (and not PLG-first or sales-team-first): the product's value is *organizational* (shared truth, governed collaboration) — it demos brilliantly but self-serves shallowly pre-activation, so pure PLG under-converts; and pre-repeatability, hired sellers burn cash learning what only the founder can currently articulate ([36 §4](../07-sales/36-sales-methodology.md) defines the repeatability tests). Starter/Growth self-serve exists as a *side door and future engine*, not the current strategy.
+Why this motion (and not PLG-first or sales-team-first): the product's value is _organizational_ (shared truth, governed collaboration) — it demos brilliantly but self-serves shallowly pre-activation, so pure PLG under-converts; and pre-repeatability, hired sellers burn cash learning what only the founder can currently articulate ([36 §4](../07-sales/36-sales-methodology.md) defines the repeatability tests). Starter/Growth self-serve exists as a _side door and future engine_, not the current strategy.
 
 ## 2. The Phases
 
-| Phase | Period | Goal | Exit criteria |
-| --- | --- | --- | --- |
-| **P0 Prove** | Now → Q4 2026 | The Strategic Build Plan's moment: real users, real data, lighter days. 8 design partners → 4 paying | 4 paying · activation ≥ 70% pattern · 1 documented catch/account · repeatable demo→POV→close |
-| **P1 Repeat** | Q1–Q3 2027 | Same motion, held steady: 25 customers, the playbooks proven by someone other than their author | 25 customers · S1→Won ≥ 20% · POV win ≥ 60% · 2 named case studies · AE #1 hired against the repeatability tests |
-| **P2 Compound** | Q4 2027 → | Expansion engine + channel seeding + launch amplification | NRR ≥ 120% cohort evidence · partner-sourced ≥ 15% pipeline · Series A metrics ([68](../12-corporate/68-fundraising-story.md)) |
+| Phase           | Period        | Goal                                                                                                 | Exit criteria                                                                                                                  |
+| --------------- | ------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **P0 Prove**    | Now → Q4 2026 | The Strategic Build Plan's moment: real users, real data, lighter days. 8 design partners → 4 paying | 4 paying · activation ≥ 70% pattern · 1 documented catch/account · repeatable demo→POV→close                                   |
+| **P1 Repeat**   | Q1–Q3 2027    | Same motion, held steady: 25 customers, the playbooks proven by someone other than their author      | 25 customers · S1→Won ≥ 20% · POV win ≥ 60% · 2 named case studies · AE #1 hired against the repeatability tests               |
+| **P2 Compound** | Q4 2027 →     | Expansion engine + channel seeding + launch amplification                                            | NRR ≥ 120% cohort evidence · partner-sourced ≥ 15% pipeline · Series A metrics ([68](../12-corporate/68-fundraising-story.md)) |
 
 **Phase discipline:** no P2 spend (partner programs, paid acquisition, second market) while P0/P1 exit criteria are open. The [SWOT's W5](../02-category-market/10-swot-analysis.md) — breadth temptation — is the standing risk; this table is its control.
 
 ## 3. Channel Architecture (build → borrow → buy, in that order)
 
-| Channel | Role | Investment now |
-| --- | --- | --- |
-| **Founder-led content** ([57](../11-marketing/57-founder-led-marketing.md)) | Primary demand: the category narrative from the person who lived it | 4 hrs/week, non-negotiable |
-| **Direct founder sales** ([37](../07-sales/37-sales-playbook.md)) | Primary conversion | 60% of founder GTM time |
-| **Community & newsletter** ([60](../11-marketing/60-newsletter-strategy.md), [62](../11-marketing/62-community-strategy.md)) | Nurture: the demoted-AI audience warms slowly; keep them close | Systemized, low-touch |
-| **Marketplaces** ([49](49-marketplace-strategy.md)) | Credibility + intent capture | Listing prep only |
-| **Partners** ([48](48-partner-strategy.md)) | Phase-2 amplifier; MuleSoft ecosystem seeded now | ≤ 10% time |
-| **Events** ([63](../11-marketing/63-events-strategy.md)) | Precision strikes (Dreamforce, CS meetups), never booth theater | 2–3/year |
-| **Paid acquisition** | **Not now.** Revisit at P2 with LTV evidence | $0 |
+| Channel                                                                                                                      | Role                                                                | Investment now             |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------- |
+| **Founder-led content** ([57](../11-marketing/57-founder-led-marketing.md))                                                  | Primary demand: the category narrative from the person who lived it | 4 hrs/week, non-negotiable |
+| **Direct founder sales** ([37](../07-sales/37-sales-playbook.md))                                                            | Primary conversion                                                  | 60% of founder GTM time    |
+| **Community & newsletter** ([60](../11-marketing/60-newsletter-strategy.md), [62](../11-marketing/62-community-strategy.md)) | Nurture: the demoted-AI audience warms slowly; keep them close      | Systemized, low-touch      |
+| **Marketplaces** ([49](49-marketplace-strategy.md))                                                                          | Credibility + intent capture                                        | Listing prep only          |
+| **Partners** ([48](48-partner-strategy.md))                                                                                  | Phase-2 amplifier; MuleSoft ecosystem seeded now                    | ≤ 10% time                 |
+| **Events** ([63](../11-marketing/63-events-strategy.md))                                                                     | Precision strikes (Dreamforce, CS meetups), never booth theater     | 2–3/year                   |
+| **Paid acquisition**                                                                                                         | **Not now.** Revisit at P2 with LTV evidence                        | $0                         |
 
 ## 4. The Wedge Logic (why CS, why HubSpot, why this order — canonized from the Strategic Build Plan)
 

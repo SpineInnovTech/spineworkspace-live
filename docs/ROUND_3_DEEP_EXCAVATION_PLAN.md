@@ -10,43 +10,43 @@
 
 ### What's REAL (verified)
 
-| Component | Status | Evidence |
-| --- | --- | --- |
-| **19 MCP tools defined** | ✅ REAL | `packages/spine-network/src/index.ts` TOOLS array (19 declarations) |
-| **Gateway routing** | ✅ REAL | 15+ service bindings, all routes mounted and proxying |
-| **Spine D1 routes** | ✅ REAL | EntityStore with real SQL queries |
-| **Spine Neon routes** | ✅ REAL | `neon-workbench.ts` queries real PostgreSQL tables |
-| **Intelligence service** | ✅ REAL | ~134KB, think/act/govern/agents sub-modules all wired |
-| **65+ connectors** | ✅ REAL | 14 categories in `packages/connectors/src/` |
-| **OAuth auth server** | ✅ REAL | `oauth-auth-server.ts` with authorization_code, client_credentials, refresh_token grants |
-| **OAuth client registry** | ✅ REAL | D1-backed `oauth_clients.ts` |
-| **Context boundary** | ✅ REAL | `context-boundary.ts` with purpose/scope/authority/expiry |
-| **MCP server dispatch** | ✅ REAL | `mcp-server.ts` with tool filtering by scope |
-| **Frontend pages** | ✅ REAL | 15+ pages: app, marketplace, onboarding, governance, settings, etc. |
-| **GitHub Actions CI** | ✅ EXISTS | `ci.yml`, `deploy-cloudflare.yml`, `deploy-workers.yml` |
-| **wrangler.toml** | ✅ EXISTS | Gateway, Spine, Pipeline, Hermes all configured |
-| **.env.example** | ✅ EXISTS | Comprehensive config template |
+| Component                 | Status    | Evidence                                                                                 |
+| ------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| **19 MCP tools defined**  | ✅ REAL   | `packages/spine-network/src/index.ts` TOOLS array (19 declarations)                      |
+| **Gateway routing**       | ✅ REAL   | 15+ service bindings, all routes mounted and proxying                                    |
+| **Spine D1 routes**       | ✅ REAL   | EntityStore with real SQL queries                                                        |
+| **Spine Neon routes**     | ✅ REAL   | `neon-workbench.ts` queries real PostgreSQL tables                                       |
+| **Intelligence service**  | ✅ REAL   | ~134KB, think/act/govern/agents sub-modules all wired                                    |
+| **65+ connectors**        | ✅ REAL   | 14 categories in `packages/connectors/src/`                                              |
+| **OAuth auth server**     | ✅ REAL   | `oauth-auth-server.ts` with authorization_code, client_credentials, refresh_token grants |
+| **OAuth client registry** | ✅ REAL   | D1-backed `oauth_clients.ts`                                                             |
+| **Context boundary**      | ✅ REAL   | `context-boundary.ts` with purpose/scope/authority/expiry                                |
+| **MCP server dispatch**   | ✅ REAL   | `mcp-server.ts` with tool filtering by scope                                             |
+| **Frontend pages**        | ✅ REAL   | 15+ pages: app, marketplace, onboarding, governance, settings, etc.                      |
+| **GitHub Actions CI**     | ✅ EXISTS | `ci.yml`, `deploy-cloudflare.yml`, `deploy-workers.yml`                                  |
+| **wrangler.toml**         | ✅ EXISTS | Gateway, Spine, Pipeline, Hermes all configured                                          |
+| **.env.example**          | ✅ EXISTS | Comprehensive config template                                                            |
 
 ### What's MISSING (gaps found)
 
-| Component | Status | Impact |
-| --- | --- | ---|
-| **governance-state service** | ❌ MISSING | Directory exists but no `index.ts`; code is in `intelligence/govern/` |
-| **marketplace-installation service** | ❌ EMPTY | Directory exists, no .ts files; contract exists in `packages/contracts/` |
-| **WorkspaceDiscoveryResponse endpoint** | ❌ MISSING | Contract exists but no dedicated endpoint generating it |
-| **DNS records** | ❌ 5 subdomains missing | gateway, api, workbench, marketplace, status |
-| **Clerk production keys** | ❌ NOT SET | `CLERK_SECRET_KEY` not in `.env` |
-| **D1/KV/Queue/R2 provisioning** | ❌ NOT DONE | No `wrangler d1 create` etc. |
-| **.env file** | ❌ MISSING | Only `.env.example` exists |
+| Component                               | Status                  | Impact                                                                   |
+| --------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
+| **governance-state service**            | ❌ MISSING              | Directory exists but no `index.ts`; code is in `intelligence/govern/`    |
+| **marketplace-installation service**    | ❌ EMPTY                | Directory exists, no .ts files; contract exists in `packages/contracts/` |
+| **WorkspaceDiscoveryResponse endpoint** | ❌ MISSING              | Contract exists but no dedicated endpoint generating it                  |
+| **DNS records**                         | ❌ 5 subdomains missing | gateway, api, workbench, marketplace, status                             |
+| **Clerk production keys**               | ❌ NOT SET              | `CLERK_SECRET_KEY` not in `.env`                                         |
+| **D1/KV/Queue/R2 provisioning**         | ❌ NOT DONE             | No `wrangler d1 create` etc.                                             |
+| **.env file**                           | ❌ MISSING              | Only `.env.example` exists                                               |
 
 ### What's STUBBED (partial implementations)
 
-| Component | Status | Detail |
-| --- | --- | ---|
-| **MCP tool implementations** | ⚠️ PARTIAL | 7 handler cases in `handleToolCall`; 12 tools have declarations but may lack full implementation |
-| **Marketplace activation** | ⚠️ CONTRACT ONLY | `MarketplaceInstallation` state machine defined; no runtime service implementing it |
-| **Workspace discovery** | ⚠️ CONTRACT ONLY | `WorkspaceDiscoveryResponse` type exists; no endpoint returning it |
-| **Customer Zero detection** | ⚠️ PARTIAL | `isCustomerZeroEmail()` exists; runtime isolation not proven end-to-end |
+| Component                    | Status           | Detail                                                                                           |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
+| **MCP tool implementations** | ⚠️ PARTIAL       | 7 handler cases in `handleToolCall`; 12 tools have declarations but may lack full implementation |
+| **Marketplace activation**   | ⚠️ CONTRACT ONLY | `MarketplaceInstallation` state machine defined; no runtime service implementing it              |
+| **Workspace discovery**      | ⚠️ CONTRACT ONLY | `WorkspaceDiscoveryResponse` type exists; no endpoint returning it                               |
+| **Customer Zero detection**  | ⚠️ PARTIAL       | `isCustomerZeroEmail()` exists; runtime isolation not proven end-to-end                          |
 
 ---
 

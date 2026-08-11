@@ -166,21 +166,18 @@ Build an AI assistant that can query workspace data.
 
 ```typescript
 // Ask AI to analyze data
-const response = await fetch(
-  "https://gateway.dev.integratewise.ai/api/v1/brainstorm",
-  {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "x-tenant-id": tenantId,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      query: "What are the top 5 deals this quarter?",
-      context: { department: "SALES" },
-    }),
-  }
-).then(r => r.json());
+const response = await fetch("https://gateway.dev.integratewise.ai/api/v1/brainstorm", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+    "x-tenant-id": tenantId,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    query: "What are the top 5 deals this quarter?",
+    context: { department: "SALES" },
+  }),
+}).then((r) => r.json());
 
 // response.insights = [
 //   { title: "Top Deal", value: "Acme Corp - $120K", confidence: 0.95 },
@@ -196,42 +193,36 @@ Execute capabilities programmatically.
 
 ```typescript
 // Read data from Salesforce
-const accounts = await fetch(
-  "https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve",
-  {
+const accounts = await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+    "x-tenant-id": tenantId,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    capability: "salesforce:read-accounts",
+    params: { limit: 100, filter: { industry: "Technology" } },
+  }),
+}).then((r) => r.json());
+
+// Process and write back
+for (const account of accounts.result.accounts) {
+  await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${token}`,
+      Authorization: `Bearer ${token}`,
       "x-tenant-id": tenantId,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      capability: "salesforce:read-accounts",
-      params: { limit: 100, filter: { industry: "Technology" } },
-    }),
-  }
-).then(r => r.json());
-
-// Process and write back
-for (const account of accounts.result.accounts) {
-  await fetch(
-    "https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve",
-    {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
+      capability: "salesforce:update-account",
+      params: {
+        id: account.id,
+        fields: { last_reviewed: new Date().toISOString() },
       },
-      body: JSON.stringify({
-        capability: "salesforce:update-account",
-        params: {
-          id: account.id,
-          fields: { last_reviewed: new Date().toISOString() },
-        },
-      }),
-    }
-  );
+    }),
+  });
 }
 ```
 
@@ -315,9 +306,9 @@ function useWorkbench(token: string, tenantId: string, department: string) {
 // Usage
 function Dashboard() {
   const { workbench, loading } = useWorkbench(token, tenantId, "SALES");
-  
+
   if (loading) return <Spinner />;
-  
+
   return (
     <div>
       <h1>Sales Dashboard</h1>
@@ -338,12 +329,12 @@ function useConnectors(token: string, tenantId: string) {
   useEffect(() => {
     fetch("https://gateway.dev.integratewise.ai/api/v1/workspace/connectors/catalog", {
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "x-tenant-id": tenantId,
       },
     })
-      .then(r => r.json())
-      .then(data => setConnectors(data.connectors))
+      .then((r) => r.json())
+      .then((data) => setConnectors(data.connectors))
       .finally(() => setLoading(false));
   }, [token, tenantId]);
 
@@ -353,11 +344,11 @@ function useConnectors(token: string, tenantId: string) {
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
           "x-tenant-id": tenantId,
         },
       }
-    ).then(r => r.json());
+    ).then((r) => r.json());
     window.location.href = auth_url;
   };
 
@@ -375,28 +366,25 @@ function useCapabilities(token: string, tenantId: string) {
   useEffect(() => {
     fetch("https://gateway.dev.integratewise.ai/api/v1/workbench/capabilities", {
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "x-tenant-id": tenantId,
       },
     })
-      .then(r => r.json())
-      .then(data => setCapabilities(data.capabilities))
+      .then((r) => r.json())
+      .then((data) => setCapabilities(data.capabilities))
       .finally(() => setLoading(false));
   }, [token, tenantId]);
 
   const execute = async (capabilityId: string, params: any) => {
-    const res = await fetch(
-      "https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve",
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "x-tenant-id": tenantId,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ capability: capabilityId, params }),
-      }
-    ).then(r => r.json());
+    const res = await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "x-tenant-id": tenantId,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ capability: capabilityId, params }),
+    }).then((r) => r.json());
     return res;
   };
 
@@ -450,7 +438,7 @@ function IntegrateWiseApp({ token, tenantId }) {
           <div>Deals: {workbench?.entities?.deal?.length || 0}</div>
           <div>People: {workbench?.entities?.person?.length || 0}</div>
         </div>
-        
+
         <h3>Recent Deals</h3>
         {workbench?.entities?.deal?.slice(0, 5).map(deal => (
           <div key={deal.id}>
@@ -516,7 +504,7 @@ async function safeFetch<T>(fn: () => Promise<T>): Promise<T | null> {
         case 429:
           // Rate limited — retry after delay
           const retryAfter = error.details?.retryAfter || 60;
-          await new Promise(r => setTimeout(r, retryAfter * 1000));
+          await new Promise((r) => setTimeout(r, retryAfter * 1000));
           return safeFetch(fn);
         default:
           console.error(error);

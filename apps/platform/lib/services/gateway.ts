@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { ServiceClient } from './types'
+import { ServiceClient } from "./types";
 
 /**
  * Gateway Service Client
@@ -18,28 +18,28 @@ import { ServiceClient } from './types'
  */
 
 export interface GatewayHealth {
-  status: 'healthy' | 'degraded' | 'unhealthy'
-  timestamp: string
-  uptime: number
-  services: Record<string, ServiceStatus>
+  status: "healthy" | "degraded" | "unhealthy";
+  timestamp: string;
+  uptime: number;
+  services: Record<string, ServiceStatus>;
 }
 
 export interface ServiceStatus {
-  status: 'healthy' | 'degraded' | 'unhealthy'
-  latency: number
-  lastCheck: string
+  status: "healthy" | "degraded" | "unhealthy";
+  latency: number;
+  lastCheck: string;
 }
 
 export interface GatewayConfig {
-  rateLimitPerMinute: number
-  requestTimeoutMs: number
-  enableTracing: boolean
+  rateLimitPerMinute: number;
+  requestTimeoutMs: number;
+  enableTracing: boolean;
 }
 
 export interface RateLimitInfo {
-  limit: number
-  remaining: number
-  resetAt: string
+  limit: number;
+  remaining: number;
+  resetAt: string;
 }
 
 export class GatewayClient extends ServiceClient {
@@ -47,31 +47,31 @@ export class GatewayClient extends ServiceClient {
    * Check gateway health status
    */
   async getHealth(): Promise<GatewayHealth> {
-    return this.get<GatewayHealth>('/gateway/health')
+    return this.get<GatewayHealth>("/gateway/health");
   }
 
   /**
    * Get current rate limit info
    */
   async getRateLimitInfo(): Promise<RateLimitInfo> {
-    return this.get<RateLimitInfo>('/gateway/rate-limit')
+    return this.get<RateLimitInfo>("/gateway/rate-limit");
   }
 
   /**
    * Get gateway configuration
    */
   async getConfig(): Promise<GatewayConfig> {
-    return this.get<GatewayConfig>('/gateway/config')
+    return this.get<GatewayConfig>("/gateway/config");
   }
 
   /**
    * Test gateway connectivity
    */
   async ping(): Promise<{ pong: boolean; latency: number }> {
-    const start = performance.now()
-    await this.get<{ pong: boolean }>('/gateway/ping')
-    const latency = performance.now() - start
-    return { pong: true, latency }
+    const start = performance.now();
+    await this.get<{ pong: boolean }>("/gateway/ping");
+    const latency = performance.now() - start;
+    return { pong: true, latency };
   }
 
   /**
@@ -79,11 +79,11 @@ export class GatewayClient extends ServiceClient {
    */
   async checkAuth(): Promise<{ authenticated: boolean; user?: any }> {
     try {
-      return await this.get<{ authenticated: boolean; user?: any }>('/auth/me')
+      return await this.get<{ authenticated: boolean; user?: any }>("/auth/me");
     } catch {
-      return { authenticated: false }
+      return { authenticated: false };
     }
   }
 }
 
-export const gatewayClient = new GatewayClient()
+export const gatewayClient = new GatewayClient();

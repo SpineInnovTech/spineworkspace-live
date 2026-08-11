@@ -58,12 +58,12 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 **Four Buttons — OODA Grammar:**
 
-| OODA | Button | Meaning |
-|---|---|---|
-| **Observe** | Store in Spine | Capture truth |
-| **Orient** | Ask your Twin | Understand the work |
-| **Decide** | Assign your Twin | Delegate intent |
-| **Act** | Approve Twin's Action | Authorize execution |
+| OODA        | Button                | Meaning             |
+| ----------- | --------------------- | ------------------- |
+| **Observe** | Store in Spine        | Capture truth       |
+| **Orient**  | Ask your Twin         | Understand the work |
+| **Decide**  | Assign your Twin      | Delegate intent     |
+| **Act**     | Approve Twin's Action | Authorize execution |
 
 > The Twin **never** acts without approval. The user **always** has control.
 
@@ -159,76 +159,76 @@ integratewise-live/
 
 ## Applications
 
-| App | Package | Deployment | Description |
-|---|---|---|---|
-| `apps/web` | `@integratewise/web` | Vercel | **Primary Workbench** — role-specific workspace for all 12 roles |
-| `apps/platform` | `@integratewise/platform` | Cloudflare Workers | Platform Control Board — operator configuration surface |
-| `apps/auth` | `@integratewise/one-access-auth` | Cloudflare Workers | Auth & Onboarding MFE — login, signup, session bootstrap |
-| `apps/connector` | `@integratewise/one-access-connector` | Cloudflare Workers | Connector Tray MFE — universal identity, grants, discovery |
-| `apps/activation` | `@integratewise/one-access-activation` | Cloudflare Workers | Activation Hub MFE — onboarding completion, capability activation |
-| `apps/one-access` | `@integratewise/one-access` | Cloudflare Workers | OneAuth Identity Core — single auth identity per host |
-| `apps/marketing` | `@integratewise/marketing` | Cloudflare Pages | Public marketing site at [integratewise.ai](https://integratewise.ai) |
-| `apps/docs` | `@integratewise/docs` | Cloudflare Pages | Developer documentation portal |
-| `apps/desktop` | `@integratewise/desktop` | Electron bundle | Desktop application host |
-| `apps/mobile` | `@integratewise/mobile` | Expo / App Stores | Mobile application host |
-| `apps/mcp-servers` | (Worker App) | Cloudflare Workers | MCP Pool endpoints (55 capabilities) |
-| `apps/portfolio` | `@integratewise/portfolio` | Cloudflare Pages | Demo portfolio showcase |
+| App                | Package                                | Deployment         | Description                                                           |
+| ------------------ | -------------------------------------- | ------------------ | --------------------------------------------------------------------- |
+| `apps/web`         | `@integratewise/web`                   | Vercel             | **Primary Workbench** — role-specific workspace for all 12 roles      |
+| `apps/platform`    | `@integratewise/platform`              | Cloudflare Workers | Platform Control Board — operator configuration surface               |
+| `apps/auth`        | `@integratewise/one-access-auth`       | Cloudflare Workers | Auth & Onboarding MFE — login, signup, session bootstrap              |
+| `apps/connector`   | `@integratewise/one-access-connector`  | Cloudflare Workers | Connector Tray MFE — universal identity, grants, discovery            |
+| `apps/activation`  | `@integratewise/one-access-activation` | Cloudflare Workers | Activation Hub MFE — onboarding completion, capability activation     |
+| `apps/one-access`  | `@integratewise/one-access`            | Cloudflare Workers | OneAuth Identity Core — single auth identity per host                 |
+| `apps/marketing`   | `@integratewise/marketing`             | Cloudflare Pages   | Public marketing site at [integratewise.ai](https://integratewise.ai) |
+| `apps/docs`        | `@integratewise/docs`                  | Cloudflare Pages   | Developer documentation portal                                        |
+| `apps/desktop`     | `@integratewise/desktop`               | Electron bundle    | Desktop application host                                              |
+| `apps/mobile`      | `@integratewise/mobile`                | Expo / App Stores  | Mobile application host                                               |
+| `apps/mcp-servers` | (Worker App)                           | Cloudflare Workers | MCP Pool endpoints (55 capabilities)                                  |
+| `apps/portfolio`   | `@integratewise/portfolio`             | Cloudflare Pages   | Demo portfolio showcase                                               |
 
 ---
 
 ## Key Packages
 
-| Package | Description |
-|---|---|
-| `projection-engine` | **Sole composition layer** — produces `SharedWorkbench`. No other package may construct it. |
-| `omni-router` | Provider-agnostic tool execution — routes any agent call to the correct connector. Per-user sliding-window rate limiting, automatic credential refresh, tenant-isolated cache keys. |
-| `kernel` | Unified connector: MCP · Spine · ADK · Orchestrator · Discovery · Tools · Agents |
-| `adk` | Agentic Development Kit — capability-first routing, agent registry, Spine cache |
-| `workbench-config` | 12 roles × departmental modules = **132 views**. Single source for `RoleConfig`. |
-| `spine-schema` | Canonical IntegrateWise Spine v1 schema (7 entity types) |
-| `design-system` | UI primitives, shell components, shared hooks |
-| `rbac` | Role-Based Access Control engine |
-| `sdk` | Governed client for the Workbench capability API |
-| `auth` | JWT, session, password hashing, identity resolution |
-| `types` | Frozen shared TypeScript types |
-| `contracts` | Frozen integration contracts |
+| Package             | Description                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projection-engine` | **Sole composition layer** — produces `SharedWorkbench`. No other package may construct it.                                                                                         |
+| `omni-router`       | Provider-agnostic tool execution — routes any agent call to the correct connector. Per-user sliding-window rate limiting, automatic credential refresh, tenant-isolated cache keys. |
+| `kernel`            | Unified connector: MCP · Spine · ADK · Orchestrator · Discovery · Tools · Agents                                                                                                    |
+| `adk`               | Agentic Development Kit — capability-first routing, agent registry, Spine cache                                                                                                     |
+| `workbench-config`  | 12 roles × departmental modules = **132 views**. Single source for `RoleConfig`.                                                                                                    |
+| `spine-schema`      | Canonical IntegrateWise Spine v1 schema (7 entity types)                                                                                                                            |
+| `design-system`     | UI primitives, shell components, shared hooks                                                                                                                                       |
+| `rbac`              | Role-Based Access Control engine                                                                                                                                                    |
+| `sdk`               | Governed client for the Workbench capability API                                                                                                                                    |
+| `auth`              | JWT, session, password hashing, identity resolution                                                                                                                                 |
+| `types`             | Frozen shared TypeScript types                                                                                                                                                      |
+| `contracts`         | Frozen integration contracts                                                                                                                                                        |
 
 ---
 
 ## Services
 
-| Service | Runtime | Description |
-|---|---|---|
-| `gateway` | Cloudflare Worker | BFF — auth, routing, response formatting. Delegates all composition to `ProjectionEngine`. |
-| `pipeline` | Cloudflare Worker | Core pipeline runtime: LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT |
-| `spine` | Cloudflare Worker | Adaptive Spine — 7 canonical entity types, D1/KV cache |
-| `twin-orchestrator` | Cloudflare Worker | Silent Twin runtime — observes pipeline, surfaces contextually |
-| `hermes` | Cloudflare Worker | Hermes orchestration intelligence |
-| `intelligence` | Cloudflare Worker | Intelligence runtime |
-| `mcp-pool` | Cloudflare Worker | 55 registered MCP capabilities (registry → resolver → health → routing → versioning) |
-| `continuity` | Cloudflare Worker | Governed continuity and context service |
-| `signals` | Cloudflare Worker | Signal event bus — `observe()` + `replay()` pattern |
-| `iw-agent-runtime` | Cloudflare Worker | Tenant-isolated Cloudflare-native agent runtime |
-| `webhook-ingress` | Cloudflare Worker | Webhook ingress and real-time connector event broadcasting |
+| Service             | Runtime           | Description                                                                                |
+| ------------------- | ----------------- | ------------------------------------------------------------------------------------------ |
+| `gateway`           | Cloudflare Worker | BFF — auth, routing, response formatting. Delegates all composition to `ProjectionEngine`. |
+| `pipeline`          | Cloudflare Worker | Core pipeline runtime: LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT           |
+| `spine`             | Cloudflare Worker | Adaptive Spine — 7 canonical entity types, D1/KV cache                                     |
+| `twin-orchestrator` | Cloudflare Worker | Silent Twin runtime — observes pipeline, surfaces contextually                             |
+| `hermes`            | Cloudflare Worker | Hermes orchestration intelligence                                                          |
+| `intelligence`      | Cloudflare Worker | Intelligence runtime                                                                       |
+| `mcp-pool`          | Cloudflare Worker | 55 registered MCP capabilities (registry → resolver → health → routing → versioning)       |
+| `continuity`        | Cloudflare Worker | Governed continuity and context service                                                    |
+| `signals`           | Cloudflare Worker | Signal event bus — `observe()` + `replay()` pattern                                        |
+| `iw-agent-runtime`  | Cloudflare Worker | Tenant-isolated Cloudflare-native agent runtime                                            |
+| `webhook-ingress`   | Cloudflare Worker | Webhook ingress and real-time connector event broadcasting                                 |
 
 ---
 
 ## Technology Stack
 
-| Layer | Technology |
-|---|---|
-| **Language** | TypeScript / Node.js (exclusively — no Python in the product path) |
-| **Frontend** | Next.js 16, React 19, Tailwind CSS v4 |
-| **Backend / Edge** | Cloudflare Workers, Hono |
-| **Monorepo** | pnpm workspaces + Turborepo |
-| **Identity** | Clerk |
-| **Canonical DB** | Neon (PostgreSQL) |
-| **Spine Cache** | Cloudflare D1 + KV |
-| **Secrets** | Infisical |
-| **MCP** | Model Context Protocol — 55 registered capabilities |
-| **AI SDK** | Vercel AI SDK |
-| **Auth (packages)** | JWT, session hashing, RBAC |
-| **Deployments** | Vercel (apps/web) · Cloudflare Pages (apps/marketing) · Cloudflare Workers (services) |
+| Layer               | Technology                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| **Language**        | TypeScript / Node.js (exclusively — no Python in the product path)                    |
+| **Frontend**        | Next.js 16, React 19, Tailwind CSS v4                                                 |
+| **Backend / Edge**  | Cloudflare Workers, Hono                                                              |
+| **Monorepo**        | pnpm workspaces + Turborepo                                                           |
+| **Identity**        | Clerk                                                                                 |
+| **Canonical DB**    | Neon (PostgreSQL)                                                                     |
+| **Spine Cache**     | Cloudflare D1 + KV                                                                    |
+| **Secrets**         | Infisical                                                                             |
+| **MCP**             | Model Context Protocol — 55 registered capabilities                                   |
+| **AI SDK**          | Vercel AI SDK                                                                         |
+| **Auth (packages)** | JWT, session hashing, RBAC                                                            |
+| **Deployments**     | Vercel (apps/web) · Cloudflare Pages (apps/marketing) · Cloudflare Workers (services) |
 
 ---
 
@@ -294,13 +294,13 @@ See `.env.example` for the complete list.
 
 Architecture boundary checks are enforced in CI via `scripts/check-architecture-boundaries.mjs`:
 
-| Rule | Constraint |
-|---|---|
-| R1 | Gateway cannot import connector internals |
-| R2 | UI packages cannot import backend Spine services directly |
-| R3 | Only `projection-engine` may export `SharedWorkbench` |
-| R4 | `projection-engine` cannot import UI packages |
-| R5 | Gateway never constructs `SharedWorkbench` directly |
+| Rule | Constraint                                                |
+| ---- | --------------------------------------------------------- |
+| R1   | Gateway cannot import connector internals                 |
+| R2   | UI packages cannot import backend Spine services directly |
+| R3   | Only `projection-engine` may export `SharedWorkbench`     |
+| R4   | `projection-engine` cannot import UI packages             |
+| R5   | Gateway never constructs `SharedWorkbench` directly       |
 
 ---
 
@@ -330,18 +330,18 @@ Full definitions: [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/A
 
 All architecture is frozen under [`docs/architecture/`](docs/architecture/). Read before editing code.
 
-| Doc | Purpose |
-|---|---|
-| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md) | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence |
-| [`IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md) | Clerk identity, Neon truth, D1/KV bounds, Projection Engine, public 19-tool MCP |
-| [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) | Environment split, final runtime responsibility chain, marketplace, release gates |
-| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md) | 10 execution phases, four planes, definition of done |
-| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md) | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation |
-| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md) | Twin runtime behavior — silence law, surfacing rules, capability boundaries |
-| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md) | 12 roles × departmental modules = 132 views |
-| [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) | 3 microfrontends — auth-connectors-mfe, auth-onboarding-mfe, platform-mfe |
-| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md) | Platform Lock v1.0 declaration — what is frozen and the implementation order |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records |
+| Doc                                                                                                                  | Purpose                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                                                     | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence         |
+| [`IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)                               | Clerk identity, Neon truth, D1/KV bounds, Projection Engine, public 19-tool MCP          |
+| [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) | Environment split, final runtime responsibility chain, marketplace, release gates        |
+| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                                             | 10 execution phases, four planes, definition of done                                     |
+| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md)                                                               | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation |
+| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md)                                                             | Twin runtime behavior — silence law, surfacing rules, capability boundaries              |
+| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md)                                                       | 12 roles × departmental modules = 132 views                                              |
+| [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md)                                                           | 3 microfrontends — auth-connectors-mfe, auth-onboarding-mfe, platform-mfe                |
+| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md)                                                   | Platform Lock v1.0 declaration — what is frozen and the implementation order             |
+| [`docs/adr/`](docs/adr/)                                                                                             | Architecture Decision Records                                                            |
 
 ---
 
@@ -349,11 +349,11 @@ All architecture is frozen under [`docs/architecture/`](docs/architecture/). Rea
 
 Three host-neutral, composable microfrontends — other surfaces invoke them:
 
-| # | Package | Role |
-|---|---|---|
-| 1 | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray |
-| 2 | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow |
-| 3 | `@integratewise/platform-mfe` | Platform Control Board — all kernel features |
+| #   | Package                              | Role                                                  |
+| --- | ------------------------------------ | ----------------------------------------------------- |
+| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray |
+| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                      |
+| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features          |
 
 Host is detected during onboarding, not selected at runtime.
 
@@ -380,4 +380,4 @@ Host is detected during onboarding, not selected at runtime.
 
 ---
 
-*Architecture Lock v1.1 — Status: FROZEN. Last updated: 2026-07-28.*
+_Architecture Lock v1.1 — Status: FROZEN. Last updated: 2026-07-28._

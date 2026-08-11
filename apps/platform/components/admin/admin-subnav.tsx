@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { adminNav } from "@/lib/admin-data"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { adminNav } from "@/lib/admin-data";
 
 export function AdminSubnav() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
     <nav
@@ -14,18 +14,14 @@ export function AdminSubnav() {
     >
       {adminNav.map((item) => {
         const active =
-          item.route === "/admin"
-            ? pathname === "/admin"
-            : pathname.startsWith(item.route)
+          item.route === "/admin" ? pathname === "/admin" : pathname.startsWith(item.route);
         return (
           <Link
             key={item.id}
             href={item.route}
             aria-current={active ? "page" : undefined}
             className={`relative whitespace-nowrap px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+              active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {item.label}
@@ -33,8 +29,8 @@ export function AdminSubnav() {
               <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[var(--primary)]" />
             ) : null}
           </Link>
-        )
+        );
       })}
     </nav>
-  )
+  );
 }

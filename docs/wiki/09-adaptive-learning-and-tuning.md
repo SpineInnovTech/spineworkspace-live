@@ -63,4 +63,3 @@ Every adaptive change must have:
 “Adaptive” may describe the architecture and governed mechanisms. Specific
 auto-tuning algorithms, agents, or live optimisation claims remain Draft or
 Unverified until implementation and measured production evidence are registered.
-

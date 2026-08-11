@@ -53,4 +53,3 @@ Every initiative should answer:
 Earlier category labels, product names, and layer-based UI descriptions remain
 valuable as evolution evidence. They must be marked Historical or Superseded and
 must not override the frozen product definition.
-

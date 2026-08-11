@@ -1,6 +1,5 @@
 # Integration Hooks Guide — Multi-App & Backend Connectivity
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -46,11 +45,13 @@ function App() {
 ```
 
 **Returns:**
+
 - `allDomains: DomainApp[]` — All 12 workbenches (unfiltered)
 - `accessibleDomains: DomainApp[]` — RBAC-filtered domains
 - `navigateToDomain(domainId: string)` — Navigate to domain
 
 **Domains Included:**
+
 - Account Success (`/workspace`)
 - RevOps (`/revops`)
 - SalesOps (`/salesops`)
@@ -89,12 +90,14 @@ function Dashboard() {
 ```
 
 **Config:**
+
 - `interval?: number` — Milliseconds between syncs (default: 30000)
 - `retryAttempts?: number` — Number of retry attempts (default: 3)
 - `onSync?: (data) => void` — Callback on successful sync
 - `onError?: (error) => void` — Callback on sync failure
 
 **Returns:**
+
 - `syncing: boolean` — Is currently syncing
 - `lastSync: Date | null` — Last successful sync time
 - `performSync()` — Trigger manual sync
@@ -126,11 +129,13 @@ function AccountsList() {
 ```
 
 **Cache:**
+
 - 5-minute TTL per entity type
 - Automatic cache invalidation
 - Manual refetch available
 
 **Returns:**
+
 - `data: SpineEntity[]` — Array of entities from Spine
 - `loading: boolean` — Is loading
 - `error: Error | null` — Error if fetch failed
@@ -178,12 +183,14 @@ function IntelligencePanel() {
 ```
 
 **Signal Types:**
+
 - `risk` — High-risk signals requiring attention
 - `opportunity` — Growth opportunities
 - `insight` — Data insights
 - `action` — Recommended actions
 
 **Severity Levels:**
+
 - `critical` — Immediate action required
 - `high` — Should address soon
 - `medium` — Worth monitoring
@@ -191,6 +198,7 @@ function IntelligencePanel() {
 - `info` — Background info
 
 **Returns:**
+
 - `signals: Signal[]` — All detected signals
 - `loading: boolean` — Is loading
 - `filteredSignals: Signal[]` — Filtered results
@@ -239,6 +247,7 @@ function ChatInterface() {
 ```
 
 **Returns:**
+
 - `messages: ConversationMessage[]` — All messages in current session
 - `loading: boolean` — Is loading conversation history
 - `addMessage(message)` — Add message to memory
@@ -274,12 +283,14 @@ function ApprovalCenter() {
 ```
 
 **Workflow Statuses:**
+
 - `pending` — Awaiting approval
 - `approved` — Approved
 - `rejected` — Rejected
 - `cancelled` — Cancelled
 
 **Returns:**
+
 - `workflows: ApprovalWorkflow[]` — All workflows
 - `loading: boolean` — Is loading
 - `pendingApprovals()` — Only pending workflows
@@ -326,12 +337,14 @@ function ConnectedAppsPanel() {
 ```
 
 **App Statuses:**
+
 - `connected` — Connected and synced
 - `disconnected` — Not connected
 - `syncing` — Currently syncing
 - `error` — Sync error
 
 **Returns:**
+
 - `apps: ConnectedApp[]` — All connected apps
 - `syncing: boolean` — Is syncing
 - `triggerSync(appId?)` — Sync specific or all apps
@@ -393,7 +406,7 @@ function IntelligenceOverlay() {
   return (
     <aside>
       <h3>Intelligence ({signals.signals.length})</h3>
-      
+
       <section>
         <h4>Risks</h4>
         {signals.getSignalsByType('risk').map(risk => (
@@ -444,8 +457,8 @@ All hooks are fully typed:
 
 ```typescript
 // Signals
-type SignalType = 'risk' | 'opportunity' | 'insight' | 'action';
-type SignalSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
+type SignalType = "risk" | "opportunity" | "insight" | "action";
+type SignalSeverity = "critical" | "high" | "medium" | "low" | "info";
 
 interface Signal {
   id: string;
@@ -480,7 +493,7 @@ interface DomainApp {
 interface ApprovalWorkflow {
   id: string;
   type: string;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  status: "pending" | "approved" | "rejected" | "cancelled";
   requester: string;
   approvers: string[];
   createdAt: Date;
@@ -491,7 +504,7 @@ interface ApprovalWorkflow {
 interface ConnectedApp {
   id: string;
   name: string;
-  status: 'connected' | 'disconnected' | 'syncing' | 'error';
+  status: "connected" | "disconnected" | "syncing" | "error";
   lastSync?: Date;
   nextSync?: Date;
 }
@@ -523,7 +536,7 @@ Example backend integration:
 // /api/gateway/entity/route.ts
 export async function GET(req: Request) {
   const { orgId, entityType } = req.nextUrl.searchParams;
-  
+
   // Fetch from Spine SSOT
   const data = await spine.getEntities(orgId, entityType);
   return Response.json(data);

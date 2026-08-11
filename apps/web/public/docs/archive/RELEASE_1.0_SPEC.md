@@ -1,6 +1,5 @@
 # IntegrateWise Release 1.0 Specification
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Platform Doctrine
@@ -16,6 +15,7 @@ The IntegrateWise Platform is a shared infrastructure that powers multiple user-
 These are built once, used by every application.
 
 ### L7 — Identity & Access
+
 **Status: ✅ Complete**
 
 - Stack Auth integration
@@ -25,6 +25,7 @@ These are built once, used by every application.
 - User profile management
 
 ### L6 — Connected Apps
+
 **Status: 🟡 MVP**
 
 - OAuth connectors (ChatGPT, HubSpot, Slack, Pipedrive, Google Workspace, Microsoft 365, GitHub, Jira)
@@ -34,6 +35,7 @@ These are built once, used by every application.
 - Live sync feedback
 
 ### Gateway
+
 **Status: ✅ Complete**
 
 - Request routing
@@ -43,6 +45,7 @@ These are built once, used by every application.
 - Context broker
 
 ### Adaptive Spine
+
 **Status: ✅ Complete**
 
 - Schema definition (Customers, Projects, Tasks, Documents, People, etc.)
@@ -51,6 +54,7 @@ These are built once, used by every application.
 - Entity360 (unified entity view)
 
 ### Memory
+
 **Status: 🟡 MVP**
 
 - Conversation storage
@@ -61,6 +65,7 @@ These are built once, used by every application.
 - Organizational memory (shell)
 
 ### L5 — Approvals
+
 **Status: 🟡 Shell**
 
 - Approval queue UI
@@ -76,11 +81,13 @@ These are built once, used by every application.
 These can be combined differently per application. Each application selects which levels to emphasize.
 
 ### L1 — Workbench (Operational)
+
 **Status: ✅ MVP**
 
 Operational surface where users do daily work.
 
 **Includes:**
+
 - Customers view
 - Projects view
 - Tasks view
@@ -90,15 +97,18 @@ Operational surface where users do daily work.
 - Activity feed
 
 **Excludes:**
+
 - Advanced analytics
 - Predictive features
 
 ### L2 — Intelligence (Signals & Insights)
+
 **Status: ✅ MVP**
 
 Turn data into actionable awareness.
 
 **Includes:**
+
 - High-value signals (renewed customers, at-risk accounts, new activity)
 - Recommendations (next actions)
 - Health indicators (customer health, project status)
@@ -106,16 +116,19 @@ Turn data into actionable awareness.
 - Basic KPIs
 
 **Excludes:**
+
 - Predictive analytics
 - Machine learning
 - Forecasting
 
 ### L3 — Twin (AI Reasoning)
+
 **Status: 🟡 Chat + Shell**
 
 AI assistant for reasoning and collaboration.
 
 **Includes:**
+
 - AI Home (greeting, recent work, model picker)
 - Chat interface (Cognitive Twin)
 - Basic memory context
@@ -123,17 +136,20 @@ AI assistant for reasoning and collaboration.
 - Quick prompts
 
 **Excludes:**
+
 - Deep reasoning chains
 - Multi-agent collaboration
 - Automation execution
 - Custom instructions
 
 ### L4 — Memory (Continuity)
+
 **Status: 🟡 Shell + Search**
 
 Shared organizational knowledge and continuity.
 
 **Includes:**
+
 - Search interface
 - Timeline view
 - Recent conversations list
@@ -141,6 +157,7 @@ Shared organizational knowledge and continuity.
 - Personal memory (decisions, preferences, context)
 
 **Excludes:**
+
 - Organizational memory graph
 - Knowledge relationships
 - Semantic search
@@ -151,17 +168,20 @@ Shared organizational knowledge and continuity.
 ## Applications
 
 ### AI Workspace
+
 **Status: ✅ Live**
 
 The flagship Release 1.0 application.
 
 **Composition:**
+
 - L3 Twin (primary)
 - L4 Memory (search, timeline, recent)
 - L2 Intelligence (cards on home)
 - Minimal L1 (recent work, quick actions)
 
 **Routes:**
+
 - `/workspace` — AI Home
 - `/workspace/chat` — Twin Chat
 - `/workspace/memory` — Search & Timeline
@@ -170,17 +190,20 @@ The flagship Release 1.0 application.
 ---
 
 ### Sales Workbench
+
 **Status: 🟡 Navigation Shell**
 
 Sales-focused operational application. Coming in v1.1.
 
 **Composition:**
+
 - L1 Workbench (Accounts, Opportunities, Pipeline)
 - L2 Intelligence (pipeline health, stage analysis)
 - L3 Twin (embedded, sales-focused)
 - L4 Memory (search, decision log)
 
 **Routes:**
+
 - `/sales` — Dashboard
 - `/sales/accounts` — Customer list
 - `/sales/opportunities` — Opportunity pipeline
@@ -189,17 +212,20 @@ Sales-focused operational application. Coming in v1.1.
 ---
 
 ### Customer Success Workbench
+
 **Status: 🟡 Navigation Shell**
 
 Customer Success-focused operational application. Coming in v1.1.
 
 **Composition:**
+
 - L1 Workbench (Customers, Health, Renewals, Tickets)
 - L2 Intelligence (renewal risk, health trends)
 - L3 Twin (embedded, CS-focused)
 - L4 Memory (search, relationships)
 
 **Routes:**
+
 - `/cs` — Dashboard
 - `/cs/customers` — Customer list
 - `/cs/health` — Health scores
@@ -209,11 +235,13 @@ Customer Success-focused operational application. Coming in v1.1.
 ---
 
 ### Wise Docs
+
 **Status: 🟡 Navigation Shell**
 
 Knowledge and documentation hub. Coming in v1.2.
 
 **Composition:**
+
 - L1 (Documents, Knowledge Base)
 - L4 Memory (search, relationships, timeline)
 - L3 Twin (embedded, docs-focused)
@@ -221,11 +249,13 @@ Knowledge and documentation hub. Coming in v1.2.
 ---
 
 ### Wise Ops
+
 **Status: 🟡 Navigation Shell**
 
 Operations and infrastructure dashboard. Coming in v1.2.
 
 **Composition:**
+
 - L1 (Deployments, Infrastructure, Health)
 - L2 Intelligence (system health, alerts)
 - L3 Twin (ops-focused AI)
@@ -233,11 +263,13 @@ Operations and infrastructure dashboard. Coming in v1.2.
 ---
 
 ### Wise Branding
+
 **Status: 🟡 Navigation Shell**
 
 Brand asset and marketing resource hub. Coming in v1.3.
 
 **Composition:**
+
 - L1 (Assets, Templates, Brand Kit)
 - L4 Memory (search, asset relationships)
 - L3 Twin (brand-focused)
@@ -245,11 +277,13 @@ Brand asset and marketing resource hub. Coming in v1.3.
 ---
 
 ### Wise ERMS
+
 **Status: 🟡 Navigation Shell**
 
 Employee resource and people management system. Coming in v1.3.
 
 **Composition:**
+
 - L1 (People, Roles, Teams)
 - L5 Approvals (role changes, policy enforcement)
 - L3 Twin (people-focused)
@@ -257,11 +291,13 @@ Employee resource and people management system. Coming in v1.3.
 ---
 
 ### Admin / Settings
+
 **Status: ✅ Shell**
 
 Platform administration and user management.
 
 **Includes:**
+
 - Organization settings
 - Team management
 - Role administration
@@ -357,6 +393,7 @@ All applications accessible from left sidebar.
 ## Release Checklist
 
 ### Platform Services
+
 - [x] Stack Auth integration
 - [x] Gateway + session management
 - [x] Adaptive Spine + schema
@@ -367,6 +404,7 @@ All applications accessible from left sidebar.
 - [x] Approval queue (shell)
 
 ### AI Workspace
+
 - [x] AI Home
 - [x] Twin Chat
 - [x] Memory Search
@@ -374,12 +412,14 @@ All applications accessible from left sidebar.
 - [x] Recent Actions
 
 ### Navigation & Admin
+
 - [x] Sidebar with all apps
 - [x] Settings page
 - [x] Connector management
 - [x] User directory
 
 ### Shells (Visible, Not Functional)
+
 - [ ] Sales Workbench nav
 - [ ] Customer Success nav
 - [ ] Wise Docs nav

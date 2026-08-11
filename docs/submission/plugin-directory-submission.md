@@ -5,34 +5,34 @@
 
 ## Listing Information
 
-| Field | Value |
-|-------|-------|
-| **Name** | IW-Spine-Network |
+| Field           | Value                                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**        | IW-Spine-Network                                                                                                                                                                                            |
 | **Description** | IntegrateWise activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory. |
-| **Category** | Productivity |
-| **Publisher** | IntegrateWise |
-| **Version** | 1.0.0 |
-| **Website** | https://integratewise.ai |
-| **Support** | support@integratewise.ai |
+| **Category**    | Productivity                                                                                                                                                                                                |
+| **Publisher**   | IntegrateWise                                                                                                                                                                                               |
+| **Version**     | 1.0.0                                                                                                                                                                                                       |
+| **Website**     | https://integratewise.ai                                                                                                                                                                                    |
+| **Support**     | support@integratewise.ai                                                                                                                                                                                    |
 
 ## Plugin Capabilities
 
-| Capability | Description |
-|------------|-------------|
-| spine.activate | Activate the IntegrateWise Spine for your workspace |
-| workspace.onboard | Onboard your team into a governed workspace |
-| connector.bulk-activate | Bulk activate connectors from the marketplace |
-| memory.bootstrap | Bootstrap Digital Memory for your organization |
+| Capability              | Description                                         |
+| ----------------------- | --------------------------------------------------- |
+| spine.activate          | Activate the IntegrateWise Spine for your workspace |
+| workspace.onboard       | Onboard your team into a governed workspace         |
+| connector.bulk-activate | Bulk activate connectors from the marketplace       |
+| memory.bootstrap        | Bootstrap Digital Memory for your organization      |
 
 ## Host Requirements
 
-| Requirement | Value |
-|-------------|-------|
-| **Embedding** | iframe sandbox |
-| **CSP** | Strict Content Security Policy |
-| **DOM Access** | None (sandboxed) |
-| **Cookie Access** | None (sandboxed) |
-| **Storage Access** | None (sandboxed) |
+| Requirement        | Value                          |
+| ------------------ | ------------------------------ |
+| **Embedding**      | iframe sandbox                 |
+| **CSP**            | Strict Content Security Policy |
+| **DOM Access**     | None (sandboxed)               |
+| **Cookie Access**  | None (sandboxed)               |
+| **Storage Access** | None (sandboxed)               |
 
 ## OAuth Flow
 
@@ -48,20 +48,20 @@
 
 ## Embedded UI Resources
 
-| Resource | Description |
-|----------|-------------|
-| Active Context Panel | Shows current work context |
-| Twin Proposals | Shows AI-generated proposals |
-| Approval Buttons | Human approval gate |
-| Connection Status | Shows connected tools |
+| Resource             | Description                  |
+| -------------------- | ---------------------------- |
+| Active Context Panel | Shows current work context   |
+| Twin Proposals       | Shows AI-generated proposals |
+| Approval Buttons     | Human approval gate          |
+| Connection Status    | Shows connected tools        |
 
 ## Governance
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Approval Gate** | Server-side enforcement at Gateway |
-| **Audit Trail** | All actions logged to Spine |
-| **Tenant Isolation** | Strict row-level security |
+| Requirement              | Implementation                          |
+| ------------------------ | --------------------------------------- |
+| **Approval Gate**        | Server-side enforcement at Gateway      |
+| **Audit Trail**          | All actions logged to Spine             |
+| **Tenant Isolation**     | Strict row-level security               |
 | **Credential Isolation** | Credentials stay in host trust boundary |
 
 ## Security

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from "react";
 
 export interface CodaDocCategory {
   category: string;
@@ -43,7 +43,7 @@ export function useCodeDocs(): UseCodaDocsReturn {
         setLoading(true);
         setError(null);
 
-        const response = await fetch('/api/integrations/coda/sync');
+        const response = await fetch("/api/integrations/coda/sync");
         if (!response.ok) {
           throw new Error(`Failed to fetch docs: ${response.statusText}`);
         }
@@ -53,7 +53,7 @@ export function useCodeDocs(): UseCodaDocsReturn {
           setDocs(data.docs || []);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load docs');
+        setError(err instanceof Error ? err.message : "Failed to load docs");
       } finally {
         setLoading(false);
       }
@@ -68,12 +68,12 @@ export function useCodeDocs(): UseCodaDocsReturn {
       setLoading(true);
       setError(null);
 
-      const response = await fetch('/api/integrations/coda/sync', {
-        method: 'POST',
+      const response = await fetch("/api/integrations/coda/sync", {
+        method: "POST",
       });
 
       if (!response.ok) {
-        throw new Error('Failed to sync docs');
+        throw new Error("Failed to sync docs");
       }
 
       const data = await response.json();
@@ -81,7 +81,7 @@ export function useCodeDocs(): UseCodaDocsReturn {
         setCategories(data.data.categories);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sync failed');
+      setError(err instanceof Error ? err.message : "Sync failed");
     } finally {
       setLoading(false);
     }
@@ -104,7 +104,7 @@ export function useCodeDocs(): UseCodaDocsReturn {
       const data = await response.json();
       return data.doc;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch';
+      const message = err instanceof Error ? err.message : "Failed to fetch";
       setError(message);
       throw err;
     } finally {

@@ -1,6 +1,5 @@
 # Platform Delivery vs. Diagram Verification
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Complete mapping of the Continuity Bridge diagram to the implemented codebase.
@@ -21,17 +20,17 @@ The diagram shows the complete Continuity Bridge architecture across 10 major se
 
 **Implementation:**
 
-| Step | File | Status |
-|------|------|--------|
-| Voice/Clerk → Tenant | `services/gateway/src/auth.ts` | ✅ Auth entry point |
-| Tenant Record → D1 | `services/pipeline/migrations/0001_edge_spine.sql` | ✅ Created |
-| Schema AI | `services/intelligence/src/` | ✅ gpt-5-mini reasoning engine |
-| Continuity Bridge | `services/gateway/src/index.ts` | ✅ Single entry point |
-| Discovery & Sample | `packages/connectors/src/domain-master/` | ✅ Registry built |
-| Loader | `services/loader/src/index.ts` | ✅ Nango webhook handler |
-| Normalizer | `services/normalizer/src/normalizer-accelerator.ts` | ✅ NA0-NA5 pipeline |
-| Spine Hydration | `services/pipeline/src/spine-publisher.ts` | ✅ D1 commits |
-| D1 Written | `services/pipeline/migrations/*.sql` | ✅ 6 migrations |
+| Step                 | File                                                | Status                         |
+| -------------------- | --------------------------------------------------- | ------------------------------ |
+| Voice/Clerk → Tenant | `services/gateway/src/auth.ts`                      | ✅ Auth entry point            |
+| Tenant Record → D1   | `services/pipeline/migrations/0001_edge_spine.sql`  | ✅ Created                     |
+| Schema AI            | `services/intelligence/src/`                        | ✅ gpt-5-mini reasoning engine |
+| Continuity Bridge    | `services/gateway/src/index.ts`                     | ✅ Single entry point          |
+| Discovery & Sample   | `packages/connectors/src/domain-master/`            | ✅ Registry built              |
+| Loader               | `services/loader/src/index.ts`                      | ✅ Nango webhook handler       |
+| Normalizer           | `services/normalizer/src/normalizer-accelerator.ts` | ✅ NA0-NA5 pipeline            |
+| Spine Hydration      | `services/pipeline/src/spine-publisher.ts`          | ✅ D1 commits                  |
+| D1 Written           | `services/pipeline/migrations/*.sql`                | ✅ 6 migrations                |
 
 ---
 
@@ -41,15 +40,15 @@ The diagram shows the complete Continuity Bridge architecture across 10 major se
 
 **Implementation:**
 
-| Step | File | Endpoint | Status |
-|------|------|----------|--------|
-| 1. Discover & Sign up | `apps/web/src/pages/Landing.tsx` | GET `/` | ✅ Root landing |
-| 2. Identity & Orgs | `services/gateway/src/auth.ts` | POST `/auth/callback` | ✅ Auth flow |
-| 3. Schema Discovery | `services/intelligence/src/` | POST `/v1/intelligence/schema` | ✅ AI-driven |
-| 4. Connect Your World | `services/connector/src/routes/authorize.ts` | POST `/authorize` | ✅ Nango |
-| 5. Hydrate & Normalize | `services/loader/src/index.ts` + `services/normalizer/src/` | `/nango/webhook` | ✅ Creamy sync |
-| 6. Activate Continuity | `services/pipeline/src/consolidation.ts` | Cron hourly | ✅ Memory consolidation |
-| 7. Operate & Evolve | `apps/web/src/components/l1/domains/` | `/app/*` | ✅ Workbenches |
+| Step                   | File                                                        | Endpoint                       | Status                  |
+| ---------------------- | ----------------------------------------------------------- | ------------------------------ | ----------------------- |
+| 1. Discover & Sign up  | `apps/web/src/pages/Landing.tsx`                            | GET `/`                        | ✅ Root landing         |
+| 2. Identity & Orgs     | `services/gateway/src/auth.ts`                              | POST `/auth/callback`          | ✅ Auth flow            |
+| 3. Schema Discovery    | `services/intelligence/src/`                                | POST `/v1/intelligence/schema` | ✅ AI-driven            |
+| 4. Connect Your World  | `services/connector/src/routes/authorize.ts`                | POST `/authorize`              | ✅ Nango                |
+| 5. Hydrate & Normalize | `services/loader/src/index.ts` + `services/normalizer/src/` | `/nango/webhook`               | ✅ Creamy sync          |
+| 6. Activate Continuity | `services/pipeline/src/consolidation.ts`                    | Cron hourly                    | ✅ Memory consolidation |
+| 7. Operate & Evolve    | `apps/web/src/components/l1/domains/`                       | `/app/*`                       | ✅ Workbenches          |
 
 ---
 
@@ -59,14 +58,14 @@ The diagram shows the complete Continuity Bridge architecture across 10 major se
 
 **Implementation:**
 
-| Projection | Location | Status |
-|-----------|----------|--------|
-| Native Workbench | `apps/web/src/components/l1/domains/bizops/` | ✅ Founder ops |
-| Role-Based | `apps/web/src/components/l1/domains/*/workbenches/` | ✅ Per-domain |
-| AI-Generated | `services/intelligence/src/agents/` | ✅ Swarm agents |
-| Customer Portal | `apps/web/src/components/l1/domains/customer-zero/` | ✅ Real Customer Zero |
-| Embedded | `apps/web/src/components/l1/overlay/` | ✅ L2 embed |
-| Mobile & Desktop | `apps/mobile/`, `apps/desktop/` | ⚠️ Placeholders (Replit owns) |
+| Projection       | Location                                            | Status                        |
+| ---------------- | --------------------------------------------------- | ----------------------------- |
+| Native Workbench | `apps/web/src/components/l1/domains/bizops/`        | ✅ Founder ops                |
+| Role-Based       | `apps/web/src/components/l1/domains/*/workbenches/` | ✅ Per-domain                 |
+| AI-Generated     | `services/intelligence/src/agents/`                 | ✅ Swarm agents               |
+| Customer Portal  | `apps/web/src/components/l1/domains/customer-zero/` | ✅ Real Customer Zero         |
+| Embedded         | `apps/web/src/components/l1/overlay/`               | ✅ L2 embed                   |
+| Mobile & Desktop | `apps/mobile/`, `apps/desktop/`                     | ⚠️ Placeholders (Replit owns) |
 
 ---
 
@@ -77,19 +76,20 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Component | wrangler.toml | Service Bindings | Status |
-|-----------|--------------|------------------|--------|
-| Gateway Worker | Line 1-9 | `name = "gateway"` | ✅ Exists |
-| PIPELINE | Line 218-219 | `service = "integratewise-pipeline"` | ✅ Bound |
-| INTELLIGENCE | Line 226-227 | `service = "intelligence"` | ✅ Bound |
-| CONNECTOR | Line 234-235 | `service = "connector"` | ✅ Bound |
-| KNOWLEDGE | Line 242-243 | `service = "knowledge"` | ✅ Bound |
-| BFF/Workflow | Line 248-249 | `service = "workflow"` | ✅ Bound |
-| AGENT_RUNTIME | Line 222-223 | `service = "iw-agent-runtime"` | ✅ Bound |
-| L2 | Line 252-253 | `service = "l2"` | ✅ Bound |
-| WEBHOOK_INGRESS | Line 256-257 | `service = "integratewise-webhook-ingress"` | ✅ Bound |
+| Component       | wrangler.toml | Service Bindings                            | Status    |
+| --------------- | ------------- | ------------------------------------------- | --------- |
+| Gateway Worker  | Line 1-9      | `name = "gateway"`                          | ✅ Exists |
+| PIPELINE        | Line 218-219  | `service = "integratewise-pipeline"`        | ✅ Bound  |
+| INTELLIGENCE    | Line 226-227  | `service = "intelligence"`                  | ✅ Bound  |
+| CONNECTOR       | Line 234-235  | `service = "connector"`                     | ✅ Bound  |
+| KNOWLEDGE       | Line 242-243  | `service = "knowledge"`                     | ✅ Bound  |
+| BFF/Workflow    | Line 248-249  | `service = "workflow"`                      | ✅ Bound  |
+| AGENT_RUNTIME   | Line 222-223  | `service = "iw-agent-runtime"`              | ✅ Bound  |
+| L2              | Line 252-253  | `service = "l2"`                            | ✅ Bound  |
+| WEBHOOK_INGRESS | Line 256-257  | `service = "integratewise-webhook-ingress"` | ✅ Bound  |
 
 **Gateway Routes (from `services/gateway/src/index.ts:1669`):**
+
 - POST `/v1/twin/handoff` — Twin Propose ✅
 - Memory search endpoints ✅
 - Signals/insights ✅
@@ -103,19 +103,19 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Service | Location | Functions | Status |
-|---------|----------|-----------|--------|
-| **Spine Service** | `services/normalizer/` + `services/pipeline/` | Normalizer (NA0-NA5), Entity Resolution, Memory Intake | ✅ |
-| | `services/pipeline/src/spine-publisher.ts` | Canonical Writes to D1 | ✅ |
-| **Continuity Engine** | `services/knowledge/src/index.ts` | Memory Intake/Digest, Validation | ✅ |
-| | `services/pipeline/src/consolidation.ts` | Memory Store, Decay, Continuity Graph | ✅ |
-| **Twin Service** | `services/intelligence/src/index.ts` | Reasoning (gpt-5-mini), Memory Retrieval | ✅ |
-| | `services/intelligence/src/agents/specialized/twin-orchestrator.ts` | Proposal generation | ✅ |
-| **Governance Service** | `services/pipeline/src/` | Approval, Evaluation, Confidence Scoring | ✅ |
-| | `apps/web/src/components/l1/domains/bizops/my-desk.tsx` | Human Review Queue | ✅ |
-| | `services/pipeline/migrations/*.sql` | Audit & Lineage (audit_logs, governance_audit_log) | ✅ |
-| **MCP Server** | `services/mcp-connector/src/spine-mcp-server.ts` | Tool capabilities, Schema resolver | ✅ |
-| **Capability Runtime** | `services/intelligence/src/agents/` | Tool/Agent execution, Playbooks | ✅ |
+| Service                | Location                                                            | Functions                                              | Status |
+| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ | ------ |
+| **Spine Service**      | `services/normalizer/` + `services/pipeline/`                       | Normalizer (NA0-NA5), Entity Resolution, Memory Intake | ✅     |
+|                        | `services/pipeline/src/spine-publisher.ts`                          | Canonical Writes to D1                                 | ✅     |
+| **Continuity Engine**  | `services/knowledge/src/index.ts`                                   | Memory Intake/Digest, Validation                       | ✅     |
+|                        | `services/pipeline/src/consolidation.ts`                            | Memory Store, Decay, Continuity Graph                  | ✅     |
+| **Twin Service**       | `services/intelligence/src/index.ts`                                | Reasoning (gpt-5-mini), Memory Retrieval               | ✅     |
+|                        | `services/intelligence/src/agents/specialized/twin-orchestrator.ts` | Proposal generation                                    | ✅     |
+| **Governance Service** | `services/pipeline/src/`                                            | Approval, Evaluation, Confidence Scoring               | ✅     |
+|                        | `apps/web/src/components/l1/domains/bizops/my-desk.tsx`             | Human Review Queue                                     | ✅     |
+|                        | `services/pipeline/migrations/*.sql`                                | Audit & Lineage (audit_logs, governance_audit_log)     | ✅     |
+| **MCP Server**         | `services/mcp-connector/src/spine-mcp-server.ts`                    | Tool capabilities, Schema resolver                     | ✅     |
+| **Capability Runtime** | `services/intelligence/src/agents/`                                 | Tool/Agent execution, Playbooks                        | ✅     |
 
 ---
 
@@ -125,13 +125,13 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Registry | File | Status |
-|----------|------|--------|
-| Connector Registry | `packages/connectors/src/domain-master/connector-registry.ts` | ✅ 50+ integrations |
-| MCP Registry | `services/mcp-connector/src/spine-mcp-server.ts` | ✅ Tool capabilities |
-| Tool Registry | `packages/connectors/src/catalog-types.ts` | ✅ 50+ tools (Salesforce, HubSpot, Stripe, etc.) |
-| Agent Registry | `services/intelligence/src/agents/` | ✅ Swarm agents (Cleaner, Synthesizer, Twin-Orchestrator) |
-| Discovery Catalog | `packages/connectors/src/domain-master/` | ✅ By department (12) + industry (11) |
+| Registry           | File                                                          | Status                                                    |
+| ------------------ | ------------------------------------------------------------- | --------------------------------------------------------- |
+| Connector Registry | `packages/connectors/src/domain-master/connector-registry.ts` | ✅ 50+ integrations                                       |
+| MCP Registry       | `services/mcp-connector/src/spine-mcp-server.ts`              | ✅ Tool capabilities                                      |
+| Tool Registry      | `packages/connectors/src/catalog-types.ts`                    | ✅ 50+ tools (Salesforce, HubSpot, Stripe, etc.)          |
+| Agent Registry     | `services/intelligence/src/agents/`                           | ✅ Swarm agents (Cleaner, Synthesizer, Twin-Orchestrator) |
+| Discovery Catalog  | `packages/connectors/src/domain-master/`                      | ✅ By department (12) + industry (11)                     |
 
 ---
 
@@ -141,13 +141,13 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Runtime | File | Status |
-|---------|------|--------|
-| MCP Runtime | `services/mcp-connector/src/` | ✅ MCP server for tool execution |
-| ADK (Agent Dev Kit) | `services/intelligence/src/agents/` | ✅ Agent swarm patterns |
-| Tool Runtime | `services/connector-sync/src/index.ts` | ✅ Executes connectors (Salesforce, HubSpot, etc.) |
-| Agent Runtime | `services/agent-runtime/` (referenced in wrangler.toml) | ✅ AGENT_RUNTIME binding |
-| Playbook Spec | `services/intelligence/src/agents/specialized/twin-orchestrator.ts:121` | ✅ JSON schema for execution |
+| Runtime             | File                                                                    | Status                                             |
+| ------------------- | ----------------------------------------------------------------------- | -------------------------------------------------- |
+| MCP Runtime         | `services/mcp-connector/src/`                                           | ✅ MCP server for tool execution                   |
+| ADK (Agent Dev Kit) | `services/intelligence/src/agents/`                                     | ✅ Agent swarm patterns                            |
+| Tool Runtime        | `services/connector-sync/src/index.ts`                                  | ✅ Executes connectors (Salesforce, HubSpot, etc.) |
+| Agent Runtime       | `services/agent-runtime/` (referenced in wrangler.toml)                 | ✅ AGENT_RUNTIME binding                           |
+| Playbook Spec       | `services/intelligence/src/agents/specialized/twin-orchestrator.ts:121` | ✅ JSON schema for execution                       |
 
 ---
 
@@ -157,16 +157,16 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Component | File | Status |
-|-----------|------|--------|
-| SSO (SAML, OIDC) | `services/gateway/src/auth.ts` | ✅ OAuth + identity provider |
-| RBAC/ABAC | `packages/types/src/schema.ts` | ✅ RBAC roles (owner, tam, account_success) |
-| API Keys | `services/gateway/src/auth.ts` | ✅ JWT + API key validation |
-| JWT | `services/gateway/src/lib/jwt.ts` | ✅ signJWT, verifyJWT, PUBLIC_JWK |
-| MFA | `services/gateway/wrangler.toml` | ✅ Secrets Store (OAUTH_PRIVATE_KEY) |
-| Service Identities | `services/gateway/src/index.ts:72-73` | ✅ SESSIONS KV for service context |
-| Billing & Quotas | `services/tenants/src/` | ✅ Billing tier management |
-| Rate Limiting | `services/gateway/wrangler.toml:271-272` | ✅ RATE_LIMITS KV |
+| Component          | File                                     | Status                                      |
+| ------------------ | ---------------------------------------- | ------------------------------------------- |
+| SSO (SAML, OIDC)   | `services/gateway/src/auth.ts`           | ✅ OAuth + identity provider                |
+| RBAC/ABAC          | `packages/types/src/schema.ts`           | ✅ RBAC roles (owner, tam, account_success) |
+| API Keys           | `services/gateway/src/auth.ts`           | ✅ JWT + API key validation                 |
+| JWT                | `services/gateway/src/lib/jwt.ts`        | ✅ signJWT, verifyJWT, PUBLIC_JWK           |
+| MFA                | `services/gateway/wrangler.toml`         | ✅ Secrets Store (OAUTH_PRIVATE_KEY)        |
+| Service Identities | `services/gateway/src/index.ts:72-73`    | ✅ SESSIONS KV for service context          |
+| Billing & Quotas   | `services/tenants/src/`                  | ✅ Billing tier management                  |
+| Rate Limiting      | `services/gateway/wrangler.toml:271-272` | ✅ RATE_LIMITS KV                           |
 
 ---
 
@@ -176,23 +176,23 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Capability | File | Status |
-|-----------|------|--------|
-| **Security** | | |
-| - WAF/DDoS | Cloudflare standard | ✅ Via CF |
-| - Secrets Mgmt | `services/gateway/wrangler.toml:27-203` | ✅ Secrets Store (31 secrets) |
-| - Zero Trust | `services/gateway/src/auth.ts` | ✅ JWT + x-tenant-id validation |
-| **Observability** | | |
-| - Logs | `services/gateway/wrangler.toml:17-24` | ✅ `[observability.logs]` enabled |
-| - Traces | `services/gateway/wrangler.toml:23-24` | ✅ `[observability.traces]` enabled |
-| - Metrics | `services/gateway/wrangler.toml:287-288` | ✅ METRICS KV |
-| - Alerts | `docs/operations/ALERTS_AND_MONITORING.md` | ✅ Monitoring guide |
-| **Compliance** | | |
-| - Audit Trails | `services/pipeline/migrations/*.sql` | ✅ audit_logs, governance_audit_log, spine_audit_log |
-| - Data Retention | `services/pipeline/src/consolidation.ts` | ✅ Memory decay + archival |
-| - Field-level Security | `packages/types/src/schema.ts` | ✅ Per-tenant isolation (WHERE tenant_id = ?) |
-| - Encryption | `services/pipeline/src/vault-encryption.ts` | ✅ Vault encryption for free users |
-| - Tenant Isolation | `services/gateway/src/index.ts` + all services | ✅ Per-tenant D1 partitions, x-tenant-id header |
+| Capability             | File                                           | Status                                               |
+| ---------------------- | ---------------------------------------------- | ---------------------------------------------------- |
+| **Security**           |                                                |                                                      |
+| - WAF/DDoS             | Cloudflare standard                            | ✅ Via CF                                            |
+| - Secrets Mgmt         | `services/gateway/wrangler.toml:27-203`        | ✅ Secrets Store (31 secrets)                        |
+| - Zero Trust           | `services/gateway/src/auth.ts`                 | ✅ JWT + x-tenant-id validation                      |
+| **Observability**      |                                                |                                                      |
+| - Logs                 | `services/gateway/wrangler.toml:17-24`         | ✅ `[observability.logs]` enabled                    |
+| - Traces               | `services/gateway/wrangler.toml:23-24`         | ✅ `[observability.traces]` enabled                  |
+| - Metrics              | `services/gateway/wrangler.toml:287-288`       | ✅ METRICS KV                                        |
+| - Alerts               | `docs/operations/ALERTS_AND_MONITORING.md`     | ✅ Monitoring guide                                  |
+| **Compliance**         |                                                |                                                      |
+| - Audit Trails         | `services/pipeline/migrations/*.sql`           | ✅ audit_logs, governance_audit_log, spine_audit_log |
+| - Data Retention       | `services/pipeline/src/consolidation.ts`       | ✅ Memory decay + archival                           |
+| - Field-level Security | `packages/types/src/schema.ts`                 | ✅ Per-tenant isolation (WHERE tenant_id = ?)        |
+| - Encryption           | `services/pipeline/src/vault-encryption.ts`    | ✅ Vault encryption for free users                   |
+| - Tenant Isolation     | `services/gateway/src/index.ts` + all services | ✅ Per-tenant D1 partitions, x-tenant-id header      |
 
 ---
 
@@ -202,13 +202,13 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
 
-| Reference | File | Status |
-|-----------|------|--------|
-| Full Endpoint Registry | `REGISTRY.md` | ✅ 100+ endpoints documented |
-| All routes traced | `services/gateway/src/index.ts` | ✅ Every route has comment with audit type |
-| Service ownership | `services/*/wrangler.toml` | ✅ Each service declares bindings |
-| Audit logging | `services/pipeline/migrations/*.sql` | ✅ audit_logs table captures every call |
-| Status codes | All service code | ✅ Consistent error handling |
+| Reference              | File                                 | Status                                     |
+| ---------------------- | ------------------------------------ | ------------------------------------------ |
+| Full Endpoint Registry | `REGISTRY.md`                        | ✅ 100+ endpoints documented               |
+| All routes traced      | `services/gateway/src/index.ts`      | ✅ Every route has comment with audit type |
+| Service ownership      | `services/*/wrangler.toml`           | ✅ Each service declares bindings          |
+| Audit logging          | `services/pipeline/migrations/*.sql` | ✅ audit_logs table captures every call    |
+| Status codes           | All service code                     | ✅ Consistent error handling               |
 
 ---
 
@@ -219,25 +219,25 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 ```
 1. Frontend: POST /api/v1/connector/nango/session
    ✅ Gateway routes to CONNECTOR
-   
+
 2. Connector: services/connector/routes/internal.ts
    ✅ Creates Nango session
-   
+
 3. Nango webhook: services/loader/src/index.ts
    ✅ auth.created → D1 status update + Creamy sync trigger
-   
+
 4. Connector-Sync: services/connector-sync/src/index.ts
    ✅ Fetches tool data (Salesforce, HubSpot, etc.)
-   
+
 5. Normalizer: services/normalizer/src/normalizer-accelerator.ts
    ✅ NA0-NA5 pipeline transforms data
-   
+
 6. Pipeline: services/pipeline/src/spine-publisher.ts
    ✅ Commits canonical entities to D1 Spine
-   
+
 7. Twin: services/intelligence/src/index.ts
    ✅ Reasons over live Spine data
-   
+
 8. Governance: apps/web/src/components/l1/domains/bizops/my-desk.tsx
    ✅ Owner approves proposal
 ```
@@ -251,13 +251,13 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 ```
 1. User signs up → Identity Provider
    ✅ services/gateway/src/auth.ts
-   
+
 2. Schema-generation AI
    ✅ services/intelligence/src/ (gpt-5-mini)
-   
+
 3. Tenant initialization
    ✅ services/pipeline/migrations/ (D1 schema)
-   
+
 4. RBAC + Billing
    ✅ packages/types/src/schema.ts
 ```
@@ -271,13 +271,13 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 ```
 1. TriageBot extracts knowledge (daily)
    ✅ services/knowledge/src/synthesis/triage-bot.ts
-   
+
 2. Route by confidence
    ✅ services/pipeline/src/consolidation.ts
-   
+
 3. Active memory available to Twin
    ✅ services/knowledge/src/index.ts
-   
+
 4. Autonomous reinforcement/decay
    ✅ services/pipeline/migrations/*.sql (memory_promotion_audit)
 ```
@@ -288,12 +288,12 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 ## Gaps Found (Minor)
 
-| Gap | Impact | Status |
-|-----|--------|--------|
-| Schema-generation AI not explicitly named | Documentation only | ⚠️ Documented in GTM_MOTION.md |
-| Mobile & Desktop apps | Replit owns FE | ⚠️ Expected (out of scope) |
-| Folder Watcher worker | Optional enhancement | ⚠️ Commented out in wrangler.toml (line 259-263) |
-| ADK examples | Developer onboarding | ⚠️ Documented in CONTRIBUTING.md |
+| Gap                                       | Impact               | Status                                           |
+| ----------------------------------------- | -------------------- | ------------------------------------------------ |
+| Schema-generation AI not explicitly named | Documentation only   | ⚠️ Documented in GTM_MOTION.md                   |
+| Mobile & Desktop apps                     | Replit owns FE       | ⚠️ Expected (out of scope)                       |
+| Folder Watcher worker                     | Optional enhancement | ⚠️ Commented out in wrangler.toml (line 259-263) |
+| ADK examples                              | Developer onboarding | ⚠️ Documented in CONTRIBUTING.md                 |
 
 ---
 

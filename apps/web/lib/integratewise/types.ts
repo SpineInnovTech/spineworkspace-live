@@ -3,37 +3,37 @@
  * Canonical data structures for the platform
  */
 
-export type EntityType = 
-  | 'account' 
-  | 'person' 
-  | 'deal' 
-  | 'task' 
-  | 'signal' 
-  | 'event' 
-  | 'document' 
-  | 'campaign' 
-  | 'invoice' 
-  | 'ticket' 
-  | 'project' 
-  | 'incident' 
-  | 'vendor' 
-  | 'contract' 
-  | 'engagement' 
-  | 'note';
+export type EntityType =
+  | "account"
+  | "person"
+  | "deal"
+  | "task"
+  | "signal"
+  | "event"
+  | "document"
+  | "campaign"
+  | "invoice"
+  | "ticket"
+  | "project"
+  | "incident"
+  | "vendor"
+  | "contract"
+  | "engagement"
+  | "note";
 
-export type Department = 
-  | 'SALES' 
-  | 'CUSTOMER_SUCCESS' 
-  | 'MARKETING' 
-  | 'PRODUCT_ENGINEERING' 
-  | 'FINANCE' 
-  | 'SERVICE' 
-  | 'PROCUREMENT' 
-  | 'BIZOPS' 
-  | 'PERSONAL' 
-  | 'REVOPS';
+export type Department =
+  | "SALES"
+  | "CUSTOMER_SUCCESS"
+  | "MARKETING"
+  | "PRODUCT_ENGINEERING"
+  | "FINANCE"
+  | "SERVICE"
+  | "PROCUREMENT"
+  | "BIZOPS"
+  | "PERSONAL"
+  | "REVOPS";
 
-export type FlowType = 'A' | 'B' | 'C';
+export type FlowType = "A" | "B" | "C";
 
 export interface SpineEntity {
   id: string;
@@ -64,7 +64,7 @@ export interface SpineRelationship {
 
 export interface SpineSignal {
   id: string;
-  severity: 'info' | 'warning' | 'critical';
+  severity: "info" | "warning" | "critical";
   title: string;
   description?: string;
   timestamp: string;
@@ -73,14 +73,14 @@ export interface SpineSignal {
 
 export interface ReadinessBucket {
   capability: string;
-  state: 'live' | 'seeded' | 'empty';
+  state: "live" | "seeded" | "empty";
   score: number;
   coverage: number;
 }
 
 export interface Readiness {
   overall_score: number;
-  overall_state: 'live' | 'seeded' | 'empty';
+  overall_state: "live" | "seeded" | "empty";
   buckets: ReadinessBucket[];
 }
 
@@ -116,12 +116,12 @@ export interface SharedWorkbench {
   signals: SpineSignal[];
   capabilities: Array<{
     name: string;
-    status: 'active' | 'inactive' | 'error';
+    status: "active" | "inactive" | "error";
     last_sync: string;
   }>;
   governance: Array<{
     id: string;
-    decision: 'approved' | 'rejected' | 'pending';
+    decision: "approved" | "rejected" | "pending";
     capability: string;
   }>;
   readiness: Readiness;
@@ -142,8 +142,8 @@ export interface Connector {
   name: string;
   category: string;
   flowType: FlowType;
-  connectionMethod: 'nango' | 'api_wrapper' | 'ai_provider';
-  status: 'available' | 'connected' | 'error';
+  connectionMethod: "nango" | "api_wrapper" | "ai_provider";
+  status: "available" | "connected" | "error";
   capabilities: {
     auth: boolean;
     webhook?: boolean;
@@ -153,27 +153,27 @@ export interface Connector {
   industries: string[];
   mcpTools?: string[];
   supportedEntities: EntityType[];
-  authType: 'oauth' | 'api_key' | 'none';
+  authType: "oauth" | "api_key" | "none";
 }
 
 export interface IntegrationConnection {
   id: string;
   provider: string;
-  status: 'active' | 'inactive' | 'error';
+  status: "active" | "inactive" | "error";
   last_sync: string;
   entities_synced: number;
-  health: 'healthy' | 'degraded' | 'critical';
+  health: "healthy" | "degraded" | "critical";
 }
 
 export interface Capability {
   name: string;
   description: string;
-  min_tier: 'free' | 'pro' | 'enterprise';
-  channel: 'sync' | 'async' | 'webhook';
+  min_tier: "free" | "pro" | "enterprise";
+  channel: "sync" | "async" | "webhook";
 }
 
 export interface OnboardingState {
-  status: 'not_started' | 'in_progress' | 'completed';
+  status: "not_started" | "in_progress" | "completed";
   currentStep: string;
   completedSteps: string[];
   connectorsConfig?: Array<{
@@ -189,8 +189,8 @@ export interface OnboardingState {
 export interface SyncJob {
   jobId: string;
   connector: string;
-  phase: 'creamy' | 'needed' | 'delta';
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  phase: "creamy" | "needed" | "delta";
+  status: "pending" | "running" | "completed" | "failed";
   progress: {
     total?: number;
     processed?: number;
@@ -206,7 +206,7 @@ export interface TenantConfig {
 }
 
 export interface ApiResponse<T = any> {
-  status?: 'success' | 'error';
+  status?: "success" | "error";
   data?: T;
   error?: string;
   code?: string;

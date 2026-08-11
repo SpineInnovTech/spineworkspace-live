@@ -8,19 +8,20 @@
 
 ## Migration Stats
 
-| Metric | Count |
-| --- | --- |
-| Total lines | 1,634 |
-| Tables created | 114 |
-| Indexes created | 39 |
-| Extensions | 2 (`uuid-ossp`, `pgcrypto`) |
-| Policies (RLS) | 0 (added in 042) |
+| Metric          | Count                       |
+| --------------- | --------------------------- |
+| Total lines     | 1,634                       |
+| Tables created  | 114                         |
+| Indexes created | 39                          |
+| Extensions      | 2 (`uuid-ossp`, `pgcrypto`) |
+| Policies (RLS)  | 0 (added in 042)            |
 
 ---
 
 ## Key Tables (Customer Zero / External Product)
 
 ### Identity & Tenancy
+
 - `spine_organizations` — organization registry
 - `spine_workspaces` — workspace registry
 - `spine_users` — user registry
@@ -32,6 +33,7 @@
 - `spine_api_key_refs` — API key references
 
 ### Platform Configuration
+
 - `platform_config_layers` — config layer registry
 - `platform_compiled_configs` — compiled config snapshots
 - `platform_feature_flags` — feature flag registry
@@ -41,6 +43,7 @@
 - `platform_hydration_plans` — hydration plan registry
 
 ### Connectors & Integrations
+
 - `spine_connector_catalog` — connector catalog (65 connectors)
 - `spine_connector_versions` — connector version registry
 - `spine_connector_installations` — tenant connector installations
@@ -52,12 +55,14 @@
 - `integration_webhook_endpoints` — webhook endpoint registry
 
 ### Discovery
+
 - `discovery_runs` — discovery run records
 - `discovery_assets` — discovered assets
 - `discovery_capability_candidates` — capability candidates
 - `discovery_domain_manifests` — domain manifest records
 
 ### Spine Core
+
 - `spine_entities` — entity registry
 - `spine_activities` — activity log
 - `spine_knowledge_documents` — knowledge documents
@@ -70,11 +75,13 @@
 - `spine_approvals` — approval records
 
 ### Governance
+
 - `governance_proposals` — governance proposal registry
 - `governance_checkpoints` — checkpoint records (D1 in 042)
 - `governance_audit_log` — audit log
 
 ### Product
+
 - `product_workbench_overview` — workbench overview projection
 - `product_workbench_items` — workbench item projection
 - `product_workbench_metrics` — workbench metric projection
@@ -121,13 +128,13 @@ SELECT policyname FROM pg_policies WHERE schemaname = 'public' LIMIT 5;
 
 ## Expected Results
 
-| Check | Expected |
-| --- | --- |
-| Extensions | `uuid-ossp`, `pgcrypto` present |
+| Check           | Expected                         |
+| --------------- | -------------------------------- |
+| Extensions      | `uuid-ossp`, `pgcrypto` present  |
 | Critical tables | All 11 tables listed above exist |
-| Table count | ≥ 114 |
-| Index count | ≥ 39 |
-| RLS policies | 0 (added in migration 042) |
+| Table count     | ≥ 114                            |
+| Index count     | ≥ 39                             |
+| RLS policies    | 0 (added in migration 042)       |
 
 ---
 

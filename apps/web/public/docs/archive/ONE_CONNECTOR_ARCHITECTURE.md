@@ -1,6 +1,5 @@
 # One Single Connector Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Vision
@@ -48,6 +47,7 @@
 ### Core Components
 
 #### 1. One Connector (lib/connector/index.ts)
+
 - **Single instance** - Singleton pattern
 - **Central hub** - All services route through here
 - **Lifecycle management** - Connect, disconnect, heartbeat
@@ -55,15 +55,17 @@
 - **MCP bridge management** - Unified interface to all external services
 
 #### 2. Provider Abstractions (4 layers)
+
 ```typescript
 // All factories return through Connector
-const auth = connector.getService('auth')      // Supabase or Clerk
-const db = connector.getService('database')    // PostgreSQL or D1
-const ai = connector.getService('ai')          // Claude, GPT, or Groq
-const agent = connector.getService('agent')    // Vercel AI or LangChain
+const auth = connector.getService("auth"); // Supabase or Clerk
+const db = connector.getService("database"); // PostgreSQL or D1
+const ai = connector.getService("ai"); // Claude, GPT, or Groq
+const agent = connector.getService("agent"); // Vercel AI or LangChain
 ```
 
 #### 3. Spine Connection
+
 - Registers connector with Spine
 - Sends periodic heartbeats
 - Reports health status
@@ -71,6 +73,7 @@ const agent = connector.getService('agent')    // Vercel AI or LangChain
 - Manages tenant context
 
 #### 4. MCP Pool
+
 - All external services connected via MCP
 - GitHub, Figma, Notion, Supabase, Cloudflare
 - Slack, Stripe, Firebase, AWS, etc.
@@ -101,19 +104,19 @@ Application
 ### Basic Setup
 
 ```typescript
-import { getConnector } from '@/lib/connector'
+import { getConnector } from "@/lib/connector";
 
 // Get connector instance (singleton)
 const connector = getConnector({
-  tenantId: 'integratewise',
-  clientId: 'app-frontend',
-  environment: 'production',
-  spineUrl: 'https://spine.integratewise.ai',
-  mcpUrl: 'https://mcp.integratewise.ai',
-})
+  tenantId: "integratewise",
+  clientId: "app-frontend",
+  environment: "production",
+  spineUrl: "https://spine.integratewise.ai",
+  mcpUrl: "https://mcp.integratewise.ai",
+});
 
 // Connect to Spine and MCP ecosystem
-await connector.connect()
+await connector.connect();
 ```
 
 ### In React Components
@@ -155,50 +158,50 @@ export function Dashboard() {
 
 ```typescript
 // Method 1: Direct service access
-const user = await connector.getService('auth').getCurrentUser()
+const user = await connector.getService("auth").getCurrentUser();
 
 // Method 2: Execute through connector
-const user = await connector.execute('auth.getCurrentUser')
+const user = await connector.execute("auth.getCurrentUser");
 
 // Method 3: In React hook
-const execute = useConnectorExecute()
-const result = await execute('database.query', 'SELECT * FROM users')
+const execute = useConnectorExecute();
+const result = await execute("database.query", "SELECT * FROM users");
 ```
 
 ### Service Access Hooks
 
 ```typescript
 // Specific service hooks
-const auth = useConnectorAuth()
-const db = useConnectorDatabase()
-const ai = useConnectorAI()
-const agent = useConnectorAgent()
+const auth = useConnectorAuth();
+const db = useConnectorDatabase();
+const ai = useConnectorAI();
+const agent = useConnectorAgent();
 
 // Or generic service hook
-const service = useConnectorService('auth')
+const service = useConnectorService("auth");
 ```
 
 ### Lifecycle Management
 
 ```typescript
-const { isConnected, connect, disconnect } = useConnectorLifecycle()
+const { isConnected, connect, disconnect } = useConnectorLifecycle();
 
 // Connect on mount
 useEffect(() => {
-  connect()
-  return () => disconnect()
-}, [connect, disconnect])
+  connect();
+  return () => disconnect();
+}, [connect, disconnect]);
 ```
 
 ### MCP Bridge Access
 
 ```typescript
 // List connected MCP bridges
-const bridges = connector.listMCPBridges()
+const bridges = connector.listMCPBridges();
 // Returns: ['integratewise', 'github', 'figma', 'notion', 'supabase', ...]
 
 // Get specific MCP bridge
-const github = connector.getMCPBridge('github')
+const github = connector.getMCPBridge("github");
 ```
 
 ## Status Monitoring
@@ -207,32 +210,32 @@ const github = connector.getMCPBridge('github')
 
 ```typescript
 interface ConnectorStatus {
-  healthy: boolean
+  healthy: boolean;
   services: {
-    auth: { healthy: boolean; provider: string }
-    database: { healthy: boolean; provider: string }
-    ai: { healthy: boolean; provider: string }
-    agent: { healthy: boolean; provider: string }
-  }
+    auth: { healthy: boolean; provider: string };
+    database: { healthy: boolean; provider: string };
+    ai: { healthy: boolean; provider: string };
+    agent: { healthy: boolean; provider: string };
+  };
   mcpBridges: {
     integratewise: {
-      knowledge: boolean
-      memory: boolean
-      spine: boolean
-      signals: boolean
-      proposals: boolean
-      books: boolean
-    }
-    github: boolean
-    figma: boolean
-    notion: boolean
-    supabase: boolean
-    cloudflare: boolean
-    slack: boolean
-    stripe: boolean
-  }
-  connectedAt: number
-  lastHeartbeat: number
+      knowledge: boolean;
+      memory: boolean;
+      spine: boolean;
+      signals: boolean;
+      proposals: boolean;
+      books: boolean;
+    };
+    github: boolean;
+    figma: boolean;
+    notion: boolean;
+    supabase: boolean;
+    cloudflare: boolean;
+    slack: boolean;
+    stripe: boolean;
+  };
+  connectedAt: number;
+  lastHeartbeat: number;
 }
 ```
 
@@ -333,27 +336,32 @@ ANTHROPIC_API_KEY=...
 ## Benefits
 
 ### Single Entry Point
+
 - No scattered imports across codebase
 - One place to understand ecosystem
 - Easy to add new services
 
 ### Unified Lifecycle
+
 - Single connect/disconnect
 - Coordinated health checks
 - Synchronized heartbeat
 
 ### Provider Agnostic
+
 - Swap providers via env vars
 - All code works with any provider
 - Factory pattern for clean abstraction
 
 ### Comprehensive Monitoring
+
 - Real-time health status
 - Service availability tracking
 - MCP bridge connectivity
 - Spine integration status
 
 ### Type Safe
+
 - Full TypeScript support
 - Autocompletion for all services
 - Interface definitions for all operations

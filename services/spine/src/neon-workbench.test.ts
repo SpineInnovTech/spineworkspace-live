@@ -159,43 +159,64 @@ function setupDb() {
   `);
 
   const ins = (sql: string) => db.prepare(sql);
-  ins(`INSERT INTO product.workbench_overview (tenant_id, workspace_id, spine_network_id, name, environment, completed_steps, total_steps, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run("t1", "ws1", "sn1", "Acme Workspace", "development", 2, 3, "2026-01-01", "2026-01-02");
-  ins(`INSERT INTO spine.activities (tenant_id, canonical_id, activity_type, title, status, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run("t1", "act-1", "task", "Discovery activity 1", "todo", "medium", "2026-01-01", "2026-01-01");
-  ins(`INSERT INTO spine.current_entities (tenant_id, canonical_id, entity_type, name, status, domain, industry, valid_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run("t1", "ent-1", "account", "Acme Corp", "active", "SALES", "saas", "2026-01-01");
-  ins(`INSERT INTO knowledge.documents (tenant_id, canonical_id, title, document_type, source_provider, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
-    .run("t1", "doc-1", "Q1 Strategy", "strategy", "integratewise", "2026-01-01");
-  ins(`INSERT INTO continuity.memories (tenant_id, canonical_id, memory_type, scope, lifecycle, content, relevance, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run("t1", "mem-1", "insight", "org", "promoted", "Strategic insight", 0.9, "2026-01-01");
-  ins(`INSERT INTO spine_connector_catalog (connector_id, category, status) VALUES (?, ?, ?)`)
-    .run("hubspot", "crm", "active");
-  ins(`INSERT INTO spine_connector_installations (connector_id, tenant_id, state) VALUES (?, ?, ?)`)
-    .run("hubspot", "t1", "connected");
-  ins(`INSERT INTO governance_proposals (id, tenant_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`)
-    .run("gov-1", "t1", "pending", "2026-01-01", "2026-01-01");
-  ins(`INSERT INTO marketplace_packages (package_id, key, package_type, tenant_id, visibility, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run("pkg-1", "iw-spine-network", "mcp", "global", "public", "active", "2026-01-01", "2026-01-01");
-  ins(`INSERT INTO marketplace_package_versions (package_version_id, package_id, manifest_jsonb, created_at) VALUES (?, ?, ?, ?)`)
-    .run(
-      "pkgv-1",
-      "pkg-1",
-      JSON.stringify({ name: "IntegrateWise Spine Network", description: "Canonical package" }),
-      "2026-01-01"
-    );
-  ins(`INSERT INTO marketplace_installations (installation_id, package_version_id, tenant_id, workspace_id, state, config_jsonb, installed_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(
-      "mi-1",
-      "pkgv-1",
-      "t1",
-      "ws1",
-      "installed",
-      "{}",
-      "user-1",
-      "2026-01-01",
-      "2026-01-01"
-    );
+  ins(
+    `INSERT INTO product.workbench_overview (tenant_id, workspace_id, spine_network_id, name, environment, completed_steps, total_steps, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run("t1", "ws1", "sn1", "Acme Workspace", "development", 2, 3, "2026-01-01", "2026-01-02");
+  ins(
+    `INSERT INTO spine.activities (tenant_id, canonical_id, activity_type, title, status, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    "t1",
+    "act-1",
+    "task",
+    "Discovery activity 1",
+    "todo",
+    "medium",
+    "2026-01-01",
+    "2026-01-01"
+  );
+  ins(
+    `INSERT INTO spine.current_entities (tenant_id, canonical_id, entity_type, name, status, domain, industry, valid_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run("t1", "ent-1", "account", "Acme Corp", "active", "SALES", "saas", "2026-01-01");
+  ins(
+    `INSERT INTO knowledge.documents (tenant_id, canonical_id, title, document_type, source_provider, updated_at) VALUES (?, ?, ?, ?, ?, ?)`
+  ).run("t1", "doc-1", "Q1 Strategy", "strategy", "integratewise", "2026-01-01");
+  ins(
+    `INSERT INTO continuity.memories (tenant_id, canonical_id, memory_type, scope, lifecycle, content, relevance, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run("t1", "mem-1", "insight", "org", "promoted", "Strategic insight", 0.9, "2026-01-01");
+  ins(`INSERT INTO spine_connector_catalog (connector_id, category, status) VALUES (?, ?, ?)`).run(
+    "hubspot",
+    "crm",
+    "active"
+  );
+  ins(
+    `INSERT INTO spine_connector_installations (connector_id, tenant_id, state) VALUES (?, ?, ?)`
+  ).run("hubspot", "t1", "connected");
+  ins(
+    `INSERT INTO governance_proposals (id, tenant_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`
+  ).run("gov-1", "t1", "pending", "2026-01-01", "2026-01-01");
+  ins(
+    `INSERT INTO marketplace_packages (package_id, key, package_type, tenant_id, visibility, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    "pkg-1",
+    "iw-spine-network",
+    "mcp",
+    "global",
+    "public",
+    "active",
+    "2026-01-01",
+    "2026-01-01"
+  );
+  ins(
+    `INSERT INTO marketplace_package_versions (package_version_id, package_id, manifest_jsonb, created_at) VALUES (?, ?, ?, ?)`
+  ).run(
+    "pkgv-1",
+    "pkg-1",
+    JSON.stringify({ name: "IntegrateWise Spine Network", description: "Canonical package" }),
+    "2026-01-01"
+  );
+  ins(
+    `INSERT INTO marketplace_installations (installation_id, package_version_id, tenant_id, workspace_id, state, config_jsonb, installed_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run("mi-1", "pkgv-1", "t1", "ws1", "installed", "{}", "user-1", "2026-01-01", "2026-01-01");
 
   return db;
 }
@@ -208,14 +229,27 @@ maybeDescribe("spine discovery — real SQL integration", () => {
   });
 
   it("queries real tables and maps discovery response fields", async () => {
-    const [overview] = (await sql`SELECT * FROM product.workbench_overview WHERE tenant_id = ${"t1"}`).all.results;
-    const activitiesRows = (await sql`SELECT * FROM spine.activities WHERE tenant_id = ${"t1"}`).all.results;
-    const entitiesRows = (await sql`SELECT * FROM spine.current_entities WHERE tenant_id = ${"t1"}`).all.results;
-    const documentsRows = (await sql`SELECT * FROM knowledge.documents WHERE tenant_id = ${"t1"}`).all.results;
-    const memoriesRows = (await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`).all.results;
-    const installationsRows = (await sql`SELECT connector_id, state FROM spine_connector_installations WHERE tenant_id = ${"t1"}`).all.results;
-    const approvalsRows = (await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`).all.results;
-    const marketplaceRows = (await sql`SELECT installation_id, state FROM marketplace_installations WHERE tenant_id = ${"t1"}`).all.results;
+    const [overview] = (
+      await sql`SELECT * FROM product.workbench_overview WHERE tenant_id = ${"t1"}`
+    ).all.results;
+    const activitiesRows = (await sql`SELECT * FROM spine.activities WHERE tenant_id = ${"t1"}`).all
+      .results;
+    const entitiesRows = (await sql`SELECT * FROM spine.current_entities WHERE tenant_id = ${"t1"}`)
+      .all.results;
+    const documentsRows = (await sql`SELECT * FROM knowledge.documents WHERE tenant_id = ${"t1"}`)
+      .all.results;
+    const memoriesRows = (
+      await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`
+    ).all.results;
+    const installationsRows = (
+      await sql`SELECT connector_id, state FROM spine_connector_installations WHERE tenant_id = ${"t1"}`
+    ).all.results;
+    const approvalsRows = (
+      await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`
+    ).all.results;
+    const marketplaceRows = (
+      await sql`SELECT installation_id, state FROM marketplace_installations WHERE tenant_id = ${"t1"}`
+    ).all.results;
 
     expect(overview).toBeTruthy();
     expect(overview.tenant_id).toBe("t1");
@@ -225,7 +259,9 @@ maybeDescribe("spine discovery — real SQL integration", () => {
     expect(memoriesRows.length).toBeGreaterThanOrEqual(1);
 
     const installed = installationsRows.filter((row: any) => row.state && row.state !== "pending");
-    const connected = installationsRows.filter((row: any) => row.state === "connected" || row.state === "active").length;
+    const connected = installationsRows.filter(
+      (row: any) => row.state === "connected" || row.state === "active"
+    ).length;
     expect(installed.length).toBeGreaterThanOrEqual(1);
     expect(connected).toBeGreaterThanOrEqual(1);
     expect(Number(approvalsRows[0]?.count)).toBeGreaterThanOrEqual(1);
@@ -233,13 +269,17 @@ maybeDescribe("spine discovery — real SQL integration", () => {
   });
 
   it("returns pending approvals count for a tenant", async () => {
-    const [approvals] = (await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`).all.results;
+    const [approvals] = (
+      await sql`SELECT COUNT(*) as count FROM governance_proposals WHERE tenant_id = ${"t1"} AND status = 'pending'`
+    ).all.results;
     expect(approvals).toBeTruthy();
     expect(Number(approvals.count)).toBeGreaterThanOrEqual(1);
   });
 
   it("filters memories by lifecycle", async () => {
-    const memoriesResult = (await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`).all;
+    const memoriesResult = (
+      await sql`SELECT * FROM continuity.memories WHERE tenant_id = ${"t1"} AND lifecycle IN ('triaged','promoted')`
+    ).all;
     expect(memoriesResult.results.length).toBeGreaterThanOrEqual(1);
     for (const row of memoriesResult.results) {
       expect(["triaged", "promoted"]).toContain(row.lifecycle);

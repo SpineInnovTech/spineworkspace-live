@@ -249,6 +249,18 @@ export interface RoleConfig {
   spineProjection: string;
   /** Default role for RBAC. */
   defaultRole: string;
+  /** Department / function this role represents (from canonical role workbook). */
+  department?: string;
+  /** Personas that belong to this role. */
+  personas?: readonly string[];
+  /** Primary work entity for this role. */
+  primaryEntity?: string;
+  /** Connector categories connected for this role. */
+  connectorCategories?: readonly string[];
+  /** Source workbook file for this role specification. */
+  workbookFile?: string;
+  /** Projection view IDs generated for this role. */
+  projectionViewIds?: readonly string[];
 }
 
 // ─── Adaptive Projection Profile ─────────────────────────────────────────────
@@ -395,6 +407,23 @@ export interface CommonNavigationItem {
 export interface PlatformNavigationItem extends CommonNavigationItem {
   owner: "apps/platform";
 }
+
+/**
+ * A grouped section of the Workbench sidebar. Groups are the same for every
+ * operational hostname; capabilities and role rules determine which items are
+ * visible for the current viewer.
+ */
+export interface NavigationGroup<T extends CommonNavigationItem = CommonNavigationItem> {
+  id: string;
+  label: string;
+  description?: string;
+  owner?: string;
+  items: readonly T[];
+}
+
+export type WorkbenchNavigationGroup =
+  | NavigationGroup<CommonNavigationItem>
+  | NavigationGroup<PlatformNavigationItem>;
 
 export interface ResolvedWorkView {
   id: string;

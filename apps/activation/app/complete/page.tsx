@@ -1,7 +1,7 @@
-import { Button, PageHeader, Panel } from '@integratewise/one-access-ui'
-import { Check } from 'lucide-react'
-import { ActivationShell } from '../../components/activation-shell'
-import { APP_URLS } from '../../lib/fixtures'
+import { Button, PageHeader, Panel } from "@integratewise/one-access-ui";
+import { Check } from "lucide-react";
+import { ActivationShell } from "../../components/activation-shell";
+import { APP_URLS } from "../../lib/fixtures";
 
 export default function CompletePage() {
   return (
@@ -18,8 +18,8 @@ export default function CompletePage() {
             </span>
             <p className="text-lg font-semibold">Acme Corp · Production</p>
             <p className="max-w-md text-sm text-muted-foreground leading-6">
-              Activated via ChatGPT. Two inherited connections, readiness
-              validated, and teammates invited.
+              Activated via ChatGPT. Two inherited connections, readiness validated, and teammates
+              invited.
             </p>
             <div className="mt-2 flex gap-2">
               <Button>Return to host</Button>
@@ -31,5 +31,5 @@ export default function CompletePage() {
         </Panel>
       </div>
     </ActivationShell>
-  )
+  );
 }

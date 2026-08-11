@@ -13,25 +13,25 @@
  *   "AI and MCP consumers use the public OAuth-protected MCP boundary."
  */
 
-import { NextResponse } from 'next/server'
+import { NextResponse } from "next/server";
 
 // The response is stable — cache for 5 minutes at the edge, 1 hour at clients.
-export const revalidate = 300
+export const revalidate = 300;
 
 const GATEWAY_ORIGIN = process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT).origin
-  : 'https://gateway.integratewise.ai'
+  : "https://gateway.integratewise.ai";
 
 const PLATFORM_ORIGIN = process.env.NEXT_PUBLIC_SPINE_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_SPINE_ENDPOINT).origin
-  : 'https://platform.integratewise.ai'
+  : "https://platform.integratewise.ai";
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Accept, Content-Type',
-  'Cache-Control': 'public, max-age=3600, s-maxage=300',
-} as const
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Accept, Content-Type",
+  "Cache-Control": "public, max-age=3600, s-maxage=300",
+} as const;
 
 export async function GET() {
   /**
@@ -51,15 +51,15 @@ export async function GET() {
     {
       resource: PLATFORM_ORIGIN,
       authorization_servers: [GATEWAY_ORIGIN],
-      bearer_methods_supported: ['header'],
-      scopes_supported: ['read', 'write', 'admin', 'webhook', 'mcp'],
-      resource_documentation: 'https://docs.integratewise.ai/api/mcp',
+      bearer_methods_supported: ["header"],
+      scopes_supported: ["read", "write", "admin", "webhook", "mcp"],
+      resource_documentation: "https://docs.integratewise.ai/api/mcp",
     },
-    { headers: CORS_HEADERS },
-  )
+    { headers: CORS_HEADERS }
+  );
 }
 
 /** OPTIONS — pre-flight for in-browser MCP clients. */
 export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS })
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }

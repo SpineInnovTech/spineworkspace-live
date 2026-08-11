@@ -385,7 +385,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     status: 200,
     headers: {
       "content-type": "application/json",
-// CORS is set by the Gateway entry point, which knows the allowed origin
+      // CORS is set by the Gateway entry point, which knows the allowed origin
       // and pairs it with Allow-Credentials. A wildcard here was both invalid
       // alongside credentials and wrong for a tenant-scoped response.
       "cache-control": "no-store",

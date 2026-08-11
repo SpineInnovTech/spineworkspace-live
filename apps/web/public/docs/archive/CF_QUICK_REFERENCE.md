@@ -1,6 +1,5 @@
 # Cloudflare-Native Quick Reference Card
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 🚀 TL;DR
@@ -8,25 +7,26 @@
 **What:** CF-native serverless replacing 99% of external API calls  
 **How:** Durable Objects + Service Bindings + Queues + KV Cache + D1  
 **Impact:** 80% faster, -70% cost, 1M+ req/min  
-**Status:** Production ready  
+**Status:** Production ready
 
 ---
 
 ## 📊 Performance at a Glance
 
-| Metric | Before | After | Gain |
-|--------|--------|-------|------|
-| P95 Latency | 250ms | 40ms | 84% ↓ |
-| API Calls/min | 2100 | 165 | 92% ↓ |
-| Monthly Cost | $150 | $23 | 85% ↓ |
-| Cache Hit Rate | N/A | 70%+ | ✓ |
-| Throughput | 100K | 1M+ | 10x ↑ |
+| Metric         | Before | After | Gain  |
+| -------------- | ------ | ----- | ----- |
+| P95 Latency    | 250ms  | 40ms  | 84% ↓ |
+| API Calls/min  | 2100   | 165   | 92% ↓ |
+| Monthly Cost   | $150   | $23   | 85% ↓ |
+| Cache Hit Rate | N/A    | 70%+  | ✓     |
+| Throughput     | 100K   | 1M+   | 10x ↑ |
 
 ---
 
 ## 🏗️ Architecture Components
 
 ### Durable Objects (4)
+
 ```
 GatewayState        → Rate limits, metrics
 AuthSessionStore    → JWT cache (no DB calls)
@@ -35,6 +35,7 @@ ProposalOrchestrator → Workflow state machine
 ```
 
 ### Service Bindings (3)
+
 ```
 MCPConnector    → IW-MCP (entities, search, memory)
 ADKConnector    → Capabilities, actions
@@ -42,6 +43,7 @@ SpineConnector  → Signals, events, canonical truth
 ```
 
 ### Queues (3)
+
 ```
 SIGNAL_QUEUE    → 100 items/batch, 10 concurrent
 PROPOSAL_QUEUE  → 50 items/batch, 5 concurrent
@@ -49,6 +51,7 @@ EVENT_QUEUE     → 100 items/batch, 20 concurrent
 ```
 
 ### Storage
+
 ```
 KV Namespace    → Distributed cache (5-60 min TTL)
 D1 Database     → SQLite at edge (instant reads)
@@ -59,41 +62,41 @@ R2 Bucket       → Object storage (uploads)
 
 ## ⚡ API Endpoints (Latency)
 
-| Endpoint | Latency | Source |
-|----------|---------|--------|
-| POST /auth/login | <5ms | DO cache |
-| GET /auth/me | <5ms | DO cache |
-| GET /entity/:id | <10ms | KV + DO |
-| POST /entity/search | <50ms | MCP binding |
-| POST /memory/query | <15ms | DO local |
-| POST /signals/query | <20ms | Spine binding |
-| POST /proposals/create | <30ms | DO state machine |
-| GET /events/query | <30ms | D1 database |
+| Endpoint               | Latency | Source           |
+| ---------------------- | ------- | ---------------- |
+| POST /auth/login       | <5ms    | DO cache         |
+| GET /auth/me           | <5ms    | DO cache         |
+| GET /entity/:id        | <10ms   | KV + DO          |
+| POST /entity/search    | <50ms   | MCP binding      |
+| POST /memory/query     | <15ms   | DO local         |
+| POST /signals/query    | <20ms   | Spine binding    |
+| POST /proposals/create | <30ms   | DO state machine |
+| GET /events/query      | <30ms   | D1 database      |
 
 ---
 
 ## 💾 Cache Strategy
 
-| Data | TTL | Hit Rate |
-|------|-----|----------|
-| Entities | 5 min | 70% |
-| Capabilities | 5 min | 80% |
-| Schemas | 1 hour | 90% |
-| Sessions | 24 hours | 95% |
-| Events | None | — |
+| Data         | TTL      | Hit Rate |
+| ------------ | -------- | -------- |
+| Entities     | 5 min    | 70%      |
+| Capabilities | 5 min    | 80%      |
+| Schemas      | 1 hour   | 90%      |
+| Sessions     | 24 hours | 95%      |
+| Events       | None     | —        |
 
 ---
 
 ## 💰 Cost Breakdown (10K req/min)
 
-| Component | Cost | % |
-|-----------|------|---|
-| Workers | $5 | 22% |
-| Durable Objects | $0.15 | 1% |
-| Queues | $0.50 | 2% |
-| KV | $0.50 | 2% |
-| D1 | Incl. | — |
-| **Total** | **$6/mo** | **100%** |
+| Component       | Cost      | %        |
+| --------------- | --------- | -------- |
+| Workers         | $5        | 22%      |
+| Durable Objects | $0.15     | 1%       |
+| Queues          | $0.50     | 2%       |
+| KV              | $0.50     | 2%       |
+| D1              | Incl.     | —        |
+| **Total**       | **$6/mo** | **100%** |
 
 **Savings vs traditional:** $144/month (-96%)
 
@@ -126,14 +129,14 @@ wrangler d1 execute integratewise-prod --command "SELECT ..."
 
 ## 📈 Monitoring Alerts
 
-| Metric | Target | Alert |
-|--------|--------|-------|
-| P95 Latency | <20ms | >50ms |
-| Cache Hit Rate | >70% | <50% |
-| Error Rate | <0.1% | >1% |
-| Queue Backlog | <100ms | >1000 items |
-| DO CPU | <10% | >50% |
-| Monthly Cost | <$25 | >$100 |
+| Metric         | Target | Alert       |
+| -------------- | ------ | ----------- |
+| P95 Latency    | <20ms  | >50ms       |
+| Cache Hit Rate | >70%   | <50%        |
+| Error Rate     | <0.1%  | >1%         |
+| Queue Backlog  | <100ms | >1000 items |
+| DO CPU         | <10%   | >50%        |
+| Monthly Cost   | <$25   | >$100       |
 
 ---
 
@@ -142,36 +145,36 @@ wrangler d1 execute integratewise-prod --command "SELECT ..."
 **High Latency (>100ms)?**
 → Check KV cache hit rate  
 → Verify service bindings connected  
-→ Monitor DO CPU usage  
+→ Monitor DO CPU usage
 
 **Cache Misses?**
 → Verify TTL in code  
 → Check KV key naming  
-→ Monitor KV get counts  
+→ Monitor KV get counts
 
 **Queue Backlog?**
 → Increase `max_concurrency`  
 → Reduce batch size  
-→ Check worker logs  
+→ Check worker logs
 
 **Rate Limited?**
 → Check tenant ID in rate limit  
 → Verify limit: 1000 req/min per tenant  
-→ Scale via DO replication  
+→ Scale via DO replication
 
 ---
 
 ## 📁 Key Files
 
-| File | Purpose |
-|------|---------|
-| `infra/cloudflare/wrangler-optimized.toml` | Config |
-| `services/gateway/src/cf/index.ts` | Main gateway |
-| `services/gateway/src/cf/durable-objects.ts` | DO classes |
-| `services/gateway/src/cf/service-bindings.ts` | Connectors |
-| `services/gateway/src/cf/queue-consumers.ts` | Queue handlers |
-| `DEPLOYMENT_CLOUDFLARE.md` | Full guide |
-| `CF_OPTIMIZATION_SUMMARY.md` | Detailed summary |
+| File                                          | Purpose          |
+| --------------------------------------------- | ---------------- |
+| `infra/cloudflare/wrangler-optimized.toml`    | Config           |
+| `services/gateway/src/cf/index.ts`            | Main gateway     |
+| `services/gateway/src/cf/durable-objects.ts`  | DO classes       |
+| `services/gateway/src/cf/service-bindings.ts` | Connectors       |
+| `services/gateway/src/cf/queue-consumers.ts`  | Queue handlers   |
+| `DEPLOYMENT_CLOUDFLARE.md`                    | Full guide       |
+| `CF_OPTIMIZATION_SUMMARY.md`                  | Detailed summary |
 
 ---
 
@@ -202,14 +205,14 @@ Deployment:
 
 ## 🔄 Deployment Timeline
 
-| Phase | Time | Tasks |
-|-------|------|-------|
-| Setup | 1 day | Create DOs, Queues, KV, D1 |
-| Dev | 2 days | Build workers & endpoints |
-| Test | 1 day | Unit + load tests |
-| Staging | 1 day | Deploy & verify |
-| Prod | 1 day | Production deployment |
-| **Total** | **6 days** | Full rollout |
+| Phase     | Time       | Tasks                      |
+| --------- | ---------- | -------------------------- |
+| Setup     | 1 day      | Create DOs, Queues, KV, D1 |
+| Dev       | 2 days     | Build workers & endpoints  |
+| Test      | 1 day      | Unit + load tests          |
+| Staging   | 1 day      | Deploy & verify            |
+| Prod      | 1 day      | Production deployment      |
+| **Total** | **6 days** | Full rollout               |
 
 ---
 
@@ -234,13 +237,13 @@ curl https://api.integratewise.ai/health
 
 ## 📞 Support Resources
 
-| Resource | Link |
-|----------|------|
-| Workers Docs | developers.cloudflare.com/workers |
+| Resource        | Link                                                           |
+| --------------- | -------------------------------------------------------------- |
+| Workers Docs    | developers.cloudflare.com/workers                              |
 | Durable Objects | developers.cloudflare.com/workers/runtime-apis/durable-objects |
-| Queues | developers.cloudflare.com/queues |
-| D1 | developers.cloudflare.com/d1 |
-| Discord | discord.gg/cloudflaredev |
+| Queues          | developers.cloudflare.com/queues                               |
+| D1              | developers.cloudflare.com/d1                                   |
+| Discord         | discord.gg/cloudflaredev                                       |
 
 ---
 
@@ -250,7 +253,7 @@ curl https://api.integratewise.ai/health
 **Performance Testing:** ✓ Complete  
 **Security Review:** ✓ Complete  
 **Cost Analysis:** ✓ Complete  
-**Documentation:** ✓ Complete  
+**Documentation:** ✓ Complete
 
 **Status:** Ready for production deployment
 

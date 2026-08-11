@@ -1,53 +1,44 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import {
-  Banner,
-  Button,
-  Panel,
-} from '@integratewise/one-access-ui'
-import {
-  CheckCircle2,
-  Fingerprint,
-  KeyRound,
-  ShieldCheck,
-} from 'lucide-react'
-import { CLIENT_APPS, type RedirectState } from '../lib/fixtures'
+import { useState } from "react";
+import { Banner, Button, Panel } from "@integratewise/one-access-ui";
+import { CheckCircle2, Fingerprint, KeyRound, ShieldCheck } from "lucide-react";
+import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
 
-type Step = 'sign-in' | 'consent' | 'success' | 'error'
+type Step = "sign-in" | "consent" | "success" | "error";
 
 const redirectStates: Record<
   RedirectState,
-  { title: string; body: string; variant: 'success' | 'warning' | 'destructive' | 'info' }
+  { title: string; body: string; variant: "success" | "warning" | "destructive" | "info" }
 > = {
   safe: {
-    title: 'Verified redirect',
-    body: 'The return destination matches a registered URI for this client.',
-    variant: 'success',
+    title: "Verified redirect",
+    body: "The return destination matches a registered URI for this client.",
+    variant: "success",
   },
   unknown: {
-    title: 'Unrecognized redirect',
-    body: 'This destination is not in the approved registry. Review before continuing.',
-    variant: 'warning',
+    title: "Unrecognized redirect",
+    body: "This destination is not in the approved registry. Review before continuing.",
+    variant: "warning",
   },
   mismatched: {
-    title: 'Redirect mismatch',
-    body: 'The requested URI does not match the registered value exactly.',
-    variant: 'destructive',
+    title: "Redirect mismatch",
+    body: "The requested URI does not match the registered value exactly.",
+    variant: "destructive",
   },
   blocked: {
-    title: 'Redirect blocked',
-    body: 'This destination is on the deny list and cannot be used.',
-    variant: 'destructive',
+    title: "Redirect blocked",
+    body: "This destination is on the deny list and cannot be used.",
+    variant: "destructive",
   },
-}
+};
 
 export function SignInFlow() {
-  const [step, setStep] = useState<Step>('sign-in')
-  const [email, setEmail] = useState('')
-  const [redirect, setRedirect] = useState<RedirectState>('safe')
-  const client = CLIENT_APPS[0]
-  const rs = redirectStates[redirect]
+  const [step, setStep] = useState<Step>("sign-in");
+  const [email, setEmail] = useState("");
+  const [redirect, setRedirect] = useState<RedirectState>("safe");
+  const client = CLIENT_APPS[0];
+  const rs = redirectStates[redirect];
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-2 lg:px-6">
@@ -56,12 +47,12 @@ export function SignInFlow() {
         title="Sign in to One Access"
         description="Hosted central authentication for every approved client."
       >
-        {step === 'sign-in' && (
+        {step === "sign-in" && (
           <form
             className="flex flex-col gap-4"
             onSubmit={(e) => {
-              e.preventDefault()
-              setStep('consent')
+              e.preventDefault();
+              setStep("consent");
             }}
           >
             <label className="flex flex-col gap-1.5 text-sm">
@@ -93,13 +84,13 @@ export function SignInFlow() {
               </Button>
             </div>
             <p className="text-xs leading-5 text-muted-foreground">
-              Protected by the One Access Network. Your credentials are never
-              shared with client applications.
+              Protected by the One Access Network. Your credentials are never shared with client
+              applications.
             </p>
           </form>
         )}
 
-        {step === 'consent' && (
+        {step === "consent" && (
           <div className="flex flex-col gap-4">
             <Banner variant={rs.variant} title={rs.title}>
               {rs.body}
@@ -121,41 +112,37 @@ export function SignInFlow() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button className="flex-1" onClick={() => setStep('success')}>
+              <Button className="flex-1" onClick={() => setStep("success")}>
                 <ShieldCheck className="h-4 w-4" aria-hidden />
                 Approve
               </Button>
-              <Button
-                variant="secondary"
-                className="flex-1"
-                onClick={() => setStep('error')}
-              >
+              <Button variant="secondary" className="flex-1" onClick={() => setStep("error")}>
                 Deny
               </Button>
             </div>
           </div>
         )}
 
-        {step === 'success' && (
+        {step === "success" && (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <CheckCircle2 className="h-10 w-10 text-[color:var(--oa-success)]" aria-hidden />
             <p className="text-sm font-medium">Access approved</p>
             <p className="max-w-xs text-sm text-muted-foreground leading-6">
-              A scoped, expiring grant was issued to {client.name}. No provider
-              credentials were shared.
+              A scoped, expiring grant was issued to {client.name}. No provider credentials were
+              shared.
             </p>
-            <Button variant="secondary" onClick={() => setStep('sign-in')}>
+            <Button variant="secondary" onClick={() => setStep("sign-in")}>
               Start over
             </Button>
           </div>
         )}
 
-        {step === 'error' && (
+        {step === "error" && (
           <div className="flex flex-col gap-3">
             <Banner variant="destructive" title="Access denied">
               The consent request was declined. No grant was issued.
             </Banner>
-            <Button variant="secondary" onClick={() => setStep('sign-in')}>
+            <Button variant="secondary" onClick={() => setStep("sign-in")}>
               Back to sign in
             </Button>
           </div>
@@ -183,7 +170,7 @@ export function SignInFlow() {
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Environment</dt>
-              <dd className="font-medium">{client.environments.join(', ')}</dd>
+              <dd className="font-medium">{client.environments.join(", ")}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Status</dt>
@@ -204,8 +191,8 @@ export function SignInFlow() {
                 onClick={() => setRedirect(k)}
                 className={`rounded-md border px-3 py-2 text-left text-sm capitalize transition-colors ${
                   redirect === k
-                    ? 'border-primary bg-primary/10 text-foreground'
-                    : 'border-border bg-card text-muted-foreground hover:bg-accent/50'
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-accent/50"
                 }`}
               >
                 {k}
@@ -215,5 +202,5 @@ export function SignInFlow() {
         </Panel>
       </div>
     </div>
-  )
+  );
 }

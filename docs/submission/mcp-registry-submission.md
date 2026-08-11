@@ -5,48 +5,48 @@
 
 ## Listing Information
 
-| Field | Value |
-|-------|-------|
-| **Name** | IW-Spine-Network |
+| Field           | Value                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**        | IW-Spine-Network                                                                                                                                                                        |
 | **Description** | IntegrateWise Spine Network — 19 semantic tools for governed AI workspace operations. Connects people, AI surfaces, systems, and approved outcomes through a single operational fabric. |
-| **Category** | Productivity |
-| **Website** | https://integratewise.ai |
-| **Support** | support@integratewise.ai |
-| **Repository** | https://github.com/integratewise/integratewise-live |
+| **Category**    | Productivity                                                                                                                                                                            |
+| **Website**     | https://integratewise.ai                                                                                                                                                                |
+| **Support**     | support@integratewise.ai                                                                                                                                                                |
+| **Repository**  | https://github.com/integratewise/integratewise-live                                                                                                                                     |
 
 ## Server Configuration
 
-| Field | Value |
-|-------|-------|
-| **Transport** | Streamable HTTP |
-| **Endpoint** | https://mcp.integratewise.ai/mcp |
-| **Authentication** | OAuth 2.0 |
-| **Issuer** | https://auth.integratewise.ai |
-| **Resource** | https://mcp.integratewise.ai |
+| Field              | Value                            |
+| ------------------ | -------------------------------- |
+| **Transport**      | Streamable HTTP                  |
+| **Endpoint**       | https://mcp.integratewise.ai/mcp |
+| **Authentication** | OAuth 2.0                        |
+| **Issuer**         | https://auth.integratewise.ai    |
+| **Resource**       | https://mcp.integratewise.ai     |
 
 ## Tools (19)
 
-| # | Tool | Description | Annotations |
-|---|------|-------------|-------------|
-| 1 | get_my_continuity | Get governed continuity for the authenticated actor | read-only |
-| 2 | get_active_context | Get latest active work context | read-only |
-| 3 | get_my_focus | Get current work/entity/view in focus | read-only |
-| 4 | get_context | Get context for a specific entity/view | read-only |
-| 5 | get_changes | Get recent changes across connected systems | read-only |
-| 6 | get_related | Get related entities for a given entity | read-only |
-| 7 | get_history | Get history and timeline of an entity | read-only |
-| 8 | get_commitments | Get active commitments across systems | read-only |
-| 9 | get_decisions | Get recent decisions and outcomes | read-only |
-| 10 | get_permitted_memory | Get memory permitted for the actor's scope | read-only |
-| 11 | get_relevant_knowledge | Get relevant knowledge for current context | read-only |
-| 12 | ask_twin | Ask Twin to analyze or prepare work | read-only |
-| 13 | assign_twin | Assign Twin to prepare work/draft proposal | read-write |
-| 14 | get_prepared_work | Get work prepared by Twin for review | read-only |
-| 15 | get_available_actions | Get available governed actions | read-only |
-| 16 | prepare_action | Prepare a governed action for approval | read-write |
-| 17 | get_action_plan | Get detailed plan before approval | read-only |
-| 18 | approve_action | Approve a prepared action (human gate) | destructive |
-| 19 | store_in_spine | Store information in canonical Spine | read-write |
+| #   | Tool                   | Description                                         | Annotations |
+| --- | ---------------------- | --------------------------------------------------- | ----------- |
+| 1   | get_my_continuity      | Get governed continuity for the authenticated actor | read-only   |
+| 2   | get_active_context     | Get latest active work context                      | read-only   |
+| 3   | get_my_focus           | Get current work/entity/view in focus               | read-only   |
+| 4   | get_context            | Get context for a specific entity/view              | read-only   |
+| 5   | get_changes            | Get recent changes across connected systems         | read-only   |
+| 6   | get_related            | Get related entities for a given entity             | read-only   |
+| 7   | get_history            | Get history and timeline of an entity               | read-only   |
+| 8   | get_commitments        | Get active commitments across systems               | read-only   |
+| 9   | get_decisions          | Get recent decisions and outcomes                   | read-only   |
+| 10  | get_permitted_memory   | Get memory permitted for the actor's scope          | read-only   |
+| 11  | get_relevant_knowledge | Get relevant knowledge for current context          | read-only   |
+| 12  | ask_twin               | Ask Twin to analyze or prepare work                 | read-only   |
+| 13  | assign_twin            | Assign Twin to prepare work/draft proposal          | read-write  |
+| 14  | get_prepared_work      | Get work prepared by Twin for review                | read-only   |
+| 15  | get_available_actions  | Get available governed actions                      | read-only   |
+| 16  | prepare_action         | Prepare a governed action for approval              | read-write  |
+| 17  | get_action_plan        | Get detailed plan before approval                   | read-only   |
+| 18  | approve_action         | Approve a prepared action (human gate)              | destructive |
+| 19  | store_in_spine         | Store information in canonical Spine                | read-write  |
 
 ## Positive Test Cases
 

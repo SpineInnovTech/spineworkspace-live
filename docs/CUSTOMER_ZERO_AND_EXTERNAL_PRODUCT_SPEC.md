@@ -25,11 +25,11 @@ It specifies:
 
 ## 2. Canonical Runtime Profiles
 
-| Path | Audience | Isolation | Purpose |
-| --- | --- | --- | --- |
-| **Dev Internal** | IW engineers | Local workstation, full DB access, seed data | Build, debug, prove end-to-end |
-| **Customer Zero** | IW’s own production tenant (`iw-customer-zero`) | Isolated tenant, isolated operational partition | Prove the exact runtime shape external users will receive |
-| **Product to Users / External GTM** | External customers | Tenant-isolated shared Platform or dedicated deployment | Public install/connect via Vercel/Cursor/MCP Directory/ChatGPT |
+| Path                                | Audience                                        | Isolation                                               | Purpose                                                        |
+| ----------------------------------- | ----------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| **Dev Internal**                    | IW engineers                                    | Local workstation, full DB access, seed data            | Build, debug, prove end-to-end                                 |
+| **Customer Zero**                   | IW’s own production tenant (`iw-customer-zero`) | Isolated tenant, isolated operational partition         | Prove the exact runtime shape external users will receive      |
+| **Product to Users / External GTM** | External customers                              | Tenant-isolated shared Platform or dedicated deployment | Public install/connect via Vercel/Cursor/MCP Directory/ChatGPT |
 
 **Rule:** The platform repo is the single source of truth for all three profiles. The split is runtime-context-driven, not branch-driven. Customer Zero is not a separate product; it is the reference activation profile. External users receive the same software, parameterized by tenant.
 
@@ -57,11 +57,11 @@ integratewise-live/
 
 ### 3.1 Single Codebase, Three Runtime Profiles
 
-| Profile | How selected | Tenant | Data | Deployment |
-| --- | --- | --- | --- | --- |
-| **Dev Internal** | Local env / seed auth | Local dev tenant | Local Neon or Docker Postgres; seed data allowed | Local Workers / turbo dev |
-| **Customer Zero** | Header `x-tenant-id: iw-customer-zero` or dedicated host `customer-zero.integratewise.ai` | `iw-customer-zero` | Real isolated operational partition; real providers, real audit, real queues | Cloudflare Workers + dedicated Neon database |
-| **External Product** | Header `x-tenant-id: <external-tenant>` or marketplace installation JWT | `<tenant-slug>` generated at install/activation | Tenant-isolated data in shared schema; strict row-level isolation | Cloudflare Workers shared stateless deployment + shared Neon with RLS, or dedicated physical deployment if approved isolation policy requires |
+| Profile              | How selected                                                                              | Tenant                                          | Data                                                                         | Deployment                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dev Internal**     | Local env / seed auth                                                                     | Local dev tenant                                | Local Neon or Docker Postgres; seed data allowed                             | Local Workers / turbo dev                                                                                                                     |
+| **Customer Zero**    | Header `x-tenant-id: iw-customer-zero` or dedicated host `customer-zero.integratewise.ai` | `iw-customer-zero`                              | Real isolated operational partition; real providers, real audit, real queues | Cloudflare Workers + dedicated Neon database                                                                                                  |
+| **External Product** | Header `x-tenant-id: <external-tenant>` or marketplace installation JWT                   | `<tenant-slug>` generated at install/activation | Tenant-isolated data in shared schema; strict row-level isolation            | Cloudflare Workers shared stateless deployment + shared Neon with RLS, or dedicated physical deployment if approved isolation policy requires |
 
 ### 3.2 Feature/Config Gating
 
@@ -89,10 +89,10 @@ ELSE IF profile == External Product
 
 ### 4.1 Single App, Two Activation Modes
 
-| Mode | Trigger | URL pattern | Behavior |
-| --- | --- | --- | --- |
-| **Customer Zero** | Login with `@integratewise.ai` email or `x-tenant-id: iw-customer-zero` | `/app/platform` | Full admin surfaces, internal connector tray, raw audit, seed data controls, 55-tool internal MCP pool visibility |
-| **External Product** | Marketplace installation JWT or external email domain | `/app/platform` | Reduced 19-tool surface, no internal diagnostics, no raw pool visibility, tenant-scoped projections only |
+| Mode                 | Trigger                                                                 | URL pattern     | Behavior                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Customer Zero**    | Login with `@integratewise.ai` email or `x-tenant-id: iw-customer-zero` | `/app/platform` | Full admin surfaces, internal connector tray, raw audit, seed data controls, 55-tool internal MCP pool visibility |
+| **External Product** | Marketplace installation JWT or external email domain                   | `/app/platform` | Reduced 19-tool surface, no internal diagnostics, no raw pool visibility, tenant-scoped projections only          |
 
 ### 4.2 Frontend Boundary Rules
 
@@ -111,33 +111,33 @@ ELSE IF profile == External Product
 
 ### 5.1 Plugin Marketplace Lane
 
-| Attribute | Value |
-| --- | --- |
-| **Lane name** | Plugin marketplace / directory |
-| **Host environment** | ChatGPT, Codex, compatible AI hosts |
-| **Publication artifact** | Not a separate package |
-| **User experience** | User installs IW-Spine-Network from the MCP marketplace; ChatGPT renders a thin IW-created overlay UI inside ChatGPT |
-| **Control model** | ChatGPT is the operator; IW is the governed interface |
-| **Capability discovery** | Host-composed + host-delegated + IW-direct, through supported host contracts |
-| **Credential inheritance** | Never automatic; only explicit host delegation or direct IW connector binding |
-| **UI surface** | Thin overlay widgets: active work/context, Spine status, approval confirmation, execution progress, Open Workbench |
-| **Fallback** | Text/JSON if host does not support MCP App widgets |
+| Attribute                  | Value                                                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Lane name**              | Plugin marketplace / directory                                                                                       |
+| **Host environment**       | ChatGPT, Codex, compatible AI hosts                                                                                  |
+| **Publication artifact**   | Not a separate package                                                                                               |
+| **User experience**        | User installs IW-Spine-Network from the MCP marketplace; ChatGPT renders a thin IW-created overlay UI inside ChatGPT |
+| **Control model**          | ChatGPT is the operator; IW is the governed interface                                                                |
+| **Capability discovery**   | Host-composed + host-delegated + IW-direct, through supported host contracts                                         |
+| **Credential inheritance** | Never automatic; only explicit host delegation or direct IW connector binding                                        |
+| **UI surface**             | Thin overlay widgets: active work/context, Spine status, approval confirmation, execution progress, Open Workbench   |
+| **Fallback**               | Text/JSON if host does not support MCP App widgets                                                                   |
 
 **Rule:** There is no `IW-Spine-Network Plugin` package published separately. The plugin-lane description in old docs is superseded.
 
 ### 5.2 MCP Marketplace Lane
 
-| Attribute | Value |
-| --- | --- |
-| **Lane name** | MCP marketplace / registry / directory |
-| **Host environment** | Any MCP-compatible client: Cursor, Windsurf, Claude Desktop, Vercel Agent Tools, custom clients |
-| **Publication artifact** | `IW-Spine-Network MCP` |
-| **User experience** | User connects the remote MCP server; browser Workbench launches for full control |
-| **Control model** | User operates through IW Workbench or host MCP client; IW governs all actions |
-| **Capability discovery** | `iw_direct` primary; host composition/delegation if supported |
-| **Credential inheritance** | Never; only explicit IW connector bindings |
-| **UI surface** | Full standalone browser Workbench |
-| **Fallback** | Text/JSON guaranteed |
+| Attribute                  | Value                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Lane name**              | MCP marketplace / registry / directory                                                          |
+| **Host environment**       | Any MCP-compatible client: Cursor, Windsurf, Claude Desktop, Vercel Agent Tools, custom clients |
+| **Publication artifact**   | `IW-Spine-Network MCP`                                                                          |
+| **User experience**        | User connects the remote MCP server; browser Workbench launches for full control                |
+| **Control model**          | User operates through IW Workbench or host MCP client; IW governs all actions                   |
+| **Capability discovery**   | `iw_direct` primary; host composition/delegation if supported                                   |
+| **Credential inheritance** | Never; only explicit IW connector bindings                                                      |
+| **UI surface**             | Full standalone browser Workbench                                                               |
+| **Fallback**               | Text/JSON guaranteed                                                                            |
 
 **Rule:** This is the only published marketplace artifact.
 
@@ -171,15 +171,15 @@ Customer Zero is **IntegrateWise’s own production tenant**, identified by `ten
 
 ### 6.3 Customer Zero Platform Repo Mapping
 
-| Component | Service/Path | Customer Zero Behavior |
-| --- | --- | --- |
-| Gateway | `services/gateway/src/index.ts` | Resolves `iw-customer-zero` tenant from Clerk JWT or trusted `x-tenant-id`; rewrites to internal Spine/MCP Connector; allows internal diagnostic routes |
-| Spine | `services/spine/src/neon-workbench.ts` | Queries dedicated Customer Zero Neon database; full workbench/activities/entities/knowledge/memories; no row-level tenant restriction beyond single-tenant DB |
-| MCP Connector | `services/mcp-connector/src/continuity-bridge.ts` | Exposes 19 public tools + internal 4 tools; `createContinuityBridgeServer` called with internal scope; diagnostic `/v1/continuity-bridge/*` routes active |
-| Web App | `apps/web` | Full admin UI, internal connector tray, raw audit, seed data, 55-tool internal MCP pool visible to IW staff |
-| Platform Shell | `apps/web/src/components/platform/PlatformShell.tsx` | Renders all 12 surfaces including Governance with Twin rail, KPI strip, capability actions, full action strips |
-| Marketplace Install | `/api/v1/marketplace/installations/*` | Customer Zero is pre-installed; installation state shows `active` |
-| Workspace Discovery | `/api/v1/workspace/discovery` | Returns Customer Zero workspace: all projections, all capabilities, all connectors, all approvals, all continuity |
+| Component           | Service/Path                                         | Customer Zero Behavior                                                                                                                                        |
+| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gateway             | `services/gateway/src/index.ts`                      | Resolves `iw-customer-zero` tenant from Clerk JWT or trusted `x-tenant-id`; rewrites to internal Spine/MCP Connector; allows internal diagnostic routes       |
+| Spine               | `services/spine/src/neon-workbench.ts`               | Queries dedicated Customer Zero Neon database; full workbench/activities/entities/knowledge/memories; no row-level tenant restriction beyond single-tenant DB |
+| MCP Connector       | `services/mcp-connector/src/continuity-bridge.ts`    | Exposes 19 public tools + internal 4 tools; `createContinuityBridgeServer` called with internal scope; diagnostic `/v1/continuity-bridge/*` routes active     |
+| Web App             | `apps/web`                                           | Full admin UI, internal connector tray, raw audit, seed data, 55-tool internal MCP pool visible to IW staff                                                   |
+| Platform Shell      | `apps/web/src/components/platform/PlatformShell.tsx` | Renders all 12 surfaces including Governance with Twin rail, KPI strip, capability actions, full action strips                                                |
+| Marketplace Install | `/api/v1/marketplace/installations/*`                | Customer Zero is pre-installed; installation state shows `active`                                                                                             |
+| Workspace Discovery | `/api/v1/workspace/discovery`                        | Returns Customer Zero workspace: all projections, all capabilities, all connectors, all approvals, all continuity                                             |
 
 ### 6.4 Customer Zero Activation Profile
 
@@ -206,18 +206,18 @@ External product is the same codebase and same workers, compiled and deployed fo
 
 ### 7.2 How It Differs from Customer Zero
 
-| Attribute | Customer Zero | External Product |
-| --- | --- | --- |
-| **Tenant ID** | `iw-customer-zero` (hardcoded allowed, but resolved from auth) | Auto-generated at activation (`tenant-<slug>`) |
-| **Neon access** | Dedicated DB or schema; no RLS needed | Shared DB with strict RLS; row-level tenant isolation enforced on every query |
-| **MCP Connector** | 19 public + 4 internal tools; diagnostic routes enabled | 19 public tools only; internal 4 tools return 403/404; diagnostic routes disabled |
-| **Gateway** | Allows internal routes; rewrites to internal MCP pool | Rewrites only to public Spine + public MCP pool; rejects internal paths |
-| **Web App** | Full surfaces, internal tray, seed data | Reduced surfaces; no internal tray; no seed data; no raw pool |
-| **Marketplace** | Pre-installed; `active` state | Install flow: OAuth → tenant creation → activation → `active` |
-| **Discovery** | Returns everything | Returns only permitted projections, capabilities, connectors, approvals, continuity for that tenant |
-| **Approval** | Optional for internal IW actors | Mandatory for all governed actions |
-| **OAuth scopes** | Full internal scopes allowed | Strict scoped OAuth; `mcp:tools` is not a blanket grant |
-| **Telemetry** | Full raw logs, internal metrics | Aggregated anonymized metrics; no internal stack traces |
+| Attribute         | Customer Zero                                                  | External Product                                                                                    |
+| ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Tenant ID**     | `iw-customer-zero` (hardcoded allowed, but resolved from auth) | Auto-generated at activation (`tenant-<slug>`)                                                      |
+| **Neon access**   | Dedicated DB or schema; no RLS needed                          | Shared DB with strict RLS; row-level tenant isolation enforced on every query                       |
+| **MCP Connector** | 19 public + 4 internal tools; diagnostic routes enabled        | 19 public tools only; internal 4 tools return 403/404; diagnostic routes disabled                   |
+| **Gateway**       | Allows internal routes; rewrites to internal MCP pool          | Rewrites only to public Spine + public MCP pool; rejects internal paths                             |
+| **Web App**       | Full surfaces, internal tray, seed data                        | Reduced surfaces; no internal tray; no seed data; no raw pool                                       |
+| **Marketplace**   | Pre-installed; `active` state                                  | Install flow: OAuth → tenant creation → activation → `active`                                       |
+| **Discovery**     | Returns everything                                             | Returns only permitted projections, capabilities, connectors, approvals, continuity for that tenant |
+| **Approval**      | Optional for internal IW actors                                | Mandatory for all governed actions                                                                  |
+| **OAuth scopes**  | Full internal scopes allowed                                   | Strict scoped OAuth; `mcp:tools` is not a blanket grant                                             |
+| **Telemetry**     | Full raw logs, internal metrics                                | Aggregated anonymized metrics; no internal stack traces                                             |
 
 ### 7.3 External Tenant Activation
 
@@ -243,17 +243,17 @@ The platform repo (`integratewise-live`) owns all services, migrations, packages
 
 ### 8.1 Directory Ownership
 
-| Directory | Customer Zero | External Product |
-| --- | --- | --- |
-| `services/gateway/` | Full route table including internal; allows `x-tenant-id: iw-customer-zero` bypass for inter-service calls | Public route table only; rejects internal paths |
-| `services/spine/` | Full Neon queries; can cross tenant context for internal diagnostics | Row-level tenant isolation enforced in every query helper |
-| `services/mcp-connector/` | 19 + 4 tools; diagnostic routes; internal scope map | 19 tools only; no diagnostics; strict public scope map |
-| `services/tenants/` | Pre-seeded `iw-customer-zero` | Onboarding API: create/activate/resolve tenant |
-| `services/governance-state/` | Full audit, approval, checkpoint | Same, scoped to tenant |
-| `apps/web/` | Full 12-surface PlatformShell | Reduced 12-surface PlatformShell; internal surfaces return 403 |
-| `marketplace/apps/iw-spine-network.json` | Same manifest; debug metadata included | Same manifest; no debug metadata |
-| `docs/` | Full internal docs | Public docs subset |
-| `migrations/` | Applied once to shared or dedicated DB | Applied to shared DB; RLS policies enforced |
+| Directory                                | Customer Zero                                                                                              | External Product                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `services/gateway/`                      | Full route table including internal; allows `x-tenant-id: iw-customer-zero` bypass for inter-service calls | Public route table only; rejects internal paths                |
+| `services/spine/`                        | Full Neon queries; can cross tenant context for internal diagnostics                                       | Row-level tenant isolation enforced in every query helper      |
+| `services/mcp-connector/`                | 19 + 4 tools; diagnostic routes; internal scope map                                                        | 19 tools only; no diagnostics; strict public scope map         |
+| `services/tenants/`                      | Pre-seeded `iw-customer-zero`                                                                              | Onboarding API: create/activate/resolve tenant                 |
+| `services/governance-state/`             | Full audit, approval, checkpoint                                                                           | Same, scoped to tenant                                         |
+| `apps/web/`                              | Full 12-surface PlatformShell                                                                              | Reduced 12-surface PlatformShell; internal surfaces return 403 |
+| `marketplace/apps/iw-spine-network.json` | Same manifest; debug metadata included                                                                     | Same manifest; no debug metadata                               |
+| `docs/`                                  | Full internal docs                                                                                         | Public docs subset                                             |
+| `migrations/`                            | Applied once to shared or dedicated DB                                                                     | Applied to shared DB; RLS policies enforced                    |
 
 ### 8.2 Runtime Branching
 
@@ -362,17 +362,17 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 
 ### 10.3 Deployment Isolation Matrix
 
-| Dimension | Customer Zero | External Product |
-| --- | --- | --- |
-| Workers | Dedicated or tagged | Shared stateless |
-| Database | Dedicated | Shared + RLS |
-| Tenant ID | `iw-customer-zero` | Auto-generated |
-| Auth domain | `@integratewise.ai` | External domains + marketplace |
-| Internal routes | Exposed | Hidden |
-| 55-tool pool | Visible | Hidden |
-| Diagnostic API | Enabled | Disabled |
-| Seed data | Enabled | Disabled |
-| Marketplace state | Pre-installed | Install → activate |
+| Dimension         | Customer Zero       | External Product               |
+| ----------------- | ------------------- | ------------------------------ |
+| Workers           | Dedicated or tagged | Shared stateless               |
+| Database          | Dedicated           | Shared + RLS                   |
+| Tenant ID         | `iw-customer-zero`  | Auto-generated                 |
+| Auth domain       | `@integratewise.ai` | External domains + marketplace |
+| Internal routes   | Exposed             | Hidden                         |
+| 55-tool pool      | Visible             | Hidden                         |
+| Diagnostic API    | Enabled             | Disabled                       |
+| Seed data         | Enabled             | Disabled                       |
+| Marketplace state | Pre-installed       | Install → activate             |
 
 ---
 
@@ -432,17 +432,17 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 
 ## 13. Plugin Marketplace vs MCP Marketplace Summary
 
-| Dimension | Plugin Marketplace | MCP Marketplace |
-| --- | --- | --- |
-| **Published artifact** | Not published separately | `IW-Spine-Network MCP` |
-| **Host** | ChatGPT, Codex | Any MCP client + browser Workbench |
-| **UI** | Thin overlay widgets | Full standalone browser Workbench |
-| **Control** | ChatGPT operates; IW governs | User operates through IW Workbench |
-| **Discovery** | Host composition + host delegation + IW-direct | IW-direct primary; host composition/delegation if supported |
-| **Credentials** | Never inherited automatically | Never inherited automatically |
-| **Tools exposed** | 9-tool subset (chatgpt/claude/perplexity profile) | 19-tool public contract |
-| **Approval** | Mandatory | Mandatory |
-| **Fallback** | Text/JSON | Text/JSON |
+| Dimension              | Plugin Marketplace                                | MCP Marketplace                                             |
+| ---------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
+| **Published artifact** | Not published separately                          | `IW-Spine-Network MCP`                                      |
+| **Host**               | ChatGPT, Codex                                    | Any MCP client + browser Workbench                          |
+| **UI**                 | Thin overlay widgets                              | Full standalone browser Workbench                           |
+| **Control**            | ChatGPT operates; IW governs                      | User operates through IW Workbench                          |
+| **Discovery**          | Host composition + host delegation + IW-direct    | IW-direct primary; host composition/delegation if supported |
+| **Credentials**        | Never inherited automatically                     | Never inherited automatically                               |
+| **Tools exposed**      | 9-tool subset (chatgpt/claude/perplexity profile) | 19-tool public contract                                     |
+| **Approval**           | Mandatory                                         | Mandatory                                                   |
+| **Fallback**           | Text/JSON                                         | Text/JSON                                                   |
 
 ---
 
@@ -461,13 +461,13 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 
 ## 15. Acceptance Gates
 
-| Gate | Evidence required |
-| --- | --- |
-| **P0 contract/code** | `grep -R "IW-Continuity-Bridge"` returns zero hits in code; `typecheck` + `mcp-connector` + `gateway` tests pass |
-| **P0 infrastructure/auth** | DNS resolves; Clerk JWT verifies; `tenants` service resolves `iw-customer-zero`; D1/KV/R2/secret bindings listed and present |
-| **P1 Plugin** | `npm run build` succeeds; plugin OAuth flow completes in test; widget renders in host sandbox |
-| **P1 MCP** | `server.json` validates; 19 tools listed; Open Workbench launch contract succeeds |
-| **P1 discovery** | Three origins return distinct discovery payloads; duplicate detection works; credential scraping prevented |
-| **P1 frontend** | `/api/v1/workspace/discovery` deployed; no `localhost` fallback in production build; no direct DB/provider calls in frontend bundle |
-| **P1 Customer Zero** | Clean install into new tenant succeeds; exactly 19 public tools proven; governed action cycle end-to-end; Flow A/B/C/D proven |
-| **P2 publication** | Marketplace listing live; Vercel native package installed; monitoring dashboard green |
+| Gate                       | Evidence required                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **P0 contract/code**       | `grep -R "IW-Continuity-Bridge"` returns zero hits in code; `typecheck` + `mcp-connector` + `gateway` tests pass                    |
+| **P0 infrastructure/auth** | DNS resolves; Clerk JWT verifies; `tenants` service resolves `iw-customer-zero`; D1/KV/R2/secret bindings listed and present        |
+| **P1 Plugin**              | `npm run build` succeeds; plugin OAuth flow completes in test; widget renders in host sandbox                                       |
+| **P1 MCP**                 | `server.json` validates; 19 tools listed; Open Workbench launch contract succeeds                                                   |
+| **P1 discovery**           | Three origins return distinct discovery payloads; duplicate detection works; credential scraping prevented                          |
+| **P1 frontend**            | `/api/v1/workspace/discovery` deployed; no `localhost` fallback in production build; no direct DB/provider calls in frontend bundle |
+| **P1 Customer Zero**       | Clean install into new tenant succeeds; exactly 19 public tools proven; governed action cycle end-to-end; Flow A/B/C/D proven       |
+| **P2 publication**         | Marketplace listing live; Vercel native package installed; monitoring dashboard green                                               |

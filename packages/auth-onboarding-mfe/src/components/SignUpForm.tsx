@@ -2,12 +2,12 @@
  * Sign Up Form Component
  */
 
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useAuthOnboarding } from './AuthOnboardingProvider';
-import { OAuthButtons } from './OAuthButtons';
-import { iwTokens, cssVars } from '../lib/design-tokens';
+import React, { useState } from "react";
+import { useAuthOnboarding } from "./AuthOnboardingProvider";
+import { OAuthButtons } from "./OAuthButtons";
+import { iwTokens, cssVars } from "../lib/design-tokens";
 
 interface SignUpFormProps {
   onSuccess: (user: any) => void;
@@ -16,10 +16,10 @@ interface SignUpFormProps {
 
 export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
   const { signUp, loading, error, clearError } = useAuthOnboarding();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,16 +35,23 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
   return (
     <div
       style={{
-        maxWidth: '400px',
-        margin: '0 auto',
-        padding: iwTokens.spacing['2xl'],
+        maxWidth: "400px",
+        margin: "0 auto",
+        padding: iwTokens.spacing["2xl"],
         background: cssVars.card,
         border: `1px solid ${cssVars.border}`,
         borderRadius: iwTokens.borderRadius.xl,
       }}
     >
-      <div style={{ textAlign: 'center', marginBottom: iwTokens.spacing['2xl'] }}>
-        <h1 style={{ fontSize: iwTokens.typography.fontSize['2xl'], fontWeight: 600, color: cssVars.foreground, marginBottom: iwTokens.spacing.xs }}>
+      <div style={{ textAlign: "center", marginBottom: iwTokens.spacing["2xl"] }}>
+        <h1
+          style={{
+            fontSize: iwTokens.typography.fontSize["2xl"],
+            fontWeight: 600,
+            color: cssVars.foreground,
+            marginBottom: iwTokens.spacing.xs,
+          }}
+        >
           Create your account
         </h1>
         <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.base }}>
@@ -52,12 +59,15 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: iwTokens.spacing.md }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: iwTokens.spacing.md }}
+      >
         <div>
           <label
             htmlFor="name"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -73,15 +83,15 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
             onChange={(e) => setName(e.target.value)}
             required
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="John Doe"
           />
@@ -91,7 +101,7 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
           <label
             htmlFor="email"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -107,15 +117,15 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
             onChange={(e) => setEmail(e.target.value)}
             required
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="you@company.com"
           />
@@ -125,7 +135,7 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
           <label
             htmlFor="password"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -142,15 +152,15 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
             required
             minLength={8}
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="••••••••"
           />
@@ -160,7 +170,7 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
           <label
             htmlFor="confirmPassword"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -176,15 +186,15 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="••••••••"
           />
@@ -198,31 +208,44 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
             borderRadius: iwTokens.borderRadius.md,
             background: cssVars.primary,
             color: cssVars.primaryForeground,
-            border: 'none',
+            border: "none",
             fontSize: iwTokens.typography.fontSize.base,
             fontWeight: 500,
-            cursor: loading ? 'not-allowed' : 'pointer',
+            cursor: loading ? "not-allowed" : "pointer",
             opacity: loading ? 0.7 : 1,
-            transition: 'opacity 150ms ease',
+            transition: "opacity 150ms ease",
           }}
         >
-          {loading ? 'Creating account...' : 'Create Account'}
+          {loading ? "Creating account..." : "Create Account"}
         </button>
       </form>
 
-      <div style={{ marginTop: iwTokens.spacing.lg, paddingTop: iwTokens.spacing.lg, borderTop: `1px solid ${cssVars.border}` }}>
+      <div
+        style={{
+          marginTop: iwTokens.spacing.lg,
+          paddingTop: iwTokens.spacing.lg,
+          borderTop: `1px solid ${cssVars.border}`,
+        }}
+      >
         <OAuthButtons />
       </div>
 
-      <p style={{ marginTop: iwTokens.spacing.lg, textAlign: 'center', color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.sm }}>
-        Already have an account?{' '}
+      <p
+        style={{
+          marginTop: iwTokens.spacing.lg,
+          textAlign: "center",
+          color: cssVars.mutedForeground,
+          fontSize: iwTokens.typography.fontSize.sm,
+        }}
+      >
+        Already have an account?{" "}
         <button
           onClick={onSwitchToLogin}
           style={{
             color: cssVars.primary,
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
             fontWeight: 500,
             padding: 0,
           }}

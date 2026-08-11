@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import React from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface ServiceInfo {
   name: string;
@@ -35,170 +35,170 @@ export default function MonorepoArchitecture() {
 
   const layers: Record<string, LayerGroup> = {
     apps: {
-      name: 'Applications',
-      icon: '🖥️',
+      name: "Applications",
+      icon: "🖥️",
       expanded: expandedLayers.apps,
       services: [
         {
-          name: 'Platform',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg',
-          description: 'Core Dashboard & Workspace',
-          tech: ['Next.js 16', 'React 18', 'TypeScript', 'Tailwind CSS'],
-          color: 'bg-blue-50 border-blue-200',
+          name: "Platform",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg",
+          description: "Core Dashboard & Workspace",
+          tech: ["Next.js 16", "React 18", "TypeScript", "Tailwind CSS"],
+          color: "bg-blue-50 border-blue-200",
         },
         {
-          name: 'Web',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg',
-          description: 'Marketing & Public Site',
-          tech: ['Next.js', 'React', 'SEO'],
-          color: 'bg-green-50 border-green-200',
+          name: "Web",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg",
+          description: "Marketing & Public Site",
+          tech: ["Next.js", "React", "SEO"],
+          color: "bg-green-50 border-green-200",
         },
         {
-          name: 'Desktop',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/electron/default.svg',
-          description: 'Electron Desktop Application',
-          tech: ['Electron', 'React', 'IPC'],
-          color: 'bg-purple-50 border-purple-200',
+          name: "Desktop",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/electron/default.svg",
+          description: "Electron Desktop Application",
+          tech: ["Electron", "React", "IPC"],
+          color: "bg-purple-50 border-purple-200",
         },
         {
-          name: 'Mobile',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/react/default.svg',
-          description: 'React Native Mobile App',
-          tech: ['React Native', 'Expo', 'iOS', 'Android'],
-          color: 'bg-orange-50 border-orange-200',
+          name: "Mobile",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/react/default.svg",
+          description: "React Native Mobile App",
+          tech: ["React Native", "Expo", "iOS", "Android"],
+          color: "bg-orange-50 border-orange-200",
         },
         {
-          name: 'One-Access',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg',
-          description: 'SSO & Identity Management',
-          tech: ['OAuth', 'SAML', 'RBAC'],
-          color: 'bg-red-50 border-red-200',
+          name: "One-Access",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg",
+          description: "SSO & Identity Management",
+          tech: ["OAuth", "SAML", "RBAC"],
+          color: "bg-red-50 border-red-200",
         },
       ],
     },
     packages: {
-      name: 'Packages (Shared Libraries)',
-      icon: '📦',
+      name: "Packages (Shared Libraries)",
+      icon: "📦",
       expanded: expandedLayers.packages,
       services: [
         {
-          name: 'Design System',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/shadcn/default.svg',
-          description: 'shadcn/ui Component Library',
-          tech: ['React', 'Tailwind', 'TypeScript'],
-          color: 'bg-pink-50 border-pink-200',
+          name: "Design System",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/shadcn/default.svg",
+          description: "shadcn/ui Component Library",
+          tech: ["React", "Tailwind", "TypeScript"],
+          color: "bg-pink-50 border-pink-200",
         },
         {
-          name: 'Core',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/typescript/default.svg',
-          description: 'Core Business Logic',
-          tech: ['TypeScript', 'Utilities'],
-          color: 'bg-blue-50 border-blue-200',
+          name: "Core",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/typescript/default.svg",
+          description: "Core Business Logic",
+          tech: ["TypeScript", "Utilities"],
+          color: "bg-blue-50 border-blue-200",
         },
         {
-          name: 'Connectors',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/plugs/default.svg',
-          description: 'SaaS Integration Framework',
-          tech: ['API', 'OAuth', 'REST'],
-          color: 'bg-indigo-50 border-indigo-200',
+          name: "Connectors",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/plugs/default.svg",
+          description: "SaaS Integration Framework",
+          tech: ["API", "OAuth", "REST"],
+          color: "bg-indigo-50 border-indigo-200",
         },
         {
-          name: 'DB',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/postgresql/default.svg',
-          description: 'Database Abstractions',
-          tech: ['PostgreSQL', 'ORM'],
-          color: 'bg-cyan-50 border-cyan-200',
+          name: "DB",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/postgresql/default.svg",
+          description: "Database Abstractions",
+          tech: ["PostgreSQL", "ORM"],
+          color: "bg-cyan-50 border-cyan-200",
         },
         {
-          name: 'Auth',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg',
-          description: 'Authentication & Security',
-          tech: ['Auth.js', 'JWT', 'OAuth'],
-          color: 'bg-yellow-50 border-yellow-200',
+          name: "Auth",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg",
+          description: "Authentication & Security",
+          tech: ["Auth.js", "JWT", "OAuth"],
+          color: "bg-yellow-50 border-yellow-200",
         },
       ],
     },
     services: {
-      name: 'Microservices (Cloudflare Workers)',
-      icon: '⚙️',
+      name: "Microservices (Cloudflare Workers)",
+      icon: "⚙️",
       expanded: expandedLayers.services,
       services: [
         {
-          name: 'Gateway',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg',
-          description: 'API Gateway & Routing',
-          tech: ['Hono', 'Edge Computing', 'Rate Limiting'],
-          color: 'bg-orange-50 border-orange-200',
+          name: "Gateway",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
+          description: "API Gateway & Routing",
+          tech: ["Hono", "Edge Computing", "Rate Limiting"],
+          color: "bg-orange-50 border-orange-200",
         },
         {
-          name: 'SPINE',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/database/default.svg',
-          description: 'Unified Data Schema',
-          tech: ['PostgreSQL', 'Schema Registry'],
-          color: 'bg-purple-50 border-purple-200',
+          name: "SPINE",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/database/default.svg",
+          description: "Unified Data Schema",
+          tech: ["PostgreSQL", "Schema Registry"],
+          color: "bg-purple-50 border-purple-200",
         },
         {
-          name: 'Intelligence',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg',
-          description: 'AI/LLM Operations',
-          tech: ['OpenAI', 'Anthropic', 'Embeddings'],
-          color: 'bg-green-50 border-green-200',
+          name: "Intelligence",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg",
+          description: "AI/LLM Operations",
+          tech: ["OpenAI", "Anthropic", "Embeddings"],
+          color: "bg-green-50 border-green-200",
         },
         {
-          name: 'Pipeline',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/pipe/default.svg',
-          description: 'ETL & Data Processing',
-          tech: ['Durable Objects', 'Streaming'],
-          color: 'bg-blue-50 border-blue-200',
+          name: "Pipeline",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/pipe/default.svg",
+          description: "ETL & Data Processing",
+          tech: ["Durable Objects", "Streaming"],
+          color: "bg-blue-50 border-blue-200",
         },
         {
-          name: 'Hermes',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/redis/default.svg',
-          description: 'Event Queue & Messaging',
-          tech: ['Redis', 'Pub/Sub'],
-          color: 'bg-red-50 border-red-200',
+          name: "Hermes",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/redis/default.svg",
+          description: "Event Queue & Messaging",
+          tech: ["Redis", "Pub/Sub"],
+          color: "bg-red-50 border-red-200",
         },
       ],
     },
     integrations: {
-      name: 'Third-Party Integrations',
-      icon: '🔗',
+      name: "Third-Party Integrations",
+      icon: "🔗",
       expanded: expandedLayers.integrations,
       services: [
         {
-          name: 'CRM Tools',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/salesforce/default.svg',
-          description: 'Salesforce, HubSpot, Pipedrive',
-          tech: ['REST API', 'OAuth'],
-          color: 'bg-cyan-50 border-cyan-200',
+          name: "CRM Tools",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/salesforce/default.svg",
+          description: "Salesforce, HubSpot, Pipedrive",
+          tech: ["REST API", "OAuth"],
+          color: "bg-cyan-50 border-cyan-200",
         },
         {
-          name: 'Communication',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/slack/default.svg',
-          description: 'Slack, Teams, Discord',
-          tech: ['Webhooks', 'Bot SDK'],
-          color: 'bg-indigo-50 border-indigo-200',
+          name: "Communication",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/slack/default.svg",
+          description: "Slack, Teams, Discord",
+          tech: ["Webhooks", "Bot SDK"],
+          color: "bg-indigo-50 border-indigo-200",
         },
         {
-          name: 'Cloud Providers',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/amazonaws/default.svg',
-          description: 'AWS, Google Cloud, Azure',
-          tech: ['API', 'IAM'],
-          color: 'bg-yellow-50 border-yellow-200',
+          name: "Cloud Providers",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/amazonaws/default.svg",
+          description: "AWS, Google Cloud, Azure",
+          tech: ["API", "IAM"],
+          color: "bg-yellow-50 border-yellow-200",
         },
         {
-          name: 'AI Models',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg',
-          description: 'OpenAI, Anthropic, Google AI',
-          tech: ['LLM API', 'Embeddings'],
-          color: 'bg-pink-50 border-pink-200',
+          name: "AI Models",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg",
+          description: "OpenAI, Anthropic, Google AI",
+          tech: ["LLM API", "Embeddings"],
+          color: "bg-pink-50 border-pink-200",
         },
         {
-          name: 'Payments',
-          logo: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/stripe/default.svg',
-          description: 'Stripe, PayPal, Square',
-          tech: ['Payment API', 'Webhooks'],
-          color: 'bg-purple-50 border-purple-200',
+          name: "Payments",
+          logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/stripe/default.svg",
+          description: "Stripe, PayPal, Square",
+          tech: ["Payment API", "Webhooks"],
+          color: "bg-purple-50 border-purple-200",
         },
       ],
     },
@@ -207,7 +207,9 @@ export default function MonorepoArchitecture() {
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-white rounded-lg shadow-lg">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">IntegrateWise Monorepo Architecture</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          IntegrateWise Monorepo Architecture
+        </h1>
         <p className="text-gray-600">
           Complete mapping of all services, packages, and integrations with CDN logos
         </p>
@@ -251,7 +253,7 @@ export default function MonorepoArchitecture() {
                         alt={service.name}
                         className="w-12 h-12 object-contain"
                         onError={(e) => {
-                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.style.display = "none";
                         }}
                       />
                     </div>
@@ -349,7 +351,7 @@ export default function MonorepoArchitecture() {
         <p>IntegrateWise Monorepo Architecture Map v1.0</p>
         <p>Last updated: August 6, 2026</p>
         <p className="mt-2 text-xs text-gray-500">
-          All logos sourced from{' '}
+          All logos sourced from{" "}
           <a href="https://thesvg.org" className="text-blue-600 hover:underline">
             theSVG.org
           </a>

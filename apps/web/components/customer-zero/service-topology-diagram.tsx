@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Server, Database, Zap, Network } from "lucide-react"
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Server, Database, Zap, Network } from "lucide-react";
 
 const SERVICES = [
   {
@@ -10,86 +10,86 @@ const SERVICES = [
     url: "gateway.dev.integratewise.ai",
     role: "Single entry point",
     features: ["JWT Validation", "Rate Limiting", "Request Routing", "CORS Policy"],
-    icon: "🚪"
+    icon: "🚪",
   },
   {
     name: "Spine (D1)",
     url: "Local database",
     role: "Canonical data layer",
     features: ["Entity Storage", "Timeline Events", "Relationships", "Metadata"],
-    icon: "📊"
+    icon: "📊",
   },
   {
     name: "Connector Service",
     url: "integratewise-connector",
     role: "Integration management",
     features: ["OAuth Flow", "Connector Catalog", "Status Tracking", "Sync Jobs"],
-    icon: "🔌"
+    icon: "🔌",
   },
   {
     name: "Pipeline Service",
     url: "integratewise-pipeline",
     role: "Data processing",
     features: ["Extraction", "Transformation", "Loading", "Validation"],
-    icon: "⚙️"
+    icon: "⚙️",
   },
   {
     name: "Intelligence Service",
     url: "integratewise-intelligence",
     role: "AI/ML operations",
     features: ["Brainstorm", "Capabilities", "Cognitive", "Reasoning"],
-    icon: "🧠"
+    icon: "🧠",
   },
   {
     name: "Agent Runtime",
     url: "iw-agent-runtime",
     role: "Agent operations",
     features: ["Twin Execution", "Proposals", "Handoff", "Learning"],
-    icon: "🤖"
+    icon: "🤖",
   },
   {
     name: "BFF Service",
     url: "integratewise-bff",
     role: "Backend for Frontend",
     features: ["Workbench", "Composition", "Projection", "Cache"],
-    icon: "🎨"
+    icon: "🎨",
   },
   {
     name: "Knowledge Service",
     url: "integratewise-knowledge",
     role: "Knowledge base",
     features: ["Semantic Search", "Memory", "Continuity", "Learning"],
-    icon: "📚"
+    icon: "📚",
   },
   {
     name: "Webhook Ingress",
     url: "integratewise-webhook-ingress",
     role: "Event ingestion",
     features: ["Webhook Parsing", "Signature Verification", "Event Routing", "Retry"],
-    icon: "🪝"
+    icon: "🪝",
   },
   {
     name: "Admin Service",
     url: "integratewise-admin",
     role: "Administration",
     features: ["Tenant Management", "Governance", "Audit", "Configuration"],
-    icon: "⚙️"
+    icon: "⚙️",
   },
   {
     name: "Billing Service",
     url: "integratewise-billing",
     role: "Billing operations",
     features: ["Pricing", "Invoicing", "Quotas", "Metering"],
-    icon: "💰"
+    icon: "💰",
   },
   {
     name: "Tenants Service",
     url: "integratewise-tenants",
     role: "Tenant lifecycle",
     features: ["Provisioning", "Scaling", "Isolation", "Metadata"],
-    icon: "🏢"
-  }
-]
+    icon: "🏢",
+  },
+];
 
 export function ServiceTopologyDiagram() {
   return (
@@ -116,7 +116,9 @@ export function ServiceTopologyDiagram() {
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-6 text-center space-y-2">
             <p className="text-sm text-muted-foreground">GATEWAY</p>
             <p className="text-lg font-semibold">gateway.dev.integratewise.ai</p>
-            <p className="text-xs text-muted-foreground">JWT Validation • Rate Limiting • Request Routing</p>
+            <p className="text-xs text-muted-foreground">
+              JWT Validation • Rate Limiting • Request Routing
+            </p>
           </div>
 
           <div className="flex justify-center">
@@ -233,5 +235,5 @@ export function ServiceTopologyDiagram() {
         </div>
       </Card>
     </div>
-  )
+  );
 }

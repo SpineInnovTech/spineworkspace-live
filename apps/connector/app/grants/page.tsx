@@ -1,17 +1,15 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Badge, Banner, Button, GrantBadge, Panel } from '@integratewise/one-access-ui';
-import { ConnectorSubpage } from '../../components/subpage';
-import { GRANTS, type Grant } from '../../lib/fixtures';
+import { useState } from "react";
+import { Badge, Banner, Button, GrantBadge, Panel } from "@integratewise/one-access-ui";
+import { ConnectorSubpage } from "../../components/subpage";
+import { GRANTS, type Grant } from "../../lib/fixtures";
 
 export default function GrantsPage() {
   const [grants, setGrants] = useState<Grant[]>(GRANTS);
 
   const revoke = (id: string) => {
-    setGrants((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, status: 'revoked' as const } : g)),
-    );
+    setGrants((prev) => prev.map((g) => (g.id === id ? { ...g, status: "revoked" as const } : g)));
   };
 
   return (
@@ -40,11 +38,13 @@ export default function GrantsPage() {
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {grant.scopes.map((s) => (
-                  <Badge key={s} variant="primary">{s}</Badge>
+                  <Badge key={s} variant="primary">
+                    {s}
+                  </Badge>
                 ))}
               </div>
             </div>
-            {grant.status === 'active' ? (
+            {grant.status === "active" ? (
               <Button variant="secondary" onClick={() => revoke(grant.id)}>
                 Revoke
               </Button>

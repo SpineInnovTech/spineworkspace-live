@@ -1,17 +1,17 @@
 # IntegrateWise Complete Platform Integration Strategy
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Discovery**: Complete Next.js 16 migration of 622-file Vite SPA with all 12 domains × 11 views  
 **Status**: Ready for immediate integration  
-**Timeline**: 2-3 weeks to unified production platform  
+**Timeline**: 2-3 weeks to unified production platform
 
 ---
 
 ## What You Have
 
 ### apps/live (Current, Deployed)
+
 - ✅ 24 core pages (landing, auth, onboarding, workspace)
 - ✅ 19 UI components
 - ✅ 3 API routes (mock data)
@@ -20,6 +20,7 @@
 - ❌ Limited feature depth
 
 ### new-project.zip (Complete SPA)
+
 - ✅ 622 TypeScript files
 - ✅ 12 domain shells (CSM, RevOps, SalesOps, Personal, + 8 others)
 - ✅ 130+ specialized views (11 views per domain average)
@@ -38,6 +39,7 @@
 ## The Unified Architecture
 
 ### Current (Separated)
+
 ```
 apps/live                  new-project (ZIP)
 ├─ Landing page           ├─ Landing page (Anti-Gravity design)
@@ -51,6 +53,7 @@ apps/live                  new-project (ZIP)
 ```
 
 ### Unified (Merged)
+
 ```
 apps/live-unified/
 ├─ app/
@@ -82,11 +85,13 @@ apps/live-unified/
 ## Why This Matters
 
 ### Before Merge
+
 - **apps/live**: Beautiful but limited (24 pages, basic UI)
 - **new-project**: Feature-complete but not deployed (130+ views, full features)
 - **Gap**: Can't access the power features
 
 ### After Merge
+
 - **Single unified app**: All features visible and deployed
 - **130+ department-specific UIs**: Ready for production
 - **Complete backend wiring**: All 34 subsystems connected
@@ -99,6 +104,7 @@ apps/live-unified/
 ### Phase 1: Merge File Structure (2 hours)
 
 **Copy all directories from new-project to apps/live**:
+
 ```
 # Core app structure
 cp -r new-project/app/* apps/live/app/
@@ -118,6 +124,7 @@ cp -r new-project/utils apps/live/
 ```
 
 **Merge dependencies**:
+
 ```
 # Add all 50+ deps from new-project to apps/live
 pnpm add @tanstack/react-query @radix-ui/* recharts sonner framer-motion react-dnd reactflow zustand axios ...
@@ -128,6 +135,7 @@ pnpm add @tanstack/react-query @radix-ui/* recharts sonner framer-motion react-d
 ### Phase 2: Merge Configuration (1 hour)
 
 **Update apps/live package.json**:
+
 ```json
 {
   "name": "integratewise-live",
@@ -144,11 +152,13 @@ pnpm add @tanstack/react-query @radix-ui/* recharts sonner framer-motion react-d
 ```
 
 **Update apps/live/app/globals.css**:
+
 - Merge IntegrateWise design tokens (Forest/Paper/Gold from new-project)
 - Keep Tailwind v4 + animations
 - Add all CSS utilities from new-project
 
 **Update apps/live/app/layout.tsx**:
+
 ```typescript
 // Root layout with all providers
 import { Providers } from '@/components/providers'
@@ -172,11 +182,13 @@ export default function RootLayout({ children }) {
 ### Phase 3: Merge Components (2 hours)
 
 **Consolidate duplicate components**:
+
 - apps/live has: Button, Input, Card, Badge, Tabs, etc.
 - new-project has: Same + 100 more specialized components
 - Result: Union of all with new-project versions as base
 
 **Copy domain shells**:
+
 ```
 apps/live/components/domain-shells/
 ├─ account-success-shell.tsx (17 views)
@@ -194,9 +206,10 @@ apps/live/components/domain-shells/
 ```
 
 **Import AppShell.tsx**:
+
 ```typescript
 // Root shell that routes between domains
-import { AppShell } from '@/AppShell'
+import { AppShell } from "@/AppShell";
 ```
 
 ---
@@ -204,14 +217,17 @@ import { AppShell } from '@/AppShell'
 ### Phase 4: Update Routing (1 hour)
 
 **Current apps/live routing**:
+
 - Using Next.js App Router pages
 
 **New routing**:
+
 - Keep Next.js App Router for main structure
 - Use React Router (via shims) for SPA navigation
 - This preserves both frameworks working together
 
 **Update app/page.tsx**:
+
 ```typescript
 'use client'
 import { AppShell } from '@/AppShell'
@@ -226,30 +242,32 @@ export default function Page() {
 ### Phase 5: Wire Backend Services (2-3 hours)
 
 **Update API routes** in apps/live/app/api/:
+
 ```typescript
 // Now these actually call services instead of returning mock data
 
 // GET /api/capabilities/discover
 export async function GET() {
   const response = await fetch(`${process.env.GATEWAY_URL}/capabilities/discover`, {
-    headers: { Authorization: `Bearer ${token}` }
-  })
-  return response.json()
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.json();
 }
 
 // POST /api/capabilities/execute
 export async function POST(req: Request) {
-  const body = await req.json()
+  const body = await req.json();
   const response = await fetch(`${process.env.GATEWAY_URL}/capabilities/execute`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify(body),
-    headers: { Authorization: `Bearer ${token}` }
-  })
-  return response.json()
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.json();
 }
 ```
 
 **Wire domain shells to Spine data**:
+
 - Update domain shells to fetch from `/api/workspace`
 - This will return real user/org/entity data
 - Views will display actual data instead of mocks
@@ -259,6 +277,7 @@ export async function POST(req: Request) {
 ### Phase 6: Testing & Deployment (1 week)
 
 **Local Testing**:
+
 ```bash
 cd /vercel/share/v0-project/apps/live
 pnpm install
@@ -270,6 +289,7 @@ pnpm dev
 ```
 
 **Staging Deployment**:
+
 ```bash
 # Deploy to Vercel preview
 git push origin staging
@@ -278,6 +298,7 @@ git push origin staging
 ```
 
 **Production Deployment**:
+
 ```bash
 # Merge to main
 git push origin main
@@ -289,6 +310,7 @@ git push origin main
 ## What You'll Have After Merge
 
 ### Unified Single App
+
 - ✅ Single deployment (apps/live on Vercel)
 - ✅ 130+ production pages (12 domains × 11 views)
 - ✅ Complete navigation between domains
@@ -300,6 +322,7 @@ git push origin main
 - ✅ All connectors available (Salesforce, HubSpot, etc.)
 
 ### Complete Product
+
 - ✅ CSM domain (17 specialized CSM views)
 - ✅ RevOps domain (12 specialized revenue ops views)
 - ✅ SalesOps domain (11 specialized sales ops views)
@@ -313,6 +336,7 @@ git push origin main
 - ✅ Audit trails
 
 ### Deployment
+
 - ✅ All live on single Vercel instance
 - ✅ 622 TypeScript files compiled
 - ✅ 50+ dependencies bundled

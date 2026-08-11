@@ -61,13 +61,13 @@ contract.
 
 ## State ownership
 
-| State | Owner |
-| --- | --- |
-| Canonical truth, relationships, governance artifacts, promoted outcomes | Neon |
-| Files, raw payloads, documents, immutable evidence | R2 |
-| Active context, idempotency, projection snapshots, operational indexes | D1 |
-| Short-lived sessions, hot projections, status, invalidation | KV |
-| Embeddings and retrieval indexes | Vectorize / AI Search |
+| State                                                                   | Owner                 |
+| ----------------------------------------------------------------------- | --------------------- |
+| Canonical truth, relationships, governance artifacts, promoted outcomes | Neon                  |
+| Files, raw payloads, documents, immutable evidence                      | R2                    |
+| Active context, idempotency, projection snapshots, operational indexes  | D1                    |
+| Short-lived sessions, hot projections, status, invalidation             | KV                    |
+| Embeddings and retrieval indexes                                        | Vectorize / AI Search |
 
 D1, KV, vector indexes, and memory services are bounded supporting state, not
 independent systems of record.
@@ -77,4 +77,3 @@ independent systems of record.
 Only Pipeline promotion writes canonical Spine truth. Workbench, Twin, MCP,
 connectors, projections, and browser code may submit observations, drafts, or
 proposals but cannot write Neon directly.
-

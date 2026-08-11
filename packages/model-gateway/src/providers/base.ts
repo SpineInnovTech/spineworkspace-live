@@ -84,9 +84,7 @@ export abstract class BaseProviderClient {
 
   // ─── Abstract Methods (must be implemented by subclasses) ────────────────
 
-  abstract chatCompletion(
-    _request: ChatCompletionRequest
-  ): Promise<ChatCompletionResponse>;
+  abstract chatCompletion(_request: ChatCompletionRequest): Promise<ChatCompletionResponse>;
 
   abstract chatCompletionStream(
     _request: ChatCompletionRequest
@@ -97,23 +95,17 @@ export abstract class BaseProviderClient {
   // ─── Optional Methods ────────────────────────────────────────────────────
 
   /** Generate images (default: not supported) */
-  async generateImages(
-    _request: ImageGenerationRequest
-  ): Promise<ImageGenerationResponse> {
+  async generateImages(_request: ImageGenerationRequest): Promise<ImageGenerationResponse> {
     throw new Error(`${this.config.type} provider does not support image generation`);
   }
 
   /** Transcribe audio (default: not supported) */
-  async transcribeAudio(
-    _request: AudioTranscriptionRequest
-  ): Promise<AudioResponse> {
+  async transcribeAudio(_request: AudioTranscriptionRequest): Promise<AudioResponse> {
     throw new Error(`${this.config.type} provider does not support audio transcription`);
   }
 
   /** Translate audio (default: not supported) */
-  async translateAudio(
-    _request: AudioTranslationRequest
-  ): Promise<AudioResponse> {
+  async translateAudio(_request: AudioTranslationRequest): Promise<AudioResponse> {
     throw new Error(`${this.config.type} provider does not support audio translation`);
   }
 

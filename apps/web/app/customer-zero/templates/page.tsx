@@ -1,26 +1,26 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useTemplates } from '@/lib/hooks/use-templates';
-import { TemplatesGrid } from '@/components/templates/templates-grid';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { AlertCircle } from 'lucide-react';
+import { useState } from "react";
+import { useTemplates } from "@/lib/hooks/use-templates";
+import { TemplatesGrid } from "@/components/templates/templates-grid";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { AlertCircle } from "lucide-react";
 
 export default function TemplatesPage() {
-  const {
-    templates,
-    instances,
-    loading,
-    createInstance,
-    getActiveInstances,
-  } = useTemplates();
+  const { templates, instances, loading, createInstance, getActiveInstances } = useTemplates();
 
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [newInstanceName, setNewInstanceName] = useState('');
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [newInstanceName, setNewInstanceName] = useState("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
 
   const instanceCounts = templates.reduce(
     (acc, template) => {
@@ -38,12 +38,12 @@ export default function TemplatesPage() {
   const handleConfirmCreate = () => {
     if (!newInstanceName.trim() || !selectedTemplateId) return;
 
-    const instance = createInstance(selectedTemplateId, 'current-user', {
+    const instance = createInstance(selectedTemplateId, "current-user", {
       name: newInstanceName,
     });
 
     if (instance) {
-      setNewInstanceName('');
+      setNewInstanceName("");
       setShowCreateDialog(false);
     }
   };
@@ -54,7 +54,8 @@ export default function TemplatesPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Operational Templates</h1>
         <p className="text-muted-foreground">
-          Pre-configured templates for running every aspect of your company. Built-in fields, views, actions, and integrations for each department.
+          Pre-configured templates for running every aspect of your company. Built-in fields, views,
+          actions, and integrations for each department.
         </p>
       </div>
 
@@ -79,20 +80,18 @@ export default function TemplatesPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {instances.filter(i => i.status === 'active').length}
+              {instances.filter((i) => i.status === "active").length}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Departments
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Departments</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {new Set(templates.map(t => t.department)).size}
+              {new Set(templates.map((t) => t.department)).size}
             </div>
           </CardContent>
         </Card>
@@ -105,7 +104,7 @@ export default function TemplatesPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {new Set(templates.flatMap(t => t.integrations)).size}
+              {new Set(templates.flatMap((t) => t.integrations)).size}
             </div>
           </CardContent>
         </Card>
@@ -121,7 +120,8 @@ export default function TemplatesPage() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Each template includes pre-configured fields, views, actions, and integrations tailored to specific operational needs. Create instances to start using templates for your team.
+            Each template includes pre-configured fields, views, actions, and integrations tailored
+            to specific operational needs. Create instances to start using templates for your team.
           </p>
         </CardContent>
       </Card>
@@ -149,7 +149,7 @@ export default function TemplatesPage() {
               <Input
                 placeholder="e.g., Q1 2025 Sales Pipeline"
                 value={newInstanceName}
-                onChange={e => setNewInstanceName(e.target.value)}
+                onChange={(e) => setNewInstanceName(e.target.value)}
                 className="mt-1"
               />
             </div>
@@ -159,16 +159,13 @@ export default function TemplatesPage() {
                 variant="outline"
                 onClick={() => {
                   setShowCreateDialog(false);
-                  setNewInstanceName('');
+                  setNewInstanceName("");
                 }}
               >
                 Cancel
               </Button>
-              <Button
-                onClick={handleConfirmCreate}
-                disabled={!newInstanceName.trim() || loading}
-              >
-                {loading ? 'Creating...' : 'Create Instance'}
+              <Button onClick={handleConfirmCreate} disabled={!newInstanceName.trim() || loading}>
+                {loading ? "Creating..." : "Create Instance"}
               </Button>
             </div>
           </div>

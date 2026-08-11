@@ -1,6 +1,5 @@
 # Agent Lee + Multi-Agent Orchestration: Complete Integration Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -18,6 +17,7 @@ Agent Lee is now the **orchestrator** for IntegrateWise's multi-agent network. A
 ## Agent Lee's Architecture
 
 ### Identity
+
 ```typescript
 {
   agent_id: 'lee-twin-1',
@@ -34,6 +34,7 @@ Agent Lee is now the **orchestrator** for IntegrateWise's multi-agent network. A
 ```
 
 ### System Prompt Core Loop
+
 ```
 1. Observe → Retrieve context from Spine + Memory
 2. Reflect → Synthesize patterns & signals
@@ -47,20 +48,22 @@ Agent Lee is now the **orchestrator** for IntegrateWise's multi-agent network. A
 ## How Agent Lee Works
 
 ### 1. User Asks a Question
+
 ```
 User: "Should we pursue lead #123?"
 ```
 
 ### 2. Agent Lee Observes Context
+
 ```typescript
 // Step 1: Retrieve lead from Spine (canonical truth)
-const lead = await spineQuery(db, 'lead', '123');
+const lead = await spineQuery(db, "lead", "123");
 
 // Step 2: Get relevant shared memories (all agents visible)
 const memories = await queryMemory(do_state, {
-  scope: 'global',
-  tags: ['lead_qualification'],
-  limit: 10
+  scope: "global",
+  tags: ["lead_qualification"],
+  limit: 10,
 });
 
 // Step 3: Load personal learned profile
@@ -68,14 +71,16 @@ const profile = twinState.learned_profile;
 ```
 
 **Data Retrieved:**
+
 - Lead attributes (value, industry, size, etc.)
 - Best practices from Memory (e.g., "Accounts > 100K are qualified")
 - Personal profile (communication style, focus priorities)
 
 ### 3. Agent Lee Discovers Needed Capabilities
+
 ```typescript
 // Query agent registry for scoring capability
-const scorers = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const scorers = await queryAgentsByCapability(db, "integratewise", "score_lead");
 
 // Get highest-confidence agent
 const bestAgent = scorers.sort((a, b) => b.confidence - a.confidence)[0];
@@ -83,32 +88,34 @@ const bestAgent = scorers.sort((a, b) => b.confidence - a.confidence)[0];
 ```
 
 ### 4. Agent Lee Invokes CSM Agent
+
 ```typescript
 const correlationId = crypto.randomUUID();
 
 // Send scoring request via Spine
 await sendMessage(db, cache, {
-  sender_agent_id: 'lee-twin-1',
-  receiver_agent_id: 'csm-agent-1',
-  message_type: 'request',
+  sender_agent_id: "lee-twin-1",
+  receiver_agent_id: "csm-agent-1",
+  message_type: "request",
   payload: {
-    tool_name: 'score_lead',
+    tool_name: "score_lead",
     params: {
-      lead_id: '123',
+      lead_id: "123",
       account_value: lead.account_value,
-      industry: lead.industry
-    }
+      industry: lead.industry,
+    },
   },
-  correlation_id: correlationId
+  correlation_id: correlationId,
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, 'lee-twin-1', 'integratewise');
-const result = responses.find(m => m.correlation_id === correlationId);
+const responses = await getInbox(db, "lee-twin-1", "integratewise");
+const result = responses.find((m) => m.correlation_id === correlationId);
 // Result: { score: 0.92, reason: "High-value, good industry fit" }
 ```
 
 ### 5. Agent Lee Synthesizes & Proposes
+
 ```typescript
 const reasoning = `
 Lead #123 Analysis:
@@ -124,45 +131,47 @@ Next Step: Awaiting your approval to assign to sales team
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, 'integratewise', {
-  kind: 'twin_proposal',
+await emitTriageInput(env, "integratewise", {
+  kind: "twin_proposal",
   content: reasoning,
-  agent_id: 'lee-twin-1'
+  agent_id: "lee-twin-1",
 });
 ```
 
 ### 6. Spine Records Decision & Memory Updates
+
 ```typescript
 // Record event in Spine (audit trail)
 await createEvent(db, {
-  entity_id: 'lead-123',
-  event_type: 'decision.proposal',
+  entity_id: "lead-123",
+  event_type: "decision.proposal",
   data: {
-    proposal: 'pursue',
+    proposal: "pursue",
     confidence: 0.88,
-    agents_involved: ['lee-twin-1', 'csm-agent-1'],
-    timestamp: new Date().toISOString()
-  }
+    agents_involved: ["lee-twin-1", "csm-agent-1"],
+    timestamp: new Date().toISOString(),
+  },
 });
 
 // Save learning to shared memory (all agents can see)
 await saveMemory(do_state, {
-  content: 'Lead #123: High-value + CSM score confirmed qualification',
-  scope: 'global',
-  tags: ['decision', 'lead_qualification', 'best_practice'],
-  agent_id: 'lee-twin-1'
+  content: "Lead #123: High-value + CSM score confirmed qualification",
+  scope: "global",
+  tags: ["decision", "lead_qualification", "best_practice"],
+  agent_id: "lee-twin-1",
 });
 
 // Update Twin's learned profile
 twinState.learned_profile.recent_lessons.push(
-  'High-value accounts with CSM approval are strong pursuit candidates'
+  "High-value accounts with CSM approval are strong pursuit candidates"
 );
 twinState.learned_profile.success_patterns.push(
-  'Decision: Lead $150K + CSM 0.92 → PURSUE (approved by user)'
+  "Decision: Lead $150K + CSM 0.92 → PURSUE (approved by user)"
 );
 ```
 
 ### 7. User Receives Structured Response
+
 ```json
 {
   "proposal": "PURSUE lead #123",
@@ -185,9 +194,7 @@ twinState.learned_profile.success_patterns.push(
       "score": 0.92,
       "reasoning": "High-value, good industry fit"
     },
-    "best_practices_applied": [
-      "Accounts > 100K are qualified"
-    ]
+    "best_practices_applied": ["Accounts > 100K are qualified"]
   },
   "agents_consulted": [
     {
@@ -204,41 +211,43 @@ twinState.learned_profile.success_patterns.push(
 ## Agent Lee's Capabilities
 
 ### 1. Orchestrate
+
 **What:** Coordinate multi-agent workflows
 
 ```typescript
 // Scenario: "Prepare lead nurture campaign for top 50 leads"
 
 // Agent Lee discovers agents with required capabilities:
-const scorers = await queryAgentsByCapability(db, tenant, 'score_lead');
-const enrichers = await queryAgentsByCapability(db, tenant, 'enrich_lead');
-const campaigners = await queryAgentsByCapability(db, tenant, 'create_campaign');
+const scorers = await queryAgentsByCapability(db, tenant, "score_lead");
+const enrichers = await queryAgentsByCapability(db, tenant, "enrich_lead");
+const campaigners = await queryAgentsByCapability(db, tenant, "create_campaign");
 
 // Orchestrate workflow:
 for (const lead of topLeads) {
   // 1. Get scores from CSM Agent
   const score = await inviteAgent(scorers[0], lead);
-  
+
   // 2. Get enrichment from Enrichment Agent
   const enrichment = await inviteAgent(enrichers[0], lead);
-  
+
   // 3. Create campaign from Campaign Agent
   const campaign = await inviteAgent(campaigners[0], {
     lead,
     score,
-    enrichment
+    enrichment,
   });
-  
+
   // 4. Save outcome to shared memory
   await saveMemory(do_state, {
     content: `Campaign for lead ${lead.id} created with score ${score}`,
-    scope: 'global',
-    tags: ['campaign', 'automation']
+    scope: "global",
+    tags: ["campaign", "automation"],
   });
 }
 ```
 
 ### 2. Reason
+
 **What:** Synthesize context & logic
 
 ```typescript
@@ -263,6 +272,7 @@ Conclusion: 8 leads qualify for immediate pursuit
 ```
 
 ### 3. Propose
+
 **What:** Generate structured decisions & briefs
 
 ```typescript
@@ -296,6 +306,7 @@ Conclusion: 8 leads qualify for immediate pursuit
 ```
 
 ### 4. Learn
+
 **What:** Update personal profile from outcomes
 
 ```typescript
@@ -304,10 +315,10 @@ Conclusion: 8 leads qualify for immediate pursuit
 // Positive outcome:
 if (user.approved && outcome.success) {
   twinState.learned_profile.recent_lessons.push(
-    'High-value + CSM approval led to successful pursuit'
+    "High-value + CSM approval led to successful pursuit"
   );
   twinState.learned_profile.success_patterns.push(
-    'Decision pattern: $150K + 0.92 score → pursue (WORKS)'
+    "Decision pattern: $150K + 0.92 score → pursue (WORKS)"
   );
   twinState.learned_profile.profile_version++;
 }
@@ -315,7 +326,7 @@ if (user.approved && outcome.success) {
 // Negative outcome:
 if (user.approved && !outcome.success) {
   twinState.learned_profile.recent_lessons.push(
-    'High-value accounts with CSM approval did not convert - need enrichment'
+    "High-value accounts with CSM approval did not convert - need enrichment"
   );
   // Adjust future recommendations
 }
@@ -326,6 +337,7 @@ if (user.approved && !outcome.success) {
 ## Deployment Verification
 
 ### Verify Agent Lee Operational
+
 ```bash
 # 1. Check registration
 curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
@@ -358,6 +370,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1/profile \
 ```
 
 ### Run Full Verification
+
 ```bash
 ./scripts/verify-multi-agent-deployment.sh --production --verbose
 ```
@@ -408,14 +421,16 @@ Awaiting your approval on Priority Action #1 ↓
 ## Multi-Agent Network
 
 ### Current Agents
-| Agent ID | Role | Capabilities | Status |
-|----------|------|--------------|--------|
-| lee-twin-1 | Orchestrator | orchestrate, reason, propose, learn | Active |
-| csm-agent-1 | Lead Scoring | score_lead, prioritize, assign_task | Active |
-| lead-qual-1 | Qualification | enrich, qualify, recommend | Active |
-| analytics-1 | Insights | forecast, trend, anomaly_detect | Active |
+
+| Agent ID    | Role          | Capabilities                        | Status |
+| ----------- | ------------- | ----------------------------------- | ------ |
+| lee-twin-1  | Orchestrator  | orchestrate, reason, propose, learn | Active |
+| csm-agent-1 | Lead Scoring  | score_lead, prioritize, assign_task | Active |
+| lead-qual-1 | Qualification | enrich, qualify, recommend          | Active |
+| analytics-1 | Insights      | forecast, trend, anomaly_detect     | Active |
 
 ### How to Add New Agents
+
 ```bash
 # 1. Register new agent
 curl -X POST https://api.integratewise.ai/v1/agents/register \
@@ -437,17 +452,20 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 ## Troubleshooting
 
 ### Agent Lee Not Responding
+
 1. Check registration: `curl https://api.integratewise.ai/v1/agents/lee-twin-1`
 2. Check last heartbeat: Compare `updated_at` to current time
 3. Check service binding: Verify `CONTINUITY` binding in wrangler.toml
 4. Check D1 connection: Verify database queries execute
 
 ### Memory Not Shared
+
 1. Verify scope is 'global': `SELECT * FROM memory WHERE scope='global'`
 2. Check decay calculation: `age_days = (now - created_at) / 86400000`
 3. Verify access_count incrementing: Should increase on each query
 
 ### Inter-Agent Messages Not Delivered
+
 1. Check D1 log: `SELECT * FROM agent_communication_log WHERE sender_agent_id='lee-twin-1'`
 2. Check KV cache: `curl https://cache.integratewise.ai/agent_msg:tenant:agent_id:msg_id`
 3. Verify receiver polling inbox: `getInbox(db, receiver_agent_id, tenant_id)`
@@ -456,14 +474,14 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 
 ## Performance Targets
 
-| Operation | Target | Status |
-|-----------|--------|--------|
-| Twin observes context | <50ms | ✅ (KV) |
-| Twin discovers agent | <10ms | ✅ (registry) |
-| Inter-agent message | <20ms | ✅ (Spine) |
-| Shared memory query | <30ms | ✅ (DO) |
-| Full proposal cycle | <200ms | ✅ |
-| Profile update | <50ms | ✅ |
+| Operation             | Target | Status        |
+| --------------------- | ------ | ------------- |
+| Twin observes context | <50ms  | ✅ (KV)       |
+| Twin discovers agent  | <10ms  | ✅ (registry) |
+| Inter-agent message   | <20ms  | ✅ (Spine)    |
+| Shared memory query   | <30ms  | ✅ (DO)       |
+| Full proposal cycle   | <200ms | ✅            |
+| Profile update        | <50ms  | ✅            |
 
 ---
 
@@ -474,4 +492,3 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 3. **Train Team** - How Agent Lee coordinates
 4. **Monitor** - Agent health, message delivery, latencies
 5. **Optimize** - Based on production metrics
-

@@ -1,6 +1,5 @@
 # Cloudflare Active Runtime Topology Audit
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 > **Status: SUPERSEDED**
@@ -18,9 +17,10 @@
 
 ## Executive Summary
 
-The IntegrateWise Cloudflare account contains **~95 deployed Workers** across multiple environments, naming schemes, and consolidation stages. 
+The IntegrateWise Cloudflare account contains **~95 deployed Workers** across multiple environments, naming schemes, and consolidation stages.
 
 This represents:
+
 - **Historical production identities** (2021–2024)
 - **Sibling-source consolidation** (2025 mergers)
 - **Option B canonical target** (intended ~18 runtime identities)
@@ -43,6 +43,7 @@ This represents:
 ### Naming Schemes Observed
 
 **Prefix patterns:**
+
 - `integratewise-` (canonical production-ready)
 - `integratewise-*-staging` (pre-production tests)
 - `integratewise-*-prod` (explicit production variants)
@@ -51,6 +52,7 @@ This represents:
 - Bare names (legacy, e.g. `gateway`, `workflow`, `pipeline`)
 
 **Environment suffixes:**
+
 - `-prod`, `-staging`, `-test`, `-dev`, `-production`
 - No suffix (ambiguous environment)
 - Custom: `cus0`, `misty-brook-99b1d`, `orange-cell-7c67`
@@ -266,6 +268,7 @@ twin                           - Twin base
 Without binding inspection, route inspection, and active telemetry:
 
 **Cannot determine:**
+
 - Which `gateway` is receiving product traffic
 - Whether `pipeline` is the canonical write path or `spine-writer` is missing
 - Whether `intelligence`, `think`, and `hermes` are duplicated logic or intentional splits
@@ -275,126 +278,126 @@ Without binding inspection, route inspection, and active telemetry:
 
 ## Reconciliation Matrix
 
-| Worker Name | Deployed | Canonical Status | Confidence | Notes |
-|---|---|---|---|---|
-| agents-starter | ✓ | UNKNOWN | 🔴 | Test fixture; unclear purpose |
-| browser-agent | ✓ | HISTORICAL_DORMANT | 🟡 | Likely deprecated |
-| connector | ✓ | HISTORICAL_ACTIVE | 🔴 | Legacy bare name; may receive traffic |
-| connector-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant of legacy |
-| continuity | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| continuity-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Redundant with `integratewise-continuity` |
-| continurityops | ✓ | UNKNOWN | 🔴 | Typo? Unclear purpose |
-| cus0 | ✓ | CUSTOMER_SPECIFIC | 🟡 | Customer-zero environment |
-| folder-watcher-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Should be deprecated; webhook-ingress is canonical |
-| folder-watcher-test | ✓ | HISTORICAL_DORMANT | 🟢 | Test only |
-| gateway | ✓ | HISTORICAL_ACTIVE | 🔴 | Legacy bare name; likely active |
-| gateway-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant |
-| glowing-pancake | ✓ | UNKNOWN | 🔴 | Developer test; no context |
-| hub-api-prod | ✓ | UNKNOWN | 🔴 | Unknown service |
-| hub-controller | ✓ | UNKNOWN | 🔴 | Unknown service |
-| hub-controller-api | ✓ | UNKNOWN | 🔴 | Unknown service |
-| integratewis21 | ✓ | UNKNOWN | 🔴 | Typo variant of integratewise; unclear |
-| integratewise-act | ✓ | HISTORICAL_ACTIVE | 🟡 | Should consolidate into Hermes |
-| integratewise-act-staging | ✓ | HISTORICAL_DORMANT | 🟢 | Staging only |
-| integratewise-admin | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-admin-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-agent-registry | ✓ | HISTORICAL_ACTIVE | 🟡 | Should consolidate into capability system |
-| integratewise-agents | ✓ | HISTORICAL_DORMANT | 🟡 | Likely merged into Hermes |
-| integratewise-bff | ✓ | UNKNOWN | 🔴 | BFF unclear; may be frontend proxy |
-| integratewise-bff-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-billing | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-connector | ✓ | DUPLICATE_RUNTIME | 🟡 | Duplicates legacy `connector` |
-| integratewise-connector-manager | ✓ | UNKNOWN | 🔴 | Unclear purpose |
-| integratewise-connector-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-connector-sync | ✓ | HISTORICAL_ACTIVE | 🟡 | Specialized connector sync; not in canonical |
-| integratewise-continuity | ✓ | TARGET_RUNTIME | 🟢 | Canonical identity for continuity |
-| integratewise-folder-watcher | ✓ | HISTORICAL_ACTIVE | 🟡 | Should be deprecated; webhook-ingress is canonical |
-| integratewise-gateway | ✓ | DUPLICATE_RUNTIME | 🟡 | Duplicates legacy `gateway` |
-| integratewise-gateway-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-govern | ✓ | DUPLICATE_RUNTIME | 🔴 | Wrong name; should be `governance` |
-| integratewise-govern-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging; wrong name |
-| integratewise-hermes | ✓ | TARGET_RUNTIME | 🟢 | Canonical identity |
-| integratewise-intelligence | ✓ | HISTORICAL_ACTIVE | 🟡 | Should merge into Hermes + Knowledge |
-| integratewise-intelligence-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-iq-hub | ✓ | UNKNOWN | 🔴 | IQ Hub; unclear |
-| integratewise-iq-hub-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-knowledge | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-knowledge-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-l2 | ✓ | HISTORICAL_ACTIVE | 🟡 | Unclear purpose; likely deprecated |
-| integratewise-live | ✓ | CUSTOMER_ZERO | 🟢 | Frontend app; not a service Worker |
-| integratewise-live-dev | ✓ | CUSTOMER_ZERO | 🟡 | Dev variant |
-| integratewise-live-prod | ✓ | CUSTOMER_ZERO | 🟡 | Prod variant |
-| integratewise-live-production | ✓ | CUSTOMER_ZERO | 🟡 | Another prod variant |
-| integratewise-loader | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-loader-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-maketingsite | ✓ | UNKNOWN | 🔴 | Typo: `maketingsite` not `marketingsite` |
-| integratewise-marketingsite | ✓ | UNKNOWN | 🔴 | Marketing frontend; not a service Worker |
-| integratewise-mcp-connector | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-mcp-connector-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-mcp-tool-server | ✓ | UNKNOWN | 🔴 | MCP tool server; not in canonical |
-| integratewise-mcp-tool-server-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-normalizer | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-normalizer-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-pipeline | ✓ | HISTORICAL_ACTIVE | 🔴 | Should be `spine-writer`; may be active write path |
-| integratewise-pipeline-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-spine | ✓ | HISTORICAL_DORMANT | 🟡 | Legacy Spine v1; v2 is canonical |
-| integratewise-spine-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging; legacy v1 |
-| integratewise-spine-v2 | ✓ | UNKNOWN | 🟡 | Spine v2; status unclear |
-| integratewise-spine-v2-production | ✓ | TARGET_RUNTIME | 🟡 | May be canonical Spine implementation |
-| integratewise-spine-v2-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-store | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-store-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-telemetry-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging; no production telemetry deployed |
-| integratewise-tenants | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-think | ✓ | HISTORICAL_ACTIVE | 🟡 | Should merge into Hermes |
-| integratewise-think-staging | ✓ | HISTORICAL_DORMANT | 🟡 | Staging only |
-| integratewise-webhook-ingress | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| integratewise-webhooks | ✓ | UNKNOWN | 🔴 | Unclear; may be duplicate |
-| integratewise-workflow | ✓ | TARGET_RUNTIME | 🟢 | In canonical target |
-| intelligence | ✓ | HISTORICAL_ACTIVE | 🟡 | Legacy bare name; may receive traffic |
-| intelligence-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant |
-| iw-agent-runtime | ✓ | HISTORICAL_ACTIVE | 🟡 | Agent runtime; not in canonical 18 |
-| knowledge | ✓ | HISTORICAL_ACTIVE | 🟡 | Legacy bare name; may receive traffic |
-| knowledge-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant |
-| l2-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | L2 production; unclear purpose |
-| l2-test | ✓ | HISTORICAL_DORMANT | 🟡 | Test only |
-| misty-brook-99b1d | ✓ | UNKNOWN | 🔴 | Developer test; no context |
-| modelflare | ✓ | TOOLING | 🟡 | Dev tool (VS Code extension); not a service |
-| ops-ai-bridge | ✓ | UNKNOWN | 🔴 | Ops AI; unclear |
-| ops-iw-agent-runtime | ✓ | UNKNOWN | 🔴 | Ops variant of agent runtime |
-| ops-litellm-proxy | ✓ | UNKNOWN | 🔴 | LiteLLM proxy; not in canonical |
-| ops-memory-pipeline | ✓ | UNKNOWN | 🔴 | Memory pipeline; unclear |
-| orange-cell-7c67 | ✓ | UNKNOWN | 🔴 | Developer test; no context |
-| orange-paper-439c | ✓ | UNKNOWN | 🔴 | Developer test; no context |
-| pipeline | ✓ | HISTORICAL_ACTIVE | 🔴 | Legacy bare name; may receive traffic |
-| pipeline-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant |
-| twin | ✓ | HISTORICAL_ACTIVE | 🟡 | Twin runtime; not in canonical 18 |
-| twin-agent | ✓ | HISTORICAL_ACTIVE | 🟡 | Twin agent; not in canonical |
-| twin-orchestrator | ✓ | HISTORICAL_ACTIVE | 🟡 | Twin orchestrator; not in canonical |
-| v1-portfolio-hire | ✓ | UNKNOWN | 🔴 | Portfolio/hiring tool; no context |
-| workflow | ✓ | HISTORICAL_ACTIVE | 🟡 | Legacy bare name; may receive traffic |
-| workflow-prod | ✓ | HISTORICAL_ACTIVE | 🟡 | Production variant |
-| workflows-starter-template | ✓ | UNKNOWN | 🔴 | Template; likely not active |
+| Worker Name                           | Deployed | Canonical Status   | Confidence | Notes                                              |
+| ------------------------------------- | -------- | ------------------ | ---------- | -------------------------------------------------- |
+| agents-starter                        | ✓        | UNKNOWN            | 🔴         | Test fixture; unclear purpose                      |
+| browser-agent                         | ✓        | HISTORICAL_DORMANT | 🟡         | Likely deprecated                                  |
+| connector                             | ✓        | HISTORICAL_ACTIVE  | 🔴         | Legacy bare name; may receive traffic              |
+| connector-prod                        | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant of legacy                       |
+| continuity                            | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| continuity-prod                       | ✓        | HISTORICAL_ACTIVE  | 🟡         | Redundant with `integratewise-continuity`          |
+| continurityops                        | ✓        | UNKNOWN            | 🔴         | Typo? Unclear purpose                              |
+| cus0                                  | ✓        | CUSTOMER_SPECIFIC  | 🟡         | Customer-zero environment                          |
+| folder-watcher-prod                   | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should be deprecated; webhook-ingress is canonical |
+| folder-watcher-test                   | ✓        | HISTORICAL_DORMANT | 🟢         | Test only                                          |
+| gateway                               | ✓        | HISTORICAL_ACTIVE  | 🔴         | Legacy bare name; likely active                    |
+| gateway-prod                          | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant                                 |
+| glowing-pancake                       | ✓        | UNKNOWN            | 🔴         | Developer test; no context                         |
+| hub-api-prod                          | ✓        | UNKNOWN            | 🔴         | Unknown service                                    |
+| hub-controller                        | ✓        | UNKNOWN            | 🔴         | Unknown service                                    |
+| hub-controller-api                    | ✓        | UNKNOWN            | 🔴         | Unknown service                                    |
+| integratewis21                        | ✓        | UNKNOWN            | 🔴         | Typo variant of integratewise; unclear             |
+| integratewise-act                     | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should consolidate into Hermes                     |
+| integratewise-act-staging             | ✓        | HISTORICAL_DORMANT | 🟢         | Staging only                                       |
+| integratewise-admin                   | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-admin-staging           | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-agent-registry          | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should consolidate into capability system          |
+| integratewise-agents                  | ✓        | HISTORICAL_DORMANT | 🟡         | Likely merged into Hermes                          |
+| integratewise-bff                     | ✓        | UNKNOWN            | 🔴         | BFF unclear; may be frontend proxy                 |
+| integratewise-bff-staging             | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-billing                 | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-connector               | ✓        | DUPLICATE_RUNTIME  | 🟡         | Duplicates legacy `connector`                      |
+| integratewise-connector-manager       | ✓        | UNKNOWN            | 🔴         | Unclear purpose                                    |
+| integratewise-connector-staging       | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-connector-sync          | ✓        | HISTORICAL_ACTIVE  | 🟡         | Specialized connector sync; not in canonical       |
+| integratewise-continuity              | ✓        | TARGET_RUNTIME     | 🟢         | Canonical identity for continuity                  |
+| integratewise-folder-watcher          | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should be deprecated; webhook-ingress is canonical |
+| integratewise-gateway                 | ✓        | DUPLICATE_RUNTIME  | 🟡         | Duplicates legacy `gateway`                        |
+| integratewise-gateway-staging         | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-govern                  | ✓        | DUPLICATE_RUNTIME  | 🔴         | Wrong name; should be `governance`                 |
+| integratewise-govern-staging          | ✓        | HISTORICAL_DORMANT | 🟡         | Staging; wrong name                                |
+| integratewise-hermes                  | ✓        | TARGET_RUNTIME     | 🟢         | Canonical identity                                 |
+| integratewise-intelligence            | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should merge into Hermes + Knowledge               |
+| integratewise-intelligence-staging    | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-iq-hub                  | ✓        | UNKNOWN            | 🔴         | IQ Hub; unclear                                    |
+| integratewise-iq-hub-staging          | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-knowledge               | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-knowledge-staging       | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-l2                      | ✓        | HISTORICAL_ACTIVE  | 🟡         | Unclear purpose; likely deprecated                 |
+| integratewise-live                    | ✓        | CUSTOMER_ZERO      | 🟢         | Frontend app; not a service Worker                 |
+| integratewise-live-dev                | ✓        | CUSTOMER_ZERO      | 🟡         | Dev variant                                        |
+| integratewise-live-prod               | ✓        | CUSTOMER_ZERO      | 🟡         | Prod variant                                       |
+| integratewise-live-production         | ✓        | CUSTOMER_ZERO      | 🟡         | Another prod variant                               |
+| integratewise-loader                  | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-loader-staging          | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-maketingsite            | ✓        | UNKNOWN            | 🔴         | Typo: `maketingsite` not `marketingsite`           |
+| integratewise-marketingsite           | ✓        | UNKNOWN            | 🔴         | Marketing frontend; not a service Worker           |
+| integratewise-mcp-connector           | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-mcp-connector-staging   | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-mcp-tool-server         | ✓        | UNKNOWN            | 🔴         | MCP tool server; not in canonical                  |
+| integratewise-mcp-tool-server-staging | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-normalizer              | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-normalizer-staging      | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-pipeline                | ✓        | HISTORICAL_ACTIVE  | 🔴         | Should be `spine-writer`; may be active write path |
+| integratewise-pipeline-staging        | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-spine                   | ✓        | HISTORICAL_DORMANT | 🟡         | Legacy Spine v1; v2 is canonical                   |
+| integratewise-spine-staging           | ✓        | HISTORICAL_DORMANT | 🟡         | Staging; legacy v1                                 |
+| integratewise-spine-v2                | ✓        | UNKNOWN            | 🟡         | Spine v2; status unclear                           |
+| integratewise-spine-v2-production     | ✓        | TARGET_RUNTIME     | 🟡         | May be canonical Spine implementation              |
+| integratewise-spine-v2-staging        | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-store                   | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-store-staging           | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-telemetry-staging       | ✓        | HISTORICAL_DORMANT | 🟡         | Staging; no production telemetry deployed          |
+| integratewise-tenants                 | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-think                   | ✓        | HISTORICAL_ACTIVE  | 🟡         | Should merge into Hermes                           |
+| integratewise-think-staging           | ✓        | HISTORICAL_DORMANT | 🟡         | Staging only                                       |
+| integratewise-webhook-ingress         | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| integratewise-webhooks                | ✓        | UNKNOWN            | 🔴         | Unclear; may be duplicate                          |
+| integratewise-workflow                | ✓        | TARGET_RUNTIME     | 🟢         | In canonical target                                |
+| intelligence                          | ✓        | HISTORICAL_ACTIVE  | 🟡         | Legacy bare name; may receive traffic              |
+| intelligence-prod                     | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant                                 |
+| iw-agent-runtime                      | ✓        | HISTORICAL_ACTIVE  | 🟡         | Agent runtime; not in canonical 18                 |
+| knowledge                             | ✓        | HISTORICAL_ACTIVE  | 🟡         | Legacy bare name; may receive traffic              |
+| knowledge-prod                        | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant                                 |
+| l2-prod                               | ✓        | HISTORICAL_ACTIVE  | 🟡         | L2 production; unclear purpose                     |
+| l2-test                               | ✓        | HISTORICAL_DORMANT | 🟡         | Test only                                          |
+| misty-brook-99b1d                     | ✓        | UNKNOWN            | 🔴         | Developer test; no context                         |
+| modelflare                            | ✓        | TOOLING            | 🟡         | Dev tool (VS Code extension); not a service        |
+| ops-ai-bridge                         | ✓        | UNKNOWN            | 🔴         | Ops AI; unclear                                    |
+| ops-iw-agent-runtime                  | ✓        | UNKNOWN            | 🔴         | Ops variant of agent runtime                       |
+| ops-litellm-proxy                     | ✓        | UNKNOWN            | 🔴         | LiteLLM proxy; not in canonical                    |
+| ops-memory-pipeline                   | ✓        | UNKNOWN            | 🔴         | Memory pipeline; unclear                           |
+| orange-cell-7c67                      | ✓        | UNKNOWN            | 🔴         | Developer test; no context                         |
+| orange-paper-439c                     | ✓        | UNKNOWN            | 🔴         | Developer test; no context                         |
+| pipeline                              | ✓        | HISTORICAL_ACTIVE  | 🔴         | Legacy bare name; may receive traffic              |
+| pipeline-prod                         | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant                                 |
+| twin                                  | ✓        | HISTORICAL_ACTIVE  | 🟡         | Twin runtime; not in canonical 18                  |
+| twin-agent                            | ✓        | HISTORICAL_ACTIVE  | 🟡         | Twin agent; not in canonical                       |
+| twin-orchestrator                     | ✓        | HISTORICAL_ACTIVE  | 🟡         | Twin orchestrator; not in canonical                |
+| v1-portfolio-hire                     | ✓        | UNKNOWN            | 🔴         | Portfolio/hiring tool; no context                  |
+| workflow                              | ✓        | HISTORICAL_ACTIVE  | 🟡         | Legacy bare name; may receive traffic              |
+| workflow-prod                         | ✓        | HISTORICAL_ACTIVE  | 🟡         | Production variant                                 |
+| workflows-starter-template            | ✓        | UNKNOWN            | 🔴         | Template; likely not active                        |
 
 ---
 
 ## Summary Statistics
 
-| Metric | Count |
-|---|---|
-| **Total Deployed Workers** | 98 |
-| **Externally Routed Workers** | Unknown (requires route inspection) |
-| **Workers with Custom Domains** | Unknown (requires domain inspection) |
+| Metric                                   | Count                                 |
+| ---------------------------------------- | ------------------------------------- |
+| **Total Deployed Workers**               | 98                                    |
+| **Externally Routed Workers**            | Unknown (requires route inspection)   |
+| **Workers with Custom Domains**          | Unknown (requires domain inspection)  |
 | **Workers Consumed by Service Bindings** | Unknown (requires binding inspection) |
-| **Workers Consuming Queues** | Unknown (requires queue inspection) |
-| **Workers Producing Queues** | Unknown (requires queue inspection) |
-| **Workers with Cron Triggers** | Unknown (requires trigger inspection) |
-| **Workers with Durable Objects** | Unknown (requires DO inspection) |
-| **TARGET_RUNTIME** | ~12–15 (estimated) |
-| **HISTORICAL_ACTIVE** | ~40–50 (estimated) |
-| **HISTORICAL_DORMANT** | ~20–25 (estimated) |
-| **DUPLICATE_RUNTIME** | ~5–10 (estimated) |
-| **UNKNOWN** | ~10–15 (estimated) |
+| **Workers Consuming Queues**             | Unknown (requires queue inspection)   |
+| **Workers Producing Queues**             | Unknown (requires queue inspection)   |
+| **Workers with Cron Triggers**           | Unknown (requires trigger inspection) |
+| **Workers with Durable Objects**         | Unknown (requires DO inspection)      |
+| **TARGET_RUNTIME**                       | ~12–15 (estimated)                    |
+| **HISTORICAL_ACTIVE**                    | ~40–50 (estimated)                    |
+| **HISTORICAL_DORMANT**                   | ~20–25 (estimated)                    |
+| **DUPLICATE_RUNTIME**                    | ~5–10 (estimated)                     |
+| **UNKNOWN**                              | ~10–15 (estimated)                    |
 
 ---
 
@@ -434,19 +437,19 @@ Without binding inspection, route inspection, and active telemetry:
 
 **Cannot determine with confidence due to lack of binding/route inspection:**
 
-| Path | Current Status |
-|---|---|
-| Product API traffic | Unknown; `gateway` or `integratewise-gateway`? |
-| Gateway routing | Unknown; legacy bare `gateway` or canonical `integratewise-gateway`? |
-| Intelligence requests | Unknown; `intelligence`, `integratewise-intelligence`, or `hermes`? |
-| Action proposals | Unknown; `think`, `act`, or `hermes`? |
-| Governance | Unknown; `govern` or missing `governance`? |
-| Capability execution | Unknown; Hermes + capability system or legacy `agent-registry`? |
-| Connector ingestion | Unknown; `connector` or `integratewise-connector`? |
-| Normalization | Likely `integratewise-normalizer` (canonical) |
-| Canonical Spine writes | **UNCERTAIN**: `integratewise-pipeline` or missing `spine-writer`? |
-| Continuity | Likely `integratewise-continuity` (canonical) |
-| MCP traffic | Likely `integratewise-mcp-connector` (canonical) |
+| Path                   | Current Status                                                       |
+| ---------------------- | -------------------------------------------------------------------- |
+| Product API traffic    | Unknown; `gateway` or `integratewise-gateway`?                       |
+| Gateway routing        | Unknown; legacy bare `gateway` or canonical `integratewise-gateway`? |
+| Intelligence requests  | Unknown; `intelligence`, `integratewise-intelligence`, or `hermes`?  |
+| Action proposals       | Unknown; `think`, `act`, or `hermes`?                                |
+| Governance             | Unknown; `govern` or missing `governance`?                           |
+| Capability execution   | Unknown; Hermes + capability system or legacy `agent-registry`?      |
+| Connector ingestion    | Unknown; `connector` or `integratewise-connector`?                   |
+| Normalization          | Likely `integratewise-normalizer` (canonical)                        |
+| Canonical Spine writes | **UNCERTAIN**: `integratewise-pipeline` or missing `spine-writer`?   |
+| Continuity             | Likely `integratewise-continuity` (canonical)                        |
+| MCP traffic            | Likely `integratewise-mcp-connector` (canonical)                     |
 
 ---
 
@@ -486,4 +489,3 @@ Without binding inspection, route inspection, and active telemetry:
 **No deployments executed.**  
 **No rollbacks executed.**  
 **No deletions executed.**
-

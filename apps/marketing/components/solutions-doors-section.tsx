@@ -437,7 +437,8 @@ const sectionHeading = (
       Self-Organizing Projections for <span className="text-primary">Human & AI</span>
     </h2>
     <p className="mt-4 text-[16px] font-medium leading-[1.6] text-white/45">
-      The Self-Organizing Workspace projects role-specific truth for individuals, account teams, and operations leaders over the Adaptive Spine.
+      The Self-Organizing Workspace projects role-specific truth for individuals, account teams, and
+      operations leaders over the Adaptive Spine.
     </p>
   </motion.div>
 );

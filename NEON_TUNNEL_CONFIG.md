@@ -21,17 +21,20 @@ auth_method: JWT
 ### Setup Steps
 
 1. **Create Neon branch for dev**:
+
 ```bash
 neon branches create --project-id dev-project --branch dev-branch
 ```
 
 2. **Get connection string**:
+
 ```bash
 neon connection-string --project-id dev-project --branch dev-branch
 # postgresql://user:pass@neon.dev.integratewise.internal/dev_db
 ```
 
 3. **Configure in Wrangler**:
+
 ```toml
 [env.dev.vars]
 NEON_DATABASE_URL = "postgresql://user:pass@neon.dev.integratewise.internal/dev_db"
@@ -39,6 +42,7 @@ NEON_TUNNEL_ENDPOINT = "neon.dev.integratewise.internal"
 ```
 
 4. **Generate JWT token**:
+
 ```bash
 openssl genrsa -out dev_key.pem 2048
 openssl rsa -in dev_key.pem -pubout -out dev_pub.pem
@@ -59,17 +63,18 @@ EOF
 ```
 
 5. **Test connection from Worker**:
+
 ```typescript
 // services/gateway/src/index.ts
 const client = new postgres.Client({
   connectionString: env.NEON_DATABASE_URL,
   ssl: {
     rejectUnauthorized: true,
-    ca: env.NEON_TUNNEL_CERT  // If using mTLS
-  }
-})
+    ca: env.NEON_TUNNEL_CERT, // If using mTLS
+  },
+});
 
-await client.connect()
+await client.connect();
 ```
 
 ### Monitoring
@@ -104,12 +109,14 @@ backup_certificates: 2
 ### Setup Steps
 
 1. **Create dedicated Neon project for Customer Zero**:
+
 ```bash
 neon projects create --name "IntegrateWise Customer Zero"
 neon branches create --project-id customer-zero-project --branch production
 ```
 
 2. **Get connection string**:
+
 ```bash
 neon connection-string \
   --project-id customer-zero-project \
@@ -118,6 +125,7 @@ neon connection-string \
 ```
 
 3. **Generate mTLS certificates** (Let's Encrypt):
+
 ```bash
 # Primary certificate (rotate every 60 days)
 certbot certonly \
@@ -138,6 +146,7 @@ curl https://letsencrypt.org/certs/isrgrootx1.pem > ca_bundle.pem
 ```
 
 4. **Configure in Wrangler**:
+
 ```toml
 [env.customer-zero.vars]
 NEON_DATABASE_URL = "postgresql://user:pass@neon.customer-zero.integratewise.internal/customer_zero_db"
@@ -148,6 +157,7 @@ NEON_CONNECTION_POOL_MAX = "100"
 ```
 
 5. **Store certificates in Cloudflare Secrets**:
+
 ```bash
 wrangler secret put NEON_TUNNEL_CERT --env customer-zero < customer_zero_cert.pem
 wrangler secret put NEON_TUNNEL_KEY --env customer-zero < customer_zero_private.key
@@ -155,6 +165,7 @@ wrangler secret put NEON_TUNNEL_AUTH_TOKEN --env customer-zero "jwt_token_here"
 ```
 
 6. **Enable Connection Pool** (Neon):
+
 ```bash
 neon connection-pooling enable \
   --project-id customer-zero-project \
@@ -249,6 +260,7 @@ circuit_breaker:
 ### Setup Steps
 
 1. **Create multi-tenant Neon project**:
+
 ```bash
 neon projects create --name "IntegrateWise External Users"
 neon branches create --project-id external-users-project --branch production
@@ -271,6 +283,7 @@ neon replicas create \
 ```
 
 2. **Get connection strings for each region**:
+
 ```bash
 # US East
 neon connection-string \
@@ -295,6 +308,7 @@ neon connection-string \
 ```
 
 3. **Generate DigiCert EV certificates** (1-year validity):
+
 ```bash
 # Primary certificate
 certbot certonly \
@@ -319,6 +333,7 @@ cp external_users_cert.pem ap_south_cert.pem
 ```
 
 4. **Configure in Wrangler**:
+
 ```toml
 [env.external-users.vars]
 NEON_TUNNEL_ENDPOINT = "neon.integratewise.io"
@@ -333,6 +348,7 @@ NEON_CIRCUIT_BREAKER_TIMEOUT = "60000"
 ```
 
 5. **Store certificates in Cloudflare Secrets** (with backup rotation):
+
 ```bash
 # Primary
 wrangler secret put NEON_TUNNEL_CERT --env external-users < external_users_cert.pem
@@ -349,6 +365,7 @@ wrangler secret put NEON_TUNNEL_CERT_BACKUP_3 --env external-users < backup3_cer
 ```
 
 6. **Enable advanced pooling**:
+
 ```bash
 neon connection-pooling enable \
   --project-id external-users-project \
@@ -369,6 +386,7 @@ done
 ```
 
 7. **Enable Row-Level Security (RLS)** on all tables:
+
 ```sql
 -- Enable RLS on tables
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
@@ -473,31 +491,31 @@ check_certificate_expiry() {
   local expiry_epoch=$(date -d "$expiry_date" +%s)
   local now_epoch=$(date +%s)
   local days_until_expiry=$(( ($expiry_epoch - $now_epoch) / 86400 ))
-  
+
   echo "Certificate expires in: $days_until_expiry days"
-  
+
   if [ $days_until_expiry -lt $CERT_EXPIRY_WARNING_DAYS ]; then
     echo "ALERT: Certificate expiring in $days_until_expiry days"
-    
+
     # Rotate certificates
     certbot renew --force-renewal \
       --dns-cloudflare \
       --domain neon.integratewise.io
-    
+
     # Update backups (shift them)
     mv backup2_cert.pem backup3_cert.pem
     mv backup1_cert.pem backup2_cert.pem
     cp external_users_cert.pem backup1_cert.pem
-    
+
     # Update secrets
     wrangler secret put NEON_TUNNEL_CERT --env $PROFILE < external_users_cert.pem
     wrangler secret put NEON_TUNNEL_CERT_BACKUP_1 --env $PROFILE < backup1_cert.pem
     wrangler secret put NEON_TUNNEL_CERT_BACKUP_2 --env $PROFILE < backup2_cert.pem
     wrangler secret put NEON_TUNNEL_CERT_BACKUP_3 --env $PROFILE < backup3_cert.pem
-    
+
     # Redeploy workers
     wrangler deploy --env $PROFILE
-    
+
     echo "Certificate rotation completed"
   fi
 }
@@ -543,7 +561,7 @@ curl -X POST https://api.customer-zero.integratewise.com/test-db \
 # Test each region
 for region in us-east eu-west ap-south; do
   echo "Testing $region.neon.integratewise.io..."
-  
+
   curl -X POST "https://api.integratewise.com/test-db" \
     -H "Content-Type: application/json" \
     -H "X-Region: $region" \

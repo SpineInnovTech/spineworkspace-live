@@ -16,20 +16,20 @@ How a pre-Series A company does analyst relations without pretending to be Sales
 
 ## 1. Stage-Honest AR Thesis
 
-We will not buy Gartner seats or chase Magic Quadrant placement (wrong stage, wrong spend). But category creation has an analyst chapter that starts *now*, because analysts pattern-match early: the vendors who briefed them before the category had a name become the definitional references when it gets one. Our AR program is: **be the best 30-minute briefing on human-AI collaborative work that any analyst takes this year.**
+We will not buy Gartner seats or chase Magic Quadrant placement (wrong stage, wrong spend). But category creation has an analyst chapter that starts _now_, because analysts pattern-match early: the vendors who briefed them before the category had a name become the definitional references when it gets one. Our AR program is: **be the best 30-minute briefing on human-AI collaborative work that any analyst takes this year.**
 
 ## 2. Target Map (tiered, small)
 
-| Tier | Who | Motion |
-| --- | --- | --- |
-| T1 | The 4–6 individual analysts (across Gartner, Forrester, and independents) covering: digital workplace/collaboration, AI agents & governance, CS/revenue tech | Personal briefing offers post-launch; the rubric as the leave-behind |
-| T2 | Independent/boutique analysts and practitioner-analysts with newsletters/podcasts in CS + AI-at-work | Earlier, warmer: founder-to-analyst conversations now; they cite faster and shape practitioner opinion |
-| T3 | The category-adjacent voices (authors, framework-makers in CS ops and AI governance) | Content relationships ([57](../11-marketing/57-founder-led-marketing.md)); quote exchanges |
+| Tier | Who                                                                                                                                                          | Motion                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| T1   | The 4–6 individual analysts (across Gartner, Forrester, and independents) covering: digital workplace/collaboration, AI agents & governance, CS/revenue tech | Personal briefing offers post-launch; the rubric as the leave-behind                                   |
+| T2   | Independent/boutique analysts and practitioner-analysts with newsletters/podcasts in CS + AI-at-work                                                         | Earlier, warmer: founder-to-analyst conversations now; they cite faster and shape practitioner opinion |
+| T3   | The category-adjacent voices (authors, framework-makers in CS ops and AI governance)                                                                         | Content relationships ([57](../11-marketing/57-founder-led-marketing.md)); quote exchanges             |
 
 ## 3. The Briefing (30 minutes, standing deck)
 
 1. **The problem restated as data (5m):** fragmentation numbers, the Quiet Demotion, the oversight-requirement stats ([06 §1](../02-category-market/06-market-analysis.md)) — analysts collect numbers; give clean ones with sources.
-2. **The category + rubric (10m):** definition and the five requirements ([05 §1,3](../02-category-market/05-category-definition.md)) — explicitly offered as an evaluation framework for the *space*, us included. The rubric is the AR product; a framework outlives any vendor pitch.
+2. **The category + rubric (10m):** definition and the five requirements ([05 §1,3](../02-category-market/05-category-definition.md)) — explicitly offered as an evaluation framework for the _space_, us included. The rubric is the AR product; a framework outlives any vendor pitch.
 3. **The demo's three beats (10m):** workbench morning → evidence chain → approval + receipt (+ the refusal — analysts remember the refusal).
 4. **The honest slide (5m):** stage, design-partner status, what's unproven, roadmap posture ([69](69-product-roadmap-story.md)). Analysts grade candor; overclaiming to an analyst is remembered for years.
 

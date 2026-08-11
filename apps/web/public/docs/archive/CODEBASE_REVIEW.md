@@ -1,13 +1,12 @@
 # IntegrateWise Monorepo — Comprehensive Codebase Review
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** May 18, 2026  
 **Repository:** NirmalPrinceJ/integratewise-live  
 **Branch:** main (ai-connector-error)  
 **Package Manager:** pnpm v9.0.0  
-**Build Tool:** Vite (with Tailwind CSS)  
+**Build Tool:** Vite (with Tailwind CSS)
 
 ---
 
@@ -27,6 +26,7 @@ The codebase is **mature, well-organized, and production-ready** with solid patt
 ## 1. Monorepo Structure
 
 ### Root Organization
+
 ```
 /vercel/share/v0-project/
 ├── apps/                          # User-facing applications
@@ -77,6 +77,7 @@ The codebase is **mature, well-organized, and production-ready** with solid patt
 ```
 
 ### Build System
+
 - **Turbo v2.0.0** — Monorepo task orchestration with 40 concurrent processes
 - **Vite 6.4.1** — Ultra-fast build for web app (no Next.js; migrated from Next.js)
 - **pnpm v9.0.0** — Workspace management (lockfile: pnpm-lock.yaml)
@@ -87,6 +88,7 @@ The codebase is **mature, well-organized, and production-ready** with solid patt
 ## 2. Web App (`apps/web`) — The Main Frontend
 
 ### Tech Stack
+
 ```
 Framework:       React 18.3.1 + React Router 7.0.0 (not Next.js)
 Styling:         Tailwind CSS 4.1.3 (+ custom design tokens)
@@ -100,6 +102,7 @@ Deployment:      Cloudflare Pages (SPA)
 ```
 
 ### Directory Structure
+
 ```
 apps/web/src/
 ├── App.tsx                           # Root component (React Router setup)
@@ -200,9 +203,11 @@ apps/web/src/
 ### Key Component Patterns
 
 #### AppShell.tsx (528 lines)
+
 **Purpose:** L0→L1→L2→L3 wiring; coordinates entire authenticated experience
 
 **Provider Stack (outermost → innermost):**
+
 1. ErrorBoundary
 2. AuthProvider (Supabase PKCE)
 3. SpineProvider (Adaptive Spine integration)
@@ -211,9 +216,11 @@ apps/web/src/
 6. WorkspaceShellNew (main workspace UI)
 
 **Stage Flow:**
+
 - Login → Signup → Onboarding (L0) → Loading (spinner) → Workspace (L1)
 
 **Context Mapping:**
+
 ```typescript
 DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
   CUSTOMER_SUCCESS: "CTX_CS",
@@ -232,9 +239,11 @@ DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
 ```
 
 #### WorkspaceShellNew.tsx (725 lines)
+
 **Purpose:** Main workspace UI shell; handles navigation, views, and AI layer
 
 **Structure:**
+
 - **2 Primary Views:** Personal | Work
   - Personal: Tasks, Calendar, Notes (same for everyone)
   - Work: Domain-specific content (role-based)
@@ -243,6 +252,7 @@ DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
 - **Content Router:** Lazy-loads domain modules based on active path
 
 **Key Features:**
+
 - Icon mapping (60+ icons from Lucide)
 - Command palette (⌘K)
 - Notification center
@@ -251,9 +261,11 @@ DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
 - Demo data banner (development)
 
 #### ContentRouter.tsx
+
 **Purpose:** Dynamic module loading and routing
 
 Routes requests to domain-specific views:
+
 - Lazy-loads React components based on path
 - Passes context (domain, department, user data)
 - Integrates with Hydration Fabric for state sync
@@ -263,6 +275,7 @@ Routes requests to domain-specific views:
 ## 3. Design System & Styling
 
 ### Color Palette (from `app.css`)
+
 ```
 Brand Primary (Soft Navy):    #5A7AA0 (muted, professional)
 Brand Accent (Warm Coral):    #C97A8A (inviting, balanced)
@@ -276,22 +289,15 @@ Error:                        #C75B5B (muted red)
 **Philosophy:** Soft, eye-friendly palette with reduced saturation. Avoids harsh whites/blacks.
 
 ### Design Tokens (`app.css`)
+
 ```css
---brand-primary: #5A7AA0
---brand-accent: #C97A8A
---brand-bg: #F7F8FA
---background: #F7F8FA
---foreground: #2A3442
---primary: #5A7AA0
---secondary: #F0F2F5
---muted: #E8EEF4
---accent: #F5E8EB
---destructive: #C75B5B
---border: #E1E5EB
---ring: #5A7AA0
+--brand-primary: #5a7aa0 --brand-accent: #c97a8a --brand-bg: #f7f8fa --background: #f7f8fa
+  --foreground: #2a3442 --primary: #5a7aa0 --secondary: #f0f2f5 --muted: #e8eef4 --accent: #f5e8eb
+  --destructive: #c75b5b --border: #e1e5eb --ring: #5a7aa0;
 ```
 
 ### Tailwind Configuration
+
 - **Plugin:** `@tailwindcss/vite` (v4)
 - **Alias:** `@` → `src/`
 - **CSS Normalization:** @import "tailwindcss"
@@ -302,12 +308,15 @@ Error:                        #C75B5B (muted red)
 ## 4. Authentication & Authorization
 
 ### Auth System (Supabase PKCE)
+
 Located in `components/core/auth/`:
+
 - **Provider:** `AuthProvider` (Supabase)
 - **Methods:** Google SSO, GitHub SSO, Email/Password
 - **Flow:** Login page → Signup page → Onboarding → Workspace
 
 ### RBAC (Role-Based Access Control)
+
 - **Package:** `@integratewise/rbac`
 - **Stored in:** `components/core/rbac/`
 - **Supports:** Department-based roles, domain-scoped permissions
@@ -317,9 +326,11 @@ Located in `components/core/auth/`:
 ## 5. Data Management & State
 
 ### Hydration Fabric (5-Provider System)
+
 Located in `components/core/hydration/`:
 
 **5 Data Sources:**
+
 1. **Spine Provider** — Adaptive Spine (SSOT via BFF Worker)
 2. **REST Provider** — Direct API calls
 3. **Doppler Provider** — Environment config
@@ -327,12 +338,14 @@ Located in `components/core/hydration/`:
 5. **Static Provider** — Hardcoded fallbacks
 
 **Usage:**
+
 ```typescript
-const { data, isLoading } = useFabricStatus()
-const slots = useScopedSlots()
+const { data, isLoading } = useFabricStatus();
+const slots = useScopedSlots();
 ```
 
 ### TanStack React Query (v5.59.0)
+
 - **Configured in AppShell.tsx**
 - **Default Options:**
   - staleTime: 60,000ms
@@ -340,6 +353,7 @@ const slots = useScopedSlots()
 - **Integration:** Works with Supabase realtime for live sync
 
 ### Supabase Integration
+
 - **Package:** `@integratewise/supabase`
 - **Auth:** Native Supabase Auth (PKCE)
 - **Realtime:** WebSocket subscriptions for live updates
@@ -351,22 +365,23 @@ const slots = useScopedSlots()
 
 Each domain has its own directory under `apps/web/src/components/l1/domains/`:
 
-| Domain                | Code Dir                  | Purpose                              | Views (est.) |
-| ------------------- | ----------------------- | ----------------------------------- | ---------- |
-| Account Success     | `account-success/`      | CS/onboarding/retention/churn       | 40+        |
-| Sales Operations    | `salesops/`             | Pipeline, forecasting, quota mgmt   | 20+        |
-| Revenue Operations  | `revops/`               | Revenue health, expansion, upsell   | 20+        |
-| Marketing           | `marketing/`            | Campaigns, leads, engagement        | 20+        |
-| Finance             | `finance/`              | Metrics, forecasts, P&L             | 15+        |
-| BizOps              | `bizops/`               | Business operations, KPIs           | 15+        |
-| Product Engineering | `product-engineering/`  | Product health, bugs, features      | 20+        |
-| Service/Support     | `service/`              | Support tickets, SLAs, satisfaction | 20+        |
-| Procurement         | `procurement/`          | Supply chain, vendor mgmt           | 15+        |
-| IT Admin            | `it-admin/`             | Systems, access, compliance         | 15+        |
-| Personal            | `personal/`             | Tasks, calendar, notes              | 10+        |
-| Student/Teacher     | `student-teacher/`      | Education domain                    | 10+        |
+| Domain              | Code Dir               | Purpose                             | Views (est.) |
+| ------------------- | ---------------------- | ----------------------------------- | ------------ |
+| Account Success     | `account-success/`     | CS/onboarding/retention/churn       | 40+          |
+| Sales Operations    | `salesops/`            | Pipeline, forecasting, quota mgmt   | 20+          |
+| Revenue Operations  | `revops/`              | Revenue health, expansion, upsell   | 20+          |
+| Marketing           | `marketing/`           | Campaigns, leads, engagement        | 20+          |
+| Finance             | `finance/`             | Metrics, forecasts, P&L             | 15+          |
+| BizOps              | `bizops/`              | Business operations, KPIs           | 15+          |
+| Product Engineering | `product-engineering/` | Product health, bugs, features      | 20+          |
+| Service/Support     | `service/`             | Support tickets, SLAs, satisfaction | 20+          |
+| Procurement         | `procurement/`         | Supply chain, vendor mgmt           | 15+          |
+| IT Admin            | `it-admin/`            | Systems, access, compliance         | 15+          |
+| Personal            | `personal/`            | Tasks, calendar, notes              | 10+          |
+| Student/Teacher     | `student-teacher/`     | Education domain                    | 10+          |
 
 **View Pattern:**
+
 ```
 domain-name/
 ├── views/
@@ -384,18 +399,22 @@ domain-name/
 Located in `components/l2/`:
 
 ### Components
+
 - **`cognitive/`** — L2 drawer (Cmd+K overlay)
 - **`spine/`** — Spine client for context retrieval
 - **`goal-framework/`** — Goal-driven AI interactions
 - **`bridge/`** — L1 ↔ L2 event communication
 
 ### Event System
+
 **Custom events dispatched to L2:**
+
 - `iw:evidence:open` — Open evidence panel
 - `iw:cognitive:open` — Open specific cognitive surface
 - `open-cognitive-layer` — Generic open (defaults to signals)
 
 ### AI Governance
+
 - **Approval-gated:** AI suggests actions, waits for user approval
 - **Evidence chains:** Every recommendation backed by data
 - **Read-only initially:** AI generates proposals, users execute
@@ -407,6 +426,7 @@ Located in `components/l2/`:
 Located in `components/activation/`:
 
 ### OnboardingFlow.tsx (6 Steps)
+
 1. **Tenant Creation** — Org setup
 2. **Plan Selection** — Pricing tier
 3. **Domain Accelerator** — Industry/use case
@@ -415,6 +435,7 @@ Located in `components/activation/`:
 6. **Workspace Launch** — Ready to use
 
 ### LoaderPhase1.tsx
+
 - Displays loading spinner before workspace mounts
 - Hydrates fabric from 5 data sources
 - Waits for auth + tenant + workspace config
@@ -424,9 +445,11 @@ Located in `components/activation/`:
 ## 9. Backend Architecture (Cloudflare Workers)
 
 ### Services Stack
+
 Located in `services/`:
 
 **Core Services:**
+
 - **gateway** — API ingress point (routes traffic)
 - **spine-v2** — Intelligent data layer (SSOT)
 - **workflow** — Workflow orchestration
@@ -437,6 +460,7 @@ Located in `services/`:
 - **normalizer** — Schema normalization
 
 **Supporting Services:**
+
 - **knowledge** — Knowledge store integration
 - **billing** — Paywall & subscriptions
 - **store** — Data persistence
@@ -456,16 +480,19 @@ Located in `services/`:
 ## 10. Data Flows (3 Paths)
 
 ### Flow A: Structured Truth
+
 CRM → Connectors → Pipeline → Normalizer → Spine (PostgreSQL)
 
 **Data:** CRM, billing, support, finance, project systems
 
 ### Flow B: Unstructured Context
+
 Documents → Knowledge Bank → Spine (vector store)
 
 **Data:** Emails, notes, files, transcripts, PDFs
 
 ### Flow C: AI Interactions
+
 User → Cognitive Layer → Spine (session memory)
 
 **Data:** Conversation context, decisions, approvals
@@ -475,27 +502,35 @@ User → Cognitive Layer → Spine (session memory)
 ## 11. Shared Packages
 
 ### `packages/types/`
+
 Global TypeScript interfaces shared across monorepo
 
 ### `packages/config/`
+
 Configuration management (environment, feature flags, etc.)
 
 ### `packages/db/`
+
 Database utilities (query builders, migrations)
 
 ### `packages/supabase/`
+
 Supabase client wrapper + auth provider
 
 ### `packages/rbac/`
+
 Role-based access control system
 
 ### `packages/api/`
+
 API client utilities
 
 ### `packages/connectors/`
+
 Data connector implementations (Salesforce, HubSpot, etc.)
 
 ### `packages/knowledge-bank-ui/`
+
 UI components for knowledge layer
 
 ---
@@ -503,6 +538,7 @@ UI components for knowledge layer
 ## 12. Known Architectural Patterns
 
 ### Component Organization
+
 ```
 components/
 ├── core/         # Platform infrastructure (auth, hydration, providers)
@@ -515,6 +551,7 @@ components/
 ```
 
 ### State Management Pattern
+
 1. **Global:** AuthProvider, SpineProvider, HydrationFabric
 2. **Module-level:** React Query (TanStack)
 3. **Component-level:** useState (when appropriate)
@@ -522,6 +559,7 @@ components/
 5. **Transient:** Context (goal context, tenant context)
 
 ### Routing Pattern
+
 - **Router:** React Router v7.0.0
 - **Routes:** `routes.tsx` (centralized)
 - **Lazy loading:** ContentRouter (domain-specific)
@@ -532,11 +570,13 @@ components/
 ## 13. Design System (Figma-Integrated)
 
 ### Token Generation
+
 - **Script:** `scripts/extract-figma-tokens.js`
 - **Output:** `src/integratewise-figma-tokens.json`
 - **CSS:** `src/figma-theme-merged.css`
 
 ### Component Library
+
 - **Radix UI** — 30+ unstyled, accessible components
 - **Custom Styling** — Tailwind classes + design tokens
 - **Theming:** CSS custom properties + Tailwind config
@@ -546,6 +586,7 @@ components/
 ## 14. Build & Deployment
 
 ### Development
+
 ```bash
 pnpm install        # Install dependencies
 pnpm dev            # Start Vite dev server (port 3000)
@@ -554,6 +595,7 @@ pnpm run lint       # Lint all packages
 ```
 
 ### Production
+
 ```bash
 pnpm build          # Build all packages (Turbo)
 pnpm test           # Run all tests
@@ -561,6 +603,7 @@ pnpm preflight      # Full preflight: install → typecheck → lint → test �
 ```
 
 ### Deployment Targets
+
 - **Web App:** Cloudflare Pages (SPA)
 - **Backend:** Cloudflare Workers
 - **Database:** Supabase PostgreSQL
@@ -571,15 +614,18 @@ pnpm preflight      # Full preflight: install → typecheck → lint → test �
 ## 15. Code Quality & Testing
 
 ### Linting
+
 - **Configured in:** `turbo.json` and individual package configs
 - **Tools:** ESLint, TypeScript
 
 ### Type Checking
+
 - **Language:** TypeScript 5.5.0
 - **Strict mode:** Likely enabled
 - **Types sourced from:** `packages/types/`
 
 ### Testing
+
 - **Framework:** Playwright (E2E)
 - **Scripts:** `test:e2e`, `test:e2e:ui`
 - **Integration tests:** `packages/integration-tests/`
@@ -589,12 +635,15 @@ pnpm preflight      # Full preflight: install → typecheck → lint → test �
 ## 16. Known Limitations & Technical Debt
 
 ### Issues from Branch `ai-connector-error`
+
 This branch addresses errors in AI connector integration. Key area to review:
+
 - AI/connector error handling
 - Fallback behaviors
 - Logging & observability
 
 ### Potential Improvements
+
 1. **Component Library:** No dedicated shadcn/ui setup; building custom components could speed development
 2. **State Management:** React Query + Context works but could benefit from Zustand for complex cross-module state
 3. **Schema Validation:** No visible Zod/Yup setup; important for connector contract validation
@@ -608,6 +657,7 @@ This branch addresses errors in AI connector integration. Key area to review:
 ## 17. UI/UX Opportunities
 
 ### Current State
+
 - ✅ Clean, professional design system (soft palette)
 - ✅ Radix UI foundation (accessible)
 - ✅ Animation framework (Framer Motion)
@@ -615,6 +665,7 @@ This branch addresses errors in AI connector integration. Key area to review:
 - ✅ Cognitive layer integration (innovative)
 
 ### Opportunities for Improvement
+
 1. **Workspace Navigation** — Sidebar could be more discoverable (currently header tabs + dropdown)
 2. **Domain Views** — Some views may feel cluttered; could benefit from progressive disclosure
 3. **Mobile Responsiveness** — Currently focused on desktop; mobile UX needs work
@@ -629,11 +680,13 @@ This branch addresses errors in AI connector integration. Key area to review:
 ## 18. Key Files & Entry Points
 
 ### Frontend Entry
+
 - **Vite Entry:** `apps/web/src/main.tsx`
 - **React Root:** `apps/web/src/App.tsx`
 - **Workspace:** `apps/web/src/AppShell.tsx`
 
 ### Config Files
+
 - **Workspace:** `pnpm-workspace.yaml`
 - **Turbo:** `turbo.json`
 - **Vite:** `apps/web/vite.config.ts`
@@ -641,10 +694,12 @@ This branch addresses errors in AI connector integration. Key area to review:
 - **TypeScript:** `apps/web/tsconfig.json`
 
 ### Routes
+
 - **React Router:** `apps/web/src/routes.tsx`
 - **Domain Navigation:** `apps/web/src/components/l1/workspace/workspace-config.ts`
 
 ### Styles
+
 - **Global CSS:** `apps/web/src/app.css` (design tokens)
 - **Figma Tokens:** `apps/web/src/figma-theme-merged.css`
 - **Design Tokens:** `apps/web/src/styles/design-tokens.css`
@@ -656,10 +711,10 @@ This branch addresses errors in AI connector integration. Key area to review:
 Based on this review, here are recommended UI improvements:
 
 ### High Priority
+
 1. **Improve Workspace Discoverability**
    - Consider sidebar instead of header-only nav
    - Add breadcrumbs for context
-   
 2. **Enhance Onboarding**
    - Make 6 steps more visually engaging
    - Add progress indicators
@@ -676,12 +731,14 @@ Based on this review, here are recommended UI improvements:
    - Add mode toggle
 
 ### Medium Priority
+
 1. **Accessibility Audit** — WCAG 2.1 AA compliance check
 2. **Performance Optimization** — Skeleton screens, code splitting review
 3. **Help System** — Contextual tooltips, guided tours
 4. **Error States** — Improve error messages and recovery options
 
 ### Lower Priority
+
 1. **Component Documentation** — Storybook setup
 2. **Design System Website** — Figma + Storybook integration
 3. **Internationalization** — i18n setup if global expansion planned

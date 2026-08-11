@@ -2,20 +2,14 @@
  * useOnboarding Hook - Onboarding state and actions
  */
 
-'use client';
+"use client";
 
-import React from 'react';
-import { useAuthConnectors } from '../components/AuthConnectorsProvider';
-import type { OnboardingData } from '../types';
+import React from "react";
+import { useAuthConnectors } from "../components/AuthConnectorsProvider";
+import type { OnboardingData } from "../types";
 
 export function useOnboarding() {
-  const {
-    user,
-    loading,
-    error,
-    completeOnboarding,
-    getOnboardingStatus,
-  } = useAuthConnectors();
+  const { user, loading, error, completeOnboarding, getOnboardingStatus } = useAuthConnectors();
 
   const [onboardingData, setOnboardingData] = React.useState<Partial<OnboardingData>>({});
   const [currentStep, setCurrentStep] = React.useState(0);
@@ -23,15 +17,15 @@ export function useOnboarding() {
   const isComplete = user?.metadata.onboardingComplete ?? false;
 
   const updateStepData = React.useCallback((data: Partial<OnboardingData>) => {
-    setOnboardingData(prev => ({ ...prev, ...data }));
+    setOnboardingData((prev) => ({ ...prev, ...data }));
   }, []);
 
   const nextStep = React.useCallback(() => {
-    setCurrentStep(prev => prev + 1);
+    setCurrentStep((prev) => prev + 1);
   }, []);
 
   const prevStep = React.useCallback(() => {
-    setCurrentStep(prev => Math.max(0, prev - 1));
+    setCurrentStep((prev) => Math.max(0, prev - 1));
   }, []);
 
   const submitOnboarding = React.useCallback(async () => {

@@ -92,7 +92,8 @@ export function IntegrationArchSection() {
             </span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
-            One Auth Connectivity, Capability Fabric, and Continuity via Loop unite to create the Self-Organizing Workspace.
+            One Auth Connectivity, Capability Fabric, and Continuity via Loop unite to create the
+            Self-Organizing Workspace.
           </p>
         </motion.div>
 

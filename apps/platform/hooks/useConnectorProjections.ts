@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { fetchConnectorProjections } from '@/lib/connector-projections'
-import type { Connector } from '@/lib/data'
+import { useEffect, useState } from "react";
+import { fetchConnectorProjections } from "@/lib/connector-projections";
+import type { Connector } from "@/lib/data";
 
 interface UseConnectorProjectionsOptions {
   /** Automatically fetch on mount (default: true) */
-  autoFetch?: boolean
+  autoFetch?: boolean;
   /** Fallback to static connectors if fetch fails (default: true) */
-  useFallback?: boolean
+  useFallback?: boolean;
 }
 
 /**
@@ -19,42 +19,42 @@ export function useConnectorProjections(
   staticConnectors: Connector[],
   options: UseConnectorProjectionsOptions = {}
 ) {
-  const { autoFetch = true, useFallback = true } = options
+  const { autoFetch = true, useFallback = true } = options;
 
-  const [connectors, setConnectors] = useState<Connector[]>(staticConnectors)
-  const [isLoading, setIsLoading] = useState(autoFetch)
-  const [error, setError] = useState<Error | null>(null)
+  const [connectors, setConnectors] = useState<Connector[]>(staticConnectors);
+  const [isLoading, setIsLoading] = useState(autoFetch);
+  const [error, setError] = useState<Error | null>(null);
 
   const fetchProjections = async () => {
     try {
-      setIsLoading(true)
-      setError(null)
-      const projections = await fetchConnectorProjections()
-      
+      setIsLoading(true);
+      setError(null);
+      const projections = await fetchConnectorProjections();
+
       if (projections.length > 0) {
         // Use host projections
-        setConnectors(projections.map(p => p.projection))
+        setConnectors(projections.map((p) => p.projection));
       } else if (useFallback) {
         // Fall back to static data
-        setConnectors(staticConnectors)
+        setConnectors(staticConnectors);
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Failed to fetch projections')
-      setError(error)
-      
+      const error = err instanceof Error ? err : new Error("Failed to fetch projections");
+      setError(error);
+
       if (useFallback) {
-        setConnectors(staticConnectors)
+        setConnectors(staticConnectors);
       }
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
     if (autoFetch) {
-      fetchProjections()
+      fetchProjections();
     }
-  }, [autoFetch])
+  }, [autoFetch]);
 
   return {
     connectors,
@@ -62,5 +62,5 @@ export function useConnectorProjections(
     error,
     refetch: fetchProjections,
     isProjected: connectors !== staticConnectors,
-  }
+  };
 }

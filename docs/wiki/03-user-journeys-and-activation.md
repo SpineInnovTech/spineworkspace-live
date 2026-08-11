@@ -67,4 +67,3 @@ IntegrateWise never assumes access to another app's private credentials.
 Activation succeeds only when the user can see the correct tenant, an
 operational connection, its schema and sync evidence, the resulting Workbench
 projection, and the permitted Four Button actions.
-

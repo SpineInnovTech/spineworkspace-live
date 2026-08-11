@@ -1,11 +1,11 @@
 # IntegrateWise: Complete Implementation Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
 
 A **unified operational platform** where:
+
 - **Spine** is the single source of truth (unified data via merge fields)
 - **L1 Projections** render tailored workbenches per role
 - **L2 Twin Memory** learns patterns and stores knowledge
@@ -15,30 +15,35 @@ A **unified operational platform** where:
 ## What Was Built
 
 ### Phase 1: Core Architecture (L1/L2 + Types)
+
 ✅ Complete type system for L1 projection and L2 twin memory
 ✅ Context providers for L1, L2, Twin Workbench, Auth
 ✅ Connector integration layer (Spine → actual connectors)
 ✅ Workbench generator (projection → React components)
 
 **Files:** 1,405 lines across 4 files
+
 - `/packages/types/src/projection-layers.ts` (650 lines)
 - `/apps/web/lib/l1-l2-context.ts` (155 lines)
 - `/apps/web/lib/connector-integration.ts` (280 lines)
 - `/apps/web/lib/workbench-generator.tsx` (320 lines)
 
 ### Phase 2: Role-Aware Frontend (16 Workbenches)
+
 ✅ 16 role-specific L1 projections with role-to-domain mapping
 ✅ Role-aware L1 provider that switches workbenches on role change
 ✅ 12 department workbench generators
 ✅ Automatic metric, widget, and action generation per role
 
 **Files:** 1,400+ lines
+
 - `/apps/web/lib/workbench-projections.ts` (1,100+ lines with domain routing)
 - `/apps/web/components/providers/l1-provider.tsx` (70 lines)
 - `/apps/web/components/views/role-aware-dashboard.tsx` (180 lines)
 - `/apps/web/components/views/role-aware-dashboard-wrapper.tsx` (45 lines)
 
 ### Phase 3: Frontend Wiring & Enhancement
+
 ✅ Complete domain workspace structure (5 domains, 30+ views)
 ✅ Pin-to-pin mapping from workbench-projections to domain-types
 ✅ Quick action routing (40+ actions → views)
@@ -46,6 +51,7 @@ A **unified operational platform** where:
 ✅ Seamless role → domain → view navigation
 
 **Files:** 191 lines in wiring + 50+ UI components copied
+
 - `/apps/web/lib/l1-domain-wiring.ts` (143 lines)
 - `/apps/web/components/domains/` (complete structure)
 - `/apps/web/components/` (core shell components)
@@ -103,6 +109,7 @@ A **unified operational platform** where:
 ## Data Flow Examples
 
 ### Example 1: Sales Manager Views Dashboard
+
 ```
 1. User logs in with role: "sales_manager"
 2. L1Provider generates projection:
@@ -119,6 +126,7 @@ A **unified operational platform** where:
 ```
 
 ### Example 2: CS Manager Reviews Health Scores
+
 ```
 1. User role: "cs_manager"
 2. L1 Projection generates:
@@ -191,20 +199,20 @@ A **unified operational platform** where:
 
 ## Role → Domain Mapping
 
-| Role | Domain | Default View | Connectors |
-|------|--------|--------------|------------|
-| sales_rep | salesops | pipeline | salesforce, linkedin, gmail |
-| sales_manager | salesops | team-pipeline | salesforce, linkedin, gmail |
-| cs_specialist | account-success | accounts | salesforce, zendesk, intercom |
-| cs_manager | account-success | health-dashboard | salesforce, zendesk, intercom |
-| finance_manager | revops | cash-flow | quickbooks, stripe, salesforce |
-| finance_analyst | revops | collections | quickbooks, stripe, salesforce |
-| support_lead | account-success | tickets | zendesk, slack, salesforce |
-| support_agent | account-success | my-queue | zendesk, slack |
-| marketing_manager | personal | campaigns | hubspot, linkedin, google-ads |
-| engineering_lead | personal | projects | github, jira, slack |
-| ops_manager | integratewise-apac | operations | slack, google-workspace, jira |
-| ceo | integratewise-apac | executive | salesforce, stripe, quickbooks |
+| Role              | Domain             | Default View     | Connectors                     |
+| ----------------- | ------------------ | ---------------- | ------------------------------ |
+| sales_rep         | salesops           | pipeline         | salesforce, linkedin, gmail    |
+| sales_manager     | salesops           | team-pipeline    | salesforce, linkedin, gmail    |
+| cs_specialist     | account-success    | accounts         | salesforce, zendesk, intercom  |
+| cs_manager        | account-success    | health-dashboard | salesforce, zendesk, intercom  |
+| finance_manager   | revops             | cash-flow        | quickbooks, stripe, salesforce |
+| finance_analyst   | revops             | collections      | quickbooks, stripe, salesforce |
+| support_lead      | account-success    | tickets          | zendesk, slack, salesforce     |
+| support_agent     | account-success    | my-queue         | zendesk, slack                 |
+| marketing_manager | personal           | campaigns        | hubspot, linkedin, google-ads  |
+| engineering_lead  | personal           | projects         | github, jira, slack            |
+| ops_manager       | integratewise-apac | operations       | slack, google-workspace, jira  |
+| ceo               | integratewise-apac | executive        | salesforce, stripe, quickbooks |
 
 ## Quick Action Routing (40+ Mappings)
 
@@ -229,34 +237,34 @@ A **unified operational platform** where:
 ### Get User's Domain & View
 
 ```typescript
-import { getRoleDomainMapping } from "@/lib/workbench-projections"
+import { getRoleDomainMapping } from "@/lib/workbench-projections";
 
-const mapping = getRoleDomainMapping("cs_manager")
-console.log(mapping.domain)     // "account-success"
-console.log(mapping.defaultView) // "health-dashboard"
+const mapping = getRoleDomainMapping("cs_manager");
+console.log(mapping.domain); // "account-success"
+console.log(mapping.defaultView); // "health-dashboard"
 ```
 
 ### Route Quick Action
 
 ```typescript
-import { getActionNavigationUrl } from "@/lib/l1-domain-wiring"
+import { getActionNavigationUrl } from "@/lib/l1-domain-wiring";
 
-const url = getActionNavigationUrl(quickAction)
+const url = getActionNavigationUrl(quickAction);
 // Returns: "/workspace/account-success/meetings-view"
 ```
 
 ### Access L1 Projection in Component
 
 ```typescript
-import { useL1Projection } from "@/lib/l1-l2-context"
+import { useL1Projection } from "@/lib/l1-l2-context";
 
-const { projection, domain, defaultView } = useL1Projection()
+const { projection, domain, defaultView } = useL1Projection();
 ```
 
 ### Get Suggested Connectors
 
 ```typescript
-const { suggestedConnectors } = useL1Projection()
+const { suggestedConnectors } = useL1Projection();
 // Returns: ["salesforce", "zendesk", "intercom"] for cs_manager
 ```
 
@@ -279,17 +287,20 @@ const { suggestedConnectors } = useL1Projection()
 ## Extensibility
 
 **Add new role:**
+
 1. Add to `UserRole` type in workbench-projections.ts
 2. Create `buildYourRoleWorkbench()` function
 3. Add case in `generateProjectionForRole()` switch
 4. Add mapping in `roleDomainMappings` object
 
 **Add new action:**
+
 1. Add to `QuickActionProjection` in your workbench
 2. Add route in `actionRouteMap` in l1-domain-wiring.ts
 3. Implement handler in target domain view
 
 **Add new domain:**
+
 1. Create `/components/domains/yourdom/` folder
 2. Create shell.tsx, dashboard.tsx, views/
 3. Add to `DomainConfig` in domain-types.ts

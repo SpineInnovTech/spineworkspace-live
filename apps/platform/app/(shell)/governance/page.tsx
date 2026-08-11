@@ -1,13 +1,13 @@
-import { GovernanceQueue } from '@/components/governance/governance-queue'
-import { proposals } from '@/lib/data'
+import { GovernanceQueue } from "@/components/governance/governance-queue";
+import { proposals } from "@/lib/data";
 
 export const metadata = {
-  title: 'Governance — IntegrateWise Platform',
-}
+  title: "Governance — IntegrateWise Platform",
+};
 
 export default function GovernancePage() {
-  const pending = proposals.filter((p) => p.state === 'AWAIT_HUMAN_APPROVAL').length
-  const denied = proposals.filter((p) => p.state === 'DENY').length
+  const pending = proposals.filter((p) => p.state === "AWAIT_HUMAN_APPROVAL").length;
+  const denied = proposals.filter((p) => p.state === "DENY").length;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
@@ -43,5 +43,5 @@ export default function GovernancePage() {
 
       <GovernanceQueue />
     </div>
-  )
+  );
 }

@@ -6,7 +6,7 @@
 
 ---
 
-You didn't stop believing in AI. You stopped believing in *that* AI.
+You didn't stop believing in AI. You stopped believing in _that_ AI.
 
 If that sounds like you, you're in the majority. According to the data, roughly 80% of enterprises that piloted an AI assistant last year quietly downgraded it to low-risk work — writing emails, formatting decks, summarizing meetings that nobody read.
 
@@ -54,11 +54,11 @@ If those three conditions are real, the demotion reverses. AI graduates from wri
 
 You can evaluate any AI tool against this rubric in five minutes. If the answer to question one or two is "no," or the answer to question three is "yes," you're looking at another demotion waiting to happen.
 
-| Condition | How to test |
-|-----------|-------------|
-| Proposed, not executed | Try to bypass the approval step. Can you? |
-| Evidence present | Ask the AI to show you the raw data behind its claim. |
-| Silence respected | Use it for a week. Did it send anything unprompted? |
+| Condition              | How to test                                           |
+| ---------------------- | ----------------------------------------------------- |
+| Proposed, not executed | Try to bypass the approval step. Can you?             |
+| Evidence present       | Ask the AI to show you the raw data behind its claim. |
+| Silence respected      | Use it for a week. Did it send anything unprompted?   |
 
 ## The proof mechanism
 
@@ -78,4 +78,4 @@ That is the difference between a tool and a workspace. A tool does one thing. A 
 
 ---
 
-*You were right to demote your AI. You were also right to expect more.*
+_You were right to demote your AI. You were also right to expect more._

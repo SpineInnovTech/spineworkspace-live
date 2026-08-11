@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Favorites',
-  description: 'Your pinned and favorite entities',
-}
+  title: "Favorites",
+  description: "Your pinned and favorite entities",
+};
 
 export default function FavoritesPage() {
   return (
@@ -33,5 +33,5 @@ export default function FavoritesPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

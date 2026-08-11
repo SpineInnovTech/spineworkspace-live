@@ -23,6 +23,7 @@
 7. **P0 #7** Correct `marketplace/apps/iw-spine-network.json`: tool count must equal 19, `requiresApproval` must be `true`, metadata must match the canonical name.
 
 ### Commit boundary
+
 - Commit message: `chore: complete P0 contract/code alignment to IW-Spine-Network MCP`
 - Must pass: `pnpm run typecheck --filter packages/spine-network`, targeted `mcp-connector` + `gateway` tests
 
@@ -42,6 +43,7 @@
 5. **P0 #13–14** Define strict `connector_bindings` / `connector_schema_bindings`. Audit D1, KV, R2, queues, secrets, audit log, and credential wall bindings; list exactly what is missing.
 
 ### Commit boundary
+
 - May require multiple commits if external DNS/Clerk changes are needed
 - Code/config commits must pass targeted typecheck/tests
 
@@ -71,6 +73,7 @@
    - Partial/degraded/revoked/duplicate state rendering
 
 ### Commit boundary
+
 - Commit after each artifact is independently runnable
 
 ---
@@ -91,6 +94,7 @@
 7. **P1 #42** Verify frontend never calls DB/provider/Hermes/credentials/MCP Pool directly.
 
 ### Commit boundary
+
 - One commit per verified surface
 
 ---
@@ -114,6 +118,7 @@
    - Observability, audit, revocation, rollback, incident handling
 
 ### Commit boundary
+
 - Do not include new features; record acceptance results and any bugfix commits
 
 ---

@@ -1,11 +1,10 @@
 # Spine Schema Validation & Audit Framework: Complete Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** ✅ Framework Complete & Committed  
 **Last Updated:** June 30, 2026  
-**Scope:** 974 CANONICAL_FIELDS, 12 Domains, 28 Connectors, 4 Migrations (033-047)  
+**Scope:** 974 CANONICAL_FIELDS, 12 Domains, 28 Connectors, 4 Migrations (033-047)
 
 ---
 
@@ -18,6 +17,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 **Focus:** Field-level schema validation across all 12 domains
 
 **Contents:**
+
 - ✅ Complete Spine architecture (Connectors → Loader → Normalizer → Spine → Intelligence → Workspace)
 - ✅ 12 domains mapped with field counts:
   - Sales/RevOps: 95 fields (Phase 1)
@@ -52,6 +52,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - ✅ Schema governance (7 core immutable rules)
 
 **Use This When:**
+
 - Validating field coverage per domain
 - Designing new metrics
 - Planning connector integration
@@ -64,13 +65,14 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 **Focus:** Connector → Spine field mapping and coverage analysis
 
 **Contents:**
+
 - ✅ All 28 connectors listed with domain coverage:
   - Direct mapping: HubSpot, Salesforce, Stripe, NetSuite, QuickBooks, Jira, GitHub, PagerDuty, Slack, Teams, Outlook, Google Workspace, Marketo, LinkedIn, Zendesk, Intercom, Twilio, Calendly, Pipedrive, Copper, Close
   - Flexible/custom: Xano, Zapier, Segment, Census, Make, Webhooks
 
 - ✅ Complete connector → loader pattern explanation
 - ✅ Phase 1 deep-dive audits (4 major connectors):
-  
+
   **HubSpot → Sales/RevOps:**
   - Deal fields: 24 mapped (8/8 critical fields)
   - Account fields: 20 mapped (6/6 critical fields)
@@ -106,6 +108,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - ✅ Connector readiness summary
 
 **Use This When:**
+
 - Adding a new connector
 - Auditing connector field coverage
 - Identifying missing custom fields
@@ -118,6 +121,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 **Focus:** Verifying the Spine grows without breaking as tools are connected
 
 **Contents:**
+
 - ✅ Adaptive model core principles (5 rules):
   1. Never break on missing data
   2. Metrics activate automatically
@@ -146,6 +150,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - ✅ Summary guarantees
 
 **Use This When:**
+
 - Building metrics that depend on multiple fields
 - Testing new connector integrations
 - Validating UI graceful degradation
@@ -156,6 +161,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 ## Key Validation Points
 
 ### ✅ Schema Validation
+
 - 974 CANONICAL_FIELDS defined across 12 domains
 - Null policies assigned to 100% of fields (BLOCK, DERIVE, DEFAULT, ENRICH, SIGNAL)
 - 4 SQL migrations verified (033-047)
@@ -163,6 +169,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - All goals linked to metrics
 
 ### ✅ Connector Mapping
+
 - 28 connectors mapped to Spine entity types
 - Phase 1 coverage: HubSpot (85%), Salesforce (100%), Stripe (82%), NetSuite (95%)
 - Mapping gaps documented (legal fields, contract terms, support health)
@@ -170,6 +177,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - Auditing scripts included
 
 ### ✅ Adaptive Model
+
 - Shallow Spine is valid (not broken)
 - Metrics activate independently as fields hydrate
 - Adding tools doesn't break existing metrics
@@ -178,6 +186,7 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 - Cross-domain metrics work correctly
 
 ### ✅ Testing & Monitoring
+
 - Unit tests (Normalizer, validators)
 - Integration tests (Loader → Spine)
 - E2E tests (Connector → Workspace)
@@ -190,48 +199,60 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 ## Usage Guide
 
 ### For Architects
+
 **Read in order:**
+
 1. SPINE_SCHEMA_VALIDATION.md (overview + Phase 1 deep dive)
 2. CONNECTOR_FIELD_MAPPING_AUDIT.md (connector audit results)
 3. ADAPTIVE_SPINE_VERIFICATION.md (adaptive model guarantees)
 
 **Questions answered:**
+
 - What fields are in the Spine for each domain?
 - Which connectors feed which domains?
 - How does the system adapt as tools are added?
 - What's the migration path from shallow to deep?
 
 ### For Developers
+
 **Start with:**
+
 1. CONNECTOR_FIELD_MAPPING_AUDIT.md (field mapping pattern)
 2. ADAPTIVE_SPINE_VERIFICATION.md (test code examples)
 3. SPINE_SCHEMA_VALIDATION.md (full validation rules)
 
 **Questions answered:**
+
 - How do I map a new connector?
 - How do I write tests for adaptive metrics?
 - What happens when a field is null?
 - How do I add a new Spine field?
 
 ### For QA/Testing
+
 **Focus on:**
+
 1. ADAPTIVE_SPINE_VERIFICATION.md (5 scenarios + test code)
 2. SPINE_SCHEMA_VALIDATION.md (testing strategy section)
 3. CONNECTOR_FIELD_MAPPING_AUDIT.md (coverage verification)
 
 **Questions answered:**
+
 - What test scenarios are critical?
 - How do I verify connector field mapping?
 - What should UI graceful degradation look like?
 - How do I test cross-domain metrics?
 
 ### For DevOps/Production
+
 **Key sections:**
+
 1. SPINE_SCHEMA_VALIDATION.md (monitoring & alerting)
 2. ADAPTIVE_SPINE_VERIFICATION.md (implementation checklist)
 3. CONNECTOR_FIELD_MAPPING_AUDIT.md (verification scripts)
 
 **Questions answered:**
+
 - What metrics should I monitor?
 - What are the pre-deployment checks?
 - How do I audit connector field mapping?
@@ -278,30 +299,35 @@ A comprehensive 3-document validation framework ensuring the **Spine** (Integrat
 ## Key Takeaways
 
 ### The Spine Principle
+
 > **"The Spine is not a database. It's the adaptive operating state of each user."**
 
 Every user starts with a base Spine (974 fields, mostly null). As they connect tools, the Spine hydrates. More connectors = deeper fields = richer intelligence. The system never breaks at shallow state — it just reasons with what's available and signals what's missing.
 
 ### The Validation Framework Principle
+
 > **"What's measured is managed. What's validated is reliable."**
 
 These three documents provide complete visibility into:
+
 - **What data** is in the Spine (CANONICAL_FIELDS)
 - **How data** gets there (Connector → Loader → Normalizer)
 - **What changes** as tools are added (Metric activation, field hydration)
 
 ### The Adaptive Model Guarantee
+
 ✅ Shallow Spine is valid (not broken)  
 ✅ Adding tools never breaks metrics  
 ✅ Metrics activate automatically  
 ✅ UI degrades gracefully  
-✅ Data integrity maintained  
+✅ Data integrity maintained
 
 ---
 
 ## Implementation Timeline
 
 ### Phase 1 (Week 1-4): Revenue-Critical
+
 - Sales/RevOps + Finance + CSM
 - Connectors: HubSpot, Salesforce, Stripe, NetSuite
 - 237 fields, 195 critical
@@ -310,18 +336,21 @@ These three documents provide complete visibility into:
 **Validation:** SPINE_SCHEMA_VALIDATION.md + CONNECTOR_FIELD_MAPPING_AUDIT.md
 
 ### Phase 2 (Week 5-8): Operations
+
 - Marketing, Engineering, Support
 - Connectors: Marketo, Jira, GitHub, Zendesk, etc.
 - 165 fields
 - Metrics: Campaign ROI, deployment velocity, ticket resolution
 
 ### Phase 3 (Week 9-12): People & Legal
+
 - HR, Legal, Personal
 - Connectors: LinkedIn, Slack, DocuSign, etc.
 - 147 fields
 - Metrics: Engagement, compliance, personal productivity
 
 ### Phase 4 (Week 13+): Verticals
+
 - Healthcare, Education, Supply Chain, Automotive
 - Custom fields per vertical
 - Domain-specific metrics
@@ -371,4 +400,3 @@ Total: 1,734 lines of validation, audit, and verification documentation
 **Status: VALIDATION FRAMEWORK COMPLETE & PRODUCTION-READY**
 
 The Spine is the foundation. Everything flows through it. These three documents ensure it's built correctly, mapped completely, and adapts seamlessly.
-

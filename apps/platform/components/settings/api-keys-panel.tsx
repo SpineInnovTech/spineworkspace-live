@@ -1,59 +1,59 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Check, Copy, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react'
+import { useState } from "react";
+import { Check, Copy, KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
 
-import { createKey, revokeKey, useApiKeys } from '@/lib/api-client'
+import { createKey, revokeKey, useApiKeys } from "@/lib/api-client";
 
 export function ApiKeysPanel() {
-  const { data, isLoading } = useApiKeys()
-  const [creating, setCreating] = useState(false)
-  const [name, setName] = useState('')
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(['gateway:read'])
-  const [pending, setPending] = useState(false)
-  const [newKey, setNewKey] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { data, isLoading } = useApiKeys();
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [selectedScopes, setSelectedScopes] = useState<string[]>(["gateway:read"]);
+  const [pending, setPending] = useState(false);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const keys = data?.keys ?? []
-  const scopes = data?.availableScopes ?? []
-  const activeKeys = keys.filter((key) => !key.revokedAt)
+  const keys = data?.keys ?? [];
+  const scopes = data?.availableScopes ?? [];
+  const activeKeys = keys.filter((key) => !key.revokedAt);
 
   function toggleScope(scope: string) {
     setSelectedScopes((prev) =>
-      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope],
-    )
+      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]
+    );
   }
 
   async function handleCreate() {
-    if (!name.trim() || pending) return
-    setPending(true)
-    setError(null)
+    if (!name.trim() || pending) return;
+    setPending(true);
+    setError(null);
     try {
-      const result = await createKey({ name: name.trim(), scopes: selectedScopes })
-      setNewKey(result.plaintext)
-      setName('')
-      setCreating(false)
+      const result = await createKey({ name: name.trim(), scopes: selectedScopes });
+      setNewKey(result.plaintext);
+      setName("");
+      setCreating(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create key')
+      setError(err instanceof Error ? err.message : "Failed to create key");
     } finally {
-      setPending(false)
+      setPending(false);
     }
   }
 
   async function handleCopy() {
-    if (!newKey) return
-    await navigator.clipboard.writeText(newKey)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (!newKey) return;
+    await navigator.clipboard.writeText(newKey);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   async function handleRevoke(keyId: string) {
-    setError(null)
+    setError(null);
     try {
-      await revokeKey(keyId)
+      await revokeKey(keyId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to revoke key')
+      setError(err instanceof Error ? err.message : "Failed to revoke key");
     }
   }
 
@@ -74,15 +74,13 @@ export function ApiKeysPanel() {
         </button>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Credentials for the gateway, Omni Router, and MCP server. Keys are
-        shown once and stored as hashes.
+        Credentials for the gateway, Omni Router, and MCP server. Keys are shown once and stored as
+        hashes.
       </p>
 
       {newKey && (
         <div className="mt-3 rounded-md border border-primary/40 bg-primary/5 p-3">
-          <p className="text-xs font-medium">
-            Copy this key now — it will not be shown again.
-          </p>
+          <p className="text-xs font-medium">Copy this key now — it will not be shown again.</p>
           <div className="mt-2 flex items-center gap-2">
             <code className="flex-1 overflow-x-auto rounded bg-background px-2 py-1.5 font-mono text-xs">
               {newKey}
@@ -119,11 +117,11 @@ export function ApiKeysPanel() {
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (
-                  event.key === 'Enter' &&
+                  event.key === "Enter" &&
                   !event.nativeEvent.isComposing &&
                   event.keyCode !== 229
                 ) {
-                  handleCreate()
+                  handleCreate();
                 }
               }}
               placeholder="e.g. Production gateway"
@@ -134,7 +132,7 @@ export function ApiKeysPanel() {
             <legend className="text-xs font-medium">Scopes</legend>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {scopes.map((scope) => {
-                const active = selectedScopes.includes(scope)
+                const active = selectedScopes.includes(scope);
                 return (
                   <button
                     key={scope}
@@ -143,13 +141,13 @@ export function ApiKeysPanel() {
                     aria-pressed={active}
                     className={
                       active
-                        ? 'rounded-full border border-primary bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground'
-                        : 'rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted'
+                        ? "rounded-full border border-primary bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
+                        : "rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
                     }
                   >
                     {scope}
                   </button>
-                )
+                );
               })}
             </div>
           </fieldset>
@@ -181,13 +179,10 @@ export function ApiKeysPanel() {
       )}
 
       <div className="mt-3 flex flex-col gap-2">
-        {isLoading && (
-          <p className="text-xs text-muted-foreground">Loading keys…</p>
-        )}
+        {isLoading && <p className="text-xs text-muted-foreground">Loading keys…</p>}
         {!isLoading && activeKeys.length === 0 && (
           <p className="text-xs text-muted-foreground">
-            No API keys yet. Create one to call the gateway from another app
-            or service.
+            No API keys yet. Create one to call the gateway from another app or service.
           </p>
         )}
         {activeKeys.map((key) => (
@@ -198,8 +193,8 @@ export function ApiKeysPanel() {
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{key.name}</p>
               <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                {key.prefix}…{' · '}
-                {key.scopes.join(', ')}
+                {key.prefix}…{" · "}
+                {key.scopes.join(", ")}
               </p>
             </div>
             <button
@@ -214,5 +209,5 @@ export function ApiKeysPanel() {
         ))}
       </div>
     </section>
-  )
+  );
 }

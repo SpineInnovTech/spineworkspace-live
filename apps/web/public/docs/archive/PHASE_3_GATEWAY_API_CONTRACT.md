@@ -1,6 +1,5 @@
 # Phase 3: Gateway API Contract
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 The binding contract between all frontends and the IntegrateWise platform. Every HTTP request flows through this contract. No exceptions.
@@ -24,6 +23,7 @@ Platform Services (Spine, Memory, Entity360, Governance, Skills, etc.)
 ## Authentication Flow
 
 ### 1. Stack Auth Token
+
 User authenticates via Stack Auth (OAuth, email/password).
 
 ```
@@ -35,6 +35,7 @@ Refresh Token (stored securely)
 ```
 
 ### 2. Gateway Authentication
+
 Frontend sends Stack Auth token to Gateway.
 
 ```
@@ -56,6 +57,7 @@ Response:
 Gateway returns a scoped gateway token (not reusable across orgs).
 
 ### 3. All Subsequent Requests
+
 Frontend uses gateway token.
 
 ```
@@ -143,16 +145,16 @@ X-Team-ID: team_789
 
 All errors follow this structure:
 
-| Code | HTTP | Meaning |
-|------|------|---------|
-| `INVALID_REQUEST` | 400 | Malformed request |
-| `UNAUTHORIZED` | 401 | Invalid or expired auth token |
-| `FORBIDDEN` | 403 | Valid auth but insufficient permissions |
-| `NOT_FOUND` | 404 | Resource does not exist |
-| `CONFLICT` | 409 | Optimistic lock violation or constraint violation |
-| `RATE_LIMITED` | 429 | Rate limit exceeded |
-| `INTERNAL_ERROR` | 500 | Server error |
-| `SERVICE_UNAVAILABLE` | 503 | Downstream service unavailable |
+| Code                  | HTTP | Meaning                                           |
+| --------------------- | ---- | ------------------------------------------------- |
+| `INVALID_REQUEST`     | 400  | Malformed request                                 |
+| `UNAUTHORIZED`        | 401  | Invalid or expired auth token                     |
+| `FORBIDDEN`           | 403  | Valid auth but insufficient permissions           |
+| `NOT_FOUND`           | 404  | Resource does not exist                           |
+| `CONFLICT`            | 409  | Optimistic lock violation or constraint violation |
+| `RATE_LIMITED`        | 429  | Rate limit exceeded                               |
+| `INTERNAL_ERROR`      | 500  | Server error                                      |
+| `SERVICE_UNAVAILABLE` | 503  | Downstream service unavailable                    |
 
 ---
 
@@ -312,6 +314,7 @@ POST /gateway/auth/validate
 ## Capability Namespaces
 
 ### 1. `workspace`
+
 Core entity management (customers, deals, tickets, documents, etc.)
 
 ```
@@ -325,6 +328,7 @@ workspace.bulkWrite(entities)
 ```
 
 ### 2. `memory`
+
 Organizational knowledge and conversations.
 
 ```
@@ -338,6 +342,7 @@ memory.getRelationships(entity_id)
 ```
 
 ### 3. `twin`
+
 AI reasoning and chat.
 
 ```
@@ -351,6 +356,7 @@ twin.executeAction(action_id)
 ```
 
 ### 4. `approvals`
+
 Human governance.
 
 ```
@@ -363,6 +369,7 @@ approvals.getPolicies(org_id)
 ```
 
 ### 5. `integrations`
+
 External system connections.
 
 ```
@@ -376,6 +383,7 @@ integrations.getCapabilities(provider)
 ```
 
 ### 6. `skills`
+
 Platform capabilities and automations.
 
 ```
@@ -388,6 +396,7 @@ skills.update(skill_id, definition)
 ```
 
 ### 7. `entity360`
+
 Unified entity view.
 
 ```
@@ -398,6 +407,7 @@ entity360.getGovernance(entity_id)  // approval status, policies, actions pendin
 ```
 
 ### 8. `identity`
+
 User and team management.
 
 ```
@@ -498,6 +508,7 @@ Uses in-memory Spine and Memory. Resets on new test.
 ## Summary
 
 This contract defines:
+
 - ✅ How frontends authenticate
 - ✅ How they request data
 - ✅ How they receive responses

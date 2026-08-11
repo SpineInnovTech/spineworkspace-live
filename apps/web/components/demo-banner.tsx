@@ -1,30 +1,30 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
-import { X, Eye, Ban } from "lucide-react"
+import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { X, Eye, Ban } from "lucide-react";
 
 export function DemoBanner() {
-  const [isDemoUser, setIsDemoUser] = useState(false)
-  const [showRestricted, setShowRestricted] = useState(false)
-  const [dismissed, setDismissed] = useState(false)
-  const searchParams = useSearchParams()
-  const router = useRouter()
+  const [isDemoUser, setIsDemoUser] = useState(false);
+  const [showRestricted, setShowRestricted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
-    setIsDemoUser(document.cookie.includes("demo_session=true"))
+    setIsDemoUser(document.cookie.includes("demo_session=true"));
 
     // Check if redirected from restricted route
     if (searchParams.get("demo_restricted") === "true") {
-      setShowRestricted(true)
+      setShowRestricted(true);
       // Remove the query param
-      const url = new URL(window.location.href)
-      url.searchParams.delete("demo_restricted")
-      router.replace(url.pathname)
+      const url = new URL(window.location.href);
+      url.searchParams.delete("demo_restricted");
+      router.replace(url.pathname);
     }
-  }, [searchParams, router])
+  }, [searchParams, router]);
 
-  if (!isDemoUser || dismissed) return null
+  if (!isDemoUser || dismissed) return null;
 
   return (
     <>
@@ -45,9 +45,9 @@ export function DemoBanner() {
           <div className="flex items-center gap-3">
             <Eye className="h-4 w-4 text-primary" />
             <span className="text-sm text-primary/90">
-              <strong>Customer Zero — Guest View:</strong> You are watching IntegrateWise run its own business live.
-              Some actions are view-only <Eye className="h-3.5 w-3.5 inline" /> and internal areas are restricted{" "}
-              <Ban className="h-3.5 w-3.5 inline" />.
+              <strong>Customer Zero — Guest View:</strong> You are watching IntegrateWise run its
+              own business live. Some actions are view-only <Eye className="h-3.5 w-3.5 inline" />{" "}
+              and internal areas are restricted <Ban className="h-3.5 w-3.5 inline" />.
             </span>
           </div>
           <button
@@ -59,5 +59,5 @@ export function DemoBanner() {
         </div>
       </div>
     </>
-  )
+  );
 }

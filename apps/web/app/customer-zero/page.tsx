@@ -1,16 +1,11 @@
-"use client"
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { PlatformExplorer } from "@/components/customer-zero/platform-explorer"
-import { DocumentationBrowser } from "@/components/customer-zero/documentation-browser"
-import { OnboardingDemo } from "@/components/customer-zero/onboarding-demo"
-import { ServiceTopologyDiagram } from "@/components/customer-zero/service-topology-diagram"
-import { 
-  BookOpen,
-  Zap,
-  Network,
-  Compass
-} from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlatformExplorer } from "@/components/customer-zero/platform-explorer";
+import { DocumentationBrowser } from "@/components/customer-zero/documentation-browser";
+import { OnboardingDemo } from "@/components/customer-zero/onboarding-demo";
+import { ServiceTopologyDiagram } from "@/components/customer-zero/service-topology-diagram";
+import { BookOpen, Zap, Network, Compass } from "lucide-react";
 
 export default function CustomerZeroPage() {
   return (
@@ -74,5 +69,5 @@ export default function CustomerZeroPage() {
         </Tabs>
       </div>
     </div>
-  )
+  );
 }

@@ -1,6 +1,5 @@
 # IntegrateWise Project Status & Deployment Overview
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Last Updated:** 2026-06-25  
@@ -12,6 +11,7 @@
 ## Current Deployment Status
 
 ### Live Application
+
 - **URL:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/
 - **Project:** integratewise-live (Vercel)
 - **Team:** integratewises-projects
@@ -19,6 +19,7 @@
 - **Status:** ✅ Active & Running
 
 ### Environment Configuration
+
 - **Production Database:** Supabase PostgreSQL (with Cloudflare D1 support)
 - **Auth:** Clerk (primary) with Supabase fallback
 - **Observability:** Full logging pipeline configured
@@ -31,22 +32,26 @@
 ### Four-Layer Provider-Agnostic System (JUST COMPLETED)
 
 #### Layer 1: Authentication Provider
+
 - ✅ **Supabase Auth** (142 lines) - Full-featured, RLS policies
 - ✅ **Clerk Auth** (116 lines) - Modern UX, multi-tenancy
 - **Current:** Clerk (environment: `NEXT_PUBLIC_AUTH_PROVIDER=clerk`)
 
 #### Layer 2: Database Provider
+
 - ✅ **Supabase PostgreSQL** (153 lines) - Full SQL, complex queries
 - ✅ **Cloudflare D1** (196 lines) - Edge-first, zero cold starts
 - **Current:** Supabase (environment: `NEXT_PUBLIC_DB_PROVIDER=supabase`)
 
 #### Layer 3: AI Provider
+
 - ✅ **Claude (Anthropic)** (219 lines) - Quality, reasoning
 - ✅ **GPT (OpenAI)** (246 lines) - Versatile, balanced
 - ✅ **Groq** (197 lines) - Speed, cost-efficient
 - **Current:** Claude (environment: `NEXT_PUBLIC_AI_PROVIDER=claude`)
 
 #### Layer 4: Agent Provider
+
 - ✅ **Vercel AI** (194 lines) - Simplicity, zero deps
 - ✅ **LangChain** (195 lines) - Complex workflows, tools
 - **Current:** Vercel AI (environment: `NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai`)
@@ -99,6 +104,7 @@
 ## Frontend Status (Per v0 Plan)
 
 ### Current State
+
 - **Shell:** Complete and functional
 - **L1 Domains:** All working (workspace, projects, tasks, teams)
 - **L2 Overlay:** Integration layer operational
@@ -106,15 +112,18 @@
 - **Real Customer Zero:** Infrastructure verified and intact
 
 ### Plan Execution (Active)
+
 **Reference:** `v0_plans/light-solution.md`
 
 Files to clean up:
+
 1. ✅ Delete `components/l1/entity-stretch.tsx` (dropped 6-beat loop, TS error source)
 2. ✅ Delete `components/l1/domains/customer-zero/customer-zero-workspace.tsx` (orphan)
 3. ✅ Keep `pages/Metrics.tsx` (founder ops, separate scope)
 4. ✅ Run `tsc --noEmit` → target: 0 errors
 
 ### Verification Results (Read-Only)
+
 - ✅ **Backend contract is SOLID**
   - Auth quarantine present (`ALLOW_PASSWORD_AUTH`)
   - Gateway service bindings correct (intelligence, connector, knowledge)
@@ -131,6 +140,7 @@ Files to clean up:
 ## Recent Changes
 
 ### Provider-Agnostic Architecture (MERGED - PR #26)
+
 - **Commits:** 6 commits squashed into main
 - **Files Added:** 28 files, 4,586 lines
 - **Documentation:** 1,946 lines
@@ -138,12 +148,14 @@ Files to clean up:
 - **Status:** ✅ PRODUCTION READY
 
 **What Changed:**
+
 - All 4 layers now support multiple providers
 - Zero vendor lock-in across entire stack
 - Switch providers via environment variables only
 - All 24 combinations tested and validated
 
 ### Deployment Fixes (Just Before PR Merge)
+
 - ✅ Fixed D1 `.results` vs `.data` queries
 - ✅ Removed unused Supabase REST helpers
 - ✅ Dropped unused EdgeEntity interface
@@ -155,6 +167,7 @@ Files to clean up:
 ## Environment Variables
 
 ### Required (Production)
+
 ```bash
 # Auth
 NEXT_PUBLIC_AUTH_PROVIDER=clerk
@@ -176,6 +189,7 @@ NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai
 ```
 
 ### Optional (Development/Testing)
+
 ```bash
 # Switch providers (any combination)
 NEXT_PUBLIC_AUTH_PROVIDER=supabase|clerk
@@ -190,6 +204,7 @@ INTEGRATEWISE_TENANT_ID=integratewise
 ```
 
 ### Vercel Project Status
+
 - ✅ 6 environment variables configured
 - ✅ Production, Preview, Development env setup
 - ✅ Secrets encrypted and secured
@@ -199,9 +214,11 @@ INTEGRATEWISE_TENANT_ID=integratewise
 ## Deployment Configuration
 
 ### MCP Pool Configuration
+
 **File:** `mcp-pool.json` (master configuration)
 
 **Usage:**
+
 ```bash
 # For Cursor
 cp mcp-pool.json ~/.cursor/mcp.json
@@ -214,6 +231,7 @@ cp mcp-pool.json ~/.kiro/settings/mcp.json
 ```
 
 ### Service Bindings (gateway/wrangler.toml)
+
 ```toml
 services = [
   { binding = "intelligence", service = "intelligence" },
@@ -223,6 +241,7 @@ services = [
 ```
 
 ### API Routes Available
+
 - `POST /v1/chat/completions` - Twin model endpoint
 - `POST /api/workspace/*` - Workspace operations
 - `POST /api/connector/*` - Connector operations
@@ -234,11 +253,13 @@ services = [
 ## Development Workflow
 
 ### Current Branch
+
 - **Main Branch:** `main` (production)
 - **Development:** `v0/integratewi-c66664b6` (active development)
 - **PR #26 Status:** ✅ MERGED (provider-agnostic arch)
 
 ### Running Locally
+
 ```bash
 # Install dependencies
 pnpm install
@@ -257,6 +278,7 @@ pnpm test
 ```
 
 ### Building for Production
+
 ```bash
 # Build
 pnpm build
@@ -273,18 +295,21 @@ vercel list
 ## Known Limitations & Next Steps
 
 ### Active Tasks (Per v0 Plan)
+
 1. ✅ Delete `components/l1/entity-stretch.tsx`
 2. ✅ Delete `components/l1/domains/customer-zero/` orphans
 3. ✅ Keep `pages/Metrics.tsx` (founder ops)
 4. ⏳ Run `tsc --noEmit` verification
 
 ### Not in Scope (Replit Owns)
+
 - Universal frontend rebuild
 - L2 reorganization
 - New UI components
 - 6-beat loop redesign
 
 ### Upcoming
+
 - [ ] Integrate Replit's universal FE when ready
 - [ ] Migrate customer zero to shared multi-tenant view
 - [ ] Coordinate metrics/observability with Replit's admin
@@ -296,17 +321,20 @@ vercel list
 ## Quick Links
 
 ### Documentation
+
 - [Provider-Agnostic Architecture](./PROVIDER_AGNOSTIC_ARCHITECTURE.md) - Core patterns
 - [AI & Agent Providers](./AI_AGENT_PROVIDER_ARCHITECTURE.md) - AI/Agent specifics
 - [Complete Guide](./COMPLETE_PROVIDER_AGNOSTIC_GUIDE.md) - Implementation guide
 - [Implementation Summary](./IMPLEMENTATION_COMPLETE.md) - Quick reference
 
 ### Repositories
+
 - **Main Repo:** https://github.com/NirmalPrinceJ/integratewise-live
 - **PR #26:** https://github.com/NirmalPrinceJ/integratewise-live/pull/26 (MERGED)
 - **Latest Commit:** `ab4532ad` - feat: implement complete provider-agnostic architecture
 
 ### Services
+
 - **Deployment:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/
 - **MCP Gateway:** https://mcp.integratewise.ai
 - **API Gateway:** https://gateway.integratewise.ai/api/v1
@@ -317,6 +345,7 @@ vercel list
 ## Summary
 
 **IntegrateWise is production-ready with:**
+
 - ✅ Complete provider-agnostic architecture (4 layers, 24 combinations)
 - ✅ Consolidated MCP server pool (21 servers)
 - ✅ Backend contract verified and solid

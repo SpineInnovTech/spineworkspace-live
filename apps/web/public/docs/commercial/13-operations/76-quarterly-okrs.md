@@ -23,7 +23,7 @@ Max 3 objectives, max 3 KRs each — a solo founder with 9 numbers is focused; w
 
 ## 2. Q3 2026 OKRs (live — the current contract)
 
-**O1 — Make the moment real: a CSM's day is measurably lighter on IntegrateWise.** *(The Strategic Build Plan's soul, quantified.)*
+**O1 — Make the moment real: a CSM's day is measurably lighter on IntegrateWise.** _(The Strategic Build Plan's soul, quantified.)_
 
 - KR1: HubSpot → workbench end-to-end flow live: login → connect → hydrated accounts → three-beats morning, for every design-partner seat
 - KR2: 8 design partners onboarded ([45](../08-customer-success/45-onboarding-playbook.md) run 8 times); ≥ 60% seat activation by each account's day 30
@@ -47,7 +47,7 @@ O1 Launch: gate checklist 100% → public launch executed; 48h/30d targets ([51 
 
 ## 4. The Quarterly Ritual (half-day, protected)
 
-1. Score last quarter (with the misses ledger) → 2. SWOT refresh ([10]) → 3. Phase-gate check ([50 §2]) — *gates override ambition: no next-phase OKRs while current-phase gates are open* → 4. Draft next quarter (3×3 max) → 5. Sanity: does every KR trace to the mission test? → 6. Publish internally; update this file.
+1. Score last quarter (with the misses ledger) → 2. SWOT refresh ([10]) → 3. Phase-gate check ([50 §2]) — _gates override ambition: no next-phase OKRs while current-phase gates are open_ → 4. Draft next quarter (3×3 max) → 5. Sanity: does every KR trace to the mission test? → 6. Publish internally; update this file.
 
 **KPIs (of the system):** OKRs set before quarter starts 100% · scored within week 1 100% · average score 0.6–0.8 band · misses-ledger entries with strategy consequences (a miss that changed nothing was never a real KR).
 

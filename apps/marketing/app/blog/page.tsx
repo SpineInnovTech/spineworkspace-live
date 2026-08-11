@@ -36,7 +36,10 @@ export default function BlogPage() {
                   key={post.slug}
                   className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] transition-colors"
                 >
-                  <time dateTime={post.date} className="text-sm font-medium text-white/40 block mb-2">
+                  <time
+                    dateTime={post.date}
+                    className="text-sm font-medium text-white/40 block mb-2"
+                  >
                     {new Date(post.date).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "long",

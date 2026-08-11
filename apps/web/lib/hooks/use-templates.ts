@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useCallback } from 'react';
-import { templateManager } from '@/lib/core/templates/manager';
-import type { OperationalTemplate, TemplateInstance } from '@/lib/core/templates/types';
+import { useState, useCallback } from "react";
+import { templateManager } from "@/lib/core/templates/manager";
+import type { OperationalTemplate, TemplateInstance } from "@/lib/core/templates/types";
 
 export function useTemplates() {
   const [instances, setInstances] = useState<TemplateInstance[]>([]);
@@ -30,12 +30,12 @@ export function useTemplates() {
 
   // Create new instance
   const createInstance = useCallback(
-    (templateId: string, userId: string = 'user-1', initialData = {}) => {
+    (templateId: string, userId: string = "user-1", initialData = {}) => {
       setLoading(true);
       try {
         const instance = templateManager.createInstance(templateId, userId, initialData);
         if (instance) {
-          setInstances(prev => [...prev, instance]);
+          setInstances((prev) => [...prev, instance]);
           return instance;
         }
       } finally {
@@ -52,9 +52,7 @@ export function useTemplates() {
     try {
       const updated = templateManager.updateInstance(instanceId, updates);
       if (updated) {
-        setInstances(prev =>
-          prev.map(i => (i.id === instanceId ? updated : i))
-        );
+        setInstances((prev) => prev.map((i) => (i.id === instanceId ? updated : i)));
         return updated;
       }
     } finally {
@@ -69,9 +67,7 @@ export function useTemplates() {
     try {
       const activated = templateManager.activateInstance(instanceId);
       if (activated) {
-        setInstances(prev =>
-          prev.map(i => (i.id === instanceId ? activated : i))
-        );
+        setInstances((prev) => prev.map((i) => (i.id === instanceId ? activated : i)));
         return activated;
       }
     } finally {
@@ -86,9 +82,7 @@ export function useTemplates() {
     try {
       const archived = templateManager.archiveInstance(instanceId);
       if (archived) {
-        setInstances(prev =>
-          prev.map(i => (i.id === instanceId ? archived : i))
-        );
+        setInstances((prev) => prev.map((i) => (i.id === instanceId ? archived : i)));
         return archived;
       }
     } finally {

@@ -1,8 +1,8 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Check, Copy, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useState } from "react";
+import { Check, Copy, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Data — AI runtimes and how to connect them
@@ -10,115 +10,128 @@ import { cn } from '@/lib/utils'
 
 const AI_PLATFORMS = [
   {
-    id: 'claude',
-    name: 'Claude',
-    vendor: 'Anthropic',
-    logo: 'C',
-    logoColor: 'bg-orange-500',
-    status: 'supported',
-    protocol: 'MCP (native)',
-    description: 'Claude supports MCP natively. Add IntegrateWise as an MCP server in Claude Desktop or Claude.ai.',
+    id: "claude",
+    name: "Claude",
+    vendor: "Anthropic",
+    logo: "C",
+    logoColor: "bg-orange-500",
+    status: "supported",
+    protocol: "MCP (native)",
+    description:
+      "Claude supports MCP natively. Add IntegrateWise as an MCP server in Claude Desktop or Claude.ai.",
     steps: [
-      'Open Claude Desktop → Settings → Developer → MCP Servers',
+      "Open Claude Desktop → Settings → Developer → MCP Servers",
       'Click "Add server" and paste the server URL below',
-      'Add your API key as the Bearer token',
-      'Reload Claude — you will see IntegrateWise tools in the tool selector',
+      "Add your API key as the Bearer token",
+      "Reload Claude — you will see IntegrateWise tools in the tool selector",
     ],
-    configKey: 'claude_desktop',
-    configTemplate: (url: string, apiKey: string) => JSON.stringify({
-      mcpServers: {
-        integratewise: {
-          command: 'node',
-          args: [],
-          env: {},
-          url: `${url}/api/mcp`,
-          headers: { Authorization: `Bearer ${apiKey}` },
+    configKey: "claude_desktop",
+    configTemplate: (url: string, apiKey: string) =>
+      JSON.stringify(
+        {
+          mcpServers: {
+            integratewise: {
+              command: "node",
+              args: [],
+              env: {},
+              url: `${url}/api/mcp`,
+              headers: { Authorization: `Bearer ${apiKey}` },
+            },
+          },
         },
-      },
-    }, null, 2),
+        null,
+        2
+      ),
   },
   {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    vendor: 'OpenAI',
-    logo: 'G',
-    logoColor: 'bg-emerald-600',
-    status: 'supported',
-    protocol: 'ChatGPT Plugin',
-    description: 'ChatGPT supports custom plugins via OpenAI Plugin manifest. Point it at the manifest URL below.',
+    id: "chatgpt",
+    name: "ChatGPT",
+    vendor: "OpenAI",
+    logo: "G",
+    logoColor: "bg-emerald-600",
+    status: "supported",
+    protocol: "ChatGPT Plugin",
+    description:
+      "ChatGPT supports custom plugins via OpenAI Plugin manifest. Point it at the manifest URL below.",
     steps: [
       'Open ChatGPT → Plugins → Plugin store → "Develop your own plugin"',
-      'Paste the Plugin manifest URL below into the domain field',
-      'Follow the OAuth / API key flow to authenticate',
-      'The IntegrateWise plugin will appear in your plugin selector',
+      "Paste the Plugin manifest URL below into the domain field",
+      "Follow the OAuth / API key flow to authenticate",
+      "The IntegrateWise plugin will appear in your plugin selector",
     ],
-    configKey: 'chatgpt_plugin',
+    configKey: "chatgpt_plugin",
     configTemplate: (url: string) => `${url}/.well-known/ai-plugin.json`,
   },
   {
-    id: 'cursor',
-    name: 'Cursor',
-    vendor: 'Anysphere',
-    logo: 'C',
-    logoColor: 'bg-blue-600',
-    status: 'supported',
-    protocol: 'MCP (native)',
-    description: 'Cursor supports MCP servers. Add IntegrateWise to your .cursor/mcp.json.',
+    id: "cursor",
+    name: "Cursor",
+    vendor: "Anysphere",
+    logo: "C",
+    logoColor: "bg-blue-600",
+    status: "supported",
+    protocol: "MCP (native)",
+    description: "Cursor supports MCP servers. Add IntegrateWise to your .cursor/mcp.json.",
     steps: [
-      'Open your project\'s .cursor/ directory (or ~/.cursor/)',
-      'Create or edit mcp.json with the config snippet below',
-      'Restart Cursor — IW tools appear in the Composer tool panel',
+      "Open your project's .cursor/ directory (or ~/.cursor/)",
+      "Create or edit mcp.json with the config snippet below",
+      "Restart Cursor — IW tools appear in the Composer tool panel",
     ],
-    configKey: 'cursor',
-    configTemplate: (url: string, apiKey: string) => JSON.stringify({
-      mcpServers: {
-        integratewise: {
-          url: `${url}/api/mcp`,
-          headers: { Authorization: `Bearer ${apiKey}` },
+    configKey: "cursor",
+    configTemplate: (url: string, apiKey: string) =>
+      JSON.stringify(
+        {
+          mcpServers: {
+            integratewise: {
+              url: `${url}/api/mcp`,
+              headers: { Authorization: `Bearer ${apiKey}` },
+            },
+          },
         },
-      },
-    }, null, 2),
+        null,
+        2
+      ),
   },
   {
-    id: 'perplexity',
-    name: 'Perplexity',
-    vendor: 'Perplexity AI',
-    logo: 'P',
-    logoColor: 'bg-teal-600',
-    status: 'coming',
-    protocol: 'MCP (planned)',
-    description: 'Perplexity MCP support is in development. The endpoint is ready — connection will work when Perplexity activates their MCP runtime.',
+    id: "perplexity",
+    name: "Perplexity",
+    vendor: "Perplexity AI",
+    logo: "P",
+    logoColor: "bg-teal-600",
+    status: "coming",
+    protocol: "MCP (planned)",
+    description:
+      "Perplexity MCP support is in development. The endpoint is ready — connection will work when Perplexity activates their MCP runtime.",
     steps: [
-      'MCP runtime support pending from Perplexity',
-      'The IntegrateWise MCP endpoint is already live at /api/mcp',
-      'Check back or use the REST API directly in the meantime',
+      "MCP runtime support pending from Perplexity",
+      "The IntegrateWise MCP endpoint is already live at /api/mcp",
+      "Check back or use the REST API directly in the meantime",
     ],
-    configKey: 'perplexity',
+    configKey: "perplexity",
     configTemplate: (url: string) => `${url}/api/mcp`,
   },
   {
-    id: 'custom',
-    name: 'Custom Client',
-    vendor: 'Any MCP Client',
-    logo: '{ }',
-    logoColor: 'bg-slate-600',
-    status: 'supported',
-    protocol: 'MCP JSON-RPC 2.0',
-    description: 'Any MCP-compatible client can connect. Use the JSON-RPC 2.0 endpoint directly.',
+    id: "custom",
+    name: "Custom Client",
+    vendor: "Any MCP Client",
+    logo: "{ }",
+    logoColor: "bg-slate-600",
+    status: "supported",
+    protocol: "MCP JSON-RPC 2.0",
+    description: "Any MCP-compatible client can connect. Use the JSON-RPC 2.0 endpoint directly.",
     steps: [
-      'Send a POST to /api/mcp with Content-Type: application/json',
-      'Include Authorization: Bearer iw_<tenantId>_<secret> header',
+      "Send a POST to /api/mcp with Content-Type: application/json",
+      "Include Authorization: Bearer iw_<tenantId>_<secret> header",
       'Call method: "tools/list" to enumerate all Spine verbs',
       'Call method: "tools/call" with { name, arguments } to execute any tool',
     ],
-    configKey: 'custom',
+    configKey: "custom",
     configTemplate: (url: string) =>
-`curl -X POST ${url}/api/mcp \\
+      `curl -X POST ${url}/api/mcp \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer iw_YOUR_TENANT_ID_YOUR_SECRET" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`,
   },
-]
+];
 
 // ---------------------------------------------------------------------------
 // Tool definitions (mirrored from server for display)
@@ -126,74 +139,83 @@ const AI_PLATFORMS = [
 
 const TOOLS = [
   {
-    name: 'spine.query',
-    badge: 'read',
-    description: 'Query canonical entities from the Spine — deals, accounts, contacts, tasks, meetings, and more. Returns governed, de-duplicated records regardless of source system.',
+    name: "spine.query",
+    badge: "read",
+    description:
+      "Query canonical entities from the Spine — deals, accounts, contacts, tasks, meetings, and more. Returns governed, de-duplicated records regardless of source system.",
     example: '{"entity": "deals", "filters": {"status": "active"}, "limit": 10}',
   },
   {
-    name: 'spine.search',
-    badge: 'read',
-    description: 'Semantic search across all Spine entities using natural language. Returns ranked results with provenance.',
+    name: "spine.search",
+    badge: "read",
+    description:
+      "Semantic search across all Spine entities using natural language. Returns ranked results with provenance.",
     example: '{"query": "enterprise accounts at risk of churn this quarter"}',
   },
   {
-    name: 'entity.get',
-    badge: 'read',
-    description: 'Fetch complete details of a single Spine entity including relationships, timeline, and provenance chain.',
+    name: "entity.get",
+    badge: "read",
+    description:
+      "Fetch complete details of a single Spine entity including relationships, timeline, and provenance chain.",
     example: '{"entity": "accounts", "id": "acc_123", "includeRelationships": true}',
   },
   {
-    name: 'memory.read',
-    badge: 'read',
-    description: 'Read working memory for the session — user context, active work items, recent decisions, org-level signals.',
+    name: "memory.read",
+    badge: "read",
+    description:
+      "Read working memory for the session — user context, active work items, recent decisions, org-level signals.",
     example: '{"scope": "all"}',
   },
   {
-    name: 'memory.propose',
-    badge: 'write',
-    description: 'Propose a write to Spine or working memory. All writes go through governance: proposal → triage → HITL approval → execution. Returns a proposalId.',
-    example: '{"scope": "spine", "action": "update", "entity": "deals", "data": {"stage": "negotiation"}, "rationale": "Customer confirmed verbal agreement on pricing", "urgency": "normal"}',
+    name: "memory.propose",
+    badge: "write",
+    description:
+      "Propose a write to Spine or working memory. All writes go through governance: proposal → triage → HITL approval → execution. Returns a proposalId.",
+    example:
+      '{"scope": "spine", "action": "update", "entity": "deals", "data": {"stage": "negotiation"}, "rationale": "Customer confirmed verbal agreement on pricing", "urgency": "normal"}',
   },
   {
-    name: 'inbox.list',
-    badge: 'read',
-    description: 'List items in the IntegrateWise inbox — pending approvals, triage items, signals awaiting review, and proposals queued for HITL.',
+    name: "inbox.list",
+    badge: "read",
+    description:
+      "List items in the IntegrateWise inbox — pending approvals, triage items, signals awaiting review, and proposals queued for HITL.",
     example: '{"filter": "pending", "type": "all", "limit": 20}',
   },
   {
-    name: 'connectors.status',
-    badge: 'read',
-    description: 'List connected systems and their sync status. Shows which source apps are feeding data into the Spine.',
+    name: "connectors.status",
+    badge: "read",
+    description:
+      "List connected systems and their sync status. Shows which source apps are feeding data into the Spine.",
     example: '{"filter": "connected", "category": "CRM"}',
   },
   {
-    name: 'twin.ask',
-    badge: 'read',
-    description: 'Ask the IntegrateWise Twin a question about your business data. Answers are grounded in Spine records — all claims traceable.',
+    name: "twin.ask",
+    badge: "read",
+    description:
+      "Ask the IntegrateWise Twin a question about your business data. Answers are grounded in Spine records — all claims traceable.",
     example: '{"question": "Which deals closed last month and what were the key blockers?"}',
   },
-]
+];
 
 // ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
 
 function CopyButton({ text, label }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(text).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    })
-  }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   return (
     <button
       onClick={handleCopy}
       className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-      aria-label={`Copy ${label || 'to clipboard'}`}
+      aria-label={`Copy ${label || "to clipboard"}`}
     >
       {copied ? (
         <>
@@ -207,10 +229,10 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
         </>
       )}
     </button>
-  )
+  );
 }
 
-function CodeBlock({ code, language = 'json' }: { code: string; language?: string }) {
+function CodeBlock({ code, language = "json" }: { code: string; language?: string }) {
   return (
     <div className="relative rounded-lg bg-muted border border-border overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border">
@@ -221,11 +243,11 @@ function CodeBlock({ code, language = 'json' }: { code: string; language?: strin
         <code>{code}</code>
       </pre>
     </div>
-  )
+  );
 }
 
 function ToolRow({ tool }: { tool: (typeof TOOLS)[number] }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="border border-border rounded-lg overflow-hidden">
@@ -236,10 +258,10 @@ function ToolRow({ tool }: { tool: (typeof TOOLS)[number] }) {
         <code className="text-sm font-mono text-primary font-medium shrink-0">{tool.name}</code>
         <span
           className={cn(
-            'text-xs font-medium px-1.5 py-0.5 rounded shrink-0',
-            tool.badge === 'write'
-              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-              : 'bg-primary/10 text-primary'
+            "text-xs font-medium px-1.5 py-0.5 rounded shrink-0",
+            tool.badge === "write"
+              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+              : "bg-primary/10 text-primary"
           )}
         >
           {tool.badge}
@@ -263,9 +285,9 @@ function ToolRow({ tool }: { tool: (typeof TOOLS)[number] }) {
             <CodeBlock
               code={JSON.stringify(
                 {
-                  jsonrpc: '2.0',
+                  jsonrpc: "2.0",
                   id: 1,
-                  method: 'tools/call',
+                  method: "tools/call",
                   params: { name: tool.name, arguments: JSON.parse(tool.example) },
                 },
                 null,
@@ -277,7 +299,7 @@ function ToolRow({ tool }: { tool: (typeof TOOLS)[number] }) {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function PlatformCard({
@@ -285,25 +307,25 @@ function PlatformCard({
   serverUrl,
   apiKey,
 }: {
-  platform: (typeof AI_PLATFORMS)[number]
-  serverUrl: string
-  apiKey: string
+  platform: (typeof AI_PLATFORMS)[number];
+  serverUrl: string;
+  apiKey: string;
 }) {
-  const [open, setOpen] = useState(false)
-  const config = platform.configTemplate(serverUrl, apiKey)
+  const [open, setOpen] = useState(false);
+  const config = platform.configTemplate(serverUrl, apiKey);
 
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card overflow-hidden',
-        platform.status === 'coming' && 'opacity-70'
+        "rounded-xl border border-border bg-card overflow-hidden",
+        platform.status === "coming" && "opacity-70"
       )}
     >
       <div className="p-5">
         <div className="flex items-start gap-3">
           <div
             className={cn(
-              'w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0',
+              "w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0",
               platform.logoColor
             )}
             aria-hidden="true"
@@ -316,13 +338,13 @@ function PlatformCard({
               <span className="text-xs text-muted-foreground">{platform.vendor}</span>
               <span
                 className={cn(
-                  'ml-auto text-xs font-medium px-2 py-0.5 rounded-full',
-                  platform.status === 'supported'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-muted text-muted-foreground'
+                  "ml-auto text-xs font-medium px-2 py-0.5 rounded-full",
+                  platform.status === "supported"
+                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    : "bg-muted text-muted-foreground"
                 )}
               >
-                {platform.status === 'supported' ? 'Live' : 'Coming soon'}
+                {platform.status === "supported" ? "Live" : "Coming soon"}
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">{platform.protocol}</p>
@@ -333,9 +355,9 @@ function PlatformCard({
         <button
           className="mt-3 flex items-center gap-1 text-sm text-primary hover:underline"
           onClick={() => setOpen(!open)}
-          disabled={platform.status !== 'supported'}
+          disabled={platform.status !== "supported"}
         >
-          {open ? 'Hide' : 'Show'} connection steps
+          {open ? "Hide" : "Show"} connection steps
           {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </button>
       </div>
@@ -355,22 +377,28 @@ function PlatformCard({
           <div>
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-medium text-muted-foreground">
-                {platform.id === 'chatgpt' ? 'Plugin manifest URL' :
-                 platform.id === 'custom' ? 'cURL example' : 'Config snippet'}
+                {platform.id === "chatgpt"
+                  ? "Plugin manifest URL"
+                  : platform.id === "custom"
+                    ? "cURL example"
+                    : "Config snippet"}
               </p>
             </div>
             <CodeBlock
               code={config}
               language={
-                platform.id === 'custom' ? 'bash' :
-                platform.id === 'chatgpt' || platform.id === 'perplexity' ? 'text' : 'json'
+                platform.id === "custom"
+                  ? "bash"
+                  : platform.id === "chatgpt" || platform.id === "perplexity"
+                    ? "text"
+                    : "json"
               }
             />
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -378,13 +406,11 @@ function PlatformCard({
 // ---------------------------------------------------------------------------
 
 export function MCPConnectionHub() {
-  const [apiKey, setApiKey] = useState('iw_YOUR_TENANT_ID_YOUR_SECRET')
+  const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
   const serverUrl =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : 'https://integratewise.ai'
+    typeof window !== "undefined" ? window.location.origin : "https://integratewise.ai";
 
-  const mcpEndpoint = `${serverUrl}/api/mcp`
+  const mcpEndpoint = `${serverUrl}/api/mcp`;
 
   return (
     <main className="min-h-screen bg-background">
@@ -392,7 +418,10 @@ export function MCPConnectionHub() {
       <div className="border-b border-border bg-card">
         <div className="max-w-5xl mx-auto px-6 py-12 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true" />
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
+              aria-hidden="true"
+            />
             MCP Pool — Live
           </div>
           <h1 className="text-3xl font-bold text-foreground text-balance">
@@ -413,12 +442,12 @@ export function MCPConnectionHub() {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 py-12 space-y-16">
-
         {/* API key configurator */}
         <section>
           <h2 className="text-lg font-semibold text-foreground mb-1">Your API key</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Paste your IntegrateWise API key here — the connection snippets below will update automatically.
+            Paste your IntegrateWise API key here — the connection snippets below will update
+            automatically.
           </p>
           <div className="flex items-center gap-2">
             <input
@@ -459,10 +488,12 @@ export function MCPConnectionHub() {
 
         {/* Spine tool reference */}
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-1">Spine-native tool reference</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-1">
+            Spine-native tool reference
+          </h2>
           <p className="text-sm text-muted-foreground mb-6">
-            These are the only verbs the AI ever calls. No vendor APIs, no per-system integrations
-            — just governed Spine verbs over everything.
+            These are the only verbs the AI ever calls. No vendor APIs, no per-system integrations —
+            just governed Spine verbs over everything.
           </p>
 
           <div className="mb-4 flex items-center gap-4 text-xs text-muted-foreground">
@@ -487,12 +518,12 @@ export function MCPConnectionHub() {
         <section className="rounded-xl border border-primary/20 bg-primary/5 px-6 py-6">
           <h2 className="font-semibold text-foreground mb-2">Why one connection works</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            The AI runtime never touches your source systems. When Claude calls{' '}
-            <code className="font-mono text-primary text-xs">spine.query</code>, the MCP Pool
-            routes through the IntegrateWise Gateway → Integration Manager → Fortress Spine. The
-            data returned is canonical — de-duplicated, governed, and provenance-tracked regardless
-            of whether it originated from HubSpot, Salesforce, a CSV, or any other connector. The
-            AI gets a single, coherent view of your business. You own the truth. The AI is rented
+            The AI runtime never touches your source systems. When Claude calls{" "}
+            <code className="font-mono text-primary text-xs">spine.query</code>, the MCP Pool routes
+            through the IntegrateWise Gateway → Integration Manager → Fortress Spine. The data
+            returned is canonical — de-duplicated, governed, and provenance-tracked regardless of
+            whether it originated from HubSpot, Salesforce, a CSV, or any other connector. The AI
+            gets a single, coherent view of your business. You own the truth. The AI is rented
             cognition calling your governed API.
           </p>
           <div className="mt-4 font-mono text-xs text-muted-foreground space-y-1">
@@ -501,10 +532,12 @@ export function MCPConnectionHub() {
             <div className="pl-4">mcp.integratewise.ai (one connection)</div>
             <div className="pl-8 text-primary/60">↓ Gateway + Integration Manager</div>
             <div className="pl-8">Fortress Spine (canonical truth)</div>
-            <div className="pl-12 text-primary/60">← HubSpot, Salesforce, Slack, Calendar, Docs...</div>
+            <div className="pl-12 text-primary/60">
+              ← HubSpot, Salesforce, Slack, Calendar, Docs...
+            </div>
           </div>
         </section>
       </div>
     </main>
-  )
+  );
 }

@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Search, Plus, Copy, Heart } from "lucide-react"
-import { useState } from "react"
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Search, Plus, Copy, Heart } from "lucide-react";
+import { useState } from "react";
 
 export function TemplateLibrary() {
-  const [favorites, setFavorites] = useState<number[]>([])
+  const [favorites, setFavorites] = useState<number[]>([]);
 
   const templates = [
     {
@@ -82,7 +82,7 @@ export function TemplateLibrary() {
       uses: 28,
       favorite: false,
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -110,11 +110,13 @@ export function TemplateLibrary() {
 
         {/* Category Filter */}
         <div className="flex gap-2 flex-wrap">
-          {["All", "Sales", "Operations", "Product", "Engineering", "Customer Success"].map((cat) => (
-            <Button key={cat} variant={cat === "All" ? "default" : "outline"} size="sm">
-              {cat}
-            </Button>
-          ))}
+          {["All", "Sales", "Operations", "Product", "Engineering", "Customer Success"].map(
+            (cat) => (
+              <Button key={cat} variant={cat === "All" ? "default" : "outline"} size="sm">
+                {cat}
+              </Button>
+            )
+          )}
         </div>
       </div>
 
@@ -128,7 +130,7 @@ export function TemplateLibrary() {
             onToggleFavorite={(id) => {
               setFavorites((prev) =>
                 prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
-              )
+              );
             }}
           />
         ))}
@@ -137,18 +139,22 @@ export function TemplateLibrary() {
       {/* CTA Section */}
       <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20 p-8 text-center">
         <h3 className="text-lg font-semibold mb-2">Create Custom Templates</h3>
-        <p className="text-muted-foreground mb-4">Turn any workflow into a reusable template for your team</p>
+        <p className="text-muted-foreground mb-4">
+          Turn any workflow into a reusable template for your team
+        </p>
         <Button className="bg-primary hover:bg-primary/90">Learn How</Button>
       </Card>
     </div>
-  )
+  );
 }
 
 function TemplateCard({ template, isFavorite, onToggleFavorite }: any) {
   return (
     <Card className="p-4 hover:shadow-md transition-shadow flex flex-col">
       <div className="flex items-start justify-between mb-3">
-        <Badge variant="outline" className="text-xs">{template.category}</Badge>
+        <Badge variant="outline" className="text-xs">
+          {template.category}
+        </Badge>
         <button
           onClick={() => onToggleFavorite(template.id)}
           className={`transition-colors ${isFavorite ? "text-red-500" : "text-muted-foreground hover:text-red-500"}`}
@@ -157,7 +163,9 @@ function TemplateCard({ template, isFavorite, onToggleFavorite }: any) {
         </button>
       </div>
       <h3 className="font-semibold mb-1 line-clamp-2">{template.name}</h3>
-      <p className="text-sm text-muted-foreground mb-3 line-clamp-2 flex-1">{template.description}</p>
+      <p className="text-sm text-muted-foreground mb-3 line-clamp-2 flex-1">
+        {template.description}
+      </p>
       <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
         <span>{template.items} items</span>
         <span>{template.uses} uses</span>
@@ -167,5 +175,5 @@ function TemplateCard({ template, isFavorite, onToggleFavorite }: any) {
         Use Template
       </Button>
     </Card>
-  )
+  );
 }

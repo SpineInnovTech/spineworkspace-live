@@ -65,12 +65,10 @@ export default function DocsPage() {
       <main className="min-h-screen bg-background">
         <section className="px-6 py-24 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-              Documentation
-            </h1>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Documentation</h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Everything you need to build with IntegrateWise — from quick starts
-              to advanced architecture.
+              Everything you need to build with IntegrateWise — from quick starts to advanced
+              architecture.
             </p>
           </div>
         </section>
@@ -87,9 +85,7 @@ export default function DocsPage() {
                   {section.icon}
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{section.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {section.description}
-                </p>
+                <p className="text-sm text-muted-foreground">{section.description}</p>
               </Link>
             ))}
           </div>

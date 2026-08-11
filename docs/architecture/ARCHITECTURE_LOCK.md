@@ -104,13 +104,13 @@ source commit
 → public publication
 ```
 
-| Phase | Required result |
-| ----- | --------------- |
-| **Shared contracts** | Freeze the exact 19 public tools, resource schemas, UI intents, discovery envelope, tenant binding contract and versioned activation profiles. |
-| **Customer Zero Plugin** | Privately install the focused embedded UI and prove identity, host composition, explicit delegation, approval, Hermes execution and outcome reconciliation. |
+| Phase                               | Required result                                                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shared contracts**                | Freeze the exact 19 public tools, resource schemas, UI intents, discovery envelope, tenant binding contract and versioned activation profiles.                            |
+| **Customer Zero Plugin**            | Privately install the focused embedded UI and prove identity, host composition, explicit delegation, approval, Hermes execution and outcome reconciliation.               |
 | **Customer Zero MCP and Workbench** | Deploy the OAuth-protected remote MCP, verify exactly 19 tools, prove ordinary-client fallback, launch the browser Workbench and verify discovery-first RBAC projections. |
-| **Externalization** | Install the same artifacts into a clean external tenant and prove dynamic tenant resolution, customer-owned connectors and complete Customer Zero isolation. |
-| **Publication** | Freeze compatible versions, submit the Plugin, publish the MCP, verify a new-tenant installation and operate governed monitoring, rollback, revocation and deprecation. |
+| **Externalization**                 | Install the same artifacts into a clean external tenant and prove dynamic tenant resolution, customer-owned connectors and complete Customer Zero isolation.              |
+| **Publication**                     | Freeze compatible versions, submit the Plugin, publish the MCP, verify a new-tenant installation and operate governed monitoring, rollback, revocation and deprecation.   |
 
 ### Go-Live Laws
 
@@ -139,10 +139,10 @@ value. A marketplace listing is one acquisition mechanism within that path.
 
 IntegrateWise has three marketplace surfaces with different jobs:
 
-| Marketplace | GTM role | Published or activated item | Primary experience |
-| ----------- | -------- | --------------------------- | ------------------ |
-| **Plugin Marketplace** | External acquisition and embedded activation | **IW-Spine-Network Plugin** | A focused MCP-backed UI, skills and approvals inside an AI host. The host controls conversation and model orchestration. |
-| **MCP Marketplace** | External acquisition and tool-first activation | **IW-Spine-Network MCP** | The exact 19 public tools, meaningful text/JSON fallback, optional widgets and launch into the full browser Workbench. |
+| Marketplace               | GTM role                                       | Published or activated item                                                                   | Primary experience                                                                                                                    |
+| ------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Plugin Marketplace**    | External acquisition and embedded activation   | **IW-Spine-Network Plugin**                                                                   | A focused MCP-backed UI, skills and approvals inside an AI host. The host controls conversation and model orchestration.              |
+| **MCP Marketplace**       | External acquisition and tool-first activation | **IW-Spine-Network MCP**                                                                      | The exact 19 public tools, meaningful text/JSON fallback, optional widgets and launch into the full browser Workbench.                |
 | **Connector Marketplace** | In-product capability activation and expansion | A tenant-scoped provider `Connection`, connector binding, schema mapping and capability grant | Users connect, reuse, monitor, revoke and replace operational systems inside IntegrateWise. It does not install IntegrateWise itself. |
 
 Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace
@@ -264,25 +264,25 @@ truth.
 
 ### Model Gateway Routes (Added)
 
-| Route                         | Target               | Purpose                  |
-| ----------------------------- | -------------------- | ------------------------ |
-| `/api/v1/models`              | MODEL_GATEWAY        | Model registry & selection |
-| `/api/v1/models/providers`    | MODEL_GATEWAY        | Provider management       |
-| `/v1/chat/completions`        | MODEL_GATEWAY        | OpenAI-compatible chat    |
-| `/v1/completions`             | MODEL_GATEWAY        | OpenAI-compatible completions |
-| `/v1/embeddings`              | MODEL_GATEWAY        | Embeddings                |
-| `/v1/images/generations`      | MODEL_GATEWAY        | Image generation          |
-| `/v1/audio/transcriptions`    | MODEL_GATEWAY        | Audio transcription       |
-| `/v1/audio/translations`      | MODEL_GATEWAY        | Audio translation         |
+| Route                      | Target        | Purpose                       |
+| -------------------------- | ------------- | ----------------------------- |
+| `/api/v1/models`           | MODEL_GATEWAY | Model registry & selection    |
+| `/api/v1/models/providers` | MODEL_GATEWAY | Provider management           |
+| `/v1/chat/completions`     | MODEL_GATEWAY | OpenAI-compatible chat        |
+| `/v1/completions`          | MODEL_GATEWAY | OpenAI-compatible completions |
+| `/v1/embeddings`           | MODEL_GATEWAY | Embeddings                    |
+| `/v1/images/generations`   | MODEL_GATEWAY | Image generation              |
+| `/v1/audio/transcriptions` | MODEL_GATEWAY | Audio transcription           |
+| `/v1/audio/translations`   | MODEL_GATEWAY | Audio translation             |
 
 ### Omni Router Routes (Added)
 
-| Route                         | Target               | Purpose                  |
-| ----------------------------- | -------------------- | ------------------------ |
-| `/api/v1/omni/tools`          | OMNI_ROUTER          | Tool registry & discovery |
-| `/api/v1/omni/execute`        | OMNI_ROUTER          | Tool execution            |
-| `/api/v1/omni/connectors`     | OMNI_ROUTER          | Connector management      |
-| `/api/v1/omni/stats`          | OMNI_ROUTER          | Execution statistics      |
+| Route                     | Target      | Purpose                   |
+| ------------------------- | ----------- | ------------------------- |
+| `/api/v1/omni/tools`      | OMNI_ROUTER | Tool registry & discovery |
+| `/api/v1/omni/execute`    | OMNI_ROUTER | Tool execution            |
+| `/api/v1/omni/connectors` | OMNI_ROUTER | Connector management      |
+| `/api/v1/omni/stats`      | OMNI_ROUTER | Execution statistics      |
 
 ---
 
@@ -351,16 +351,16 @@ pool.capabilities();
 **Routes**: `/api/v1/models`, `/v1/chat/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/transcriptions`
 **Providers**: llama.cpp, Hugging Face, OpenAI, OpenAI-compatible
 
-| Capability              | Endpoint                        | Description                          |
-| ----------------------- | ------------------------------- | ------------------------------------ |
-| Model Registry          | `GET /api/v1/models`            | List all registered models           |
-| Provider Management     | `GET /api/v1/models/providers`  | List all registered providers        |
-| Chat Completions        | `POST /v1/chat/completions`     | OpenAI-compatible chat               |
-| Completions             | `POST /v1/completions`          | OpenAI-compatible completions        |
-| Embeddings              | `POST /v1/embeddings`           | Text embeddings                      |
-| Image Generation        | `POST /v1/images/generations`   | Image generation (DALL-E compatible) |
-| Audio Transcription     | `POST /v1/audio/transcriptions` | Speech to text (Whisper compatible)  |
-| Audio Translation       | `POST /v1/audio/translations`   | Translation (Whisper compatible)     |
+| Capability          | Endpoint                        | Description                          |
+| ------------------- | ------------------------------- | ------------------------------------ |
+| Model Registry      | `GET /api/v1/models`            | List all registered models           |
+| Provider Management | `GET /api/v1/models/providers`  | List all registered providers        |
+| Chat Completions    | `POST /v1/chat/completions`     | OpenAI-compatible chat               |
+| Completions         | `POST /v1/completions`          | OpenAI-compatible completions        |
+| Embeddings          | `POST /v1/embeddings`           | Text embeddings                      |
+| Image Generation    | `POST /v1/images/generations`   | Image generation (DALL-E compatible) |
+| Audio Transcription | `POST /v1/audio/transcriptions` | Speech to text (Whisper compatible)  |
+| Audio Translation   | `POST /v1/audio/translations`   | Translation (Whisper compatible)     |
 
 ## Omni Router (Added)
 
@@ -368,12 +368,12 @@ pool.capabilities();
 **Routes**: `/api/v1/omni/tools`, `/api/v1/omni/execute`, `/api/v1/omni/connectors`, `/api/v1/omni/stats`
 **Providers**: Salesforce, GitHub, Slack, MCP servers (via connector executors)
 
-| Capability              | Endpoint                        | Description                          |
-| ----------------------- | ------------------------------- | ------------------------------------ |
-| Tool Registry           | `GET /api/v1/omni/tools`        | List all available tools             |
-| Tool Execution          | `POST /api/v1/omni/execute`     | Execute any tool via provider-agnostic router |
-| Connector Management    | `GET/POST /api/v1/omni/connectors` | Register/manage connectors         |
-| Execution Statistics    | `GET /api/v1/omni/stats`        | Execution metrics & tracing          |
+| Capability           | Endpoint                           | Description                                   |
+| -------------------- | ---------------------------------- | --------------------------------------------- |
+| Tool Registry        | `GET /api/v1/omni/tools`           | List all available tools                      |
+| Tool Execution       | `POST /api/v1/omni/execute`        | Execute any tool via provider-agnostic router |
+| Connector Management | `GET/POST /api/v1/omni/connectors` | Register/manage connectors                    |
+| Execution Statistics | `GET /api/v1/omni/stats`           | Execution metrics & tracing                   |
 
 ---
 
@@ -700,12 +700,12 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
 ## The Four Flows
 
-| Flow       | Purpose | Canonical write boundary |
-| ---------- | ------- | ------------------------ |
-| **Flow A** | Structured operational entities, relationships, metrics, events and lifecycle state | Deterministic normalization prepares candidates; governed writers/Pipeline promotion commit. |
-| **Flow B** | Documents, communications, attachments, transcripts and unstructured evidence | Raw artifacts and extracted context retain provenance; promoted canonical records use governed writers. |
-| **Flow C** | AI sessions, model output, proposals, tool calls and candidate memory/knowledge/decisions | Never writes operational truth directly; Triage proposes promotion. |
-| **Flow D** | Identity, tenant, workspace, role, configuration, connection, credential-reference, capability, policy and runtime binding context | Governed Platform configuration writers only; Flow D is not a business-data partition. |
+| Flow       | Purpose                                                                                                                            | Canonical write boundary                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Flow A** | Structured operational entities, relationships, metrics, events and lifecycle state                                                | Deterministic normalization prepares candidates; governed writers/Pipeline promotion commit.            |
+| **Flow B** | Documents, communications, attachments, transcripts and unstructured evidence                                                      | Raw artifacts and extracted context retain provenance; promoted canonical records use governed writers. |
+| **Flow C** | AI sessions, model output, proposals, tool calls and candidate memory/knowledge/decisions                                          | Never writes operational truth directly; Triage proposes promotion.                                     |
+| **Flow D** | Identity, tenant, workspace, role, configuration, connection, credential-reference, capability, policy and runtime binding context | Governed Platform configuration writers only; Flow D is not a business-data partition.                  |
 
 **v1.1 correction:** approved external execution is not Flow D. It is the
 downstream governed path:

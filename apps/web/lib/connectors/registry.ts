@@ -1,42 +1,42 @@
 /**
  * Tenant-Level Connector Registry
- * 
+ *
  * All connectors are stored and managed at the tenant level.
  * Every frontend (Customer Zero, Marketplace, Admin, Twin) accesses the same registry.
  * No duplication, single source of truth.
  */
 
-import type { TenantConnector, ConnectorWebhook, ConnectorSync } from '@/lib/types/connectors'
+import type { TenantConnector, ConnectorWebhook, ConnectorSync } from "@/lib/types/connectors";
 
-const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
-const connectorCache = new Map<string, { data: TenantConnector[]; timestamp: number }>()
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const connectorCache = new Map<string, { data: TenantConnector[]; timestamp: number }>();
 
 function getCacheKey(tenantId: string): string {
-  return `connectors:${tenantId}`
+  return `connectors:${tenantId}`;
 }
 
 function getCached(tenantId: string): TenantConnector[] | null {
-  const key = getCacheKey(tenantId)
-  const entry = connectorCache.get(key)
+  const key = getCacheKey(tenantId);
+  const entry = connectorCache.get(key);
 
-  if (!entry) return null
+  if (!entry) return null;
   if (Date.now() - entry.timestamp > CACHE_TTL) {
-    connectorCache.delete(key)
-    return null
+    connectorCache.delete(key);
+    return null;
   }
 
-  return entry.data
+  return entry.data;
 }
 
 function setCache(tenantId: string, connectors: TenantConnector[]): TenantConnector[] {
-  const key = getCacheKey(tenantId)
-  connectorCache.set(key, { data: connectors, timestamp: Date.now() })
-  return connectors
+  const key = getCacheKey(tenantId);
+  connectorCache.set(key, { data: connectors, timestamp: Date.now() });
+  return connectors;
 }
 
 function invalidateCache(tenantId: string): void {
-  const key = getCacheKey(tenantId)
-  connectorCache.delete(key)
+  const key = getCacheKey(tenantId);
+  connectorCache.delete(key);
 }
 
 /**
@@ -48,33 +48,33 @@ export async function getTenantConnectors(
   filter?: { status?: string; provider?: string }
 ): Promise<TenantConnector[]> {
   // Check cache
-  const cached = getCached(tenantId)
+  const cached = getCached(tenantId);
   if (cached) {
-    return filter ? filterConnectors(cached, filter) : cached
+    return filter ? filterConnectors(cached, filter) : cached;
   }
 
   try {
     const response = await fetch(
-      `/api/connectors?tenantId=${tenantId}${filter?.status ? `&status=${filter.status}` : ''}`,
+      `/api/connectors?tenantId=${tenantId}${filter?.status ? `&status=${filter.status}` : ""}`,
       {
         headers: {
-          'Content-Type': 'application/json',
-          'x-tenant-id': tenantId,
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
         },
       }
-    )
+    );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch connectors: ${response.statusText}`)
+      throw new Error(`Failed to fetch connectors: ${response.statusText}`);
     }
 
-    const data = await response.json()
-    const connectors = data.connectors || []
+    const data = await response.json();
+    const connectors = data.connectors || [];
 
-    return setCache(tenantId, connectors)
+    return setCache(tenantId, connectors);
   } catch (error) {
-    console.error('[v0] Failed to fetch tenant connectors:', error)
-    return []
+    console.error("[v0] Failed to fetch tenant connectors:", error);
+    return [];
   }
 }
 
@@ -88,18 +88,18 @@ export async function getTenantConnector(
   try {
     const response = await fetch(`/api/connectors/${connectorId}`, {
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
-    })
+    });
 
-    if (!response.ok) return null
+    if (!response.ok) return null;
 
-    const data = await response.json()
-    return data.connector || null
+    const data = await response.json();
+    return data.connector || null;
   } catch (error) {
-    console.error('[v0] Failed to fetch connector:', error)
-    return null
+    console.error("[v0] Failed to fetch connector:", error);
+    return null;
   }
 }
 
@@ -108,28 +108,28 @@ export async function getTenantConnector(
  */
 export async function createTenantConnector(
   tenantId: string,
-  connector: Omit<TenantConnector, 'id' | 'createdAt' | 'updatedAt'>
+  connector: Omit<TenantConnector, "id" | "createdAt" | "updatedAt">
 ): Promise<TenantConnector | null> {
   try {
-    const response = await fetch('/api/connectors', {
-      method: 'POST',
+    const response = await fetch("/api/connectors", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify(connector),
-    })
+    });
 
     if (!response.ok) {
-      throw new Error(`Failed to create connector: ${response.statusText}`)
+      throw new Error(`Failed to create connector: ${response.statusText}`);
     }
 
-    const data = await response.json()
-    invalidateCache(tenantId)
-    return data.connector || null
+    const data = await response.json();
+    invalidateCache(tenantId);
+    return data.connector || null;
   } catch (error) {
-    console.error('[v0] Failed to create connector:', error)
-    return null
+    console.error("[v0] Failed to create connector:", error);
+    return null;
   }
 }
 
@@ -143,24 +143,24 @@ export async function updateTenantConnector(
 ): Promise<TenantConnector | null> {
   try {
     const response = await fetch(`/api/connectors/${connectorId}`, {
-      method: 'PATCH',
+      method: "PATCH",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify(updates),
-    })
+    });
 
     if (!response.ok) {
-      throw new Error(`Failed to update connector: ${response.statusText}`)
+      throw new Error(`Failed to update connector: ${response.statusText}`);
     }
 
-    const data = await response.json()
-    invalidateCache(tenantId)
-    return data.connector || null
+    const data = await response.json();
+    invalidateCache(tenantId);
+    return data.connector || null;
   } catch (error) {
-    console.error('[v0] Failed to update connector:', error)
-    return null
+    console.error("[v0] Failed to update connector:", error);
+    return null;
   }
 }
 
@@ -173,21 +173,21 @@ export async function deleteTenantConnector(
 ): Promise<boolean> {
   try {
     const response = await fetch(`/api/connectors/${connectorId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'x-tenant-id': tenantId,
+        "x-tenant-id": tenantId,
       },
-    })
+    });
 
     if (!response.ok) {
-      throw new Error(`Failed to delete connector: ${response.statusText}`)
+      throw new Error(`Failed to delete connector: ${response.statusText}`);
     }
 
-    invalidateCache(tenantId)
-    return true
+    invalidateCache(tenantId);
+    return true;
   } catch (error) {
-    console.error('[v0] Failed to delete connector:', error)
-    return false
+    console.error("[v0] Failed to delete connector:", error);
+    return false;
   }
 }
 
@@ -199,22 +199,19 @@ export async function getConnectorWebhooks(
   connectorId: string
 ): Promise<ConnectorWebhook[]> {
   try {
-    const response = await fetch(
-      `/api/connectors/${connectorId}/webhooks`,
-      {
-        headers: {
-          'x-tenant-id': tenantId,
-        },
-      }
-    )
+    const response = await fetch(`/api/connectors/${connectorId}/webhooks`, {
+      headers: {
+        "x-tenant-id": tenantId,
+      },
+    });
 
-    if (!response.ok) return []
+    if (!response.ok) return [];
 
-    const data = await response.json()
-    return data.webhooks || []
+    const data = await response.json();
+    return data.webhooks || [];
   } catch (error) {
-    console.error('[v0] Failed to fetch webhooks:', error)
-    return []
+    console.error("[v0] Failed to fetch webhooks:", error);
+    return [];
   }
 }
 
@@ -226,22 +223,19 @@ export async function getConnectorSync(
   connectorId: string
 ): Promise<ConnectorSync | null> {
   try {
-    const response = await fetch(
-      `/api/connectors/${connectorId}/sync`,
-      {
-        headers: {
-          'x-tenant-id': tenantId,
-        },
-      }
-    )
+    const response = await fetch(`/api/connectors/${connectorId}/sync`, {
+      headers: {
+        "x-tenant-id": tenantId,
+      },
+    });
 
-    if (!response.ok) return null
+    if (!response.ok) return null;
 
-    const data = await response.json()
-    return data.sync || null
+    const data = await response.json();
+    return data.sync || null;
   } catch (error) {
-    console.error('[v0] Failed to fetch sync:', error)
-    return null
+    console.error("[v0] Failed to fetch sync:", error);
+    return null;
   }
 }
 
@@ -253,8 +247,8 @@ function filterConnectors(
   filter: { status?: string; provider?: string }
 ): TenantConnector[] {
   return connectors.filter((c) => {
-    if (filter.status && c.status !== filter.status) return false
-    if (filter.provider && c.provider !== filter.provider) return false
-    return true
-  })
+    if (filter.status && c.status !== filter.status) return false;
+    if (filter.provider && c.provider !== filter.provider) return false;
+    return true;
+  });
 }

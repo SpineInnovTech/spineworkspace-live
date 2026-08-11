@@ -64,12 +64,10 @@ export default function PortfolioPage() {
       <main className="min-h-screen bg-background">
         <section className="px-6 py-24 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-              Customer Stories
-            </h1>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Customer Stories</h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              See how teams use IntegrateWise to connect their work, preserve
-              context, and move faster.
+              See how teams use IntegrateWise to connect their work, preserve context, and move
+              faster.
             </p>
           </div>
         </section>
@@ -91,12 +89,8 @@ export default function PortfolioPage() {
                 <div className="grid grid-cols-3 gap-4 mb-6">
                   {study.metrics.map((metric) => (
                     <div key={metric.label} className="text-center">
-                      <p className="text-2xl font-bold text-primary">
-                        {metric.value}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {metric.label}
-                      </p>
+                      <p className="text-2xl font-bold text-primary">{metric.value}</p>
+                      <p className="text-xs text-muted-foreground">{metric.label}</p>
                     </div>
                   ))}
                 </div>

@@ -1,16 +1,16 @@
 # Spine Connection Pool Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Problem: Independent Connections
 
 **Without connection pooling:**
+
 ```
 Claude establishes 100 connections
   ├─ System A, System B, System C, ... (100 systems)
 
-GPT establishes 100 connections  
+GPT establishes 100 connections
   ├─ System A, System B, System C, ... (100 systems)
 
 Groq establishes 100 connections
@@ -22,6 +22,7 @@ TOTAL: 300 connections, duplicate overhead, credential management nightmare
 ## The Solution: Shared Connection Pool via Spine
 
 **With connection pooling (the shared connector pattern):**
+
 ```
 Claude establishes core connection to Spine (1 connection)
   └─ Gets access to 100 systems through Spine broker
@@ -76,22 +77,23 @@ A direct connection established by an AI provider to a system. Only created once
 ```typescript
 // Claude establishes core connection
 const claudeConnector = new AIProviderConnector({
-  provider: 'claude',
-  connectorId: 'claude-main-1',
-  credentialId: 'cred-github-123', // GitHub API token
-  systemId: 'github',
-  spineUrl: 'https://spine.api.com',
-  spineApiKey: 'key-xxx',
-})
+  provider: "claude",
+  connectorId: "claude-main-1",
+  credentialId: "cred-github-123", // GitHub API token
+  systemId: "github",
+  spineUrl: "https://spine.api.com",
+  spineApiKey: "key-xxx",
+});
 
 // Register core connection to 100 systems
-await claudeConnector.registerCoreConnection('github', 'cred-github-123')
-await claudeConnector.registerCoreConnection('figma', 'cred-figma-456')
-await claudeConnector.registerCoreConnection('notion', 'cred-notion-789')
+await claudeConnector.registerCoreConnection("github", "cred-github-123");
+await claudeConnector.registerCoreConnection("figma", "cred-figma-456");
+await claudeConnector.registerCoreConnection("notion", "cred-notion-789");
 // ... 97 more systems
 ```
 
 **Spine stores:**
+
 ```typescript
 ConnectionPoolEntry {
   systemId: 'github',
@@ -172,10 +174,10 @@ Execute tools securely through Spine. All requests validated and logged.
 ```typescript
 // GPT executes tool through Spine
 const result = await gptConnector.executeTool(
-  'github',           // systemId
-  'list-repos',       // toolId
-  { sort: 'updated' } // input data
-)
+  "github", // systemId
+  "list-repos", // toolId
+  { sort: "updated" } // input data
+);
 
 // Spine:
 // 1. Validates: Can GPT access GitHub? (check indirect access)
@@ -257,6 +259,7 @@ Spine Connection Pool
 ### Files Created
 
 **Core Pool Management (459 lines):**
+
 - `lib/spine/connection-pool.ts`
   - `SpineConnectionPool` class
   - Core connection registration
@@ -265,6 +268,7 @@ Spine Connection Pool
   - Secure data access proxy
 
 **Tool Discovery (340 lines):**
+
 - `lib/spine/tool-discovery.ts`
   - `ToolDiscoveryService` class
   - Tool discovery without connections
@@ -272,6 +276,7 @@ Spine Connection Pool
   - Statistics and monitoring
 
 **AI Provider Adapter (269 lines):**
+
 - `lib/ai/provider-connector.ts`
   - `AIProviderConnector` class
   - Wrapper for Claude, GPT, Groq
@@ -282,113 +287,105 @@ Spine Connection Pool
 ### Usage Example: Complete Flow
 
 ```typescript
-import { createAIProviderConnector } from '@/lib/ai/provider-connector'
+import { createAIProviderConnector } from "@/lib/ai/provider-connector";
 
 // ============ PHASE 1: CLAUDE CONNECTS ============
 
 const claudeConfig = {
-  provider: 'claude',
-  connectorId: 'claude-1',
-  credentialId: 'claude-key',
-  spineUrl: 'https://spine.api.com',
-  spineApiKey: 'spine-key',
-  systemId: 'integratewise',
-}
+  provider: "claude",
+  connectorId: "claude-1",
+  credentialId: "claude-key",
+  spineUrl: "https://spine.api.com",
+  spineApiKey: "spine-key",
+  systemId: "integratewise",
+};
 
-const claudeConnector = createAIProviderConnector(claudeConfig)
+const claudeConnector = createAIProviderConnector(claudeConfig);
 
 // Register core connections to 100 systems
 const systems = [
-  'github', 'figma', 'notion', 'supabase', 'cloudflare',
+  "github",
+  "figma",
+  "notion",
+  "supabase",
+  "cloudflare",
   // ... 95 more
-]
+];
 
 for (const systemId of systems) {
-  const credentialId = `cred-${systemId}-${Date.now()}`
-  await claudeConnector.registerCoreConnection(systemId, credentialId)
+  const credentialId = `cred-${systemId}-${Date.now()}`;
+  await claudeConnector.registerCoreConnection(systemId, credentialId);
 }
 
-console.log('Claude connected to 100 systems via Spine')
+console.log("Claude connected to 100 systems via Spine");
 
 // ============ PHASE 2: GPT REQUESTS INDIRECT ACCESS ============
 
 const gptConfig = {
-  provider: 'gpt',
-  connectorId: 'gpt-1',
-  credentialId: 'gpt-key',
-  spineUrl: 'https://spine.api.com',
-  spineApiKey: 'spine-key',
-  systemId: 'integratewise',
-}
+  provider: "gpt",
+  connectorId: "gpt-1",
+  credentialId: "gpt-key",
+  spineUrl: "https://spine.api.com",
+  spineApiKey: "spine-key",
+  systemId: "integratewise",
+};
 
-const gptConnector = createAIProviderConnector(gptConfig)
+const gptConnector = createAIProviderConnector(gptConfig);
 
 // Request indirect access to systems Claude connected to
 for (const systemId of systems) {
-  await gptConnector.requestIndirectAccess('claude', systemId, 'read')
+  await gptConnector.requestIndirectAccess("claude", systemId, "read");
 }
 
-console.log('GPT granted indirect access to 100 systems (no new connections)')
+console.log("GPT granted indirect access to 100 systems (no new connections)");
 
 // ============ PHASE 3: GROQ REQUESTS INDIRECT ACCESS ============
 
 const groqConfig = {
-  provider: 'groq',
-  connectorId: 'groq-1',
-  credentialId: 'groq-key',
-  spineUrl: 'https://spine.api.com',
-  spineApiKey: 'spine-key',
-  systemId: 'integratewise',
-}
+  provider: "groq",
+  connectorId: "groq-1",
+  credentialId: "groq-key",
+  spineUrl: "https://spine.api.com",
+  spineApiKey: "spine-key",
+  systemId: "integratewise",
+};
 
-const groqConnector = createAIProviderConnector(groqConfig)
+const groqConnector = createAIProviderConnector(groqConfig);
 
 // Request indirect access to systems Claude connected to
 for (const systemId of systems) {
-  await groqConnector.requestIndirectAccess('claude', systemId, 'read')
+  await groqConnector.requestIndirectAccess("claude", systemId, "read");
 }
 
-console.log('Groq granted indirect access to 100 systems (no new connections)')
+console.log("Groq granted indirect access to 100 systems (no new connections)");
 
 // ============ PHASE 4: ALL PROVIDERS USE SHARED POOL ============
 
 // Claude discovers tools
 const claudeTools = await claudeConnector.discoverTools({
-  category: 'repository',
-})
+  category: "repository",
+});
 
 // GPT discovers same tools (no new connection!)
 const gptTools = await gptConnector.discoverTools({
-  category: 'repository',
-})
+  category: "repository",
+});
 
 // Groq discovers same tools (no new connection!)
 const groqTools = await groqConnector.discoverTools({
-  category: 'repository',
-})
+  category: "repository",
+});
 
 // All providers execute through Spine
-const claudeRepos = await claudeConnector.executeTool(
-  'github',
-  'list-repos',
-  { sort: 'stars' }
-)
+const claudeRepos = await claudeConnector.executeTool("github", "list-repos", { sort: "stars" });
 
-const gptRepos = await gptConnector.executeTool(
-  'github',
-  'list-repos',
-  { sort: 'updated' }
-)
+const gptRepos = await gptConnector.executeTool("github", "list-repos", { sort: "updated" });
 
-const groqRepos = await groqConnector.executeTool(
-  'github',
-  'list-repos',
-  { sort: 'forks' }
-)
+const groqRepos = await groqConnector.executeTool("github", "list-repos", { sort: "forks" });
 
 // ============ PHASE 5: POOL STATISTICS ============
 
-const claudeStatus = await claudeConnector.getPoolStatus()
+const claudeStatus = await claudeConnector.getPoolStatus();
 // {
 //   provider: 'claude',
 //   connectorId: 'claude-1',
@@ -401,7 +398,7 @@ const claudeStatus = await claudeConnector.getPoolStatus()
 //   }
 // }
 
-const gptStatus = await gptConnector.getPoolStatus()
+const gptStatus = await gptConnector.getPoolStatus();
 // {
 //   provider: 'gpt',
 //   connectorId: 'gpt-1',
@@ -418,35 +415,41 @@ const gptStatus = await gptConnector.getPoolStatus()
 ## Benefits
 
 ### Reduced Overhead
+
 - **Before**: 300 connections (100 × 3 providers)
 - **After**: ~100 connections (1 core + shared access)
 - **Savings**: 66% connection reduction
 
 ### Simplified Credential Management
+
 - Store credentials once in Spine
 - Never expose to client code
 - Encrypt with unique keys per connection
 - Audit all access
 
 ### Flexible Access Control
+
 - Grant different access levels per provider
 - Time-limited indirect access (TTL)
 - Per-system permission scoping
 - Audit trail for compliance
 
 ### Provider Independence
+
 - External systems don't know about multiple providers
 - Claude's connection invisible to GPT/Groq
 - Providers can't leak each other's credentials
 - Data flows through Spine validation
 
 ### Efficient Resource Usage
+
 - Reuse established connections
 - Lazy initialization of indirect access
 - Connection pooling at Spine level
 - Automatic cleanup of expired access
 
 ### Security
+
 - No credentials in client code
 - Encryption keys per connection
 - Access validation on every request
@@ -497,7 +500,7 @@ R = Read, W = Write, E = Execute
 
 ```typescript
 // Get pool status
-const status = await claudeConnector.getPoolStatus()
+const status = await claudeConnector.getPoolStatus();
 // {
 //   provider: 'claude',
 //   connectorId: 'claude-main-1',
@@ -545,7 +548,7 @@ const config = {
   spineUrl: process.env.SPINE_URL,
   spineApiKey: process.env.SPINE_API_KEY,
   systemId: process.env.INTEGRATEWISE_SYSTEM_ID,
-}
+};
 ```
 
 ## Summary
@@ -560,6 +563,7 @@ const config = {
 ✓ Access control per provider and system
 
 **Result:**
+
 - 66% reduction in connections
 - Centralized credential management
 - Flexible access control
@@ -568,6 +572,6 @@ const config = {
 
 ---
 
-*Pattern: Shared Connector Pool via Spine*
-*Benefit: One connection to 100 systems shared by 3+ providers*
-*Outcome: Efficient, secure, scalable ecosystem access*
+_Pattern: Shared Connector Pool via Spine_
+_Benefit: One connection to 100 systems shared by 3+ providers_
+_Outcome: Efficient, secure, scalable ecosystem access_

@@ -1,6 +1,5 @@
 # Quick Start: 3-Step Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Goal**: Click marketplace app → OAuth → Features available
@@ -22,12 +21,14 @@ services/continuity-bridge/src/
 ### Code
 
 **OAuth Endpoint**:
+
 ```typescript
 // GET /auth/authorize?app=claude&redirect_uri=...&email=...&org_name=...
 // Returns: Redirect to callback with JWT token
 ```
 
 **JWT Validator**:
+
 ```typescript
 // Check Authorization header
 // Validate JWT
@@ -44,6 +45,7 @@ npm run deploy
 ```
 
 **Verification**:
+
 ```bash
 curl https://integratewise.com/auth/authorize \
   -G \
@@ -64,7 +66,7 @@ curl https://integratewise.com/auth/authorize \
 **File**: `services/gateway/src/app.ts`
 
 ```typescript
-import { validateJWT, featureGate } from '@/middleware';
+import { validateJWT, featureGate } from "@/middleware";
 
 app.use(validateJWT);
 app.use(featureGate);
@@ -75,6 +77,7 @@ app.use(featureGate);
 ```
 
 **Verification**:
+
 ```bash
 # Without token:
 curl https://gateway.integratewise.com/api/v1/spine/accounts
@@ -176,6 +179,7 @@ Config:
 ## Rollback Plan
 
 If issues:
+
 1. Disable feature gate middleware (show public features)
 2. Revert OAuth endpoint (users click "Connect" but redirected to previous flow)
 3. Clear all JWT tokens from KV

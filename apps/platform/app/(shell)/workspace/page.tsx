@@ -1,9 +1,9 @@
-import { FileText, Users, Clock } from 'lucide-react'
-import { BlockEditor } from '@/components/workspace/block-editor'
+import { FileText, Users, Clock } from "lucide-react";
+import { BlockEditor } from "@/components/workspace/block-editor";
 
 export const metadata = {
-  title: 'Workspace — IntegrateWise Platform',
-}
+  title: "Workspace — IntegrateWise Platform",
+};
 
 export default function WorkspacePage() {
   return (
@@ -15,8 +15,7 @@ export default function WorkspacePage() {
 
       <div className="flex flex-wrap items-center gap-4 border-b border-border pb-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <Users className="size-3.5" />
-          3 collaborators
+          <Users className="size-3.5" />3 collaborators
         </span>
         <span className="flex items-center gap-1.5">
           <Clock className="size-3.5" />
@@ -31,9 +30,9 @@ export default function WorkspacePage() {
       <BlockEditor />
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Hover a block to insert, reorder, or delete. Everything on this canvas
-        is full CRUD — Twin keeps it linked to your connected tools.
+        Hover a block to insert, reorder, or delete. Everything on this canvas is full CRUD — Twin
+        keeps it linked to your connected tools.
       </p>
     </div>
-  )
+  );
 }

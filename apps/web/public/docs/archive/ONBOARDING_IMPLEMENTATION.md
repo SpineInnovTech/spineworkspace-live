@@ -1,6 +1,5 @@
 # Auth + Onboarding Flow Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Built
@@ -35,6 +34,7 @@ Dashboard rendered with L1 projections
 ## Files Created (9 total)
 
 ### Backend (1)
+
 - `services/gateway/src/onboarding.ts` (432 lines)
   - `getOrCreateUser()` - create or fetch user after OAuth
   - `getAvailableRoles()` - 10 role options with suggested connectors
@@ -43,14 +43,15 @@ Dashboard rendered with L1 projections
   - `getOnboardingWizardConfig()` - config for UI wizard
 
 ### API Routes (2)
+
 - `apps/web/app/api/v1/onboarding/start/route.ts`
   - Checks if user is new, returns wizard config
-  
 - `apps/web/app/api/v1/onboarding/complete/route.ts`
   - Persists role + connectors, issues MCP token
   - Returns redirect URL to workspace
 
 ### Frontend Components (5)
+
 - `apps/web/components/onboarding/onboarding-wizard.tsx` (181 lines)
   - Main wizard component, manages 3-step flow
   - State: selectedRole, selectedConnectors, step
@@ -66,6 +67,7 @@ Dashboard rendered with L1 projections
   - "Select All" button for convenience
 
 ### Pages (1)
+
 - `apps/web/app/onboarding/page.tsx`
   - Entry point after OAuth callback
   - Renders OnboardingWizard component
@@ -75,21 +77,22 @@ Dashboard rendered with L1 projections
 
 Each of 10 roles has suggested connectors:
 
-| Role | Suggested Connectors |
-|------|---------------------|
-| sales_rep | Salesforce, Apollo, Gmail, LinkedIn |
-| sales_manager | Salesforce, Gmail, Slack, Zoom |
-| cs_manager | Salesforce, Zendesk, Intercom, Slack |
-| finance_manager | QuickBooks, Stripe, Razorpay, Salesforce |
-| support_lead | Zendesk, Slack, Salesforce |
-| engineering_lead | GitHub, Jira, Slack |
-| marketing_manager | HubSpot, Google Analytics, LinkedIn Ads |
-| ops_manager | Slack, Jira, Google Workspace |
-| ceo | Salesforce, Stripe, QuickBooks, Slack |
+| Role              | Suggested Connectors                     |
+| ----------------- | ---------------------------------------- |
+| sales_rep         | Salesforce, Apollo, Gmail, LinkedIn      |
+| sales_manager     | Salesforce, Gmail, Slack, Zoom           |
+| cs_manager        | Salesforce, Zendesk, Intercom, Slack     |
+| finance_manager   | QuickBooks, Stripe, Razorpay, Salesforce |
+| support_lead      | Zendesk, Slack, Salesforce               |
+| engineering_lead  | GitHub, Jira, Slack                      |
+| marketing_manager | HubSpot, Google Analytics, LinkedIn Ads  |
+| ops_manager       | Slack, Jira, Google Workspace            |
+| ceo               | Salesforce, Stripe, QuickBooks, Slack    |
 
 ## User Flow
 
 ### New User (First Login)
+
 ```
 1. User visits app.integratewise.ai
 2. Clicks "Sign in with Google"
@@ -105,6 +108,7 @@ Each of 10 roles has suggested connectors:
 ```
 
 ### Existing User (Login)
+
 ```
 1. User visits app.integratewise.ai
 2. Clicks "Sign in with Google"
@@ -175,6 +179,7 @@ Each of 10 roles has suggested connectors:
 ## Integration Points
 
 **Already in Place:**
+
 - ✅ OAuth + Clerk integration
 - ✅ L1 projections for 16 roles
 - ✅ Domain workspaces (5 domains)
@@ -182,6 +187,7 @@ Each of 10 roles has suggested connectors:
 - ✅ Role domain mappings
 
 **Needs Wiring:**
+
 - ❌ Auth callback → onboarding flow
 - ❌ D1 schema setup
 - ❌ MCP token generation + storage in session

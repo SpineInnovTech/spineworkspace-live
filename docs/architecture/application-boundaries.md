@@ -4,15 +4,15 @@ Status: **Frozen for implementation**
 
 ## Canonical applications
 
-| Application | Responsibility | Primary users |
-| --- | --- | --- |
-| `apps/marketing` | Public website, blog, changelog and public connector catalogue | Prospects and public visitors |
-| `apps/portfolio` | Founder and company portfolio | Public visitors |
-| `apps/docs` | Public product, API, SDK and MCP documentation | Customers and developers |
-| `apps/platform-console` | IntegrateWise platform control plane | Platform operators, support engineers and delegated administrators |
-| `apps/workspace` | Complete customer-facing continuity product | Customer users and workspace administrators |
-| `apps/desktop` | Native shell over Workspace contracts | Customer users |
-| `apps/mobile` | Mobile shell over Workspace contracts | Customer users |
+| Application             | Responsibility                                                 | Primary users                                                      |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `apps/marketing`        | Public website, blog, changelog and public connector catalogue | Prospects and public visitors                                      |
+| `apps/portfolio`        | Founder and company portfolio                                  | Public visitors                                                    |
+| `apps/docs`             | Public product, API, SDK and MCP documentation                 | Customers and developers                                           |
+| `apps/platform-console` | IntegrateWise platform control plane                           | Platform operators, support engineers and delegated administrators |
+| `apps/workspace`        | Complete customer-facing continuity product                    | Customer users and workspace administrators                        |
+| `apps/desktop`          | Native shell over Workspace contracts                          | Customer users                                                     |
+| `apps/mobile`           | Mobile shell over Workspace contracts                          | Customer users                                                     |
 
 `apps/web` is a transitional mixed application. It remains available until every route has an explicit owner and parity has been verified in its destination application.
 
@@ -56,11 +56,11 @@ It must not expose worker topology, queue internals, gateway routing rules, mode
 
 ## Administration scopes
 
-| Scope | Location | Operates |
-| --- | --- | --- |
-| Platform administration | `apps/platform-console` | The IntegrateWise platform and its infrastructure |
-| Workspace administration | `apps/workspace` under Settings | One customer workspace, its members, permissions, policies and connections |
-| Personal settings | `apps/workspace` under user preferences | One user's profile, notifications, sessions and preferences |
+| Scope                    | Location                                | Operates                                                                   |
+| ------------------------ | --------------------------------------- | -------------------------------------------------------------------------- |
+| Platform administration  | `apps/platform-console`                 | The IntegrateWise platform and its infrastructure                          |
+| Workspace administration | `apps/workspace` under Settings         | One customer workspace, its members, permissions, policies and connections |
+| Personal settings        | `apps/workspace` under user preferences | One user's profile, notifications, sessions and preferences                |
 
 There is no separate ambiguous `apps/admin` application.
 
@@ -94,9 +94,9 @@ Applications consume platform APIs, SDKs and contracts. Platform services and pa
 
 ## Vercel project mapping
 
-| Vercel project | Root directory |
-| --- | --- |
+| Vercel project                        | Root directory          |
+| ------------------------------------- | ----------------------- |
 | `integratewise-live-platform-console` | `apps/platform-console` |
-| `integratewise-live-workspace` | `apps/workspace` |
+| `integratewise-live-workspace`        | `apps/workspace`        |
 
 The existing `integratewise-live-web` project remains during migration. It must not be repointed until replacement routes are verified.

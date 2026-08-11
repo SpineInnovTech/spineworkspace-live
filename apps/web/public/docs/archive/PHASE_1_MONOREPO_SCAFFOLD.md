@@ -1,6 +1,5 @@
 # Phase 1 — Monorepo Scaffold
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Ready to Execute  
@@ -35,9 +34,9 @@ Create at repository root:
 
 ```yaml
 packages:
-  - 'apps/*'
-  - 'packages/*'
-  - 'services/*'
+  - "apps/*"
+  - "packages/*"
+  - "services/*"
 
 settings:
   autoInstallPeers: true
@@ -89,11 +88,7 @@ Add workspace scripts:
   "name": "integratewise-platform",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*",
-    "services/*"
-  ],
+  "workspaces": ["apps/*", "packages/*", "services/*"],
   "scripts": {
     "dev": "turbo run dev --parallel",
     "build": "turbo run build",

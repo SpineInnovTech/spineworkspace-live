@@ -1,14 +1,14 @@
-import { NextResponse } from "next/server"
+import { NextResponse } from "next/server";
 
 // Vercel Cron job endpoint (runs daily at 9 AM)
 export async function GET(request: Request) {
   // Verify cron secret
-  const authHeader = request.headers.get("authorization")
+  const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  console.log("[v0] Running daily insights cron job")
+  console.log("[v0] Running daily insights cron job");
 
   try {
     // Trigger daily insights generation
@@ -17,14 +17,14 @@ export async function GET(request: Request) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-      },
-    )
+      }
+    );
 
-    const result = await response.json()
+    const result = await response.json();
 
-    return NextResponse.json({ success: true, result })
+    return NextResponse.json({ success: true, result });
   } catch (error) {
-    console.error("[v0] Cron job error:", error)
-    return NextResponse.json({ error: "Cron job failed" }, { status: 500 })
+    console.error("[v0] Cron job error:", error);
+    return NextResponse.json({ error: "Cron job failed" }, { status: 500 });
   }
 }

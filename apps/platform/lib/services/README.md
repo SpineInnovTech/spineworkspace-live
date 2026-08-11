@@ -22,18 +22,18 @@ Action → UI → API → Service → Storage → Event → Cache → Render
 
 ### Services Organized by Domain
 
-| Domain | Services | Client | Routes |
-|--------|----------|--------|--------|
-| **Auth & Tenants** | gateway, tenants, admin | `tenantsClient`, `adminClient` | `/api/v1/tenants/*`, `/api/v1/admin/*` |
-| **Connectors** | integration-management-mcp, connector-sync, loader | `connectorsClient` | `/api/v1/connectors/*` |
-| **MCP** | mcp-pool, provider-management-mcp | `mcpClient` | `/api/v1/mcp/*` |
-| **Capabilities** | intelligence, iw-agent-runtime, twin-orchestrator | `capabilitiesClient` | `/api/v1/capabilities/*` |
-| **Knowledge** | knowledge | `knowledgeClient` | `/api/v1/knowledge/*` |
-| **Memory** | continuity, iw-agent-runtime | `memoryClient` | `/api/v1/memory/*` |
-| **Governance** | admin, twin-orchestrator | `governanceClient` | `/api/v1/governance/*` |
-| **Observability** | observability, audit, telemetry, signals | `observabilityClient` | `/api/v1/observability/*` |
-| **Spine** | spine | `spineClient` | `/api/v1/spine/*` |
-| **Agents** | agent-registry, iw-agent-runtime | `agentsClient` | `/api/v1/agents/*` |
+| Domain             | Services                                           | Client                         | Routes                                 |
+| ------------------ | -------------------------------------------------- | ------------------------------ | -------------------------------------- |
+| **Auth & Tenants** | gateway, tenants, admin                            | `tenantsClient`, `adminClient` | `/api/v1/tenants/*`, `/api/v1/admin/*` |
+| **Connectors**     | integration-management-mcp, connector-sync, loader | `connectorsClient`             | `/api/v1/connectors/*`                 |
+| **MCP**            | mcp-pool, provider-management-mcp                  | `mcpClient`                    | `/api/v1/mcp/*`                        |
+| **Capabilities**   | intelligence, iw-agent-runtime, twin-orchestrator  | `capabilitiesClient`           | `/api/v1/capabilities/*`               |
+| **Knowledge**      | knowledge                                          | `knowledgeClient`              | `/api/v1/knowledge/*`                  |
+| **Memory**         | continuity, iw-agent-runtime                       | `memoryClient`                 | `/api/v1/memory/*`                     |
+| **Governance**     | admin, twin-orchestrator                           | `governanceClient`             | `/api/v1/governance/*`                 |
+| **Observability**  | observability, audit, telemetry, signals           | `observabilityClient`          | `/api/v1/observability/*`              |
+| **Spine**          | spine                                              | `spineClient`                  | `/api/v1/spine/*`                      |
+| **Agents**         | agent-registry, iw-agent-runtime                   | `agentsClient`                 | `/api/v1/agents/*`                     |
 
 ### Core Types
 
@@ -41,14 +41,14 @@ All service clients inherit from `ServiceClient` base class:
 
 ```typescript
 export class ServiceClient {
-  protected baseUrl = '/api/v1'
-  
-  protected async request<T>(path, init?): Promise<T>
-  protected async get<T>(path): Promise<T>
-  protected async post<T>(path, body?): Promise<T>
-  protected async put<T>(path, body?): Promise<T>
-  protected async patch<T>(path, body?): Promise<T>
-  protected async delete<T>(path): Promise<T>
+  protected baseUrl = "/api/v1";
+
+  protected async request<T>(path, init?): Promise<T>;
+  protected async get<T>(path): Promise<T>;
+  protected async post<T>(path, body?): Promise<T>;
+  protected async put<T>(path, body?): Promise<T>;
+  protected async patch<T>(path, body?): Promise<T>;
+  protected async delete<T>(path): Promise<T>;
 }
 ```
 
@@ -107,15 +107,15 @@ export function TenantInfo({ tenantId }: { tenantId: string }) {
 ### Error Handling
 
 ```typescript
-import { ServiceErrorClass } from '@/lib/services/types'
+import { ServiceErrorClass } from "@/lib/services/types";
 
 try {
-  const tenant = await tenantsClient.getTenant('tenant-id')
+  const tenant = await tenantsClient.getTenant("tenant-id");
 } catch (err) {
   if (err instanceof ServiceErrorClass) {
-    console.error(`Error (${err.code}):`, err.message)
-    console.error(`Status: ${err.status}`)
-    console.error(`Details:`, err.details)
+    console.error(`Error (${err.code}):`, err.message);
+    console.error(`Status: ${err.status}`);
+    console.error(`Details:`, err.details);
   }
 }
 ```
@@ -127,12 +127,12 @@ try {
 Routes: `/api/v1/gateway/*`
 
 ```typescript
-import { gatewayClient } from '@/lib/services'
+import { gatewayClient } from "@/lib/services";
 
-await gatewayClient.getHealth()      // System health status
-await gatewayClient.getRateLimitInfo() // Rate limit usage
-await gatewayClient.getConfig()      // Gateway configuration
-await gatewayClient.ping()           // Test connectivity
+await gatewayClient.getHealth(); // System health status
+await gatewayClient.getRateLimitInfo(); // Rate limit usage
+await gatewayClient.getConfig(); // Gateway configuration
+await gatewayClient.ping(); // Test connectivity
 ```
 
 ### TenantsClient
@@ -140,24 +140,24 @@ await gatewayClient.ping()           // Test connectivity
 Routes: `/api/v1/tenants/*`
 
 ```typescript
-import { tenantsClient } from '@/lib/services'
+import { tenantsClient } from "@/lib/services";
 
 // List, create, update, delete tenants
-await tenantsClient.listTenants()
-await tenantsClient.createTenant({ name, slug, tier })
-await tenantsClient.getTenant(id)
-await tenantsClient.updateTenant(id, changes)
-await tenantsClient.deleteTenant(id)
+await tenantsClient.listTenants();
+await tenantsClient.createTenant({ name, slug, tier });
+await tenantsClient.getTenant(id);
+await tenantsClient.updateTenant(id, changes);
+await tenantsClient.deleteTenant(id);
 
 // Runtime management
-await tenantsClient.getTenantRuntime(id)
-await tenantsClient.provisionRuntime(id, region)
-await tenantsClient.pauseRuntime(id)
-await tenantsClient.resumeRuntime(id)
+await tenantsClient.getTenantRuntime(id);
+await tenantsClient.provisionRuntime(id, region);
+await tenantsClient.pauseRuntime(id);
+await tenantsClient.resumeRuntime(id);
 
 // Telemetry
-await tenantsClient.getTenantStats(id)
-await tenantsClient.getDeploymentManifest(id)
+await tenantsClient.getTenantStats(id);
+await tenantsClient.getDeploymentManifest(id);
 ```
 
 ### AdminClient
@@ -215,20 +215,20 @@ await connectorsClient.triggerHydration(connectionId, entityTypes)
 Routes: `/api/v1/mcp/*`
 
 ```typescript
-import { mcpClient } from '@/lib/services'
+import { mcpClient } from "@/lib/services";
 
 // Servers & tools
-await mcpClient.listServers()
-await mcpClient.registerServer({ name, uri, version })
-await mcpClient.discoverTools({ category, serverId, tags })
+await mcpClient.listServers();
+await mcpClient.registerServer({ name, uri, version });
+await mcpClient.discoverTools({ category, serverId, tags });
 
 // Bindings & grants
-await mcpClient.createBinding({ tenantId, serverId, toolIds })
-await mcpClient.grantCapability({ tenantId, capabilityId, roleIds })
+await mcpClient.createBinding({ tenantId, serverId, toolIds });
+await mcpClient.grantCapability({ tenantId, capabilityId, roleIds });
 
 // Execution
-await mcpClient.invokeTool({ toolId, tenantId, params })
-await mcpClient.getInvocationHistory(tenantId, page, limit)
+await mcpClient.invokeTool({ toolId, tenantId, params });
+await mcpClient.getInvocationHistory(tenantId, page, limit);
 ```
 
 ### CapabilitiesClient
@@ -236,17 +236,17 @@ await mcpClient.getInvocationHistory(tenantId, page, limit)
 Routes: `/api/v1/capabilities/*`
 
 ```typescript
-import { capabilitiesClient } from '@/lib/services'
+import { capabilitiesClient } from "@/lib/services";
 
 // Agent sessions
-await capabilitiesClient.startAgentSession({ tenantId, agentId })
-await capabilitiesClient.executeCapability({ sessionId, capabilityId, params })
-await capabilitiesClient.completeAgentSession(sessionId)
+await capabilitiesClient.startAgentSession({ tenantId, agentId });
+await capabilitiesClient.executeCapability({ sessionId, capabilityId, params });
+await capabilitiesClient.completeAgentSession(sessionId);
 
 // Workflows
-await capabilitiesClient.startWorkflow({ tenantId, workflowId })
-await capabilitiesClient.getWorkflowExecution(id)
-await capabilitiesClient.cancelWorkflow(id)
+await capabilitiesClient.startWorkflow({ tenantId, workflowId });
+await capabilitiesClient.getWorkflowExecution(id);
+await capabilitiesClient.cancelWorkflow(id);
 ```
 
 ### KnowledgeClient
@@ -254,16 +254,16 @@ await capabilitiesClient.cancelWorkflow(id)
 Routes: `/api/v1/knowledge/*`
 
 ```typescript
-import { knowledgeClient } from '@/lib/services'
+import { knowledgeClient } from "@/lib/services";
 
 // Documents
-await knowledgeClient.listDocuments(tenantId)
-await knowledgeClient.createDocument({ tenantId, title, content })
+await knowledgeClient.listDocuments(tenantId);
+await knowledgeClient.createDocument({ tenantId, title, content });
 
 // Search & RAG
-await knowledgeClient.search(tenantId, query, filters)
-await knowledgeClient.getRagContext(tenantId, query, options)
-await knowledgeClient.indexDocuments(documentIds)
+await knowledgeClient.search(tenantId, query, filters);
+await knowledgeClient.getRagContext(tenantId, query, options);
+await knowledgeClient.indexDocuments(documentIds);
 ```
 
 ### MemoryClient
@@ -271,20 +271,20 @@ await knowledgeClient.indexDocuments(documentIds)
 Routes: `/api/v1/memory/*`
 
 ```typescript
-import { memoryClient } from '@/lib/services'
+import { memoryClient } from "@/lib/services";
 
 // Sessions
-await memoryClient.createSession({ tenantId, agentId, userId })
-await memoryClient.getSession(id)
-await memoryClient.closeSession(id)
+await memoryClient.createSession({ tenantId, agentId, userId });
+await memoryClient.getSession(id);
+await memoryClient.closeSession(id);
 
 // Memory
-await memoryClient.addMemory({ sessionId, type, content, importance })
-await memoryClient.recallMemories(sessionId, query, limit)
+await memoryClient.addMemory({ sessionId, type, content, importance });
+await memoryClient.recallMemories(sessionId, query, limit);
 
 // Snapshots
-await memoryClient.createSnapshot(sessionId)
-await memoryClient.resumeSession(sessionId)
+await memoryClient.createSnapshot(sessionId);
+await memoryClient.resumeSession(sessionId);
 ```
 
 ### GovernanceClient
@@ -313,21 +313,21 @@ await governanceClient.generateComplianceReport({ tenantId, reportType, period }
 Routes: `/api/v1/observability/*`
 
 ```typescript
-import { observabilityClient } from '@/lib/services'
+import { observabilityClient } from "@/lib/services";
 
 // Health
-await observabilityClient.getSystemHealth()
-await observabilityClient.getServiceHealth(serviceName)
+await observabilityClient.getSystemHealth();
+await observabilityClient.getServiceHealth(serviceName);
 
 // Metrics
-await observabilityClient.getMetrics(tenantId, filters, page, limit)
+await observabilityClient.getMetrics(tenantId, filters, page, limit);
 
 // Traces
-await observabilityClient.getTraces(tenantId, filters, page, limit)
+await observabilityClient.getTraces(tenantId, filters, page, limit);
 
 // Alerts & events
-await observabilityClient.getSecurityEvents(tenantId, filters)
-await observabilityClient.getAlerts(tenantId, status)
+await observabilityClient.getSecurityEvents(tenantId, filters);
+await observabilityClient.getAlerts(tenantId, status);
 ```
 
 ### SpineClient
@@ -335,24 +335,24 @@ await observabilityClient.getAlerts(tenantId, status)
 Routes: `/api/v1/spine/*`
 
 ```typescript
-import { spineClient } from '@/lib/services'
+import { spineClient } from "@/lib/services";
 
 // Entities
-await spineClient.createEntity({ tenantId, type, attributes })
-await spineClient.getEntity(id)
-await spineClient.updateEntity(id, { attributes, reason })
+await spineClient.createEntity({ tenantId, type, attributes });
+await spineClient.getEntity(id);
+await spineClient.updateEntity(id, { attributes, reason });
 
 // Relationships
-await spineClient.createRelationship({ sourceId, targetId, type })
-await spineClient.getRelationship(id)
+await spineClient.createRelationship({ sourceId, targetId, type });
+await spineClient.getRelationship(id);
 
 // Lineage & history
-await spineClient.getLineage(entityId)
-await spineClient.getVersionHistory(entityId)
-await spineClient.getTimeline(entityId)
+await spineClient.getLineage(entityId);
+await spineClient.getVersionHistory(entityId);
+await spineClient.getTimeline(entityId);
 
 // External mapping
-await spineClient.mapExternalIdentity({ entityId, externalSystem, externalId })
+await spineClient.mapExternalIdentity({ entityId, externalSystem, externalId });
 ```
 
 ### AgentsClient
@@ -388,7 +388,7 @@ await agentsClient.createFromTemplate({ tenantId, templateId, name })
 All list endpoints support pagination:
 
 ```typescript
-const response = await client.listItems(page, limit)
+const response = await client.listItems(page, limit);
 // response.items: T[]
 // response.pagination: { page, limit, total, hasMore }
 ```
@@ -398,12 +398,12 @@ const response = await client.listItems(page, limit)
 Services support filtering:
 
 ```typescript
-await connectorsClient.listConnections(tenantId, page, limit)
+await connectorsClient.listConnections(tenantId, page, limit);
 await adminClient.getAuditEvents(page, limit, {
-  userId: 'user-id',
-  action: 'create',
-  startDate: '2026-08-01',
-})
+  userId: "user-id",
+  action: "create",
+  startDate: "2026-08-01",
+});
 ```
 
 ### Batch Operations
@@ -411,11 +411,11 @@ await adminClient.getAuditEvents(page, limit, {
 Services support batch operations for performance:
 
 ```typescript
-await spineClient.getEntitiesBatch(['id1', 'id2', 'id3'])
+await spineClient.getEntitiesBatch(["id1", "id2", "id3"]);
 await spineClient.bulkUpdateEntities({
-  entityIds: ['id1', 'id2'],
-  attributes: { status: 'active' },
-})
+  entityIds: ["id1", "id2"],
+  attributes: { status: "active" },
+});
 ```
 
 ## Platform Never

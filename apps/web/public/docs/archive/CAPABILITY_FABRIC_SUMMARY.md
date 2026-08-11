@@ -1,6 +1,5 @@
 # IntegrateWise Capability Fabric - Complete Implementation Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Project Status**: COMPLETE - All 4 Stages Deployed  
@@ -17,6 +16,7 @@ A complete **runtime layer for organizational capabilities** that transforms 200
 ## Phase Overview
 
 ### Phase 1: Branch Consolidation (COMPLETE)
+
 - Merged 10 key branches with full conflict resolution
 - Fixed preview error in App.tsx
 - Tagged v1.0.0-phase1-complete
@@ -25,6 +25,7 @@ A complete **runtime layer for organizational capabilities** that transforms 200
 ### Phase 2: Capability Fabric Framework (COMPLETE)
 
 #### Stage 1: Foundation (1,000 lines)
+
 ```
 Capability Registry (508 lines)
 ├── types.ts: Full capability schema
@@ -40,6 +41,7 @@ Capability Engine (290 lines)
 **What it does**: Declares capabilities, assembles context, executes with state management
 
 #### Stage 2: Runtime Engine (504 lines)
+
 ```
 Workflow Router (200 lines)
 └── router.ts: Routes to AI/Human/Hybrid based on confidence & role
@@ -51,6 +53,7 @@ Execution Orchestrator (304 lines)
 **What it does**: Decides how to execute (AI auto-execute vs human review), chains capabilities across domains
 
 #### Stage 3: Metrics & Learning (279 lines)
+
 ```
 Capability Metrics (279 lines)
 └── metrics.ts: Tracks execution, extracts patterns, feeds learning loop
@@ -59,6 +62,7 @@ Capability Metrics (279 lines)
 **What it does**: Records every execution, identifies slow capabilities, feeds digital twin improvements
 
 #### Stage 4: UI & Integration (767 lines)
+
 ```
 Capability Shell (252 lines)
 └── capability-shell.tsx: Generic component adapts to any capability
@@ -77,18 +81,23 @@ Implementation Guide (291 lines)
 ## Key Architecture Decisions
 
 ### 1. **Doctrine-Free Design**
+
 No inherited constraints—pure capability definitions. Each capability declares what it needs, and the system assembles it.
 
 ### 2. **Generic Shell Pattern**
+
 One UI component adapts to all 200+ capabilities. Styling and layout are data-driven, not hard-coded.
 
 ### 3. **State Machine Pattern**
+
 Clear progression (pending → processing → review → executing → complete) enables monitoring, rollback, and learning.
 
 ### 4. **Hybrid Handler Pattern**
+
 AI proposes, human decides, system executes. Best for operational continuity.
 
 ### 5. **Metrics-First Learning**
+
 Every execution recorded with full context → continuous improvement through pattern extraction.
 
 ---
@@ -115,6 +124,7 @@ Learning Loop Closes (Patterns → Twin improvements)
 ## Files Delivered
 
 ### Core Framework
+
 ```
 packages/core/
 ├── capability-registry/
@@ -139,6 +149,7 @@ packages/core/
 ```
 
 ### UI Components
+
 ```
 apps/web/components/capability-shell/
 ├── capability-shell.tsx (252 lines) — Generic shell
@@ -146,6 +157,7 @@ apps/web/components/capability-shell/
 ```
 
 ### Documentation
+
 ```
 packages/core/IMPLEMENTATION.md (291 lines)
 - Complete architectural guide
@@ -160,24 +172,26 @@ packages/core/IMPLEMENTATION.md (291 lines)
 ## Example: The "Sell Deal" Capability
 
 ### 1. Declaration (Registry)
+
 ```typescript
 const sellDeal: Capability = {
-  id: 'sell-deal',
-  name: 'Sell Deal',
-  description: 'Close a sales deal',
-  domain: 'revenue',
+  id: "sell-deal",
+  name: "Sell Deal",
+  description: "Close a sales deal",
+  domain: "revenue",
   requiresApproval: false,
-  aiSteps: [{ name: 'analyze-opportunity' }],
-  humanSteps: [{ name: 'review-recommendation' }],
-  requiredInputs: ['accountId', 'dealSize', 'timeline'],
+  aiSteps: [{ name: "analyze-opportunity" }],
+  humanSteps: [{ name: "review-recommendation" }],
+  requiredInputs: ["accountId", "dealSize", "timeline"],
 };
 ```
 
 ### 2. Context Assembly
+
 ```typescript
-const context = await builder.buildContext('sell-deal', {
-  entityId: 'account-123',
-  userRole: 'sales_manager',
+const context = await builder.buildContext("sell-deal", {
+  entityId: "account-123",
+  userRole: "sales_manager",
 });
 // Returns: {
 //   account: {...},
@@ -188,26 +202,29 @@ const context = await builder.buildContext('sell-deal', {
 ```
 
 ### 3. Routing Decision
+
 ```typescript
 const decision = await router.route(sellDeal, context, 0.92);
 // Returns: { handler: 'ai', confidence: 0.92, requiresApproval: false }
 ```
 
 ### 4. Execution
+
 ```typescript
 const result = await engine.execute(sellDeal, context);
-// Returns: { 
-//   success: true, 
+// Returns: {
+//   success: true,
 //   output: { recommendation: '...', nextSteps: [...] },
 //   metrics: { duration: 1240, handler: 'ai' }
 // }
 ```
 
 ### 5. Metrics & Learning
+
 ```typescript
 metrics.recordExecution({
-  capabilityId: 'sell-deal',
-  handler: 'ai',
+  capabilityId: "sell-deal",
+  handler: "ai",
   success: true,
   duration: 1240,
   aiConfidence: 0.92,
@@ -219,7 +236,9 @@ const patterns = metrics.getPatterns();
 ```
 
 ### 6. UI Rendering
+
 The `CapabilityShell` component automatically:
+
 - Shows context (account info, signals, history)
 - Displays AI recommendation ("Close this deal")
 - Lets user approve/reject
@@ -230,6 +249,7 @@ The `CapabilityShell` component automatically:
 ## Statistics
 
 ### Code Metrics
+
 - **Total Lines**: ~2,550 lines production code
 - **Files**: 13 (9 source + 1 guide + 3 exports)
 - **Components**: 7 major classes
@@ -237,6 +257,7 @@ The `CapabilityShell` component automatically:
 - **Domains**: 3 example domains (Revenue, CSM, Finance)
 
 ### Architecture Metrics
+
 - **Handler Types**: 4 (AI, Human, System, Hybrid)
 - **Routing Policies**: 3 (confidence threshold, role-based, escalation)
 - **State Transitions**: 5 (pending → processing → review → executing → complete)
@@ -248,26 +269,31 @@ The `CapabilityShell` component automatically:
 ## Next Steps for Integration
 
 ### 1. Wire to Real Spine
+
 - Replace mock Spine queries with actual database connections
 - Update ContextBuilder to fetch real entity data
 - Implement real signal calculations
 
 ### 2. Integrate AI Models
+
 - Connect CapabilityEngine to actual LLM APIs
 - Implement real AI confidence scoring
 - Add prompt engineering for domain-specific recommendations
 
 ### 3. Add Governance Layer
+
 - Implement approval chains
 - Add audit logging
 - Enforce data access policies
 
 ### 4. Scale Capabilities
+
 - Add 40+ more capabilities beyond the 3 examples
 - Create domain-specific capability bundles
 - Build capability marketplace
 
 ### 5. Deploy to Staging
+
 - Test with real connectors (Salesforce, HubSpot, etc.)
 - Validate with real users
 - Measure execution metrics
@@ -277,6 +303,7 @@ The `CapabilityShell` component automatically:
 ## Technical Highlights
 
 ### Design Patterns Used
+
 - **State Machine**: Clear execution flow with guaranteed state progression
 - **Builder Pattern**: ContextBuilder assembles complex contexts
 - **Strategy Pattern**: Different handlers (AI, Human, System)
@@ -284,6 +311,7 @@ The `CapabilityShell` component automatically:
 - **Chain of Responsibility**: Workflow routing decisions
 
 ### Robustness Features
+
 - Full error handling with fallback logic
 - Retry mechanisms for failed steps
 - Rollback support for orchestrated workflows
@@ -291,6 +319,7 @@ The `CapabilityShell` component automatically:
 - Role-based access control
 
 ### Learning Capabilities
+
 - Pattern extraction from execution history
 - Optimization opportunity identification
 - Digital twin feedback integration
@@ -301,6 +330,7 @@ The `CapabilityShell` component automatically:
 ## How It Solves the Context Switching Problem
 
 ### Before (Old Way)
+
 ```
 User in Salesforce → Switch to CRM → Switch to Slack → Check email
 Context scattered across 5 tools
@@ -309,6 +339,7 @@ Work happens in multiple places
 ```
 
 ### After (IntegrateWise Way)
+
 ```
 User stays in workspace
 All context on one screen (Spine data + signals + history)

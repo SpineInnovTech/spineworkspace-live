@@ -1,11 +1,11 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase/server"
+import { type NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
 
 // Website visitor tracking endpoint
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createServerClient()
-    const body = await request.json()
+    const supabase = await createServerClient();
+    const body = await request.json();
 
     const {
       event_type, // pageview, form_submit, conversion
@@ -21,10 +21,14 @@ export async function POST(request: NextRequest) {
       utm_content,
       time_on_page,
       scroll_depth,
-    } = body
+    } = body;
 
     // Get or create visitor
-    let { data: visitor } = await supabase.from("website_visitors").select("*").eq("visitor_id", visitor_id).single()
+    let { data: visitor } = await supabase
+      .from("website_visitors")
+      .select("*")
+      .eq("visitor_id", visitor_id)
+      .single();
 
     if (!visitor) {
       const { data: newVisitor } = await supabase
@@ -36,8 +40,8 @@ export async function POST(request: NextRequest) {
           country: request.headers.get("cf-ipcountry") || "Unknown",
         })
         .select()
-        .single()
-      visitor = newVisitor
+        .single();
+      visitor = newVisitor;
     } else {
       // Update visitor stats
       await supabase
@@ -48,13 +52,17 @@ export async function POST(request: NextRequest) {
           total_pageviews: (visitor.total_pageviews || 0) + 1,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", visitor.id)
+        .eq("id", visitor.id);
     }
 
     // Handle page view
     if (event_type === "pageview" && page_slug) {
       // Get page
-      const { data: page } = await supabase.from("website_pages").select("id").eq("slug", page_slug).single()
+      const { data: page } = await supabase
+        .from("website_pages")
+        .select("id")
+        .eq("slug", page_slug)
+        .single();
 
       if (page) {
         // Record page view
@@ -68,7 +76,7 @@ export async function POST(request: NextRequest) {
           utm_campaign,
           time_on_page: time_on_page || 0,
           scroll_depth: scroll_depth || 0,
-        })
+        });
 
         // Update page stats
         await supabase
@@ -76,7 +84,7 @@ export async function POST(request: NextRequest) {
           .update({
             views: supabase.rpc("increment", { x: 1 }),
           })
-          .eq("id", page.id)
+          .eq("id", page.id);
       }
     }
 
@@ -87,7 +95,7 @@ export async function POST(request: NextRequest) {
         .from("website_forms")
         .select("id, form_type, connected_to")
         .eq("id", form_id)
-        .single()
+        .single();
 
       if (form) {
         // Create form submission
@@ -106,7 +114,7 @@ export async function POST(request: NextRequest) {
             referrer,
           })
           .select()
-          .single()
+          .single();
 
         // Update form stats
         await supabase
@@ -114,10 +122,14 @@ export async function POST(request: NextRequest) {
           .update({
             submissions_count: supabase.rpc("increment", { x: 1 }),
           })
-          .eq("id", form.id)
+          .eq("id", form.id);
 
         // Create lead if contact form
-        if (form.form_type === "contact" || form.form_type === "consultation" || form.form_type === "quote") {
+        if (
+          form.form_type === "contact" ||
+          form.form_type === "consultation" ||
+          form.form_type === "quote"
+        ) {
           const { data: lead } = await supabase
             .from("leads")
             .insert({
@@ -130,11 +142,14 @@ export async function POST(request: NextRequest) {
               notes: form_data.message || form_data.challenge,
             })
             .select()
-            .single()
+            .single();
 
           // Link submission to lead
           if (lead) {
-            await supabase.from("form_submissions").update({ lead_id: lead.id }).eq("id", submission?.id)
+            await supabase
+              .from("form_submissions")
+              .update({ lead_id: lead.id })
+              .eq("id", submission?.id);
 
             // Update visitor with lead
             await supabase
@@ -146,7 +161,7 @@ export async function POST(request: NextRequest) {
                 company: form_data.company,
                 lifecycle_stage: "lead",
               })
-              .eq("visitor_id", visitor_id)
+              .eq("visitor_id", visitor_id);
 
             // Add to conversion funnel
             await supabase.from("conversion_funnel").insert({
@@ -156,15 +171,15 @@ export async function POST(request: NextRequest) {
               lead_id: lead.id,
               source: utm_source,
               campaign: utm_campaign,
-            })
+            });
           }
         }
       }
     }
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Tracking error:", error)
-    return NextResponse.json({ error: "Tracking failed" }, { status: 500 })
+    console.error("Tracking error:", error);
+    return NextResponse.json({ error: "Tracking failed" }, { status: 500 });
   }
 }

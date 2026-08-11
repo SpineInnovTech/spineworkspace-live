@@ -1,9 +1,4 @@
-import type {
-  DonorSource,
-  ProjectionId,
-  ViewKind,
-  ViewManifest,
-} from './types'
+import type { DonorSource, ProjectionId, ViewKind, ViewManifest } from "./types";
 
 type ViewSeed = readonly [
   path: string,
@@ -12,138 +7,205 @@ type ViewSeed = readonly [
   entity?: string,
   icon?: string,
   group?: string,
-]
+];
 
 const donor = (
-  donorId: DonorSource['donorId'],
+  donorId: DonorSource["donorId"],
   repo: string,
   sourcePath: string,
-  mode: DonorSource['mode'] = 'direct',
-): DonorSource => ({ donorId, repo, sourcePath, mode })
+  mode: DonorSource["mode"] = "direct"
+): DonorSource => ({ donorId, repo, sourcePath, mode });
 
 const IW = {
-  accountSuccess: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/account-success'),
-  bizops: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/bizops'),
-  finance: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/finance'),
-  itAdmin: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/it-admin'),
-  marketing: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/marketing'),
-  productEngineering: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/product-engineering'),
-  revops: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/revops'),
-  salesops: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/salesops'),
-  service: donor('iw-spine-network-mcp', 'integratewise/iw-spine-network-mcp', 'components/l1/service'),
-} as const
+  accountSuccess: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/account-success"
+  ),
+  bizops: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/bizops"
+  ),
+  finance: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/finance"
+  ),
+  itAdmin: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/it-admin"
+  ),
+  marketing: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/marketing"
+  ),
+  productEngineering: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/product-engineering"
+  ),
+  revops: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/revops"
+  ),
+  salesops: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/salesops"
+  ),
+  service: donor(
+    "iw-spine-network-mcp",
+    "integratewise/iw-spine-network-mcp",
+    "components/l1/service"
+  ),
+} as const;
 
 const ACCOUNT_APP = donor(
-  'account-success-app',
-  'nirmalprice-netizen/account-success',
-  'src/components/app/DepartmentWorkbench.tsx',
-  'composed',
-)
+  "account-success-app",
+  "nirmalprice-netizen/account-success",
+  "src/components/app/DepartmentWorkbench.tsx",
+  "composed"
+);
 const TAS_APP = donor(
-  'technical-account-success-app',
-  'nirmalprice-netizen/technical-accountsuccess',
-  'src/routes/_authenticated',
-  'composed',
-)
+  "technical-account-success-app",
+  "nirmalprice-netizen/technical-accountsuccess",
+  "src/routes/_authenticated",
+  "composed"
+);
 const BI_APP = donor(
-  'business-intelligence-app',
-  'NirmalPrinceJ/Business_Intelligence',
-  'src/integrations/projectionSdk/manifests.ts',
-  'composed',
-)
+  "business-intelligence-app",
+  "NirmalPrinceJ/Business_Intelligence",
+  "src/integrations/projectionSdk/manifests.ts",
+  "composed"
+);
 const BOOK_APP = donor(
-  'book-of-projects-app',
-  'integratewise/org-mem.bookofprojects-integratewise',
-  'src',
-  'composed',
-)
-const BRAND_APP = donor(
-  'branding-app',
-  'nirmalprice-netizen/branding',
-  'app',
-  'derived',
-)
-const REAL_NEXT = donor(
-  'real-next-app',
-  'uploaded/real_next',
-  'components/views',
-  'composed',
-)
+  "book-of-projects-app",
+  "integratewise/org-mem.bookofprojects-integratewise",
+  "src",
+  "composed"
+);
+const BRAND_APP = donor("branding-app", "nirmalprice-netizen/branding", "app", "derived");
+const REAL_NEXT = donor("real-next-app", "uploaded/real_next", "components/views", "composed");
 
 const slugToTitle = (value: string) =>
   value
-    .split('-')
+    .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
+    .join(" ");
 
 function defaultsFor(kind: ViewKind) {
   switch (kind) {
-    case 'dashboard':
+    case "dashboard":
       return {
         metrics: [
-          { id: 'active', label: 'Active', format: 'number' as const, emphasis: 'neutral' as const },
-          { id: 'health', label: 'Health', format: 'score' as const, emphasis: 'positive' as const },
-          { id: 'attention', label: 'Needs attention', format: 'number' as const, emphasis: 'attention' as const },
-          { id: 'velocity', label: 'Velocity', format: 'percent' as const, emphasis: 'positive' as const },
+          {
+            id: "active",
+            label: "Active",
+            format: "number" as const,
+            emphasis: "neutral" as const,
+          },
+          {
+            id: "health",
+            label: "Health",
+            format: "score" as const,
+            emphasis: "positive" as const,
+          },
+          {
+            id: "attention",
+            label: "Needs attention",
+            format: "number" as const,
+            emphasis: "attention" as const,
+          },
+          {
+            id: "velocity",
+            label: "Velocity",
+            format: "percent" as const,
+            emphasis: "positive" as const,
+          },
         ],
         fields: [
-          { id: 'name', label: 'Name', type: 'text' as const },
-          { id: 'status', label: 'Status', type: 'status' as const },
-          { id: 'owner', label: 'Owner', type: 'owner' as const },
-          { id: 'updated', label: 'Updated', type: 'date' as const },
+          { id: "name", label: "Name", type: "text" as const },
+          { id: "status", label: "Status", type: "status" as const },
+          { id: "owner", label: "Owner", type: "owner" as const },
+          { id: "updated", label: "Updated", type: "date" as const },
         ],
-      }
-    case 'calendar':
+      };
+    case "calendar":
       return {
         metrics: [
-          { id: 'scheduled', label: 'Scheduled', format: 'number' as const },
-          { id: 'thisWeek', label: 'This week', format: 'number' as const },
-          { id: 'atRisk', label: 'At risk', format: 'number' as const, emphasis: 'attention' as const },
+          { id: "scheduled", label: "Scheduled", format: "number" as const },
+          { id: "thisWeek", label: "This week", format: "number" as const },
+          {
+            id: "atRisk",
+            label: "At risk",
+            format: "number" as const,
+            emphasis: "attention" as const,
+          },
         ],
         fields: [
-          { id: 'name', label: 'Event', type: 'text' as const },
-          { id: 'owner', label: 'Owner', type: 'owner' as const },
-          { id: 'date', label: 'Date', type: 'date' as const },
-          { id: 'status', label: 'Status', type: 'status' as const },
+          { id: "name", label: "Event", type: "text" as const },
+          { id: "owner", label: "Owner", type: "owner" as const },
+          { id: "date", label: "Date", type: "date" as const },
+          { id: "status", label: "Status", type: "status" as const },
         ],
-      }
-    case 'board':
+      };
+    case "board":
       return {
         metrics: [
-          { id: 'open', label: 'Open', format: 'number' as const },
-          { id: 'inProgress', label: 'In progress', format: 'number' as const },
-          { id: 'blocked', label: 'Blocked', format: 'number' as const, emphasis: 'attention' as const },
-          { id: 'done', label: 'Done', format: 'number' as const, emphasis: 'positive' as const },
+          { id: "open", label: "Open", format: "number" as const },
+          { id: "inProgress", label: "In progress", format: "number" as const },
+          {
+            id: "blocked",
+            label: "Blocked",
+            format: "number" as const,
+            emphasis: "attention" as const,
+          },
+          { id: "done", label: "Done", format: "number" as const, emphasis: "positive" as const },
         ],
         fields: [
-          { id: 'name', label: 'Item', type: 'text' as const },
-          { id: 'status', label: 'Status', type: 'status' as const },
-          { id: 'owner', label: 'Owner', type: 'owner' as const },
-          { id: 'score', label: 'Score', type: 'score' as const },
+          { id: "name", label: "Item", type: "text" as const },
+          { id: "status", label: "Status", type: "status" as const },
+          { id: "owner", label: "Owner", type: "owner" as const },
+          { id: "score", label: "Score", type: "score" as const },
         ],
-      }
+      };
     default:
       return {
         metrics: [
-          { id: 'total', label: 'Total', format: 'number' as const },
-          { id: 'healthy', label: 'Healthy', format: 'number' as const, emphasis: 'positive' as const },
-          { id: 'attention', label: 'Needs attention', format: 'number' as const, emphasis: 'attention' as const },
-          { id: 'coverage', label: 'Coverage', format: 'percent' as const },
+          { id: "total", label: "Total", format: "number" as const },
+          {
+            id: "healthy",
+            label: "Healthy",
+            format: "number" as const,
+            emphasis: "positive" as const,
+          },
+          {
+            id: "attention",
+            label: "Needs attention",
+            format: "number" as const,
+            emphasis: "attention" as const,
+          },
+          { id: "coverage", label: "Coverage", format: "percent" as const },
         ],
         fields: [
-          { id: 'name', label: 'Name', type: 'text' as const },
-          { id: 'status', label: 'Status', type: 'status' as const },
-          { id: 'owner', label: 'Owner', type: 'owner' as const },
-          { id: 'score', label: 'Score', type: 'score' as const },
-          { id: 'updated', label: 'Updated', type: 'date' as const },
+          { id: "name", label: "Name", type: "text" as const },
+          { id: "status", label: "Status", type: "status" as const },
+          { id: "owner", label: "Owner", type: "owner" as const },
+          { id: "score", label: "Score", type: "score" as const },
+          { id: "updated", label: "Updated", type: "date" as const },
         ],
-      }
+      };
   }
 }
 
 function view(source: DonorSource, seed: ViewSeed): ViewManifest {
-  const [path, label, kind = 'table', entity = slugToTitle(path), icon = 'Grid', group = 'Work'] = seed
-  const defaults = defaultsFor(kind)
+  const [path, label, kind = "table", entity = slugToTitle(path), icon = "Grid", group = "Work"] =
+    seed;
+  const defaults = defaultsFor(kind);
   return {
     id: path,
     path,
@@ -157,9 +219,9 @@ function view(source: DonorSource, seed: ViewSeed): ViewManifest {
     metrics: defaults.metrics,
     fields: defaults.fields,
     actions: [
-      { id: 'open', label: 'Open', intent: 'primary' },
-      { id: 'create', label: `Create ${entity}`, intent: 'secondary' },
-      { id: 'propose', label: 'Ask Twin', intent: 'secondary', requiresApproval: false },
+      { id: "open", label: "Open", intent: "primary" },
+      { id: "create", label: `Create ${entity}`, intent: "secondary" },
+      { id: "propose", label: "Ask Twin", intent: "secondary", requiresApproval: false },
     ],
     signals: [
       `${label} items requiring attention`,
@@ -167,339 +229,480 @@ function view(source: DonorSource, seed: ViewSeed): ViewManifest {
       `Cross-system context available from Spine`,
     ],
     canvas: [
-      { id: 'metrics', type: 'metric', title: `${label} metrics` },
-      { id: 'primary', type: kind === 'dashboard' ? 'chart' : 'table', title: `${label} working set` },
-      { id: 'signals', type: 'signals', title: 'Signals & attention' },
-      { id: 'timeline', type: 'timeline', title: 'Continuity timeline' },
-      { id: 'twin', type: 'twin', title: 'Twin context' },
+      { id: "metrics", type: "metric", title: `${label} metrics` },
+      {
+        id: "primary",
+        type: kind === "dashboard" ? "chart" : "table",
+        title: `${label} working set`,
+      },
+      { id: "signals", type: "signals", title: "Signals & attention" },
+      { id: "timeline", type: "timeline", title: "Continuity timeline" },
+      { id: "twin", type: "twin", title: "Twin context" },
     ],
-  }
+  };
 }
 
 function catalog(source: DonorSource, seeds: readonly ViewSeed[]) {
-  return seeds.map((seed) => view(source, seed))
+  return seeds.map((seed) => view(source, seed));
 }
 
 const accountSuccess = catalog(IW.accountSuccess, [
-  ['dashboard', 'Account Success Overview', 'dashboard', 'Account Portfolio', 'LayoutDashboard'],
-  ['cs-today', 'CS Today', 'dashboard', 'Account Work', 'Zap'],
-  ['cs-accounts-hub', 'Accounts Hub', 'dashboard', 'Account', 'Building2'],
-  ['cs-account-detail', 'Account 360', 'canvas', 'Account', 'Building2'],
-  ['cs-contacts', 'Customer Contacts', 'table', 'Contact', 'Users'],
-  ['cs-meetings', 'Customer Meetings', 'calendar', 'Meeting', 'Calendar'],
-  ['intelligence-center', 'Intelligence Center', 'dashboard', 'Signal', 'Brain'],
-  ['accounts', 'Accounts', 'table', 'Account', 'Building2'],
-  ['account-master', 'Account Master', 'table', 'Account', 'Database'],
-  ['account-health', 'Account Health', 'dashboard', 'Account Health', 'Heart'],
-  ['at-risk', 'At-Risk Accounts', 'table', 'Account Risk', 'AlertTriangle'],
-  ['contacts', 'Contacts', 'table', 'Contact', 'Users'],
-  ['account-team', 'Account Team', 'table', 'Team Member', 'Users2'],
-  ['people-team', 'People & Team', 'table', 'Stakeholder', 'Users2'],
-  ['renewals', 'Renewals', 'board', 'Renewal', 'RefreshCw'],
-  ['success-plans', 'Success Plans', 'board', 'Success Plan', 'Target'],
-  ['risk-matrix', 'Risk Matrix', 'dashboard', 'Risk', 'AlertTriangle'],
-  ['risk-register', 'Risk Register', 'table', 'Risk', 'AlertTriangle'],
-  ['engagement-log', 'Engagement Log', 'feed', 'Engagement', 'Activity'],
-  ['meetings', 'Meetings', 'calendar', 'Meeting', 'Calendar'],
-  ['initiatives', 'Initiatives', 'board', 'Initiative', 'Target'],
-  ['strategic-objectives', 'Strategic Objectives', 'board', 'Objective', 'Target'],
-  ['stakeholder-outcomes', 'Stakeholder Outcomes', 'table', 'Outcome', 'Award'],
-  ['business-context', 'Business Context', 'canvas', 'Business Context', 'Brain'],
-  ['projects', 'Projects', 'board', 'Project', 'FolderKanban'],
-  ['tasks', 'Tasks', 'board', 'Task', 'ListTodo'],
-  ['task-manager', 'Task Manager', 'board', 'Task', 'CheckSquare'],
-  ['documents', 'Documents', 'table', 'Document', 'FileText'],
-  ['capabilities', 'Capabilities', 'table', 'Capability', 'Zap'],
-  ['platform-health', 'Platform Health', 'dashboard', 'Platform Signal', 'Activity'],
-  ['value-streams', 'Value Streams', 'dashboard', 'Value Stream', 'Workflow'],
-  ['insights', 'Insights', 'feed', 'Insight', 'Lightbulb'],
-  ['company-growth', 'Company Growth', 'dashboard', 'Growth Metric', 'TrendingUp'],
-  ['strategic-account-success', 'Strategic Account Success', 'canvas', 'Strategic Account', 'Crown'],
-  ['calendar', 'Calendar', 'calendar', 'Calendar Event', 'Calendar'],
-] as const)
+  ["dashboard", "Account Success Overview", "dashboard", "Account Portfolio", "LayoutDashboard"],
+  ["cs-today", "CS Today", "dashboard", "Account Work", "Zap"],
+  ["cs-accounts-hub", "Accounts Hub", "dashboard", "Account", "Building2"],
+  ["cs-account-detail", "Account 360", "canvas", "Account", "Building2"],
+  ["cs-contacts", "Customer Contacts", "table", "Contact", "Users"],
+  ["cs-meetings", "Customer Meetings", "calendar", "Meeting", "Calendar"],
+  ["intelligence-center", "Intelligence Center", "dashboard", "Signal", "Brain"],
+  ["accounts", "Accounts", "table", "Account", "Building2"],
+  ["account-master", "Account Master", "table", "Account", "Database"],
+  ["account-health", "Account Health", "dashboard", "Account Health", "Heart"],
+  ["at-risk", "At-Risk Accounts", "table", "Account Risk", "AlertTriangle"],
+  ["contacts", "Contacts", "table", "Contact", "Users"],
+  ["account-team", "Account Team", "table", "Team Member", "Users2"],
+  ["people-team", "People & Team", "table", "Stakeholder", "Users2"],
+  ["renewals", "Renewals", "board", "Renewal", "RefreshCw"],
+  ["success-plans", "Success Plans", "board", "Success Plan", "Target"],
+  ["risk-matrix", "Risk Matrix", "dashboard", "Risk", "AlertTriangle"],
+  ["risk-register", "Risk Register", "table", "Risk", "AlertTriangle"],
+  ["engagement-log", "Engagement Log", "feed", "Engagement", "Activity"],
+  ["meetings", "Meetings", "calendar", "Meeting", "Calendar"],
+  ["initiatives", "Initiatives", "board", "Initiative", "Target"],
+  ["strategic-objectives", "Strategic Objectives", "board", "Objective", "Target"],
+  ["stakeholder-outcomes", "Stakeholder Outcomes", "table", "Outcome", "Award"],
+  ["business-context", "Business Context", "canvas", "Business Context", "Brain"],
+  ["projects", "Projects", "board", "Project", "FolderKanban"],
+  ["tasks", "Tasks", "board", "Task", "ListTodo"],
+  ["task-manager", "Task Manager", "board", "Task", "CheckSquare"],
+  ["documents", "Documents", "table", "Document", "FileText"],
+  ["capabilities", "Capabilities", "table", "Capability", "Zap"],
+  ["platform-health", "Platform Health", "dashboard", "Platform Signal", "Activity"],
+  ["value-streams", "Value Streams", "dashboard", "Value Stream", "Workflow"],
+  ["insights", "Insights", "feed", "Insight", "Lightbulb"],
+  ["company-growth", "Company Growth", "dashboard", "Growth Metric", "TrendingUp"],
+  [
+    "strategic-account-success",
+    "Strategic Account Success",
+    "canvas",
+    "Strategic Account",
+    "Crown",
+  ],
+  ["calendar", "Calendar", "calendar", "Calendar Event", "Calendar"],
+] as const);
 
 const bizops = catalog(IW.bizops, [
-  ['dashboard', 'Business Operations Overview', 'dashboard', 'Business Operation', 'LayoutDashboard'],
-  ['bizops-today', 'BizOps Today', 'dashboard', 'Operational Work', 'Zap'],
-  ['command-center', 'Command Center', 'dashboard', 'Operational Signal', 'Activity'],
-  ['operations-center', 'Operations Center', 'dashboard', 'Operation', 'Cog'],
-  ['strategic-hub', 'Strategic Hub', 'canvas', 'Strategy', 'Target'],
-  ['strategy-leadership', 'Strategy & Leadership', 'canvas', 'Strategy', 'Crown'],
-  ['sales-hub', 'Sales Hub', 'dashboard', 'Revenue', 'TrendingUp'],
-  ['founder-ops', 'Founder Ops', 'dashboard', 'Founder Operation', 'Crown'],
-  ['ceo', 'CEO View', 'dashboard', 'Executive Metric', 'Crown'],
-  ['coo', 'COO View', 'dashboard', 'Operational Metric', 'Cog'],
-  ['cio-cto', 'CIO / CTO View', 'dashboard', 'Technology Metric', 'Code'],
-  ['business-intelligence', 'Business Intelligence', 'dashboard', 'Metric', 'BarChart3'],
-  ['human-resources', 'Human Resources', 'table', 'People', 'Users'],
-  ['legal-compliance', 'Legal & Compliance', 'table', 'Control', 'Shield'],
-  ['knowledge-management', 'Knowledge Management', 'canvas', 'Knowledge', 'Library'],
-  ['partnerships', 'Partnerships', 'table', 'Partner', 'Link2'],
-  ['crm', 'CRM', 'table', 'CRM Record', 'Database'],
-  ['accounts', 'Accounts', 'table', 'Account', 'Building2'],
-  ['clients', 'Clients', 'table', 'Client', 'Users'],
-  ['tasks', 'Tasks', 'board', 'Task', 'ListTodo'],
-  ['calendar', 'Calendar', 'calendar', 'Event', 'Calendar'],
-  ['documents', 'Documents', 'table', 'Document', 'FileText'],
-  ['workflows', 'Workflows', 'board', 'Workflow', 'Workflow'],
-  ['integrations', 'Integrations', 'table', 'Integration', 'Plug'],
-  ['metrics', 'Metrics', 'dashboard', 'Metric', 'BarChart3'],
-  ['analytics', 'Analytics', 'dashboard', 'Metric', 'LineChart'],
-  ['governance', 'Governance', 'table', 'Control', 'Shield'],
-  ['cockpit', 'Executive Cockpit', 'dashboard', 'Executive Signal', 'Crown'],
-  ['data-sources', 'Data Sources', 'table', 'Data Source', 'Database'],
-  ['iq-hub', 'IQ Hub', 'canvas', 'Insight', 'Brain'],
-] as const)
+  [
+    "dashboard",
+    "Business Operations Overview",
+    "dashboard",
+    "Business Operation",
+    "LayoutDashboard",
+  ],
+  ["bizops-today", "BizOps Today", "dashboard", "Operational Work", "Zap"],
+  ["command-center", "Command Center", "dashboard", "Operational Signal", "Activity"],
+  ["operations-center", "Operations Center", "dashboard", "Operation", "Cog"],
+  ["strategic-hub", "Strategic Hub", "canvas", "Strategy", "Target"],
+  ["strategy-leadership", "Strategy & Leadership", "canvas", "Strategy", "Crown"],
+  ["sales-hub", "Sales Hub", "dashboard", "Revenue", "TrendingUp"],
+  ["founder-ops", "Founder Ops", "dashboard", "Founder Operation", "Crown"],
+  ["ceo", "CEO View", "dashboard", "Executive Metric", "Crown"],
+  ["coo", "COO View", "dashboard", "Operational Metric", "Cog"],
+  ["cio-cto", "CIO / CTO View", "dashboard", "Technology Metric", "Code"],
+  ["business-intelligence", "Business Intelligence", "dashboard", "Metric", "BarChart3"],
+  ["human-resources", "Human Resources", "table", "People", "Users"],
+  ["legal-compliance", "Legal & Compliance", "table", "Control", "Shield"],
+  ["knowledge-management", "Knowledge Management", "canvas", "Knowledge", "Library"],
+  ["partnerships", "Partnerships", "table", "Partner", "Link2"],
+  ["crm", "CRM", "table", "CRM Record", "Database"],
+  ["accounts", "Accounts", "table", "Account", "Building2"],
+  ["clients", "Clients", "table", "Client", "Users"],
+  ["tasks", "Tasks", "board", "Task", "ListTodo"],
+  ["calendar", "Calendar", "calendar", "Event", "Calendar"],
+  ["documents", "Documents", "table", "Document", "FileText"],
+  ["workflows", "Workflows", "board", "Workflow", "Workflow"],
+  ["integrations", "Integrations", "table", "Integration", "Plug"],
+  ["metrics", "Metrics", "dashboard", "Metric", "BarChart3"],
+  ["analytics", "Analytics", "dashboard", "Metric", "LineChart"],
+  ["governance", "Governance", "table", "Control", "Shield"],
+  ["cockpit", "Executive Cockpit", "dashboard", "Executive Signal", "Crown"],
+  ["data-sources", "Data Sources", "table", "Data Source", "Database"],
+  ["iq-hub", "IQ Hub", "canvas", "Insight", "Brain"],
+] as const);
 
 const sales = catalog(IW.salesops, [
-  ['dashboard', 'Sales Overview', 'dashboard', 'Revenue Operation', 'LayoutDashboard'],
-  ['pipeline', 'Pipeline', 'board', 'Opportunity', 'TrendingUp'],
-  ['deals', 'Deals', 'table', 'Opportunity', 'Target'],
-  ['contacts', 'Contacts', 'table', 'Contact', 'Users'],
-  ['activities', 'Activities', 'feed', 'Sales Activity', 'Activity'],
-  ['sequences', 'Sequences', 'board', 'Sequence', 'Send'],
-  ['analytics', 'Sales Analytics', 'dashboard', 'Sales Metric', 'LineChart'],
-  ['sales-hub', 'Sales Hub', 'dashboard', 'Sales Context', 'Target'],
-  ['clients', 'Clients', 'table', 'Account', 'Building2'],
-  ['client-detail', 'Client 360', 'canvas', 'Account', 'Building2'],
-  ['forecast', 'Forecast', 'dashboard', 'Forecast', 'BarChart3'],
-  ['accounts', 'Accounts', 'table', 'Account', 'Building2'],
-] as const)
+  ["dashboard", "Sales Overview", "dashboard", "Revenue Operation", "LayoutDashboard"],
+  ["pipeline", "Pipeline", "board", "Opportunity", "TrendingUp"],
+  ["deals", "Deals", "table", "Opportunity", "Target"],
+  ["contacts", "Contacts", "table", "Contact", "Users"],
+  ["activities", "Activities", "feed", "Sales Activity", "Activity"],
+  ["sequences", "Sequences", "board", "Sequence", "Send"],
+  ["analytics", "Sales Analytics", "dashboard", "Sales Metric", "LineChart"],
+  ["sales-hub", "Sales Hub", "dashboard", "Sales Context", "Target"],
+  ["clients", "Clients", "table", "Account", "Building2"],
+  ["client-detail", "Client 360", "canvas", "Account", "Building2"],
+  ["forecast", "Forecast", "dashboard", "Forecast", "BarChart3"],
+  ["accounts", "Accounts", "table", "Account", "Building2"],
+] as const);
 
 const marketing = catalog(IW.marketing, [
-  ['dashboard', 'Marketing Overview', 'dashboard', 'Marketing Operation', 'LayoutDashboard'],
-  ['campaigns', 'Campaigns', 'board', 'Campaign', 'Megaphone'],
-  ['leads', 'Leads', 'table', 'Lead', 'Users'],
-  ['email', 'Email', 'table', 'Email Campaign', 'Mail'],
-  ['social', 'Social', 'board', 'Social Content', 'Send'],
-  ['blog', 'Blog', 'table', 'Content', 'FileText'],
-  ['website', 'Website', 'dashboard', 'Web Experience', 'Layout'],
-  ['forms', 'Forms', 'table', 'Form', 'CheckSquare'],
-  ['attribution', 'Attribution', 'dashboard', 'Attribution', 'LineChart'],
-  ['analytics', 'Marketing Analytics', 'dashboard', 'Marketing Metric', 'BarChart3'],
-  ['content', 'Content', 'board', 'Content', 'FileText'],
-] as const)
+  ["dashboard", "Marketing Overview", "dashboard", "Marketing Operation", "LayoutDashboard"],
+  ["campaigns", "Campaigns", "board", "Campaign", "Megaphone"],
+  ["leads", "Leads", "table", "Lead", "Users"],
+  ["email", "Email", "table", "Email Campaign", "Mail"],
+  ["social", "Social", "board", "Social Content", "Send"],
+  ["blog", "Blog", "table", "Content", "FileText"],
+  ["website", "Website", "dashboard", "Web Experience", "Layout"],
+  ["forms", "Forms", "table", "Form", "CheckSquare"],
+  ["attribution", "Attribution", "dashboard", "Attribution", "LineChart"],
+  ["analytics", "Marketing Analytics", "dashboard", "Marketing Metric", "BarChart3"],
+  ["content", "Content", "board", "Content", "FileText"],
+] as const);
 
 const finance = catalog(IW.finance, [
-  ['dashboard', 'Finance Overview', 'dashboard', 'Finance Metric', 'LayoutDashboard'],
-  ['revenue', 'Revenue', 'dashboard', 'Revenue', 'DollarSign'],
-  ['expenses', 'Expenses', 'table', 'Expense', 'DollarSign'],
-  ['invoices', 'Invoices', 'table', 'Invoice', 'FileText'],
-  ['invoice-approvals', 'Invoice Approvals', 'board', 'Invoice Approval', 'CheckCircle'],
-  ['reports', 'Reports', 'dashboard', 'Finance Report', 'BarChart3'],
-  ['forecasting', 'Forecasting', 'dashboard', 'Forecast', 'TrendingUp'],
-  ['budget', 'Budget', 'table', 'Budget', 'DollarSign'],
-] as const)
+  ["dashboard", "Finance Overview", "dashboard", "Finance Metric", "LayoutDashboard"],
+  ["revenue", "Revenue", "dashboard", "Revenue", "DollarSign"],
+  ["expenses", "Expenses", "table", "Expense", "DollarSign"],
+  ["invoices", "Invoices", "table", "Invoice", "FileText"],
+  ["invoice-approvals", "Invoice Approvals", "board", "Invoice Approval", "CheckCircle"],
+  ["reports", "Reports", "dashboard", "Finance Report", "BarChart3"],
+  ["forecasting", "Forecasting", "dashboard", "Forecast", "TrendingUp"],
+  ["budget", "Budget", "table", "Budget", "DollarSign"],
+] as const);
 
 const productEngineering = catalog(IW.productEngineering, [
-  ['dashboard', 'Product & Engineering Overview', 'dashboard', 'Delivery', 'LayoutDashboard'],
-  ['roadmap', 'Roadmap', 'board', 'Roadmap Item', 'Map'],
-  ['features', 'Features', 'board', 'Feature', 'Package'],
-  ['bugs', 'Bugs', 'board', 'Bug', 'AlertTriangle'],
-  ['sprints', 'Sprints', 'board', 'Sprint', 'RefreshCw'],
-  ['tasks', 'Tasks', 'board', 'Engineering Task', 'ListTodo'],
-  ['releases', 'Releases', 'table', 'Release', 'Rocket'],
-  ['incidents', 'Incidents', 'board', 'Incident', 'AlertTriangle'],
-  ['feedback', 'Feedback', 'feed', 'Feedback', 'MessageSquare'],
-  ['analytics', 'Delivery Analytics', 'dashboard', 'Delivery Metric', 'LineChart'],
-  ['architecture', 'Architecture', 'canvas', 'Architecture', 'Layers'],
-  ['data-flow', 'Data Flow', 'canvas', 'Data Flow', 'Share2'],
-  ['projects', 'Projects', 'board', 'Project', 'FolderKanban'],
-] as const)
+  ["dashboard", "Product & Engineering Overview", "dashboard", "Delivery", "LayoutDashboard"],
+  ["roadmap", "Roadmap", "board", "Roadmap Item", "Map"],
+  ["features", "Features", "board", "Feature", "Package"],
+  ["bugs", "Bugs", "board", "Bug", "AlertTriangle"],
+  ["sprints", "Sprints", "board", "Sprint", "RefreshCw"],
+  ["tasks", "Tasks", "board", "Engineering Task", "ListTodo"],
+  ["releases", "Releases", "table", "Release", "Rocket"],
+  ["incidents", "Incidents", "board", "Incident", "AlertTriangle"],
+  ["feedback", "Feedback", "feed", "Feedback", "MessageSquare"],
+  ["analytics", "Delivery Analytics", "dashboard", "Delivery Metric", "LineChart"],
+  ["architecture", "Architecture", "canvas", "Architecture", "Layers"],
+  ["data-flow", "Data Flow", "canvas", "Data Flow", "Share2"],
+  ["projects", "Projects", "board", "Project", "FolderKanban"],
+] as const);
 
 const revops = catalog(IW.revops, [
-  ['dashboard', 'RevOps Overview', 'dashboard', 'Revenue Operation', 'LayoutDashboard'],
-  ['pipeline', 'Pipeline', 'board', 'Opportunity', 'TrendingUp'],
-  ['forecast', 'Forecast', 'dashboard', 'Forecast', 'BarChart3'],
-  ['quota', 'Quota', 'dashboard', 'Quota', 'Target'],
-  ['cohorts', 'Cohorts', 'dashboard', 'Cohort', 'Users'],
-  ['team', 'Team', 'table', 'Revenue Team', 'Users2'],
-  ['metrics', 'Metrics', 'dashboard', 'Revenue Metric', 'BarChart3'],
-  ['analytics', 'Analytics', 'dashboard', 'Revenue Metric', 'LineChart'],
-  ['pending-review', 'Pending Review', 'board', 'Review', 'CheckSquare'],
-  ['decision-log', 'Decision Log', 'feed', 'Decision', 'History'],
-  ['funnel', 'Revenue Funnel', 'dashboard', 'Funnel Stage', 'TrendingUp'],
-] as const)
+  ["dashboard", "RevOps Overview", "dashboard", "Revenue Operation", "LayoutDashboard"],
+  ["pipeline", "Pipeline", "board", "Opportunity", "TrendingUp"],
+  ["forecast", "Forecast", "dashboard", "Forecast", "BarChart3"],
+  ["quota", "Quota", "dashboard", "Quota", "Target"],
+  ["cohorts", "Cohorts", "dashboard", "Cohort", "Users"],
+  ["team", "Team", "table", "Revenue Team", "Users2"],
+  ["metrics", "Metrics", "dashboard", "Revenue Metric", "BarChart3"],
+  ["analytics", "Analytics", "dashboard", "Revenue Metric", "LineChart"],
+  ["pending-review", "Pending Review", "board", "Review", "CheckSquare"],
+  ["decision-log", "Decision Log", "feed", "Decision", "History"],
+  ["funnel", "Revenue Funnel", "dashboard", "Funnel Stage", "TrendingUp"],
+] as const);
 
 const support = catalog(IW.service, [
-  ['dashboard', 'Support Overview', 'dashboard', 'Support Operation', 'LayoutDashboard'],
-  ['tickets', 'Tickets', 'board', 'Ticket', 'Ticket'],
-  ['customers', 'Customers', 'table', 'Customer', 'Users'],
-  ['knowledge', 'Knowledge', 'table', 'Knowledge Article', 'Library'],
-  ['csat', 'CSAT', 'dashboard', 'Satisfaction Metric', 'Heart'],
-  ['sla', 'SLA', 'dashboard', 'SLA', 'Clock'],
-  ['analytics', 'Support Analytics', 'dashboard', 'Support Metric', 'LineChart'],
-  ['sessions', 'Sessions', 'feed', 'Support Session', 'Activity'],
-] as const)
+  ["dashboard", "Support Overview", "dashboard", "Support Operation", "LayoutDashboard"],
+  ["tickets", "Tickets", "board", "Ticket", "Ticket"],
+  ["customers", "Customers", "table", "Customer", "Users"],
+  ["knowledge", "Knowledge", "table", "Knowledge Article", "Library"],
+  ["csat", "CSAT", "dashboard", "Satisfaction Metric", "Heart"],
+  ["sla", "SLA", "dashboard", "SLA", "Clock"],
+  ["analytics", "Support Analytics", "dashboard", "Support Metric", "LineChart"],
+  ["sessions", "Sessions", "feed", "Support Session", "Activity"],
+] as const);
 
 const itAdmin = catalog(IW.itAdmin, [
-  ['dashboard', 'IT Operations Overview', 'dashboard', 'System', 'LayoutDashboard'],
-  ['systems', 'Systems', 'table', 'System', 'Database'],
-  ['incidents', 'Incidents', 'board', 'Incident', 'AlertTriangle'],
-  ['vulnerabilities', 'Vulnerabilities', 'table', 'Vulnerability', 'Shield'],
-  ['certificates', 'Certificates', 'table', 'Certificate', 'Key'],
-  ['licenses', 'Licenses', 'table', 'License', 'FileText'],
-  ['admin', 'Administration', 'table', 'Configuration', 'Cog'],
-  ['settings', 'Settings', 'table', 'Setting', 'Cog'],
-  ['data-flow', 'Data Flow', 'canvas', 'Data Flow', 'Share2'],
-] as const)
+  ["dashboard", "IT Operations Overview", "dashboard", "System", "LayoutDashboard"],
+  ["systems", "Systems", "table", "System", "Database"],
+  ["incidents", "Incidents", "board", "Incident", "AlertTriangle"],
+  ["vulnerabilities", "Vulnerabilities", "table", "Vulnerability", "Shield"],
+  ["certificates", "Certificates", "table", "Certificate", "Key"],
+  ["licenses", "Licenses", "table", "License", "FileText"],
+  ["admin", "Administration", "table", "Configuration", "Cog"],
+  ["settings", "Settings", "table", "Setting", "Cog"],
+  ["data-flow", "Data Flow", "canvas", "Data Flow", "Share2"],
+] as const);
 
-const byPath = (items: ViewManifest[]) => new Map(items.map((item) => [item.path, item]))
+const byPath = (items: ViewManifest[]) => new Map(items.map((item) => [item.path, item]));
 
-const accountMap = byPath(accountSuccess)
-const bizopsMap = byPath(bizops)
-const productMap = byPath(productEngineering)
-const itMap = byPath(itAdmin)
+const accountMap = byPath(accountSuccess);
+const bizopsMap = byPath(bizops);
+const productMap = byPath(productEngineering);
+const itMap = byPath(itAdmin);
 
 function pick(source: ViewManifest[], paths: string[]) {
-  const map = byPath(source)
-  return paths.map((path) => map.get(path)).filter((item): item is ViewManifest => Boolean(item))
+  const map = byPath(source);
+  return paths.map((path) => map.get(path)).filter((item): item is ViewManifest => Boolean(item));
 }
 
 function withSource(items: ViewManifest[], source: DonorSource) {
-  return items.map((item) => ({ ...item, source: { ...source, sourceView: item.path } }))
+  return items.map((item) => ({ ...item, source: { ...source, sourceView: item.path } }));
 }
 
 const founder = [
-  ...withSource(pick(bizops, ['command-center', 'cockpit', 'founder-ops', 'strategic-hub', 'strategy-leadership', 'business-intelligence', 'operations-center', 'metrics', 'analytics']), REAL_NEXT),
-  view(ACCOUNT_APP, ['company-health', 'Company Health', 'dashboard', 'Company Metric', 'Heart']),
-  view(ACCOUNT_APP, ['decisions', 'Decisions', 'feed', 'Decision', 'History']),
-  view(ACCOUNT_APP, ['commitments', 'Commitments', 'board', 'Commitment', 'CheckCircle']),
-  view(ACCOUNT_APP, ['risks', 'Risks', 'table', 'Risk', 'AlertTriangle']),
-  view(ACCOUNT_APP, ['initiatives', 'Initiatives', 'board', 'Initiative', 'Target']),
-]
+  ...withSource(
+    pick(bizops, [
+      "command-center",
+      "cockpit",
+      "founder-ops",
+      "strategic-hub",
+      "strategy-leadership",
+      "business-intelligence",
+      "operations-center",
+      "metrics",
+      "analytics",
+    ]),
+    REAL_NEXT
+  ),
+  view(ACCOUNT_APP, ["company-health", "Company Health", "dashboard", "Company Metric", "Heart"]),
+  view(ACCOUNT_APP, ["decisions", "Decisions", "feed", "Decision", "History"]),
+  view(ACCOUNT_APP, ["commitments", "Commitments", "board", "Commitment", "CheckCircle"]),
+  view(ACCOUNT_APP, ["risks", "Risks", "table", "Risk", "AlertTriangle"]),
+  view(ACCOUNT_APP, ["initiatives", "Initiatives", "board", "Initiative", "Target"]),
+];
 
 const cs = [
-  view(ACCOUNT_APP, ['dashboard', 'Customer Success Overview', 'dashboard', 'Customer Portfolio', 'LayoutDashboard']),
-  view(ACCOUNT_APP, ['portfolio', 'Portfolio', 'dashboard', 'Account Portfolio', 'Building2']),
-  view(ACCOUNT_APP, ['account-360', 'Account 360', 'canvas', 'Account', 'Building2']),
-  view(ACCOUNT_APP, ['health', 'Health', 'dashboard', 'Account Health', 'Heart']),
-  view(ACCOUNT_APP, ['renewals', 'Renewals', 'board', 'Renewal', 'RefreshCw']),
-  view(ACCOUNT_APP, ['qbrs', 'QBRs', 'calendar', 'QBR', 'Calendar']),
-  ...withSource(pick(accountSuccess, ['accounts', 'at-risk', 'contacts', 'meetings', 'success-plans', 'risk-register', 'engagement-log', 'insights']), ACCOUNT_APP),
-]
+  view(ACCOUNT_APP, [
+    "dashboard",
+    "Customer Success Overview",
+    "dashboard",
+    "Customer Portfolio",
+    "LayoutDashboard",
+  ]),
+  view(ACCOUNT_APP, ["portfolio", "Portfolio", "dashboard", "Account Portfolio", "Building2"]),
+  view(ACCOUNT_APP, ["account-360", "Account 360", "canvas", "Account", "Building2"]),
+  view(ACCOUNT_APP, ["health", "Health", "dashboard", "Account Health", "Heart"]),
+  view(ACCOUNT_APP, ["renewals", "Renewals", "board", "Renewal", "RefreshCw"]),
+  view(ACCOUNT_APP, ["qbrs", "QBRs", "calendar", "QBR", "Calendar"]),
+  ...withSource(
+    pick(accountSuccess, [
+      "accounts",
+      "at-risk",
+      "contacts",
+      "meetings",
+      "success-plans",
+      "risk-register",
+      "engagement-log",
+      "insights",
+    ]),
+    ACCOUNT_APP
+  ),
+];
 
 const operations = withSource(
-  pick(bizops, ['dashboard', 'bizops-today', 'command-center', 'operations-center', 'projects', 'tasks', 'workflows', 'integrations', 'governance', 'metrics', 'analytics', 'data-sources']),
-  REAL_NEXT,
-)
+  pick(bizops, [
+    "dashboard",
+    "bizops-today",
+    "command-center",
+    "operations-center",
+    "projects",
+    "tasks",
+    "workflows",
+    "integrations",
+    "governance",
+    "metrics",
+    "analytics",
+    "data-sources",
+  ]),
+  REAL_NEXT
+);
 
 const product: ViewManifest[] = [
   ...withSource(
-    pick(productEngineering, ['dashboard', 'roadmap', 'features', 'feedback', 'analytics', 'projects', 'sprints', 'tasks', 'releases']),
-    REAL_NEXT,
+    pick(productEngineering, [
+      "dashboard",
+      "roadmap",
+      "features",
+      "feedback",
+      "analytics",
+      "projects",
+      "sprints",
+      "tasks",
+      "releases",
+    ]),
+    REAL_NEXT
   ),
-  view(REAL_NEXT, ['experiments', 'Experiments', 'board', 'Experiment', 'Target']),
-]
+  view(REAL_NEXT, ["experiments", "Experiments", "board", "Experiment", "Target"]),
+];
 
 const engineering: ViewManifest[] = [
   ...withSource(
-    pick(productEngineering, ['dashboard', 'architecture', 'data-flow', 'projects', 'sprints', 'tasks', 'releases', 'incidents', 'bugs', 'analytics']),
-    REAL_NEXT,
+    pick(productEngineering, [
+      "dashboard",
+      "architecture",
+      "data-flow",
+      "projects",
+      "sprints",
+      "tasks",
+      "releases",
+      "incidents",
+      "bugs",
+      "analytics",
+    ]),
+    REAL_NEXT
   ),
-  view(IW.itAdmin, ['platform-health', 'Platform Health', 'dashboard', 'Platform Signal', 'Activity']),
-]
+  view(IW.itAdmin, [
+    "platform-health",
+    "Platform Health",
+    "dashboard",
+    "Platform Signal",
+    "Activity",
+  ]),
+];
 
 const technicalAccountSuccess = [
-  view(TAS_APP, ['dashboard', 'Technical Account Success Overview', 'dashboard', 'Technical Account', 'LayoutDashboard']),
-  view(TAS_APP, ['accounts', 'Accounts', 'table', 'Account', 'Building2']),
-  view(TAS_APP, ['account-detail', 'Technical Account 360', 'canvas', 'Account', 'Building2']),
-  view(TAS_APP, ['implementation-health', 'Implementation Health', 'dashboard', 'Implementation', 'Heart']),
-  view(TAS_APP, ['integration-health', 'Integration Health', 'dashboard', 'Integration', 'Plug']),
-  view(TAS_APP, ['technical-reviews', 'Technical Reviews', 'calendar', 'Technical Review', 'Calendar']),
-  view(TAS_APP, ['escalations', 'Escalations', 'board', 'Escalation', 'AlertTriangle']),
-  view(TAS_APP, ['risks', 'Technical Risks', 'table', 'Technical Risk', 'AlertTriangle']),
-  view(TAS_APP, ['adoption', 'Adoption', 'dashboard', 'Adoption Metric', 'TrendingUp']),
-  view(TAS_APP, ['milestones', 'Milestones', 'board', 'Milestone', 'Target']),
-  view(TAS_APP, ['architecture', 'Customer Architecture', 'canvas', 'Architecture', 'Layers']),
-  view(TAS_APP, ['success-plan', 'Technical Success Plan', 'board', 'Technical Success Plan', 'CheckCircle']),
-]
+  view(TAS_APP, [
+    "dashboard",
+    "Technical Account Success Overview",
+    "dashboard",
+    "Technical Account",
+    "LayoutDashboard",
+  ]),
+  view(TAS_APP, ["accounts", "Accounts", "table", "Account", "Building2"]),
+  view(TAS_APP, ["account-detail", "Technical Account 360", "canvas", "Account", "Building2"]),
+  view(TAS_APP, [
+    "implementation-health",
+    "Implementation Health",
+    "dashboard",
+    "Implementation",
+    "Heart",
+  ]),
+  view(TAS_APP, ["integration-health", "Integration Health", "dashboard", "Integration", "Plug"]),
+  view(TAS_APP, [
+    "technical-reviews",
+    "Technical Reviews",
+    "calendar",
+    "Technical Review",
+    "Calendar",
+  ]),
+  view(TAS_APP, ["escalations", "Escalations", "board", "Escalation", "AlertTriangle"]),
+  view(TAS_APP, ["risks", "Technical Risks", "table", "Technical Risk", "AlertTriangle"]),
+  view(TAS_APP, ["adoption", "Adoption", "dashboard", "Adoption Metric", "TrendingUp"]),
+  view(TAS_APP, ["milestones", "Milestones", "board", "Milestone", "Target"]),
+  view(TAS_APP, ["architecture", "Customer Architecture", "canvas", "Architecture", "Layers"]),
+  view(TAS_APP, [
+    "success-plan",
+    "Technical Success Plan",
+    "board",
+    "Technical Success Plan",
+    "CheckCircle",
+  ]),
+];
 
 const businessIntelligence = [
-  view(BI_APP, ['command-center', 'BI Command Center', 'dashboard', 'Business Metric', 'BarChart3']),
-  view(BI_APP, ['dashboard', 'Business Intelligence', 'dashboard', 'Business Metric', 'LayoutDashboard']),
-  view(BI_APP, ['metrics', 'Metrics', 'dashboard', 'Metric', 'BarChart3']),
-  view(BI_APP, ['analytics', 'Analytics', 'dashboard', 'Metric', 'LineChart']),
-  view(BI_APP, ['data-sources', 'Data Sources', 'table', 'Data Source', 'Database']),
-  view(BI_APP, ['iq-hub', 'IQ Hub', 'canvas', 'Insight', 'Brain']),
-  view(BI_APP, ['reports', 'Reports', 'table', 'Report', 'FileText']),
-  view(BI_APP, ['forecast', 'Forecast', 'dashboard', 'Forecast', 'TrendingUp']),
-  view(BI_APP, ['benchmarks', 'Benchmarks', 'dashboard', 'Benchmark', 'Target']),
-  view(BI_APP, ['insights', 'Insights', 'feed', 'Insight', 'Lightbulb']),
-  view(BI_APP, ['cohorts', 'Cohorts', 'dashboard', 'Cohort', 'Users']),
-  view(BI_APP, ['executive-summary', 'Executive Summary', 'canvas', 'Executive Summary', 'Crown']),
-  view(BI_APP, ['signal-explorer', 'Signal Explorer', 'feed', 'Signal', 'Activity']),
-]
+  view(BI_APP, [
+    "command-center",
+    "BI Command Center",
+    "dashboard",
+    "Business Metric",
+    "BarChart3",
+  ]),
+  view(BI_APP, [
+    "dashboard",
+    "Business Intelligence",
+    "dashboard",
+    "Business Metric",
+    "LayoutDashboard",
+  ]),
+  view(BI_APP, ["metrics", "Metrics", "dashboard", "Metric", "BarChart3"]),
+  view(BI_APP, ["analytics", "Analytics", "dashboard", "Metric", "LineChart"]),
+  view(BI_APP, ["data-sources", "Data Sources", "table", "Data Source", "Database"]),
+  view(BI_APP, ["iq-hub", "IQ Hub", "canvas", "Insight", "Brain"]),
+  view(BI_APP, ["reports", "Reports", "table", "Report", "FileText"]),
+  view(BI_APP, ["forecast", "Forecast", "dashboard", "Forecast", "TrendingUp"]),
+  view(BI_APP, ["benchmarks", "Benchmarks", "dashboard", "Benchmark", "Target"]),
+  view(BI_APP, ["insights", "Insights", "feed", "Insight", "Lightbulb"]),
+  view(BI_APP, ["cohorts", "Cohorts", "dashboard", "Cohort", "Users"]),
+  view(BI_APP, ["executive-summary", "Executive Summary", "canvas", "Executive Summary", "Crown"]),
+  view(BI_APP, ["signal-explorer", "Signal Explorer", "feed", "Signal", "Activity"]),
+];
 
 const campaigns = [
-  view(IW.marketing, ['campaigns', 'Campaigns', 'board', 'Campaign', 'Megaphone']),
-  view(IW.marketing, ['content', 'Content', 'board', 'Content', 'FileText']),
-  view(IW.marketing, ['audiences', 'Audiences', 'table', 'Audience Segment', 'Users']),
-  view(IW.marketing, ['attribution', 'Attribution', 'dashboard', 'Attribution', 'LineChart']),
-  view(IW.marketing, ['experiments', 'Experiments', 'board', 'Experiment', 'Target']),
-  view(IW.marketing, ['email', 'Email', 'table', 'Email Campaign', 'Mail']),
-  view(IW.marketing, ['social', 'Social', 'board', 'Social Content', 'Send']),
-  view(IW.marketing, ['forms', 'Forms', 'table', 'Form', 'CheckSquare']),
-  view(IW.marketing, ['analytics', 'Campaign Analytics', 'dashboard', 'Campaign Metric', 'BarChart3']),
-  view(IW.marketing, ['calendar', 'Campaign Calendar', 'calendar', 'Campaign Event', 'Calendar']),
-  view(IW.marketing, ['assets', 'Campaign Assets', 'table', 'Asset', 'Image']),
-  view(IW.marketing, ['approvals', 'Campaign Approvals', 'board', 'Approval', 'CheckCircle']),
-]
+  view(IW.marketing, ["campaigns", "Campaigns", "board", "Campaign", "Megaphone"]),
+  view(IW.marketing, ["content", "Content", "board", "Content", "FileText"]),
+  view(IW.marketing, ["audiences", "Audiences", "table", "Audience Segment", "Users"]),
+  view(IW.marketing, ["attribution", "Attribution", "dashboard", "Attribution", "LineChart"]),
+  view(IW.marketing, ["experiments", "Experiments", "board", "Experiment", "Target"]),
+  view(IW.marketing, ["email", "Email", "table", "Email Campaign", "Mail"]),
+  view(IW.marketing, ["social", "Social", "board", "Social Content", "Send"]),
+  view(IW.marketing, ["forms", "Forms", "table", "Form", "CheckSquare"]),
+  view(IW.marketing, [
+    "analytics",
+    "Campaign Analytics",
+    "dashboard",
+    "Campaign Metric",
+    "BarChart3",
+  ]),
+  view(IW.marketing, ["calendar", "Campaign Calendar", "calendar", "Campaign Event", "Calendar"]),
+  view(IW.marketing, ["assets", "Campaign Assets", "table", "Asset", "Image"]),
+  view(IW.marketing, ["approvals", "Campaign Approvals", "board", "Approval", "CheckCircle"]),
+];
 
 const knowledgeManagement = [
-  view(BOOK_APP, ['knowledge-home', 'Knowledge Home', 'dashboard', 'Knowledge', 'Library']),
-  view(BOOK_APP, ['knowledge-base', 'Knowledge Base', 'table', 'Knowledge Item', 'Library']),
-  view(BOOK_APP, ['book-of-projects', 'Book of Projects', 'canvas', 'Project Memory', 'BookOpen']),
-  view(BOOK_APP, ['episodes', 'Episodes', 'feed', 'Episode', 'History']),
-  view(BOOK_APP, ['decisions', 'Decisions', 'feed', 'Decision', 'CheckCircle']),
-  view(BOOK_APP, ['commitments', 'Commitments', 'board', 'Commitment', 'CheckSquare']),
-  view(BOOK_APP, ['learnings', 'Learnings', 'feed', 'Learning', 'Lightbulb']),
-  view(BOOK_APP, ['facts', 'Facts', 'table', 'Fact', 'Database']),
-  view(BOOK_APP, ['doctrine', 'Doctrine', 'table', 'Doctrine', 'Shield']),
-  view(BOOK_APP, ['search', 'Knowledge Search', 'table', 'Knowledge Result', 'Search']),
-  view(BOOK_APP, ['triage', 'Knowledge Triage', 'board', 'Knowledge Candidate', 'CheckSquare']),
-  view(BOOK_APP, ['activity', 'Knowledge Activity', 'feed', 'Knowledge Event', 'Activity']),
-]
+  view(BOOK_APP, ["knowledge-home", "Knowledge Home", "dashboard", "Knowledge", "Library"]),
+  view(BOOK_APP, ["knowledge-base", "Knowledge Base", "table", "Knowledge Item", "Library"]),
+  view(BOOK_APP, ["book-of-projects", "Book of Projects", "canvas", "Project Memory", "BookOpen"]),
+  view(BOOK_APP, ["episodes", "Episodes", "feed", "Episode", "History"]),
+  view(BOOK_APP, ["decisions", "Decisions", "feed", "Decision", "CheckCircle"]),
+  view(BOOK_APP, ["commitments", "Commitments", "board", "Commitment", "CheckSquare"]),
+  view(BOOK_APP, ["learnings", "Learnings", "feed", "Learning", "Lightbulb"]),
+  view(BOOK_APP, ["facts", "Facts", "table", "Fact", "Database"]),
+  view(BOOK_APP, ["doctrine", "Doctrine", "table", "Doctrine", "Shield"]),
+  view(BOOK_APP, ["search", "Knowledge Search", "table", "Knowledge Result", "Search"]),
+  view(BOOK_APP, ["triage", "Knowledge Triage", "board", "Knowledge Candidate", "CheckSquare"]),
+  view(BOOK_APP, ["activity", "Knowledge Activity", "feed", "Knowledge Event", "Activity"]),
+];
 
 const brandstore = [
-  view(BRAND_APP, ['brand-home', 'Brand Home', 'dashboard', 'Brand Asset', 'Palette']),
-  view(BRAND_APP, ['brand-system', 'Brand System', 'canvas', 'Brand System', 'Palette']),
-  view(BRAND_APP, ['logo-system', 'Logo System', 'canvas', 'Logo Asset', 'Image']),
-  view(BRAND_APP, ['colors', 'Colors', 'canvas', 'Brand Color', 'Palette']),
-  view(BRAND_APP, ['typography', 'Typography', 'canvas', 'Typography', 'FileText']),
-  view(BRAND_APP, ['asset-library', 'Asset Library', 'table', 'Brand Asset', 'Image']),
-  view(BRAND_APP, ['templates', 'Templates', 'table', 'Brand Template', 'Layout']),
-  view(BRAND_APP, ['guidelines', 'Guidelines', 'table', 'Brand Guideline', 'BookOpen']),
-  view(BRAND_APP, ['requests', 'Brand Requests', 'board', 'Brand Request', 'Send']),
-  view(BRAND_APP, ['approvals', 'Brand Approvals', 'board', 'Approval', 'CheckCircle']),
-  view(BRAND_APP, ['usage', 'Brand Usage', 'dashboard', 'Brand Usage', 'BarChart3']),
-]
+  view(BRAND_APP, ["brand-home", "Brand Home", "dashboard", "Brand Asset", "Palette"]),
+  view(BRAND_APP, ["brand-system", "Brand System", "canvas", "Brand System", "Palette"]),
+  view(BRAND_APP, ["logo-system", "Logo System", "canvas", "Logo Asset", "Image"]),
+  view(BRAND_APP, ["colors", "Colors", "canvas", "Brand Color", "Palette"]),
+  view(BRAND_APP, ["typography", "Typography", "canvas", "Typography", "FileText"]),
+  view(BRAND_APP, ["asset-library", "Asset Library", "table", "Brand Asset", "Image"]),
+  view(BRAND_APP, ["templates", "Templates", "table", "Brand Template", "Layout"]),
+  view(BRAND_APP, ["guidelines", "Guidelines", "table", "Brand Guideline", "BookOpen"]),
+  view(BRAND_APP, ["requests", "Brand Requests", "board", "Brand Request", "Send"]),
+  view(BRAND_APP, ["approvals", "Brand Approvals", "board", "Approval", "CheckCircle"]),
+  view(BRAND_APP, ["usage", "Brand Usage", "dashboard", "Brand Usage", "BarChart3"]),
+];
 
 const bookOfRecords = [
-  view(BOOK_APP, ['overview', 'Book of Records', 'dashboard', 'Continuity Record', 'BookOpen']),
-  view(BOOK_APP, ['episodes', 'Episodes', 'feed', 'Episode', 'History']),
-  view(BOOK_APP, ['decisions', 'Decisions', 'feed', 'Decision', 'CheckCircle']),
-  view(BOOK_APP, ['commitments', 'Commitments', 'board', 'Commitment', 'CheckSquare']),
-  view(BOOK_APP, ['learnings', 'Learnings', 'feed', 'Learning', 'Lightbulb']),
-  view(BOOK_APP, ['facts', 'Facts', 'table', 'Fact', 'Database']),
-  view(BOOK_APP, ['doctrines', 'Doctrines', 'table', 'Doctrine', 'Shield']),
-  view(BOOK_APP, ['patterns', 'Patterns', 'table', 'Pattern', 'Layers']),
-  view(BOOK_APP, ['evolution', 'Evolution', 'feed', 'Record Version', 'RefreshCw']),
-  view(BOOK_APP, ['triage', 'Triage', 'board', 'Record Candidate', 'CheckSquare']),
-  view(BOOK_APP, ['entity-links', 'Entity Links', 'canvas', 'Entity Relationship', 'Link2']),
-  view(BOOK_APP, ['governance', 'Governance', 'table', 'Governance Rule', 'Shield']),
-]
+  view(BOOK_APP, ["overview", "Book of Records", "dashboard", "Continuity Record", "BookOpen"]),
+  view(BOOK_APP, ["episodes", "Episodes", "feed", "Episode", "History"]),
+  view(BOOK_APP, ["decisions", "Decisions", "feed", "Decision", "CheckCircle"]),
+  view(BOOK_APP, ["commitments", "Commitments", "board", "Commitment", "CheckSquare"]),
+  view(BOOK_APP, ["learnings", "Learnings", "feed", "Learning", "Lightbulb"]),
+  view(BOOK_APP, ["facts", "Facts", "table", "Fact", "Database"]),
+  view(BOOK_APP, ["doctrines", "Doctrines", "table", "Doctrine", "Shield"]),
+  view(BOOK_APP, ["patterns", "Patterns", "table", "Pattern", "Layers"]),
+  view(BOOK_APP, ["evolution", "Evolution", "feed", "Record Version", "RefreshCw"]),
+  view(BOOK_APP, ["triage", "Triage", "board", "Record Candidate", "CheckSquare"]),
+  view(BOOK_APP, ["entity-links", "Entity Links", "canvas", "Entity Relationship", "Link2"]),
+  view(BOOK_APP, ["governance", "Governance", "table", "Governance Rule", "Shield"]),
+];
 
 const ops = [
-  view(IW.itAdmin, ['command-center', 'Ops Command Center', 'dashboard', 'Operational Signal', 'Terminal']),
-  view(IW.itAdmin, ['platform-health', 'Platform Health', 'dashboard', 'Platform Signal', 'Activity']),
-  ...itAdmin.filter((item) => item.path !== 'dashboard'),
-  view(REAL_NEXT, ['deployments', 'Deployments', 'table', 'Deployment', 'Rocket']),
-  view(REAL_NEXT, ['observability', 'Observability', 'dashboard', 'Telemetry', 'Eye']),
-  view(REAL_NEXT, ['runbooks', 'Runbooks', 'table', 'Runbook', 'BookOpen']),
-  view(REAL_NEXT, ['changes', 'Changes', 'feed', 'Change', 'History']),
-  view(REAL_NEXT, ['release-control', 'Release Control', 'board', 'Release', 'Rocket']),
-]
+  view(IW.itAdmin, [
+    "command-center",
+    "Ops Command Center",
+    "dashboard",
+    "Operational Signal",
+    "Terminal",
+  ]),
+  view(IW.itAdmin, [
+    "platform-health",
+    "Platform Health",
+    "dashboard",
+    "Platform Signal",
+    "Activity",
+  ]),
+  ...itAdmin.filter((item) => item.path !== "dashboard"),
+  view(REAL_NEXT, ["deployments", "Deployments", "table", "Deployment", "Rocket"]),
+  view(REAL_NEXT, ["observability", "Observability", "dashboard", "Telemetry", "Eye"]),
+  view(REAL_NEXT, ["runbooks", "Runbooks", "table", "Runbook", "BookOpen"]),
+  view(REAL_NEXT, ["changes", "Changes", "feed", "Change", "History"]),
+  view(REAL_NEXT, ["release-control", "Release Control", "board", "Release", "Rocket"]),
+];
 
 export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
   founder: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
@@ -510,17 +713,17 @@ export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
   operations: [IW.bizops, ACCOUNT_APP, REAL_NEXT],
   product: [IW.productEngineering, REAL_NEXT],
   engineering: [IW.productEngineering, IW.itAdmin, REAL_NEXT],
-  'account-success': [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
-  'technical-account-success': [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
-  'business-intelligence': [BI_APP, IW.bizops, ACCOUNT_APP],
+  "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
+  "technical-account-success": [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
+  "business-intelligence": [BI_APP, IW.bizops, ACCOUNT_APP],
   campaigns: [IW.marketing, REAL_NEXT],
-  'knowledge-management': [BOOK_APP, IW.bizops, ACCOUNT_APP],
+  "knowledge-management": [BOOK_APP, IW.bizops, ACCOUNT_APP],
   revops: [IW.revops, ACCOUNT_APP],
   support: [IW.service, ACCOUNT_APP],
   brandstore: [BRAND_APP],
-  'book-of-records': [BOOK_APP],
+  "book-of-records": [BOOK_APP],
   ops: [IW.itAdmin, IW.bizops, REAL_NEXT],
-}
+};
 
 export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
   founder,
@@ -531,22 +734,22 @@ export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
   operations,
   product,
   engineering,
-  'account-success': accountSuccess,
-  'technical-account-success': technicalAccountSuccess,
-  'business-intelligence': businessIntelligence,
+  "account-success": accountSuccess,
+  "technical-account-success": technicalAccountSuccess,
+  "business-intelligence": businessIntelligence,
   campaigns,
-  'knowledge-management': knowledgeManagement,
+  "knowledge-management": knowledgeManagement,
   revops,
   support,
   brandstore,
-  'book-of-records': bookOfRecords,
+  "book-of-records": bookOfRecords,
   ops,
-}
+};
 
 export function getDonorViews(id: ProjectionId): ViewManifest[] {
-  return DONOR_VIEW_CATALOG[id]
+  return DONOR_VIEW_CATALOG[id];
 }
 
 export function getProjectionDonors(id: ProjectionId): DonorSource[] {
-  return PROJECTION_DONORS[id]
+  return PROJECTION_DONORS[id];
 }

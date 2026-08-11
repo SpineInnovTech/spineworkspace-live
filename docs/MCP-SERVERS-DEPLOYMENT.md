@@ -5,6 +5,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 ## Exposed MCP Servers
 
 ### 1. Claude (Anthropic)
+
 - **Endpoint**: `https://mcp-claude.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-claude.integratewise.workers.dev/ws`
 - **Auth**: API Key
@@ -13,6 +14,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `CLAUDE_MODEL` (optional, defaults to claude-3-5-sonnet-20241022)
 
 ### 2. OpenAI (GPT-4, GPT-4o)
+
 - **Endpoint**: `https://mcp-openai.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-openai.integratewise.workers.dev/ws`
 - **Auth**: API Key
@@ -21,6 +23,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `OPENAI_ORG_ID` (optional)
 
 ### 3. GitHub
+
 - **Endpoint**: `https://mcp-github.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-github.integratewise.workers.dev/ws`
 - **Auth**: Bearer Token
@@ -29,6 +32,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `GITHUB_API_VERSION` (optional)
 
 ### 4. Slack
+
 - **Endpoint**: `https://mcp-slack.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-slack.integratewise.workers.dev/ws`
 - **Auth**: OAuth2
@@ -38,6 +42,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `SLACK_APP_ID` (optional)
 
 ### 5. PostgreSQL
+
 - **Endpoint**: `https://mcp-postgres.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-postgres.integratewise.workers.dev/ws`
 - **Auth**: Bearer Token
@@ -47,6 +52,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `DATABASE_POOL_SIZE` (optional, default: 20)
 
 ### 6. Brave Search
+
 - **Endpoint**: `https://mcp-brave-search.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-brave-search.integratewise.workers.dev/ws`
 - **Auth**: API Key
@@ -54,6 +60,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `BRAVE_SEARCH_API_KEY` (required)
 
 ### 7. Playwright
+
 - **Endpoint**: `https://mcp-playwright.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-playwright.integratewise.workers.dev/ws`
 - **Auth**: None
@@ -62,6 +69,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `PLAYWRIGHT_TIMEOUT` (optional, default: 30000ms)
 
 ### 8. Sentry
+
 - **Endpoint**: `https://mcp-sentry.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-sentry.integratewise.workers.dev/ws`
 - **Auth**: Bearer Token
@@ -71,6 +79,7 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
   - `SENTRY_PROJECT_SLUG` (optional)
 
 ### 9. Grafana
+
 - **Endpoint**: `https://mcp-grafana.integratewise.workers.dev`
 - **WebSocket**: `wss://mcp-grafana.integratewise.workers.dev/ws`
 - **Auth**: Bearer Token
@@ -177,34 +186,34 @@ Server will be available at `http://localhost:8787`
 ### 1. Add MCP Pool to Platform
 
 ```typescript
-import { getMCPServer, getActiveMCPServers } from '@/lib/mcp-server-registry'
+import { getMCPServer, getActiveMCPServers } from "@/lib/mcp-server-registry";
 
 // Get all active servers
-const servers = getActiveMCPServers()
+const servers = getActiveMCPServers();
 
 // Initialize MCP client
 const mcpClient = new MCPClient({
-  servers: servers.map(server => ({
+  servers: servers.map((server) => ({
     id: server.id,
     endpoint: server.endpoint,
-    wsEndpoint: server.wsEndpoint
-  }))
-})
+    wsEndpoint: server.wsEndpoint,
+  })),
+});
 ```
 
 ### 2. Validate Environment Variables
 
 ```typescript
-import { validateServerEnvVars, getAllRequiredEnvVars } from '@/lib/mcp-server-registry'
+import { validateServerEnvVars, getAllRequiredEnvVars } from "@/lib/mcp-server-registry";
 
 // Check if a specific server can connect
-const validation = validateServerEnvVars('claude', process.env)
+const validation = validateServerEnvVars("claude", process.env);
 if (!validation.valid) {
-  console.error('Missing env vars:', validation.missing)
+  console.error("Missing env vars:", validation.missing);
 }
 
 // Get all required vars across all servers
-const required = getAllRequiredEnvVars()
+const required = getAllRequiredEnvVars();
 ```
 
 ### 3. Use MCP Servers in Components
@@ -239,6 +248,7 @@ export function MCPServersDisplay() {
 ### Cloudflare Analytics Engine
 
 Track:
+
 - Request count per server
 - Error rates
 - Response times
@@ -271,11 +281,11 @@ Check client IP in `CF-Connecting-IP` header. Rate limit is 1000 requests/minute
 ### 3. Dependency Validation
 
 ```typescript
-import { validateServerEnvVars } from '@/lib/mcp-server-registry'
+import { validateServerEnvVars } from "@/lib/mcp-server-registry";
 
-const result = validateServerEnvVars('claude', env)
-console.log('Missing:', result.missing)
-console.log('Errors:', result.errors)
+const result = validateServerEnvVars("claude", env);
+console.log("Missing:", result.missing);
+console.log("Errors:", result.errors);
 ```
 
 ## Production Checklist

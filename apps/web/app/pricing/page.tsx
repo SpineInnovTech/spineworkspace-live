@@ -1,15 +1,15 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { CheckCircle, ArrowRight, Minus } from "lucide-react"
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, ArrowRight, Minus } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Pricing | IntegrateWise",
   description:
     "Start with the tools you already use. Connect your ecosystem, organize your work, and assign the heavy lifting.",
-}
+};
 
 const PLANS = [
   {
@@ -94,7 +94,7 @@ const PLANS = [
     ],
     missing: [],
   },
-]
+];
 
 const FAQ = [
   {
@@ -117,7 +117,7 @@ const FAQ = [
     q: "Is there a free trial for Growth?",
     a: "Yes. Growth includes a 14-day free trial with full feature access. No credit card required to start.",
   },
-]
+];
 
 export default function PricingPage() {
   return (
@@ -125,20 +125,53 @@ export default function PricingPage() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="font-bold text-base tracking-tight">IntegrateWise</Link>
+          <Link href="/" className="font-bold text-base tracking-tight">
+            IntegrateWise
+          </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
-            <Link href="/#product" className="text-muted-foreground hover:text-foreground transition-colors">Product</Link>
-            <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How It Works</Link>
-            <Link href="/platform" className="text-muted-foreground hover:text-foreground transition-colors">Spine Network</Link>
-            <Link href="/workbenches" className="text-muted-foreground hover:text-foreground transition-colors">Solutions</Link>
-            <Link href="/capabilities" className="text-muted-foreground hover:text-foreground transition-colors">Integrations</Link>
-            <Link href="/pricing" className="text-foreground font-medium">Pricing</Link>
+            <Link
+              href="/#product"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Product
+            </Link>
+            <Link
+              href="/#how-it-works"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              How It Works
+            </Link>
+            <Link
+              href="/platform"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Spine Network
+            </Link>
+            <Link
+              href="/workbenches"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Solutions
+            </Link>
+            <Link
+              href="/capabilities"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Integrations
+            </Link>
+            <Link href="/pricing" className="text-foreground font-medium">
+              Pricing
+            </Link>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/sign-in">Sign In</Link>
             </Button>
-            <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" asChild>
+            <Button
+              size="sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              asChild
+            >
               <Link href="/sign-up">Activate Workspace</Link>
             </Button>
           </div>
@@ -166,9 +199,7 @@ export default function PricingPage() {
               <Card
                 key={plan.name}
                 className={`p-7 flex flex-col gap-6 border transition-colors ${
-                  plan.highlight
-                    ? "border-primary shadow-md shadow-primary/10"
-                    : "border-border"
+                  plan.highlight ? "border-primary shadow-md shadow-primary/10" : "border-border"
                 }`}
               >
                 {/* Header */}
@@ -187,15 +218,15 @@ export default function PricingPage() {
                       <span className="text-sm text-muted-foreground">{plan.period}</span>
                     )}
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{plan.description}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {plan.description}
+                  </p>
                 </div>
 
                 {/* CTA */}
                 <Button
                   className={`w-full font-semibold ${
-                    plan.highlight
-                      ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                      : ""
+                    plan.highlight ? "bg-primary hover:bg-primary/90 text-primary-foreground" : ""
                   }`}
                   variant={plan.highlight ? "default" : "outline"}
                   asChild
@@ -208,7 +239,9 @@ export default function PricingPage() {
 
                 {/* Features */}
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Included</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Included
+                  </p>
                   <ul className="space-y-2">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2 text-sm text-foreground">
@@ -222,10 +255,15 @@ export default function PricingPage() {
                 {/* Missing */}
                 {plan.missing.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Not included</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      Not included
+                    </p>
                     <ul className="space-y-2">
                       {plan.missing.map((f) => (
-                        <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground/60">
+                        <li
+                          key={f}
+                          className="flex items-start gap-2 text-sm text-muted-foreground/60"
+                        >
                           <Minus className="h-4 w-4 mt-0.5 flex-shrink-0" />
                           {f}
                         </li>
@@ -242,9 +280,12 @@ export default function PricingPage() {
       {/* Trust statement */}
       <section className="py-10 border-y border-border bg-muted/20 text-center">
         <div className="max-w-3xl mx-auto px-6 space-y-2">
-          <p className="text-sm font-medium text-foreground">Your work. Your context. Your approval.</p>
+          <p className="text-sm font-medium text-foreground">
+            Your work. Your context. Your approval.
+          </p>
           <p className="text-xs text-muted-foreground">
-            The Twin cannot bypass workspace policy, governance, permission, or required approval on any plan.
+            The Twin cannot bypass workspace policy, governance, permission, or required approval on
+            any plan.
           </p>
         </div>
       </section>
@@ -270,15 +311,21 @@ export default function PricingPage() {
       {/* CTA */}
       <section className="py-20 border-t border-border bg-muted/20 text-center">
         <div className="max-w-2xl mx-auto px-6 space-y-6">
-          <h2 className="text-3xl font-bold text-balance">Ready to see your work arrive organized?</h2>
+          <h2 className="text-3xl font-bold text-balance">
+            Ready to see your work arrive organized?
+          </h2>
           <p className="text-muted-foreground">
             Connect your ecosystem. Organize your work. Assign the heavy lifting.
           </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10" asChild>
+          <Button
+            size="lg"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10"
+            asChild
+          >
             <Link href="/sign-up">Activate Workspace</Link>
           </Button>
         </div>
       </section>
     </div>
-  )
+  );
 }

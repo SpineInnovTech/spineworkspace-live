@@ -20,7 +20,7 @@ The workspace for human and AI collaborative work. Your tools connect into a spi
 
 ## Is this an AI assistant / chatbot / copilot?
 
-No — and the difference is structural, not marketing. Assistants and copilots are conversation surfaces beside your work, inside one app's silo, with memory they control. IntegrateWise is a *workspace*: you and your Twin share the same workbench and the same organizational truth. The Twin's help lands inside the work, with evidence; it can't write to memory or act without your approval.
+No — and the difference is structural, not marketing. Assistants and copilots are conversation surfaces beside your work, inside one app's silo, with memory they control. IntegrateWise is a _workspace_: you and your Twin share the same workbench and the same organizational truth. The Twin's help lands inside the work, with evidence; it can't write to memory or act without your approval.
 
 ## Does it replace our CRM / support desk / other tools?
 

@@ -1,6 +1,5 @@
 # IntegrateWise: Monorepo Structure & 10% Implementation Roadmap
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Architecture:** Canonical Ecosystem v2.1
@@ -66,6 +65,7 @@ integratewise/
 #### services/gateway/ (11 TODOs) - Continuity Bridge Implementation
 
 **Authentication Layer (3 TODOs)**
+
 - Gateway auth: validate token against auth service
 - Gateway auth: call auth service for session
 - Gateway auth: fetch current user
@@ -73,6 +73,7 @@ integratewise/
 - Pattern: Inject AuthServiceClient, call methods, compose context
 
 **Initialization Layer (3 TODOs)**
+
 - FacadeRegistry initialization: dependency injection setup
 - FacadeRegistry: apply caching for projections
 - FacadeRegistry: apply rate limiting
@@ -80,6 +81,7 @@ integratewise/
 - Pattern: Initialize singleton, register with DI container
 
 **Core Endpoints (5 TODOs)**
+
 - GET /entities/:id → Entity360 service (entity + relationships + signals + memory)
 - GET /search/entities → Entity search service
 - GET /memory → Query adaptive memory with decay/links/promotion
@@ -101,11 +103,13 @@ integratewise/
 #### services/gateway/ (21 TODOs)
 
 **Entity & Memory Operations (6 TODOs) - CONTINUED**
+
 - GET /memory/search → Semantic memory search
 - Query adaptive memory with decay/links/promotion (implementation detail)
 - Plus 4 more core endpoints already listed
 
 **Connector Management (4 TODOs)**
+
 - GET /connectors → Get all connectors + status
 - GET /connectors/:id/status → Get specific connector status
 - POST /connectors/:id/sync → Trigger connector sync via workflow
@@ -113,6 +117,7 @@ integratewise/
 - Location: `services/gateway/src/routes/connectors.ts`
 
 **Proposals & Governance (6 TODOs)**
+
 - POST /proposals → Create proposal, emit to governance
 - GET /proposals/:id → Get proposal
 - POST /proposals/:id/approve → Approve + execute if approved
@@ -121,6 +126,7 @@ integratewise/
 - Location: `services/gateway/src/routes/governance.ts`
 
 **Capabilities & Execution (4 TODOs)**
+
 - GET /capabilities → List all available capabilities
 - GET /capabilities/:id/schema → Get capability schema
 - POST /capabilities/:id/execute → Queue capability execution
@@ -128,6 +134,7 @@ integratewise/
 - Location: `services/gateway/src/routes/capabilities.ts`
 
 **Insights, Tasks, Chat (5 TODOs)**
+
 - GET /insights → Get/generate insights
 - GET /insights/:id → Get specific insight
 - POST /tasks → Create task
@@ -229,6 +236,7 @@ integratewise/
 ### packages/api-client/ (✓ Already exists as gateway-sdk.ts)
 
 **Status:** Complete, production-ready
+
 - Entity360, Memory, Twin, Signals, Insights, Predictions, Handoff, Stream, MCP
 - Already implemented and matches branch version
 
@@ -237,6 +245,7 @@ integratewise/
 ### packages/shared-types/ (5 TODOs indirectly)
 
 **Definitions needed for Gateway endpoints:**
+
 - ProjectionType, ProjectionContext, ProjectionResponse
 - CapabilityDefinition, CapabilitySchema, CapabilityExecution
 - EventType, EventPayload
@@ -276,6 +285,7 @@ integratewise/
 **Uses:** Gateway SDK + Projections
 
 **TODOs:**
+
 - Connect Gateway SDK to all endpoints (automatic when gateway complete)
 - Implement UI for 7 remaining projections (GovernanceBoard, Inbox, AccountHealth, RenewalForecast, MCP, Workflow, Brainstorm)
 - Wire approval workflows UI to governance endpoints
@@ -289,6 +299,7 @@ integratewise/
 **Uses:** Twin capabilities, streaming endpoints
 
 **TODO:**
+
 - Wire Twin interface to streaming response endpoints (when Twin executor complete)
 
 ### apps/admin/ (4 TODOs directly)
@@ -298,6 +309,7 @@ integratewise/
 ### apps/mobile/ (1 TODO indirectly)
 
 **TODO:**
+
 - Device-aware optimization (already gated in context gating)
 
 ---
@@ -320,47 +332,50 @@ integratewise/
 
 ## Summary by Component Type
 
-| Component | Type | TODOs | Status |
-|-----------|------|-------|--------|
-| **services/gateway/** | Bridge | 11 | Tier 1 - Critical |
-| **services/projection-engine/** | Bridge | 7 | Tier 2 - Adapters |
-| **services/cognition/** | Kernel | 4 | Tier 3 - Enhancement |
-| **services/governance/** | Kernel | 1 | Tier 2 - Already imported |
-| **services/twin-orchestrator/** | Kernel | 1 | Tier 3 - Complex |
-| **services/workflow/** | Kernel | 1 | Tier 3 - Complex |
-| **services/memory/** | Kernel | 0 | Complete |
-| **services/knowledge/** | Kernel | 2 | Tier 3 - Enhancement |
-| **services/mcp-connector/** | Bridge/Kernel | 2 | Tier 3 - Enhancement |
-| **services/normalizer/** | Kernel | 1 | Tier 3 - Enhancement |
-| **services/loader/** | Kernel | 1 | Tier 3 - Enhancement |
-| **services/admin/** | Kernel | 4 | Tier 3 - Enhancement |
-| **packages/api-client/** | SDK | 0 | Complete |
-| **packages/shared-types/** | SDK | 0 | Complete, docs TODO |
-| **packages/schemas/** | SDK | 0 | Complete |
-| **packages/permissions/** | SDK | 0 | Complete |
-| **packages/mcp/** | SDK | 0 | Complete, integration TODO |
-| **docs/** | Documentation | 5 | Tier 1-2 - Critical |
-| **infra/** | Infrastructure | 0 | Complete, reference available |
-| **apps/workspace/** | Consumer | 0 | Wiring automatic |
-| **apps/ai-workspace/** | Consumer | 0 | Wiring automatic |
-| **apps/admin/** | Consumer | 0 | Wiring automatic |
-| **TOTAL** | — | **58** | **Mapped & Sequenced** |
+| Component                       | Type           | TODOs  | Status                        |
+| ------------------------------- | -------------- | ------ | ----------------------------- |
+| **services/gateway/**           | Bridge         | 11     | Tier 1 - Critical             |
+| **services/projection-engine/** | Bridge         | 7      | Tier 2 - Adapters             |
+| **services/cognition/**         | Kernel         | 4      | Tier 3 - Enhancement          |
+| **services/governance/**        | Kernel         | 1      | Tier 2 - Already imported     |
+| **services/twin-orchestrator/** | Kernel         | 1      | Tier 3 - Complex              |
+| **services/workflow/**          | Kernel         | 1      | Tier 3 - Complex              |
+| **services/memory/**            | Kernel         | 0      | Complete                      |
+| **services/knowledge/**         | Kernel         | 2      | Tier 3 - Enhancement          |
+| **services/mcp-connector/**     | Bridge/Kernel  | 2      | Tier 3 - Enhancement          |
+| **services/normalizer/**        | Kernel         | 1      | Tier 3 - Enhancement          |
+| **services/loader/**            | Kernel         | 1      | Tier 3 - Enhancement          |
+| **services/admin/**             | Kernel         | 4      | Tier 3 - Enhancement          |
+| **packages/api-client/**        | SDK            | 0      | Complete                      |
+| **packages/shared-types/**      | SDK            | 0      | Complete, docs TODO           |
+| **packages/schemas/**           | SDK            | 0      | Complete                      |
+| **packages/permissions/**       | SDK            | 0      | Complete                      |
+| **packages/mcp/**               | SDK            | 0      | Complete, integration TODO    |
+| **docs/**                       | Documentation  | 5      | Tier 1-2 - Critical           |
+| **infra/**                      | Infrastructure | 0      | Complete, reference available |
+| **apps/workspace/**             | Consumer       | 0      | Wiring automatic              |
+| **apps/ai-workspace/**          | Consumer       | 0      | Wiring automatic              |
+| **apps/admin/**                 | Consumer       | 0      | Wiring automatic              |
+| **TOTAL**                       | —              | **58** | **Mapped & Sequenced**        |
 
 ---
 
 ## Implementation Sequence by Component
 
 ### Week 1-2: services/gateway/ (Tier 1)
+
 - Implement auth layer (3 TODOs)
 - Implement FacadeRegistry initialization (3 TODOs)
 - Implement core entity/memory endpoints (5 TODOs)
 - **Output:** All 31 gateway endpoints routable, APIs functional
 
 ### Week 3: docs/ (Tier 1)
+
 - Create contract-discovery.md
 - **Output:** Discovery contract finalized
 
 ### Week 4-6: services/projection-engine/ + services/gateway/ (Tier 2)
+
 - Wire 7 remaining adapters
 - Implement connector management (4 TODOs)
 - Implement proposals & governance (6 TODOs)
@@ -369,6 +384,7 @@ integratewise/
 - **Output:** Full feature coverage, all adapters operational
 
 ### Week 7: docs/ (Tier 2)
+
 - Create contract-capabilities.md, contract-events.md
 
 ### Week 8+: Tier 3 + Phase 3 + Quality
@@ -379,19 +395,20 @@ integratewise/
 
 Once Tier 1 & 2 complete, each app can be wired:
 
-| App | Depends On | Endpoints Needed | Effort |
-|-----|-----------|------------------|--------|
-| **workspace/** | All | All 31 gateway | 1 week |
-| **ai-workspace/** | Twin, Stream | Twin executor | 3 days |
-| **admin/** | Analytics | Admin endpoints | 2 days |
-| **mobile/** | All (gated) | All 31 gateway | 3 days |
-| **core-engine/** | Orchestration | Capability execution | 1 week |
+| App               | Depends On    | Endpoints Needed     | Effort |
+| ----------------- | ------------- | -------------------- | ------ |
+| **workspace/**    | All           | All 31 gateway       | 1 week |
+| **ai-workspace/** | Twin, Stream  | Twin executor        | 3 days |
+| **admin/**        | Analytics     | Admin endpoints      | 2 days |
+| **mobile/**       | All (gated)   | All 31 gateway       | 3 days |
+| **core-engine/**  | Orchestration | Capability execution | 1 week |
 
 ---
 
 ## Quality Gates for All TODOs
 
 Every TODO must pass:
+
 - [ ] Service client wired
 - [ ] Error handling with graceful degradation
 - [ ] Promise.allSettled() or async/await
@@ -407,6 +424,7 @@ Every TODO must pass:
 ## Success Criteria
 
 **10% → 0% (Complete):**
+
 - [ ] All 58 TODOs implemented
 - [ ] All 31 gateway endpoints operational
 - [ ] All 7 remaining adapters wired

@@ -110,17 +110,18 @@ The IntegrateWise platform follows a **three-manager architecture** with a **cas
 
 **Question it answers:** "What tools are available?"
 
-| Responsibility | Description |
-|---|---|
-| **Discovery** | Find all tools connected to the host platform |
+| Responsibility  | Description                                        |
+| --------------- | -------------------------------------------------- |
+| **Discovery**   | Find all tools connected to the host platform      |
 | **Exploration** | Examine capabilities, schemas, health of each tool |
-| **Connection** | Establish tunnel to each discovered tool |
-| **Import** | Bring discovered tools into the Spine Network |
-| **Schema** | Pass raw schemas to Schema AI Generator |
+| **Connection**  | Establish tunnel to each discovered tool           |
+| **Import**      | Bring discovered tools into the Spine Network      |
+| **Schema**      | Pass raw schemas to Schema AI Generator            |
 
 **Service:** `integration-management-mcp`
 
 **API Endpoints:**
+
 - `POST /discover` — Discover tools from host platform
 - `GET /tools` — List all discovered tools
 - `GET /tools/:id` — Get tool details
@@ -131,17 +132,18 @@ The IntegrateWise platform follows a **three-manager architecture** with a **cas
 
 **Question it answers:** "How is this tool configured and activated?"
 
-| Responsibility | Description |
-|---|---|
-| **Tool Configuration** | Store and manage tool configurations |
-| **Credential Management** | Handle API keys, tokens, secrets |
-| **Parameter Validation** | Validate configuration before activation |
-| **Spine Tunnel** | Expose the tunnel boundary |
-| **Activation** | Activate tools based on configuration |
+| Responsibility            | Description                              |
+| ------------------------- | ---------------------------------------- |
+| **Tool Configuration**    | Store and manage tool configurations     |
+| **Credential Management** | Handle API keys, tokens, secrets         |
+| **Parameter Validation**  | Validate configuration before activation |
+| **Spine Tunnel**          | Expose the tunnel boundary               |
+| **Activation**            | Activate tools based on configuration    |
 
 **Service:** `provider-management-mcp` (expanded)
 
 **API Endpoints:**
+
 - `POST /configure` — Configure a tool
 - `GET /configurations` — List all configurations
 - `GET /configurations/:id` — Get configuration details
@@ -153,23 +155,25 @@ The IntegrateWise platform follows a **three-manager architecture** with a **cas
 
 **Question it answers:** "Is this tool ready to use?"
 
-| Responsibility | Description |
-|---|---|
+| Responsibility    | Description                 |
+| ----------------- | --------------------------- |
 | **State Machine** | Govern activation lifecycle |
-| **Consent** | Handle user consent |
-| **Binding** | Bind tool to tenant |
-| **Hydration** | Hydrate initial data |
-| **Activation** | Mark tool as active |
+| **Consent**       | Handle user consent         |
+| **Binding**       | Bind tool to tenant         |
+| **Hydration**     | Hydrate initial data        |
+| **Activation**    | Mark tool as active         |
 
 **Service:** `marketplace-installation`
 
 **State Machine:**
+
 ```text
 initiated → identity_required → workspace_required → consent_required
          → binding → hydrating → active
 ```
 
 **API Endpoints:**
+
 - `POST /installations` — Start installation
 - `POST /installations/:id/identity` — Provide identity
 - `POST /installations/:id/workspace` — Select workspace
@@ -311,33 +315,33 @@ Operational Checkpoint ↔ Platform Checkpoint
 
 ### 6.1 Core Services
 
-| Binding | Service | Responsibility |
-|---|---|---|
-| `INTEGRATION_MCP` | `integration-management-mcp` | Tool discovery and exploration |
-| `PROVIDER_MCP` | `provider-management-mcp` | Configuration management |
-| `MARKETPLACE_INSTALLATION` | `marketplace-installation` | Activation management |
-| `SCHEMA_AI` | `schema-ai` | Dynamic schema generation |
-| `INTELLIGENCE` | `intelligence` | Twin reasoning |
-| `KNOWLEDGE` | `knowledge` | Memory and learning |
-| `PIPELINE` | `pipeline` | Normalization and triage |
-| `CONNECTOR` | `connector` | Provider connections |
-| `MCP_CONNECTOR` | `mcp-connector` | MCP tool contract |
-| `MCP_POOL` | `mcp-pool` | Capability routing |
+| Binding                    | Service                      | Responsibility                 |
+| -------------------------- | ---------------------------- | ------------------------------ |
+| `INTEGRATION_MCP`          | `integration-management-mcp` | Tool discovery and exploration |
+| `PROVIDER_MCP`             | `provider-management-mcp`    | Configuration management       |
+| `MARKETPLACE_INSTALLATION` | `marketplace-installation`   | Activation management          |
+| `SCHEMA_AI`                | `schema-ai`                  | Dynamic schema generation      |
+| `INTELLIGENCE`             | `intelligence`               | Twin reasoning                 |
+| `KNOWLEDGE`                | `knowledge`                  | Memory and learning            |
+| `PIPELINE`                 | `pipeline`                   | Normalization and triage       |
+| `CONNECTOR`                | `connector`                  | Provider connections           |
+| `MCP_CONNECTOR`            | `mcp-connector`              | MCP tool contract              |
+| `MCP_POOL`                 | `mcp-pool`                   | Capability routing             |
 
 ### 6.2 Gateway Routes
 
-| Route | Binding | Description |
-|---|---|---|
-| `/api/v1/integrations` | `INTEGRATION_MCP` | Tool discovery and exploration |
-| `/api/v1/providers` | `PROVIDER_MCP` | Configuration management |
-| `/api/v1/marketplace/installations` | `MARKETPLACE_INSTALLATION` | Activation management |
-| `/api/v1/schema` | `SCHEMA_AI` | Dynamic schema generation |
-| `/api/v1/cognitive/*` | `INTELLIGENCE` | Twin reasoning |
-| `/api/v1/knowledge` | `KNOWLEDGE` | Memory and learning |
-| `/api/v1/pipeline` | `PIPELINE` | Normalization and triage |
-| `/api/v1/connectors` | `CONNECTOR` | Provider connections |
-| `/api/v1/spine-network` | `MCP_CONNECTOR` | MCP tool contract |
-| `/api/v1/mcp-pool` | `MCP_POOL` | Capability routing |
+| Route                               | Binding                    | Description                    |
+| ----------------------------------- | -------------------------- | ------------------------------ |
+| `/api/v1/integrations`              | `INTEGRATION_MCP`          | Tool discovery and exploration |
+| `/api/v1/providers`                 | `PROVIDER_MCP`             | Configuration management       |
+| `/api/v1/marketplace/installations` | `MARKETPLACE_INSTALLATION` | Activation management          |
+| `/api/v1/schema`                    | `SCHEMA_AI`                | Dynamic schema generation      |
+| `/api/v1/cognitive/*`               | `INTELLIGENCE`             | Twin reasoning                 |
+| `/api/v1/knowledge`                 | `KNOWLEDGE`                | Memory and learning            |
+| `/api/v1/pipeline`                  | `PIPELINE`                 | Normalization and triage       |
+| `/api/v1/connectors`                | `CONNECTOR`                | Provider connections           |
+| `/api/v1/spine-network`             | `MCP_CONNECTOR`            | MCP tool contract              |
+| `/api/v1/mcp-pool`                  | `MCP_POOL`                 | Capability routing             |
 
 ---
 
@@ -419,12 +423,12 @@ Frontend: Show reconciled state
 
 ### 8.1 Agent Types
 
-| Agent | Role | Input | Output |
-|---|---|---|---|
-| **Normalizer** | Transform raw schema | Raw connector schema | Normalized entities |
-| **Adapter** | Adapt for tenant context | Normalized entities + tenant context | Adapted entities |
-| **Validator** | Validate schema quality | Adapted entities | Validation report |
-| **Composer** | Compose final schema | Validated entities | Final schema |
+| Agent          | Role                     | Input                                | Output              |
+| -------------- | ------------------------ | ------------------------------------ | ------------------- |
+| **Normalizer** | Transform raw schema     | Raw connector schema                 | Normalized entities |
+| **Adapter**    | Adapt for tenant context | Normalized entities + tenant context | Adapted entities    |
+| **Validator**  | Validate schema quality  | Adapted entities                     | Validation report   |
+| **Composer**   | Compose final schema     | Validated entities                   | Final schema        |
 
 ### 8.2 Multi-Agent Flow
 

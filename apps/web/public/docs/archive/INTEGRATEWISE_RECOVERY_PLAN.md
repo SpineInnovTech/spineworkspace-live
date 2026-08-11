@@ -11,6 +11,7 @@
 The product drifted from **human-centric** (Jan 2025) to **AI-centric** (current). The fix: Restore the Human Workbench as the PRIMARY product, with AI as invisible infrastructure underneath.
 
 **Execution Timeline:**
+
 1. **NOW (Phase 1)**: Deploy restored Human Workbench
 2. **Week 1 (Phase 2)**: Customer Zero connects real tools (Gmail, Slack, GitHub, etc.)
 3. **Week 2 (Phase 3)**: Spine Schema evolves from actual usage patterns
@@ -70,6 +71,7 @@ The product drifted from **human-centric** (Jan 2025) to **AI-centric** (current
 ## Phase 1: Restore the Human Workbench (IMMEDIATE)
 
 ### Current Status
+
 - ✅ Backend services stable (Auth, Gateway, Intelligence, Knowledge, Connector)
 - ✅ Real Customer Zero infrastructure exists (tenant: `iw-customer-zero`)
 - ✅ Frontend foundation present (shell, L1 domains, L2 overlay)
@@ -79,6 +81,7 @@ The product drifted from **human-centric** (Jan 2025) to **AI-centric** (current
 ### Actions (IMMEDIATE)
 
 **1. Clean up v0's Experimental FE Files**
+
 ```bash
 # Remove experimental components that conflict
 rm components/l1/entity-stretch.tsx
@@ -87,6 +90,7 @@ rm pages/Metrics.tsx  # v0's founder ops; flag for Replit reconciliation
 ```
 
 **2. Verify Backend Contract**
+
 ```bash
 # All critical backend services present:
 ✓ Auth: ALLOW_PASSWORD_AUTH gateway (gateway/src/auth.ts)
@@ -96,6 +100,7 @@ rm pages/Metrics.tsx  # v0's founder ops; flag for Replit reconciliation
 ```
 
 **3. Deploy to Preview / Production**
+
 ```bash
 # Deploy the cleaned-up Dashboard
 # This is the restored Human Workbench with existing L1/L2 intact
@@ -103,6 +108,7 @@ rm pages/Metrics.tsx  # v0's founder ops; flag for Replit reconciliation
 ```
 
 **4. TypeScript Verification**
+
 ```bash
 tsc --noEmit
 # Expected: 0 errors (after removing experimental files)
@@ -115,6 +121,7 @@ tsc --noEmit
 ### Customer Zero Initial Setup
 
 **User: Nirmal Prince**
+
 - Organization: IW Customer Zero
 - Tenant ID: `iw-customer-zero`
 - Role: Founder (full access)
@@ -122,6 +129,7 @@ tsc --noEmit
 ### Surfaces to Activate
 
 **Human Workbench Surfaces** (These exist, ensure they're functional):
+
 - ✅ Dashboard (overview, metrics, quick actions)
 - ✅ Accounts (contact info, preferences)
 - ✅ Contacts (people, relationships)
@@ -142,19 +150,20 @@ tsc --noEmit
 **Actions for Customer Zero:**
 
 1. **Connect Real Tools** (one by one)
+
    ```
    Week 1:
    - Gmail (primary email, calendar)
    - Slack (team communication)
    - GitHub (projects, code, releases)
    - Calendar (meetings, availability)
-   
+
    Week 2:
    - Figma (design work)
    - Notion (documentation)
    - HubSpot (leads, sales)
    - Linear (task management)
-   
+
    Week 3:
    - Salesforce (CRM)
    - Drive (file storage)
@@ -183,6 +192,7 @@ tsc --noEmit
 As Customer Zero works, the Spine learns:
 
 **Entities:**
+
 ```
 Person
   ├─ name, email, role, org
@@ -212,6 +222,7 @@ Document (File, Note, Decision)
 ```
 
 **Relationships:**
+
 ```
 alice works-for company-acme
 company-acme has-team engineering
@@ -222,6 +233,7 @@ email-12345 mentions company-acme, project-x
 ```
 
 **Memory:**
+
 ```
 Org Memory:
   • ACME's Q4 goal: 500K ARR
@@ -243,21 +255,25 @@ Personal Memory (Nirmal):
 ### Spine Evolution Process
 
 **Week 1:**
+
 - Customer Zero connects 4 apps (Gmail, Slack, GitHub, Calendar)
 - Spine stores 50+ base entities, 200+ relationships
 - Memory captures first org principles and work patterns
 
 **Week 2:**
+
 - Customer Zero connects 5+ more apps
 - Spine now tracks 150+ entities, 500+ relationships
 - Memory enriched with work practices, communication patterns
 
 **Week 3:**
+
 - Full integrations show data normalization
 - Spine handles duplicates, merges, and conflicts
 - Schema validated against real work patterns
 
 ### Spine Schema Delivery (to Replit/Backend Team)
+
 ```
 Deliverable: Spine-Schema-v1.0-CustomerZero.json
 ├─ Entity Types (20+)
@@ -284,6 +300,7 @@ This becomes the canonical schema for all future customers.
 ### AI Workbench Surfaces
 
 **AI Observations** (What Twin sees):
+
 ```
 Today's Activity:
   • 12 emails received (3 action-required)
@@ -299,6 +316,7 @@ Patterns Detected:
 ```
 
 **AI Memory** (Persistent across sessions):
+
 ```
 Learned Facts:
   • Deployment always Friday (not Wednesday)
@@ -314,6 +332,7 @@ Recommendations Prepared:
 ```
 
 **AI Routines** (What Twin does daily):
+
 ```
 6:00 AM:
   ├─ Review overnight emails
@@ -341,6 +360,7 @@ Ongoing:
 ```
 
 **AI Collaboration Points** (When Twin asks for help):
+
 ```
 "Alice, I noticed 3 PRs waiting your review (>3 days).
 Ready to bulk review, or blocked on other work?"
@@ -355,12 +375,14 @@ Should I draft a faster response template?"
 ### AI Implementation References
 
 The AI should build from reference implementations:
+
 - Existing Twin session patterns (how context is built)
 - Existing memory consolidation (how facts are extracted)
 - Existing recommendation engine (how options are surfaced)
 - Existing multi-model routing (how Claude/GPT/Gemini are orchestrated)
 
 **AI Workbench Delivery (Week 3):**
+
 - Separate UI environment for AI operations
 - Daily routine scheduler (morning standup, EOD summary)
 - Memory consolidation service
@@ -374,6 +396,7 @@ The AI should build from reference implementations:
 ### Every Surface is a Separately Built Feature
 
 **Structure:**
+
 ```
 left-sidebar/
 ├─ navigation.tsx (configurable menu)
@@ -406,6 +429,7 @@ surface-registry/
 ### Left Sidebar Configuration
 
 **How it works:**
+
 ```typescript
 // Surface Registry
 const SURFACES = {
@@ -437,6 +461,7 @@ useSurfaceConfig()
 ```
 
 **User Experience:**
+
 1. Open workbench
 2. Left sidebar shows configurable surfaces
 3. Right-click on surface → "Hide this surface"
@@ -449,30 +474,35 @@ useSurfaceConfig()
 ## Implementation Roadmap
 
 ### IMMEDIATE (This Week)
+
 - ✅ Clean v0 experimental files (`entity-stretch`, `customer-zero-workspace`)
 - ✅ Verify backend contract (all services present)
 - ✅ Deploy Human Workbench (preview or production)
 - ✅ Confirm TypeScript clean (0 errors)
 
 ### WEEK 1
+
 - ✅ Customer Zero begins using workbench
 - ✅ Customer Zero connects first 4 apps (Gmail, Slack, GitHub, Calendar)
 - ✅ Spine ingests data from connected apps
 - ✅ Surfaces tested with real usage patterns
 
 ### WEEK 2
+
 - ✅ Customer Zero connects 5+ more apps
 - ✅ Spine Schema v1.0 documented (from real usage)
 - ✅ AI Workbench begins daily routine observ ations
 - ✅ Memory consolidation starts
 
 ### WEEK 3
+
 - ✅ Full integration suite working
 - ✅ Spine Schema refined based on conflicts/duplicates discovered
 - ✅ AI Workbench collaboration overlay ready
 - ✅ Human + AI working together over shared continuity
 
 ### ONGOING
+
 - Customer Zero provides feedback on each surface
 - Spine Schema evolves with new tool connections
 - AI learns from daily work patterns
@@ -484,17 +514,20 @@ useSurfaceConfig()
 ## What Doesn't Change
 
 ✅ **Backend Contract** (All verified present):
+
 - Auth with password authentication enabled
 - Gateway service bindings (intelligence, connector, knowledge)
 - Twin model route (`/v1/chat/completions`)
 - Knowledge queue consumers + cron jobs
 
 ✅ **Real Customer Zero Infrastructure**:
+
 - Existing tenant: `iw-customer-zero`
 - Existing verification component
 - Existing Spine client seeding
 
 ✅ **Frontend Foundation** (Intact):
+
 - Shell and routing
 - L1 domains (all surfaces)
 - L2 overlay system
@@ -521,24 +554,28 @@ useSurfaceConfig()
 ## Success Metrics
 
 **Phase 1 (Deploy):**
+
 - ✅ TypeScript clean (0 errors)
 - ✅ Workbench deployable (no compilation issues)
 - ✅ All backend services online
 - ✅ Customer Zero can log in
 
 **Phase 2 (Usage):**
+
 - ✅ Customer Zero using workbench 30+ min/day
 - ✅ 4+ tools connected and syncing
 - ✅ Context flowing between surfaces
 - ✅ No duplicate information visible
 
 **Phase 3 (Spine):**
+
 - ✅ Spine Schema v1.0 documented
 - ✅ 150+ entities tracked
 - ✅ 500+ relationships indexed
 - ✅ Memory boundaries enforced
 
 **Phase 4 (AI):**
+
 - ✅ AI Workbench operational
 - ✅ Daily routines executing
 - ✅ Memory consolidation working
@@ -549,17 +586,20 @@ useSurfaceConfig()
 ## Call to Action
 
 **This Week:**
+
 1. Clean experimental files (10 min)
 2. Deploy restored workbench (15 min)
 3. Verify TypeScript clean (5 min)
 4. Confirm Customer Zero can access (5 min)
 
 **Next Week:**
+
 - Customer Zero starts using it
 - Tools start connecting
 - Spine Schema starts evolving
 
 **Long term:**
+
 - Humans and AI working together
 - Shared memory, respected boundaries
 - Continuity invisible but omnipresent
@@ -570,10 +610,12 @@ useSurfaceConfig()
 ## Documents to Review
 
 **Already Created:**
+
 - ✅ `UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md` (Tenant-owned capability pool)
 - ✅ `SPINE_CONNECTION_POOL_ARCHITECTURE.md` (Shared connector pattern)
 
 **To Be Created (By Backend/Replit):**
+
 - 🔄 Spine Schema v1.0 (from Customer Zero actual usage)
 - 🔄 AI Workbench Reference Implementation
 - 🔄 Surface Registry & Configuration System
@@ -585,4 +627,3 @@ useSurfaceConfig()
 
 Human Layer Recovery Plan is coherent, actionable, and grounded in existing infrastructure.
 Next step: Clean files → Deploy → Activate Customer Zero → Build from real patterns.
-

@@ -98,8 +98,8 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Whether you want to activate IntegrateWise, have a question, or want to explore how IntegrateWise
-            fits your apps — we&apos;re here.
+            Whether you want to activate IntegrateWise, have a question, or want to explore how
+            IntegrateWise fits your apps — we&apos;re here.
           </motion.p>
         </div>
       </section>

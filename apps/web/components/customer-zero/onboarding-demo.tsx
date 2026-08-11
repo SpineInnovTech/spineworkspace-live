@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CheckCircle2, ArrowRight, Code2, Zap } from "lucide-react"
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CheckCircle2, ArrowRight, Code2, Zap } from "lucide-react";
 
 const PHASES = [
   {
@@ -18,8 +18,8 @@ const PHASES = [
     response: {
       status: "in_progress",
       currentStep: "welcome",
-      completedSteps: []
-    }
+      completedSteps: [],
+    },
   },
   {
     phase: 2,
@@ -30,13 +30,13 @@ const PHASES = [
     request: {
       industry: "technology",
       department: "Sales",
-      companySize: "1-10"
+      companySize: "1-10",
     },
     response: {
       status: "in_progress",
       currentStep: "profile",
-      domain: "SALES"
-    }
+      domain: "SALES",
+    },
   },
   {
     phase: 3,
@@ -46,12 +46,12 @@ const PHASES = [
     endpoint: "POST /api/v1/workspace/create",
     request: {
       name: "Sales Team",
-      goals: "Track deals and close revenue"
+      goals: "Track deals and close revenue",
     },
     response: {
       workspaceId: "ws_abc123",
-      status: "created"
-    }
+      status: "created",
+    },
   },
   {
     phase: 4,
@@ -63,10 +63,10 @@ const PHASES = [
     response: {
       connectors: [
         { id: "salesforce", name: "Salesforce", status: "available" },
-        { id: "hubspot", name: "HubSpot", status: "available" }
+        { id: "hubspot", name: "HubSpot", status: "available" },
       ],
-      total: 45
-    }
+      total: 45,
+    },
   },
   {
     phase: 5,
@@ -76,16 +76,12 @@ const PHASES = [
     endpoint: "POST /api/v1/workspace/initialize-spine",
     request: {
       domain: "SALES",
-      connectors: [
-        { provider: "salesforce", flowType: "A" }
-      ]
+      connectors: [{ provider: "salesforce", flowType: "A" }],
     },
     response: {
       tenantConfig: { id: "tenant_123", domain: "SALES" },
-      syncJobs: [
-        { jobId: "job_001", connector: "salesforce", status: "running" }
-      ]
-    }
+      syncJobs: [{ jobId: "job_001", connector: "salesforce", status: "running" }],
+    },
   },
   {
     phase: 6,
@@ -96,10 +92,10 @@ const PHASES = [
     request: {},
     response: {
       success: true,
-      redirectUrl: "/app/work/dashboard"
-    }
-  }
-]
+      redirectUrl: "/app/work/dashboard",
+    },
+  },
+];
 
 const DOMAIN_RESOLUTION = [
   { useCase: "personal", department: "*", domain: "PERSONAL" },
@@ -110,10 +106,10 @@ const DOMAIN_RESOLUTION = [
   { useCase: "work", department: "ENGINEERING", domain: "PRODUCT_ENGINEERING" },
   { useCase: "work", department: "PRODUCT", domain: "PRODUCT_ENGINEERING" },
   { useCase: "work", department: "FINANCE", domain: "FINANCE" },
-]
+];
 
 export function OnboardingDemo() {
-  const [selectedPhase, setSelectedPhase] = useState(0)
+  const [selectedPhase, setSelectedPhase] = useState(0);
 
   return (
     <div className="space-y-8">
@@ -151,7 +147,9 @@ export function OnboardingDemo() {
       <Card className="p-6 space-y-6">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-muted-foreground mb-1">Phase {PHASES[selectedPhase].phase}</p>
+            <p className="text-sm text-muted-foreground mb-1">
+              Phase {PHASES[selectedPhase].phase}
+            </p>
             <h3 className="text-2xl font-bold">{PHASES[selectedPhase].name}</h3>
             <p className="text-muted-foreground mt-2">{PHASES[selectedPhase].details}</p>
           </div>
@@ -200,12 +198,14 @@ export function OnboardingDemo() {
             <div className="space-y-3">
               {selectedPhase === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  User selects use case: Personal, Work, or Business. This determines initial domain context.
+                  User selects use case: Personal, Work, or Business. This determines initial domain
+                  context.
                 </p>
               )}
               {selectedPhase === 1 && (
                 <p className="text-sm text-muted-foreground">
-                  Collect industry, department, and company size to resolve the correct domain (SALES, MARKETING, etc.)
+                  Collect industry, department, and company size to resolve the correct domain
+                  (SALES, MARKETING, etc.)
                 </p>
               )}
               {selectedPhase === 2 && (
@@ -215,17 +215,20 @@ export function OnboardingDemo() {
               )}
               {selectedPhase === 3 && (
                 <p className="text-sm text-muted-foreground">
-                  User selects which tools to connect. Connector catalog shows 45+ available integrations.
+                  User selects which tools to connect. Connector catalog shows 45+ available
+                  integrations.
                 </p>
               )}
               {selectedPhase === 4 && (
                 <p className="text-sm text-muted-foreground">
-                  Spine schema initialized with domain. Sync jobs begin for each selected connector. Data flows through Pipeline into Spine.
+                  Spine schema initialized with domain. Sync jobs begin for each selected connector.
+                  Data flows through Pipeline into Spine.
                 </p>
               )}
               {selectedPhase === 5 && (
                 <p className="text-sm text-muted-foreground">
-                  Onboarding marked complete. User redirected to workspace dashboard with real data from Spine.
+                  Onboarding marked complete. User redirected to workspace dashboard with real data
+                  from Spine.
                 </p>
               )}
             </div>
@@ -272,9 +275,7 @@ export function OnboardingDemo() {
                 </div>
                 <span className="text-xs mt-1 text-center max-w-12">{phase.name}</span>
               </div>
-              {idx < PHASES.length - 1 && (
-                <div className="flex-1 h-0.5 bg-border mx-2" />
-              )}
+              {idx < PHASES.length - 1 && <div className="flex-1 h-0.5 bg-border mx-2" />}
             </div>
           ))}
         </div>
@@ -284,7 +285,7 @@ export function OnboardingDemo() {
       <Card className="p-6 bg-muted/50">
         <h3 className="font-semibold mb-3">Implementation Example</h3>
         <pre className="text-xs bg-background p-4 rounded overflow-auto">
-{`// Check onboarding state
+          {`// Check onboarding state
 const { onboarding } = await getOnboardingState();
 
 // Initialize Spine (Phase 5)
@@ -314,5 +315,5 @@ window.location.href = redirectUrl;`}
         </pre>
       </Card>
     </div>
-  )
+  );
 }

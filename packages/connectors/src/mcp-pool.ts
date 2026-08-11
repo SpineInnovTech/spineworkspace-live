@@ -35,14 +35,14 @@ export type McpTransport = StdioTransport | HttpTransport;
 // ─── Server entry ─────────────────────────────────────────────────────────────
 
 export type McpServerCategory =
-  | "integratewise"   // First-party IW servers
-  | "cloudflare"      // Cloudflare platform services
-  | "devtools"        // Engineering / developer tooling
-  | "productivity"    // Workspace / knowledge
-  | "crm"             // CRM / sales
-  | "data"            // Data, search, analytics
-  | "infra"           // Infrastructure / monitoring
-  | "utility";        // General-purpose utilities
+  | "integratewise" // First-party IW servers
+  | "cloudflare" // Cloudflare platform services
+  | "devtools" // Engineering / developer tooling
+  | "productivity" // Workspace / knowledge
+  | "crm" // CRM / sales
+  | "data" // Data, search, analytics
+  | "infra" // Infrastructure / monitoring
+  | "utility"; // General-purpose utilities
 
 export interface McpServer {
   id: string;
@@ -316,11 +316,16 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
       type: "stdio",
       command: "docker",
       args: [
-        "run", "--rm", "-i",
-        "-e", "GRAFANA_URL",
-        "-e", "GRAFANA_SERVICE_ACCOUNT_TOKEN",
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "GRAFANA_URL",
+        "-e",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN",
         "grafana/mcp-grafana",
-        "-t", "stdio",
+        "-t",
+        "stdio",
       ],
       env: {
         GRAFANA_URL: "${GRAFANA_URL}",
@@ -427,11 +432,7 @@ export function buildDevManifest(opts?: { repoRoot?: string }): McpPoolManifest 
     tenantId: "dev",
     organizationId: "integratewise",
     profile: "dev",
-    servers: [
-      iwBridgeServer(bridgePath),
-      filesystemServer(repoRoot),
-      ...POOL_SERVERS,
-    ],
+    servers: [iwBridgeServer(bridgePath), filesystemServer(repoRoot), ...POOL_SERVERS],
   };
 }
 
@@ -471,9 +472,7 @@ export function buildManifest(
  * Convert a McpPoolManifest to the `mcpServers` shape used by Claude Desktop /
  * Cursor / other MCP clients that consume claude_desktop_config.json.
  */
-export function toClientConfig(
-  manifest: McpPoolManifest
-): Record<string, unknown> {
+export function toClientConfig(manifest: McpPoolManifest): Record<string, unknown> {
   const mcpServers: Record<string, unknown> = {};
 
   for (const server of manifest.servers) {
@@ -511,9 +510,7 @@ export function getEnabledServers(manifest: McpPoolManifest): McpServer[] {
 }
 
 /** Servers grouped by category. */
-export function groupByCategory(
-  manifest: McpPoolManifest
-): Record<McpServerCategory, McpServer[]> {
+export function groupByCategory(manifest: McpPoolManifest): Record<McpServerCategory, McpServer[]> {
   const out: Record<McpServerCategory, McpServer[]> = {
     integratewise: [],
     cloudflare: [],

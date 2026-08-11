@@ -19,7 +19,6 @@ const OPENAI_API_BASE = "https://api.openai.com/v1";
 const PLUGIN_API_BASE = "https://chat.openai.com/api";
 
 export class ChatGPTPlatformClient implements HostPlatformClient {
-
   constructor(_credentials: HostPlatformCredentials) {
     // Credentials passed to methods directly
   }
@@ -42,7 +41,9 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  async discoverTools(request: HostPlatformDiscoveryRequest): Promise<HostPlatformDiscoveryResponse> {
+  async discoverTools(
+    request: HostPlatformDiscoveryRequest
+  ): Promise<HostPlatformDiscoveryResponse> {
     const errors: DiscoveryError[] = [];
     const tools: DiscoveredTool[] = [];
 
@@ -101,7 +102,10 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     };
   }
 
-  async getToolDetails(toolId: string, credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async getToolDetails(
+    toolId: string,
+    credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     // Fetch specific plugin/GPT details
     try {
       const plugin = await this.fetchPluginById(toolId, credentials);
@@ -119,7 +123,9 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     return null;
   }
 
-  private async fetchPlugins(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchPlugins(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // OpenAI Plugin API - list installed plugins
       const response = await fetch(`${PLUGIN_API_BASE}/plugins`, {
@@ -141,7 +147,9 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchConnectedApps(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchConnectedApps(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // OpenAI Connected Apps API
       const response = await fetch(`${OPENAI_API_BASE}/organization/apps`, {
@@ -160,7 +168,9 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchConnectedGPTs(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchConnectedGPTs(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // Fetch custom GPTs with actions/tools
       const response = await fetch(`${PLUGIN_API_BASE}/gpts`, {
@@ -179,7 +189,10 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  async fetchPluginById(toolId: string, _credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
+  async fetchPluginById(
+    toolId: string,
+    _credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${PLUGIN_API_BASE}/plugins/${toolId}`, {
         headers: {
@@ -195,7 +208,10 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  async fetchGPTById(toolId: string, _credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
+  async fetchGPTById(
+    toolId: string,
+    _credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${PLUGIN_API_BASE}/gpts/${toolId}`, {
         headers: {
@@ -211,7 +227,10 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     }
   }
 
-  private async normalizePlugin(plugin: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  private async normalizePlugin(
+    plugin: Record<string, unknown>,
+    _credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     if (!plugin.id || !plugin.name) return null;
 
     // Extract capabilities from plugin manifest
@@ -229,7 +248,7 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
         manifestUrl: plugin.manifest_url,
         apiUrl: plugin.api_url,
         authType: plugin.auth_type,
-        ...(plugin.config as Record<string, unknown> || {}),
+        ...((plugin.config as Record<string, unknown>) || {}),
       },
       capabilities,
       authType: this.mapAuthType(plugin.auth_type),
@@ -244,7 +263,10 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
     };
   }
 
-  private async normalizeGPT(gpt: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  private async normalizeGPT(
+    gpt: Record<string, unknown>,
+    _credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     if (!gpt.id || !gpt.name) return null;
 
     const capabilities = this.extractGPTCapabilities(gpt);
@@ -260,7 +282,7 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
         gptId: String(gpt.id),
         actions: gpt.actions || [],
         knowledge: gpt.knowledge || [],
-        ...(gpt.config as Record<string, unknown> || {}),
+        ...((gpt.config as Record<string, unknown>) || {}),
       },
       capabilities,
       authType: "oauth",
@@ -282,12 +304,23 @@ export class ChatGPTPlatformClient implements HostPlatformClient {
       const paths = plugin.manifest.openapi.paths;
       if (paths) {
         for (const [path, methods] of Object.entries(paths)) {
-          for (const [method, spec] of Object.entries(methods as Record<string, Record<string, unknown>>)) {
+          for (const [method, spec] of Object.entries(
+            methods as Record<string, Record<string, unknown>>
+          )) {
             capabilities.push({
               name: `${method.toUpperCase()} ${path}`,
-              description: (spec as Record<string, unknown>).summary || (spec as Record<string, unknown>).description || "",
-              inputSchema: (spec as Record<string, unknown>).parameters || (spec as Record<string, unknown>).requestBody?.content?.["application/json"]?.schema || {},
-              outputSchema: (spec as Record<string, unknown>).responses?.["200"]?.content?.["application/json"]?.schema,
+              description:
+                (spec as Record<string, unknown>).summary ||
+                (spec as Record<string, unknown>).description ||
+                "",
+              inputSchema:
+                (spec as Record<string, unknown>).parameters ||
+                (spec as Record<string, unknown>).requestBody?.content?.["application/json"]
+                  ?.schema ||
+                {},
+              outputSchema: (spec as Record<string, unknown>).responses?.["200"]?.content?.[
+                "application/json"
+              ]?.schema,
             });
           }
         }

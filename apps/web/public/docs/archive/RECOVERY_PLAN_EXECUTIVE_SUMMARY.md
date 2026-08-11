@@ -11,10 +11,12 @@
 The product drifted from **human-centric** (January 2025) to **AI-centric** (current state).
 
 **What changed:**
+
 - January: "Stop Being Human APIs" (human workbench solving fragmentation)
 - Current: "Multi-model AI orchestration" (infrastructure solving infrastructure)
 
 **Why it matters:**
+
 - Human problem = "I work across 10 disconnected tools. Context switching costs me 3 hours/day."
 - AI infrastructure = solves technical challenges, not human ones
 - Customers don't buy infrastructure. They buy relief.
@@ -24,6 +26,7 @@ The product drifted from **human-centric** (January 2025) to **AI-centric** (cur
 ## The Solution (Three Layers)
 
 ### Layer 1: Restore Human Workbench (PRIMARY)
+
 - Dashboard (overview, quick actions)
 - Contacts, Companies, Opportunities
 - Tasks, Calendar, Notes, Meetings
@@ -33,6 +36,7 @@ The product drifted from **human-centric** (January 2025) to **AI-centric** (cur
 **Why:** This is what people spend 8 hours/day in. This is the real product.
 
 ### Layer 2: AI Gets Its Own Home (SEPARATE)
+
 - Observations (what Twin sees)
 - Memory (what Twin learns)
 - Routines (what Twin does daily)
@@ -41,6 +45,7 @@ The product drifted from **human-centric** (January 2025) to **AI-centric** (cur
 **Why:** Twin isn't idle. It has daily responsibilities. But it doesn't interrupt human work.
 
 ### Layer 3: Continuity Engine (ALWAYS INTEGRATEWISE)
+
 - Identity (Auth, Org, Teams, Roles)
 - Spine Schema (Canonical truth)
 - Shared Memory (with boundaries)
@@ -53,46 +58,50 @@ The product drifted from **human-centric** (January 2025) to **AI-centric** (cur
 ## Execution (This Month)
 
 ### WEEK 1: Deploy
+
 ```
 TODAY (Immediate):
   • Clean experimental FE files (10 min)
   • Deploy existing workbench (15 min)
   • Verify TypeScript clean (5 min)
   • Confirm Customer Zero can access (5 min)
-  
+
 Goal: Restored Human Workbench online.
 ```
 
 ### WEEK 2: Activate Customer Zero
+
 ```
 Customer Zero (Nirmal Prince) uses workbench naturally:
   • Mon-Tue: Gmail + Calendar connected
   • Wed: Slack connected
   • Thu: GitHub connected
   • Fri: First feedback session
-  
+
 Goal: Spine has first 50+ entities, 200+ relationships.
 ```
 
 ### WEEK 3: Evolve Spine Schema
+
 ```
 Based on actual usage patterns:
   • Spine Schema v1.0 documented
   • Duplicate-handling rules defined
   • Memory scopes enforced
   • Governance validated
-  
+
 Goal: Canonical schema ready for scale.
 ```
 
 ### WEEK 4: AI Builds Its Home
+
 ```
 Separate from human workbench:
   • AI Workbench environment ready
   • Daily routines scheduler working
   • Memory consolidation operational
   • Human-AI collaboration overlay functional
-  
+
 Goal: Humans and AI working together over shared continuity.
 ```
 
@@ -101,16 +110,19 @@ Goal: Humans and AI working together over shared continuity.
 ## What Doesn't Change
 
 ✅ **Backend Contract** (already solid)
+
 - Auth, Gateway, Intelligence, Knowledge, Connector
 - All verified and operational
 - No changes needed
 
 ✅ **Real Customer Zero Infrastructure**
+
 - Tenant, verification component, Spine client
 - Already wired and working
 - Keep as-is
 
 ✅ **Frontend Foundation**
+
 - Shell, L1 surfaces, L2 overlay, routing
 - All intact and functional
 - Just shift focus
@@ -119,36 +131,40 @@ Goal: Humans and AI working together over shared continuity.
 
 ## What Changes (Only Where Needed)
 
-| Component | Current | Recovered |
-|-----------|---------|-----------|
-| Primary | AI-first | Human-first |
-| Surfaces | Overlay | Configurable features |
-| AI Role | Autonomous agent | Invisible infrastructure |
-| Memory | Session-only | Persistent + shared |
-| Focus | Infrastructure | Continuity + UX |
+| Component | Current          | Recovered                |
+| --------- | ---------------- | ------------------------ |
+| Primary   | AI-first         | Human-first              |
+| Surfaces  | Overlay          | Configurable features    |
+| AI Role   | Autonomous agent | Invisible infrastructure |
+| Memory    | Session-only     | Persistent + shared      |
+| Focus     | Infrastructure   | Continuity + UX          |
 
 ---
 
 ## Success Metrics
 
 ### Deploy Phase ✅
+
 - TypeScript clean (0 errors)
 - Workbench deployable
 - Customer Zero can log in
 
 ### Usage Phase (1 week)
+
 - Customer Zero uses 30+ min/day
 - 4+ tools connected
 - Context flows naturally
 - No duplicates visible
 
 ### Spine Phase (2 weeks)
+
 - Schema v1.0 documented
 - 150+ entities tracked
 - 500+ relationships indexed
 - Memory boundaries enforced
 
 ### AI Phase (3 weeks)
+
 - AI Workbench operational
 - Daily routines executing
 - Memory consolidation working
@@ -160,7 +176,8 @@ Goal: Humans and AI working together over shared continuity.
 
 Not MCP. Not ADK. Not multi-model routing.
 
-**The moat is:** 
+**The moat is:**
+
 > **Shared continuity between humans and AI, with respect for boundaries, powered by invisible Spine infrastructure.**
 
 - One person works across GitHub, Slack, Gmail, Figma, Notion, HubSpot
@@ -201,6 +218,7 @@ That's worth paying for. That's a defensible moat.
 ## Call to Action
 
 **This Week:**
+
 ```
 1. Clean files (10 min)
 2. Deploy workbench (15 min)
@@ -209,6 +227,7 @@ That's worth paying for. That's a defensible moat.
 ```
 
 **Next:**
+
 - Customer Zero starts using it
 - Spine evolves from real patterns
 - AI builds separate home
@@ -279,4 +298,3 @@ Customers buying relief, not infrastructure.
 
 No more theory. Time to execute.
 Deploy → Observe → Learn → Build → Succeed
-

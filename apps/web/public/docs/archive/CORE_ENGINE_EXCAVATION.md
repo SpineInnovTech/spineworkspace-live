@@ -14,13 +14,13 @@ The **integratewise-core-engine** is the missing backbone of IntegrateWise. It's
 
 ## Five Versions Across the Ecosystem
 
-| Version | Location | Status | What It Is |
-|---------|----------|--------|-----------|
-| **CURRENT** | NirmalPrinceJ/integratewise-core-engine (standalone) | Updated 20h ago (62676c0) | Live production version |
-| **MONOREPO** | apps/integratewise-core-engine in ai-workspace | Jan 2026 | Archived production code |
-| **v0-VARIANT** | NirmalPrinceJ/v0-integratewise-core-engine | Jan 25 | Abandoned |
-| **v0-VARIANT-2** | NirmalPrinceJ/v0-integratewise-core-engine-yu | Jan 25 | Abandoned |
-| **EMBEDDED** | integrationwise-os app/api route | v11 | Merged into monorepo |
+| Version          | Location                                             | Status                    | What It Is               |
+| ---------------- | ---------------------------------------------------- | ------------------------- | ------------------------ |
+| **CURRENT**      | NirmalPrinceJ/integratewise-core-engine (standalone) | Updated 20h ago (62676c0) | Live production version  |
+| **MONOREPO**     | apps/integratewise-core-engine in ai-workspace       | Jan 2026                  | Archived production code |
+| **v0-VARIANT**   | NirmalPrinceJ/v0-integratewise-core-engine           | Jan 25                    | Abandoned                |
+| **v0-VARIANT-2** | NirmalPrinceJ/v0-integratewise-core-engine-yu        | Jan 25                    | Abandoned                |
+| **EMBEDDED**     | integrationwise-os app/api route                     | v11                       | Merged into monorepo     |
 
 **The Precious Gold Lives In:** Monorepo version (v1.0.0, production-ready)
 
@@ -76,6 +76,7 @@ The **integratewise-core-engine** is the missing backbone of IntegrateWise. It's
 ## Core Engine: Code Structure
 
 ### 1. **index.ts** (Hono Worker Entry Point)
+
 ```typescript
 - GET /health              → Check database connectivity
 - GET /readiness           → K8s readiness probe
@@ -91,6 +92,7 @@ The **integratewise-core-engine** is the missing backbone of IntegrateWise. It's
 **Key Feature:** Event ingestion is **non-blocking**. Save to database, then route to AI async. Fast feedback to caller, background task generation.
 
 ### 2. **ai-router.ts** (Multi-Model Orchestration)
+
 ```typescript
 selectModel(event) {
   - 'stripe'        → gpt-4o-mini (simple financial)
@@ -111,6 +113,7 @@ generateInsights(event):
 ```
 
 ### 3. **database.ts** (Neon Postgres Operations)
+
 ```typescript
 saveEvent()        → INSERT + UPSERT (ON CONFLICT)
 getEventsBySource()→ SELECT by source + limit
@@ -122,6 +125,7 @@ checkDatabaseHealth() → Health probe
 **Database Client:** @neondatabase/serverless (works in CF Workers)
 
 ### 4. **types/spine-event.ts** (Schema Definition)
+
 ```typescript
 SpineEvent = {
   id:        UUID
@@ -138,16 +142,19 @@ SpineEvent = {
 ## What This Enables
 
 ### 1. **Continuous Context Building**
+
 - Every event → saved to Spine
 - Spine becomes source-of-truth for "what happened"
 - No context lost between sessions
 
 ### 2. **Adaptive Task Generation**
+
 - Event → AI analysis → task (not manual)
 - Different models per source (efficiency)
 - Async background processing (fast UX)
 
 ### 3. **Multi-Source Event Ingestion**
+
 - Stripe: Payments, customers, invoices
 - Slack: Mentions, reactions, messages
 - GitHub: PRs, issues, commits
@@ -157,6 +164,7 @@ SpineEvent = {
 - 100+ more via webhook normalization
 
 ### 4. **Memory Without Forgetting**
+
 - Event stored permanently
 - Queryable by source, type, timestamp
 - Accessible to Twin for daily routines
@@ -200,6 +208,7 @@ CREATE TABLE ai_tasks (
 ## Integration Points
 
 ### 1. **With Webhook Workers**
+
 ```
 Stripe Webhook → normalizes to SpineEvent
                     → POST /events (Core Engine)
@@ -207,6 +216,7 @@ Stripe Webhook → normalizes to SpineEvent
 ```
 
 ### 2. **With Twin Routines**
+
 ```
 Twin morning routine:
   1. Query recent events: GET /events?limit=100
@@ -215,6 +225,7 @@ Twin morning routine:
 ```
 
 ### 3. **With Human Workbench**
+
 ```
 Sales user opens dashboard:
   1. Fetch recent Stripe events (revenue)
@@ -224,6 +235,7 @@ Sales user opens dashboard:
 ```
 
 ### 4. **With Spine Memory**
+
 ```
 Event → Spine → Memory
   "Renewal Risk" detected from 5 Stripe events
@@ -235,14 +247,14 @@ Event → Spine → Memory
 
 ## Stack
 
-| Component | Package | Version | Purpose |
-|-----------|---------|---------|---------|
-| **Runtime** | Cloudflare Workers | CF | Serverless event processing |
-| **Framework** | Hono | 4.6.0 | Lightweight CF Worker HTTP server |
-| **Database** | @neondatabase/serverless | 1.0.0 | Serverless Postgres client |
-| **Schema** | Zod | 3.24.0 | Event validation + TypeScript types |
-| **DevTools** | Wrangler | 4.0.0 | CF Workers CLI |
-| **TypeScript** | ts | 5.0.0 | Full type safety |
+| Component      | Package                  | Version | Purpose                             |
+| -------------- | ------------------------ | ------- | ----------------------------------- |
+| **Runtime**    | Cloudflare Workers       | CF      | Serverless event processing         |
+| **Framework**  | Hono                     | 4.6.0   | Lightweight CF Worker HTTP server   |
+| **Database**   | @neondatabase/serverless | 1.0.0   | Serverless Postgres client          |
+| **Schema**     | Zod                      | 3.24.0  | Event validation + TypeScript types |
+| **DevTools**   | Wrangler                 | 4.0.0   | CF Workers CLI                      |
+| **TypeScript** | ts                       | 5.0.0   | Full type safety                    |
 
 ---
 
@@ -280,11 +292,13 @@ curl -X POST https://core-engine.integratewise.com/events \
 ## What Was Lost / What's Missing
 
 ### Lost in Consolidation
+
 - Original v0-integratewise-core-engine variants (abandoned)
 - Desktop client code for event ingestion
 - Mobile event handler
 
 ### Still Needed
+
 - Webhook workers (integratewise-webhooks) normalizes → Core Engine
 - Consumer code that calls /events, /ai/route
 - Twin daily routine service (consumes events)
@@ -314,6 +328,7 @@ Layer 5: Connected Applications (100+)
 ```
 
 The Core Engine **powers the continuity** by:
+
 1. Saving every event to Spine (persistent context)
 2. Routing to AI for task generation (automated inference)
 3. Generating insights (patterns from raw data)
@@ -356,16 +371,19 @@ The Core Engine **powers the continuity** by:
 ## Next Steps: Integration Plan
 
 ### Immediate (This Week)
+
 1. Copy Core Engine code into v0-project/services/core-engine
 2. Integrate with Platform Activation SDK (expose as Capability endpoints)
 3. Test event flow: Webhook → Core Engine → Spine → Workbench
 
 ### Short Term (Week 2-3)
+
 4. Integrate with webhook workers (normalize incoming events)
 5. Wire up Twin daily routines (consume events)
 6. Wire up Memory consolidation (events → memories)
 
 ### Medium Term (Weeks 4+)
+
 7. Add support for 50+ more webhook sources
 8. Implement event deduplication
 9. Add event replay (replay lost events)
@@ -384,6 +402,5 @@ The Core Engine **powers the continuity** by:
 
 ---
 
-*Excavation Complete. Precious Gold Located and Documented.*
-*Next: Deploy and activate the core engine in the unified platform.*
-
+_Excavation Complete. Precious Gold Located and Documented._
+_Next: Deploy and activate the core engine in the unified platform._

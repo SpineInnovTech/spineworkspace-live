@@ -33,21 +33,21 @@ Each deployment MUST: inherit the capabilities exposed by its active host; use h
 
 ## 4. Definitions
 
-| Term | Definition |
-| --- | --- |
-| **Host** | Runtime in which the Workbench is deployed — ChatGPT, Slack, web, Microsoft |
-| **Host-native capability** | A read or action capability exposed by the active host under the current user and workspace permissions |
-| **Spine** | Canonical operational truth, entity graph, continuity history, policy references, reconciliation state |
-| **Fortress Spine** | Authoritative persistence layer. Not directly exposed to hosts or agents |
-| **Spine Cache** | Read-optimised, policy-filtered, LLM-readable projection of Spine |
-| **Spine completion** | Use of canonical context or IntegrateWise-managed connectors to supply information or actions missing from the host |
-| **ADK** | Agent Development Kit defining Twin, Co-worker, Triage, governance and specialist agent contracts |
-| **Hermes** | Orchestrator that plans, sequences, tracks, retries and reconciles multi-step work |
-| **Loader** | Provider-aware ingestion component capturing raw observations and execution outputs |
-| **Normalizer Path** | Pipeline converting provider-specific payloads into canonical Spine records and relationships |
-| **Capability Fabric** | IntegrateWise execution plane for governed external capabilities |
-| **Connection Binding** | Mapping between a host connection, canonical principal and optional IntegrateWise integration |
-| **Material write** | Any action changing an external or canonical system, sending communication, creating obligations, changing permissions, or affecting business state |
+| Term                       | Definition                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Host**                   | Runtime in which the Workbench is deployed — ChatGPT, Slack, web, Microsoft                                                                         |
+| **Host-native capability** | A read or action capability exposed by the active host under the current user and workspace permissions                                             |
+| **Spine**                  | Canonical operational truth, entity graph, continuity history, policy references, reconciliation state                                              |
+| **Fortress Spine**         | Authoritative persistence layer. Not directly exposed to hosts or agents                                                                            |
+| **Spine Cache**            | Read-optimised, policy-filtered, LLM-readable projection of Spine                                                                                   |
+| **Spine completion**       | Use of canonical context or IntegrateWise-managed connectors to supply information or actions missing from the host                                 |
+| **ADK**                    | Agent Development Kit defining Twin, Co-worker, Triage, governance and specialist agent contracts                                                   |
+| **Hermes**                 | Orchestrator that plans, sequences, tracks, retries and reconciles multi-step work                                                                  |
+| **Loader**                 | Provider-aware ingestion component capturing raw observations and execution outputs                                                                 |
+| **Normalizer Path**        | Pipeline converting provider-specific payloads into canonical Spine records and relationships                                                       |
+| **Capability Fabric**      | IntegrateWise execution plane for governed external capabilities                                                                                    |
+| **Connection Binding**     | Mapping between a host connection, canonical principal and optional IntegrateWise integration                                                       |
+| **Material write**         | Any action changing an external or canonical system, sending communication, creating obligations, changing permissions, or affecting business state |
 
 ## 5. Frozen architecture principles
 
@@ -119,8 +119,12 @@ Every request MUST be classified before routing.
 
 ```ts
 type RequestScope =
-  | "host-local" | "entity" | "continuity"
-  | "cross-system" | "governance" | "write";
+  | "host-local"
+  | "entity"
+  | "continuity"
+  | "cross-system"
+  | "governance"
+  | "write";
 
 interface RequestClassification {
   scopes: RequestScope[];
@@ -132,13 +136,13 @@ interface RequestClassification {
 }
 ```
 
-| Request | Classification | Spine requirement |
-| --- | --- | --- |
-| "Summarize unread Gmail messages." | `host-local` | Lightweight provenance only, unless entity context is requested |
-| "Prepare me for the Acme renewal." | `entity`, `continuity`, `cross-system` | Mandatory Entity360 enrichment |
-| "What changed since the last QBR?" | `continuity`, `cross-system` | Mandatory |
-| "Send the approved renewal email." | `write`, `governance`, `entity` | Mandatory proposal, approval, execution, receipt, reconciliation |
-| "Show everything requiring my attention." | `cross-system`, `continuity` | Mandatory canonical aggregation |
+| Request                                   | Classification                         | Spine requirement                                                |
+| ----------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| "Summarize unread Gmail messages."        | `host-local`                           | Lightweight provenance only, unless entity context is requested  |
+| "Prepare me for the Acme renewal."        | `entity`, `continuity`, `cross-system` | Mandatory Entity360 enrichment                                   |
+| "What changed since the last QBR?"        | `continuity`, `cross-system`           | Mandatory                                                        |
+| "Send the approved renewal email."        | `write`, `governance`, `entity`        | Mandatory proposal, approval, execution, receipt, reconciliation |
+| "Show everything requiring my attention." | `cross-system`, `continuity`           | Mandatory canonical aggregation                                  |
 
 ## 9. Capability resolution
 
@@ -178,8 +182,12 @@ interface SpineCapability {
 
 ```ts
 type ExecutionRoute =
-  | "host-native" | "spine-query" | "integratewise-connector"
-  | "spine-cache" | "request-connection" | "unavailable";
+  | "host-native"
+  | "spine-query"
+  | "integratewise-connector"
+  | "spine-cache"
+  | "request-connection"
+  | "unavailable";
 
 interface ResolvedCapability {
   requestId: string;
@@ -187,9 +195,14 @@ interface ResolvedCapability {
   provider: string;
   route: ExecutionRoute;
   reasonCode:
-    | "HOST_CONFIRMED" | "SPINE_CANONICAL" | "IW_LIVE_CONNECTOR"
-    | "SPINE_HISTORICAL" | "POLICY_OVERRIDE" | "HOST_UNAVAILABLE"
-    | "MISSING_SCOPE" | "NO_CONNECTION";
+    | "HOST_CONFIRMED"
+    | "SPINE_CANONICAL"
+    | "IW_LIVE_CONNECTOR"
+    | "SPINE_HISTORICAL"
+    | "POLICY_OVERRIDE"
+    | "HOST_UNAVAILABLE"
+    | "MISSING_SCOPE"
+    | "NO_CONNECTION";
   requiresApproval: boolean;
   requiresReconciliation: boolean;
   fallbackRoutes: ExecutionRoute[];
@@ -249,16 +262,16 @@ interface ConnectionBinding {
 
 ADK defines agents and their contracts. It MUST NOT own provider-specific transport logic.
 
-| Agent | Responsibility |
-| --- | --- |
-| **Twin** | Reasoning, synthesis, recommendations, proposal drafting |
-| **Co-worker** | Task execution assistance and operational follow-through |
-| **Triage** | Intent, urgency, ownership and attention classification |
+| Agent                | Responsibility                                                    |
+| -------------------- | ----------------------------------------------------------------- |
+| **Twin**             | Reasoning, synthesis, recommendations, proposal drafting          |
+| **Co-worker**        | Task execution assistance and operational follow-through          |
+| **Triage**           | Intent, urgency, ownership and attention classification           |
 | **Governance Agent** | Policy interpretation, approval requirements, risk classification |
-| **Entity Resolver** | Canonical entity and identity matching |
-| **Evidence Agent** | Evidence selection, provenance checks, contradiction detection |
+| **Entity Resolver**  | Canonical entity and identity matching                            |
+| **Evidence Agent**   | Evidence selection, provenance checks, contradiction detection    |
 
-> **Open conflict (D7).** `SOURCE_PACK_RECONCILIATION_2026-07-28.md` corrects Twin and Co-worker as *separate* runtimes to a single contextual Twin behaviour. Both documents carry adjacent dates. Resolve before implementing ADK contracts.
+> **Open conflict (D7).** `SOURCE_PACK_RECONCILIATION_2026-07-28.md` corrects Twin and Co-worker as _separate_ runtimes to a single contextual Twin behaviour. Both documents carry adjacent dates. Resolve before implementing ADK contracts.
 
 Every agent invocation MUST receive a policy-filtered `ActiveContextBundle`, not arbitrary raw provider payloads unless the task is explicitly ingestion or normalization.
 
@@ -400,8 +413,12 @@ User intent → classify as write → resolve canonical entity and target
 
 ```ts
 interface GovernedProposal {
-  id: string; workspaceId: string; actorId: string;
-  targetEntityId: string; capability: string; intendedChange: unknown;
+  id: string;
+  workspaceId: string;
+  actorId: string;
+  targetEntityId: string;
+  capability: string;
+  intendedChange: unknown;
   evidenceIds: string[];
   policyDecision: "allow" | "approval-required" | "deny";
   selectedRoute?: ExecutionRoute;
@@ -409,12 +426,16 @@ interface GovernedProposal {
 }
 
 interface ExecutionReceipt {
-  id: string; proposalId: string;
+  id: string;
+  proposalId: string;
   route: "host-native" | "integratewise-connector";
-  provider: string; externalOperationId?: string;
+  provider: string;
+  externalOperationId?: string;
   status: "succeeded" | "failed" | "partial" | "unknown";
-  beforeRef?: string; afterRef?: string;
-  executedAt: string; reconciledAt?: string;
+  beforeRef?: string;
+  afterRef?: string;
+  executedAt: string;
+  reconciledAt?: string;
 }
 ```
 
@@ -424,16 +445,16 @@ interface ExecutionReceipt {
 
 The same application services MUST be exposed through thin adapters.
 
-| Canonical service | HTTP | MCP |
-| --- | --- | --- |
-| Today projection | `GET /v1/workbench/today` | `workbench.get_today` |
-| Entity context | `GET /v1/entities/:id/context` | `spine.get_entity_context` |
-| Capability resolution | `POST /v1/capabilities/resolve` | `capability.resolve` |
-| Evidence ingestion | `POST /v1/observations` | `spine.ingest_observation` |
-| Proposal creation | `POST /v1/proposals` | `governance.create_proposal` |
-| Approval decision | `POST /v1/proposals/:id/decision` | `governance.decide` |
-| Execution | Internal only after governance | Internal governed tool |
-| Reconciliation status | `GET /v1/executions/:id` | `execution.get_status` |
+| Canonical service     | HTTP                              | MCP                          |
+| --------------------- | --------------------------------- | ---------------------------- |
+| Today projection      | `GET /v1/workbench/today`         | `workbench.get_today`        |
+| Entity context        | `GET /v1/entities/:id/context`    | `spine.get_entity_context`   |
+| Capability resolution | `POST /v1/capabilities/resolve`   | `capability.resolve`         |
+| Evidence ingestion    | `POST /v1/observations`           | `spine.ingest_observation`   |
+| Proposal creation     | `POST /v1/proposals`              | `governance.create_proposal` |
+| Approval decision     | `POST /v1/proposals/:id/decision` | `governance.decide`          |
+| Execution             | Internal only after governance    | Internal governed tool       |
+| Reconciliation status | `GET /v1/executions/:id`          | `execution.get_status`       |
 
 Adapters MUST validate host identity, translate host payloads to canonical commands, enforce schemas, return structured results and evidence references, and contain **no** domain policy or provider-specific business rules.
 
@@ -492,18 +513,18 @@ Stale data MAY be used for context but MUST be labeled. Writes with unknown exec
 
 ## 23. Failure handling
 
-| Failure | Required behavior |
-| --- | --- |
-| Host capability declared but unavailable | Fall back to Spine/IW connector or request connection |
-| Host tool returns partial data | Mark partial completeness; continue with Spine completion when relevant |
-| Spine Cache unavailable | Query governed Spine API if permitted; otherwise degrade without claiming completeness |
-| IntegrateWise connector unavailable | Use recent canonical data where permitted and disclose staleness |
-| Entity resolution ambiguous | **Block material writes**; request disambiguation or route to review |
-| Approval expires | Do not execute; require a new decision |
-| Host execution succeeds but receipt missing | Mark status `unknown` and reconcile; **do not duplicate automatically** |
-| Normalization conflict | Quarantine conflicting update and preserve both evidence records |
-| Policy service unavailable | **Deny writes**; reads may degrade according to cached policy |
-| Loader/Normalizer unavailable | Return host-local response only where safe; queue ingestion if supported |
+| Failure                                     | Required behavior                                                                      |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Host capability declared but unavailable    | Fall back to Spine/IW connector or request connection                                  |
+| Host tool returns partial data              | Mark partial completeness; continue with Spine completion when relevant                |
+| Spine Cache unavailable                     | Query governed Spine API if permitted; otherwise degrade without claiming completeness |
+| IntegrateWise connector unavailable         | Use recent canonical data where permitted and disclose staleness                       |
+| Entity resolution ambiguous                 | **Block material writes**; request disambiguation or route to review                   |
+| Approval expires                            | Do not execute; require a new decision                                                 |
+| Host execution succeeds but receipt missing | Mark status `unknown` and reconcile; **do not duplicate automatically**                |
+| Normalization conflict                      | Quarantine conflicting update and preserve both evidence records                       |
+| Policy service unavailable                  | **Deny writes**; reads may degrade according to cached policy                          |
+| Loader/Normalizer unavailable               | Return host-local response only where safe; queue ingestion if supported               |
 
 ## 24. Observability
 

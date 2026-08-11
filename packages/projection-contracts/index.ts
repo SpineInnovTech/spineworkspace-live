@@ -16,40 +16,40 @@
 // ---------------------------------------------------------------------------
 
 export type ProjectionOperation =
-  | 'snapshot'
-  | 'insert'
-  | 'update'
-  | 'remove'
-  | 'invalidate'
-  | 'rehydrate'
+  | "snapshot"
+  | "insert"
+  | "update"
+  | "remove"
+  | "invalidate"
+  | "rehydrate";
 
 export type ProjectionChannel =
-  | 'projection.snapshot'
-  | 'projection.update'
-  | 'projection.invalidation'
-  | 'execution.outcome'
-  | 'notification.event'
-  | 'twin.stream'
-  | 'command'
-  | 'query'
-  | 'approval'
-  | 'presence'
+  | "projection.snapshot"
+  | "projection.update"
+  | "projection.invalidation"
+  | "execution.outcome"
+  | "notification.event"
+  | "twin.stream"
+  | "command"
+  | "query"
+  | "approval"
+  | "presence";
 
 export interface ProjectionEvent<T = unknown> {
-  eventId: string
-  eventType: string
-  projectionId: string
-  projectionVersion: string
-  tenantId: string
-  workspaceId: string
-  userId?: string
-  sequence: number
-  occurredAt: string
-  operation: ProjectionOperation
-  entityType?: string
-  entityId?: string
-  payload: T
-  traceId: string
+  eventId: string;
+  eventType: string;
+  projectionId: string;
+  projectionVersion: string;
+  tenantId: string;
+  workspaceId: string;
+  userId?: string;
+  sequence: number;
+  occurredAt: string;
+  operation: ProjectionOperation;
+  entityType?: string;
+  entityId?: string;
+  payload: T;
+  traceId: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -57,23 +57,23 @@ export interface ProjectionEvent<T = unknown> {
 // ---------------------------------------------------------------------------
 
 export interface WorkbenchCommandTarget {
-  entityType: string
-  entityId: string
+  entityType: string;
+  entityId: string;
 }
 
 export interface WorkbenchCommand<T = unknown> {
-  commandId: string
-  commandType: string
-  tenantId: string
-  workspaceId: string
-  userId: string
-  projectionId: string
-  target?: WorkbenchCommandTarget
-  payload: T
-  idempotencyKey: string
-  expectedVersion?: string
-  traceId: string
-  issuedAt: string
+  commandId: string;
+  commandType: string;
+  tenantId: string;
+  workspaceId: string;
+  userId: string;
+  projectionId: string;
+  target?: WorkbenchCommandTarget;
+  payload: T;
+  idempotencyKey: string;
+  expectedVersion?: string;
+  traceId: string;
+  issuedAt: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -81,38 +81,38 @@ export interface WorkbenchCommand<T = unknown> {
 // ---------------------------------------------------------------------------
 
 export type ProjectionDeliveryStatus =
-  | 'applied'
-  | 'duplicate'
-  | 'unauthorized'
-  | 'stale-gap'
-  | 'invalid-sequence'
+  | "applied"
+  | "duplicate"
+  | "unauthorized"
+  | "stale-gap"
+  | "invalid-sequence";
 
 export interface ProjectionDeliveryResult {
-  status: ProjectionDeliveryStatus
-  projectionId: string
-  eventId: string
-  rehydrateRequired: boolean
+  status: ProjectionDeliveryStatus;
+  projectionId: string;
+  eventId: string;
+  rehydrateRequired: boolean;
 }
 
 export interface ProjectionCursor {
-  projectionId: string
-  projectionVersion: string
-  lastSequence: number
-  stale: boolean
-  updatedAt: number
+  projectionId: string;
+  projectionVersion: string;
+  lastSequence: number;
+  stale: boolean;
+  updatedAt: number;
 }
 
-export type CommandStatus = 'queued' | 'sent' | 'applied' | 'rejected'
+export type CommandStatus = "queued" | "sent" | "applied" | "rejected";
 
 export interface CommandJournalEntry {
-  commandId: string
-  commandType: string
-  projectionId: string
-  traceId: string
-  idempotencyKey: string
-  status: CommandStatus
-  issuedAt: number
-  error?: string
+  commandId: string;
+  commandType: string;
+  projectionId: string;
+  traceId: string;
+  idempotencyKey: string;
+  status: CommandStatus;
+  issuedAt: number;
+  error?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -122,59 +122,59 @@ export interface CommandJournalEntry {
 // Returned by the platform Gateway and consumed by every surface.
 // ---------------------------------------------------------------------------
 
-export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'analyst' | 'guest'
+export type WorkspaceRole = "owner" | "admin" | "member" | "analyst" | "guest";
 
-export type EntitlementLevel = 'none' | 'starter' | 'growth' | 'enterprise' | 'unknown'
+export type EntitlementLevel = "none" | "starter" | "growth" | "enterprise" | "unknown";
 
 export interface WorkspaceCapability {
-  id: string
+  id: string;
   /** Human-readable label. */
-  label: string
+  label: string;
   /** Whether the acting user may access this capability. */
-  enabled: boolean
+  enabled: boolean;
   /** Why it is disabled, if applicable. */
-  reason?: 'entitlement' | 'role' | 'feature-flag' | 'maintenance'
+  reason?: "entitlement" | "role" | "feature-flag" | "maintenance";
 }
 
 export interface WorkspaceConnectorSummary {
-  provider: string
-  status: 'connected' | 'error' | 'revoked' | 'not-connected'
+  provider: string;
+  status: "connected" | "error" | "revoked" | "not-connected";
   /** Whether this connection is eligible for One Auth reuse. */
-  reuseEligible: boolean
-  lastSyncAt: string | null
+  reuseEligible: boolean;
+  lastSyncAt: string | null;
 }
 
 export interface WorkspaceDiscoveryProjection {
   /** Schema version — consumers must reject unknown major versions. */
-  schemaVersion: '1.0'
-  tenantId: string
-  workspaceId: string
+  schemaVersion: "1.0";
+  tenantId: string;
+  workspaceId: string;
   /** The resolved canonical user id from Clerk + Gateway. */
-  userId: string
-  role: WorkspaceRole
-  profile: string
-  entitlement: EntitlementLevel
+  userId: string;
+  role: WorkspaceRole;
+  profile: string;
+  entitlement: EntitlementLevel;
   /** Ordered navigation items the Workbench should render. */
-  navigation: WorkspaceNavigationItem[]
-  capabilities: WorkspaceCapability[]
-  connectors: WorkspaceConnectorSummary[]
+  navigation: WorkspaceNavigationItem[];
+  capabilities: WorkspaceCapability[];
+  connectors: WorkspaceConnectorSummary[];
   /** ISO-8601 — consumer must not cache past this time. */
-  freshUntil: string
+  freshUntil: string;
   /** Projection sequence number for event-stream continuity. */
-  sequence: number
-  traceId: string
+  sequence: number;
+  traceId: string;
 }
 
 export interface WorkspaceNavigationItem {
-  id: string
-  label: string
-  href: string
+  id: string;
+  label: string;
+  href: string;
   /** lucide-react icon name — surfaces resolve the component. */
-  icon: string
+  icon: string;
   /** Profiles that may see this item. Empty = all profiles. */
-  profiles: string[]
-  enabled: boolean
-  badge?: number | null
+  profiles: string[];
+  enabled: boolean;
+  badge?: number | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -182,23 +182,23 @@ export interface WorkspaceNavigationItem {
 // ---------------------------------------------------------------------------
 
 function randomToken(): string {
-  const safeCrypto = globalThis.crypto
-  if (safeCrypto?.randomUUID) return safeCrypto.randomUUID()
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  const safeCrypto = globalThis.crypto;
+  if (safeCrypto?.randomUUID) return safeCrypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function createRuntimeId(prefix: string): string {
-  return `${prefix}-${randomToken()}`
+  return `${prefix}-${randomToken()}`;
 }
 
 export function createTraceId(): string {
-  return createRuntimeId('trace')
+  return createRuntimeId("trace");
 }
 
 export function createIdempotencyKey(
   commandType: string,
   projectionId: string,
-  userId: string,
+  userId: string
 ): string {
-  return `${commandType}:${projectionId}:${userId}:${randomToken()}`
+  return `${commandType}:${projectionId}:${userId}:${randomToken()}`;
 }

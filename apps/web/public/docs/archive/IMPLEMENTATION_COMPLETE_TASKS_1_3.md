@@ -1,6 +1,5 @@
 # IntegrateWise Pipeline Implementation: Tasks 1-3 Complete
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** 3 of 6 tasks complete (50% of critical path)
@@ -26,6 +25,7 @@ Total: **~4500 lines of production code** + **2000+ lines of documentation**
 ### Task 1: Auth + Onboarding Flow (9 files, 814 lines)
 
 **User Journey:**
+
 ```
 OAuth Callback
   ↓
@@ -47,6 +47,7 @@ Result: User lands in role-specific dashboard
 ```
 
 **Role Options (10 total):**
+
 - Sales Rep → pipeline view (Salesforce, Apollo, Gmail)
 - Sales Manager → team pipeline (Salesforce, Slack)
 - CS Manager → health dashboard (Zendesk, Intercom, Slack)
@@ -59,6 +60,7 @@ Result: User lands in role-specific dashboard
 - CEO/Executive → full visibility
 
 **Files:**
+
 - `services/gateway/src/onboarding.ts` — backend logic
 - `apps/web/app/api/v1/onboarding/{start,complete}/route.ts` — API endpoints
 - `apps/web/components/onboarding/{wizard,role-selector,connector-selector}.tsx` — UI
@@ -67,6 +69,7 @@ Result: User lands in role-specific dashboard
 ### Task 2: IW Bridge + MCP Server Setup (4 files, 536 lines code + 729 lines docs)
 
 **Security Architecture:**
+
 ```
 MCP Token (HMAC-SHA256, 15 min)
   ↓
@@ -99,12 +102,14 @@ Result: ChatGPT has secure, scoped access to Spine
 ```
 
 **Permission Model:**
+
 - Role-based: `admin` | `manager` | `user`
 - Tier-based: `free` | `starter` | `pro` | `enterprise`
 - Wildcard support: `spine:*` matches all spine tools
 - Permission strings: `spine:query`, `memory:search`, `connector:list`, etc.
 
 **Files:**
+
 - `services/mcp-connector/src/middleware/auth.ts` — token validation
 - `services/mcp-connector/src/middleware/actor.ts` — actor resolution
 - `CHATGPT_CONNECTOR_GUIDE.md` — ChatGPT registration guide
@@ -115,6 +120,7 @@ Result: ChatGPT has secure, scoped access to Spine
 **Connector Adapters:**
 
 **Freshsales (CRM):**
+
 ```
 Freshsales API
   ├─ Contacts (paginated, 100/page)
@@ -135,6 +141,7 @@ Spine Vault (encrypted, indexed)
 ```
 
 **Razorpay (Payments):**
+
 ```
 Razorpay API
   ├─ Customers (paginated)
@@ -155,6 +162,7 @@ Spine Vault (encrypted, indexed)
 ```
 
 **Features:**
+
 - Parallel sync: both connectors run simultaneously
 - Idempotency: `idempotency_key` prevents duplicates
 - Calculated fields: engagement_level, health_score, days_overdue, mrr, age_days
@@ -162,6 +170,7 @@ Spine Vault (encrypted, indexed)
 - Performance: Freshsales ~1-2s, Razorpay ~2-3s
 
 **Files:**
+
 - `packages/connectors/src/adapters/freshsales.ts` — CRM adapter
 - `packages/connectors/src/adapters/razorpay.ts` — payments adapter
 - `SPINE_HYDRATION_IMPLEMENTATION.md` — full documentation
@@ -171,6 +180,7 @@ Spine Vault (encrypted, indexed)
 ## Integration Points
 
 ### ✅ Already Built (Don't Modify)
+
 - `services/mcp-connector/src/spine-mcp-server.ts` — MCP tool definitions
 - `packages/types/src/spine-schema-provider.ts` — schema formula
 - `apps/web/lib/auth/connector-approval.ts` — OAuth flow
@@ -180,6 +190,7 @@ Spine Vault (encrypted, indexed)
 ### ❌ Still Needs Wiring (Next Steps)
 
 1. **D1 Schema** (BLOCKING - do first)
+
    ```sql
    CREATE TABLE users (
      id TEXT PRIMARY KEY,
@@ -191,7 +202,7 @@ Spine Vault (encrypted, indexed)
      created_at TEXT,
      updated_at TEXT
    )
-   
+
    CREATE TABLE tenant_spine_config (
      tenant_id TEXT PRIMARY KEY,
      allowed_entity_types TEXT,  -- JSON array
@@ -202,44 +213,47 @@ Spine Vault (encrypted, indexed)
    ```
 
 2. **Wire Onboarding to Auth** (in `services/gateway/src/auth.ts`)
+
    ```typescript
    // After OAuth callback succeeds
-   const user = await getOrCreateUser(db, email, name, tenantId)
-   
+   const user = await getOrCreateUser(db, email, name, tenantId);
+
    if (!user.onboarding_completed_at) {
-     return redirect('/onboarding')
+     return redirect("/onboarding");
    } else {
-     const token = issueMcpToken(secret, tenantId, user.id)
-     return json({ mcpToken: token, redirectTo: workspace })
+     const token = issueMcpToken(secret, tenantId, user.id);
+     return json({ mcpToken: token, redirectTo: workspace });
    }
    ```
 
 3. **Wire MCP Auth into Tool Handlers** (in `services/mcp-connector/src/spine-mcp-server.ts`)
+
    ```typescript
    async function dispatchSpineTool(name, args, env) {
      // NEW: validate auth
      const authResult = await authMiddleware(request, env.MCP_SERVICE_SECRET)
      if (!authResult.success) return error(authResult.error)
-     
+
      // NEW: resolve actor
      const actorResult = await resolveActor(env.CACHE_DB, ...)
      if (!actorResult.success) return error(actorResult.error)
-     
+
      const actor = actorResult.actor
-     
+
      // Existing: tenant isolation check
      if (tenantId !== actor.tenant_id) throw Error("Forbidden")
-     
+
      // NEW: permission gate
      const permCheck = await validateActorCanAccessTool(actor, name, env.CACHE_DB, ...)
      if (!permCheck.allowed) return error(permCheck.reason)
-     
+
      // Existing: tool dispatch
      switch (name) { ... }
    }
    ```
 
 4. **Issue MCP Token in Onboarding Complete** (in `apps/web/app/api/v1/onboarding/complete/route.ts`)
+
    ```typescript
    // After persisting to D1
    const mcpToken = issueMcpToken(
@@ -247,12 +261,13 @@ Spine Vault (encrypted, indexed)
      tenantId,
      userId
    )
-   
+
    // Return to frontend
    return json({ success: true, mcpToken, redirectTo: ... })
    ```
 
 5. **Create Schema Endpoint** (new file: `services/mcp-connector/src/handlers/schema.ts`)
+
    ```typescript
    export async function getSchema(req: Request, env: Env) {
      // ChatGPT queries this to discover tools
@@ -267,9 +282,9 @@ Spine Vault (encrypted, indexed)
 
 7. **Register Connectors in Registry** (somewhere on app startup)
    ```typescript
-   const registry = ConnectorRegistry.getInstance()
-   registry.configure('crm', 'freshsales', { apiKey, accountUrl, tenantId })
-   registry.configure('accounting', 'razorpay', { keyId, keySecret, tenantId })
+   const registry = ConnectorRegistry.getInstance();
+   registry.configure("crm", "freshsales", { apiKey, accountUrl, tenantId });
+   registry.configure("accounting", "razorpay", { keyId, keySecret, tenantId });
    ```
 
 ---
@@ -279,6 +294,7 @@ Spine Vault (encrypted, indexed)
 ### New Files Created (18 total)
 
 **Backend (7):**
+
 - `services/gateway/src/onboarding.ts` (432 lines)
 - `services/mcp-connector/src/middleware/auth.ts` (209 lines)
 - `services/mcp-connector/src/middleware/actor.ts` (327 lines)
@@ -288,12 +304,14 @@ Spine Vault (encrypted, indexed)
 - `apps/web/app/api/v1/onboarding/complete/route.ts` (~50 lines)
 
 **Frontend (4):**
+
 - `apps/web/components/onboarding/onboarding-wizard.tsx` (181 lines)
 - `apps/web/components/onboarding/role-selector.tsx` (101 lines)
 - `apps/web/components/onboarding/connector-selector.tsx` (140 lines)
 - `apps/web/app/onboarding/page.tsx` (~30 lines)
 
 **Documentation (7):**
+
 - `PIPELINE_AUTH_TO_MEMORY.md` (666 lines) — complete spec
 - `ONBOARDING_IMPLEMENTATION.md` (206 lines)
 - `IW_BRIDGE_IMPLEMENTATION.md` (387 lines)
@@ -311,6 +329,7 @@ Spine Vault (encrypted, indexed)
 ## Dependencies
 
 ### Required Environment Variables
+
 ```
 # Gateway
 MCP_SERVICE_SECRET=<32-byte base64 or hex string>
@@ -325,12 +344,14 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ```
 
 ### Required Services
+
 - D1 Database (for users table, tenant_spine_config)
 - Vectorize (for memory semantic search)
 - KV Namespace (for MCP cache)
 - CloudFlare Workers (for CF Secrets Store)
 
 ### NPM Packages (Already In Project)
+
 - axios (for connector API calls)
 - @modelcontextprotocol/sdk (for MCP server)
 - crypto (for HMAC token generation)
@@ -340,6 +361,7 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ## Testing Checklist
 
 ### Onboarding Flow
+
 - [ ] User OAuth redirects to /onboarding
 - [ ] 10 roles render correctly
 - [ ] Role selection shows suggested connectors
@@ -349,6 +371,7 @@ RAZORPAY_KEY_SECRET=<key-secret>
 - [ ] Redirect URL matches role domain
 
 ### MCP Auth
+
 - [ ] Token generated with correct HMAC
 - [ ] Token valid for 15 minutes only
 - [ ] Invalid signature rejected
@@ -360,6 +383,7 @@ RAZORPAY_KEY_SECRET=<key-secret>
 - [ ] Admin role bypasses all checks
 
 ### Connectors
+
 - [ ] Freshsales API authenticated
 - [ ] syncContacts() fetches all pages
 - [ ] syncAccounts() populates merge fields
@@ -375,17 +399,20 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ## Performance Targets
 
 ### Onboarding
+
 - Page load: < 500ms
 - Complete API: < 1s (D1 writes + token generation)
 - Redirect: < 200ms
 
 ### MCP
+
 - Token validation: < 10ms
 - Actor resolution: < 50ms
 - Permission check: < 5ms
 - Total auth overhead: < 100ms per tool call
 
 ### Connectors
+
 - Freshsales full sync: 1-2s
 - Razorpay full sync: 2-3s
 - Parallel both: 3-5s
@@ -395,6 +422,7 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ## Security Considerations
 
 ✅ **Implemented:**
+
 - Token HMAC-SHA256 signatures
 - 15-minute token expiry
 - Tenant isolation (hard wall)
@@ -404,6 +432,7 @@ RAZORPAY_KEY_SECRET=<key-secret>
 - Audit logging ready
 
 ⏳ **Still Needed:**
+
 - Rate limiting (per token/tenant)
 - DDoS protection (CloudFlare rules)
 - Database encryption at rest
@@ -415,16 +444,19 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ## Next Tasks (Remaining 50%)
 
 ### Task 4: Workspace Loader & Normalizer
+
 - Transform Spine data → L1 metrics
 - Hydrate dashboards with live data
 - ~4 files, ~400 lines
 
 ### Task 5: Intelligent Overlay + AI Home
+
 - Gradual feature rollout
 - Risk badges + recommendations
 - ~5 files, ~500 lines
 
 ### Task 6: Conversational & Organizational Memory
+
 - Capture ChatGPT conversations
 - Triage Bot governance
 - Memory promotion + org knowledge base
@@ -490,16 +522,17 @@ RAZORPAY_KEY_SECRET=<key-secret>
 ## Summary
 
 **What's Done:**
+
 - ✅ Auth + Onboarding (fully built)
 - ✅ MCP Bridge + Auth Middleware (fully built)
 - ✅ Freshsales + Razorpay Connectors (fully built)
 - ✅ Complete documentation (2300+ lines)
 
 **What's Needed:**
+
 - D1 schema + wiring
 - Auth callback integration
 - MCP tool handler updates
 - Task 4-6 (remaining 50%)
 
 **Status:** Ready for integration + Customer-Zero testing
-

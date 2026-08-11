@@ -1,28 +1,28 @@
-'use client'
+"use client";
 
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
-import { formatDistanceToNow, format } from 'date-fns'
-import { Clock, Users, Link as LinkIcon, MoreHorizontal } from 'lucide-react'
-import { useSpineTimeline, useSpineRelated } from '@/lib/hooks/use-spine'
-import type { SpineEntity } from '@/lib/types/spine'
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { formatDistanceToNow, format } from "date-fns";
+import { Clock, Users, Link as LinkIcon, MoreHorizontal } from "lucide-react";
+import { useSpineTimeline, useSpineRelated } from "@/lib/hooks/use-spine";
+import type { SpineEntity } from "@/lib/types/spine";
 
 interface EntityDetailProps {
-  entity: SpineEntity
+  entity: SpineEntity;
 }
 
 export function EntityDetail({ entity }: EntityDetailProps) {
-  const { timeline, isLoading: timelineLoading } = useSpineTimeline(entity.type, entity.id)
-  const { related, isLoading: relatedLoading } = useSpineRelated(entity.id)
+  const { timeline, isLoading: timelineLoading } = useSpineTimeline(entity.type, entity.id);
+  const { related, isLoading: relatedLoading } = useSpineRelated(entity.id);
 
-  const data = entity.data as Record<string, unknown>
+  const data = entity.data as Record<string, unknown>;
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <Card className="p-4 border-l-4" style={{ borderLeftColor: '#3B82F6' }}>
+      <Card className="p-4 border-l-4" style={{ borderLeftColor: "#3B82F6" }}>
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-xl font-bold">{data.name || data.title || entity.id}</h2>
@@ -38,8 +38,11 @@ export function EntityDetail({ entity }: EntityDetailProps) {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 gap-2">
-        <StatCard label="Created" value={format(new Date(entity.createdAt), 'MMM d, yyyy')} />
-        <StatCard label="Updated" value={formatDistanceToNow(new Date(entity.updatedAt), { addSuffix: true })} />
+        <StatCard label="Created" value={format(new Date(entity.createdAt), "MMM d, yyyy")} />
+        <StatCard
+          label="Updated"
+          value={formatDistanceToNow(new Date(entity.updatedAt), { addSuffix: true })}
+        />
       </div>
 
       {/* Tabs */}
@@ -55,18 +58,16 @@ export function EntityDetail({ entity }: EntityDetailProps) {
           <Card className="p-4">
             <div className="space-y-3">
               {Object.entries(data).map(([key, value]) => {
-                if (!value || key === 'id' || key === 'name' || key === 'title') return null
+                if (!value || key === "id" || key === "name" || key === "title") return null;
 
                 return (
                   <div key={key} className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground capitalize">
-                      {key.replace(/_/g, ' ')}
+                      {key.replace(/_/g, " ")}
                     </span>
-                    <span className="text-sm font-medium">
-                      {formatFieldValue(value)}
-                    </span>
+                    <span className="text-sm font-medium">{formatFieldValue(value)}</span>
                   </div>
-                )
+                );
               })}
             </div>
           </Card>
@@ -125,12 +126,12 @@ export function EntityDetail({ entity }: EntityDetailProps) {
         </Card>
       )}
     </div>
-  )
+  );
 }
 
 interface StatCardProps {
-  label: string
-  value: string
+  label: string;
+  value: string;
 }
 
 function StatCard({ label, value }: StatCardProps) {
@@ -139,51 +140,47 @@ function StatCard({ label, value }: StatCardProps) {
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-sm font-semibold mt-1">{value}</p>
     </Card>
-  )
+  );
 }
 
 interface TimelineItemProps {
-  event: any
+  event: any;
 }
 
 function TimelineItem({ event }: TimelineItemProps) {
   const actionColors = {
-    create: '#10B981',
-    update: '#3B82F6',
-    delete: '#EF4444',
-    relate: '#8B5CF6',
-    unrelate: '#F59E0B',
-  }
+    create: "#10B981",
+    update: "#3B82F6",
+    delete: "#EF4444",
+    relate: "#8B5CF6",
+    unrelate: "#F59E0B",
+  };
 
-  const color = actionColors[event.action as keyof typeof actionColors] || '#6B7280'
+  const color = actionColors[event.action as keyof typeof actionColors] || "#6B7280";
 
   return (
     <Card className="p-3 border-l-2" style={{ borderLeftColor: color }}>
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium capitalize">{event.action}</p>
-          {event.fieldName && (
-            <p className="text-xs text-muted-foreground">{event.fieldName}</p>
-          )}
+          {event.fieldName && <p className="text-xs text-muted-foreground">{event.fieldName}</p>}
         </div>
         <span className="text-xs text-muted-foreground whitespace-nowrap">
           {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
         </span>
       </div>
       {event.metadata?.reasoning && (
-        <p className="text-xs mt-2 text-muted-foreground italic">
-          "{event.metadata.reasoning}"
-        </p>
+        <p className="text-xs mt-2 text-muted-foreground italic">"{event.metadata.reasoning}"</p>
       )}
     </Card>
-  )
+  );
 }
 
 function formatFieldValue(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (typeof value === 'number') return value.toLocaleString()
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-  if (value instanceof Date) return format(value, 'MMM d, yyyy')
-  if (Array.isArray(value)) return `${value.length} items`
-  return JSON.stringify(value)
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return value.toLocaleString();
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (value instanceof Date) return format(value, "MMM d, yyyy");
+  if (Array.isArray(value)) return `${value.length} items`;
+  return JSON.stringify(value);
 }

@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Home,
   CheckSquare,
@@ -20,58 +20,68 @@ import {
   Server,
   BrainCircuit,
   LayoutDashboard,
-} from 'lucide-react'
-import { discovery, type NavItem } from '@/lib/data'
+} from "lucide-react";
+import { discovery, type NavItem } from "@/lib/data";
 
 // Icon map keyed to discovery nav IDs
 const navIcons: Record<string, typeof Home> = {
   home: Home,
-  'my-work': CheckSquare,
+  "my-work": CheckSquare,
   communications: MessageSquare,
   workbench: Wrench,
   network: Network,
   marketplace: Store,
   governance: ShieldCheck,
   admin: Settings2,
-  'control-overview': LayoutDashboard,
-  'control-marketplace': Store,
-  'control-connectors': Cable,
-  'control-mcp-servers': Server,
-  'control-agents': BrainCircuit,
-  'control-pipelines': GitBranch,
-  'control-automations': Workflow,
-  'control-observability': Activity,
-  'control-governance': ShieldCheck,
-  'control-settings': Settings2,
-  'control-organizations': UsersRound,
-  'control-users': UsersRound,
-}
+  "control-overview": LayoutDashboard,
+  "control-marketplace": Store,
+  "control-connectors": Cable,
+  "control-mcp-servers": Server,
+  "control-agents": BrainCircuit,
+  "control-pipelines": GitBranch,
+  "control-automations": Workflow,
+  "control-observability": Activity,
+  "control-governance": ShieldCheck,
+  "control-settings": Settings2,
+  "control-organizations": UsersRound,
+  "control-users": UsersRound,
+};
 
 const controlNavItems: NavItem[] = [
-  { id: 'control-overview', label: 'Overview', route: '/control/overview', mode: 'admin' },
-  { id: 'control-marketplace', label: 'Marketplace', route: '/control/marketplace', mode: 'admin' },
-  { id: 'control-connectors', label: 'Connectors', route: '/control/connectors', mode: 'admin' },
-  { id: 'control-mcp-servers', label: 'MCP Servers', route: '/control/mcp-servers', mode: 'admin' },
-  { id: 'control-agents', label: 'Agents', route: '/control/agents', mode: 'admin' },
-  { id: 'control-pipelines', label: 'Pipelines', route: '/control/pipelines', mode: 'admin' },
-  { id: 'control-automations', label: 'Automations', route: '/control/automations', mode: 'admin' },
-  { id: 'control-observability', label: 'Observability', route: '/control/observability', mode: 'admin' },
-  { id: 'control-governance', label: 'Governance', route: '/control/governance', mode: 'admin' },
-  { id: 'control-settings', label: 'Settings', route: '/control/settings', mode: 'admin' },
-  { id: 'control-organizations', label: 'Organizations', route: '/control/organizations', mode: 'admin' },
-  { id: 'control-users', label: 'Users', route: '/control/users', mode: 'admin' },
-]
+  { id: "control-overview", label: "Overview", route: "/control/overview", mode: "admin" },
+  { id: "control-marketplace", label: "Marketplace", route: "/control/marketplace", mode: "admin" },
+  { id: "control-connectors", label: "Connectors", route: "/control/connectors", mode: "admin" },
+  { id: "control-mcp-servers", label: "MCP Servers", route: "/control/mcp-servers", mode: "admin" },
+  { id: "control-agents", label: "Agents", route: "/control/agents", mode: "admin" },
+  { id: "control-pipelines", label: "Pipelines", route: "/control/pipelines", mode: "admin" },
+  { id: "control-automations", label: "Automations", route: "/control/automations", mode: "admin" },
+  {
+    id: "control-observability",
+    label: "Observability",
+    route: "/control/observability",
+    mode: "admin",
+  },
+  { id: "control-governance", label: "Governance", route: "/control/governance", mode: "admin" },
+  { id: "control-settings", label: "Settings", route: "/control/settings", mode: "admin" },
+  {
+    id: "control-organizations",
+    label: "Organizations",
+    route: "/control/organizations",
+    mode: "admin",
+  },
+  { id: "control-users", label: "Users", route: "/control/users", mode: "admin" },
+];
 
 export function Sidebar() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const operateItems = discovery.navigation.filter(
-    (n) => n.mode === 'read' || n.mode === 'operate',
-  )
+    (n) => n.mode === "read" || n.mode === "operate"
+  );
   const adminItems = [
-    ...discovery.navigation.filter((n) => n.mode === 'admin'),
+    ...discovery.navigation.filter((n) => n.mode === "admin"),
     ...controlNavItems,
-  ]
+  ];
 
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-card md:flex">
@@ -99,20 +109,17 @@ export function Sidebar() {
             Workspace
           </span>
           {operateItems.map((item) => {
-            const Icon = navIcons[item.id] ?? Home
-            const active =
-              item.route === '/'
-                ? pathname === '/'
-                : pathname.startsWith(item.route)
+            const Icon = navIcons[item.id] ?? Home;
+            const active = item.route === "/" ? pathname === "/" : pathname.startsWith(item.route);
             return (
               <Link
                 key={item.id}
                 href={item.route}
-                aria-current={active ? 'page' : undefined}
+                aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors ${
                   active
-                    ? 'bg-accent text-foreground'
-                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 }`}
               >
                 <Icon className="size-4 shrink-0" />
@@ -123,7 +130,7 @@ export function Sidebar() {
                   </span>
                 ) : null}
               </Link>
-            )
+            );
           })}
         </div>
 
@@ -133,26 +140,26 @@ export function Sidebar() {
               Admin
             </span>
             {adminItems.map((item) => {
-              const Icon = navIcons[item.id] ?? Settings2
+              const Icon = navIcons[item.id] ?? Settings2;
               const active =
-                item.route === '/'
-                  ? pathname === '/'
-                  : pathname === item.route || pathname.startsWith(`${item.route}/`)
+                item.route === "/"
+                  ? pathname === "/"
+                  : pathname === item.route || pathname.startsWith(`${item.route}/`);
               return (
                 <Link
                   key={item.id}
                   href={item.route}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors ${
                     active
-                      ? 'bg-accent text-foreground'
-                      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                   }`}
                 >
                   <Icon className="size-4 shrink-0" />
                   <span className="flex-1 truncate">{item.label}</span>
                 </Link>
-              )
+              );
             })}
           </div>
         )}
@@ -173,5 +180,5 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
-  )
+  );
 }

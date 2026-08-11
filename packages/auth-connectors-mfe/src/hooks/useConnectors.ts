@@ -2,10 +2,10 @@
  * useConnectors Hook - Connector state and actions
  */
 
-'use client';
+"use client";
 
-import { useAuthConnectors } from '../components/AuthConnectorsProvider';
-import type { ConnectorUI, ConnectorInstallation } from '../types';
+import { useAuthConnectors } from "../components/AuthConnectorsProvider";
+import type { ConnectorUI, ConnectorInstallation } from "../types";
 
 export function useConnectors() {
   const {
@@ -43,8 +43,8 @@ export function useConnectors() {
     reconfigureConnector,
 
     // Computed
-    isConnectorInstalled: (id: string) => installedConnectors.some(c => c.id === id),
+    isConnectorInstalled: (id: string) => installedConnectors.some((c) => c.id === id),
     getInstallation: (id: string) => installations[id],
-    getConnector: (id: string) => availableConnectors.find(c => c.id === id),
+    getConnector: (id: string) => availableConnectors.find((c) => c.id === id),
   };
 }

@@ -1,18 +1,18 @@
-import { Eye, Compass, GitBranch, ShieldCheck, type LucideIcon } from 'lucide-react'
-import { fourButtons, type OodaAction } from '@/lib/data'
+import { Eye, Compass, GitBranch, ShieldCheck, type LucideIcon } from "lucide-react";
+import { fourButtons, type OodaAction } from "@/lib/data";
 
-const phaseIcons: Record<OodaAction['phase'], LucideIcon> = {
+const phaseIcons: Record<OodaAction["phase"], LucideIcon> = {
   Observe: Eye,
   Orient: Compass,
   Decide: GitBranch,
   Act: ShieldCheck,
-}
+};
 
-const approvalMeta: Record<OodaAction['approval'], { label: string; className: string }> = {
-  none: { label: 'no approval', className: 'text-muted-foreground bg-secondary' },
-  policy: { label: 'policy gate', className: 'text-primary bg-primary/10' },
-  human: { label: 'human gate', className: 'text-success bg-success/10' },
-}
+const approvalMeta: Record<OodaAction["approval"], { label: string; className: string }> = {
+  none: { label: "no approval", className: "text-muted-foreground bg-secondary" },
+  policy: { label: "policy gate", className: "text-primary bg-primary/10" },
+  human: { label: "human gate", className: "text-success bg-success/10" },
+};
 
 /**
  * OODA control grammar — the "Four Buttons" that define how humans stay in
@@ -25,12 +25,14 @@ export function CommandRail() {
         <h2 className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
           Control grammar
         </h2>
-        <span className="font-mono text-[10px] text-muted-foreground">AI proposes · you decide</span>
+        <span className="font-mono text-[10px] text-muted-foreground">
+          AI proposes · you decide
+        </span>
       </div>
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
         {fourButtons.map((action) => {
-          const Icon = phaseIcons[action.phase]
-          const approval = approvalMeta[action.approval]
+          const Icon = phaseIcons[action.phase];
+          const approval = approvalMeta[action.approval];
           return (
             <button
               key={action.phase}
@@ -55,9 +57,9 @@ export function CommandRail() {
                 {approval.label}
               </span>
             </button>
-          )
+          );
         })}
       </div>
     </section>
-  )
+  );
 }

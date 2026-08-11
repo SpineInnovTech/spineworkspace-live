@@ -1,28 +1,28 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { LandingPage } from '@/components/landing-page'
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { LandingPage } from "@/components/landing-page";
 
 export const metadata: Metadata = {
-  title: 'IntegrateWise — Your Work, Organized',
+  title: "IntegrateWise — Your Work, Organized",
   description:
-    'IntegrateWise is a self-organizing work environment that connects your applications, organizes incoming activity, presents the work that matters, and gives every user a contextual AI Co-worker.',
+    "IntegrateWise is a self-organizing work environment that connects your applications, organizes incoming activity, presents the work that matters, and gives every user a contextual AI Co-worker.",
   openGraph: {
-    title: 'Your work arrives organized.',
+    title: "Your work arrives organized.",
     description:
-      'One adaptive Workbench where every signal is connected, every priority is clear, and your AI Co-worker can take the heavy lifting across your tools.',
+      "One adaptive Workbench where every signal is connected, every priority is clear, and your AI Co-worker can take the heavy lifting across your tools.",
   },
-}
+};
 
 const navLinks = [
-  { label: 'Product', href: '#' },
-  { label: 'How It Works', href: '#' },
-  { label: 'Spine Network', href: '#' },
-  { label: 'Solutions', href: '#' },
-  { label: 'Integrations', href: '#' },
-  { label: 'Security', href: '#' },
-  { label: 'Resources', href: '#' },
-]
+  { label: "Product", href: "#" },
+  { label: "How It Works", href: "#" },
+  { label: "Spine Network", href: "#" },
+  { label: "Solutions", href: "#" },
+  { label: "Integrations", href: "#" },
+  { label: "Security", href: "#" },
+  { label: "Resources", href: "#" },
+];
 
 export default function Home() {
   return (
@@ -48,7 +48,11 @@ export default function Home() {
             <Button variant="ghost" size="sm" asChild>
               <Link href="/sign-in">Sign In</Link>
             </Button>
-            <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" asChild>
+            <Button
+              size="sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              asChild
+            >
               <Link href="/sign-up">Activate Workspace</Link>
             </Button>
           </div>
@@ -58,5 +62,5 @@ export default function Home() {
       {/* Landing content */}
       <LandingPage />
     </div>
-  )
+  );
 }

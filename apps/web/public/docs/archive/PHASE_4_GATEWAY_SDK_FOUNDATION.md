@@ -1,6 +1,5 @@
 # Phase 4: Gateway SDK Foundation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 The minimal, reusable SDK that every frontend imports. Platform capabilities only—no business logic.
@@ -8,6 +7,7 @@ The minimal, reusable SDK that every frontend imports. Platform capabilities onl
 ## What It Does
 
 The Gateway SDK is a **thin HTTP client** that:
+
 - Handles authentication (Stack Auth tokens → Gateway tokens)
 - Manages request/response envelopes
 - Implements retry logic with exponential backoff
@@ -93,14 +93,14 @@ packages/gateway-sdk/
 ### 1. Client Creation
 
 ```typescript
-import { createGatewayClient } from '@packages/gateway-sdk'
+import { createGatewayClient } from "@packages/gateway-sdk";
 
 const gateway = createGatewayClient({
-  gatewayUrl: 'https://gateway.integratewise.com',
-  stackAuthToken: '<from-stack-auth>',
-  org_id: 'org_456',
-  team_id: 'team_789'
-})
+  gatewayUrl: "https://gateway.integratewise.com",
+  stackAuthToken: "<from-stack-auth>",
+  org_id: "org_456",
+  team_id: "team_789",
+});
 
 // On success, gateway.auth returns Gateway token
 // Automatically renewed on expiry
@@ -110,14 +110,14 @@ const gateway = createGatewayClient({
 
 ```typescript
 const response = await gateway.request({
-  namespace: 'workspace',
-  action: 'listEntities',
-  version: 'v1',
+  namespace: "workspace",
+  action: "listEntities",
+  version: "v1",
   params: {
-    type: 'customer',
-    limit: 50
-  }
-})
+    type: "customer",
+    limit: 50,
+  },
+});
 
 // Returns: { success: true, data: {...}, context: {...} }
 ```
@@ -226,16 +226,16 @@ function Search({ query }) {
 ### 7. Mock Client (for testing)
 
 ```typescript
-import { createMockGateway } from '@packages/gateway-sdk/mock'
+import { createMockGateway } from "@packages/gateway-sdk/mock";
 
 const gateway = createMockGateway({
   fixtures: {
-    'workspace.listEntities': [
-      { id: 'ent_1', type: 'customer', name: 'Acme' },
-      { id: 'ent_2', type: 'customer', name: 'TechCorp' }
-    ]
-  }
-})
+    "workspace.listEntities": [
+      { id: "ent_1", type: "customer", name: "Acme" },
+      { id: "ent_2", type: "customer", name: "TechCorp" },
+    ],
+  },
+});
 
 // Behaves identically to real Gateway
 // No network calls, no auth needed
@@ -249,48 +249,56 @@ const gateway = createMockGateway({
 // From packages/gateway-sdk/src/types/index.ts
 
 export interface GatewayRequest {
-  namespace: 'workspace' | 'memory' | 'twin' | 'approvals' | 'integrations' | 'skills' | 'entity360' | 'identity'
-  action: string
-  version?: string
-  params: Record<string, any>
+  namespace:
+    | "workspace"
+    | "memory"
+    | "twin"
+    | "approvals"
+    | "integrations"
+    | "skills"
+    | "entity360"
+    | "identity";
+  action: string;
+  version?: string;
+  params: Record<string, any>;
   context?: {
-    request_id?: string
-    trace_id?: string
-  }
+    request_id?: string;
+    trace_id?: string;
+  };
 }
 
 export interface GatewayResponse<T = any> {
-  success: boolean
-  data?: T
-  error?: GatewayError
+  success: boolean;
+  data?: T;
+  error?: GatewayError;
   context: {
-    request_id: string
-    processed_at: number
-    latency_ms: number
-  }
+    request_id: string;
+    processed_at: number;
+    latency_ms: number;
+  };
 }
 
 export interface GatewayError {
-  code: string
-  message: string
-  details?: Record<string, any>
-  request_id: string
-  timestamp: number
+  code: string;
+  message: string;
+  details?: Record<string, any>;
+  request_id: string;
+  timestamp: number;
 }
 
 export interface User {
-  user_id: string
-  org_id: string
-  team_id: string
-  role: string
-  permissions: string[]
+  user_id: string;
+  org_id: string;
+  team_id: string;
+  role: string;
+  permissions: string[];
 }
 
 export interface GatewayToken {
-  access_token: string
-  refresh_token?: string
-  expires_at: number
-  scope: string[]
+  access_token: string;
+  refresh_token?: string;
+  expires_at: number;
+  scope: string[];
 }
 ```
 
@@ -303,22 +311,22 @@ export interface GatewayToken {
 
 interface GatewayClientOptions {
   // Required
-  gatewayUrl: string
-  stackAuthToken: string
-  org_id: string
-  team_id: string
+  gatewayUrl: string;
+  stackAuthToken: string;
+  org_id: string;
+  team_id: string;
 
   // Optional
-  maxRetries?: number            // default: 3
-  retryDelay?: number            // default: 1000ms
-  requestTimeout?: number        // default: 30000ms
-  cacheTime?: number             // default: 60000ms
-  staleTime?: number             // default: 0ms (immediately stale)
+  maxRetries?: number; // default: 3
+  retryDelay?: number; // default: 1000ms
+  requestTimeout?: number; // default: 30000ms
+  cacheTime?: number; // default: 60000ms
+  staleTime?: number; // default: 0ms (immediately stale)
 
   // Callbacks
-  onAuthRefresh?: (token: GatewayToken) => void
-  onError?: (error: GatewayError) => void
-  onRateLimit?: (retryAfter: number) => void
+  onAuthRefresh?: (token: GatewayToken) => void;
+  onError?: (error: GatewayError) => void;
+  onRateLimit?: (retryAfter: number) => void;
 }
 ```
 

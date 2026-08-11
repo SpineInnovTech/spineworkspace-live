@@ -11,7 +11,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { selectConnectors } from "../../lib/projection/connector-projection";
-import type { ConnectorCatalogEntry, ProjectedConnector } from "../../lib/projection/connector-projection";
+import type {
+  ConnectorCatalogEntry,
+  ProjectedConnector,
+} from "../../lib/projection/connector-projection";
 import { connector, apiFetch, ApiError } from "../../lib/api-client";
 export interface ConnectorSelection {
   provider: string;

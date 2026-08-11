@@ -1,11 +1,11 @@
-import Link from "next/link"
+import Link from "next/link";
 
-const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-let ClerkSignUp: React.ComponentType | null = null
+let ClerkSignUp: React.ComponentType | null = null;
 if (clerkKey) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  ClerkSignUp = require("@clerk/nextjs").SignUp
+  ClerkSignUp = require("@clerk/nextjs").SignUp;
 }
 
 export default function SignUpPage() {
@@ -20,12 +20,12 @@ export default function SignUpPage() {
           Go to workspace
         </Link>
       </div>
-    )
+    );
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <ClerkSignUp />
     </div>
-  )
+  );
 }

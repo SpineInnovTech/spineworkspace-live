@@ -247,7 +247,9 @@ class AgentToAgentExecutor {
         tools: path.metadata?.tools || [],
       };
 
-      traces.push(`[Agent-to-Agent] Routing to ${specialist.type} with expertise: ${specialist.expertise}`);
+      traces.push(
+        `[Agent-to-Agent] Routing to ${specialist.type} with expertise: ${specialist.expertise}`
+      );
 
       // Simulate agent handoff
       const result: ExecutionResult = {
@@ -426,7 +428,8 @@ export class CapabilityFabricExecutor {
       by_path: Object.values(ExecutionPathType).map((pathType) => ({
         path: pathType,
         count: executions.filter((e) => e.path === pathType).length,
-        success_rate: executions.filter((e) => e.path === pathType && e.success).length /
+        success_rate:
+          executions.filter((e) => e.path === pathType && e.success).length /
           (executions.filter((e) => e.path === pathType).length || 1),
       })),
     };

@@ -1,6 +1,5 @@
 # IW Bridge + MCP Server Setup
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Built
@@ -106,35 +105,38 @@ sessionStorage.setItem('mcp_token', mcpToken)
 
 ```typescript
 // Received from ChatGPT (or any MCP client)
-const authHeader = req.headers.get('Authorization')
+const authHeader = req.headers.get("Authorization");
 // "Bearer eyJ0ZW5hbnQ...CA=.4k2SfL8x2O..."
 
 // Validate
-const result = await authMiddleware(req, process.env.MCP_SERVICE_SECRET)
+const result = await authMiddleware(req, process.env.MCP_SERVICE_SECRET);
 // result.success === true
 // result.actor = { tenant_id, user_id, authenticated: true, ... }
 
 // Use in tool dispatch
-const actor = result.actor
+const actor = result.actor;
 if (!actor.authenticated) {
-  return error("Unauthorized")
+  return error("Unauthorized");
 }
 ```
 
 ## Permission Model
 
 ### Roles
+
 - `admin` — all permissions
 - `manager` — read + write + report + user management
 - `user` — read + execute only
 
 ### Tiers (Feature Gates)
+
 - `free` — spine.query, spine.get, spine.summary only
 - `starter` — + memory.search, memory.propose, connector.list
 - `pro` — + advanced memory, custom entity types, reports
 - `enterprise` — all features
 
 ### Permission Strings
+
 ```
 spine:query          spinquery tool
 spine:get            — spine.get tool
@@ -163,7 +165,7 @@ admin:*              — all admin operations
 
 // In hasPermission():
 if (perm === "spine:*" && requiredPerm === "spine:query") {
-  return true  // wildcard match
+  return true; // wildcard match
 }
 ```
 
@@ -189,23 +191,27 @@ Example: admin at any tier
 ## Integration with Existing System
 
 **MCP Server (Already Built)**
+
 - ✅ `spine-mcp-server.ts` — tool definitions
 - ✅ Vault decrypt logic
 - ✅ Schema resolver for entity types
 - ❌ Missing: auth middleware integration in tool handlers
 
 **Onboarding (Task 1 - Done)**
+
 - ✅ Role selection (sales_rep, cs_manager, etc.)
 - ✅ Connector selection (Salesforce, Zendesk, etc.)
 - ✅ Store in D1 users + tenant_spine_config
 - ❌ Missing: issue MCP token on completion
 
 **Auth (Gateway)**
+
 - ✅ OAuth flow (Google, GitHub)
 - ❌ Missing: call authMiddleware() in tool dispatch
 - ❌ Missing: validate actor before accessing tool
 
 **Workspace (Frontend)**
+
 - ✅ Dashboard rendering
 - ❌ Missing: call MCP tools from L1 projections
 - ❌ Missing: use MCP token in headers
@@ -216,18 +222,18 @@ Example: admin at any tier
 
 ```typescript
 // At start of dispatchSpineTool()
-const authResult = await authMiddleware(req, env.MCP_SERVICE_SECRET)
+const authResult = await authMiddleware(req, env.MCP_SERVICE_SECRET);
 if (!authResult.success) {
-  return { error: authResult.error, status: 401 }
+  return { error: authResult.error, status: 401 };
 }
 
-const actor = authResult.actor
-const tenantId = actor.tenant_id
-const userId = actor.user_id
+const actor = authResult.actor;
+const tenantId = actor.tenant_id;
+const userId = actor.user_id;
 
 // Existing tenant isolation check
 if (tenantId !== actor.tenant_id) {
-  throw new Error("Forbidden: tenant ID mismatch")
+  throw new Error("Forbidden: tenant ID mismatch");
 }
 ```
 
@@ -235,12 +241,12 @@ if (tenantId !== actor.tenant_id) {
 
 ```typescript
 // Resolve full actor context
-const actorResult = await resolveActor(env.CACHE_DB, tenantId, userId)
+const actorResult = await resolveActor(env.CACHE_DB, tenantId, userId);
 if (!actorResult.success) {
-  return { error: actorResult.error, status: 404 }
+  return { error: actorResult.error, status: 404 };
 }
 
-const fullActor = actorResult.actor
+const fullActor = actorResult.actor;
 
 // Replace placeholder actor with real one
 // All schema checks now use fullActor.permissions, fullActor.tier
@@ -250,18 +256,15 @@ const fullActor = actorResult.actor
 
 ```typescript
 // In spine.query handler
-const canAccess = await validateActorCanAccessTool(
-  fullActor,
-  'spine.query',
-  env.CACHE_DB,
-  { entityType: args.entity_type }
-)
+const canAccess = await validateActorCanAccessTool(fullActor, "spine.query", env.CACHE_DB, {
+  entityType: args.entity_type,
+});
 
 if (!canAccess.allowed) {
   return {
-    status: 'permission_denied',
-    message: canAccess.reason
-  }
+    status: "permission_denied",
+    message: canAccess.reason,
+  };
 }
 
 // Proceed with query...
@@ -271,20 +274,16 @@ if (!canAccess.allowed) {
 
 ```typescript
 // In services/gateway/src/auth.ts, after OAuth callback
-import { issueMcpToken } from '../../../mcp-connector/src/spine-mcp-server'
+import { issueMcpToken } from "../../../mcp-connector/src/spine-mcp-server";
 
-const mcpToken = issueMcpToken(
-  env.MCP_SERVICE_SECRET,
-  tenantId,
-  userId
-)
+const mcpToken = issueMcpToken(env.MCP_SERVICE_SECRET, tenantId, userId);
 
 // Return to frontend
 return json({
   success: true,
   mcpToken,
-  redirectTo: `/workspace/${domain}/${view}`
-})
+  redirectTo: `/workspace/${domain}/${view}`,
+});
 ```
 
 ### 5. Store Token in Frontend Session
@@ -311,22 +310,22 @@ fetch('https://mcp.integratewise.ai/call', {
 ```typescript
 // services/mcp-connector/src/handlers/schema.ts
 export async function getSchema(req: Request, env: Env) {
-  const authResult = await authMiddleware(req, env.MCP_SERVICE_SECRET)
-  if (!authResult.success) return error('Unauthorized')
+  const authResult = await authMiddleware(req, env.MCP_SERVICE_SECRET);
+  if (!authResult.success) return error("Unauthorized");
 
-  const actor = authResult.actor
-  
+  const actor = authResult.actor;
+
   // Filter tools by tier
-  let tools = [...SPINE_MCP_TOOLS]
-  if (actor.tier === 'free') {
-    tools = tools.filter(t => !t.name.startsWith('memory.'))
+  let tools = [...SPINE_MCP_TOOLS];
+  if (actor.tier === "free") {
+    tools = tools.filter((t) => !t.name.startsWith("memory."));
   }
 
-  return json({ tools })
+  return json({ tools });
 }
 
 // Route in CF Worker
-router.get('/schema.json', (req, env) => getSchema(req, env))
+router.get("/schema.json", (req, env) => getSchema(req, env));
 ```
 
 ## Security Checklist
@@ -372,6 +371,7 @@ router.get('/schema.json', (req, env) => getSchema(req, env))
 - `auth.ts` (gateway) — Needs MCP token issuance (but not yet modified)
 
 **Why no modifications?**
+
 - Auth middleware is opt-in: tool handlers can call authMiddleware() without breaking existing code
 - Token generation is a new API: doesn't affect existing OAuth flow
 - Actor resolver is a new service: can be called independently
@@ -379,6 +379,7 @@ router.get('/schema.json', (req, env) => getSchema(req, env))
 ## Summary
 
 IW Bridge middleware is now production-ready:
+
 - ✅ Auth tokens are cryptographically signed + time-limited
 - ✅ Actor resolution queries D1 for role, tier, permissions
 - ✅ Permission gating supports role-based + tier-based + wildcard matching

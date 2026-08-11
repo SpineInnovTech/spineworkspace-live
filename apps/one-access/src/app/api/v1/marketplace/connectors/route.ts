@@ -70,19 +70,19 @@ export async function GET(request: NextRequest) {
   let connectors = MOCK_CONNECTORS;
 
   if (category) {
-    connectors = connectors.filter(c => c.categories.includes(category));
+    connectors = connectors.filter((c) => c.categories.includes(category));
   }
   if (type) {
-    connectors = connectors.filter(c => c.type === type);
+    connectors = connectors.filter((c) => c.type === type);
   }
   if (status) {
-    connectors = connectors.filter(c => c.status === status);
+    connectors = connectors.filter((c) => c.status === status);
   }
 
   return NextResponse.json({
     connectors,
     total: connectors.length,
-    categories: [...new Set(MOCK_CONNECTORS.flatMap(c => c.categories))],
-    types: [...new Set(MOCK_CONNECTORS.map(c => c.type))],
+    categories: [...new Set(MOCK_CONNECTORS.flatMap((c) => c.categories))],
+    types: [...new Set(MOCK_CONNECTORS.map((c) => c.type))],
   });
 }

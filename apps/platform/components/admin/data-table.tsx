@@ -1,23 +1,23 @@
-import { ReactNode } from 'react'
-import { ChevronUp, ChevronDown } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { ReactNode } from "react";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface DataTableColumn<T> {
-  key: keyof T
-  label: string
-  sortable?: boolean
-  render?: (value: unknown, row: T) => ReactNode
-  align?: 'left' | 'center' | 'right'
+  key: keyof T;
+  label: string;
+  sortable?: boolean;
+  render?: (value: unknown, row: T) => ReactNode;
+  align?: "left" | "center" | "right";
 }
 
 interface DataTableProps<T extends Record<string, unknown>> {
-  columns: DataTableColumn<T>[]
-  data: T[]
-  onRowClick?: (row: T) => void
-  actions?: (row: T) => ReactNode
-  striped?: boolean
-  hoverable?: boolean
-  emptyMessage?: string
+  columns: DataTableColumn<T>[];
+  data: T[];
+  onRowClick?: (row: T) => void;
+  actions?: (row: T) => ReactNode;
+  striped?: boolean;
+  hoverable?: boolean;
+  emptyMessage?: string;
 }
 
 export function DataTable<T extends Record<string, unknown>>({
@@ -27,7 +27,7 @@ export function DataTable<T extends Record<string, unknown>>({
   actions,
   striped = false,
   hoverable = true,
-  emptyMessage = 'No data available',
+  emptyMessage = "No data available",
 }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
@@ -38,16 +38,16 @@ export function DataTable<T extends Record<string, unknown>>({
               <th
                 key={String(col.key)}
                 className={cn(
-                  'px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground',
-                  col.align === 'right' && 'text-right',
-                  col.align === 'center' && 'text-center',
+                  "px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+                  col.align === "right" && "text-right",
+                  col.align === "center" && "text-center"
                 )}
               >
                 <div
                   className={cn(
-                    'flex items-center gap-1',
-                    col.align === 'right' && 'justify-end',
-                    col.align === 'center' && 'justify-center',
+                    "flex items-center gap-1",
+                    col.align === "right" && "justify-end",
+                    col.align === "center" && "justify-center"
                   )}
                 >
                   {col.label}
@@ -82,10 +82,10 @@ export function DataTable<T extends Record<string, unknown>>({
               <tr
                 key={idx}
                 className={cn(
-                  'transition-colors',
-                  striped && idx % 2 === 0 && 'bg-muted/20',
-                  hoverable && 'hover:bg-muted/30',
-                  onRowClick && 'cursor-pointer',
+                  "transition-colors",
+                  striped && idx % 2 === 0 && "bg-muted/20",
+                  hoverable && "hover:bg-muted/30",
+                  onRowClick && "cursor-pointer"
                 )}
                 onClick={() => onRowClick?.(row)}
               >
@@ -93,26 +93,20 @@ export function DataTable<T extends Record<string, unknown>>({
                   <td
                     key={String(col.key)}
                     className={cn(
-                      'px-5 py-3.5 text-sm text-foreground',
-                      col.align === 'right' && 'text-right',
-                      col.align === 'center' && 'text-center',
+                      "px-5 py-3.5 text-sm text-foreground",
+                      col.align === "right" && "text-right",
+                      col.align === "center" && "text-center"
                     )}
                   >
-                    {col.render
-                      ? col.render(row[col.key], row)
-                      : String(row[col.key] ?? '')}
+                    {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? "")}
                   </td>
                 ))}
-                {actions && (
-                  <td className="px-5 py-3.5 text-right text-sm">
-                    {actions(row)}
-                  </td>
-                )}
+                {actions && <td className="px-5 py-3.5 text-right text-sm">{actions(row)}</td>}
               </tr>
             ))
           )}
         </tbody>
       </table>
     </div>
-  )
+  );
 }

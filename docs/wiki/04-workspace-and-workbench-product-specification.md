@@ -24,14 +24,14 @@ The shell contains:
 
 ## Shared platform modules
 
-| Module | Purpose |
-| --- | --- |
-| Integration Manager | Connectors, sync, webhooks, schemas, binding health |
-| Configuration Manager | Tenant schema, depth matrix, policies |
-| Activation Hub | Onboarding completion and intelligence activation |
-| Network Graphs | Spine entity and relationship graph |
-| Governance | Approvals, policy gates, audit |
-| Continuity | Bounded memory and context |
+| Module                | Purpose                                             |
+| --------------------- | --------------------------------------------------- |
+| Integration Manager   | Connectors, sync, webhooks, schemas, binding health |
+| Configuration Manager | Tenant schema, depth matrix, policies               |
+| Activation Hub        | Onboarding completion and intelligence activation   |
+| Network Graphs        | Spine entity and relationship graph                 |
+| Governance            | Approvals, policy gates, audit                      |
+| Continuity            | Bounded memory and context                          |
 
 Twin is not a sidebar destination. It is a Workbench capability that appears
 contextually.
@@ -66,4 +66,3 @@ platform concepts. Each surface must declare:
 No projection means no valid operational surface. No permitted action means the
 surface is explicitly read-only. No user or platform purpose means the surface
 is removed or marked experimental.
-

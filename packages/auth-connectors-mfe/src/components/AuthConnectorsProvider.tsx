@@ -3,9 +3,16 @@
  * Main context provider for the microfrontend
  */
 
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  ReactNode,
+} from "react";
 import type {
   AuthConnectorsProviderInterface,
   User,
@@ -14,8 +21,8 @@ import type {
   HostEnvironment,
   ConnectorUI,
   ConnectorInstallation,
-} from '../types';
-import { HOST_ENVIRONMENTS } from '../types';
+} from "../types";
+import { HOST_ENVIRONMENTS } from "../types";
 
 interface AuthConnectorsContextValue extends AuthConnectorsProviderInterface {
   // Internal setters
@@ -33,8 +40,11 @@ const AuthConnectorsContext = createContext<AuthConnectorsContextValue | null>(n
 
 export function AuthConnectorsProvider({
   children,
-  initialHost = 'integratewise-web',
-}: { children: ReactNode; initialHost?: string }) {
+  initialHost = "integratewise-web",
+}: {
+  children: ReactNode;
+  initialHost?: string;
+}) {
   // Auth state
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -51,7 +61,7 @@ export function AuthConnectorsProvider({
 
   // Initialize
   useEffect(() => {
-    const host = HOST_ENVIRONMENTS.find(h => h.id === initialHost) || HOST_ENVIRONMENTS[0];
+    const host = HOST_ENVIRONMENTS.find((h) => h.id === initialHost) || HOST_ENVIRONMENTS[0];
     setHostEnvironment(host);
     // Simulate loading session
     setTimeout(() => setLoading(false), 500);
@@ -64,27 +74,27 @@ export function AuthConnectorsProvider({
     try {
       // Mock implementation - replace with real auth
       const mockUser: User = {
-        id: 'usr_123',
+        id: "usr_123",
         email,
-        name: 'Test User',
-        tenantId: 'tenant_456',
-        role: 'Operator',
-        permissions: ['work.read', 'work.operate', 'governance.decide'],
+        name: "Test User",
+        tenantId: "tenant_456",
+        role: "Operator",
+        permissions: ["work.read", "work.operate", "governance.decide"],
         metadata: {
           onboardingComplete: true,
-          useCase: 'work',
+          useCase: "work",
         },
       };
       const mockSession: Session = {
-        accessToken: 'mock_access_token',
-        refreshToken: 'mock_refresh_token',
+        accessToken: "mock_access_token",
+        refreshToken: "mock_refresh_token",
         expiresAt: Date.now() + 3600000,
         user: mockUser,
       };
       setUser(mockUser);
       setSession(mockSession);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Sign in failed');
+      setError(e instanceof Error ? e.message : "Sign in failed");
     } finally {
       setLoading(false);
     }
@@ -96,26 +106,26 @@ export function AuthConnectorsProvider({
     try {
       // Mock implementation
       const mockUser: User = {
-        id: 'usr_new',
+        id: "usr_new",
         email,
         name,
-        tenantId: 'tenant_new',
-        role: 'Operator',
-        permissions: ['work.read'],
+        tenantId: "tenant_new",
+        role: "Operator",
+        permissions: ["work.read"],
         metadata: {
           onboardingComplete: false,
         },
       };
       const mockSession: Session = {
-        accessToken: 'mock_access_token',
-        refreshToken: 'mock_refresh_token',
+        accessToken: "mock_access_token",
+        refreshToken: "mock_refresh_token",
         expiresAt: Date.now() + 3600000,
         user: mockUser,
       };
       setUser(mockUser);
       setSession(mockSession);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Sign up failed');
+      setError(e instanceof Error ? e.message : "Sign up failed");
     } finally {
       setLoading(false);
     }
@@ -128,14 +138,14 @@ export function AuthConnectorsProvider({
     setLoading(false);
   }, []);
 
-  const signInWithOAuth = useCallback(async (provider: 'google' | 'github') => {
+  const signInWithOAuth = useCallback(async (provider: "google" | "github") => {
     setLoading(true);
     setError(null);
     try {
       // Mock OAuth flow
       console.log(`OAuth sign in with ${provider}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'OAuth sign in failed');
+      setError(e instanceof Error ? e.message : "OAuth sign in failed");
     } finally {
       setLoading(false);
     }
@@ -148,7 +158,7 @@ export function AuthConnectorsProvider({
       console.log(`Password reset for ${email}`);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Password reset failed');
+      setError(e instanceof Error ? e.message : "Password reset failed");
       return false;
     } finally {
       setLoading(false);
@@ -159,18 +169,21 @@ export function AuthConnectorsProvider({
     return session;
   }, [session]);
 
-  const completeOnboarding = useCallback(async (data: OnboardingData) => {
-    if (user) {
-      setUser({
-        ...user,
-        metadata: {
-          ...user.metadata,
-          ...data,
-          onboardingComplete: true,
-        },
-      });
-    }
-  }, [user]);
+  const completeOnboarding = useCallback(
+    async (data: OnboardingData) => {
+      if (user) {
+        setUser({
+          ...user,
+          metadata: {
+            ...user.metadata,
+            ...data,
+            onboardingComplete: true,
+          },
+        });
+      }
+    },
+    [user]
+  );
 
   const getOnboardingStatus = useCallback(async () => {
     return {
@@ -186,46 +199,46 @@ export function AuthConnectorsProvider({
     // Mock data - replace with real API call
     const mockConnectors: ConnectorUI[] = [
       {
-        id: 'salesforce',
-        name: 'Salesforce',
-        domain: 'CRM',
-        category: 'CRM',
-        authType: 'oauth',
+        id: "salesforce",
+        name: "Salesforce",
+        domain: "CRM",
+        category: "CRM",
+        authType: "oauth",
         class: class {},
-        description: 'Customer relationship management platform',
-        logoUrl: '/connectors/salesforce.svg',
-        availability: 'healthy',
-        installationStatus: 'not_installed',
-        syncStatus: 'idle',
-        mcpTools: ['salesforce.query', 'salesforce.create'],
+        description: "Customer relationship management platform",
+        logoUrl: "/connectors/salesforce.svg",
+        availability: "healthy",
+        installationStatus: "not_installed",
+        syncStatus: "idle",
+        mcpTools: ["salesforce.query", "salesforce.create"],
       },
       {
-        id: 'slack',
-        name: 'Slack',
-        domain: 'Communication',
-        category: 'Communication',
-        authType: 'oauth',
+        id: "slack",
+        name: "Slack",
+        domain: "Communication",
+        category: "Communication",
+        authType: "oauth",
         class: class {},
-        description: 'Team messaging and collaboration',
-        logoUrl: '/connectors/slack.svg',
-        availability: 'healthy',
-        installationStatus: 'installed',
-        syncStatus: 'success',
-        mcpTools: ['slack.post_message', 'slack.search'],
+        description: "Team messaging and collaboration",
+        logoUrl: "/connectors/slack.svg",
+        availability: "healthy",
+        installationStatus: "installed",
+        syncStatus: "success",
+        mcpTools: ["slack.post_message", "slack.search"],
       },
       {
-        id: 'github',
-        name: 'GitHub',
-        domain: 'Dev Tools',
-        category: 'Dev Tools',
-        authType: 'oauth',
+        id: "github",
+        name: "GitHub",
+        domain: "Dev Tools",
+        category: "Dev Tools",
+        authType: "oauth",
         class: class {},
-        description: 'Code hosting and collaboration',
-        logoUrl: '/connectors/github.svg',
-        availability: 'healthy',
-        installationStatus: 'not_installed',
-        syncStatus: 'idle',
-        mcpTools: ['github.create_issue', 'github.search'],
+        description: "Code hosting and collaboration",
+        logoUrl: "/connectors/github.svg",
+        availability: "healthy",
+        installationStatus: "not_installed",
+        syncStatus: "idle",
+        mcpTools: ["github.create_issue", "github.search"],
       },
     ];
     setAvailableConnectors(mockConnectors);
@@ -233,65 +246,84 @@ export function AuthConnectorsProvider({
   }, []);
 
   const fetchInstalledConnectors = useCallback(async () => {
-    const installed = availableConnectors.filter(c => c.installationStatus === 'installed');
+    const installed = availableConnectors.filter((c) => c.installationStatus === "installed");
     setInstalledConnectors(installed);
     return installed;
   }, [availableConnectors]);
 
-  const searchConnectors = useCallback(async (query: string, category?: string) => {
-    let results = availableConnectors;
-    if (query) {
-      results = results.filter(c =>
-        c.name.toLowerCase().includes(query.toLowerCase()) ||
-        c.description?.toLowerCase().includes(query.toLowerCase())
-      );
-    }
-    if (category && category !== 'all') {
-      results = results.filter(c => c.category === category);
-    }
-    return results;
-  }, [availableConnectors]);
+  const searchConnectors = useCallback(
+    async (query: string, category?: string) => {
+      let results = availableConnectors;
+      if (query) {
+        results = results.filter(
+          (c) =>
+            c.name.toLowerCase().includes(query.toLowerCase()) ||
+            c.description?.toLowerCase().includes(query.toLowerCase())
+        );
+      }
+      if (category && category !== "all") {
+        results = results.filter((c) => c.category === category);
+      }
+      return results;
+    },
+    [availableConnectors]
+  );
 
-  const installConnector = useCallback(async (connectorId: string, config: Record<string, unknown>) => {
-    const installation: ConnectorInstallation = {
-      connectorId,
-      status: 'authorizing',
-      config,
-      startedAt: new Date().toISOString(),
-    };
-    setInstallations(prev => ({ ...prev, [connectorId]: installation }));
+  const installConnector = useCallback(
+    async (connectorId: string, config: Record<string, unknown>) => {
+      const installation: ConnectorInstallation = {
+        connectorId,
+        status: "authorizing",
+        config,
+        startedAt: new Date().toISOString(),
+      };
+      setInstallations((prev) => ({ ...prev, [connectorId]: installation }));
 
-    // Simulate installation
-    setTimeout(() => {
-      setInstallations(prev => ({
-        ...prev,
-        [connectorId]: { ...prev[connectorId], status: 'complete', completedAt: new Date().toISOString() },
-      }));
-      setAvailableConnectors(prev =>
-        prev.map(c => c.id === connectorId ? { ...c, installationStatus: 'installed' } : c)
-      );
-    }, 2000);
+      // Simulate installation
+      setTimeout(() => {
+        setInstallations((prev) => ({
+          ...prev,
+          [connectorId]: {
+            ...prev[connectorId],
+            status: "complete",
+            completedAt: new Date().toISOString(),
+          },
+        }));
+        setAvailableConnectors((prev) =>
+          prev.map((c) => (c.id === connectorId ? { ...c, installationStatus: "installed" } : c))
+        );
+      }, 2000);
 
-    return installation;
-  }, []);
+      return installation;
+    },
+    []
+  );
 
   const uninstallConnector = useCallback(async (connectorId: string) => {
-    setInstallations(prev => {
+    setInstallations((prev) => {
       const next = { ...prev };
       delete next[connectorId];
       return next;
     });
-    setAvailableConnectors(prev =>
-      prev.map(c => c.id === connectorId ? { ...c, installationStatus: 'not_installed' } : c)
+    setAvailableConnectors((prev) =>
+      prev.map((c) => (c.id === connectorId ? { ...c, installationStatus: "not_installed" } : c))
     );
   }, []);
 
-  const reconfigureConnector = useCallback(async (connectorId: string, config: Record<string, unknown>) => {
-    setInstallations(prev => ({
-      ...prev,
-      [connectorId]: { ...prev[connectorId], config, status: 'complete', completedAt: new Date().toISOString() },
-    }));
-  }, []);
+  const reconfigureConnector = useCallback(
+    async (connectorId: string, config: Record<string, unknown>) => {
+      setInstallations((prev) => ({
+        ...prev,
+        [connectorId]: {
+          ...prev[connectorId],
+          config,
+          status: "complete",
+          completedAt: new Date().toISOString(),
+        },
+      }));
+    },
+    []
+  );
 
   const value: AuthConnectorsContextValue = {
     // Auth state
@@ -323,8 +355,8 @@ export function AuthConnectorsProvider({
     uninstallConnector,
     reconfigureConnector,
     setHostEnvironment,
-    selectedCategory: 'all' as const,
-    searchQuery: '',
+    selectedCategory: "all" as const,
+    searchQuery: "",
     // Internal setters
     _setUser: setUser,
     _setSession: setSession,
@@ -336,17 +368,13 @@ export function AuthConnectorsProvider({
     _setHostEnvironment: setHostEnvironment,
   };
 
-  return (
-    <AuthConnectorsContext.Provider value={value}>
-      {children}
-    </AuthConnectorsContext.Provider>
-  );
+  return <AuthConnectorsContext.Provider value={value}>{children}</AuthConnectorsContext.Provider>;
 }
 
 export function useAuthConnectors() {
   const context = useContext(AuthConnectorsContext);
   if (!context) {
-    throw new Error('useAuthConnectors must be used within AuthConnectorsProvider');
+    throw new Error("useAuthConnectors must be used within AuthConnectorsProvider");
   }
   return context;
 }

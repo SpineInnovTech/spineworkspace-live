@@ -70,4 +70,3 @@ Projection invalidation follows:
 
 Presence in these paths is **Implemented** evidence. Production acceptance still
 requires tenant isolation, freshness, partial-evidence, and invalidation tests.
-

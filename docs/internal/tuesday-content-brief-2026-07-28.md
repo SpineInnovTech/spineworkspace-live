@@ -14,25 +14,25 @@
 
 ### SEO Metadata
 
-| Field            | Value                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Title tag        | You were right to demote your AI — IntegrateWise                                                                                        |
+| Field            | Value                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title tag        | You were right to demote your AI — IntegrateWise                                                                                                          |
 | Meta description | 80% of enterprises that tried AI last year quietly downgraded it to low-risk work. That wasn't a failure of imagination. It was operational self-defense. |
-| Canonical URL    | https://integratewise.ai/blog/you-were-right-to-demote-your-ai                                                                          |
-| Target keywords  | govern AI memory, can I trust AI with customer data, AI forgot context, AI trust, approval-gated AI, governed AI                          |
-| Reading time     | 5 min read                                                                                                                               |
-| Internal links   | /blog/stop-being-the-human-api (T1 anchor), /platform/how-it-works (product), /manifesto (category), /customer-success (CS wedge)       |
-| Schema           | Article JSON-LD (headline, datePublished, author, wordCount)                                                                             |
+| Canonical URL    | https://integratewise.ai/blog/you-were-right-to-demote-your-ai                                                                                            |
+| Target keywords  | govern AI memory, can I trust AI with customer data, AI forgot context, AI trust, approval-gated AI, governed AI                                          |
+| Reading time     | 5 min read                                                                                                                                                |
+| Internal links   | /blog/stop-being-the-human-api (T1 anchor), /platform/how-it-works (product), /manifesto (category), /customer-success (CS wedge)                         |
+| Schema           | Article JSON-LD (headline, datePublished, author, wordCount)                                                                                              |
 
 ### Headline & Deck
 
 > **You were right to demote your AI**
 >
-> You didn't stop believing in AI. You stopped believing in *that* AI.
+> You didn't stop believing in AI. You stopped believing in _that_ AI.
 
 ### Body (1,200 words)
 
-*Draft written. Contains:*
+_Draft written. Contains:_
 
 - Names AI failure before feature (Amnesia, Babysitting, Hallucination)
 - Contains ≥1 number/evidence artifact (80%, Empty Context Tax, approval/evidence/silence rubric)
@@ -66,7 +66,7 @@
 
 > You didn't stop believing in AI.
 >
-> You stopped believing in *that* AI.
+> You stopped believing in _that_ AI.
 
 **Footnote:** 80% of enterprises demoted AI to low-risk work.
 
@@ -124,13 +124,13 @@ _Carousel footnote:_ Source framing aligned with positioning-messaging canon (12
 
 ### Keyword Alignment
 
-| Keyword cluster                   | Search intent   | Asset placement                           |
-| --------------------------------- | --------------- | ----------------------------------------- |
-| govern AI memory                  | Solution        | Hero + body H2                            |
-| can I trust AI with customer data | Pain / research | Body intro + "What would have to be true"  |
-| AI forgot context                 | Pain            | Body + Amnesia section                     |
+| Keyword cluster                   | Search intent   | Asset placement                                |
+| --------------------------------- | --------------- | ---------------------------------------------- |
+| govern AI memory                  | Solution        | Hero + body H2                                 |
+| can I trust AI with customer data | Pain / research | Body intro + "What would have to be true"      |
+| AI forgot context                 | Pain            | Body + Amnesia section                         |
 | AI trust                          | Category        | Body + internal link to /platform/how-it-works |
-| approval-gated AI                 | Solution        | Body + final paragraph + CTA bridge        |
+| approval-gated AI                 | Solution        | Body + final paragraph + CTA bridge            |
 
 ### Meta Tags
 
@@ -149,12 +149,12 @@ _Carousel footnote:_ Source framing aligned with positioning-messaging canon (12
 
 ### Internal Link Map
 
-| Anchor text                    | Destination            | Context                   |
-| ------------------------------ | ---------------------- | ------------------------- |
-| the eight-tab morning, itemized | /blog/the-eight-tab-morning-itemized | T1 anchor, prior pain     |
-| how the Projection Engine works | /platform/how-it-works | Product explanation       |
-| read the manifesto             | /manifesto             | Category context          |
-| built for CS leaders           | /customer-success      | CS wedge (relevant if expanded) |
+| Anchor text                     | Destination                          | Context                         |
+| ------------------------------- | ------------------------------------ | ------------------------------- |
+| the eight-tab morning, itemized | /blog/the-eight-tab-morning-itemized | T1 anchor, prior pain           |
+| how the Projection Engine works | /platform/how-it-works               | Product explanation             |
+| read the manifesto              | /manifesto                           | Category context                |
+| built for CS leaders            | /customer-success                    | CS wedge (relevant if expanded) |
 
 ### Schema
 
@@ -175,13 +175,13 @@ _Carousel footnote:_ Source framing aligned with positioning-messaging canon (12
 
 **File:** `docs/internal/publishing-queue.md` (updated)
 
-| ID                | Asset                           | Format                       | Status      | Scheduled                | Owner   |
-| ----------------- | ------------------------------- | ---------------------------- | ----------- | ------------------------ | ------- |
+| ID                | Asset                            | Format                       | Status      | Scheduled                | Owner   |
+| ----------------- | -------------------------------- | ---------------------------- | ----------- | ------------------------ | ------- |
 | TUE-2026-07-28-01 | You were right to demote your AI | Blog post (markdown)         | Draft ready | Tue 2026-07-28           | PMM hat |
-| TUE-2026-07-28-02 | Quiet Demotion Carousel         | LinkedIn carousel (5 slides) | Draft ready | Tue 2026-07-28           | PMM hat |
-| TUE-2026-07-28-03 | Newsletter teaser               | Email (1 paragraph)          | Pending     | Tue 2026-07-28           | Founder |
-| TUE-2026-07-28-04 | LinkedIn long-post adaptation   | Native LinkedIn post         | Pending     | Tue 2026-07-28           | Founder |
-| TUE-2026-07-28-05 | Excerpt posts (×3)              | LinkedIn short posts         | Pending     | Wed–Fri 2026-07-29 to 31 | Founder |
+| TUE-2026-07-28-02 | Quiet Demotion Carousel          | LinkedIn carousel (5 slides) | Draft ready | Tue 2026-07-28           | PMM hat |
+| TUE-2026-07-28-03 | Newsletter teaser                | Email (1 paragraph)          | Pending     | Tue 2026-07-28           | Founder |
+| TUE-2026-07-28-04 | LinkedIn long-post adaptation    | Native LinkedIn post         | Pending     | Tue 2026-07-28           | Founder |
+| TUE-2026-07-28-05 | Excerpt posts (×3)               | LinkedIn short posts         | Pending     | Wed–Fri 2026-07-29 to 31 | Founder |
 
 **Action required:**
 
@@ -197,16 +197,16 @@ _Carousel footnote:_ Source framing aligned with positioning-messaging canon (12
 
 ### Channels & Timing
 
-| Channel                    | Asset                                                        | Timing          | Owner   |
-| -------------------------- | ------------------------------------------------------------ | --------------- | ------- |
-| Marketing site (canonical) | Full blog post                                               | Publish Tue AM  | PMM hat |
-| LinkedIn — Founder profile | Long-post adaptation (F3 Demotion Mirror)                    | Tue 08:00 AM ET | Founder |
-| LinkedIn — Carousel        | 5-slide Demotion Mirror visual                               | Tue 09:00 AM ET | Founder |
-| LinkedIn — Excerpt 1       | "80% of enterprises tried AI. Most quietly demoted it."      | Wed 08:30 AM ET | Founder |
-| LinkedIn — Excerpt 2       | "The fix isn't more capability. It's a different contract."  | Thu 08:30 AM ET | Founder |
+| Channel                    | Asset                                                               | Timing          | Owner   |
+| -------------------------- | ------------------------------------------------------------------- | --------------- | ------- |
+| Marketing site (canonical) | Full blog post                                                      | Publish Tue AM  | PMM hat |
+| LinkedIn — Founder profile | Long-post adaptation (F3 Demotion Mirror)                           | Tue 08:00 AM ET | Founder |
+| LinkedIn — Carousel        | 5-slide Demotion Mirror visual                                      | Tue 09:00 AM ET | Founder |
+| LinkedIn — Excerpt 1       | "80% of enterprises tried AI. Most quietly demoted it."             | Wed 08:30 AM ET | Founder |
+| LinkedIn — Excerpt 2       | "The fix isn't more capability. It's a different contract."         | Thu 08:30 AM ET | Founder |
 | LinkedIn — Excerpt 3       | "You can evaluate any AI tool against this rubric in five minutes." | Fri 08:30 AM ET | Founder |
-| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned                      | Tue 10:00 AM ET | Founder |
-| HN / X                     | Comment-only engagement on related threads                   | Wed–Fri         | Founder |
+| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned                             | Tue 10:00 AM ET | Founder |
+| HN / X                     | Comment-only engagement on related threads                          | Wed–Fri         | Founder |
 
 ### Engagement Protocol
 

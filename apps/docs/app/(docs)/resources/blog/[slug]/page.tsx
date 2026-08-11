@@ -1,23 +1,23 @@
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ArrowLeft, Calendar, User, Clock } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
-import { cms } from "@/lib/cms"
-import { CloudinaryImage } from "@/components/media/CloudinaryImage"
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Calendar, User, Clock } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import { cms } from "@/lib/cms";
+import { CloudinaryImage } from "@/components/media/CloudinaryImage";
 
 interface BlogPostPageProps {
   params: {
-    slug: string
-  }
+    slug: string;
+  };
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const post = await cms.getBlogPostBySlug(params.slug)
+  const post = await cms.getBlogPostBySlug(params.slug);
 
   if (!post) {
-    notFound()
+    notFound();
   }
 
   return (
@@ -40,8 +40,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
               {post.category}
             </div>
-            <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">{post.title}</h1>
-            <p className="mt-6 text-pretty text-xl leading-relaxed text-muted-foreground">{post.excerpt}</p>
+            <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+              {post.title}
+            </h1>
+            <p className="mt-6 text-pretty text-xl leading-relaxed text-muted-foreground">
+              {post.excerpt}
+            </p>
 
             {/* Meta */}
             <div className="mt-8 flex flex-wrap items-center gap-6 border-y border-border py-6 text-sm text-muted-foreground">
@@ -93,7 +97,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="mt-12 border-t border-border pt-8">
               <div className="flex flex-wrap gap-2">
                 {post.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                  <span
+                    key={tag}
+                    className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                  >
                     #{tag}
                   </span>
                 ))}
@@ -121,5 +128,5 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
       <Footer />
     </div>
-  )
+  );
 }

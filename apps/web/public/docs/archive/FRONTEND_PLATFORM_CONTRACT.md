@@ -1,6 +1,5 @@
 # Frontend Platform Contract
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Version:** 1.0  
@@ -65,12 +64,12 @@ Every frontend application **MUST** follow these rules:
 
 ### 1. Data Access
 
-| ❌ Forbidden | ✅ Required |
-|-------------|-----------|
-| Direct DB queries | Gateway SDK data hooks |
+| ❌ Forbidden                          | ✅ Required                   |
+| ------------------------------------- | ----------------------------- |
+| Direct DB queries                     | Gateway SDK data hooks        |
 | Direct API calls to external services | Gateway SDK connector methods |
-| LocalStorage for persistent state | Gateway SDK state management |
-| Environment secrets in frontend code | Gateway SDK authentication |
+| LocalStorage for persistent state     | Gateway SDK state management  |
+| Environment secrets in frontend code  | Gateway SDK authentication    |
 
 ### 2. Authentication
 
@@ -99,12 +98,12 @@ All requests go through **Gateway SDK only**:
 
 ```typescript
 // ✅ Correct
-import { useGateway } from '@iw-platform/gateway-sdk'
-const { data, loading } = useGateway('entity360.getEntity', { id })
+import { useGateway } from "@iw-platform/gateway-sdk";
+const { data, loading } = useGateway("entity360.getEntity", { id });
 
 // ❌ Wrong
-fetch('/api/entity360/getEntity', { id })
-const data = await db.query('SELECT ...')
+fetch("/api/entity360/getEntity", { id });
+const data = await db.query("SELECT ...");
 ```
 
 ### 6. Error Handling
@@ -147,30 +146,35 @@ Application Features
 Each layer depends **only** on layers above it, never below.
 
 ### Design System
+
 - Colors, typography, spacing
 - Base components (Button, Input, Card, etc.)
 - Themes (light/dark)
 - No business logic
 
 ### Shared Utilities
+
 - Types, constants, helpers
 - React hooks (useQuery, useMutation patterns)
 - Validation schemas (Zod)
 - No API calls
 
 ### Auth SDK
+
 - Stack Auth provider + context
 - Session management
 - User profile loading
 - No Gateway calls
 
 ### Gateway SDK
+
 - All API communication
 - Data fetching hooks (useGateway, useGatewayQuery)
 - Real-time subscriptions
 - State caching
 
 ### Application Features
+
 - Page components
 - Business logic
 - Feature-specific state
@@ -186,35 +190,31 @@ Every frontend uses **only** these Gateway SDK methods:
 
 ```typescript
 // Query data
-const { data, loading, error } = useGateway(
-  'service.method',
-  { params },
-  { cache: 'default' }
-)
+const { data, loading, error } = useGateway("service.method", { params }, { cache: "default" });
 
 // Batch queries
 const results = await gateway.batch([
-  { service: 'entity360', method: 'getEntity', params: { id } },
-  { service: 'spine', method: 'getSchema', params: { type } },
-])
+  { service: "entity360", method: "getEntity", params: { id } },
+  { service: "spine", method: "getSchema", params: { type } },
+]);
 ```
 
 ### Mutations
 
 ```typescript
-const { mutate, loading } = useGatewayMutation('service.method')
+const { mutate, loading } = useGatewayMutation("service.method");
 
-await mutate({ params }, { onSuccess: (data) => {} })
+await mutate({ params }, { onSuccess: (data) => {} });
 ```
 
 ### Subscriptions
 
 ```typescript
 const { data, unsubscribe } = useGatewaySubscription(
-  'service.events',
+  "service.events",
   { filter },
   { onData: (event) => {} }
-)
+);
 ```
 
 ---
@@ -222,6 +222,7 @@ const { data, unsubscribe } = useGatewaySubscription(
 ## Deployment Contract
 
 All frontends deploy to the same Vercel organization:
+
 - AI Workspace → `ai-workspace.integratewise.com`
 - Wise Docs → `docs.integratewise.com`
 - Wise Ops → `ops.integratewise.com`
@@ -229,6 +230,7 @@ All frontends deploy to the same Vercel organization:
 - etc.
 
 Environment variables are set **once** per frontend:
+
 ```
 NEXT_PUBLIC_GATEWAY_URL=https://gateway.integratewise.com
 NEXT_PUBLIC_STACK_PROJECT_ID=...
@@ -242,16 +244,19 @@ No frontend knows about backend URLs, database locations, or API keys.
 ## Versioning
 
 ### Architecture Version
+
 - Locked at 1.0
 - Changes require RFC and migration guide
 - Backwards compatible for 2+ releases
 
 ### SDK Versions
+
 - Major changes trigger new package versions
 - Old SDKs supported for 1 year
 - Deprecation path communicated 6 months in advance
 
 ### API Contract
+
 - Gateway SDK version pins to API version
 - API backwards compatible within major version
 - Schema changes non-breaking (additive only)
@@ -260,13 +265,13 @@ No frontend knows about backend URLs, database locations, or API keys.
 
 ## Enforcement
 
-| Component | Enforced By | Method |
-|-----------|------------|--------|
-| No direct API calls | TypeScript types, ESLint | Type errors, linting |
-| SDK-only imports | TypeScript paths, build system | Import errors |
-| Design system compliance | Storybook, visual tests | Visual regression |
-| RBAC rules | Gateway middleware | 403 Forbidden |
-| Schema compliance | Zod validation + OpenAPI | Runtime validation |
+| Component                | Enforced By                    | Method               |
+| ------------------------ | ------------------------------ | -------------------- |
+| No direct API calls      | TypeScript types, ESLint       | Type errors, linting |
+| SDK-only imports         | TypeScript paths, build system | Import errors        |
+| Design system compliance | Storybook, visual tests        | Visual regression    |
+| RBAC rules               | Gateway middleware             | 403 Forbidden        |
+| Schema compliance        | Zod validation + OpenAPI       | Runtime validation   |
 
 ---
 
@@ -298,6 +303,6 @@ When adding a 13th, 14th, or 15th frontend:
 
 ## Document History
 
-| Version | Date | Change |
-|---------|------|--------|
-| 1.0 | 2026-07-01 | Initial frozen contract |
+| Version | Date       | Change                  |
+| ------- | ---------- | ----------------------- |
+| 1.0     | 2026-07-01 | Initial frozen contract |

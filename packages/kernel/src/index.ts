@@ -15,9 +15,26 @@
  * - Governed execution
  */
 
-import { createLoader, type LoaderConfig, type LoaderContext, type RawSourceData } from "@integratewise/loader";
-import { createNormalizer, type NormalizerConfig, type NormalizerContext, type NormalizedEntity } from "@integratewise/normalizer";
-import { Orchestrator, createOrchestrator, type OrchestratorConfig, type CapabilityRequest, type ExecutionContext, type ExecutionPlan } from "@integratewise/orchestrator";
+import {
+  createLoader,
+  type LoaderConfig,
+  type LoaderContext,
+  type RawSourceData,
+} from "@integratewise/loader";
+import {
+  createNormalizer,
+  type NormalizerConfig,
+  type NormalizerContext,
+  type NormalizedEntity,
+} from "@integratewise/normalizer";
+import {
+  Orchestrator,
+  createOrchestrator,
+  type OrchestratorConfig,
+  type CapabilityRequest,
+  type ExecutionContext,
+  type ExecutionPlan,
+} from "@integratewise/orchestrator";
 import {
   getProjectConfig,
   getCloudflareBindings,
@@ -158,9 +175,18 @@ export class KernelConnector {
       tenant_id: kernelConfig.tenant_id,
       schema_version: "1.0.0",
       allowed_entity_types: [
-        "account", "contact", "opportunity", "deal",
-        "project", "task", "document", "meeting",
-        "email", "message", "event", "signal",
+        "account",
+        "contact",
+        "opportunity",
+        "deal",
+        "project",
+        "task",
+        "document",
+        "meeting",
+        "email",
+        "message",
+        "event",
+        "signal",
       ],
       canonical_fields: {
         account: ["id", "name", "domain", "industry", "status"],
@@ -192,10 +218,7 @@ export class KernelConnector {
   /**
    * Ingest data through the loader → normalizer pipeline
    */
-  async ingestData(
-    data: RawSourceData,
-    ctx: LoaderContext
-  ): Promise<NormalizedEntity> {
+  async ingestData(data: RawSourceData, ctx: LoaderContext): Promise<NormalizedEntity> {
     // Step 1: Load data through the pipeline
     const loadResult = await this.loader.load(data, ctx);
 

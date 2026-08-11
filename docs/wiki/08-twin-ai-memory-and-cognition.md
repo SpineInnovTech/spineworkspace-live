@@ -20,15 +20,15 @@ acts without approval.
 
 ## Memory boundaries
 
-| Memory class | Purpose |
-| --- | --- |
-| Session | Preserve the bounded interaction record |
-| User | User-approved preferences and continuity |
-| Organisation | Organisation-approved durable knowledge |
-| Work / initiative | Context tied to a governed objective |
-| Twin / agent | Approved reusable operating knowledge |
-| Knowledge | Retrievable reference material |
-| Spine | Verified canonical operational truth |
+| Memory class      | Purpose                                  |
+| ----------------- | ---------------------------------------- |
+| Session           | Preserve the bounded interaction record  |
+| User              | User-approved preferences and continuity |
+| Organisation      | Organisation-approved durable knowledge  |
+| Work / initiative | Context tied to a governed objective     |
+| Twin / agent      | Approved reusable operating knowledge    |
+| Knowledge         | Retrievable reference material           |
+| Spine             | Verified canonical operational truth     |
 
 The whole conversation is not copied into every store. Triage extracts typed,
 traceable candidates. A human can accept, edit, reject, keep private, share,
@@ -70,4 +70,3 @@ Every consequential Twin proposal identifies:
 Twin surfaces only when there is material value, a relevant risk or commitment,
 or explicit user engagement. It does not fill the Workbench with low-value
 commentary or become a permanent chat panel.
-

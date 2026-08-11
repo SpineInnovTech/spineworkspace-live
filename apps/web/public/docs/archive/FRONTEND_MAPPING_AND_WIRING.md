@@ -1,6 +1,5 @@
 # Frontend Architecture: Pin-to-Pin Mapping & L1 Projection Wiring
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Frontend Structure Copied
@@ -67,18 +66,18 @@
 
 ## Field Mapping: workbench-projections.ts → domain-types.ts
 
-| workbench-projections role | domain-types | spine projection | default role |
-|---|---|---|---|
-| sales_rep | salesops | sales | sales |
-| sales_manager | salesops | sales | sales |
-| cs_specialist | account-success | bizops | business-ops |
-| cs_manager | account-success | bizops | business-ops |
-| finance_manager | revops | sales | business-ops |
-| engineering_lead | personal | bizops | developer |
-| marketing_manager | personal | bizops | developer |
-| ops_manager | integratewise-apac | bizops | admin |
-| ceo | integratewise-apac | bizops | admin |
-| support_lead | account-success | bizops | business-ops |
+| workbench-projections role | domain-types       | spine projection | default role |
+| -------------------------- | ------------------ | ---------------- | ------------ |
+| sales_rep                  | salesops           | sales            | sales        |
+| sales_manager              | salesops           | sales            | sales        |
+| cs_specialist              | account-success    | bizops           | business-ops |
+| cs_manager                 | account-success    | bizops           | business-ops |
+| finance_manager            | revops             | sales            | business-ops |
+| engineering_lead           | personal           | bizops           | developer    |
+| marketing_manager          | personal           | bizops           | developer    |
+| ops_manager                | integratewise-apac | bizops           | admin        |
+| ceo                        | integratewise-apac | bizops           | admin        |
+| support_lead               | account-success    | bizops           | business-ops |
 
 ## L1 Projection System Wiring
 
@@ -123,10 +122,12 @@ DomainShell (workspace-shell.tsx)
 ## Pin-to-Pin Mapping Points
 
 ### 1. Domain Selection
+
 **File:** `domain-types.ts`
 **Maps to:** `generateProjectionForRole(role)` in `workbench-projections.ts`
 
 **Enhancement needed:**
+
 ```typescript
 // Map role → domain + default dashboard
 function getRoleDomainMapping(role: UserRole): {
@@ -143,6 +144,7 @@ function getRoleDomainMapping(role: UserRole): {
 ```
 
 ### 2. Dashboard Widget Mapping
+
 **File:** `l1-module-content.tsx`
 **Current:** Renders L1Projection metrics/widgets
 **Enhancement:** Map to domain-specific widget components
@@ -159,6 +161,7 @@ function renderWidgetForDomain(widget: WidgetProjection, domain: DomainId) {
 ```
 
 ### 3. Quick Actions Wiring
+
 **File:** `workspace-shell.tsx` + domain shells
 **Map:** L1 quick_actions → domain view triggers
 
@@ -169,19 +172,21 @@ function renderWidgetForDomain(widget: WidgetProjection, domain: DomainId) {
 ```
 
 ### 4. Navigation Integration
+
 **File:** `domain-sidebar.tsx`
 **Enhancement:** Populate nav from L1 projection
 
 ```typescript
 // sidebar items from projection.filters + views
-const navItems = projection.widgets.map(w => ({
+const navItems = projection.widgets.map((w) => ({
   id: w.id,
   label: w.title,
   icon: domainConfig.icon,
-}))
+}));
 ```
 
 ### 5. Data Source Routing
+
 **File:** `spine-projection.ts` (shared)
 **Enhancement:** Route data sources by domain
 

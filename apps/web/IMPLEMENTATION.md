@@ -105,6 +105,7 @@ Memory promotion (Platform)
 ## Platform/Frontend Wall
 
 **Platform owns canonical truth:**
+
 - Fortress Spine (Neon/Postgres)
 - Pipeline (8-stage ingestion)
 - Gateway & auth
@@ -113,12 +114,14 @@ Memory promotion (Platform)
 - MCP Pool (Spine-native tool gateway)
 
 **Frontend owns presentation:**
+
 - Workbench views (Inbox, Email, Calendar, Approvals, etc.)
 - UI state (filters, search, selected items)
 - Operational DB cache (D1/Upstash — non-authoritative)
 - Memory scope: User (Durable Objects — readable by Twin, writable through governance)
 
 **The wall:**
+
 - Frontend NEVER queries Spine directly
 - Frontend ONLY calls MCP Pool tools (spine.query, memory.read, memory.propose, etc.)
 - Every write routes through governance gates
@@ -127,16 +130,19 @@ Memory promotion (Platform)
 ## Development Path to Go-Live
 
 ### Phase 1: Unblock Deployment (This week)
+
 - [ ] Resolve Cloudflare OAuth token for MCP Pool server deployment
 - [ ] Verify Neon connection and schema (does spine.query have data to return?)
 - [ ] Fix memory.propose argument format on platform side
 
 ### Phase 2: Test MCP Pool (Next week)
+
 - [ ] Deploy MCP Pool server to production
 - [ ] Verify all 7 tool endpoints responding with correct schemas
 - [ ] Test e2e: Inbox → Twin context → Accept action → memory.propose → approval
 
 ### Phase 3: Migrate Workbenches (Next two weeks)
+
 - [ ] Inbox ✓ (already using useInboxList)
 - [ ] Email (add useSpineQuery for email entities)
 - [ ] Approvals (add useSpineQuery for approval entities)
@@ -144,12 +150,14 @@ Memory promotion (Platform)
 - [ ] Finance Manager (new workbench using spine.query)
 
 ### Phase 4: Twin + Memory Integration (Week after)
+
 - [ ] Wire all Twin panels to useMemoryRead
 - [ ] Wire all action accepts to memory.propose
 - [ ] Test governance gates with different confidence scores
 - [ ] Validate HITL queue for 0.60–0.84 range
 
 ### Phase 5: Connector Marketplace UI (Final)
+
 - [ ] Create `/connectors` page
 - [ ] List all available connectors from platform catalog
 - [ ] Show connection status from connectors.status
@@ -169,6 +177,7 @@ NEXT_PUBLIC_USER_ID=user-123
 ```
 
 For production deployment:
+
 - Set `NEXT_PUBLIC_MCP_POOL_URL` to production MCP Pool endpoint
 - Set `NEXT_PUBLIC_TENANT_ID` to tenant (obtained from auth context)
 - `NEXT_PUBLIC_USER_ID` is optional (resolved from Clerk/auth session)

@@ -3,7 +3,14 @@
  * Manages MCP connectors and tool-to-tool execution
  */
 
-import type { Connector, MCPTool, ToolCall, ConnectorMapping, ConnectorStatus, ConnectorType } from "./types";
+import type {
+  Connector,
+  MCPTool,
+  ToolCall,
+  ConnectorMapping,
+  ConnectorStatus,
+  ConnectorType,
+} from "./types";
 import { ConnectorStatus } from "./types";
 
 export class ConnectorManager {
@@ -37,7 +44,11 @@ export class ConnectorManager {
   /**
    * Update connector status
    */
-  async updateConnectorStatus(id: string, status: ConnectorStatus, message?: string): Promise<boolean> {
+  async updateConnectorStatus(
+    id: string,
+    status: ConnectorStatus,
+    message?: string
+  ): Promise<boolean> {
     const connector = this.connectors.get(id);
     if (!connector) return false;
 
@@ -164,7 +175,10 @@ export class ConnectorManager {
   /**
    * Get connector mapping
    */
-  async getMapping(sourceConnectorId: string, targetConnectorId: string): Promise<ConnectorMapping | undefined> {
+  async getMapping(
+    sourceConnectorId: string,
+    targetConnectorId: string
+  ): Promise<ConnectorMapping | undefined> {
     const key = `${sourceConnectorId}_${targetConnectorId}`;
     return this.mappings.get(key);
   }

@@ -1,6 +1,5 @@
 # MCP Marketplace Integration Flow: Technical Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -12,6 +11,7 @@ This document details how IntegrateWise integrates with MCP-aware AI clients (Cl
 ## 1. MCP Server Architecture
 
 ### Location
+
 ```
 services/mcp-server/
 ├── src/
@@ -46,7 +46,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 const server = new Server({
   name: "integratewise",
   version: "1.0.0",
-  description: "Wired business intelligence for AI agents"
+  description: "Wired business intelligence for AI agents",
 });
 
 // Register tools
@@ -58,12 +58,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: {
         type: "object",
         properties: {
-          entity_type: { type: "string", enum: ["account", "opportunity", "contact", "invoice", "ticket"] },
+          entity_type: {
+            type: "string",
+            enum: ["account", "opportunity", "contact", "invoice", "ticket"],
+          },
           entity_id: { type: "string" },
-          scope: { type: "string", enum: ["all", "sales", "finance", "csm"] }
+          scope: { type: "string", enum: ["all", "sales", "finance", "csm"] },
         },
-        required: ["entity_type", "entity_id"]
-      }
+        required: ["entity_type", "entity_id"],
+      },
     },
     {
       name: "query_memory",
@@ -73,10 +76,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         properties: {
           query: { type: "string" },
           scope: { type: "string", enum: ["global", "tenant", "user"] },
-          limit: { type: "number", default: 10 }
+          limit: { type: "number", default: 10 },
         },
-        required: ["query"]
-      }
+        required: ["query"],
+      },
     },
     {
       name: "invoke_agent_lee",
@@ -85,10 +88,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         type: "object",
         properties: {
           context: { type: "object" },
-          request: { type: "string" }
+          request: { type: "string" },
         },
-        required: ["request"]
-      }
+        required: ["request"],
+      },
     },
     {
       name: "write_decision",
@@ -99,10 +102,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           entity_id: { type: "string" },
           decision_type: { type: "string" },
           reasoning: { type: "string" },
-          evidence: { type: "array" }
+          evidence: { type: "array" },
         },
-        required: ["entity_id", "decision_type", "reasoning"]
-      }
+        required: ["entity_id", "decision_type", "reasoning"],
+      },
     },
     {
       name: "create_task",
@@ -114,12 +117,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           description: { type: "string" },
           assigned_to: { type: "string" },
           due_date: { type: "string" },
-          related_entity: { type: "object" }
+          related_entity: { type: "object" },
         },
-        required: ["title"]
-      }
-    }
-  ]
+        required: ["title"],
+      },
+    },
+  ],
 }));
 
 // Register resources
@@ -128,19 +131,19 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     {
       uri: "spine://accounts",
       name: "Accounts",
-      description: "All accounts in Spine (from Salesforce, HubSpot, etc.)"
+      description: "All accounts in Spine (from Salesforce, HubSpot, etc.)",
     },
     {
       uri: "spine://metrics",
       name: "Live Metrics",
-      description: "Active metrics (CSM health, pipeline, etc.)"
+      description: "Active metrics (CSM health, pipeline, etc.)",
     },
     {
       uri: "memory://decisions",
       name: "Past Decisions",
-      description: "Historical decisions and outcomes"
-    }
-  ]
+      description: "Historical decisions and outcomes",
+    },
+  ],
 }));
 
 export default server;
@@ -151,6 +154,7 @@ export default server;
 ## 2. OAuth + Continuity Bridge
 
 ### Location
+
 ```
 services/continuity-bridge/
 ├── src/
@@ -338,7 +342,7 @@ router.get("/auth/init", async (req: Request, env: Env) => {
 
   return json({
     oauth_url: `https://integratewise.ai/auth/authorize?state=${state}&code_challenge=${codeChallenge}`,
-    state
+    state,
   });
 });
 
@@ -352,26 +356,28 @@ router.post("/auth/authorize", async (req: Request, env: Env) => {
 
   // Resolve tenant
   const emailDomain = email.split("@")[1];
-  let tenant = await env.DB.prepare(
-    "SELECT id FROM tenants WHERE domain = ?"
-  ).bind(emailDomain).first();
+  let tenant = await env.DB.prepare("SELECT id FROM tenants WHERE domain = ?")
+    .bind(emailDomain)
+    .first();
 
   if (!tenant) {
     // Create tenant
-    tenant = await env.DB.prepare(
-      "INSERT INTO tenants (domain, name) VALUES (?, ?) RETURNING id"
-    ).bind(emailDomain, org).first();
+    tenant = await env.DB.prepare("INSERT INTO tenants (domain, name) VALUES (?, ?) RETURNING id")
+      .bind(emailDomain, org)
+      .first();
   }
 
   // Ensure user exists
-  let user = await env.DB.prepare(
-    "SELECT id FROM users WHERE email = ? AND tenant_id = ?"
-  ).bind(email, tenant.id).first();
+  let user = await env.DB.prepare("SELECT id FROM users WHERE email = ? AND tenant_id = ?")
+    .bind(email, tenant.id)
+    .first();
 
   if (!user) {
     user = await env.DB.prepare(
       "INSERT INTO users (email, tenant_id, role) VALUES (?, ?, ?) RETURNING id"
-    ).bind(email, tenant.id, "member").first();
+    )
+      .bind(email, tenant.id, "member")
+      .first();
   }
 
   // Generate auth code
@@ -385,7 +391,7 @@ router.post("/auth/authorize", async (req: Request, env: Env) => {
   return json({
     code: authCode,
     state,
-    redirect_uri: `https://claude-desktop.integratewise.ai/callback?code=${authCode}&state=${state}`
+    redirect_uri: `https://claude-desktop.integratewise.ai/callback?code=${authCode}&state=${state}`,
   });
 });
 
@@ -402,7 +408,9 @@ router.post("/auth/token", async (req: Request, env: Env) => {
   // Get user details for JWT
   const user = await env.DB.prepare(
     "SELECT id, email, role FROM users WHERE id = ? AND tenant_id = ?"
-  ).bind(user_id, tenant_id).first();
+  )
+    .bind(user_id, tenant_id)
+    .first();
 
   // Determine capabilities based on role
   const capabilities = getCapabilitiesForRole(user.role);
@@ -414,7 +422,7 @@ router.post("/auth/token", async (req: Request, env: Env) => {
       tenant: tenant_id,
       email: user.email,
       capabilities,
-      client_id
+      client_id,
     },
     env.JWT_SECRET,
     { algorithm: "HS256", expirationTime: "24h" }
@@ -423,7 +431,7 @@ router.post("/auth/token", async (req: Request, env: Env) => {
   return json({
     access_token: token,
     token_type: "Bearer",
-    expires_in: 86400
+    expires_in: 86400,
   });
 });
 
@@ -469,7 +477,9 @@ export async function read_spine(
   // Get entity from Spine
   const entity = await env.DB.prepare(
     `SELECT * FROM ${entity_type}s WHERE id = ? AND tenant_id = ?`
-  ).bind(entity_id, tenant_id).first();
+  )
+    .bind(entity_id, tenant_id)
+    .first();
 
   if (!entity) {
     throw new Error(`${entity_type} not found`);
@@ -498,7 +508,7 @@ function filterBySalesScope(entity: any) {
     logo_status: entity.logo_status,
     csm_assigned: entity.csm_assigned,
     renewal_date: entity.renewal_date,
-    expansion_opportunity: entity.expansion_opportunity
+    expansion_opportunity: entity.expansion_opportunity,
   };
 }
 
@@ -512,7 +522,7 @@ function filterByFinanceScope(entity: any) {
     mrr: entity.mrr,
     churn_rate: entity.churn_rate,
     payment_terms: entity.payment_terms,
-    overdue_invoices: entity.overdue_invoices
+    overdue_invoices: entity.overdue_invoices,
   };
 }
 
@@ -525,7 +535,7 @@ function filterByCSMScope(entity: any) {
     nps_score: entity.nps_score,
     support_tickets_open: entity.support_tickets_open,
     renewal_date: entity.renewal_date,
-    churn_risk: entity.churn_risk
+    churn_risk: entity.churn_risk,
   };
 }
 ```
@@ -557,16 +567,18 @@ export async function write_decision(
   await env.DB.prepare(
     `INSERT INTO decisions (id, tenant_id, user_id, entity_id, decision_type, reasoning, evidence, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(
-    decision_id,
-    tenant_id,
-    user_id,
-    entity_id,
-    decision_type,
-    reasoning,
-    JSON.stringify(evidence),
-    now
-  ).run();
+  )
+    .bind(
+      decision_id,
+      tenant_id,
+      user_id,
+      entity_id,
+      decision_type,
+      reasoning,
+      JSON.stringify(evidence),
+      now
+    )
+    .run();
 
   // Emit event to Hermes (event stream)
   await env.HERMES.emit("decision.created", {
@@ -577,7 +589,7 @@ export async function write_decision(
     decision_type,
     reasoning,
     evidence,
-    timestamp: now
+    timestamp: now,
   });
 
   // Update metrics
@@ -589,7 +601,7 @@ export async function write_decision(
   return {
     success: true,
     decision_id,
-    timestamp: now
+    timestamp: now,
   };
 }
 
@@ -598,10 +610,17 @@ async function updateMetricsFromDecision(env: Env, tenant_id: string, decision_i
   await env.DB.prepare(
     `UPDATE metrics SET value = value + 1, last_updated_at = NOW()
      WHERE tenant_id = ? AND name = 'deals_pursued'`
-  ).bind(tenant_id).run();
+  )
+    .bind(tenant_id)
+    .run();
 }
 
-async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id: string, reasoning: string) {
+async function updateMemoryFromDecision(
+  env: Env,
+  tenant_id: string,
+  decision_id: string,
+  reasoning: string
+) {
   // Save to shared memory (searchable for future conversations)
   const memory_id = generateId();
   await env.SHARED_MEMORY_DO.put(
@@ -610,7 +629,7 @@ async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id
       decision_id,
       reasoning,
       timestamp: Date.now(),
-      tenant_id
+      tenant_id,
     },
     { expirationTtl: 7776000 } // 90 days
   );
@@ -687,9 +706,7 @@ async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id
             }
           }
         },
-        "security": [
-          { "oauth2": ["read_spine"] }
-        ]
+        "security": [{ "oauth2": ["read_spine"] }]
       }
     }
   }
@@ -764,17 +781,20 @@ Claude MCP Client (calls tools):
 ## 6. Security & Multi-Tenancy
 
 ### Token Security
+
 - JWT tokens signed with HS256
 - 24-hour expiration
 - User + tenant scoped
 - Capabilities-based access control
 
 ### Row-Level Security (RLS)
+
 - Every Spine query scoped to `tenant_id = ?`
 - MCP server extracts tenant from JWT
 - No cross-tenant data leakage
 
 ### Audit Trail
+
 - All MCP tool calls logged (tool name, params, result)
 - All Spine writes tracked (user, timestamp, decision)
 - Events immutable in Hermes stream
@@ -793,4 +813,3 @@ Claude MCP Client (calls tools):
 - [ ] Token refresh logic implemented
 - [ ] Error handling for auth failures
 - [ ] Monitoring dashboards live
-

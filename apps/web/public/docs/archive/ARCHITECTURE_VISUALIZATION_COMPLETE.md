@@ -1,6 +1,5 @@
 # Architecture Visualization — Complete Documentation Package
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Delivered
@@ -16,6 +15,7 @@ I have created a **comprehensive 3-document package** that maps every component 
 **Canonical mapping reference — Every diagram component → Code location**
 
 **Structure:**
+
 - Left Column: Tenant Lifecycle (8 stages)
   - Voice/Clark → D1 Record → Schema AI → Continuity Bridge → Entity Written
   - Each stage: code files, database schema, functions
@@ -75,6 +75,7 @@ I have created a **comprehensive 3-document package** that maps every component 
   - Each with adapter file locations
 
 **Key Example:**
+
 ```
 Component: "Entity 360" (Gateway layer)
 Code Location: services/gateway/src/routes/entity.ts
@@ -86,6 +87,7 @@ Description: Returns complete entity view across all sources
 ```
 
 **Navigation Guide:**
+
 1. Find diagram component
 2. Look up in mapping table
 3. Navigate to code file
@@ -97,6 +99,7 @@ Description: Returns complete entity view across all sources
 ## Document 2: SYSTEM_ARCHITECTURE.md (700 lines) - Already Delivered
 
 **Complete system overview covering:**
+
 - Executive summary
 - Monorepo structure (4 apps, 28 workers, 10+ packages)
 - Three-spine architecture (Human, AI, Collaboration)
@@ -113,6 +116,7 @@ Description: Returns complete entity view across all sources
 ## Document 3: MCP_ADK_SPINE_CACHE_ARCHITECTURE.md (788 lines) - Already Delivered
 
 **Universal communication layer covering:**
+
 - Three connectivity paths:
   1. **Connector Path** — External tools (26+ Nango providers)
   2. **MCP-to-MCP Path** — Direct protocol (mcp.integratewise.ai endpoint)
@@ -128,25 +132,27 @@ Description: Returns complete entity view across all sources
 
 ## Total Documentation Delivered
 
-| Document | Lines | Focus |
-|----------|-------|-------|
-| ARCHITECTURE_VISUALIZATION_MAPPING.md | 890 | Diagram → Code mapping (canonical) |
-| SYSTEM_ARCHITECTURE.md | 700 | Complete system architecture |
-| MCP_ADK_SPINE_CACHE_ARCHITECTURE.md | 788 | Universal communication layer |
-| ARCHITECTURE_DIAGRAMS.md | 578 | Visual ASCII diagrams |
-| ARCHITECTURE_INDEX.md | 289 | Navigation hub |
-| **TOTAL** | **3,245** | **Complete architecture extraction** |
+| Document                              | Lines     | Focus                                |
+| ------------------------------------- | --------- | ------------------------------------ |
+| ARCHITECTURE_VISUALIZATION_MAPPING.md | 890       | Diagram → Code mapping (canonical)   |
+| SYSTEM_ARCHITECTURE.md                | 700       | Complete system architecture         |
+| MCP_ADK_SPINE_CACHE_ARCHITECTURE.md   | 788       | Universal communication layer        |
+| ARCHITECTURE_DIAGRAMS.md              | 578       | Visual ASCII diagrams                |
+| ARCHITECTURE_INDEX.md                 | 289       | Navigation hub                       |
+| **TOTAL**                             | **3,245** | **Complete architecture extraction** |
 
 ---
 
 ## Why the Deployed App Shows Vercel Auth
 
 The deployed app at:
+
 ```
 https://web-arugyvamj-integratewises-projects.vercel.app/
 ```
 
 Shows Vercel SSO login because:
+
 1. **Vercel Project-Level Auth** — The team has enabled authentication at the project level
 2. **No Public Routes** — Even `/public-demo` is behind Vercel's auth layer
 3. **Solution:** Run locally or disable project auth in Vercel dashboard
@@ -156,22 +162,26 @@ Shows Vercel SSO login because:
 ## How to Use These Documents
 
 ### For Onboarding
+
 1. Start with: **ARCHITECTURE_INDEX.md** (290 lines) — Navigation hub
 2. Read: **SYSTEM_ARCHITECTURE.md** (700 lines) — Full system picture
 3. Reference: **ARCHITECTURE_VISUALIZATION_MAPPING.md** (890 lines) — Component → Code
 
 ### For Development
+
 1. Find component in diagram
 2. Look up in ARCHITECTURE_VISUALIZATION_MAPPING.md
 3. Navigate to code file
 4. Check related files and database schema
 
 ### For Understanding Communication
+
 1. Read: **MCP_ADK_SPINE_CACHE_ARCHITECTURE.md** (788 lines)
 2. Understand: Three connectivity paths (Connector, MCP, ADK)
 3. Learn: Multi-agent coordination via Spine
 
 ### For Visual Reference
+
 1. View: **ARCHITECTURE_DIAGRAMS.md** (578 lines)
 2. 9 ASCII diagrams showing system flows
 
@@ -179,28 +189,29 @@ Shows Vercel SSO login because:
 
 ## Key Mappings (Quick Reference)
 
-| Diagram Component | Code Location | Purpose |
-|------------------|---------------|---------|
-| Discover & Sign Up | apps/web/app/auth/signup/ | User registration |
-| Tenant Record → D1 | services/tenants/src/ | Tenant provisioning |
-| Schema AI | services/intelligence/src/schema-analyzer.ts | Schema generation |
-| Connectors | services/connectors/src/adapters/ | 26+ provider support |
-| Loader | services/loader/src/ | Intake service |
-| Normalizer | services/normalizer/src/ | 8-stage LLM pipeline |
-| Spine | services/spine/src/ | Entity normalization & graph |
-| Continuity Engine | services/continuity/src/ | Memory system |
-| Twin | services/twin/src/ | Reasoning + memory |
-| Governance | services/governance/src/ | Approval gate |
-| Gateway | services/gateway/src/ | Single public worker |
-| MCP Runtime | services/mcp-runtime/src/ | Protocol server |
-| ADK Runtime | services/adk-runtime/src/ | Agent coordination |
-| Registry | services/registry/src/ | Discovery & capability |
+| Diagram Component  | Code Location                                | Purpose                      |
+| ------------------ | -------------------------------------------- | ---------------------------- |
+| Discover & Sign Up | apps/web/app/auth/signup/                    | User registration            |
+| Tenant Record → D1 | services/tenants/src/                        | Tenant provisioning          |
+| Schema AI          | services/intelligence/src/schema-analyzer.ts | Schema generation            |
+| Connectors         | services/connectors/src/adapters/            | 26+ provider support         |
+| Loader             | services/loader/src/                         | Intake service               |
+| Normalizer         | services/normalizer/src/                     | 8-stage LLM pipeline         |
+| Spine              | services/spine/src/                          | Entity normalization & graph |
+| Continuity Engine  | services/continuity/src/                     | Memory system                |
+| Twin               | services/twin/src/                           | Reasoning + memory           |
+| Governance         | services/governance/src/                     | Approval gate                |
+| Gateway            | services/gateway/src/                        | Single public worker         |
+| MCP Runtime        | services/mcp-runtime/src/                    | Protocol server              |
+| ADK Runtime        | services/adk-runtime/src/                    | Agent coordination           |
+| Registry           | services/registry/src/                       | Discovery & capability       |
 
 ---
 
 ## Database Schema Summary
 
 ### D1 (Authoritative SSOT)
+
 - `tenants` — Tenant records
 - `entities` — Canonical business entities
 - `org_memory` — Organization memory
@@ -213,6 +224,7 @@ Shows Vercel SSO login because:
 - `audit_log` — All actions
 
 ### KV (Spine Cache)
+
 - `entity:{entity_id}:360` — Cached entity views
 - `agent:{agent_id}:state` — Agent state
 - `request:{request_id}` — In-flight requests
@@ -220,11 +232,13 @@ Shows Vercel SSO login because:
 - `cache:metrics` — Metrics cache
 
 ### R2 (Lineage & Artifacts)
+
 - Raw provider events (lineage tracking)
 - Large artifacts and files
 - Vector embeddings
 
 ### Vectorize
+
 - Semantic search index
 - Embedding vectors
 
@@ -256,11 +270,13 @@ Left:                  Center:                                    Right:
 ## Next Steps
 
 **To view the architecture:**
+
 1. Read `ARCHITECTURE_INDEX.md` first (quick overview)
 2. Then `ARCHITECTURE_VISUALIZATION_MAPPING.md` (detailed mapping)
 3. Reference `SYSTEM_ARCHITECTURE.md` for context
 
 **To run locally:**
+
 ```bash
 cd /vercel/share/v0-project/apps/web
 pnpm dev
@@ -268,6 +284,7 @@ pnpm dev
 ```
 
 **To deploy to Vercel:**
+
 - Disable project-level auth in Vercel dashboard
 - Push code to main branch
 - Vercel auto-deploys
@@ -299,6 +316,7 @@ You now have:
 ✅ Navigation hub & index (289 lines)
 
 **This enables:**
+
 - Onboarding engineers in <1 hour
 - Understanding any component quickly
 - Debugging across distributed services

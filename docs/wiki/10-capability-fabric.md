@@ -12,11 +12,11 @@ health, resolution, preparation, invocation, and outcome evidence.
 
 The frozen registry includes:
 
-| MCP | Capability count | Domain |
-| --- | ---: | --- |
-| Provider Management | 15 | `provider.*`, `apps.*`, `connections.*`, `oauth.*` |
-| Integration Management | 28 | `connectors.*`, `sync.*`, `webhooks.*`, `schemas.*` |
-| Task Management | 12 | `tasks.*` |
+| MCP                    | Capability count | Domain                                              |
+| ---------------------- | ---------------: | --------------------------------------------------- |
+| Provider Management    |               15 | `provider.*`, `apps.*`, `connections.*`, `oauth.*`  |
+| Integration Management |               28 | `connectors.*`, `sync.*`, `webhooks.*`, `schemas.*` |
+| Task Management        |               12 | `tasks.*`                                           |
 
 The MCP Pool pattern is:
 
@@ -67,4 +67,3 @@ transport details, and internal handoffs are not exposed publicly.
 
 A catalog entry with no consumer or runtime path is Defined, not operational. A
 capability with no evidence, failure path, or reconciliation is incomplete.
-

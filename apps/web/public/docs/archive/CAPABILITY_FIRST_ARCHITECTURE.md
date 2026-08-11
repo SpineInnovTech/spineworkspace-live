@@ -1,6 +1,5 @@
 # IntegrateWise: Capability-First Operational Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Architectural Shift
@@ -8,6 +7,7 @@
 ### From Departments to Capabilities
 
 **Wrong way (what I built):**
+
 ```
 Departments → Workbenches → Cross-Domain Context
 Sales Workbench / Finance Workbench / CSM Workbench
@@ -17,6 +17,7 @@ Problem: User thinks "which app?" instead of "what do I need to do?"
 ```
 
 **Right way (what you're proposing):**
+
 ```
 Human Goal → Operational Capability → Entity Assembly → AI Collaboration
 "I have a meeting in 20 min" → Prepare Meeting → Context synthesis → AI brief
@@ -26,7 +27,9 @@ Problem: SOLVED. User thinks "what do I do?" AI handles everything
 ## Foundation: 8 Architectural Layers
 
 ### Layer 1: Identity
+
 **Who is acting?**
+
 - User profile
 - Role (Sales, CSM, Finance, Engineer)
 - Skills
@@ -38,7 +41,9 @@ Problem: SOLVED. User thinks "what do I do?" AI handles everything
 AI needs this to know: "Should this person be involved? Do they have access? What's their context?"
 
 ### Layer 2: Organization
+
 **Why do we exist?**
+
 - Company mission/vision
 - OKRs (Objectives & Key Results)
 - Departments & Functions
@@ -49,7 +54,9 @@ AI needs this to know: "Should this person be involved? Do they have access? Wha
 AI needs this to know: "Why is this work important? What rules apply?"
 
 ### Layer 3: Operational Memory (The Spine)
+
 **What do we know?**
+
 - Customers
 - Accounts
 - Contacts
@@ -67,7 +74,9 @@ AI needs this to know: "Why is this work important? What rules apply?"
 This is your Spine. **Canonical source of truth.**
 
 ### Layer 4: Execution
+
 **What must happen?**
+
 - Decisions (to be made)
 - Tasks (to be done)
 - Follow-ups (pending)
@@ -82,6 +91,7 @@ This is your Spine. **Canonical source of truth.**
 **This layer is where most CRMs fail.** They store records but don't model work.
 
 Example: Customer health dropped to 30
+
 - Don't just display it
 - AI should propose:
   - Notify CSM
@@ -93,7 +103,9 @@ Example: Customer health dropped to 30
   - Suggest win-back strategy
 
 ### Layer 5: Collaboration
+
 **Who is working together?**
+
 - Conversations (emails, Slack, Teams, WhatsApp)
 - Comments & Mentions
 - Meetings & Voice Notes
@@ -104,7 +116,9 @@ Example: Customer health dropped to 30
 These become organizational memory.
 
 ### Layer 6: Intelligence
+
 **What should happen next?**
+
 - Observations (anomalies, patterns)
 - Predictions (what might happen)
 - Recommendations (what to do)
@@ -114,8 +128,10 @@ These become organizational memory.
 - Automation Proposals (what could be automatic)
 
 ### Layer 7: Governance
+
 **Can we do this?**
 Before AI executes:
+
 - Policy check (allowed?)
 - Approval chain (who signs off?)
 - Compliance (regulations met?)
@@ -124,7 +140,9 @@ Before AI executes:
 - Ownership (who's responsible?)
 
 ### Layer 8: Learning & Continuity
+
 **What did we learn?**
+
 ```
 Observation
     ↓
@@ -150,6 +168,7 @@ Every completed action becomes organizational memory.
 ### Instead of Database Records
 
 **Traditional approach:**
+
 ```
 Customer
 - Name: Acme Corp
@@ -321,6 +340,7 @@ This is a **living, multidimensional operational object**, not a flat database r
 Not departments. Not screens. Capabilities.
 
 ### Revenue Domain (12 Capabilities)
+
 1. Find Prospect → Apollo/LinkedIn data assembled
 2. Research Account → Company intelligence synthesized
 3. Qualify Opportunity → Fit assessment with AI recommendation
@@ -335,6 +355,7 @@ Not departments. Not screens. Capabilities.
 12. Expand Account → Opportunity identification + cross-sell positioning
 
 ### Customer Success Domain (8 Capabilities)
+
 1. Monitor Health → Real-time scoring + signal detection
 2. Prepare Meeting → Context synthesis (usage, issues, renewal, risks)
 3. Review Adoption → Feature usage + benchmarks + recommendations
@@ -345,6 +366,7 @@ Not departments. Not screens. Capabilities.
 8. Drive Renewal → Risk assessment + messaging + terms + approval
 
 ### Support Domain (7 Capabilities)
+
 1. Triage Ticket → Urgency + routing + suggested response
 2. Diagnose Issue → Root cause analysis + knowledge base search
 3. Resolve Ticket → Solution + customer communication
@@ -354,6 +376,7 @@ Not departments. Not screens. Capabilities.
 7. Close & Learn → Resolution capture + knowledge update
 
 ### Finance Domain (9 Capabilities)
+
 1. Invoice → Auto-generation + payment terms + customer data
 2. Track Payment → Aging report + risk flagging + collection strategy
 3. Collect Payment → Outreach + approval chain for discounts + alternatives
@@ -365,6 +388,7 @@ Not departments. Not screens. Capabilities.
 9. Tax Planning → Compliance check + quarterly estimated tax + reporting
 
 ### Engineering Domain (8 Capabilities)
+
 1. Plan Sprint → Backlog prioritization + capacity planning + commitment
 2. Review PR → Code quality + architecture check + recommendation
 3. Deploy Release → Testing status + rollback plan + customer impact
@@ -375,6 +399,7 @@ Not departments. Not screens. Capabilities.
 8. Manage Dependencies → Upstream/downstream coordination + release planning
 
 ### People Domain (7 Capabilities)
+
 1. Plan Hire → Requisition + budget → role definition → job posting
 2. Recruit → Candidate sourcing + screening + interview coordination
 3. Onboard → Documentation → training → team introduction
@@ -384,6 +409,7 @@ Not departments. Not screens. Capabilities.
 7. Manage Workload → Capacity → burnout detection → team rebalancing
 
 ### Operations Domain (9 Capabilities)
+
 1. Vendor Management → Contract → payments → performance → renewal
 2. Procurement → Requisition → approval → purchase → receipt → payment
 3. Facilities → Real estate → equipment → booking → maintenance
@@ -441,10 +467,13 @@ Future Recommendation Improved
 ## Example: "Prepare Customer Meeting"
 
 ### User Goal
+
 CSM thinks: "I have a meeting in 20 minutes. What do I need to know?"
 
 ### AI Context Assembly
+
 AI automatically:
+
 - Reads CRM: Account profile, health score, renewal date, previous calls
 - Reads Zendesk: Open tickets, satisfaction, escalations
 - Reads Slack: Recent conversations, team mentions
@@ -457,7 +486,9 @@ AI automatically:
 - Reads Incident: Critical issue 2 weeks ago, now resolved
 
 ### Digital Twin Understanding
+
 AI understands:
+
 - CTO drives product decisions, prefers data
 - CFO controls budget, approves after quarter-end
 - "Never replies on Friday" (pattern from history)
@@ -469,56 +500,68 @@ AI understands:
 ### AI Recommendations
 
 **Meeting Brief**
+
 - Health score: 78 (good, was 72 post-incident)
 - Status: Stable, trending up
 - Sentiment: Resolved, but cautious
 
 **Risks**
+
 - Recent critical incident (2 weeks ago, now fixed)
 - Recommendation: Lead with incident resolution confidence
 
 **Expansion Opportunities**
+
 - Currently using 40% of platform
 - 3 upsell paths available
 - CTO interested in data features (best fit)
 - Timing: Post-budget cycle (next month) for budget approval
 
 **Support Escalations**
+
 - 3 open tickets (1 urgent, 2 normal)
 - All less than 48h old
 - Resolution in progress
 
 **Renewal Status**
+
 - Contract renews: April 2025 (4 months away)
 - Current MRR: $8,200
 - Expansion potential: +$3,000/mo if upsell succeeds
 
 **Suggested Agenda**
+
 1. How is the incident resolution going? (Reassurance)
 2. New feature roadmap item they requested ships next week (excitement)
 3. Three expansion options to explore (growth)
 4. Timeline for next steps (decision)
 
 **Suggested Questions**
+
 - "How are your teams feeling after that incident?"
 - "We're launching the feature you requested—can we show you next week?"
 - "We've identified three ways to expand the product—which resonates?"
 - "If you wanted to expand, when would budget be available?"
 
 **Next Steps to Suggest**
+
 - Follow-up call after incident fully validated
 - Demo of new feature (next week)
 - Business case for expansion (if interest)
 - Budget planning conversation (next month)
 
 ### Human Decision
+
 CSM reads brief.
+
 - Adjusts: "Skip incident—they've moved on"
 - Adjusts: "Emphasize support quality instead"
 - Agrees: "Expansion conversation makes sense, focus on data features"
 
 ### AI Execution
+
 AI automatically:
+
 - Updates call notes template with agreed agenda
 - Sends meeting calendar invite reminder (to participants)
 - Drafts follow-up email template (CSM will personalize)
@@ -528,27 +571,35 @@ AI automatically:
 - Creates task: "Send expansion business case by Friday"
 
 ### Outcome Captured
+
 Meeting happens. CSM logs:
+
 - Notes: CTO very interested in data features, CFO will review expansion in budget cycle
 - Actions: Send product demo, schedule follow-up in 2 weeks
 - Customer sentiment: Positive, confident in vendor
 
 ### Learning Extracted
+
 AI learns:
+
 - Post-incident: Customer moves on quickly (pattern for next time)
 - Expansion timing: Wait until budget cycle (for this customer)
 - Communication style: Data and efficiency matter (CTO preference)
 - Success signal: Feature interest + budget cycle awareness = high close rate
 
 ### Memory Updated
+
 Spine + Twin Context:
+
 - "Post-incident customer: Focus on resolution confidence + forward momentum"
 - "Expansion window: Next budget cycle (post-quarter)"
 - "CTO data interest: Strong expansion signal"
 - "Demo after incident: High engagement (note for future)"
 
 ### Future Recommendation Improved
+
 Next time CSM meets with this customer:
+
 - AI recommends: "Last time, data features resonated strongly"
 - AI recommends: "Budget cycle timeline matters—wait for May planning"
 - AI suggests: "Demo new features early (drives engagement)"
@@ -562,6 +613,7 @@ Not just users. Not just sales.
 Examples:
 
 ### Customer Twin
+
 - Understands buying behavior
 - Predicts churn probability
 - Identifies expansion opportunities
@@ -569,6 +621,7 @@ Examples:
 - Recommends optimal engagement timing
 
 ### Deal Twin
+
 - Assesses probability to close
 - Identifies blockers
 - Suggests positioning against competitors
@@ -576,6 +629,7 @@ Examples:
 - Predicts close date +/- 10 days
 
 ### Project Twin
+
 - Understands scope + blockers + risks
 - Predicts on-time completion
 - Identifies dependency risks
@@ -583,6 +637,7 @@ Examples:
 - Recommends contingency planning
 
 ### Financial Twin
+
 - Forecasts cash flow
 - Predicts revenue recognition timing
 - Identifies collection risks
@@ -590,6 +645,7 @@ Examples:
 - Recommends collection strategy
 
 ### Employee Twin
+
 - Understands skills + capacity + development
 - Predicts performance
 - Identifies burnout risk
@@ -597,6 +653,7 @@ Examples:
 - Recommends growth opportunities
 
 ### Product Twin
+
 - Understands feature adoption
 - Predicts product-market fit
 - Identifies customer pain points
@@ -604,6 +661,7 @@ Examples:
 - Recommends roadmap priorities
 
 ### Organization Twin
+
 - Understands health status
 - Predicts quarterly performance
 - Identifies operational risks
@@ -619,6 +677,7 @@ Businesses don't just execute randomly. They operate in rhythm.
 AI participates in every rhythm:
 
 ### Daily Rhythms
+
 - Stand-ups (prepare agenda from blockers + risks)
 - Priorities (surface urgent items + recommendations)
 - Customer follow-ups (prepare context + suggested messaging)
@@ -626,6 +685,7 @@ AI participates in every rhythm:
 - Support escalations (surface critical issues + recommended actions)
 
 ### Weekly Rhythms
+
 - Sales forecast (update based on deal probability + signals)
 - Sprint planning (prioritize backlog + capacity check)
 - Marketing review (surface underperforming campaigns + recommendations)
@@ -633,6 +693,7 @@ AI participates in every rhythm:
 - Team reviews (surface performance issues + talent development)
 
 ### Monthly Rhythms
+
 - Payroll (pre-validate + flag exceptions)
 - Invoice & collections (prioritize AR + suggest strategy)
 - Performance reviews (surface feedback + prepare rating)
@@ -640,6 +701,7 @@ AI participates in every rhythm:
 - OKR review (track progress + suggest mid-course corrections)
 
 ### Quarterly Rhythms
+
 - Planning (surface historical data + market insights + constraints)
 - Hiring (surface skill gaps + salary benchmarks + candidate assessment)
 - Budget forecasting (model scenarios + sensitivity analysis)
@@ -653,6 +715,7 @@ AI doesn't replace these rhythms. It makes them dramatically more effective.
 ## The Result
 
 Instead of:
+
 - Users switching between Sales/Finance/Support apps
 - Each app having fragmented data
 - Teams not knowing what other teams are doing
@@ -661,6 +724,7 @@ Instead of:
 - Learned patterns disappearing
 
 You get:
+
 - Users thinking in capabilities, not apps
 - Spine as canonical source of truth
 - Full cross-team visibility + collaboration
@@ -673,6 +737,7 @@ You get:
 ## Implementation Approach
 
 Instead of:
+
 ```
 Build 12 workbenches
 Add cross-domain context
@@ -680,6 +745,7 @@ Hope teams use it
 ```
 
 Build:
+
 ```
 1. Capability Layer
    - Define 200+ operational capabilities
@@ -711,24 +777,27 @@ Build:
 By Phase 2 (8 weeks), you have:
 
 **Speed**
+
 - Decisions in hours, not weeks
 - Handoffs automatic, not manual
 - Context assembly instant, not manual research
 
 **Quality**
+
 - 100% data visibility (not 60%)
 - Prediction accuracy improving (AI learns from outcomes)
 - Organizational alignment (not silos)
 
 **Scale**
+
 - Processes scale without proportional headcount
 - Learning captured + reused
 - Continuous improvement built-in
 
 **Experience**
+
 - Users feel augmented, not replaced
 - "AI is helping me do my job better"
 - Work feels seamless, not fragmented
 
 This is an operating system for organizational execution.
-

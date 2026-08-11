@@ -11,7 +11,10 @@ const heroFade = (delay = 0) => ({
 
 export function PricingHero() {
   return (
-    <section className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
+    <section
+      className="relative overflow-hidden"
+      style={{ background: "rgb(var(--dark-section))" }}
+    >
       <div className="pointer-events-none absolute inset-0">
         <div
           className="absolute left-1/2 top-[15%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.07] blur-[140px]"

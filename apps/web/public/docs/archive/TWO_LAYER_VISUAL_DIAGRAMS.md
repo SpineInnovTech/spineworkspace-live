@@ -1,6 +1,5 @@
 # Two-Layer Connection Model: Visual Diagrams
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Diagram 1: The Complete Two-Layer Architecture
@@ -327,6 +326,7 @@ After Systems Connected (Connectivity Layer):
 6. **Dashboard**: Admin sees all connections at a glance
 
 Key Insight: **Multiplicative, not additive**
+
 - 1 AI client × 10 systems = 10 sources
 - 5 AI clients × 10 systems = **still 10 sources** (shared Spine)
 - Adding 1 more AI client = no additional system integrations needed

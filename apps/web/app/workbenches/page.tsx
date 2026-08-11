@@ -1,8 +1,8 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   Users,
   TrendingUp,
@@ -18,13 +18,13 @@ import {
   Users2,
   ArrowRight,
   CheckCircle,
-} from "lucide-react"
+} from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Workbenches | IntegrateWise",
   description:
     "Twelve department-specific operating environments, each powered by a shared Spine Network and AI Twin.",
-}
+};
 
 const WORKBENCHES = [
   {
@@ -111,7 +111,7 @@ const WORKBENCHES = [
     entities: ["Policies", "Audits", "Approvals", "Risk"],
     color: "from-red-500/10 to-rose-500/10",
   },
-]
+];
 
 const CAPABILITIES = [
   "AI Twin with full context",
@@ -120,7 +120,7 @@ const CAPABILITIES = [
   "Cross-system connectors",
   "Entity-level projections",
   "Governed automation",
-]
+];
 
 export default function WorkbenchesPage() {
   return (
@@ -128,20 +128,53 @@ export default function WorkbenchesPage() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="font-bold text-base tracking-tight">IntegrateWise</Link>
+          <Link href="/" className="font-bold text-base tracking-tight">
+            IntegrateWise
+          </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
-            <Link href="/#product" className="text-muted-foreground hover:text-foreground transition-colors">Product</Link>
-            <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How It Works</Link>
-            <Link href="/platform" className="text-muted-foreground hover:text-foreground transition-colors">Spine Network</Link>
-            <Link href="/workbenches" className="text-foreground font-medium">Solutions</Link>
-            <Link href="/capabilities" className="text-muted-foreground hover:text-foreground transition-colors">Integrations</Link>
-            <Link href="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
+            <Link
+              href="/#product"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Product
+            </Link>
+            <Link
+              href="/#how-it-works"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              How It Works
+            </Link>
+            <Link
+              href="/platform"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Spine Network
+            </Link>
+            <Link href="/workbenches" className="text-foreground font-medium">
+              Solutions
+            </Link>
+            <Link
+              href="/capabilities"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Integrations
+            </Link>
+            <Link
+              href="/pricing"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Pricing
+            </Link>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/sign-in">Sign In</Link>
             </Button>
-            <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" asChild>
+            <Button
+              size="sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              asChild
+            >
               <Link href="/sign-up">Activate Workspace</Link>
             </Button>
           </div>
@@ -193,7 +226,7 @@ export default function WorkbenchesPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {WORKBENCHES.map((wb) => {
-              const Icon = wb.icon
+              const Icon = wb.icon;
               return (
                 <Card
                   key={wb.label}
@@ -224,7 +257,7 @@ export default function WorkbenchesPage() {
                     ))}
                   </div>
                 </Card>
-              )
+              );
             })}
           </div>
         </div>
@@ -245,5 +278,5 @@ export default function WorkbenchesPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

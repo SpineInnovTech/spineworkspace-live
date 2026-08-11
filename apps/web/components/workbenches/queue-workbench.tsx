@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
-import type { ProjectionDestination } from "@/lib/projections"
-import { ProjectionShell } from "@/components/projections/projection-shell"
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import type { ProjectionDestination } from "@/lib/projections";
+import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   Archive,
   ArrowRight,
@@ -22,36 +22,37 @@ import {
   Timer,
   User,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-type QueuePriority = "critical" | "high" | "medium" | "low"
-type QueueStatus = "blocked" | "in_progress" | "waiting" | "ready"
+type QueuePriority = "critical" | "high" | "medium" | "low";
+type QueueStatus = "blocked" | "in_progress" | "waiting" | "ready";
 
 interface QueueItem {
-  id: string
-  title: string
-  description: string
-  priority: QueuePriority
-  status: QueueStatus
-  owner: string
-  ownerInitials: string
-  entity: string
-  entityType: string
-  due: string
-  estimate: string
-  linkedEntities: { id: string; name: string; type: string }[]
+  id: string;
+  title: string;
+  description: string;
+  priority: QueuePriority;
+  status: QueueStatus;
+  owner: string;
+  ownerInitials: string;
+  entity: string;
+  entityType: string;
+  due: string;
+  estimate: string;
+  linkedEntities: { id: string; name: string; type: string }[];
   twinContext: {
-    why: string
-    proposedAction: string
-    confidence: number
-  }
+    why: string;
+    proposedAction: string;
+    confidence: number;
+  };
 }
 
 const QUEUE_ITEMS: QueueItem[] = [
   {
     id: "Q-001",
     title: "Escalate SLA clause to legal — Acme Corp renewal",
-    description: "Sarah Kimura (VP Procurement) is waiting on SLA language sign-off before moving the $480k renewal to signature.",
+    description:
+      "Sarah Kimura (VP Procurement) is waiting on SLA language sign-off before moving the $480k renewal to signature.",
     priority: "critical",
     status: "in_progress",
     owner: "Nirmal Prince",
@@ -73,7 +74,8 @@ const QUEUE_ITEMS: QueueItem[] = [
   {
     id: "Q-002",
     title: "Send CFO Business Case doc — Bravo Industries",
-    description: "CFO is open to reviewing ROI analysis before agreeing to $180k ACV. AE Marcus needs this before his 2 PM call.",
+    description:
+      "CFO is open to reviewing ROI analysis before agreeing to $180k ACV. AE Marcus needs this before his 2 PM call.",
     priority: "critical",
     status: "ready",
     owner: "Nirmal Prince",
@@ -88,14 +90,16 @@ const QUEUE_ITEMS: QueueItem[] = [
     ],
     twinContext: {
       why: "CFO agreed to review the Business Case in today's call. Delivering within the hour keeps deal momentum and avoids the pilot track. Window closes at 2 PM.",
-      proposedAction: "Generate customized CFO Business Case doc using Bravo's industry and current tech stack",
+      proposedAction:
+        "Generate customized CFO Business Case doc using Bravo's industry and current tech stack",
       confidence: 88,
     },
   },
   {
     id: "Q-003",
     title: "Assign CSM to CloudMatrix — rescue playbook",
-    description: "Usage dropped 34%, health score at 51/100. Renewal in 47 days at $210k. Pattern matches 3 recent churns.",
+    description:
+      "Usage dropped 34%, health score at 51/100. Renewal in 47 days at $210k. Pattern matches 3 recent churns.",
     priority: "high",
     status: "waiting",
     owner: "Nirmal Prince",
@@ -117,7 +121,8 @@ const QUEUE_ITEMS: QueueItem[] = [
   {
     id: "Q-004",
     title: "Review Meridian Tier 1 promotion request",
-    description: "Twin proposes promoting Meridian Financial from Tier 2 to Tier 1 support based on $320k ARR and expansion trajectory.",
+    description:
+      "Twin proposes promoting Meridian Financial from Tier 2 to Tier 1 support based on $320k ARR and expansion trajectory.",
     priority: "high",
     status: "ready",
     owner: "Nirmal Prince",
@@ -139,7 +144,8 @@ const QUEUE_ITEMS: QueueItem[] = [
   {
     id: "Q-005",
     title: "Send EU residency statement to Delta Tech",
-    description: "CTO Raj Mehta listed EU data residency confirmation as a procurement blocker for the $120k deal.",
+    description:
+      "CTO Raj Mehta listed EU data residency confirmation as a procurement blocker for the $120k deal.",
     priority: "medium",
     status: "ready",
     owner: "Nirmal Prince",
@@ -161,7 +167,8 @@ const QUEUE_ITEMS: QueueItem[] = [
   {
     id: "Q-006",
     title: "Schedule Q3 pipeline review meeting",
-    description: "RevOps flagged a $380k gap in Q3 pipeline. Three deals need team attention before Friday board prep.",
+    description:
+      "RevOps flagged a $380k gap in Q3 pipeline. Three deals need team attention before Friday board prep.",
     priority: "medium",
     status: "waiting",
     owner: "Jordan Lee",
@@ -170,19 +177,19 @@ const QUEUE_ITEMS: QueueItem[] = [
     entityType: "Report",
     due: "This week",
     estimate: "15 min",
-    linkedEntities: [
-      { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-    ],
+    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
     twinContext: {
       why: "Board prep is Friday. $380k gap needs exec attention. Scheduling a 60-minute pipeline review now ensures the team has a plan before the presentation.",
-      proposedAction: "Create calendar invite for Q3 pipeline review — Thu 10 AM, invite AEs and RevOps",
+      proposedAction:
+        "Create calendar invite for Q3 pipeline review — Thu 10 AM, invite AEs and RevOps",
       confidence: 79,
     },
   },
   {
     id: "Q-007",
     title: "Countersign Pinnacle Group contract",
-    description: "Pinnacle legal confirmed EU hosting and liability cap terms. Contract ready for countersignature. Target close: end of week.",
+    description:
+      "Pinnacle legal confirmed EU hosting and liability cap terms. Contract ready for countersignature. Target close: end of week.",
     priority: "low",
     status: "waiting",
     owner: "Nirmal Prince",
@@ -201,25 +208,41 @@ const QUEUE_ITEMS: QueueItem[] = [
       confidence: 97,
     },
   },
-]
+];
 
 const PRIORITY_META: Record<QueuePriority, { label: string; className: string; dot: string }> = {
-  critical: { label: "Critical", className: "bg-red-500/15 text-red-400 border-red-500/20", dot: "bg-red-400" },
-  high: { label: "High", className: "bg-amber-500/15 text-amber-400 border-amber-500/20", dot: "bg-amber-400" },
-  medium: { label: "Medium", className: "bg-blue-500/15 text-blue-400 border-blue-500/20", dot: "bg-blue-400" },
-  low: { label: "Low", className: "bg-muted text-muted-foreground border-border", dot: "bg-muted-foreground" },
-}
+  critical: {
+    label: "Critical",
+    className: "bg-red-500/15 text-red-400 border-red-500/20",
+    dot: "bg-red-400",
+  },
+  high: {
+    label: "High",
+    className: "bg-amber-500/15 text-amber-400 border-amber-500/20",
+    dot: "bg-amber-400",
+  },
+  medium: {
+    label: "Medium",
+    className: "bg-blue-500/15 text-blue-400 border-blue-500/20",
+    dot: "bg-blue-400",
+  },
+  low: {
+    label: "Low",
+    className: "bg-muted text-muted-foreground border-border",
+    dot: "bg-muted-foreground",
+  },
+};
 
 const STATUS_META: Record<QueueStatus, { label: string; className: string }> = {
   blocked: { label: "Blocked", className: "bg-red-500/15 text-red-400 border-red-500/20" },
   in_progress: { label: "In progress", className: "bg-primary/15 text-primary border-primary/20" },
   waiting: { label: "Waiting", className: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
   ready: { label: "Ready", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
-}
+};
 
 function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => void }) {
-  const [accepted, setAccepted] = useState(false)
-  const priorityMeta = PRIORITY_META[item.priority]
+  const [accepted, setAccepted] = useState(false);
+  const priorityMeta = PRIORITY_META[item.priority];
 
   return (
     <aside className="hidden w-[340px] flex-shrink-0 overflow-y-auto border-l border-border bg-card/70 xl:block">
@@ -227,7 +250,10 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
         <div className="flex items-center gap-2">
           <span className={cn("h-2 w-2 rounded-full", priorityMeta.dot)} />
           <p className="text-sm font-semibold">{item.id}</p>
-          <Badge variant="outline" className={cn("text-[10px]", STATUS_META[item.status].className)}>
+          <Badge
+            variant="outline"
+            className={cn("text-[10px]", STATUS_META[item.status].className)}
+          >
             {STATUS_META[item.status].label}
           </Badge>
         </div>
@@ -276,13 +302,17 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               <p className="text-xs font-semibold text-primary">Twin reasoning</p>
             </div>
-            <span className="text-[10px] text-primary/70">{item.twinContext.confidence}% confidence</span>
+            <span className="text-[10px] text-primary/70">
+              {item.twinContext.confidence}% confidence
+            </span>
           </div>
           <p className="text-xs leading-relaxed text-foreground/85">{item.twinContext.why}</p>
         </div>
 
         <div className="rounded-lg border border-border bg-muted/30 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Proposed action</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Proposed action
+          </p>
           <p className="mt-1.5 text-sm font-medium">{item.twinContext.proposedAction}</p>
           <div className="mt-3 flex gap-2">
             {accepted ? (
@@ -294,8 +324,12 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
                 <Button size="sm" className="flex-1 gap-1.5" onClick={() => setAccepted(true)}>
                   <Check className="h-3.5 w-3.5" /> Accept
                 </Button>
-                <Button size="sm" variant="outline">Edit</Button>
-                <Button size="sm" variant="ghost" className="text-muted-foreground">Skip</Button>
+                <Button size="sm" variant="outline">
+                  Edit
+                </Button>
+                <Button size="sm" variant="ghost" className="text-muted-foreground">
+                  Skip
+                </Button>
               </>
             )}
           </div>
@@ -305,7 +339,9 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
           <>
             <Separator />
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked context</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Linked context
+              </p>
               <div className="flex flex-col gap-1">
                 {item.linkedEntities.map((e) => (
                   <button
@@ -314,7 +350,9 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
                   >
                     <Link2 className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
                     <span className="flex-1 truncate font-medium">{e.name}</span>
-                    <Badge variant="outline" className="text-[10px]">{e.type}</Badge>
+                    <Badge variant="outline" className="text-[10px]">
+                      {e.type}
+                    </Badge>
                   </button>
                 ))}
               </div>
@@ -323,33 +361,33 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
         )}
       </div>
     </aside>
-  )
+  );
 }
 
 export function QueueWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [selectedId, setSelectedId] = useState<string | null>(QUEUE_ITEMS[0].id)
-  const selected = QUEUE_ITEMS.find((i) => i.id === selectedId) ?? null
-  const [items, setItems] = useState(QUEUE_ITEMS)
+  const [selectedId, setSelectedId] = useState<string | null>(QUEUE_ITEMS[0].id);
+  const selected = QUEUE_ITEMS.find((i) => i.id === selectedId) ?? null;
+  const [items, setItems] = useState(QUEUE_ITEMS);
 
   const moveUp = (id: string) => {
     setItems((prev) => {
-      const idx = prev.findIndex((i) => i.id === id)
-      if (idx <= 0) return prev
-      const next = [...prev]
-      ;[next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]
-      return next
-    })
-  }
+      const idx = prev.findIndex((i) => i.id === id);
+      if (idx <= 0) return prev;
+      const next = [...prev];
+      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+      return next;
+    });
+  };
 
   const moveDown = (id: string) => {
     setItems((prev) => {
-      const idx = prev.findIndex((i) => i.id === id)
-      if (idx >= prev.length - 1) return prev
-      const next = [...prev]
-      ;[next[idx], next[idx + 1]] = [next[idx + 1], next[idx]]
-      return next
-    })
-  }
+      const idx = prev.findIndex((i) => i.id === id);
+      if (idx >= prev.length - 1) return prev;
+      const next = [...prev];
+      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+      return next;
+    });
+  };
 
   return (
     <ProjectionShell
@@ -385,16 +423,16 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
           </div>
 
           {items.map((item, idx) => {
-            const priorityMeta = PRIORITY_META[item.priority]
-            const statusMeta = STATUS_META[item.status]
-            const isSelected = selectedId === item.id
+            const priorityMeta = PRIORITY_META[item.priority];
+            const statusMeta = STATUS_META[item.status];
+            const isSelected = selectedId === item.id;
 
             return (
               <div
                 key={item.id}
                 className={cn(
                   "group grid grid-cols-[32px_1fr_120px_100px_100px_80px] items-center gap-3 border-b border-border px-4 py-3 transition-colors",
-                  isSelected ? "bg-accent" : "hover:bg-muted/40 cursor-pointer",
+                  isSelected ? "bg-accent" : "hover:bg-muted/40 cursor-pointer"
                 )}
                 onClick={() => setSelectedId(isSelected ? null : item.id)}
               >
@@ -402,7 +440,10 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
                 <div className="flex flex-col items-center gap-0.5 opacity-0 group-hover:opacity-100">
                   <button
                     className="rounded p-0.5 hover:bg-muted"
-                    onClick={(e) => { e.stopPropagation(); moveUp(item.id) }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveUp(item.id);
+                    }}
                     disabled={idx === 0}
                   >
                     <ChevronUp className="h-3 w-3 text-muted-foreground" />
@@ -410,7 +451,10 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
                   <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
                   <button
                     className="rounded p-0.5 hover:bg-muted"
-                    onClick={(e) => { e.stopPropagation(); moveDown(item.id) }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveDown(item.id);
+                    }}
                     disabled={idx === items.length - 1}
                   >
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
@@ -423,14 +467,19 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
                     <span className={cn("h-2 w-2 flex-shrink-0 rounded-full", priorityMeta.dot)} />
                     <p className="truncate text-sm font-medium">{item.title}</p>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground pl-4">{item.description}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground pl-4">
+                    {item.description}
+                  </p>
                 </div>
 
                 <Badge variant="outline" className={cn("w-fit text-[10px]", statusMeta.className)}>
                   {statusMeta.label}
                 </Badge>
 
-                <Badge variant="outline" className={cn("w-fit text-[10px]", priorityMeta.className)}>
+                <Badge
+                  variant="outline"
+                  className={cn("w-fit text-[10px]", priorityMeta.className)}
+                >
                   {priorityMeta.label}
                 </Badge>
 
@@ -442,7 +491,7 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
                   <Timer className="h-3 w-3" /> {item.estimate}
                 </span>
               </div>
-            )
+            );
           })}
 
           {/* Add item row */}
@@ -454,5 +503,5 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
         {selected && <QueueDetailPanel item={selected} onClose={() => setSelectedId(null)} />}
       </div>
     </ProjectionShell>
-  )
+  );
 }

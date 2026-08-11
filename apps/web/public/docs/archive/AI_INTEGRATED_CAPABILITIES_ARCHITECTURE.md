@@ -1,11 +1,11 @@
 # AI-Integrated Capabilities: No Separation Between Human & AI Work
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Insight
 
 **Wrong way (separate layers):**
+
 ```
 Capability: Prepare Meeting
 ├─ Human part: Get data
@@ -18,6 +18,7 @@ Problem: AI is enhancement, not integral
 ```
 
 **Right way (unified):**
+
 ```
 Capability: Prepare Meeting
 ├─ Assemble context (Human + AI together)
@@ -39,6 +40,7 @@ Yes: "How does this capability work when AI augments every step?"
 ### Revenue Capability: "Sell Deal"
 
 **Without AI augmentation** (today):
+
 ```
 Salesperson workflow:
 1. Get lead info (manual research, emails, calls)
@@ -54,6 +56,7 @@ Success rate: 65% probability
 ```
 
 **With AI integrated** (reimagined):
+
 ```
 Salesperson workflow:
 1. Prospect identified
@@ -105,6 +108,7 @@ AI didn't replace human. Human is 10x more effective.
 ### 1. CSM Capability: "Monitor Health"
 
 **Without AI:**
+
 ```
 CSM manual process:
 - Log into 3 systems (CRM, Product, Support)
@@ -116,6 +120,7 @@ Result: Inconsistent, delayed, incomplete
 ```
 
 **With AI integrated:**
+
 ```
 CSM workflow:
 - Daily: AI automatically aggregates all signals
@@ -324,6 +329,7 @@ AI is never doing without human judgment.
 ## Reimagined Capabilities with AI Integrated
 
 ### Sales: "Sell Deal" (AI-Integrated)
+
 ```
 Finding Prospect
   ├─ Human: "I want to target this market"
@@ -507,16 +513,19 @@ Not new departments. Not new systems.
 **Reimagine each capability with AI integrated at every step.**
 
 For "Sell Deal":
+
 - Remove: Manual research, manual assessment, manual follow-up, manual tracking
 - Keep: Human judgment on relationships, strategy, key decisions
 - Add: AI context assembly, synthesis, recommendation, execution, learning
 
 For "Monitor Health":
+
 - Remove: Manual data gathering, manual score calculation, manual reporting
 - Keep: Human judgment on intervention, relationship decisions, strategy
 - Add: AI continuous monitoring, predictive alerts, suggested actions
 
 For "Collect Payment":
+
 - Remove: Manual email writing, manual prioritization, manual follow-up tracking
 - Keep: Human judgment on negotiation, policy exceptions, relationship escalations
 - Add: AI strategy generation, personalization, execution, optimization
@@ -526,6 +535,7 @@ For "Collect Payment":
 ## The Real Advantage
 
 **Before (Separate):**
+
 ```
 Sales rep: 40 hours/deal
 CSM: 10 hours/account/quarter
@@ -539,6 +549,7 @@ Finance: 7.5 hours/AR/month (marginal)
 ```
 
 **After (Integrated):**
+
 ```
 Sales rep: 12 hours/deal (70% savings)
 Success rate: 82% vs 65% (25% improvement)
@@ -567,6 +578,7 @@ Not: "Build AI features, then add to capabilities"
 Yes: "Reimagine each capability with AI integrated"
 
 ### Step 1: Capability Definition
+
 ```
 Capability: Sell Deal
 ├─ Current workflow: (as-is process)
@@ -576,6 +588,7 @@ Capability: Sell Deal
 ```
 
 ### Step 2: Implementation Per Capability
+
 ```
 For each touchpoint:
 ├─ Data needed: (what from Spine?)
@@ -586,6 +599,7 @@ For each touchpoint:
 ```
 
 ### Step 3: Not "Add AI Layer"
+
 ```
 Delete: Manual context assembly
 Replace with: AI context assembly
@@ -609,6 +623,7 @@ Not: "We're adding AI to our sales process"
 Yes: "We're reimagining how sales works when AI is part of the team"
 
 This changes:
+
 - What skills matter (judgment vs data)
 - How long work takes (70% faster)
 - What humans focus on (relationships vs admin)
@@ -618,4 +633,3 @@ This changes:
 AI isn't separate from the work.
 
 **AI IS how the work gets done in 2025.**
-

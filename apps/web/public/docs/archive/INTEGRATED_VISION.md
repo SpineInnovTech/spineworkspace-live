@@ -9,9 +9,11 @@
 ## The Three Breakthroughs
 
 ### 1. Recovery Vision: Human Workbench is Primary
+
 > "Stop Being Human APIs" — January 2025 insight
 
 The workbench is not a feature. It is THE product.
+
 - Dashboard, Contacts, Companies, Opportunities
 - Tasks, Calendar, Notes, Meetings, Communications
 - Knowledge, Goals, Values, Reports, Settings
@@ -21,26 +23,31 @@ AI Twin has its own home (separate, not interrupting).
 Continuity Engine owns memory (invisible backbone).
 
 ### 2. Platform Activation: Frozen Contracts + SDK
+
 > "Every frontend is a Projection" — Architecture insight
 
 Eight frozen contracts make IntegrateWise replaceable:
+
 1. PlatformRequest/Response (envelopes)
 2. Capability (atomic work unit)
 3. Entity (what Capability operates on)
 4. Memory (knowledge with boundaries)
 5. Proposal/Approval (decision lifecycle)
 6. Projection (how Capability renders per lens)
-7. + two more (ToolAction, ProviderAction)
+7. - two more (ToolAction, ProviderAction)
 
 @integratewise/sdk makes any frontend functional:
+
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk"
-const iw = new IntegrateWise({ tenant, identity, runtime })
-const health = await iw.accounts.health(accountId)
+import { IntegrateWise } from "@integratewise/sdk";
+const iw = new IntegrateWise({ tenant, identity, runtime });
+const health = await iw.accounts.health(accountId);
 ```
 
 ### 3. The Synthesis: Adaptive Platform
+
 When you combine both:
+
 - **Recovery:** Workbench is human-centric, eight lenses (Sales, CS, Finance, Ops, HR, Exec, Personal)
 - **Activation:** Those eight lenses become Projections via iw.workbench.lens()
 - **Result:** Any frontend using @integratewise/sdk becomes an IntegrateWise workbench
@@ -113,30 +120,28 @@ Lovable                   v0                      Replit
 ```typescript
 // Behind the scenes: iw.workbench.lens("Sales")
 
-import { IntegrateWise } from "@integratewise/sdk"
+import { IntegrateWise } from "@integratewise/sdk";
 
 const iw = new IntegrateWise({
   tenant: "acme-corp",
   identity: "sarah@acme.com",
-  runtime: "browser"  // v0 frontend
-})
+  runtime: "browser", // v0 frontend
+});
 
 // 1. Get accounts with health scores
-const accounts = await iw.accounts.list()
-const health = await Promise.all(
-  accounts.map(acc => iw.accounts.health(acc.id))
-)
+const accounts = await iw.accounts.list();
+const health = await Promise.all(accounts.map((acc) => iw.accounts.health(acc.id)));
 
 // 2. See what needs renewal attention
 const renewal = await iw.capability("renewal-risk", {
-  accounts: accounts.slice(0, 10)
-})
+  accounts: accounts.slice(0, 10),
+});
 
 // 3. Review proposals waiting for approval
 const proposals = await iw.proposals.list({
   status: "pending",
-  lens: "Sales"
-})
+  lens: "Sales",
+});
 
 // Result: Sales Dashboard populated via pure SDK calls
 // Same result from Lovable, Replit, Electron, Next.js
@@ -151,36 +156,36 @@ const proposals = await iw.proposals.list({
 const iw = new IntegrateWise({
   tenant: "acme-corp",
   identity: "marcus@acme.com",
-  runtime: "browser"  // Replit frontend
-})
+  runtime: "browser", // Replit frontend
+});
 
 // 1. Get all accounts flagged as at-risk
 const atRisk = await iw.memory.search({
   query: "at-risk status",
-  scope: ["org"],  // Organization-scoped memory
-  topK: 20
-})
+  scope: ["org"], // Organization-scoped memory
+  topK: 20,
+});
 
 // 2. Create expansion opportunity proposals
 const proposals = await Promise.all(
-  atRisk.map(risk => 
+  atRisk.map((risk) =>
     iw.proposals.create(
       "expansion-opportunity",
       {
         account: risk.id,
         opportunity: "upsell to premium",
-        expectedARR: 50000
+        expectedARR: 50000,
       },
       "Customer engagement trending up 3 months"
     )
   )
-)
+);
 
 // 3. Get QBR briefs for this week
 const qbrs = await iw.capability("qbr-brief", {
   period: "this-week",
-  lens: "CustomerSuccess"
-})
+  lens: "CustomerSuccess",
+});
 
 // Result: CS Dashboard identical regardless of frontend
 ```
@@ -193,31 +198,31 @@ const qbrs = await iw.capability("qbr-brief", {
 const iw = new IntegrateWise({
   tenant: "acme-corp",
   identity: "ceo@acme.com",
-  runtime: "server"  // Next.js server component
-})
+  runtime: "server", // Next.js server component
+});
 
 // 1. Get strategy summary
-const strategy = await iw.strategy.summary("this-month")
+const strategy = await iw.strategy.summary("this-month");
 
 // 2. Get KPI dashboard
 const kpis = await iw.analytics.run({
   metric: "arr_by_cohort",
   groupBy: ["segment", "region"],
-  period: { start: thisMonthStart, end: today }
-})
+  period: { start: thisMonthStart, end: today },
+});
 
 // 3. Get risk register
 const risks = await iw.memory.search({
   query: "strategic risk",
-  scope: ["org"],  // org-level memory only
-  topK: 10
-})
+  scope: ["org"], // org-level memory only
+  topK: 10,
+});
 
 // 4. Get pending executive approvals
 const pending = await iw.proposals.list({
   approvals: { actor: { id: "ceo@acme.com", type: "human" } },
-  status: "pending"
-})
+  status: "pending",
+});
 
 // Result: Executive dashboard with real KPIs
 // Same data whether accessed from Vercel UI, Next.js app, or Electron
@@ -228,7 +233,9 @@ const pending = await iw.proposals.list({
 ## Key Principles (Integration)
 
 ### 1. One Platform, Many Surfaces
+
 The workbench isn't built once—it's projected eight times:
+
 - **Sales:** Focus on pipeline, renewal, expansion
 - **CS:** Focus on health, risk, expansion
 - **Finance:** Focus on AR, AP, forecast
@@ -241,6 +248,7 @@ The workbench isn't built once—it's projected eight times:
 Each lens is a **Projection** — a different view of the same Adaptive Spine.
 
 ### 2. Business Logic Lives in Capabilities, Not UIs
+
 - Renewal Risk Capability exists once, everywhere
 - CS user sees it in CS lens, Sales user in Sales lens
 - Twin can call it for daily routines
@@ -249,6 +257,7 @@ Each lens is a **Projection** — a different view of the same Adaptive Spine.
 If logic varies by UI, **that's a bug in the Capability contract**, not a feature.
 
 ### 3. Memory Has Boundaries, Not Walls
+
 ```
 Organization Memory   (shared across team)
   ├─ Strategic risk register
@@ -274,7 +283,9 @@ Audit Memory          (system only)
 Human ↔ Twin memories are **separate but shared** (no human memory erased, Twin gets its own).
 
 ### 4. Twin is Operational Participant, Not Product
+
 Twin:
+
 - Observes patterns daily
 - Maintains own memory + learnings
 - Has daily routines (not random)
@@ -286,6 +297,7 @@ Twin's home is **separate** from human workbench.
 When Twin adds value (daily insights, draft proposals), it surfaces in workbench via Capabilities.
 
 ### 5. The SDK is the Covenant
+
 ```typescript
 @integratewise/sdk is the contract.
 
@@ -304,6 +316,7 @@ No business logic hides in a tool.
 ## Execution: How They Converge
 
 ### Phase 1: Recovery (Weeks 1-2)
+
 - Clean v0 experimental files
 - Deploy restored Human Workbench
 - Customer Zero begins real work
@@ -312,6 +325,7 @@ No business logic hides in a tool.
 **Goal:** Workbench is primary, not overlay.
 
 ### Phase 2: Schema Evolution (Week 3)
+
 - Spine Schema v1.0 emerges from real usage
 - Entity types, relationships, boundaries defined
 - 150+ entities, 500+ relationships indexed
@@ -320,6 +334,7 @@ No business logic hides in a tool.
 **Goal:** Platform has canonical data model.
 
 ### Phase 3: Platform Activation (Weeks 4-6)
+
 - Phase A backend services reach v1.0 (Capability Registry, Entity360, Governance, etc.)
 - Platform contracts frozen
 - @integratewise/sdk published and tested
@@ -328,6 +343,7 @@ No business logic hides in a tool.
 **Goal:** Business logic provably in Capabilities, not UIs.
 
 ### Phase 4: Full Integration (Weeks 7-8)
+
 - All eight Workbench lenses operational
 - All Projections calling iw.workbench.lens()
 - Each lens independently configurable
@@ -340,6 +356,7 @@ No business logic hides in a tool.
 ## Success Looks Like
 
 **From User Perspective:**
+
 ```
 Monday morning, Sales user opens v0 workbench
   → Dashboard shows all accounts + health + renewal risk
@@ -361,6 +378,7 @@ Thursday, CEO opens Lovable dashboard
 ```
 
 **From Technical Perspective:**
+
 ```
 Acceptance Test Passes:
   ✓ Build "account-health" screen in v0
@@ -385,23 +403,27 @@ Platform Proven:
 ## What's Different After Integration
 
 ### Before
+
 - "Which tool should we rebuild this in?" (Lovable? v0? Replit?)
 - Business logic scattered across multiple frontends
 - Each new tool = months of rebuilding
 - Continuity depends on manual note-taking
 
 ### After
+
 - "What Capability do we need?" (renewal-risk? account-health? forecast?)
 - Business logic lives in Capability, not UI
 - Each new tool = days (just implement Projections)
 - Continuity is automatic via Spine
 
 ### Before
+
 - Workbench is one of many "agents"
 - AI is the primary product, humans are users
 - Context is ephemeral (lost between sessions)
 
 ### After
+
 - Workbench is the primary product
 - AI is invisible infrastructure (powerful but not prominent)
 - Context is persistent (Spine remembers everything)
@@ -417,6 +439,7 @@ Not: "Adaptive Spine"
 **Yes:** "Nothing is lost in context."
 
 When Sarah (Sales) works in v0, then switches to Replit, then hands off to Marcus (CS):
+
 - Marcus sees everything Sarah saw
 - Marcus sees what Twin observed
 - Marcus knows Sarah's proposals are waiting
@@ -433,16 +456,16 @@ That's what makes the moat.
 
 ## Roadmap Summary
 
-| Phase | What | Duration | Milestone |
-|-------|------|----------|-----------|
-| **0** | Stabilize | 2 weeks | Continuity Bridge + Vercel |
-| **1** | Recover | 2 weeks | Human Workbench Primary |
-| **2** | Evolve | 1 week | Spine Schema v1.0 |
-| **A** | Backend | 6 weeks | Services at v1.0 |
-| **B** | Contracts | 2 weeks | Frozen + Versioned |
-| **C** | SDK | 3 weeks | @integratewise/sdk Ships |
-| **D** | Validation | 2 weeks | Acceptance Test Passes |
-| **E** | Platform | 3 weeks | All Surfaces Unified |
+| Phase | What       | Duration | Milestone                  |
+| ----- | ---------- | -------- | -------------------------- |
+| **0** | Stabilize  | 2 weeks  | Continuity Bridge + Vercel |
+| **1** | Recover    | 2 weeks  | Human Workbench Primary    |
+| **2** | Evolve     | 1 week   | Spine Schema v1.0          |
+| **A** | Backend    | 6 weeks  | Services at v1.0           |
+| **B** | Contracts  | 2 weeks  | Frozen + Versioned         |
+| **C** | SDK        | 3 weeks  | @integratewise/sdk Ships   |
+| **D** | Validation | 2 weeks  | Acceptance Test Passes     |
+| **E** | Platform   | 3 weeks  | All Surfaces Unified       |
 
 **Total: ~12 weeks to "Platform is proven and human-centric."**
 
@@ -459,8 +482,7 @@ If yes to all four: execution starts tomorrow.
 
 ---
 
-*Integration: Recovery Vision + Platform Activation*
-*Product: Nothing Lost in Context*
-*Moat: Adaptive Platform Behind Frozen Contracts*
-*Timeline: 12 weeks to proof*
-
+_Integration: Recovery Vision + Platform Activation_
+_Product: Nothing Lost in Context_
+_Moat: Adaptive Platform Behind Frozen Contracts_
+_Timeline: 12 weeks to proof_

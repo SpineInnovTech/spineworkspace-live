@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { Card } from '@/components/ui/card'
-import { Check, Lock } from 'lucide-react'
+import { Card } from "@/components/ui/card";
+import { Check, Lock } from "lucide-react";
 
 const features = [
-  'Zero data training',
-  'Tenant isolation',
-  'Role-based access',
-  'Full audit history',
-]
+  "Zero data training",
+  "Tenant isolation",
+  "Role-based access",
+  "Full audit history",
+];
 
 export function SecurityCard() {
   return (
@@ -26,5 +26,5 @@ export function SecurityCard() {
         ))}
       </div>
     </Card>
-  )
+  );
 }

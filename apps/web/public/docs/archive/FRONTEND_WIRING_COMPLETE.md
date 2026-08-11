@@ -1,23 +1,25 @@
 # Frontend Architecture: Complete Wiring & Enhancement
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Done
 
 ### 1. Frontend Copied (Pin-to-Pin)
+
 - ✅ Copied complete domain workspace structure from FRONTEND.zip
 - ✅ 5 domain workspaces: personal, account-success, revops, salesops, integratewise-apac
 - ✅ 25+ views in account-success alone (health, renewals, accounts, etc.)
 - ✅ Shared utilities: spine-projection.ts, command-palette.tsx, intelligence-overlay.tsx
 
 ### 2. L1 Projection System Enhanced
+
 - ✅ Added `roleDomainMappings` table mapping 16 roles to domains
 - ✅ Created `getRoleDomainMapping(role)` function for domain routing
 - ✅ Updated L1ContextValue with domain, defaultView, suggestedConnectors
 - ✅ Enhanced L1Provider to populate domain context on role change
 
 ### 3. UI Enhancement Layer Created
+
 - ✅ `/apps/web/lib/l1-domain-wiring.ts` (143 lines) — Action & widget routing
 - ✅ Maps 40+ quick actions to domain views (e.g., "schedule_ebr" → account-success/meetings-view)
 - ✅ Maps 30+ data sources to domain locations (e.g., "health_by_segment" → account-success/health-dashboard)
@@ -56,7 +58,7 @@ Domain loads account-success/dashboard.tsx
   → Quick actions routed via l1-domain-wiring.ts
   ↓
 User clicks "Schedule EBR" quick action
-  → getActionRoute("schedule_ebr") 
+  → getActionRoute("schedule_ebr")
   → Returns: { domain: "account-success", view: "meetings-view" }
   → Navigate to /workspace/account-success/meetings-view
 ```
@@ -65,24 +67,25 @@ User clicks "Schedule EBR" quick action
 
 ### Role → Domain Mappings
 
-| Role | Domain | Default View | Connectors |
-|------|--------|--------------|------------|
-| sales_rep | salesops | pipeline | salesforce, linkedin, gmail |
-| sales_manager | salesops | team-pipeline | salesforce, linkedin, gmail |
-| cs_specialist | account-success | accounts | salesforce, zendesk, intercom |
-| cs_manager | account-success | health-dashboard | salesforce, zendesk, intercom |
-| finance_manager | revops | cash-flow | quickbooks, stripe, salesforce |
-| finance_analyst | revops | collections | quickbooks, stripe, salesforce |
-| support_lead | account-success | tickets | zendesk, slack, salesforce |
-| support_agent | account-success | my-queue | zendesk, slack |
-| marketing_manager | personal | campaigns | hubspot, linkedin, google-ads |
-| engineering_lead | personal | projects | github, jira, slack |
-| ops_manager | integratewise-apac | operations | slack, google-workspace, jira |
-| ceo | integratewise-apac | executive | salesforce, stripe, quickbooks |
+| Role              | Domain             | Default View     | Connectors                     |
+| ----------------- | ------------------ | ---------------- | ------------------------------ |
+| sales_rep         | salesops           | pipeline         | salesforce, linkedin, gmail    |
+| sales_manager     | salesops           | team-pipeline    | salesforce, linkedin, gmail    |
+| cs_specialist     | account-success    | accounts         | salesforce, zendesk, intercom  |
+| cs_manager        | account-success    | health-dashboard | salesforce, zendesk, intercom  |
+| finance_manager   | revops             | cash-flow        | quickbooks, stripe, salesforce |
+| finance_analyst   | revops             | collections      | quickbooks, stripe, salesforce |
+| support_lead      | account-success    | tickets          | zendesk, slack, salesforce     |
+| support_agent     | account-success    | my-queue         | zendesk, slack                 |
+| marketing_manager | personal           | campaigns        | hubspot, linkedin, google-ads  |
+| engineering_lead  | personal           | projects         | github, jira, slack            |
+| ops_manager       | integratewise-apac | operations       | slack, google-workspace, jira  |
+| ceo               | integratewise-apac | executive        | salesforce, stripe, quickbooks |
 
 ### Quick Action → Domain View Routes
 
 **Sales:**
+
 - create_deal → salesops/pipeline
 - log_activity → salesops/activities
 - initiate_call → salesops/dialer
@@ -91,6 +94,7 @@ User clicks "Schedule EBR" quick action
 - view_deal_signals → salesops/intelligence
 
 **CS:**
+
 - schedule_ebr → account-success/meetings-view
 - create_expansion → account-success/opportunities
 - send_playbook → account-success/documents-view
@@ -100,12 +104,14 @@ User clicks "Schedule EBR" quick action
 - log_email → account-success/activities
 
 **Finance:**
+
 - create_budget → revops/budgeting
 - send_invoice → revops/invoicing
 - export_financials → revops/reporting
 - send_reminder → revops/collections
 
 **Support:**
+
 - assign_ticket → account-success/tickets
 - escalate_ticket → account-success/tickets
 - take_ticket → account-success/my-queue
@@ -114,18 +120,21 @@ User clicks "Schedule EBR" quick action
 ### Widget Data Source → Domain View Routes
 
 **Sales:**
+
 - pipeline_by_stage → salesops/pipeline
 - rep_metrics → salesops/team-performance
 - forecast_accuracy → salesops/forecasting
 - deal_signals → salesops/intelligence
 
 **CS:**
+
 - health_by_segment → account-success/health-dashboard
 - renewal_calendar → account-success/accounts-view
 - at_risk_accounts → account-success/accounts-view
 - usage_trends → account-success/account-master-view
 
 **Finance:**
+
 - cash_flow → revops/cash-flow
 - revenue_breakdown → revops/reporting
 - overdue_invoices → revops/collections
@@ -134,12 +143,14 @@ User clicks "Schedule EBR" quick action
 ## Files Modified/Created
 
 ### Created
+
 1. `/apps/web/lib/l1-domain-wiring.ts` (143 lines)
    - Action routing map (40+ mappings)
    - Data source routing map (30+ mappings)
    - Navigation helpers
 
 ### Enhanced
+
 1. `/apps/web/lib/workbench-projections.ts` (+35 lines)
    - Added `RoleDomainMapping` interface
    - Added `roleDomainMappings` table (16 roles)
@@ -153,6 +164,7 @@ User clicks "Schedule EBR" quick action
    - Populate domain context in contextValue
 
 ### Copied (from FRONTEND.zip)
+
 1. `/apps/web/components/domains/` (complete domain structure)
    - account-success/ (25+ views)
    - personal/ (3 files)
@@ -180,12 +192,12 @@ import { useL1Projection } from "@/lib/l1-l2-context"
 export function QuickActionButton({ action }: { action: QuickActionProjection }) {
   const navigate = useNavigate()
   const { domain } = useL1Projection()
-  
+
   const handleClick = () => {
     const url = getActionNavigationUrl(action)
     if (url) navigate(url)
   }
-  
+
   return <button onClick={handleClick}>{action.label}</button>
 }
 ```
@@ -197,12 +209,12 @@ import { getWidgetNavigationUrl } from "@/lib/l1-domain-wiring"
 
 export function WidgetCard({ widget }: { widget: WidgetProjection }) {
   const navigate = useNavigate()
-  
+
   const handleClick = () => {
     const url = getWidgetNavigationUrl(widget)
     if (url) navigate(url)
   }
-  
+
   return (
     <card onClick={handleClick} className="cursor-pointer">
       {widget.title}
@@ -214,12 +226,12 @@ export function WidgetCard({ widget }: { widget: WidgetProjection }) {
 ### 3. Get Domain for Role
 
 ```typescript
-import { getRoleDomainMapping } from "@/lib/workbench-projections"
+import { getRoleDomainMapping } from "@/lib/workbench-projections";
 
-const mapping = getRoleDomainMapping("cs_manager")
-console.log(mapping.domain) // "account-success"
-console.log(mapping.defaultView) // "health-dashboard"
-console.log(mapping.connectors) // ["salesforce", "zendesk", "intercom"]
+const mapping = getRoleDomainMapping("cs_manager");
+console.log(mapping.domain); // "account-success"
+console.log(mapping.defaultView); // "health-dashboard"
+console.log(mapping.connectors); // ["salesforce", "zendesk", "intercom"]
 ```
 
 ## Testing Checklist
@@ -252,6 +264,7 @@ console.log(mapping.connectors) // ["salesforce", "zendesk", "intercom"]
 ## Summary
 
 The frontend now has:
+
 1. **5 domain workspaces** (personal, account-success, revops, salesops, integratewise-apac)
 2. **Role-based routing** (16 roles → domain + default view)
 3. **Action wiring** (40+ quick actions → views)

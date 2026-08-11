@@ -32,21 +32,23 @@ Neon (Control Plane) + D1 (Runtime)
 **File**: `lib/contexts/profile-context.tsx`
 
 Manages deployment profile switching:
+
 - Dev (95% SLA, TLS 1.2 + JWT)
 - Customer Zero (99.5% SLA, TLS 1.3 + mTLS)
 - External Users (99.9% SLA, TLS 1.3 + mTLS + pinning)
 
 Each profile has:
+
 - Isolated data
 - Separate configuration
 - Own Cloudflare Worker deployments
 - Profile-specific MCP pools
 
 ```typescript
-const { activeProfile, setProfile } = useProfile()
+const { activeProfile, setProfile } = useProfile();
 
 // Switch profiles
-await setProfile('customer-zero')
+await setProfile("customer-zero");
 ```
 
 ### 2. Tenant Schema Allocation
@@ -56,21 +58,24 @@ await setProfile('customer-zero')
 Handles schema assignment during onboarding:
 
 **Core 10 Base Tenants** (Dev & Customer Zero):
+
 - System, Admin, Support, Analytics, Compliance
 - Monitoring, Audit, Billing, Onboarding, Testing
 
 **Profile-Specific Tenants** (External Users):
+
 - Custom per customer
 
 Schema allocation:
+
 ```typescript
 await allocateTenantSchema({
-  tenantId: 'tenant-123',
-  profile: 'customer-zero',
-  tenantName: 'Acme Corp',
-  tier: 'enterprise',
-  region: 'us-east',
-})
+  tenantId: "tenant-123",
+  profile: "customer-zero",
+  tenantName: "Acme Corp",
+  tier: "enterprise",
+  region: "us-east",
+});
 // Creates: schema_customer_zero_tenant_123_abc123
 ```
 
@@ -95,28 +100,28 @@ Progress tracking with error recovery.
 Single entry point for all backend operations:
 
 ```typescript
-const services = useServices()
+const services = useServices();
 
 // Tenants
-await services.tenants.list()
-await services.tenants.create('Acme Corp', 'enterprise')
-await services.tenants.update(id, { tier: 'growth' })
+await services.tenants.list();
+await services.tenants.create("Acme Corp", "enterprise");
+await services.tenants.update(id, { tier: "growth" });
 
 // Connectors
-await services.connectors.list()
-await services.connectors.sync(connectorId)
+await services.connectors.list();
+await services.connectors.sync(connectorId);
 
 // Admin
-await services.admin.users.create(tenantId, 'admin@example.com', 'admin')
-await services.admin.audit.list(tenantId)
+await services.admin.users.create(tenantId, "admin@example.com", "admin");
+await services.admin.audit.list(tenantId);
 
 // Governance
-await services.governance.policies.list()
-await services.governance.approvals.list()
+await services.governance.policies.list();
+await services.governance.approvals.list();
 
 // Observability
-await services.observability.health()
-await services.observability.metrics('request_count')
+await services.observability.health();
+await services.observability.metrics("request_count");
 ```
 
 All calls automatically scoped to active profile.
@@ -124,22 +129,26 @@ All calls automatically scoped to active profile.
 ### 5. Platform Pages Wired to Services
 
 #### Tenants Page (`app/(shell)/tenants/page.tsx`)
+
 - Lists all tenants in profile
 - Profile-specific data isolation
 - Tier, status, creation date visible
 
 #### Connectors Page (`app/(shell)/connectors/page.tsx`)
+
 - Shows integration connectors
 - Last sync timestamp
 - Connection status
 
 #### Environment Page (`app/(shell)/environment/page.tsx`)
+
 - **Cloudflare Workers Status** — All 31 services
 - **TLS Configuration** — Shows active profile settings
 - **Infrastructure Info** — Data centers, backup regions
 - **Metrics** — Uptime, latency, worker count, Durable Objects
 
 #### Onboarding Page (`app/(shell)/onboarding/page.tsx`)
+
 - Form to create new tenants
 - Region selection (us-east, eu-west, ap-south)
 - Tier selection (starter, growth, enterprise)
@@ -150,6 +159,7 @@ All calls automatically scoped to active profile.
 **File**: `components/profile-switcher.tsx`
 
 UI to switch deployment profiles with:
+
 - Current profile indicator
 - SLA information
 - TLS/mTLS status
@@ -160,6 +170,7 @@ UI to switch deployment profiles with:
 ## Data Isolation Per Profile
 
 ### Dev Profile
+
 - 10 core tenants (shared base)
 - 95% SLA guarantee
 - TLS 1.2 + JWT auth
@@ -167,6 +178,7 @@ UI to switch deployment profiles with:
 - Internal only
 
 ### Customer Zero Profile
+
 - 10 core tenants (same as dev)
 - 99.5% SLA guarantee
 - TLS 1.3 + mTLS certificates
@@ -174,6 +186,7 @@ UI to switch deployment profiles with:
 - First paying customer
 
 ### External Users Profile
+
 - Variable custom tenants
 - 99.9% SLA guarantee
 - TLS 1.3 + mTLS + certificate pinning
@@ -185,42 +198,46 @@ UI to switch deployment profiles with:
 ## How Frontend Controls Cloudflare
 
 ### 1. Profile Selection
+
 ```typescript
 // UI switches profile
-await setProfile('external-users')
+await setProfile("external-users");
 // All subsequent service calls route to external-users workers
 ```
 
 ### 2. Service Operations
+
 ```typescript
 // Create connector → integration-management-mcp worker
-await services.connectors.create('Salesforce', config)
+await services.connectors.create("Salesforce", config);
 
 // Execute capability → iw-agent-runtime worker
-await services.capabilities.execute(capabilityId, params)
+await services.capabilities.execute(capabilityId, params);
 
 // Update governance → twin-orchestrator worker
-await services.governance.policies.create('rate-limit', rules)
+await services.governance.policies.create("rate-limit", rules);
 ```
 
 ### 3. Environment Control
+
 ```typescript
 // Check all 31 workers' health
-const health = await services.observability.health()
-// Returns: status of gateway, tenants, admin, connectors, mcp-pool, 
+const health = await services.observability.health();
+// Returns: status of gateway, tenants, admin, connectors, mcp-pool,
 //          spine, knowledge, continuity, agents, etc.
 ```
 
 ### 4. Tenant Onboarding
+
 ```typescript
 // Complete workflow with schema allocation
 const result = await onboardTenant({
-  tenantName: 'Acme Corp',
-  adminEmail: 'admin@acme.com',
-  profile: 'customer-zero',
-  region: 'eu-west',
-  tier: 'enterprise',
-})
+  tenantName: "Acme Corp",
+  adminEmail: "admin@acme.com",
+  profile: "customer-zero",
+  region: "eu-west",
+  tier: "enterprise",
+});
 // Allocates schema: schema_customer_zero_acmecorp_abc123
 // Creates all 10 base tenants automatically
 ```

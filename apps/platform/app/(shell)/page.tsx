@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from "next/link";
 import {
   CheckCircle2,
   Radio,
@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   ArrowUpRight,
   TrendingUp,
-} from 'lucide-react'
+} from "lucide-react";
 import {
   discovery,
   homeAttention,
@@ -19,51 +19,61 @@ import {
   proposals,
   type AttentionItem,
   type WorkItem,
-} from '@/lib/data'
-import { CommandRail } from '@/components/home/command-rail'
-import { SpineFlow } from '@/components/home/spine-flow'
+} from "@/lib/data";
+import { CommandRail } from "@/components/home/command-rail";
+import { SpineFlow } from "@/components/home/spine-flow";
 
-const kindIcons: Record<AttentionItem['kind'], typeof Radio> = {
+const kindIcons: Record<AttentionItem["kind"], typeof Radio> = {
   approval: CheckCircle2,
   signal: Radio,
   work: Briefcase,
   message: MessageSquare,
-}
+};
 
-const kindColors: Record<AttentionItem['kind'], string> = {
-  approval: 'text-primary bg-primary/10',
-  signal: 'text-success bg-success/10',
-  work: 'text-foreground bg-accent',
-  message: 'text-muted-foreground bg-secondary',
-}
+const kindColors: Record<AttentionItem["kind"], string> = {
+  approval: "text-primary bg-primary/10",
+  signal: "text-success bg-success/10",
+  work: "text-foreground bg-accent",
+  message: "text-muted-foreground bg-secondary",
+};
 
-const statusColors: Record<WorkItem['status'], string> = {
-  'in-progress': 'bg-primary/10 text-primary',
-  blocked: 'bg-destructive/10 text-destructive',
-  review: 'bg-success/10 text-success',
-  done: 'bg-muted text-muted-foreground',
-}
+const statusColors: Record<WorkItem["status"], string> = {
+  "in-progress": "bg-primary/10 text-primary",
+  blocked: "bg-destructive/10 text-destructive",
+  review: "bg-success/10 text-success",
+  done: "bg-muted text-muted-foreground",
+};
 
-const riskColors: Record<'low' | 'medium' | 'high', string> = {
-  low: 'text-success bg-success/10',
-  medium: 'text-primary bg-primary/10',
-  high: 'text-destructive bg-destructive/10',
-}
+const riskColors: Record<"low" | "medium" | "high", string> = {
+  low: "text-success bg-success/10",
+  medium: "text-primary bg-primary/10",
+  high: "text-destructive bg-destructive/10",
+};
 
 export default function HomePage() {
-  const pendingApprovals = homeAttention.filter((a) => a.kind === 'approval').length
-  const liveSignals = homeAttention.filter((a) => a.freshness === 'live').length
-  const connected = connectors.filter((c) => c.state === 'connected').length
-  const degraded = connectors.filter((c) => c.state === 'degraded').length
-  const awaiting = proposals.filter((p) => p.state === 'AWAIT_HUMAN_APPROVAL')
-  const approvedToday = activity.filter((a) => a.kind === 'approved').length
+  const pendingApprovals = homeAttention.filter((a) => a.kind === "approval").length;
+  const liveSignals = homeAttention.filter((a) => a.freshness === "live").length;
+  const connected = connectors.filter((c) => c.state === "connected").length;
+  const degraded = connectors.filter((c) => c.state === "degraded").length;
+  const awaiting = proposals.filter((p) => p.state === "AWAIT_HUMAN_APPROVAL");
+  const approvedToday = activity.filter((a) => a.kind === "approved").length;
 
   const metrics = [
-    { label: 'Attention items', value: homeAttention.length, hint: 'across surfaces', accent: false },
-    { label: 'Pending approvals', value: awaiting.length, hint: 'need your decision', accent: true },
-    { label: 'Live signals', value: liveSignals, hint: 'streaming now', accent: false },
-    { label: 'Connected tools', value: connected, hint: `${degraded} degraded`, accent: false },
-  ]
+    {
+      label: "Attention items",
+      value: homeAttention.length,
+      hint: "across surfaces",
+      accent: false,
+    },
+    {
+      label: "Pending approvals",
+      value: awaiting.length,
+      hint: "need your decision",
+      accent: true,
+    },
+    { label: "Live signals", value: liveSignals, hint: "streaming now", accent: false },
+    { label: "Connected tools", value: connected, hint: `${degraded} degraded`, accent: false },
+  ];
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
@@ -74,9 +84,9 @@ export default function HomePage() {
             Good morning, {discovery.identity.name}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {discovery.activation.state === 'ready'
-              ? 'Spine is healthy — AI proposes, you decide.'
-              : 'Activation in progress.'}
+            {discovery.activation.state === "ready"
+              ? "Spine is healthy — AI proposes, you decide."
+              : "Activation in progress."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -99,19 +109,19 @@ export default function HomePage() {
           <div
             key={m.label}
             className={`rounded-lg border px-4 py-3 ${
-              m.accent ? 'border-primary/30 bg-primary/5' : 'border-border bg-card'
+              m.accent ? "border-primary/30 bg-primary/5" : "border-border bg-card"
             }`}
           >
             <p
               className={`font-mono text-[10px] uppercase tracking-widest ${
-                m.accent ? 'text-primary/70' : 'text-muted-foreground'
+                m.accent ? "text-primary/70" : "text-muted-foreground"
               }`}
             >
               {m.label}
             </p>
             <p
               className={`mt-1 text-2xl font-semibold tabular-nums ${
-                m.accent ? 'text-primary' : 'text-foreground'
+                m.accent ? "text-primary" : "text-foreground"
               }`}
             >
               {m.value}
@@ -145,11 +155,11 @@ export default function HomePage() {
           </div>
           <ul className="divide-y divide-border">
             {homeAttention.map((item) => {
-              const Icon = kindIcons[item.kind]
+              const Icon = kindIcons[item.kind];
               return (
                 <li key={item.id}>
                   <Link
-                    href={item.kind === 'approval' ? '/governance' : '#'}
+                    href={item.kind === "approval" ? "/governance" : "#"}
                     className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
                   >
                     <div
@@ -165,17 +175,17 @@ export default function HomePage() {
                     </div>
                     <span
                       className={`mt-1 size-1.5 shrink-0 rounded-full ${
-                        item.freshness === 'live'
-                          ? 'bg-success'
-                          : item.freshness === 'fresh'
-                            ? 'bg-primary/60'
-                            : 'bg-muted-foreground/40'
+                        item.freshness === "live"
+                          ? "bg-success"
+                          : item.freshness === "fresh"
+                            ? "bg-primary/60"
+                            : "bg-muted-foreground/40"
                       }`}
                       aria-hidden
                     />
                   </Link>
                 </li>
-              )
+              );
             })}
           </ul>
         </section>
@@ -273,11 +283,11 @@ export default function HomePage() {
             <li key={item.id} className="flex items-center gap-3 px-4 py-2.5">
               <span
                 className={`size-1.5 shrink-0 rounded-full ${
-                  item.kind === 'proposed'
-                    ? 'bg-primary'
-                    : item.kind === 'approved'
-                      ? 'bg-success'
-                      : 'bg-muted-foreground'
+                  item.kind === "proposed"
+                    ? "bg-primary"
+                    : item.kind === "approved"
+                      ? "bg-success"
+                      : "bg-muted-foreground"
                 }`}
                 aria-hidden
               />
@@ -291,5 +301,5 @@ export default function HomePage() {
         </ul>
       </section>
     </div>
-  )
+  );
 }

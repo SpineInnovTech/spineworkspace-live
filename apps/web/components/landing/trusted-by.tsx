@@ -1,29 +1,29 @@
-'use client'
+"use client";
 
 // Brand logos sourced from theSVG.org — review each brand's trademark policy before commercial use.
 const connectors: { name: string; slug: string; variant: string }[] = [
-  { name: 'Salesforce',    slug: 'salesforce',    variant: 'default' },
-  { name: 'HubSpot',       slug: 'hubspot',       variant: 'default' },
-  { name: 'Slack',         slug: 'slack',         variant: 'default' },
-  { name: 'GitHub',        slug: 'github',        variant: 'default' },
-  { name: 'Stripe',        slug: 'stripe',        variant: 'default' },
-  { name: 'Notion',        slug: 'notion',        variant: 'default' },
-  { name: 'Jira',          slug: 'jira',          variant: 'default' },
-  { name: 'Linear',        slug: 'linear',        variant: 'default' },
-  { name: 'Zendesk',       slug: 'zendesk',       variant: 'default' },
-  { name: 'Vercel',        slug: 'vercel',        variant: 'default' },
-  { name: 'Intercom',      slug: 'intercom',      variant: 'default' },
-  { name: 'Datadog',       slug: 'datadog',       variant: 'default' },
-  { name: 'Okta',          slug: 'okta',          variant: 'default' },
-  { name: 'Asana',         slug: 'asana',         variant: 'default' },
-  { name: 'Greenhouse',    slug: 'greenhouse',    variant: 'default' },
-  { name: 'QuickBooks',    slug: 'quickbooks',    variant: 'default' },
-  { name: 'Mixpanel',      slug: 'mixpanel',      variant: 'default' },
-  { name: 'Sentry',        slug: 'sentry',        variant: 'default' },
-]
+  { name: "Salesforce", slug: "salesforce", variant: "default" },
+  { name: "HubSpot", slug: "hubspot", variant: "default" },
+  { name: "Slack", slug: "slack", variant: "default" },
+  { name: "GitHub", slug: "github", variant: "default" },
+  { name: "Stripe", slug: "stripe", variant: "default" },
+  { name: "Notion", slug: "notion", variant: "default" },
+  { name: "Jira", slug: "jira", variant: "default" },
+  { name: "Linear", slug: "linear", variant: "default" },
+  { name: "Zendesk", slug: "zendesk", variant: "default" },
+  { name: "Vercel", slug: "vercel", variant: "default" },
+  { name: "Intercom", slug: "intercom", variant: "default" },
+  { name: "Datadog", slug: "datadog", variant: "default" },
+  { name: "Okta", slug: "okta", variant: "default" },
+  { name: "Asana", slug: "asana", variant: "default" },
+  { name: "Greenhouse", slug: "greenhouse", variant: "default" },
+  { name: "QuickBooks", slug: "quickbooks", variant: "default" },
+  { name: "Mixpanel", slug: "mixpanel", variant: "default" },
+  { name: "Sentry", slug: "sentry", variant: "default" },
+];
 
 function logoUrl(slug: string, variant: string) {
-  return `https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/${slug}/${variant}.svg`
+  return `https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/${slug}/${variant}.svg`;
 }
 
 function LogoItem({ name, slug, variant }: { name: string; slug: string; variant: string }) {
@@ -41,7 +41,7 @@ function LogoItem({ name, slug, variant }: { name: string; slug: string; variant
         {name}
       </span>
     </div>
-  )
+  );
 }
 
 export function TrustedBy() {
@@ -72,5 +72,5 @@ export function TrustedBy() {
         </div>
       </div>
     </section>
-  )
+  );
 }

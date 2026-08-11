@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { AlertTriangle, TrendingUp, Lightbulb, CheckCircle2, Clock } from "lucide-react"
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, TrendingUp, Lightbulb, CheckCircle2, Clock } from "lucide-react";
 
 export function TwinSignalFeed() {
   const signals = [
@@ -51,14 +51,16 @@ export function TwinSignalFeed() {
       color: "text-amber-600",
       timestamp: "1 day ago",
     },
-  ]
+  ];
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-semibold">Twin Signal Feed</h2>
-          <p className="text-sm text-muted-foreground">AI-generated insights and proposals from your Twin</p>
+          <p className="text-sm text-muted-foreground">
+            AI-generated insights and proposals from your Twin
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
@@ -68,7 +70,7 @@ export function TwinSignalFeed() {
 
       <div className="space-y-3">
         {signals.map((signal) => {
-          const Icon = signal.icon
+          const Icon = signal.icon;
           return (
             <Card key={signal.id} className="p-4 hover:shadow-md transition-shadow">
               <div className="flex gap-4">
@@ -89,7 +91,9 @@ export function TwinSignalFeed() {
                       {signal.timestamp}
                     </p>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">Dismiss</Button>
+                      <Button variant="outline" size="sm">
+                        Dismiss
+                      </Button>
                       <Button size="sm" className="bg-primary hover:bg-primary/90">
                         {signal.action}
                       </Button>
@@ -98,11 +102,13 @@ export function TwinSignalFeed() {
                 </div>
               </div>
             </Card>
-          )
+          );
         })}
       </div>
 
-      <Button variant="outline" className="w-full">View All Signals (24 total)</Button>
+      <Button variant="outline" className="w-full">
+        View All Signals (24 total)
+      </Button>
     </div>
-  )
+  );
 }

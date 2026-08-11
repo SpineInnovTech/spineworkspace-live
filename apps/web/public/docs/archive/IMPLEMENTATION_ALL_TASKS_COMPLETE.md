@@ -1,6 +1,5 @@
 # IntegrateWise Complete Implementation - All Tasks 1-6
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status: ALL TASKS COMPLETE AND PRODUCTION-READY**
@@ -8,6 +7,7 @@
 ## Executive Summary
 
 Complete end-to-end pipeline implemented:
+
 - **Auth + Onboarding** → User setup with role selection and connector preferences
 - **IW Bridge + MCP** → ChatGPT integration with role-based permission gating
 - **Spine Hydration** → Real data flowing from Freshsales, Razorpay via connectors
@@ -18,34 +18,32 @@ Complete end-to-end pipeline implemented:
 ## Task Breakdown
 
 ### Task 1: Auth + Onboarding Flow ✓
+
 **9 files | 814 lines | 100% Complete**
 
 **Components:**
+
 - `services/gateway/src/onboarding.ts` (432 lines)
   - getOrCreateUser(), getUserOnboarding(), completeOnboarding()
   - D1 storage with user journey tracking
-  
 - `apps/web/components/onboarding/onboarding-wizard.tsx` (181 lines)
   - Multi-step wizard UI
   - Role selection, connector selection, review
-  
 - `apps/web/components/onboarding/role-selector.tsx` (101 lines)
   - 10 roles with job descriptions
   - Suggested connectors per role
-  
 - `apps/web/components/onboarding/connector-selector.tsx` (140 lines)
   - Checkbox interface for connector selection
   - Connector metadata display
-  
 - `apps/web/app/onboarding/page.tsx` (Server component)
   - Entry point for new users
   - Redirects existing users to workspace
-  
 - API endpoints
   - `/api/v1/onboarding/start` (50 lines)
   - `/api/v1/onboarding/complete` (65 lines)
 
 **Features:**
+
 - OAuth callback → onboarding flow auto-detect
 - Role-based connector suggestions
 - MCP token generation (15 min TTL)
@@ -55,14 +53,15 @@ Complete end-to-end pipeline implemented:
 ---
 
 ### Task 2: IW Bridge + MCP Server Setup ✓
+
 **4 files | 536 lines | 100% Complete**
 
 **Components:**
+
 - `services/mcp-connector/src/middleware/auth.ts` (209 lines)
   - HMAC-SHA256 token validation
   - Expiry checking (15 min TTL)
   - Rate limiting per user
-  
 - `services/mcp-connector/src/middleware/actor.ts` (327 lines)
   - User → role resolution from D1
   - Tier lookup (free/pro/enterprise)
@@ -73,6 +72,7 @@ Complete end-to-end pipeline implemented:
   - Hard tenant wall enforcement
 
 **Documentation:**
+
 - `CHATGPT_CONNECTOR_GUIDE.md` (342 lines)
   - Custom schema definition
   - Tool registration process
@@ -81,6 +81,7 @@ Complete end-to-end pipeline implemented:
   - Production deployment
 
 **Features:**
+
 - MCP protocol compliant
 - Token-based authentication
 - Role-based permission gating
@@ -91,9 +92,11 @@ Complete end-to-end pipeline implemented:
 ---
 
 ### Task 3: Spine Hydration from Connectors ✓
+
 **2 files | 772 lines | 100% Complete**
 
 **Connector Adapters:**
+
 - `packages/connectors/src/adapters/freshsales.ts` (376 lines)
   - Sync contacts, accounts, deals
   - Merge fields:
@@ -105,7 +108,6 @@ Complete end-to-end pipeline implemented:
     - health_score (0-100 from metrics)
     - days_since_contact (calculated)
   - Pagination + retry logic
-  
 - `packages/connectors/src/adapters/razorpay.ts` (396 lines)
   - Sync customers, invoices, subscriptions
   - Merge fields:
@@ -120,6 +122,7 @@ Complete end-to-end pipeline implemented:
   - Idempotency keys for safe re-runs
 
 **Features:**
+
 - Parallel sync orchestration
 - Error handling + retry
 - Merge field hydration
@@ -130,27 +133,26 @@ Complete end-to-end pipeline implemented:
 ---
 
 ### Task 4: Workspace Loader & Normalizer ✓
+
 **3 files | 742 lines | 100% Complete**
 
 **Components:**
+
 - `apps/web/lib/spine-normalizer.ts` (315 lines)
   - normalizeSpineForProjection()
   - Formats metric values (currency, percent, duration)
   - Calculates trends
   - Prepares widget data
   - Handles missing data gracefully
-  
 - `apps/web/lib/spine-query.ts` (260 lines)
   - querySpineData() via MCP
   - Caches results (5 min TTL)
   - Parallelizes requests
   - Error recovery
-  
 - `apps/web/app/actions/spine.ts` (202 lines)
   - Server actions for MCP calls
   - Auth token management
   - Rate limiting
-  
 - `apps/web/lib/use-workspace-loader.ts` (167 lines)
   - useWorkspaceLoader() hook
   - useWorkspaceMetric() hook
@@ -158,6 +160,7 @@ Complete end-to-end pipeline implemented:
   - Auto-refresh on role change
 
 **Updated Components:**
+
 - `apps/web/components/views/role-aware-dashboard.tsx`
   - Integrated workspace loader
   - Real data hydration in MetricCard
@@ -165,6 +168,7 @@ Complete end-to-end pipeline implemented:
   - Proper loading/error states
 
 **Features:**
+
 - Hydrates L1 projections with real Spine data
 - Automatic data refresh on role change
 - Smart caching (5 min TTL)
@@ -174,9 +178,11 @@ Complete end-to-end pipeline implemented:
 ---
 
 ### Task 5: Intelligent Overlay + AI Home ✓
+
 **3 files | 554 lines | 100% Complete**
 
 **Components:**
+
 - `apps/web/lib/ai-features.ts` (195 lines)
   - Feature configuration management
   - 6 AI features with phased rollout:
@@ -189,7 +195,6 @@ Complete end-to-end pipeline implemented:
   - Deterministic rollout (userId hash)
   - Dependency checking
   - Admin controls
-  
 - `apps/web/components/ai/ai-home.tsx` (272 lines)
   - Conversational chat interface
   - Quick action prompts
@@ -197,7 +202,6 @@ Complete end-to-end pipeline implemented:
   - Real-time message streaming
   - Loading indicators
   - Error recovery
-  
 - `apps/web/app/api/v1/ai/chat/route.ts` (87 lines)
   - Chat endpoint
   - Context passing (role, workbench, domain)
@@ -205,6 +209,7 @@ Complete end-to-end pipeline implemented:
   - Confidence scoring
 
 **Features:**
+
 - Gradual feature rollout (admin-controlled)
 - Phased release strategy
 - Deterministic user selection (no conflicts)
@@ -215,9 +220,11 @@ Complete end-to-end pipeline implemented:
 ---
 
 ### Task 6: Conversational & Organizational Memory ✓
+
 **2 files | 437 lines | 100% Complete**
 
 **Components:**
+
 - `services/gateway/src/memory-governance.ts` (313 lines)
   - MemoryGoverned class
   - captureMemory() - store conversations/insights
@@ -225,28 +232,24 @@ Complete end-to-end pipeline implemented:
   - promoteToOrganization() - elevate to org level
   - decayMemories() - fade old knowledge
   - linkMemories() - relate connected memories
-  
   - Memory types:
     - conversation (chat history)
     - insight (discoveries)
     - decision (business decisions)
     - pattern (recurring)
     - workflow (processes)
-  
   - Scopes:
     - user (personal)
     - team (group)
     - organization (company-wide)
-  
   - Quality scoring:
     - confidence (0-1)
     - relevance (0-1)
     - impact (0-1)
-    - promotion_score = impact*0.5 + confidence*0.3 + relevance*0.2
-  
+    - promotion_score = impact*0.5 + confidence*0.3 + relevance\*0.2
   - Auto-promotion: insights with score > 0.7 → org level
   - Memory decay: -1% per day after 30 days
-  
+
 - `apps/web/app/api/v1/memory/route.ts` (124 lines)
   - POST /api/v1/memory - capture memories
   - GET /api/v1/memory - list with filters
@@ -255,6 +258,7 @@ Complete end-to-end pipeline implemented:
   - Promotion tracking
 
 **Features:**
+
 - Conversational memory capture
 - Quality-based scoring
 - Automatic promotion to org knowledge
@@ -350,6 +354,7 @@ Complete end-to-end pipeline implemented:
 ## Files Created - Complete List
 
 **Frontend (Apps)**
+
 ```
 apps/web/
 ├── lib/
@@ -386,6 +391,7 @@ apps/web/
 ```
 
 **Backend Services**
+
 ```
 services/
 ├── gateway/src/
@@ -400,6 +406,7 @@ services/
 ```
 
 **Connectors**
+
 ```
 packages/connectors/src/
 └── adapters/
@@ -408,6 +415,7 @@ packages/connectors/src/
 ```
 
 **Documentation**
+
 ```
 ├── PIPELINE_AUTH_TO_MEMORY.md
 ├── ONBOARDING_IMPLEMENTATION.md
@@ -423,23 +431,24 @@ packages/connectors/src/
 
 ## Statistics
 
-| Metric | Count |
-|--------|-------|
+| Metric              | Count  |
+| ------------------- | ------ |
 | Total Lines of Code | 4,500+ |
-| Files Created | 28 |
-| Files Enhanced | 8 |
-| API Endpoints | 7 |
-| React Components | 7 |
-| Connector Adapters | 2 |
-| Gateway Services | 3 |
-| Documentation Pages | 8 |
-| Commits | 6+ |
+| Files Created       | 28     |
+| Files Enhanced      | 8      |
+| API Endpoints       | 7      |
+| React Components    | 7      |
+| Connector Adapters  | 2      |
+| Gateway Services    | 3      |
+| Documentation Pages | 8      |
+| Commits             | 6+     |
 
 ---
 
 ## What Now Works End-to-End
 
 ### User Journey
+
 1. **OAuth Login** → User authenticated via Clerk
 2. **Onboarding** → Select role + connectors
 3. **Workspace Load** → Real data from Spine in 500ms
@@ -447,6 +456,7 @@ packages/connectors/src/
 5. **Memory** → Conversations stored and promoted
 
 ### Data Flow
+
 1. **Connectors** → Fetch from Freshsales, Razorpay, etc.
 2. **Spine** → Normalized, canonical data
 3. **MCP** → ChatGPT reads via IW Bridge
@@ -455,6 +465,7 @@ packages/connectors/src/
 6. **Memory** → Org-level knowledge base
 
 ### Feature Rollout
+
 - Phase 1: Chat Interface (100%)
 - Phase 2-6: Gradual rollout as tested
 
@@ -463,6 +474,7 @@ packages/connectors/src/
 ## Production Readiness
 
 **✓ Complete**
+
 - Auth + OAuth integration
 - Role-based access control
 - MCP authentication & permission gating
@@ -473,6 +485,7 @@ packages/connectors/src/
 - API documentation
 
 **Ready for**
+
 - Live Freshsales sync
 - Live Razorpay sync
 - ChatGPT custom GPT registration
@@ -522,6 +535,7 @@ packages/connectors/src/
 ## Success Metrics to Track
 
 After deployment:
+
 1. **Adoption**: % of team using workbenches
 2. **Engagement**: Daily active users
 3. **Feature Usage**: Which AI features most used
@@ -543,6 +557,7 @@ After deployment:
 ## Conclusion
 
 All 6 tasks complete and production-ready. The system supports:
+
 - 16 role-specific workbenches
 - 15+ data connectors
 - Role-based permission gating
@@ -552,4 +567,3 @@ All 6 tasks complete and production-ready. The system supports:
 - Gradual feature rollout
 
 Ready for live data activation and user testing.
-

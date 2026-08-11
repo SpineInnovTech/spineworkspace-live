@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
-import type { ProjectionDestination } from "@/lib/projections"
-import { ProjectionShell } from "@/components/projections/projection-shell"
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import type { ProjectionDestination } from "@/lib/projections";
+import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   CalendarDays,
   ChevronLeft,
@@ -19,26 +19,26 @@ import {
   Users,
   Video,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type EventType = "meeting" | "call" | "focus" | "review" | "external"
+type EventType = "meeting" | "call" | "focus" | "review" | "external";
 
 interface CalendarEvent {
-  id: string
-  title: string
-  type: EventType
-  date: string  // ISO date string "2026-07-XX"
-  startTime: string
-  endTime: string
-  location: string
-  attendees: { name: string; initials: string; role: string; external?: boolean }[]
-  linkedEntity?: { id: string; name: string; type: string }
-  description: string
-  twinBrief: string
-  twinActions: string[]
-  isVideo: boolean
+  id: string;
+  title: string;
+  type: EventType;
+  date: string; // ISO date string "2026-07-XX"
+  startTime: string;
+  endTime: string;
+  location: string;
+  attendees: { name: string; initials: string; role: string; external?: boolean }[];
+  linkedEntity?: { id: string; name: string; type: string };
+  description: string;
+  twinBrief: string;
+  twinActions: string[];
+  isVideo: boolean;
 }
 
 // ─── Mock Data: July 2026 ─────────────────────────────────────────────────────
@@ -59,9 +59,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "Marcus Webb", initials: "MW", role: "AE · IntegrateWise" },
     ],
     linkedEntity: { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    description: "Alignment call to finalise Q4 renewal terms. Key items: SLA clause, 3-year pricing structure, and legal sign-off timeline.",
-    twinBrief: "Acme's health score is 74. Last interaction 8 days ago. Sarah wants SLA sign-off and multi-year pricing confirmed today. Recommend going in with legal update + concrete pricing sheet. Deal value at stake: $480k.",
-    twinActions: ["Share updated pricing deck before call", "Confirm legal status of SLA clause", "Prepare 3-year comparison table"],
+    description:
+      "Alignment call to finalise Q4 renewal terms. Key items: SLA clause, 3-year pricing structure, and legal sign-off timeline.",
+    twinBrief:
+      "Acme's health score is 74. Last interaction 8 days ago. Sarah wants SLA sign-off and multi-year pricing confirmed today. Recommend going in with legal update + concrete pricing sheet. Deal value at stake: $480k.",
+    twinActions: [
+      "Share updated pricing deck before call",
+      "Confirm legal status of SLA clause",
+      "Prepare 3-year comparison table",
+    ],
   },
   {
     id: "EVT-002",
@@ -79,9 +85,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "Arun Rivera", initials: "AR", role: "Head of Marketing" },
     ],
     linkedEntity: { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-    description: "Internal pipeline review ahead of board prep. Focus on the $380k gap and acceleration strategy for Q3 close.",
-    twinBrief: "Pipeline gap is $380k across 3 at-risk deals: Bravo ($180k), Delta ($120k), Summit ($80k). Bravo is most recoverable. Delta needs champion re-mapping. Prepare deal-by-deal status for each AE.",
-    twinActions: ["Pull latest pipeline report from Spine", "Prepare deal-by-deal risk summary", "Identify Q3 acceleration options"],
+    description:
+      "Internal pipeline review ahead of board prep. Focus on the $380k gap and acceleration strategy for Q3 close.",
+    twinBrief:
+      "Pipeline gap is $380k across 3 at-risk deals: Bravo ($180k), Delta ($120k), Summit ($80k). Bravo is most recoverable. Delta needs champion re-mapping. Prepare deal-by-deal status for each AE.",
+    twinActions: [
+      "Pull latest pipeline report from Spine",
+      "Prepare deal-by-deal risk summary",
+      "Identify Q3 acceleration options",
+    ],
   },
   {
     id: "EVT-003",
@@ -94,8 +106,13 @@ const EVENTS: CalendarEvent[] = [
     isVideo: false,
     attendees: [{ name: "Nirmal Prince", initials: "NP", role: "CEO" }],
     description: "Blocked time for Q3 board deck preparation. No meetings.",
-    twinBrief: "Board meeting is Thursday. Key slides needed: financial performance, pipeline summary, product roadmap, and hiring plan. Twin can draft the pipeline and financial slides if approved.",
-    twinActions: ["Draft pipeline slide from current data", "Prepare financial summary table", "Suggest roadmap highlights"],
+    twinBrief:
+      "Board meeting is Thursday. Key slides needed: financial performance, pipeline summary, product roadmap, and hiring plan. Twin can draft the pipeline and financial slides if approved.",
+    twinActions: [
+      "Draft pipeline slide from current data",
+      "Prepare financial summary table",
+      "Suggest roadmap highlights",
+    ],
   },
   {
     id: "EVT-004",
@@ -111,9 +128,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "You", initials: "NP", role: "CEO" },
     ],
     linkedEntity: { id: "DEA-771", name: "New Business $120k", type: "Deal" },
-    description: "Technical review of integration architecture. Delta needs Kafka connector, EU data residency, and SOC 2 confirmation.",
-    twinBrief: "Raj Mehta has 3 specific technical requirements. All are available on the platform. Have our Solutions team confirm Kafka connector availability. Send SOC 2 report before the call. This meeting is the deciding factor for their procurement sign-off.",
-    twinActions: ["Send SOC 2 report to Raj before call", "Confirm Kafka connector support", "Prepare EU data residency statement"],
+    description:
+      "Technical review of integration architecture. Delta needs Kafka connector, EU data residency, and SOC 2 confirmation.",
+    twinBrief:
+      "Raj Mehta has 3 specific technical requirements. All are available on the platform. Have our Solutions team confirm Kafka connector availability. Send SOC 2 report before the call. This meeting is the deciding factor for their procurement sign-off.",
+    twinActions: [
+      "Send SOC 2 report to Raj before call",
+      "Confirm Kafka connector support",
+      "Prepare EU data residency statement",
+    ],
   },
   {
     id: "EVT-005",
@@ -129,9 +152,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "Bravo Industries CFO", initials: "BI", role: "CFO · Bravo", external: true },
     ],
     linkedEntity: { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-    description: "CFO-level pricing discussion. Goal: overcome budget objection without discounting. Position Business Case ROI.",
-    twinBrief: "Bravo's CFO is pushing back on the $180k ACV. The deal is at risk. Do not lead with a discount — lead with the Business Case ROI document. If they insist, explore phased rollout at $60k/phase rather than a flat discount.",
-    twinActions: ["Share CFO Business Case document", "Prepare phased rollout pricing option", "Coach Marcus on objection handling"],
+    description:
+      "CFO-level pricing discussion. Goal: overcome budget objection without discounting. Position Business Case ROI.",
+    twinBrief:
+      "Bravo's CFO is pushing back on the $180k ACV. The deal is at risk. Do not lead with a discount — lead with the Business Case ROI document. If they insist, explore phased rollout at $60k/phase rather than a flat discount.",
+    twinActions: [
+      "Share CFO Business Case document",
+      "Prepare phased rollout pricing option",
+      "Coach Marcus on objection handling",
+    ],
   },
   {
     id: "EVT-006",
@@ -146,9 +175,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "Board Members", initials: "BM", role: "Board · IntegrateWise", external: true },
       { name: "Nirmal Prince", initials: "NP", role: "CEO" },
     ],
-    description: "Q3 board meeting. Financial review, pipeline outlook, product roadmap update, hiring plan discussion.",
-    twinBrief: "Board is expecting Q3 pipeline summary, financial performance, and product roadmap. Deck preparation is in progress. Twin recommends reviewing slides 24 hours in advance for factual accuracy. Key metric to highlight: 22% YoY ARR growth.",
-    twinActions: ["Review board deck for accuracy", "Prepare Q3 ARR talking points", "Confirm slide deck with CFO"],
+    description:
+      "Q3 board meeting. Financial review, pipeline outlook, product roadmap update, hiring plan discussion.",
+    twinBrief:
+      "Board is expecting Q3 pipeline summary, financial performance, and product roadmap. Deck preparation is in progress. Twin recommends reviewing slides 24 hours in advance for factual accuracy. Key metric to highlight: 22% YoY ARR growth.",
+    twinActions: [
+      "Review board deck for accuracy",
+      "Prepare Q3 ARR talking points",
+      "Confirm slide deck with CFO",
+    ],
   },
   {
     id: "EVT-007",
@@ -163,9 +198,15 @@ const EVENTS: CalendarEvent[] = [
       { name: "Marcus Webb", initials: "MW", role: "AE" },
       { name: "Nirmal Prince", initials: "NP", role: "CEO" },
     ],
-    description: "Regular 1:1 with Marcus. Review Bravo deal strategy, pipeline status, Q3 close plan.",
-    twinBrief: "Marcus has 3 deals in late stages: Bravo ($180k at risk), Pinnacle ($240k at closing), Summit ($80k delayed). The 1:1 should focus on unblocking Bravo and celebrating Pinnacle progress. Twin can prepare a one-page deal status summary for the meeting.",
-    twinActions: ["Prepare deal status summary for Marcus", "Flag Bravo Industries risk specifically", "Suggest talking points for Bravo objection handling"],
+    description:
+      "Regular 1:1 with Marcus. Review Bravo deal strategy, pipeline status, Q3 close plan.",
+    twinBrief:
+      "Marcus has 3 deals in late stages: Bravo ($180k at risk), Pinnacle ($240k at closing), Summit ($80k delayed). The 1:1 should focus on unblocking Bravo and celebrating Pinnacle progress. Twin can prepare a one-page deal status summary for the meeting.",
+    twinActions: [
+      "Prepare deal status summary for Marcus",
+      "Flag Bravo Industries risk specifically",
+      "Suggest talking points for Bravo objection handling",
+    ],
   },
   {
     id: "EVT-008",
@@ -181,11 +222,17 @@ const EVENTS: CalendarEvent[] = [
       { name: "Arun Rivera", initials: "AR", role: "Marketing" },
       { name: "Nirmal Prince", initials: "NP", role: "CEO" },
     ],
-    description: "Launch webinar for IntegrateWise 2.0. Live demo, Q&A, and product roadmap reveal.",
-    twinBrief: "This is a critical brand moment. 240 registrations. Key talking points: AI-native operations, Twin Co-worker, Spine knowledge graph. Recommend having live demo environment ready 2 hours early.",
-    twinActions: ["Prepare live demo environment", "Review webinar talking points", "Brief customer success on post-webinar follow-up"],
+    description:
+      "Launch webinar for IntegrateWise 2.0. Live demo, Q&A, and product roadmap reveal.",
+    twinBrief:
+      "This is a critical brand moment. 240 registrations. Key talking points: AI-native operations, Twin Co-worker, Spine knowledge graph. Recommend having live demo environment ready 2 hours early.",
+    twinActions: [
+      "Prepare live demo environment",
+      "Review webinar talking points",
+      "Brief customer success on post-webinar follow-up",
+    ],
   },
-]
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -195,30 +242,40 @@ const EVENT_TYPE_META: Record<EventType, { color: string; bg: string; label: str
   focus: { color: "text-violet-400", bg: "bg-violet-500/20", label: "Focus" },
   review: { color: "text-amber-400", bg: "bg-amber-500/20", label: "Review" },
   external: { color: "text-orange-400", bg: "bg-orange-500/20", label: "External" },
-}
+};
 
-const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-]
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 function getDaysInMonth(year: number, month: number) {
-  return new Date(year, month + 1, 0).getDate()
+  return new Date(year, month + 1, 0).getDate();
 }
 
 function getFirstDayOfMonth(year: number, month: number) {
-  return new Date(year, month, 1).getDay()
+  return new Date(year, month, 1).getDay();
 }
 
 function formatDate(year: number, month: number, day: number) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 // ─── Event Detail Panel ───────────────────────────────────────────────────────
 
 function EventDetailPanel({ event, onClose }: { event: CalendarEvent; onClose: () => void }) {
-  const meta = EVENT_TYPE_META[event.type]
+  const meta = EVENT_TYPE_META[event.type];
 
   return (
     <div className="flex h-full flex-col bg-card border-l border-border">
@@ -281,7 +338,9 @@ function EventDetailPanel({ event, onClose }: { event: CalendarEvent; onClose: (
                   <p className="text-xs text-muted-foreground">{att.role}</p>
                 </div>
                 {att.external && (
-                  <Badge variant="outline" className="ml-auto text-[10px]">External</Badge>
+                  <Badge variant="outline" className="ml-auto text-[10px]">
+                    External
+                  </Badge>
                 )}
               </div>
             ))}
@@ -293,7 +352,9 @@ function EventDetailPanel({ event, onClose }: { event: CalendarEvent; onClose: (
         {/* Description */}
         {event.description && (
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Notes</p>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Notes
+            </p>
             <p className="text-sm leading-relaxed text-foreground/85">{event.description}</p>
           </div>
         )}
@@ -301,7 +362,9 @@ function EventDetailPanel({ event, onClose }: { event: CalendarEvent; onClose: (
         {/* Linked entity */}
         {event.linkedEntity && (
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked entity</p>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Linked entity
+            </p>
             <button className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm hover:bg-muted">
               <Link2 className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="font-medium">{event.linkedEntity.name}</span>
@@ -322,7 +385,7 @@ function EventDetailPanel({ event, onClose }: { event: CalendarEvent; onClose: (
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 // ─── Month Grid ────────────────────────────────────────────────────────────────
@@ -334,30 +397,32 @@ function MonthGrid({
   selectedDate,
   onSelectDate,
 }: {
-  year: number
-  month: number
-  events: CalendarEvent[]
-  selectedDate: string | null
-  onSelectDate: (date: string) => void
+  year: number;
+  month: number;
+  events: CalendarEvent[];
+  selectedDate: string | null;
+  onSelectDate: (date: string) => void;
 }) {
-  const daysInMonth = getDaysInMonth(year, month)
-  const firstDay = getFirstDayOfMonth(year, month)
-  const today = formatDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDay = getFirstDayOfMonth(year, month);
+  const today = formatDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
 
   const cells: (number | null)[] = [
     ...Array(firstDay).fill(null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ]
+  ];
 
   // Pad to full weeks
-  while (cells.length % 7 !== 0) cells.push(null)
+  while (cells.length % 7 !== 0) cells.push(null);
 
   return (
     <div className="flex flex-col flex-1">
       {/* Day headers */}
       <div className="grid grid-cols-7 border-b border-border">
         {DAYS_OF_WEEK.map((d) => (
-          <div key={d} className="py-2 text-center text-[11px] font-semibold text-muted-foreground">{d}</div>
+          <div key={d} className="py-2 text-center text-[11px] font-semibold text-muted-foreground">
+            {d}
+          </div>
         ))}
       </div>
 
@@ -365,12 +430,17 @@ function MonthGrid({
       <div className="grid flex-1 grid-cols-7" style={{ gridAutoRows: "1fr" }}>
         {cells.map((day, idx) => {
           if (day === null) {
-            return <div key={`empty-${idx}`} className="border-r border-b border-border bg-muted/10 last:border-r-0" />
+            return (
+              <div
+                key={`empty-${idx}`}
+                className="border-r border-b border-border bg-muted/10 last:border-r-0"
+              />
+            );
           }
-          const dateStr = formatDate(year, month, day)
-          const dayEvents = events.filter((e) => e.date === dateStr)
-          const isToday = dateStr === today
-          const isSelected = dateStr === selectedDate
+          const dateStr = formatDate(year, month, day);
+          const dayEvents = events.filter((e) => e.date === dateStr);
+          const isToday = dateStr === today;
+          const isSelected = dateStr === selectedDate;
 
           return (
             <button
@@ -379,39 +449,49 @@ function MonthGrid({
               className={cn(
                 "group relative flex flex-col items-start border-r border-b border-border p-1.5 text-left transition-colors",
                 (idx + 1) % 7 === 0 && "border-r-0",
-                isSelected ? "bg-accent" : "hover:bg-muted/50",
+                isSelected ? "bg-accent" : "hover:bg-muted/50"
               )}
             >
-              <span className={cn(
-                "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
-                isToday && "bg-primary text-primary-foreground font-bold",
-                !isToday && isSelected && "font-semibold text-foreground",
-                !isToday && !isSelected && "text-muted-foreground group-hover:text-foreground",
-              )}>
+              <span
+                className={cn(
+                  "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
+                  isToday && "bg-primary text-primary-foreground font-bold",
+                  !isToday && isSelected && "font-semibold text-foreground",
+                  !isToday && !isSelected && "text-muted-foreground group-hover:text-foreground"
+                )}
+              >
                 {day}
               </span>
               <div className="mt-0.5 flex w-full flex-col gap-0.5">
                 {dayEvents.slice(0, 3).map((ev) => {
-                  const meta = EVENT_TYPE_META[ev.type]
+                  const meta = EVENT_TYPE_META[ev.type];
                   return (
                     <div
                       key={ev.id}
-                      className={cn("flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium truncate w-full", meta.bg, meta.color)}
+                      className={cn(
+                        "flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium truncate w-full",
+                        meta.bg,
+                        meta.color
+                      )}
                     >
-                      <span className="truncate">{ev.startTime} {ev.title}</span>
+                      <span className="truncate">
+                        {ev.startTime} {ev.title}
+                      </span>
                     </div>
-                  )
+                  );
                 })}
                 {dayEvents.length > 3 && (
-                  <span className="text-[10px] text-muted-foreground px-1">+{dayEvents.length - 3} more</span>
+                  <span className="text-[10px] text-muted-foreground px-1">
+                    +{dayEvents.length - 3} more
+                  </span>
                 )}
               </div>
             </button>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 }
 
 // ─── Day Events List ──────────────────────────────────────────────────────────
@@ -422,14 +502,14 @@ function DayEventsList({
   selectedId,
   onSelect,
 }: {
-  date: string
-  events: CalendarEvent[]
-  selectedId: string | null
-  onSelect: (id: string) => void
+  date: string;
+  events: CalendarEvent[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 }) {
-  const dayEvents = events.filter((e) => e.date === date)
-  const [y, m, d] = date.split("-").map(Number)
-  const label = `${DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()]}, ${MONTH_NAMES[m - 1]} ${d}`
+  const dayEvents = events.filter((e) => e.date === date);
+  const [y, m, d] = date.split("-").map(Number);
+  const label = `${DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()]}, ${MONTH_NAMES[m - 1]} ${d}`;
 
   return (
     <div className="flex w-[260px] flex-shrink-0 flex-col border-r border-border">
@@ -446,57 +526,74 @@ function DayEventsList({
         ) : (
           <div className="flex flex-col gap-1 p-2">
             {dayEvents.map((ev) => {
-              const meta = EVENT_TYPE_META[ev.type]
+              const meta = EVENT_TYPE_META[ev.type];
               return (
                 <button
                   key={ev.id}
                   onClick={() => onSelect(ev.id)}
                   className={cn(
                     "flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors",
-                    selectedId === ev.id ? "border-primary/40 bg-accent" : "border-border hover:bg-muted/50",
+                    selectedId === ev.id
+                      ? "border-primary/40 bg-accent"
+                      : "border-border hover:bg-muted/50"
                   )}
                 >
                   <div className={cn("mt-0.5 h-2 w-2 flex-shrink-0 rounded-full", meta.bg)} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium leading-snug">{ev.title}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{ev.startTime} – {ev.endTime}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {ev.startTime} – {ev.endTime}
+                    </p>
                     <div className="mt-1 flex items-center gap-1">
                       <Users className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">{ev.attendees.length} attendees</span>
+                      <span className="text-xs text-muted-foreground">
+                        {ev.attendees.length} attendees
+                      </span>
                     </div>
                   </div>
                 </button>
-              )
+              );
             })}
           </div>
         )}
       </div>
     </div>
-  )
+  );
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export function CalendarWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const now = new Date()
-  const [year, setYear] = useState(2026)
-  const [month, setMonth] = useState(6) // July = 6
-  const [selectedDate, setSelectedDate] = useState<string | null>("2026-07-28")
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+  const now = new Date();
+  const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState(6); // July = 6
+  const [selectedDate, setSelectedDate] = useState<string | null>("2026-07-28");
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
-  const selectedEvent = EVENTS.find((e) => e.id === selectedEventId) ?? null
+  const selectedEvent = EVENTS.find((e) => e.id === selectedEventId) ?? null;
 
   const prevMonth = () => {
-    if (month === 0) { setMonth(11); setYear((y) => y - 1) }
-    else setMonth((m) => m - 1)
-  }
+    if (month === 0) {
+      setMonth(11);
+      setYear((y) => y - 1);
+    } else setMonth((m) => m - 1);
+  };
   const nextMonth = () => {
-    if (month === 11) { setMonth(0); setYear((y) => y + 1) }
-    else setMonth((m) => m + 1)
-  }
+    if (month === 11) {
+      setMonth(0);
+      setYear((y) => y + 1);
+    } else setMonth((m) => m + 1);
+  };
 
-  const selectedDateEvents = selectedDate ? EVENTS.filter((e) => e.date === selectedDate) : []
-  const selectedDateEventsSelected = selectedEvent ? { id: selectedEvent.id, title: selectedEvent.title, type: selectedEvent.type, subtitle: `${selectedEvent.startTime} – ${selectedEvent.endTime}` } : null
+  const selectedDateEvents = selectedDate ? EVENTS.filter((e) => e.date === selectedDate) : [];
+  const selectedDateEventsSelected = selectedEvent
+    ? {
+        id: selectedEvent.id,
+        title: selectedEvent.title,
+        type: selectedEvent.type,
+        subtitle: `${selectedEvent.startTime} – ${selectedEvent.endTime}`,
+      }
+    : null;
 
   return (
     <ProjectionShell
@@ -528,7 +625,11 @@ export function CalendarWorkbench({ destination }: { destination: ProjectionDest
             size="sm"
             variant="outline"
             className="text-xs"
-            onClick={() => { setYear(2026); setMonth(6); setSelectedDate("2026-07-28") }}
+            onClick={() => {
+              setYear(2026);
+              setMonth(6);
+              setSelectedDate("2026-07-28");
+            }}
           >
             Today
           </Button>
@@ -548,7 +649,10 @@ export function CalendarWorkbench({ destination }: { destination: ProjectionDest
               month={month}
               events={EVENTS}
               selectedDate={selectedDate}
-              onSelectDate={(d) => { setSelectedDate(d); setSelectedEventId(null) }}
+              onSelectDate={(d) => {
+                setSelectedDate(d);
+                setSelectedEventId(null);
+              }}
             />
           </div>
 
@@ -571,5 +675,5 @@ export function CalendarWorkbench({ destination }: { destination: ProjectionDest
         </div>
       </div>
     </ProjectionShell>
-  )
+  );
 }

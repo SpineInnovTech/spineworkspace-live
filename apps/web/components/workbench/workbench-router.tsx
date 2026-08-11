@@ -1,26 +1,26 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { DepartmentWorkbench } from './department-workbench'
-import { TwinSignalFeed } from './twin-signal-feed'
-import { getAllDepartments } from '@/lib/platform/departments'
-import { ChevronDown, ChevronRight, BarChart3, Bell } from 'lucide-react'
-import type { DepartmentId } from '@/lib/platform/departments'
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { DepartmentWorkbench } from "./department-workbench";
+import { TwinSignalFeed } from "./twin-signal-feed";
+import { getAllDepartments } from "@/lib/platform/departments";
+import { ChevronDown, ChevronRight, BarChart3, Bell } from "lucide-react";
+import type { DepartmentId } from "@/lib/platform/departments";
 
 export function WorkbenchRouter() {
-  const [selectedDept, setSelectedDept] = useState<DepartmentId>('founder')
-  const [showDeptMenu, setShowDeptMenu] = useState(false)
-  const [showSidebar, setShowSidebar] = useState(true)
+  const [selectedDept, setSelectedDept] = useState<DepartmentId>("founder");
+  const [showDeptMenu, setShowDeptMenu] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(true);
 
-  const departments = getAllDepartments()
-  const currentDept = departments.find(d => d.id === selectedDept)
+  const departments = getAllDepartments();
+  const currentDept = departments.find((d) => d.id === selectedDept);
 
-  if (!currentDept) return <div>Department not found</div>
+  if (!currentDept) return <div>Department not found</div>;
 
-  const DeptIcon = require('lucide-react')[currentDept.icon] || BarChart3
+  const DeptIcon = require("lucide-react")[currentDept.icon] || BarChart3;
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -35,7 +35,7 @@ export function WorkbenchRouter() {
               onClick={() => setShowSidebar(!showSidebar)}
               className="text-muted-foreground hover:text-foreground"
             >
-              {showSidebar ? '☰' : '▶'}
+              {showSidebar ? "☰" : "▶"}
             </Button>
 
             {/* Department Dropdown */}
@@ -45,19 +45,16 @@ export function WorkbenchRouter() {
                 onClick={() => setShowDeptMenu(!showDeptMenu)}
                 className="flex items-center gap-2"
               >
-                <div 
+                <div
                   className="p-2 rounded-md"
                   style={{ backgroundColor: `${currentDept.color}20` }}
                 >
-                  <DeptIcon 
-                    className="w-4 h-4"
-                    style={{ color: currentDept.color }}
-                  />
+                  <DeptIcon className="w-4 h-4" style={{ color: currentDept.color }} />
                 </div>
                 <div className="text-left hidden sm:block">
                   <div className="text-sm font-semibold">{currentDept.name}</div>
                   <div className="text-xs text-muted-foreground">
-                    {String(currentDept.defaultTimeslot).padStart(2, '0')}:00 daily
+                    {String(currentDept.defaultTimeslot).padStart(2, "0")}:00 daily
                   </div>
                 </div>
                 <ChevronDown className="w-4 h-4 text-muted-foreground ml-2" />
@@ -68,45 +65,38 @@ export function WorkbenchRouter() {
                 <div className="absolute top-full left-0 mt-2 w-80 bg-background border border-border rounded-lg shadow-lg z-50">
                   <ScrollArea className="h-96">
                     <div className="p-2 space-y-1">
-                      {departments.map(dept => {
-                        const Icon = require('lucide-react')[dept.icon] || BarChart3
+                      {departments.map((dept) => {
+                        const Icon = require("lucide-react")[dept.icon] || BarChart3;
                         return (
                           <button
                             key={dept.id}
                             onClick={() => {
-                              setSelectedDept(dept.id as DepartmentId)
-                              setShowDeptMenu(false)
+                              setSelectedDept(dept.id as DepartmentId);
+                              setShowDeptMenu(false);
                             }}
                             className={`w-full text-left px-3 py-2.5 rounded-lg flex items-start gap-3 hover:bg-muted transition ${
-                              selectedDept === dept.id ? 'bg-primary/10 border-l-2' : ''
+                              selectedDept === dept.id ? "bg-primary/10 border-l-2" : ""
                             }`}
-                            style={
-                              selectedDept === dept.id
-                                ? { borderLeftColor: dept.color }
-                                : {}
-                            }
+                            style={selectedDept === dept.id ? { borderLeftColor: dept.color } : {}}
                           >
-                            <div 
+                            <div
                               className="p-2 rounded-md mt-0.5 flex-shrink-0"
                               style={{ backgroundColor: `${dept.color}20` }}
                             >
-                              <Icon 
-                                className="w-4 h-4"
-                                style={{ color: dept.color }}
-                              />
+                              <Icon className="w-4 h-4" style={{ color: dept.color }} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-sm">{dept.name}</p>
                               <p className="text-xs text-muted-foreground">{dept.description}</p>
                               <p className="text-xs text-muted-foreground mt-1">
-                                Entities: {dept.primaryEntities.join(', ')}
+                                Entities: {dept.primaryEntities.join(", ")}
                               </p>
                             </div>
                             {selectedDept === dept.id && (
                               <ChevronRight className="w-4 h-4 text-primary flex-shrink-0 mt-1" />
                             )}
                           </button>
-                        )
+                        );
                       })}
                     </div>
                   </ScrollArea>
@@ -136,9 +126,7 @@ export function WorkbenchRouter() {
                 <BarChart3 className="w-5 h-5 text-primary" />
                 <h1 className="text-lg font-bold">Customer Zero</h1>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Multi-department operational hub
-              </p>
+              <p className="text-xs text-muted-foreground">Multi-department operational hub</p>
             </div>
 
             {/* Department List */}
@@ -148,20 +136,20 @@ export function WorkbenchRouter() {
                   All Departments
                 </div>
 
-                {departments.map(dept => {
-                  const Icon = require('lucide-react')[dept.icon] || BarChart3
-                  const isSelected = selectedDept === dept.id
+                {departments.map((dept) => {
+                  const Icon = require("lucide-react")[dept.icon] || BarChart3;
+                  const isSelected = selectedDept === dept.id;
 
                   return (
                     <Button
                       key={dept.id}
-                      variant={isSelected ? 'default' : 'ghost'}
+                      variant={isSelected ? "default" : "ghost"}
                       className="w-full justify-start gap-3 h-auto py-2.5"
                       onClick={() => setSelectedDept(dept.id as DepartmentId)}
                     >
-                      <div 
+                      <div
                         className={`p-2 rounded-md flex-shrink-0 ${
-                          isSelected ? 'bg-primary-foreground/10' : 'opacity-60'
+                          isSelected ? "bg-primary-foreground/10" : "opacity-60"
                         }`}
                         style={!isSelected ? { color: dept.color } : undefined}
                       >
@@ -170,12 +158,12 @@ export function WorkbenchRouter() {
                       <div className="flex-1 text-left min-w-0">
                         <div className="text-sm font-medium truncate">{dept.name}</div>
                         <div className="text-xs text-muted-foreground">
-                          {String(dept.defaultTimeslot).padStart(2, '0')}:00 IST
+                          {String(dept.defaultTimeslot).padStart(2, "0")}:00 IST
                         </div>
                       </div>
                       {isSelected && <ChevronRight className="w-4 h-4 flex-shrink-0" />}
                     </Button>
-                  )
+                  );
                 })}
               </div>
             </ScrollArea>
@@ -190,10 +178,10 @@ export function WorkbenchRouter() {
 
         {/* Main Workbench */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <DepartmentWorkbench 
+          <DepartmentWorkbench
             departmentId={selectedDept}
             onOODAAction={(action) => {
-              console.log(`[v0] OODA ${action} triggered in ${currentDept.name}`)
+              console.log(`[v0] OODA ${action} triggered in ${currentDept.name}`);
             }}
           />
         </div>
@@ -206,9 +194,7 @@ export function WorkbenchRouter() {
               <span className="text-lg">🤖</span>
               <span>Twin Intelligence</span>
             </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              AI signals for {currentDept.name}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">AI signals for {currentDept.name}</p>
           </div>
 
           {/* Twin Signals Feed */}
@@ -218,5 +204,5 @@ export function WorkbenchRouter() {
         </div>
       </div>
     </div>
-  )
+  );
 }

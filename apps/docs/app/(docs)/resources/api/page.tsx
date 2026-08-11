@@ -1,8 +1,8 @@
-import { Code, Terminal } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import { Card, CardContent } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
+import { Code, Terminal } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function APIPage() {
   return (
@@ -13,7 +13,9 @@ export default function APIPage() {
       <section className="border-b border-border bg-gradient-to-b from-background to-muted/20 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">API Reference</h1>
+            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
+              API Reference
+            </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
               Build custom integrations and automations with the IntegrateWise API.
             </p>
@@ -28,8 +30,8 @@ export default function APIPage() {
             <div>
               <h2 className="text-3xl font-bold">REST API</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">
-                The IntegrateWise REST API allows you to programmatically access and manipulate your workspace data,
-                integrations, and AI agents.
+                The IntegrateWise REST API allows you to programmatically access and manipulate your
+                workspace data, integrations, and AI agents.
               </p>
               <div className="mt-8 space-y-4">
                 <div className="rounded-lg border border-border bg-card p-4">
@@ -37,14 +39,18 @@ export default function APIPage() {
                     <Terminal className="h-5 w-5 text-primary" />
                     <span className="font-mono text-sm font-medium">Base URL</span>
                   </div>
-                  <code className="mt-2 block rounded bg-muted p-2 text-sm">https://api.integratewise.com/v1</code>
+                  <code className="mt-2 block rounded bg-muted p-2 text-sm">
+                    https://api.integratewise.com/v1
+                  </code>
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4">
                   <div className="flex items-center gap-2">
                     <Code className="h-5 w-5 text-primary" />
                     <span className="font-mono text-sm font-medium">Authentication</span>
                   </div>
-                  <code className="mt-2 block rounded bg-muted p-2 text-sm">Authorization: Bearer YOUR_API_KEY</code>
+                  <code className="mt-2 block rounded bg-muted p-2 text-sm">
+                    Authorization: Bearer YOUR_API_KEY
+                  </code>
                 </div>
               </div>
               <div className="mt-8">
@@ -92,7 +98,9 @@ export default function APIPage() {
                   <div className="flex flex-wrap items-center gap-4">
                     <span
                       className={`rounded px-2 py-1 font-mono text-xs font-medium ${
-                        item.method === "GET" ? "bg-blue-500/10 text-blue-500" : "bg-green-500/10 text-green-500"
+                        item.method === "GET"
+                          ? "bg-blue-500/10 text-blue-500"
+                          : "bg-green-500/10 text-green-500"
                       }`}
                     >
                       {item.method}
@@ -112,7 +120,9 @@ export default function APIPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold">Official SDKs</h2>
-            <p className="mt-4 text-muted-foreground">Use our official client libraries for your preferred language.</p>
+            <p className="mt-4 text-muted-foreground">
+              Use our official client libraries for your preferred language.
+            </p>
           </div>
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-3">
             {[
@@ -136,5 +146,5 @@ export default function APIPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

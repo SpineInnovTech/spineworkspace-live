@@ -1,9 +1,9 @@
 /**
  * IntegrateWise Platform Client
- * 
+ *
  * Typed client for the IntegrateWise Gateway at gateway.dev.integratewise.ai
  * This routes through the local /api/platform proxy which injects auth headers.
- * 
+ *
  * Source repo: github.com/nirmalprice-netizen/integratewise-live
  * Gateway:     https://gateway.dev.integratewise.ai
  * Proxy:       /api/platform/[...path]
@@ -22,58 +22,58 @@ export type ConnectorStatus =
   | "paused"
   | "failed"
   | "disconnected"
-  | "error"
+  | "error";
 
 export interface PlatformConnector {
-  id: string
-  provider: string
-  displayName: string
-  status: ConnectorStatus
-  authType: "oauth2" | "api_key" | "webhook"
-  lastSyncAt?: string
-  nextSyncAt?: string
-  syncStatus?: "idle" | "syncing" | "error"
-  recordCount?: number
-  errorMessage?: string
-  createdAt: string
-  tenantId: string
+  id: string;
+  provider: string;
+  displayName: string;
+  status: ConnectorStatus;
+  authType: "oauth2" | "api_key" | "webhook";
+  lastSyncAt?: string;
+  nextSyncAt?: string;
+  syncStatus?: "idle" | "syncing" | "error";
+  recordCount?: number;
+  errorMessage?: string;
+  createdAt: string;
+  tenantId: string;
 }
 
 export interface ConnectInitResponse {
-  authUrl?: string       // OAuth: redirect user here
-  webhookUrl?: string    // Webhook: give user this URL
-  connectionId: string
-  status: ConnectorStatus
+  authUrl?: string; // OAuth: redirect user here
+  webhookUrl?: string; // Webhook: give user this URL
+  connectionId: string;
+  status: ConnectorStatus;
 }
 
 export interface ConnectConfirmRequest {
-  provider: string
-  code?: string          // OAuth code
-  state?: string         // OAuth state
-  apiKey?: string        // API key auth
-  webhookSecret?: string // Webhook secret
+  provider: string;
+  code?: string; // OAuth code
+  state?: string; // OAuth state
+  apiKey?: string; // API key auth
+  webhookSecret?: string; // Webhook secret
 }
 
 export interface PlatformApiResponse<T> {
-  success: boolean
-  data?: T
-  error?: string
+  success: boolean;
+  data?: T;
+  error?: string;
   meta?: {
-    total?: number
-    page?: number
-    pageSize?: number
-  }
+    total?: number;
+    page?: number;
+    pageSize?: number;
+  };
 }
 
 /**
  * IntegrateWisePlatformClient
- * 
+ *
  * All calls go through the local Next.js proxy (/api/platform/...) so auth
  * headers (JWT + tenant-id) are injected server-side without exposing tokens
  * to the browser.
  */
 export class IntegrateWisePlatformClient {
-  private readonly proxyBase = "/api/platform"
+  private readonly proxyBase = "/api/platform";
 
   constructor(
     private readonly tenantId: string,
@@ -84,23 +84,23 @@ export class IntegrateWisePlatformClient {
     const h: Record<string, string> = {
       "Content-Type": "application/json",
       "x-tenant-id": this.tenantId,
-    }
+    };
     if (this.token) {
-      h["Authorization"] = `Bearer ${this.token}`
+      h["Authorization"] = `Bearer ${this.token}`;
     }
-    return h
+    return h;
   }
 
   private async get<T>(path: string): Promise<PlatformApiResponse<T>> {
     const res = await fetch(`${this.proxyBase}${path}`, {
       method: "GET",
       headers: this.headers(),
-    })
+    });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any
-      throw new Error(err.error || `Platform GET ${path} failed (${res.status})`)
+      const err = (await res.json().catch(() => ({}))) as any;
+      throw new Error(err.error || `Platform GET ${path} failed (${res.status})`);
     }
-    return res.json()
+    return res.json();
   }
 
   private async post<T>(path: string, body: unknown): Promise<PlatformApiResponse<T>> {
@@ -108,38 +108,38 @@ export class IntegrateWisePlatformClient {
       method: "POST",
       headers: this.headers(),
       body: JSON.stringify(body),
-    })
+    });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any
-      throw new Error(err.error || `Platform POST ${path} failed (${res.status})`)
+      const err = (await res.json().catch(() => ({}))) as any;
+      throw new Error(err.error || `Platform POST ${path} failed (${res.status})`);
     }
-    return res.json()
+    return res.json();
   }
 
   private async del<T>(path: string): Promise<PlatformApiResponse<T>> {
     const res = await fetch(`${this.proxyBase}${path}`, {
       method: "DELETE",
       headers: this.headers(),
-    })
+    });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any
-      throw new Error(err.error || `Platform DELETE ${path} failed (${res.status})`)
+      const err = (await res.json().catch(() => ({}))) as any;
+      throw new Error(err.error || `Platform DELETE ${path} failed (${res.status})`);
     }
-    return res.json()
+    return res.json();
   }
 
   // ── Connectors ──────────────────────────────────────────────────────────────
 
   /** List all connectors for this tenant */
   async listConnectors(): Promise<PlatformConnector[]> {
-    const res = await this.get<{ connectors: PlatformConnector[] }>("/connectors")
-    return res.data?.connectors ?? []
+    const res = await this.get<{ connectors: PlatformConnector[] }>("/connectors");
+    return res.data?.connectors ?? [];
   }
 
   /** Get a single connector by ID */
   async getConnector(connectorId: string): Promise<PlatformConnector | null> {
-    const res = await this.get<{ connector: PlatformConnector }>(`/connectors/${connectorId}`)
-    return res.data?.connector ?? null
+    const res = await this.get<{ connector: PlatformConnector }>(`/connectors/${connectorId}`);
+    return res.data?.connector ?? null;
   }
 
   /**
@@ -150,9 +150,9 @@ export class IntegrateWisePlatformClient {
     const res = await this.post<ConnectInitResponse>(`/connectors/${provider}/connect`, {
       provider,
       redirectUri: `${typeof window !== "undefined" ? window.location.origin : ""}/api/connectors/${provider}/callback`,
-    })
-    if (!res.data) throw new Error("No connection data returned")
-    return res.data
+    });
+    if (!res.data) throw new Error("No connection data returned");
+    return res.data;
   }
 
   /**
@@ -165,43 +165,43 @@ export class IntegrateWisePlatformClient {
     const res = await this.post<{ connector: PlatformConnector }>(
       `/connectors/${provider}/callback`,
       payload
-    )
-    if (!res.data?.connector) throw new Error("Confirmation failed")
-    return res.data.connector
+    );
+    if (!res.data?.connector) throw new Error("Confirmation failed");
+    return res.data.connector;
   }
 
   /** Disconnect / remove a connector */
   async disconnectConnector(connectorId: string, provider: string): Promise<void> {
-    await this.del(`/connectors/${provider}/${connectorId}`)
+    await this.del(`/connectors/${provider}/${connectorId}`);
   }
 
   /** Trigger an immediate sync for a connector */
   async triggerSync(provider: string, connectorId: string): Promise<void> {
-    await this.post(`/connectors/${provider}/${connectorId}/sync`, {})
+    await this.post(`/connectors/${provider}/${connectorId}/sync`, {});
   }
 
   // ── Health ───────────────────────────────────────────────────────────────────
 
   async health(): Promise<{ status: string; version?: string }> {
-    const res = await this.get<{ status: string; version?: string }>("/health")
-    return res.data ?? { status: "unknown" }
+    const res = await this.get<{ status: string; version?: string }>("/health");
+    return res.data ?? { status: "unknown" };
   }
 }
 
 // ── Singleton factory ────────────────────────────────────────────────────────
 
-let _instance: IntegrateWisePlatformClient | null = null
+let _instance: IntegrateWisePlatformClient | null = null;
 
 export function getPlatformClient(tenantId?: string, token?: string): IntegrateWisePlatformClient {
   if (!_instance) {
     _instance = new IntegrateWisePlatformClient(
       tenantId || process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero",
       token
-    )
+    );
   }
-  return _instance
+  return _instance;
 }
 
 export function resetPlatformClient(): void {
-  _instance = null
+  _instance = null;
 }

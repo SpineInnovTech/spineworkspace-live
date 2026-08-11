@@ -21,6 +21,7 @@ Enablement here is not a deck — it's **reading the operating system in the rig
 ## 2. Onboarding Tracks (by role, first two weeks)
 
 **Track ALL (everyone, day 1–2 — the language and the story):**
+
 1. [18 Terminology](../03-positioning-messaging/18-terminology-guide.md) — memorize §2 definitions + §4 canonical lines
 2. [19 Product Narrative](../04-product-marketing/19-product-narrative.md) — the Day, cold
 3. [11 Positioning](../03-positioning-messaging/11-positioning.md) + [12 Messaging](../03-positioning-messaging/12-messaging-framework.md)
@@ -38,13 +39,13 @@ Enablement here is not a deck — it's **reading the operating system in the rig
 
 ## 3. Standing Rituals (enablement never ends)
 
-| Ritual | Cadence | Content |
-| --- | --- | --- |
-| Win/loss readout | Monthly | 3 deals dissected against methodology; objection + battle-card updates ([37 rhythm](../07-sales/37-sales-playbook.md)) |
-| Message calibration | Monthly, 30 min | One canonical line drilled; one drift example corrected ([18 watchlist](../03-positioning-messaging/18-terminology-guide.md)) |
-| Demo certification refresh | Quarterly | Everyone customer-facing re-runs the demo; script updated per release ([39 §5](../07-sales/39-demo-guide.md)) |
-| Commercial OS audit | Quarterly | Terminology checklist across new assets; claims register refresh ([79](../14-appendix/79-appendix.md)) |
-| Customer-Zero hour | Monthly | Whole team works inside our own product ([44 §1](../08-customer-success/44-customer-success-playbook.md)); frictions filed |
+| Ritual                     | Cadence         | Content                                                                                                                       |
+| -------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Win/loss readout           | Monthly         | 3 deals dissected against methodology; objection + battle-card updates ([37 rhythm](../07-sales/37-sales-playbook.md))        |
+| Message calibration        | Monthly, 30 min | One canonical line drilled; one drift example corrected ([18 watchlist](../03-positioning-messaging/18-terminology-guide.md)) |
+| Demo certification refresh | Quarterly       | Everyone customer-facing re-runs the demo; script updated per release ([39 §5](../07-sales/39-demo-guide.md))                 |
+| Commercial OS audit        | Quarterly       | Terminology checklist across new assets; claims register refresh ([79](../14-appendix/79-appendix.md))                        |
+| Customer-Zero hour         | Monthly         | Whole team works inside our own product ([44 §1](../08-customer-success/44-customer-success-playbook.md)); frictions filed    |
 
 ## 4. The Enablement Assets Shelf (single folder, kept current)
 

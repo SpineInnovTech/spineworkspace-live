@@ -14,13 +14,13 @@ Extended the `Tenant` interface with branding and landing configuration:
 interface Tenant {
   id: string;
   name: string;
-  slug: string;                    // DNS-safe subdomain identifier
+  slug: string; // DNS-safe subdomain identifier
   industry: Industry;
   environment: Environment;
   branding?: {
-    logoUrl?: string;              // Emoji or URL
-    primaryColor?: string;         // Hex color
-    backgroundColor?: string;      // Hex color
+    logoUrl?: string; // Emoji or URL
+    primaryColor?: string; // Hex color
+    backgroundColor?: string; // Hex color
     tagline?: string;
   };
   landing?: {
@@ -29,12 +29,13 @@ interface Tenant {
     featuredPluginIds?: string[];
     featuredAgentIds?: string[];
   };
-  customDomain?: string;           // Optional CNAME support
-  status: 'active' | 'suspended' | 'provisioning';
+  customDomain?: string; // Optional CNAME support
+  status: "active" | "suspended" | "provisioning";
 }
 ```
 
 Extended `TenantRepo` interface with new methods:
+
 - `getBySlug(slug)` — lookup tenant by subdomain slug
 - `update(tenantId, updates)` — update tenant branding/landing config
 - `validateSlug(slug)` — validate DNS-safe slug and check uniqueness
@@ -55,6 +56,7 @@ Extended `TenantRepo` interface with new methods:
 Enhanced middleware to handle both role subdomains (existing) and tenant subdomains (new):
 
 **Routing logic:**
+
 1. Extract subdomain from Host header
 2. Check if role subdomain (founder, sales, etc.) → rewrite to `/workbench/[role]`
 3. Check if reserved subdomain → allow `app`, deny others
@@ -68,6 +70,7 @@ Enhanced middleware to handle both role subdomains (existing) and tenant subdoma
 ### 4. Tenant Context & Providers
 
 **TenantProvider** (`lib/context/tenant-context.tsx`):
+
 - React context for tenant state management
 - Reads `X-Tenant-Slug` from request headers
 - Loads tenant data from DataProvider
@@ -75,6 +78,7 @@ Enhanced middleware to handle both role subdomains (existing) and tenant subdoma
 - Handles loading and error states
 
 **Tenant Route Group** (`app/(tenant)/layout.tsx`):
+
 - Wraps all tenant-scoped routes with TenantProvider
 - Automatically injects tenant context to all children
 - All server components inside automatically receive tenant scope
@@ -84,6 +88,7 @@ Enhanced middleware to handle both role subdomains (existing) and tenant subdoma
 **TenantLandingPage** (`components/tenant/landing-page.tsx`):
 
 Modern, polished landing page with:
+
 - **Responsive navigation** with tenant logo, name, and auth status
 - **Hero section** with customizable headline/subhead and CTA
 - **Features grid** showing 4 key capabilities
@@ -92,6 +97,7 @@ Modern, polished landing page with:
 - **Footer** with links and copyright
 
 Design patterns from v0 templates:
+
 - CSS variables for tenant branding (primary color, background)
 - Smooth transitions and hover effects
 - Semantic HTML and accessibility
@@ -103,6 +109,7 @@ Design patterns from v0 templates:
 **TenantPicker** (`components/tenant/tenant-picker.tsx`):
 
 Workspace selection hub served at `app.integratewise.com`:
+
 - Lists all active tenants with branding
 - Displays tenant logo, name, industry, tagline, status
 - Hover effects showing navigation intent
@@ -116,7 +123,7 @@ Workspace selection hub served at `app.integratewise.com`:
 (tenant)/                          # Tenant-scoped route group
   layout.tsx                       # TenantProvider wrapper
   page.tsx                         # Per-tenant branded landing
-  
+
 app/                               # Reserved subdomain (app.integratewise.com)
   page.tsx                         # Tenant picker
 ```
@@ -145,22 +152,26 @@ app.integratewise.com        → tenant picker (lists workspaces user can access
 ## Key Features
 
 ### Branding System
+
 - CSS variables for dynamic theming: `--primary-color`, `--background-color`
 - Tenant-specific logo, tagline, and visual identity
 - Consistent branding across landing page via design tokens
 
 ### Industry Awareness
+
 - Landing copy customized by industry (SaaS/Healthcare/Fintech)
 - Pre-populated section headlines and feature descriptions
 - Differentiated messaging for each workspace type
 
 ### Auth-Aware Routing
+
 - Unsigned users: redirect to sign-in
 - Signed-in, not-onboarded: redirect to onboarding
 - Signed-in, onboarded: redirect to workspace dashboard
 - Each page state has clear CTA
 
 ### Fallback Defaults
+
 - Tenants without custom branding get clean defaults
 - Default colors: blue (#3B82F6)
 - Default background: light blue (#F0F9FF)
@@ -170,13 +181,14 @@ app.integratewise.com        → tenant picker (lists workspaces user can access
 
 Three demo tenants ship with the implementation:
 
-| Slug | Name | Industry | Primary Color | Logo |
-|------|------|----------|---------------|------|
-| saas-corp | SaaS Corp | saas | #3B82F6 | 🚀 |
-| healthtech | HealthTech Inc | healthcare | #10B981 | ⚕️ |
-| fintech-solutions | Fintech Solutions | fintech | #8B5CF6 | 💰 |
+| Slug              | Name              | Industry   | Primary Color | Logo |
+| ----------------- | ----------------- | ---------- | ------------- | ---- |
+| saas-corp         | SaaS Corp         | saas       | #3B82F6       | 🚀   |
+| healthtech        | HealthTech Inc    | healthcare | #10B981       | ⚕️   |
+| fintech-solutions | Fintech Solutions | fintech    | #8B5CF6       | 💰   |
 
 Each includes:
+
 - Custom branding (color, background, tagline)
 - Industry-aware landing copy
 - Active status
@@ -184,13 +196,16 @@ Each includes:
 ## Testing
 
 ### Local Development
+
 Access tenants via subdomains on localhost:
+
 - `http://saas-corp.localhost:3000`
 - `http://healthtech.localhost:3000`
 - `http://fintech-solutions.localhost:3000`
 - `http://app.localhost:3000` → tenant picker
 
 ### Verification Checklist
+
 1. ✅ Subdomain resolves to tenant landing page
 2. ✅ Branding (colors, logo, copy) applied correctly
 3. ✅ Auth-aware navigation works (signed out → sign-in CTA)
@@ -202,6 +217,7 @@ Access tenants via subdomains on localhost:
 ## Integration Points
 
 All existing features automatically benefit from tenant scoping:
+
 - **DataProvider**: All data queries automatically scoped to tenant (via `X-Tenant-Id` header)
 - **Work Router**: Resolves capabilities within tenant scope
 - **Onboarding**: Pre-fills tenant context
@@ -210,20 +226,26 @@ All existing features automatically benefit from tenant scoping:
 ## Production Considerations
 
 ### Custom Domains
+
 The `customDomain` field supports CNAME mappings (e.g., `acme.com` → `acme.integratewise.com`). Implementation requires:
+
 - DNS validation flow
 - Middleware enhancement to handle custom domain → slug lookup
 - SSL certificate provisioning (via Vercel)
 
 ### Database Integration
+
 Current implementation uses in-memory storage for development. For production:
+
 1. Move tenant data to persistent database (Neon PostgreSQL)
 2. Add caching layer for slug → tenant lookups (Redis or in-process LRU)
 3. Implement slug availability checking in admin API
 4. Add tenant creation/deletion endpoints
 
 ### Admin Interface
+
 Future enhancement for tenant provisioning:
+
 - Create workspace (validate slug, generate branding options)
 - Edit branding and landing config
 - Manage team members and permissions
@@ -232,6 +254,7 @@ Future enhancement for tenant provisioning:
 ## Files Changed
 
 ### New Files
+
 - `lib/context/tenant-context.tsx` — Tenant context provider
 - `lib/tenant-lookup.ts` — Tenant lookup utility (optional)
 - `components/tenant/landing-page.tsx` — Branded landing page
@@ -241,6 +264,7 @@ Future enhancement for tenant provisioning:
 - `app/app/page.tsx` — Tenant picker route
 
 ### Modified Files
+
 - `lib/data/types.ts` — Extended Tenant interface and TenantRepo
 - `lib/data/in-memory-provider.ts` — Added seed tenants, validation, new methods
 - `middleware.ts` — Enhanced for tenant subdomain routing

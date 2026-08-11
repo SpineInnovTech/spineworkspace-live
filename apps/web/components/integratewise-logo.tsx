@@ -18,7 +18,12 @@ export function IntegrateWiseLogo({ className = "h-8 w-8" }: { className?: strin
       <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
 
       {/* Middle strand – top segment (in front of left, behind right) */}
-      <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M20 24C19 21.5 18.5 19 18.5 16.5"
+        stroke="#3F3182"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
       <path
         d="M20 24C21 21.5 21.5 19 21.5 16.5"
         stroke="#3F3182"
@@ -28,7 +33,12 @@ export function IntegrateWiseLogo({ className = "h-8 w-8" }: { className?: strin
       />
 
       {/* Middle strand – bottom segment (in front of right, behind left) */}
-      <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M20 24C21 26.5 21.5 29 21.5 31"
+        stroke="#3F3182"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
       <path
         d="M20 24C19 26.5 18.5 29 18.5 31"
         stroke="#3F3182"
@@ -41,7 +51,7 @@ export function IntegrateWiseLogo({ className = "h-8 w-8" }: { className?: strin
       <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A" />
       <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" strokeWidth="1" opacity="0.25" />
     </svg>
-  )
+  );
 }
 
 // Horizontal logo variant with wordmark
@@ -58,9 +68,24 @@ export function IntegrateWiseLogoHorizontal({ className = "" }: { className?: st
       {/* Logomark group */}
       <g transform="translate(2,2)">
         <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" strokeWidth="1.5" />
-        <path d="M14 26C14 22 14 18 14 14" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
+        <path
+          d="M14 26C14 22 14 18 14 14"
+          stroke="#3F3182"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M26 26C26 22 26 18 26 14"
+          stroke="#3F3182"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M20 24C19 21.5 18.5 19 18.5 16.5"
+          stroke="#3F3182"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
         <path
           d="M20 24C21 21.5 21.5 19 21.5 16.5"
           stroke="#3F3182"
@@ -68,7 +93,12 @@ export function IntegrateWiseLogoHorizontal({ className = "" }: { className?: st
           strokeLinecap="round"
           opacity="0.45"
         />
-        <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" strokeWidth="2.4" strokeLinecap="round" />
+        <path
+          d="M20 24C21 26.5 21.5 29 21.5 31"
+          stroke="#3F3182"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
         <path
           d="M20 24C19 26.5 18.5 29 18.5 31"
           stroke="#3F3182"
@@ -106,5 +136,5 @@ export function IntegrateWiseLogoHorizontal({ className = "" }: { className?: st
         </text>
       </g>
     </svg>
-  )
+  );
 }

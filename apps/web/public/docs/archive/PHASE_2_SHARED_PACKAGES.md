@@ -1,6 +1,5 @@
 # Phase 2 — Shared Packages
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Ready to Execute  
@@ -38,62 +37,66 @@ Gateway SDK (depends on all above)
 **Purpose:** Single source of truth for visual language
 
 **Exports:**
+
 ```typescript
 // Colors
 export const colors = {
-  primary: '#2563eb',
-  surface: '#ffffff',
-  surfaceAlt: '#f9fafb',
-  text: '#09090b',
-  textMuted: '#71717a',
-  border: '#e4e4e7',
-  error: '#ef4444',
-  success: '#22c55e',
-  warning: '#eab308',
-}
+  primary: "#2563eb",
+  surface: "#ffffff",
+  surfaceAlt: "#f9fafb",
+  text: "#09090b",
+  textMuted: "#71717a",
+  border: "#e4e4e7",
+  error: "#ef4444",
+  success: "#22c55e",
+  warning: "#eab308",
+};
 
 // Typography
 export const typography = {
-  fontSans: 'var(--font-sans)',
-  fontMono: 'var(--font-mono)',
+  fontSans: "var(--font-sans)",
+  fontMono: "var(--font-mono)",
   sizes: {
-    xs: '12px',
-    sm: '14px',
-    base: '16px',
-    lg: '18px',
-    xl: '20px',
-    '2xl': '24px',
+    xs: "12px",
+    sm: "14px",
+    base: "16px",
+    lg: "18px",
+    xl: "20px",
+    "2xl": "24px",
   },
-}
+};
 
 // Spacing scale
 export const spacing = {
-  0: '0',
-  1: '4px',
-  2: '8px',
-  3: '12px',
-  4: '16px',
-  6: '24px',
-  8: '32px',
-  12: '48px',
-}
+  0: "0",
+  1: "4px",
+  2: "8px",
+  3: "12px",
+  4: "16px",
+  6: "24px",
+  8: "32px",
+  12: "48px",
+};
 
 // Breakpoints
 export const breakpoints = {
-  mobile: '320px',
-  tablet: '768px',
-  desktop: '1024px',
-  wide: '1280px',
-}
+  mobile: "320px",
+  tablet: "768px",
+  desktop: "1024px",
+  wide: "1280px",
+};
 
 // Theme provider
-export { ThemeProvider, useTheme } from './providers'
+export { ThemeProvider, useTheme } from "./providers";
 
 // Tailwind CSS config
-export const tailwindConfig = { /* ... */ }
+export const tailwindConfig = {
+  /* ... */
+};
 ```
 
 **Files:**
+
 - `src/colors.ts`
 - `src/typography.ts`
 - `src/spacing.ts`
@@ -103,6 +106,7 @@ export const tailwindConfig = { /* ... */ }
 - `src/index.ts`
 
 **package.json:**
+
 ```json
 {
   "name": "@iw-platform/design-system",
@@ -129,26 +133,28 @@ export const tailwindConfig = { /* ... */ }
 **Purpose:** Re-export shadcn/ui components with design system applied
 
 **Exports:**
+
 ```typescript
 // Core components
-export { Button, buttonVariants } from './button'
-export { Input, inputVariants } from './input'
-export { Card, CardHeader, CardTitle, CardContent } from './card'
-export { Dialog, DialogTrigger, DialogContent } from './dialog'
-export { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs'
-export { Checkbox } from './checkbox'
-export { Select, SelectTrigger, SelectValue, SelectContent } from './select'
-export { Toast, ToastAction, useToast } from './toast'
+export { Button, buttonVariants } from "./button";
+export { Input, inputVariants } from "./input";
+export { Card, CardHeader, CardTitle, CardContent } from "./card";
+export { Dialog, DialogTrigger, DialogContent } from "./dialog";
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
+export { Checkbox } from "./checkbox";
+export { Select, SelectTrigger, SelectValue, SelectContent } from "./select";
+export { Toast, ToastAction, useToast } from "./toast";
 
 // Composed components
-export { FormField, FormItem, FormLabel, FormControl } from './form'
-export { AlertDialog, AlertDialogAction, AlertDialogCancel } from './alert-dialog'
+export { FormField, FormItem, FormLabel, FormControl } from "./form";
+export { AlertDialog, AlertDialogAction, AlertDialogCancel } from "./alert-dialog";
 
 // Re-export design system
-export * from '@iw-platform/design-system'
+export * from "@iw-platform/design-system";
 ```
 
 **Files:**
+
 - `src/button.tsx`
 - `src/input.tsx`
 - `src/card.tsx`
@@ -158,6 +164,7 @@ export * from '@iw-platform/design-system'
 - `src/index.ts`
 
 **package.json:**
+
 ```json
 {
   "name": "@iw-platform/ui",
@@ -182,37 +189,39 @@ export * from '@iw-platform/design-system'
 **Purpose:** Common types, constants, and helpers
 
 **Exports:**
+
 ```typescript
 // Types
-export type { User, Organization, Session } from './types/auth'
-export type { Entity, EntitySchema } from './types/spine'
-export type { GatewayError, GatewayResponse } from './types/gateway'
-export type { Role, Permission } from './types/rbac'
+export type { User, Organization, Session } from "./types/auth";
+export type { Entity, EntitySchema } from "./types/spine";
+export type { GatewayError, GatewayResponse } from "./types/gateway";
+export type { Role, Permission } from "./types/rbac";
 
 // Constants
 export const ROLES = {
-  ADMIN: 'admin',
-  OWNER: 'owner',
-  MEMBER: 'member',
-  GUEST: 'guest',
-}
+  ADMIN: "admin",
+  OWNER: "owner",
+  MEMBER: "member",
+  GUEST: "guest",
+};
 
 export const PERMISSIONS = {
-  READ: 'read',
-  WRITE: 'write',
-  DELETE: 'delete',
-  ADMIN: 'admin',
-}
+  READ: "read",
+  WRITE: "write",
+  DELETE: "delete",
+  ADMIN: "admin",
+};
 
 // Utilities
-export { cn } from './utils/classnames'
-export { formatDate, formatTime } from './utils/date'
-export { parseError } from './utils/error'
-export { validateEmail, validatePhone } from './utils/validation'
-export { delay, retry } from './utils/async'
+export { cn } from "./utils/classnames";
+export { formatDate, formatTime } from "./utils/date";
+export { parseError } from "./utils/error";
+export { validateEmail, validatePhone } from "./utils/validation";
+export { delay, retry } from "./utils/async";
 ```
 
 **Files:**
+
 - `src/types/auth.ts`
 - `src/types/spine.ts`
 - `src/types/gateway.ts`
@@ -234,18 +243,20 @@ export { delay, retry } from './utils/async'
 **Purpose:** Reusable React hooks (non-Gateway)
 
 **Exports:**
+
 ```typescript
-export { useDebounce } from './useDebounce'
-export { useTheme } from './useTheme'
-export { useLocalStorage } from './useLocalStorage'
-export { usePrevious } from './usePrevious'
-export { useAsync } from './useAsync'
-export { useClickOutside } from './useClickOutside'
-export { useMedia } from './useMedia'
-export { useWindowSize } from './useWindowSize'
+export { useDebounce } from "./useDebounce";
+export { useTheme } from "./useTheme";
+export { useLocalStorage } from "./useLocalStorage";
+export { usePrevious } from "./usePrevious";
+export { useAsync } from "./useAsync";
+export { useClickOutside } from "./useClickOutside";
+export { useMedia } from "./useMedia";
+export { useWindowSize } from "./useWindowSize";
 ```
 
 **Files:**
+
 - `src/useDebounce.ts`
 - `src/useTheme.ts`
 - `src/useLocalStorage.ts`
@@ -265,13 +276,15 @@ export { useWindowSize } from './useWindowSize'
 **Purpose:** React Context providers (non-auth)
 
 **Exports:**
+
 ```typescript
-export { ToastProvider, useToast } from './toast-provider'
-export { ModalProvider, useModal } from './modal-provider'
-export { AnalyticsProvider } from './analytics-provider'
+export { ToastProvider, useToast } from "./toast-provider";
+export { ModalProvider, useModal } from "./modal-provider";
+export { AnalyticsProvider } from "./analytics-provider";
 ```
 
 **Files:**
+
 - `src/toast-provider.tsx`
 - `src/modal-provider.tsx`
 - `src/analytics-provider.tsx`
@@ -286,22 +299,25 @@ export { AnalyticsProvider } from './analytics-provider'
 **Purpose:** Stack Auth provider and context (ONE authorization source)
 
 **Exports:**
-```typescript
-export { AuthProvider, useAuth } from './context'
-export { useSession } from './hooks/useSession'
-export { useUser } from './hooks/useUser'
-export { ProtectedRoute } from './components/ProtectedRoute'
-export { WithAuth } from './hoc/WithAuth'
 
-export type { User, Session, AuthContextType } from './types'
+```typescript
+export { AuthProvider, useAuth } from "./context";
+export { useSession } from "./hooks/useSession";
+export { useUser } from "./hooks/useUser";
+export { ProtectedRoute } from "./components/ProtectedRoute";
+export { WithAuth } from "./hoc/WithAuth";
+
+export type { User, Session, AuthContextType } from "./types";
 ```
 
 **Key Rule:**
+
 > Every frontend wraps with AuthProvider **exactly once** at root level.
 > All auth state flows through this provider.
 > No direct Stack Auth API calls in applications.
 
 **Files:**
+
 - `src/context.tsx` (AuthProvider, useAuth hook)
 - `src/hooks/useSession.ts`
 - `src/hooks/useUser.ts`
@@ -311,6 +327,7 @@ export type { User, Session, AuthContextType } from './types'
 - `src/index.ts`
 
 **package.json:**
+
 ```json
 {
   "name": "@iw-platform/auth-sdk",
@@ -332,25 +349,43 @@ export type { User, Session, AuthContextType } from './types'
 **Purpose:** Zod schemas for all data structures
 
 **Exports:**
+
 ```typescript
 // Auth schemas
-export const userSchema = z.object({ /* ... */ })
-export const sessionSchema = z.object({ /* ... */ })
+export const userSchema = z.object({
+  /* ... */
+});
+export const sessionSchema = z.object({
+  /* ... */
+});
 
 // Entity schemas
-export const entitySchema = z.object({ /* ... */ })
-export const relationshipSchema = z.object({ /* ... */ })
+export const entitySchema = z.object({
+  /* ... */
+});
+export const relationshipSchema = z.object({
+  /* ... */
+});
 
 // API schemas
-export const gatewayRequestSchema = z.object({ /* ... */ })
-export const gatewayResponseSchema = z.object({ /* ... */ })
+export const gatewayRequestSchema = z.object({
+  /* ... */
+});
+export const gatewayResponseSchema = z.object({
+  /* ... */
+});
 
 // Form schemas
-export const loginFormSchema = z.object({ /* ... */ })
-export const createOrgSchema = z.object({ /* ... */ })
+export const loginFormSchema = z.object({
+  /* ... */
+});
+export const createOrgSchema = z.object({
+  /* ... */
+});
 ```
 
 **Files:**
+
 - `src/auth.ts`
 - `src/entity.ts`
 - `src/gateway.ts`
@@ -366,25 +401,47 @@ export const createOrgSchema = z.object({ /* ... */ })
 **Purpose:** TypeScript-only type definitions (no runtime code)
 
 **Exports:**
+
 ```typescript
 // Platform types
-export type User = { /* ... */ }
-export type Organization = { /* ... */ }
-export type Entity = { /* ... */ }
-export type Relationship = { /* ... */ }
-export type Permission = { /* ... */ }
+export type User = {
+  /* ... */
+};
+export type Organization = {
+  /* ... */
+};
+export type Entity = {
+  /* ... */
+};
+export type Relationship = {
+  /* ... */
+};
+export type Permission = {
+  /* ... */
+};
 
 // Gateway types
-export type GatewayRequest = { /* ... */ }
-export type GatewayResponse = { /* ... */ }
-export type GatewayError = { /* ... */ }
+export type GatewayRequest = {
+  /* ... */
+};
+export type GatewayResponse = {
+  /* ... */
+};
+export type GatewayError = {
+  /* ... */
+};
 
 // API types
-export type ApiEndpoint = { /* ... */ }
-export type ApiMethod = { /* ... */ }
+export type ApiEndpoint = {
+  /* ... */
+};
+export type ApiMethod = {
+  /* ... */
+};
 ```
 
 **Files:**
+
 - `src/platform.ts`
 - `src/gateway.ts`
 - `src/api.ts`
@@ -397,6 +454,7 @@ export type ApiMethod = { /* ... */ }
 1. Create all 8 package directories
 2. Create `package.json` for each (templates above)
 3. Create `tsconfig.json` for each:
+
 ```json
 {
   "extends": "../../tsconfig.json",
@@ -408,6 +466,7 @@ export type ApiMethod = { /* ... */ }
 ```
 
 4. Add build scripts to each `package.json`:
+
 ```json
 {
   "scripts": {

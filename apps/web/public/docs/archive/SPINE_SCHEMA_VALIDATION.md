@@ -1,11 +1,10 @@
 # Spine Schema Validation & Audit Framework
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Implementation Guide  
 **Last Updated:** June 2026  
-**Scope:** 12 Domains, 974 CANONICAL_FIELDS, 4 Migrations (033–047)  
+**Scope:** 12 Domains, 974 CANONICAL_FIELDS, 4 Migrations (033–047)
 
 ---
 
@@ -14,6 +13,7 @@
 This framework validates that the **Spine** (canonical data model) is correctly implemented across all 12 domains, with proper field mapping from connectors, null handling policies, and adaptive hydration as tools are added.
 
 **Key Validation Points:**
+
 - ✓ All 974 CANONICAL_FIELDS are wired to Spine tables
 - ✓ Null policies enforced (BLOCK, DERIVE, DEFAULT, ENRICH, SIGNAL)
 - ✓ Metrics reference actual Spine columns
@@ -47,20 +47,20 @@ Workspace (renders Spine objects)
 
 ## 12 Domains & Field Coverage
 
-| Domain | Phase | Tables | Fields | Status | Critical? |
-|--------|-------|--------|--------|--------|-----------|
-| **Sales/RevOps** | P1 | 8 | 95 | ✅ | CRITICAL |
-| **Finance** | P1 | 7 | 87 | ✅ | CRITICAL |
-| **CSM** | P1 | 15 | 142 | ✅ | HIGH |
-| **Marketing** | P2 | 6 | 68 | ✅ | HIGH |
-| **Engineering** | P2 | 5 | 56 | ✅ | MEDIUM |
-| **Support** | P2 | 4 | 41 | ✅ | HIGH |
-| **HR/People** | P3 | 6 | 71 | ✅ | MEDIUM |
-| **Legal** | P3 | 4 | 42 | ✅ | MEDIUM |
-| **Supply Chain** | P3 | 5 | 63 | ⏳ | MEDIUM |
-| **Personal** | P3 | 3 | 34 | ✅ | LOW |
-| **Healthcare** | P4 | 8 | 102 | ⏳ | VERTICAL |
-| **Education** | P4 | 6 | 73 | ⏳ | VERTICAL |
+| Domain           | Phase | Tables | Fields | Status | Critical? |
+| ---------------- | ----- | ------ | ------ | ------ | --------- |
+| **Sales/RevOps** | P1    | 8      | 95     | ✅     | CRITICAL  |
+| **Finance**      | P1    | 7      | 87     | ✅     | CRITICAL  |
+| **CSM**          | P1    | 15     | 142    | ✅     | HIGH      |
+| **Marketing**    | P2    | 6      | 68     | ✅     | HIGH      |
+| **Engineering**  | P2    | 5      | 56     | ✅     | MEDIUM    |
+| **Support**      | P2    | 4      | 41     | ✅     | HIGH      |
+| **HR/People**    | P3    | 6      | 71     | ✅     | MEDIUM    |
+| **Legal**        | P3    | 4      | 42     | ✅     | MEDIUM    |
+| **Supply Chain** | P3    | 5      | 63     | ⏳     | MEDIUM    |
+| **Personal**     | P3    | 3      | 34     | ✅     | LOW       |
+| **Healthcare**   | P4    | 8      | 102    | ⏳     | VERTICAL  |
+| **Education**    | P4    | 6      | 73     | ⏳     | VERTICAL  |
 
 **Totals:** 12 domains, 78 Spine tables, 974 CANONICAL_FIELDS
 
@@ -73,6 +73,7 @@ Workspace (renders Spine objects)
 **Mission:** Every deal is fully tracked from creation → close with forecast accuracy.
 
 **Primary Spine Tables (8):**
+
 1. `spine_accounts` — Account master (33 fields)
 2. `spine_deals` — Deal tracking (31 fields)
 3. `spine_contacts` — Contact records (28 fields)
@@ -85,6 +86,7 @@ Workspace (renders Spine objects)
 **CANONICAL_FIELDS (95 total)**
 
 **Account Fields (33)**
+
 ```
 Required (BLOCK):
   - account_id (uuid)
@@ -123,6 +125,7 @@ Default (DEFAULT):
 ```
 
 **Deal Fields (31)**
+
 ```
 Required (BLOCK):
   - deal_id (uuid)
@@ -156,6 +159,7 @@ Signaling (SIGNAL):
 ```
 
 **Contact Fields (28)**
+
 ```
 Required (BLOCK):
   - contact_id (uuid)
@@ -183,6 +187,7 @@ Signaling (SIGNAL):
 ```
 
 **Null Policy Enforcement:**
+
 - **BLOCK:** No row is inserted if any BLOCK field is missing
 - **DERIVE:** Never stored from connector; always computed at read time
 - **ENRICH:** NULL is OK; field hydrates when connector added
@@ -196,6 +201,7 @@ Signaling (SIGNAL):
 **Mission:** Every dollar tracked from invoice → payment → revenue recognition.
 
 **Primary Spine Tables (7):**
+
 1. `spine_invoices` — Invoice master + line items (45 fields)
 2. `spine_revenue_recognition` — Rev rec schedule (28 fields)
 3. `spine_accounts_payable` — Expenses, vendor payments (31 fields)
@@ -207,6 +213,7 @@ Signaling (SIGNAL):
 **CANONICAL_FIELDS (87 total)**
 
 **Invoice Fields (45)**
+
 ```
 Required (BLOCK):
   - invoice_id (uuid)
@@ -245,6 +252,7 @@ Signaling (SIGNAL):
 ```
 
 **Revenue Recognition Fields (28)**
+
 ```
 Required (BLOCK):
   - revrec_id (uuid)
@@ -266,6 +274,7 @@ Enrichment (ENRICH):
 ```
 
 **Accounting Entries (stored in audit trail):**
+
 ```
 Each invoice auto-generates accounting entries:
   - Debit: Accounts Receivable (A/R aging account)
@@ -280,6 +289,7 @@ Each invoice auto-generates accounting entries:
 **Mission:** Customer success is measurable; health is predictive.
 
 **Primary Spine Tables (15):**
+
 1. `spine_accounts` (CSM view, extends sales)
 2. `spine_account_health` — Health metrics (33 fields)
 3. `spine_stakeholder_outcomes` — Stakeholder success (28 fields)
@@ -298,7 +308,7 @@ Each invoice auto-generates accounting entries:
 
 **CANONICAL_FIELDS (142 total)**
 
-*(Detailed field list mirrors Sales/Finance pattern above)*
+_(Detailed field list mirrors Sales/Finance pattern above)_
 
 ---
 
@@ -306,22 +316,22 @@ Each invoice auto-generates accounting entries:
 
 **Behavior Rules:**
 
-| Policy | Behavior | Example | UI Signal |
-|--------|----------|---------|-----------|
-| **BLOCK** | Row rejected if missing | `account_id` in deals | Error message |
-| **DERIVE** | Computed at read time | `health_score` | Filled automatically |
-| **DEFAULT** | NULL → sensible default | `status` → 'prospect' | Editable |
-| **ENRICH** | NULL OK; filled later | `employee_count` | "Connect to unlock" |
-| **SIGNAL** | NULL triggers UI prompt | `slack_channel_linked` | Action prompt |
+| Policy      | Behavior                | Example                | UI Signal            |
+| ----------- | ----------------------- | ---------------------- | -------------------- |
+| **BLOCK**   | Row rejected if missing | `account_id` in deals  | Error message        |
+| **DERIVE**  | Computed at read time   | `health_score`         | Filled automatically |
+| **DEFAULT** | NULL → sensible default | `status` → 'prospect'  | Editable             |
+| **ENRICH**  | NULL OK; filled later   | `employee_count`       | "Connect to unlock"  |
+| **SIGNAL**  | NULL triggers UI prompt | `slack_channel_linked` | Action prompt        |
 
 **Example: Deal Insertion**
 
 ```sql
 INSERT INTO spine_deals (
-  deal_id, account_id, deal_name, deal_value, currency, 
+  deal_id, account_id, deal_name, deal_value, currency,
   owner_user_id, created_date, stage
 ) VALUES (
-  'uuid-abc', 'uuid-acc-1', 'Acme Inc - Enterprise Plan', 
+  'uuid-abc', 'uuid-acc-1', 'Acme Inc - Enterprise Plan',
   50000, 'USD', 'uuid-user-5', NOW(), 'prospecting'
 );
 
@@ -393,51 +403,51 @@ INSERT INTO spine_deals (
 
 ```typescript
 // Test: BLOCK policy enforced
-it('should reject deal without account_id', () => {
-  const invalid = { deal_name: 'Acme', deal_value: 50000 };
-  const result = normalize(invalid, 'DEAL');
+it("should reject deal without account_id", () => {
+  const invalid = { deal_name: "Acme", deal_value: 50000 };
+  const result = normalize(invalid, "DEAL");
   expect(result.valid).toBe(false);
-  expect(result.errors[0].code).toBe('missing_field');
+  expect(result.errors[0].code).toBe("missing_field");
 });
 
 // Test: DERIVE computed correctly
-it('should compute arr_value from deal_value and term', () => {
-  const deal = { 
-    deal_value: 50000, 
-    contract_term_months: 12 
+it("should compute arr_value from deal_value and term", () => {
+  const deal = {
+    deal_value: 50000,
+    contract_term_months: 12,
   };
-  const result = normalize(deal, 'DEAL');
+  const result = normalize(deal, "DEAL");
   expect(result.arr_value).toBe(50000); // 50000 * (12/12)
 });
 
 // Test: ENRICH null allowed
-it('should allow null for multi_threading_score', () => {
-  const deal = { 
-    deal_id: 'uuid', 
-    account_id: 'uuid',
-    multi_threading_score: null 
+it("should allow null for multi_threading_score", () => {
+  const deal = {
+    deal_id: "uuid",
+    account_id: "uuid",
+    multi_threading_score: null,
   };
-  const result = normalize(deal, 'DEAL');
+  const result = normalize(deal, "DEAL");
   expect(result.valid).toBe(true);
 });
 
 // Test: DEFAULT applied
-it('should default status to prospect', () => {
-  const account = { 
-    account_id: 'uuid', 
-    account_name: 'Acme' 
+it("should default status to prospect", () => {
+  const account = {
+    account_id: "uuid",
+    account_name: "Acme",
   };
-  const result = normalize(account, 'ACCOUNT');
-  expect(result.account_status).toBe('prospect');
+  const result = normalize(account, "ACCOUNT");
+  expect(result.account_status).toBe("prospect");
 });
 
 // Test: SIGNAL null captured
-it('should allow null for slack_channel_linked', () => {
-  const account = { 
-    account_id: 'uuid',
-    slack_channel_linked: null 
+it("should allow null for slack_channel_linked", () => {
+  const account = {
+    account_id: "uuid",
+    slack_channel_linked: null,
   };
-  const result = normalize(account, 'ACCOUNT');
+  const result = normalize(account, "ACCOUNT");
   expect(result.valid).toBe(true);
   expect(result.slack_channel_linked).toBe(null);
 });
@@ -447,58 +457,58 @@ it('should allow null for slack_channel_linked', () => {
 
 ```typescript
 // Test: HubSpot payload maps correctly
-it('should map HubSpot deal to spine_deals', async () => {
+it("should map HubSpot deal to spine_deals", async () => {
   const hubspotDeal = {
-    hs_object_id: '123456',
-    dealname: 'Acme Inc - Enterprise',
-    dealstage: 'negotiation',
+    hs_object_id: "123456",
+    dealname: "Acme Inc - Enterprise",
+    dealstage: "negotiation",
     amount: 50000,
-    hs_analytics_num_page_views: 42
+    hs_analytics_num_page_views: 42,
   };
-  
-  const result = await loader.load(hubspotDeal, 'HUBSPOT', 'DEAL');
+
+  const result = await loader.load(hubspotDeal, "HUBSPOT", "DEAL");
   expect(result.spine_deals.deal_id).toBeDefined(); // UUID generated
-  expect(result.spine_deals.deal_name).toBe('Acme Inc - Enterprise');
-  expect(result.spine_deals.stage).toBe('negotiation');
+  expect(result.spine_deals.deal_name).toBe("Acme Inc - Enterprise");
+  expect(result.spine_deals.stage).toBe("negotiation");
   expect(result.spine_deals.deal_value).toBe(50000);
   // hs_analytics_num_page_views not in Spine → dropped
 });
 
 // Test: Salesforce OpportunityLineItem maps to spine_deals line items
-it('should map Salesforce OpportunityLineItems', async () => {
+it("should map Salesforce OpportunityLineItems", async () => {
   const sfOpp = {
-    Id: 'sf-opp-001',
-    Name: 'Acme Enterprise',
+    Id: "sf-opp-001",
+    Name: "Acme Enterprise",
     Amount: 100000,
     OpportunityLineItems: [
       {
-        Id: 'sf-oli-001',
-        Description: 'Premium Seats',
+        Id: "sf-oli-001",
+        Description: "Premium Seats",
         Quantity: 5,
-        UnitPrice: 15000
-      }
-    ]
+        UnitPrice: 15000,
+      },
+    ],
   };
-  
-  const result = await loader.load(sfOpp, 'SALESFORCE', 'DEAL');
+
+  const result = await loader.load(sfOpp, "SALESFORCE", "DEAL");
   expect(result.spine_deals.line_items.length).toBe(1);
-  expect(result.spine_deals.line_items[0].description).toBe('Premium Seats');
+  expect(result.spine_deals.line_items[0].description).toBe("Premium Seats");
 });
 
 // Test: Adaptive model (shallow → deep)
-it('should activate metrics as Spine hydrates', async () => {
+it("should activate metrics as Spine hydrates", async () => {
   // 1. Create account with minimal fields
-  let account = await loader.create({ account_id: 'uuid', account_name: 'Acme' }, 'ACCOUNT');
+  let account = await loader.create({ account_id: "uuid", account_name: "Acme" }, "ACCOUNT");
   expect(account.employee_count).toBeNull(); // ENRICH
-  
+
   // 2. Connect LinkedIn
   const linkedinProfile = { company_headcount: 250 };
-  account = await loader.hydrate(account, linkedinProfile, 'LINKEDIN');
+  account = await loader.hydrate(account, linkedinProfile, "LINKEDIN");
   expect(account.employee_count).toBe(250); // Field hydrated
-  
+
   // 3. Metrics now have data
   const metrics = await intelligence.compute(account);
-  expect(metrics.find(m => m.uses_employee_count)).toBeDefined(); // Was inactive, now active
+  expect(metrics.find((m) => m.uses_employee_count)).toBeDefined(); // Was inactive, now active
 });
 ```
 
@@ -506,31 +516,31 @@ it('should activate metrics as Spine hydrates', async () => {
 
 ```typescript
 // Test: Complete flow
-it('should render account with all data from multiple connectors', async () => {
-  const tenant = 'tenant-123';
-  
+it("should render account with all data from multiple connectors", async () => {
+  const tenant = "tenant-123";
+
   // 1. User connects HubSpot
-  await integrations.connect(tenant, 'HUBSPOT', hubspotApiKey);
-  const hubspotAccount = await connector.pull('HUBSPOT', 'account', 'acme-inc');
-  
+  await integrations.connect(tenant, "HUBSPOT", hubspotApiKey);
+  const hubspotAccount = await connector.pull("HUBSPOT", "account", "acme-inc");
+
   // 2. Account hydrates in Spine
-  let spineAccount = await normalizer.normalize(hubspotAccount, 'ACCOUNT');
-  expect(spineAccount.domain).toBe('acmeinc.com'); // From HubSpot
+  let spineAccount = await normalizer.normalize(hubspotAccount, "ACCOUNT");
+  expect(spineAccount.domain).toBe("acmeinc.com"); // From HubSpot
   expect(spineAccount.employee_count).toBeNull(); // Not yet
-  
+
   // 3. User connects LinkedIn
-  await integrations.connect(tenant, 'LINKEDIN', linkedinToken);
-  
+  await integrations.connect(tenant, "LINKEDIN", linkedinToken);
+
   // 4. Loader syncs LinkedIn data
-  const linkedinCompany = await connector.pull('LINKEDIN', 'company', 'acme-inc');
-  spineAccount = await loader.enrich(spineAccount, linkedinCompany, 'LINKEDIN');
+  const linkedinCompany = await connector.pull("LINKEDIN", "company", "acme-inc");
+  spineAccount = await loader.enrich(spineAccount, linkedinCompany, "LINKEDIN");
   expect(spineAccount.employee_count).toBe(5000); // Hydrated
-  
+
   // 5. Workspace renders complete account card
   const accountComponent = await workspace.renderAccount(spineAccount);
-  expect(accountComponent).toContain('Acme Inc');
-  expect(accountComponent).toContain('5000 employees');
-  expect(accountComponent).not.toContain('Connect LinkedIn'); // No longer needed
+  expect(accountComponent).toContain("Acme Inc");
+  expect(accountComponent).toContain("5000 employees");
+  expect(accountComponent).not.toContain("Connect LinkedIn"); // No longer needed
 });
 ```
 
@@ -690,4 +700,3 @@ INSERT INTO audit_hydration_logs (
 ---
 
 **Next:** Run migration audits (033–047), validate field coverage, and verify connector mapping.
-

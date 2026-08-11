@@ -1,6 +1,5 @@
 # IntegrateWise Vercel Deployment Status
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Current Status: DEPLOYED ✓
@@ -12,6 +11,7 @@
 ## What's Working
 
 ### Local Development (localhost:3333)
+
 - Full app with all 63 routes compiled and optimized
 - Public demo page at `/public-demo` - Shows three-spine architecture
 - Layer switcher in sidebar (Human/AI/Collaborate/Approve buttons)
@@ -19,6 +19,7 @@
 - All pages render without 500 errors
 
 ### Vercel Production
+
 - App deployed successfully
 - 62 routes optimized and live
 - Build passes with no errors
@@ -40,6 +41,7 @@ Joint approvals, memory compounding, outcomes
 Approvals, compliance, audit trails
 
 ### Unified Lifecycle
+
 All three spines flow through: **INTAKE → PROMOTION → MEMORY → DECAY → CONTINUITY**
 
 ## Deployment Details
@@ -52,10 +54,12 @@ All three spines flow through: **INTAKE → PROMOTION → MEMORY → DECAY → C
 ## Known Issues & Fixes
 
 ### 500 Error (FIXED)
+
 **Issue**: Middleware was throwing 500 errors when Supabase config was missing or incorrect  
 **Fix**: Added graceful fallback - detects placeholder env vars and allows public routes without Supabase
 
 ### Vercel Project Auth Layer
+
 **Issue**: Vercel project has team-level authentication enabled  
 **Status**: Public demo page works locally but requires auth on Vercel  
 **Solution**: Team member can disable authentication in Vercel dashboard project settings to make public routes accessible
@@ -63,6 +67,7 @@ All three spines flow through: **INTAKE → PROMOTION → MEMORY → DECAY → C
 ## Environment Variables Required
 
 Set in Vercel project settings (currently using placeholders):
+
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key

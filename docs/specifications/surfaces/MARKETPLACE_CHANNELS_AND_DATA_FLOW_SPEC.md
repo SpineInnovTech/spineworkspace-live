@@ -32,16 +32,16 @@ The governing claim it exists to protect:
 
 ## 2. Two channels, one product
 
-| | **MCP Marketplace** | **Plugin Marketplace** |
-| --- | --- | --- |
-| Published artifact | **IW-Spine-Network MCP** — remote server, exact 19-tool manifest, optional UI resources | **IW-Spine-Network Plugin** — MCP-backed app, focused UI resources, workflow skills |
-| Listed in | MCP registries and directories | Plugin directories and AI app stores |
-| Entry channel | `mcp_workbench` | `plugin_host` |
-| Identity source | IntegrateWise OAuth, initiated from the registry | Host installation grant |
-| Where UI renders | IntegrateWise browser Workbench | Embedded surface **inside the host** |
-| Who supplies inference | IntegrateWise Twin runtime | **The host's model** |
-| First connection | Chosen in the Workbench after landing | **Host-declared, runtime-confirmed capability context.** Credentials stay in the host trust boundary; where the host cannot supply a capability, the user creates an explicit IntegrateWise connection |
-| Navigation | Full sidebar | Constrained — the host owns the frame |
+|                        | **MCP Marketplace**                                                                     | **Plugin Marketplace**                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Published artifact     | **IW-Spine-Network MCP** — remote server, exact 19-tool manifest, optional UI resources | **IW-Spine-Network Plugin** — MCP-backed app, focused UI resources, workflow skills                                                                                                                    |
+| Listed in              | MCP registries and directories                                                          | Plugin directories and AI app stores                                                                                                                                                                   |
+| Entry channel          | `mcp_workbench`                                                                         | `plugin_host`                                                                                                                                                                                          |
+| Identity source        | IntegrateWise OAuth, initiated from the registry                                        | Host installation grant                                                                                                                                                                                |
+| Where UI renders       | IntegrateWise browser Workbench                                                         | Embedded surface **inside the host**                                                                                                                                                                   |
+| Who supplies inference | IntegrateWise Twin runtime                                                              | **The host's model**                                                                                                                                                                                   |
+| First connection       | Chosen in the Workbench after landing                                                   | **Host-declared, runtime-confirmed capability context.** Credentials stay in the host trust boundary; where the host cannot supply a capability, the user creates an explicit IntegrateWise connection |
+| Navigation             | Full sidebar                                                                            | Constrained — the host owns the frame                                                                                                                                                                  |
 
 There is a third distribution — **direct activation into the browser Workbench** — which
 uses the same Gateway, the same contract and the same state machine, differing only in that
@@ -65,12 +65,12 @@ data, credentials, memory, cache, queues and audit never cross that boundary.
 The commercial motion is **category-led, activation-assisted, proof-gated**. Marketplaces
 serve the second word, not the first.
 
-| The channel does | The channel does not |
-| --- | --- |
-| Reduce time-to-first-connection to near zero | Define the category |
-| Put the product where the user's AI already is | Substitute for the platform story |
-| Prove the interop claim concretely — one install, many systems | Become the homepage |
-| Generate qualified activation, not just installs | Count installs as adoption |
+| The channel does                                               | The channel does not              |
+| -------------------------------------------------------------- | --------------------------------- |
+| Reduce time-to-first-connection to near zero                   | Define the category               |
+| Put the product where the user's AI already is                 | Substitute for the platform story |
+| Prove the interop claim concretely — one install, many systems | Become the homepage               |
+| Generate qualified activation, not just installs               | Count installs as adoption        |
 
 **North-star metric is unchanged: time to first approved governed outcome.** An install that
 never reaches `active` is not progress, and a listing page that reports install counts is
@@ -98,15 +98,15 @@ initiated → identity_required → workspace_required → consent_required
 
 Only the first two states differ by channel:
 
-| State | `mcp_workbench` | `plugin_host` |
-| --- | --- | --- |
-| `initiated` | User adds the MCP server from a registry | User installs the app in the host |
-| `identity_required` | IntegrateWise OAuth | Host installation grant |
-| `workspace_required` | Tenant from IntegrateWise identity | Host account or team → tenant binding |
-| `consent_required` | **Identical** — scope disclosed, reviewed, accepted | **Identical** |
-| `binding` | **Identical** — connection binding created, credentials referenced | **Identical** |
-| `hydrating` | **Identical** — Loader → Normalizer → Spine | **Identical** |
-| `active` | **Identical** — Workbench composed, capabilities resolved | **Identical** |
+| State                | `mcp_workbench`                                                    | `plugin_host`                         |
+| -------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| `initiated`          | User adds the MCP server from a registry                           | User installs the app in the host     |
+| `identity_required`  | IntegrateWise OAuth                                                | Host installation grant               |
+| `workspace_required` | Tenant from IntegrateWise identity                                 | Host account or team → tenant binding |
+| `consent_required`   | **Identical** — scope disclosed, reviewed, accepted                | **Identical**                         |
+| `binding`            | **Identical** — connection binding created, credentials referenced | **Identical**                         |
+| `hydrating`          | **Identical** — Loader → Normalizer → Spine                        | **Identical**                         |
+| `active`             | **Identical** — Workbench composed, capabilities resolved          | **Identical**                         |
 
 **Fork the last four and you have two products that hydrate differently.** `consent_required`
 is a governance gate; if a channel skips it, that channel has no consent record and no
@@ -127,13 +127,13 @@ call the 19 tools → the first approval happens **in the embedded surface, serv
 
 ## 5. Use — what each channel is good at
 
-| | MCP Marketplace | Plugin Marketplace |
-| --- | --- | --- |
-| Best for | Deep work in one surface; full Workbench fidelity | Answering in the flow of an existing conversation |
-| Twin | IntegrateWise's own runtime; Silence Law enforced in-product | Host model reasons; Silence Law enforced **server-side** |
-| Strength | Complete role composition, canvases, full navigation | Zero context-switch; the user is already there |
-| Constraint | User must leave their AI to work | Reduced surface; host owns the frame |
-| Deep link | — | Escapes to the full Workbench for anything the panel cannot hold |
+|            | MCP Marketplace                                              | Plugin Marketplace                                               |
+| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Best for   | Deep work in one surface; full Workbench fidelity            | Answering in the flow of an existing conversation                |
+| Twin       | IntegrateWise's own runtime; Silence Law enforced in-product | Host model reasons; Silence Law enforced **server-side**         |
+| Strength   | Complete role composition, canvases, full navigation         | Zero context-switch; the user is already there                   |
+| Constraint | User must leave their AI to work                             | Reduced surface; host owns the frame                             |
+| Deep link  | —                                                            | Escapes to the full Workbench for anything the panel cannot hold |
 
 The Twin's enforcement point moving is the single most important design consequence of the
 plugin channel. In `mcp_workbench` the reasoning runtime is ours. In `plugin_host` it is not
@@ -212,11 +212,11 @@ brokering to another host. There is no agent-to-agent credential exchange, and n
 "Data from the AI" is three different things with three different destinations. Conflating
 them is the most common and most consequential modelling error in this area.
 
-| What the AI produced | What it is | Destination | May become truth? |
-| --- | --- | --- | --- |
-| **Tool result** — the host invoked an app and got records back | Evidence | **Flow A or B**, via Loader → Normalizer | Yes, through governed promotion |
-| **Model output** — reasoning, summary, conclusion, proposed memory | Interpretation | **Flow C** | **Never directly.** Triage classifies; the promotion gate governs |
-| **Requested action** — "send this email", "update this record" | Intent | **Not a flow.** The governed execution path | Its *outcome* re-enters as Flow A/B |
+| What the AI produced                                               | What it is     | Destination                                 | May become truth?                                                 |
+| ------------------------------------------------------------------ | -------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| **Tool result** — the host invoked an app and got records back     | Evidence       | **Flow A or B**, via Loader → Normalizer    | Yes, through governed promotion                                   |
+| **Model output** — reasoning, summary, conclusion, proposed memory | Interpretation | **Flow C**                                  | **Never directly.** Triage classifies; the promotion gate governs |
+| **Requested action** — "send this email", "update this record"     | Intent         | **Not a flow.** The governed execution path | Its _outcome_ re-enters as Flow A/B                               |
 
 ### 8.0 Flow C is the whole cognitive interaction, not just the output
 
@@ -241,20 +241,20 @@ provider result      → Flow A or B   what came back
 model interpretation → Flow C   what the model concluded
 ```
 
-*"Fetch open opportunities"* is Flow C. The returned opportunity objects are Flow A. *"Three
-are at risk because no next meeting is scheduled"* is Flow C again — and stays a candidate
+_"Fetch open opportunities"_ is Flow C. The returned opportunity objects are Flow A. _"Three
+are at risk because no next meeting is scheduled"_ is Flow C again — and stays a candidate
 even if it is correct.
 
 ### 8.0a Where Flow C material goes
 
-| Branch | Material | Destination | Widens by |
-| --- | --- | --- | --- |
-| **C1** | Current thread state | Conversational memory | Never — decays |
-| **C2** | Tool outcomes, learned routing | Agent memory | Triage only |
-| **C3** | User preference or private note | Personal memory | **Never** — cited by its owner only |
-| **C4** | Institutionally useful conclusion | Org-memory candidate | Triage → staging → human approval |
-| **C5** | Extracted canonical fact | Fact candidate | Evidence + schema + conflict check → governed writer |
-| **C6** | Proposed external action | Action proposal | Policy → approval token → Hermes or host route |
+| Branch | Material                          | Destination           | Widens by                                            |
+| ------ | --------------------------------- | --------------------- | ---------------------------------------------------- |
+| **C1** | Current thread state              | Conversational memory | Never — decays                                       |
+| **C2** | Tool outcomes, learned routing    | Agent memory          | Triage only                                          |
+| **C3** | User preference or private note   | Personal memory       | **Never** — cited by its owner only                  |
+| **C4** | Institutionally useful conclusion | Org-memory candidate  | Triage → staging → human approval                    |
+| **C5** | Extracted canonical fact          | Fact candidate        | Evidence + schema + conflict check → governed writer |
+| **C6** | Proposed external action          | Action proposal       | Policy → approval token → Hermes or host route       |
 
 **C5 deserves care.** "The renewal date is 30 September 2026, extracted from the signed
 contract" is not a fact because a model read it correctly. It becomes canonical only after the
@@ -268,8 +268,8 @@ When ChatGPT or Claude reasons over IntegrateWise data and reaches a conclusion,
 conclusion is **Flow C — a candidate**. It does not become organisational truth because a
 capable model asserted it, and it does not become truth because its confidence was high.
 
-This is the Authority Law at the channel boundary: *confidence increases trust; confidence
-never grants authority.* The plugin channel makes it concrete — the reasoning is rented, the
+This is the Authority Law at the channel boundary: _confidence increases trust; confidence
+never grants authority._ The plugin channel makes it concrete — the reasoning is rented, the
 truth is owned, and the gate between them is ours.
 
 ### 8.2 An action is not a flow
@@ -283,7 +283,7 @@ intent → capability resolution → immutable plan → policy + evidence
       → receipt → Loader → Normalizer → reconciliation → promotion
 ```
 
-The execution *route* may be host-native. The governance *route* never varies. Both routes
+The execution _route_ may be host-native. The governance _route_ never varies. Both routes
 produce the same canonical receipt structure, and an outcome of `unknown` enters
 reconciliation rather than being retried.
 
@@ -316,8 +316,10 @@ interface MarketplaceActivation {
   host: string;
   actor: { externalPrincipalId: string; canonicalUserId?: string };
   scope: {
-    tenantId: string; tenantAccountId: string;
-    workspaceId: string; spineNetworkId: string;
+    tenantId: string;
+    tenantAccountId: string;
+    workspaceId: string;
+    spineNetworkId: string;
   };
   capabilities: Array<{
     capabilityId: string;
@@ -333,9 +335,16 @@ interface MarketplaceActivation {
     routingPreference: "host-first" | "integratewise-first" | "policy-decides";
   }>;
   activationState:
-    | "initiated" | "identity_required" | "workspace_required"
-    | "consent_required" | "binding" | "hydrating" | "active"
-    | "degraded" | "revoked" | "failed";
+    | "initiated"
+    | "identity_required"
+    | "workspace_required"
+    | "consent_required"
+    | "binding"
+    | "hydrating"
+    | "active"
+    | "degraded"
+    | "revoked"
+    | "failed";
 }
 ```
 
@@ -368,32 +377,32 @@ tenant cannot be written. It fails closed.
 
 ### 9.2 The complete mapping
 
-| Event in either channel | Flow | Canonical boundary |
-| --- | --- | --- |
-| **Installation and identity** | | |
-| Marketplace install initiated | **D** | Installation record; no business data yet |
-| Identity granted (IW OAuth or host grant) | **D** | Principal resolved to canonical identity |
-| Tenant / workspace bound | **D** | Tenant scope established — required by everything downstream |
-| Consent to data scope | **D** | Governance record; scope disclosed and accepted |
-| Connection binding created | **D** | `connector_binding_id` + opaque credential reference |
-| Capability grants resolved | **D** | Which operations exist for this principal, in this profile |
-| **Ingestion** | | |
-| CRM/ticket/deal objects from an IW connector | **A** | Deterministic normalisation → governed writer |
-| Structured records inside a host tool result | **A** | Same path; `sourcePlane: "host"` retained |
-| Emails, messages, meetings, transcripts | **B** | Raw artifact preserved; extracted meaning keeps lineage |
-| Documents and attachments | **B** | Bytes to R2; canonical record references them |
-| Unstructured host tool output | **B** | Same path; host and provider retained on evidence |
-| **AI-produced** | | |
-| Host model reasoning or summary | **C** | Never writes truth; Triage proposes |
-| Twin proposal or draft | **C** | Candidate; requires approval to become anything |
-| Candidate memory or knowledge | **C** | `staging`; usable by the Twin only once approved |
-| Agent working state, learned routing | **C** | Agent Memory; evidence, not truth |
-| Conversational session context | **C** | Decays; never promoted directly |
-| **Execution and return** | | |
-| Approved action executing | *(execution path)* | Capability → Governance → Hermes or host-native |
-| Execution receipt | **B** | Evidence of what happened |
-| Provider outcome re-ingested | **A** *(or B)* | Normalised, reconciled, promoted |
-| Reconciled canonical change | **A** | New canonical state; projections invalidated |
+| Event in either channel                      | Flow               | Canonical boundary                                           |
+| -------------------------------------------- | ------------------ | ------------------------------------------------------------ |
+| **Installation and identity**                |                    |                                                              |
+| Marketplace install initiated                | **D**              | Installation record; no business data yet                    |
+| Identity granted (IW OAuth or host grant)    | **D**              | Principal resolved to canonical identity                     |
+| Tenant / workspace bound                     | **D**              | Tenant scope established — required by everything downstream |
+| Consent to data scope                        | **D**              | Governance record; scope disclosed and accepted              |
+| Connection binding created                   | **D**              | `connector_binding_id` + opaque credential reference         |
+| Capability grants resolved                   | **D**              | Which operations exist for this principal, in this profile   |
+| **Ingestion**                                |                    |                                                              |
+| CRM/ticket/deal objects from an IW connector | **A**              | Deterministic normalisation → governed writer                |
+| Structured records inside a host tool result | **A**              | Same path; `sourcePlane: "host"` retained                    |
+| Emails, messages, meetings, transcripts      | **B**              | Raw artifact preserved; extracted meaning keeps lineage      |
+| Documents and attachments                    | **B**              | Bytes to R2; canonical record references them                |
+| Unstructured host tool output                | **B**              | Same path; host and provider retained on evidence            |
+| **AI-produced**                              |                    |                                                              |
+| Host model reasoning or summary              | **C**              | Never writes truth; Triage proposes                          |
+| Twin proposal or draft                       | **C**              | Candidate; requires approval to become anything              |
+| Candidate memory or knowledge                | **C**              | `staging`; usable by the Twin only once approved             |
+| Agent working state, learned routing         | **C**              | Agent Memory; evidence, not truth                            |
+| Conversational session context               | **C**              | Decays; never promoted directly                              |
+| **Execution and return**                     |                    |                                                              |
+| Approved action executing                    | _(execution path)_ | Capability → Governance → Hermes or host-native              |
+| Execution receipt                            | **B**              | Evidence of what happened                                    |
+| Provider outcome re-ingested                 | **A** _(or B)_     | Normalised, reconciled, promoted                             |
+| Reconciled canonical change                  | **A**              | New canonical state; projections invalidated                 |
 
 ### 9.3 The rule in one line per flow
 
@@ -450,21 +459,21 @@ governed outcome is measured from `active`, not from install.
 The commercial funnel and the activation state machine are the same events. Instrument once,
 report twice.
 
-| GTM stage | Runtime evidence |
-| --- | --- |
-| Impression | Listing viewed |
-| Install | MarketplaceInstallation created |
-| Activation started | `initiated` |
-| Identity completed | Canonical actor resolved |
-| Workspace activated | Tenant · workspace · SpineNetwork resolved |
-| First connection | Confirmed host or IntegrateWise binding |
-| Hydration started | Initial sync job created |
-| **First value** | First `canonical`, or explicitly disclosed `partial`, response |
-| Engaged | Repeated continuity and context use |
-| **Governed value** | First proposal approved |
-| **Closed loop** | First execution reconciled into the Spine |
-| Expanded | Additional provider connected |
-| Retained | Recurring cross-system use and continuity retrieval |
+| GTM stage           | Runtime evidence                                               |
+| ------------------- | -------------------------------------------------------------- |
+| Impression          | Listing viewed                                                 |
+| Install             | MarketplaceInstallation created                                |
+| Activation started  | `initiated`                                                    |
+| Identity completed  | Canonical actor resolved                                       |
+| Workspace activated | Tenant · workspace · SpineNetwork resolved                     |
+| First connection    | Confirmed host or IntegrateWise binding                        |
+| Hydration started   | Initial sync job created                                       |
+| **First value**     | First `canonical`, or explicitly disclosed `partial`, response |
+| Engaged             | Repeated continuity and context use                            |
+| **Governed value**  | First proposal approved                                        |
+| **Closed loop**     | First execution reconciled into the Spine                      |
+| Expanded            | Additional provider connected                                  |
+| Retained            | Recurring cross-system use and continuity retrieval            |
 
 Primary activation metric: **first grounded continuity answer from a resolved workspace, with
 provenance and disclosed completeness.** Not "installed."
@@ -476,15 +485,15 @@ Primary value metric: **first governed action executed and reconciled into canon
 
 Per the canonical architecture Part III, dated 2026-07-31:
 
-| Element | State |
-| --- | --- |
-| Channel model, onboarding machine, flow mapping | **Defined** |
-| Marketplace installation state machine | **Implemented** — Gateway now routes to it; consent gate reachable |
-| Public 19-tool contract | **Implemented** — deployment and list verification pending |
-| IW-Spine-Network MCP package | **Partial** — listing, fallback and browser launch not established |
-| IW-Spine-Network Plugin package | **Missing** — no host-submission artifact or clean-install evidence |
-| Canonical persistence behind both channels | **Broken** — see architecture **S0**. Canonical writes are skipped and cache writes are reported as success |
-| Hermes execution | **Unreachable** — no inbound binding |
+| Element                                         | State                                                                                                       |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Channel model, onboarding machine, flow mapping | **Defined**                                                                                                 |
+| Marketplace installation state machine          | **Implemented** — Gateway now routes to it; consent gate reachable                                          |
+| Public 19-tool contract                         | **Implemented** — deployment and list verification pending                                                  |
+| IW-Spine-Network MCP package                    | **Partial** — listing, fallback and browser launch not established                                          |
+| IW-Spine-Network Plugin package                 | **Missing** — no host-submission artifact or clean-install evidence                                         |
+| Canonical persistence behind both channels      | **Broken** — see architecture **S0**. Canonical writes are skipped and cache writes are reported as success |
+| Hermes execution                                | **Unreachable** — no inbound binding                                                                        |
 
 **Neither channel can be submitted for listing until S0 is repaired.** A marketplace install
 that hydrates into a cache which reports itself as the record is worse than no install: it

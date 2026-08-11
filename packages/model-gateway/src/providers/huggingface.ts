@@ -1,6 +1,6 @@
 /**
  * Hugging Face Provider Client
- * 
+ *
  * Implements Hugging Face Inference Providers.
  *
  * Hugging Face's current chat API is OpenAI-compatible:
@@ -29,16 +29,18 @@ export class HuggingFaceClient extends BaseProviderClient {
         model: this.model.providerModelId,
       }),
     });
-    
+
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
       throw new Error(`HF chat completion failed: ${response.status} - ${JSON.stringify(error)}`);
     }
-    
+
     return response.json() as Promise<ChatCompletionResponse>;
   }
 
-  async chatCompletionStream(request: ChatCompletionRequest): Promise<ReadableStream<ChatCompletionChunk>> {
+  async chatCompletionStream(
+    request: ChatCompletionRequest
+  ): Promise<ReadableStream<ChatCompletionChunk>> {
     const response = await fetch(`${this.getRouterEndpoint()}/chat/completions`, {
       method: "POST",
       headers: this.buildHeaders(),
@@ -48,16 +50,16 @@ export class HuggingFaceClient extends BaseProviderClient {
         stream: true,
       }),
     });
-    
+
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
       throw new Error(`HF stream failed: ${response.status} - ${JSON.stringify(error)}`);
     }
-    
+
     if (!response.body) {
       throw new Error("No response body for stream");
     }
-    
+
     // The router emits standard OpenAI SSE, so preserve it for callers.
     return response.body as unknown as ReadableStream<ChatCompletionChunk>;
   }
@@ -65,20 +67,20 @@ export class HuggingFaceClient extends BaseProviderClient {
   async embeddings(request: EmbeddingRequest): Promise<EmbeddingResponse> {
     const modelId = this.model.providerModelId;
     const input = Array.isArray(request.input) ? request.input : [request.input];
-    
+
     const response = await fetch(`${this.config.endpoint}/pipeline/feature-extraction/${modelId}`, {
       method: "POST",
       headers: this.buildHeaders(),
       body: JSON.stringify({ inputs: input }),
     });
-    
+
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
       throw new Error(`HF embeddings failed: ${response.status} - ${JSON.stringify(error)}`);
     }
-    
-    const embeddings = await response.json() as number[][];
-    
+
+    const embeddings = (await response.json()) as number[][];
+
     return {
       object: "list",
       data: embeddings.map((embedding, index) => ({
@@ -101,5 +103,4 @@ export class HuggingFaceClient extends BaseProviderClient {
     }
     return configured.endsWith("/v1") ? configured : `${configured}/v1`;
   }
-
 }

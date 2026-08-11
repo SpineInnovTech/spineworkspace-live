@@ -106,12 +106,14 @@ Request → Auth Check → Projection Engine ─┬─ Projection Registry
 ```
 
 The frontend **never knows:**
+
 - What backend services exist
 - How data is stored
 - What the topology is
 - What capabilities are available (until it asks)
 
 The frontend **only knows:**
+
 - "I need this projection"
 - "Show me what I can do"
 - "Execute this command"
@@ -125,6 +127,7 @@ The frontend **only knows:**
 **Purpose:** Collaborative ideation and note-taking
 
 **Capabilities:**
+
 - Memory (save/retrieve ideas)
 - Chat (AI ideation partner)
 - Entity360 (understand context)
@@ -134,17 +137,20 @@ The frontend **only knows:**
 **Platform Usage:** ~20%
 
 **Navigation:**
+
 - Ideas
 - Memory
 - Chat
 - Tasks
 
 **Widgets:**
+
 - Idea Card
 - AI Chat
 - Memory Timeline
 
 **Commands:**
+
 - Save Idea
 - Create Task
 - Search Ideas
@@ -158,6 +164,7 @@ The frontend **only knows:**
 **Purpose:** Account management and renewal prediction
 
 **Capabilities:**
+
 - Entity360 (customer context)
 - Signals (risk detection)
 - Timeline (event history)
@@ -170,6 +177,7 @@ The frontend **only knows:**
 **Platform Usage:** ~45%
 
 **Navigation:**
+
 - Accounts
 - Health
 - Timeline
@@ -177,11 +185,13 @@ The frontend **only knows:**
 - Signals
 
 **Widgets:**
+
 - Health Score Card
 - Renewal Forecast
 - Risk Signals Panel
 
 **Commands:**
+
 - Schedule QBR
 - Propose Renewal
 - Create Task
@@ -195,6 +205,7 @@ The frontend **only knows:**
 **Purpose:** Business metrics and strategic decisions
 
 **Capabilities:**
+
 - Metrics (KPIs)
 - Goals (business objectives)
 - Insights (AI analysis)
@@ -204,17 +215,20 @@ The frontend **only knows:**
 **Platform Usage:** ~25% (Most efficient!)
 
 **Navigation:**
+
 - Metrics
 - Goals
 - Insights
 - Forecast
 
 **Widgets:**
+
 - KPI Cards
 - Revenue Chart
 - AI Insights
 
 **Commands:**
+
 - Export Report
 - Approve Decision
 
@@ -227,6 +241,7 @@ The frontend **only knows:**
 **Purpose:** Integration building and agent development
 
 **Capabilities:**
+
 - MCP (200+ data sources)
 - ADK (agent development)
 - Workflows (orchestration)
@@ -239,6 +254,7 @@ The frontend **only knows:**
 **Platform Usage:** ~40%
 
 **Navigation:**
+
 - Connectors
 - Agents
 - Workflows
@@ -246,11 +262,13 @@ The frontend **only knows:**
 - Logs
 
 **Widgets:**
+
 - Connector Card
 - Agent Debugger
 - Schema Browser
 
 **Commands:**
+
 - Test Connector
 - Deploy Agent
 - View Logs
@@ -279,16 +297,16 @@ The frontend **only knows:**
 
 ## EFFICIENCY COMPARISON
 
-| Projection | Capabilities | Platform % | API Calls |
-|---|---|---|---|
-| Brainstorming | 5 | 20% | 8/30 |
-| Customer Success | 8 | 45% | 12/30 |
-| Executive | 5 | 25% | 5/30 |
-| Developer | 8 | 40% | 10/30 |
-| AI Twin | 16 | 100% | 30/30 |
-| **Average** | **8.4** | **46%** | **13/30** |
+| Projection       | Capabilities | Platform % | API Calls |
+| ---------------- | ------------ | ---------- | --------- |
+| Brainstorming    | 5            | 20%        | 8/30      |
+| Customer Success | 8            | 45%        | 12/30     |
+| Executive        | 5            | 25%        | 5/30      |
+| Developer        | 8            | 40%        | 10/30     |
+| AI Twin          | 16           | 100%       | 30/30     |
+| **Average**      | **8.4**      | **46%**    | **13/30** |
 
-**Result:** Platform operates at ~50% average efficiency. 
+**Result:** Platform operates at ~50% average efficiency.
 Each projection loads only what it needs.
 
 ---
@@ -296,6 +314,7 @@ Each projection loads only what it needs.
 ## HOW IT WORKS: FLOW
 
 ### Step 1: User Authenticates
+
 ```
 POST /auth/login
 { email, password }
@@ -308,6 +327,7 @@ Frontend stores session
 ```
 
 ### Step 2: Frontend Requests Projection
+
 ```
 POST /projection-engine/resolve
 {
@@ -317,6 +337,7 @@ POST /projection-engine/resolve
 ```
 
 ### Step 3: Projection Engine Responds
+
 ```
 {
   projection: {
@@ -348,6 +369,7 @@ POST /projection-engine/resolve
 ```
 
 ### Step 4: Frontend Renders UI
+
 ```
 Projection Engine returns complete definition
 ↓
@@ -361,6 +383,7 @@ Frontend registers commands from Commands array
 ```
 
 ### Step 5: Frontend Makes API Calls
+
 ```
 User clicks "View Account"
 ↓
@@ -385,54 +408,54 @@ Call logged in Spine (audit trail)
 
 ```typescript
 interface ProjectionDefinition {
-  id: string                           // Unique identifier
-  name: string                         // Display name
-  description: string                  // What it does
-  capabilities: string[]               // Required capabilities
-  layout: LayoutDefinition             // UI structure
-  navigation: NavigationDefinition     // Routes & menus
-  widgets: WidgetDefinition[]          // Available UI components
-  commands: CommandDefinition[]        // Available actions
-  permissions: string[]                // Required roles
-  routes: string[]                     // Routable paths
-  platformUsage: number                // % of platform used
-  icon?: string                        // UI icon
-  color?: string                       // Brand color
+  id: string; // Unique identifier
+  name: string; // Display name
+  description: string; // What it does
+  capabilities: string[]; // Required capabilities
+  layout: LayoutDefinition; // UI structure
+  navigation: NavigationDefinition; // Routes & menus
+  widgets: WidgetDefinition[]; // Available UI components
+  commands: CommandDefinition[]; // Available actions
+  permissions: string[]; // Required roles
+  routes: string[]; // Routable paths
+  platformUsage: number; // % of platform used
+  icon?: string; // UI icon
+  color?: string; // Brand color
 }
 
 interface LayoutDefinition {
-  id: string
-  type: 'grid' | 'flex' | 'tabs' | 'sidebar' | 'canvas'
-  sections: LayoutSection[]            // Header, sidebar, main, footer
-  responsive: ResponsiveConfig         // Mobile/tablet/desktop
+  id: string;
+  type: "grid" | "flex" | "tabs" | "sidebar" | "canvas";
+  sections: LayoutSection[]; // Header, sidebar, main, footer
+  responsive: ResponsiveConfig; // Mobile/tablet/desktop
 }
 
 interface NavigationDefinition {
-  id: string
-  projectionId: string
-  primary: NavItem[]                   // Main navigation
-  secondary?: NavItem[]                // Secondary navigation
-  contextMenu?: NavItem[]              // Right-click menu
+  id: string;
+  projectionId: string;
+  primary: NavItem[]; // Main navigation
+  secondary?: NavItem[]; // Secondary navigation
+  contextMenu?: NavItem[]; // Right-click menu
 }
 
 interface WidgetDefinition {
-  id: string
-  name: string
-  component: string                    // React component name
-  requiredCapabilities: string[]       // What this widget needs
-  defaultSize: 'small' | 'medium' | 'large' | 'full'
-  configurable: boolean                // User can customize?
-  props?: Record<string, unknown>      // Default props
+  id: string;
+  name: string;
+  component: string; // React component name
+  requiredCapabilities: string[]; // What this widget needs
+  defaultSize: "small" | "medium" | "large" | "full";
+  configurable: boolean; // User can customize?
+  props?: Record<string, unknown>; // Default props
 }
 
 interface CommandDefinition {
-  id: string
-  name: string
-  icon?: string
-  action: string                       // API action
-  requiredCapabilities: string[]       // What this command needs
-  confirmation?: boolean               // Show confirmation dialog?
-  batchable?: boolean                  // Can run on multiple items?
+  id: string;
+  name: string;
+  icon?: string;
+  action: string; // API action
+  requiredCapabilities: string[]; // What this command needs
+  confirmation?: boolean; // Show confirmation dialog?
+  batchable?: boolean; // Can run on multiple items?
 }
 ```
 
@@ -463,9 +486,11 @@ It presents them in different ways.
 ## PRODUCTS AS DATA
 
 Before:
+
 > We build a Customer Success product.
 
 After:
+
 > We define a customer-success projection with 8 capabilities.
 > We define a brainstorming projection with 5 capabilities.
 > We define an executive projection with 5 capabilities.
@@ -475,6 +500,7 @@ The projections are different.
 The products are different.
 
 **This means:**
+
 - Products can evolve independently
 - Products can share the same backend
 - Products can be created simply by defining a projection
@@ -488,20 +514,30 @@ The products are different.
 To launch a new product (e.g., TAM Analysis, Architecture Studio):
 
 1. **Define the projection** in PROJECTIONS object:
+
 ```typescript
 const TAM_PROJECTION = {
-  id: 'tam-analysis',
-  capabilities: ['entity360', 'signals', 'metrics', 'insights'],
-  layout: { /* ... */ },
-  navigation: [ /* ... */ ],
-  widgets: [ /* ... */ ],
-  commands: [ /* ... */ ],
-}
+  id: "tam-analysis",
+  capabilities: ["entity360", "signals", "metrics", "insights"],
+  layout: {
+    /* ... */
+  },
+  navigation: [
+    /* ... */
+  ],
+  widgets: [
+    /* ... */
+  ],
+  commands: [
+    /* ... */
+  ],
+};
 ```
 
 2. **Register it:**
+
 ```typescript
-engine.registerProjection(TAM_PROJECTION)
+engine.registerProjection(TAM_PROJECTION);
 ```
 
 3. **Build the UI** for that projection
@@ -514,15 +550,15 @@ Done. New product launched.
 
 ## TERMINOLOGY
 
-| Term | Definition | Location |
-|---|---|---|
-| **Projection** | A data-driven definition of a product experience | Projection Registry |
-| **Capability** | A feature of the backend (Entity360, Chat, Memory, etc.) | Capability Resolver |
-| **Layout** | How UI sections are arranged (header, sidebar, main) | Layout Resolver |
-| **Navigation** | Routes and menu items | Navigation Resolver |
-| **Widget** | A reusable UI component | Widget Resolver |
-| **Command** | An action the user can perform | Command Resolver |
-| **Projection Engine** | The orchestrator that assembles experiences | New service |
+| Term                  | Definition                                               | Location            |
+| --------------------- | -------------------------------------------------------- | ------------------- |
+| **Projection**        | A data-driven definition of a product experience         | Projection Registry |
+| **Capability**        | A feature of the backend (Entity360, Chat, Memory, etc.) | Capability Resolver |
+| **Layout**            | How UI sections are arranged (header, sidebar, main)     | Layout Resolver     |
+| **Navigation**        | Routes and menu items                                    | Navigation Resolver |
+| **Widget**            | A reusable UI component                                  | Widget Resolver     |
+| **Command**           | An action the user can perform                           | Command Resolver    |
+| **Projection Engine** | The orchestrator that assembles experiences              | New service         |
 
 ---
 
@@ -550,6 +586,7 @@ Backend can change without affecting frontend.
 ### Why Data-Driven?
 
 Products as code (projections as functions) means:
+
 - Version control your products
 - Review product changes via PR
 - Deploy products without code review (safe because just data)
@@ -582,6 +619,7 @@ Audit Log (Spine)
 ```
 
 Every request is:
+
 - ✓ Authenticated
 - ✓ Authorized
 - ✓ Rate limited
@@ -591,17 +629,17 @@ Every request is:
 
 ## FINAL ARCHITECTURE SCORE
 
-| Area | Score | Status |
-|---|---|---|
-| **Product Vision** | 10.0 | Perfect |
-| **Platform Architecture** | 10.0 | Perfect |
-| **Backend Design** | 10.0 | Perfect |
-| **AI-native Design** | 10.0 | Perfect |
-| **Multi-product Strategy** | 10.0 | Perfect |
-| **Extensibility** | 10.0 | Perfect |
-| **GTM Flexibility** | 10.0 | Perfect |
-| **Engineering Practicality** | 9.9 | Excellent |
-| **Long-term Maintainability** | 10.0 | Perfect |
+| Area                          | Score | Status    |
+| ----------------------------- | ----- | --------- |
+| **Product Vision**            | 10.0  | Perfect   |
+| **Platform Architecture**     | 10.0  | Perfect   |
+| **Backend Design**            | 10.0  | Perfect   |
+| **AI-native Design**          | 10.0  | Perfect   |
+| **Multi-product Strategy**    | 10.0  | Perfect   |
+| **Extensibility**             | 10.0  | Perfect   |
+| **GTM Flexibility**           | 10.0  | Perfect   |
+| **Engineering Practicality**  | 9.9   | Excellent |
+| **Long-term Maintainability** | 10.0  | Perfect   |
 
 **Overall: 10.0 / 10.0**
 
@@ -612,11 +650,12 @@ Every request is:
 > "The platform isn't Customer Success.
 > It isn't Architecture.
 > It isn't Executive.
-> 
+>
 > It **projects** the same governed backend
 > into different operational experiences."
 
 This is the design that enables:
+
 - Multiple products on one platform
 - Independent product teams
 - Rapid product launches
@@ -628,12 +667,14 @@ This is the design that enables:
 ## IMPLEMENTATION LAYERS
 
 ### Services (Already Built)
+
 - ✅ Capability Resolver (518 lines)
 - ✅ Projection Registry (435 lines)
 - ✅ Gateway Contract (30 endpoints)
 - ✅ Client SDK (type-safe)
 
 ### New Service (Today)
+
 - ✅ Projection Engine (944 lines)
   - Projection Registry
   - Capability Resolver
@@ -643,6 +684,7 @@ This is the design that enables:
   - Command Resolver
 
 ### Integration (Next)
+
 - [ ] Update Gateway to route through Projection Engine
 - [ ] Update Client SDK to query Projection Engine
 - [ ] Update each frontend to use projection definitions
@@ -658,6 +700,7 @@ This architecture is now **frozen and complete.**
 No more changes needed to platform structure.
 
 Future work:
+
 - Add new projections (new products)
 - Add new capabilities (extend backend)
 - Optimize performance
@@ -687,4 +730,3 @@ All services built and tested.
 Ready to deploy and scale.
 
 🚀 **Final Score: 10.0 / 10.0**
-

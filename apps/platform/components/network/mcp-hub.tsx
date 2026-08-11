@@ -1,31 +1,31 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
-import { getConnectorLogo } from '@/lib/connector-logos'
-import { spineTools } from '@/lib/data'
+import { useState } from "react";
+import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { getConnectorLogo } from "@/lib/connector-logos";
+import { spineTools } from "@/lib/data";
 
 // ─── AI platform connection data ─────────────────────────────────────────────
 
 const AI_PLATFORMS = [
   {
-    id: 'claude',
-    name: 'Claude',
-    vendor: 'Anthropic',
-    abbr: 'CL',
-    color: '#D4A574',
-    bgColor: 'bg-[#D4A574]',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_Logo.svg/1024px-Claude_Logo.svg.png',
-    status: 'supported' as const,
-    protocol: 'MCP (native)',
+    id: "claude",
+    name: "Claude",
+    vendor: "Anthropic",
+    abbr: "CL",
+    color: "#D4A574",
+    bgColor: "bg-[#D4A574]",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_Logo.svg/1024px-Claude_Logo.svg.png",
+    status: "supported" as const,
+    protocol: "MCP (native)",
     description:
-      'Claude supports MCP natively. Add IntegrateWise as an MCP server in Claude Desktop or Claude.ai.',
+      "Claude supports MCP natively. Add IntegrateWise as an MCP server in Claude Desktop or Claude.ai.",
     steps: [
-      'Open Claude Desktop → Settings → Developer → MCP Servers',
+      "Open Claude Desktop → Settings → Developer → MCP Servers",
       'Click "Add server" and paste the server URL below',
-      'Add your API key as the Bearer token',
-      'Reload Claude — you will see IntegrateWise tools in the tool selector',
+      "Add your API key as the Bearer token",
+      "Reload Claude — you will see IntegrateWise tools in the tool selector",
     ],
     configFn: (url: string, key: string) =>
       JSON.stringify(
@@ -38,27 +38,26 @@ const AI_PLATFORMS = [
           },
         },
         null,
-        2,
+        2
       ),
-    configLang: 'json',
-    configLabel: 'Config snippet',
+    configLang: "json",
+    configLabel: "Config snippet",
   },
   {
-    id: 'cursor',
-    name: 'Cursor',
-    vendor: 'Anysphere',
-    abbr: 'CR',
-    color: '#2D8CFF',
-    bgColor: 'bg-[#2D8CFF]',
-    logo: 'https://www.cursor.com/favicon.ico',
-    status: 'supported' as const,
-    protocol: 'MCP (native)',
-    description:
-      'Cursor supports MCP servers. Add IntegrateWise to your .cursor/mcp.json.',
+    id: "cursor",
+    name: "Cursor",
+    vendor: "Anysphere",
+    abbr: "CR",
+    color: "#2D8CFF",
+    bgColor: "bg-[#2D8CFF]",
+    logo: "https://www.cursor.com/favicon.ico",
+    status: "supported" as const,
+    protocol: "MCP (native)",
+    description: "Cursor supports MCP servers. Add IntegrateWise to your .cursor/mcp.json.",
     steps: [
       "Open your project's .cursor/ directory (or ~/.cursor/)",
-      'Create or edit mcp.json with the config snippet below',
-      'Restart Cursor — IW tools appear in the Composer tool panel',
+      "Create or edit mcp.json with the config snippet below",
+      "Restart Cursor — IW tools appear in the Composer tool panel",
     ],
     configFn: (url: string, key: string) =>
       JSON.stringify(
@@ -71,101 +70,106 @@ const AI_PLATFORMS = [
           },
         },
         null,
-        2,
+        2
       ),
-    configLang: 'json',
-    configLabel: 'Config snippet',
+    configLang: "json",
+    configLabel: "Config snippet",
   },
   {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    vendor: 'OpenAI',
-    abbr: 'GP',
-    color: '#10A37F',
-    bgColor: 'bg-[#10A37F]',
-    logo: 'https://cdn.worldvectorlogo.com/logos/openai-2.svg',
-    status: 'supported' as const,
-    protocol: 'ChatGPT Plugin',
+    id: "chatgpt",
+    name: "ChatGPT",
+    vendor: "OpenAI",
+    abbr: "GP",
+    color: "#10A37F",
+    bgColor: "bg-[#10A37F]",
+    logo: "https://cdn.worldvectorlogo.com/logos/openai-2.svg",
+    status: "supported" as const,
+    protocol: "ChatGPT Plugin",
     description:
-      'ChatGPT supports custom plugins via OpenAI Plugin manifest. Point it at the manifest URL below.',
+      "ChatGPT supports custom plugins via OpenAI Plugin manifest. Point it at the manifest URL below.",
     steps: [
       'Open ChatGPT → Plugins → Plugin store → "Develop your own plugin"',
-      'Paste the Plugin manifest URL below into the domain field',
-      'Follow the OAuth / API key flow to authenticate',
-      'The IntegrateWise plugin will appear in your plugin selector',
+      "Paste the Plugin manifest URL below into the domain field",
+      "Follow the OAuth / API key flow to authenticate",
+      "The IntegrateWise plugin will appear in your plugin selector",
     ],
     configFn: (url: string) => `${url}/.well-known/ai-plugin.json`,
-    configLang: 'text',
-    configLabel: 'Plugin manifest URL',
+    configLang: "text",
+    configLabel: "Plugin manifest URL",
   },
   {
-    id: 'perplexity',
-    name: 'Perplexity',
-    vendor: 'Perplexity AI',
-    abbr: 'PX',
-    color: '#1FB8CD',
-    bgColor: 'bg-[#1FB8CD]',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Perplexity_AI_logo.svg',
-    status: 'coming' as const,
-    protocol: 'MCP (planned)',
+    id: "perplexity",
+    name: "Perplexity",
+    vendor: "Perplexity AI",
+    abbr: "PX",
+    color: "#1FB8CD",
+    bgColor: "bg-[#1FB8CD]",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Perplexity_AI_logo.svg",
+    status: "coming" as const,
+    protocol: "MCP (planned)",
     description:
-      'Perplexity MCP support is in development. The endpoint is ready — connection will work when Perplexity activates their MCP runtime.',
+      "Perplexity MCP support is in development. The endpoint is ready — connection will work when Perplexity activates their MCP runtime.",
     steps: [
-      'MCP runtime support pending from Perplexity',
-      'The IntegrateWise MCP endpoint is already live at /api/mcp',
-      'Check back or use the REST API directly in the meantime',
+      "MCP runtime support pending from Perplexity",
+      "The IntegrateWise MCP endpoint is already live at /api/mcp",
+      "Check back or use the REST API directly in the meantime",
     ],
     configFn: (url: string) => `${url}/api/mcp`,
-    configLang: 'text',
-    configLabel: 'MCP endpoint',
+    configLang: "text",
+    configLabel: "MCP endpoint",
   },
   {
-    id: 'custom',
-    name: 'Custom Client',
-    vendor: 'Any MCP Client',
-    abbr: '{}',
-    color: '#6b7280',
-    bgColor: 'bg-[#6b7280]',
-    status: 'supported' as const,
-    protocol: 'MCP JSON-RPC 2.0',
-    description:
-      'Any MCP-compatible client can connect. Use the JSON-RPC 2.0 endpoint directly.',
+    id: "custom",
+    name: "Custom Client",
+    vendor: "Any MCP Client",
+    abbr: "{}",
+    color: "#6b7280",
+    bgColor: "bg-[#6b7280]",
+    status: "supported" as const,
+    protocol: "MCP JSON-RPC 2.0",
+    description: "Any MCP-compatible client can connect. Use the JSON-RPC 2.0 endpoint directly.",
     steps: [
-      'Send a POST to /api/mcp with Content-Type: application/json',
-      'Include Authorization: Bearer iw_<tenantId>_<secret> header',
+      "Send a POST to /api/mcp with Content-Type: application/json",
+      "Include Authorization: Bearer iw_<tenantId>_<secret> header",
       'Call method: "tools/list" to enumerate all Spine verbs',
       'Call method: "tools/call" with { name, arguments } to execute any tool',
     ],
     configFn: (url: string) =>
       `curl -X POST ${url}/api/mcp \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer iw_YOUR_TENANT_ID_YOUR_SECRET" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`,
-    configLang: 'bash',
-    configLabel: 'cURL example',
+    configLang: "bash",
+    configLabel: "cURL example",
   },
-]
+];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       onClick={() => {
         navigator.clipboard.writeText(text).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        })
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        });
       }}
       className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       aria-label="Copy to clipboard"
     >
       {copied ? (
-        <><Check className="size-3 text-success" /><span className="text-success">Copied</span></>
+        <>
+          <Check className="size-3 text-success" />
+          <span className="text-success">Copied</span>
+        </>
       ) : (
-        <><Copy className="size-3" /><span>Copy</span></>
+        <>
+          <Copy className="size-3" />
+          <span>Copy</span>
+        </>
       )}
     </button>
-  )
+  );
 }
 
 function CodeBlock({ code, language }: { code: string; language: string }) {
@@ -179,7 +183,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
         <code>{code}</code>
       </pre>
     </div>
-  )
+  );
 }
 
 function PlatformCard({
@@ -187,18 +191,18 @@ function PlatformCard({
   serverUrl,
   apiKey,
 }: {
-  platform: (typeof AI_PLATFORMS)[number]
-  serverUrl: string
-  apiKey: string
+  platform: (typeof AI_PLATFORMS)[number];
+  serverUrl: string;
+  apiKey: string;
 }) {
-  const [open, setOpen] = useState(false)
-  const config = platform.configFn(serverUrl, apiKey)
-  const isSupported = platform.status === 'supported'
+  const [open, setOpen] = useState(false);
+  const config = platform.configFn(serverUrl, apiKey);
+  const isSupported = platform.status === "supported";
 
   return (
     <div
       className={`overflow-hidden rounded-xl border border-border bg-card${
-        !isSupported ? ' opacity-70' : ''
+        !isSupported ? " opacity-70" : ""
       }`}
     >
       <div className="p-4">
@@ -211,13 +215,13 @@ function PlatformCard({
               loading="lazy"
               crossOrigin="anonymous"
               onError={(e) => {
-                e.currentTarget.style.display = 'none'
-                e.currentTarget.nextElementSibling?.classList.remove('hidden')
+                e.currentTarget.style.display = "none";
+                e.currentTarget.nextElementSibling?.classList.remove("hidden");
               }}
             />
           ) : null}
           <div
-            className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${platform.bgColor} ${platform.logo ? 'hidden' : ''}`}
+            className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${platform.bgColor} ${platform.logo ? "hidden" : ""}`}
             aria-hidden="true"
           >
             {platform.abbr}
@@ -239,27 +243,23 @@ function PlatformCard({
               <span className="text-xs text-muted-foreground">{platform.vendor}</span>
               <span
                 className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                  isSupported
-                    ? 'bg-success/10 text-success'
-                    : 'bg-muted text-muted-foreground'
+                  isSupported ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                 }`}
               >
-                {isSupported ? 'Live' : 'Coming soon'}
+                {isSupported ? "Live" : "Coming soon"}
               </span>
             </div>
             <span className="text-[11px] text-muted-foreground">{platform.protocol}</span>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          {platform.description}
-        </p>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{platform.description}</p>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           disabled={!isSupported}
           className="mt-3 flex items-center gap-1 text-xs text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
         >
-          {open ? 'Hide' : 'Show'} connection steps
+          {open ? "Hide" : "Show"} connection steps
           {open ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
         </button>
       </div>
@@ -285,11 +285,11 @@ function PlatformCard({
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <button
@@ -300,9 +300,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
         <code className="shrink-0 font-mono text-xs font-medium text-primary">{tool.name}</code>
         <span
           className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-            tool.badge === 'write'
-              ? 'bg-amber-500/15 text-amber-500'
-              : 'bg-primary/10 text-primary'
+            tool.badge === "write" ? "bg-amber-500/15 text-amber-500" : "bg-primary/10 text-primary"
           }`}
         >
           {tool.badge}
@@ -326,16 +324,16 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export function McpHub() {
-  const [apiKey, setApiKey] = useState('iw_YOUR_TENANT_ID_YOUR_SECRET')
+  const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
   const serverUrl =
-    typeof window !== 'undefined' ? window.location.origin : 'https://integratewise.ai'
-  const mcpEndpoint = `${serverUrl}/api/mcp`
+    typeof window !== "undefined" ? window.location.origin : "https://integratewise.ai";
+  const mcpEndpoint = `${serverUrl}/api/mcp`;
 
   return (
     <div className="flex flex-col gap-8 p-4 sm:p-6">
@@ -422,8 +420,8 @@ export function McpHub() {
           </span>
         </h2>
         <p className="text-xs text-muted-foreground">
-          These are the only verbs the AI ever calls. No vendor APIs, no per-system integrations
-          — just governed Spine verbs over everything.
+          These are the only verbs the AI ever calls. No vendor APIs, no per-system integrations —
+          just governed Spine verbs over everything.
         </p>
         <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
@@ -446,12 +444,12 @@ export function McpHub() {
       <section className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-5">
         <h2 className="text-sm font-semibold">Why one connection works</h2>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          The AI runtime never touches your source systems. When Claude calls{' '}
+          The AI runtime never touches your source systems. When Claude calls{" "}
           <code className="font-mono text-primary">spine.query</code>, the MCP Pool routes through
           the IntegrateWise Gateway → Integration Manager → Fortress Spine. The data returned is
           canonical — de-duplicated, governed, and provenance-tracked regardless of whether it
-          originated from HubSpot, Salesforce, a CSV, or any other connector. You own the truth.
-          The AI is rented cognition calling your governed API.
+          originated from HubSpot, Salesforce, a CSV, or any other connector. You own the truth. The
+          AI is rented cognition calling your governed API.
         </p>
         <div className="mt-4 space-y-1 font-mono text-[11px] text-muted-foreground">
           <div>Claude / ChatGPT / Cursor</div>
@@ -460,10 +458,10 @@ export function McpHub() {
           <div className="pl-8 text-primary/60">↓ Gateway + Integration Manager</div>
           <div className="pl-8">Fortress Spine (canonical truth)</div>
           <div className="pl-12 text-primary/60">
-            {'← HubSpot, Salesforce, Slack, Calendar, Docs...'}
+            {"← HubSpot, Salesforce, Slack, Calendar, Docs..."}
           </div>
         </div>
       </section>
     </div>
-  )
+  );
 }

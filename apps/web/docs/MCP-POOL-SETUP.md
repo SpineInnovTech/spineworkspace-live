@@ -37,9 +37,11 @@ MCP_POOL_SESSION_TOKEN=<bearer-token> (set server-side after auth)
 ## Tool Schema
 
 ### spine.query
+
 Query entities by type with filtering and search.
 
 **Request:**
+
 ```json
 {
   "entity": "deal",
@@ -50,6 +52,7 @@ Query entities by type with filtering and search.
 ```
 
 **Response:**
+
 ```json
 {
   "entities": [
@@ -68,9 +71,11 @@ Query entities by type with filtering and search.
 ```
 
 ### memory.read
+
 Fetch user/team/org memory from KV or Durable Objects.
 
 **Request:**
+
 ```json
 {
   "scope": "user",
@@ -80,6 +85,7 @@ Fetch user/team/org memory from KV or Durable Objects.
 ```
 
 **Response:**
+
 ```json
 {
   "memory": {
@@ -100,9 +106,11 @@ Fetch user/team/org memory from KV or Durable Objects.
 ```
 
 ### memory.propose
+
 Propose a write to memory through governance gates (triage → HITL → approval).
 
 **Request:**
+
 ```json
 {
   "scope": "user",
@@ -120,6 +128,7 @@ Propose a write to memory through governance gates (triage → HITL → approval
 ```
 
 **Response:**
+
 ```json
 {
   "proposal": {
@@ -135,9 +144,11 @@ Propose a write to memory through governance gates (triage → HITL → approval
 ```
 
 ### inbox.list
+
 Fetch inbox items (email, Slack, signals, approvals).
 
 **Request:**
+
 ```json
 {
   "status": "unread",
@@ -148,6 +159,7 @@ Fetch inbox items (email, Slack, signals, approvals).
 ```
 
 **Response:**
+
 ```json
 {
   "items": [
@@ -159,9 +171,7 @@ Fetch inbox items (email, Slack, signals, approvals).
       "preview": "We need to finalize the renewal terms...",
       "timestamp": "2024-07-29T09:14:00Z",
       "urgency": "urgent",
-      "linkedEntities": [
-        { "id": "ACC-441", "type": "Account", "name": "Acme Corp" }
-      ]
+      "linkedEntities": [{ "id": "ACC-441", "type": "Account", "name": "Acme Corp" }]
     }
   ],
   "total": 5
@@ -169,9 +179,11 @@ Fetch inbox items (email, Slack, signals, approvals).
 ```
 
 ### entity.get
+
 Fetch single entity with relationships and timeline.
 
 **Request:**
+
 ```json
 {
   "entityType": "deal",
@@ -180,6 +192,7 @@ Fetch single entity with relationships and timeline.
 ```
 
 **Response:**
+
 ```json
 {
   "entity": {
@@ -190,9 +203,7 @@ Fetch single entity with relationships and timeline.
   "relationships": [
     { "targetId": "ACC-441", "targetType": "account", "relationshipType": "is_for" }
   ],
-  "timeline": [
-    { "action": "create", "timestamp": "2024-07-15T10:00:00Z", "changedBy": "system" }
-  ]
+  "timeline": [{ "action": "create", "timestamp": "2024-07-15T10:00:00Z", "changedBy": "system" }]
 }
 ```
 
@@ -201,76 +212,78 @@ Fetch single entity with relationships and timeline.
 ### Query entities in a workbench
 
 ```tsx
-'use client'
+"use client";
 
-import { useSpineQuery } from '@/lib/mcp-pool/hooks'
+import { useSpineQuery } from "@/lib/mcp-pool/hooks";
 
 export function MyWorkbench() {
   const { data: deals } = useSpineQuery({
-    entity: 'deal',
-    filters: { stage: 'negotiation' },
+    entity: "deal",
+    filters: { stage: "negotiation" },
     limit: 50,
-  })
+  });
 
   return (
     <div>
-      {deals.entities.map(deal => (
+      {deals.entities.map((deal) => (
         <div key={deal.id}>{deal.data.name}</div>
       ))}
     </div>
-  )
+  );
 }
 ```
 
 ### Read Twin context from memory
 
 ```tsx
-'use client'
+"use client";
 
-import { useMemoryRead } from '@/lib/mcp-pool/hooks'
+import { useMemoryRead } from "@/lib/mcp-pool/hooks";
 
 export function TwinPanel() {
   const { data: memory } = useMemoryRead({
-    scope: 'user',
-    category: 'twin_context',
-  })
+    scope: "user",
+    category: "twin_context",
+  });
 
   return (
     <div>
-      {memory.memory.entries.map(entry => (
-        <div key={entry.id}>{entry.key}: {JSON.stringify(entry.value)}</div>
+      {memory.memory.entries.map((entry) => (
+        <div key={entry.id}>
+          {entry.key}: {JSON.stringify(entry.value)}
+        </div>
       ))}
     </div>
-  )
+  );
 }
 ```
 
 ### Propose an action through governance
 
 ```tsx
-'use client'
+"use client";
 
-import { useMemoryPropose } from '@/lib/mcp-pool/hooks'
+import { useMemoryPropose } from "@/lib/mcp-pool/hooks";
 
 export function ActionButton() {
-  const { propose } = useMemoryPropose()
+  const { propose } = useMemoryPropose();
 
   const handleClick = async () => {
     const result = await propose({
-      scope: 'user',
-      category: 'action_accepted',
+      scope: "user",
+      category: "action_accepted",
       data: {
-        action: 'Schedule call',
-        entity: 'DEAL-001',
+        action: "Schedule call",
+        entity: "DEAL-001",
       },
-      reasoning: 'User approved Twin suggestion',
+      reasoning: "User approved Twin suggestion",
       confidence: 0.91,
-    })
+    });
 
-    console.log('Proposal status:', result.proposal.status)
-  }
+    console.log("Proposal status:", result.proposal.status);
+  };
 
-  return <button onClick={handleClick}>Accept</button>
+  return <button onClick={handleClick}>Accept</button>;
 }
 ```
 
@@ -279,6 +292,7 @@ export function ActionButton() {
 If the MCP Pool is unavailable or returns errors, workbenches fall back to mock data. This ensures the UI remains functional during development or platform maintenance.
 
 **Debug logging:**
+
 - All MCP Pool errors are logged with `[MCPPoolClient]` prefix
 - Errors are visible in the browser console
 - No errors are shown to users — only graceful fallbacks
@@ -326,11 +340,12 @@ If you want to migrate a workbench from mock data to live MCP Pool queries:
 6. **Wire action accepts**: Use `memory.propose` to record user actions
 
 Example migration:
+
 ```tsx
 // Before: mock data
-const [items, setItems] = useState(MOCK_INBOX)
+const [items, setItems] = useState(MOCK_INBOX);
 
 // After: live data with fallback
-const { data } = useInboxList({ status: 'unread' })
-const items = data.items.length > 0 ? data.items : MOCK_INBOX
+const { data } = useInboxList({ status: "unread" });
+const items = data.items.length > 0 ? data.items : MOCK_INBOX;
 ```

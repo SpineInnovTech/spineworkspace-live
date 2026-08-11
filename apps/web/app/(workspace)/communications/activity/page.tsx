@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Activity Feed',
-  description: 'Signals from your team, accounts, and workspace',
-}
+  title: "Activity Feed",
+  description: "Signals from your team, accounts, and workspace",
+};
 
 export default function ActivityFeedPage() {
   return (
@@ -33,5 +33,5 @@ export default function ActivityFeedPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

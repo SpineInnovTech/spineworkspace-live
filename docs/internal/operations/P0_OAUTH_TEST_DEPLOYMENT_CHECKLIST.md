@@ -9,16 +9,20 @@
 ## Pre-Deployment: Local Validation
 
 - [ ] Run smoke tests locally:
+
   ```bash
   cd services/mcp-connector
   pnpm test oauth.test.ts
   ```
+
   Expect: All 8 new public OAuth tests pass
 
 - [ ] Check for TypeScript errors:
+
   ```bash
   pnpm exec tsc --noEmit
   ```
+
   Expect: No errors in oauth-auth-server.ts or oauth-clients.ts
 
 - [ ] Verify wrangler.toml changes:
@@ -32,6 +36,7 @@
 ## Deployment Step 1: Dry-Run Release
 
 **Command**:
+
 ```bash
 pnpm release:core \
   --env test \
@@ -40,6 +45,7 @@ pnpm release:core \
 ```
 
 **Expected Output**:
+
 - ✓ Release pipeline validated
 - ✓ Connector service compiled
 - ✓ MCP-Connector service compiled
@@ -58,6 +64,7 @@ pnpm release:core \
 ## Deployment Step 2: Live Release to Test
 
 **Command**:
+
 ```bash
 pnpm release:core \
   --env test \
@@ -66,6 +73,7 @@ pnpm release:core \
 ```
 
 **Expected Output**:
+
 - Cloudflare Workers deploy messages for each service
 - All services report "✓ Published"
 
@@ -78,10 +86,13 @@ pnpm release:core \
 ### OAuth Metadata Endpoints
 
 - [ ] **Metadata Availability**:
+
   ```bash
   curl https://test-mcp.integratewise.ai/.well-known/oauth-authorization-server
   ```
+
   Expected response:
+
   ```json
   {
     "issuer": "https://auth.integratewise.ai",
@@ -99,13 +110,15 @@ pnpm release:core \
 ### Connector Catalog
 
 - [ ] **Catalog Loads**:
+
   ```bash
   curl https://test-mcp.integratewise.ai/tools
   ```
+
   Expected: 401 with `WWW-Authenticate` header (requires bearer token for protected resource)
 
 - [ ] **With Bearer Token**:
-  Generate valid JWT with `tenant_id: "iw-customer-zero"` scope `mcp:tools`
+      Generate valid JWT with `tenant_id: "iw-customer-zero"` scope `mcp:tools`
   ```bash
   curl -H "Authorization: Bearer <token>" https://test-mcp.integratewise.ai/tools
   ```
@@ -114,9 +127,11 @@ pnpm release:core \
 ### OAuth Authorize Flow
 
 - [ ] **Authorize Page Loads**:
+
   ```bash
   curl "https://test-mcp.integratewise.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc"
   ```
+
   Expected: 200 HTML with consent form
 
 - [ ] **Consent Form Shows User & Workspace**:
@@ -141,11 +156,11 @@ pnpm release:core \
        -H "Content-Type: application/x-www-form-urlencoded" \
        -d "grant_type=authorization_code&code=code_test_123&redirect_uri=https://client.example.com/callback"
      ```
-  Expected: 200 with `access_token`, `token_type: "Bearer"`, `expires_in: 3600`
+     Expected: 200 with `access_token`, `token_type: "Bearer"`, `expires_in: 3600`
 
 - [ ] **JWT Token Claims**:
-  Decode the returned `access_token` (RS256 JWT)
-  Expected claims:
+      Decode the returned `access_token` (RS256 JWT)
+      Expected claims:
   ```json
   {
     "iss": "https://auth.integratewise.ai",
@@ -159,27 +174,29 @@ pnpm release:core \
 ### Existing Customer Zero Flows
 
 - [ ] **Customer Zero Clients Still Work**:
-  Existing pre-provisioned `iw-customer-zero` clients should still authenticate
+      Existing pre-provisioned `iw-customer-zero` clients should still authenticate
+
   ```bash
   curl -H "x-tenant-id: iw-customer-zero" https://test-mcp.integratewise.ai/tools
   ```
+
   Expected: 200 with tools (Gateway passes Customer Zero auth)
 
 - [ ] **Existing Connectors Still Load**:
-  Verify catalog in UI loads without error
+      Verify catalog in UI loads without error
 
 ---
 
 ## Troubleshooting
 
-| Issue | Check | Fix |
-|-------|-------|-----|
-| 403 private_alpha | MCP_EXTERNAL_OAUTH_ENABLED not set | Verify wrangler.toml [env.test] has `MCP_EXTERNAL_OAUTH_ENABLED = "true"` |
-| OAuth metadata shows "private_alpha" | Flag still false | Redeploy test with correct flag |
-| Authorize page blank/error | Routing or CORS | Check Cloudflare Workers logs for mcp.integratewise.ai |
-| Token exchange 400 | Missing KV seed or format | Check MCP_IDEMPOTENCY KV has correct code structure |
-| Tenant mismatch error | User tenant ≠ client tenant | Seed test code with tenant matching x-tenant-id header |
-| Redirect URI validation fails | Not in whitelist | Ensure redirect_uri in request matches oauth_clients D1 record |
+| Issue                                | Check                              | Fix                                                                       |
+| ------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------- |
+| 403 private_alpha                    | MCP_EXTERNAL_OAUTH_ENABLED not set | Verify wrangler.toml [env.test] has `MCP_EXTERNAL_OAUTH_ENABLED = "true"` |
+| OAuth metadata shows "private_alpha" | Flag still false                   | Redeploy test with correct flag                                           |
+| Authorize page blank/error           | Routing or CORS                    | Check Cloudflare Workers logs for mcp.integratewise.ai                    |
+| Token exchange 400                   | Missing KV seed or format          | Check MCP_IDEMPOTENCY KV has correct code structure                       |
+| Tenant mismatch error                | User tenant ≠ client tenant        | Seed test code with tenant matching x-tenant-id header                    |
+| Redirect URI validation fails        | Not in whitelist                   | Ensure redirect_uri in request matches oauth_clients D1 record            |
 
 ---
 

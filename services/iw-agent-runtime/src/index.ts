@@ -15,13 +15,7 @@ console.log("[Runtime Worker] Loading index.ts...");
 
 // Export Durable Object / Agent classes for Cloudflare registration.
 export { TwinAgent, TenantBrainDO };
-export {
-  DiscoveryAgent,
-  SchemaAgent,
-  TriageAgent,
-  CoworkerAgent,
-  AdaptiveAutotunerAgent,
-};
+export { DiscoveryAgent, SchemaAgent, TriageAgent, CoworkerAgent, AdaptiveAutotunerAgent };
 export { AISDKRuntime } from "./runtime";
 export type {
   RuntimeInvocationRequest,

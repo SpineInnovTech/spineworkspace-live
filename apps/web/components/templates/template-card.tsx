@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { OperationalTemplate } from '@/lib/core/templates/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Plus } from 'lucide-react';
-import Link from 'next/link';
+import { OperationalTemplate } from "@/lib/core/templates/types";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, Plus } from "lucide-react";
+import Link from "next/link";
 
 interface TemplateCardProps {
   template: OperationalTemplate;
@@ -20,21 +20,21 @@ export function TemplateCard({
   className,
 }: TemplateCardProps) {
   const colorMap: Record<string, string> = {
-    emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-    blue: 'bg-blue-50 border-blue-200 text-blue-900',
-    violet: 'bg-violet-50 border-violet-200 text-violet-900',
-    amber: 'bg-amber-50 border-amber-200 text-amber-900',
-    slate: 'bg-slate-50 border-slate-200 text-slate-900',
-    cyan: 'bg-cyan-50 border-cyan-200 text-cyan-900',
+    emerald: "bg-emerald-50 border-emerald-200 text-emerald-900",
+    blue: "bg-blue-50 border-blue-200 text-blue-900",
+    violet: "bg-violet-50 border-violet-200 text-violet-900",
+    amber: "bg-amber-50 border-amber-200 text-amber-900",
+    slate: "bg-slate-50 border-slate-200 text-slate-900",
+    cyan: "bg-cyan-50 border-cyan-200 text-cyan-900",
   };
 
   const borderColorMap: Record<string, string> = {
-    emerald: 'border-l-emerald-500',
-    blue: 'border-l-blue-500',
-    violet: 'border-l-violet-500',
-    amber: 'border-l-amber-500',
-    slate: 'border-l-slate-500',
-    cyan: 'border-l-cyan-500',
+    emerald: "border-l-emerald-500",
+    blue: "border-l-blue-500",
+    violet: "border-l-violet-500",
+    amber: "border-l-amber-500",
+    slate: "border-l-slate-500",
+    cyan: "border-l-cyan-500",
   };
 
   return (
@@ -70,7 +70,7 @@ export function TemplateCard({
         <div className="text-xs text-muted-foreground">
           <span className="font-medium">Integrations:</span>
           <div className="flex flex-wrap gap-1 mt-1">
-            {template.integrations.slice(0, 3).map(int => (
+            {template.integrations.slice(0, 3).map((int) => (
               <span key={int} className="bg-background px-2 py-1 rounded">
                 {int}
               </span>

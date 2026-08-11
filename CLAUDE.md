@@ -18,11 +18,11 @@ Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](doc
 Users say Tables, Views and Docs. The system says Entity, Projection and Doc.
 Two of these are the same thing named for the person using it; one is new.
 
-| User primitive | Kernel term | Status |
-| -------------- | ----------- | ------ |
-| **Table** | `Entity` | Renamed at the surface. A Table is the structured face of Spine entities of one type. Not a database view, not a new store. |
-| **View** | `Projection` | Renamed at the surface. A View *is* a Projection — "the role-specific projection of work and context presented to a human". Do not introduce a `View` type alongside `Projection` in code. |
-| **Doc** | `Doc` | **New primitive.** No existing kernel term covers an authored narrative artifact bound to entities. Flow B ingests documents as evidence; a Doc is authored in the product and writes back. |
+| User primitive | Kernel term  | Status                                                                                                                                                                                      |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Table**      | `Entity`     | Renamed at the surface. A Table is the structured face of Spine entities of one type. Not a database view, not a new store.                                                                 |
+| **View**       | `Projection` | Renamed at the surface. A View _is_ a Projection — "the role-specific projection of work and context presented to a human". Do not introduce a `View` type alongside `Projection` in code.  |
+| **Doc**        | `Doc`        | **New primitive.** No existing kernel term covers an authored narrative artifact bound to entities. Flow B ingests documents as evidence; a Doc is authored in the product and writes back. |
 
 `Doc` is a new kernel concept and therefore a **major version** under the
 versioning rules below. It adds a write path that did not previously exist:

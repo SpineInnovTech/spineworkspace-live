@@ -1,7 +1,7 @@
 // Work Router data provider factory - single entry point for all data access
 
-import type { DataProvider } from './types';
-import { InMemoryDataProvider } from './in-memory-provider';
+import type { DataProvider } from "./types";
+import { InMemoryDataProvider } from "./in-memory-provider";
 
 // Global provider instance (singleton)
 let provider: DataProvider | null = null;
@@ -13,9 +13,9 @@ let provider: DataProvider | null = null;
  */
 export function getDataProvider(): DataProvider {
   if (!provider) {
-    const mode = process.env.DATA_PROVIDER || 'memory';
+    const mode = process.env.DATA_PROVIDER || "memory";
 
-    if (mode === 'memory') {
+    if (mode === "memory") {
       provider = new InMemoryDataProvider();
     } else {
       // Future: Add DrizzleDataProvider here
@@ -27,7 +27,7 @@ export function getDataProvider(): DataProvider {
 }
 
 // Export types for convenience
-export type * from './types';
+export type * from "./types";
 
 // Export implementations for testing/override
-export { InMemoryDataProvider } from './in-memory-provider';
+export { InMemoryDataProvider } from "./in-memory-provider";

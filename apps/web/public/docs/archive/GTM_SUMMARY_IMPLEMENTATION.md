@@ -1,6 +1,5 @@
 # GTM Motion Implementation Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Headline
@@ -12,9 +11,11 @@
 ## What We're Launching
 
 ### The Product Motion
+
 A seamless integration between IntegrateWise and AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) via MCP protocol + OAuth.
 
 ### The User Experience
+
 ```
 1. User opens Claude Desktop
 2. Sees IntegrateWise in marketplace
@@ -31,7 +32,9 @@ A seamless integration between IntegrateWise and AI clients (Claude Desktop, Cha
 ```
 
 ### The Data Promise
+
 Every AI activity writes to the Spine:
+
 - Conversations logged
 - Decisions persisted
 - Tasks created and synced
@@ -97,6 +100,7 @@ Every AI activity writes to the Spine:
 ## 5-Minute User Journey (Real-Time)
 
 ### Step 1: Discovery (15 seconds)
+
 ```
 User opens Claude Desktop
 Browses marketplace
@@ -106,6 +110,7 @@ Status: "Connect"
 ```
 
 ### Step 2: Authorization (1.5 minutes)
+
 ```
 User clicks "Connect"
   ↓
@@ -131,6 +136,7 @@ Status: "Connected ✓"
 ```
 
 ### Step 3: Tools Activated (30 seconds)
+
 ```
 Claude loads IntegrateWise tools:
   ✓ read_spine - Query live business data
@@ -141,6 +147,7 @@ Claude loads IntegrateWise tools:
 ```
 
 ### Step 4: First Use (2 minutes)
+
 ```
 User: "Should we pursue Acme Corp as a customer?"
 
@@ -188,6 +195,7 @@ Claude responds:
 ```
 
 ### Step 5: Continuous Intelligence (Ongoing)
+
 ```
 Same conversation visible to:
   ✓ ChatGPT user (connected to same Spine)
@@ -208,6 +216,7 @@ Next week:
 ## Implementation Roadmap (4 Phases)
 
 ### Phase 1: Foundation (Week 1-2)
+
 **Goal:** Get first MCP connection working + Spine writes
 
 ```
@@ -240,6 +249,7 @@ Status: READY FOR LAUNCH
 ```
 
 ### Phase 2: Multi-Platform (Week 3-4)
+
 **Goal:** Every major AI client works
 
 ```
@@ -274,6 +284,7 @@ Status: MULTI-PLATFORM LIVE
 ```
 
 ### Phase 3: Intelligence Layer (Week 5-6)
+
 **Goal:** Agent Lee + Memory + Cross-Domain Metrics
 
 ```
@@ -303,6 +314,7 @@ Status: INTELLIGENCE ACTIVATED
 ```
 
 ### Phase 4: Monetization (Week 7-8)
+
 **Goal:** Revenue generation + Enterprise features
 
 ```
@@ -336,6 +348,7 @@ Status: REVENUE ACTIVE
 ## Success Metrics
 
 ### Week 1 (Launch)
+
 - [ ] MCP marketplace connections live
 - [ ] OAuth working end-to-end
 - [ ] First 10 pilot customers connected
@@ -343,6 +356,7 @@ Status: REVENUE ACTIVE
 - [ ] <50ms Spine query latency
 
 ### Week 2
+
 - [ ] 100+ MCP connections
 - [ ] 50+ users active
 - [ ] 1000+ Spine writes
@@ -350,6 +364,7 @@ Status: REVENUE ACTIVE
 - [ ] ChatGPT integration live
 
 ### Week 4
+
 - [ ] 500+ MPC connections
 - [ ] 250+ active users
 - [ ] 10k+ Spine writes
@@ -357,6 +372,7 @@ Status: REVENUE ACTIVE
 - [ ] Cross-domain metrics active
 
 ### Month 1
+
 - [ ] 2000+ MPC connections
 - [ ] 1000+ active users
 - [ ] 100k+ Spine writes
@@ -370,6 +386,7 @@ Status: REVENUE ACTIVE
 ### Why This Works Better Than Competitors
 
 **vs. Native Integrations (Salesforce native ChatGPT)**
+
 ```
 We: Works with Claude, ChatGPT, Perplexity, Replit, Lovable → Salesforce
 They: Only work with Salesforce CRM
@@ -377,6 +394,7 @@ Winner: We win (vendor agnostic)
 ```
 
 **vs. Zapier/Make (automation platforms)**
+
 ```
 We: Real-time decisions + intelligence + Spine persistence
 They: Batch automation + rule-based
@@ -384,6 +402,7 @@ Winner: We win (real-time + intelligent)
 ```
 
 **vs. LangChain/LlamaIndex (developer tools)**
+
 ```
 We: Managed service + enterprise + production-grade
 They: DIY framework + self-hosting + governance needed
@@ -391,6 +410,7 @@ Winner: We win (managed + governance)
 ```
 
 **vs. Embedded AI (Salesforce Einstein)**
+
 ```
 We: Works with ANY AI tool
 They: Only in Salesforce UI
@@ -402,15 +422,19 @@ Winner: We win (universal)
 ## Go-To-Market Messaging
 
 ### For Early Adopters
+
 > "Be the first in your industry to wire your AI tools together. Get Spine access, Agent Lee recommendations, and persistent decision logging. Join the beta."
 
 ### For Sales Teams
+
 > "Ask Claude: 'Is this lead a good fit?' It checks Salesforce, HubSpot, and Stripe—all in one conversation. Every decision is logged and learned from."
 
 ### For Finance Teams
+
 > "Ask ChatGPT: 'What's our cash runway?' It checks all your financial systems in real-time. Updates your forecast automatically."
 
 ### For CTOs/DevOps
+
 > "One MCP endpoint. Every AI tool your team uses connects there. Enterprise governance, RLS, audit trail. Integrates with your existing stack."
 
 ---
@@ -469,6 +493,7 @@ Weekend:
 ## Quick Implementation Checklist
 
 ### Pre-Launch (Week 1)
+
 - [ ] Continuity Bridge deployed and tested
 - [ ] OAuth flow working end-to-end
 - [ ] MCP server handling 1000 req/min
@@ -481,6 +506,7 @@ Weekend:
 - [ ] Support playbooks ready
 
 ### Launch Week
+
 - [ ] Marketing materials published
 - [ ] Product Hunt launched
 - [ ] Email campaign sent
@@ -489,6 +515,7 @@ Weekend:
 - [ ] Bug tracking live
 
 ### Post-Launch (Week 2)
+
 - [ ] Analyze usage patterns
 - [ ] Iterate on UX
 - [ ] Plan Phase 2
@@ -549,4 +576,3 @@ Market:
 ---
 
 > **The moment it's authorized, AI activity starts writing into the Spine, not just using your APIs.**
-

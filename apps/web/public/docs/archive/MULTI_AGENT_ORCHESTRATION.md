@@ -1,11 +1,11 @@
 # Multi-Agent Orchestration: Complete System Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
 
 IntegrateWise is now a **fully distributed multi-agent system** where:
+
 - **Agent Lee** (Twin Agent) orchestrates with specialized agents
 - **Tool Sharing** across agents enables capability discovery & reuse
 - **Memory Sharing** (Spine + KV Cache + Durable Objects) allows context continuity
@@ -68,25 +68,28 @@ All infrastructure already exists. This document provides deployment verificatio
 ## Core Components
 
 ### 1. Agent Registry & Discovery
+
 **File:** `services/mcp-connector/src/agent/registry.ts`
 
 Agents register with capabilities:
+
 ```typescript
 // Register Agent Lee
 await registerAgent(db, {
-  agent_id: 'lee-twin-1',
-  agent_name: 'Lee Twin Agent',
-  tenant_id: 'integratewise',
-  capabilities: ['orchestrate', 'reason', 'propose', 'learn'],
-  runtime: 'cloudflare',
-  status: 'active'
+  agent_id: "lee-twin-1",
+  agent_name: "Lee Twin Agent",
+  tenant_id: "integratewise",
+  capabilities: ["orchestrate", "reason", "propose", "learn"],
+  runtime: "cloudflare",
+  status: "active",
 });
 
 // Query agents by capability
-const scorers = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const scorers = await queryAgentsByCapability(db, "integratewise", "score_lead");
 ```
 
 **DB Schema:**
+
 ```sql
 CREATE TABLE agent_registry (
   agent_id TEXT PRIMARY KEY,
@@ -102,21 +105,23 @@ CREATE TABLE agent_registry (
 ```
 
 ### 2. Agent Communication
+
 **File:** `services/mcp-connector/src/agent/communication.ts`
 
 Inter-agent messaging with correlation tracking:
+
 ```typescript
 // Send message from Twin to CSM Agent
 const result = await sendMessage(db, cache, {
-  sender_agent_id: 'lee-twin-1',
-  receiver_agent_id: 'csm-agent-1',
-  message_type: 'request',
-  payload: { tool_name: 'score_lead', lead_id: '123' },
-  correlation_id: crypto.randomUUID()
+  sender_agent_id: "lee-twin-1",
+  receiver_agent_id: "csm-agent-1",
+  message_type: "request",
+  payload: { tool_name: "score_lead", lead_id: "123" },
+  correlation_id: crypto.randomUUID(),
 });
 
 // CSM Agent receives message
-const inbox = await getInbox(db, 'csm-agent-1', 'integratewise');
+const inbox = await getInbox(db, "csm-agent-1", "integratewise");
 
 // Mark as processed
 await markProcessed(db, message_id);
@@ -125,36 +130,40 @@ await markProcessed(db, message_id);
 **Storage:** D1 (durable log) + KV (fast 5-min cache)
 
 ### 3. Shared Memory with Decay
+
 **File:** `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts`
 
 Cross-agent visible memory:
+
 ```typescript
 // Save learning (all agents can see)
 await saveMemory(do_state, {
-  content: 'Accounts > 100K are qualified leads',
-  scope: 'global',
-  tags: ['lead_qualification', 'best_practice'],
-  agent_id: 'lee-twin-1'
+  content: "Accounts > 100K are qualified leads",
+  scope: "global",
+  tags: ["lead_qualification", "best_practice"],
+  agent_id: "lee-twin-1",
 });
 
 // Retrieve with decay & promotion applied
 const memories = await queryMemory(do_state, {
-  scope: 'global',
-  tags: ['lead_qualification'],
-  limit: 10
+  scope: "global",
+  tags: ["lead_qualification"],
+  limit: 10,
 });
 // Older memories weighted lower via: score *= exp(-age_days / 7)
 ```
 
 ### 4. Twin Agent (Orchestrator)
+
 **File:** `services/iw-agent-runtime/src/twin-agent.ts`
 
 User's personal orchestrator:
+
 ```typescript
 // Twin receives query
 const response = await twinAgent.chat({
-  user_message: 'Should we pursue lead #123?',
-  tenant_id: 'integratewise'
+  user_message: "Should we pursue lead #123?",
+  tenant_id: "integratewise",
 });
 
 // Twin loop:
@@ -166,9 +175,11 @@ const response = await twinAgent.chat({
 ```
 
 ### 5. Pipeline Orchestration
+
 **File:** `services/pipeline/src/index.ts`
 
 Task routing to agents:
+
 ```typescript
 // User submits task
 POST /api/v1/pipelines/execute {
@@ -185,9 +196,11 @@ POST /api/v1/pipelines/execute {
 ```
 
 ### 6. MCP Server (Agent Protocol)
+
 **File:** `services/mcp-connector/src/mcp-server.ts`
 
 Exposed tools for external consumption:
+
 ```
 - agent.register
 - agent.send
@@ -205,6 +218,7 @@ Exposed tools for external consumption:
 ## Deployment Verification
 
 ### Step 1: Verify Agent Registration
+
 ```bash
 # Check Twin Agent is registered
 curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
@@ -225,6 +239,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/registry \
 ```
 
 ### Step 2: Test Inter-Agent Communication
+
 ```bash
 # Twin sends message to CSM Agent
 curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
@@ -248,6 +263,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/csm-agent-1/inbox \
 ```
 
 ### Step 3: Verify Shared Memory
+
 ```bash
 # Save memory (global scope)
 curl -X POST https://api.integratewise.ai/v1/memory/save \
@@ -267,6 +283,7 @@ curl -X GET https://api.integratewise.ai/v1/memory?scope=global&tags=verificatio
 ```
 
 ### Step 4: Test Pipeline End-to-End
+
 ```bash
 # Submit pipeline task
 curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
@@ -287,6 +304,7 @@ curl -X GET https://api.integratewise.ai/v1/pipelines/test-task-id \
 ```
 
 ### Step 5: Verify MCP Server
+
 ```bash
 # List all MCP tools
 curl -X POST https://mcp.integratewise.ai/v1/messages \
@@ -301,6 +319,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 ```
 
 ### Step 6: Check Spine Events
+
 ```bash
 # Query decision events
 curl -X GET https://api.integratewise.ai/v1/spine/events?type=decision \
@@ -316,14 +335,15 @@ curl -X GET https://api.integratewise.ai/v1/spine/events?type=decision \
 **Scenario:** User asks Twin: "Should we pursue lead #123?"
 
 ### Step 1: Twin Observes
+
 ```typescript
 // Retrieve lead from Spine
-const lead = await spineQuery(db, 'lead', '123');
+const lead = await spineQuery(db, "lead", "123");
 
 // Get relevant memories (global scope)
 const memories = await queryMemory(do_state, {
-  tags: ['lead_qualification'],
-  limit: 10
+  tags: ["lead_qualification"],
+  limit: 10,
 });
 
 // Load personal learned profile
@@ -331,32 +351,34 @@ const profile = twinState.learned_profile;
 ```
 
 ### Step 2: Twin Discovers & Coordinates Agents
+
 ```typescript
 // Find CSM Agent capable of scoring
-const csm = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const csm = await queryAgentsByCapability(db, "integratewise", "score_lead");
 
 // Send scoring request
 await sendMessage(db, cache, {
-  sender_agent_id: 'lee-twin-1',
+  sender_agent_id: "lee-twin-1",
   receiver_agent_id: csm[0].agent_id,
-  message_type: 'request',
+  message_type: "request",
   payload: {
-    tool_name: 'score_lead',
+    tool_name: "score_lead",
     params: {
-      lead_id: '123',
+      lead_id: "123",
       account_value: lead.account_value,
-      industry: lead.industry
-    }
+      industry: lead.industry,
+    },
   },
-  correlation_id: correlationId
+  correlation_id: correlationId,
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, 'lee-twin-1', 'integratewise');
-const result = responses.find(m => m.correlation_id === correlationId);
+const responses = await getInbox(db, "lee-twin-1", "integratewise");
+const result = responses.find((m) => m.correlation_id === correlationId);
 ```
 
 ### Step 3: Twin Synthesizes & Proposes
+
 ```typescript
 const reasoning = `
 Lead #123 Analysis:
@@ -369,42 +391,44 @@ Recommendation: PURSUE (confidence: 0.88)
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, 'integratewise', {
-  kind: 'twin_proposal',
+await emitTriageInput(env, "integratewise", {
+  kind: "twin_proposal",
   content: reasoning,
-  agent_id: 'lee-twin-1'
+  agent_id: "lee-twin-1",
 });
 ```
 
 ### Step 4: Spine Records & Memory Updates
+
 ```typescript
 // Record decision in Spine
 await createEvent(db, {
-  entity_id: 'lead-123',
-  event_type: 'decision.proposal',
+  entity_id: "lead-123",
+  event_type: "decision.proposal",
   data: {
-    proposal: 'pursue',
+    proposal: "pursue",
     confidence: 0.88,
-    agents: ['lee-twin-1', 'csm-agent-1'],
-    timestamp: new Date().toISOString()
-  }
+    agents: ["lee-twin-1", "csm-agent-1"],
+    timestamp: new Date().toISOString(),
+  },
 });
 
 // Save learning to shared memory
 await saveMemory(do_state, {
-  content: 'Lead #123: High-value + CSM score confirmed qualification',
-  scope: 'global',
-  tags: ['decision', 'lead_123'],
-  agent_id: 'lee-twin-1'
+  content: "Lead #123: High-value + CSM score confirmed qualification",
+  scope: "global",
+  tags: ["decision", "lead_123"],
+  agent_id: "lee-twin-1",
 });
 
 // Update Twin's learned profile
 twinState.learned_profile.recent_lessons.push(
-  'High-value accounts with CSM approval are good pursuit candidates'
+  "High-value accounts with CSM approval are good pursuit candidates"
 );
 ```
 
 ### Step 5: User Receives Response
+
 ```json
 {
   "proposal": "PURSUE lead #123",
@@ -430,47 +454,54 @@ twinState.learned_profile.recent_lessons.push(
 
 ## Performance Targets
 
-| Metric | Target | Status |
-|--------|--------|--------|
-| Twin observes (retrieve Spine) | <50ms | ✅ (KV cache) |
-| Twin discovers agent | <10ms | ✅ (registry in KV) |
-| Inter-agent message send | <20ms | ✅ (D1 + KV dual-write) |
-| Agent receives message | <100ms | ✅ (KV polling) |
-| Shared memory query | <30ms | ✅ (Durable Object) |
-| Pipeline task completion | <200ms | ✅ (async queue) |
-| Spine event recorded | <50ms | ✅ (D1) |
-| Memory decay computed | <10ms | ✅ (on-query) |
+| Metric                         | Target | Status                  |
+| ------------------------------ | ------ | ----------------------- |
+| Twin observes (retrieve Spine) | <50ms  | ✅ (KV cache)           |
+| Twin discovers agent           | <10ms  | ✅ (registry in KV)     |
+| Inter-agent message send       | <20ms  | ✅ (D1 + KV dual-write) |
+| Agent receives message         | <100ms | ✅ (KV polling)         |
+| Shared memory query            | <30ms  | ✅ (Durable Object)     |
+| Pipeline task completion       | <200ms | ✅ (async queue)        |
+| Spine event recorded           | <50ms  | ✅ (D1)                 |
+| Memory decay computed          | <10ms  | ✅ (on-query)           |
 
 ---
 
 ## Monitoring & Alerts
 
 ### Health Checks
+
 ```typescript
 // Agent heartbeat check
 setInterval(async () => {
   const agents = await listActiveAgents(db);
   for (const agent of agents) {
     const lastHeartbeat = agent.last_heartbeat;
-    if (Date.now() - lastHeartbeat > 300000) { // 5 min
+    if (Date.now() - lastHeartbeat > 300000) {
+      // 5 min
       alert(`Agent ${agent.agent_id} offline`);
     }
   }
 }, 60000);
 
 // Message delivery tracking
-const undelivered = await db.prepare(`
+const undelivered = await db
+  .prepare(
+    `
   SELECT COUNT(*) as count FROM agent_communication_log
   WHERE status IN ('sent', 'delivered')
   AND created_at < datetime('now', '-5 minutes')
-`).first();
+`
+  )
+  .first();
 
 if (undelivered.count > 10) {
-  alert('Messages not processed within 5 minutes');
+  alert("Messages not processed within 5 minutes");
 }
 ```
 
 ### Metrics to Track
+
 - Agent registration count (should be stable)
 - Message send/deliver/process rates
 - Inter-agent latency (p50, p95, p99)
@@ -502,6 +533,7 @@ if (undelivered.count > 10) {
 ## Troubleshooting
 
 ### Agent Not Found
+
 ```bash
 # Check agent registry
 SELECT * FROM agent_registry WHERE agent_id = 'lea-twin-1';
@@ -511,6 +543,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register ...
 ```
 
 ### Message Not Delivered
+
 ```bash
 # Check D1 log
 SELECT * FROM agent_communication_log
@@ -525,6 +558,7 @@ SELECT last_inbox_check FROM agent_registry WHERE agent_id = 'csm-agent-1';
 ```
 
 ### Memory Decay Score Wrong
+
 ```bash
 # Verify decay formula: score *= exp(-age_days / 7)
 const age_days = (Date.now() - memory.created_at) / 86400000;
@@ -535,6 +569,7 @@ console.log(`Age: ${age_days} days, Decay factor: ${decay_factor}`);
 ```
 
 ### Pipeline Task Stuck
+
 ```bash
 # Check task status
 curl -X GET https://api.integratewise.ai/v1/pipelines/task-id
@@ -569,4 +604,3 @@ curl -X GET https://api.integratewise.ai/v1/agents/agent-id/inbox
    - Track agent performance
    - Optimize hot paths
    - Add new specialized agents
-

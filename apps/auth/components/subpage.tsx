@@ -1,31 +1,25 @@
-import type { ReactNode } from 'react'
-import { PageHeader } from '@integratewise/one-access-ui'
-import { AuthShell } from './auth-shell'
+import type { ReactNode } from "react";
+import { PageHeader } from "@integratewise/one-access-ui";
+import { AuthShell } from "./auth-shell";
 
 export function SubPage({
   title,
   description,
   children,
 }: {
-  title: string
-  description?: string
-  children: ReactNode
+  title: string;
+  description?: string;
+  children: ReactNode;
 }) {
   return (
     <AuthShell>
       <PageHeader title={title} description={description} />
       <div className="px-4 py-6 lg:px-6">{children}</div>
     </AuthShell>
-  )
+  );
 }
 
-export function DataTable({
-  columns,
-  rows,
-}: {
-  columns: string[]
-  rows: ReactNode[][]
-}) {
+export function DataTable({ columns, rows }: { columns: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[640px] text-left text-sm">
@@ -54,5 +48,5 @@ export function DataTable({
         </tbody>
       </table>
     </div>
-  )
+  );
 }

@@ -21,11 +21,13 @@ export async function GET(request: NextRequest) {
       scopes: request.headers.get("x-scopes")?.split(",") || [],
       capabilities: request.headers.get("x-capabilities")?.split(",") || [],
     },
-    project_config: projectConfig ? {
-      tenant_id: projectConfig.tenant_id,
-      profile: projectConfig.profile,
-      mcp_pool: projectConfig.mcp_pool,
-    } : null,
+    project_config: projectConfig
+      ? {
+          tenant_id: projectConfig.tenant_id,
+          profile: projectConfig.profile,
+          mcp_pool: projectConfig.mcp_pool,
+        }
+      : null,
   });
 }
 

@@ -2,9 +2,9 @@
  * useAuth Hook - Authentication state and actions
  */
 
-'use client';
+"use client";
 
-import { useAuthOnboarding } from '../components/AuthOnboardingProvider';
+import { useAuthOnboarding } from "../components/AuthOnboardingProvider";
 
 export function useAuth() {
   const {

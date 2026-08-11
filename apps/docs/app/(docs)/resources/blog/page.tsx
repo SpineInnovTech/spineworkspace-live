@@ -1,14 +1,14 @@
-import Link from "next/link"
-import { ArrowRight, Calendar, User } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import { Card, CardContent } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
-import { cms } from "@/lib/cms"
-import { CloudinaryImage } from "@/components/media/CloudinaryImage"
+import Link from "next/link";
+import { ArrowRight, Calendar, User } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import { cms } from "@/lib/cms";
+import { CloudinaryImage } from "@/components/media/CloudinaryImage";
 
 export default async function BlogPage() {
-  const posts = await cms.getBlogPosts()
+  const posts = await cms.getBlogPosts();
 
   const categories = [
     "All Posts",
@@ -20,7 +20,7 @@ export default async function BlogPage() {
     "Render",
     "Customer Success",
     "Security",
-  ]
+  ];
 
   return (
     <div className="min-h-screen">
@@ -30,9 +30,12 @@ export default async function BlogPage() {
       <section className="border-b border-border bg-gradient-to-b from-background to-muted/20 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">The Effortless Work Journal</h1>
+            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
+              The Effortless Work Journal
+            </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              Ideas, playbooks, and product updates—about productivity, tools, AI thinking, and workflow design.
+              Ideas, playbooks, and product updates—about productivity, tools, AI thinking, and
+              workflow design.
             </p>
           </div>
         </div>
@@ -66,7 +69,10 @@ export default async function BlogPage() {
           ) : (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
-                <Card key={post.slug} className="flex flex-col border-border transition-colors hover:border-primary">
+                <Card
+                  key={post.slug}
+                  className="flex flex-col border-border transition-colors hover:border-primary"
+                >
                   {post.coverImagePublicId && (
                     <CloudinaryImage
                       publicId={post.coverImagePublicId}
@@ -118,10 +124,12 @@ export default async function BlogPage() {
       <section className="border-t border-border bg-muted/20 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Stay Updated</h2>
+            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+              Stay Updated
+            </h2>
             <p className="mt-4 text-muted-foreground">
-              Subscribe to get the latest insights on effortless work, productivity patterns, and product updates
-              delivered to your inbox.
+              Subscribe to get the latest insights on effortless work, productivity patterns, and
+              product updates delivered to your inbox.
             </p>
             <div className="mt-8 flex max-w-md flex-col gap-3 sm:mx-auto sm:flex-row">
               <input
@@ -133,12 +141,14 @@ export default async function BlogPage() {
                 Subscribe <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">No spam. Unsubscribe anytime. We respect your privacy.</p>
+            <p className="mt-4 text-xs text-muted-foreground">
+              No spam. Unsubscribe anytime. We respect your privacy.
+            </p>
           </div>
         </div>
       </section>
 
       <Footer />
     </div>
-  )
+  );
 }

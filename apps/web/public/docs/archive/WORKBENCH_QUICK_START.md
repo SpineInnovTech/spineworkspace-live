@@ -1,6 +1,5 @@
 # Workbench Quick Start Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 30-Second Overview
@@ -16,27 +15,23 @@ import {
   SalesRevOpsWorkbench,
   MetricEngine,
   METRICS_BY_DOMAIN,
-} from '@integratewise/domain-shells/workbenches';
+} from "@integratewise/domain-shells/workbenches";
 
 export default function SalesPage() {
-  const spineRows = useSpineRows('sales_revops');
+  const spineRows = useSpineRows("sales_revops");
 
-  const metrics = METRICS_BY_DOMAIN.sales_revops.map(metric =>
+  const metrics = METRICS_BY_DOMAIN.sales_revops.map((metric) =>
     MetricEngine.computeMetric(metric, spineRows)
   );
 
-  const dataQuality = MetricEngine.assessDataQuality(
-    'sales_revops',
-    spineRows,
-    CANONICAL_FIELDS
-  );
+  const dataQuality = MetricEngine.assessDataQuality("sales_revops", spineRows, CANONICAL_FIELDS);
 
   return (
     <SalesRevOpsWorkbench
       metrics={metrics}
       dataQuality={dataQuality}
       onRefresh={() => revalidate()}
-      onConnectTools={() => router.push('/settings')}
+      onConnectTools={() => router.push("/settings")}
     />
   );
 }
@@ -47,6 +42,7 @@ export default function SalesPage() {
 ## Step 2: Connect Spine Data
 
 Your Loader should:
+
 1. Read raw connector data (Salesforce, HubSpot, etc.)
 2. Map to `CANONICAL_FIELDS` (connector-agnostic names)
 3. Store in Spine tables (spine_deals, spine_accounts, etc.)
@@ -79,12 +75,12 @@ export const SALES_REVOPS_METRICS: MetricDefinition[] = [
 ## Step 4: Test
 
 ```tsx
-import { MetricEngine } from '@integratewise/domain-shells/workbenches';
+import { MetricEngine } from "@integratewise/domain-shells/workbenches";
 
-const metric = MetricEngine.computeMetric(
-  { formula: 'SUM(amount)', field_refs: ['amount'] },
-  [{ data: { amount: 100 } }, { data: { amount: 200 } }]
-);
+const metric = MetricEngine.computeMetric({ formula: "SUM(amount)", field_refs: ["amount"] }, [
+  { data: { amount: 100 } },
+  { data: { amount: 200 } },
+]);
 
 console.log(metric.value); // 300
 console.log(metric.status); // 'good' or 'warning' or 'critical'
@@ -106,7 +102,9 @@ export function FinanceWorkbench({ metrics, dataQuality, onRefresh, onConnectToo
         <DataGapPrompt status={dataQuality} onConnectClick={onConnectTools} />
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {metrics.map(m => <SpineCard key={m.metric_id} metric={m} />)}
+        {metrics.map((m) => (
+          <SpineCard key={m.metric_id} metric={m} />
+        ))}
       </div>
     </div>
   );
@@ -118,19 +116,25 @@ export function FinanceWorkbench({ metrics, dataQuality, onRefresh, onConnectToo
 ## Key Components
 
 ### SpineCard
+
 Displays a single metric with status, trend, confidence score:
+
 ```tsx
 <SpineCard metric={metric} showTrend={true} />
 ```
 
 ### DataGapPrompt
+
 Shows missing data sources and what metrics they unlock:
+
 ```tsx
 <DataGapPrompt status={dataQuality} onConnectClick={handleConnect} />
 ```
 
 ### MetricEngine
+
 Computes metrics from Spine rows:
+
 ```tsx
 const metric = MetricEngine.computeMetric(definition, spineRows, historical);
 ```
@@ -139,13 +143,13 @@ const metric = MetricEngine.computeMetric(definition, spineRows, historical);
 
 ## Phase 1 Domains
 
-| Domain | Metrics | Status |
-|--------|---------|--------|
-| Sales/RevOps | 5 (Pipeline, Win Rate, Cycle, Coverage, Velocity) | ✅ Ready |
-| Finance | 5 (MRR, DSO, Collections, Recognition, Overdue) | Template ready |
-| CSM | 5 (NRR, Health, Churn, Expansion, Adoption) | Template ready |
-| Engineering | 3 (MTTR, Critical Incidents, Deployment) | Template ready |
-| Marketing | 3 (CPA, MQL, ROI) | Template ready |
+| Domain       | Metrics                                           | Status         |
+| ------------ | ------------------------------------------------- | -------------- |
+| Sales/RevOps | 5 (Pipeline, Win Rate, Cycle, Coverage, Velocity) | ✅ Ready       |
+| Finance      | 5 (MRR, DSO, Collections, Recognition, Overdue)   | Template ready |
+| CSM          | 5 (NRR, Health, Churn, Expansion, Adoption)       | Template ready |
+| Engineering  | 3 (MTTR, Critical Incidents, Deployment)          | Template ready |
+| Marketing    | 3 (CPA, MQL, ROI)                                 | Template ready |
 
 ---
 
@@ -153,16 +157,16 @@ const metric = MetricEngine.computeMetric(definition, spineRows, historical);
 
 ```ts
 // Sales metrics
-threshold_good: 1000000    // $1M+ pipeline = good
-threshold_warning: 500000  // $500k-1M = warning
+threshold_good: 1000000; // $1M+ pipeline = good
+threshold_warning: 500000; // $500k-1M = warning
 
 // Finance metrics
-threshold_good: 95   // 95%+ collections = good
-threshold_warning: 85 // 85-95% = warning
+threshold_good: 95; // 95%+ collections = good
+threshold_warning: 85; // 85-95% = warning
 
 // CSM metrics
-threshold_good: 110  // 110%+ NRR = good
-threshold_warning: 100 // 100-110% = warning
+threshold_good: 110; // 110%+ NRR = good
+threshold_warning: 100; // 100-110% = warning
 ```
 
 ---
@@ -192,6 +196,7 @@ Metrics automatically handle missing data:
 ## Dark Mode
 
 All components support dark mode out-of-the-box:
+
 ```tsx
 // Good in light AND dark
 <SpineCard metric={metric} />
@@ -202,6 +207,7 @@ All components support dark mode out-of-the-box:
 ## Formula Support
 
 MetricEngine supports:
+
 - `SUM(field)` — sum all values
 - `AVG(field)` — average
 - `COUNT(field)` — count non-null
@@ -222,30 +228,32 @@ MetricEngine supports:
 ## Common Patterns
 
 ### Show metrics for domain
+
 ```tsx
-const metrics = METRICS_BY_DOMAIN.sales_revops.map(metric =>
+const metrics = METRICS_BY_DOMAIN.sales_revops.map((metric) =>
   MetricEngine.computeMetric(metric, spineRows)
 );
 ```
 
 ### Filter by status
+
 ```tsx
-const critical = metrics.filter(m => m.status === 'critical');
+const critical = metrics.filter((m) => m.status === "critical");
 ```
 
 ### Group by category
+
 ```tsx
 const byCategory = {
-  deals: metrics.filter(m => m.metric_id.includes('deal')),
-  pipeline: metrics.filter(m => m.metric_id.includes('pipeline')),
+  deals: metrics.filter((m) => m.metric_id.includes("deal")),
+  pipeline: metrics.filter((m) => m.metric_id.includes("pipeline")),
 };
 ```
 
 ### Export to CSV
+
 ```tsx
-const csv = metrics.map(m => 
-  `${m.metric_name},${m.value},${m.status}`
-).join('\n');
+const csv = metrics.map((m) => `${m.metric_name},${m.value},${m.status}`).join("\n");
 ```
 
 ---
@@ -253,18 +261,24 @@ const csv = metrics.map(m =>
 ## Troubleshooting
 
 ### Metrics showing "insufficient_data"
+
 **Check:** Are Spine fields being populated by Loader? Verify:
+
 - `CANONICAL_FIELDS` mapping is correct
 - Loader is running and normalizing data
 - Spine rows contain non-null values for required fields
 
 ### Confidence score < 100%
+
 **Expected:** This is OK. Means some optional fields missing.
+
 - System still computes metric with available fields
 - Recommendation shows which tool to connect to complete it
 
 ### Trend showing "flat"
+
 **Check:** Is historical data available?
+
 - Trends require multiple data points over time
 - First load always shows "flat" (no history)
 - Use `historicalMetrics` param: `MetricEngine.computeMetric(def, spineRows, historical)`

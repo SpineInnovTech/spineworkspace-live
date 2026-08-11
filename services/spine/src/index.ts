@@ -18,16 +18,20 @@ app.get("/health", (c) => c.json({ ok: true, service: "integratewise-spine" }));
 app.get("/api/v1/spine/connector_registry", async (c) => {
   try {
     const tenantId = c.req.header("x-tenant-id") || "test";
-    
+
     if (!c.env.DB) {
-      return c.json({ 
-        success: false, 
-        error: "spine_database_unavailable",
-        message: "D1 database binding not configured"
-      }, 503);
+      return c.json(
+        {
+          success: false,
+          error: "spine_database_unavailable",
+          message: "D1 database binding not configured",
+        },
+        503
+      );
     }
 
-    const results = await c.env.DB.prepare(`
+    const results = await c.env.DB.prepare(
+      `
       SELECT 
         connector_id,
         key,
@@ -49,7 +53,8 @@ app.get("/api/v1/spine/connector_registry", async (c) => {
       FROM spine_connector_catalog
       WHERE status = 'available'
       ORDER BY category, connector_id
-    `).all();
+    `
+    ).all();
 
     const rows = results.results || [];
 
@@ -57,15 +62,18 @@ app.get("/api/v1/spine/connector_registry", async (c) => {
       success: true,
       data: rows,
       tenant_id: tenantId,
-      count: rows.length
+      count: rows.length,
     });
   } catch (error) {
     console.error("[spine] connector_registry failed", error);
-    return c.json({ 
-      success: false, 
-      error: "spine_request_failed",
-      message: String(error)
-    }, 500);
+    return c.json(
+      {
+        success: false,
+        error: "spine_request_failed",
+        message: String(error),
+      },
+      500
+    );
   }
 });
 
@@ -83,8 +91,8 @@ app.get("/api/v1/spine/workbench", async (c) => {
     provenance: {
       spine: "Cloudflare D1",
       readAt: new Date().toISOString(),
-      authority: "gateway-authenticated"
-    }
+      authority: "gateway-authenticated",
+    },
   });
 });
 
@@ -116,7 +124,13 @@ app.get("/api/v1/spine/discovery", async (c) => {
     generatedAt: new Date().toISOString(),
     state: "pending",
     principal: { userId: "system", displayName: "system", roles: [], permissions: [] },
-    workspace: { tenantId: "test", workspaceId: "test", spineNetworkId: "test", name: "Test", environment: "development" },
+    workspace: {
+      tenantId: "test",
+      workspaceId: "test",
+      spineNetworkId: "test",
+      name: "Test",
+      environment: "development",
+    },
     navigation: [],
     connectors: { available: 0, connected: 0, degraded: 0, syncRunning: 0 },
     capabilities: [],
@@ -124,12 +138,12 @@ app.get("/api/v1/spine/discovery", async (c) => {
     continuity: { freshness: "never", contextAvailable: false },
     activation: { complete: false, blockers: [] },
     health: { gateway: "unavailable", spine: "unavailable", integrations: "unavailable" },
-    marketplaceInstallations: []
+    marketplaceInstallations: [],
   });
 });
 
 export default {
   fetch(req: Request, env: Bindings) {
     return app.fetch(req, env);
-  }
+  },
 };

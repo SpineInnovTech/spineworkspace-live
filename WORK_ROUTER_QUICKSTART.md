@@ -11,23 +11,27 @@ A complete **Work Router system** that creates role-specific workspaces for Inte
 ✅ **Dynamic Routing** - Views resolve at runtime based on profile + permissions  
 ✅ **Industry Presets** - SaaS, Healthcare, Fintech vocab/KPI overrides  
 ✅ **Admin Preview** - Test any role/dept/industry combo  
-✅ **Zero Disruption** - Completely isolated from existing UI  
+✅ **Zero Disruption** - Completely isolated from existing UI
 
 ## How to Test
 
 ### 1. Start Dev Server
+
 ```bash
 cd /vercel/share/v0-project/apps/web
 npm run dev
 ```
+
 Server starts at http://localhost:3000
 
 ### 2. Visit Onboarding
+
 ```
 http://localhost:3000/onboarding
 ```
 
 Complete the 5-step form:
+
 - Step 1: Enter name, email, company name
 - Step 2: Select your role (see all 10 roles)
 - Step 3: Select your department
@@ -37,7 +41,9 @@ Complete the 5-step form:
 **Continue button is enabled once each step is valid.**
 
 ### 3. Auto-Redirect to Work View
+
 After completing onboarding, you're automatically redirected to:
+
 ```
 http://localhost:3000/work
 ```
@@ -45,13 +51,15 @@ http://localhost:3000/work
 Your personalized workspace displays sections relevant to your role.
 
 ### 4. Preview Different Roles
+
 Edit the demo user in `/app/work/page.tsx` to test different profiles:
+
 ```typescript
 // Change userId to test different profiles
 function getDemoUser() {
   return {
-    userId: 'user-demo-001',  // Change this
-    tenantId: 'saas-demo',     // Or change this
+    userId: "user-demo-001", // Change this
+    tenantId: "saas-demo", // Or change this
   };
 }
 ```
@@ -106,24 +114,31 @@ Display WorkViewScaffold with sections
 ## Customization
 
 ### Add a New Role View
+
 1. Add role to `ROLE_DEFINITIONS` in `lib/work/router.ts`
 2. Define sections, descriptions, icons
 3. Role automatically appears in onboarding step 2
 
 ### Change Industry Presets
+
 Edit `lib/work/industry-presets.ts`:
+
 - Add vocabulary translations
 - Change KPI definitions
 - Add default filters
 
 ### Modify Onboarding Steps
+
 Edit step components in `components/onboarding/steps.tsx`:
+
 - Add/remove fields
 - Change validation rules
 - Update UI styling
 
 ### Customize Work View Layout
+
 Edit `components/work/work-view-scaffold.tsx`:
+
 - Change grid columns
 - Add sections header
 - Modify card styling
@@ -131,8 +146,9 @@ Edit `components/work/work-view-scaffold.tsx`:
 ## API
 
 ### getDataProvider()
+
 ```typescript
-import { getDataProvider } from '@/lib/data';
+import { getDataProvider } from "@/lib/data";
 
 const provider = getDataProvider();
 
@@ -143,15 +159,16 @@ const capabilities = await provider.capabilities.listByTenant(tenantId);
 ```
 
 ### resolveWorkView()
+
 ```typescript
-import { resolveWorkView, type WorkContext } from '@/lib/work/router';
+import { resolveWorkView, type WorkContext } from "@/lib/work/router";
 
 const context: WorkContext = {
   profile,
   permissions,
   installedPlugins: [],
   availableCapabilities: [],
-  environment: 'development',
+  environment: "development",
 };
 
 const view = await resolveWorkView(context);
@@ -159,17 +176,18 @@ const view = await resolveWorkView(context);
 ```
 
 ### Admin Preview
+
 ```typescript
-import { createAdminPreviewProfile } from '@/lib/work/admin-preview';
+import { createAdminPreviewProfile } from "@/lib/work/admin-preview";
 
 const preview = await createAdminPreviewProfile(
   {
-    role: 'founder',
-    department: 'engineering',
-    industry: 'healthcare',
-    adminUserId: 'admin-123',
+    role: "founder",
+    department: "engineering",
+    industry: "healthcare",
+    adminUserId: "admin-123",
   },
-  'tenant-123'
+  "tenant-123"
 );
 
 const view = await resolveWorkView({
@@ -190,16 +208,19 @@ const view = await resolveWorkView({
 ## Troubleshooting
 
 **Onboarding not persisting?**
+
 - Check browser console for errors
 - Verify DataProvider is initialized
 - Make sure onboarding steps are all valid before submit
 
 **Work view not loading?**
+
 - Check that profile exists in DataProvider
 - Verify tenant and role are valid
 - Check console for resolveWorkView errors
 
 **Missing sections?**
+
 - Sections are hidden if you lack permissions
 - Check the role definition in `lib/work/router.ts`
 - Admin role shows all sections
@@ -211,17 +232,17 @@ Replace mock auth functions with real Descope calls:
 ```typescript
 // Before (current mock)
 function getDemoUser() {
-  return { userId: 'user-demo-001', tenantId: 'saas-demo' };
+  return { userId: "user-demo-001", tenantId: "saas-demo" };
 }
 
 // After (Descope)
-import { getSessionUser } from '@descope/nextjs';
+import { getSessionUser } from "@descope/nextjs";
 
 async function getAuthenticatedUser() {
   const user = await getSessionUser();
   return {
     userId: user.userId,
-    tenantId: user.tenantId || 'default-tenant',
+    tenantId: user.tenantId || "default-tenant",
   };
 }
 ```

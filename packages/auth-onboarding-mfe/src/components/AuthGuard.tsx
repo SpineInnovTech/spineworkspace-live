@@ -2,12 +2,12 @@
  * Auth Guard Component - Protects routes requiring authentication
  */
 
-'use client';
+"use client";
 
-import React from 'react';
-import { useAuthOnboarding } from './AuthOnboardingProvider';
-import { LoginForm } from './LoginForm';
-import { iwTokens, cssVars } from '../lib/design-tokens';
+import React from "react";
+import { useAuthOnboarding } from "./AuthOnboardingProvider";
+import { LoginForm } from "./LoginForm";
+import { iwTokens, cssVars } from "../lib/design-tokens";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -15,32 +15,28 @@ interface AuthGuardProps {
   onAuthSuccess?: (user: any) => void;
 }
 
-export function AuthGuard({
-  children,
-  fallback,
-  onAuthSuccess,
-}: AuthGuardProps) {
+export function AuthGuard({ children, fallback, onAuthSuccess }: AuthGuardProps) {
   const { user, loading } = useAuthOnboarding();
 
   if (loading) {
     return (
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '400px',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "400px",
           background: cssVars.background,
         }}
       >
         <div
           style={{
-            width: '40px',
-            height: '40px',
+            width: "40px",
+            height: "40px",
             border: `3px solid ${cssVars.border}`,
             borderTopColor: cssVars.primary,
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
+            borderRadius: "50%",
+            animation: "spin 1s linear infinite",
           }}
         />
         <style>{`
@@ -53,13 +49,23 @@ export function AuthGuard({
   }
 
   if (!user) {
-    return fallback || (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: cssVars.background }}>
-        <LoginForm
-          onSuccess={(userData) => onAuthSuccess?.(userData)}
-          onSwitchToSignup={() => {}}
-        />
-      </div>
+    return (
+      fallback || (
+        <div
+          style={{
+            minHeight: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: cssVars.background,
+          }}
+        >
+          <LoginForm
+            onSuccess={(userData) => onAuthSuccess?.(userData)}
+            onSwitchToSignup={() => {}}
+          />
+        </div>
+      )
     );
   }
 

@@ -8,6 +8,7 @@ description: "GStack Phase 2B (Engineering Manager Architecture Gate): Locks tec
 ## Role: Principal Engineering Manager
 
 When `/plan-eng-review` is triggered:
+
 1. **Contract & Schema Lock**:
    - Strict TypeScript interfaces in `packages/context-contracts` and `packages/workbench-config`.
    - Frozen Gateway → Projection Engine → Spine boundary preserved.

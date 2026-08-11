@@ -1,49 +1,52 @@
-import { DONOR_VIEW_CATALOG, PROJECTION_DONORS } from './donor-catalog'
-import type { ProjectionManifest, ViewManifest } from './types'
+import { DONOR_VIEW_CATALOG, PROJECTION_DONORS } from "./donor-catalog";
+import type { ProjectionManifest, ViewManifest } from "./types";
 
-function enrichBaseView(view: ViewManifest, fallback: ViewManifest, projection: ProjectionManifest): ViewManifest {
+function enrichBaseView(
+  view: ViewManifest,
+  fallback: ViewManifest,
+  projection: ProjectionManifest
+): ViewManifest {
   return {
     ...fallback,
     ...view,
-    group: view.group ?? fallback.group ?? 'Work',
-    source:
-      view.source ??
+    group: view.group ?? fallback.group ?? "Work",
+    source: view.source ??
       fallback.source ?? {
         ...PROJECTION_DONORS[projection.id][0],
         sourceView: view.path,
-        mode: 'derived',
+        mode: "derived",
       },
     metrics: view.metrics ?? fallback.metrics,
     fields: view.fields ?? fallback.fields,
     actions: view.actions ?? fallback.actions,
     signals: view.signals ?? fallback.signals,
     canvas: view.canvas ?? fallback.canvas,
-  }
+  };
 }
 
 export function completeProjectionManifest(base: ProjectionManifest): ProjectionManifest {
-  const donorViews = DONOR_VIEW_CATALOG[base.id]
-  const donorByPath = new Map(donorViews.map((view) => [view.path, view]))
-  const firstDonorView = donorViews[0]
+  const donorViews = DONOR_VIEW_CATALOG[base.id];
+  const donorByPath = new Map(donorViews.map((view) => [view.path, view]));
+  const firstDonorView = donorViews[0];
 
   const baseViews = base.views.map((view) =>
-    enrichBaseView(view, donorByPath.get(view.path) ?? firstDonorView, base),
-  )
+    enrichBaseView(view, donorByPath.get(view.path) ?? firstDonorView, base)
+  );
 
-  const existingPaths = new Set(baseViews.map((view) => view.path))
-  const appendedViews = donorViews.filter((view) => !existingPaths.has(view.path))
-  const views = [...baseViews, ...appendedViews]
+  const existingPaths = new Set(baseViews.map((view) => view.path));
+  const appendedViews = donorViews.filter((view) => !existingPaths.has(view.path));
+  const views = [...baseViews, ...appendedViews];
 
   const homeView =
     base.homeView ??
-    views.find((view) => view.path === 'dashboard')?.path ??
-    views.find((view) => view.kind === 'dashboard')?.path ??
-    views[0]?.path
+    views.find((view) => view.path === "dashboard")?.path ??
+    views.find((view) => view.kind === "dashboard")?.path ??
+    views[0]?.path;
 
   return {
     ...base,
     views,
     donors: PROJECTION_DONORS[base.id],
     homeView,
-  }
+  };
 }

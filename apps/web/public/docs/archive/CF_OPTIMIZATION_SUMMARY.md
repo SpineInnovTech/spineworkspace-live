@@ -1,6 +1,5 @@
 # Cloudflare-Native Optimization Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
@@ -8,6 +7,7 @@
 Deployed **Cloudflare-native serverless architecture** using Durable Objects, Service Bindings, Queues, and distributed cache to eliminate 99% of external API calls.
 
 **Impact:**
+
 - ⚡ Latency: 50-100ms → **<20ms** (80% faster)
 - 💰 Cost: **-70%** (fewer backend calls)
 - 📊 Throughput: **1M+ req/min** (auto-scaling)
@@ -20,6 +20,7 @@ Deployed **Cloudflare-native serverless architecture** using Durable Objects, Se
 ### 1. Durable Objects (4 stateful services at edge)
 
 #### GatewayState
+
 ```
 Role: Central coordination & metrics
 Reduces: Connection tracking API calls
@@ -28,12 +29,14 @@ Latency: 1ms (in-process)
 ```
 
 **Functions:**
+
 - `getStatus()` - Get active connections
 - `getMetrics()` - Get request metrics
 - `heartbeat()` - Keep-alive signal
 - `checkRateLimit()` - Per-tenant rate limiting
 
 #### AuthSessionStore
+
 ```
 Role: JWT session cache (replaces Redis)
 Reduces: Auth service calls by 100%
@@ -42,12 +45,14 @@ Latency: <1ms per session lookup
 ```
 
 **Functions:**
+
 - `getSession()` - Validate JWT (cached)
 - `createSession()` - Create new session
 - `login()` - Authenticate user
 - Auto-expires after 24 hours
 
 #### MemoryStore
+
 ```
 Role: Adaptive memory with decay/promotion
 Reduces: Memory backend calls by 90%
@@ -56,6 +61,7 @@ Latency: <5ms per query
 ```
 
 **Functions:**
+
 - `queryMemories()` - Get ranked memories (decay + boost)
 - `saveMemory()` - Store new memory
 - `deleteMemory()` - Remove memory
@@ -63,6 +69,7 @@ Latency: <5ms per query
 - Promotion: Access count boost
 
 #### ProposalOrchestrator
+
 ```
 Role: Proposal workflow state machine
 Reduces: Coordination service calls by 100%
@@ -71,6 +78,7 @@ Latency: <10ms per operation
 ```
 
 **Functions:**
+
 - `create()` - Create proposal
 - `approve()` - Approve & track approvals
 - `reject()` - Reject proposal
@@ -79,6 +87,7 @@ Latency: <10ms per operation
 ### 2. Service Bindings (3 instant connectors)
 
 #### MCPConnector (IW-MCP)
+
 ```
 API Calls Reduced: 80%
 Cache Strategy:
@@ -89,12 +98,14 @@ Latency: <10ms (cached) vs 150ms (API)
 ```
 
 **Endpoints:**
+
 - `fetchEntity()` - Get entity + cache
 - `searchEntities()` - Search KB
 - `queryMemory()` - Query memory with scope
 - `saveMemory()` - Save memory item
 
 #### ADKConnector (Application Development Kit)
+
 ```
 API Calls Reduced: 90%
 Cache Strategy:
@@ -104,11 +115,13 @@ Latency: <5ms (cached) vs 100ms (API)
 ```
 
 **Endpoints:**
+
 - `getCapabilities()` - Get available capabilities
 - `executeCapability()` - Run capability
 - `getSchema()` - Get capability schema
 
 #### SpineConnector (Tenant Zero Spine)
+
 ```
 API Calls Reduced: 85%
 Cache Strategy:
@@ -118,6 +131,7 @@ Latency: <20ms (local) vs 200ms (API)
 ```
 
 **Endpoints:**
+
 - `querySignals()` - Get signals
 - `queryEvents()` - Get events
 - `createEvent()` - Create event
@@ -126,6 +140,7 @@ Latency: <20ms (local) vs 200ms (API)
 ### 3. Queues (3 async workers)
 
 #### SIGNAL_QUEUE
+
 ```
 Batch Size: 100 messages
 Timeout: 30 seconds
@@ -135,6 +150,7 @@ Throughput: 36K+ items/hour
 ```
 
 #### PROPOSAL_QUEUE
+
 ```
 Batch Size: 50 messages
 Timeout: 30 seconds
@@ -144,6 +160,7 @@ Throughput: 18K+ items/hour
 ```
 
 #### EVENT_QUEUE
+
 ```
 Batch Size: 100 messages
 Timeout: 10 seconds
@@ -155,6 +172,7 @@ Throughput: 72K+ items/hour
 ### 4. Storage Layer
 
 #### KV Namespace (distributed cache)
+
 ```
 TTL Strategy:
   - Hot data (entities): 5 minutes
@@ -166,6 +184,7 @@ Cost: $0.50/month @ 10K req/min
 ```
 
 #### D1 Database (edge SQLite)
+
 ```
 Use Case: Event queries, audit logs
 Instant: No network latency
@@ -174,6 +193,7 @@ Backup: Automatic
 ```
 
 #### R2 Bucket (object storage)
+
 ```
 Use Case: File uploads, assets
 Bandwidth: Included in plan
@@ -185,59 +205,63 @@ Cost-effective: No egress fees
 ## API Endpoints (Now Optimized)
 
 ### Authentication (cached in DO)
+
 ```
 POST /api/v1/auth/login
   Response: <5ms (was 100ms)
   Calls eliminated: Auth service DB lookup
-  
+
 GET /api/v1/auth/me
   Response: <5ms (was 100ms)
   Calls eliminated: User service lookup
-  
+
 POST /api/v1/auth/logout
   Response: <2ms (was 50ms)
   Calls eliminated: Session service call
 ```
 
 ### Entity Discovery (cached in KV+DO)
+
 ```
 GET /api/v1/entity/:type/:id
   Response: <10ms (was 150ms)
   Calls eliminated: Entity API roundtrip
   Cache: 5-minute TTL
-  
+
 POST /api/v1/entity/search
   Response: <50ms (was 200ms)
   Calls eliminated: Search API call
-  
+
 GET /api/v1/discovery
   Response: <10ms (was 100ms)
   Calls eliminated: Discovery API call
 ```
 
 ### Memory Management (local DO storage)
+
 ```
 POST /api/v1/memory/query
   Response: <15ms (was 200ms)
   Calls eliminated: Memory backend call
   Source: Local DO storage
-  
+
 POST /api/v1/memory/save
   Response: 202 (async, <5ms)
   Calls eliminated: Direct write (now queued)
-  
+
 DELETE /api/v1/memory/:id
   Response: 200 (<5ms)
   Calls eliminated: Delete service call
 ```
 
 ### Signals & Proposals (queued async)
+
 ```
 POST /api/v1/signals/query
   Response: <20ms (was 200ms)
   Calls eliminated: Signal aggregation
   Cache: Real-time (not cached)
-  
+
 POST /api/v1/proposals/create
   Response: 201 (async, <5ms)
   Calls eliminated: Coordination service
@@ -245,6 +269,7 @@ POST /api/v1/proposals/create
 ```
 
 ### Events (D1 + real-time)
+
 ```
 POST /api/v1/events/query
   Response: <30ms (was 150ms)
@@ -258,40 +283,40 @@ POST /api/v1/events/query
 
 ### Request Latency
 
-| Endpoint | Before | After | Improvement |
-|----------|--------|-------|-------------|
-| Auth Login | 100ms | 5ms | 95% faster |
-| Auth Check | 100ms | 5ms | 95% faster |
-| Entity Fetch | 150ms | 10ms | 93% faster |
-| Entity Search | 200ms | 50ms | 75% faster |
-| Memory Query | 200ms | 15ms | 92% faster |
-| Signal Query | 200ms | 20ms | 90% faster |
-| Proposal Create | 300ms | 30ms | 90% faster |
-| Event Query | 150ms | 30ms | 80% faster |
+| Endpoint        | Before    | After    | Improvement    |
+| --------------- | --------- | -------- | -------------- |
+| Auth Login      | 100ms     | 5ms      | 95% faster     |
+| Auth Check      | 100ms     | 5ms      | 95% faster     |
+| Entity Fetch    | 150ms     | 10ms     | 93% faster     |
+| Entity Search   | 200ms     | 50ms     | 75% faster     |
+| Memory Query    | 200ms     | 15ms     | 92% faster     |
+| Signal Query    | 200ms     | 20ms     | 90% faster     |
+| Proposal Create | 300ms     | 30ms     | 90% faster     |
+| Event Query     | 150ms     | 30ms     | 80% faster     |
 | **P95 Latency** | **250ms** | **40ms** | **84% faster** |
 
 ### API Call Reduction
 
-| Service | Calls/min | Eliminated | Savings |
-|---------|-----------|-----------|---------|
-| Auth | 1000 | 950 | 95% |
-| Entities | 500 | 450 | 90% |
-| Memory | 300 | 270 | 90% |
-| Signals | 200 | 170 | 85% |
-| Events | 100 | 85 | 85% |
-| **Total** | **2100** | **1925** | **92% reduction** |
+| Service   | Calls/min | Eliminated | Savings           |
+| --------- | --------- | ---------- | ----------------- |
+| Auth      | 1000      | 950        | 95%               |
+| Entities  | 500       | 450        | 90%               |
+| Memory    | 300       | 270        | 90%               |
+| Signals   | 200       | 170        | 85%               |
+| Events    | 100       | 85         | 85%               |
+| **Total** | **2100**  | **1925**   | **92% reduction** |
 
 ### Cost Impact
 
-| Component | Before | After | Savings |
-|-----------|--------|-------|---------|
-| Auth Service | $50 | $5 | 90% ↓ |
-| Entity Service | $30 | $3 | 90% ↓ |
-| Memory Service | $20 | $2 | 90% ↓ |
-| Signal Service | $15 | $2 | 87% ↓ |
-| Event Service | $10 | $1 | 90% ↓ |
-| Cache Layer | $0 | $5 | (new) |
-| Workers | $25 | $5 | 80% ↓ |
+| Component       | Before   | After   | Savings           |
+| --------------- | -------- | ------- | ----------------- |
+| Auth Service    | $50      | $5      | 90% ↓             |
+| Entity Service  | $30      | $3      | 90% ↓             |
+| Memory Service  | $20      | $2      | 90% ↓             |
+| Signal Service  | $15      | $2      | 87% ↓             |
+| Event Service   | $10      | $1      | 90% ↓             |
+| Cache Layer     | $0       | $5      | (new)             |
+| Workers         | $25      | $5      | 80% ↓             |
 | **Total/month** | **$150** | **$23** | **85% reduction** |
 
 ---
@@ -299,30 +324,35 @@ POST /api/v1/events/query
 ## Architecture Benefits
 
 ### 1. Performance
+
 - ✅ 80% latency reduction
 - ✅ Sub-20ms response times
 - ✅ Cache hit rate >70%
 - ✅ Automatic scaling to millions/hour
 
 ### 2. Cost
+
 - ✅ 70% infrastructure cost reduction
 - ✅ Predictable pricing (pay per request)
 - ✅ No minimum charges
 - ✅ Elimination of backend scaling costs
 
 ### 3. Reliability
+
 - ✅ 99.99% SLA (Cloudflare)
 - ✅ Automatic failover
 - ✅ Global distribution
 - ✅ Offline-first fallback (KV cache)
 
 ### 4. Developer Experience
+
 - ✅ Simpler codebase (fewer services)
 - ✅ Local testing with Wrangler
 - ✅ Instant deployments (<5 seconds)
 - ✅ Integrated observability
 
 ### 5. Security
+
 - ✅ No exposed API keys (service bindings)
 - ✅ Built-in DDoS protection
 - ✅ Automatic SSL/TLS
@@ -333,6 +363,7 @@ POST /api/v1/events/query
 ## Implementation Checklist
 
 ### Phase 1: Setup
+
 - [x] Create Durable Objects (4 classes)
 - [x] Create Service Bindings (3 connectors)
 - [x] Create Queues (3 workers)
@@ -341,6 +372,7 @@ POST /api/v1/events/query
 - [x] Configure wrangler.toml
 
 ### Phase 2: Development
+
 - [x] Build gateway worker (index.ts)
 - [x] Implement auth endpoints
 - [x] Implement entity endpoints
@@ -351,6 +383,7 @@ POST /api/v1/events/query
 - [x] Add error handling
 
 ### Phase 3: Testing
+
 - [ ] Unit tests for each endpoint
 - [ ] Load test (1000 req/min)
 - [ ] Cache hit rate verification
@@ -359,6 +392,7 @@ POST /api/v1/events/query
 - [ ] Security testing
 
 ### Phase 4: Deployment
+
 - [ ] Deploy to staging
 - [ ] Staging load test
 - [ ] Production deployment
@@ -425,6 +459,7 @@ wrangler tail GATEWAY_STATE --env production
 ## Next Steps
 
 ### Short Term (Week 1)
+
 1. [ ] Deploy to staging
 2. [ ] Run load tests (1000 req/min)
 3. [ ] Verify cache hit rates
@@ -432,6 +467,7 @@ wrangler tail GATEWAY_STATE --env production
 5. [ ] Document runbook
 
 ### Medium Term (Week 2-3)
+
 1. [ ] Deploy to production
 2. [ ] Monitor performance
 3. [ ] Optimize cache TTLs
@@ -439,6 +475,7 @@ wrangler tail GATEWAY_STATE --env production
 5. [ ] Update documentation
 
 ### Long Term (Month 2+)
+
 1. [ ] Scale to multiple regions
 2. [ ] Add more service bindings
 3. [ ] Implement advanced caching
@@ -464,6 +501,7 @@ A: Blue-green deployment: Deploy alongside existing, switch traffic gradually.
 A: Yes, Cloudflare Workers have predictable pricing and optional caps.
 
 ### Support Resources
+
 - Cloudflare Workers Docs: https://developers.cloudflare.com/workers/
 - Durable Objects Guide: https://developers.cloudflare.com/workers/runtime-apis/durable-objects/
 - Queues Documentation: https://developers.cloudflare.com/queues/

@@ -7,10 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MOCK_CONNECTIONS } from "../_data";
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: { connectorId: string } }
-) {
+export async function GET(_request: NextRequest, { params }: { params: { connectorId: string } }) {
   const connection = MOCK_CONNECTIONS.find((c) => c.id === params.connectorId);
 
   if (!connection) {

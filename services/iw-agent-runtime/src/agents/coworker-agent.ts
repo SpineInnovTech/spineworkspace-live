@@ -76,7 +76,12 @@ export class CoworkerAgent extends Agent<Env, CoworkerState> {
   }
 
   @callable()
-  async sendMessage(params: { collaboration_id: string; from: string; to: string; message: string }) {
+  async sendMessage(params: {
+    collaboration_id: string;
+    from: string;
+    to: string;
+    message: string;
+  }) {
     const now = new Date().toISOString();
     const message: CollaborationMessage = {
       from: params.from,

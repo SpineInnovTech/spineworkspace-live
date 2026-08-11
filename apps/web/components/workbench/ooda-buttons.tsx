@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
-import { Button } from '@/components/ui/button'
+import { useState, useCallback } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,52 +9,65 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
-import { Loader, Save, Brain, Zap, CheckCircle2 } from 'lucide-react'
-import type { CapabilityDefinition } from '@/lib/core'
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Loader, Save, Brain, Zap, CheckCircle2 } from "lucide-react";
+import type { CapabilityDefinition } from "@/lib/core";
 
 interface OODAButtonsProps {
-  capability?: CapabilityDefinition
-  context?: Record<string, any>
-  onStoreInSpine?: (data: { type: string; title: string; content: string; tags?: string[] }) => Promise<void>
-  onAskTwin?: (question: string) => Promise<string>
-  onAssignTwin?: (objective: string) => Promise<void>
-  onApproveAction?: (actionId: string, approved: boolean) => Promise<void>
-  isLoading?: boolean
+  capability?: CapabilityDefinition;
+  context?: Record<string, any>;
+  onStoreInSpine?: (data: {
+    type: string;
+    title: string;
+    content: string;
+    tags?: string[];
+  }) => Promise<void>;
+  onAskTwin?: (question: string) => Promise<string>;
+  onAssignTwin?: (objective: string) => Promise<void>;
+  onApproveAction?: (actionId: string, approved: boolean) => Promise<void>;
+  isLoading?: boolean;
 }
 
 /**
  * OODA Button: Observe - Store in Spine
  */
-function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OODAButtonsProps['onStoreInSpine'], isLoading?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const [storageType, setStorageType] = useState<'evidence' | 'decision' | 'note' | 'insight'>('evidence')
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
+function StoreInSpineButton({
+  onStoreInSpine,
+  isLoading,
+}: {
+  onStoreInSpine?: OODAButtonsProps["onStoreInSpine"];
+  isLoading?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [storageType, setStorageType] = useState<"evidence" | "decision" | "note" | "insight">(
+    "evidence"
+  );
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = useCallback(async () => {
-    if (!title.trim() || !content.trim()) return
+    if (!title.trim() || !content.trim()) return;
 
-    setIsSaving(true)
+    setIsSaving(true);
     try {
       if (onStoreInSpine) {
         await onStoreInSpine({
           type: storageType,
           title,
           content,
-        })
+        });
       }
-      setTitle('')
-      setContent('')
-      setIsOpen(false)
+      setTitle("");
+      setContent("");
+      setIsOpen(false);
     } catch (error) {
-      console.error('Failed to store:', error)
+      console.error("Failed to store:", error);
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }, [title, content, storageType, onStoreInSpine])
+  }, [title, content, storageType, onStoreInSpine]);
 
   return (
     <>
@@ -77,7 +90,8 @@ function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OO
               Store in Spine
             </DialogTitle>
             <DialogDescription>
-              Observe and capture context, evidence, decisions, and insights to build institutional memory
+              Observe and capture context, evidence, decisions, and insights to build institutional
+              memory
             </DialogDescription>
           </DialogHeader>
 
@@ -86,10 +100,10 @@ function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OO
             <div>
               <label className="text-sm font-medium mb-2 block">Storage Type</label>
               <div className="flex gap-2">
-                {(['evidence', 'decision', 'note', 'insight'] as const).map((type) => (
+                {(["evidence", "decision", "note", "insight"] as const).map((type) => (
                   <Badge
                     key={type}
-                    variant={storageType === type ? 'default' : 'outline'}
+                    variant={storageType === type ? "default" : "outline"}
                     className="cursor-pointer"
                     onClick={() => setStorageType(type)}
                   >
@@ -128,10 +142,7 @@ function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OO
             <Button variant="outline" onClick={() => setIsOpen(false)}>
               Cancel
             </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={isSaving || !title.trim() || !content.trim()}
-            >
+            <Button onClick={handleSubmit} disabled={isSaving || !title.trim() || !content.trim()}>
               {isSaving ? (
                 <>
                   <Loader className="w-4 h-4 mr-2 animate-spin" />
@@ -148,34 +159,40 @@ function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OO
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }
 
 /**
  * OODA Button: Orient - Ask Your Twin
  */
-function AskYourTwinButton({ onAskTwin, isLoading }: { onAskTwin?: OODAButtonsProps['onAskTwin'], isLoading?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const [question, setQuestion] = useState('')
-  const [response, setResponse] = useState('')
-  const [isQuerying, setIsQuerying] = useState(false)
+function AskYourTwinButton({
+  onAskTwin,
+  isLoading,
+}: {
+  onAskTwin?: OODAButtonsProps["onAskTwin"];
+  isLoading?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [response, setResponse] = useState("");
+  const [isQuerying, setIsQuerying] = useState(false);
 
   const handleAsk = useCallback(async () => {
-    if (!question.trim()) return
+    if (!question.trim()) return;
 
-    setIsQuerying(true)
+    setIsQuerying(true);
     try {
       if (onAskTwin) {
-        const result = await onAskTwin(question)
-        setResponse(result)
+        const result = await onAskTwin(question);
+        setResponse(result);
       }
     } catch (error) {
-      console.error('Failed to ask Twin:', error)
-      setResponse('Error getting response from Twin')
+      console.error("Failed to ask Twin:", error);
+      setResponse("Error getting response from Twin");
     } finally {
-      setIsQuerying(false)
+      setIsQuerying(false);
     }
-  }, [question, onAskTwin])
+  }, [question, onAskTwin]);
 
   return (
     <>
@@ -229,7 +246,7 @@ function AskYourTwinButton({ onAskTwin, isLoading }: { onAskTwin?: OODAButtonsPr
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsOpen(false)}>
-              {response ? 'Done' : 'Cancel'}
+              {response ? "Done" : "Cancel"}
             </Button>
             <Button onClick={handleAsk} disabled={isQuerying || !question.trim()}>
               {isQuerying ? (
@@ -248,33 +265,41 @@ function AskYourTwinButton({ onAskTwin, isLoading }: { onAskTwin?: OODAButtonsPr
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }
 
 /**
  * OODA Button: Decide - Assign Your Twin
  */
-function AssignYourTwinButton({ onAssignTwin, capability, isLoading }: { onAssignTwin?: OODAButtonsProps['onAssignTwin'], capability?: CapabilityDefinition, isLoading?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const [objective, setObjective] = useState('')
-  const [isAssigning, setIsAssigning] = useState(false)
+function AssignYourTwinButton({
+  onAssignTwin,
+  capability,
+  isLoading,
+}: {
+  onAssignTwin?: OODAButtonsProps["onAssignTwin"];
+  capability?: CapabilityDefinition;
+  isLoading?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [objective, setObjective] = useState("");
+  const [isAssigning, setIsAssigning] = useState(false);
 
   const handleAssign = useCallback(async () => {
-    if (!objective.trim()) return
+    if (!objective.trim()) return;
 
-    setIsAssigning(true)
+    setIsAssigning(true);
     try {
       if (onAssignTwin) {
-        await onAssignTwin(objective)
+        await onAssignTwin(objective);
       }
-      setObjective('')
-      setIsOpen(false)
+      setObjective("");
+      setIsOpen(false);
     } catch (error) {
-      console.error('Failed to assign Twin:', error)
+      console.error("Failed to assign Twin:", error);
     } finally {
-      setIsAssigning(false)
+      setIsAssigning(false);
     }
-  }, [objective, onAssignTwin])
+  }, [objective, onAssignTwin]);
 
   return (
     <>
@@ -345,35 +370,44 @@ function AssignYourTwinButton({ onAssignTwin, capability, isLoading }: { onAssig
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }
 
 /**
  * OODA Button: Act - Approve Twin&apos;s Action
  */
-function ApproveTwinActionButton({ onApproveAction, isLoading }: { onApproveAction?: OODAButtonsProps['onApproveAction'], isLoading?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false)
+function ApproveTwinActionButton({
+  onApproveAction,
+  isLoading,
+}: {
+  onApproveAction?: OODAButtonsProps["onApproveAction"];
+  isLoading?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
   const [pendingActions, setPendingActions] = useState([
-    { id: 'action_1', description: 'Create order in Salesforce', confidence: 0.92 },
-    { id: 'action_2', description: 'Send follow-up email to customer', confidence: 0.88 },
-  ])
-  const [isApproving, setIsApproving] = useState(false)
+    { id: "action_1", description: "Create order in Salesforce", confidence: 0.92 },
+    { id: "action_2", description: "Send follow-up email to customer", confidence: 0.88 },
+  ]);
+  const [isApproving, setIsApproving] = useState(false);
 
-  const handleApprove = useCallback(async (actionId: string, approved: boolean) => {
-    setIsApproving(true)
-    try {
-      if (onApproveAction) {
-        await onApproveAction(actionId, approved)
+  const handleApprove = useCallback(
+    async (actionId: string, approved: boolean) => {
+      setIsApproving(true);
+      try {
+        if (onApproveAction) {
+          await onApproveAction(actionId, approved);
+        }
+        setPendingActions(pendingActions.filter((a) => a.id !== actionId));
+      } catch (error) {
+        console.error("Failed to approve action:", error);
+      } finally {
+        setIsApproving(false);
       }
-      setPendingActions(pendingActions.filter(a => a.id !== actionId))
-    } catch (error) {
-      console.error('Failed to approve action:', error)
-    } finally {
-      setIsApproving(false)
-    }
-  }, [pendingActions, onApproveAction])
+    },
+    [pendingActions, onApproveAction]
+  );
 
-  const hasPendingActions = pendingActions.length > 0
+  const hasPendingActions = pendingActions.length > 0;
 
   return (
     <>
@@ -387,7 +421,11 @@ function ApproveTwinActionButton({ onApproveAction, isLoading }: { onApproveActi
         <CheckCircle2 className="w-4 h-4" />
         <span>
           Approve Action
-          {hasPendingActions && <Badge variant="secondary" className="ml-2">{pendingActions.length}</Badge>}
+          {hasPendingActions && (
+            <Badge variant="secondary" className="ml-2">
+              {pendingActions.length}
+            </Badge>
+          )}
         </span>
       </Button>
 
@@ -428,7 +466,7 @@ function ApproveTwinActionButton({ onApproveAction, isLoading }: { onApproveActi
                         onClick={() => handleApprove(action.id, true)}
                         disabled={isApproving}
                       >
-                        {isApproving ? <Loader className="w-3 h-3 animate-spin" /> : 'Approve'}
+                        {isApproving ? <Loader className="w-3 h-3 animate-spin" /> : "Approve"}
                       </Button>
                     </div>
                   </div>
@@ -449,7 +487,7 @@ function ApproveTwinActionButton({ onApproveAction, isLoading }: { onApproveActi
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }
 
 /**
@@ -468,10 +506,14 @@ export function OODAButtons({
     <div className="flex items-center gap-2 flex-wrap">
       <StoreInSpineButton onStoreInSpine={onStoreInSpine} isLoading={isLoading} />
       <AskYourTwinButton onAskTwin={onAskTwin} isLoading={isLoading} />
-      <AssignYourTwinButton onAssignTwin={onAssignTwin} capability={capability} isLoading={isLoading} />
+      <AssignYourTwinButton
+        onAssignTwin={onAssignTwin}
+        capability={capability}
+        isLoading={isLoading}
+      />
       <ApproveTwinActionButton onApproveAction={onApproveAction} isLoading={isLoading} />
     </div>
-  )
+  );
 }
 
-export { StoreInSpineButton, AskYourTwinButton, AssignYourTwinButton, ApproveTwinActionButton }
+export { StoreInSpineButton, AskYourTwinButton, AssignYourTwinButton, ApproveTwinActionButton };

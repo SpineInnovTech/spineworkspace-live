@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
-import { cn } from "@/lib/utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
-import type { HealthStatus, RunStatus, SurfaceId, Trend } from "@/lib/platform/types"
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import type { HealthStatus, RunStatus, SurfaceId, Trend } from "@/lib/platform/types";
 
 const SURFACE_LABELS: Record<SurfaceId, string> = {
   identity: "Identity",
@@ -16,10 +16,10 @@ const SURFACE_LABELS: Record<SurfaceId, string> = {
   "agent-runtime": "Agent Runtime",
   analytics: "Analytics",
   notifications: "Notifications",
-}
+};
 
 export function surfaceLabel(id: SurfaceId) {
-  return SURFACE_LABELS[id]
+  return SURFACE_LABELS[id];
 }
 
 /** Chip that names a Platform API surface a workspace consumes. */
@@ -29,7 +29,7 @@ export function SurfaceChip({ surface }: { surface: SurfaceId }) {
       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
       {SURFACE_LABELS[surface]}
     </span>
-  )
+  );
 }
 
 export function SurfaceChips({ surfaces }: { surfaces: SurfaceId[] }) {
@@ -39,7 +39,7 @@ export function SurfaceChips({ surfaces }: { surfaces: SurfaceId[] }) {
         <SurfaceChip key={s} surface={s} />
       ))}
     </div>
-  )
+  );
 }
 
 const STATUS_COLOR: Record<HealthStatus | RunStatus, string> = {
@@ -50,7 +50,7 @@ const STATUS_COLOR: Record<HealthStatus | RunStatus, string> = {
   paused: "bg-amber-500",
   down: "bg-rose-500",
   error: "bg-rose-500",
-}
+};
 
 export function StatusDot({ status, label }: { status: HealthStatus | RunStatus; label?: string }) {
   return (
@@ -58,19 +58,23 @@ export function StatusDot({ status, label }: { status: HealthStatus | RunStatus;
       <span className={cn("h-2 w-2 rounded-full", STATUS_COLOR[status])} />
       {label ?? status}
     </span>
-  )
+  );
 }
 
 function TrendPill({ trend, changePct }: { trend: Trend; changePct: number }) {
-  const Icon = trend === "up" ? ArrowUpRight : trend === "down" ? ArrowDownRight : Minus
+  const Icon = trend === "up" ? ArrowUpRight : trend === "down" ? ArrowDownRight : Minus;
   const color =
-    trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground"
+    trend === "up"
+      ? "text-emerald-500"
+      : trend === "down"
+        ? "text-rose-500"
+        : "text-muted-foreground";
   return (
     <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium", color)}>
       <Icon className="h-3 w-3" />
       {Math.abs(changePct)}%
     </span>
-  )
+  );
 }
 
 /** Compact KPI tile used across the dashboard and workspaces. */
@@ -83,29 +87,40 @@ export function StatTile({
   icon,
   accent,
 }: {
-  label: string
-  value: string
-  detail?: string
-  trend?: Trend
-  changePct?: number
-  icon?: ReactNode
-  accent?: boolean
+  label: string;
+  value: string;
+  detail?: string;
+  trend?: Trend;
+  changePct?: number;
+  icon?: ReactNode;
+  accent?: boolean;
 }) {
   return (
-    <Card className={cn(accent && "border-2 border-primary/30 bg-secondary text-secondary-foreground")}>
+    <Card
+      className={cn(accent && "border-2 border-primary/30 bg-secondary text-secondary-foreground")}
+    >
       <CardContent className="p-5">
         <div className="mb-1 flex items-center justify-between">
-          <p className={cn("text-sm", accent ? "text-secondary-foreground/70" : "text-muted-foreground")}>{label}</p>
+          <p
+            className={cn(
+              "text-sm",
+              accent ? "text-secondary-foreground/70" : "text-muted-foreground"
+            )}
+          >
+            {label}
+          </p>
           {icon}
         </div>
         <div className="flex items-baseline gap-2">
           <p className="text-2xl font-bold">{value}</p>
-          {trend && typeof changePct === "number" && <TrendPill trend={trend} changePct={changePct} />}
+          {trend && typeof changePct === "number" && (
+            <TrendPill trend={trend} changePct={changePct} />
+          )}
         </div>
         {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
       </CardContent>
     </Card>
-  )
+  );
 }
 
 /** Titled section wrapper with an optional surface attribution. */
@@ -117,12 +132,12 @@ export function SectionCard({
   children,
   className,
 }: {
-  title: string
-  description?: string
-  surface?: SurfaceId
-  action?: ReactNode
-  children: ReactNode
-  className?: string
+  title: string;
+  description?: string;
+  surface?: SurfaceId;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
 }) {
   return (
     <Card className={cn("bg-card", className)}>
@@ -133,7 +148,10 @@ export function SectionCard({
         </div>
         <div className="flex items-center gap-2">
           {surface && (
-            <Badge variant="secondary" className="hidden bg-primary/10 text-xs font-medium text-primary sm:inline-flex">
+            <Badge
+              variant="secondary"
+              className="hidden bg-primary/10 text-xs font-medium text-primary sm:inline-flex"
+            >
               {SURFACE_LABELS[surface]}
             </Badge>
           )}
@@ -142,7 +160,7 @@ export function SectionCard({
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
-  )
+  );
 }
 
 /** Page header shared by every Customer Zero workspace. */
@@ -152,10 +170,10 @@ export function WorkspaceHeader({
   description,
   surfaces,
 }: {
-  eyebrow?: string
-  title: string
-  description?: string
-  surfaces?: SurfaceId[]
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  surfaces?: SurfaceId[];
 }) {
   return (
     <div className="space-y-3">
@@ -164,7 +182,9 @@ export function WorkspaceHeader({
           <p className="text-xs font-semibold uppercase tracking-wide text-primary">{eyebrow}</p>
         )}
         <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        )}
       </div>
       {surfaces && surfaces.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
@@ -173,5 +193,5 @@ export function WorkspaceHeader({
         </div>
       )}
     </div>
-  )
+  );
 }

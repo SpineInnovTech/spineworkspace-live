@@ -7,10 +7,10 @@
 ## Summary
 
 | Severity | Count |
-| --- | --- |
-| Critical | 50 |
-| Errors | 0 |
-| Warnings | 0 |
+| -------- | ----- |
+| Critical | 50    |
+| Errors   | 0     |
+| Warnings | 0     |
 
 ## Remediation order
 

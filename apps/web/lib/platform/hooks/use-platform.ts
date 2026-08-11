@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useState, useCallback } from 'react';
-import { PlatformClient } from '../api/client';
-import type { PlatformConfig } from '../api/client';
+import { useEffect, useState, useCallback } from "react";
+import { PlatformClient } from "../api/client";
+import type { PlatformConfig } from "../api/client";
 
 export function usePlatformClient(config: PlatformConfig) {
   const [client, setClient] = useState<PlatformClient | null>(null);
@@ -18,10 +18,7 @@ export function usePlatformClient(config: PlatformConfig) {
 
 // === Workspace ===
 
-export function useWorkspaceProjection(
-  client: PlatformClient | null,
-  department: string
-) {
+export function useWorkspaceProjection(client: PlatformClient | null, department: string) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -40,11 +37,7 @@ export function useWorkspaceProjection(
   return { data, loading, error };
 }
 
-export function useWorkspaceEntities(
-  client: PlatformClient | null,
-  type?: string,
-  limit?: number
-) {
+export function useWorkspaceEntities(client: PlatformClient | null, type?: string, limit?: number) {
   const [entities, setEntities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -55,7 +48,7 @@ export function useWorkspaceEntities(
     setLoading(true);
     client
       .getWorkspaceEntities(type, limit)
-      .then(result => setEntities(result.entities ?? []))
+      .then((result) => setEntities(result.entities ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client, type, limit]);
@@ -76,7 +69,7 @@ export function useConnectors(client: PlatformClient | null) {
     setLoading(true);
     client
       .listConnectors()
-      .then(result => setConnectors(result.connectors ?? []))
+      .then((result) => setConnectors(result.connectors ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -84,10 +77,7 @@ export function useConnectors(client: PlatformClient | null) {
   return { connectors, loading, error };
 }
 
-export function useConnectorCatalog(
-  client: PlatformClient | null,
-  department?: string
-) {
+export function useConnectorCatalog(client: PlatformClient | null, department?: string) {
   const [catalog, setCatalog] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -132,7 +122,7 @@ export function useIntegrations(client: PlatformClient | null) {
       if (!client) return;
       try {
         await client.disconnectIntegration(provider);
-        setIntegrations(prev => prev.filter(i => i.provider !== provider));
+        setIntegrations((prev) => prev.filter((i) => i.provider !== provider));
       } catch (err) {
         setError(err as Error);
         throw err;
@@ -147,7 +137,7 @@ export function useIntegrations(client: PlatformClient | null) {
     setLoading(true);
     client
       .listIntegrations()
-      .then(result => setIntegrations(result ?? []))
+      .then((result) => setIntegrations(result ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -181,7 +171,7 @@ export function useCapabilities(client: PlatformClient | null) {
     setLoading(true);
     client
       .listCapabilities()
-      .then(result => setCapabilities(result.capabilities ?? []))
+      .then((result) => setCapabilities(result.capabilities ?? []))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
@@ -263,7 +253,7 @@ export function useOnboarding(client: PlatformClient | null) {
     setLoading(true);
     client
       .getOnboardingState()
-      .then(result => setState(result.onboarding ?? null))
+      .then((result) => setState(result.onboarding ?? null))
       .catch(setError)
       .finally(() => setLoading(false));
   }, [client]);
