@@ -84,7 +84,7 @@ const pipeline = [
   { step: "04", name: "Normalize", desc: "Map to canonical schema" },
   { step: "05", name: "Deduplicate", desc: "Golden record creation" },
   { step: "06", name: "Enrich", desc: "Metadata, timestamps, relations" },
-  { step: "07", name: "Persist", desc: "D1/PostgreSQL with versioning" },
+  { step: "07", name: "Persist", desc: "Canonical records with temporal versioning" },
   { step: "08", name: "Emit", desc: "Trigger downstream views" },
 ];
 
