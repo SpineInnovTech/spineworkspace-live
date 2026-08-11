@@ -21,33 +21,34 @@ The Platform Management Console is the operator/admin surface for configuring, g
 11. Governance
 12. Observability
 13. Administration
-   - Organizations
-   - Users
-   - Roles
-   - Permissions
-   - Audit
-   - Billing
-   - Deployments
-   - API Keys
-   - Security
+
+- Organizations
+- Users
+- Roles
+- Permissions
+- Audit
+- Billing
+- Deployments
+- API Keys
+- Security
 
 ## Module ownership
 
-| Module | Responsibility |
-| --- | --- |
-| Integration Manager | connector projections, connection health, sync, webhooks, schemas and lifecycle |
-| Connector Marketplace | discover, activate, reuse, revoke and replace supported connector types |
-| Activation Hub | tenant/product/package activation and readiness state |
-| Capability Manager | Tool Capability registry, schemas, versions, policies, grants and availability |
-| MCP Pool | MCP server/tool registry, routing, version/health and exposure policy |
-| AI Models | model/provider registry, routing policy, usage and model availability |
-| Knowledge | governed knowledge assets and retrieval configuration |
-| Memory & Continuity | memory lifecycle, context continuity and retention controls |
-| Automation | durable automated/recurring workflow definitions using governed capabilities |
-| Pipelines | ingestion, normalization, enrichment, reconciliation and operational pipeline state |
-| Governance | policy, proposals, approvals, execution authority and enforcement |
-| Observability | traces, metrics, logs, health, capability execution and connector telemetry |
-| Administration | tenant/user/access, audit, commercial, deployment, API-key and security administration |
+| Module                | Responsibility                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| Integration Manager   | connector projections, connection health, sync, webhooks, schemas and lifecycle        |
+| Connector Marketplace | discover, activate, reuse, revoke and replace supported connector types                |
+| Activation Hub        | tenant/product/package activation and readiness state                                  |
+| Capability Manager    | Tool Capability registry, schemas, versions, policies, grants and availability         |
+| MCP Pool              | MCP server/tool registry, routing, version/health and exposure policy                  |
+| AI Models             | model/provider registry, routing policy, usage and model availability                  |
+| Knowledge             | governed knowledge assets and retrieval configuration                                  |
+| Memory & Continuity   | memory lifecycle, context continuity and retention controls                            |
+| Automation            | durable automated/recurring workflow definitions using governed capabilities           |
+| Pipelines             | ingestion, normalization, enrichment, reconciliation and operational pipeline state    |
+| Governance            | policy, proposals, approvals, execution authority and enforcement                      |
+| Observability         | traces, metrics, logs, health, capability execution and connector telemetry            |
+| Administration        | tenant/user/access, audit, commercial, deployment, API-key and security administration |
 
 ## Hard routing constraint
 

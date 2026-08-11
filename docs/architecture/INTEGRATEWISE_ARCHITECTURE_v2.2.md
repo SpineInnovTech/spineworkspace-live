@@ -49,21 +49,21 @@ Governance → orchestrated execution/Hermes → provider → reconciliation
 
 ## 3. Ownership matrix
 
-| Concern | Owner | Must not own |
-| --- | --- | --- |
-| Host identity | Host / One Auth trust boundary | Provider business data truth |
-| Provider credentials | Host connector authority / approved credential vault | Workbench, agents, Twin, projection records |
-| Connector projection | IntegrateWise projection registry | Raw provider refresh tokens |
-| Canonical business truth | Business Context / governed Spine writers | Memory, UI state, agents |
-| Operational cache | Spine Cache / D1/KV | Irreplaceable canonical history |
-| Memory | Platform Memory | Canonical operational truth |
-| Frontend shared runtime | Auth + Connector + MCP + Platform services | Domain-specific UI ownership |
-| Domain frontend | Domain/product UX and projection composition | Separate identity, connector, MCP or platform truth |
-| Workbench composition | Projection Engine | Provider credentials or canonical writes |
-| Capability contract | Capability Manager / registry | Policy bypass |
-| Execution authority | Governance | Model confidence |
-| Execution coordination | Orchestrator / Hermes | Approval policy ownership |
-| Outcome reconciliation | Sync/Pipeline/Spine promotion | Client-side optimistic truth |
+| Concern                  | Owner                                                | Must not own                                        |
+| ------------------------ | ---------------------------------------------------- | --------------------------------------------------- |
+| Host identity            | Host / One Auth trust boundary                       | Provider business data truth                        |
+| Provider credentials     | Host connector authority / approved credential vault | Workbench, agents, Twin, projection records         |
+| Connector projection     | IntegrateWise projection registry                    | Raw provider refresh tokens                         |
+| Canonical business truth | Business Context / governed Spine writers            | Memory, UI state, agents                            |
+| Operational cache        | Spine Cache / D1/KV                                  | Irreplaceable canonical history                     |
+| Memory                   | Platform Memory                                      | Canonical operational truth                         |
+| Frontend shared runtime  | Auth + Connector + MCP + Platform services           | Domain-specific UI ownership                        |
+| Domain frontend          | Domain/product UX and projection composition         | Separate identity, connector, MCP or platform truth |
+| Workbench composition    | Projection Engine                                    | Provider credentials or canonical writes            |
+| Capability contract      | Capability Manager / registry                        | Policy bypass                                       |
+| Execution authority      | Governance                                           | Model confidence                                    |
+| Execution coordination   | Orchestrator / Hermes                                | Approval policy ownership                           |
+| Outcome reconciliation   | Sync/Pipeline/Spine promotion                        | Client-side optimistic truth                        |
 
 ## 4. One Auth
 

@@ -543,7 +543,6 @@ connectors:
     supported_entities: [ComputeInstance, Bucket, Dataset]
     capabilities: [read_entities, manage_resources]
 
-
   # ─────────────────────────────────────────────────────────────────────────
   # CRM & Sales (continued)
   # ─────────────────────────────────────────────────────────────────────────
@@ -919,7 +918,6 @@ connectors:
     description: "Scheduling, events, invitees"
     supported_entities: [Event, Invitee, User]
     capabilities: [read_entities, webhooks]
-
 
   airtable:
     id: airtable

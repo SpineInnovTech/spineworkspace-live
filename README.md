@@ -57,18 +57,18 @@ The Twin is a contextual Workbench capability, not a second product or a permane
 
 The Product Package is the reusable domain/runtime package installed behind a Workbench:
 
-| Component | Responsibility |
-| --- | --- |
-| **Discovery** | Discover host connector projections, packages, schemas, MCP endpoints, capabilities, versions and health. |
-| **Capabilities** | Resolve the effective typed/versioned capabilities available to an identity, connector projection, package, workflow, Twin or agent. |
-| **Spine Cache** | Rebuildable, freshness-aware operational cache/materialized view for fast Workbench navigation. |
-| **ADK** | Stable development/runtime kernel for context access, capability invocation, package lifecycle, policy hooks, errors and telemetry. |
-| **Orchestrator** | Coordinate durable workflows, retries, compensation, approvals, tools, services and bounded agent tasks. |
-| **Business Context** | Governed semantic context: entities, relations, assertions, provenance, policy and temporal validity. |
-| **Loader** | Ingest pages, webhooks, cursors, raw envelopes and replayable connector events. |
-| **Normalizer** | Convert provider data into canonical entities/relations with validation, deduplication, identity resolution and lineage. |
-| **MCP Connector** | Expose/consume approved capabilities through MCP without bypassing policy or copying provider credentials. |
-| **Tool Capability** | A typed, versioned executable operation with side-effect class, schema, policy, approval rule, idempotency and audit contract. |
+| Component            | Responsibility                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Discovery**        | Discover host connector projections, packages, schemas, MCP endpoints, capabilities, versions and health.                            |
+| **Capabilities**     | Resolve the effective typed/versioned capabilities available to an identity, connector projection, package, workflow, Twin or agent. |
+| **Spine Cache**      | Rebuildable, freshness-aware operational cache/materialized view for fast Workbench navigation.                                      |
+| **ADK**              | Stable development/runtime kernel for context access, capability invocation, package lifecycle, policy hooks, errors and telemetry.  |
+| **Orchestrator**     | Coordinate durable workflows, retries, compensation, approvals, tools, services and bounded agent tasks.                             |
+| **Business Context** | Governed semantic context: entities, relations, assertions, provenance, policy and temporal validity.                                |
+| **Loader**           | Ingest pages, webhooks, cursors, raw envelopes and replayable connector events.                                                      |
+| **Normalizer**       | Convert provider data into canonical entities/relations with validation, deduplication, identity resolution and lineage.             |
+| **MCP Connector**    | Expose/consume approved capabilities through MCP without bypassing policy or copying provider credentials.                           |
+| **Tool Capability**  | A typed, versioned executable operation with side-effect class, schema, policy, approval rule, idempotency and audit contract.       |
 
 ### Platform Backend
 

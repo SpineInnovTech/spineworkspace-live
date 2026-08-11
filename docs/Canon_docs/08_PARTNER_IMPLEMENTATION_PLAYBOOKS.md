@@ -746,8 +746,8 @@
 
 ### 7. Acceptance
 
-Customer: ********\_******** Date: **\_\_\_**
-Partner: ********\_******** Date: **\_\_\_**
+Customer: **\*\*\*\***\_**\*\*\*\*** Date: **\_\_\_**
+Partner: **\*\*\*\***\_**\*\*\*\*** Date: **\_\_\_**
 ```
 
 ## A.2 Weekly Status Report Template

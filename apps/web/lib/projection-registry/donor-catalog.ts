@@ -385,20 +385,6 @@ const productEngineering = catalog(IW.productEngineering, [
   ["projects", "Projects", "board", "Project", "FolderKanban"],
 ] as const);
 
-const revops = catalog(IW.revops, [
-  ["dashboard", "RevOps Overview", "dashboard", "Revenue Operation", "LayoutDashboard"],
-  ["pipeline", "Pipeline", "board", "Opportunity", "TrendingUp"],
-  ["forecast", "Forecast", "dashboard", "Forecast", "BarChart3"],
-  ["quota", "Quota", "dashboard", "Quota", "Target"],
-  ["cohorts", "Cohorts", "dashboard", "Cohort", "Users"],
-  ["team", "Team", "table", "Revenue Team", "Users2"],
-  ["metrics", "Metrics", "dashboard", "Revenue Metric", "BarChart3"],
-  ["analytics", "Analytics", "dashboard", "Revenue Metric", "LineChart"],
-  ["pending-review", "Pending Review", "board", "Review", "CheckSquare"],
-  ["decision-log", "Decision Log", "feed", "Decision", "History"],
-  ["funnel", "Revenue Funnel", "dashboard", "Funnel Stage", "TrendingUp"],
-] as const);
-
 const support = catalog(IW.service, [
   ["dashboard", "Support Overview", "dashboard", "Support Operation", "LayoutDashboard"],
   ["tickets", "Tickets", "board", "Ticket", "Ticket"],
@@ -458,70 +444,6 @@ const founder = [
   view(ACCOUNT_APP, ["commitments", "Commitments", "board", "Commitment", "CheckCircle"]),
   view(ACCOUNT_APP, ["risks", "Risks", "table", "Risk", "AlertTriangle"]),
   view(ACCOUNT_APP, ["initiatives", "Initiatives", "board", "Initiative", "Target"]),
-];
-
-const cs = [
-  view(ACCOUNT_APP, [
-    "dashboard",
-    "Customer Success Overview",
-    "dashboard",
-    "Customer Portfolio",
-    "LayoutDashboard",
-  ]),
-  view(ACCOUNT_APP, ["portfolio", "Portfolio", "dashboard", "Account Portfolio", "Building2"]),
-  view(ACCOUNT_APP, ["account-360", "Account 360", "canvas", "Account", "Building2"]),
-  view(ACCOUNT_APP, ["health", "Health", "dashboard", "Account Health", "Heart"]),
-  view(ACCOUNT_APP, ["renewals", "Renewals", "board", "Renewal", "RefreshCw"]),
-  view(ACCOUNT_APP, ["qbrs", "QBRs", "calendar", "QBR", "Calendar"]),
-  ...withSource(
-    pick(accountSuccess, [
-      "accounts",
-      "at-risk",
-      "contacts",
-      "meetings",
-      "success-plans",
-      "risk-register",
-      "engagement-log",
-      "insights",
-    ]),
-    ACCOUNT_APP
-  ),
-];
-
-const operations = withSource(
-  pick(bizops, [
-    "dashboard",
-    "bizops-today",
-    "command-center",
-    "operations-center",
-    "projects",
-    "tasks",
-    "workflows",
-    "integrations",
-    "governance",
-    "metrics",
-    "analytics",
-    "data-sources",
-  ]),
-  REAL_NEXT
-);
-
-const product: ViewManifest[] = [
-  ...withSource(
-    pick(productEngineering, [
-      "dashboard",
-      "roadmap",
-      "features",
-      "feedback",
-      "analytics",
-      "projects",
-      "sprints",
-      "tasks",
-      "releases",
-    ]),
-    REAL_NEXT
-  ),
-  view(REAL_NEXT, ["experiments", "Experiments", "board", "Experiment", "Target"]),
 ];
 
 const engineering: ViewManifest[] = [
@@ -707,18 +629,14 @@ const ops = [
 export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
   founder: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   sales: [IW.salesops, ACCOUNT_APP],
-  cs: [ACCOUNT_APP, IW.accountSuccess, IW.service],
   marketing: [IW.marketing, REAL_NEXT],
   finance: [IW.finance, ACCOUNT_APP],
-  operations: [IW.bizops, ACCOUNT_APP, REAL_NEXT],
-  product: [IW.productEngineering, REAL_NEXT],
   engineering: [IW.productEngineering, IW.itAdmin, REAL_NEXT],
   "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
   "technical-account-success": [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
   "business-intelligence": [BI_APP, IW.bizops, ACCOUNT_APP],
   campaigns: [IW.marketing, REAL_NEXT],
   "knowledge-management": [BOOK_APP, IW.bizops, ACCOUNT_APP],
-  revops: [IW.revops, ACCOUNT_APP],
   support: [IW.service, ACCOUNT_APP],
   brandstore: [BRAND_APP],
   "book-of-records": [BOOK_APP],
@@ -728,18 +646,14 @@ export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
 export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
   founder,
   sales,
-  cs,
   marketing,
   finance,
-  operations,
-  product,
   engineering,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
   "business-intelligence": businessIntelligence,
   campaigns,
   "knowledge-management": knowledgeManagement,
-  revops,
   support,
   brandstore,
   "book-of-records": bookOfRecords,

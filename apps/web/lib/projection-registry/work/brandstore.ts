@@ -129,4 +129,21 @@ export const brandstore: ProjectionManifest = {
   capabilityRefs: ["marketing.*", "knowledge.*"],
   roleRules: ["brand", "marketing", "design", "creative"],
   industryRules: [],
+  contextAssembly: [
+    {
+      id: "domain-context",
+      label: "Domain Context",
+      sources: ["spine", "connectors", "memory"],
+      description: "Domain-specific context assembly",
+    },
+  ],
+  aiModels: [
+    {
+      id: "domain-assistant",
+      label: "Domain Assistant",
+      model: "gpt-4o",
+      purpose: "Domain-specific AI assistance",
+      description: "AI model for domain-specific tasks",
+    },
+  ],
 };

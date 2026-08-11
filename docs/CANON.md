@@ -8,16 +8,16 @@ This page defines documentation authority and disposition. It does not create a 
 
 ## Authority order
 
-| Order | Source | Governs |
-| --- | --- | --- |
-| 1 | [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) | Product/platform boundaries, truth/authority model, runtime sequence, One Auth, shared frontend runtime, lifecycle/continuity projections, Tool Capability execution and Platform Backend. |
-| 2 | [`ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) | Host-controlled identity, connector ownership, connector projections and delegated execution. |
-| 3 | [`SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) | Common Auth + Connectors + MCP + Platform runtime shared by every frontend, with independent ownership of remaining domain/product UX. |
-| 4 | [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md) | Phase/lifecycle/continuity-driven user flow, backend table → Projection Engine → frontend map, phase-aware capabilities and write/rehydration rules. |
-| 5 | [`PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md) | Discovery, Capabilities, Spine Cache, ADK, Orchestrator, Business Context, Loader, Normalizer, MCP Connector and Tool Capability contracts. |
-| 6 | [`EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) | Execution Mode, policy states, dry-run/live execution, proposals, approvals, evidence and reconciliation. |
-| 7 | [`PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md) | Operator/admin navigation, module responsibilities and connector-aware routing constraints. |
-| 8 | [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md) | Development → Customer Zero → Customer Production promotion and evidence gates. |
+| Order | Source                                                                                                        | Governs                                                                                                                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md)                       | Product/platform boundaries, truth/authority model, runtime sequence, One Auth, shared frontend runtime, lifecycle/continuity projections, Tool Capability execution and Platform Backend. |
+| 2     | [`ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md)             | Host-controlled identity, connector ownership, connector projections and delegated execution.                                                                                              |
+| 3     | [`SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) | Common Auth + Connectors + MCP + Platform runtime shared by every frontend, with independent ownership of remaining domain/product UX.                                                     |
+| 4     | [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md)       | Phase/lifecycle/continuity-driven user flow, backend table → Projection Engine → frontend map, phase-aware capabilities and write/rehydration rules.                                       |
+| 5     | [`PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md)                                       | Discovery, Capabilities, Spine Cache, ADK, Orchestrator, Business Context, Loader, Normalizer, MCP Connector and Tool Capability contracts.                                                |
+| 6     | [`EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md)                     | Execution Mode, policy states, dry-run/live execution, proposals, approvals, evidence and reconciliation.                                                                                  |
+| 7     | [`PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md)                               | Operator/admin navigation, module responsibilities and connector-aware routing constraints.                                                                                                |
+| 8     | [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md)                                            | Development → Customer Zero → Customer Production promotion and evidence gates.                                                                                                            |
 
 Detailed implementation specifications remain authoritative only for their local contract where they do not conflict with the sources above.
 

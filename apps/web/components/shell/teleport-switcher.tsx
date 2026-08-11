@@ -78,22 +78,6 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     ],
   },
   {
-    id: "cs",
-    name: "Customer Success",
-    subdomain: "cs",
-    host: "cs.spineworkspace.com",
-    icon: HeartHandshake,
-    category: "revenue",
-    color: "#10b981",
-    description: "Customer Health, Churn Risk & Success Plans",
-    primaryTwin: "CS Twin",
-    views: [
-      { id: "accounts", label: "Key Accounts", path: "accounts" },
-      { id: "health", label: "Health Scores", path: "health" },
-      { id: "renewals", label: "90-Day Renewals", path: "renewals" },
-    ],
-  },
-  {
     id: "marketing",
     name: "Marketing & Attribution",
     subdomain: "marketing",
@@ -123,38 +107,6 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
       { id: "waterfall", label: "ARR Waterfall", path: "waterfall" },
       { id: "invoices", label: "Billing Invoices", path: "invoices" },
       { id: "reconciliation", label: "Stripe Ledgers", path: "reconciliation" },
-    ],
-  },
-  {
-    id: "operations",
-    name: "Operations & Process",
-    subdomain: "operations",
-    host: "operations.spineworkspace.com",
-    icon: Workflow,
-    category: "operations",
-    color: "#6366f1",
-    description: "Workflow Bottlenecks, SLAs & SOPs",
-    primaryTwin: "Operations Twin",
-    views: [
-      { id: "workflows", label: "Workflow Graphs", path: "workflows" },
-      { id: "slas", label: "SLA Performance", path: "slas" },
-      { id: "sops", label: "Living SOPs", path: "sops" },
-    ],
-  },
-  {
-    id: "product",
-    name: "Product Strategy",
-    subdomain: "product",
-    host: "product.spineworkspace.com",
-    icon: Layers,
-    category: "product_eng",
-    color: "#06b6d4",
-    description: "Feature Clustering, PRDs & Adoption Telemetry",
-    primaryTwin: "Product Twin",
-    views: [
-      { id: "feedback", label: "Feedback Matrix", path: "feedback" },
-      { id: "roadmap", label: "Feature Roadmap", path: "roadmap" },
-      { id: "prds", label: "Synthesized PRDs", path: "prds" },
     ],
   },
   {
@@ -251,22 +203,6 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
       { id: "vector-bank", label: "Vector Knowledge Bank", path: "vector-bank" },
       { id: "coverage", label: "Coverage Audit", path: "coverage" },
       { id: "rag-query", label: "RAG Semantic Tester", path: "rag-query" },
-    ],
-  },
-  {
-    id: "revops",
-    name: "RevOps & CPQ",
-    subdomain: "revops",
-    host: "revops.spineworkspace.com",
-    icon: BarChart3,
-    category: "revenue",
-    color: "#e11d48",
-    description: "Lead Routing, Pricing Governance & Quotas",
-    primaryTwin: "RevOps Twin",
-    views: [
-      { id: "routing", label: "Lead Distribution", path: "routing" },
-      { id: "cpq", label: "CPQ Pricing Rules", path: "cpq" },
-      { id: "quotas", label: "Rep Quota Attainment", path: "quotas" },
     ],
   },
   {
@@ -421,7 +357,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
         {/* Category Pills */}
         <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/60 bg-muted/10 overflow-x-auto">
           {[
-            { id: "all", label: "All 18 Domains" },
+            { id: "all", label: "All 14 Domains" },
             { id: "executive", label: "Executive" },
             { id: "revenue", label: "Revenue & GTM" },
             { id: "operations", label: "Operations" },
@@ -527,7 +463,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
             <Sparkles className="size-3 text-primary" />
             <span>Continuity and Active Context are preserved across domain teleports.</span>
           </div>
-          <span className="font-mono">18 Domains Activated</span>
+          <span className="font-mono">14 Domains Activated</span>
         </div>
       </div>
     </div>

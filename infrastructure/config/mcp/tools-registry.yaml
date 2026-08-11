@@ -50,7 +50,7 @@ tools:
           properties: { offset: number, limit: number, has_more: boolean }
     examples:
       - input: { entity_type: "Contact", filters: { status: "Active" }, limit: 10 }
-        output: { entities: [...], total_count: 150, page_info: {...} }
+        output: { entities: [...], total_count: 150, page_info: { ... } }
 
   entity_360:
     name: entity-360
@@ -456,7 +456,7 @@ tool_groups:
   marketplace:
     description: "Connector discovery and status"
     tools: [list-connectors, get-connector-details, get-connector-status, discover-capabilities]
-    auth_required: false  # Public discovery
+    auth_required: false # Public discovery
 
   continuity:
     description: "Continuity Bridge and identity"
@@ -466,7 +466,7 @@ tool_groups:
 authentication:
   method: oauth2
   issuer: https://auth.integratewise.ai
-  scope_required: 
+  scope_required:
     - spine:read
     - workspace:resolve
   token_validation: jwt_rs256

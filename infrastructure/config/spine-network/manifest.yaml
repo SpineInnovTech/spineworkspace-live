@@ -14,7 +14,7 @@ connector:
   description: "Unified connector to IntegrateWise Spine Network. Access your connected applications, organizational data, and AI-powered insights from ChatGPT, Claude, Cursor, and other tools."
   long_description: |
     The IntegrateWise Spine Network is your unified data and intelligence layer.
-    
+
     Connect once to IntegrateWise, then:
     - Access data from 65+ connected applications (Salesforce, Slack, GitHub, HubSpot, etc.)
     - Query your organizational data with natural language
@@ -22,7 +22,7 @@ connector:
     - Use memory and context continuity across conversations
     - Propose and execute governed actions
     - Discover new capabilities as you add connectors
-    
+
     Your workspace data flows through the Spine. Your tools connect through the Spine.
     One connection. All your data.
 
@@ -50,31 +50,31 @@ connector:
       - workspace:resolve
       - connectors:list
     redirect_uri_template: "{platform_redirect_uri}"
-    session_lifetime: 3600  # 1 hour
-    refresh_token_lifetime: 604800  # 7 days
+    session_lifetime: 3600 # 1 hour
+    refresh_token_lifetime: 604800 # 7 days
 
   connection_flow:
     steps:
       - step: 1
         action: "Click 'Connect IntegrateWise'"
         result: "Opens auth.integratewise.ai in new window"
-      
+
       - step: 2
         action: "Sign in with your IntegrateWise credentials (Descope)"
         result: "Identity verified, workspace resolved"
-      
+
       - step: 3
         action: "Select workspace (if multiple)"
         result: "Workspace context established"
-      
+
       - step: 4
         action: "Grant permissions for Spine, Memory, Twin capabilities"
         result: "OAuth consent confirmed"
-      
+
       - step: 5
         action: "Redirected back to tool with access token"
         result: "Tool can now access your workspace"
-      
+
       - step: 6
         action: "Start querying your data, memory, and insights"
         result: "All capabilities available"
@@ -91,7 +91,7 @@ connector:
         - query-spine
         - entity-360
         - traverse-relationships
-      entities: 300+  # Dynamic, grows with connectors
+      entities: 300+ # Dynamic, grows with connectors
       supported_operations: [read, filter, sort, paginate]
 
     # Organizational and agent memory
@@ -123,7 +123,7 @@ connector:
         - propose-action
         - get-action-status
       action_types: [update, create, send_message, update_status]
-      approval_workflow: optional  # Can run autonomous or wait for approval
+      approval_workflow: optional # Can run autonomous or wait for approval
 
     # Capability discovery
     adk:
@@ -277,7 +277,7 @@ connector:
     queries_per_hour: 5000
     max_entities_per_query: 1000
     max_results_per_page: 100
-    burst_capacity: 500  # Allow short bursts
+    burst_capacity: 500 # Allow short bursts
 
   quotas:
     free_tier:
