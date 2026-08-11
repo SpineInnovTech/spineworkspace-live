@@ -40,8 +40,7 @@ export function SpineSection() {
             </span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
-            Vendor-neutral data backbone. Ingest via One Auth, execute through the Capability
-            Fabric, and retain context across the Continuity Loop.
+            The Adaptive Spine is the canonical context layer for the workspace. It is not a single database: it coordinates canonical records, temporal history, projections, cache, and memory across the systems that keep work moving.
           </p>
         </motion.div>
 

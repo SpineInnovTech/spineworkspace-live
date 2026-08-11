@@ -7,12 +7,14 @@ import { UseCasesSection } from "@/components/use-cases-section";
 import { TrustSection } from "@/components/trust-section";
 import { IntegrationArchSection } from "@/components/integration-arch-section";
 import { CredibilitySection } from "@/components/credibility-section";
+import { WorkspaceArchitectureSection } from "@/components/workspace-architecture-section";
 
 export function HomeSections() {
   return (
     <>
       <LogosSection />
       <ProblemSection />
+      <WorkspaceArchitectureSection />
     </>
   );
 }
