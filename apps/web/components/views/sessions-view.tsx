@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR from "swr"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState } from "react";
+import useSWR from "swr";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Calendar,
   Clock,
@@ -23,9 +23,9 @@ import {
   FileText,
   CheckCircle2,
   AlertCircle,
-} from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { AddSessionDialog } from "@/components/dialogs/add-session-dialog"
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { AddSessionDialog } from "@/components/dialogs/add-session-dialog";
 
 const typeIcons: Record<string, any> = {
   discovery: Target,
@@ -34,14 +34,14 @@ const typeIcons: Record<string, any> = {
   coaching: Star,
   review: FileText,
   kickoff: Rocket,
-}
+};
 
 const statusColors: Record<string, string> = {
   scheduled: "bg-amber-500/10 text-amber-500 border-amber-500/20",
   completed: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
   cancelled: "bg-red-500/10 text-red-500 border-red-500/20",
   "no-show": "bg-slate-500/10 text-slate-500 border-slate-500/20",
-}
+};
 
 const typeColors: Record<string, string> = {
   discovery: "bg-purple-500/10 text-purple-400",
@@ -50,44 +50,46 @@ const typeColors: Record<string, string> = {
   coaching: "bg-amber-500/10 text-amber-400",
   review: "bg-slate-500/10 text-slate-400",
   kickoff: "bg-emerald-500/10 text-emerald-400",
-}
+};
 
 const fetcher = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("sessions")
-    .select(`
+    .select(
+      `
       *,
       clients(id, company, primary_contact),
       session_notes(id, type, content, is_completed)
-    `)
-    .order("scheduled_at", { ascending: false })
-  if (error) throw error
-  return data
-}
+    `
+    )
+    .order("scheduled_at", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 export function SessionsView() {
-  const { data: sessions, isLoading } = useSWR("all-sessions", fetcher)
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [typeFilter, setTypeFilter] = useState<string>("all")
+  const { data: sessions, isLoading } = useSWR("all-sessions", fetcher);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
 
   const filteredSessions = sessions?.filter((session: any) => {
     const matchesSearch =
       !search ||
       session.title?.toLowerCase().includes(search.toLowerCase()) ||
-      session.clients?.company?.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = statusFilter === "all" || session.status === statusFilter
-    const matchesType = typeFilter === "all" || session.type === typeFilter
-    return matchesSearch && matchesStatus && matchesType
-  })
+      session.clients?.company?.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter === "all" || session.status === statusFilter;
+    const matchesType = typeFilter === "all" || session.type === typeFilter;
+    return matchesSearch && matchesStatus && matchesType;
+  });
 
   const upcomingSessions = filteredSessions?.filter(
-    (s: any) => s.status === "scheduled" && new Date(s.scheduled_at) >= new Date(),
-  )
+    (s: any) => s.status === "scheduled" && new Date(s.scheduled_at) >= new Date()
+  );
   const pastSessions = filteredSessions?.filter(
-    (s: any) => s.status !== "scheduled" || new Date(s.scheduled_at) < new Date(),
-  )
+    (s: any) => s.status !== "scheduled" || new Date(s.scheduled_at) < new Date()
+  );
 
   const stats = {
     total: sessions?.length || 0,
@@ -96,11 +98,13 @@ export function SessionsView() {
     avgRating:
       sessions?.filter((s: any) => s.feedback_rating).length > 0
         ? (
-            sessions.filter((s: any) => s.feedback_rating).reduce((sum: number, s: any) => sum + s.feedback_rating, 0) /
+            sessions
+              .filter((s: any) => s.feedback_rating)
+              .reduce((sum: number, s: any) => sum + s.feedback_rating, 0) /
             sessions.filter((s: any) => s.feedback_rating).length
           ).toFixed(1)
         : "N/A",
-  }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -208,9 +212,10 @@ export function SessionsView() {
               </h3>
               <div className="space-y-3">
                 {upcomingSessions.map((session: any) => {
-                  const Icon = typeIcons[session.type] || Calendar
-                  const actionItems = session.session_notes?.filter((n: any) => n.type === "action_item") || []
-                  const pendingActions = actionItems.filter((n: any) => !n.is_completed).length
+                  const Icon = typeIcons[session.type] || Calendar;
+                  const actionItems =
+                    session.session_notes?.filter((n: any) => n.type === "action_item") || [];
+                  const pendingActions = actionItems.filter((n: any) => !n.is_completed).length;
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
@@ -261,7 +266,11 @@ export function SessionsView() {
                                   rel="noopener noreferrer"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <Button size="sm" variant="outline" className="gap-2 bg-transparent">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-2 bg-transparent"
+                                  >
                                     <Video className="h-4 w-4" />
                                     Join
                                   </Button>
@@ -272,7 +281,7 @@ export function SessionsView() {
                         </CardContent>
                       </Card>
                     </Link>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -287,9 +296,10 @@ export function SessionsView() {
               </h3>
               <div className="space-y-3">
                 {pastSessions.map((session: any) => {
-                  const Icon = typeIcons[session.type] || Calendar
-                  const actionItems = session.session_notes?.filter((n: any) => n.type === "action_item") || []
-                  const pendingActions = actionItems.filter((n: any) => !n.is_completed).length
+                  const Icon = typeIcons[session.type] || Calendar;
+                  const actionItems =
+                    session.session_notes?.filter((n: any) => n.type === "action_item") || [];
+                  const pendingActions = actionItems.filter((n: any) => !n.is_completed).length;
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
@@ -351,17 +361,19 @@ export function SessionsView() {
                         </CardContent>
                       </Card>
                     </Link>
-                  )
+                  );
                 })}
               </div>
             </div>
           )}
 
           {filteredSessions?.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">No sessions found matching your filters.</div>
+            <div className="text-center py-12 text-muted-foreground">
+              No sessions found matching your filters.
+            </div>
           )}
         </div>
       )}
     </div>
-  )
+  );
 }

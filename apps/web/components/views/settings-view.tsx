@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
 import {
   User,
   Bell,
@@ -20,26 +20,26 @@ import {
   Moon,
   Sun,
   Monitor,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Slider } from "@/components/ui/slider"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Form,
   FormControl,
@@ -48,23 +48,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/components/ui/accordion";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,8 +67,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { useConnectorsStatus, useMemoryPropose } from "@/lib/mcp-pool/hooks"
+} from "@/components/ui/alert-dialog";
+import { useConnectorsStatus, useMemoryPropose } from "@/lib/mcp-pool/hooks";
 
 const profileSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -85,7 +77,7 @@ const profileSchema = z.object({
   workspaceUrl: z.string().min(1, "URL is required"),
   timezone: z.string(),
   language: z.string(),
-})
+});
 
 const governanceSchema = z.object({
   autoApproveThreshold: z.number().min(0).max(100),
@@ -93,15 +85,15 @@ const governanceSchema = z.object({
   requireReasonForDeletes: z.boolean(),
   maxBulkOperations: z.number().min(1).max(1000),
   twinConfidenceMin: z.number().min(0).max(100),
-})
+});
 
-type ProfileValues = z.infer<typeof profileSchema>
-type GovernanceValues = z.infer<typeof governanceSchema>
+type ProfileValues = z.infer<typeof profileSchema>;
+type GovernanceValues = z.infer<typeof governanceSchema>;
 
 export function SettingsView() {
-  const [saving, setSaving] = useState(false)
-  const { data: connectorsData } = useConnectorsStatus()
-  const { propose } = useMemoryPropose()
+  const [saving, setSaving] = useState(false);
+  const { data: connectorsData } = useConnectorsStatus();
+  const { propose } = useMemoryPropose();
 
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -113,7 +105,7 @@ export function SettingsView() {
       timezone: "America/New_York",
       language: "en",
     },
-  })
+  });
 
   const governanceForm = useForm<GovernanceValues>({
     resolver: zodResolver(governanceSchema),
@@ -124,10 +116,10 @@ export function SettingsView() {
       maxBulkOperations: 50,
       twinConfidenceMin: 70,
     },
-  })
+  });
 
   async function onProfileSubmit(values: ProfileValues) {
-    setSaving(true)
+    setSaving(true);
     try {
       await propose({
         scope: "org",
@@ -135,17 +127,17 @@ export function SettingsView() {
         data: { type: "profile_update", ...values },
         reasoning: "User updated profile settings",
         confidence: 0.95,
-      })
-      toast.success("Settings saved")
+      });
+      toast.success("Settings saved");
     } catch {
-      toast.error("Failed to save settings")
+      toast.error("Failed to save settings");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function onGovernanceSubmit(values: GovernanceValues) {
-    setSaving(true)
+    setSaving(true);
     try {
       await propose({
         scope: "org",
@@ -153,12 +145,12 @@ export function SettingsView() {
         data: values,
         reasoning: "Admin updated governance thresholds",
         confidence: 0.99,
-      })
-      toast.success("Governance settings saved")
+      });
+      toast.success("Governance settings saved");
     } catch {
-      toast.error("Failed to save governance settings")
+      toast.error("Failed to save governance settings");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -457,7 +449,9 @@ export function SettingsView() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">Reduce motion</p>
-                  <p className="text-sm text-muted-foreground">Minimize animations and transitions</p>
+                  <p className="text-sm text-muted-foreground">
+                    Minimize animations and transitions
+                  </p>
                 </div>
                 <Switch />
               </div>
@@ -555,10 +549,7 @@ export function SettingsView() {
                           </FormDescription>
                         </div>
                         <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
                         </FormControl>
                       </FormItem>
                     )}
@@ -581,16 +572,18 @@ export function SettingsView() {
                             onChange={(e) => field.onChange(Number(e.target.value))}
                           />
                         </FormControl>
-                        <FormDescription>
-                          Maximum number of records per bulk action
-                        </FormDescription>
+                        <FormDescription>Maximum number of records per bulk action</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
                   <Button type="submit" disabled={saving}>
-                    {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                    {saving ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="mr-2 h-4 w-4" />
+                    )}
                     Save Governance Settings
                   </Button>
                 </CardContent>
@@ -660,7 +653,11 @@ export function SettingsView() {
                       { id: "draft-emails", label: "Draft email replies", checked: true },
                       { id: "update-records", label: "Update CRM records", checked: true },
                       { id: "schedule-meetings", label: "Schedule meetings", checked: false },
-                      { id: "create-tasks", label: "Create tasks from conversations", checked: true },
+                      {
+                        id: "create-tasks",
+                        label: "Create tasks from conversations",
+                        checked: true,
+                      },
                       { id: "pipeline-updates", label: "Update deal stages", checked: false },
                       { id: "summarize", label: "Generate meeting summaries", checked: true },
                     ].map((cap) => (
@@ -702,7 +699,8 @@ export function SettingsView() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Clear Twin Memory?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            This will erase all learned context and preferences. Your Twin will start fresh.
+                            This will erase all learned context and preferences. Your Twin will
+                            start fresh.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -807,9 +805,7 @@ export function SettingsView() {
                 <Lock className="h-5 w-5" />
                 API Access
               </CardTitle>
-              <CardDescription>
-                Manage API keys and webhook endpoints
-              </CardDescription>
+              <CardDescription>Manage API keys and webhook endpoints</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -834,5 +830,5 @@ export function SettingsView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

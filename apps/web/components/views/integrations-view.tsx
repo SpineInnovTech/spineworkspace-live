@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CreditCard,
   Github,
@@ -22,11 +22,11 @@ import {
   Mail,
   Building2,
   Zap,
-} from "lucide-react"
-import useSWR from "swr"
-import { useSearchParams } from "next/navigation"
-import { useEffect } from "react"
-import { toast } from "@/hooks/use-toast"
+} from "lucide-react";
+import useSWR from "swr";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { toast } from "@/hooks/use-toast";
 
 const CONNECTORS = [
   {
@@ -119,52 +119,56 @@ const CONNECTORS = [
     hasOAuth: false,
     features: ["Triggers", "Actions", "Zaps", "Webhooks"],
   },
-]
+];
 
 const connectorsFetcher = async () => {
-  const res = await fetch("/api/connectors")
-  if (!res.ok) throw new Error("Failed to fetch connectors")
-  return res.json()
-}
+  const res = await fetch("/api/connectors");
+  if (!res.ok) throw new Error("Failed to fetch connectors");
+  return res.json();
+};
 
 const webhooksFetcher = async () => {
-  const { createClient } = await import("@/lib/supabase/client")
-  const supabase = createClient()
+  const { createClient } = await import("@/lib/supabase/client");
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("webhooks")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(50)
+    .limit(50);
 
-  if (error) throw error
-  return data
-}
+  if (error) throw error;
+  return data;
+};
 
 export function IntegrationsView() {
-  const searchParams = useSearchParams()
-  const [connectingProvider, setConnectingProvider] = useState<string | null>(null)
-  const [disconnectingProvider, setDisconnectingProvider] = useState<string | null>(null)
+  const searchParams = useSearchParams();
+  const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
+  const [disconnectingProvider, setDisconnectingProvider] = useState<string | null>(null);
 
   const {
     data: connectors,
     isLoading: connectorsLoading,
     mutate: mutateConnectors,
-  } = useSWR("connectors", connectorsFetcher)
-  const { data: webhooks, isLoading: webhooksLoading, mutate: mutateWebhooks } = useSWR("webhooks", webhooksFetcher)
+  } = useSWR("connectors", connectorsFetcher);
+  const {
+    data: webhooks,
+    isLoading: webhooksLoading,
+    mutate: mutateWebhooks,
+  } = useSWR("webhooks", webhooksFetcher);
 
   // Handle OAuth callback messages
   useEffect(() => {
-    const connected = searchParams.get("connected")
-    const error = searchParams.get("error")
+    const connected = searchParams.get("connected");
+    const error = searchParams.get("error");
 
     if (connected) {
       toast({
         title: "Connected",
         description: `Successfully connected to ${connected}`,
-      })
-      mutateConnectors()
+      });
+      mutateConnectors();
       // Clean URL
-      window.history.replaceState({}, "", "/integrations")
+      window.history.replaceState({}, "", "/integrations");
     }
 
     if (error) {
@@ -172,54 +176,54 @@ export function IntegrationsView() {
         title: "Connection Failed",
         description: `Failed to connect: ${error.replace(/_/g, " ")}`,
         variant: "destructive",
-      })
-      window.history.replaceState({}, "", "/integrations")
+      });
+      window.history.replaceState({}, "", "/integrations");
     }
-  }, [searchParams, mutateConnectors])
+  }, [searchParams, mutateConnectors]);
 
   const getConnectorStatus = (providerId: string) => {
-    if (!connectors) return null
-    return connectors.find((c: any) => c.provider === providerId)
-  }
+    if (!connectors) return null;
+    return connectors.find((c: any) => c.provider === providerId);
+  };
 
   const handleConnect = (provider: string) => {
-    setConnectingProvider(provider)
+    setConnectingProvider(provider);
     // Redirect to OAuth flow
-    window.location.href = `/api/connectors/${provider}/connect`
-  }
+    window.location.href = `/api/connectors/${provider}/connect`;
+  };
 
   const handleDisconnect = async (provider: string) => {
-    setDisconnectingProvider(provider)
+    setDisconnectingProvider(provider);
     try {
       const res = await fetch(`/api/connectors/${provider}/disconnect`, {
         method: "POST",
-      })
+      });
       if (res.ok) {
         toast({
           title: "Disconnected",
           description: `Successfully disconnected from ${provider}`,
-        })
-        mutateConnectors()
+        });
+        mutateConnectors();
       }
     } catch (err) {
       toast({
         title: "Error",
         description: "Failed to disconnect",
         variant: "destructive",
-      })
+      });
     } finally {
-      setDisconnectingProvider(null)
+      setDisconnectingProvider(null);
     }
-  }
+  };
 
   const getWebhookStats = (providerId: string) => {
-    if (!webhooks) return { total: 0, recent: 0 }
-    const providerWebhooks = webhooks.filter((w: any) => w.provider === providerId)
+    if (!webhooks) return { total: 0, recent: 0 };
+    const providerWebhooks = webhooks.filter((w: any) => w.provider === providerId);
     const last24h = providerWebhooks.filter(
-      (w: any) => new Date(w.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000),
-    )
-    return { total: providerWebhooks.length, recent: last24h.length }
-  }
+      (w: any) => new Date(w.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000)
+    );
+    return { total: providerWebhooks.length, recent: last24h.length };
+  };
 
   return (
     <div className="space-y-6">
@@ -232,8 +236,8 @@ export function IntegrationsView() {
           variant="outline"
           size="sm"
           onClick={() => {
-            mutateConnectors()
-            mutateWebhooks()
+            mutateConnectors();
+            mutateWebhooks();
           }}
           disabled={connectorsLoading || webhooksLoading}
         >
@@ -251,12 +255,12 @@ export function IntegrationsView() {
         <TabsContent value="connectors" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {CONNECTORS.map((connector) => {
-              const status = getConnectorStatus(connector.id)
-              const isConnected = status?.status === "connected"
-              const stats = getWebhookStats(connector.id)
-              const Icon = connector.icon
-              const isConnecting = connectingProvider === connector.id
-              const isDisconnecting = disconnectingProvider === connector.id
+              const status = getConnectorStatus(connector.id);
+              const isConnected = status?.status === "connected";
+              const stats = getWebhookStats(connector.id);
+              const Icon = connector.icon;
+              const isConnecting = connectingProvider === connector.id;
+              const isDisconnecting = disconnectingProvider === connector.id;
 
               return (
                 <Card
@@ -339,8 +343,17 @@ export function IntegrationsView() {
                           Connect {connector.name}
                         </Button>
                       ) : (
-                        <Button variant="outline" size="sm" className="w-full bg-transparent" asChild>
-                          <a href={`https://${connector.id}.com`} target="_blank" rel="noopener noreferrer">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full bg-transparent"
+                          asChild
+                        >
+                          <a
+                            href={`https://${connector.id}.com`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             <ExternalLink className="mr-2 h-4 w-4" />
                             Configure via Webhook
                           </a>
@@ -349,7 +362,7 @@ export function IntegrationsView() {
                     </div>
                   </CardContent>
                 </Card>
-              )
+              );
             })}
           </div>
         </TabsContent>
@@ -373,11 +386,14 @@ export function IntegrationsView() {
               ) : webhooks && webhooks.length > 0 ? (
                 <div className="space-y-2">
                   {webhooks.map((webhook: any) => {
-                    const connector = CONNECTORS.find((c) => c.id === webhook.provider)
-                    const Icon = connector?.icon || Webhook
+                    const connector = CONNECTORS.find((c) => c.id === webhook.provider);
+                    const Icon = connector?.icon || Webhook;
 
                     return (
-                      <div key={webhook.id} className="flex items-center gap-4 rounded-lg border border-border/50 p-3">
+                      <div
+                        key={webhook.id}
+                        className="flex items-center gap-4 rounded-lg border border-border/50 p-3"
+                      >
                         <div className={`rounded-lg p-2 ${connector?.color || "bg-gray-500"}`}>
                           <Icon className="h-4 w-4 text-white" />
                         </div>
@@ -393,13 +409,15 @@ export function IntegrationsView() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">{webhook.event_id || "No event ID"}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {webhook.event_id || "No event ID"}
+                          </p>
                         </div>
                         <div className="text-right text-xs text-muted-foreground">
                           {new Date(webhook.created_at).toLocaleString()}
                         </div>
                       </div>
-                    )
+                    );
                   })}
                 </div>
               ) : (
@@ -416,5 +434,5 @@ export function IntegrationsView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }
