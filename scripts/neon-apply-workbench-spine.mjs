@@ -59,7 +59,9 @@ async function main() {
         (SELECT count(*)::int FROM continuity.memories WHERE tenant_id = 'iw-customer-zero') AS memories,
         (SELECT count(*)::int FROM knowledge.embedding_jobs WHERE tenant_id = 'iw-customer-zero') AS embedding_jobs
     `);
-    console.log(JSON.stringify({ migration: migrationId, seeded: shouldSeed, counts: rows[0] }, null, 2));
+    console.log(
+      JSON.stringify({ migration: migrationId, seeded: shouldSeed, counts: rows[0] }, null, 2)
+    );
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;

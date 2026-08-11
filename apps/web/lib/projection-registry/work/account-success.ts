@@ -349,4 +349,21 @@ export const accountSuccess: ProjectionManifest = {
   capabilityRefs: ["cs.*", "sales.*", "analytics.health-score", "email.*"],
   roleRules: ["account-success", "csm", "strategic-csm", "cs-manager", "vp-cs"],
   industryRules: [],
+  contextAssembly: [
+    {
+      id: "domain-context",
+      label: "Domain Context",
+      sources: ["spine", "connectors", "memory"],
+      description: "Domain-specific context assembly",
+    },
+  ],
+  aiModels: [
+    {
+      id: "domain-assistant",
+      label: "Domain Assistant",
+      model: "gpt-4o",
+      purpose: "Domain-specific AI assistance",
+      description: "AI model for domain-specific tasks",
+    },
+  ],
 };

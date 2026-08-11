@@ -165,4 +165,21 @@ export const marketing: ProjectionManifest = {
   capabilityRefs: ["marketing.*", "analytics.*", "email.*"],
   roleRules: ["marketing", "content", "demand-gen", "vp-marketing", "cmo"],
   industryRules: [],
+  contextAssembly: [
+    {
+      id: "domain-context",
+      label: "Domain Context",
+      sources: ["spine", "connectors", "memory"],
+      description: "Domain-specific context assembly",
+    },
+  ],
+  aiModels: [
+    {
+      id: "domain-assistant",
+      label: "Domain Assistant",
+      model: "gpt-4o",
+      purpose: "Domain-specific AI assistance",
+      description: "AI model for domain-specific tasks",
+    },
+  ],
 };

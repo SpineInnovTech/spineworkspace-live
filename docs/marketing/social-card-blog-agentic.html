@@ -1,128 +1,182 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>IntegrateWise — Blog: Why Agentic AI Needs Human Approval</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#111; display:flex; align-items:center; justify-content:center; min-height:100vh; }
-  .card {
-    width: 1200px; height: 630px;
-    background: linear-gradient(145deg, #1a3a2a 0%, #0e1410 100%);
-    display: flex; align-items: center;
-    position: relative; overflow: hidden;
-  }
-  .card::after {
-    content:''; position:absolute; top:0; left:0; right:0;
-    height:3px; background: linear-gradient(90deg, transparent, #b8943f, transparent);
-  }
-  /* Decorative circles */
-  .deco-circle {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(184,148,63,0.08);
-  }
-  .deco-1 { width:400px; height:400px; right:-100px; top:-100px; }
-  .deco-2 { width:300px; height:300px; right:-50px; top:-20px; }
-  .deco-3 { width:200px; height:200px; left:-60px; bottom:-60px; }
+  <head>
+    <meta charset="UTF-8" />
+    <title>IntegrateWise — Blog: Why Agentic AI Needs Human Approval</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        background: linear-gradient(145deg, #1a3a2a 0%, #0e1410 100%);
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #b8943f, transparent);
+      }
+      /* Decorative circles */
+      .deco-circle {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(184, 148, 63, 0.08);
+      }
+      .deco-1 {
+        width: 400px;
+        height: 400px;
+        right: -100px;
+        top: -100px;
+      }
+      .deco-2 {
+        width: 300px;
+        height: 300px;
+        right: -50px;
+        top: -20px;
+      }
+      .deco-3 {
+        width: 200px;
+        height: 200px;
+        left: -60px;
+        bottom: -60px;
+      }
 
-  .content { position:relative; z-index:1; padding: 60px 80px; max-width:800px; }
-  .eyebrow {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px; font-weight:500;
-    color: #b8943f;
-    letter-spacing: 3px; text-transform: uppercase;
-    margin-bottom: 20px;
-    display: inline-block;
-    padding: 4px 12px;
-    border: 1px solid rgba(184,148,63,0.3);
-    border-radius: 4px;
-  }
-  .headline {
-    font-family: 'DM Serif Display', serif;
-    font-size: 44px; line-height: 1.2;
-    color: #f4f0e8;
-  }
-  .subline {
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 18px;
-    color: rgba(244,240,232,0.5);
-    margin-top: 20px;
-    line-height: 1.5;
-  }
-  .gold-rule {
-    width: 48px; height: 2px;
-    background: #b8943f;
-    margin-top: 32px;
-  }
-  .logo {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px; font-weight:500;
-    color: #d4ac5a;
-    letter-spacing: 3px;
-    margin-top: 16px;
-  }
+      .content {
+        position: relative;
+        z-index: 1;
+        padding: 60px 80px;
+        max-width: 800px;
+      }
+      .eyebrow {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        font-weight: 500;
+        color: #b8943f;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: inline-block;
+        padding: 4px 12px;
+        border: 1px solid rgba(184, 148, 63, 0.3);
+        border-radius: 4px;
+      }
+      .headline {
+        font-family: "DM Serif Display", serif;
+        font-size: 44px;
+        line-height: 1.2;
+        color: #f4f0e8;
+      }
+      .subline {
+        font-family: "Instrument Sans", sans-serif;
+        font-size: 18px;
+        color: rgba(244, 240, 232, 0.5);
+        margin-top: 20px;
+        line-height: 1.5;
+      }
+      .gold-rule {
+        width: 48px;
+        height: 2px;
+        background: #b8943f;
+        margin-top: 32px;
+      }
+      .logo {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        color: #d4ac5a;
+        letter-spacing: 3px;
+        margin-top: 16px;
+      }
 
-  /* Right side — stat block */
-  .stat-block {
-    position:absolute; right:80px; top:50%; transform:translateY(-50%);
-    z-index:1; text-align:center;
-  }
-  .stat-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 72px;
-    color: #b8943f;
-    line-height: 1;
-  }
-  .stat-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: rgba(244,240,232,0.4);
-    letter-spacing: 1px;
-    margin-top: 4px;
-  }
-  .stat-divider {
-    width:1px; height:40px;
-    background:rgba(184,148,63,0.2);
-    margin:16px auto;
-  }
-  .stat-pct {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 48px;
-    color: rgba(184,148,63,0.6);
-    line-height: 1;
-  }
-  .stat-pct-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 10px;
-    color: rgba(244,240,232,0.3);
-    letter-spacing: 1px;
-    margin-top: 4px;
-  }
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="deco-circle deco-1"></div>
-  <div class="deco-circle deco-2"></div>
-  <div class="deco-circle deco-3"></div>
+      /* Right side — stat block */
+      .stat-block {
+        position: absolute;
+        right: 80px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 1;
+        text-align: center;
+      }
+      .stat-num {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 72px;
+        color: #b8943f;
+        line-height: 1;
+      }
+      .stat-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: rgba(244, 240, 232, 0.4);
+        letter-spacing: 1px;
+        margin-top: 4px;
+      }
+      .stat-divider {
+        width: 1px;
+        height: 40px;
+        background: rgba(184, 148, 63, 0.2);
+        margin: 16px auto;
+      }
+      .stat-pct {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 48px;
+        color: rgba(184, 148, 63, 0.6);
+        line-height: 1;
+      }
+      .stat-pct-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        color: rgba(244, 240, 232, 0.3);
+        letter-spacing: 1px;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="deco-circle deco-1"></div>
+      <div class="deco-circle deco-2"></div>
+      <div class="deco-circle deco-3"></div>
 
-  <div class="content">
-    <div class="eyebrow">Blog</div>
-    <div class="headline">Why Agentic AI<br>Needs Human Approval</div>
-    <div class="subline">$202B in spending. Most projects stall.<br>The missing piece isn't capability &mdash; it's trust.</div>
-    <div class="gold-rule"></div>
-    <div class="logo">INTEGRATEWISE</div>
-  </div>
+      <div class="content">
+        <div class="eyebrow">Blog</div>
+        <div class="headline">Why Agentic AI<br />Needs Human Approval</div>
+        <div class="subline">
+          $202B in spending. Most projects stall.<br />The missing piece isn't capability &mdash;
+          it's trust.
+        </div>
+        <div class="gold-rule"></div>
+        <div class="logo">INTEGRATEWISE</div>
+      </div>
 
-  <div class="stat-block">
-    <div class="stat-num">$202B</div>
-    <div class="stat-label">AGENTIC AI SPEND</div>
-    <div class="stat-divider"></div>
-    <div class="stat-pct">46%</div>
-    <div class="stat-pct-label">CITE GOVERNANCE<br>AS TOP AI RISK</div>
-  </div>
-</div>
-</body>
+      <div class="stat-block">
+        <div class="stat-num">$202B</div>
+        <div class="stat-label">AGENTIC AI SPEND</div>
+        <div class="stat-divider"></div>
+        <div class="stat-pct">46%</div>
+        <div class="stat-pct-label">CITE GOVERNANCE<br />AS TOP AI RISK</div>
+      </div>
+    </div>
+  </body>
 </html>
