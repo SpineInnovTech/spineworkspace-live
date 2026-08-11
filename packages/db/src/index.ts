@@ -7,6 +7,8 @@
 
 import { createDbClient } from "./supabase";
 
+export * from "./driver";
+
 // Supabase client exports
 export {
   createAdminClient,

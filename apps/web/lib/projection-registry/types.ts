@@ -1,18 +1,14 @@
 export type ProjectionId =
   | "founder"
   | "sales"
-  | "cs"
   | "marketing"
   | "finance"
-  | "operations"
-  | "product"
   | "engineering"
   | "account-success"
   | "technical-account-success"
   | "business-intelligence"
   | "campaigns"
   | "knowledge-management"
-  | "revops"
   | "support"
   | "brandstore"
   | "book-of-records"
@@ -102,6 +98,21 @@ export interface WorkflowBinding {
   description: string;
 }
 
+export interface ContextAssembly {
+  id: string;
+  label: string;
+  sources: string[];
+  description: string;
+}
+
+export interface AIModelBinding {
+  id: string;
+  label: string;
+  model: string;
+  purpose: string;
+  description: string;
+}
+
 export interface ProjectionManifest {
   id: ProjectionId;
   host: string;
@@ -113,6 +124,8 @@ export interface ProjectionManifest {
   skills: SkillManifest[];
   agents: AgentBinding[];
   workflows: WorkflowBinding[];
+  contextAssembly: ContextAssembly[];
+  aiModels: AIModelBinding[];
   capabilityRefs: string[];
   roleRules: string[];
   industryRules: string[];

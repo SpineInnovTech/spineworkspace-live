@@ -1,70 +1,119 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>IntegrateWise — Your AI Has a Memory Problem</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#111; display:flex; align-items:center; justify-content:center; min-height:100vh; }
-  .card {
-    width: 1600px; height: 900px;
-    background: linear-gradient(145deg, #1a3a2a 0%, #28332c 50%, #0e1410 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-  }
-  .card::after {
-    content:''; position:absolute; top:0; left:0; right:0;
-    height:3px; background: linear-gradient(90deg, transparent, #b8943f, transparent);
-  }
-  /* Radial glow behind icon */
-  .glow {
-    width: 96px; height: 96px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(184,148,63,0.12) 0%, transparent 70%);
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(184,148,63,0.2);
-    margin-bottom: 24px;
-  }
-  .glow-icon { font-size: 42px; }
-  .content { position:relative; z-index:1; text-align:center; }
-  .headline {
-    font-family: 'DM Serif Display', serif;
-    font-size: 52px; line-height: 1.2;
-    color: #b8943f;
-  }
-  .subline {
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 20px;
-    color: rgba(244,240,232,0.5);
-    margin-top: 16px;
-    line-height: 1.5;
-  }
-  .divider { display:flex; align-items:center; gap:16px; margin:32px auto 0; justify-content:center; }
-  .divider .line { width:32px; height:1px; background:rgba(184,148,63,0.4); }
-  .divider .dot { width:6px; height:6px; border-radius:50%; background:#b8943f; }
-  .logo {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 14px; font-weight:500;
-    color: #d4ac5a;
-    letter-spacing: 3px;
-    margin-top: 20px;
-  }
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="content">
-    <div class="glow"><span class="glow-icon">&#x1f9e0;</span></div>
-    <div class="headline">Your AI Has a<br>Memory Problem</div>
-    <div class="subline">Every session starts from zero.<br>What if it didn't?</div>
-    <div class="divider">
-      <span class="line"></span>
-      <span class="dot"></span>
-      <span class="line"></span>
+  <head>
+    <meta charset="UTF-8" />
+    <title>IntegrateWise — Your AI Has a Memory Problem</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        width: 1600px;
+        height: 900px;
+        background: linear-gradient(145deg, #1a3a2a 0%, #28332c 50%, #0e1410 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #b8943f, transparent);
+      }
+      /* Radial glow behind icon */
+      .glow {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(184, 148, 63, 0.12) 0%, transparent 70%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(184, 148, 63, 0.2);
+        margin-bottom: 24px;
+      }
+      .glow-icon {
+        font-size: 42px;
+      }
+      .content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+      .headline {
+        font-family: "DM Serif Display", serif;
+        font-size: 52px;
+        line-height: 1.2;
+        color: #b8943f;
+      }
+      .subline {
+        font-family: "Instrument Sans", sans-serif;
+        font-size: 20px;
+        color: rgba(244, 240, 232, 0.5);
+        margin-top: 16px;
+        line-height: 1.5;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 32px auto 0;
+        justify-content: center;
+      }
+      .divider .line {
+        width: 32px;
+        height: 1px;
+        background: rgba(184, 148, 63, 0.4);
+      }
+      .divider .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #b8943f;
+      }
+      .logo {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 14px;
+        font-weight: 500;
+        color: #d4ac5a;
+        letter-spacing: 3px;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="content">
+        <div class="glow"><span class="glow-icon">&#x1f9e0;</span></div>
+        <div class="headline">Your AI Has a<br />Memory Problem</div>
+        <div class="subline">Every session starts from zero.<br />What if it didn't?</div>
+        <div class="divider">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="line"></span>
+        </div>
+        <div class="logo">INTEGRATEWISE</div>
+      </div>
     </div>
-    <div class="logo">INTEGRATEWISE</div>
-  </div>
-</div>
-</body>
+  </body>
 </html>
