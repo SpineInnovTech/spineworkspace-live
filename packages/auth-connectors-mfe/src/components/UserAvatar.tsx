@@ -2,15 +2,15 @@
  * User Avatar Component
  */
 
-'use client';
+"use client";
 
-import React from 'react';
-import { iwTokens, cssVars } from '../lib/design-tokens';
-import type { User } from '../types';
+import React from "react";
+import { iwTokens, cssVars } from "../lib/design-tokens";
+import type { User } from "../types";
 
 interface UserAvatarProps {
   user: User | null;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   showName?: boolean;
   showStatus?: boolean;
 }
@@ -23,7 +23,12 @@ const SIZE_MAP = {
   xl: { size: 80, fontSize: 24, nameFontSize: 18 },
 };
 
-export function UserAvatar({ user, size = 'md', showName = false, showStatus = false }: UserAvatarProps) {
+export function UserAvatar({
+  user,
+  size = "md",
+  showName = false,
+  showStatus = false,
+}: UserAvatarProps) {
   const s = SIZE_MAP[size];
 
   if (!user) {
@@ -32,11 +37,11 @@ export function UserAvatar({ user, size = 'md', showName = false, showStatus = f
         style={{
           width: s.size,
           height: s.size,
-          borderRadius: '50%',
+          borderRadius: "50%",
           background: cssVars.muted,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
           color: cssVars.mutedForeground,
           fontSize: s.fontSize,
           fontWeight: 600,
@@ -48,34 +53,34 @@ export function UserAvatar({ user, size = 'md', showName = false, showStatus = f
   }
 
   const initials = user.name
-    .split(' ')
-    .map(n => n[0])
-    .join('')
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
     .toUpperCase()
     .slice(0, 2);
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: iwTokens.spacing.sm }}>
+    <div style={{ display: "flex", alignItems: "center", gap: iwTokens.spacing.sm }}>
       <div
         style={{
           width: s.size,
           height: s.size,
-          borderRadius: '50%',
+          borderRadius: "50%",
           background: cssVars.primary,
           color: cssVars.primaryForeground,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
           fontSize: s.fontSize,
           fontWeight: 600,
-          position: 'relative',
+          position: "relative",
         }}
       >
         {user.avatarUrl ? (
           <img
             src={user.avatarUrl}
             alt={user.name}
-            style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+            style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
           />
         ) : (
           initials
@@ -83,13 +88,13 @@ export function UserAvatar({ user, size = 'md', showName = false, showStatus = f
         {showStatus && (
           <span
             style={{
-              position: 'absolute',
+              position: "absolute",
               bottom: 0,
               right: 0,
               width: s.size * 0.25,
               height: s.size * 0.25,
-              borderRadius: '50%',
-              background: '#10B981',
+              borderRadius: "50%",
+              background: "#10B981",
               border: `2px solid ${cssVars.card}`,
             }}
           />
@@ -102,9 +107,9 @@ export function UserAvatar({ user, size = 'md', showName = false, showStatus = f
               fontSize: s.nameFontSize,
               fontWeight: 500,
               color: cssVars.foreground,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
             {user.name}
@@ -113,9 +118,9 @@ export function UserAvatar({ user, size = 'md', showName = false, showStatus = f
             style={{
               fontSize: s.nameFontSize - 2,
               color: cssVars.mutedForeground,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
             {user.email}

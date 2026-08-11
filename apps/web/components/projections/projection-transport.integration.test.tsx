@@ -73,9 +73,7 @@ describe("real projection transport", () => {
 
   it("renders a real Spine entity after Engine compose and Gateway JSON serialization", async () => {
     const gatewayResponse = await routeProjectionRequest(
-      new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=deals"
-      ),
+      new Request("https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=deals"),
       {
         DB: database([spineRecord]),
         CANONICAL_SPINE_DB: database([]),
@@ -126,9 +124,7 @@ describe("real projection transport", () => {
     ["provenance member", (body: any) => (body.metadata.cache_hits = [7])],
   ])("rejects a malformed %s from real Gateway JSON", async (_label, mutate) => {
     const response = await routeProjectionRequest(
-      new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=deals"
-      ),
+      new Request("https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=deals"),
       {
         DB: database([spineRecord]),
         CANONICAL_SPINE_DB: database([]),

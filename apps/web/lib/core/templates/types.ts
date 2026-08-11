@@ -4,7 +4,7 @@
 export interface TemplateField {
   id: string;
   name: string;
-  type: 'text' | 'number' | 'date' | 'select' | 'checkbox' | 'email' | 'button' | 'calculated';
+  type: "text" | "number" | "date" | "select" | "checkbox" | "email" | "button" | "calculated";
   label: string;
   placeholder?: string;
   required?: boolean;
@@ -18,7 +18,7 @@ export interface TemplateAction {
   name: string;
   description: string;
   icon: string;
-  trigger: 'button' | 'webhook' | 'schedule' | 'manual';
+  trigger: "button" | "webhook" | "schedule" | "manual";
   capability?: string;
   connector?: string;
   confirmation?: string;
@@ -27,7 +27,7 @@ export interface TemplateAction {
 export interface TemplateView {
   id: string;
   name: string;
-  type: 'table' | 'kanban' | 'timeline' | 'gallery' | 'form' | 'dashboard';
+  type: "table" | "kanban" | "timeline" | "gallery" | "form" | "dashboard";
   fields: string[];
   filters?: Array<{ field: string; operator: string; value: string }>;
   groupBy?: string;
@@ -47,7 +47,7 @@ export interface OperationalTemplate {
   id: string;
   name: string;
   description: string;
-  department: 'sales' | 'csm' | 'marketing' | 'finance' | 'ops' | 'product' | 'engineering';
+  department: "sales" | "csm" | "marketing" | "finance" | "ops" | "product" | "engineering";
   purpose: string;
   icon: string;
   color: string;
@@ -69,7 +69,7 @@ export interface TemplateInstance {
   updatedAt: Date;
   createdBy: string;
   data: Record<string, any>;
-  status: 'draft' | 'active' | 'archived';
+  status: "draft" | "active" | "archived";
 }
 
 export interface TemplateRegistry {

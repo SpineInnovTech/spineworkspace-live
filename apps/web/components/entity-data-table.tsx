@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { useState, useMemo, useCallback } from "react"
-import { toast } from "sonner"
+import { useState, useMemo, useCallback } from "react";
+import { toast } from "sonner";
 import {
   ArrowUpDown,
   ArrowUp,
@@ -20,13 +20,13 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react"
+} from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Checkbox } from "@/components/ui/checkbox"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -34,14 +34,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -49,24 +49,16 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuTrigger,
-} from "@/components/ui/context-menu"
+} from "@/components/ui/context-menu";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card"
+} from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
   Pagination,
   PaginationContent,
@@ -75,26 +67,26 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination"
-import { Skeleton } from "@/components/ui/skeleton"
-import { useSpineQuery, useRecordDelete } from "@/lib/mcp-pool/hooks"
-import type { SpineEntity } from "@/lib/types/spine"
+} from "@/components/ui/pagination";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSpineQuery, useRecordDelete } from "@/lib/mcp-pool/hooks";
+import type { SpineEntity } from "@/lib/types/spine";
 
 interface Column {
-  key: string
-  label: string
-  sortable?: boolean
-  width?: string
-  render?: (value: unknown, entity: SpineEntity) => React.ReactNode
+  key: string;
+  label: string;
+  sortable?: boolean;
+  width?: string;
+  render?: (value: unknown, entity: SpineEntity) => React.ReactNode;
 }
 
 interface EntityDataTableProps {
-  entityType: string
-  columns: Column[]
-  onViewRecord?: (entity: SpineEntity) => void
-  onEditRecord?: (entity: SpineEntity) => void
-  onCreateRecord?: () => void
-  pageSize?: number
+  entityType: string;
+  columns: Column[];
+  onViewRecord?: (entity: SpineEntity) => void;
+  onEditRecord?: (entity: SpineEntity) => void;
+  onCreateRecord?: () => void;
+  pageSize?: number;
 }
 
 export function EntityDataTable({
@@ -105,12 +97,12 @@ export function EntityDataTable({
   onCreateRecord,
   pageSize = 20,
 }: EntityDataTableProps) {
-  const [search, setSearch] = useState("")
-  const [sortField, setSortField] = useState<string | null>(null)
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc")
-  const [page, setPage] = useState(0)
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [search, setSearch] = useState("");
+  const [sortField, setSortField] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const { data, isLoading, mutate } = useSpineQuery({
     entity: entityType,
@@ -119,38 +111,38 @@ export function EntityDataTable({
     limit: pageSize,
     offset: page * pageSize,
     filters: statusFilter !== "all" ? { status: statusFilter } : undefined,
-  })
+  });
 
-  const { remove } = useRecordDelete()
+  const { remove } = useRecordDelete();
 
   const handleSort = useCallback(
     (field: string) => {
       if (sortField === field) {
-        setSortOrder((o) => (o === "asc" ? "desc" : "asc"))
+        setSortOrder((o) => (o === "asc" ? "desc" : "asc"));
       } else {
-        setSortField(field)
-        setSortOrder("asc")
+        setSortField(field);
+        setSortOrder("asc");
       }
     },
     [sortField]
-  )
+  );
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const toggleSelectAll = () => {
     if (selected.size === data.entities.length) {
-      setSelected(new Set())
+      setSelected(new Set());
     } else {
-      setSelected(new Set(data.entities.map((e) => e.id)))
+      setSelected(new Set(data.entities.map((e) => e.id)));
     }
-  }
+  };
 
   const handleDelete = async (entity: SpineEntity) => {
     try {
@@ -158,32 +150,32 @@ export function EntityDataTable({
         entityType,
         entityId: entity.id,
         reasoning: `Deleted via data table`,
-      })
-      toast.success("Record deleted")
-      mutate()
+      });
+      toast.success("Record deleted");
+      mutate();
     } catch {
-      toast.error("Failed to delete record")
+      toast.error("Failed to delete record");
     }
-  }
+  };
 
   const handleBulkDelete = async () => {
-    const ids = Array.from(selected)
+    const ids = Array.from(selected);
     for (const id of ids) {
       try {
-        await remove({ entityType, entityId: id, reasoning: "Bulk delete from data table" })
+        await remove({ entityType, entityId: id, reasoning: "Bulk delete from data table" });
       } catch {}
     }
-    toast.success(`Deleted ${ids.length} records`)
-    setSelected(new Set())
-    mutate()
-  }
+    toast.success(`Deleted ${ids.length} records`);
+    setSelected(new Set());
+    mutate();
+  };
 
-  const totalPages = Math.ceil(data.total / pageSize)
+  const totalPages = Math.ceil(data.total / pageSize);
 
   const getCellValue = (entity: SpineEntity, key: string): unknown => {
-    if (key in entity) return (entity as unknown as Record<string, unknown>)[key]
-    return (entity.data as Record<string, unknown>)?.[key]
-  }
+    if (key in entity) return (entity as unknown as Record<string, unknown>)[key];
+    return (entity.data as Record<string, unknown>)?.[key];
+  };
 
   return (
     <div className="space-y-4">
@@ -195,8 +187,8 @@ export function EntityDataTable({
               placeholder={`Search ${entityType}s...`}
               value={search}
               onChange={(e) => {
-                setSearch(e.target.value)
-                setPage(0)
+                setSearch(e.target.value);
+                setPage(0);
               }}
               className="h-9 pl-9"
             />
@@ -218,11 +210,7 @@ export function EntityDataTable({
           {selected.size > 0 && (
             <>
               <Badge variant="secondary">{selected.size} selected</Badge>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleBulkDelete}
-              >
+              <Button variant="destructive" size="sm" onClick={handleBulkDelete}>
                 <Trash2 className="mr-2 h-3.5 w-3.5" />
                 Delete
               </Button>
@@ -251,10 +239,7 @@ export function EntityDataTable({
             <TableRow>
               <TableHead className="w-12">
                 <Checkbox
-                  checked={
-                    data.entities.length > 0 &&
-                    selected.size === data.entities.length
-                  }
+                  checked={data.entities.length > 0 && selected.size === data.entities.length}
                   onCheckedChange={toggleSelectAll}
                   aria-label="Select all"
                 />
@@ -376,8 +361,8 @@ export function EntityDataTable({
                             )}
                             <DropdownMenuItem
                               onClick={() => {
-                                navigator.clipboard.writeText(entity.id)
-                                toast.success("ID copied")
+                                navigator.clipboard.writeText(entity.id);
+                                toast.success("ID copied");
                               }}
                             >
                               <Copy className="mr-2 h-3.5 w-3.5" />
@@ -417,8 +402,8 @@ export function EntityDataTable({
                     </ContextMenuItem>
                     <ContextMenuItem
                       onClick={() => {
-                        navigator.clipboard.writeText(entity.id)
-                        toast.success("ID copied")
+                        navigator.clipboard.writeText(entity.id);
+                        toast.success("ID copied");
                       }}
                     >
                       <Copy className="mr-2 h-3.5 w-3.5" />
@@ -463,9 +448,7 @@ export function EntityDataTable({
               </PaginationItem>
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                 const pageNum =
-                  totalPages <= 5
-                    ? i
-                    : Math.max(0, Math.min(page - 2, totalPages - 5)) + i
+                  totalPages <= 5 ? i : Math.max(0, Math.min(page - 2, totalPages - 5)) + i;
                 return (
                   <PaginationItem key={pageNum}>
                     <PaginationLink
@@ -476,7 +459,7 @@ export function EntityDataTable({
                       {pageNum + 1}
                     </PaginationLink>
                   </PaginationItem>
-                )
+                );
               })}
               {totalPages > 5 && page < totalPages - 3 && (
                 <PaginationItem>
@@ -497,5 +480,5 @@ export function EntityDataTable({
         )}
       </div>
     </div>
-  )
+  );
 }

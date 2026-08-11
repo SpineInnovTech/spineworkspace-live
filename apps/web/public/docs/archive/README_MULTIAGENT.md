@@ -1,11 +1,11 @@
 # IntegrateWise Multi-Agent Orchestration System
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 📋 Quick Navigation
 
 ### 🚀 Get Started
+
 1. **Start Here:** [DEPLOYMENT_READY.md](./DEPLOYMENT_READY.md) - 5-minute overview
 2. **Full Architecture:** [MULTI_AGENT_ORCHESTRATION.md](./MULTI_AGENT_ORCHESTRATION.md) - Complete guide
 3. **Agent Lee Guide:** [AGENT_LEE_INTEGRATION.md](./AGENT_LEE_INTEGRATION.md) - Twin integration details
@@ -13,18 +13,19 @@
 
 ### 📚 Documentation
 
-| Document | Purpose | Length | Audience |
-|----------|---------|--------|----------|
-| [DEPLOYMENT_READY.md](./DEPLOYMENT_READY.md) | Quick status & checklist | 2 pages | Managers, Leads |
-| [MULTI_AGENT_ORCHESTRATION.md](./MULTI_AGENT_ORCHESTRATION.md) | Architecture & deployment | 80+ pages | Engineers, Architects |
-| [AGENT_LEE_INTEGRATION.md](./AGENT_LEE_INTEGRATION.md) | Agent Lee integration | 40+ pages | Twin developers |
-| README_MULTIAGENT.md | This file - index & quick ref | - | Everyone |
+| Document                                                       | Purpose                       | Length    | Audience              |
+| -------------------------------------------------------------- | ----------------------------- | --------- | --------------------- |
+| [DEPLOYMENT_READY.md](./DEPLOYMENT_READY.md)                   | Quick status & checklist      | 2 pages   | Managers, Leads       |
+| [MULTI_AGENT_ORCHESTRATION.md](./MULTI_AGENT_ORCHESTRATION.md) | Architecture & deployment     | 80+ pages | Engineers, Architects |
+| [AGENT_LEE_INTEGRATION.md](./AGENT_LEE_INTEGRATION.md)         | Agent Lee integration         | 40+ pages | Twin developers       |
+| README_MULTIAGENT.md                                           | This file - index & quick ref | -         | Everyone              |
 
 ---
 
 ## 🎯 What Is This System?
 
 **Multi-Agent Orchestration** enables Agent Lee (Twin Agent) to:
+
 - **Coordinate** with specialized agents (CSM, Analytics, etc.)
 - **Share tools** - agents discover & invoke each other's capabilities
 - **Share memory** - cross-agent context with decay/promotion algorithm
@@ -36,6 +37,7 @@
 ## ✅ What's Already Built
 
 ### Agents
+
 - ✅ **Agent Lee (Twin)** - Orchestrator with learned profile
 - ✅ **CSM Agent** - Lead scoring & prioritization
 - ✅ **Lead Qualification Agent** - Enrichment & qualification
@@ -43,6 +45,7 @@
 - ✅ **Triage Agent** - Task routing
 
 ### Infrastructure
+
 - ✅ **Agent Registry** (D1 + KV) - agent discovery
 - ✅ **Communication Layer** (D1 + KV) - inter-agent messaging
 - ✅ **Shared Memory** (Durable Objects) - decay algorithm
@@ -51,6 +54,7 @@
 - ✅ **MCP Server** - 18+ tools exposed
 
 ### Performance
+
 - ✅ Twin observes context: <50ms
 - ✅ Agent discovery: <10ms
 - ✅ Inter-agent message: <20ms
@@ -62,6 +66,7 @@
 ## 🚀 Quick Start
 
 ### 1. Verify Installation
+
 ```bash
 ./scripts/verify-multi-agent-deployment.sh --production --verbose
 ```
@@ -69,6 +74,7 @@
 **Expected output:** 10/10 tests passing, "READY FOR PRODUCTION"
 
 ### 2. Test Agent Communication
+
 ```bash
 # Check Twin Agent
 curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
@@ -85,6 +91,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 ```
 
 ### 3. Try Agent Lee
+
 ```bash
 # Get a proposal from Agent Lee
 curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
@@ -151,32 +158,35 @@ User (RECEIVES)
 ## 🔍 Component Locations
 
 ### Source Code
-| Component | Location |
-|-----------|----------|
-| Agent Lee | `services/iw-agent-runtime/src/twin-agent.ts` |
-| Agent Registry | `services/mcp-connector/src/agent/registry.ts` |
-| Communication | `services/mcp-connector/src/agent/communication.ts` |
-| Tool Sharing | `services/mcp-connector/src/agent/mcp-tools.ts` |
-| Shared Memory | `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts` |
-| Pipeline | `services/pipeline/src/index.ts` |
-| Spine | `services/pipeline/src/spine/index.ts` |
-| MCP Server | `services/mcp-connector/src/mcp-server.ts` |
+
+| Component      | Location                                                     |
+| -------------- | ------------------------------------------------------------ |
+| Agent Lee      | `services/iw-agent-runtime/src/twin-agent.ts`                |
+| Agent Registry | `services/mcp-connector/src/agent/registry.ts`               |
+| Communication  | `services/mcp-connector/src/agent/communication.ts`          |
+| Tool Sharing   | `services/mcp-connector/src/agent/mcp-tools.ts`              |
+| Shared Memory  | `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts` |
+| Pipeline       | `services/pipeline/src/index.ts`                             |
+| Spine          | `services/pipeline/src/spine/index.ts`                       |
+| MCP Server     | `services/mcp-connector/src/mcp-server.ts`                   |
 
 ### Storage
-| Storage | Purpose |
-|---------|---------|
-| D1 `agent_registry` | Agent metadata & capabilities |
-| D1 `agent_communication_log` | Message history |
-| KV `agent_msg:*` | Fast message cache (5-min TTL) |
-| KV `tool_registry:*` | Tool discovery cache |
-| Durable Objects | Shared memory, state, profiles |
-| Queues | Async task processing |
+
+| Storage                      | Purpose                        |
+| ---------------------------- | ------------------------------ |
+| D1 `agent_registry`          | Agent metadata & capabilities  |
+| D1 `agent_communication_log` | Message history                |
+| KV `agent_msg:*`             | Fast message cache (5-min TTL) |
+| KV `tool_registry:*`         | Tool discovery cache           |
+| Durable Objects              | Shared memory, state, profiles |
+| Queues                       | Async task processing          |
 
 ---
 
 ## 🛠️ Common Tasks
 
 ### Add a New Specialized Agent
+
 ```bash
 # 1. Register agent
 curl -X POST https://api.integratewise.ai/v1/agents/register \
@@ -201,6 +211,7 @@ curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
 ```
 
 ### Add New Capability to Agent Lee
+
 ```typescript
 // In services/iw-agent-runtime/src/twin-agent.ts
 // 1. Add to capabilities list in agent_registry
@@ -210,6 +221,7 @@ curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
 ```
 
 ### Query Shared Memory
+
 ```bash
 # Save memory
 curl -X POST https://api.integratewise.ai/v1/memory/save \
@@ -232,6 +244,7 @@ curl -X GET "https://api.integratewise.ai/v1/memory?scope=global&tags=lead_quali
 ```
 
 ### Monitor Agent Health
+
 ```bash
 # Get all agents
 curl -X GET https://api.integratewise.api/v1/agents/registry \
@@ -249,22 +262,25 @@ curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
 ## 📈 Performance Characteristics
 
 ### Latencies
-| Operation | Time | Bottleneck |
-|-----------|------|-----------|
-| Twin context retrieve | <50ms | KV cache |
-| Agent discovery | <10ms | Registry in KV |
-| Inter-agent send | <20ms | Dual-write (D1 + KV) |
-| Memory query | <30ms | Durable Object |
-| Decay calculation | <5ms | Exponential formula |
-| Full proposal | <200ms | Parallel execution |
+
+| Operation             | Time   | Bottleneck           |
+| --------------------- | ------ | -------------------- |
+| Twin context retrieve | <50ms  | KV cache             |
+| Agent discovery       | <10ms  | Registry in KV       |
+| Inter-agent send      | <20ms  | Dual-write (D1 + KV) |
+| Memory query          | <30ms  | Durable Object       |
+| Decay calculation     | <5ms   | Exponential formula  |
+| Full proposal         | <200ms | Parallel execution   |
 
 ### Throughput
+
 - **Twin agents:** 1,000+ concurrent interactions
 - **Agent messages:** 100+ msg/sec per agent
 - **Memory queries:** 1,000+ queries/sec
 - **Pipeline tasks:** 500+ tasks/sec
 
 ### Storage
+
 - **D1 database:** ~10MB/month (logs + events)
 - **KV cache:** ~5MB (with 5-min TTL)
 - **Durable Objects:** Variable (state + memory)
@@ -274,6 +290,7 @@ curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
 ## ⚙️ Configuration
 
 ### Environment Variables
+
 ```bash
 # Required
 TENANT_ID=integratewise
@@ -286,6 +303,7 @@ MESSAGE_CACHE_TTL=300
 ```
 
 ### Deployment Settings
+
 ```toml
 # wrangler.toml
 [env.production]
@@ -317,6 +335,7 @@ queues = [
 ## 🐛 Troubleshooting
 
 ### Agent Lee Not Responding
+
 ```bash
 # 1. Check registration
 curl https://api.integratewise.api/v1/agents/lee-twin-1
@@ -332,6 +351,7 @@ tail -f logs/iw-agent-runtime.log
 ```
 
 ### Memory Not Shared
+
 ```bash
 # 1. Verify global scope
 SELECT * FROM memory WHERE scope='global' LIMIT 5;
@@ -345,6 +365,7 @@ SELECT id, access_count, relevance_score FROM memory ORDER BY updated_at DESC;
 ```
 
 ### Pipeline Tasks Stuck
+
 ```bash
 # 1. Check queue
 SELECT * FROM pipeline_queue WHERE status='queued' LIMIT 10;
@@ -361,6 +382,7 @@ SELECT * FROM pipeline_errors WHERE created_at > NOW - INTERVAL 1 HOUR;
 ## 📖 Deep Dives
 
 ### Understanding Memory Decay
+
 ```
 Relevance Score = Base Score × Decay Factor
 
@@ -379,6 +401,7 @@ Promotion:
 ```
 
 ### Agent Registration Flow
+
 ```
 1. New Agent Starts
 2. Registers: POST /v1/agents/register
@@ -389,6 +412,7 @@ Promotion:
 ```
 
 ### Message Correlation
+
 ```
 Twin → CSM (Request):
   {
@@ -414,14 +438,17 @@ Twin matches by correlation_id to pair them
 ## 📞 Support
 
 ### Documentation
+
 - 📖 Full guide: [MULTI_AGENT_ORCHESTRATION.md](./MULTI_AGENT_ORCHESTRATION.md)
 - 🤖 Agent Lee: [AGENT_LEE_INTEGRATION.md](./AGENT_LEE_INTEGRATION.md)
 - ✅ Status: [DEPLOYMENT_READY.md](./DEPLOYMENT_READY.md)
 
 ### Scripts
+
 - 🔧 Verify: `./scripts/verify-multi-agent-deployment.sh`
 
 ### Code References
+
 - Twin Agent: `services/iw-agent-runtime/src/twin-agent.ts`
 - MCP Tools: `services/mcp-connector/src/agent/mcp-tools.ts`
 - Registry: `services/mcp-connector/src/agent/registry.ts`
@@ -431,21 +458,25 @@ Twin matches by correlation_id to pair them
 ## 🎓 Learning Path
 
 ### Level 1: Understanding (30 min)
+
 1. Read this file (README_MULTIAGENT.md)
 2. Review DEPLOYMENT_READY.md
 3. Understand the 10-step flow diagram above
 
 ### Level 2: Deployment (1 hour)
+
 1. Run verification script
 2. Try curl commands above
 3. Monitor agent health
 
 ### Level 3: Integration (2 hours)
+
 1. Read MULTI_AGENT_ORCHESTRATION.md
 2. Understand each component
 3. Review source code
 
 ### Level 4: Development (4+ hours)
+
 1. Read AGENT_LEE_INTEGRATION.md
 2. Study Twin Agent code
 3. Add new capabilities
@@ -471,4 +502,3 @@ Twin matches by correlation_id to pair them
 **Status:** 🚀 READY FOR PRODUCTION
 
 Next step: `./scripts/verify-multi-agent-deployment.sh --production --verbose`
-

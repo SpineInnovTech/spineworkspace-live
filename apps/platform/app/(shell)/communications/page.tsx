@@ -1,12 +1,12 @@
-import { MessageSquare, Circle } from 'lucide-react'
-import { conversations } from '@/lib/data'
+import { MessageSquare, Circle } from "lucide-react";
+import { conversations } from "@/lib/data";
 
 export const metadata = {
-  title: 'Communications — IntegrateWise Platform',
-}
+  title: "Communications — IntegrateWise Platform",
+};
 
 export default function CommunicationsPage() {
-  const unread = conversations.filter((c) => c.unread).length
+  const unread = conversations.filter((c) => c.unread).length;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
@@ -52,5 +52,5 @@ export default function CommunicationsPage() {
         </ul>
       </section>
     </div>
-  )
+  );
 }

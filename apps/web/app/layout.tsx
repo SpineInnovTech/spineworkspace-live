@@ -1,14 +1,20 @@
-import type React from "react"
-import type { Metadata, Viewport } from "next"
-import { Analytics } from "@vercel/analytics/next"
-import { Toaster } from "@/components/ui/sonner"
-import "./globals.css"
+import type React from "react";
+import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { Toaster } from "@/components/ui/sonner";
+import "./globals.css";
 
-import { Inter, Geist_Mono, Source_Serif_4 } from 'next/font/google'
+import { Inter, Geist_Mono, Source_Serif_4 } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
-const _geistMono = Geist_Mono({ subsets: ['latin'], weight: ["100","200","300","400","500","600","700","800","900"] })
-const _sourceSerif4 = Source_Serif_4({ subsets: ['latin'], weight: ["200","300","400","500","600","700","800","900"] })
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const _geistMono = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+const _sourceSerif4 = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
+});
 
 export const metadata: Metadata = {
   title: "IntegrateWise — The Self-Organizing Workspace",
@@ -26,7 +32,7 @@ export const metadata: Metadata = {
       "For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
     type: "website",
   },
-}
+};
 
 export const viewport: Viewport = {
   themeColor: [
@@ -35,19 +41,19 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-}
+};
 
 export default async function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
-  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   // Conditionally wrap with Clerk only when the key is present
   if (clerkKey) {
-    const { ClerkProvider } = await import("@clerk/nextjs")
-    const { PlatformProvider } = await import("@/lib/platform")
+    const { ClerkProvider } = await import("@clerk/nextjs");
+    const { PlatformProvider } = await import("@/lib/platform");
 
     return (
       <ClerkProvider publishableKey={clerkKey}>
@@ -61,7 +67,7 @@ export default async function RootLayout({
           </html>
         </PlatformProvider>
       </ClerkProvider>
-    )
+    );
   }
 
   // No Clerk key — render without auth wrappers so the UI is previewable
@@ -73,5 +79,5 @@ export default async function RootLayout({
         <Analytics />
       </body>
     </html>
-  )
+  );
 }

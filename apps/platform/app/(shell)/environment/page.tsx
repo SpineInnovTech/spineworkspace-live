@@ -1,28 +1,28 @@
-'use client'
+"use client";
 
-import { useServices } from '@/lib/hooks/useServices'
-import { useProfile } from '@/lib/contexts/profile-context'
-import { useEffect, useState } from 'react'
+import { useServices } from "@/lib/hooks/useServices";
+import { useProfile } from "@/lib/contexts/profile-context";
+import { useEffect, useState } from "react";
 
 interface EnvironmentStatus {
-  service: string
-  status: 'running' | 'stopped' | 'error'
-  uptime: number
-  latency: number
-  workers: number
-  durable_objects: number
+  service: string;
+  status: "running" | "stopped" | "error";
+  uptime: number;
+  latency: number;
+  workers: number;
+  durable_objects: number;
 }
 
 export default function EnvironmentPage() {
-  const services = useServices()
-  const { activeProfile, profileConfig } = useProfile()
-  const [status, setStatus] = useState<EnvironmentStatus[]>([])
-  const [loading, setLoading] = useState(true)
+  const services = useServices();
+  const { activeProfile, profileConfig } = useProfile();
+  const [status, setStatus] = useState<EnvironmentStatus[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetch = async () => {
       try {
-        const health = await services.observability.health()
+        const health = await services.observability.health();
         const serviceList: EnvironmentStatus[] = Array.isArray(health.services)
           ? health.services
           : Object.entries(health.services || {}).map(([service, s]: [string, any]) => ({
@@ -32,26 +32,26 @@ export default function EnvironmentPage() {
               latency: typeof s.latency === "number" ? s.latency : 15,
               workers: typeof s.workers === "number" ? s.workers : 1,
               durable_objects: typeof s.durable_objects === "number" ? s.durable_objects : 0,
-            }))
-        setStatus(serviceList)
+            }));
+        setStatus(serviceList);
       } catch (error) {
-        console.error('[v0] Failed to fetch environment status:', error)
+        console.error("[v0] Failed to fetch environment status:", error);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    if (services.meta.isReady) fetch()
-  }, [services.meta.isReady])
+    if (services.meta.isReady) fetch();
+  }, [services.meta.isReady]);
 
-  if (loading) return <div className="p-8">Loading environment...</div>
+  if (loading) return <div className="p-8">Loading environment...</div>;
 
   return (
     <div className="space-y-6 p-8">
       <div>
         <h1 className="text-3xl font-bold">Cloudflare Environment</h1>
         <p className="text-gray-600">
-          Profile: <span className="font-semibold">{activeProfile}</span> | Region:{' '}
+          Profile: <span className="font-semibold">{activeProfile}</span> | Region:{" "}
           <span className="font-semibold">{profileConfig?.region}</span>
         </p>
       </div>
@@ -62,8 +62,8 @@ export default function EnvironmentPage() {
             <h3 className="font-semibold mb-2">TLS Configuration</h3>
             <div className="text-sm text-gray-600 space-y-1">
               <div>Version: {profileConfig?.tlsVersion}</div>
-              <div>mTLS: {profileConfig?.mTLSEnabled ? 'Enabled' : 'Disabled'}</div>
-              <div>Tenant Isolation: {profileConfig?.tenantIsolation ? 'Enabled' : 'Disabled'}</div>
+              <div>mTLS: {profileConfig?.mTLSEnabled ? "Enabled" : "Disabled"}</div>
+              <div>Tenant Isolation: {profileConfig?.tenantIsolation ? "Enabled" : "Disabled"}</div>
             </div>
           </div>
 
@@ -71,7 +71,7 @@ export default function EnvironmentPage() {
             <h3 className="font-semibold mb-2">Infrastructure</h3>
             <div className="text-sm text-gray-600 space-y-1">
               <div>Data Center: {profileConfig?.dataCenter}</div>
-              <div>Backup DC: {profileConfig?.backupDataCenter || 'None'}</div>
+              <div>Backup DC: {profileConfig?.backupDataCenter || "None"}</div>
             </div>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function EnvironmentPage() {
                 <div>
                   <div className="font-semibold">{service.service}</div>
                   <div
-                    className={`text-sm ${service.status === 'running' ? 'text-green-600' : 'text-red-600'}`}
+                    className={`text-sm ${service.status === "running" ? "text-green-600" : "text-red-600"}`}
                   >
                     {service.status}
                   </div>
@@ -114,5 +114,5 @@ export default function EnvironmentPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

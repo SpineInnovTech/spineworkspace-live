@@ -23,9 +23,7 @@ function isWorkView(value: unknown): boolean {
     isString(value.id) &&
     isString(value.label) &&
     isString(value.path) &&
-    ["table", "board", "calendar", "dashboard", "canvas", "feed"].includes(
-      value.kind as string
-    ) &&
+    ["table", "board", "calendar", "dashboard", "canvas", "feed"].includes(value.kind as string) &&
     isString(value.entity) &&
     isString(value.description)
   );
@@ -39,7 +37,8 @@ function isBinding(value: unknown): boolean {
     isString(value.label) &&
     isString(value.description) &&
     isOptionalString(value.capabilityRef) &&
-    (value.trigger === undefined || ["manual", "signal", "schedule", "event"].includes(value.trigger as string)) &&
+    (value.trigger === undefined ||
+      ["manual", "signal", "schedule", "event"].includes(value.trigger as string)) &&
     (execution.kind === "descriptor" ||
       (execution.kind === "executable_binding" && isString(execution.bindingRef)))
   );
@@ -60,9 +59,7 @@ function isInteractionControl(value: unknown): boolean {
   );
 }
 
-export function parseResolvedProjectionProfile(
-  value: unknown
-): ResolvedProjectionProfile | null {
+export function parseResolvedProjectionProfile(value: unknown): ResolvedProjectionProfile | null {
   if (
     !isRecord(value) ||
     !["configured", "invalid_view", "forbidden_view", "shared_surface", "unconfigured"].includes(
@@ -159,7 +156,9 @@ function isEntity(value: unknown): boolean {
     isString(value.tenant_id) &&
     isString(value.created_at) &&
     isString(value.updated_at) &&
-    (value.provenance === undefined || value.provenance === null || isEntityProvenance(value.provenance))
+    (value.provenance === undefined ||
+      value.provenance === null ||
+      isEntityProvenance(value.provenance))
   );
 }
 
@@ -266,7 +265,8 @@ function isSignal(value: unknown): boolean {
     isString(value.source) &&
     isString(value.timestamp) &&
     (value.metadata === undefined || isRecord(value.metadata)) &&
-    (value.actions === undefined || (Array.isArray(value.actions) && value.actions.every(signalAction))) &&
+    (value.actions === undefined ||
+      (Array.isArray(value.actions) && value.actions.every(signalAction))) &&
     (value.read === undefined || isBoolean(value.read))
   );
 }
@@ -278,7 +278,9 @@ function isCapability(value: unknown): boolean {
     isString(value.name) &&
     isString(value.description) &&
     isString(value.category) &&
-    ["available", "configured", "active", "degraded", "unavailable"].includes(value.status as string) &&
+    ["available", "configured", "active", "degraded", "unavailable"].includes(
+      value.status as string
+    ) &&
     isStringArray(value.required_connectors) &&
     isStringArray(value.connected_connectors) &&
     (value.metadata === undefined || isRecord(value.metadata))
@@ -313,7 +315,8 @@ function isAction(value: unknown): boolean {
     isString(value.description) &&
     ["button", "menu", "inline", "bulk"].includes(value.type as string) &&
     isBoolean(value.requires_approval) &&
-    (value.parameters === undefined || (Array.isArray(value.parameters) && value.parameters.every(parameter))) &&
+    (value.parameters === undefined ||
+      (Array.isArray(value.parameters) && value.parameters.every(parameter))) &&
     (value.metadata === undefined || isRecord(value.metadata))
   );
 }
@@ -335,18 +338,22 @@ function isProposal(value: unknown): boolean {
     isString(value.created_at) &&
     isOptionalString(value.expires_at) &&
     (value.metadata === undefined || isRecord(value.metadata)) &&
-    (value.actions === undefined || (Array.isArray(value.actions) && value.actions.every(proposalAction)))
+    (value.actions === undefined ||
+      (Array.isArray(value.actions) && value.actions.every(proposalAction)))
   );
 }
 
 function isReadiness(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const state = (candidate: unknown) => ["off", "adding", "seeded", "live"].includes(candidate as string);
+  const state = (candidate: unknown) =>
+    ["off", "adding", "seeded", "live"].includes(candidate as string);
   const bucket = (item: unknown) =>
     isRecord(item) &&
     isString(item.capability) &&
     state(item.state) &&
-    [item.score, item.coverage, item.completeness, item.freshness, item.confidence].every(isNumber) &&
+    [item.score, item.coverage, item.completeness, item.freshness, item.confidence].every(
+      isNumber
+    ) &&
     isStringArray(item.blockers);
   return (
     isString(value.department) &&

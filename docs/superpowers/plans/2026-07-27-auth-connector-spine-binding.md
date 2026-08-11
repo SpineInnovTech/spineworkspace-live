@@ -26,6 +26,7 @@
 ### Task 1: Shared Binding Contract and Complete Catalog Schema Coverage
 
 **Files:**
+
 - Create: `packages/types/src/connector-binding.ts`
 - Modify: `packages/types/src/index.ts`
 - Create: `packages/connectors/src/schema-bindings.ts`
@@ -34,6 +35,7 @@
 - Modify: `packages/connectors/src/registry.test.ts`
 
 **Interfaces:**
+
 - Produces: `ConnectorBindingStatus`, `ConnectorBindingEnvelope`, `ConnectorBindingReason`, `connectorBindingEnvelopeSchema`, and `isOperationalConnectorBinding` from `@integratewise/types`.
 - Produces: `resolveConnectorSchemaEntities(connector)` from `@integratewise/connectors/catalog` so every serialized catalog entry has a non-empty canonical `supportedEntities` array.
 - Consumes: existing `ConnectorCatalogEntry` and normalizer-compatible entity names.
@@ -184,11 +186,13 @@ git commit -m "feat(connectors): define authenticated Spine binding contract"
 ### Task 2: Strict D1 Binding Tables and Repository Adapter
 
 **Files:**
+
 - Create: `services/tenants/migrations/0010_connector_bindings.sql`
 - Create: `services/gateway/src/connector-bindings.ts`
 - Create: `services/gateway/src/connector-bindings.test.ts`
 
 **Interfaces:**
+
 - Consumes: binding lifecycle types from `@integratewise/types`.
 - Produces: `createConnectorBinding`, `getConnectorBinding`, `listConnectorBindings`, `transitionConnectorBinding`, `replaceConnectorSchemaBindings`, `getIngestionBindingEnvelope`, `getOperationalBindingEnvelope`, and `markBindingStale`.
 
@@ -207,22 +211,27 @@ it("creates a binding from server-resolved actor identity", async () => {
 });
 
 it("never returns another user's binding", async () => {
-  await expect(getConnectorBinding(db, "binding-a", {
-    userId: "user-b",
-    tenantId: "tenant-a",
-  })).rejects.toMatchObject({ code: "connector_binding_not_found" });
+  await expect(
+    getConnectorBinding(db, "binding-a", {
+      userId: "user-b",
+      tenantId: "tenant-a",
+    })
+  ).rejects.toMatchObject({ code: "connector_binding_not_found" });
 });
 
 it("requires operational status and compatible schema evidence", async () => {
-  await expect(getOperationalBindingEnvelope(db, "binding-a", actor, "account"))
-    .rejects.toMatchObject({ code: "schema_binding_missing" });
+  await expect(
+    getOperationalBindingEnvelope(db, "binding-a", actor, "account")
+  ).rejects.toMatchObject({ code: "schema_binding_missing" });
 });
 
 it("allows a syncing binding only for the initial creamy phase", async () => {
-  await expect(getIngestionBindingEnvelope(db, "binding-a", actor, "account", "creamy"))
-    .resolves.toMatchObject({ connector_binding_id: "binding-a" });
-  await expect(getIngestionBindingEnvelope(db, "binding-a", actor, "account", "delta"))
-    .rejects.toMatchObject({ code: "connector_binding_not_operational" });
+  await expect(
+    getIngestionBindingEnvelope(db, "binding-a", actor, "account", "creamy")
+  ).resolves.toMatchObject({ connector_binding_id: "binding-a" });
+  await expect(
+    getIngestionBindingEnvelope(db, "binding-a", actor, "account", "delta")
+  ).rejects.toMatchObject({ code: "connector_binding_not_operational" });
 });
 ```
 
@@ -316,11 +325,13 @@ git commit -m "feat(gateway): add account tenant connector binding store"
 ### Task 3: Authenticated Authorization, OAuth Callback, and Connection Lifecycle
 
 **Files:**
+
 - Modify: `services/gateway/src/integrations.ts`
 - Modify: `services/gateway/src/lib/nango-client.ts`
 - Create: `services/gateway/src/integrations.test.ts`
 
 **Interfaces:**
+
 - Consumes: binding repository functions from Task 2 and schema metadata from `getSerializableCatalog()`.
 - Produces: authenticated list/authorize/status/repair/disconnect responses with `ConnectorBindingProjection` and an opaque Nango `connection_id` equal to the binding ID.
 
@@ -330,10 +341,14 @@ Cover these behaviors in `services/gateway/src/integrations.test.ts`:
 
 ```ts
 it("ignores spoofed user and tenant values in authorize JSON", async () => {
-  const response = await routeIntegrationRequest(request({
-    userId: "attacker",
-    tenantId: "tenant-b",
-  }), env, { userId: "user-a", tenantId: "tenant-a", role: "owner", permissions: [] });
+  const response = await routeIntegrationRequest(
+    request({
+      userId: "attacker",
+      tenantId: "tenant-b",
+    }),
+    env,
+    { userId: "user-a", tenantId: "tenant-a", role: "owner", permissions: [] }
+  );
   expect(db.lastInsert.binds).toContain("user-a");
   expect(db.lastInsert.binds).toContain("tenant-a");
   expect(db.lastInsert.binds).not.toContain("attacker");
@@ -412,6 +427,7 @@ git commit -m "feat(gateway): bind connector auth to account and tenant"
 ### Task 4: Schema Binding and Pipeline Fail-Closed Envelope
 
 **Files:**
+
 - Modify: `packages/types/src/pipeline-contracts.ts`
 - Modify: `services/gateway/src/integrations.ts`
 - Create: `services/pipeline/src/schema-binding.ts`
@@ -425,6 +441,7 @@ git commit -m "feat(gateway): bind connector auth to account and tenant"
 - Modify: `services/pipeline/src/normalizer/index.ts`
 
 **Interfaces:**
+
 - Consumes: `ConnectorBindingEnvelope` and `connectorBindingEnvelopeSchema` from Task 1.
 - Produces: `resolveConnectorSchemaSet(entityTypes)` from the Pipeline, connector-originated `SyncQueueMessage.connector_binding_id`, `PipelineQueueMessage.metadata.connector_binding`, and `validateConnectorBindingEnvelope(message, db)`.
 
@@ -434,26 +451,41 @@ Create `services/pipeline/src/connector-binding.test.ts`:
 
 ```ts
 it("rejects connector ingestion without a binding envelope", async () => {
-  await expect(validateConnectorBindingEnvelope(connectorMessage({}), db))
-    .rejects.toMatchObject({ reasonCode: "connector_binding_missing" });
+  await expect(validateConnectorBindingEnvelope(connectorMessage({}), db)).rejects.toMatchObject({
+    reasonCode: "connector_binding_missing",
+  });
 });
 
 it("rejects a binding whose tenant differs from the queue tenant", async () => {
-  await expect(validateConnectorBindingEnvelope(connectorMessage({
-    tenant_id: "tenant-b",
-  }), db)).rejects.toMatchObject({ reasonCode: "connector_binding_scope_mismatch" });
+  await expect(
+    validateConnectorBindingEnvelope(
+      connectorMessage({
+        tenant_id: "tenant-b",
+      }),
+      db
+    )
+  ).rejects.toMatchObject({ reasonCode: "connector_binding_scope_mismatch" });
 });
 
 it("accepts only an operational binding with matching schema evidence", async () => {
-  await expect(validateConnectorBindingEnvelope(validMessage, operationalDb))
-    .resolves.toMatchObject({ tenant_id: "tenant-a", user_id: "user-a" });
+  await expect(
+    validateConnectorBindingEnvelope(validMessage, operationalDb)
+  ).resolves.toMatchObject({ tenant_id: "tenant-a", user_id: "user-a" });
 });
 
 it("resolves real schema ids and versions for every requested entity", async () => {
   const result = await resolveConnectorSchemaSet(["account", "deal"]);
   expect(result).toEqual([
-    expect.objectContaining({ entityType: "account", schemaId: expect.any(String), version: expect.any(String) }),
-    expect.objectContaining({ entityType: "deal", schemaId: expect.any(String), version: expect.any(String) }),
+    expect.objectContaining({
+      entityType: "account",
+      schemaId: expect.any(String),
+      version: expect.any(String),
+    }),
+    expect.objectContaining({
+      entityType: "deal",
+      schemaId: expect.any(String),
+      version: expect.any(String),
+    }),
   ]);
 });
 ```
@@ -536,12 +568,14 @@ git commit -m "feat(pipeline): require verified connector binding envelopes"
 ### Task 5: Runtime Capability and Connected-Ecosystem Cutover
 
 **Files:**
+
 - Modify: `services/gateway/src/workbench-capabilities.ts`
 - Modify: `services/gateway/src/workbench-capabilities.test.ts`
 - Modify: `services/gateway/src/connected-ecosystem.ts`
 - Modify: `services/gateway/src/connected-ecosystem.test.ts`
 
 **Interfaces:**
+
 - Consumes: operational binding and schema rows from Task 2.
 - Produces: capability and connected-ecosystem evidence filtered by authenticated user + tenant and operational schema compatibility.
 
@@ -612,6 +646,7 @@ git commit -m "feat(gateway): gate capabilities on operational Spine bindings"
 ### Task 6: Gateway-Owned Marketplace Projection and Legacy API Removal
 
 **Files:**
+
 - Modify: `services/gateway/src/integrations.ts`
 - Modify: `services/gateway/src/index.ts`
 - Modify: `apps/web/src/lib/marketplace/catalog-types.ts`
@@ -629,6 +664,7 @@ git commit -m "feat(gateway): gate capabilities on operational Spine bindings"
 - Delete: `apps/web/src/lib/spine/spine-store.server.ts`
 
 **Interfaces:**
+
 - Consumes: public catalog templates and authenticated Gateway binding projections.
 - Produces: `MarketplaceConnector.connection?: ConnectorConnectionState` and a Gateway endpoint returning only the active account/tenant's connector state.
 
@@ -638,15 +674,19 @@ Create `connection-state.test.ts` with:
 
 ```ts
 test("operational requires every readiness stage", () => {
-  expect(toMarketplaceConnectionState(binding({ bindingStatus: "operational" })))
-    .toMatchObject({ state: "operational", canSync: true });
+  expect(toMarketplaceConnectionState(binding({ bindingStatus: "operational" }))).toMatchObject({
+    state: "operational",
+    canSync: true,
+  });
 });
 
 test("stale never counts as connected", () => {
-  const state = toMarketplaceConnectionState(binding({
-    bindingStatus: "stale",
-    staleReason: "schema_binding_missing",
-  }));
+  const state = toMarketplaceConnectionState(
+    binding({
+      bindingStatus: "stale",
+      staleReason: "schema_binding_missing",
+    })
+  );
   assert.equal(state.isConnected, false);
   assert.equal(state.action, "repair");
 });
@@ -713,6 +753,7 @@ git commit -m "feat(marketplace): use authenticated Gateway binding state"
 ### Task 7: Connector Marketplace Visual Design and UI Implementation
 
 **Files:**
+
 - Modify: `apps/web/src/app/marketplace/spine/_components/spine-marketplace.tsx`
 - Create: `apps/web/src/app/marketplace/_components/connector-card.tsx`
 - Create: `apps/web/src/app/marketplace/_components/connector-details.tsx`
@@ -722,6 +763,7 @@ git commit -m "feat(marketplace): use authenticated Gateway binding state"
 - Create: `apps/web/src/lib/marketplace/ui-state.test.ts`
 
 **Interfaces:**
+
 - Consumes: `MarketplaceConnector` and `ConnectorConnectionState` from Task 6.
 - Produces: responsive Interaction Manager UI with Connect, Repair, Reconnect, and Disconnect actions routed exclusively through Gateway APIs.
 
@@ -811,6 +853,7 @@ git commit -m "feat(marketplace): show authenticated Spine binding lifecycle"
 ### Task 8: Legacy Migration, Cutover Gate, and Final Verification
 
 **Files:**
+
 - Create: `services/tenants/src/connector-binding-migration.ts`
 - Create: `services/tenants/src/connector-binding-migration.test.ts`
 - Modify: `services/gateway/src/runtime-wiring.ts`
@@ -818,6 +861,7 @@ git commit -m "feat(marketplace): show authenticated Spine binding lifecycle"
 - Create: `docs/operations/connector-binding-cutover.md`
 
 **Interfaces:**
+
 - Consumes: legacy `connectors`, `tenant_integrations`, tenant membership, catalog schema coverage, and strict binding repository.
 - Produces: `classifyLegacyConnector(row, evidence): "migrate" | ConnectorBindingReason`, a dry-run report, a guarded migration action, and an operator cutover checklist.
 
@@ -829,13 +873,15 @@ it("migrates only a provable user tenant workspace binding", () => {
 });
 
 it("marks a row without a resolvable user stale", () => {
-  expect(classifyLegacyConnector({ ...validLegacyRow, created_by: null }, validEvidence))
-    .toBe("account_binding_missing");
+  expect(classifyLegacyConnector({ ...validLegacyRow, created_by: null }, validEvidence)).toBe(
+    "account_binding_missing"
+  );
 });
 
 it("never assigns an ambiguous workspace", () => {
-  expect(classifyLegacyConnector(validLegacyRow, { ...validEvidence, workspaces: ["a", "b"] }))
-    .toBe("provider_workspace_missing");
+  expect(
+    classifyLegacyConnector(validLegacyRow, { ...validEvidence, workspaces: ["a", "b"] })
+  ).toBe("provider_workspace_missing");
 });
 ```
 

@@ -23,7 +23,11 @@ export const MOCK_CONNECTIONS: OneAccessConnection[] = [
     provider_id: "hubspot",
     name: "HubSpot Production",
     status: "connected",
-    granted_scopes: ["crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.companies.read"],
+    granted_scopes: [
+      "crm.objects.contacts.read",
+      "crm.objects.deals.read",
+      "crm.objects.companies.read",
+    ],
     authorized_hosts: ["integratewise-web", "integratewise-platform"],
     last_sync_at: "2026-08-02T10:00:00Z",
     created_at: "2026-01-15T10:00:00Z",

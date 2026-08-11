@@ -58,16 +58,16 @@ return tenantRuntime.fetch(sanitizedRequest);
 
 **`tenant_runtime_registry` schema (Neon control plane):**
 
-| Field | Type | Purpose |
-| --- | --- | --- |
-| `tenant_id` | TEXT PK | Tenant identifier |
-| `runtime_script_name` | TEXT NOT NULL UNIQUE | Workers for Platforms script name |
-| `dispatch_namespace` | TEXT NOT NULL | Dispatch namespace identifier |
-| `d1_database_id` | TEXT NOT NULL | Cloudflare D1 database resource ID |
-| `runtime_version` | TEXT NOT NULL | Deployed runtime version |
-| `deployment_status` | TEXT NOT NULL | `active` / `deploying` / `draining` / `suspended` |
-| `region_or_jurisdiction` | TEXT | Data residency constraint if applicable |
-| `updated_at` | TIMESTAMPTZ NOT NULL DEFAULT now() | Last modification |
+| Field                    | Type                               | Purpose                                           |
+| ------------------------ | ---------------------------------- | ------------------------------------------------- |
+| `tenant_id`              | TEXT PK                            | Tenant identifier                                 |
+| `runtime_script_name`    | TEXT NOT NULL UNIQUE               | Workers for Platforms script name                 |
+| `dispatch_namespace`     | TEXT NOT NULL                      | Dispatch namespace identifier                     |
+| `d1_database_id`         | TEXT NOT NULL                      | Cloudflare D1 database resource ID                |
+| `runtime_version`        | TEXT NOT NULL                      | Deployed runtime version                          |
+| `deployment_status`      | TEXT NOT NULL                      | `active` / `deploying` / `draining` / `suspended` |
+| `region_or_jurisdiction` | TEXT                               | Data residency constraint if applicable           |
+| `updated_at`             | TIMESTAMPTZ NOT NULL DEFAULT now() | Last modification                                 |
 
 `edge_routing_key` equals `runtime_script_name`. The binding name inside every tenant Worker is stable (`SPINE_DB`); only the attached resource differs.
 
@@ -103,10 +103,10 @@ The database-per-tenant decision is valid but has explicit capacity boundaries. 
 
 **D1 Fleet Capacity Policy:**
 
-| Metric | Warning threshold | Hard threshold |
-| --- | --- | --- |
-| Tenant database size | 7 GB | 9 GB (migration required) |
-| Account database count | 40,000 databases | 47,500 databases |
+| Metric                 | Warning threshold | Hard threshold            |
+| ---------------------- | ----------------- | ------------------------- |
+| Tenant database size   | 7 GB              | 9 GB (migration required) |
+| Account database count | 40,000 databases  | 47,500 databases          |
 
 **Overflow strategy:**
 
@@ -115,12 +115,12 @@ The database-per-tenant decision is valid but has explicit capacity boundaries. 
 
 **Routing fields:**
 
-| Field | Purpose |
-| --- | --- |
+| Field                      | Purpose                                           |
+| -------------------------- | ------------------------------------------------- |
 | `control_plane_account_id` | Cloudflare account owning this tenant's resources |
-| `dispatch_namespace` | Workers for Platforms namespace |
-| `runtime_script_name` | Tenant Worker script identity |
-| `d1_database_id` | D1 database resource |
+| `dispatch_namespace`       | Workers for Platforms namespace                   |
+| `runtime_script_name`      | Tenant Worker script identity                     |
+| `d1_database_id`           | D1 database resource                              |
 
 The logical Spine contract must remain unchanged when a tenant moves between physical storage adapters.
 
@@ -260,15 +260,19 @@ The current design makes `ExecutionService` own tasks, `work_items`, and assignm
 Introduce `WorkService`:
 
 **Commands:**
+
 - `CreateTask`, `UpdateTask`, `AssignWork`, `CompleteWork`, `ReopenWork`, `RouteQueueItem`
 
 **Queries:**
+
 - `GetTask`, `ListAssignedWork`, `ListQueueItems`, `GetWorkTimeline`
 
 **Storage:**
+
 - `tasks`, `work_items`, `assignments`, `queues`, `task_dependencies`
 
 **Events:**
+
 - `work.created`, `work.assigned`, `work.started`, `work.completed`, `work.blocked`
 
 `ExecutionService` retains ownership of execution state and `capability_invocations`.
@@ -285,30 +289,30 @@ The spec gives `capability_invocations` to both `CapabilityService` and `Executi
 
 **Frozen ownership:**
 
-| Service | Owns |
-| --- | --- |
-| **CapabilityService** | `capability_registry`, `capability_grants`, capability dependencies, capability schemas |
-| **ExecutionService** | `capability_invocations`, provider dispatch attempts, execution status, provider acceptance, retry state |
+| Service               | Owns                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| **CapabilityService** | `capability_registry`, `capability_grants`, capability dependencies, capability schemas                  |
+| **ExecutionService**  | `capability_invocations`, provider dispatch attempts, execution status, provider acceptance, retry state |
 
 **Recommended invocation schema:**
 
-| Field | Type | Purpose |
-| --- | --- | --- |
-| `invocation_id` | TEXT PK | Unique invocation identifier |
-| `command_id` | TEXT NOT NULL | Originating command |
-| `capability_key` | TEXT NOT NULL | Capability being invoked |
-| `capability_version` | TEXT NOT NULL | Resolved version |
-| `connection_id` | TEXT | Provider connection |
-| `actor_id` | TEXT NOT NULL | Requesting actor |
-| `workspace_id` | TEXT | Workspace scope |
-| `request_payload_hash` | TEXT NOT NULL | SHA-256 of request |
-| `status` | TEXT NOT NULL | `pending` / `dispatched` / `accepted` / `completed` / `failed` |
-| `provider_reference_id` | TEXT | External reference from provider |
-| `provider_acceptance_json` | TEXT | Raw provider response |
-| `started_at` | TEXT NOT NULL | Dispatch time |
-| `accepted_at` | TEXT | Provider acceptance time |
-| `failed_at` | TEXT | Failure time |
-| `failure_class` | TEXT | `retryable` / `terminal` / `ambiguous` |
+| Field                      | Type          | Purpose                                                        |
+| -------------------------- | ------------- | -------------------------------------------------------------- |
+| `invocation_id`            | TEXT PK       | Unique invocation identifier                                   |
+| `command_id`               | TEXT NOT NULL | Originating command                                            |
+| `capability_key`           | TEXT NOT NULL | Capability being invoked                                       |
+| `capability_version`       | TEXT NOT NULL | Resolved version                                               |
+| `connection_id`            | TEXT          | Provider connection                                            |
+| `actor_id`                 | TEXT NOT NULL | Requesting actor                                               |
+| `workspace_id`             | TEXT          | Workspace scope                                                |
+| `request_payload_hash`     | TEXT NOT NULL | SHA-256 of request                                             |
+| `status`                   | TEXT NOT NULL | `pending` / `dispatched` / `accepted` / `completed` / `failed` |
+| `provider_reference_id`    | TEXT          | External reference from provider                               |
+| `provider_acceptance_json` | TEXT          | Raw provider response                                          |
+| `started_at`               | TEXT NOT NULL | Dispatch time                                                  |
+| `accepted_at`              | TEXT          | Provider acceptance time                                       |
+| `failed_at`                | TEXT          | Failure time                                                   |
+| `failure_class`            | TEXT          | `retryable` / `terminal` / `ambiguous`                         |
 
 CapabilityService validates what may execute. ExecutionService records and manages the actual execution.
 
@@ -359,14 +363,14 @@ ON reconciliation_observations(reconciliation_run_id, attempt_number);
 
 **Expanded event contract for `capability.reconciled`:**
 
-| Status | Meaning |
-| --- | --- |
-| `VERIFIED` | Provider state matches expected outcome |
-| `PARTIALLY_VERIFIED` | Some but not all expected state confirmed |
-| `FAILED` | Verification failed, no external state change |
-| `COMPENSATION_REQUIRED` | External state changed but outcome incorrect |
-| `COMPENSATED` | Attempted action was reversed |
-| `COMPENSATION_FAILED` | Reversal attempt failed |
+| Status                  | Meaning                                       |
+| ----------------------- | --------------------------------------------- |
+| `VERIFIED`              | Provider state matches expected outcome       |
+| `PARTIALLY_VERIFIED`    | Some but not all expected state confirmed     |
+| `FAILED`                | Verification failed, no external state change |
+| `COMPENSATION_REQUIRED` | External state changed but outcome incorrect  |
+| `COMPENSATED`           | Attempted action was reversed                 |
+| `COMPENSATION_FAILED`   | Reversal attempt failed                       |
 
 Only `VERIFIED` produces a normal completed state. `COMPENSATED` means the attempted action was reversed, not successfully completed.
 
@@ -452,11 +456,11 @@ Cloudflare AI Search supports tenant isolation through separate instances per te
 
 **Recommended V0:**
 
-| Component | Value |
-| --- | --- |
-| AI Search namespace | `integratewise-tenants` |
-| AI Search instance | `tenant-{tenant_id}` |
-| R2 source | shared bucket, `/tenants/{tenant_id}/...` |
+| Component           | Value                                     |
+| ------------------- | ----------------------------------------- |
+| AI Search namespace | `integratewise-tenants`                   |
+| AI Search instance  | `tenant-{tenant_id}`                      |
+| R2 source           | shared bucket, `/tenants/{tenant_id}/...` |
 
 `SearchService` derives tenant from the authenticated runtime, resolves the instance by `tenant_id`, and never accepts client-selected instance names.
 
@@ -503,14 +507,14 @@ A SHA-256 checksum verifies content integrity but does not itself provide non-re
 
 **Required approval record fields:**
 
-| Field | Purpose |
-| --- | --- |
-| `payload_hash` | SHA-256 of canonical payload |
-| `previous_event_hash` | Hash-chain predecessor |
-| `signature_algorithm` | Algorithm identifier |
-| `signature_key_id` | Signing key identifier |
-| `signature` | Signature value |
-| `signed_at` | Signature timestamp |
+| Field                 | Purpose                      |
+| --------------------- | ---------------------------- |
+| `payload_hash`        | SHA-256 of canonical payload |
+| `previous_event_hash` | Hash-chain predecessor       |
+| `signature_algorithm` | Algorithm identifier         |
+| `signature_key_id`    | Signing key identifier       |
+| `signature`           | Signature value              |
+| `signed_at`           | Signature timestamp          |
 
 **Required definitions:**
 
@@ -534,11 +538,11 @@ The repository tree references both Cloudflare Pages and Vercel for the Workbenc
 
 **Frozen deployment targets:**
 
-| Surface | Target |
-| --- | --- |
-| Product / Workbench | Vercel microfrontends |
-| Platform Gateway and runtime | Cloudflare Workers |
-| Tenant operational runtime | Workers for Platforms tenant Worker + per-tenant D1 binding |
+| Surface                      | Target                                                      |
+| ---------------------------- | ----------------------------------------------------------- |
+| Product / Workbench          | Vercel microfrontends                                       |
+| Platform Gateway and runtime | Cloudflare Workers                                          |
+| Tenant operational runtime   | Workers for Platforms tenant Worker + per-tenant D1 binding |
 
 The Product remains replaceable because it communicates only through the Gateway and projection contracts.
 

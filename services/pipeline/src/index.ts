@@ -1918,16 +1918,18 @@ export default {
           await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
 
           if (env.CANONICAL_SPINE_DB) {
-            const result = await new CanonicalSpineWriter(env.CANONICAL_SPINE_DB).write(rec as any, {
-              correlation_id: body?.correlation_id,
-              create_relationships: true,
-            });
+            const result = await new CanonicalSpineWriter(env.CANONICAL_SPINE_DB).write(
+              rec as any,
+              {
+                correlation_id: body?.correlation_id,
+                create_relationships: true,
+              }
+            );
             if (!result.success) {
               throw new Error(`[Pipeline] Canonical spine write failed: ${result.error}`);
             }
           }
         }
-
       }
 
       return json({ success: true, written: entities.length, via: "d1-primary" });

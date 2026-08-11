@@ -1,6 +1,5 @@
 # IntegrateWise Repository Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -19,12 +18,14 @@ IntegrateWise v1.0 is a complete B2B SaaS platform designed for multi-product sc
 ### Core Platform Services
 
 **Gateway (Cloudflare Worker)**
+
 - Entry point for all frontend requests
 - Routes to appropriate backend services
 - Handles authentication and tenant context
-- API version: v1/cognitive/* endpoints
+- API version: v1/cognitive/\* endpoints
 
 **Spine Services (5)**
+
 - PIPELINE — Entity data, workspace metrics, structured objects
 - INTELLIGENCE — AI insights, signal analysis, business recommendations
 - KNOWLEDGE — Context enrichment, evidence aggregation, embeddings
@@ -32,29 +33,34 @@ IntegrateWise v1.0 is a complete B2B SaaS platform designed for multi-product sc
 - ACT — Action proposal, task generation, workflow orchestration
 
 **Admin Services**
+
 - GOVERN — Rule engine, policy management
 - ADMIN — System configuration, user management
 - RBAC — Role-based access control
 
 **Integration Services**
+
 - CONNECTOR — External data source connectors
 - CONNECTOR-SYNC — Real-time sync orchestration
 - WEBHOOK-INGRESS — Incoming webhook processing
 - MCP-CONNECTOR — Multi-context protocol integration
 
 **AI & Agent Services**
+
 - TWIN-ORCHESTRATOR — Multi-agent coordination
 - AGENT-REGISTRY — Agent lifecycle management
 - IW-AGENT-RUNTIME — Agent execution environment
 - CAPABILITY-RESOLVER — Feature availability resolution
 
 **Data & Workflow Services**
+
 - STORE — Data persistence layer
 - NORMALIZER — Data transformation and standardization
 - PROJECTION-ENGINE — View generation for frontend
 - PROJECTION-REGISTRY — Projection metadata and versioning
 
 **Infrastructure Services**
+
 - CORE-ENGINE — Request routing and orchestration
 - TELEMETRY — Metrics, tracing, monitoring
 - TENANTS — Multi-tenancy management
@@ -85,6 +91,7 @@ POST /api/v1/webhooks/*               → External event ingestion
 ### Applications (4)
 
 **Web** (Primary - Next.js 16)
+
 - Main SaaS dashboard and projections
 - Status: Running (http://localhost:3333)
 - Framework: Next.js 16, React 19.2, Tailwind CSS
@@ -92,16 +99,19 @@ POST /api/v1/webhooks/*               → External event ingestion
 - Deployment: Vercel
 
 **Mobile** (React Native)
+
 - Mobile app for iOS/Android
 - Synced with web backend
 - Status: Ready for build
 
 **Desktop** (Electron)
+
 - Desktop application
 - Same backend as web
 - Status: Ready for build
 
 **Local Monitor** (Development)
+
 - Monitoring tool for development
 - Real-time metrics display
 - Status: Ready
@@ -158,10 +168,12 @@ Every frontend component follows a clean pattern:
 ### Current Backend Integration (InsightsView)
 
 **Wired Endpoints:**
+
 - `GET /api/v1/cognitive/spine` — Fetches KPI metrics (Revenue, Clients, Tasks, Health)
 - `GET /api/v1/cognitive/signals` — Fetches AI insights (Metrics, Trends, Risks, Opportunities)
 
 **Features:**
+
 - Real-time data from backend
 - Skeleton loaders during fetch
 - Error handling with fallback to mock data
@@ -172,32 +184,33 @@ Every frontend component follows a clean pattern:
 
 ## Packages & Libraries (18)
 
-| Package | Purpose | Status |
-|---------|---------|--------|
-| api | API client and types | ✓ Complete |
-| lib | Shared frontend utilities | ✓ Complete |
-| types | Global TypeScript types | ✓ Complete |
-| config | Shared configuration | ✓ Complete |
-| db | Database layer | ✓ Complete |
-| rbac | Role-based access control | ✓ Complete |
-| tenancy | Multi-tenancy logic | ✓ Complete |
-| analytics | Event tracking | ✓ Complete |
-| adk | Agent Development Kit | ✓ Complete |
-| connector-contracts | Connector interfaces | ✓ Complete |
-| connector-utils | Connector utilities | ✓ Complete |
-| connectors | 50+ data connectors | ✓ Complete |
-| accelerators | RAG accelerators | ✓ Complete |
-| hermes-spine-memory | Adaptive memory system | ✓ Complete |
-| integratewise-mcp-tool-connector | Model context protocol | ✓ Complete |
-| knowledge-bank-ui | Knowledge interface | ✓ Complete |
-| coda-pack | Coda integration pack | ✓ Complete |
-| webhooks | Event system | ✓ Complete |
+| Package                          | Purpose                   | Status     |
+| -------------------------------- | ------------------------- | ---------- |
+| api                              | API client and types      | ✓ Complete |
+| lib                              | Shared frontend utilities | ✓ Complete |
+| types                            | Global TypeScript types   | ✓ Complete |
+| config                           | Shared configuration      | ✓ Complete |
+| db                               | Database layer            | ✓ Complete |
+| rbac                             | Role-based access control | ✓ Complete |
+| tenancy                          | Multi-tenancy logic       | ✓ Complete |
+| analytics                        | Event tracking            | ✓ Complete |
+| adk                              | Agent Development Kit     | ✓ Complete |
+| connector-contracts              | Connector interfaces      | ✓ Complete |
+| connector-utils                  | Connector utilities       | ✓ Complete |
+| connectors                       | 50+ data connectors       | ✓ Complete |
+| accelerators                     | RAG accelerators          | ✓ Complete |
+| hermes-spine-memory              | Adaptive memory system    | ✓ Complete |
+| integratewise-mcp-tool-connector | Model context protocol    | ✓ Complete |
+| knowledge-bank-ui                | Knowledge interface       | ✓ Complete |
+| coda-pack                        | Coda integration pack     | ✓ Complete |
+| webhooks                         | Event system              | ✓ Complete |
 
 ---
 
 ## Technical Stack
 
 ### Frontend
+
 - **Framework:** Next.js 16 (App Router)
 - **UI Framework:** React 19.2
 - **Styling:** Tailwind CSS v4
@@ -207,6 +220,7 @@ Every frontend component follows a clean pattern:
 - **Data Fetching:** useEffect with error handling
 
 ### Backend
+
 - **API Gateway:** Cloudflare Worker
 - **Runtime:** Node.js
 - **Message Queue:** Redis
@@ -217,6 +231,7 @@ Every frontend component follows a clean pattern:
 - **Email:** Resend/Hermes
 
 ### Development
+
 - **Package Manager:** pnpm
 - **Build System:** Turbo (monorepo)
 - **Testing:** Jest, Vitest
@@ -229,6 +244,7 @@ Every frontend component follows a clean pattern:
 ## Documentation
 
 **Architecture (15 files)**
+
 - ARCHITECTURE_INDEX.md — Overview
 - ARCHITECTURE_DIAGRAMS.md — Visual architecture
 - ARCHITECTURE_SCORES_v1.0.md — Quality metrics (10.0/10.0)
@@ -236,6 +252,7 @@ Every frontend component follows a clean pattern:
 - BACKEND_CONSOLIDATION_v1.0.md — Backend design
 
 **Patterns & Design (10+ files)**
+
 - THREE_PILLARS_ARCHITECTURE.md — Frontend pattern
 - PROJECTION_OS_ARCHITECTURE.md — View generation
 - AI_AGENT_PROVIDER_ARCHITECTURE.md — Multi-agent coordination
@@ -243,6 +260,7 @@ Every frontend component follows a clean pattern:
 - COMPLETE_PROVIDER_AGNOSTIC_GUIDE.md — Provider patterns
 
 **Status & Guides (10+ files)**
+
 - AGENTS.md — Agent specifications
 - CHANGELOG.md — Version history
 - CONTRIBUTING.md — Contribution guidelines
@@ -254,6 +272,7 @@ Every frontend component follows a clean pattern:
 ## Current Implementation State
 
 ### Completed
+
 ✓ Backend architecture (30 services, 10.0/10.0)
 ✓ Frontend shell (navigation, layout, auth)
 ✓ Three Pillars pattern (manifest, SDK, design system)
@@ -267,11 +286,13 @@ Every frontend component follows a clean pattern:
 ✓ Agent registry and orchestration
 
 ### In Progress
+
 → Dashboard to backend wiring (Step 1 & 2 complete)
 → Real-time data streaming
 → Performance optimization
 
 ### Upcoming
+
 □ Additional projection implementations
 □ Real-time WebSocket updates
 □ Advanced filtering and search
@@ -284,12 +305,14 @@ Every frontend component follows a clean pattern:
 ## Deployment
 
 **Frontend Deployment**
+
 - Platform: Vercel
 - URL: https://v0-integrate-wise-operating-system-70r2s021o-integratewize.vercel.app/
 - Status: Live and deployed
 - Local Dev: http://localhost:3333
 
 **Backend Deployment**
+
 - Gateway: Cloudflare Worker
 - Services: Containerized (ready for Kubernetes)
 - Database: PostgreSQL (cloud-hosted)
@@ -300,6 +323,7 @@ Every frontend component follows a clean pattern:
 ## How to Use
 
 ### Starting Development
+
 ```bash
 # Install dependencies
 pnpm install
@@ -312,6 +336,7 @@ docker-compose up
 ```
 
 ### Adding a New Feature
+
 1. Define capability in Projection Manifest
 2. Create component using Three Pillars pattern
 3. Wire to backend via Gateway SDK
@@ -319,6 +344,7 @@ docker-compose up
 5. Test and deploy
 
 ### Creating a New Service
+
 1. Add service directory to services/
 2. Implement API endpoints
 3. Register in capability-resolver
@@ -330,18 +356,21 @@ docker-compose up
 ## Key Features
 
 **Multi-Product Support**
+
 - Single backend serving multiple products
 - Selective endpoint exposure per product
 - Product-specific projections
 - Independent scaling per product
 
 **AI-Native Architecture**
+
 - Twin orchestrator for multi-agent coordination
 - Reasoning, planning, and execution
 - Knowledge base with embeddings
 - Adaptive memory system
 
 **Enterprise Ready**
+
 - Multi-tenancy with data isolation
 - RBAC with fine-grained permissions
 - Audit logging and compliance
@@ -349,6 +378,7 @@ docker-compose up
 - 50+ data source connectors
 
 **Developer Experience**
+
 - Type-safe end-to-end API
 - Zero-config auth integration
 - Gateway SDK for simplified integration
@@ -372,7 +402,7 @@ docker-compose up
 
 **Repository:** https://github.com/NirmalPrinceJ/integratewise-live
 **Team Scope:** consolidated
-**Branch Strategy:** main + feature branches (v0/integratewi-*)
+**Branch Strategy:** main + feature branches (v0/integratewi-\*)
 **Commit Standards:** Conventional commits with scope
 
 ---

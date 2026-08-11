@@ -99,30 +99,30 @@ model.
 
 #### Person / daily-life-work family
 
-| Family | Common concrete types | What it captures |
-| --- | --- | --- |
-| Identity and access | Person, User, Workspace, Membership, Role, Permission | who the person is and what they can access |
-| Daily work | Task, Project, Objective, Outcome, Reminder | work the person is doing and what is due |
-| Communications | Conversation, Meeting, Message, Call, Email | interaction history and context |
-| Knowledge and content | Document, Note, Knowledge, File, Attachment | durable content and reference material |
-| Calendar and scheduling | CalendarEvent, Meeting, Availability | time-based commitments and planning |
-| Network and context | Contact, Relationship, Team, Organization | people and groups around the person |
-| Activity and continuity | Activity, Timeline, Signal, Memory, Evidence | what happened, what mattered, and why |
-| Personal operations | Goal, Favorite, Preference, Expense | recurring personal/work preferences and management state |
+| Family                  | Common concrete types                                 | What it captures                                         |
+| ----------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| Identity and access     | Person, User, Workspace, Membership, Role, Permission | who the person is and what they can access               |
+| Daily work              | Task, Project, Objective, Outcome, Reminder           | work the person is doing and what is due                 |
+| Communications          | Conversation, Meeting, Message, Call, Email           | interaction history and context                          |
+| Knowledge and content   | Document, Note, Knowledge, File, Attachment           | durable content and reference material                   |
+| Calendar and scheduling | CalendarEvent, Meeting, Availability                  | time-based commitments and planning                      |
+| Network and context     | Contact, Relationship, Team, Organization             | people and groups around the person                      |
+| Activity and continuity | Activity, Timeline, Signal, Memory, Evidence          | what happened, what mattered, and why                    |
+| Personal operations     | Goal, Favorite, Preference, Expense                   | recurring personal/work preferences and management state |
 
 #### Organization / startup family
 
-| Family | Common concrete types | What it captures |
-| --- | --- | --- |
-| Core structure | Organization, Workspace, Department, Team, Membership | the legal and operating structure |
-| People and authority | Person, Employee, Role, Permission, Policy | who works here and what they may do |
-| Execution | Project, Process, Task, Objective, Outcome | what the organization is trying to achieve |
-| Decision and governance | Decision, Approval, Audit, Governance Token | who approved what and under which rule |
-| Product and delivery | Product, Release, Deployment, Incident, Roadmap | what is shipped and how it behaves in production |
-| Revenue and customer ops | Lead, Opportunity, Customer, Contract, Subscription, Invoice, Payment | commercial lifecycle and commercial truth |
-| Connectivity | Connector, Integration, Connection, Webhook, SyncJob | how the organization connects to external systems |
-| Knowledge and continuity | Knowledge, Memory, Signal, Evidence, Timeline | learned context, institutional memory and traceability |
-| Communications | Conversation, Meeting, Document, Note, Call, Email | operating communication and artifacts |
+| Family                   | Common concrete types                                                 | What it captures                                       |
+| ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------ |
+| Core structure           | Organization, Workspace, Department, Team, Membership                 | the legal and operating structure                      |
+| People and authority     | Person, Employee, Role, Permission, Policy                            | who works here and what they may do                    |
+| Execution                | Project, Process, Task, Objective, Outcome                            | what the organization is trying to achieve             |
+| Decision and governance  | Decision, Approval, Audit, Governance Token                           | who approved what and under which rule                 |
+| Product and delivery     | Product, Release, Deployment, Incident, Roadmap                       | what is shipped and how it behaves in production       |
+| Revenue and customer ops | Lead, Opportunity, Customer, Contract, Subscription, Invoice, Payment | commercial lifecycle and commercial truth              |
+| Connectivity             | Connector, Integration, Connection, Webhook, SyncJob                  | how the organization connects to external systems      |
+| Knowledge and continuity | Knowledge, Memory, Signal, Evidence, Timeline                         | learned context, institutional memory and traceability |
+| Communications           | Conversation, Meeting, Document, Note, Call, Email                    | operating communication and artifacts                  |
 
 #### Activities and events
 

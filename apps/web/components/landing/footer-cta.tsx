@@ -1,19 +1,19 @@
-'use client'
+"use client";
 
-import { Button } from '@/components/ui/button'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const activationSteps = [
-  'Create or join your workspace',
-  'Connect the first application',
-  'Reuse existing eligible connections',
-  'Select permitted capabilities',
-  'Hydrate the Workbench',
-  'Review your organized work',
-  'Activate your Twin',
-  'Assign the first objective',
-]
+  "Create or join your workspace",
+  "Connect the first application",
+  "Reuse existing eligible connections",
+  "Select permitted capabilities",
+  "Hydrate the Workbench",
+  "Review your organized work",
+  "Activate your Twin",
+  "Assign the first objective",
+];
 
 export function FooterCTA() {
   return (
@@ -23,13 +23,21 @@ export function FooterCTA() {
         <div className="max-w-5xl mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="space-y-5">
-              <p className="text-xs font-semibold text-primary uppercase tracking-widest">Activation</p>
-              <h2 className="text-3xl font-bold text-balance">Start with the tools you already use.</h2>
+              <p className="text-xs font-semibold text-primary uppercase tracking-widest">
+                Activation
+              </p>
+              <h2 className="text-3xl font-bold text-balance">
+                Start with the tools you already use.
+              </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Connect your ecosystem. Organize your work. Assign the heavy lifting.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" asChild>
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                  asChild
+                >
                   <Link href="/sign-up">
                     Activate Workspace
                     <ArrowRight className="ml-2 w-4 h-4" />
@@ -64,11 +72,23 @@ export function FooterCTA() {
             IntegrateWise turns it into a working environment.
           </p>
           <div className="flex flex-wrap justify-center gap-3 py-2 text-sm text-muted-foreground">
-            {['See what changed', 'Understand the complete situation', 'Decide what matters', 'Assign the heavy lifting', 'Stay in control'].map((item) => (
-              <span key={item} className="px-3 py-1 rounded-full border border-border bg-muted/30">{item}</span>
+            {[
+              "See what changed",
+              "Understand the complete situation",
+              "Decide what matters",
+              "Assign the heavy lifting",
+              "Stay in control",
+            ].map((item) => (
+              <span key={item} className="px-3 py-1 rounded-full border border-border bg-muted/30">
+                {item}
+              </span>
             ))}
           </div>
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10" asChild>
+          <Button
+            size="lg"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10"
+            asChild
+          >
             <Link href="/sign-up">Activate Workspace</Link>
           </Button>
           <p className="text-xs text-muted-foreground pt-2">
@@ -82,16 +102,28 @@ export function FooterCTA() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <span className="text-sm font-semibold text-foreground">IntegrateWise</span>
           <div className="flex flex-wrap justify-center gap-6 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground transition-colors">Product</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">How It Works</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Spine Network</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Solutions</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Integrations</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Security</Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Product
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              How It Works
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Spine Network
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Solutions
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Integrations
+            </Link>
+            <Link href="#" className="hover:text-foreground transition-colors">
+              Security
+            </Link>
           </div>
           <span className="text-xs text-muted-foreground">© 2025 IntegrateWise</span>
         </div>
       </div>
     </footer>
-  )
+  );
 }

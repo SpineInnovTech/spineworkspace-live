@@ -1,16 +1,16 @@
-import { tenants } from "@/lib/admin-data"
-import { Card } from "@/components/admin/primitives"
-import { TenantTable } from "@/components/admin/tenant-table"
+import { tenants } from "@/lib/admin-data";
+import { Card } from "@/components/admin/primitives";
+import { TenantTable } from "@/components/admin/tenant-table";
 
 export const metadata = {
   title: "Control Board · Tenants",
-}
+};
 
 export default function AdminTenantsPage() {
-  const totalMrr = tenants.reduce((sum, t) => sum + t.mrr, 0)
-  const active = tenants.filter((t) => t.status === "active").length
-  const trialing = tenants.filter((t) => t.status === "trialing").length
-  const atRisk = tenants.filter((t) => t.status === "past_due" || t.status === "suspended").length
+  const totalMrr = tenants.reduce((sum, t) => sum + t.mrr, 0);
+  const active = tenants.filter((t) => t.status === "active").length;
+  const trialing = tenants.filter((t) => t.status === "trialing").length;
+  const atRisk = tenants.filter((t) => t.status === "past_due" || t.status === "suspended").length;
 
   const summary = [
     { label: "Total tenants", value: String(tenants.length) },
@@ -18,7 +18,7 @@ export default function AdminTenantsPage() {
     { label: "Trialing", value: String(trialing) },
     { label: "At risk", value: String(atRisk) },
     { label: "Total MRR", value: `$${totalMrr.toLocaleString()}` },
-  ]
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -37,5 +37,5 @@ export default function AdminTenantsPage() {
 
       <TenantTable tenants={tenants} />
     </div>
-  )
+  );
 }

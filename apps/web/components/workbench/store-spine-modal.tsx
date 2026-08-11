@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,69 +8,66 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Badge } from '@/components/ui/badge'
-import { FileUp, Plus, X } from 'lucide-react'
-import type { SpineEntity } from '@/lib/types/spine'
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { FileUp, Plus, X } from "lucide-react";
+import type { SpineEntity } from "@/lib/types/spine";
 
 interface StoreSpineModalProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
   onSubmit: (data: {
-    type: 'evidence' | 'decision' | 'note' | 'insight'
-    title: string
-    content: string
-    tags?: string[]
-    attachments?: File[]
-  }) => Promise<void>
-  entity?: SpineEntity
+    type: "evidence" | "decision" | "note" | "insight";
+    title: string;
+    content: string;
+    tags?: string[];
+    attachments?: File[];
+  }) => Promise<void>;
+  entity?: SpineEntity;
 }
 
-export function StoreSpineModal({
-  isOpen,
-  onClose,
-  onSubmit,
-  entity,
-}: StoreSpineModalProps) {
-  const [storageType, setStorageType] = useState<'evidence' | 'decision' | 'note' | 'insight'>('evidence')
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [tags, setTags] = useState<string[]>([])
-  const [tagInput, setTagInput] = useState('')
-  const [attachments, setAttachments] = useState<File[]>([])
-  const [isSubmitting, setIsSubmitting] = useState(false)
+export function StoreSpineModal({ isOpen, onClose, onSubmit, entity }: StoreSpineModalProps) {
+  const [storageType, setStorageType] = useState<"evidence" | "decision" | "note" | "insight">(
+    "evidence"
+  );
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAddTag = () => {
     if (tagInput.trim() && !tags.includes(tagInput.trim())) {
-      setTags([...tags, tagInput.trim()])
-      setTagInput('')
+      setTags([...tags, tagInput.trim()]);
+      setTagInput("");
     }
-  }
+  };
 
   const handleRemoveTag = (tag: string) => {
-    setTags(tags.filter((t) => t !== tag))
-  }
+    setTags(tags.filter((t) => t !== tag));
+  };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setAttachments([...attachments, ...Array.from(e.target.files)])
+      setAttachments([...attachments, ...Array.from(e.target.files)]);
     }
-  }
+  };
 
   const handleRemoveAttachment = (index: number) => {
-    setAttachments(attachments.filter((_, i) => i !== index))
-  }
+    setAttachments(attachments.filter((_, i) => i !== index));
+  };
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
-      alert('Title and content are required')
-      return
+      alert("Title and content are required");
+      return;
     }
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
     try {
       await onSubmit({
         type: storageType,
@@ -78,22 +75,22 @@ export function StoreSpineModal({
         content,
         tags,
         attachments,
-      })
+      });
 
       // Reset form
-      setTitle('')
-      setContent('')
-      setTags([])
-      setAttachments([])
-      setStorageType('evidence')
-      onClose()
+      setTitle("");
+      setContent("");
+      setTags([]);
+      setAttachments([]);
+      setStorageType("evidence");
+      onClose();
     } catch (error) {
-      console.error('Failed to store in Spine:', error)
-      alert('Failed to store data')
+      console.error("Failed to store in Spine:", error);
+      alert("Failed to store data");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -114,7 +111,11 @@ export function StoreSpineModal({
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={storageType} onValueChange={(v) => setStorageType(v as any)} className="w-full">
+        <Tabs
+          value={storageType}
+          onValueChange={(v) => setStorageType(v as any)}
+          className="w-full"
+        >
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="evidence">Evidence</TabsTrigger>
             <TabsTrigger value="decision">Decision</TabsTrigger>
@@ -122,11 +123,9 @@ export function StoreSpineModal({
             <TabsTrigger value="insight">Insight</TabsTrigger>
           </TabsList>
 
-          {['evidence', 'decision', 'note', 'insight'].map((type) => (
+          {["evidence", "decision", "note", "insight"].map((type) => (
             <TabsContent key={type} value={type} className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                {getTypeDescription(type as any)}
-              </p>
+              <p className="text-sm text-muted-foreground">{getTypeDescription(type as any)}</p>
             </TabsContent>
           ))}
         </Tabs>
@@ -167,7 +166,7 @@ export function StoreSpineModal({
                 placeholder="Add tags (press Enter)..."
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleAddTag()}
+                onKeyPress={(e) => e.key === "Enter" && handleAddTag()}
                 className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
               <Button size="sm" variant="outline" onClick={handleAddTag}>
@@ -202,7 +201,10 @@ export function StoreSpineModal({
                 className="hidden"
                 id="file-input"
               />
-              <label htmlFor="file-input" className="flex flex-col items-center gap-2 cursor-pointer">
+              <label
+                htmlFor="file-input"
+                className="flex flex-col items-center gap-2 cursor-pointer"
+              >
                 <FileUp className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
                   Click to upload files or drag and drop
@@ -231,21 +233,24 @@ export function StoreSpineModal({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || !title.trim() || !content.trim()}>
-            {isSubmitting ? 'Storing...' : 'Store in Spine'}
+          <Button
+            onClick={handleSubmit}
+            disabled={isSubmitting || !title.trim() || !content.trim()}
+          >
+            {isSubmitting ? "Storing..." : "Store in Spine"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function getTypeDescription(type: 'evidence' | 'decision' | 'note' | 'insight'): string {
+function getTypeDescription(type: "evidence" | "decision" | "note" | "insight"): string {
   const descriptions = {
-    evidence: 'Capture data, conversations, and facts that support your understanding.',
-    decision: 'Document decisions, rationale, and the context that informed them.',
-    note: 'Store quick thoughts, reminders, and observations.',
-    insight: 'Record patterns, discoveries, and lessons learned.',
-  }
-  return descriptions[type]
+    evidence: "Capture data, conversations, and facts that support your understanding.",
+    decision: "Document decisions, rationale, and the context that informed them.",
+    note: "Store quick thoughts, reminders, and observations.",
+    insight: "Record patterns, discoveries, and lessons learned.",
+  };
+  return descriptions[type];
 }

@@ -92,7 +92,11 @@ async function resolveTenantAdaptiveSchemaViaNeon(
       active_ctx,
     };
 
-    const registryRows = registryResult as { entity_type: string; field_path: string; field_key: string }[];
+    const registryRows = registryResult as {
+      entity_type: string;
+      field_path: string;
+      field_key: string;
+    }[];
     const expectedFieldRows = expectedResult as { entity_type: string; expected_fields: string }[];
 
     // Use the existing adaptive schema resolution logic
@@ -114,7 +118,10 @@ async function resolveTenantAdaptiveSchemaViaNeon(
       if (!fieldsByEntity.has(entityType)) fieldsByEntity.set(entityType, new Set());
       const fieldSet = fieldsByEntity.get(entityType)!;
       for (const field of fields) {
-        for (const normalized of field.split(".").map((p) => p.trim()).filter(Boolean)) {
+        for (const normalized of field
+          .split(".")
+          .map((p) => p.trim())
+          .filter(Boolean)) {
           fieldSet.add(normalized);
         }
       }
@@ -128,7 +135,10 @@ async function resolveTenantAdaptiveSchemaViaNeon(
       if (!fieldsByEntity.has(entityType)) fieldsByEntity.set(entityType, new Set());
       if (field) {
         const fieldSet = fieldsByEntity.get(entityType)!;
-        for (const normalized of field.split(".").map((p) => p.trim()).filter(Boolean)) {
+        for (const normalized of field
+          .split(".")
+          .map((p) => p.trim())
+          .filter(Boolean)) {
           fieldSet.add(normalized);
         }
       }
@@ -438,10 +448,9 @@ export async function normalize(
   const source = (dataToProcess.source_system as string) || "unknown";
 
   // Use Neon serverless driver for canonical schema resolution (Neon = canonical DB)
-  const resolvedSchema =
-    env?.DATABASE_URL
-      ? await resolveTenantAdaptiveSchemaViaNeon(env.DATABASE_URL, tenantId)
-      : null;
+  const resolvedSchema = env?.DATABASE_URL
+    ? await resolveTenantAdaptiveSchemaViaNeon(env.DATABASE_URL, tenantId)
+    : null;
 
   const acceleratedData = await runNormalizerAccelerator(dataToProcess, {
     tenant_id: tenantId,

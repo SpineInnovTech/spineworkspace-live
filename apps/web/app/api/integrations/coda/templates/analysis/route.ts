@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 import {
   analyzeAllTemplates,
   getTemplatesByDomain,
   getOperationalNeeds,
   getCriticalDataFlows,
   getTemplateCapabilities,
-} from '@/lib/connectors/coda-advanced-analyzer';
+} from "@/lib/connectors/coda-advanced-analyzer";
 
 /**
  * GET /api/integrations/coda/templates/analysis
@@ -19,15 +19,12 @@ export async function GET(request: NextRequest) {
   try {
     const token = process.env.CODA_API_TOKEN;
     if (!token) {
-      return NextResponse.json(
-        { error: 'CODA_API_TOKEN not configured' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "CODA_API_TOKEN not configured" }, { status: 500 });
     }
 
     const { searchParams } = new URL(request.url);
-    const domain = searchParams.get('domain');
-    const include = searchParams.get('include') || 'all';
+    const domain = searchParams.get("domain");
+    const include = searchParams.get("include") || "all";
 
     // Run full analysis
     const analysis = await analyzeAllTemplates(token);
@@ -42,10 +39,12 @@ export async function GET(request: NextRequest) {
         templateCount: templates.length,
         templates,
         operationalNeeds,
-        capabilities: templates.flatMap(t => getTemplateCapabilities(t)),
-        ...(include === 'dataflows' || include === 'all' ? {
-          dataFlows: getCriticalDataFlows(analysis),
-        } : {}),
+        capabilities: templates.flatMap((t) => getTemplateCapabilities(t)),
+        ...(include === "dataflows" || include === "all"
+          ? {
+              dataFlows: getCriticalDataFlows(analysis),
+            }
+          : {}),
       });
     }
 
@@ -59,7 +58,7 @@ export async function GET(request: NextRequest) {
       domains: Object.entries(analysis.domains).map(([domain, templates]) => ({
         domain,
         templateCount: templates.length,
-        templates: templates.map(t => ({
+        templates: templates.map((t) => ({
           name: t.name,
           purpose: t.purpose,
           operationalNeeds: t.operationalNeeds,
@@ -72,24 +71,21 @@ export async function GET(request: NextRequest) {
       integrationMap: analysis.integrationMap,
     };
 
-    if (include === 'dataflows' || include === 'all') {
+    if (include === "dataflows" || include === "all") {
       response.dataFlows = getCriticalDataFlows(analysis);
-      response.criticalPaths = getCriticalDataFlows(analysis).map(df => `${df.from} → ${df.to}`);
+      response.criticalPaths = getCriticalDataFlows(analysis).map((df) => `${df.from} → ${df.to}`);
     }
 
-    if (include === 'capabilities' || include === 'all') {
+    if (include === "capabilities" || include === "all") {
       response.capabilities = analysis.templates
-        .flatMap(t => getTemplateCapabilities(t))
+        .flatMap((t) => getTemplateCapabilities(t))
         .filter((v, i, a) => a.indexOf(v) === i); // unique
     }
 
     return NextResponse.json(response);
   } catch (error) {
-    console.error('[v0] Template analysis error:', error);
-    return NextResponse.json(
-      { error: 'Failed to analyze templates' },
-      { status: 500 }
-    );
+    console.error("[v0] Template analysis error:", error);
+    return NextResponse.json({ error: "Failed to analyze templates" }, { status: 500 });
   }
 }
 
@@ -102,31 +98,25 @@ export async function POST(request: NextRequest) {
   try {
     const token = process.env.CODA_API_TOKEN;
     if (!token) {
-      return NextResponse.json(
-        { error: 'CODA_API_TOKEN not configured' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "CODA_API_TOKEN not configured" }, { status: 500 });
     }
 
-    console.log('[v0] Starting template analysis');
+    console.log("[v0] Starting template analysis");
     const analysis = await analyzeAllTemplates(token);
 
     return NextResponse.json({
-      status: 'analysis_complete',
+      status: "analysis_complete",
       timestamp: new Date().toISOString(),
       summary: {
         totalTemplates: analysis.templates.length,
         domainCount: Object.keys(analysis.domains).length,
         dataFlows: analysis.dataFlows.length,
-        criticalFlows: analysis.dataFlows.filter(f => f.criticalPath).length,
+        criticalFlows: analysis.dataFlows.filter((f) => f.criticalPath).length,
       },
       analysis,
     });
   } catch (error) {
-    console.error('[v0] Template analysis error:', error);
-    return NextResponse.json(
-      { error: 'Failed to run analysis' },
-      { status: 500 }
-    );
+    console.error("[v0] Template analysis error:", error);
+    return NextResponse.json({ error: "Failed to run analysis" }, { status: 500 });
   }
 }

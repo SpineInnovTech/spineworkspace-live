@@ -1,5 +1,5 @@
-import type { OperationalTemplate, TemplateInstance } from './types';
-import { getTemplateRegistry } from './definitions';
+import type { OperationalTemplate, TemplateInstance } from "./types";
+import { getTemplateRegistry } from "./definitions";
 
 export class TemplateManager {
   private registry = getTemplateRegistry();
@@ -43,7 +43,7 @@ export class TemplateManager {
       updatedAt: new Date(),
       createdBy: userId,
       data: initialData,
-      status: 'draft',
+      status: "draft",
     };
 
     this.instances.set(instance.id, instance);
@@ -73,7 +73,7 @@ export class TemplateManager {
     const instance = this.getInstance(instanceId);
     if (!instance) return null;
 
-    instance.status = 'active';
+    instance.status = "active";
     instance.updatedAt = new Date();
     return instance;
   }
@@ -83,7 +83,7 @@ export class TemplateManager {
     const instance = this.getInstance(instanceId);
     if (!instance) return null;
 
-    instance.status = 'archived';
+    instance.status = "archived";
     instance.updatedAt = new Date();
     return instance;
   }
@@ -91,13 +91,13 @@ export class TemplateManager {
   // Get all instances for a template
   getInstancesByTemplate(templateId: string): TemplateInstance[] {
     return Array.from(this.instances.values()).filter(
-      i => i.templateId === templateId && i.status !== 'archived'
+      (i) => i.templateId === templateId && i.status !== "archived"
     );
   }
 
   // Get all active instances
   getActiveInstances(): TemplateInstance[] {
-    return Array.from(this.instances.values()).filter(i => i.status === 'active');
+    return Array.from(this.instances.values()).filter((i) => i.status === "active");
   }
 
   // Get template field by ID from section
@@ -105,10 +105,10 @@ export class TemplateManager {
     const template = this.getTemplate(templateId);
     if (!template) return null;
 
-    const section = template.sections.find(s => s.id === sectionId);
+    const section = template.sections.find((s) => s.id === sectionId);
     if (!section) return null;
 
-    return section.fields.find(f => f.id === fieldId) || null;
+    return section.fields.find((f) => f.id === fieldId) || null;
   }
 
   // Get template actions
@@ -128,12 +128,12 @@ export class TemplateManager {
     const instance = this.getInstance(instanceId);
 
     if (!template || !instance) {
-      return { success: false, error: 'Template or instance not found' };
+      return { success: false, error: "Template or instance not found" };
     }
 
-    const action = template.actions.find(a => a.id === actionId);
+    const action = template.actions.find((a) => a.id === actionId);
     if (!action) {
-      return { success: false, error: 'Action not found' };
+      return { success: false, error: "Action not found" };
     }
 
     // Prepare context
@@ -158,12 +158,12 @@ export class TemplateManager {
       return {
         success: true,
         action: action.name,
-        result: 'Action executed successfully',
+        result: "Action executed successfully",
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     }
   }
@@ -171,16 +171,14 @@ export class TemplateManager {
   // Get dashboard data for department
   getDashboardData(department: string) {
     const templates = this.getTemplatesByDepartment(department);
-    const instances = templates.flatMap(t =>
-      this.getInstancesByTemplate(t.id)
-    );
+    const instances = templates.flatMap((t) => this.getInstancesByTemplate(t.id));
 
     return {
       department,
       totalTemplates: templates.length,
-      activeInstances: instances.filter(i => i.status === 'active').length,
+      activeInstances: instances.filter((i) => i.status === "active").length,
       totalInstances: instances.length,
-      templates: templates.map(t => ({
+      templates: templates.map((t) => ({
         id: t.id,
         name: t.name,
         icon: t.icon,

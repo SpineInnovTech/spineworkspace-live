@@ -68,7 +68,11 @@ export class OperatingCalendarEngine {
 
     // Add daily briefs
     for (const brief of this.calendar.daily_briefs) {
-      if (brief.frequency === "daily" || (brief.frequency === "weekday" && dayOfWeek >= 1 && dayOfWeek <= 5) || (brief.frequency === "weekend" && (dayOfWeek === 0 || dayOfWeek === 6))) {
+      if (
+        brief.frequency === "daily" ||
+        (brief.frequency === "weekday" && dayOfWeek >= 1 && dayOfWeek <= 5) ||
+        (brief.frequency === "weekend" && (dayOfWeek === 0 || dayOfWeek === 6))
+      ) {
         const [hours, minutes] = brief.time.split(":").map(Number);
         const scheduledTime = new Date(date);
         scheduledTime.setHours(hours, minutes, 0, 0);
@@ -285,9 +289,24 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "Morning Standup",
         description: "Daily operational briefing with key metrics and actions",
         items: [
-          { id: "item_1", title: "Revenue Status", description: "Current pipeline and deals", duration_minutes: 5 },
-          { id: "item_2", title: "Customer Health", description: "At-risk accounts and opportunities", duration_minutes: 5 },
-          { id: "item_3", title: "Actions Due Today", description: "Team commitments and deadlines", duration_minutes: 5 },
+          {
+            id: "item_1",
+            title: "Revenue Status",
+            description: "Current pipeline and deals",
+            duration_minutes: 5,
+          },
+          {
+            id: "item_2",
+            title: "Customer Health",
+            description: "At-risk accounts and opportunities",
+            duration_minutes: 5,
+          },
+          {
+            id: "item_3",
+            title: "Actions Due Today",
+            description: "Team commitments and deadlines",
+            duration_minutes: 5,
+          },
         ],
         target_audience: ["sales", "csm", "leadership"],
         frequency: "weekday",
@@ -299,8 +318,18 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "Sales Brief",
         description: "Sales pipeline review and opportunities",
         items: [
-          { id: "item_1", title: "Pipeline Update", description: "Deals by stage", duration_minutes: 10 },
-          { id: "item_2", title: "Win/Loss Analysis", description: "Recent closed deals", duration_minutes: 5 },
+          {
+            id: "item_1",
+            title: "Pipeline Update",
+            description: "Deals by stage",
+            duration_minutes: 10,
+          },
+          {
+            id: "item_2",
+            title: "Win/Loss Analysis",
+            description: "Recent closed deals",
+            duration_minutes: 5,
+          },
         ],
         target_audience: ["sales"],
         frequency: "weekday",
@@ -312,8 +341,18 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "CSM Brief",
         description: "Customer success metrics and health",
         items: [
-          { id: "item_1", title: "Health Scores", description: "Account health overview", duration_minutes: 10 },
-          { id: "item_2", title: "Expansion Opps", description: "Upsell opportunities", duration_minutes: 5 },
+          {
+            id: "item_1",
+            title: "Health Scores",
+            description: "Account health overview",
+            duration_minutes: 10,
+          },
+          {
+            id: "item_2",
+            title: "Expansion Opps",
+            description: "Upsell opportunities",
+            duration_minutes: 5,
+          },
         ],
         target_audience: ["csm"],
         frequency: "weekday",
@@ -325,8 +364,18 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "Finance Brief",
         description: "Financial metrics and reporting",
         items: [
-          { id: "item_1", title: "ARR Tracking", description: "Revenue forecasting", duration_minutes: 10 },
-          { id: "item_2", title: "Collections", description: "Payment status", duration_minutes: 5 },
+          {
+            id: "item_1",
+            title: "ARR Tracking",
+            description: "Revenue forecasting",
+            duration_minutes: 10,
+          },
+          {
+            id: "item_2",
+            title: "Collections",
+            description: "Payment status",
+            duration_minutes: 5,
+          },
         ],
         target_audience: ["finance", "leadership"],
         frequency: "weekday",
@@ -338,8 +387,18 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "Operations Brief",
         description: "System health and operational metrics",
         items: [
-          { id: "item_1", title: "System Status", description: "Uptime and performance", duration_minutes: 5 },
-          { id: "item_2", title: "Integration Health", description: "Data sync status", duration_minutes: 5 },
+          {
+            id: "item_1",
+            title: "System Status",
+            description: "Uptime and performance",
+            duration_minutes: 5,
+          },
+          {
+            id: "item_2",
+            title: "Integration Health",
+            description: "Data sync status",
+            duration_minutes: 5,
+          },
         ],
         target_audience: ["operations", "engineering"],
         frequency: "weekday",
@@ -351,7 +410,12 @@ export function createDefaultOperatingCalendar(): OperatingCalendar {
         title: "Weekend Summary",
         description: "Week review and next week planning",
         items: [
-          { id: "item_1", title: "Weekly Recap", description: "Key wins and learnings", duration_minutes: 15 },
+          {
+            id: "item_1",
+            title: "Weekly Recap",
+            description: "Key wins and learnings",
+            duration_minutes: 15,
+          },
         ],
         target_audience: ["all"],
         frequency: "weekend",

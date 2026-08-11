@@ -1,7 +1,10 @@
 /**
  * Workbench Config — canonical role→capability mappings.
  *
- * Frozen from the Workbench Matrix (July 17, 2026).
+ * Role configs and navigation are generated from the canonical workbench
+ * spreadsheets by `tools/scripts/spreadsheet-importer`. Static role templates
+ * and platform module constants remain in `./roles.ts` as defaults for the
+ * generator but are no longer the exported face of the package.
  */
 
 export type {
@@ -31,6 +34,8 @@ export type {
   ProjectionDimensions,
   CommonNavigationItem,
   PlatformNavigationItem,
+  NavigationGroup,
+  WorkbenchNavigationGroup,
   ResolvedWorkView,
   ResolvedFieldVisibility,
   ResolvedBindingDescriptor,
@@ -55,6 +60,10 @@ export {
   createEmptyProjectionProfile,
 } from "./projection-profile";
 
+/**
+ * Legacy static role builders and platform module constants.
+ * Consumers should prefer `roleConfigs` (generated) for runtime composition.
+ */
 export {
   founderConfig,
   customerSuccessConfig,
@@ -71,37 +80,11 @@ export {
   PLATFORM_MODULES,
 } from "./roles";
 
-import type { RoleConfig, RoleId } from "./types";
-import {
-  founderConfig,
-  customerSuccessConfig,
-  salesConfig,
-  supportConfig,
-  projectManagementConfig,
-  marketingConfig,
-  businessOperationsConfig,
-  technologyConfig,
-  humanResourcesConfig,
-  financeConfig,
-  legalConfig,
-  personalConfig,
-} from "./roles";
+/** Generated role index and canonical role configurations. */
+export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles";
 
-/** All role configurations indexed by RoleId. */
-export const roleConfigs: Record<RoleId, RoleConfig> = {
-  founder: founderConfig,
-  "customer-success": customerSuccessConfig,
-  sales: salesConfig,
-  support: supportConfig,
-  "project-management": projectManagementConfig,
-  marketing: marketingConfig,
-  "business-operations": businessOperationsConfig,
-  technology: technologyConfig,
-  "human-resources": humanResourcesConfig,
-  finance: financeConfig,
-  legal: legalConfig,
-  personal: personalConfig,
-};
+import type { RoleConfig, RoleId } from "./types";
+import { roleConfigs } from "./generated/roles";
 
 /** Get role config by ID. */
 export function getRoleConfig(roleId: RoleId): RoleConfig {

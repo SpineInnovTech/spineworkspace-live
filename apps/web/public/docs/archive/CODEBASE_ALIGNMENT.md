@@ -1,6 +1,5 @@
 # IntegrateWise Codebase Alignment Plan
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Strategic Direction
@@ -10,6 +9,7 @@ User feedback: "Capabilities should be directly executable in our workspace. The
 ## Current State vs. Desired State
 
 ### Current (Discovery-Only)
+
 - Capability Dashboard shows available capabilities
 - User manually invokes from dedicated page
 - No workspace context awareness
@@ -17,6 +17,7 @@ User feedback: "Capabilities should be directly executable in our workspace. The
 - No field composition from multiple sources
 
 ### Desired (Execution-in-Workspace)
+
 - User views entity (e.g., Lead "Acme Corp")
 - Proactive AI suggests relevant capabilities (Mark as Active, Send Email, Create Task)
 - User clicks → capability executes inline in current view
@@ -27,30 +28,35 @@ User feedback: "Capabilities should be directly executable in our workspace. The
 ## Implementation Roadmap
 
 ### Phase 1: Workspace Context Awareness (Current Task)
+
 - Build Entity Detail View component
 - Connect to Spine for entity data
 - Display composite fields from multiple tools
 - Track current viewing context
 
 ### Phase 2: Proactive Capability Surfacing
+
 - Create Capability Context Engine
 - Analyze current entity + user role → suggest capabilities
 - Surface top 3-5 relevant capabilities in entity sidebar
 - Prioritize by: role, entity type, frequency
 
 ### Phase 3: Inline Capability Execution
+
 - Build Inline Capability Executor (mini UI vs. full modal)
 - Handle form inputs within entity view
 - Execute with real-time OR deferred sync option
 - Show execution status inline
 
 ### Phase 4: Composite Field Views
+
 - Create FieldComposer component
 - Accept field definitions from multiple connectors
 - Display composite (e.g., "Website Visitors: 4,221 (from Google Analytics) + Blog: 12 posts (from Contentful)")
 - Enable field-level governance (show source, confidence)
 
 ### Phase 5: Twin Integration
+
 - Twin watches workspace context (entity_id, viewing_user_id)
 - Generates proactive capability recommendations
 - Creates morning briefing with relevant workspace capabilities
@@ -88,24 +94,26 @@ apps/web/components/
 ## Key Contracts
 
 ### WorkspaceContext
+
 ```typescript
 interface WorkspaceContext {
   tenant_id: string;
   workspace_id: string;
   user_id: string;
-  current_entity_id?: string;        // What user is viewing
-  current_entity_type?: string;      // e.g., "lead", "account"
-  viewing_role: string;              // User role
-  last_action?: { timestamp, action_name, entity_id };
+  current_entity_id?: string; // What user is viewing
+  current_entity_type?: string; // e.g., "lead", "account"
+  viewing_role: string; // User role
+  last_action?: { timestamp; action_name; entity_id };
 }
 ```
 
 ### CompositeField
+
 ```typescript
 interface CompositeField {
   name: string;
   values: {
-    source: string;              // e.g., "salesforce", "analytics", "contentful"
+    source: string; // e.g., "salesforce", "analytics", "contentful"
     value: any;
     confidence?: number;
     last_updated?: ISO8601;
@@ -114,13 +122,14 @@ interface CompositeField {
 ```
 
 ### ProactiveCapability
+
 ```typescript
 interface ProactiveCapability {
   capability_id: string;
-  relevance_score: number;       // 0-100, why this capability is relevant
-  reason: string;                // "Based on lead status" / "You use this 3x/week"
+  relevance_score: number; // 0-100, why this capability is relevant
+  reason: string; // "Based on lead status" / "You use this 3x/week"
   suggested_inputs?: Record<string, any>;
-  quick_actions: boolean;        // Can execute in < 2 seconds
+  quick_actions: boolean; // Can execute in < 2 seconds
 }
 ```
 

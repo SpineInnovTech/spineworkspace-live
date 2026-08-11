@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { Search } from "lucide-react"
-import type { Tenant, TenantStatus } from "@/lib/admin-data"
-import { Bar, Badge, StatusDot } from "@/components/admin/primitives"
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import type { Tenant, TenantStatus } from "@/lib/admin-data";
+import { Bar, Badge, StatusDot } from "@/components/admin/primitives";
 
 const STATUS_FILTERS: { id: TenantStatus | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -11,42 +11,45 @@ const STATUS_FILTERS: { id: TenantStatus | "all"; label: string }[] = [
   { id: "trialing", label: "Trialing" },
   { id: "past_due", label: "Past due" },
   { id: "suspended", label: "Suspended" },
-]
+];
 
-const STATUS_BADGE: Record<TenantStatus, { tone: "success" | "warning" | "danger" | "neutral"; label: string }> = {
+const STATUS_BADGE: Record<
+  TenantStatus,
+  { tone: "success" | "warning" | "danger" | "neutral"; label: string }
+> = {
   active: { tone: "success", label: "Active" },
   trialing: { tone: "neutral", label: "Trialing" },
   past_due: { tone: "warning", label: "Past due" },
   suspended: { tone: "danger", label: "Suspended" },
-}
+};
 
 const ACTIVATION_LABEL: Record<Tenant["activation"], string> = {
   ready: "Ready",
   in_progress: "Activating",
   blocked: "Blocked",
   not_started: "Not started",
-}
+};
 
 function money(n: number) {
-  return n === 0 ? "—" : `$${n.toLocaleString()}`
+  return n === 0 ? "—" : `$${n.toLocaleString()}`;
 }
 
 export function TenantTable({ tenants }: { tenants: Tenant[] }) {
-  const [query, setQuery] = useState("")
-  const [status, setStatus] = useState<TenantStatus | "all">("all")
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<TenantStatus | "all">("all");
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim().toLowerCase();
     return tenants.filter((t) => {
-      if (status !== "all" && t.status !== status) return false
-      if (!q) return true
+      if (status !== "all" && t.status !== status) return false;
+      if (!q) return true;
       return (
         t.name.toLowerCase().includes(q) ||
         t.slug.toLowerCase().includes(q) ||
         t.region.toLowerCase().includes(q)
-      )
-    })
-  }, [tenants, query, status])
+      );
+    });
+  }, [tenants, query, status]);
 
   return (
     <div className="rounded-xl border border-border bg-card">
@@ -101,7 +104,7 @@ export function TenantTable({ tenants }: { tenants: Tenant[] }) {
           </thead>
           <tbody>
             {filtered.map((t) => {
-              const badge = STATUS_BADGE[t.status]
+              const badge = STATUS_BADGE[t.status];
               return (
                 <tr
                   key={t.id}
@@ -112,9 +115,7 @@ export function TenantTable({ tenants }: { tenants: Tenant[] }) {
                       <StatusDot health={t.spineHealth} />
                       <div>
                         <p className="font-medium text-foreground">{t.name}</p>
-                        <p className="font-mono text-[11px] text-muted-foreground">
-                          {t.region}
-                        </p>
+                        <p className="font-mono text-[11px] text-muted-foreground">{t.region}</p>
                       </div>
                     </div>
                   </td>
@@ -139,7 +140,7 @@ export function TenantTable({ tenants }: { tenants: Tenant[] }) {
                     {money(t.mrr)}
                   </td>
                 </tr>
-              )
+              );
             })}
           </tbody>
         </table>
@@ -151,5 +152,5 @@ export function TenantTable({ tenants }: { tenants: Tenant[] }) {
         ) : null}
       </div>
     </div>
-  )
+  );
 }

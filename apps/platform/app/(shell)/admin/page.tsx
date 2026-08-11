@@ -1,12 +1,5 @@
-import Link from "next/link"
-import {
-  Activity,
-  Bot,
-  Building2,
-  ChevronRight,
-  Cpu,
-  ShieldAlert,
-} from "lucide-react"
+import Link from "next/link";
+import { Activity, Bot, Building2, ChevronRight, Cpu, ShieldAlert } from "lucide-react";
 import {
   agents,
   capabilities,
@@ -14,20 +7,20 @@ import {
   regionHealth,
   tenants,
   workers,
-} from "@/lib/admin-data"
-import { Bar, Badge, Card, CardHeader, StatusDot, TrendPill } from "@/components/admin/primitives"
+} from "@/lib/admin-data";
+import { Bar, Badge, Card, CardHeader, StatusDot, TrendPill } from "@/components/admin/primitives";
 
 export const metadata = {
   title: "Control Board · Overview",
-}
+};
 
 export default function AdminOverviewPage() {
   const attentionTenants = tenants.filter(
-    (t) => t.status === "past_due" || t.status === "suspended" || t.spineHealth !== "healthy",
-  )
-  const runningAgents = agents.filter((a) => a.status === "running").length
-  const errorAgents = agents.filter((a) => a.status === "error").length
-  const restrictedCaps = capabilities.filter((c) => c.status !== "enabled").length
+    (t) => t.status === "past_due" || t.status === "suspended" || t.spineHealth !== "healthy"
+  );
+  const runningAgents = agents.filter((a) => a.status === "running").length;
+  const errorAgents = agents.filter((a) => a.status === "error").length;
+  const restrictedCaps = capabilities.filter((c) => c.status !== "enabled").length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -37,9 +30,7 @@ export default function AdminOverviewPage() {
           {platformMetrics.map((m) => (
             <Card key={m.id} className="p-4">
               <p className="text-xs font-medium text-muted-foreground">{m.label}</p>
-              <p className="mt-2 text-xl font-semibold tracking-tight text-foreground">
-                {m.value}
-              </p>
+              <p className="mt-2 text-xl font-semibold tracking-tight text-foreground">{m.value}</p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="truncate text-[11px] text-muted-foreground">{m.sub}</span>
                 <TrendPill trend={m.trend} delta={m.delta} />
@@ -157,7 +148,7 @@ export default function AdminOverviewPage() {
         </ul>
       </Card>
     </div>
-  )
+  );
 }
 
 function StatCard({
@@ -168,19 +159,19 @@ function StatCard({
   tone = "neutral",
   href,
 }: {
-  icon: React.ReactNode
-  label: string
-  value: string
-  sub: string
-  tone?: "neutral" | "success" | "danger"
-  href: string
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  sub: string;
+  tone?: "neutral" | "success" | "danger";
+  href: string;
 }) {
   const subTone =
     tone === "danger"
       ? "text-[var(--destructive)]"
       : tone === "success"
         ? "text-[var(--success)]"
-        : "text-muted-foreground"
+        : "text-muted-foreground";
   return (
     <Link
       href={href}
@@ -196,18 +187,22 @@ function StatCard({
         <p className="text-sm font-semibold text-foreground">{value}</p>
         <p className={`text-[11px] ${subTone}`}>{sub}</p>
       </div>
-      <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+      <ChevronRight
+        className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
     </Link>
-  )
+  );
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { tone: "success" | "warning" | "danger" | "neutral"; label: string }> = {
-    active: { tone: "success", label: "Active" },
-    trialing: { tone: "neutral", label: "Trialing" },
-    past_due: { tone: "warning", label: "Past due" },
-    suspended: { tone: "danger", label: "Suspended" },
-  }
-  const cfg = map[status] ?? { tone: "neutral" as const, label: status }
-  return <Badge tone={cfg.tone}>{cfg.label}</Badge>
+  const map: Record<string, { tone: "success" | "warning" | "danger" | "neutral"; label: string }> =
+    {
+      active: { tone: "success", label: "Active" },
+      trialing: { tone: "neutral", label: "Trialing" },
+      past_due: { tone: "warning", label: "Past due" },
+      suspended: { tone: "danger", label: "Suspended" },
+    };
+  const cfg = map[status] ?? { tone: "neutral" as const, label: status };
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
 }

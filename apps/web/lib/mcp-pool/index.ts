@@ -3,7 +3,7 @@
  * Exposes Spine-native tool verbs for workbenches
  */
 
-export { MCPPoolClient, createMCPPoolClient, getMCPPoolClient, resetMCPPoolClient } from './client'
+export { MCPPoolClient, createMCPPoolClient, getMCPPoolClient, resetMCPPoolClient } from "./client";
 
 export type {
   SpineQueryRequest,
@@ -37,7 +37,7 @@ export type {
   NotificationListResponse,
   NotificationMarkReadRequest,
   NotificationMarkReadResponse,
-} from './client'
+} from "./client";
 
 export {
   useMCPPoolClient,
@@ -57,4 +57,4 @@ export {
   useEntityLink,
   useNotificationsList,
   useNotificationsMarkRead,
-} from './hooks'
+} from "./hooks";

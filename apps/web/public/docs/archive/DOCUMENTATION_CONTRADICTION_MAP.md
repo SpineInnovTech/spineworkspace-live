@@ -204,24 +204,24 @@ The repository contains many documents using operational-readiness language desp
 
 ## 12. CONTRADICTION SUMMARY
 
-| Identifier | Domain | Contradiction | Lifecycle/State |
-|------------|--------|---------------|-----------------|
-| C-01 | README | Unresolved merge markers; Supabase + projection-facade alternative | CONTRADICTORY |
-| C-02 | README | Service listing includes non-existent directories | CONTRADICTORY |
-| C-03 | Runtime topology | Declared 26-service mesh vs observed + unverified runtime identities | UNKNOWN/CONTRADICTORY |
-| C-04 | Cognitive runtime | Twin/official docs claim cognitive orchestration vs Hermes doctrine | CONTRADICTORY |
-| C-05 | Spine authority | Declared sole Spine writer vs pipeline vs no `spine-writer` service identity | UNKNOWN/CONTRADICTORY |
-| C-06 | Spine storage | D1 vs Postgres vs Supabase all claimed as canonical | CONTRADICTORY |
-| C-07 | Governance runtime | `integratewise-govern` Worker vs target `governance` identity | MIGRATING/CONTRADICTORY |
-| C-08 | Customer Zero | Frontend/test flow declared complete vs platform activation unresolved | CONTRADICTORY |
-| C-09 | Product navigation | Multi-Workbench/L2/L3 doctrine vs L1-only product target | CONTRADICTORY |
-| C-10 | Department surfaces | Separate department products/surfaces vs Context Lens doctrine | CONTRADICTORY |
-| C-11 | L1 Twin surface | Separate L2 Twin Surface Contract vs L1 panel-state rule | CONTRADICTORY |
-| C-12 | MCP protocol role | MCP as primary L1 data plane vs protocol/boundary doctrine | CONTRADICTORY/UNKNOWN |
-| C-13 | Frontend app routing | `apps/web` canon target vs `apps/workspace` likely strong corpus | UNKNOWN |
-| C-14 | Frontend host | Next.js/Vercel evidenced vs Cloudflare Pages/L1 target | CONTRADICTORY |
-| C-15 | Retired tech | OpenWebUI, CouchDB, Supabase, Vercel canonical claims in active docs | STALE/CONTRADICTORY |
-| C-16 | Readiness language | “Complete”, “LOCKED”, “final” claims vs structural gaps in audit docs | CONTRADICTORY |
+| Identifier | Domain               | Contradiction                                                                | Lifecycle/State         |
+| ---------- | -------------------- | ---------------------------------------------------------------------------- | ----------------------- |
+| C-01       | README               | Unresolved merge markers; Supabase + projection-facade alternative           | CONTRADICTORY           |
+| C-02       | README               | Service listing includes non-existent directories                            | CONTRADICTORY           |
+| C-03       | Runtime topology     | Declared 26-service mesh vs observed + unverified runtime identities         | UNKNOWN/CONTRADICTORY   |
+| C-04       | Cognitive runtime    | Twin/official docs claim cognitive orchestration vs Hermes doctrine          | CONTRADICTORY           |
+| C-05       | Spine authority      | Declared sole Spine writer vs pipeline vs no `spine-writer` service identity | UNKNOWN/CONTRADICTORY   |
+| C-06       | Spine storage        | D1 vs Postgres vs Supabase all claimed as canonical                          | CONTRADICTORY           |
+| C-07       | Governance runtime   | `integratewise-govern` Worker vs target `governance` identity                | MIGRATING/CONTRADICTORY |
+| C-08       | Customer Zero        | Frontend/test flow declared complete vs platform activation unresolved       | CONTRADICTORY           |
+| C-09       | Product navigation   | Multi-Workbench/L2/L3 doctrine vs L1-only product target                     | CONTRADICTORY           |
+| C-10       | Department surfaces  | Separate department products/surfaces vs Context Lens doctrine               | CONTRADICTORY           |
+| C-11       | L1 Twin surface      | Separate L2 Twin Surface Contract vs L1 panel-state rule                     | CONTRADICTORY           |
+| C-12       | MCP protocol role    | MCP as primary L1 data plane vs protocol/boundary doctrine                   | CONTRADICTORY/UNKNOWN   |
+| C-13       | Frontend app routing | `apps/web` canon target vs `apps/workspace` likely strong corpus             | UNKNOWN                 |
+| C-14       | Frontend host        | Next.js/Vercel evidenced vs Cloudflare Pages/L1 target                       | CONTRADICTORY           |
+| C-15       | Retired tech         | OpenWebUI, CouchDB, Supabase, Vercel canonical claims in active docs         | STALE/CONTRADICTORY     |
+| C-16       | Readiness language   | “Complete”, “LOCKED”, “final” claims vs structural gaps in audit docs        | CONTRADICTORY           |
 
 ---
 

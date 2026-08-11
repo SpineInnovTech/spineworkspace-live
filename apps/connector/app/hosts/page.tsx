@@ -1,21 +1,21 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Badge, Button } from '@integratewise/one-access-ui'
-import { ConnectorSubpage } from '../../components/subpage'
-import { HOST_PROJECTIONS, APP_URLS } from '../../lib/fixtures'
-import { ExternalLink, Network, Shield } from 'lucide-react'
+import { useState } from "react";
+import { Badge, Button } from "@integratewise/one-access-ui";
+import { ConnectorSubpage } from "../../components/subpage";
+import { HOST_PROJECTIONS, APP_URLS } from "../../lib/fixtures";
+import { ExternalLink, Network, Shield } from "lucide-react";
 
 const HOST_ICONS: Record<string, string> = {
-  chatgpt: 'C',
-  claude: 'A',
-  'integratewise-web': 'W',
-  'agent-runtime': 'R',
-  'mcp-client': 'M',
-}
+  chatgpt: "C",
+  claude: "A",
+  "integratewise-web": "W",
+  "agent-runtime": "R",
+  "mcp-client": "M",
+};
 
 export default function HostsPage() {
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null);
 
   const totals = HOST_PROJECTIONS.reduce(
     (acc, h) => ({
@@ -23,8 +23,8 @@ export default function HostsPage() {
       capabilities: acc.capabilities + h.capabilities,
       grants: acc.grants + h.grants,
     }),
-    { connections: 0, capabilities: 0, grants: 0 },
-  )
+    { connections: 0, capabilities: 0, grants: 0 }
+  );
 
   return (
     <ConnectorSubpage
@@ -41,9 +41,9 @@ export default function HostsPage() {
       {/* Summary bar */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Total connections', value: totals.connections },
-          { label: 'Total capabilities', value: totals.capabilities },
-          { label: 'Total grants', value: totals.grants },
+          { label: "Total connections", value: totals.connections },
+          { label: "Total capabilities", value: totals.capabilities },
+          { label: "Total grants", value: totals.grants },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-lg border border-border bg-card p-4 text-center">
             <p className="text-2xl font-semibold tabular-nums text-foreground">{value}</p>
@@ -55,16 +55,16 @@ export default function HostsPage() {
       {/* Host cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {HOST_PROJECTIONS.map((host) => {
-          const isSelected = selected === host.hostId
+          const isSelected = selected === host.hostId;
           return (
             <div
               key={host.hostId}
-              className={`cursor-pointer rounded-lg border bg-card p-5 text-card-foreground transition-all ${isSelected ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-primary/40'}`}
+              className={`cursor-pointer rounded-lg border bg-card p-5 text-card-foreground transition-all ${isSelected ? "border-primary ring-2 ring-primary" : "border-border hover:border-primary/40"}`}
               onClick={() => setSelected(isSelected ? null : host.hostId)}
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              onKeyDown={(e) => e.key === 'Enter' && setSelected(isSelected ? null : host.hostId)}
+              onKeyDown={(e) => e.key === "Enter" && setSelected(isSelected ? null : host.hostId)}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -73,20 +73,22 @@ export default function HostsPage() {
                   </span>
                   <h3 className="text-sm font-semibold text-foreground">{host.hostName}</h3>
                 </div>
-                <Badge variant={host.unsupported > 0 ? 'warning' : 'success'}>
-                  {host.unsupported > 0 ? `${host.unsupported} unsupported` : 'All supported'}
+                <Badge variant={host.unsupported > 0 ? "warning" : "success"}>
+                  {host.unsupported > 0 ? `${host.unsupported} unsupported` : "All supported"}
                 </Badge>
               </div>
 
               <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-3 text-center">
                 {[
-                  { label: 'Connections', value: host.connections },
-                  { label: 'Capabilities', value: host.capabilities },
-                  { label: 'Grants', value: host.grants },
+                  { label: "Connections", value: host.connections },
+                  { label: "Capabilities", value: host.capabilities },
+                  { label: "Grants", value: host.grants },
                 ].map(({ label, value }) => (
                   <div key={label}>
                     <dt className="text-[11px] text-muted-foreground">{label}</dt>
-                    <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">{value}</dd>
+                    <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -119,9 +121,9 @@ export default function HostsPage() {
                 </div>
               )}
             </div>
-          )
+          );
         })}
       </div>
     </ConnectorSubpage>
-  )
+  );
 }

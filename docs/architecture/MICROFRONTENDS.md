@@ -43,14 +43,14 @@ Result: N hosts × M apps = N+M connections (not N×M)
 
 ### Core principles
 
-| Principle | Meaning |
-|-----------|---------|
-| **Connectors are projections** | IntegrateWise owns zero connectors. They are projections of the host environment |
-| **OneAuth = single entry** | One identity → Spine hydrates → all host connections discovered |
-| **Spine = communication layer** | Claude's data accessible via Spine. ChatGPT's work visible via Spine. Agent-to-agent through Spine |
-| **User sees workbench only** | Behind the scene: agents, Spine, discovery, memory, tool data — all invisible |
-| **Twin = context on click** | User clicks → Twin already has context → surfaces evidence instantly |
-| **OODA + Pipeline = search/fetch** | Pipeline stages in Spine Cache determine how to search, fetch, surface |
+| Principle                          | Meaning                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Connectors are projections**     | IntegrateWise owns zero connectors. They are projections of the host environment                   |
+| **OneAuth = single entry**         | One identity → Spine hydrates → all host connections discovered                                    |
+| **Spine = communication layer**    | Claude's data accessible via Spine. ChatGPT's work visible via Spine. Agent-to-agent through Spine |
+| **User sees workbench only**       | Behind the scene: agents, Spine, discovery, memory, tool data — all invisible                      |
+| **Twin = context on click**        | User clicks → Twin already has context → surfaces evidence instantly                               |
+| **OODA + Pipeline = search/fetch** | Pipeline stages in Spine Cache determine how to search, fetch, surface                             |
 
 ### How it works end-to-end
 
@@ -69,18 +69,18 @@ Result: N hosts × M apps = N+M connections (not N×M)
 
 ### What IntegrateWise owns vs inherits
 
-| IntegrateWise owns | Inherited from host |
-|-------------------|-------------------|
-| OneAuth (identity) | OAuth connections |
-| Spine (canonical truth) | Provider credentials |
-| ADK (agent contracts) | Tool implementations |
-| Discovery Engine | Connected apps |
-| Capability Resolver | Tool capabilities |
-| Loader + Normalizer | Provider data formats |
-| Projection Engine | Host-specific UI |
-| Orchestrator | Agent runtimes |
-| Agent Memory | Tool memory |
-| Skills | Host-native skills |
+| IntegrateWise owns      | Inherited from host   |
+| ----------------------- | --------------------- |
+| OneAuth (identity)      | OAuth connections     |
+| Spine (canonical truth) | Provider credentials  |
+| ADK (agent contracts)   | Tool implementations  |
+| Discovery Engine        | Connected apps        |
+| Capability Resolver     | Tool capabilities     |
+| Loader + Normalizer     | Provider data formats |
+| Projection Engine       | Host-specific UI      |
+| Orchestrator            | Agent runtimes        |
+| Agent Memory            | Tool memory           |
+| Skills                  | Host-native skills    |
 
 ### Connection model
 
@@ -101,11 +101,11 @@ Total: 3 hosts, 103 apps, 3 connections (not 309)
 
 ## Three microfrontends
 
-| # | Package | npm name | Role | Status |
-| --- | --- | --- | --- | --- |
-| 1 | `packages/auth-connectors-mfe` | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
-| 2 | `packages/auth-onboarding-mfe` | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow | ✅ Scaffolded |
-| 3 | `packages/platform-mfe` | `@integratewise/platform-mfe` | Platform Control Board — all kernel features | ✅ Scaffolded |
+| #   | Package                        | npm name                             | Role                                                                       | Status        |
+| --- | ------------------------------ | ------------------------------------ | -------------------------------------------------------------------------- | ------------- |
+| 1   | `packages/auth-connectors-mfe` | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
+| 2   | `packages/auth-onboarding-mfe` | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                                           | ✅ Scaffolded |
+| 3   | `packages/platform-mfe`        | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features                               | ✅ Scaffolded |
 
 ---
 
@@ -114,6 +114,7 @@ Total: 3 hosts, 103 apps, 3 connections (not 309)
 **Purpose:** Universal identity, connection management, discovery, and capability-access layer.
 
 **Not bound to the platform** — consumable by any host:
+
 - apps/web, apps/platform
 - Twin Orchestrator, platform agents
 - ChatGPT, Claude, MCP clients
@@ -122,15 +123,15 @@ Total: 3 hosts, 103 apps, 3 connections (not 309)
 
 ### Surfaces
 
-| Surface | Description |
-| --- | --- |
-| `/auth` | Login, signup, OAuth, session management |
-| `/connectors` | Connector tray — projections from connected host |
-| `/marketplace` | Connector marketplace (browsable unauthenticated) |
-| `/discovery` | Host discovery results |
-| `/grants` | Scoped access grants |
+| Surface         | Description                                                      |
+| --------------- | ---------------------------------------------------------------- |
+| `/auth`         | Login, signup, OAuth, session management                         |
+| `/connectors`   | Connector tray — projections from connected host                 |
+| `/marketplace`  | Connector marketplace (browsable unauthenticated)                |
+| `/discovery`    | Host discovery results                                           |
+| `/grants`       | Scoped access grants                                             |
 | `/capabilities` | Capability matrix, connected-tool matrix, tool-capability matrix |
-| `/spine` | Business context with connected/tool-capability matrices |
+| `/spine`        | Business context with connected/tool-capability matrices         |
 
 ### Architecture
 
@@ -191,16 +192,16 @@ Host connection context
 
 ### Kernel views (IntegrateWise-owned)
 
-| View | Component | Description |
-| --- | --- | --- |
-| **Spine Fabric** | `SpineFabricView` | Operational DB fabric: cache ↔ canonical ↔ KV ↔ R2 ↔ Redis ↔ AI Search ↔ Omni Router |
-| **Spine Network** | `SpineNetworkView` | Visual graph of Spine nodes and edges |
-| **OODA Pipeline** | `OODAPipelineView` | Observe → Orient → Decide → Act pipeline |
-| **Agent Status** | `AgentStatusView` | 5 bounded agents + Co-worker status |
-| **Memory Queues** | `MemoryQueuesView` | Memory Queue + Approval Queue + Promotion Queue + 10 memory categories |
-| **Tool Capability** | `ToolCapabilityMatrixView` | Host-connected tools → capabilities → workspace projection |
-| **Configuration** | `ConfigurationManagerView` | Tenant, schema, connector, projection configuration |
-| **Activation** | `ActivationManagerView` | Activation status, blockers, go-live checklist |
+| View                | Component                  | Description                                                                          |
+| ------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| **Spine Fabric**    | `SpineFabricView`          | Operational DB fabric: cache ↔ canonical ↔ KV ↔ R2 ↔ Redis ↔ AI Search ↔ Omni Router |
+| **Spine Network**   | `SpineNetworkView`         | Visual graph of Spine nodes and edges                                                |
+| **OODA Pipeline**   | `OODAPipelineView`         | Observe → Orient → Decide → Act pipeline                                             |
+| **Agent Status**    | `AgentStatusView`          | 5 bounded agents + Co-worker status                                                  |
+| **Memory Queues**   | `MemoryQueuesView`         | Memory Queue + Approval Queue + Promotion Queue + 10 memory categories               |
+| **Tool Capability** | `ToolCapabilityMatrixView` | Host-connected tools → capabilities → workspace projection                           |
+| **Configuration**   | `ConfigurationManagerView` | Tenant, schema, connector, projection configuration                                  |
+| **Activation**      | `ActivationManagerView`    | Activation status, blockers, go-live checklist                                       |
 
 ### Platform kernel (what IntegrateWise owns)
 
@@ -222,29 +223,29 @@ IntegrateWise Platform Kernel
 
 ### Agents (5 bounded)
 
-| Agent | Role | User-facing |
-| --- | --- | --- |
-| **Twin** | Communicator + Orchestrator | ✅ Yes |
-| **Triage** | Communicator + Router | ✅ Yes (through Twin) |
-| **Schema Generator** | Internal — schema proposals | ❌ Internal |
-| **Schema Orchestrator** | Internal — schema lifecycle | ❌ Internal |
-| **Auto-Tuner** | Internal — system optimization | ❌ Internal |
-| **Co-worker** | Execution worker | ❌ Internal |
+| Agent                   | Role                           | User-facing           |
+| ----------------------- | ------------------------------ | --------------------- |
+| **Twin**                | Communicator + Orchestrator    | ✅ Yes                |
+| **Triage**              | Communicator + Router          | ✅ Yes (through Twin) |
+| **Schema Generator**    | Internal — schema proposals    | ❌ Internal           |
+| **Schema Orchestrator** | Internal — schema lifecycle    | ❌ Internal           |
+| **Auto-Tuner**          | Internal — system optimization | ❌ Internal           |
+| **Co-worker**           | Execution worker               | ❌ Internal           |
 
 ### Memory system (10 categories)
 
-| Category | Authority | Retention |
-| --- | --- | --- |
-| Operational | Spine canonical writer | Durable |
-| Event / Episodic | Event runtime | Durable / policy |
-| Work / Continuity | Continuity runtime | Until closure + policy |
-| Twin | Memory service | Versioned, revocable |
-| Session | Twin runtime | Retention-controlled |
-| Organizational | Triage/promotion + governance | Durable, versioned |
-| Knowledge | Knowledge service | Rebuildable from sources |
-| Audit | Governance | Append-only, high retention |
-| Artifact | Object storage | Retention / classification |
-| Retrieval / Cache | Projection / runtime | Disposable, rebuildable |
+| Category          | Authority                     | Retention                   |
+| ----------------- | ----------------------------- | --------------------------- |
+| Operational       | Spine canonical writer        | Durable                     |
+| Event / Episodic  | Event runtime                 | Durable / policy            |
+| Work / Continuity | Continuity runtime            | Until closure + policy      |
+| Twin              | Memory service                | Versioned, revocable        |
+| Session           | Twin runtime                  | Retention-controlled        |
+| Organizational    | Triage/promotion + governance | Durable, versioned          |
+| Knowledge         | Knowledge service             | Rebuildable from sources    |
+| Audit             | Governance                    | Append-only, high retention |
+| Artifact          | Object storage                | Retention / classification  |
+| Retrieval / Cache | Projection / runtime          | Disposable, rebuildable     |
 
 ### Spine Fabric
 
@@ -272,15 +273,15 @@ All three MFEs use `packages/*/src/lib/design-tokens.ts` as the single source of
 
 ### Color palette
 
-| Token | Value | Usage |
-| --- | --- | --- |
-| `primary` | `#5b814f` (Forest Green) | Actions, links, active states |
-| `background` | `#f7f6f2` (Paper) | Page background |
-| `foreground` | `#0c0c0c` (Ink) | Primary text |
-| `card` | `#f0ede7` (Paper Warm) | Card backgrounds |
-| `border` | `#c8c3b8` (Rule) | Borders and dividers |
-| `goldAccent` | `#b8943f` (Gold) | Complementary accent |
-| `destructive` | `#d03131` (Red) | Errors and warnings |
+| Token         | Value                    | Usage                         |
+| ------------- | ------------------------ | ----------------------------- |
+| `primary`     | `#5b814f` (Forest Green) | Actions, links, active states |
+| `background`  | `#f7f6f2` (Paper)        | Page background               |
+| `foreground`  | `#0c0c0c` (Ink)          | Primary text                  |
+| `card`        | `#f0ede7` (Paper Warm)   | Card backgrounds              |
+| `border`      | `#c8c3b8` (Rule)         | Borders and dividers          |
+| `goldAccent`  | `#b8943f` (Gold)         | Complementary accent          |
+| `destructive` | `#d03131` (Red)          | Errors and warnings           |
 
 ---
 

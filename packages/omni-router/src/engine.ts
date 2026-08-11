@@ -79,20 +79,30 @@ export class ExecutionEngine {
       // 1. Find connector for this tool
       const connector = connectorRegistry.findByTool(call.tool);
       if (!connector) {
-        return this.createErrorResult(call, {
-          code: "TOOL_NOT_FOUND",
-          message: `No connector provides tool: ${call.tool}`,
-          retryable: false,
-        }, startTime);
+        return this.createErrorResult(
+          call,
+          {
+            code: "TOOL_NOT_FOUND",
+            message: `No connector provides tool: ${call.tool}`,
+            retryable: false,
+          },
+          startTime
+        );
       }
 
       // 2. Check connector health
       if (!connector.healthy) {
-        return this.createErrorResult(call, {
-          code: "CONNECTOR_UNHEALTHY",
-          message: `Connector ${connector.id} is unhealthy`,
-          retryable: true,
-        }, startTime, 0, connector);
+        return this.createErrorResult(
+          call,
+          {
+            code: "CONNECTOR_UNHEALTHY",
+            message: `Connector ${connector.id} is unhealthy`,
+            retryable: true,
+          },
+          startTime,
+          0,
+          connector
+        );
       }
 
       // 3. Check rate limits
@@ -113,11 +123,17 @@ export class ExecutionEngine {
         credentials = { type: "none" };
       }
       if (!credentials) {
-        return this.createErrorResult(call, {
-          code: "CREDENTIALS_MISSING",
-          message: `No credentials for connector ${connector.id} (user: ${call.caller.userId})`,
-          retryable: false,
-        }, startTime, 0, connector);
+        return this.createErrorResult(
+          call,
+          {
+            code: "CREDENTIALS_MISSING",
+            message: `No credentials for connector ${connector.id} (user: ${call.caller.userId})`,
+            retryable: false,
+          },
+          startTime,
+          0,
+          connector
+        );
       }
 
       // 6. Check cache
@@ -132,11 +148,17 @@ export class ExecutionEngine {
       // 7. Get executor
       const executor = this.executors.get(connector.id);
       if (!executor) {
-        return this.createErrorResult(call, {
-          code: "EXECUTOR_NOT_FOUND",
-          message: `No executor registered for connector: ${connector.id}`,
-          retryable: false,
-        }, startTime, 0, connector);
+        return this.createErrorResult(
+          call,
+          {
+            code: "EXECUTOR_NOT_FOUND",
+            message: `No executor registered for connector: ${connector.id}`,
+            retryable: false,
+          },
+          startTime,
+          0,
+          connector
+        );
       }
 
       // 8. Validate credentials
@@ -148,16 +170,28 @@ export class ExecutionEngine {
           connectorRegistry.setCredentials(call.caller.userId, connector.id, refreshed);
           credentials = refreshed;
         } else {
-          return this.createErrorResult(call, {
-            code: "CREDENTIALS_INVALID",
-            message: `Invalid credentials for connector ${connector.id}`,
-            retryable: false,
-          }, startTime, 0, connector);
+          return this.createErrorResult(
+            call,
+            {
+              code: "CREDENTIALS_INVALID",
+              message: `Invalid credentials for connector ${connector.id}`,
+              retryable: false,
+            },
+            startTime,
+            0,
+            connector
+          );
         }
       }
 
       // 9. Execute with retries
-      const result = await this.executeWithRetries(call, connector, credentials, executor, startTime);
+      const result = await this.executeWithRetries(
+        call,
+        connector,
+        credentials,
+        executor,
+        startTime
+      );
 
       // 10. Cache successful result
       if (this.config.enableCaching && result.success) {
@@ -263,7 +297,8 @@ export class ExecutionEngine {
   private checkConcurrency(connector: ConnectorRegistration): ToolError | null {
     const maxConcurrency = connector.maxConcurrency || this.config.defaultMaxConcurrency;
     const activeCount = Array.from(this.activeExecutions.values()).filter(
-      (e) => connector.tools.includes(e.call.tool) || e.call.tool.startsWith(connector.provider + ".")
+      (e) =>
+        connector.tools.includes(e.call.tool) || e.call.tool.startsWith(connector.provider + ".")
     ).length;
 
     if (activeCount >= maxConcurrency) {

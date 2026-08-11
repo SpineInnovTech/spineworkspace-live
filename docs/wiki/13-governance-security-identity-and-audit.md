@@ -80,4 +80,3 @@ Audit must not contain raw secrets or unnecessary personal data.
 - vulnerability disclosure and incident response;
 - retention, export, deletion, backup, and recovery;
 - privacy, terms, DPA, subprocessors, and support contacts.
-

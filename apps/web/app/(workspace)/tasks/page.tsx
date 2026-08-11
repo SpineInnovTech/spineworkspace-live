@@ -1,20 +1,20 @@
-'use client'
+"use client";
 
-import { TasksWorkbench } from '@/components/workbenches/tasks-workbench'
+import { TasksWorkbench } from "@/components/workbenches/tasks-workbench";
 
 export default function TasksPage() {
   return (
     <TasksWorkbench
       destination={{
-        label: 'Tasks',
-        href: '/tasks',
-        entity: 'Task',
-        projection: 'table',
-        capability: 'work:read',
-        description: 'Universal task execution across all projects, departments, and entities',
-        syncModes: ['webhook', 'connector'],
-        sourceSystems: ['linear', 'jira', 'asana'],
+        label: "Tasks",
+        href: "/tasks",
+        entity: "Task",
+        projection: "table",
+        capability: "work:read",
+        description: "Universal task execution across all projects, departments, and entities",
+        syncModes: ["webhook", "connector"],
+        sourceSystems: ["linear", "jira", "asana"],
       }}
     />
-  )
+  );
 }

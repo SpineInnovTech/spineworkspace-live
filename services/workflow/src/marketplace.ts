@@ -310,7 +310,15 @@ export async function publishMarketplaceItem(
   tenantId: string,
   item: Omit<
     MarketplaceItem,
-    "id" | "tenantId" | "installedAt" | "uninstalledAt" | "updatedAt" | "createdAt" | "publishedAt" | "archivedAt" | "status"
+    | "id"
+    | "tenantId"
+    | "installedAt"
+    | "uninstalledAt"
+    | "updatedAt"
+    | "createdAt"
+    | "publishedAt"
+    | "archivedAt"
+    | "status"
   > & { status?: MarketplaceItemStatus }
 ): Promise<MarketplaceItem> {
   const now = new Date().toISOString();
@@ -396,7 +404,14 @@ export async function installMarketplaceItem(
   tenantId: string,
   item: Omit<
     MarketplaceItem,
-    "id" | "tenantId" | "installedAt" | "uninstalledAt" | "updatedAt" | "createdAt" | "publishedAt" | "archivedAt"
+    | "id"
+    | "tenantId"
+    | "installedAt"
+    | "uninstalledAt"
+    | "updatedAt"
+    | "createdAt"
+    | "publishedAt"
+    | "archivedAt"
   >
 ): Promise<MarketplaceItem> {
   const now = new Date().toISOString();

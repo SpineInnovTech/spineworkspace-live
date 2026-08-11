@@ -1,6 +1,5 @@
 # Merge Summary: Main → v0/integratewi-addf5148
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** 2026-06-25  
@@ -12,6 +11,7 @@
 ### 1. New Documentation (2 files)
 
 **docs/PIPELINE_SERVICE_AUDIT.md** (153 lines)
+
 - Complete deployment architecture for pipeline service
 - Environments: dev, test, prod configurations
 - Queue bindings (6 queues): pipeline-process, accelerator-trigger, memory-promote, plus 3 more
@@ -20,6 +20,7 @@
 - Current deployment method (manual wrangler CLI)
 
 **docs/SERVICE_INVENTORY.md** (243 lines)
+
 - Complete 26-service product inventory
 - Tier 0: Ingress & routing (gateway, webhook-ingress)
 - Tier 1: Core data (tenants, connector-sync, normalizer)
@@ -31,26 +32,32 @@
 ### 2. TypeScript Fixes (5 fixes)
 
 **services/intelligence/src/handoff/outcome.ts**
+
 - Fixed: Generate outcome event ID server-side (was being omitted by local OutcomeEventSchema)
 - TS2339 error resolved
 
 **services/pipeline/src/index.ts**
+
 - Fixed: Dropped unused EdgeEntity interface (TS6196)
 - Removed dead code left after toEdgeEntity removal
 
 **services/knowledge/src/iq-hub.ts**
+
 - Fixed: D1 .results vs .data access pattern
 - Fixed: Real D1 UPDATE queries for conversations
 - Removed Supabase DATABASE_URL dependency (TS2304/TS2339)
 
 **services/iw-agent-runtime/src/types.ts**
+
 - Type signature updates for agent runtime
 
 **services/mcp-connector/src/** (multiple files)
+
 - Removed unused handlers
 - OAuth middleware cleanup
 
 **packages/lib/src/audit.ts**
+
 - Made audit dbUrl positionally-required (string | undefined for param order)
 
 ### 3. Service Updates (10+ services touched)
@@ -87,6 +94,7 @@
 ## Integration With v0 Work
 
 The 16 commits on this branch (v0/integratewi-addf5148) built:
+
 - Landing page fix (root `/` routing)
 - GTM positioning + tool connection flow docs
 - Architecture diagrams + verification
@@ -94,6 +102,7 @@ The 16 commits on this branch (v0/integratewi-addf5148) built:
 - Handoff acceptance criteria
 
 **These complement the main branch updates:**
+
 - Main added 26-service inventory documentation
 - Main fixed D1 migration + outcome event handling
 - This branch wired frontend → backend contract + deployment

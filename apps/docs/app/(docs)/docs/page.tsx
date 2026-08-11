@@ -1,12 +1,12 @@
-import Link from "next/link"
-import { Book, Search, ChevronRight, FileText, Code, Shield, Zap } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import { Input } from "@integratewise/ui"
-import { Space_Grotesk } from "next/font/google"
-import { cn } from "@/lib/utils"
-import { Card } from "@integratewise/ui"
+import Link from "next/link";
+import { Book, Search, ChevronRight, FileText, Code, Shield, Zap } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import { Input } from "@integratewise/ui";
+import { Space_Grotesk } from "next/font/google";
+import { cn } from "@/lib/utils";
+import { Card } from "@integratewise/ui";
 
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" })
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" });
 
 export default function DocsPage() {
   const sections = [
@@ -65,7 +65,7 @@ export default function DocsPage() {
         { label: "SDK", href: "/docs/api/sdk" },
       ],
     },
-  ]
+  ];
 
   return (
     <div className={cn("min-h-screen bg-white", spaceGrotesk.variable)}>
@@ -74,7 +74,9 @@ export default function DocsPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h1 className="font-heading text-5xl font-bold text-foreground mb-4">Documentation</h1>
-            <p className="text-xl text-muted-foreground mb-8">Everything you need to build with IntegrateWise</p>
+            <p className="text-xl text-muted-foreground mb-8">
+              Everything you need to build with IntegrateWise
+            </p>
 
             {/* Search */}
             <div className="max-w-2xl mx-auto relative">
@@ -101,7 +103,9 @@ export default function DocsPage() {
                 <div className="w-12 h-12 rounded-lg bg-accent flex items-center justify-center mb-4">
                   <section.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="font-heading text-xl font-bold text-foreground mb-2">{section.title}</h3>
+                <h3 className="font-heading text-xl font-bold text-foreground mb-2">
+                  {section.title}
+                </h3>
                 <p className="text-sm text-muted-foreground mb-4">{section.description}</p>
                 <ul className="space-y-2">
                   {section.links.map((link, linkIdx) => (
@@ -125,19 +129,35 @@ export default function DocsPage() {
       {/* Quick Links */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-secondary">
         <div className="max-w-6xl mx-auto">
-          <h2 className="font-heading text-3xl font-bold text-foreground mb-8 text-center">Popular Resources</h2>
+          <h2 className="font-heading text-3xl font-bold text-foreground mb-8 text-center">
+            Popular Resources
+          </h2>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { title: "Quickstart Guide", desc: "Get up and running in 5 minutes", href: "/docs/quickstart" },
-              { title: "Example Projects", desc: "Explore sample integrations", href: "/docs/examples" },
-              { title: "Migration Guide", desc: "Moving from another platform", href: "/docs/migration" },
+              {
+                title: "Quickstart Guide",
+                desc: "Get up and running in 5 minutes",
+                href: "/docs/quickstart",
+              },
+              {
+                title: "Example Projects",
+                desc: "Explore sample integrations",
+                href: "/docs/examples",
+              },
+              {
+                title: "Migration Guide",
+                desc: "Moving from another platform",
+                href: "/docs/migration",
+              },
             ].map((resource, idx) => (
               <Link
                 key={idx}
                 href={resource.href}
                 className="p-6 bg-card border border-border rounded-lg hover:border-primary hover:shadow-md transition-all group"
               >
-                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary">{resource.title}</h3>
+                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary">
+                  {resource.title}
+                </h3>
                 <p className="text-sm text-muted-foreground">{resource.desc}</p>
               </Link>
             ))}
@@ -151,7 +171,11 @@ export default function DocsPage() {
           <h2 className="font-heading text-3xl font-bold mb-4">Need help getting started?</h2>
           <p className="text-lg text-background/70 mb-8">Our team is here to help you succeed</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
+            <Button
+              size="lg"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              asChild
+            >
               <Link href="/contact">Contact Support</Link>
             </Button>
             <Button
@@ -166,5 +190,5 @@ export default function DocsPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

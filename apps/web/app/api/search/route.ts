@@ -1,26 +1,26 @@
-import { createClient } from "@/lib/supabase/server"
-import { NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
 // Search endpoint for querying across all content
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url)
-    const query = searchParams.get("q")
-    const type = searchParams.get("type") // 'all', 'interactions', 'documents', 'emails'
-    const limit = Number.parseInt(searchParams.get("limit") || "20")
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get("q");
+    const type = searchParams.get("type"); // 'all', 'interactions', 'documents', 'emails'
+    const limit = Number.parseInt(searchParams.get("limit") || "20");
 
     if (!query) {
-      return NextResponse.json({ error: "Query is required" }, { status: 400 })
+      return NextResponse.json({ error: "Query is required" }, { status: 400 });
     }
 
-    const supabase = await createClient()
+    const supabase = await createClient();
     const results: {
-      interactions: unknown[]
-      documents: unknown[]
-      emails: unknown[]
-      tasks: unknown[]
-      drive_files: unknown[]
-      metrics: unknown[]
+      interactions: unknown[];
+      documents: unknown[];
+      emails: unknown[];
+      tasks: unknown[];
+      drive_files: unknown[];
+      metrics: unknown[];
     } = {
       interactions: [],
       documents: [],
@@ -28,9 +28,9 @@ export async function GET(request: Request) {
       tasks: [],
       drive_files: [],
       metrics: [],
-    }
+    };
 
-    const searchPattern = `%${query}%`
+    const searchPattern = `%${query}%`;
 
     // Search interactions
     if (!type || type === "all" || type === "interactions") {
@@ -39,9 +39,9 @@ export async function GET(request: Request) {
         .select("*")
         .or(`content.ilike.${searchPattern},title.ilike.${searchPattern}`)
         .order("created_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.interactions = data || []
+      results.interactions = data || [];
     }
 
     // Search documents
@@ -49,11 +49,13 @@ export async function GET(request: Request) {
       const { data } = await supabase
         .from("documents")
         .select("*")
-        .or(`title.ilike.${searchPattern},content.ilike.${searchPattern},description.ilike.${searchPattern}`)
+        .or(
+          `title.ilike.${searchPattern},content.ilike.${searchPattern},description.ilike.${searchPattern}`
+        )
         .order("updated_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.documents = data || []
+      results.documents = data || [];
     }
 
     // Search emails
@@ -61,11 +63,13 @@ export async function GET(request: Request) {
       const { data } = await supabase
         .from("emails")
         .select("*")
-        .or(`subject.ilike.${searchPattern},body.ilike.${searchPattern},sender_name.ilike.${searchPattern}`)
+        .or(
+          `subject.ilike.${searchPattern},body.ilike.${searchPattern},sender_name.ilike.${searchPattern}`
+        )
         .order("received_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.emails = data || []
+      results.emails = data || [];
     }
 
     // Search tasks
@@ -75,9 +79,9 @@ export async function GET(request: Request) {
         .select("*")
         .or(`title.ilike.${searchPattern},description.ilike.${searchPattern}`)
         .order("created_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.tasks = data || []
+      results.tasks = data || [];
     }
 
     // Search drive files
@@ -87,9 +91,9 @@ export async function GET(request: Request) {
         .select("*")
         .or(`name.ilike.${searchPattern},content_preview.ilike.${searchPattern}`)
         .order("updated_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.drive_files = data || []
+      results.drive_files = data || [];
     }
 
     if (!type || type === "all" || type === "metrics") {
@@ -98,14 +102,14 @@ export async function GET(request: Request) {
         .select("*")
         .ilike("metric_name", searchPattern)
         .order("recorded_at", { ascending: false })
-        .limit(limit)
+        .limit(limit);
 
-      results.metrics = data || []
+      results.metrics = data || [];
     }
 
-    return NextResponse.json(results)
+    return NextResponse.json(results);
   } catch (error) {
-    console.error("Search error:", error)
-    return NextResponse.json({ error: "Search failed" }, { status: 500 })
+    console.error("Search error:", error);
+    return NextResponse.json({ error: "Search failed" }, { status: 500 });
   }
 }

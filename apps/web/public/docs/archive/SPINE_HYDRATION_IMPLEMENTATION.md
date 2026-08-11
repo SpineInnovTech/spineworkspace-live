@@ -1,6 +1,5 @@
 # Spine Hydration from Connectors Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Built
@@ -46,6 +45,7 @@ Spine Hydrated
 ### 1. Freshsales Connector (`packages/connectors/src/adapters/freshsales.ts`, 376 lines)
 
 **Core Methods:**
+
 - `syncContacts()` — fetch all contacts from Freshsales API (paginated)
 - `syncAccounts()` — fetch all accounts
 - `syncDeals()` — fetch all deals
@@ -55,6 +55,7 @@ Spine Hydrated
 **Merge Fields Generated:**
 
 **Contacts:**
+
 ```typescript
 {
   name: "John Doe",
@@ -67,6 +68,7 @@ Spine Hydrated
 ```
 
 **Accounts:**
+
 ```typescript
 {
   name: "Acme Corp",
@@ -79,6 +81,7 @@ Spine Hydrated
 ```
 
 **Opportunities (Deals):**
+
 ```typescript
 {
   name: "Enterprise Expansion - Acme",
@@ -100,6 +103,7 @@ Spine Hydrated
 ### 2. Razorpay Connector (`packages/connectors/src/adapters/razorpay.ts`, 396 lines)
 
 **Core Methods:**
+
 - `syncCustomers()` — fetch all customers from Razorpay API
 - `syncInvoices()` — fetch all invoices
 - `syncSubscriptions()` — fetch all subscriptions
@@ -109,6 +113,7 @@ Spine Hydrated
 **Merge Fields Generated:**
 
 **Customers (Accounts):**
+
 ```typescript
 {
   name: "Customer Name",
@@ -120,6 +125,7 @@ Spine Hydrated
 ```
 
 **Invoices:**
+
 ```typescript
 {
   amount: 50000,
@@ -135,6 +141,7 @@ Spine Hydrated
 ```
 
 **Subscriptions:**
+
 ```typescript
 {
   plan_id: "plan-abc123",
@@ -191,11 +198,13 @@ Merge Fields:
 Both connectors calculate derived fields:
 
 **Freshsales:**
+
 - `engagement_level` — based on last_activity_date (high/medium/low)
 - `health_score` — account health 0-1 based on employee count + revenue
 - `age_days` — deal age in days
 
 **Razorpay:**
+
 - `payment_status` — unified status across Razorpay invoice states
 - `days_overdue` — calculated from due_date if not paid
 - `mrr` — monthly recurring revenue (placeholder, needs plan data)
@@ -206,26 +215,26 @@ Both connectors follow the ConnectorRegistry pattern:
 
 ```typescript
 // Register in ConnectorRegistry
-const registry = ConnectorRegistry.getInstance()
+const registry = ConnectorRegistry.getInstance();
 
-registry.configure('crm', 'freshsales', {
+registry.configure("crm", "freshsales", {
   apiKey: process.env.FRESHSALES_API_KEY,
-  accountUrl: 'api.freshsales.io',
-  tenantId: tenantId
-})
+  accountUrl: "api.freshsales.io",
+  tenantId: tenantId,
+});
 
-registry.configure('accounting', 'razorpay', {
+registry.configure("accounting", "razorpay", {
   keyId: process.env.RAZORPAY_KEY_ID,
   keySecret: process.env.RAZORPAY_KEY_SECRET,
-  tenantId: tenantId
-})
+  tenantId: tenantId,
+});
 
 // Run syncs
-const freshsales = registry.getDomain('crm') // Returns configured Freshsales instance
-const sync1 = await freshsales.runFullSync()
+const freshsales = registry.getDomain("crm"); // Returns configured Freshsales instance
+const sync1 = await freshsales.runFullSync();
 
-const razorpay = registry.getDomain('accounting')
-const sync2 = await razorpay.runFullSync()
+const razorpay = registry.getDomain("accounting");
+const sync2 = await razorpay.runFullSync();
 ```
 
 ## Idempotency & Deduplication
@@ -234,10 +243,10 @@ Each emit uses `idempotency_key` to prevent duplicates:
 
 ```typescript
 // Freshsales
-idempotency_key: `contact-${contact.id}`  // Unique per contact
+idempotency_key: `contact-${contact.id}`; // Unique per contact
 
 // Razorpay
-idempotency_key: `account-razorpay-${customer.id}`  // Prefixed by source
+idempotency_key: `account-razorpay-${customer.id}`; // Prefixed by source
 ```
 
 Spine service ignores replayed events with same idempotency_key within 24 hours.
@@ -259,11 +268,12 @@ async runFullSync() {
 ```
 
 For Customer-Zero:
+
 ```typescript
 const [freshsalesSync, razorpaySync] = await Promise.all([
   freshsales.runFullSync(),
   razorpay.runFullSync(),
-])
+]);
 
 // Both connectors sync in parallel
 // Spine gets ~2000 entities (contacts, accounts, deals, customers, invoices, subscriptions)
@@ -273,12 +283,14 @@ const [freshsalesSync, razorpaySync] = await Promise.all([
 ## Error Handling
 
 All connectors:
+
 - Log to console (info + error)
 - Throw on API auth failures (fail-fast)
 - Throw on schema validation failures
 - Continue on individual record emit failures (best-effort)
 
 Example:
+
 ```typescript
 try {
   while (true) {
@@ -302,18 +314,21 @@ try {
 ## Performance Characteristics
 
 **Freshsales:**
+
 - API: 100 requests/s limit (documented)
 - Per sync: ~30 contacts + 10 accounts + 20 deals = 60 records
 - Time: ~1-2 seconds (3 paginated requests)
 - Memory: ~5 MB (streaming pagination)
 
 **Razorpay:**
+
 - API: 100 requests/sec limit
 - Per sync: ~50 customers + 100 invoices + 20 subscriptions = 170 records
 - Time: ~2-3 seconds (4-5 paginated requests)
 - Memory: ~8 MB (streaming pagination)
 
 **Total Spine Hydration (Customer-Zero):**
+
 - First run: ~3-5 seconds
 - Full entity set: ~230 canonical entities
 - Subsequent runs (incremental): ~1-2 seconds (only recent changes)
@@ -389,17 +404,20 @@ render Dashboard({
 For production, connectors should sync on:
 
 1. **Manual trigger** — user clicks "Sync Now" in Settings
+
    ```typescript
    POST /api/v1/connectors/freshsales/sync → runFullSync()
    ```
 
 2. **Scheduled** — cron job every N hours
+
    ```typescript
    // Trigger via Vercel Cron or CF Workers Cron
    // Every 4 hours: await freshsales.runFullSync()
    ```
 
 3. **Webhook** — on connector events
+
    ```typescript
    // Freshsales webhook on deal updated → emit single deal
    // Instead of full re-sync, just update that deal

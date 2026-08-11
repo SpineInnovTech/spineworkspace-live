@@ -1,6 +1,5 @@
 # V0 Dashboard Shell — Deployment Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Quick Start
@@ -10,6 +9,7 @@
 **File:** `packages/domain-shells/account-success-shell-v0.tsx` (414 lines)
 
 A production-ready Account Success workbench with:
+
 - ✅ V0 dashboard aesthetic (clean, minimal, professional)
 - ✅ Card-based grid KPI display
 - ✅ Collapsible sidebar navigation
@@ -26,17 +26,20 @@ A production-ready Account Success workbench with:
 ### V0 Aesthetic Features
 
 **Layout:**
+
 - Command bar (fixed top)
 - Collapsible sidebar (left)
 - Main content area (center)
 - Responsive grid layout
 
 **Colors:**
+
 - Light: White background, slate text, green accents
 - Dark: Slate-950 background, white text, green accents
 - KPI cards: Soft green gradient backgrounds
 
 **Components:**
+
 - Search input with keyboard shortcut display
 - Notification badge with pulse animation
 - User avatar (gradient circle)
@@ -45,6 +48,7 @@ A production-ready Account Success workbench with:
 - Striped table rows with hover effects
 
 **Typography:**
+
 - Large bold headlines (text-3xl)
 - Clear hierarchy (h1 → h2 → p → xs)
 - Readable line heights (1.4-1.6)
@@ -57,11 +61,11 @@ A production-ready Account Success workbench with:
 ### Hooks Used
 
 ```typescript
-useDomainNavigation()      // Multi-app workbench switching
-useSignalDetection()       // Critical signals count
-useSpineData('account')    // Real account data
-getStoredTheme()           // Current theme preference
-getBrandConfig()           // Brand logo & colors
+useDomainNavigation(); // Multi-app workbench switching
+useSignalDetection(); // Critical signals count
+useSpineData("account"); // Real account data
+getStoredTheme(); // Current theme preference
+getBrandConfig(); // Brand logo & colors
 ```
 
 ### Data Flows
@@ -120,6 +124,7 @@ export default function RootLayout({ children }) {
 ## Features
 
 ### 1. Command Bar
+
 - Sidebar toggle button
 - Brand logo display
 - Search input (⌘K focus)
@@ -128,6 +133,7 @@ export default function RootLayout({ children }) {
 - User avatar
 
 ### 2. Sidebar Navigation
+
 - Organization info
 - 6 main views (Home, Account Master, People, Objectives, Health, Initiatives)
 - Workbench switcher (shows RevOps, SalesOps, Personal)
@@ -135,6 +141,7 @@ export default function RootLayout({ children }) {
 - Smooth collapse/expand animation
 
 ### 3. KPI Cards (Home View)
+
 - Active Accounts count + trend
 - Avg Health Score + trend
 - At-Risk Accounts count + trend
@@ -143,6 +150,7 @@ export default function RootLayout({ children }) {
 - Responsive grid (1/2/4 columns)
 
 ### 4. Content Views
+
 - Placeholder views for each navigation item
 - Full Accounts table with:
   - Account name
@@ -152,6 +160,7 @@ export default function RootLayout({ children }) {
   - Add button
 
 ### 5. Dark Mode
+
 - Automatic detection of system preference
 - Manual toggle in settings
 - All colors have dark variants
@@ -190,15 +199,15 @@ Modify Tailwind classes directly in the component file:
 
 ```tsx
 // Change primary color
-className="bg-green-50 dark:bg-green-900/10"
+className = "bg-green-50 dark:bg-green-900/10";
 // to
-className="bg-blue-50 dark:bg-blue-900/10"
+className = "bg-blue-50 dark:bg-blue-900/10";
 
 // Change spacing
-p-8  // to p-10 or p-6
+p - 8; // to p-10 or p-6
 
 // Change grid layout
-lg:grid-cols-4  // to lg:grid-cols-3
+lg: grid - cols - 4; // to lg:grid-cols-3
 ```
 
 ---
@@ -271,13 +280,13 @@ const { user, orgId, permissions } = usePlatform();
 
 ## Browser Support
 
-| Browser | Versions | Status |
-|---------|----------|--------|
-| Chrome | Latest 2 | ✅ Full support |
-| Firefox | Latest 2 | ✅ Full support |
-| Safari | Latest 2 | ✅ Full support |
-| Edge | Latest 2 | ✅ Full support |
-| Mobile | iOS/Android | ✅ Full support |
+| Browser | Versions    | Status          |
+| ------- | ----------- | --------------- |
+| Chrome  | Latest 2    | ✅ Full support |
+| Firefox | Latest 2    | ✅ Full support |
+| Safari  | Latest 2    | ✅ Full support |
+| Edge    | Latest 2    | ✅ Full support |
+| Mobile  | iOS/Android | ✅ Full support |
 
 ---
 
@@ -305,18 +314,23 @@ const { user, orgId, permissions } = usePlatform();
 ## Troubleshooting
 
 ### Issue: Logo not displaying
+
 **Solution:** Check `public/logos/` directory contains SVG files and `getBrandConfig()` returns correct path.
 
 ### Issue: Dark mode not working
+
 **Solution:** Verify `<html>` element has `dark` class and Tailwind dark mode is enabled in `tailwind.config.js`.
 
 ### Issue: Accounts not loading
+
 **Solution:** Check `useSpineData('account')` hook is returning data from backend and Spine service is connected.
 
 ### Issue: Navigation items not responding
+
 **Solution:** Verify `activeView` state is updating correctly and view components are rendered.
 
 ### Issue: Sidebar animation stutters
+
 **Solution:** Check for CPU-intensive tasks running during toggle; use `will-change: width` CSS optimization.
 
 ---
@@ -328,9 +342,9 @@ const { user, orgId, permissions } = usePlatform();
 ```tsx
 // Line ~120: KPI cards
 // From:
-className="bg-gradient-to-br from-green-50 to-green-100/50"
+className = "bg-gradient-to-br from-green-50 to-green-100/50";
 // To:
-className="bg-gradient-to-br from-blue-50 to-blue-100/50"
+className = "bg-gradient-to-br from-blue-50 to-blue-100/50";
 ```
 
 ### Add New Navigation Item
@@ -342,7 +356,9 @@ const navItems = [
 ];
 
 // Add view handler:
-{activeView === "custom" && <CustomViewContent />}
+{
+  activeView === "custom" && <CustomViewContent />;
+}
 ```
 
 ### Modify Grid Columns
@@ -350,9 +366,9 @@ const navItems = [
 ```tsx
 // Line ~225: KPI grid
 // From:
-className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
 // To:
-className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6"
+className = "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6";
 ```
 
 ---
@@ -360,18 +376,21 @@ className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6"
 ## Next Steps
 
 ### Immediate
+
 1. Deploy component to `/workspace` route
 2. Test all navigation items
 3. Verify data loading
 4. Test dark mode
 
 ### Short Term
+
 1. Add real content views
 2. Implement filtering
 3. Add export functionality
 4. Connect real-time updates
 
 ### Long Term
+
 1. Scale to RevOps, SalesOps shells
 2. Add advanced analytics
 3. Implement custom dashboard builder
@@ -382,16 +401,19 @@ className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6"
 ## File Reference
 
 **Main Component:**
+
 ```
 packages/domain-shells/account-success-shell-v0.tsx
 ```
 
 **Exports:**
+
 ```typescript
-export { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+export { AccountSuccessShellV0 } from "@integratewise/domain-shells";
 ```
 
 **Dependencies:**
+
 - `packages/domain-shells/hooks/use-workbench-integration.ts`
 - `packages/domain-shells/utils/branding.ts`
 - `packages/domain-shells/components/theme-switcher.tsx`
@@ -402,6 +424,7 @@ export { AccountSuccessShellV0 } from '@integratewise/domain-shells';
 ## Support
 
 For issues or questions:
+
 1. Check troubleshooting section above
 2. Review V0_DASHBOARD_STYLE_GUIDE.md
 3. Check INTEGRATION_HOOKS_GUIDE.md

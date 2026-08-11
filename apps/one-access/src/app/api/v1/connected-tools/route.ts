@@ -15,7 +15,11 @@ export async function GET(request: NextRequest) {
     tenants: ["integratewise-dev", "iw-customer-zero"],
     hosts: [
       { id: "integratewise-web", type: "integratewise-web", name: "IntegrateWise Web" },
-      { id: "integratewise-platform", type: "integratewise-platform", name: "IntegrateWise Platform" },
+      {
+        id: "integratewise-platform",
+        type: "integratewise-platform",
+        name: "IntegrateWise Platform",
+      },
       { id: "chatgpt", type: "chatgpt", name: "ChatGPT" },
       { id: "claude", type: "claude", name: "Claude" },
     ],

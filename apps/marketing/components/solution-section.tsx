@@ -9,19 +9,22 @@ const pillars = [
     num: "01",
     icon: KeyRound,
     title: "One Auth Connectivity",
-    description: "One connection per host. Entire ecosystem discovers tools and projections without N×M re-connections.",
+    description:
+      "One connection per host. Entire ecosystem discovers tools and projections without N×M re-connections.",
   },
   {
     num: "02",
     icon: Wrench,
     title: "Capability Fabric",
-    description: "55+ registered MCP capabilities and dynamic tools empower AI and humans with governed execution tokens.",
+    description:
+      "55+ registered MCP capabilities and dynamic tools empower AI and humans with governed execution tokens.",
   },
   {
     num: "03",
     icon: RefreshCw,
     title: "Continuity via Loop",
-    description: "Continuous OODA cycle (Observe, Orient, Decide, Act) retaining durable truth, memory, and human approval.",
+    description:
+      "Continuous OODA cycle (Observe, Orient, Decide, Act) retaining durable truth, memory, and human approval.",
   },
 ];
 
@@ -37,10 +40,12 @@ export function SolutionSection() {
           className="mx-auto max-w-2xl text-center"
         >
           <h2 className="section-heading">
-            The Self-Organizing Workspace <span className="text-primary">over the Adaptive Spine.</span>
+            The Self-Organizing Workspace{" "}
+            <span className="text-primary">over the Adaptive Spine.</span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
-            Manage work, track context, delegate intent. The Twin reasons through the Continuity Loop while humans authorize every action.
+            Manage work, track context, delegate intent. The Twin reasons through the Continuity
+            Loop while humans authorize every action.
           </p>
         </motion.div>
 

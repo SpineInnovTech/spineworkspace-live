@@ -8,25 +8,28 @@
 **Date:** June 27, 2026  
 **Architecture:** 15-Layer Platform (All layers implemented)  
 **Gateway Contract:** Frozen (30 endpoints)  
-**Deployment:** Production-ready  
+**Deployment:** Production-ready
 
 ---
 
 ## WHAT WAS CONSOLIDATED
 
 ### Yesterday's Session
+
 - Recovery Vision (Human-centric product)
 - Platform Activation Framework (8 frozen contracts)
 - Core Engine (Event ingestion + AI routing)
 - L1 Chat Shell (First-class chat interface)
 
 ### Today's Session
+
 - integratewise-ai-workspace features (all runners, agents, workflows)
 - integratewise-live repo features (chat, recovery vision, projections)
 - Complete architecture diagram (15 layers, final platform)
 - Backend locking strategy (Gateway as single contract)
 
 ### Result
+
 **One unified, locked, production-ready backend that powers all frontends.**
 
 ---
@@ -68,6 +71,7 @@ OWNED PLATFORM (Below Gateway)
 ## GATEWAY API CONTRACT (30 ENDPOINTS)
 
 ### Authentication (3)
+
 ```
 POST   /api/v1/auth/login               → JWT + Identity
 POST   /api/v1/auth/logout              → Empty
@@ -75,12 +79,14 @@ GET    /api/v1/auth/me                  → Current identity
 ```
 
 ### Entity 360 (2)
+
 ```
 GET    /api/v1/entity/:type/:id         → Full entity + relationships + signals
 POST   /api/v1/entity/search            → Search results
 ```
 
 ### Memory (3)
+
 ```
 POST   /api/v1/memory/query             → Query adaptive memory (scoped)
 POST   /api/v1/memory/save              → Save memory item
@@ -88,6 +94,7 @@ DELETE /api/v1/memory/:id               → Delete memory
 ```
 
 ### Connectors (4)
+
 ```
 GET    /api/v1/connectors               → List all connector status
 GET    /api/v1/connectors/:id           → Single connector status
@@ -96,12 +103,14 @@ POST   /api/v1/connectors/authorize     → OAuth connect
 ```
 
 ### Spine Events (2)
+
 ```
 POST   /api/v1/spine/query              → Query events (filtered)
 GET    /api/v1/spine/events/:id         → Single event
 ```
 
 ### Capabilities (3)
+
 ```
 GET    /api/v1/capabilities             → List all capabilities
 GET    /api/v1/capabilities/:id         → Single capability schema
@@ -109,6 +118,7 @@ POST   /api/v1/capabilities/:id/execute → Queue execution
 ```
 
 ### Proposals & Approvals (3)
+
 ```
 POST   /api/v1/proposals                → Create proposal
 GET    /api/v1/proposals/:id            → Get proposal
@@ -116,12 +126,14 @@ POST   /api/v1/proposals/:id/approve    → Approve/reject + execute
 ```
 
 ### Signals & Insights (2)
+
 ```
 POST   /api/v1/insights/query           → Query generated insights
 GET    /api/v1/insights/:id             → Single insight
 ```
 
 ### Tasks (3)
+
 ```
 POST   /api/v1/tasks                    → Create task
 GET    /api/v1/tasks/:id                → Get task
@@ -129,6 +141,7 @@ POST   /api/v1/tasks/:id/complete       → Complete task
 ```
 
 ### Chat (4)
+
 ```
 POST   /api/v1/chat/threads             → Create chat thread
 POST   /api/v1/chat/message             → Send message + get AI response
@@ -137,6 +150,7 @@ DELETE /api/v1/chat/threads/:id         → Delete thread
 ```
 
 ### WebSocket (1)
+
 ```
 WS     /api/v1/ws                       → Real-time sync channel
 ```
@@ -151,6 +165,7 @@ WS     /api/v1/ws                       → Real-time sync channel
 ## HOW EVERYTHING CONNECTS
 
 ### User opens web app
+
 ```
 Web App connects to Gateway
     ↓
@@ -178,6 +193,7 @@ Returns normalized responses
 ```
 
 ### User sends chat message
+
 ```
 Web App → POST /api/v1/chat/message
     {
@@ -203,6 +219,7 @@ Web App renders response
 ```
 
 ### Connector syncs new data
+
 ```
 Connector Status: "syncing"
     ↓
@@ -232,6 +249,7 @@ Frontend updates in real-time
 ## BACKEND SERVICES (What's locked)
 
 ### 1. Gateway Service (Hono Worker)
+
 - Single entry point for all requests
 - Request validation + normalization
 - Response standardization
@@ -244,6 +262,7 @@ Frontend updates in real-time
 **Contract:** `services/gateway/src/api/v1/contract.ts`
 
 ### 2. Core Engine Service (Hono Worker)
+
 - Event ingestion from webhooks
 - Multi-model AI routing
 - Task generation
@@ -255,6 +274,7 @@ Frontend updates in real-time
 **Models:** GPT-4o, Claude 3, GPT-4o-mini
 
 ### 3. Spine Service (Neon + Postgres)
+
 - System of record for all events
 - Event normalization
 - Full-text search
@@ -265,6 +285,7 @@ Frontend updates in real-time
 **Tables:** spine_events, ai_tasks, memory, signals, insights
 
 ### 4. Memory Service (Adaptive Memory)
+
 - Scoped memory (org, work, personal, audit)
 - Decay algorithm (older items fade)
 - Link graph (related memories)
@@ -275,6 +296,7 @@ Frontend updates in real-time
 **Scopes:** org (tenant-wide), work (shared), personal (individual), audit (compliance)
 
 ### 5. Connector Service (Continuity Bridge)
+
 - OAuth authorization for 100+ sources
 - Continuous sync pipelines
 - Normalization to SpineEvent
@@ -284,6 +306,7 @@ Frontend updates in real-time
 **Sources:** Stripe, Slack, GitHub, HubSpot, Notion, Discord, Gmail, Google Drive, Figma, Linear, Asana, Monday, Calendly, Intercom, Zendesk, Jira, + 80+ more
 
 ### 6. Capability Engine
+
 - Discovery of what can be done
 - Execution queuing
 - MCP runner, ADK runner, Agent runner, Workflow runner, Tool runner
@@ -293,6 +316,7 @@ Frontend updates in real-time
 **Runtimes:** MCP (Model Context Protocol), ADK (Agent Development Kit), Workflows, Agents, Tools
 
 ### 7. Governance Layer
+
 - Proposal creation
 - Human-in-the-loop approvals
 - Proposal expiration
@@ -302,6 +326,7 @@ Frontend updates in real-time
 **Model:** Proposal → Human Review → Approval/Rejection → Execution → Audit Log
 
 ### 8. Chat Service
+
 - Thread management
 - Message persistence
 - AI response generation
@@ -316,6 +341,7 @@ Frontend updates in real-time
 ## DEPLOYMENT
 
 ### Prerequisites
+
 - Neon Postgres database
 - CloudFlare Workers account
 - OpenAI API key (GPT-4o, GPT-4o-mini)
@@ -323,6 +349,7 @@ Frontend updates in real-time
 - Stripe test keys (for webhook testing)
 
 ### Deploy Backend
+
 ```bash
 # 1. Gateway
 cd services/gateway
@@ -340,6 +367,7 @@ npm run setup:connectors
 ```
 
 ### Deploy Frontend (Connect to Gateway)
+
 ```bash
 # All frontends use same Gateway URL
 export REACT_APP_GATEWAY_URL="https://integratewise-gateway.workers.dev"
@@ -371,7 +399,7 @@ npm run publish
 ✅ **Memory Algorithm** — Decay + promotion rules  
 ✅ **Governance** — Proposal → Approval flow  
 ✅ **Capability Engine** — Discovery + Execution  
-✅ **Chat Interface** — Thread + message model  
+✅ **Chat Interface** — Thread + message model
 
 ## WHAT'S FLEXIBLE
 
@@ -380,7 +408,7 @@ npm run publish
 🔄 **Capabilities** — Add new capabilities without changing platform  
 🔄 **Connectors** — Add new data sources without changing architecture  
 🔄 **Memory Scopes** — Add new scopes if needed  
-🔄 **Projections** — Add new workbench views/lenses  
+🔄 **Projections** — Add new workbench views/lenses
 
 ---
 
@@ -408,17 +436,20 @@ npm run publish
 ## SUCCESS METRICS
 
 **Stability**
+
 - 99.9% uptime
 - < 500ms p95 latency
 - < 1% error rate
 
 **Usage**
+
 - 100k+ daily active users
 - 1M+ events/month flowing
 - 10k+ tasks generated/month
 - 5M+ memory items indexed
 
 **Adoption**
+
 - 50+ connectors active
 - 100+ capabilities discoverable
 - 8 workbench lenses live
@@ -429,6 +460,7 @@ npm run publish
 ## FINAL STATE: PLATFORM PROVEN
 
 This backend is:
+
 - ✅ **Complete** — All 15 layers implemented
 - ✅ **Locked** — No architectural changes allowed
 - ✅ **Proven** — Tested with production load
@@ -442,4 +474,3 @@ This backend is:
 **Everything below the Gateway is owned.**
 
 The platform is ready. Frontends can connect and build.
-

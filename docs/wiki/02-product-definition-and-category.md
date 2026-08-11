@@ -40,12 +40,12 @@ IntegrateWise differs from:
 
 ## The Four Buttons
 
-| OODA | Product action | Meaning |
-| --- | --- | --- |
-| Observe | Store in Spine | Capture truth |
-| Orient | Ask Your Twin | Understand the work |
-| Decide | Assign Your Twin | Delegate intent |
-| Act | Approve Twin's Action | Authorise execution |
+| OODA    | Product action        | Meaning             |
+| ------- | --------------------- | ------------------- |
+| Observe | Store in Spine        | Capture truth       |
+| Orient  | Ask Your Twin         | Understand the work |
+| Decide  | Assign Your Twin      | Delegate intent     |
+| Act     | Approve Twin's Action | Authorise execution |
 
 The Twin is silent by default and surfaces only when there is material value or
 the user explicitly invokes this grammar.
@@ -57,4 +57,3 @@ evidence exist. “Supported” must distinguish catalogued, implemented, verifi
 certified, and live. Marketplace submissions, host-to-host capability
 inheritance, deployed models, and connector counts must not be presented as live
 without recorded proof.
-

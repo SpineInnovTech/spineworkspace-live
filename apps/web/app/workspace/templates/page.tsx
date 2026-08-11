@@ -1,10 +1,10 @@
-import { TemplateLibrary } from "@/components/workspace/template-library"
-import { AppShell } from "@/components/app-shell"
+import { TemplateLibrary } from "@/components/workspace/template-library";
+import { AppShell } from "@/components/app-shell";
 
 export const metadata = {
   title: "Template Library | IntegrateWise",
   description: "Pre-built workflows for startup operations",
-}
+};
 
 export default function TemplatesPage() {
   return (
@@ -13,5 +13,5 @@ export default function TemplatesPage() {
         <TemplateLibrary />
       </div>
     </AppShell>
-  )
+  );
 }

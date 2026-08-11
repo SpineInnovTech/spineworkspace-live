@@ -4,11 +4,11 @@
 
 IntegrateWise requires three independent Vercel projects to deploy the marketing site, product web app, and portfolio. Each project has its own Git configuration, deployment pipeline, and domain mapping.
 
-| App | Location | Vercel Project | Root Path | Environment | Status |
-|-----|----------|--------|-----------|-------------|--------|
-| **Marketing** | `apps/marketing` | `integratewise-live-marketing` | `apps/marketing` | `spineworkspace.com/marketing` → `integratewise.ai` | ✅ Active |
-| **Web (Product)** | `apps/web` | `integratewise-live-web` | `apps/web` | `spineworkspace.com/web` → `app.integratewise.ai` | 🔄 Create project |
-| **Portfolio** | `apps/portfolio` | `integratewise-live-portfolio` | `apps/portfolio` | `spineworkspace.com/portfolio` → `portfolio.integratewise.ai` | 🔄 Create project |
+| App               | Location         | Vercel Project                 | Root Path        | Environment                                                   | Status            |
+| ----------------- | ---------------- | ------------------------------ | ---------------- | ------------------------------------------------------------- | ----------------- |
+| **Marketing**     | `apps/marketing` | `integratewise-live-marketing` | `apps/marketing` | `spineworkspace.com/marketing` → `integratewise.ai`           | ✅ Active         |
+| **Web (Product)** | `apps/web`       | `integratewise-live-web`       | `apps/web`       | `spineworkspace.com/web` → `app.integratewise.ai`             | 🔄 Create project |
+| **Portfolio**     | `apps/portfolio` | `integratewise-live-portfolio` | `apps/portfolio` | `spineworkspace.com/portfolio` → `portfolio.integratewise.ai` | 🔄 Create project |
 
 ## Git Deployment Status
 
@@ -66,6 +66,7 @@ All three projects have Git auto-deployment enabled in their `vercel.json`:
 ### Apex Domain: `integratewise.ai`
 
 Route all traffic to the **marketing** project:
+
 ```
 integratewise.ai → integratewise-live-marketing
 ```
@@ -73,6 +74,7 @@ integratewise.ai → integratewise-live-marketing
 ### App Subdomain: `app.integratewise.ai`
 
 Route to the **web** project:
+
 ```
 app.integratewise.ai → integratewise-live-web
 ```
@@ -80,6 +82,7 @@ app.integratewise.ai → integratewise-live-web
 ### Portfolio Subdomain: `portfolio.integratewise.ai`
 
 Route to the **portfolio** project:
+
 ```
 portfolio.integratewise.ai → integratewise-live-portfolio
 ```
@@ -93,6 +96,7 @@ Each service maintains a single canonical connection via Spine:
 - **Portfolio** (`integratewise-live-portfolio`): standalone showcase, no Spine integration
 
 User sign-in flow:
+
 1. Sign in via marketing or app subdomain
 2. Session credential issued by platform/web (`POST /api/v1/auth/session`)
 3. Shared `iw_session` cookie honored across all subdomains (domain: `.integratewise.ai`)

@@ -1,43 +1,43 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { IASidebar } from './ia-sidebar'
-import { useDepartment } from '@/components/providers/department-provider'
-import { Button } from '@/components/ui/button'
-import { Menu, X, Compass, Sparkles, Command } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { TeleportSwitcher } from './teleport-switcher'
+import { useState, useEffect } from "react";
+import { IASidebar } from "./ia-sidebar";
+import { useDepartment } from "@/components/providers/department-provider";
+import { Button } from "@/components/ui/button";
+import { Menu, X, Compass, Sparkles, Command } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { TeleportSwitcher } from "./teleport-switcher";
 
 interface IAAppShellProps {
-  children: React.ReactNode
-  collapsedByDefault?: boolean
+  children: React.ReactNode;
+  collapsedByDefault?: boolean;
 }
 
 export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellProps) {
-  const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault)
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const [isTeleportOpen, setIsTeleportOpen] = useState(false)
-  const { department } = useDepartment()
+  const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isTeleportOpen, setIsTeleportOpen] = useState(false);
+  const { department } = useDepartment();
 
   // Global shortcut: ⌘K or Ctrl+K opens Teleport
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setIsTeleportOpen((prev) => !prev)
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsTeleportOpen((prev) => !prev);
       }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <div className="flex h-screen bg-background">
       {/* Desktop Sidebar */}
       <div
         className={cn(
-          'hidden md:flex flex-col transition-all duration-300',
-          isCollapsed ? 'w-16' : 'w-64'
+          "hidden md:flex flex-col transition-all duration-300",
+          isCollapsed ? "w-16" : "w-64"
         )}
       >
         <IASidebar compact={isCollapsed} />
@@ -46,8 +46,8 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       {/* Mobile Sidebar */}
       <div
         className={cn(
-          'fixed inset-0 z-40 md:hidden transition-transform duration-300 transform',
-          isMobileOpen ? 'translate-x-0' : '-translate-x-full'
+          "fixed inset-0 z-40 md:hidden transition-transform duration-300 transform",
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
@@ -74,20 +74,15 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             size="icon"
             className="hidden md:inline-flex h-8 w-8"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {isCollapsed ? '→' : '←'}
+            {isCollapsed ? "→" : "←"}
           </Button>
 
           {department && (
             <div className="flex items-center gap-2">
-              <div
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: department.color }}
-              />
-              <span className="text-sm font-medium text-foreground">
-                {department.name}
-              </span>
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: department.color }} />
+              <span className="text-sm font-medium text-foreground">{department.name}</span>
             </div>
           )}
 
@@ -111,9 +106,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto">
-          {children}
-        </div>
+        <div className="flex-1 overflow-auto">{children}</div>
       </div>
 
       {/* Teleport HUD Modal */}
@@ -123,5 +116,5 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         currentDomain={department?.slug}
       />
     </div>
-  )
+  );
 }

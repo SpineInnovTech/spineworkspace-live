@@ -1,6 +1,5 @@
 # Feature Activation: After OAuth, Everything is Available
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Binary State Logic
@@ -34,8 +33,8 @@ export function useAuth() {
 
   useEffect(() => {
     // Check localStorage for JWT token
-    const token = localStorage.getItem('integratewise_token');
-    
+    const token = localStorage.getItem("integratewise_token");
+
     if (!token) {
       setIsConnected(false);
       setLoading(false);
@@ -43,14 +42,14 @@ export function useAuth() {
     }
 
     // Validate token with server
-    fetch('https://gateway.integratewise.com/api/v1/health', {
-      headers: { Authorization: `Bearer ${token}` }
+    fetch("https://gateway.integratewise.com/api/v1/health", {
+      headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => {
+      .then((res) => {
         if (res.ok) {
           setIsConnected(true);
         } else {
-          localStorage.removeItem('integratewise_token');
+          localStorage.removeItem("integratewise_token");
           setIsConnected(false);
         }
       })
@@ -112,7 +111,7 @@ export function ConnectButton() {
     if (!email || !org_name) return;
 
     // Redirect to OAuth
-    window.location.href = 
+    window.location.href =
       `https://integratewise.com/auth/authorize?` +
       `app=${app}&` +
       `redirect_uri=${encodeURIComponent(redirect_uri)}&` +
@@ -173,8 +172,8 @@ export default function OAuthCallback() {
 **Pattern**:
 
 ```typescript
-import { validateJWT, featureGate } from '@/middleware';
-import { Router } from 'express';
+import { validateJWT, featureGate } from "@/middleware";
+import { Router } from "express";
 
 const router = Router();
 
@@ -183,18 +182,21 @@ router.use(validateJWT);
 router.use(featureGate);
 
 // Now all routes have access to req.tenant_id, req.user_id
-router.get('/api/v1/spine/:entity', (req, res) => {
+router.get("/api/v1/spine/:entity", (req, res) => {
   // req.tenant_id = 'tenant_id'
   // Scope all queries by tenant_id automatically
-  
+
   const { entity } = req.params;
-  
-  db.query(`
+
+  db.query(
+    `
     SELECT * FROM ${entity}
     WHERE tenant_id = ?
-  `, [req.tenant_id])
-    .then(data => res.json(data))
-    .catch(err => res.status(500).json({ error: err.message }));
+  `,
+    [req.tenant_id]
+  )
+    .then((data) => res.json(data))
+    .catch((err) => res.status(500).json({ error: err.message }));
 });
 ```
 
@@ -253,7 +255,8 @@ All frontends see the same features because:
 3. ✅ All frontends use same APIs (one place)
 4. ✅ Tenant scoping automatic (one place)
 
-**Result**: 
+**Result**:
+
 - Claude sees everything
 - ChatGPT sees everything
 - Perplexity sees everything
@@ -279,12 +282,14 @@ Same Spine. Same features. Different projection lens.
 ## Success
 
 User perspective:
+
 - ❌ Click marketplace app → See "Connect" button
 - ✅ Click connect → OAuth → Redirected back with token
 - ✅ Token stored → All features available
 - ✅ Switch platforms → Same features, different lens
 
 Engineer perspective:
+
 - One OAuth endpoint
 - One JWT validation
 - One feature gate

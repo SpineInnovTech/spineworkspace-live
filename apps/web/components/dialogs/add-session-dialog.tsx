@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,24 +10,30 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { mutate } from "swr"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { mutate } from "swr";
 
 interface AddSessionDialogProps {
-  clientId?: string
-  engagementId?: string
+  clientId?: string;
+  engagementId?: string;
 }
 
 export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogProps) {
-  const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     client_id: clientId || "",
     engagement_id: engagementId || "",
@@ -38,25 +44,25 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
     location: "",
     attendees: "",
     agenda: "",
-  })
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
 
     try {
-      const supabase = createClient()
+      const supabase = createClient();
 
       const { error } = await supabase.from("sessions").insert({
         ...formData,
         attendees: formData.attendees.split(",").map((a) => a.trim()),
         status: "scheduled",
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
 
-      mutate("sessions")
-      setOpen(false)
+      mutate("sessions");
+      setOpen(false);
       setFormData({
         client_id: clientId || "",
         engagement_id: engagementId || "",
@@ -67,13 +73,13 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
         location: "",
         attendees: "",
         agenda: "",
-      })
+      });
     } catch (error) {
-      console.error("Error creating session:", error)
+      console.error("Error creating session:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -86,7 +92,9 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Schedule New Session</DialogTitle>
-          <DialogDescription>Create a discovery, training, advisory, or coaching session</DialogDescription>
+          <DialogDescription>
+            Create a discovery, training, advisory, or coaching session
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -102,7 +110,10 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
             </div>
             <div className="space-y-2">
               <Label htmlFor="type">Type</Label>
-              <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+              <Select
+                value={formData.type}
+                onValueChange={(value) => setFormData({ ...formData, type: value })}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -135,7 +146,9 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
                 id="duration_minutes"
                 type="number"
                 value={formData.duration_minutes}
-                onChange={(e) => setFormData({ ...formData, duration_minutes: Number.parseInt(e.target.value) })}
+                onChange={(e) =>
+                  setFormData({ ...formData, duration_minutes: Number.parseInt(e.target.value) })
+                }
                 required
               />
             </div>
@@ -183,5 +196,5 @@ export function AddSessionDialog({ clientId, engagementId }: AddSessionDialogPro
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

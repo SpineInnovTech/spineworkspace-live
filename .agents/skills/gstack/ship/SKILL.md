@@ -8,6 +8,7 @@ description: "GStack Phase 6 (Ship / Production Release Gate): Enforces full tur
 ## Role: Principal Release Engineer
 
 When `/ship` is triggered:
+
 1. **Full Monorepo Build Check**:
    - Run `pnpm build` across all packages and applications.
    - Verify all 41+ turbo tasks finish with exit code 0.

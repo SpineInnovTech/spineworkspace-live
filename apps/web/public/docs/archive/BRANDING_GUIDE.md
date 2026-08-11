@@ -1,6 +1,5 @@
 # Branding Guide — Theme System & Logo Integration
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -13,6 +12,7 @@ Your workbench now includes a comprehensive branding system with 4 distinct bran
 4. **Mono White** — Minimalist white variant
 
 Each theme includes:
+
 - Branded logo variants
 - Complete color palettes (light & dark modes)
 - Theme-specific typography and UI styling
@@ -28,13 +28,13 @@ Each theme defines 7 core colors:
 
 ```typescript
 interface ThemeColors {
-  background: string;   // Page background
-  foreground: string;   // Text color
-  primary: string;      // Primary brand color
-  secondary?: string;   // Secondary accent
-  muted: string;        // Disabled/secondary text
-  border: string;       // Component borders
-  accent: string;       // Interactive elements
+  background: string; // Page background
+  foreground: string; // Text color
+  primary: string; // Primary brand color
+  secondary?: string; // Secondary accent
+  muted: string; // Disabled/secondary text
+  border: string; // Component borders
+  accent: string; // Interactive elements
 }
 ```
 
@@ -43,6 +43,7 @@ interface ThemeColors {
 **File:** `packages/domain-shells/utils/branding.ts`
 
 Each theme includes:
+
 - Logo path (color variant)
 - Logo white (for dark backgrounds)
 - Primary & secondary colors
@@ -56,13 +57,13 @@ Each theme includes:
 ### 1. Apply Theme Globally
 
 ```typescript
-import { applyTheme, getStoredTheme } from '@integratewise/domain-shells';
+import { applyTheme, getStoredTheme } from "@integratewise/domain-shells";
 
 // Get stored user preference or default
 const { theme, mode } = getStoredTheme();
 
 // Apply theme to document
-applyTheme('brand-blue', 'light'); // or 'dark'
+applyTheme("brand-blue", "light"); // or 'dark'
 ```
 
 ### 2. Use Theme in Components
@@ -156,6 +157,7 @@ public/logos/
 **Format:** SVG (scalable, crisp at any size)
 
 **Sizes Used:**
+
 - Header: 48x48px
 - Sidebar: 12x12px
 - Favicon: 32x32px
@@ -182,6 +184,7 @@ export function SettingsPanel() {
 ```
 
 The theme switcher:
+
 - Shows all 4 theme options
 - Displays logo preview for each
 - Shows active selection with checkmark
@@ -197,20 +200,18 @@ Themes automatically generate CSS variables:
 ```css
 --background: #ffffff;
 --foreground: #000000;
---primary: #4154A3;
---secondary: #6B7ACC;
+--primary: #4154a3;
+--secondary: #6b7acc;
 --muted: #808080;
 --border: #e5e5e5;
---accent: #4154A3;
+--accent: #4154a3;
 ```
 
 Use in Tailwind:
 
 ```tsx
 <div className="bg-background text-foreground border border-border">
-  <button className="bg-primary text-white hover:bg-accent">
-    Click me
-  </button>
+  <button className="bg-primary text-white hover:bg-accent">Click me</button>
 </div>
 ```
 
@@ -222,13 +223,14 @@ Each theme includes optimized dark mode colors:
 
 ```typescript
 // Light mode (default)
-applyTheme('brand-blue', 'light');
+applyTheme("brand-blue", "light");
 
 // Dark mode
-applyTheme('brand-blue', 'dark');
+applyTheme("brand-blue", "dark");
 ```
 
 Dark mode adapts:
+
 - Lighter primary color for contrast
 - Appropriate border colors
 - Readable text contrast
@@ -244,29 +246,29 @@ Dark mode adapts:
 // In packages/domain-shells/utils/branding.ts
 
 export const brandConfigs: Record<BrandTheme, BrandConfig> = {
-  'my-brand': {
-    name: 'My Brand',
-    logo: '/logos/my-brand.svg',
-    logoWhite: '/logos/my-brand-white.svg',
-    primaryColor: '#YOUR_COLOR',
+  "my-brand": {
+    name: "My Brand",
+    logo: "/logos/my-brand.svg",
+    logoWhite: "/logos/my-brand-white.svg",
+    primaryColor: "#YOUR_COLOR",
     theme: {
       light: {
-        background: '#ffffff',
-        foreground: '#000000',
-        primary: '#YOUR_COLOR',
-        secondary: '#YOUR_SECONDARY',
-        muted: '#808080',
-        border: '#e5e5e5',
-        accent: '#YOUR_COLOR',
+        background: "#ffffff",
+        foreground: "#000000",
+        primary: "#YOUR_COLOR",
+        secondary: "#YOUR_SECONDARY",
+        muted: "#808080",
+        border: "#e5e5e5",
+        accent: "#YOUR_COLOR",
       },
       dark: {
-        background: '#111111',
-        foreground: '#ffffff',
-        primary: '#YOUR_LIGHT_COLOR',
-        secondary: '#YOUR_LIGHT_SECONDARY',
-        muted: '#666666',
-        border: '#333333',
-        accent: '#YOUR_LIGHT_ACCENT',
+        background: "#111111",
+        foreground: "#ffffff",
+        primary: "#YOUR_LIGHT_COLOR",
+        secondary: "#YOUR_LIGHT_SECONDARY",
+        muted: "#666666",
+        border: "#333333",
+        accent: "#YOUR_LIGHT_ACCENT",
       },
     },
   },
@@ -276,7 +278,7 @@ export const brandConfigs: Record<BrandTheme, BrandConfig> = {
 Then add to type:
 
 ```typescript
-export type BrandTheme = 'brand-blue' | 'forest' | 'paper' | 'mono-white' | 'my-brand';
+export type BrandTheme = "brand-blue" | "forest" | "paper" | "mono-white" | "my-brand";
 ```
 
 ---
@@ -288,7 +290,7 @@ export type BrandTheme = 'brand-blue' | 'forest' | 'paper' | 'mono-white' | 'my-
 Get complete configuration for a theme.
 
 ```typescript
-const config = getBrandConfig('forest');
+const config = getBrandConfig("forest");
 console.log(config.primaryColor); // #1E4D2B
 ```
 
@@ -297,7 +299,7 @@ console.log(config.primaryColor); // #1E4D2B
 Get color palette for a theme and mode.
 
 ```typescript
-const colors = getThemeColors('forest', 'dark');
+const colors = getThemeColors("forest", "dark");
 console.log(colors.background); // #111111
 ```
 
@@ -306,7 +308,7 @@ console.log(colors.background); // #111111
 Apply theme to document and persist preference.
 
 ```typescript
-applyTheme('forest', 'light');
+applyTheme("forest", "light");
 // Sets CSS variables on :root
 // Saves to localStorage
 ```
@@ -324,7 +326,7 @@ const { theme, mode } = getStoredTheme();
 Generate CSS variable declaration string.
 
 ```typescript
-const cssVars = generateCSSVariables('forest', 'light');
+const cssVars = generateCSSVariables("forest", "light");
 // Returns: "--background: #ffffff; --foreground: #000000; ..."
 ```
 
@@ -335,8 +337,8 @@ const cssVars = generateCSSVariables('forest', 'light');
 Listen for theme changes:
 
 ```typescript
-window.addEventListener('theme-changed', (event: CustomEvent) => {
-  console.log('Theme changed to:', event.detail.theme);
+window.addEventListener("theme-changed", (event: CustomEvent) => {
+  console.log("Theme changed to:", event.detail.theme);
   // Re-render components that depend on theme
 });
 ```
@@ -370,16 +372,19 @@ window.addEventListener('theme-changed', (event: CustomEvent) => {
 ## Files Reference
 
 **Core:**
+
 - `packages/domain-shells/utils/branding.ts` — Brand configuration
 - `packages/domain-shells/components/theme-switcher.tsx` — Theme UI
 
 **Assets:**
+
 - `public/logos/brand-blue.svg`
 - `public/logos/forest.svg`
 - `public/logos/paper.svg`
 - `public/logos/mono-white.svg`
 
 **Integration:**
+
 - `packages/domain-shells/account-success-shell-redesigned.tsx` — Uses branding
 
 ---

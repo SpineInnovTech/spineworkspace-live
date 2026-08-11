@@ -1,10 +1,10 @@
-import { entityRows, type EntityRow } from '@/lib/data'
+import { entityRows, type EntityRow } from "@/lib/data";
 
 const freshnessColors = {
-  live: 'bg-success text-success',
-  fresh: 'bg-primary text-primary',
-  stale: 'bg-muted-foreground text-muted-foreground',
-}
+  live: "bg-success text-success",
+  fresh: "bg-primary text-primary",
+  stale: "bg-muted-foreground text-muted-foreground",
+};
 
 export function EntityTable() {
   return (
@@ -30,11 +30,11 @@ export function EntityTable() {
         </tbody>
       </table>
     </div>
-  )
+  );
 }
 
 function EntityRow({ row }: { row: EntityRow }) {
-  const fc = freshnessColors[row.freshness]
+  const fc = freshnessColors[row.freshness];
   return (
     <tr className="group cursor-pointer transition-colors hover:bg-accent/40">
       <td className="px-3 py-2.5">
@@ -48,10 +48,10 @@ function EntityRow({ row }: { row: EntityRow }) {
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider bg-opacity-10 ${fc}`}
         >
-          <span className={`size-1.5 rounded-full ${fc.split(' ')[0]}`} aria-hidden />
+          <span className={`size-1.5 rounded-full ${fc.split(" ")[0]}`} aria-hidden />
           {row.freshness}
         </span>
       </td>
     </tr>
-  )
+  );
 }

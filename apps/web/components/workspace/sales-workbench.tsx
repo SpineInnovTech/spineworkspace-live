@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { TrendingUp, Target, Users, BarChart3, Plus, ArrowRight } from "lucide-react"
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { TrendingUp, Target, Users, BarChart3, Plus, ArrowRight } from "lucide-react";
 
 export function SalesWorkbench() {
   return (
@@ -42,8 +42,18 @@ export function SalesWorkbench() {
         </div>
         <div className="space-y-2">
           {[
-            { name: "Acme Corp - Enterprise Plan", stage: "Proposal", value: "$125K", close: "15 days" },
-            { name: "TechCorp Inc - Expansion", stage: "Negotiation", value: "$85K", close: "22 days" },
+            {
+              name: "Acme Corp - Enterprise Plan",
+              stage: "Proposal",
+              value: "$125K",
+              close: "15 days",
+            },
+            {
+              name: "TechCorp Inc - Expansion",
+              stage: "Negotiation",
+              value: "$85K",
+              close: "22 days",
+            },
             { name: "StartUp Labs - Annual", stage: "Qualified", value: "$45K", close: "35 days" },
           ].map((opp) => (
             <OpportunityRow key={opp.name} opportunity={opp} />
@@ -54,7 +64,7 @@ export function SalesWorkbench() {
       {/* 4 OODA Buttons */}
       <OODAButtonRow />
     </div>
-  )
+  );
 }
 
 function MetricCard({ label, value, trend }: any) {
@@ -64,7 +74,7 @@ function MetricCard({ label, value, trend }: any) {
       <p className="text-2xl font-bold mb-1">{value}</p>
       <p className="text-xs text-muted-foreground">{trend}</p>
     </Card>
-  )
+  );
 }
 
 function PipelineStage({ stage }: any) {
@@ -75,9 +85,11 @@ function PipelineStage({ stage }: any) {
         <div className="text-sm text-muted-foreground">6 deals</div>
         <div className="text-lg font-bold">$120K</div>
       </div>
-      <Button variant="outline" size="sm" className="w-full">View</Button>
+      <Button variant="outline" size="sm" className="w-full">
+        View
+      </Button>
     </Card>
-  )
+  );
 }
 
 function OpportunityRow({ opportunity }: any) {
@@ -95,7 +107,7 @@ function OpportunityRow({ opportunity }: any) {
         </Button>
       </div>
     </Card>
-  )
+  );
 }
 
 function OODAButtonRow() {
@@ -109,5 +121,5 @@ function OODAButtonRow() {
         <Button className="bg-green-600 hover:bg-green-700">Approve Action</Button>
       </div>
     </div>
-  )
+  );
 }

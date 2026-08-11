@@ -1,11 +1,11 @@
 # ChatGPT Connector Registration for IntegrateWise
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
 
 IntegrateWise MCP Server is registered as a **ChatGPT Connector** allowing enterprise ChatGPT users to access:
+
 - **spine.query** — unified operational data
 - **spine.get** — entity details
 - **memory.search** — organizational knowledge
@@ -114,6 +114,7 @@ npm run deploy
 ```
 
 Ensure bindings:
+
 - `CACHE_DB` → D1 database
 - `SPINE_ENCRYPTION_KEY` → secrets
 - `VECTORIZE` → vector index
@@ -177,15 +178,13 @@ Result: [
 **ChatGPT Response:**
 
 > Your top 3 expansion opportunities this quarter are:
-> 
+>
 > 1. **Acme Corp** ($250k ARR, 85% health)
 >    - Healthy trend, receptive to upsells
 >    - Recommendation: Schedule EBR next week
-> 
 > 2. **InnovateCo** ($150k ARR, 82% health)
 >    - Rising health score indicates engagement
 >    - Recommendation: Present new feature set
-> 
 > 3. **TechCorp** ($180k ARR, 78% health)
 >    - Steady health, growth potential
 >    - Recommendation: Evaluate expansion product fit
@@ -195,6 +194,7 @@ Result: [
 **Free Tier:** (no ChatGPT access)
 
 **Starter Tier:**
+
 - ✅ spine.query
 - ✅ spine.get
 - ✅ spine.summary
@@ -203,12 +203,14 @@ Result: [
 - ✅ memory.propose (to governance)
 
 **Pro Tier:**
+
 - All starter features +
 - ✅ Advanced memory queries
 - ✅ Custom entity types
 - ✅ Report generation
 
 **Enterprise Tier:**
+
 - All features +
 - ✅ Full audit logs
 - ✅ Custom connectors
@@ -262,26 +264,31 @@ export async function getMcpMetrics(tenantId: string, hoursBack: number = 24) {
 ## Troubleshooting
 
 **"Connector not authorized"**
+
 - User didn't authenticate OAuth
 - Token expired (> 15 min)
 - Solution: Re-authorize in ChatGPT settings
 
 **"Entity type not configured"**
+
 - Tenant doesn't have entity type enabled
 - Solution: Admin enables in Settings → Spine Config
 
 **"Connector not connected"**
+
 - Tenant doesn't have data source enabled (e.g., Salesforce)
 - Tool tried to query disconnected source
 - Solution: Connect source in /connectors
 
 **High latency**
+
 - Vault queries slow (encrypted field searches)
 - Solution: Pre-populate vectorize for memory searches
 
 ## Integration with Onboarding
 
 When user completes onboarding:
+
 1. Role + connectors stored in D1
 2. tenant_spine_config populated
 3. User can now authenticate ChatGPT connector
@@ -313,14 +320,17 @@ This closes the loop: ChatGPT captures knowledge, promotes to org memory, answer
 ## Files Summary
 
 ### Created
+
 - `services/mcp-connector/src/middleware/auth.ts` (209 lines) - Token validation
 - `services/mcp-connector/src/middleware/actor.ts` (327 lines) - Actor resolution
 
 ### Existing (Already Built)
+
 - `services/mcp-connector/src/spine-mcp-server.ts` - MCP tool definitions
 - `apps/web/lib/auth/connector-approval.ts` - OAuth flow
 
 ### To Create
+
 - `services/mcp-connector/src/handlers/schema.ts` - ChatGPT schema endpoint
 - `services/gateway/src/oauth.ts` - OAuth authorize/token endpoints
 - `services/mcp-connector/src/handlers/proposal.ts` - Enhanced memory.propose

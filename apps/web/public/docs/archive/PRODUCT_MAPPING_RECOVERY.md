@@ -1,25 +1,25 @@
 # Product Mapping: From Current to Recovered State
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Understanding the Drift
 
-| Dimension | Jan 2025 (Strong) | Current (Diluted) | Fixed (Recovered) |
-|-----------|------------------|------------------|-------------------|
-| Center of Gravity | Human Workbench | AI Agents | Human Workbench |
-| Primary Product | Adaptive workspace | MCP/ADK infrastructure | Continuity surface |
-| What customers buy | "One place to work" | "AI orchestration" | "Nothing lost in context" |
-| Customer question | "How do I stop context switching?" | "How do I build AI agents?" | "How do I stop being a human API?" |
-| AI role | Support layer | Primary actor | Invisible infrastructure |
-| User spends time in | Work surfaces (8h/day) | AI chat/approval (30min/day) | Work surfaces (8h/day) |
-| Moat | Continuity + Entity360 | Multi-model routing | Continuity + Spine |
+| Dimension           | Jan 2025 (Strong)                  | Current (Diluted)            | Fixed (Recovered)                  |
+| ------------------- | ---------------------------------- | ---------------------------- | ---------------------------------- |
+| Center of Gravity   | Human Workbench                    | AI Agents                    | Human Workbench                    |
+| Primary Product     | Adaptive workspace                 | MCP/ADK infrastructure       | Continuity surface                 |
+| What customers buy  | "One place to work"                | "AI orchestration"           | "Nothing lost in context"          |
+| Customer question   | "How do I stop context switching?" | "How do I build AI agents?"  | "How do I stop being a human API?" |
+| AI role             | Support layer                      | Primary actor                | Invisible infrastructure           |
+| User spends time in | Work surfaces (8h/day)             | AI chat/approval (30min/day) | Work surfaces (8h/day)             |
+| Moat                | Continuity + Entity360             | Multi-model routing          | Continuity + Spine                 |
 
 ---
 
 ## Current State Diagnosis
 
 ### What Exists (Good)
+
 - ✅ **Backend Contract Solid**
   - Auth with password enabled
   - Gateway routing correct
@@ -38,6 +38,7 @@
   - Real Customer Zero integration
 
 ### What's Wrong (Problems)
+
 - ❌ **Wrong Focus**
   - AI treated as primary product
   - Surfaces treated as overlays
@@ -61,12 +62,14 @@
 ### Level 1: Human Workbench (What exists, needs focus)
 
 **Current State:**
+
 - Dashboard (exists but not primary)
 - Contacts/Companies (buried in UI)
 - Tasks/Calendar (secondary to AI)
 - Communications (viewed through AI)
 
 **Recovered State:**
+
 - **Dashboard** → Primary entry point (always first)
 - **Accounts** → Your profile, preferences
 - **Contacts** → People you work with
@@ -85,6 +88,7 @@
 - **Settings** → Integrations, preferences
 
 **What Changes:**
+
 - Surfaces moved from "overlay" to "primary"
 - Left sidebar shows all surfaces (configurable)
 - User chooses where to work
@@ -94,12 +98,14 @@
 ### Level 2: AI Workbench (Needs to be built separately)
 
 **Current State:**
+
 - Twin integrated into overlay
 - No persistent home for AI
 - No daily routines
 - Memory not persistent
 
 **Recovered State:**
+
 - **AI's Own Environment** (separate from human surfaces)
   - Observations dashboard (what Twin sees today)
   - Memory consolidation (learnings from sessions)
@@ -121,6 +127,7 @@
   - Weekly: Generates insights
 
 **What Changes:**
+
 - AI not idle (has real responsibilities)
 - AI has persistent memory (learns over time)
 - AI has boundaries (can't override human work)
@@ -129,12 +136,14 @@
 ### Level 3: Continuity Engine (Always IntegrateWise)
 
 **Current State:**
+
 - Spine exists but not featured
 - Memory not front-and-center
 - Auth hidden
 - Governance invisible
 
 **Recovered State:**
+
 - **Identity (Always IW)**
   - Authentication (not delegated)
   - Authorization (IntegrateWise governs)
@@ -162,6 +171,7 @@
   - Intelligence is obvious
 
 **What Changes:**
+
 - Continuity becomes the moat (not MCP or agents)
 - Spine defines what connections mean (not just endpoints)
 - Memory scopes defined by governance (not data access)
@@ -170,12 +180,14 @@
 ### Level 4: AI Infrastructure (Invisible)
 
 **Current State:**
+
 - MCP highlighted
 - ADK discussed frequently
 - Multi-model routing complex
 - Reflection loops debated
 
 **Recovered State:**
+
 - **Still exists, but hidden**
   - MCP routers (how tools communicate)
   - ADK discovery (how Twin finds capabilities)
@@ -191,6 +203,7 @@
   - These are implementation details
 
 **What Changes:**
+
 - Infrastructure is means, not end
 - Product story doesn't mention MCP
 - AI model choice is transparent to user
@@ -199,11 +212,13 @@
 ### Level 5: Connected Applications (100+)
 
 **Current State:**
+
 - Apps treated as data sources
 - Continuity applied post-connection
 - User doesn't see connection logic
 
 **Recovered State:**
+
 - **Apps remain external**
   - Gmail (email, calendar)
   - Slack (messages)
@@ -225,6 +240,7 @@
   - Memory extracted
 
 **What Changes:**
+
 - Users see fewer duplicate entities
 - Connections are federated (not replicated)
 - Continuity flows across all apps
@@ -240,14 +256,14 @@ Each surface is independently functional:
 
 ```typescript
 interface Surface {
-  id: string                    // 'dashboard', 'contacts', 'tasks'
-  label: string                 // 'Dashboard', 'Contacts', 'Tasks'
-  icon: string                  // 'home', 'users', 'checkbox'
-  component: React.ComponentType
-  enabled: boolean              // Can user disable?
-  requiresTools?: string[]      // Which tools it depends on
-  order: number                 // Default position in sidebar
-  pinned?: boolean              // User's preference
+  id: string; // 'dashboard', 'contacts', 'tasks'
+  label: string; // 'Dashboard', 'Contacts', 'Tasks'
+  icon: string; // 'home', 'users', 'checkbox'
+  component: React.ComponentType;
+  enabled: boolean; // Can user disable?
+  requiresTools?: string[]; // Which tools it depends on
+  order: number; // Default position in sidebar
+  pinned?: boolean; // User's preference
 }
 ```
 
@@ -304,18 +320,21 @@ interface RoleConfig {
 ## Implementation Checklist: Current → Recovered
 
 ### Phase 0: Cleanup (TODAY)
+
 - [ ] Remove `components/l1/entity-stretch.tsx`
 - [ ] Remove `components/l1/domains/customer-zero/`
 - [ ] Flag `/pages/Metrics.tsx` for Replit reconciliation
 - [ ] Verify `tsc --noEmit` clean
 
 ### Phase 1: Deploy (THIS WEEK)
+
 - [ ] Deploy cleaned workbench to preview
 - [ ] Verify all backend services online
 - [ ] Confirm Customer Zero can access
 - [ ] Test each L1 surface (dashboard, contacts, companies, etc.)
 
 ### Phase 2: Activate (WEEK 1)
+
 - [ ] Customer Zero starts daily usage
 - [ ] First tool connection (Gmail)
 - [ ] Second tool connection (Slack)
@@ -324,6 +343,7 @@ interface RoleConfig {
 - [ ] Spine ingests first entities
 
 ### Phase 3: Schema (WEEK 2)
+
 - [ ] Document Spine Schema v1.0
 - [ ] Map entities (Person, Org, Work, Communication)
 - [ ] Map relationships (50+ types)
@@ -331,12 +351,14 @@ interface RoleConfig {
 - [ ] Governance rules (access, boundaries)
 
 ### Phase 4: AI Home (WEEK 2-3)
+
 - [ ] Build AI Workbench separately
 - [ ] Implement daily routines
 - [ ] Connect memory consolidation
 - [ ] Enable human-AI collaboration
 
 ### Phase 5: Surfaces (WEEK 3)
+
 - [ ] Implement Surface Registry
 - [ ] Build Sidebar Configuration UI
 - [ ] Enable per-user customization
@@ -344,6 +366,7 @@ interface RoleConfig {
 - [ ] Add hide/show functionality
 
 ### Phase 6: Integration (ONGOING)
+
 - [ ] Customer Zero connects 10+ tools
 - [ ] Spine handles duplicates/conflicts
 - [ ] Memory consolidation working
@@ -355,22 +378,27 @@ interface RoleConfig {
 ## What NOT to Do
 
 ❌ Don't rebuild the frontend from scratch
+
 - Existing foundation is solid
 - Just shift focus from AI to human
 
 ❌ Don't move AI to the center
+
 - Keep it UNDERNEATH as infrastructure
 - Surface it only in collaboration overlay
 
 ❌ Don't hide the workbench surfaces
+
 - Make them PRIMARY and prominent
 - Left sidebar is the main navigation
 
 ❌ Don't make Spine visible
+
 - Continuity is the moat
 - Users shouldn't think about it
 
 ❌ Don't build AI autonomy first
+
 - Build human workbench first
 - AI gets its own environment separately
 
@@ -389,12 +417,15 @@ interface RoleConfig {
 ## Success = Back to Original Vision
 
 **Original (Jan 2025):**
+
 > "Stop Being Human APIs. All your work appears in one adaptive workspace. Every conversation, ticket, customer, document and action stays connected. Nothing is lost when switching tools."
 
 **Today (Current):**
+
 > "Use AI agents to orchestrate your tools. Create MCP flows. Configure reflection loops."
 
 **Recovered (June 2026+):**
+
 > "All your work in one place. Your Twin understands everything. Nothing is forgotten. No context switching. One unified surface."
 
 ---
@@ -428,4 +459,3 @@ END STATE:
 
 The mapping is clear. The infrastructure exists. All that remains is execution.
 First step: Clean files → Deploy → Activate Customer Zero → Build from reality.
-

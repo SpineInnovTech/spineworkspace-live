@@ -1,14 +1,15 @@
 # IntegrateWise GTM Motion: "One Connection, Infinite Intelligence"
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
 
 **The Motion:**
+
 > "Click an AI marketplace app. Authorize once. Your AI tools now read and write from your organizational Spine."
 
 **The Promise:**
+
 - Connect IntegrateWise in Claude Desktop, ChatGPT, Perplexity, Replit, Lovable, Cursor, or Windsurf
 - One OAuth flow establishes identity (tenant + user)
 - Every AI activity automatically writes to your Spine
@@ -20,6 +21,7 @@
 ## The User Journey (5 Minutes)
 
 ### Step 1: Discovery (30 seconds)
+
 User is in Claude Desktop and sees **"IntegrateWise"** in the marketplace or app gallery.
 
 ```
@@ -36,6 +38,7 @@ User is in Claude Desktop and sees **"IntegrateWise"** in the marketplace or app
 ```
 
 ### Step 2: Authorization (2 minutes)
+
 User clicks "Connect" → MCP client talks to your MCP server → Server redirects to OAuth → User authorizes.
 
 ```
@@ -58,6 +61,7 @@ Flow:
 ```
 
 ### Step 3: Marketplace Activation (30 seconds)
+
 User's IntegrateWise app is now active in Claude. Claude MCP client loads tools and resources.
 
 ```
@@ -79,9 +83,11 @@ User's IntegrateWise app is now active in Claude. Claude MCP client loads tools 
 ```
 
 ### Step 4: First AI Interaction (2 minutes)
+
 User asks Claude: "Should we pursue lead #123?"
 
 Claude calls IntegrateWise MCP tools:
+
 1. Query Spine for lead data (HubSpot account, Salesforce opportunity, Stripe payment info)
 2. Query memory for similar deals
 3. Call Agent Lee's orchestrator
@@ -115,6 +121,7 @@ Spine records:
 ```
 
 ### Step 5: Continuous Intelligence (Ongoing)
+
 Every AI conversation, decision, task, note written by Claude is persisted to the Spine.
 
 - Other MCP clients (ChatGPT, Perplexity, Replit, Lovable) see the same Spine data
@@ -131,6 +138,7 @@ Every AI conversation, decision, task, note written by Claude is persisted to th
 **Component:** `services/continuity-bridge/` (new)
 
 Responsible for:
+
 - OAuth flow (OAuth 2.0 PKCE for desktop clients)
 - Tenant resolution (which org?)
 - User identity creation
@@ -138,6 +146,7 @@ Responsible for:
 - MCP-compatible token validation
 
 **Flow:**
+
 ```
 MCP Client                  IntegrateWise
     │
@@ -153,6 +162,7 @@ MCP Client                  IntegrateWise
 ```
 
 **Token Payload:**
+
 ```json
 {
   "sub": "user_123",
@@ -171,18 +181,21 @@ MCP Client                  IntegrateWise
 Three marketplace integrations:
 
 #### A. Claude Desktop
+
 - Marketplace: Claude app store (claude.ai/apps)
 - Integration: MCP server URL
 - Auth: OAuth → JWT token
 - Tools: Spine queries, Agent Lee, decision capture
 
 #### B. ChatGPT/OpenAI
+
 - Marketplace: OpenAI action/tool marketplace
 - Integration: Custom action → calls IntegrateWise MCP
 - Auth: OAuth → Session token
 - Tools: Subset of Spine data, decision logging
 
 #### C. Cloud MCP Hubs
+
 - Marketplace: Databricks, ClickHouse, Auth0 MCP hub
 - Integration: Registered remote MCP server
 - Auth: Tenant API key or OAuth
@@ -218,7 +231,7 @@ tools.write_decision({
   entity_id: string,
   decision_type: "pursue" | "defer" | "decline" | "upsell",
   reasoning: string,
-  evidence: { source: "HubSpot", field: "value" }[] 
+  evidence: { source: "HubSpot", field: "value" }[]
 }) → Writes to Spine, updates metrics, updates memory
 
 tools.create_task({
@@ -305,34 +318,43 @@ tools.create_task({
 ## GTM Messaging
 
 ### Headline
+
 > **"One marketplace connection. Your AI tools now understand your business."**
 
 ### Subheading
+
 > **"Connect IntegrateWise in Claude, ChatGPT, Perplexity, or Replit. Every AI decision gets stored, learned from, and shared across all your tools."**
 
 ### 3-Pillar Positioning
 
 #### Pillar 1: One-Click Connection
+
 "No integration complexity. No API keys. Click IntegrateWise in your favorite AI marketplace. Authorize once. Done."
 
 #### Pillar 2: Always Current
+
 "Your AI sees your live Salesforce, HubSpot, Stripe, NetSuite, Jira, Slack—without them talking directly. IntegrateWise bridges it all."
 
 #### Pillar 3: Composable Intelligence
+
 "Every AI decision (Claude, ChatGPT, Perplexity, Replit) flows into your organizational Spine. Agent Lee learns. Your business gets smarter."
 
 ### Use Cases by User
 
 #### Sales Rep
+
 > "I ask Claude: 'Is this lead a good fit?' Claude checks our Salesforce pipeline, HubSpot account value, Stripe payment history—all in one conversation. Decision gets logged. Agent Lee learns. Next rep sees the reasoning."
 
 #### Finance
+
 > "I ask ChatGPT: 'What's our cash runway?' It queries Stripe invoices, NetSuite expenses, bank transactions—from MCP. Generates forecast. Updates our financial dashboard."
 
 #### CSM
+
 > "I ask Perplexity: 'Which customers are at risk?' It queries Zendesk tickets, Slack sentiment, renewal dates. Creates follow-up tasks. Everything syncs."
 
 #### Developer
+
 > "I ask Claude Code: 'Write a script to update all inactive leads.' Claude queries our Salesforce Spine data, writes the code, then logs every change for audit."
 
 ---
@@ -340,6 +362,7 @@ tools.create_task({
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1-2)
+
 - [ ] Build Continuity Bridge (OAuth + JWT)
 - [ ] Enhance MCP server with Spine → tool adapter
 - [ ] Create Claude Desktop marketplace app
@@ -347,6 +370,7 @@ tools.create_task({
 - [ ] Verify Spine write from MCP client
 
 ### Phase 2: Multi-Platform (Week 3-4)
+
 - [ ] OpenAI ChatGPT integration
 - [ ] Perplexity MCP integration
 - [ ] Replit integration
@@ -354,12 +378,14 @@ tools.create_task({
 - [ ] Cursor/Windsurf integration
 
 ### Phase 3: Intelligence Layer (Week 5-6)
+
 - [ ] Agent Lee activation in MCP tools
 - [ ] Memory indexing for MCP queries
 - [ ] Cross-domain metrics from MCP actions
 - [ ] Real-time Spine updates from AI activity
 
 ### Phase 4: Monetization (Week 7-8)
+
 - [ ] Usage-based billing (MCP calls)
 - [ ] Premium connectors (HubSpot Pro, Salesforce Advanced)
 - [ ] Enterprise tier (unlimited agents, priority queue)
@@ -370,24 +396,28 @@ tools.create_task({
 ## Success Metrics
 
 ### Adoption
+
 - MCP connections per day
 - Marketplace app installs
 - Active MCP clients (daily)
 - Retention (% still using after 30 days)
 
 ### Engagement
+
 - Spine writes per user
 - Average tools called per session
 - Decision logging rate
 - Memory query volume
 
 ### Intelligence
+
 - Agent Lee invocations
 - Cross-domain metric activations
 - Metrics impacted by MCP decisions
 - ML model improvement (← decisions logged)
 
 ### Revenue
+
 - ARR per tenant
 - MPC call volume (pricing)
 - Premium connector adoption
@@ -398,18 +428,21 @@ tools.create_task({
 ## Competitive Advantage
 
 ### vs. Native Integrations (Salesforce native ChatGPT, etc.)
+
 - ✅ Works with ANY AI tool
 - ✅ One connection for all systems
 - ✅ Learning persists across AI tools
 - ✅ Agent Lee sits in the middle
 
 ### vs. Zapier/Make (automation)
+
 - ✅ Real-time (not batch)
 - ✅ Intelligence baked in (not just data copy)
 - ✅ Persistent decisions (audit trail)
 - ✅ Agent-based (not rule-based)
 
 ### vs. Langchain/Framework Tools
+
 - ✅ Managed service (no self-hosting)
 - ✅ Real connectors (not mock data)
 - ✅ Enterprise governance (RLS, audit)
@@ -441,4 +474,3 @@ tools.create_task({
 ## The One Headline
 
 > **"Connect IntegrateWise once in your AI marketplace. All your AI tools now read and write from your organizational Spine."**
-

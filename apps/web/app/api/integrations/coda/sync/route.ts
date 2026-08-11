@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createCodaConnector, STRATEGIC_DOC_CATEGORIES } from '@/lib/connectors/coda-connector';
+import { NextRequest, NextResponse } from "next/server";
+import { createCodaConnector, STRATEGIC_DOC_CATEGORIES } from "@/lib/connectors/coda-connector";
 
 /**
  * POST /api/integrations/coda/sync
@@ -10,10 +10,7 @@ export async function POST(request: NextRequest) {
     const codaToken = process.env.CODA_API_TOKEN;
 
     if (!codaToken) {
-      return NextResponse.json(
-        { error: 'CODA_API_TOKEN not configured' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "CODA_API_TOKEN not configured" }, { status: 400 });
     }
 
     const connector = createCodaConnector(codaToken);
@@ -40,16 +37,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: 'Coda documentation synced to Spine',
+        message: "Coda documentation synced to Spine",
         data: spineSync,
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error('[Coda Sync] Error:', error);
+    console.error("[Coda Sync] Error:", error);
     return NextResponse.json(
       {
-        error: 'Failed to sync Coda documentation',
+        error: "Failed to sync Coda documentation",
         details: error instanceof Error ? error.message : String(error),
       },
       { status: 500 }
@@ -65,13 +62,10 @@ export async function GET(request: NextRequest) {
   try {
     const codaToken = process.env.CODA_API_TOKEN;
     const { searchParams } = new URL(request.url);
-    const category = searchParams.get('category');
+    const category = searchParams.get("category");
 
     if (!codaToken) {
-      return NextResponse.json(
-        { error: 'CODA_API_TOKEN not configured' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "CODA_API_TOKEN not configured" }, { status: 400 });
     }
 
     const connector = createCodaConnector(codaToken);
@@ -80,13 +74,13 @@ export async function GET(request: NextRequest) {
       // Fetch specific doc by category
       const docs = await connector.listDocs();
       const categoryMap = {
-        'technical-architecture': 'Technical Architecture',
-        'spine-schema': 'Spine Schema',
-        'commercial-bible': 'IntegrateWise Commercial Bible',
-        'launch-checklist': 'Launch checklist',
-        crm: 'CRM',
-        'product-roadmap': 'Product roadmap',
-        'sales-hub': 'Sales team hub',
+        "technical-architecture": "Technical Architecture",
+        "spine-schema": "Spine Schema",
+        "commercial-bible": "IntegrateWise Commercial Bible",
+        "launch-checklist": "Launch checklist",
+        crm: "CRM",
+        "product-roadmap": "Product roadmap",
+        "sales-hub": "Sales team hub",
       };
 
       const docName = categoryMap[category as keyof typeof categoryMap];
@@ -134,10 +128,10 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error('[Coda Fetch] Error:', error);
+    console.error("[Coda Fetch] Error:", error);
     return NextResponse.json(
       {
-        error: 'Failed to fetch Coda documentation',
+        error: "Failed to fetch Coda documentation",
         details: error instanceof Error ? error.message : String(error),
       },
       { status: 500 }

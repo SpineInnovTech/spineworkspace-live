@@ -37,7 +37,7 @@ interface TemplateAnalysis {
   workbenchAlignment: string[];
   requiredData: string[];
   outputMetrics: string[];
-  automationPotential: 'high' | 'medium' | 'low';
+  automationPotential: "high" | "medium" | "low";
   keyInsights: string[];
 }
 
@@ -53,7 +53,7 @@ interface TemplateTable {
 class CodaTemplateAnalyzer {
   private apiToken: string;
   private workspaceId: string;
-  private baseUrl = 'https://coda.io/apis/v1';
+  private baseUrl = "https://coda.io/apis/v1";
 
   constructor(apiToken: string, workspaceId: string) {
     this.apiToken = apiToken;
@@ -75,10 +75,10 @@ class CodaTemplateAnalyzer {
         throw new Error(`Coda API error: ${response.statusText}`);
       }
 
-      const data = await response.json() as { items: CodaDoc[] };
+      const data = (await response.json()) as { items: CodaDoc[] };
       return data.items || [];
     } catch (error) {
-      console.error('[v0] Error fetching Coda documents:', error);
+      console.error("[v0] Error fetching Coda documents:", error);
       throw error;
     }
   }
@@ -98,10 +98,10 @@ class CodaTemplateAnalyzer {
         throw new Error(`Coda API error: ${response.statusText}`);
       }
 
-      const data = await response.json() as { items: CodaTable[] };
+      const data = (await response.json()) as { items: CodaTable[] };
       return data.items || [];
     } catch (error) {
-      console.error('[v0] Error fetching tables for doc:', docId, error);
+      console.error("[v0] Error fetching tables for doc:", docId, error);
       return [];
     }
   }
@@ -109,7 +109,11 @@ class CodaTemplateAnalyzer {
   /**
    * Fetch rows from a specific table with metadata
    */
-  async fetchTableRows(docId: string, tableId: string, limit = 10): Promise<{ rows: CodaRow[]; totalCount: number }> {
+  async fetchTableRows(
+    docId: string,
+    tableId: string,
+    limit = 10
+  ): Promise<{ rows: CodaRow[]; totalCount: number }> {
     try {
       const response = await fetch(
         `${this.baseUrl}/docs/${docId}/tables/${tableId}/rows?limit=${limit}`,
@@ -124,13 +128,13 @@ class CodaTemplateAnalyzer {
         throw new Error(`Coda API error: ${response.statusText}`);
       }
 
-      const data = await response.json() as { items: CodaRow[]; totalCount: number };
+      const data = (await response.json()) as { items: CodaRow[]; totalCount: number };
       return {
         rows: data.items || [],
         totalCount: data.totalCount || 0,
       };
     } catch (error) {
-      console.error('[v0] Error fetching table rows:', error);
+      console.error("[v0] Error fetching table rows:", error);
       return { rows: [], totalCount: 0 };
     }
   }
@@ -179,11 +183,11 @@ class CodaTemplateAnalyzer {
 
     rows.forEach((row) => {
       Object.values(row.values).forEach((value) => {
-        if (typeof value === 'string') types.add('text');
-        else if (typeof value === 'number') types.add('number');
-        else if (typeof value === 'boolean') types.add('boolean');
-        else if (Array.isArray(value)) types.add('array');
-        else if (value && typeof value === 'object') types.add('object');
+        if (typeof value === "string") types.add("text");
+        else if (typeof value === "number") types.add("number");
+        else if (typeof value === "boolean") types.add("boolean");
+        else if (Array.isArray(value)) types.add("array");
+        else if (value && typeof value === "object") types.add("object");
       });
     });
 
@@ -196,22 +200,21 @@ class CodaTemplateAnalyzer {
   private inferTemplatePurpose(docName: string, tables: CodaTable[]): string {
     const lowerName = docName.toLowerCase();
 
-    if (lowerName.includes('deal') || lowerName.includes('pipeline'))
-      return 'Sales pipeline and deal tracking';
-    if (lowerName.includes('customer') || lowerName.includes('account'))
-      return 'Customer/account management and health tracking';
-    if (lowerName.includes('project') || lowerName.includes('task'))
-      return 'Project and task management';
-    if (lowerName.includes('marketing') || lowerName.includes('campaign'))
-      return 'Marketing campaign management';
-    if (lowerName.includes('finance') || lowerName.includes('budget'))
-      return 'Financial planning and budget tracking';
-    if (lowerName.includes('hr') || lowerName.includes('team'))
-      return 'HR and team management';
-    if (lowerName.includes('inventory') || lowerName.includes('product'))
-      return 'Product and inventory management';
-    if (lowerName.includes('meeting') || lowerName.includes('standup'))
-      return 'Meeting and team coordination';
+    if (lowerName.includes("deal") || lowerName.includes("pipeline"))
+      return "Sales pipeline and deal tracking";
+    if (lowerName.includes("customer") || lowerName.includes("account"))
+      return "Customer/account management and health tracking";
+    if (lowerName.includes("project") || lowerName.includes("task"))
+      return "Project and task management";
+    if (lowerName.includes("marketing") || lowerName.includes("campaign"))
+      return "Marketing campaign management";
+    if (lowerName.includes("finance") || lowerName.includes("budget"))
+      return "Financial planning and budget tracking";
+    if (lowerName.includes("hr") || lowerName.includes("team")) return "HR and team management";
+    if (lowerName.includes("inventory") || lowerName.includes("product"))
+      return "Product and inventory management";
+    if (lowerName.includes("meeting") || lowerName.includes("standup"))
+      return "Meeting and team coordination";
 
     return `Operational template with ${tables.length} data tables`;
   }
@@ -223,22 +226,38 @@ class CodaTemplateAnalyzer {
     const departments: string[] = [];
     const lowerName = docName.toLowerCase();
 
-    if (lowerName.includes('deal') || lowerName.includes('pipeline') || lowerName.includes('sales'))
-      departments.push('Sales');
-    if (lowerName.includes('customer') || lowerName.includes('account') || lowerName.includes('health'))
-      departments.push('Customer Success');
-    if (lowerName.includes('marketing') || lowerName.includes('campaign') || lowerName.includes('content'))
-      departments.push('Marketing');
-    if (lowerName.includes('finance') || lowerName.includes('budget') || lowerName.includes('expense'))
-      departments.push('Finance');
-    if (lowerName.includes('project') || lowerName.includes('task') || lowerName.includes('engineering'))
-      departments.push('Engineering');
-    if (lowerName.includes('operations') || lowerName.includes('ops'))
-      departments.push('Operations');
-    if (lowerName.includes('hr') || lowerName.includes('team') || lowerName.includes('people'))
-      departments.push('People');
+    if (lowerName.includes("deal") || lowerName.includes("pipeline") || lowerName.includes("sales"))
+      departments.push("Sales");
+    if (
+      lowerName.includes("customer") ||
+      lowerName.includes("account") ||
+      lowerName.includes("health")
+    )
+      departments.push("Customer Success");
+    if (
+      lowerName.includes("marketing") ||
+      lowerName.includes("campaign") ||
+      lowerName.includes("content")
+    )
+      departments.push("Marketing");
+    if (
+      lowerName.includes("finance") ||
+      lowerName.includes("budget") ||
+      lowerName.includes("expense")
+    )
+      departments.push("Finance");
+    if (
+      lowerName.includes("project") ||
+      lowerName.includes("task") ||
+      lowerName.includes("engineering")
+    )
+      departments.push("Engineering");
+    if (lowerName.includes("operations") || lowerName.includes("ops"))
+      departments.push("Operations");
+    if (lowerName.includes("hr") || lowerName.includes("team") || lowerName.includes("people"))
+      departments.push("People");
 
-    return departments.length > 0 ? departments : ['Operations'];
+    return departments.length > 0 ? departments : ["Operations"];
   }
 
   /**
@@ -247,24 +266,22 @@ class CodaTemplateAnalyzer {
   private mapToCapabilities(docName: string, tables: CodaTable[]): string[] {
     const capabilities: string[] = [];
     const lowerName = docName.toLowerCase();
-    const tableNames = tables.map((t) => t.name.toLowerCase()).join(' ');
+    const tableNames = tables.map((t) => t.name.toLowerCase()).join(" ");
 
-    if (lowerName.includes('deal') || tableNames.includes('deal'))
-      capabilities.push('Sell Deal');
-    if (lowerName.includes('health') || lowerName.includes('monitor'))
-      capabilities.push('Monitor Health');
-    if (lowerName.includes('forecast') || tableNames.includes('forecast'))
-      capabilities.push('Forecast Revenue');
-    if (lowerName.includes('campaign') || tableNames.includes('campaign'))
-      capabilities.push('Launch Campaign');
-    if (lowerName.includes('budget') || tableNames.includes('budget'))
-      capabilities.push('Manage Budget');
-    if (lowerName.includes('risk') || tableNames.includes('risk'))
-      capabilities.push('Assess Risk');
-    if (lowerName.includes('schedule') || tableNames.includes('schedule'))
-      capabilities.push('Schedule Activity');
+    if (lowerName.includes("deal") || tableNames.includes("deal")) capabilities.push("Sell Deal");
+    if (lowerName.includes("health") || lowerName.includes("monitor"))
+      capabilities.push("Monitor Health");
+    if (lowerName.includes("forecast") || tableNames.includes("forecast"))
+      capabilities.push("Forecast Revenue");
+    if (lowerName.includes("campaign") || tableNames.includes("campaign"))
+      capabilities.push("Launch Campaign");
+    if (lowerName.includes("budget") || tableNames.includes("budget"))
+      capabilities.push("Manage Budget");
+    if (lowerName.includes("risk") || tableNames.includes("risk")) capabilities.push("Assess Risk");
+    if (lowerName.includes("schedule") || tableNames.includes("schedule"))
+      capabilities.push("Schedule Activity");
 
-    return capabilities.length > 0 ? capabilities : ['Data Management'];
+    return capabilities.length > 0 ? capabilities : ["Data Management"];
   }
 
   /**
@@ -274,12 +291,16 @@ class CodaTemplateAnalyzer {
     const lowerName = docName.toLowerCase();
 
     const alignments: string[] = [];
-    if (lowerName.includes('deal') || lowerName.includes('pipeline')) alignments.push('Sales Workbench');
-    if (lowerName.includes('customer') || lowerName.includes('health')) alignments.push('CSM Workbench');
-    if (lowerName.includes('campaign') || lowerName.includes('marketing'))
-      alignments.push('Marketing Workbench');
-    if (lowerName.includes('budget') || lowerName.includes('finance')) alignments.push('Finance Workbench');
-    if (lowerName.includes('operations') || lowerName.includes('ops')) alignments.push('Operations Workbench');
+    if (lowerName.includes("deal") || lowerName.includes("pipeline"))
+      alignments.push("Sales Workbench");
+    if (lowerName.includes("customer") || lowerName.includes("health"))
+      alignments.push("CSM Workbench");
+    if (lowerName.includes("campaign") || lowerName.includes("marketing"))
+      alignments.push("Marketing Workbench");
+    if (lowerName.includes("budget") || lowerName.includes("finance"))
+      alignments.push("Finance Workbench");
+    if (lowerName.includes("operations") || lowerName.includes("ops"))
+      alignments.push("Operations Workbench");
 
     return alignments.length > 0 ? alignments : [];
   }
@@ -291,7 +312,10 @@ class CodaTemplateAnalyzer {
     const requiredData: string[] = [];
 
     tables.forEach((table) => {
-      if (table.name.toLowerCase().includes('input') || table.name.toLowerCase().includes('source')) {
+      if (
+        table.name.toLowerCase().includes("input") ||
+        table.name.toLowerCase().includes("source")
+      ) {
         requiredData.push(`${table.name} (${table.name})`);
       }
     });
@@ -304,18 +328,18 @@ class CodaTemplateAnalyzer {
    */
   private identifyMetrics(docName: string, tables: CodaTable[]): string[] {
     const metrics: string[] = [];
-    const allNames = [docName.toLowerCase(), ...tables.map((t) => t.name.toLowerCase())].join(' ');
+    const allNames = [docName.toLowerCase(), ...tables.map((t) => t.name.toLowerCase())].join(" ");
 
-    if (allNames.includes('revenue') || allNames.includes('arpu'))
-      metrics.push('Revenue', 'ARPU', 'MRR');
-    if (allNames.includes('churn') || allNames.includes('retention'))
-      metrics.push('Churn Rate', 'Retention Rate', 'NRR');
-    if (allNames.includes('pipeline') || allNames.includes('deal'))
-      metrics.push('Pipeline Value', 'Deal Count', 'Win Rate');
-    if (allNames.includes('campaign') || allNames.includes('marketing'))
-      metrics.push('Campaign Performance', 'Conversion Rate', 'CAC');
-    if (allNames.includes('budget') || allNames.includes('spend'))
-      metrics.push('Budget Utilization', 'Variance', 'Forecast');
+    if (allNames.includes("revenue") || allNames.includes("arpu"))
+      metrics.push("Revenue", "ARPU", "MRR");
+    if (allNames.includes("churn") || allNames.includes("retention"))
+      metrics.push("Churn Rate", "Retention Rate", "NRR");
+    if (allNames.includes("pipeline") || allNames.includes("deal"))
+      metrics.push("Pipeline Value", "Deal Count", "Win Rate");
+    if (allNames.includes("campaign") || allNames.includes("marketing"))
+      metrics.push("Campaign Performance", "Conversion Rate", "CAC");
+    if (allNames.includes("budget") || allNames.includes("spend"))
+      metrics.push("Budget Utilization", "Variance", "Forecast");
 
     return metrics;
   }
@@ -326,21 +350,21 @@ class CodaTemplateAnalyzer {
   private assessAutomationPotential(
     docName: string,
     tables: CodaTable[]
-  ): 'high' | 'medium' | 'low' {
+  ): "high" | "medium" | "low" {
     const lowerName = docName.toLowerCase();
     const tableCount = tables.length;
 
     if (
-      lowerName.includes('deal') ||
-      lowerName.includes('pipeline') ||
-      lowerName.includes('forecast')
+      lowerName.includes("deal") ||
+      lowerName.includes("pipeline") ||
+      lowerName.includes("forecast")
     ) {
-      return 'high';
+      return "high";
     }
 
-    if (tableCount > 5) return 'high';
-    if (tableCount > 2) return 'medium';
-    return 'low';
+    if (tableCount > 5) return "high";
+    if (tableCount > 2) return "medium";
+    return "low";
   }
 
   /**
@@ -358,9 +382,9 @@ class CodaTemplateAnalyzer {
       insights.push(`High-volume data template (${totalRows}+ records)`);
     }
 
-    const highAutomation = this.assessAutomationPotential(docName, tables) === 'high';
+    const highAutomation = this.assessAutomationPotential(docName, tables) === "high";
     if (highAutomation) {
-      insights.push('Strong automation potential - suitable for AI Twin delegation');
+      insights.push("Strong automation potential - suitable for AI Twin delegation");
     }
 
     insights.push(`Ready for integration with Spine knowledge base`);
@@ -417,7 +441,7 @@ class CodaTemplateAnalyzer {
     });
 
     const automationOpportunities = analyses
-      .filter((a) => a.automationPotential === 'high')
+      .filter((a) => a.automationPotential === "high")
       .sort((a, b) => b.tables.length - a.tables.length);
 
     const integrationPriority = analyses.sort(

@@ -2,11 +2,11 @@
  * Connector Card Component
  */
 
-'use client';
+"use client";
 
-import React from 'react';
-import { iwTokens, cssVars } from '../lib/design-tokens';
-import type { ConnectorUI } from '../types';
+import React from "react";
+import { iwTokens, cssVars } from "../lib/design-tokens";
+import type { ConnectorUI } from "../types";
 
 interface ConnectorCardProps {
   connector: ConnectorUI;
@@ -16,14 +16,14 @@ interface ConnectorCardProps {
 export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
-      'CRM': '#1a3a2a',
-      'Communication': '#2a5a8a',
-      'Dev Tools': '#5a2a7a',
-      'Productivity': '#7a5a1a',
-      'Finance': '#1a5a3a',
-      'Storage': '#4a4a4a',
-      'Support': '#8a3a2a',
-      'MCP': '#6a3a6a',
+      CRM: "#1a3a2a",
+      Communication: "#2a5a8a",
+      "Dev Tools": "#5a2a7a",
+      Productivity: "#7a5a1a",
+      Finance: "#1a5a3a",
+      Storage: "#4a4a4a",
+      Support: "#8a3a2a",
+      MCP: "#6a3a6a",
     };
     return colors[category] || cssVars.primary;
   };
@@ -37,36 +37,59 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
         borderRadius: iwTokens.borderRadius.lg,
         border: `1px solid ${installed ? cssVars.primary : cssVars.border}`,
         background: installed ? `${cssVars.primary}05` : cssVars.card,
-        transition: 'all 150ms ease',
-        display: 'flex',
-        flexDirection: 'column',
+        transition: "all 150ms ease",
+        display: "flex",
+        flexDirection: "column",
         gap: iwTokens.spacing.md,
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: iwTokens.spacing.md }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: iwTokens.spacing.md }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: iwTokens.spacing.md,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: iwTokens.spacing.md }}>
           <div
             style={{
-              width: '48px',
-              height: '48px',
+              width: "48px",
+              height: "48px",
               borderRadius: iwTokens.borderRadius.md,
               background: `${categoryColor}15`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             {connector.logoUrl ? (
-              <img src={connector.logoUrl} alt={connector.name} style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+              <img
+                src={connector.logoUrl}
+                alt={connector.name}
+                style={{ width: "28px", height: "28px", objectFit: "contain" }}
+              />
             ) : (
-              <span style={{ fontSize: iwTokens.typography.fontSize['2xl'], fontWeight: 700, color: categoryColor }}>
+              <span
+                style={{
+                  fontSize: iwTokens.typography.fontSize["2xl"],
+                  fontWeight: 700,
+                  color: categoryColor,
+                }}
+              >
                 {connector.name.charAt(0)}
               </span>
             )}
           </div>
           <div>
-            <h3 style={{ fontSize: iwTokens.typography.fontSize.lg, fontWeight: 600, color: cssVars.foreground }}>
+            <h3
+              style={{
+                fontSize: iwTokens.typography.fontSize.lg,
+                fontWeight: 600,
+                color: cssVars.foreground,
+              }}
+            >
               {connector.name}
             </h3>
             <span
@@ -77,22 +100,26 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
                 borderRadius: iwTokens.borderRadius.full,
                 background: `${categoryColor}15`,
                 color: categoryColor,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                textTransform: "uppercase",
+                letterSpacing: "0.05em",
               }}
             >
               {connector.category}
             </span>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: iwTokens.spacing.sm }}>
+        <div style={{ display: "flex", alignItems: "center", gap: iwTokens.spacing.sm }}>
           <span
             style={{
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              background: connector.availability === 'healthy' ? '#10B981' :
-                connector.availability === 'degraded' ? '#F59E0B' : '#EF4444',
+              width: "8px",
+              height: "8px",
+              borderRadius: "50%",
+              background:
+                connector.availability === "healthy"
+                  ? "#10B981"
+                  : connector.availability === "degraded"
+                    ? "#F59E0B"
+                    : "#EF4444",
             }}
             title={connector.availability}
           />
@@ -115,13 +142,19 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
 
       {/* Description */}
       {connector.description && (
-        <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.sm, lineHeight: 1.5 }}>
+        <p
+          style={{
+            color: cssVars.mutedForeground,
+            fontSize: iwTokens.typography.fontSize.sm,
+            lineHeight: 1.5,
+          }}
+        >
           {connector.description}
         </p>
       )}
 
       {/* Auth Type & MCP Tools */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: iwTokens.spacing.sm }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: iwTokens.spacing.sm }}>
         <span
           style={{
             fontSize: iwTokens.typography.fontSize.xs,
@@ -131,11 +164,11 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
             color: cssVars.mutedForeground,
           }}
         >
-          {connector.authType === 'oauth' ? 'OAuth' : 'API Key'}
+          {connector.authType === "oauth" ? "OAuth" : "API Key"}
         </span>
         {connector.mcpTools && connector.mcpTools.length > 0 && (
           <>
-            {connector.mcpTools.slice(0, 3).map(tool => (
+            {connector.mcpTools.slice(0, 3).map((tool) => (
               <span
                 key={tool}
                 style={{
@@ -168,7 +201,7 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
       </div>
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: iwTokens.spacing.sm, marginTop: iwTokens.spacing.xs }}>
+      <div style={{ display: "flex", gap: iwTokens.spacing.sm, marginTop: iwTokens.spacing.xs }}>
         <button
           type="button"
           disabled={installed}
@@ -176,16 +209,16 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
             flex: 1,
             padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
             borderRadius: iwTokens.borderRadius.md,
-            border: installed ? 'none' : `1px solid ${cssVars.border}`,
+            border: installed ? "none" : `1px solid ${cssVars.border}`,
             background: installed ? cssVars.muted : cssVars.primary,
             color: installed ? cssVars.mutedForeground : cssVars.primaryForeground,
             fontSize: iwTokens.typography.fontSize.sm,
             fontWeight: 500,
-            cursor: installed ? 'not-allowed' : 'pointer',
-            transition: 'all 150ms ease',
+            cursor: installed ? "not-allowed" : "pointer",
+            transition: "all 150ms ease",
           }}
         >
-          {installed ? 'Installed' : 'Install'}
+          {installed ? "Installed" : "Install"}
         </button>
         <button
           type="button"
@@ -193,11 +226,11 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
             padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
             borderRadius: iwTokens.borderRadius.md,
             border: `1px solid ${cssVars.border}`,
-            background: 'transparent',
+            background: "transparent",
             color: cssVars.foreground,
             fontSize: iwTokens.typography.fontSize.sm,
             fontWeight: 500,
-            cursor: 'pointer',
+            cursor: "pointer",
           }}
         >
           Configure

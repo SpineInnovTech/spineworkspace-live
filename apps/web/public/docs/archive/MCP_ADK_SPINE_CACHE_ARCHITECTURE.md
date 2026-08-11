@@ -1,6 +1,5 @@
 # MCP + ADK + Spine Cache — Universal Communication Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
@@ -83,22 +82,22 @@ Spine (canonical truth for that entity)
 
 ### Supported Connectors (26+ providers via Nango)
 
-| Provider | Type | Status |
-|----------|------|--------|
-| HubSpot | Nango | ✓ Active |
-| Jira | Nango | ✓ Active |
-| Slack | Nango | ✓ Active |
-| Coda | Nango | ✓ Active |
-| Mintlify | Nango | ✓ Active |
-| Salesforce | Nango | ✓ Active |
-| Notion | Nango + MCP | ✓ Active (dual support) |
-| Linear | Nango | ✓ Active |
-| GitHub | Nango | ✓ Active |
-| Asana | Nango | ✓ Active |
-| Monday.com | Nango | ✓ Active |
-| Stripe | API Wrapper | ✓ Active |
-| Airtable | API Wrapper | ✓ Active |
-| [21+ others] | Mixed | ✓ Active |
+| Provider     | Type        | Status                  |
+| ------------ | ----------- | ----------------------- |
+| HubSpot      | Nango       | ✓ Active                |
+| Jira         | Nango       | ✓ Active                |
+| Slack        | Nango       | ✓ Active                |
+| Coda         | Nango       | ✓ Active                |
+| Mintlify     | Nango       | ✓ Active                |
+| Salesforce   | Nango       | ✓ Active                |
+| Notion       | Nango + MCP | ✓ Active (dual support) |
+| Linear       | Nango       | ✓ Active                |
+| GitHub       | Nango       | ✓ Active                |
+| Asana        | Nango       | ✓ Active                |
+| Monday.com   | Nango       | ✓ Active                |
+| Stripe       | API Wrapper | ✓ Active                |
+| Airtable     | API Wrapper | ✓ Active                |
+| [21+ others] | Mixed       | ✓ Active                |
 
 ### Normalization Pipeline (8 stages)
 
@@ -152,14 +151,14 @@ Every entity preserves its origin:
 
 **18 Exposed Tools:**
 
-| Tool Group | Tools | Access Level |
-|------------|-------|--------------|
-| `kb.*` | kb.search, kb.list, kb.get_context | Read-only |
-| `memory.*` | memory.propose, memory.list, memory.get | Propose-only (write restricted) |
-| `spine.*` | spine.query, spine.entity_360, spine.timeline | Read-only |
-| `signal.*` | signal.emit, signal.list, signal.correlate | Propose-only |
-| `proposal.*` | proposal.create, proposal.list, proposal.get_status | Propose-only (handoff) |
-| `search.*` | search.semantic, search.fulltext, search.entity | Read-only |
+| Tool Group   | Tools                                               | Access Level                    |
+| ------------ | --------------------------------------------------- | ------------------------------- |
+| `kb.*`       | kb.search, kb.list, kb.get_context                  | Read-only                       |
+| `memory.*`   | memory.propose, memory.list, memory.get             | Propose-only (write restricted) |
+| `spine.*`    | spine.query, spine.entity_360, spine.timeline       | Read-only                       |
+| `signal.*`   | signal.emit, signal.list, signal.correlate          | Propose-only                    |
+| `proposal.*` | proposal.create, proposal.list, proposal.get_status | Propose-only (handoff)          |
+| `search.*`   | search.semantic, search.fulltext, search.entity     | Read-only                       |
 
 ### MCP Communication Flow
 
@@ -191,6 +190,7 @@ AI Client (Notion / Claude)
 ### Key Property: Direct MCP-to-MCP Calls Bypass Normalizer
 
 When both endpoints support MCP natively:
+
 - ✅ No Loader/Normalizer transformation overhead
 - ✅ Direct protocol call (preserves fidelity)
 - ✅ Still logged in Spine Log Table (for audit + replay)
@@ -198,6 +198,7 @@ When both endpoints support MCP natively:
 - ✅ Still registered in agent Registry (for discovery)
 
 Example: Notion Agent calling Claude via MCP
+
 ```
 Notion Agent
     ├─ Reads Spine Cache (agent registry)
@@ -219,6 +220,7 @@ Notion Agent
 **Agent Development Kit** — Framework for building, deploying, and scaling multi-agent systems on Cloudflare Durable Objects.
 
 **Core components:**
+
 - Agent Registry (D1 table mapping agents to capabilities)
 - Spine Cache (KV shared context for agent communication)
 - Log Table (D1 communication history for sequencing + replay)
@@ -261,6 +263,7 @@ Agent A receives result from Spine Cache
 ### Spine Cache (KV): Shared Operational Context
 
 **What it stores:**
+
 - Agent state snapshots
 - In-flight request state
 - Shared signals and metrics
@@ -279,7 +282,7 @@ Agent A receives result from Spine Cache
     "capabilities": ["notion_read", "memory_propose"],
     "current_task": null
   },
-  
+
   // Key pattern: request:{request_id}
   "request:req_123": {
     "sender_id": "agent_notion_1",
@@ -313,20 +316,21 @@ Agent A receives result from Spine Cache
 ```
 
 **Query patterns:**
+
 ```sql
 -- Agent discovery: find all agents handling "coda_write"
-SELECT * FROM agent_registry 
-WHERE tenant_id = ? 
-  AND capabilities @> '["coda_write"]' 
+SELECT * FROM agent_registry
+WHERE tenant_id = ?
+  AND capabilities @> '["coda_write"]'
   AND status = 'active'
 
 -- Agent health: mark offline
-UPDATE agent_registry 
-SET status = 'offline' 
+UPDATE agent_registry
+SET status = 'offline'
 WHERE agent_id = ? AND last_health_check < NOW() - INTERVAL 2 MINUTE
 
 -- Agent capability lookup
-SELECT capabilities FROM agent_registry 
+SELECT capabilities FROM agent_registry
 WHERE agent_id = ? AND tenant_id = ?
 ```
 
@@ -354,6 +358,7 @@ WHERE agent_id = ? AND tenant_id = ?
 ```
 
 **Guarantees:**
+
 - ✓ Every agent-to-agent message is logged
 - ✓ Enables replay and debugging
 - ✓ Enables sequencing for eventual consistency
@@ -435,18 +440,21 @@ External AI Client (Claude, ChatGPT, Notion)
 
 ### Tool Categories
 
-#### Read-Only Tools (kb.*, spine.*, search.*)
+#### Read-Only Tools (kb._, spine._, search.\*)
+
 - No side effects
 - Can be called freely (within rate limits)
 - Example: `kb.search("How do we handle SaaS pricing?")` → returns context
 
-#### Propose-Only Tools (memory.*, signal.*, proposal.*)
+#### Propose-Only Tools (memory._, signal._, proposal.\*)
+
 - Write side effects but non-executable
 - Create artifacts in Spine (memory records, signals, proposals)
 - Require human-in-loop for execution
 - Example: `memory.propose({"type": "decision", "content": "..."})`
 
 #### Governance-Gated Tools (proposal.create via handoff)
+
 - Require approval before execution
 - Never execute directly; handoff to customer infrastructure
 - Example: `proposal.create({"action": "update_hubspot_deal"})` → returns approval_url
@@ -461,35 +469,35 @@ External AI Client (Claude, ChatGPT, Notion)
 // ADK Agent definition
 class MyAgent extends ADKAgent {
   capabilities = ["notion_read", "memory_propose", "signal_emit"]
-  
+
   async initialize(context: AgentContext) {
     this.registry = context.registry
     this.spine_cache = context.spine_cache
     this.memory = context.memory
   }
-  
+
   async execute(request: AgentRequest) {
     // Read shared context from Spine Cache
     const sharedState = await this.spine_cache.get("shared:state")
-    
+
     // Discover other agents
     const agents = await this.registry.query({
       tenant_id: this.tenant_id,
       capabilities: ["coda_write"]
     })
-    
+
     // Invoke another agent via Log Table + Spine Cache
     const result = await this.invoke_agent(agents[0].agent_id, {
       type: "coda_write",
       payload: { ... }
     })
-    
+
     // Propose memory (no execution)
     await this.memory.propose({
       type: "decision",
       content: "Selected Cloudflare agent for coda_write"
     })
-    
+
     // Return proposal (never execute directly)
     return {
       action: "...",
@@ -582,22 +590,22 @@ Agent Proposal
 
 ### Spine Cache Performance
 
-| Operation | Latency | Scale |
-|-----------|---------|-------|
-| Cache read (KV) | <10ms | 100K+ requests/sec |
-| Cache write (KV) | <10ms | 100K+ requests/sec |
-| Registry query (D1) | <50ms | millions of agents |
-| Log table insert (D1) | <20ms | millions of messages |
-| Semantic search (Vectorize) | <100ms | billions of embeddings |
+| Operation                   | Latency | Scale                  |
+| --------------------------- | ------- | ---------------------- |
+| Cache read (KV)             | <10ms   | 100K+ requests/sec     |
+| Cache write (KV)            | <10ms   | 100K+ requests/sec     |
+| Registry query (D1)         | <50ms   | millions of agents     |
+| Log table insert (D1)       | <20ms   | millions of messages   |
+| Semantic search (Vectorize) | <100ms  | billions of embeddings |
 
 ### Agent Communication SLA
 
-| Pattern | P50 Latency | P99 Latency | Notes |
-|---------|------------|------------|-------|
-| Local agents (same CF region) | <50ms | <200ms | via Spine Cache |
-| Distributed agents (cross-region) | <500ms | <2s | via Log Table + polling |
-| MCP direct call | <100ms | <500ms | no normalizer overhead |
-| Connector path (with normalizer) | <2s | <10s | 8-stage pipeline |
+| Pattern                           | P50 Latency | P99 Latency | Notes                   |
+| --------------------------------- | ----------- | ----------- | ----------------------- |
+| Local agents (same CF region)     | <50ms       | <200ms      | via Spine Cache         |
+| Distributed agents (cross-region) | <500ms      | <2s         | via Log Table + polling |
+| MCP direct call                   | <100ms      | <500ms      | no normalizer overhead  |
+| Connector path (with normalizer)  | <2s         | <10s        | 8-stage pipeline        |
 
 ---
 
@@ -609,18 +617,18 @@ Agent Proposal
 
 ```
 // Registry lookup (tenant-scoped)
-SELECT * FROM agent_registry 
+SELECT * FROM agent_registry
 WHERE tenant_id = ? AND agent_id = ?
 
 // Cache key (tenant-scoped)
 Key: "{tenant_id}:agent:{agent_id}:state"
 
 // Log table (tenant-scoped)
-SELECT * FROM agent_communication_log 
+SELECT * FROM agent_communication_log
 WHERE tenant_id = ? AND created_at > ?
 
 // Memory access (RLS in Supabase)
-SELECT * FROM org_memory 
+SELECT * FROM org_memory
 WHERE tenant_id = ? AND org_id = ? -- RLS enforces
 ```
 
@@ -641,6 +649,7 @@ Token payload:
 ```
 
 **Scope binding:**
+
 - `kb:read` — Can call kb.search, kb.list, kb.get_context
 - `memory:propose` — Can call memory.propose (write to memory)
 - `spine:read` — Can call spine.query (subset of entities)
@@ -664,11 +673,11 @@ Token payload:
 
 ### Environments
 
-| Environment | Agents | Spine | MCP | Governance |
-|-------------|--------|-------|-----|-----------|
-| **dev** | Local + Cloudflare | D1 dev DB | localhost MCP | Auto-approve |
-| **test** | Cloudflare staging | D1 test DB | test.mcp.integratewise.ai | HITL simulated |
-| **prod** | Cloudflare prod | D1 prod DB | mcp.integratewise.ai | HITL real |
+| Environment | Agents             | Spine      | MCP                       | Governance     |
+| ----------- | ------------------ | ---------- | ------------------------- | -------------- |
+| **dev**     | Local + Cloudflare | D1 dev DB  | localhost MCP             | Auto-approve   |
+| **test**    | Cloudflare staging | D1 test DB | test.mcp.integratewise.ai | HITL simulated |
+| **prod**    | Cloudflare prod    | D1 prod DB | mcp.integratewise.ai      | HITL real      |
 
 ### Monitoring & Observability
 
@@ -702,6 +711,7 @@ Governance metrics:
 ### Scenario: "Automatically update HubSpot based on Coda document changes"
 
 **Agents involved:**
+
 1. Notion Agent (reads document changes)
 2. Cloudflare Agent (handles HubSpot integration)
 3. Hostinger Agent (executes on customer infrastructure)
@@ -786,6 +796,6 @@ Governance metrics:
 ✓ **Zero Vendor Lock-in** — Standard protocols (MCP, OAuth) + Spine as neutral ground truth  
 ✓ **Full Governance** — All execution gated through HITL approval before reaching customer infrastructure  
 ✓ **Complete Observability** — 100% audit trail (no local agent state, everything in cloud)  
-✓ **Scalable Architecture** — Millions of agents, billions of messages, no single point of failure  
+✓ **Scalable Architecture** — Millions of agents, billions of messages, no single point of failure
 
 The Spine is the universal substrate. MCP + ADK are the connective tissues. Governance is the hard gate. Together, they enable an open, auditable, secure multi-agent operating system.

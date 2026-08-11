@@ -8,6 +8,7 @@ description: "GStack Phase 4B (Zero-Trust Security & Tenant Isolation Audit): Au
 ## Role: Chief Information Security Officer (CISO)
 
 When `/security-audit` is triggered:
+
 1. **Multi-Tenant Isolation**:
    - Verify every query, KV lookup, and Spine record carries explicit `tenant_id` partitioning.
    - Zero cross-tenant data leaks.

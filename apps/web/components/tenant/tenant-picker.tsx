@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Tenant } from '@/lib/data/types';
-import { getDataProvider } from '@/lib/data';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect, useState } from "react";
+import { Tenant } from "@/lib/data/types";
+import { getDataProvider } from "@/lib/data";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TenantPicker() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -17,10 +17,10 @@ export default function TenantPicker() {
         const provider = getDataProvider();
         const allTenants = await provider.tenants.listAll();
         // Filter to active tenants only
-        const activeTenants = allTenants.filter((t) => t.status === 'active');
+        const activeTenants = allTenants.filter((t) => t.status === "active");
         setTenants(activeTenants);
       } catch (error) {
-        console.error('Failed to load tenants:', error);
+        console.error("Failed to load tenants:", error);
       } finally {
         setIsLoading(false);
       }
@@ -74,8 +74,8 @@ export default function TenantPicker() {
             <div className="text-5xl mb-4">📭</div>
             <h2 className="text-2xl font-semibold mb-2">No workspaces found</h2>
             <p className="text-muted-foreground mb-8">
-              You don&apos;t have access to any workspaces yet. Contact your administrator
-              or create a new workspace.
+              You don&apos;t have access to any workspaces yet. Contact your administrator or create
+              a new workspace.
             </p>
             <Button asChild>
               <Link href="/auth/sign-in">Sign In</Link>
@@ -95,9 +95,7 @@ export default function TenantPicker() {
                     {/* Tenant Logo & Name */}
                     <div className="flex items-start gap-4 mb-4">
                       {tenant.branding?.logoUrl && (
-                        <div className="text-4xl flex-shrink-0">
-                          {tenant.branding.logoUrl}
-                        </div>
+                        <div className="text-4xl flex-shrink-0">{tenant.branding.logoUrl}</div>
                       )}
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">
@@ -122,11 +120,11 @@ export default function TenantPicker() {
                         className="w-2 h-2 rounded-full"
                         style={{
                           background:
-                            tenant.status === 'active'
-                              ? '#10B981'
-                              : tenant.status === 'provisioning'
-                                ? '#F59E0B'
-                                : '#EF4444',
+                            tenant.status === "active"
+                              ? "#10B981"
+                              : tenant.status === "provisioning"
+                                ? "#F59E0B"
+                                : "#EF4444",
                         }}
                       ></span>
                       <span className="text-xs text-muted-foreground capitalize">

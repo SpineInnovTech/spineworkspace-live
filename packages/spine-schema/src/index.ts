@@ -14,3 +14,6 @@ export * from "./registry.js";
 
 // Tenant Spine Schema (business context-driven, not hardcoded)
 export * from "./tenant-schema.js";
+
+// Generated from the canonical workbench spreadsheets.
+export * from "./generated/workbench-schema.js";

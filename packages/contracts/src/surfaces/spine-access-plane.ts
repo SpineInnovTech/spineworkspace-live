@@ -1,14 +1,14 @@
 /**
  * Spine Access Plane Surface Contract
- * 
+ *
  * Nav ID: spine-access-plane
  * Route: /app/spine-access
  * Projection ID: platform.spine-access-plane
  * Version: 1.0.0
- * 
+ *
  * The Spine Access Plane provides scoped, redacted, authorized continuity
  * — NOT unrestricted organizational memory.
- * 
+ *
  * It internally uses Spine Cache (performance) and Spine Mirror (security/distribution)
  * but exposes a unified authorized continuity bundle to external consumers.
  */
@@ -42,10 +42,34 @@ export const spineAccessPlaneSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "access-plane.request-bundle", commandVersion: "1.0.0", capabilityId: "access-plane.read", authority: "user", governanceRequired: false },
-    { commandId: "access-plane.refresh-projection", commandVersion: "1.0.0", capabilityId: "access-plane.refresh", authority: "admin", governanceRequired: true },
-    { commandId: "access-plane.update-policy", commandVersion: "1.0.0", capabilityId: "access-plane.manage", authority: "admin", governanceRequired: true },
-    { commandId: "access-plane.invalidate-cache", commandVersion: "1.0.0", capabilityId: "access-plane.manage", authority: "admin", governanceRequired: true },
+    {
+      commandId: "access-plane.request-bundle",
+      commandVersion: "1.0.0",
+      capabilityId: "access-plane.read",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "access-plane.refresh-projection",
+      commandVersion: "1.0.0",
+      capabilityId: "access-plane.refresh",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "access-plane.update-policy",
+      commandVersion: "1.0.0",
+      capabilityId: "access-plane.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "access-plane.invalidate-cache",
+      commandVersion: "1.0.0",
+      capabilityId: "access-plane.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "spine-access-plane-runtime",

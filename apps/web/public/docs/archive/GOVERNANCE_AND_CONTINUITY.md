@@ -1,6 +1,5 @@
 # Governance & Continuity Framework
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Built-In System Resilience, Compliance, and Operational Excellence**
@@ -30,6 +29,7 @@ The IntegrateWise system includes comprehensive Governance and Continuity framew
 **Purpose:** Track all state changes and actions for compliance and investigation.
 
 **Features:**
+
 - Complete audit trail of every operation
 - Actor identification (userId, role, email)
 - Timestamp and IP tracking
@@ -37,6 +37,7 @@ The IntegrateWise system includes comprehensive Governance and Continuity framew
 - Success/failure tracking
 
 **Audit Event Types:**
+
 - `auth_login` / `auth_logout` - authentication events
 - `onboarding_start` / `onboarding_complete` - user setup
 - `role_change` - role modifications
@@ -49,26 +50,27 @@ The IntegrateWise system includes comprehensive Governance and Continuity framew
 - `backup_created` / `backup_restored` - backup operations
 
 **API Usage:**
+
 ```typescript
-const auditLogger = governance.getAuditLogger()
+const auditLogger = governance.getAuditLogger();
 
 await auditLogger.log({
   actor: { userId, role, email },
-  action: 'data_accessed',
-  resource: { type: 'spine.person', id: '123', name: 'John Doe' },
-  details: { fields: ['email', 'phone'] },
-  result: 'success',
+  action: "data_accessed",
+  resource: { type: "spine.person", id: "123", name: "John Doe" },
+  details: { fields: ["email", "phone"] },
+  result: "success",
   ipAddress,
   userAgent,
-})
+});
 
 const trail = await auditLogger.getAuditTrail({
   userId,
-  action: 'data_accessed',
-  startDate: new Date('2024-01-01'),
-})
+  action: "data_accessed",
+  startDate: new Date("2024-01-01"),
+});
 
-const csv = await auditLogger.exportAuditLog('csv')
+const csv = await auditLogger.exportAuditLog("csv");
 ```
 
 #### 2. Compliance Checking (services/gateway/src/governance.ts)
@@ -76,6 +78,7 @@ const csv = await auditLogger.exportAuditLog('csv')
 **Purpose:** Verify system compliance with regulatory frameworks.
 
 **Supported Frameworks:**
+
 - **SOC2** - System and Organization Controls
 - **GDPR** - General Data Protection Regulation
 - **CCPA** - California Consumer Privacy Act
@@ -83,6 +86,7 @@ const csv = await auditLogger.exportAuditLog('csv')
 - **Custom** - Organization-specific policies
 
 **Default Rules:**
+
 - Data Access Audit (critical)
 - User Consent Required (critical)
 - Data Retention Policy (high)
@@ -90,13 +94,14 @@ const csv = await auditLogger.exportAuditLog('csv')
 - Encryption at Rest (critical)
 
 **API Usage:**
+
 ```typescript
-const complianceChecker = governance.getComplianceChecker()
+const complianceChecker = governance.getComplianceChecker();
 
-const { compliant, violations } = await complianceChecker.checkCompliance(auditEvent)
+const { compliant, violations } = await complianceChecker.checkCompliance(auditEvent);
 
-const report = await complianceChecker.generateComplianceReport('soc2')
-console.log(`Compliant: ${report.compliantRules}/${report.totalRules}`)
+const report = await complianceChecker.generateComplianceReport("soc2");
+console.log(`Compliant: ${report.compliantRules}/${report.totalRules}`);
 ```
 
 #### 3. Change Management (services/gateway/src/governance.ts)
@@ -104,6 +109,7 @@ console.log(`Compliant: ${report.compliantRules}/${report.totalRules}`)
 **Purpose:** Control changes through approval workflows.
 
 **Change Types:**
+
 - `feature` - new features
 - `bugfix` - bug fixes
 - `hotfix` - urgent fixes
@@ -112,6 +118,7 @@ console.log(`Compliant: ${report.compliantRules}/${report.totalRules}`)
 - `schema` - database schema changes
 
 **Workflow:**
+
 ```
 Requested → Submitted → Review by 2+ Approvers → Approved → Deployed
                 ↓
@@ -119,25 +126,26 @@ Requested → Submitted → Review by 2+ Approvers → Approved → Deployed
 ```
 
 **API Usage:**
+
 ```typescript
-const changeManager = governance.getChangeManager()
+const changeManager = governance.getChangeManager();
 
 // Request change
 const change = await changeManager.requestChange({
-  title: 'Add role-based dashboard views',
-  description: 'Implement L1 projections for 5 new roles',
-  type: 'feature',
+  title: "Add role-based dashboard views",
+  description: "Implement L1 projections for 5 new roles",
+  type: "feature",
   requestedBy: { userId, email },
-})
+});
 
 // Approve
-await changeManager.approveChange(change.id, 'approver_1', 'Looks good')
+await changeManager.approveChange(change.id, "approver_1", "Looks good");
 
 // Deploy
-await changeManager.deployChange(change.id)
+await changeManager.deployChange(change.id);
 
 // Rollback if needed
-await changeManager.rollbackChange(change.id)
+await changeManager.rollbackChange(change.id);
 ```
 
 #### 4. Data Lineage Tracking (services/gateway/src/governance.ts)
@@ -145,6 +153,7 @@ await changeManager.rollbackChange(change.id)
 **Purpose:** Track data provenance and quality across connectors.
 
 **Tracks:**
+
 - Source connector
 - Destination Spine table
 - Field mappings and transformations
@@ -152,6 +161,7 @@ await changeManager.rollbackChange(change.id)
 - Data quality scores
 
 **Example:**
+
 ```
 Freshsales
   ├─ contacts → spine.person (99% quality)
@@ -160,14 +170,15 @@ Freshsales
 ```
 
 **API Usage:**
+
 ```typescript
-const lineageTracker = governance.getDataLineageTracker()
+const lineageTracker = governance.getDataLineageTracker();
 
-const provenance = await lineageTracker.getDataProvenance('spine.person')
-console.log('Upstream sources:', provenance.upstream)
+const provenance = await lineageTracker.getDataProvenance("spine.person");
+console.log("Upstream sources:", provenance.upstream);
 
-const report = await lineageTracker.generateDataQualityReport()
-console.log(`Avg quality: ${report.averageQualityScore}`)
+const report = await lineageTracker.generateDataQualityReport();
+console.log(`Avg quality: ${report.averageQualityScore}`);
 ```
 
 ---
@@ -181,6 +192,7 @@ console.log(`Avg quality: ${report.averageQualityScore}`)
 **Purpose:** Save system state for recovery from failures.
 
 **Checkpoint Reasons:**
+
 - `manual` - admin-triggered
 - `scheduled` - periodic checkpoints
 - `pre_deployment` - before major changes
@@ -188,31 +200,32 @@ console.log(`Avg quality: ${report.averageQualityScore}`)
 - `incident_response` - during troubleshooting
 
 **API Usage:**
+
 ```typescript
-const stateManager = continuity.getStateManager()
+const stateManager = continuity.getStateManager();
 
 // Register components
-stateManager.registerComponent('auth_service')
-stateManager.registerComponent('spine_database')
+stateManager.registerComponent("auth_service");
+stateManager.registerComponent("spine_database");
 
 // Update state
-stateManager.updateComponentState('auth_service', {
+stateManager.updateComponentState("auth_service", {
   activeUsers: 1250,
   failedLogins: 3,
-})
+});
 
 // Create checkpoint
 const checkpoint = await stateManager.createCheckpoint({
-  name: 'Pre-deployment snapshot',
-  version: 'v2.1.0',
+  name: "Pre-deployment snapshot",
+  version: "v2.1.0",
   metadata: {
-    createdBy: 'admin@example.com',
-    reason: 'pre_deployment',
+    createdBy: "admin@example.com",
+    reason: "pre_deployment",
   },
-})
+});
 
 // Restore from checkpoint
-await stateManager.restoreFromCheckpoint(checkpoint.id)
+await stateManager.restoreFromCheckpoint(checkpoint.id);
 ```
 
 #### 2. Backup Management (services/gateway/src/continuity.ts)
@@ -220,45 +233,48 @@ await stateManager.restoreFromCheckpoint(checkpoint.id)
 **Purpose:** Automated backups with verification and retention policies.
 
 **Backup Types:**
+
 - `full` - complete database backup
 - `incremental` - changes since last backup
 - `differential` - changes since last full backup
 
 **Features:**
+
 - Automated scheduling (hourly, daily, weekly, monthly)
 - Retention policies with auto-expiry
 - Integrity verification
 - Multiple storage backends (S3, R2, etc.)
 
 **API Usage:**
+
 ```typescript
-const backupManager = continuity.getBackupManager()
+const backupManager = continuity.getBackupManager();
 
 // Schedule automated backups
-await backupManager.scheduleBackup('spine_database', 'daily')
-await backupManager.scheduleBackup('memory_storage', 'daily')
+await backupManager.scheduleBackup("spine_database", "daily");
+await backupManager.scheduleBackup("memory_storage", "daily");
 
 // Create manual backup
 const backup = await backupManager.createBackup({
-  name: 'Pre-migration backup',
-  type: 'full',
-  sourceDatabase: 'spine_database',
-  location: 's3://backups/2024-01-15',
+  name: "Pre-migration backup",
+  type: "full",
+  sourceDatabase: "spine_database",
+  location: "s3://backups/2024-01-15",
   retention: {
     keepFor: 90,
-    expiresAt: new Date('2024-04-15'),
+    expiresAt: new Date("2024-04-15"),
   },
-  metadata: { reason: 'migration' },
-})
+  metadata: { reason: "migration" },
+});
 
 // Verify backup integrity
-const { valid, errors } = await backupManager.verifyBackup(backup.id)
+const { valid, errors } = await backupManager.verifyBackup(backup.id);
 
 // List backups
-const recent = await backupManager.listBackups('spine_database', 10)
+const recent = await backupManager.listBackups("spine_database", 10);
 
 // Clean up expired backups
-const deleted = await backupManager.deleteExpiredBackups()
+const deleted = await backupManager.deleteExpiredBackups();
 ```
 
 #### 3. Recovery Management (services/gateway/src/continuity.ts)
@@ -266,6 +282,7 @@ const deleted = await backupManager.deleteExpiredBackups()
 **Purpose:** Execute disaster recovery plans with defined RTO/RPO.
 
 **Recovery Scenarios:**
+
 - Data corruption
 - Ransomware attack
 - Hardware failure
@@ -274,6 +291,7 @@ const deleted = await backupManager.deleteExpiredBackups()
 - Human error
 
 **Terminology:**
+
 - **RTO** (Recovery Time Objective) - target time to restore
 - **RPO** (Recovery Point Objective) - max acceptable data loss
 
@@ -305,51 +323,52 @@ Scenario: Regional Outage
 ```
 
 **API Usage:**
+
 ```typescript
-const recoveryManager = continuity.getRecoveryManager()
+const recoveryManager = continuity.getRecoveryManager();
 
 // Create recovery plan
 const plan = await recoveryManager.createRecoveryPlan({
-  name: 'Data Corruption Response',
-  scenario: 'data_corruption',
+  name: "Data Corruption Response",
+  scenario: "data_corruption",
   rto: 240, // 4 hours
   rpo: 15, // 15 minutes
-  testFrequency: 'monthly',
+  testFrequency: "monthly",
   steps: [
     {
       order: 1,
-      title: 'Stop write operations',
-      description: 'Pause all data modifications',
+      title: "Stop write operations",
+      description: "Pause all data modifications",
       estimatedTime: 5,
       automated: true,
     },
     {
       order: 2,
-      title: 'Identify affected records',
-      description: 'Scan for corruption patterns',
+      title: "Identify affected records",
+      description: "Scan for corruption patterns",
       estimatedTime: 10,
       automated: true,
     },
     {
       order: 3,
-      title: 'Restore from backup',
-      description: 'Restore from latest verified backup',
+      title: "Restore from backup",
+      description: "Restore from latest verified backup",
       estimatedTime: 30,
       automated: true,
-      rollback: 'Revert to original backup',
+      rollback: "Revert to original backup",
     },
     // ... more steps
   ],
-})
+});
 
 // Execute recovery
-const result = await recoveryManager.executeRecoveryPlan(plan.id)
-console.log(`Recovery completed in ${result.duration} minutes`)
-console.log(`Within RTO: ${result.duration <= 240 ? 'YES' : 'NO'}`)
+const result = await recoveryManager.executeRecoveryPlan(plan.id);
+console.log(`Recovery completed in ${result.duration} minutes`);
+console.log(`Within RTO: ${result.duration <= 240 ? "YES" : "NO"}`);
 
 // Test recovery plan
-const { passed, issues } = await recoveryManager.testRecoveryPlan(plan.id)
-console.log(`Test passed: ${passed}`)
+const { passed, issues } = await recoveryManager.testRecoveryPlan(plan.id);
+console.log(`Test passed: ${passed}`);
 ```
 
 #### 4. Health Monitoring (services/gateway/src/continuity.ts)
@@ -357,28 +376,31 @@ console.log(`Test passed: ${passed}`)
 **Purpose:** Track system health and alert on degradation.
 
 **Monitored Metrics:**
+
 - Uptime (target: 99.9%)
 - Response time (target: <500ms)
 - Error rate (target: <0.1%)
 - Backup status (current, stale, missing)
 
 **Health Statuses:**
+
 - `healthy` - all metrics normal
 - `degraded` - some metrics outside targets
 - `unhealthy` - critical failures
 
 **API Usage:**
+
 ```typescript
-const healthMonitor = continuity.getHealthMonitor()
+const healthMonitor = continuity.getHealthMonitor();
 
 // Check component health
-const health = await healthMonitor.checkHealth('spine_database')
-console.log(health.status) // 'healthy'
+const health = await healthMonitor.checkHealth("spine_database");
+console.log(health.status); // 'healthy'
 
 // Get system-wide health
-const systemHealth = await healthMonitor.getSystemHealth()
-console.log(`Overall: ${systemHealth.overall}`)
-console.log(`Alerts: ${systemHealth.alerts}`)
+const systemHealth = await healthMonitor.getSystemHealth();
+console.log(`Overall: ${systemHealth.overall}`);
+console.log(`Alerts: ${systemHealth.alerts}`);
 
 // Example alerts:
 // - "spine_database is unhealthy"
@@ -392,62 +414,69 @@ console.log(`Alerts: ${systemHealth.alerts}`)
 ### Integration with Authentication
 
 Every auth event is automatically logged:
+
 ```typescript
 await governance.captureEvent({
   actor: { userId, role, email },
-  action: 'auth_login',
-  resource: { type: 'user', id: userId },
+  action: "auth_login",
+  resource: { type: "user", id: userId },
   details: { ip: request.ip },
-  result: 'success',
-})
+  result: "success",
+});
 ```
 
 ### Integration with Data Access
 
 Every data operation triggers compliance checks:
+
 ```typescript
-const auditEvent = await governance.getAuditLogger().log(event)
-const compliance = await governance.getComplianceChecker().checkCompliance(auditEvent)
+const auditEvent = await governance.getAuditLogger().log(event);
+const compliance = await governance.getComplianceChecker().checkCompliance(auditEvent);
 
 if (!compliance.compliant) {
-  throw new Error(`Compliance violation: ${compliance.violations[0]}`)
+  throw new Error(`Compliance violation: ${compliance.violations[0]}`);
 }
 ```
 
 ### Integration with Connectors
 
 Data lineage is tracked automatically:
+
 ```typescript
 await governance.getDataLineageTracker().trackLineage({
-  sourceConnector: 'freshsales',
-  destinationSpineTable: 'spine.person',
+  sourceConnector: "freshsales",
+  destinationSpineTable: "spine.person",
   fields: [
-    { source: 'id', destination: 'contact_id', transformation: 'String' },
-    { source: 'email', destination: 'email', transformation: null },
+    { source: "id", destination: "contact_id", transformation: "String" },
+    { source: "email", destination: "email", transformation: null },
   ],
   lastSync: new Date(),
   recordsProcessed: 1000,
   recordsSuccessful: 998,
   recordsFailed: 2,
   dataQualityScore: 0.998,
-})
+});
 ```
 
 ### Integration with Backup Schedule
 
 Backups are automatically created on schedule:
+
 ```typescript
 // Daily backup at 2 AM UTC
-setInterval(async () => {
-  await continuity.getBackupManager().createBackup({
-    name: `daily_spine_${new Date().toISOString().split('T')[0]}`,
-    type: 'full',
-    sourceDatabase: 'spine_database',
-    location: 's3://backups/daily',
-    retention: { keepFor: 30, expiresAt: add(new Date(), { days: 30 }) },
-    metadata: { automated: true },
-  })
-}, 24 * 60 * 60 * 1000)
+setInterval(
+  async () => {
+    await continuity.getBackupManager().createBackup({
+      name: `daily_spine_${new Date().toISOString().split("T")[0]}`,
+      type: "full",
+      sourceDatabase: "spine_database",
+      location: "s3://backups/daily",
+      retention: { keepFor: 30, expiresAt: add(new Date(), { days: 30 }) },
+      metadata: { automated: true },
+    });
+  },
+  24 * 60 * 60 * 1000
+);
 ```
 
 ---
@@ -457,6 +486,7 @@ setInterval(async () => {
 ### Daily Operations
 
 #### Morning Health Check
+
 ```bash
 # Check system health
 curl GET /api/v1/continuity?type=health
@@ -466,6 +496,7 @@ curl GET /api/v1/continuity?type=health
 ```
 
 #### Backup Verification
+
 ```bash
 # List recent backups
 curl GET /api/v1/continuity?type=backups
@@ -480,6 +511,7 @@ curl POST /api/v1/continuity \
 ### Incident Response
 
 #### Step 1: Assess
+
 ```bash
 # Check health and recent events
 curl GET /api/v1/continuity?type=health
@@ -487,6 +519,7 @@ curl GET /api/v1/governance?type=audit_trail
 ```
 
 #### Step 2: Create Checkpoint
+
 ```bash
 # Save current state
 curl POST /api/v1/continuity \
@@ -498,6 +531,7 @@ curl POST /api/v1/continuity \
 ```
 
 #### Step 3: Execute Recovery
+
 ```bash
 # Run recovery plan
 curl POST /api/v1/continuity \
@@ -508,6 +542,7 @@ curl POST /api/v1/continuity \
 ```
 
 #### Step 4: Verify
+
 ```bash
 # Check health after recovery
 curl GET /api/v1/continuity?type=health
@@ -519,15 +554,18 @@ curl GET /api/v1/governance?type=data_lineage
 ### Scheduled Maintenance
 
 #### Weekly: Backup Rotation
+
 - Delete backups older than retention period
 - Verify all recent backups
 
 #### Monthly: Recovery Testing
+
 - Execute each recovery plan
 - Document RTO/RPO actual vs target
 - Update procedures if needed
 
 #### Quarterly: Compliance Audit
+
 - Generate compliance reports for each framework
 - Review audit logs for anomalies
 - Test access control policies
@@ -539,6 +577,7 @@ curl GET /api/v1/governance?type=data_lineage
 ### SOC2 Compliance
 
 **Controls Implemented:**
+
 - CC6.1: Access control policies defined and enforced
 - CC7.2: System changes monitored and tested
 - A1.1: Risk assessment performed
@@ -546,6 +585,7 @@ curl GET /api/v1/governance?type=data_lineage
 - CC9.2: System and infrastructure vulnerability management
 
 **Evidence:**
+
 - Audit logs for all access
 - Change request approval workflows
 - Backup verification records
@@ -554,12 +594,14 @@ curl GET /api/v1/governance?type=data_lineage
 ### GDPR Compliance
 
 **Controls Implemented:**
+
 - Right to access: Audit logs show all data access
 - Right to erasure: Data deletion tracked and logged
 - Right to rectification: Data modification audit trail
 - Data Protection Impact Assessment: Available
 
 **Evidence:**
+
 - Consent tracking in audit logs
 - Data retention policies enforced
 - Privacy incident response procedures
@@ -568,11 +610,13 @@ curl GET /api/v1/governance?type=data_lineage
 ### Data Protection
 
 **Encryption:**
+
 - At rest: All backups encrypted (AES-256)
 - In transit: TLS 1.3 for all API calls
 - At use: Memory cleared after processing
 
 **Access Control:**
+
 - Role-based: Permissions checked at every operation
 - Audit trail: Every access logged
 - Multi-factor: Admin operations require 2FA
@@ -582,11 +626,13 @@ curl GET /api/v1/governance?type=data_lineage
 ## Monitoring Dashboard
 
 Access the Governance & Continuity Dashboard at:
+
 ```
 /admin/governance
 ```
 
 **Tabs:**
+
 - **Audit** - View audit logs, filter by user/action/resource
 - **Compliance** - Framework status, last audit date
 - **Backups** - Backup schedule, status, verification
@@ -598,6 +644,7 @@ Access the Governance & Continuity Dashboard at:
 ## Conclusion
 
 The Governance & Continuity framework ensures:
+
 - **Compliance** with regulatory requirements (SOC2, GDPR, HIPAA)
 - **Auditability** of all operations through complete audit trails
 - **Resilience** through automated backups and recovery procedures
@@ -605,4 +652,3 @@ The Governance & Continuity framework ensures:
 - **Continuity** with defined RTO/RPO and tested procedures
 
 All systems are production-ready and fully integrated into the IntegrateWise platform.
-

@@ -263,7 +263,7 @@ Security: SOC 2 ready, mTLS, backup certs
          ├─ US-EAST replica
          ├─ EU-WEST replica
          └─ AP-SOUTH replica
-         
+
          Primary (any region, auto-elected)
              │
              ▼
@@ -403,6 +403,7 @@ USER ACTION (any profile)
 ## Deployment Pipeline
 
 ### Dev Profile
+
 ```
 Developer Push
     ↓
@@ -422,6 +423,7 @@ Developer Push
 ```
 
 ### Customer Zero Profile
+
 ```
 Tag: customer-zero-v*
     ↓
@@ -443,6 +445,7 @@ Tag: customer-zero-v*
 ```
 
 ### External Users Profile
+
 ```
 Tag: release-v*
     ↓
@@ -469,25 +472,25 @@ Tag: release-v*
 
 ## Infrastructure Costs by Profile
 
-| Component | Dev | Customer Zero | External Users |
-|-----------|-----|---------------|-----------------|
-| Vercel | $50 | $300 | $500 |
-| Cloudflare Workers | $5 | $50 | $200 |
-| Neon Database | $50 | $500 | $1,500 |
-| **Total/Month** | **$105** | **$850** | **$2,200** |
+| Component          | Dev      | Customer Zero | External Users |
+| ------------------ | -------- | ------------- | -------------- |
+| Vercel             | $50      | $300          | $500           |
+| Cloudflare Workers | $5       | $50           | $200           |
+| Neon Database      | $50      | $500          | $1,500         |
+| **Total/Month**    | **$105** | **$850**      | **$2,200**     |
 
 ---
 
 ## Security by Profile
 
-| Aspect | Dev | Customer Zero | External Users |
-|--------|-----|---------------|-----------------|
-| Tunnel Encryption | TLS 1.2 | TLS 1.3 | TLS 1.3 + 1.2 fallback |
-| Authentication | JWT | mTLS | mTLS + pinning |
-| Certificate | Self-signed | Let's Encrypt (90d) | DigiCert EV (1yr) |
-| Backup Certs | None | 2 | 3 |
-| RLS | Disabled | N/A (single org) | Enforced (multi-tenant) |
-| WAF | None | None | Full ruleset |
-| DDoS Protection | None | None | Cloudflare Pro+ |
-| SLA | 95% | 99.5% | 99.9% |
-| Compliance | None | SOC 2 ready | SOC 2 + GDPR |
+| Aspect            | Dev         | Customer Zero       | External Users          |
+| ----------------- | ----------- | ------------------- | ----------------------- |
+| Tunnel Encryption | TLS 1.2     | TLS 1.3             | TLS 1.3 + 1.2 fallback  |
+| Authentication    | JWT         | mTLS                | mTLS + pinning          |
+| Certificate       | Self-signed | Let's Encrypt (90d) | DigiCert EV (1yr)       |
+| Backup Certs      | None        | 2                   | 3                       |
+| RLS               | Disabled    | N/A (single org)    | Enforced (multi-tenant) |
+| WAF               | None        | None                | Full ruleset            |
+| DDoS Protection   | None        | None                | Cloudflare Pro+         |
+| SLA               | 95%         | 99.5%               | 99.9%                   |
+| Compliance        | None        | SOC 2 ready         | SOC 2 + GDPR            |

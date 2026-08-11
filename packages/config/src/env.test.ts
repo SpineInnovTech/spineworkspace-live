@@ -22,8 +22,6 @@ describe("server environment validation", () => {
   it("rejects a missing Fortress database token", () => {
     const { FORTRESS_DATABASE_AUTH_TOKEN: _omitted, ...missingToken } = validEnv;
 
-    expect(() => validateServerEnv(missingToken)).toThrow(
-      /FORTRESS_DATABASE_AUTH_TOKEN/
-    );
+    expect(() => validateServerEnv(missingToken)).toThrow(/FORTRESS_DATABASE_AUTH_TOKEN/);
   });
 });

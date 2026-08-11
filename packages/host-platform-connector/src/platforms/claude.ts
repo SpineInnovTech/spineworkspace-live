@@ -19,7 +19,6 @@ const ANTHROPIC_API_BASE = "https://api.anthropic.com/v1";
 const CLAUDE_API_BASE = "https://claude.ai/api";
 
 export class ClaudePlatformClient implements HostPlatformClient {
-
   constructor(_credentials: HostPlatformCredentials) {
     // Credentials passed to methods directly
   }
@@ -44,7 +43,9 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  async discoverTools(request: HostPlatformDiscoveryRequest): Promise<HostPlatformDiscoveryResponse> {
+  async discoverTools(
+    request: HostPlatformDiscoveryRequest
+  ): Promise<HostPlatformDiscoveryResponse> {
     const errors: DiscoveryError[] = [];
     const tools: DiscoveredTool[] = [];
 
@@ -103,7 +104,10 @@ export class ClaudePlatformClient implements HostPlatformClient {
     };
   }
 
-  async getToolDetails(toolId: string, credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async getToolDetails(
+    toolId: string,
+    credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     try {
       // Try as MCP server first
       const server = await this.fetchMCPServerById(toolId, credentials);
@@ -122,7 +126,9 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return null;
   }
 
-  private async fetchMCPServers(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchMCPServers(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // Claude MCP server list API
       const response = await fetch(`${CLAUDE_API_BASE}/mcp/servers`, {
@@ -144,16 +150,21 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchAnthropicResources(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchAnthropicResources(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // Anthropic API for organization resources/tools
-      const response = await fetch(`${ANTHROPIC_API_BASE}/organizations/${credentials.workspaceId}/resources`, {
-        headers: {
-          "x-api-key": credentials.accessToken,
-          "anthropic-version": "2023-06-01",
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `${ANTHROPIC_API_BASE}/organizations/${credentials.workspaceId}/resources`,
+        {
+          headers: {
+            "x-api-key": credentials.accessToken,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (!response.ok) return [];
 
@@ -164,7 +175,9 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchCustomTools(credentials: HostPlatformCredentials): Promise<Record<string, unknown>[]> {
+  private async fetchCustomTools(
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown>[]> {
     try {
       // Custom integrations/tools in Claude
       const response = await fetch(`${CLAUDE_API_BASE}/integrations`, {
@@ -183,7 +196,10 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchMCPServerById(serverId: string, credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
+  private async fetchMCPServerById(
+    serverId: string,
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${CLAUDE_API_BASE}/mcp/servers/${serverId}`, {
         headers: {
@@ -199,7 +215,10 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  private async fetchCustomToolById(toolId: string, credentials: HostPlatformCredentials): Promise<Record<string, unknown> | null> {
+  private async fetchCustomToolById(
+    toolId: string,
+    credentials: HostPlatformCredentials
+  ): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${CLAUDE_API_BASE}/integrations/${toolId}`, {
         headers: {
@@ -215,7 +234,10 @@ export class ClaudePlatformClient implements HostPlatformClient {
     }
   }
 
-  async normalizeMCPServer(server: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async normalizeMCPServer(
+    server: Record<string, unknown>,
+    _credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     if (!server.id || !server.name) return null;
 
     const capabilities = this.extractMCPCapabilities(server);
@@ -249,7 +271,10 @@ export class ClaudePlatformClient implements HostPlatformClient {
     };
   }
 
-  async normalizeCustomTool(tool: Record<string, unknown>, _credentials: HostPlatformCredentials): Promise<DiscoveredTool | null> {
+  async normalizeCustomTool(
+    tool: Record<string, unknown>,
+    _credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null> {
     if (!tool.id || !tool.name) return null;
 
     const capabilities = this.extractCustomToolCapabilities(tool);
@@ -333,7 +358,9 @@ export class ClaudePlatformClient implements HostPlatformClient {
     return capabilities;
   }
 
-  private extractCustomToolCapabilities(tool: Record<string, unknown>): DiscoveredTool["capabilities"] {
+  private extractCustomToolCapabilities(
+    tool: Record<string, unknown>
+  ): DiscoveredTool["capabilities"] {
     const capabilities: DiscoveredTool["capabilities"] = [];
 
     if (tool.functions && Array.isArray(tool.functions)) {
@@ -368,18 +395,27 @@ export class ClaudePlatformClient implements HostPlatformClient {
 
     const text = `${name} ${desc} ${repo}`;
 
-    if (text.includes("github") || text.includes("gitlab") || text.includes("bitbucket")) return "developer-tools";
-    if (text.includes("slack") || text.includes("discord") || text.includes("teams")) return "communication";
-    if (text.includes("notion") || text.includes("obsidian") || text.includes("confluence")) return "productivity";
-    if (text.includes("salesforce") || text.includes("hubspot") || text.includes("pipedrive")) return "crm";
-    if (text.includes("stripe") || text.includes("quickbooks") || text.includes("xero")) return "finance";
-    if (text.includes("postgres") || text.includes("mysql") || text.includes("database")) return "database";
-    if (text.includes("aws") || text.includes("gcp") || text.includes("azure")) return "infrastructure";
+    if (text.includes("github") || text.includes("gitlab") || text.includes("bitbucket"))
+      return "developer-tools";
+    if (text.includes("slack") || text.includes("discord") || text.includes("teams"))
+      return "communication";
+    if (text.includes("notion") || text.includes("obsidian") || text.includes("confluence"))
+      return "productivity";
+    if (text.includes("salesforce") || text.includes("hubspot") || text.includes("pipedrive"))
+      return "crm";
+    if (text.includes("stripe") || text.includes("quickbooks") || text.includes("xero"))
+      return "finance";
+    if (text.includes("postgres") || text.includes("mysql") || text.includes("database"))
+      return "database";
+    if (text.includes("aws") || text.includes("gcp") || text.includes("azure"))
+      return "infrastructure";
 
     return "other";
   }
 
-  private mapMCPAuthType(server: Record<string, unknown>): "oauth" | "api_key" | "personal_access_token" {
+  private mapMCPAuthType(
+    server: Record<string, unknown>
+  ): "oauth" | "api_key" | "personal_access_token" {
     if (server.auth_type) {
       const lower = String(server.auth_type).toLowerCase();
       if (lower.includes("api_key") || lower === "api") return "api_key";

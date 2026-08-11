@@ -94,7 +94,10 @@ export interface HostPlatformClient {
   /**
    * Get detailed info for a specific tool
    */
-  getToolDetails(toolId: string, credentials: HostPlatformCredentials): Promise<DiscoveredTool | null>;
+  getToolDetails(
+    toolId: string,
+    credentials: HostPlatformCredentials
+  ): Promise<DiscoveredTool | null>;
 
   /**
    * Test if credentials are valid

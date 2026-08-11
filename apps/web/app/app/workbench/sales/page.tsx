@@ -1,78 +1,73 @@
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { WorkbenchShell } from '@/components/workbench/workbench-shell'
-import { useSpineEntities, useCreateSpineEntity } from '@/lib/hooks/use-spine'
-import { useAuthSession } from '@/lib/integratewise'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  TrendingUp,
-  Users,
-  Target,
-  AlertCircle,
-  Plus,
-  Edit2,
-  Loader,
-} from 'lucide-react'
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { WorkbenchShell } from "@/components/workbench/workbench-shell";
+import { useSpineEntities, useCreateSpineEntity } from "@/lib/hooks/use-spine";
+import { useAuthSession } from "@/lib/integratewise";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TrendingUp, Users, Target, AlertCircle, Plus, Edit2, Loader } from "lucide-react";
 
 export default function SalesWorkbenchPage() {
-  const router = useRouter()
-  const { session } = useAuthSession()
-  const [showStoreModal, setShowStoreModal] = useState(false)
-  const [storeNote, setStoreNote] = useState('')
+  const router = useRouter();
+  const { session } = useAuthSession();
+  const [showStoreModal, setShowStoreModal] = useState(false);
+  const [storeNote, setStoreNote] = useState("");
 
   // Fetch opportunities from Spine
-  const { entities: opportunities, isLoading: oppLoading } = useSpineEntities('opportunity')
-  
+  const { entities: opportunities, isLoading: oppLoading } = useSpineEntities("opportunity");
+
   // Fetch deals from Spine
-  const { entities: deals, isLoading: dealsLoading } = useSpineEntities('deal')
-  
+  const { entities: deals, isLoading: dealsLoading } = useSpineEntities("deal");
+
   // Fetch tasks from Spine
-  const { entities: tasks, isLoading: tasksLoading } = useSpineEntities('task')
+  const { entities: tasks, isLoading: tasksLoading } = useSpineEntities("task");
 
   // Hooks for creating entities
-  const { create: createOpportunity, isLoading: creatingOpp } = useCreateSpineEntity('opportunity')
-  const { create: createTask, isLoading: creatingTask } = useCreateSpineEntity('task')
+  const { create: createOpportunity, isLoading: creatingOpp } = useCreateSpineEntity("opportunity");
+  const { create: createTask, isLoading: creatingTask } = useCreateSpineEntity("task");
 
-  const isLoading = oppLoading || dealsLoading || tasksLoading || creatingOpp || creatingTask
+  const isLoading = oppLoading || dealsLoading || tasksLoading || creatingOpp || creatingTask;
 
   const handleStoreInSpine = useCallback(async () => {
-    if (!storeNote.trim()) return
-    
+    if (!storeNote.trim()) return;
+
     try {
       // Store the note as a task/note in Spine
       await createTask({
         title: `Sales Note: ${storeNote.substring(0, 50)}...`,
         description: storeNote,
-        status: 'open',
-        priority: 'medium',
-      })
-      
-      setStoreNote('')
-      setShowStoreModal(false)
+        status: "open",
+        priority: "medium",
+      });
+
+      setStoreNote("");
+      setShowStoreModal(false);
     } catch (error) {
-      console.error('[v0] Failed to store note:', error)
+      console.error("[v0] Failed to store note:", error);
     }
-  }, [storeNote, createTask])
+  }, [storeNote, createTask]);
 
   const handleAskTwin = useCallback(() => {
     // TODO: Open Twin query interface
-    console.log('[v0] Ask Twin - context:', { opportunities: opportunities.length, deals: deals.length })
-  }, [opportunities, deals])
+    console.log("[v0] Ask Twin - context:", {
+      opportunities: opportunities.length,
+      deals: deals.length,
+    });
+  }, [opportunities, deals]);
 
   const handleAssignTwin = useCallback(() => {
     // TODO: Open Twin assignment modal
-    console.log('[v0] Assign Twin - create proposal')
-  }, [])
+    console.log("[v0] Assign Twin - create proposal");
+  }, []);
 
   const handleApproveAction = useCallback(() => {
     // TODO: Open approval flow
-    console.log('[v0] Approve Action')
-  }, [])
+    console.log("[v0] Approve Action");
+  }, []);
 
   return (
     <WorkbenchShell
@@ -126,14 +121,21 @@ export default function SalesWorkbenchPage() {
                 </div>
               ) : (
                 deals.slice(0, 5).map((deal) => (
-                  <div key={deal.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition">
+                  <div
+                    key={deal.id}
+                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition"
+                  >
                     <div>
-                      <p className="font-medium">{deal.data?.name || 'Untitled Deal'}</p>
-                      <p className="text-sm text-muted-foreground">{deal.data?.stage || 'Unknown Stage'}</p>
+                      <p className="font-medium">{deal.data?.name || "Untitled Deal"}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {deal.data?.stage || "Unknown Stage"}
+                      </p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">${deal.data?.value || 0}</p>
-                      <p className="text-xs text-muted-foreground">{deal.data?.probability || 0}% chance</p>
+                      <p className="text-xs text-muted-foreground">
+                        {deal.data?.probability || 0}% chance
+                      </p>
                     </div>
                   </div>
                 ))
@@ -158,10 +160,15 @@ export default function SalesWorkbenchPage() {
                 <p className="text-center py-8 text-muted-foreground">No opportunities in Spine</p>
               ) : (
                 opportunities.slice(0, 10).map((opp) => (
-                  <div key={opp.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50">
+                  <div
+                    key={opp.id}
+                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50"
+                  >
                     <div className="flex-1">
-                      <p className="font-medium">{opp.data?.name || 'Untitled'}</p>
-                      <p className="text-xs text-muted-foreground">{opp.data?.account_id || 'No Account'}</p>
+                      <p className="font-medium">{opp.data?.name || "Untitled"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {opp.data?.account_id || "No Account"}
+                      </p>
                     </div>
                     <Button size="sm" variant="ghost">
                       <Edit2 className="w-4 h-4" />
@@ -189,20 +196,30 @@ export default function SalesWorkbenchPage() {
                 <p className="text-center py-8 text-muted-foreground">No tasks assigned</p>
               ) : (
                 tasks.slice(0, 10).map((task) => (
-                  <div key={task.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50">
+                  <div
+                    key={task.id}
+                    className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50"
+                  >
                     <input type="checkbox" className="w-4 h-4 rounded" />
                     <div className="flex-1">
-                      <p className="font-medium">{task.data?.title || 'Untitled Task'}</p>
+                      <p className="font-medium">{task.data?.title || "Untitled Task"}</p>
                       <p className="text-xs text-muted-foreground">
-                        Due: {task.data?.due_date ? new Date(task.data.due_date as string).toLocaleDateString() : 'No date'}
+                        Due:{" "}
+                        {task.data?.due_date
+                          ? new Date(task.data.due_date as string).toLocaleDateString()
+                          : "No date"}
                       </p>
                     </div>
-                    <span className={`text-xs px-2 py-1 rounded ${
-                      task.data?.priority === 'high' ? 'bg-red-100 text-red-700' :
-                      task.data?.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-green-100 text-green-700'
-                    }`}>
-                      {task.data?.priority || 'medium'}
+                    <span
+                      className={`text-xs px-2 py-1 rounded ${
+                        task.data?.priority === "high"
+                          ? "bg-red-100 text-red-700"
+                          : task.data?.priority === "medium"
+                            ? "bg-yellow-100 text-yellow-700"
+                            : "bg-green-100 text-green-700"
+                      }`}
+                    >
+                      {task.data?.priority || "medium"}
                     </span>
                   </div>
                 ))
@@ -239,8 +256,8 @@ export default function SalesWorkbenchPage() {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    setShowStoreModal(false)
-                    setStoreNote('')
+                    setShowStoreModal(false);
+                    setStoreNote("");
                   }}
                   className="flex-1"
                 >
@@ -260,7 +277,7 @@ export default function SalesWorkbenchPage() {
         </div>
       )}
     </WorkbenchShell>
-  )
+  );
 }
 
 function MetricCard({ label, value, trend }: { label: string; value: string; trend: string }) {
@@ -268,9 +285,9 @@ function MetricCard({ label, value, trend }: { label: string; value: string; tre
     <Card className="p-4">
       <p className="text-xs text-muted-foreground font-medium">{label}</p>
       <p className="text-2xl font-bold mt-2">{value}</p>
-      <p className={`text-xs mt-2 ${trend.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
+      <p className={`text-xs mt-2 ${trend.startsWith("+") ? "text-green-600" : "text-red-600"}`}>
         {trend} vs last quarter
       </p>
     </Card>
-  )
+  );
 }

@@ -9,16 +9,16 @@
 
 ### What Exists in Code
 
-| Module | Location | Status |
-| --- | --- | --- |
-| Clerk JWT verification | `services/gateway/src/clerk-auth.ts` | ✅ Implemented |
-| Clerk principal mapping | `services/gateway/src/clerk-auth.ts` → `mapClerkPrincipal()` | ✅ Implemented |
-| Customer Zero detection | `packages/types/src/customer-zero.ts` → `isCustomerZeroEmail()` | ✅ Implemented |
-| Descope adapter (legacy) | `services/gateway/src/descope-auth.ts` | ⚠️ Legacy, still in codebase |
-| OAuth authorization server | `services/mcp-connector/src/lib/oauth-auth-server.ts` | ✅ Implemented |
-| OAuth scope enforcement | `services/mcp-connector/src/lib/oauth-scopes.ts` | ✅ Implemented |
-| Gateway auth middleware | `services/gateway/src/index.ts:1928-1970` | ✅ Implemented |
-| MCP Connector auth | `services/mcp-connector/src/lib/access-auth.ts` | ✅ Implemented |
+| Module                     | Location                                                        | Status                       |
+| -------------------------- | --------------------------------------------------------------- | ---------------------------- |
+| Clerk JWT verification     | `services/gateway/src/clerk-auth.ts`                            | ✅ Implemented               |
+| Clerk principal mapping    | `services/gateway/src/clerk-auth.ts` → `mapClerkPrincipal()`    | ✅ Implemented               |
+| Customer Zero detection    | `packages/types/src/customer-zero.ts` → `isCustomerZeroEmail()` | ✅ Implemented               |
+| Descope adapter (legacy)   | `services/gateway/src/descope-auth.ts`                          | ⚠️ Legacy, still in codebase |
+| OAuth authorization server | `services/mcp-connector/src/lib/oauth-auth-server.ts`           | ✅ Implemented               |
+| OAuth scope enforcement    | `services/mcp-connector/src/lib/oauth-scopes.ts`                | ✅ Implemented               |
+| Gateway auth middleware    | `services/gateway/src/index.ts:1928-1970`                       | ✅ Implemented               |
+| MCP Connector auth         | `services/mcp-connector/src/lib/access-auth.ts`                 | ✅ Implemented               |
 
 ### Auth Flow (Current)
 
@@ -57,11 +57,11 @@ interface VerifiedPrincipal {
 
 ### Surface Mapping
 
-| Surface | Trigger | Used by |
-| --- | --- | --- |
-| `integratewise-web` | Frontend browser session | Gateway → all services |
-| `integratewise-api` | External API client | Gateway → MCP Connector |
-| `iw-mcp` | MCP client (Cursor, ChatGPT, etc.) | Gateway → MCP Connector |
+| Surface             | Trigger                            | Used by                 |
+| ------------------- | ---------------------------------- | ----------------------- |
+| `integratewise-web` | Frontend browser session           | Gateway → all services  |
+| `integratewise-api` | External API client                | Gateway → MCP Connector |
+| `iw-mcp`            | MCP client (Cursor, ChatGPT, etc.) | Gateway → MCP Connector |
 
 ---
 
@@ -79,16 +79,16 @@ The single shared auth node must handle:
 
 ### What's Missing
 
-| Item | Status | Action |
-| --- | --- | ---|
-| Clerk production secret key | ❌ Not in `.env` | Set `CLERK_SECRET_KEY` in Cloudflare Workers secrets |
-| Clerk publishable key | ❌ Not in `.env` | Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in Pages environment |
-| Clerk JWKS endpoint | ✅ Hardcoded in `clerk-auth.ts` | Verify it resolves after DNS is live |
-| Descope removal | ⚠️ Legacy code still present | Remove `descope-auth.ts` after Clerk is verified in production |
-| `GATEWAY_CONNECTOR_AUTH_SECRET` | ❌ Not set | Generate shared secret for Gateway→MCP Connector auth |
-| `OAUTH_PRIVATE_KEY` | ❌ Not set | Generate RSA keypair for OAuth JWT signing |
-| Tenant resolution middleware | ✅ Exists in Gateway | Verify it works with real Clerk org data |
-| Installation identity | ⚠️ Partial | Marketplace installation JWT verification needs real verification |
+| Item                            | Status                          | Action                                                            |
+| ------------------------------- | ------------------------------- | ----------------------------------------------------------------- |
+| Clerk production secret key     | ❌ Not in `.env`                | Set `CLERK_SECRET_KEY` in Cloudflare Workers secrets              |
+| Clerk publishable key           | ❌ Not in `.env`                | Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in Pages environment      |
+| Clerk JWKS endpoint             | ✅ Hardcoded in `clerk-auth.ts` | Verify it resolves after DNS is live                              |
+| Descope removal                 | ⚠️ Legacy code still present    | Remove `descope-auth.ts` after Clerk is verified in production    |
+| `GATEWAY_CONNECTOR_AUTH_SECRET` | ❌ Not set                      | Generate shared secret for Gateway→MCP Connector auth             |
+| `OAUTH_PRIVATE_KEY`             | ❌ Not set                      | Generate RSA keypair for OAuth JWT signing                        |
+| Tenant resolution middleware    | ✅ Exists in Gateway            | Verify it works with real Clerk org data                          |
+| Installation identity           | ⚠️ Partial                      | Marketplace installation JWT verification needs real verification |
 
 ### Code Changes Needed
 

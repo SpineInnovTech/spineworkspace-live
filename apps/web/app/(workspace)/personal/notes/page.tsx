@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Notes',
-  description: 'Your personal notes and thoughts',
-}
+  title: "Notes",
+  description: "Your personal notes and thoughts",
+};
 
 export default function NotesPage() {
   return (
@@ -33,5 +33,5 @@ export default function NotesPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -331,14 +331,17 @@ export function PlatformContent() {
             {...heroFade(0.2)}
             className="text-[44px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[56px] lg:text-[68px]"
           >
-            Adaptive Spine, OneAuth, Capability Fabric & <span className="text-primary">Continuity via Loop.</span>
+            Adaptive Spine, OneAuth, Capability Fabric &{" "}
+            <span className="text-primary">Continuity via Loop.</span>
           </motion.h1>
 
           <motion.p
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/50"
           >
-            The Self-Organizing Workspace for Human and AI Collaborative Work. One Auth discovers all host tools; the Capability Fabric equips AI with 55+ MCP tools; the Continuity Platform via Loop preserves durable context and human approval.
+            The Self-Organizing Workspace for Human and AI Collaborative Work. One Auth discovers
+            all host tools; the Capability Fabric equips AI with 55+ MCP tools; the Continuity
+            Platform via Loop preserves durable context and human approval.
           </motion.p>
 
           <motion.div

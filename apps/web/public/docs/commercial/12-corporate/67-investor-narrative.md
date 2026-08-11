@@ -21,7 +21,7 @@ The investment thesis as a narrative — the story an investor retells their par
 
 ## 2. The Problem (numbers from [06](../02-category-market/06-market-analysis.md), story from [04](../01-foundation/04-long-term-narrative.md))
 
-130+ SaaS apps per business; 2–4 hours/person/day reconstructing context; the human as the integration layer. Then AI made it *worse*: copilots per silo, assistants with amnesia, memory that guesses — and ~80% of adopters quietly demoted AI to email-drafting. $47B+ operational-intelligence market with a trust crisis at its center: 76% of enterprises now *require* human oversight. The market is not waiting for better AI. It's waiting for AI it can govern.
+130+ SaaS apps per business; 2–4 hours/person/day reconstructing context; the human as the integration layer. Then AI made it _worse_: copilots per silo, assistants with amnesia, memory that guesses — and ~80% of adopters quietly demoted AI to email-drafting. $47B+ operational-intelligence market with a trust crisis at its center: 76% of enterprises now _require_ human oversight. The market is not waiting for better AI. It's waiting for AI it can govern.
 
 ## 3. The Product (the Day in 60 seconds — [19 §2](../04-product-marketing/19-product-narrative.md))
 
@@ -45,7 +45,7 @@ Founder-led, content-fed, proof-gated: the CS wedge (highest measurable pain, ri
 
 ## 8. Traction (state honestly at time of telling)
 
-Template (fill at use): design partners [n/8] · paying [n] · activation [x%] · documented catches [n] · ATA/seat/week [x] · newsletter/audience [n, %ICP] · pipeline [n accounts, $x]. Design-partner proof quoted as such ([20 §5](../04-product-marketing/20-product-marketing-guide.md)). The demo *is* traction at our stage: the approval gate and refusal live.
+Template (fill at use): design partners [n/8] · paying [n] · activation [x%] · documented catches [n] · ATA/seat/week [x] · newsletter/audience [n, %ICP] · pipeline [n accounts, $x]. Design-partner proof quoted as such ([20 §5](../04-product-marketing/20-product-marketing-guide.md)). The demo _is_ traction at our stage: the approval gate and refusal live.
 
 ## 9. Team
 
@@ -55,7 +55,7 @@ Solo technical founder with the two-sided credential the problem demands (built 
 
 Seed $750K–1.2M: 45% engineering (spine hardening, connectors, SOC 2), 25% GTM (founder-led scale, design-partner conversion), 15% infrastructure, 10% ops, 5% reserve. Milestones it buys: launch, 25 customers, ~$1M ARR run-rate trajectory, Series A metrics.
 
-**Anticipated pushbacks (pre-answered):** *"Microsoft will do this"* → §5 forks; they'll adopt the language and fail the rubric ([05 §5](../02-category-market/05-category-definition.md)). *"Why won't OpenAI's memory win?"* → org-owned truth is precisely what a model vendor can't credibly offer; 82% threat-perception is our distribution. *"Solo founder"* → the two-sided credential is rare; the Commercial OS you're reading is the operating discipline; hires are gated and named. *"Small ACVs"* → wedge ACVs land; NRR compounds; §6 deal math.
+**Anticipated pushbacks (pre-answered):** _"Microsoft will do this"_ → §5 forks; they'll adopt the language and fail the rubric ([05 §5](../02-category-market/05-category-definition.md)). _"Why won't OpenAI's memory win?"_ → org-owned truth is precisely what a model vendor can't credibly offer; 82% threat-perception is our distribution. _"Solo founder"_ → the two-sided credential is rare; the Commercial OS you're reading is the operating discipline; hires are gated and named. _"Small ACVs"_ → wedge ACVs land; NRR compounds; §6 deal math.
 
 **KPIs:** narrative consistency across meetings (one story, [68](68-fundraising-story.md) tracks) · investor restatement accuracy (do they retell §1?) · pushback frequency by type (rising "Microsoft" questions = category heating, good).
 

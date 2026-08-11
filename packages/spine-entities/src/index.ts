@@ -36,3 +36,6 @@ export type {
   ProjectionFreshness,
 } from "./platform-event";
 export { createPlatformEvent } from "./platform-event";
+
+// Generated role×entity coverage from the canonical workbench spreadsheets.
+export * from "./generated/role-entity-coverage.js";

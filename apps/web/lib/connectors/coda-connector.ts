@@ -66,18 +66,18 @@ export interface CodaDocMetadata {
  */
 export class CodaConnector {
   private apiToken: string;
-  private baseUrl = 'https://coda.io/apis/v1';
+  private baseUrl = "https://coda.io/apis/v1";
   private docMappings: Record<string, string> = {
-    'technical-architecture': 'Technical Architecture',
-    'spine-schema': 'Spine Schema',
-    'commercial-bible': 'IntegrateWise Commercial Bible',
-    'launch-checklist': 'Launch checklist',
-    'crm': 'CRM',
-    'product-roadmap': 'Product roadmap',
-    'sales-hub': 'Sales team hub',
-    'ai-pack': 'IntegrateWise Canonical AI Pack',
-    'atlas-memory': 'IW ATLAS MEMORY',
-    'decision-log': 'Decision log',
+    "technical-architecture": "Technical Architecture",
+    "spine-schema": "Spine Schema",
+    "commercial-bible": "IntegrateWise Commercial Bible",
+    "launch-checklist": "Launch checklist",
+    crm: "CRM",
+    "product-roadmap": "Product roadmap",
+    "sales-hub": "Sales team hub",
+    "ai-pack": "IntegrateWise Canonical AI Pack",
+    "atlas-memory": "IW ATLAS MEMORY",
+    "decision-log": "Decision log",
   };
 
   constructor(apiToken: string) {
@@ -90,29 +90,24 @@ export class CodaConnector {
   async listDocs(workspaceId?: string): Promise<CodaDoc[]> {
     try {
       const params = new URLSearchParams();
-      if (workspaceId) params.append('workspaceId', workspaceId);
-      params.append('limit', '100');
+      if (workspaceId) params.append("workspaceId", workspaceId);
+      params.append("limit", "100");
 
-      const response = await fetch(
-        `${this.baseUrl}/docs?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiToken}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+      const response = await fetch(`${this.baseUrl}/docs?${params.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          Accept: "application/json",
+        },
+      });
 
       if (!response.ok) {
-        throw new Error(
-          `Coda API error: ${response.status} ${response.statusText}`
-        );
+        throw new Error(`Coda API error: ${response.status} ${response.statusText}`);
       }
 
       const data = await response.json();
       return data.items || [];
     } catch (error) {
-      console.error('[Coda] Failed to list docs:', error);
+      console.error("[Coda] Failed to list docs:", error);
       throw error;
     }
   }
@@ -126,28 +121,23 @@ export class CodaConnector {
       const docResponse = await fetch(`${this.baseUrl}/docs/${docId}`, {
         headers: {
           Authorization: `Bearer ${this.apiToken}`,
-          Accept: 'application/json',
+          Accept: "application/json",
         },
       });
 
       if (!docResponse.ok) {
-        throw new Error(
-          `Failed to fetch doc ${docId}: ${docResponse.statusText}`
-        );
+        throw new Error(`Failed to fetch doc ${docId}: ${docResponse.statusText}`);
       }
 
       const docData = await docResponse.json();
 
       // Fetch tables within the document
-      const tablesResponse = await fetch(
-        `${this.baseUrl}/docs/${docId}/tables`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiToken}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+      const tablesResponse = await fetch(`${this.baseUrl}/docs/${docId}/tables`, {
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          Accept: "application/json",
+        },
+      });
 
       const tables: CodaTable[] = [];
       if (tablesResponse.ok) {
@@ -173,35 +163,26 @@ export class CodaConnector {
   /**
    * Fetch table rows
    */
-  async fetchTableContent(
-    docId: string,
-    tableId: string
-  ): Promise<CodaTable> {
+  async fetchTableContent(docId: string, tableId: string): Promise<CodaTable> {
     try {
-      const response = await fetch(
-        `${this.baseUrl}/docs/${docId}/tables/${tableId}/rows`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiToken}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+      const response = await fetch(`${this.baseUrl}/docs/${docId}/tables/${tableId}/rows`, {
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          Accept: "application/json",
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Failed to fetch table ${tableId}: ${response.statusText}`);
       }
 
       const data = await response.json();
-      const tableMetadata = await fetch(
-        `${this.baseUrl}/docs/${docId}/tables/${tableId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiToken}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+      const tableMetadata = await fetch(`${this.baseUrl}/docs/${docId}/tables/${tableId}`, {
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          Accept: "application/json",
+        },
+      });
 
       const metaData = await tableMetadata.json();
 
@@ -212,10 +193,7 @@ export class CodaConnector {
         rows: data.items || [],
       };
     } catch (error) {
-      console.error(
-        `[Coda] Failed to fetch table ${tableId}:`,
-        error
-      );
+      console.error(`[Coda] Failed to fetch table ${tableId}:`, error);
       throw error;
     }
   }
@@ -226,18 +204,15 @@ export class CodaConnector {
   async searchDocs(query: string): Promise<CodaDoc[]> {
     try {
       const params = new URLSearchParams();
-      params.append('query', query);
-      params.append('limit', '50');
+      params.append("query", query);
+      params.append("limit", "50");
 
-      const response = await fetch(
-        `${this.baseUrl}/docs?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiToken}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+      const response = await fetch(`${this.baseUrl}/docs?${params.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          Accept: "application/json",
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Search failed: ${response.statusText}`);
@@ -246,7 +221,7 @@ export class CodaConnector {
       const data = await response.json();
       return data.items || [];
     } catch (error) {
-      console.error('[Coda] Search failed:', error);
+      console.error("[Coda] Search failed:", error);
       throw error;
     }
   }
@@ -264,9 +239,7 @@ export class CodaConnector {
       // Filter and sync strategic docs
       for (const [key, docName] of Object.entries(this.docMappings)) {
         const doc = allDocs.find(
-          (d) =>
-            d.name.toLowerCase().includes(docName.toLowerCase()) ||
-            d.name === docName
+          (d) => d.name.toLowerCase().includes(docName.toLowerCase()) || d.name === docName
         );
 
         if (doc) {
@@ -284,7 +257,7 @@ export class CodaConnector {
 
       return metadata;
     } catch (error) {
-      console.error('[Coda] Strategic sync failed:', error);
+      console.error("[Coda] Strategic sync failed:", error);
       throw error;
     }
   }
@@ -295,7 +268,7 @@ export class CodaConnector {
    */
   createWebhookConfig(docId: string, targetUrl: string) {
     return {
-      event: 'document.updated',
+      event: "document.updated",
       documentId: docId,
       targetUrl,
       headers: {
@@ -310,9 +283,7 @@ export class CodaConnector {
  */
 export function createCodaConnector(apiToken: string): CodaConnector {
   if (!apiToken) {
-    throw new Error(
-      'CODA_API_TOKEN environment variable is required'
-    );
+    throw new Error("CODA_API_TOKEN environment variable is required");
   }
   return new CodaConnector(apiToken);
 }
@@ -321,14 +292,14 @@ export function createCodaConnector(apiToken: string): CodaConnector {
  * Default strategic doc categories
  */
 export const STRATEGIC_DOC_CATEGORIES = {
-  TECHNICAL: 'technical-architecture',
-  SPINE: 'spine-schema',
-  COMMERCIAL: 'commercial-bible',
-  OPERATIONS: 'launch-checklist',
-  CRM: 'crm',
-  ROADMAP: 'product-roadmap',
-  SALES: 'sales-hub',
-  AI: 'ai-pack',
-  MEMORY: 'atlas-memory',
-  DECISIONS: 'decision-log',
+  TECHNICAL: "technical-architecture",
+  SPINE: "spine-schema",
+  COMMERCIAL: "commercial-bible",
+  OPERATIONS: "launch-checklist",
+  CRM: "crm",
+  ROADMAP: "product-roadmap",
+  SALES: "sales-hub",
+  AI: "ai-pack",
+  MEMORY: "atlas-memory",
+  DECISIONS: "decision-log",
 } as const;

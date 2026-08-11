@@ -1,6 +1,5 @@
 # Platform Delivery Summary — code-excavation Branch
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Ready for merge to main. All platform work complete. Front-end transferred to Replit.
@@ -8,11 +7,13 @@
 ## Commits in this branch
 
 ### 1. `f7f77e8` — CF stack monitor + platform wiring fixes
+
 Platform hardening + founder observability surface.
 
 **What changed:**
+
 - Added `/metrics` founder dashboard (`apps/web/src/pages/Metrics.tsx`) — reads real admin endpoints (`/admin/v1/workers/health`, `/admin/v1/system/stats`) + gateway `/health`. Polls every 15s, degrades gracefully on failures. Shows 9 CF services, D1/KV/R2/Vectorize/Queue/DO topology, Spine partition stats, memory lifecycle, rate limits.
-- Fixed dev service binding name mismatches across gateway, knowledge, iw-agent-runtime (integratewise-* → short worker names)
+- Fixed dev service binding name mismatches across gateway, knowledge, iw-agent-runtime (integratewise-\* → short worker names)
 - Quarantined email/password auth behind `ALLOW_PASSWORD_AUTH` env (default OFF) — only Google/GitHub OAuth + CF Access are live entries
 - Fixed web app root `dev` script to scope turbo to `@integratewise/web` (was running desktop app by default)
 
@@ -20,9 +21,11 @@ Platform hardening + founder observability surface.
 The gateway bindings were wrong (`wrangler deploy` would fail). Auth was exposing a weak credential path. The dev script was serving the wrong app. These are the operational faults that prevent deployment.
 
 ### 2. `f7f77e8` — Twin + Knowledge + Intelligence wiring
+
 Memory lifecycle + agent model routing.
 
 **What changed:**
+
 - Enabled `knowledge-ingest` + `memory-consolidation-tasks` queue consumers in dev
 - Added hourly consolidation cron (`0 * * * *`) to base + prod environments (named envs don't inherit base `[triggers]`)
 - Added missing `/v1/chat/completions` route to intelligence worker (Twin was silently falling back to llama-3.1-8b on every turn; now routes to gpt-5-mini via OpenRouter)
@@ -33,9 +36,11 @@ Memory lifecycle + agent model routing.
 The Twin was broken (falling back to the tiny model). Consolidation wasn't running (cron was commented out). The vault could silently lose data. These are silent failures that would manifest as degraded AI + lost memory.
 
 ### 3. `fa7abcc` — Remove experimental FE files
+
 Clean separation: platform only.
 
 **What changed:**
+
 - Deleted `components/l1/entity-stretch.tsx` (the dropped 6-beat loop; was the only TS error)
 - Deleted orphaned `components/l1/domains/customer-zero/customer-zero-workspace.tsx`
 - Kept `pages/Metrics.tsx` + `/metrics` (founder ops, no collision with Replit)
@@ -93,5 +98,4 @@ The platform is now **wire-ready** for Replit's universal front-end transfer:
 **Commits:** 3  
 **Files changed:** 18  
 **Insertions:** 1,258  
-**Deletions:** 89  
-
+**Deletions:** 89

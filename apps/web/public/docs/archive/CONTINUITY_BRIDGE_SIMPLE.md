@@ -1,6 +1,5 @@
 # Continuity Bridge: Simple OAuth Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## One Connection, Multiple Frontends
@@ -42,8 +41,8 @@ Features automatically available (token validation = auth check)
 **File**: `services/continuity-bridge/src/oauth-handler.ts`
 
 ```typescript
-import { Router, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
+import { Router, Request, Response } from "express";
+import jwt from "jsonwebtoken";
 
 const router = Router();
 
@@ -51,49 +50,49 @@ const router = Router();
 const APPS = {
   claude: {
     redirect_uri_pattern: /^claude-extension:\/\/callback$/,
-    name: 'Claude Desktop'
+    name: "Claude Desktop",
   },
   chatgpt: {
     redirect_uri_pattern: /^https:\/\/chatgpt\.com\/callback$/,
-    name: 'ChatGPT'
+    name: "ChatGPT",
   },
   perplexity: {
     redirect_uri_pattern: /^https:\/\/perplexity\.com\/callback$/,
-    name: 'Perplexity'
+    name: "Perplexity",
   },
   replit: {
     redirect_uri_pattern: /^https:\/\/replit\.com\/callback$/,
-    name: 'Replit'
+    name: "Replit",
   },
   lovable: {
     redirect_uri_pattern: /^https:\/\/lovable\.dev\/callback$/,
-    name: 'Lovable'
-  }
+    name: "Lovable",
+  },
 };
 
 // GET /auth/authorize?app=claude&redirect_uri=...&email=...&org_name=...
-router.get('/authorize', async (req: Request, res: Response) => {
+router.get("/authorize", async (req: Request, res: Response) => {
   try {
     const { app, redirect_uri, email, org_name } = req.query;
 
     // 1. Validate app + redirect_uri
-    if (!app || typeof app !== 'string' || !APPS[app as keyof typeof APPS]) {
-      return res.status(400).json({ error: 'Invalid app' });
+    if (!app || typeof app !== "string" || !APPS[app as keyof typeof APPS]) {
+      return res.status(400).json({ error: "Invalid app" });
     }
 
     const appConfig = APPS[app as keyof typeof APPS];
     if (!appConfig.redirect_uri_pattern.test(String(redirect_uri))) {
-      return res.status(400).json({ error: 'Invalid redirect_uri' });
+      return res.status(400).json({ error: "Invalid redirect_uri" });
     }
 
     // 2. Create tenant + user (or get existing)
     const tenant = await db.tenant.findOrCreate({
       where: { email: String(email) },
       defaults: {
-        org_name: String(org_name) || 'My Org',
+        org_name: String(org_name) || "My Org",
         email: String(email),
-        created_at: new Date()
-      }
+        created_at: new Date(),
+      },
     });
 
     const user = await db.user.findOrCreate({
@@ -101,8 +100,8 @@ router.get('/authorize', async (req: Request, res: Response) => {
       defaults: {
         tenant_id: tenant.id,
         email: String(email),
-        created_at: new Date()
-      }
+        created_at: new Date(),
+      },
     });
 
     // 3. Issue JWT token
@@ -112,21 +111,21 @@ router.get('/authorize', async (req: Request, res: Response) => {
         tenant_id: tenant.id,
         email: user.email,
         app: app,
-        iat: Date.now() / 1000
+        iat: Date.now() / 1000,
       },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' }
+      { expiresIn: "24h" }
     );
 
     // 4. Redirect back to app with token
     const callback_url = new URL(String(redirect_uri));
-    callback_url.searchParams.set('token', jwt_token);
-    callback_url.searchParams.set('tenant_id', tenant.id);
-    
+    callback_url.searchParams.set("token", jwt_token);
+    callback_url.searchParams.set("tenant_id", tenant.id);
+
     res.redirect(callback_url.toString());
   } catch (error) {
-    console.error('OAuth error:', error);
-    res.status(500).json({ error: 'Authorization failed' });
+    console.error("OAuth error:", error);
+    res.status(500).json({ error: "Authorization failed" });
   }
 });
 
@@ -138,8 +137,8 @@ export default router;
 **File**: `services/gateway/src/middleware/jwt-validator.ts`
 
 ```typescript
-import jwt from 'jsonwebtoken';
-import { Request, Response, NextFunction } from 'express';
+import jwt from "jsonwebtoken";
+import { Request, Response, NextFunction } from "express";
 
 export interface AuthenticatedRequest extends Request {
   user_id?: string;
@@ -148,12 +147,12 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function validateJWT(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
+  const token = req.headers.authorization?.replace("Bearer ", "");
 
   if (!token) {
-    return res.status(401).json({ 
-      error: 'Unauthorized',
-      connect_url: 'https://integratewise.com/auth?app=...'
+    return res.status(401).json({
+      error: "Unauthorized",
+      connect_url: "https://integratewise.com/auth?app=...",
     });
   }
 
@@ -170,7 +169,7 @@ export function validateJWT(req: AuthenticatedRequest, res: Response, next: Next
 
     next();
   } catch (error) {
-    return res.status(401).json({ error: 'Invalid token' });
+    return res.status(401).json({ error: "Invalid token" });
   }
 }
 ```
@@ -180,19 +179,19 @@ export function validateJWT(req: AuthenticatedRequest, res: Response, next: Next
 **File**: `services/gateway/src/middleware/feature-gate.ts`
 
 ```typescript
-import { AuthenticatedRequest } from './jwt-validator';
-import { Response, NextFunction } from 'express';
+import { AuthenticatedRequest } from "./jwt-validator";
+import { Response, NextFunction } from "express";
 
 export function featureGate(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   // If token is valid (JWT validation passed), user has access to ALL features
-  
+
   if (!req.tenant_id || !req.user_id) {
-    return res.status(401).json({ error: 'Not authenticated' });
+    return res.status(401).json({ error: "Not authenticated" });
   }
 
   // Token is valid = full feature surface available
   // No additional checks needed
-  
+
   next();
 }
 ```
@@ -212,6 +211,7 @@ export function featureGate(req: AuthenticatedRequest, res: Response, next: Next
 ```
 
 When user clicks "Connect IntegrateWise":
+
 ```
 → https://integratewise.com/auth?app=claude&redirect_uri=claude-extension://callback&email=user@company.com&org_name=Company%20Name
 → User sees OAuth form
@@ -238,6 +238,7 @@ When user clicks "Connect IntegrateWise":
 ### All Other Platforms
 
 Same pattern:
+
 - Different `app` parameter
 - Different `redirect_uri` (but all redirect back with JWT)
 - Same JWT validation
@@ -266,6 +267,7 @@ Same pattern:
 If user has valid JWT token, they have access to everything. No feature flags, no additional checks, no complexity.
 
 Binary state:
+
 - ❌ No token → Show "Connect" button
 - ✅ Valid token → Show everything (Spine, Agent Lee, Memory, Tasks, Metrics)
 

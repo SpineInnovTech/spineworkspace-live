@@ -1,23 +1,23 @@
-"use client"
+"use client";
 
 /**
  * IntegrateWise Platform Hooks
- * 
+ *
  * SWR-backed React hooks for the IntegrateWise platform API.
  * All mutations revalidate the connector list so UI stays in sync.
- * 
+ *
  * Source repo: github.com/nirmalprice-netizen/integratewise-live
  */
 
-import { useCallback, useState } from "react"
-import useSWR, { mutate as globalMutate } from "swr"
+import { useCallback, useState } from "react";
+import useSWR, { mutate as globalMutate } from "swr";
 import {
   IntegrateWisePlatformClient,
   type PlatformConnector,
   type ConnectInitResponse,
-} from "./client"
+} from "./client";
 
-const CONNECTORS_KEY = "platform/connectors"
+const CONNECTORS_KEY = "platform/connectors";
 
 // ── Client singleton (browser-safe) ──────────────────────────────────────────
 
@@ -28,8 +28,8 @@ function useClient(): IntegrateWisePlatformClient {
         process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero"
         // Token is injected by the proxy server-side; no need to pass here
       )
-  )
-  return client
+  );
+  return client;
 }
 
 // ── useConnectors ─────────────────────────────────────────────────────────────
@@ -39,45 +39,45 @@ function useClient(): IntegrateWisePlatformClient {
  * Falls back gracefully when the gateway is unreachable (preview / dev mode).
  */
 export function usePlatformConnectors() {
-  const client = useClient()
+  const client = useClient();
 
   const { data, isLoading, error, mutate } = useSWR<PlatformConnector[]>(
     CONNECTORS_KEY,
     async () => {
       try {
-        return await client.listConnectors()
+        return await client.listConnectors();
       } catch {
         // Gateway may be unreachable in local dev — return empty, not an error
-        return []
+        return [];
       }
     },
     {
       revalidateOnFocus: false,
       dedupingInterval: 30 * 1000,
-      refreshInterval: 60 * 1000,   // poll every 60s for live status
+      refreshInterval: 60 * 1000, // poll every 60s for live status
       fallbackData: [],
     }
-  )
+  );
 
   return {
     connectors: data ?? [],
     isLoading,
     error,
     /** Map of provider id → connector (quick lookup) */
-    connectorsByProvider: (data ?? []).reduce<Record<string, PlatformConnector>>(
-      (acc, c) => { acc[c.provider] = c; return acc },
-      {}
-    ),
+    connectorsByProvider: (data ?? []).reduce<Record<string, PlatformConnector>>((acc, c) => {
+      acc[c.provider] = c;
+      return acc;
+    }, {}),
     mutate,
-  }
+  };
 }
 
 // ── useConnectProvider ────────────────────────────────────────────────────────
 
 interface ConnectState {
-  isConnecting: boolean
-  error: string | null
-  initData: ConnectInitResponse | null
+  isConnecting: boolean;
+  error: string | null;
+  initData: ConnectInitResponse | null;
 }
 
 /**
@@ -87,20 +87,20 @@ interface ConnectState {
  * and the consumer renders a form instead.
  */
 export function useConnectProvider() {
-  const client = useClient()
+  const client = useClient();
   const [state, setState] = useState<ConnectState>({
     isConnecting: false,
     error: null,
     initData: null,
-  })
+  });
 
   const connect = useCallback(
     async (provider: string): Promise<ConnectInitResponse | null> => {
-      setState({ isConnecting: true, error: null, initData: null })
+      setState({ isConnecting: true, error: null, initData: null });
 
       try {
-        const result = await client.connectProvider(provider)
-        setState({ isConnecting: false, error: null, initData: result })
+        const result = await client.connectProvider(provider);
+        setState({ isConnecting: false, error: null, initData: result });
 
         // OAuth: open popup and wait for redirect callback message
         if (result.authUrl) {
@@ -108,127 +108,130 @@ export function useConnectProvider() {
             result.authUrl,
             `iw-oauth-${provider}`,
             "width=600,height=700,top=100,left=200"
-          )
+          );
 
           await new Promise<void>((resolve, reject) => {
             const timer = setInterval(() => {
               if (popup?.closed) {
-                clearInterval(timer)
-                resolve()
+                clearInterval(timer);
+                resolve();
               }
-            }, 500)
+            }, 500);
 
             const handler = (e: MessageEvent) => {
               if (e.data?.type === "iw:oauth:success" && e.data.provider === provider) {
-                clearInterval(timer)
-                window.removeEventListener("message", handler)
+                clearInterval(timer);
+                window.removeEventListener("message", handler);
                 // Revalidate after successful OAuth
-                globalMutate(CONNECTORS_KEY)
-                resolve()
+                globalMutate(CONNECTORS_KEY);
+                resolve();
               }
               if (e.data?.type === "iw:oauth:error") {
-                clearInterval(timer)
-                window.removeEventListener("message", handler)
-                reject(new Error(e.data.message || "OAuth failed"))
+                clearInterval(timer);
+                window.removeEventListener("message", handler);
+                reject(new Error(e.data.message || "OAuth failed"));
               }
-            }
-            window.addEventListener("message", handler)
+            };
+            window.addEventListener("message", handler);
 
             // Timeout after 5 minutes
-            setTimeout(() => {
-              clearInterval(timer)
-              window.removeEventListener("message", handler)
-              resolve()
-            }, 5 * 60 * 1000)
-          })
+            setTimeout(
+              () => {
+                clearInterval(timer);
+                window.removeEventListener("message", handler);
+                resolve();
+              },
+              5 * 60 * 1000
+            );
+          });
 
           // Revalidate after popup closes
-          await globalMutate(CONNECTORS_KEY)
+          await globalMutate(CONNECTORS_KEY);
         }
 
-        return result
+        return result;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Connection failed"
-        setState({ isConnecting: false, error: message, initData: null })
-        return null
+        const message = err instanceof Error ? err.message : "Connection failed";
+        setState({ isConnecting: false, error: message, initData: null });
+        return null;
       }
     },
     [client]
-  )
+  );
 
   const reset = useCallback(() => {
-    setState({ isConnecting: false, error: null, initData: null })
-  }, [])
+    setState({ isConnecting: false, error: null, initData: null });
+  }, []);
 
-  return { ...state, connect, reset }
+  return { ...state, connect, reset };
 }
 
 // ── useDisconnectConnector ────────────────────────────────────────────────────
 
 export function useDisconnectConnector() {
-  const client = useClient()
-  const [disconnecting, setDisconnecting] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const client = useClient();
+  const [disconnecting, setDisconnecting] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const disconnect = useCallback(
     async (connectorId: string, provider: string) => {
-      setDisconnecting(connectorId)
-      setError(null)
+      setDisconnecting(connectorId);
+      setError(null);
 
       try {
-        await client.disconnectConnector(connectorId, provider)
+        await client.disconnectConnector(connectorId, provider);
         // Revalidate connector list after disconnect
-        await globalMutate(CONNECTORS_KEY)
+        await globalMutate(CONNECTORS_KEY);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Disconnect failed"
-        setError(message)
-        throw err
+        const message = err instanceof Error ? err.message : "Disconnect failed";
+        setError(message);
+        throw err;
       } finally {
-        setDisconnecting(null)
+        setDisconnecting(null);
       }
     },
     [client]
-  )
+  );
 
-  return { disconnect, disconnecting, error }
+  return { disconnect, disconnecting, error };
 }
 
 // ── useTriggerSync ────────────────────────────────────────────────────────────
 
 export function useTriggerSync() {
-  const client = useClient()
-  const [syncing, setSyncing] = useState<string | null>(null)
+  const client = useClient();
+  const [syncing, setSyncing] = useState<string | null>(null);
 
   const triggerSync = useCallback(
     async (provider: string, connectorId: string) => {
-      setSyncing(connectorId)
+      setSyncing(connectorId);
       try {
-        await client.triggerSync(provider, connectorId)
+        await client.triggerSync(provider, connectorId);
         // Poll connector status more aggressively after sync trigger
-        setTimeout(() => globalMutate(CONNECTORS_KEY), 2000)
-        setTimeout(() => globalMutate(CONNECTORS_KEY), 8000)
+        setTimeout(() => globalMutate(CONNECTORS_KEY), 2000);
+        setTimeout(() => globalMutate(CONNECTORS_KEY), 8000);
       } finally {
-        setSyncing(null)
+        setSyncing(null);
       }
     },
     [client]
-  )
+  );
 
-  return { triggerSync, syncing }
+  return { triggerSync, syncing };
 }
 
 // ── usePlatformHealth ─────────────────────────────────────────────────────────
 
 export function usePlatformHealth() {
-  const client = useClient()
+  const client = useClient();
 
   const { data, isLoading } = useSWR(
     "platform/health",
     async () => {
       try {
-        return await client.health()
+        return await client.health();
       } catch {
-        return { status: "offline" }
+        return { status: "offline" };
       }
     },
     {
@@ -236,11 +239,11 @@ export function usePlatformHealth() {
       refreshInterval: 30 * 1000,
       fallbackData: { status: "unknown" },
     }
-  )
+  );
 
   return {
     status: data?.status ?? "unknown",
     isOnline: data?.status === "ok" || data?.status === "healthy",
     isLoading,
-  }
+  };
 }

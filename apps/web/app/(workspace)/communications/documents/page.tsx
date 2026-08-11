@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Documents',
-  description: 'Shared documents and files',
-}
+  title: "Documents",
+  description: "Shared documents and files",
+};
 
 export default function DocumentsPage() {
   return (
@@ -33,5 +33,5 @@ export default function DocumentsPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

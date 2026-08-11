@@ -29,7 +29,9 @@ function escapeSql(str: string): string {
 function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
-  lines.push("-- Run against Neon fortress DB: psql \"$FORTRESS_DATABASE_URL\" -f seed-connector-catalog.sql");
+  lines.push(
+    '-- Run against Neon fortress DB: psql "$FORTRESS_DATABASE_URL" -f seed-connector-catalog.sql'
+  );
   lines.push("BEGIN;");
   lines.push("");
 
@@ -37,10 +39,18 @@ function toSql(connectors: Connector[]): string {
     const supportedEntities = JSON.stringify(c.supported_entities || []);
     // key = provider, but must be unique — suffix duplicates with connector_id
     // so the UNIQUE constraint on key is preserved.
-    const providerCount = connectors.filter(x => x.provider === c.provider).length;
+    const providerCount = connectors.filter((x) => x.provider === c.provider).length;
     const key = providerCount > 1 ? `${c.provider}:${c.id}` : c.provider;
 
-    const cols = ["connector_id", "key", "category", "auth_type", "supported_entities_jsonb", "event_types_jsonb", "status"];
+    const cols = [
+      "connector_id",
+      "key",
+      "category",
+      "auth_type",
+      "supported_entities_jsonb",
+      "event_types_jsonb",
+      "status",
+    ];
     const vals = [
       `'${escapeSql(c.id)}'`,
       `'${escapeSql(key)}'`,
@@ -51,7 +61,9 @@ function toSql(connectors: Connector[]): string {
       `'${escapeSql(c.status)}'`,
     ];
 
-    lines.push(`INSERT INTO spine_connector_catalog (${cols.join(", ")}) VALUES (${vals.join(", ")})`);
+    lines.push(
+      `INSERT INTO spine_connector_catalog (${cols.join(", ")}) VALUES (${vals.join(", ")})`
+    );
     lines.push(`  ON CONFLICT (connector_id) DO UPDATE SET`);
     lines.push(`    key = EXCLUDED.key,`);
     lines.push(`    category = EXCLUDED.category,`);

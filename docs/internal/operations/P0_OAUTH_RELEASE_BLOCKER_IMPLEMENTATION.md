@@ -2,7 +2,7 @@
 
 **Status**: Ready for implementation  
 **Branch**: `release/public-connector-go-live`  
-**Priority**: P0 — blocks all downstream release work  
+**Priority**: P0 — blocks all downstream release work
 
 ---
 
@@ -37,7 +37,7 @@ integratewise_availability: "private_alpha"  # ← Indicates not ready for publi
 
 ```typescript
 if (isCustomerZero) {
-  tenantId = "iw-customer-zero";        // ← Hard-coded default
+  tenantId = "iw-customer-zero"; // ← Hard-coded default
   organizationId = "integratewise";
   if (!roles.length) roles = ["owner"];
 }
@@ -58,6 +58,7 @@ This function is used in authentication flows but NOT in OAuth token exchange (t
 **File**: `services/mcp-connector/src/lib/oauth-auth-server.ts`
 
 **Current flow** (line 126-176):
+
 ```typescript
 export async function handleAuthorizeConfirm(
   request: Request,
@@ -67,7 +68,7 @@ export async function handleAuthorizeConfirm(
   const clientId = formData.get("client_id")?.toString() || "";
   const redirect_uri = formData.get("redirect_uri")?.toString();
   // ... no user validation happens here
-  const tenant_id = client.tenant_id;  // ← Uses client's pre-registered tenant only
+  const tenant_id = client.tenant_id; // ← Uses client's pre-registered tenant only
 }
 ```
 
@@ -79,15 +80,17 @@ export async function handleAuthorizeConfirm(
 4. Require user consent form to bind user principal ID to the code
 
 **New signature**:
+
 ```typescript
 export async function handleAuthorizeConfirm(
   request: Request,
   env: OAuthAuthServerEnv,
-  descopeToken?: string  // Optional: from cookie or Authorization header
-): Promise<Response>
+  descopeToken?: string // Optional: from cookie or Authorization header
+): Promise<Response>;
 ```
 
 **Validation rules**:
+
 - If public OAuth is enabled AND token is provided: validate user membership
 - If public OAuth is disabled: only pre-provisioned Customer Zero clients work
 - Tenant must match: user's tenant ⊆ client's allowed workspace(s)
@@ -99,6 +102,7 @@ export async function handleAuthorizeConfirm(
 **File**: `services/mcp-connector/src/lib/oauth-clients.ts`
 
 **Add**:
+
 ```typescript
 export interface OAuthClient {
   client_id: string;
@@ -110,17 +114,18 @@ export interface OAuthClient {
   grant_types: string[];
   is_active: boolean;
   // NEW: Allow multi-tenant clients
-  allowed_tenants?: string[];  // If empty or null: matches client's tenant_id only
-  require_membership_validation?: boolean;  // NEW: require consent binding
+  allowed_tenants?: string[]; // If empty or null: matches client's tenant_id only
+  require_membership_validation?: boolean; // NEW: require consent binding
 }
 ```
 
 **Add function**:
+
 ```typescript
 /**
  * Resolve user's real tenant from Descope principal and validate against
  * the OAuth client's allowed tenants.
- * 
+ *
  * Returns the resolved tenant_id if valid, otherwise throws.
  */
 export function validateUserTenantAccess(
@@ -128,16 +133,17 @@ export function validateUserTenantAccess(
   userTenantId: string,
   userOrganizationId?: string
 ): string {
-  const allowed = client.allowed_tenants && client.allowed_tenants.length > 0
-    ? client.allowed_tenants
-    : [client.tenant_id];
-  
+  const allowed =
+    client.allowed_tenants && client.allowed_tenants.length > 0
+      ? client.allowed_tenants
+      : [client.tenant_id];
+
   if (!allowed.includes(userTenantId)) {
     throw new Error(
       `User tenant ${userTenantId} not in client allowed tenants: ${allowed.join(", ")}`
     );
   }
-  
+
   return userTenantId;
 }
 ```
@@ -175,6 +181,7 @@ if (!isRedirectUriAllowed(client, redirect_uri)) {
 ```
 
 **Add helper**:
+
 ```typescript
 function isValidUrl(url: string): boolean {
   try {
@@ -193,6 +200,7 @@ function isValidUrl(url: string): boolean {
 **File**: `services/mcp-connector/wrangler.toml`
 
 **Change** (line 115):
+
 ```toml
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -205,6 +213,7 @@ CLIENT_ID = "mcp-connector-test"
 ```
 
 **Keep in prod**:
+
 ```toml
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -219,6 +228,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "false"  # ← Stays disabled until manual approval
 **File**: `services/mcp-connector/src/oauth.test.ts` (new or extend existing)
 
 **Test cases**:
+
 1. ✓ Authorize endpoint requires valid client_id and redirect_uri
 2. ✓ Authorize endpoint validates redirect_uri against registered list
 3. ✓ Consent form displays when external OAuth is enabled
@@ -233,6 +243,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "false"  # ← Stays disabled until manual approval
 ### Task 6: Deploy to Test Environment
 
 **Checklist**:
+
 - [ ] Dry-run: `pnpm release:core --env test --dry-run`
 - [ ] Validate output: connector, mcp-connector, connector-sync, knowledge, continuity, intelligence, workflow, l2, gateway
 - [ ] Live deploy: `pnpm release:core --env test --dry-run=false`
@@ -263,6 +274,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"  # ← Manually enable AFTER test passes
 ```
 
 **Deployment command**:
+
 ```bash
 pnpm release:core \
   --env prod \
@@ -279,6 +291,7 @@ pnpm release:core \
 **Test requirement**: Create blank v0 application and connect it to production IntegrateWise without provider-specific credentials.
 
 **Connection flow**:
+
 1. Blank v0 app
 2. Add IntegrateWise connector → redirects to `https://mcp.integratewise.ai/oauth/authorize`
 3. Sign in with Descope
@@ -289,6 +302,7 @@ pnpm release:core \
 8. v0 displays: connected workspace, existing connections, Spine records
 
 **Validation**:
+
 - [ ] No Supabase, D1, Salesforce, Slack, GitHub credentials leaked to v0
 - [ ] No provider-specific implementation code in v0
 - [ ] External client can read connector catalog
@@ -300,12 +314,12 @@ pnpm release:core \
 
 ## Configuration State Machine
 
-| State | MCP_EXTERNAL_OAUTH_ENABLED | Use Case | Availability |
-|-------|-------|----------|---------|
-| Private Alpha | false | Internal team + Customer Zero | `private_alpha` |
-| Test | true | Release validation | `enabled` |
-| Production (V1) | false | Pre-launch (disable until ready) | `private_alpha` |
-| Production (V2) | true | Public release | `enabled` |
+| State           | MCP_EXTERNAL_OAUTH_ENABLED | Use Case                         | Availability    |
+| --------------- | -------------------------- | -------------------------------- | --------------- |
+| Private Alpha   | false                      | Internal team + Customer Zero    | `private_alpha` |
+| Test            | true                       | Release validation               | `enabled`       |
+| Production (V1) | false                      | Pre-launch (disable until ready) | `private_alpha` |
+| Production (V2) | true                       | Public release                   | `enabled`       |
 
 ---
 
@@ -322,6 +336,7 @@ pnpm release:core \
 ## Rollback Plan
 
 If production OAuth fails:
+
 1. Set `MCP_EXTERNAL_OAUTH_ENABLED = "false"` in prod wrangler.toml
 2. Deploy: `pnpm release:core --env prod --service core --dry-run=false`
 3. Metadata endpoint will report `availability: "private_alpha"` again

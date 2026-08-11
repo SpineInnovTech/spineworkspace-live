@@ -33,13 +33,13 @@ These are the load-bearing API of IntegrateWise. No frontend invents payloads. E
 
 ```typescript
 interface PlatformRequest<TKind extends PlatformOp, TPayload> {
-  id:        string             // request id (idempotency key)
-  op:        TKind              // discriminated union: "read" | "write" | "execute" | "search"
-  payload:   TPayload           // op-specific body
-  actor:     ActorRef           // who: human | twin | service
-  tenant:    TenantId           // tenant boundary (security)
-  context:   ContextRef         // workbench projection + current capability
-  trace:     TraceMeta          // audit + replay trail
+  id: string; // request id (idempotency key)
+  op: TKind; // discriminated union: "read" | "write" | "execute" | "search"
+  payload: TPayload; // op-specific body
+  actor: ActorRef; // who: human | twin | service
+  tenant: TenantId; // tenant boundary (security)
+  context: ContextRef; // workbench projection + current capability
+  trace: TraceMeta; // audit + replay trail
 }
 ```
 
@@ -47,13 +47,13 @@ interface PlatformRequest<TKind extends PlatformOp, TPayload> {
 
 ```typescript
 interface PlatformResponse<TResult, TError = PlatformError> {
-  requestId: string             // matches PlatformRequest.id
-  status:    "ok" | "partial" | "denied" | "error"
-  result?:   TResult
-  error?:    TError
-  cursor?:   string             // pagination / continuation token
-  audit?:    AuditRef           // link into Memory audit boundary
-  replay?:   ReplayHandle       // how to replay this operation
+  requestId: string; // matches PlatformRequest.id
+  status: "ok" | "partial" | "denied" | "error";
+  result?: TResult;
+  error?: TError;
+  cursor?: string; // pagination / continuation token
+  audit?: AuditRef; // link into Memory audit boundary
+  replay?: ReplayHandle; // how to replay this operation
 }
 ```
 
@@ -61,14 +61,14 @@ interface PlatformResponse<TResult, TError = PlatformError> {
 
 ```typescript
 interface Capability {
-  id:          CapabilityId     // stable id: "renewal-risk" | "account-health"
-  version:     SemVer           // "1.4.0" (major=breaking, minor=additive)
-  projection:  Projection[]     // how it surfaces in Workbench lenses
-  inputs:      SchemaRef        // input contract (JSON Schema)
-  outputs:     SchemaRef        // output contract
-  actions:     ActionRef[]      // side-effecting verbs: create | update | delete | execute
-  providers:   ProviderRef[]    // external systems it can touch
-  governance:  GovernancePolicy // approval rules + audit + scope
+  id: CapabilityId; // stable id: "renewal-risk" | "account-health"
+  version: SemVer; // "1.4.0" (major=breaking, minor=additive)
+  projection: Projection[]; // how it surfaces in Workbench lenses
+  inputs: SchemaRef; // input contract (JSON Schema)
+  outputs: SchemaRef; // output contract
+  actions: ActionRef[]; // side-effecting verbs: create | update | delete | execute
+  providers: ProviderRef[]; // external systems it can touch
+  governance: GovernancePolicy; // approval rules + audit + scope
 }
 ```
 
@@ -76,12 +76,12 @@ interface Capability {
 
 ```typescript
 interface Entity {
-  id:        EntityId
-  type:      EntityType         // Account | Contact | Deal | Invoice | Task
-  tenant:    TenantId
-  fields:    Record<string, unknown>
-  memory:    MemoryRef          // link to human/twin/org/audit memory
-  capabilities: CapabilityRef[] // what this entity can do
+  id: EntityId;
+  type: EntityType; // Account | Contact | Deal | Invoice | Task
+  tenant: TenantId;
+  fields: Record<string, unknown>;
+  memory: MemoryRef; // link to human/twin/org/audit memory
+  capabilities: CapabilityRef[]; // what this entity can do
 }
 ```
 
@@ -89,12 +89,12 @@ interface Entity {
 
 ```typescript
 interface Memory {
-  scope:     "human" | "twin" | "org" | "audit"  // CRITICAL boundary
-  entity:    EntityRef
-  content:   unknown            // arbitrary JSON
-  citations: EntityRef[]        // what this memory references
-  ttl:       number             // seconds to live (resets on access)
-  redaction: RedactionRule[]    // what to hide from whom
+  scope: "human" | "twin" | "org" | "audit"; // CRITICAL boundary
+  entity: EntityRef;
+  content: unknown; // arbitrary JSON
+  citations: EntityRef[]; // what this memory references
+  ttl: number; // seconds to live (resets on access)
+  redaction: RedactionRule[]; // what to hide from whom
 }
 ```
 
@@ -102,12 +102,12 @@ interface Memory {
 
 ```typescript
 interface Proposal {
-  id:        ProposalId
-  capability: CapabilityRef
-  rationale: string
-  proposedBy: ActorRef          // twin OR human
-  approvals:  ApprovalRef[]     // governance gates (who must sign off)
-  status:    "draft" | "pending" | "approved" | "denied" | "executed"
+  id: ProposalId;
+  capability: CapabilityRef;
+  rationale: string;
+  proposedBy: ActorRef; // twin OR human
+  approvals: ApprovalRef[]; // governance gates (who must sign off)
+  status: "draft" | "pending" | "approved" | "denied" | "executed";
 }
 ```
 
@@ -115,12 +115,12 @@ interface Proposal {
 
 ```typescript
 interface Approval {
-  id:       ApprovalId
-  proposal: ProposalRef
-  actor:    ActorRef            // who is deciding
-  decision: "approve" | "deny" | "request-info"
-  reason?:  string
-  at:       ISODateTime
+  id: ApprovalId;
+  proposal: ProposalRef;
+  actor: ActorRef; // who is deciding
+  decision: "approve" | "deny" | "request-info";
+  reason?: string;
+  at: ISODateTime;
 }
 ```
 
@@ -128,9 +128,9 @@ interface Approval {
 
 ```typescript
 interface Projection {
-  lens:      WorkbenchLens      // Sales | CS | Finance | Marketing | Operations | HR | Executive | Personal
-  view:      ViewSpec           // what fields to show, how to arrange, what actions available
-  capability: CapabilityRef     // which capability this projection is rendering
+  lens: WorkbenchLens; // Sales | CS | Finance | Marketing | Operations | HR | Executive | Personal
+  view: ViewSpec; // what fields to show, how to arrange, what actions available
+  capability: CapabilityRef; // which capability this projection is rendering
 }
 ```
 
@@ -216,9 +216,9 @@ iw.analytics.run(query: AnalyticsQuery):          Promise<PlatformResponse<Analy
 import { IntegrateWise } from "@integratewise/sdk";
 
 const iw = new IntegrateWise({
-  tenant:   process.env.IW_TENANT!,
-  identity: process.env.IW_IDENTITY!,    // OAuth or service token
-  runtime:  "browser" | "electron" | "server" | "mobile"
+  tenant: process.env.IW_TENANT!,
+  identity: process.env.IW_IDENTITY!, // OAuth or service token
+  runtime: "browser" | "electron" | "server" | "mobile",
 });
 
 // Now use it from any framework
@@ -314,28 +314,31 @@ if (health.result?.atRisk) {
 
 Every Capability is rendered through one or more of these projections:
 
-| Lens | Focus | Metrics | Capabilities |
-|------|-------|---------|--------------|
-| **Sales** | Pipeline, quota, close | ARR, pipeline value, win rate | renewal-risk, account-health, qbr-brief |
-| **CS** | Health, risk, expansion | NPS, health score, churn risk | account-health, renewal-risk, expansion-opp |
-| **Finance** | AR, AP, forecast | DSO, cash flow, forecast accuracy | ar-exposure, ap-aging, forecast |
-| **Marketing** | Campaigns, funnel, pipeline | CAC, conversion, MQL-to-SQL | lead-scoring, campaign-roi, segment |
-| **Operations** | Flow, supply, SLA | SLA compliance, cycle time, throughput | workflow-status, sla-breach, capacity |
-| **HR** | People, ops, review | headcount, retention, engagement | performance-review, hiring, succession |
-| **Executive** | Strategy, KPIs, risk | revenue, margins, risk score | strategy-summary, kpi-dashboard, risk-register |
-| **Personal** | Life, goals, lifeOS | energy, progress, impact | goal-tracking, note-search, reflection |
+| Lens           | Focus                       | Metrics                                | Capabilities                                   |
+| -------------- | --------------------------- | -------------------------------------- | ---------------------------------------------- |
+| **Sales**      | Pipeline, quota, close      | ARR, pipeline value, win rate          | renewal-risk, account-health, qbr-brief        |
+| **CS**         | Health, risk, expansion     | NPS, health score, churn risk          | account-health, renewal-risk, expansion-opp    |
+| **Finance**    | AR, AP, forecast            | DSO, cash flow, forecast accuracy      | ar-exposure, ap-aging, forecast                |
+| **Marketing**  | Campaigns, funnel, pipeline | CAC, conversion, MQL-to-SQL            | lead-scoring, campaign-roi, segment            |
+| **Operations** | Flow, supply, SLA           | SLA compliance, cycle time, throughput | workflow-status, sla-breach, capacity          |
+| **HR**         | People, ops, review         | headcount, retention, engagement       | performance-review, hiring, succession         |
+| **Executive**  | Strategy, KPIs, risk        | revenue, margins, risk score           | strategy-summary, kpi-dashboard, risk-register |
+| **Personal**   | Life, goals, lifeOS         | energy, progress, impact               | goal-tracking, note-search, reflection         |
 
 ---
 
 ## Platform Activation Roadmap
 
 ### Phase 0 — Stabilize (Jan 21 → Feb 7)
+
 - ✓ Continuity Bridge Vercel build
 - ✓ Identity / Tenant onboarding
 - ✓ Vercel UI integration sanity check
 
 ### Phase A — Backend Completion (6 weeks)
+
 Complete all services behind Capability contracts:
+
 - Capability Registry (v1.0 + versioning)
 - Entity360 (joins memory + signals + capabilities)
 - Memory (scopes: human/twin/org/audit + TTL + redaction)
@@ -352,6 +355,7 @@ Complete all services behind Capability contracts:
 - Runtime (projection dimension)
 
 ### Phase B — Freeze Platform Contracts (2 weeks, blocked on Phase A 80%)
+
 - ✓ PlatformRequest / Response envelopes (frozen)
 - ✓ Capability contract (typed)
 - ✓ Entity, Memory scopes, Proposal / Approval
@@ -360,12 +364,14 @@ Complete all services behind Capability contracts:
 - Versioning rules
 
 ### Phase C — Capability APIs + SDK (3 weeks, blocked on Phase B)
+
 - ✓ Publish Capability APIs (no /accounts endpoints)
 - ✓ Publish @integratewise/sdk (TS first; Python + Go follow)
 - ✓ Reference SDK tests against Capability spec
 - ✓ Idempotency documented on every Provider call
 
 ### Phase D — Frontend Swap Validation (acceptance test)
+
 1. Pick one Capability: `renewal-risk`
 2. Build the same screen 3 ways: Lovable, Replit, v0
 3. Each consumes `@integratewise/sdk` against same tenant
@@ -374,6 +380,7 @@ Complete all services behind Capability contracts:
 6. **Acceptance:** business logic untouched across 3 builds
 
 ### Phase E — Re-platform existing L1/L2 surfaces
+
 - Vercel UI → Projection adapter → SDK calls only
 - v0 prototypes → SDK
 - Lovable apps → SDK
@@ -397,11 +404,13 @@ When you can answer YES to all five:
 ## What This Means
 
 **Before Platform Activation:**
+
 - Each frontend is a full-stack application
 - Business logic spread across multiple tools
 - Adding a new UI tool = rebuilding everything
 
 **After Platform Activation:**
+
 - Each frontend is a **Projection** of the same Spine
 - Business logic lives in **Capabilities**
 - Adding a new UI tool = adding a Projection adapter (days, not weeks)
@@ -415,18 +424,21 @@ When you can answer YES to all five:
 The **Human Workbench Recovery** + **Platform Activation** are not competing—they're complementary:
 
 **Recovery Vision:**
+
 - Human Workbench is primary
 - 8 Workbench lenses (Sales, CS, Finance, Ops, etc.)
 - Surfaces are configurable features
 - AI Twin has separate home
 
 **Platform Activation:**
+
 - Same 8 lenses become Projections
 - Each Projection calls iw.workbench.lens(LensName)
 - Capability SDK is universal
 - Any frontend can implement any Projection
 
 **Together:** When both are done, you've proven:
+
 1. ✓ The workbench is human-centric (Recovery)
 2. ✓ The workbench is a platform, not a tool (Platform Activation)
 3. ✓ Business logic is in Capabilities, not UIs (Platform)
@@ -434,6 +446,6 @@ The **Human Workbench Recovery** + **Platform Activation** are not competing—t
 
 ---
 
-*Framework: Platform Activation*
-*Status: Frozen Architecture, Roadmap Defined*
-*Next: Begin Phase A backend completion*
+_Framework: Platform Activation_
+_Status: Frozen Architecture, Roadmap Defined_
+_Next: Begin Phase A backend completion_

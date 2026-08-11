@@ -1,6 +1,5 @@
 # V0 Dashboard Style Guide — Account Success Shell
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -23,6 +22,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 ### Color Palette
 
 **Light Mode:**
+
 - Background: `#ffffff` (white)
 - Foreground: `#0f172a` (slate-900)
 - Muted: `#64748b` (slate-500)
@@ -30,6 +30,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 - Accent: `#10b981` (green-600)
 
 **Dark Mode:**
+
 - Background: `#020617` (slate-950)
 - Foreground: `#f1f5f9` (slate-100)
 - Muted: `#94a3b8` (slate-400)
@@ -65,6 +66,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 ### Components
 
 #### 1. Command Bar
+
 - Fixed sticky header (h-16)
 - Left: Menu toggle + logo
 - Center: Search input
@@ -72,6 +74,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 - Keyboard shortcut display (⌘K)
 
 #### 2. Sidebar
+
 - Collapsible (toggle via button)
 - Navigation items with icons
 - Workbench switcher
@@ -79,6 +82,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 - Smooth transitions
 
 #### 3. KPI Cards
+
 - 4-column grid on desktop
 - Green gradient backgrounds
 - Large metric values
@@ -86,6 +90,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 - Hover effects
 
 #### 4. Content Views
+
 - Card-based containers
 - Consistent padding (p-8)
 - Table support with striped rows
@@ -96,6 +101,7 @@ The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard
 ## Implementation Details
 
 ### File Location
+
 ```
 packages/domain-shells/account-success-shell-v0.tsx
 ```
@@ -152,6 +158,7 @@ export default function Page() {
 ## Design Tokens
 
 ### Spacing Scale
+
 - `p-2` = 8px
 - `p-4` = 16px
 - `p-6` = 24px
@@ -160,11 +167,13 @@ export default function Page() {
 - `gap-4` = 16px
 
 ### Border Radius
+
 - Small: `rounded-lg` = 8px
 - Medium: `rounded-xl` = 12px
 - Large: `rounded-2xl` = 16px
 
 ### Typography Sizes
+
 - `text-3xl` = 32px (metrics)
 - `text-lg` = 18px (headings)
 - `text-base` = 16px (body)
@@ -172,6 +181,7 @@ export default function Page() {
 - `text-xs` = 12px (captions)
 
 ### Transitions
+
 - `transition-colors` — 150ms color changes
 - `transition-shadow` — 150ms shadow effects
 - `transition-all` — Smooth duration-300
@@ -215,6 +225,7 @@ export default function Page() {
 ### Workbenches
 
 Quick links to:
+
 - RevOps Dashboard
 - SalesOps Dashboard
 - Personal Dashboard
@@ -252,9 +263,9 @@ Four key metrics displayed in card grid:
 All components include dark mode support:
 
 ```tsx
-className="bg-white dark:bg-slate-900"
-className="text-slate-900 dark:text-white"
-className="border-slate-200 dark:border-slate-800"
+className = "bg-white dark:bg-slate-900";
+className = "text-slate-900 dark:text-white";
+className = "border-slate-200 dark:border-slate-800";
 ```
 
 Users can toggle dark mode via settings panel.
@@ -292,10 +303,10 @@ Edit `packages/domain-shells/utils/branding.ts`:
 ```typescript
 const themeConfig = {
   colors: {
-    primary: '#your-color',
-    accent: '#your-accent',
-  }
-}
+    primary: "#your-color",
+    accent: "#your-accent",
+  },
+};
 ```
 
 ### Add New Navigation Items
@@ -315,8 +326,8 @@ Modify Tailwind classes:
 
 ```tsx
 // Increase padding
-p-8  // increase from 32px to 40px
-gap-4 // increase from 16px to 20px
+p - 8; // increase from 32px to 40px
+gap - 4; // increase from 16px to 20px
 ```
 
 ---
@@ -345,16 +356,19 @@ gap-4 // increase from 16px to 20px
 ## File Reference
 
 **Main Component:**
+
 - `packages/domain-shells/account-success-shell-v0.tsx` (414 lines)
 
 **Dependencies:**
+
 - `packages/domain-shells/hooks/use-workbench-integration.ts`
 - `packages/domain-shells/utils/branding.ts`
 - `packages/domain-shells/components/theme-switcher.tsx`
 
 **Exports:**
+
 ```typescript
-export { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+export { AccountSuccessShellV0 } from "@integratewise/domain-shells";
 ```
 
 ---
@@ -364,11 +378,12 @@ export { AccountSuccessShellV0 } from '@integratewise/domain-shells';
 If upgrading from `AccountSuccessShellRedesigned`:
 
 1. **Replace import:**
+
    ```typescript
    // Old
-   import { AccountSuccessShellRedesigned } from '@integratewise/domain-shells';
+   import { AccountSuccessShellRedesigned } from "@integratewise/domain-shells";
    // New
-   import { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+   import { AccountSuccessShellV0 } from "@integratewise/domain-shells";
    ```
 
 2. **No prop changes needed** — Both use same integration hooks

@@ -21,10 +21,7 @@ import type {
 const EMBEDDING_MODEL = "text-embedding-3-small";
 const EMBEDDING_DIMENSIONS = 1536;
 
-async function generateEmbedding(
-  text: string,
-  apiKey: string
-): Promise<number[]> {
+async function generateEmbedding(text: string, apiKey: string): Promise<number[]> {
   const response = await fetch("https://api.openai.com/v1/embeddings", {
     method: "POST",
     headers: {
@@ -139,9 +136,7 @@ export async function indexEntities(
 
   for (const entity of entities) {
     try {
-      const aiProj = aiProjections.get(
-        `${entity.entity_type || entity.type}:${entity.id}`
-      );
+      const aiProj = aiProjections.get(`${entity.entity_type || entity.type}:${entity.id}`);
       const record = buildSearchableRecord(entity, aiProj, tenantId);
 
       // Generate embedding from title + summary + body
@@ -168,7 +163,8 @@ export async function indexEntities(
           source_system = excluded.source_system
       `;
 
-      await db.prepare(query)
+      await db
+        .prepare(query)
         .bind(
           record.id,
           record.tenant_id,
@@ -247,10 +243,7 @@ export async function search(
 /**
  * Keyword search using FTS5.
  */
-async function keywordSearch(
-  db: D1Database,
-  query: SearchQuery
-): Promise<SearchHit[]> {
+async function keywordSearch(db: D1Database, query: SearchQuery): Promise<SearchHit[]> {
   const { entity_types, statuses, tags } = query.filters || {};
 
   let sql = `
@@ -277,7 +270,10 @@ async function keywordSearch(
   sql += ` ORDER BY rank LIMIT ?`;
   params.push(query.limit * 2); // Over-fetch for hybrid merge
 
-  const result = await db.prepare(sql).bind(...params).all();
+  const result = await db
+    .prepare(sql)
+    .bind(...params)
+    .all();
 
   return (result.results || []).map((row: any) => ({
     record: rowToRecord(row),
@@ -317,7 +313,10 @@ async function semanticSearch(
     sql += ` ORDER BY distance LIMIT ?`;
     params.push(query.limit * 2);
 
-    const result = await db.prepare(sql).bind(...params).all();
+    const result = await db
+      .prepare(sql)
+      .bind(...params)
+      .all();
 
     return (result.results || []).map((row: any) => ({
       record: rowToRecord(row),

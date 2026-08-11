@@ -3,32 +3,32 @@
  * Defines all functional departments, their entity focus, and OODA action mappings
  */
 
-export type DepartmentId = 
-  | "founder" 
-  | "product" 
-  | "sales" 
-  | "marketing" 
-  | "customer_success" 
-  | "operations" 
-  | "finance" 
+export type DepartmentId =
+  | "founder"
+  | "product"
+  | "sales"
+  | "marketing"
+  | "customer_success"
+  | "operations"
+  | "finance"
   | "partnerships"
-  | "knowledge"
+  | "knowledge";
 
 export interface DepartmentConfig {
-  id: DepartmentId
-  name: string
-  description: string
-  icon: string
-  color: string
-  primaryEntities: string[] // Entity types this dept works with
+  id: DepartmentId;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  primaryEntities: string[]; // Entity types this dept works with
   ooodaActions: {
-    observe: string // What to look for (e.g., "Account health signals")
-    orient: string // How to interpret (e.g., "Customer engagement score")
-    decide: string // What to recommend (e.g., "Schedule success call")
-    act: string // What to execute (e.g., "Create task, send email")
-  }
-  defaultTimeslot: number // Hour of daily brief (8-18)
-  briefPrompt: string
+    observe: string; // What to look for (e.g., "Account health signals")
+    orient: string; // How to interpret (e.g., "Customer engagement score")
+    decide: string; // What to recommend (e.g., "Schedule success call")
+    act: string; // What to execute (e.g., "Create task, send email")
+  };
+  defaultTimeslot: number; // Hour of daily brief (8-18)
+  briefPrompt: string;
 }
 
 export const DEPARTMENTS: Record<DepartmentId, DepartmentConfig> = {
@@ -238,16 +238,16 @@ Keep it strategic and forward-looking.`,
 5. **Knowledge sharing** — sessions or materials needed
 Keep it knowledge-focused.`,
   },
-}
+};
 
 export const getDepartment = (deptId: DepartmentId): DepartmentConfig => {
-  return DEPARTMENTS[deptId]
-}
+  return DEPARTMENTS[deptId];
+};
 
 export const getAllDepartments = (): DepartmentConfig[] => {
-  return Object.values(DEPARTMENTS)
-}
+  return Object.values(DEPARTMENTS);
+};
 
 export const getDepartmentsByTimeslot = (hour: number): DepartmentConfig[] => {
-  return Object.values(DEPARTMENTS).filter(dept => dept.defaultTimeslot === hour)
-}
+  return Object.values(DEPARTMENTS).filter((dept) => dept.defaultTimeslot === hour);
+};

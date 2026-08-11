@@ -21,6 +21,7 @@
 ### Task 1: Catalog model and merge behavior
 
 **Files:**
+
 - Create: `apps/web/src/lib/marketplace/catalog-types.ts`
 - Create: `apps/web/src/lib/marketplace/catalog.ts`
 - Test: `apps/web/src/lib/marketplace/catalog.test.ts`
@@ -33,6 +34,7 @@
 ### Task 2: Server catalog adapter
 
 **Files:**
+
 - Create: `apps/web/src/lib/marketplace/catalog.server.ts`
 
 - [ ] Import `getSerializableCatalog` from `@integratewise/connectors/catalog`.
@@ -42,6 +44,7 @@
 ### Task 3: Canonical route and public API
 
 **Files:**
+
 - Create: `apps/web/src/app/marketplace/page.tsx`
 - Create: `apps/web/src/app/api/marketplace/catalog/route.ts`
 - Modify: `apps/web/src/app/marketplace/spine/page.tsx`
@@ -55,6 +58,7 @@
 ### Task 4: Marketplace UI
 
 **Files:**
+
 - Modify: `apps/web/src/app/marketplace/spine/_components/spine-marketplace.tsx`
 
 - [ ] Add search and filter controls.
@@ -66,6 +70,7 @@
 ### Task 5: Publication documentation and verification
 
 **Files:**
+
 - Create: `marketplace/PUBLISHING.md`
 
 - [ ] Document owned, ChatGPT Plugin Directory, and MCP Registry publication paths.

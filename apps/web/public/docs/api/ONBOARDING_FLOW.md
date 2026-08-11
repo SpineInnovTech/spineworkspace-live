@@ -21,35 +21,35 @@ Phase 6: Complete       → Redirect to workspace
 
 ### Phase 1-3: Identity & Profile
 
-| Method | Endpoint | Phase | Description | Request Body | Response |
-|--------|----------|-------|-------------|--------------|----------|
-| `GET` | `/api/v1/workspace/onboarding-state` | All | Get current onboarding state | - | `{onboarding: OnboardingState}` |
-| `POST` | `/api/v1/workspace/initialize-spine` | 5 | Initialize Spine schema | `{domain, industry, department, connectors}` | `{tenantConfig, syncJobs}` |
-| `POST` | `/api/v1/workspace/complete-onboarding` | 6 | Complete onboarding | `{preferences?}` | `{success, redirectUrl, backgroundJobs}` |
-| `GET` | `/api/v1/workspace/progress` | 5 | Poll sync progress | - | `{type: "sync_progress", jobs: SyncJob[]}` |
+| Method | Endpoint                                | Phase | Description                  | Request Body                                 | Response                                   |
+| ------ | --------------------------------------- | ----- | ---------------------------- | -------------------------------------------- | ------------------------------------------ |
+| `GET`  | `/api/v1/workspace/onboarding-state`    | All   | Get current onboarding state | -                                            | `{onboarding: OnboardingState}`            |
+| `POST` | `/api/v1/workspace/initialize-spine`    | 5     | Initialize Spine schema      | `{domain, industry, department, connectors}` | `{tenantConfig, syncJobs}`                 |
+| `POST` | `/api/v1/workspace/complete-onboarding` | 6     | Complete onboarding          | `{preferences?}`                             | `{success, redirectUrl, backgroundJobs}`   |
+| `GET`  | `/api/v1/workspace/progress`            | 5     | Poll sync progress           | -                                            | `{type: "sync_progress", jobs: SyncJob[]}` |
 
 ### Phase 4: Connector Selection
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
-| `GET` | `/api/v1/workspace/connectors/catalog` | Get available connectors | `{connectors: [...], total: 100}` |
-| `GET` | `/api/v1/workspace/connectors` | List installed connectors | `{connectors: [...]}` |
-| `POST` | `/api/v1/workspace/register-connector` | Register connector | `{success, connector_id}` |
-| `POST` | `/api/v1/integrations/:provider/authorize` | Start OAuth flow | `{auth_url, state}` |
-| `GET` | `/api/v1/integrations/callback` | OAuth callback (public) | Redirect to app |
+| Method | Endpoint                                   | Description               | Response                          |
+| ------ | ------------------------------------------ | ------------------------- | --------------------------------- |
+| `GET`  | `/api/v1/workspace/connectors/catalog`     | Get available connectors  | `{connectors: [...], total: 100}` |
+| `GET`  | `/api/v1/workspace/connectors`             | List installed connectors | `{connectors: [...]}`             |
+| `POST` | `/api/v1/workspace/register-connector`     | Register connector        | `{success, connector_id}`         |
+| `POST` | `/api/v1/integrations/:provider/authorize` | Start OAuth flow          | `{auth_url, state}`               |
+| `GET`  | `/api/v1/integrations/callback`            | OAuth callback (public)   | Redirect to app                   |
 
 ### Phase 5: Activation
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
-| `POST` | `/api/v1/workspace/initialize-spine` | Initialize Spine | `{tenantConfig, syncJobs}` |
-| `GET` | `/api/v1/loader/creamy/:jobId` | Check extraction progress | `{status, progress, extractedCount}` |
-| `GET` | `/api/v1/workspace/progress` | Poll sync progress | `{type: "sync_progress", jobs: [...]}` |
+| Method | Endpoint                             | Description               | Response                               |
+| ------ | ------------------------------------ | ------------------------- | -------------------------------------- |
+| `POST` | `/api/v1/workspace/initialize-spine` | Initialize Spine          | `{tenantConfig, syncJobs}`             |
+| `GET`  | `/api/v1/loader/creamy/:jobId`       | Check extraction progress | `{status, progress, extractedCount}`   |
+| `GET`  | `/api/v1/workspace/progress`         | Poll sync progress        | `{type: "sync_progress", jobs: [...]}` |
 
 ### Phase 6: Completion
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
+| Method | Endpoint                                | Description              | Response                 |
+| ------ | --------------------------------------- | ------------------------ | ------------------------ |
 | `POST` | `/api/v1/workspace/complete-onboarding` | Mark onboarding complete | `{success, redirectUrl}` |
 
 ---
@@ -61,15 +61,14 @@ Phase 6: Complete       → Redirect to workspace
 Returns the current onboarding state for the user.
 
 **Response:**
+
 ```json
 {
   "onboarding": {
     "status": "in_progress",
     "currentStep": "profile",
     "completedSteps": ["welcome"],
-    "connectorsConfig": [
-      {"provider": "salesforce", "flowType": "A"}
-    ],
+    "connectorsConfig": [{ "provider": "salesforce", "flowType": "A" }],
     "createdAt": "2026-07-21T10:00:00Z"
   }
 }
@@ -82,32 +81,34 @@ Returns the current onboarding state for the user.
 Initializes the Spine schema with domain, industry, and connectors.
 
 **Request:**
+
 ```json
 {
   "domain": "SALES",
   "industry": "technology",
   "department": "Sales",
   "connectors": [
-    {"provider": "salesforce", "flowType": "A"},
-    {"provider": "hubspot", "flowType": "A"}
+    { "provider": "salesforce", "flowType": "A" },
+    { "provider": "hubspot", "flowType": "A" }
   ]
 }
 ```
 
 **Response:**
+
 ```json
 {
   "tenantConfig": {
     "id": "tenant_abc123",
     "domain": "SALES",
     "connectors": {
-      "salesforce": {"flowType": "A"},
-      "hubspot": {"flowType": "A"}
+      "salesforce": { "flowType": "A" },
+      "hubspot": { "flowType": "A" }
     }
   },
   "syncJobs": [
-    {"jobId": "job_001", "connector": "salesforce", "status": "running"},
-    {"jobId": "job_002", "connector": "hubspot", "status": "pending"}
+    { "jobId": "job_001", "connector": "salesforce", "status": "running" },
+    { "jobId": "job_002", "connector": "hubspot", "status": "pending" }
   ]
 }
 ```
@@ -119,6 +120,7 @@ Initializes the Spine schema with domain, industry, and connectors.
 Marks onboarding as complete and returns redirect URL.
 
 **Request:**
+
 ```json
 {
   "preferences": {
@@ -129,13 +131,12 @@ Marks onboarding as complete and returns redirect URL.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
   "redirectUrl": "/app/work/dashboard",
-  "backgroundJobs": [
-    {"jobId": "job_001", "type": "sync", "status": "running"}
-  ]
+  "backgroundJobs": [{ "jobId": "job_001", "type": "sync", "status": "running" }]
 }
 ```
 
@@ -146,6 +147,7 @@ Marks onboarding as complete and returns redirect URL.
 Polls sync progress during activation phase.
 
 **Response:**
+
 ```json
 {
   "type": "sync_progress",
@@ -173,6 +175,7 @@ Polls sync progress during activation phase.
 Checks extraction progress for a specific job.
 
 **Response:**
+
 ```json
 {
   "jobId": "job_001",
@@ -229,11 +232,11 @@ interface SyncJob {
 ## Frontend Implementation
 
 ```typescript
-import { 
-  initializeSpine, 
-  getOnboardingState, 
+import {
+  initializeSpine,
+  getOnboardingState,
   completeOnboarding,
-  subscribeToProgress 
+  subscribeToProgress,
 } from "@/api/workspace";
 
 // Check onboarding state
@@ -246,14 +249,14 @@ const { tenantConfig, syncJobs } = await initializeSpine({
   department: "Sales",
   connectors: [
     { provider: "salesforce", flowType: "A" },
-    { provider: "hubspot", flowType: "A" }
-  ]
+    { provider: "hubspot", flowType: "A" },
+  ],
 });
 
 // Subscribe to progress updates
 const unsubscribe = subscribeToProgress(
   (jobs) => {
-    jobs.forEach(job => {
+    jobs.forEach((job) => {
       console.log(`${job.connector}: ${job.progress.percentage}%`);
     });
   },
@@ -262,7 +265,7 @@ const unsubscribe = subscribeToProgress(
 
 // Complete onboarding (Phase 6)
 const { redirectUrl } = await completeOnboarding({
-  preferences: { theme: "light" }
+  preferences: { theme: "light" },
 });
 
 // Redirect to workspace
@@ -273,22 +276,22 @@ window.location.href = redirectUrl;
 
 ## Domain Resolution
 
-| Use Case | Department | Domain |
-|----------|------------|--------|
-| personal | * | PERSONAL |
-| work | SALES | SALES |
-| work | MARKETING | MARKETING |
-| work | REVOPS | REVOPS |
-| work | CUSTOMER_SUCCESS | CUSTOMER_SUCCESS |
-| work | ENGINEERING | PRODUCT_ENGINEERING |
-| work | PRODUCT | PRODUCT_ENGINEERING |
-| work | IT | PRODUCT_ENGINEERING |
-| work | OPERATIONS | CUSTOMER_SUCCESS |
-| work | SUPPLY_CHAIN | PROCUREMENT |
-| work | SERVICE_OPS | SERVICE |
-| work | FINANCE | FINANCE |
-| work | HR | CUSTOMER_SUCCESS |
-| work | LEGAL | CUSTOMER_SUCCESS |
+| Use Case | Department       | Domain              |
+| -------- | ---------------- | ------------------- |
+| personal | \*               | PERSONAL            |
+| work     | SALES            | SALES               |
+| work     | MARKETING        | MARKETING           |
+| work     | REVOPS           | REVOPS              |
+| work     | CUSTOMER_SUCCESS | CUSTOMER_SUCCESS    |
+| work     | ENGINEERING      | PRODUCT_ENGINEERING |
+| work     | PRODUCT          | PRODUCT_ENGINEERING |
+| work     | IT               | PRODUCT_ENGINEERING |
+| work     | OPERATIONS       | CUSTOMER_SUCCESS    |
+| work     | SUPPLY_CHAIN     | PROCUREMENT         |
+| work     | SERVICE_OPS      | SERVICE             |
+| work     | FINANCE          | FINANCE             |
+| work     | HR               | CUSTOMER_SUCCESS    |
+| work     | LEGAL            | CUSTOMER_SUCCESS    |
 
 ---
 

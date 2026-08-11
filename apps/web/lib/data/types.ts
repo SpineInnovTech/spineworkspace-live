@@ -1,10 +1,34 @@
 // Work Router data types - completely isolated from existing codebase
 
-export type Industry = 'saas' | 'healthcare' | 'fintech' | 'other';
-export type Department = 'engineering' | 'sales' | 'marketing' | 'operations' | 'finance' | 'cs' | 'product' | 'leadership';
-export type Role = 'founder' | 'sales-rep' | 'sales-manager' | 'cs-manager' | 'marketing' | 'finance' | 'operations' | 'product' | 'engineering' | 'admin';
-export type CapabilityType = 'connector' | 'plugin' | 'mcp' | 'agent' | 'ai' | 'native';
-export type Environment = 'development' | 'customer-zero' | 'preview' | 'staging' | 'production' | 'tenant';
+export type Industry = "saas" | "healthcare" | "fintech" | "other";
+export type Department =
+  | "engineering"
+  | "sales"
+  | "marketing"
+  | "operations"
+  | "finance"
+  | "cs"
+  | "product"
+  | "leadership";
+export type Role =
+  | "founder"
+  | "sales-rep"
+  | "sales-manager"
+  | "cs-manager"
+  | "marketing"
+  | "finance"
+  | "operations"
+  | "product"
+  | "engineering"
+  | "admin";
+export type CapabilityType = "connector" | "plugin" | "mcp" | "agent" | "ai" | "native";
+export type Environment =
+  | "development"
+  | "customer-zero"
+  | "preview"
+  | "staging"
+  | "production"
+  | "tenant";
 export type CapabilityId = string;
 
 // User profile - persisted during onboarding
@@ -42,7 +66,7 @@ export interface Tenant {
     featuredAgentIds?: string[];
   };
   customDomain?: string;
-  status: 'active' | 'suspended' | 'provisioning';
+  status: "active" | "suspended" | "provisioning";
   createdAt: string;
   updatedAt: string;
 }
@@ -95,7 +119,7 @@ export interface Plugin {
   name: string;
   publisher: string;
   version: string;
-  publicationState: 'published' | 'draft' | 'deprecated';
+  publicationState: "published" | "draft" | "deprecated";
   installed: boolean;
   createdAt: string;
   updatedAt: string;
@@ -112,8 +136,8 @@ export interface Capability {
   inputSchema?: Record<string, unknown>;
   outputSchema?: Record<string, unknown>;
   scopes?: string[];
-  risk: 'low' | 'medium' | 'high';
-  approvalPolicy: 'auto' | 'review' | 'admin';
+  risk: "low" | "medium" | "high";
+  approvalPolicy: "auto" | "review" | "admin";
   createdAt: string;
   updatedAt: string;
 }
@@ -124,7 +148,7 @@ export interface Agent {
   tenantId: string;
   name: string;
   instructions: string;
-  status: 'active' | 'inactive' | 'error';
+  status: "active" | "inactive" | "error";
   createdAt: string;
   updatedAt: string;
 }
@@ -141,10 +165,10 @@ export interface AgentCapability {
 export interface Deployment {
   id: string;
   tenantId: string;
-  targetType: 'plugin' | 'agent' | 'workbench' | 'capability' | 'config';
+  targetType: "plugin" | "agent" | "workbench" | "capability" | "config";
   targetId: string;
   environment: Environment;
-  status: 'pending' | 'active' | 'inactive' | 'error';
+  status: "pending" | "active" | "inactive" | "error";
   version: string;
   region: string;
   createdAt: string;
@@ -155,7 +179,7 @@ export interface Deployment {
 export interface MemoryItem {
   id: string;
   tenantId: string;
-  scope: 'agent' | 'operational';
+  scope: "agent" | "operational";
   category: string;
   content: Record<string, unknown>;
   provenance: Record<string, unknown>;
@@ -178,7 +202,7 @@ export interface AuditLog {
 // Repository interfaces
 export interface ProfileRepo {
   get(userId: string): Promise<UserProfile | null>;
-  create(profile: Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<UserProfile>;
+  create(profile: Omit<UserProfile, "id" | "createdAt" | "updatedAt">): Promise<UserProfile>;
   update(userId: string, updates: Partial<UserProfile>): Promise<UserProfile | null>;
   listByTenant(tenantId: string): Promise<UserProfile[]>;
 }
@@ -186,7 +210,7 @@ export interface ProfileRepo {
 export interface TenantRepo {
   get(tenantId: string): Promise<Tenant | null>;
   getBySlug(slug: string): Promise<Tenant | null>;
-  create(tenant: Omit<Tenant, 'id' | 'createdAt' | 'updatedAt'>): Promise<Tenant>;
+  create(tenant: Omit<Tenant, "id" | "createdAt" | "updatedAt">): Promise<Tenant>;
   update(tenantId: string, updates: Partial<Tenant>): Promise<Tenant | null>;
   listAll(): Promise<Tenant[]>;
   validateSlug(slug: string): Promise<boolean>;
@@ -195,7 +219,7 @@ export interface TenantRepo {
 export interface UserRepo {
   get(userId: string): Promise<User | null>;
   getByDescope(descopeUserId: string): Promise<User | null>;
-  create(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User>;
+  create(user: Omit<User, "id" | "createdAt" | "updatedAt">): Promise<User>;
   update(userId: string, updates: Partial<User>): Promise<User | null>;
   listByTenant(tenantId: string): Promise<User[]>;
 }
@@ -221,7 +245,7 @@ export interface RolePermissionRepo {
 export interface PluginRepo {
   get(pluginId: string): Promise<Plugin | null>;
   listByTenant(tenantId: string): Promise<Plugin[]>;
-  create(plugin: Omit<Plugin, 'id' | 'createdAt' | 'updatedAt'>): Promise<Plugin>;
+  create(plugin: Omit<Plugin, "id" | "createdAt" | "updatedAt">): Promise<Plugin>;
   update(pluginId: string, updates: Partial<Plugin>): Promise<Plugin | null>;
 }
 
@@ -229,13 +253,13 @@ export interface CapabilityRepo {
   get(capabilityId: string): Promise<Capability | null>;
   listByTenant(tenantId: string): Promise<Capability[]>;
   listAvailable(tenantId: string): Promise<Capability[]>;
-  create(capability: Omit<Capability, 'id' | 'createdAt' | 'updatedAt'>): Promise<Capability>;
+  create(capability: Omit<Capability, "id" | "createdAt" | "updatedAt">): Promise<Capability>;
 }
 
 export interface AgentRepo {
   get(agentId: string): Promise<Agent | null>;
   listByTenant(tenantId: string): Promise<Agent[]>;
-  create(agent: Omit<Agent, 'id' | 'createdAt' | 'updatedAt'>): Promise<Agent>;
+  create(agent: Omit<Agent, "id" | "createdAt" | "updatedAt">): Promise<Agent>;
   getCapabilities(agentId: string): Promise<Capability[]>;
 }
 
@@ -243,17 +267,17 @@ export interface DeploymentRepo {
   get(deploymentId: string): Promise<Deployment | null>;
   listByTenant(tenantId: string): Promise<Deployment[]>;
   listByEnvironment(tenantId: string, environment: Environment): Promise<Deployment[]>;
-  create(deployment: Omit<Deployment, 'id' | 'createdAt' | 'updatedAt'>): Promise<Deployment>;
+  create(deployment: Omit<Deployment, "id" | "createdAt" | "updatedAt">): Promise<Deployment>;
 }
 
 export interface MemoryRepo {
   get(memoryId: string): Promise<MemoryItem | null>;
   listByTenant(tenantId: string): Promise<MemoryItem[]>;
-  create(memory: Omit<MemoryItem, 'id' | 'createdAt' | 'updatedAt'>): Promise<MemoryItem>;
+  create(memory: Omit<MemoryItem, "id" | "createdAt" | "updatedAt">): Promise<MemoryItem>;
 }
 
 export interface AuditRepo {
-  log(audit: Omit<AuditLog, 'id' | 'createdAt'>): Promise<AuditLog>;
+  log(audit: Omit<AuditLog, "id" | "createdAt">): Promise<AuditLog>;
   listByTenant(tenantId: string, limit?: number): Promise<AuditLog[]>;
 }
 

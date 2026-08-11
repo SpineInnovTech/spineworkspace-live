@@ -4,7 +4,12 @@
  * Central registry for all host platform clients.
  */
 
-import type { HostPlatform, HostPlatformClient, HostPlatformCredentials, HostPlatformRegistry } from "../types";
+import type {
+  HostPlatform,
+  HostPlatformClient,
+  HostPlatformCredentials,
+  HostPlatformRegistry,
+} from "../types";
 import { ChatGPTPlatformClient } from "./chatgpt";
 import { ClaudePlatformClient } from "./claude";
 
@@ -28,7 +33,9 @@ class HostPlatformRegistryImpl implements HostPlatformRegistry {
 export const hostPlatformRegistry = new HostPlatformRegistryImpl();
 
 // Register built-in platforms
-export function registerBuiltinPlatforms(credentialsMap: Map<HostPlatform, HostPlatformClient["constructor"]["prototype"]["credentials"]>): void {
+export function registerBuiltinPlatforms(
+  credentialsMap: Map<HostPlatform, HostPlatformClient["constructor"]["prototype"]["credentials"]>
+): void {
   // ChatGPT
   if (credentialsMap.has("chatgpt")) {
     const creds = credentialsMap.get("chatgpt")!;
@@ -42,7 +49,10 @@ export function registerBuiltinPlatforms(credentialsMap: Map<HostPlatform, HostP
   }
 }
 
-export function getPlatformClient(platform: HostPlatform, credentials: HostPlatformCredentials | Record<string, unknown>): HostPlatformClient | null {
+export function getPlatformClient(
+  platform: HostPlatform,
+  credentials: HostPlatformCredentials | Record<string, unknown>
+): HostPlatformClient | null {
   switch (platform) {
     case "chatgpt":
       return new ChatGPTPlatformClient(credentials as HostPlatformCredentials);

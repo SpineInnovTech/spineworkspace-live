@@ -196,24 +196,24 @@ curl -X POST \
 
 ### Current (Phase 2)
 
-| Service            | Cost     | Usage                    |
-| ------------------ | -------- | ------------------------ |
-| Workers AI         | **FREE** | Unlimited (fair use)     |
+| Service              | Cost     | Usage                                     |
+| -------------------- | -------- | ----------------------------------------- |
+| Workers AI           | **FREE** | Unlimited (fair use)                      |
 | Workers AI (Kimi K3) | **Paid** | Per-token pricing for 2.8T frontier model |
-| OpenRouter free    | **FREE** | openrouter/auto model    |
-| AI Search          | **FREE** | Beta (namespace created) |
-| AI Gateway         | **FREE** | Logs + caching           |
-| Cloudflare Workers | **FREE** | <100k req/day            |
+| OpenRouter free      | **FREE** | openrouter/auto model                     |
+| AI Search            | **FREE** | Beta (namespace created)                  |
+| AI Gateway           | **FREE** | Logs + caching                            |
+| Cloudflare Workers   | **FREE** | <100k req/day                             |
 
 **Total Monthly Cost:** $0
 
 ### If We Add Paid Tiers
 
-| Service             | Cost             | When                       |
-| ------------------- | ---------------- | -------------------------- |
+| Service              | Cost              | When                       |
+| -------------------- | ----------------- | -------------------------- |
 | Workers AI (Kimi K3) | Per-token pricing | tier="balanced"/"critical" |
-| OpenRouter fusion   | ~$0.50/1M tokens | tier="critical" only       |
-| AI Search (GA)      | TBD              | After beta                 |
+| OpenRouter fusion    | ~$0.50/1M tokens  | tier="critical" only       |
+| AI Search (GA)       | TBD               | After beta                 |
 
 **Recommendation:** Use Kimi K3 on Workers AI for balanced/critical tiers (edge-native, no external API). Fall back to OpenRouter free for cost-sensitive workloads. Stay on free llama-3.1-8b for fast tier until usage justifies paid upgrades.
 

@@ -575,15 +575,15 @@ All inference runs on Cloudflare Workers AI via the `env.AI` binding. No externa
 
 ### Available Models
 
-| Model ID | Role | Context Window | Key Features |
-| --- | --- | --- | --- |
-| `moonshotai/kimi-k3` | **Primary reasoning** (Twin, critical decisions) | 1,048,576 tokens (1M) | 2.8T params, always-on reasoning, `reasoning_effort` param, native vision, Kimi Delta Attention |
-| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | **Fast reasoning** (general chat, signal analysis) | 128k tokens | 70B params, FP8 quantized, best speed/quality on CF edge |
-| `@cf/meta/llama-3.1-8b-instruct` | **Lightweight** (triage, draft generation, embeddings fallback) | 128k tokens | 8B params, low-latency, free tier |
-| `@cf/deepseek-ai/deepseek-r1-distill-qwen-32b` | **Structured reasoning** (spine analysis, entity extraction) | 128k tokens | Distilled R1, chain-of-thought |
-| `@cf/mistral/mistral-nemo-instruct-2407` | **Function calling** (MCP orchestration, tool use) | 128k tokens | Nemo, native tool-calling |
-| `@cf/qwen/qwen2.5-coder-32b-instruct` | **Code generation** (engineering assistant) | 128k tokens | Qwen 2.5 Coder, code-specialized |
-| `@cf/baai/bge-base-en-v1.5` | **Embeddings** (AI Search, semantic memory) | — | BGE base, English embeddings |
+| Model ID                                       | Role                                                            | Context Window        | Key Features                                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `moonshotai/kimi-k3`                           | **Primary reasoning** (Twin, critical decisions)                | 1,048,576 tokens (1M) | 2.8T params, always-on reasoning, `reasoning_effort` param, native vision, Kimi Delta Attention |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast`     | **Fast reasoning** (general chat, signal analysis)              | 128k tokens           | 70B params, FP8 quantized, best speed/quality on CF edge                                        |
+| `@cf/meta/llama-3.1-8b-instruct`               | **Lightweight** (triage, draft generation, embeddings fallback) | 128k tokens           | 8B params, low-latency, free tier                                                               |
+| `@cf/deepseek-ai/deepseek-r1-distill-qwen-32b` | **Structured reasoning** (spine analysis, entity extraction)    | 128k tokens           | Distilled R1, chain-of-thought                                                                  |
+| `@cf/mistral/mistral-nemo-instruct-2407`       | **Function calling** (MCP orchestration, tool use)              | 128k tokens           | Nemo, native tool-calling                                                                       |
+| `@cf/qwen/qwen2.5-coder-32b-instruct`          | **Code generation** (engineering assistant)                     | 128k tokens           | Qwen 2.5 Coder, code-specialized                                                                |
+| `@cf/baai/bge-base-en-v1.5`                    | **Embeddings** (AI Search, semantic memory)                     | —                     | BGE base, English embeddings                                                                    |
 
 ### Model Selection Order
 
@@ -597,24 +597,26 @@ Kimi K3 supports configurable reasoning depth via the `reasoning_effort` paramet
 
 ```ts
 // Max reasoning for hard problems (proofs, deep analysis)
-const response = await env.AI.run('moonshotai/kimi-k3', {
-  messages: [{ content: 'Prove that the square root of 2 is irrational.', role: 'user' }],
-  reasoning_effort: 'max',
+const response = await env.AI.run("moonshotai/kimi-k3", {
+  messages: [{ content: "Prove that the square root of 2 is irrational.", role: "user" }],
+  reasoning_effort: "max",
 });
 
 // Default reasoning for general tasks
-const response = await env.AI.run('moonshotai/kimi-k3', {
-  messages: [{ content: 'Explain quantum entanglement in simple terms.', role: 'user' }],
+const response = await env.AI.run("moonshotai/kimi-k3", {
+  messages: [{ content: "Explain quantum entanglement in simple terms.", role: "user" }],
 });
 ```
 
 **When to use `reasoning_effort: 'max'`:**
+
 - Critical decisions (tier: "critical")
 - Mathematical/logical proofs
 - Complex multi-step analysis
 - Deep spine entity reasoning
 
 **When to use default reasoning:**
+
 - General chat and Q&A
 - Morning briefs
 - Signal triage summaries

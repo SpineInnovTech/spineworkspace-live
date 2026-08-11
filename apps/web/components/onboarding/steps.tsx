@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import type { Department, Industry, Role } from '@/lib/data/types';
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { Department, Industry, Role } from "@/lib/data/types";
 
 // ============ Step 1: Identity ============
 interface IdentityStepProps {
@@ -67,25 +67,23 @@ export function IdentityStep({
         </div>
       </div>
 
-      {!isValid && (
-        <p className="text-sm text-destructive">Please fill in all required fields.</p>
-      )}
+      {!isValid && <p className="text-sm text-destructive">Please fill in all required fields.</p>}
     </div>
   );
 }
 
 // ============ Step 2: Role ============
 const ROLES: Array<{ id: Role; name: string; description: string; icon: string }> = [
-  { id: 'founder', name: 'Founder', description: 'Company overview & strategy', icon: '👑' },
-  { id: 'sales-rep', name: 'Sales Rep', description: 'Accounts & opportunities', icon: '📈' },
-  { id: 'sales-manager', name: 'Sales Manager', description: 'Pipeline & team', icon: '📊' },
-  { id: 'cs-manager', name: 'CS Manager', description: 'Customer portfolio', icon: '👥' },
-  { id: 'marketing', name: 'Marketing', description: 'Campaigns & content', icon: '📢' },
-  { id: 'finance', name: 'Finance', description: 'Revenue & planning', icon: '💰' },
-  { id: 'operations', name: 'Operations', description: 'Tasks & workflows', icon: '⚙️' },
-  { id: 'product', name: 'Product', description: 'Roadmap & features', icon: '💡' },
-  { id: 'engineering', name: 'Engineering', description: 'Integrations & tools', icon: '🔧' },
-  { id: 'admin', name: 'Administrator', description: 'System management', icon: '🛡️' },
+  { id: "founder", name: "Founder", description: "Company overview & strategy", icon: "👑" },
+  { id: "sales-rep", name: "Sales Rep", description: "Accounts & opportunities", icon: "📈" },
+  { id: "sales-manager", name: "Sales Manager", description: "Pipeline & team", icon: "📊" },
+  { id: "cs-manager", name: "CS Manager", description: "Customer portfolio", icon: "👥" },
+  { id: "marketing", name: "Marketing", description: "Campaigns & content", icon: "📢" },
+  { id: "finance", name: "Finance", description: "Revenue & planning", icon: "💰" },
+  { id: "operations", name: "Operations", description: "Tasks & workflows", icon: "⚙️" },
+  { id: "product", name: "Product", description: "Roadmap & features", icon: "💡" },
+  { id: "engineering", name: "Engineering", description: "Integrations & tools", icon: "🔧" },
+  { id: "admin", name: "Administrator", description: "System management", icon: "🛡️" },
 ];
 
 interface RoleStepProps {
@@ -98,7 +96,9 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
     <div className="space-y-8">
       <div>
         <h2 className="text-xl font-semibold text-foreground mb-2">What&apos;s your role?</h2>
-        <p className="text-muted-foreground">This sets up your default workspace. You can adjust later in Settings.</p>
+        <p className="text-muted-foreground">
+          This sets up your default workspace. You can adjust later in Settings.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -107,10 +107,10 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
             key={role.id}
             onClick={() => onRoleSelect(role.id)}
             className={cn(
-              'text-left p-4 rounded-lg border-2 transition-all',
+              "text-left p-4 rounded-lg border-2 transition-all",
               selectedRole === role.id
-                ? 'border-primary bg-accent'
-                : 'border-border hover:border-primary/30 bg-secondary'
+                ? "border-primary bg-accent"
+                : "border-border hover:border-primary/30 bg-secondary"
             )}
           >
             <div className="flex items-start gap-3">
@@ -134,14 +134,14 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
 
 // ============ Step 3: Department ============
 const DEPARTMENTS: Array<{ id: Department; name: string }> = [
-  { id: 'engineering', name: 'Engineering' },
-  { id: 'sales', name: 'Sales' },
-  { id: 'marketing', name: 'Marketing' },
-  { id: 'operations', name: 'Operations' },
-  { id: 'finance', name: 'Finance' },
-  { id: 'cs', name: 'Customer Success' },
-  { id: 'product', name: 'Product' },
-  { id: 'leadership', name: 'Leadership' },
+  { id: "engineering", name: "Engineering" },
+  { id: "sales", name: "Sales" },
+  { id: "marketing", name: "Marketing" },
+  { id: "operations", name: "Operations" },
+  { id: "finance", name: "Finance" },
+  { id: "cs", name: "Customer Success" },
+  { id: "product", name: "Product" },
+  { id: "leadership", name: "Leadership" },
 ];
 
 interface DepartmentStepProps {
@@ -154,7 +154,9 @@ export function DepartmentStep({ selectedDepartment, onDepartmentSelect }: Depar
     <div className="space-y-8">
       <div>
         <h2 className="text-xl font-semibold text-foreground mb-2">Which department are you in?</h2>
-        <p className="text-muted-foreground">This prioritizes the sections that matter most to your team.</p>
+        <p className="text-muted-foreground">
+          This prioritizes the sections that matter most to your team.
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -163,13 +165,17 @@ export function DepartmentStep({ selectedDepartment, onDepartmentSelect }: Depar
             key={dept.id}
             onClick={() => onDepartmentSelect(dept.id)}
             className={cn(
-              'w-full text-left px-4 py-3 rounded-lg border-2 transition-all flex items-center justify-between',
+              "w-full text-left px-4 py-3 rounded-lg border-2 transition-all flex items-center justify-between",
               selectedDepartment === dept.id
-                ? 'border-primary bg-accent'
-                : 'border-border hover:border-primary/30 bg-secondary'
+                ? "border-primary bg-accent"
+                : "border-border hover:border-primary/30 bg-secondary"
             )}
           >
-            <span className={selectedDepartment === dept.id ? 'font-medium text-foreground' : 'text-foreground'}>
+            <span
+              className={
+                selectedDepartment === dept.id ? "font-medium text-foreground" : "text-foreground"
+              }
+            >
               {dept.name}
             </span>
             {selectedDepartment === dept.id && <ChevronRight className="w-4 h-4 text-primary" />}
@@ -182,9 +188,9 @@ export function DepartmentStep({ selectedDepartment, onDepartmentSelect }: Depar
 
 // ============ Step 4: Industry ============
 const INDUSTRIES: Array<{ id: Industry; name: string; emoji: string; example: string }> = [
-  { id: 'saas', name: 'SaaS', emoji: '☁️', example: 'Software-as-a-Service' },
-  { id: 'healthcare', name: 'Healthcare', emoji: '⚕️', example: 'Medical/Health Services' },
-  { id: 'fintech', name: 'Fintech', emoji: '🏦', example: 'Financial Technology' },
+  { id: "saas", name: "SaaS", emoji: "☁️", example: "Software-as-a-Service" },
+  { id: "healthcare", name: "Healthcare", emoji: "⚕️", example: "Medical/Health Services" },
+  { id: "fintech", name: "Fintech", emoji: "🏦", example: "Financial Technology" },
 ];
 
 interface IndustryStepProps {
@@ -197,7 +203,9 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
     <div className="space-y-8">
       <div>
         <h2 className="text-xl font-semibold text-foreground mb-2">What&apos;s your industry?</h2>
-        <p className="text-muted-foreground">This tailors terminology, KPIs, and default filters for your workspace.</p>
+        <p className="text-muted-foreground">
+          This tailors terminology, KPIs, and default filters for your workspace.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -206,10 +214,10 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
             key={industry.id}
             onClick={() => onIndustrySelect(industry.id)}
             className={cn(
-              'text-center p-6 rounded-lg border-2 transition-all',
+              "text-center p-6 rounded-lg border-2 transition-all",
               selectedIndustry === industry.id
-                ? 'border-primary bg-accent'
-                : 'border-border hover:border-primary/30 bg-secondary'
+                ? "border-primary bg-accent"
+                : "border-border hover:border-primary/30 bg-secondary"
             )}
           >
             <div className="text-4xl mb-3">{industry.emoji}</div>
@@ -224,7 +232,8 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
 
       <div className="p-4 bg-secondary rounded-lg">
         <p className="text-sm text-muted-foreground">
-          💡 Your industry choice affects vocabulary, KPI calculations, and default filters throughout your workspace.
+          💡 Your industry choice affects vocabulary, KPI calculations, and default filters
+          throughout your workspace.
         </p>
       </div>
     </div>
@@ -249,9 +258,9 @@ export function ConfirmStep({
   industry,
   onEdit,
 }: ConfirmStepProps) {
-  const getRoleLabel = () => ROLES.find(r => r.id === role)?.name || '';
-  const getDepartmentLabel = () => DEPARTMENTS.find(d => d.id === department)?.name || '';
-  const getIndustryLabel = () => INDUSTRIES.find(i => i.id === industry)?.name || '';
+  const getRoleLabel = () => ROLES.find((r) => r.id === role)?.name || "";
+  const getDepartmentLabel = () => DEPARTMENTS.find((d) => d.id === department)?.name || "";
+  const getIndustryLabel = () => INDUSTRIES.find((i) => i.id === industry)?.name || "";
 
   return (
     <div className="space-y-8">
@@ -262,13 +271,16 @@ export function ConfirmStep({
 
       <div className="space-y-4">
         {[
-          { label: 'Name', value: name, step: 1 },
-          { label: 'Organization', value: tenant, step: 1 },
-          { label: 'Role', value: getRoleLabel(), step: 2 },
-          { label: 'Department', value: getDepartmentLabel(), step: 3 },
-          { label: 'Industry', value: getIndustryLabel(), step: 4 },
+          { label: "Name", value: name, step: 1 },
+          { label: "Organization", value: tenant, step: 1 },
+          { label: "Role", value: getRoleLabel(), step: 2 },
+          { label: "Department", value: getDepartmentLabel(), step: 3 },
+          { label: "Industry", value: getIndustryLabel(), step: 4 },
         ].map((item) => (
-          <div key={item.label} className="flex items-center justify-between p-4 bg-secondary rounded-lg border border-border">
+          <div
+            key={item.label}
+            className="flex items-center justify-between p-4 bg-secondary rounded-lg border border-border"
+          >
             <div>
               <div className="text-sm text-muted-foreground">{item.label}</div>
               <div className="font-medium text-foreground">{item.value}</div>
@@ -285,7 +297,9 @@ export function ConfirmStep({
 
       <div className="p-4 bg-accent rounded-lg border-l-4 border-primary">
         <p className="text-sm text-foreground font-medium">Ready to start!</p>
-        <p className="text-sm text-muted-foreground mt-1">You can update your preferences anytime in Settings.</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          You can update your preferences anytime in Settings.
+        </p>
       </div>
     </div>
   );

@@ -1,19 +1,23 @@
 # Work Router Implementation Summary
 
 ## Overview
+
 Successfully built a complete Work Router system for IntegrateWise that maps users to role-specific workspace views at runtime based on their onboarding profile (Role × Department × Industry). The system is fully isolated, non-disruptive, and ready for integration with Descope auth.
 
 ## Architecture
 
 ### 1. **Data Layer** (`lib/data/`)
+
 Completely isolated data persistence layer with TypeScript-first design.
 
 **Files:**
+
 - `types.ts` - TypeScript interfaces for all domain models (UserProfile, Tenant, Role, Capability, etc.)
 - `in-memory-provider.ts` - In-memory DataProvider implementation with seed data for dev/preview
 - `index.ts` - Factory function `getDataProvider()` for singleton instance
 
 **Key Design:**
+
 - DataProvider interface abstracts all data access
 - Repository pattern for each domain (ProfileRepo, TenantRepo, UserRepo, etc.)
 - InMemoryDataProvider ships with seed data for 3 industries (SaaS, Healthcare, Fintech)
@@ -21,20 +25,24 @@ Completely isolated data persistence layer with TypeScript-first design.
 - No direct SQL/database calls - everything goes through repos
 
 **Database Schema (seeded):**
+
 - Users, Profiles, Tenants, Roles, Permissions
 - Plugins, Capabilities, Agents, Deployments
 - Memory items, Audit logs
 
 ### 2. **Onboarding Flow** (`components/onboarding/`)
+
 5-step form that collects user profile and persists to DataProvider.
 
 **Files:**
+
 - `layout.tsx` - Onboarding container with progress stepper and navigation
 - `steps.tsx` - Five step components: Identity, Role, Department, Industry, Confirm
 - `onboarding-container.tsx` - State management and form orchestration
 - `app/onboarding/page.tsx` - Route entry point
 
 **Flow:**
+
 1. **Identity** - Name, Email, Organization
 2. **Role** - Choose from 10 roles (Founder, Sales Rep, Sales Manager, CS Manager, Marketing, Finance, Operations, Product, Engineering, Admin)
 3. **Department** - Prioritize team focus (Engineering, Sales, Marketing, Operations, Finance, CS, Product, Leadership)
@@ -42,6 +50,7 @@ Completely isolated data persistence layer with TypeScript-first design.
 5. **Confirm** - Review and persist UserProfile
 
 **UX:**
+
 - Responsive design (mobile-first)
 - Full keyboard navigation (Enter to submit)
 - Back button navigation (hidden on step 1)
@@ -50,14 +59,17 @@ Completely isolated data persistence layer with TypeScript-first design.
 - All sections gated by required field validation
 
 ### 3. **Work Router** (`lib/work/`)
+
 Runtime view resolution engine.
 
 **Files:**
+
 - `router.ts` - Core resolveWorkView() function with 10 role definitions
 - `industry-presets.ts` - Industry-specific vocabulary and KPI overrides (SaaS, Healthcare, Fintech, Other)
 - `admin-preview.ts` - Admin preview mode for impersonating other profiles
 
 **Role Views (10 total):**
+
 1. **Founder** - Company Overview, Priorities, Revenue, Pipeline, Agent Activity
 2. **Sales Rep** - My Accounts, Contacts, Opportunities, Activities, Playbooks
 3. **Sales Manager** - Pipeline, Forecast, Team Performance, Deal Risk
@@ -70,6 +82,7 @@ Runtime view resolution engine.
 10. **Admin** - Organizations, Users, Roles & Permissions, Plugins, Audit Log
 
 **Router Logic:**
+
 - Reads role from persisted UserProfile
 - Filters sections by:
   - Required permissions (from role definition)
@@ -80,13 +93,16 @@ Runtime view resolution engine.
 - Environment badge (production, staging, dev, etc.)
 
 ### 4. **Work View Components** (`components/work/`, `app/work/`)
+
 Rendering layer that displays resolved views.
 
 **Files:**
+
 - `work-view-scaffold.tsx` - Shared layout with header, sections grid, non-production banner
 - `app/work/page.tsx` - Main entry point that loads profile, resolves view, renders sections
 
 **UX:**
+
 - Grid layout (1 col mobile, 2 col tablet, 3 col desktop)
 - Environment badge (production/staging/dev)
 - Impersonation banner (for admin preview mode)
@@ -97,24 +113,29 @@ Rendering layer that displays resolved views.
 ## Integration Points
 
 ### Descope Auth
+
 Currently using mock auth in onboarding and work pages:
+
 ```typescript
 function getDemoUser() {
   return {
-    userId: 'user-demo-001',
-    tenantId: 'saas-demo',
+    userId: "user-demo-001",
+    tenantId: "saas-demo",
   };
 }
 ```
 
 **To integrate Descope:**
+
 1. Import Descope auth SDK in onboarding/page.tsx
 2. Get userId from Descope session
 3. Get tenantId from session metadata or org context
 4. Pass to OnboardingContainer
 
 ### Environment Variables
+
 Uses existing project env vars:
+
 - `DESCOPE_PROJECT_ID` - Already configured
 - `DESCOPE_MANAGEMENT_KEY` - Already configured
 - `NEXT_PUBLIC_DESCOPE_PROJECT_ID` - Already configured
@@ -122,8 +143,10 @@ Uses existing project env vars:
 No new env vars required.
 
 ### Platform API
+
 Work Router integrates with existing Platform API:
-- DataProvider can read from platform.* surfaces
+
+- DataProvider can read from platform.\* surfaces
 - Future: Capabilities and Agents can come from platform registry
 - No modifications to existing Platform API needed
 
@@ -132,22 +155,26 @@ Work Router integrates with existing Platform API:
 All Work Router code is completely isolated:
 
 **Isolated Routes:**
+
 - `/onboarding` - New onboarding flow
 - `/work` - New Work Router view
 
 **Isolated Components:**
+
 - `components/onboarding/*` - Onboarding UI only
 - `components/work/*` - Work Router UI only
 - `lib/data/*` - Data persistence only
 - `lib/work/*` - Router logic only
 
 **No Changes to:**
+
 - Existing routes (`/home`, `/inbox`, `/founder`, `/sales`, etc.)
 - Existing components or navigation
 - Existing API endpoints
 - Existing database schema or migrations
 
 **Behavior:**
+
 - Work Router is opt-in - existing UI untouched
 - First-time users with `onboardedAt = null` redirected to onboarding
 - After onboarding, users can visit `/work` voluntarily
@@ -156,12 +183,14 @@ All Work Router code is completely isolated:
 ## Development & Testing
 
 ### Running the App
+
 ```bash
 cd /vercel/share/v0-project/apps/web
 npm run dev
 ```
 
 ### Demo Flow
+
 1. Visit `/onboarding` - Step through the 5-step form
 2. Complete onboarding - Persists UserProfile to InMemoryDataProvider
 3. Redirects to `/work` - Resolves and renders workspace
@@ -169,18 +198,19 @@ npm run dev
 5. Use admin preview mode to test any role/dept/industry combo
 
 ### Using Admin Preview Mode
+
 ```typescript
-import { createAdminPreviewProfile } from '@/lib/work/admin-preview';
+import { createAdminPreviewProfile } from "@/lib/work/admin-preview";
 
 // Create preview profile (not persisted)
 const previewProfile = await createAdminPreviewProfile(
   {
-    role: 'founder',
-    department: 'engineering',
-    industry: 'healthcare',
-    adminUserId: 'admin-user-123',
+    role: "founder",
+    department: "engineering",
+    industry: "healthcare",
+    adminUserId: "admin-user-123",
   },
-  'tenant-123'
+  "tenant-123"
 );
 
 // Use preview profile in resolveWorkView()
@@ -189,6 +219,7 @@ const previewProfile = await createAdminPreviewProfile(
 ## Data Models
 
 ### UserProfile
+
 ```typescript
 {
   id: string;
@@ -196,9 +227,9 @@ const previewProfile = await createAdminPreviewProfile(
   tenantId: string;
   name: string;
   email: string;
-  role: Role;              // Set at onboarding
-  department: Department;  // Set at onboarding
-  industry: Industry;      // Set at onboarding
+  role: Role; // Set at onboarding
+  department: Department; // Set at onboarding
+  industry: Industry; // Set at onboarding
   onboardedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -206,6 +237,7 @@ const previewProfile = await createAdminPreviewProfile(
 ```
 
 ### WorkContext
+
 ```typescript
 {
   profile: UserProfile;
@@ -217,6 +249,7 @@ const previewProfile = await createAdminPreviewProfile(
 ```
 
 ### ResolvedWorkView
+
 ```typescript
 {
   role: Role;

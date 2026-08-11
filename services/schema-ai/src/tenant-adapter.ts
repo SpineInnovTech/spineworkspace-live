@@ -78,7 +78,9 @@ const INDUSTRY_LIFECYCLE_EVENTS: Record<IndustryVertical, LifecycleEvent[]> = {
       name: "Patient Follow-up Reminder",
       entityType: "patient",
       trigger: { type: "time_based", field: "next_appointment", schedule: "24h_before" },
-      actions: [{ type: "notify", target: "patient", parameters: { template: "appointment_reminder" } }],
+      actions: [
+        { type: "notify", target: "patient", parameters: { template: "appointment_reminder" } },
+      ],
       conditions: [{ field: "status", operator: "eq", value: "active" }],
       priority: "high",
       industrySpecific: true,
@@ -232,7 +234,9 @@ function prioritizeEntitiesByGoals(
   }));
 }
 
-function getMilestoneEvents(milestones: { id: string; name: string; metrics: string[] }[]): LifecycleEvent[] {
+function getMilestoneEvents(
+  milestones: { id: string; name: string; metrics: string[] }[]
+): LifecycleEvent[] {
   return milestones.map((m) => ({
     id: `milestone-${m.id}`,
     name: `Milestone: ${m.name}`,
@@ -255,7 +259,8 @@ function prioritizeCapabilitiesByNeeds(
     ...c,
     policy: {
       ...c.policy,
-      requiresApproval: c.policy.sensitivityLevel === "high" || needPatterns.some((p) => p.test(c.name)),
+      requiresApproval:
+        c.policy.sensitivityLevel === "high" || needPatterns.some((p) => p.test(c.name)),
     },
   }));
 }

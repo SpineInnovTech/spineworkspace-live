@@ -14,6 +14,7 @@ IntegrateWise runs 3 distinct deployment profiles, each with isolated resources 
 **Audience**: Internal development team
 
 **Configuration**:
+
 ```
 Environment: development
 Database: Neon (dev instance)
@@ -27,12 +28,14 @@ Rate Limits: Relaxed (1000 req/min per endpoint)
 ```
 
 **Components**:
+
 - `apps/platform` (deployed to `dev.integratewise.internal`)
 - All 31 backend services (Workers)
 - Local Neon dev instance
 - Debug logging enabled
 
 **Connection Flow**:
+
 ```
 Developer Machine
     ↓
@@ -57,6 +60,7 @@ D1 (dev dataset)
 **Audience**: Customer Zero operations team
 
 **Configuration**:
+
 ```
 Environment: production
 Database: Neon (customer-zero instance)
@@ -71,6 +75,7 @@ Redundancy: 3-region deployment
 ```
 
 **Components**:
+
 - `apps/platform` (deployed to `app.customer-zero.integratewise.com`)
 - All 31 backend services (Workers)
 - Dedicated Neon customer-zero instance
@@ -79,6 +84,7 @@ Redundancy: 3-region deployment
 - MCP Pool instance (isolated)
 
 **Connection Flow**:
+
 ```
 Customer Zero Users
     ↓
@@ -96,6 +102,7 @@ D1 (customer-zero dataset)
 ```
 
 **Neon Tunnel Configuration**:
+
 ```yaml
 profile: customer-zero
 tunnel:
@@ -119,6 +126,7 @@ tunnel:
 **Audience**: Public users, SaaS customers
 
 **Configuration**:
+
 ```
 Environment: production
 Database: Neon (multi-tenant instance)
@@ -135,6 +143,7 @@ WAF Rules: Full ruleset
 ```
 
 **Components**:
+
 - `apps/platform` (deployed to `app.integratewise.com`)
 - All 31 backend services (Workers, load-balanced)
 - Shared Neon multi-tenant instance (RLS enforced)
@@ -143,6 +152,7 @@ WAF Rules: Full ruleset
 - MCP Pool (load-balanced, shared)
 
 **Connection Flow**:
+
 ```
 External Users
     ↓
@@ -162,6 +172,7 @@ D1 (multi-tenant, query-time filtering)
 ```
 
 **Neon Tunnel Configuration**:
+
 ```yaml
 profile: external-users
 tunnel:
@@ -204,12 +215,14 @@ PostgreSQL (Neon Serverless)
 ### Connection Flow
 
 **Initiation**:
+
 1. Worker makes outbound connection to Neon tunnel endpoint
 2. mTLS handshake with certificate verification
 3. JWT token exchange (OAuth2 Bearer token in HTTP upgrade)
 4. Connection pool assigned to Worker instance
 
 **Query Execution**:
+
 ```
 Worker ─┐
         ├─→ Query Tunnel ─→ Connection Pool ─→ PostgreSQL
@@ -219,6 +232,7 @@ Worker ─┐
 ```
 
 **Monitoring & Failover**:
+
 - Health check every 5 seconds
 - Automatic retry on connection failure
 - Circuit breaker (50% failure threshold)
@@ -249,12 +263,14 @@ MCP Pool
 ### Resource Allocation
 
 **Dev MCP Pool**:
+
 - CPU: 0.5 cores (shared)
 - Memory: 1 GB (shared)
 - Network: 100 Mbps (shared)
 - Cost: Shared infrastructure
 
 **Customer Zero MCP Pool**:
+
 - CPU: 2 cores (dedicated)
 - Memory: 4 GB (dedicated)
 - Network: 1 Gbps (dedicated)
@@ -263,6 +279,7 @@ MCP Pool
 ### Endpoint Routing
 
 **Dev**:
+
 ```
 GET  /mcp/v1/registry      → Dev MCP Pool
 GET  /mcp/v1/tools/:id     → Dev MCP Pool
@@ -270,6 +287,7 @@ POST /mcp/v1/invoke        → Dev MCP Pool
 ```
 
 **Customer Zero**:
+
 ```
 GET  /mcp/v1/registry      → Customer Zero MCP Pool
 GET  /mcp/v1/tools/:id     → Customer Zero MCP Pool
@@ -277,6 +295,7 @@ POST /mcp/v1/invoke        → Customer Zero MCP Pool
 ```
 
 **External Users**:
+
 ```
 GET  /mcp/v1/registry      → Load-balanced MCP Pool
 GET  /mcp/v1/tools/:id     → Load-balanced MCP Pool
@@ -453,30 +472,33 @@ RATE_LIMIT_BURST=100
 
 ### Profile Isolation
 
-| Aspect | Dev | Customer Zero | External Users |
-|--------|-----|---------------|-----------------|
-| **Database Access** | Shared dev instance | Dedicated instance | Shared multi-tenant |
-| **Row-Level Security** | Disabled | Enabled (1 org) | Enabled (per tenant) |
-| **Encryption** | TLS 1.2 | TLS 1.3 | TLS 1.3 + mTLS |
-| **Network** | Shared VPC | Dedicated VPC | Public with WAF |
-| **Backup** | Hourly | Continuous + daily | Continuous + daily |
-| **Compliance** | None | SOC 2 ready | SOC 2 + GDPR |
+| Aspect                 | Dev                 | Customer Zero      | External Users       |
+| ---------------------- | ------------------- | ------------------ | -------------------- |
+| **Database Access**    | Shared dev instance | Dedicated instance | Shared multi-tenant  |
+| **Row-Level Security** | Disabled            | Enabled (1 org)    | Enabled (per tenant) |
+| **Encryption**         | TLS 1.2             | TLS 1.3            | TLS 1.3 + mTLS       |
+| **Network**            | Shared VPC          | Dedicated VPC      | Public with WAF      |
+| **Backup**             | Hourly              | Continuous + daily | Continuous + daily   |
+| **Compliance**         | None                | SOC 2 ready        | SOC 2 + GDPR         |
 
 ### Tunnel Security
 
 **Dev Tunnel**:
+
 - JWT token authentication
 - TLS 1.2
 - Certificate: self-signed
 - Rotation: manual
 
 **Customer Zero Tunnel**:
+
 - mTLS with certificate pinning
 - TLS 1.3
 - Certificate: Let's Encrypt (90-day)
 - Rotation: automatic every 60 days
 
 **External Users Tunnel**:
+
 - mTLS with certificate pinning
 - TLS 1.3 with fallback
 - Certificate: DigiCert EV (1-year)
@@ -540,18 +562,21 @@ Every hour:
 ### Monthly Infrastructure Cost
 
 **Dev Profile**:
+
 - Vercel: $50 (dev tier)
 - Cloudflare Workers: $5 (included in free tier)
 - Neon: $50 (dev instance)
 - **Total: ~$105/month**
 
 **Customer Zero Profile**:
+
 - Vercel: $300 (production tier)
 - Cloudflare Workers: $50/month (3 regions)
 - Neon: $500/month (prod instance, dedicated)
 - **Total: ~$850/month**
 
 **External Users Profile**:
+
 - Vercel: $500 (production tier, autoscaling)
 - Cloudflare Workers: $200/month (5 regions, 1M+ requests)
 - Neon: $1,500/month (multi-tenant instance, high compute)

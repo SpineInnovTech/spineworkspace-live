@@ -1,11 +1,6 @@
 export const WORKSPACE_DISCOVERY_CONTRACT_VERSION = "2026-07-29.1";
 
-export type ConnectionStatus =
-  | "pending"
-  | "connected"
-  | "degraded"
-  | "expired"
-  | "revoked";
+export type ConnectionStatus = "pending" | "connected" | "degraded" | "expired" | "revoked";
 
 export type HealthStatus = "healthy" | "degraded" | "unknown";
 

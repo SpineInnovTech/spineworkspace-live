@@ -1,26 +1,18 @@
-'use client'
+"use client";
 
-import { ReactNode, useState, useEffect, Suspense } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Save,
-  Brain,
-  Zap,
-  CheckCircle2,
-  X,
-  ChevronDown,
-  Loader,
-} from 'lucide-react'
-import type { TwinSignal } from '@/lib/ai/twin/engine'
+import { ReactNode, useState, useEffect, Suspense } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Save, Brain, Zap, CheckCircle2, X, ChevronDown, Loader } from "lucide-react";
+import type { TwinSignal } from "@/lib/ai/twin/engine";
 
 // Lazy load the twin signals hook to prevent router initialization errors
 const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
-  const { useTwinSignals } = require('@/lib/hooks/use-twin')
-  const { signals, isLoading: signalsLoading } = useTwinSignals()
+  const { useTwinSignals } = require("@/lib/hooks/use-twin");
+  const { signals, isLoading: signalsLoading } = useTwinSignals();
 
-  if (!isExpanded) return null
+  if (!isExpanded) return null;
 
   return (
     <div className="mt-4 pt-4 border-t space-y-2">
@@ -44,18 +36,18 @@ const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
 interface WorkbenchShellProps {
-  title: string
-  department?: string
-  children: ReactNode
-  onStoreInSpine?: () => void
-  onAskTwin?: () => void
-  onAssignTwin?: () => void
-  onApproveAction?: () => void
-  isLoading?: boolean
+  title: string;
+  department?: string;
+  children: ReactNode;
+  onStoreInSpine?: () => void;
+  onAskTwin?: () => void;
+  onAssignTwin?: () => void;
+  onApproveAction?: () => void;
+  isLoading?: boolean;
 }
 
 export function WorkbenchShell({
@@ -68,7 +60,7 @@ export function WorkbenchShell({
   onApproveAction,
   isLoading = false,
 }: WorkbenchShellProps) {
-  const [showTwinSignals, setShowTwinSignals] = useState(false)
+  const [showTwinSignals, setShowTwinSignals] = useState(false);
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -95,9 +87,7 @@ export function WorkbenchShell({
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          {children}
-        </div>
+        <div className="max-w-7xl mx-auto px-6 py-6">{children}</div>
       </main>
 
       {/* Sticky Footer with OODA Buttons */}
@@ -159,7 +149,9 @@ export function WorkbenchShell({
               className="gap-2"
             >
               <span className="text-xs">Twin Signals</span>
-              <ChevronDown className={`w-4 h-4 transition-transform ${showTwinSignals ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${showTwinSignals ? "rotate-180" : ""}`}
+              />
             </Button>
           </div>
 
@@ -170,23 +162,23 @@ export function WorkbenchShell({
         </div>
       </footer>
     </div>
-  )
+  );
 }
 
 interface TwinSignalCardProps {
-  type: 'risk' | 'opportunity' | 'action' | 'insight'
-  title: string
-  message: string
-  confidence: number
+  type: "risk" | "opportunity" | "action" | "insight";
+  title: string;
+  message: string;
+  confidence: number;
 }
 
 function TwinSignalCard({ type, title, message, confidence }: TwinSignalCardProps) {
   const colors = {
-    risk: 'bg-red-50 border-red-200 text-red-900',
-    opportunity: 'bg-green-50 border-green-200 text-green-900',
-    action: 'bg-blue-50 border-blue-200 text-blue-900',
-    insight: 'bg-purple-50 border-purple-200 text-purple-900',
-  }
+    risk: "bg-red-50 border-red-200 text-red-900",
+    opportunity: "bg-green-50 border-green-200 text-green-900",
+    action: "bg-blue-50 border-blue-200 text-blue-900",
+    insight: "bg-purple-50 border-purple-200 text-purple-900",
+  };
 
   return (
     <div className={`border rounded px-3 py-2 text-xs ${colors[type]}`}>
@@ -198,5 +190,5 @@ function TwinSignalCard({ type, title, message, confidence }: TwinSignalCardProp
         </div>
       </div>
     </div>
-  )
+  );
 }

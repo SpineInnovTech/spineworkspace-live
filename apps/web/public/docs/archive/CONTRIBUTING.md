@@ -1,6 +1,5 @@
 # Contributing to Continuity Bridge
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Thank you for contributing to Continuity Bridge. This guide outlines our practices for code quality, Cloud-first architecture, and tenant isolation.
@@ -12,11 +11,13 @@ Thank you for contributing to Continuity Bridge. This guide outlines our practic
 **All data and logs go to Cloudflare.** There is no local file storage, no persistent agent state, and no client-side caching beyond temporary request context.
 
 **Do:**
+
 - Write audit logs to `audit_logs` table
 - Store tenant data in D1 (edge) or Fortress (SSOT)
 - Use KV for ephemeral caches (queues, sessions, temporary state)
 
 **Don't:**
+
 - Write to local filesystem (`fs` module)
 - Store state in memory across requests
 - Use SQLite connections for anything other than migrations
@@ -27,6 +28,7 @@ Thank you for contributing to Continuity Bridge. This guide outlines our practic
 **Every query must filter by `tenant_id`.** Data leaks across tenants are security violations.
 
 **Template:**
+
 ```typescript
 // ✅ CORRECT
 const data = await spine.db.query(
@@ -35,10 +37,7 @@ const data = await spine.db.query(
 );
 
 // ❌ WRONG — cross-tenant leak
-const data = await spine.db.query(
-  `SELECT * FROM entities WHERE entity_type = ?`,
-  [type]
-);
+const data = await spine.db.query(`SELECT * FROM entities WHERE entity_type = ?`, [type]);
 ```
 
 ### 3. Audit Every Action
@@ -46,23 +45,30 @@ const data = await spine.db.query(
 **Every material action must be logged.** "Material" means: reads from external systems, data writes, approvals, errors, policy decisions.
 
 **Pattern:**
+
 ```typescript
 try {
   // Do work
   const result = await connector.sync(tenantId);
-  
+
   // Log success
   await spine.db.execute(
     `INSERT INTO audit_logs (tenant_id, actor_id, action, metadata, timestamp)
      VALUES (?, ?, ?, ?, ?)`,
-    [tenantId, actorId, 'connector.sync', JSON.stringify({ result }), new Date().toISOString()]
+    [tenantId, actorId, "connector.sync", JSON.stringify({ result }), new Date().toISOString()]
   );
 } catch (err) {
   // Log error (fail loud)
   await spine.db.execute(
     `INSERT INTO audit_logs (tenant_id, actor_id, action, metadata, timestamp)
      VALUES (?, ?, ?, ?, ?)`,
-    [tenantId, actorId, 'connector.sync.error', JSON.stringify({ error: err.message }), new Date().toISOString()]
+    [
+      tenantId,
+      actorId,
+      "connector.sync.error",
+      JSON.stringify({ error: err.message }),
+      new Date().toISOString(),
+    ]
   );
   throw err;
 }
@@ -73,12 +79,14 @@ try {
 **All secrets go in Cloudflare bindings or environment variables.**
 
 **Do:**
+
 ```typescript
 const NANGO_SECRET = env.NANGO_SECRET_KEY; // From wrangler.toml binding
 const VAULT_KEY = env.VAULT_ENCRYPTION_KEY; // From CF env vars
 ```
 
 **Don't:**
+
 ```typescript
 const API_KEY = "sk_live_1234567890"; // ❌ Hardcoded
 const token = `Bearer ${secrets.token}`; // ❌ Committed to git
@@ -87,11 +95,13 @@ const token = `Bearer ${secrets.token}`; // ❌ Committed to git
 ### 5. Borrowed Code Must Be Attributed
 
 **If you adapt code from external sources**, always document:
+
 - The source repository URL
 - The license (MIT, Apache 2.0, etc.)
 - What you changed and why
 
 **Pattern:**
+
 ```typescript
 /**
  * Based on: https://github.com/example/library (MIT License)
@@ -117,6 +127,7 @@ pnpm install
 ### 2. Branch Naming
 
 Use semantic branch names:
+
 - `feat/description` — new feature
 - `fix/description` — bug fix
 - `docs/description` — documentation
@@ -169,26 +180,30 @@ pnpm preflight       # Full check
 
 ```typescript
 // Service: act/src/index.ts
-export async function executeAction(tenantId: string, proposalId: string, actorId: string): Promise<void> {
+export async function executeAction(
+  tenantId: string,
+  proposalId: string,
+  actorId: string
+): Promise<void> {
   const proposal = await getProposal(tenantId, proposalId);
-  
+
   try {
     // Execute action via connector
     const result = await connector.invoke(proposal.action);
-    
+
     // Log success
-    await logAudit(tenantId, actorId, 'action.execute', {
+    await logAudit(tenantId, actorId, "action.execute", {
       proposalId,
       action: proposal.action,
       result,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (err) {
     // Log error
-    await logAudit(tenantId, actorId, 'action.execute.error', {
+    await logAudit(tenantId, actorId, "action.execute.error", {
       proposalId,
       error: err.message,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
     throw err;
   }
@@ -199,12 +214,12 @@ export async function executeAction(tenantId: string, proposalId: string, actorI
 
 ```typescript
 // Services should use spine client
-import { spine } from '@integratewise/spine-client';
+import { spine } from "@integratewise/spine-client";
 
 const entities = await spine.query(tenantId, {
-  entity_type: 'lead',
-  filters: { status: 'qualified' },
-  limit: 100
+  entity_type: "lead",
+  filters: { status: "qualified" },
+  limit: 100,
 });
 ```
 
@@ -212,11 +227,11 @@ const entities = await spine.query(tenantId, {
 
 ```typescript
 // Free users get vault-encrypted storage
-if (plan === 'free') {
+if (plan === "free") {
   const encrypted = await vault.encrypt(entityData, env.VAULT_KEY);
   await spine.db.execute(
     `INSERT INTO entities (tenant_id, entity_type, data_encrypted) VALUES (?, ?, ?)`,
-    [tenantId, 'private_entity', encrypted]
+    [tenantId, "private_entity", encrypted]
   );
 }
 ```
@@ -228,12 +243,14 @@ if (plan === 'free') {
 ### Should I Write Directly to D1 or Queue to Pipeline?
 
 **Direct write (fast path):** Use for immediate, non-normalizing operations.
+
 - Auth decisions
 - Approval gates
 - Session reads
 - Tenant queries
 
 **Queue to pipeline (standard path):** Use for external data, transformations, and audit.
+
 - Connector sync results
 - Webhook ingress from tools
 - Data normalization
@@ -252,11 +269,13 @@ if (plan === 'free') {
 ### When to Fail Loud vs. Graceful Degradation?
 
 **Fail loud (throw):** Security, governance, audit writes.
+
 - If audit log write fails → throw (don't proceed)
 - If approval gate unavailable → throw (don't auto-approve)
 - If tenant isolation check fails → throw (data leak prevention)
 
 **Graceful degradation:** Performance, optional features.
+
 - If Twin reasoning unavailable → return entities without AI insights
 - If optional KV cache misses → recompute (don't throw)
 - If secondary data source offline → use primary
@@ -268,6 +287,7 @@ if (plan === 'free') {
 ### Security Vulnerabilities
 
 **Do NOT file a public issue.** Email security@integratewise.ai with:
+
 - Description of the vulnerability
 - Steps to reproduce
 - Potential impact
@@ -275,6 +295,7 @@ if (plan === 'free') {
 ### Bugs & Feature Requests
 
 Use GitHub issues with:
+
 - Clear title
 - Reproduction steps (or feature description)
 - Expected vs. actual behavior

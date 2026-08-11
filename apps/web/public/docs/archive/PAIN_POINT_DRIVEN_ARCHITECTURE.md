@@ -1,6 +1,5 @@
 # Pain-Point Driven Architecture: Capabilities Invisible, Outcomes Visible
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Shift
@@ -17,13 +16,16 @@ Capabilities are the implementation detail. Users never see them. Users see thei
 ### SALES PAIN POINTS
 
 #### Pain 1: "I have 30 leads. Which should I call first?"
+
 **Current reality:**
+
 - Open spreadsheet
 - Manually review each lead (3 min each = 90 min)
 - Gut-feel prioritization
 - Result: Call mediocre leads first
 
 **Invisible capability response:**
+
 - System watches: Lead added to system
 - AI automatically: Analyzes fit, engagement signals, timing, competitive activity
 - AI surfaces: Top 5 leads to call today (ranked by close probability)
@@ -36,7 +38,9 @@ User sees: "Smart Lead List" - already sorted by what matters
 ---
 
 #### Pain 2: "I prepped for this call but forgot key details"
+
 **Current reality:**
+
 - 10 min before call, open CRM
 - Scroll through meeting notes (most recent is 2 months old)
 - Search for deal stage
@@ -45,6 +49,7 @@ User sees: "Smart Lead List" - already sorted by what matters
 - Result: "We'll follow up on..." (lost momentum)
 
 **Invisible capability response:**
+
 - System watches: Meeting added to calendar
 - AI automatically: Pulls together:
   - Last 3 conversations (what was discussed)
@@ -65,13 +70,16 @@ User sees: Notification "You have call in 5 min. Brief ready." Click. Done.
 ---
 
 #### Pain 3: "Deal fell through. I have no idea what happened."
+
 **Current reality:**
+
 - Deal marked Lost
 - No analysis
 - No learning
 - Same mistake happens with next deal
 
 **Invisible capability response:**
+
 - System watches: Deal marked Lost
 - AI automatically: Analyzes
   - What were warning signs? (usage declined, no response for 30 days, etc.)
@@ -89,13 +97,16 @@ User sees: Next similar deal gets flagged early ("This deal showing signals of f
 ---
 
 #### Pain 4: "I'm selling to wrong person at company"
+
 **Current reality:**
+
 - Contact email bounces
 - Find new contact
 - New contact says "I'm not the decision maker"
 - Back to square one
 
 **Invisible capability response:**
+
 - System watches: Contact engagement (opens, clicks)
 - AI analyzes: "This person is interested but not decision authority"
 - AI identifies: "CFO is budget owner. CTO is implementation blocker. CEO is final sign-off"
@@ -110,7 +121,9 @@ User sees: Contact card shows "Role, Authority, Best approach"
 ### CSM PAIN POINTS
 
 #### Pain 1: "I manage 50 accounts. Which are at risk?"
+
 **Current reality:**
+
 - Log into product analytics (5 min)
 - Log into support system (5 min)
 - Log into CRM (5 min)
@@ -119,6 +132,7 @@ User sees: Contact card shows "Role, Authority, Best approach"
 - Result: Review 3 accounts, miss 2 at-risk accounts
 
 **Invisible capability response:**
+
 - System continuously: Monitors all 50 accounts
 - AI continuously: Aggregates signals
   - Product usage trend (declining? flat? growing?)
@@ -138,13 +152,16 @@ User sees: Dashboard showing accounts needing attention. Red/yellow/green.
 ---
 
 #### Pain 2: "Customer just said they're churning. Had no idea."
+
 **Current reality:**
+
 - Customer: "We're evaluating alternatives"
 - CSM: Shocked. No warning signs.
 - Reality: Warning signs were there (support escalation 2 weeks ago, usage decline, budget reduction announcement)
 - But CSM missed it.
 
 **Invisible capability response:**
+
 - System continuously: Monitors for churn signals
   - Support escalation (issue severity)
   - Usage decline (how steep? how sudden?)
@@ -162,7 +179,9 @@ User sees: Alert "Acme Corp showing churn signals. Recommended action: Schedule 
 ---
 
 #### Pain 3: "We could have expanded but missed the signal"
+
 **Current reality:**
+
 - Customer using 40% of product
 - Capability to use 100% exists
 - But CSM doesn't know about it
@@ -171,6 +190,7 @@ User sees: Alert "Acme Corp showing churn signals. Recommended action: Schedule 
 - Expansion opportunity lost forever
 
 **Invisible capability response:**
+
 - System watches: Customer usage patterns
 - AI identifies: "They're using feature X heavily. Feature Y is similar problem, solve together. Expansion opportunity."
 - AI calculates: Revenue opportunity ($X), implementation effort (Y days), success probability (Z%)
@@ -183,7 +203,9 @@ User sees: "Next steps for Acme" includes expansion idea already researched
 ---
 
 #### Pain 4: "I'm in 5 different systems to understand one account"
+
 **Current reality:**
+
 - CRM for: Contacts, deals, history
 - Product Analytics for: Feature usage, adoption
 - Support system for: Tickets, satisfaction
@@ -193,6 +215,7 @@ User sees: "Next steps for Acme" includes expansion idea already researched
 - Result: Fragmented picture. Missing connections.
 
 **Invisible capability response:**
+
 - System automatically synthesizes: Everything about this account
   - Identity: Company info, contacts, org chart
   - Relationships: Deals (active + history), projects
@@ -214,7 +237,9 @@ User sees: Account dashboard that shows "everything that matters" automatically
 ### FINANCE PAIN POINTS
 
 #### Pain 1: "50 invoices outstanding. Which to push?"
+
 **Current reality:**
+
 - Open AR report (sorted by age)
 - Oldest invoices get pushed first
 - But oldest invoice is from small customer, unlikely to pay
@@ -222,6 +247,7 @@ User sees: Account dashboard that shows "everything that matters" automatically
 - Collection strategy: Wrong prioritization
 
 **Invisible capability response:**
+
 - System analyzes: Every outstanding invoice
   - Amount (small vs large impact)
   - Customer (payment history, current status, churn risk)
@@ -243,7 +269,9 @@ User sees: Collections dashboard. Sorted by "what to do first."
 ---
 
 #### Pain 2: "Month-end close takes 3 days"
+
 **Current reality:**
+
 - Finance team: Gathers invoices, matches to revenue, checks for errors, reconciles, creates journal entries
 - 3 days of work
 - Find issues (invoice didn't post, revenue double-counted, accrual missing)
@@ -252,6 +280,7 @@ User sees: Collections dashboard. Sorted by "what to do first."
 - Total: 4 days
 
 **Invisible capability response:**
+
 - System continuously: Pre-closes the month
 - AI continuously: Validates
   - Every invoice against delivery (was it delivered?)
@@ -269,13 +298,16 @@ User sees: "Month ready to close. 3 exceptions need review."
 ---
 
 #### Pain 3: "Cash flow forecast is always wrong"
+
 **Current reality:**
+
 - Finance estimates: "Based on Sales pipeline, we'll have $X cash next month"
 - Reality: Sales pipeline doesn't close on schedule, churns happen, customers delay payment
 - Forecast was wrong. Not enough cash for payroll.
 - Crisis.
 
 **Invisible capability response:**
+
 - System synthesizes: Real data from Sales, CSM, Finance
   - Sales: Actual deal probability (not just manager forecast)
   - CSM: Churn risk scoring (which customers might leave?)
@@ -291,7 +323,9 @@ User sees: Forecast with confidence interval. Early warnings.
 ---
 
 #### Pain 4: "I discover bad debt too late"
+
 **Current reality:**
+
 - Invoice sent
 - 60 days later: Still not paid
 - 90 days later: Customer is offline
@@ -299,6 +333,7 @@ User sees: Forecast with confidence interval. Early warnings.
 - Write-off taken
 
 **Invisible capability response:**
+
 - System watches: Early payment signals
   - Invoice sent (tracking delivery)
   - Customer response (email open, payment page visited?)
@@ -384,6 +419,7 @@ Finance:
 ### Layer 2: Respond With Right Help
 
 Help surfaces contextually:
+
 - Not as notification they dismiss
 - Not as separate "AI feature" to click
 - But as **natural evolution of the work they're already doing**
@@ -398,7 +434,7 @@ Before:
 
 After:
   [CSM opens account]
-  CRM shows: 
+  CRM shows:
     ├─ Health score: 78 (was 85, dropped 7 points)
     │  → Why? (signal synthesis visible: "usage down 12%, support tickets up 3")
     ├─ Open risks: 2
@@ -420,6 +456,7 @@ CSM sees: "Everything I need to know about this account. And here's what I shoul
 ## UI Pattern: Work-Centric, Not Feature-Centric
 
 ### Before (Feature-centric)
+
 ```
 Sidebar menu:
 ├─ CRM
@@ -435,6 +472,7 @@ User: "Where do I start?"
 ```
 
 ### After (Pain-point centric)
+
 ```
 What appears contextually when user is in pain:
 
@@ -473,6 +511,7 @@ Just the work, perfectly supported.
 ### Sales Rep Morning
 
 **8:00 AM: CSR opens calendar**
+
 - System: "You have 3 calls today"
 - System: Brief for each call ready
   - Call 1 (Acme): "They asked about price. Budget cycle next month. CTO is the blocker."
@@ -481,6 +520,7 @@ Just the work, perfectly supported.
 - Sales rep: "Got it. Let's go."
 
 **10:00 AM: Lead review**
+
 - System: "Top 5 leads to call today"
   - Lead 1: Acme Corp (78% close prob, $50k deal, 15-day timeline)
   - Lead 2: Zenith Inc (65% close prob, $100k deal, 45-day timeline)
@@ -489,6 +529,7 @@ Just the work, perfectly supported.
 - Result: 2 meetings scheduled
 
 **2:00 PM: Proposal generation**
+
 - Sales rep: "Create proposal for Acme"
 - System: "Proposal auto-generated. Your custom touches needed:
   - ROI calculation: $50k (3x their investment)
@@ -499,6 +540,7 @@ Just the work, perfectly supported.
 - Result: Custom proposal in 5 min (not 1 hour)
 
 **4:00 PM: Pipeline review**
+
 - Sales rep: Opens pipeline
 - System: "3 deals need attention
   - Deal 1 (Acme): Stuck for 7 days. Send executive summary + ROI.
@@ -514,6 +556,7 @@ Just the work, perfectly supported.
 ### CSM Morning
 
 **8:00 AM: CSM logs in**
+
 - System: "Your 50 accounts. 3 need attention today."
   - Acme Corp: Health dropped to 35. Churn risk: 78%. Recommend CEO call today.
   - Zenith Inc: No contact for 21 days. Auto check-in email sent. Ready for follow-up.
@@ -521,6 +564,7 @@ Just the work, perfectly supported.
 - CSM: "Got it. Let me handle Acme first."
 
 **9:00 AM: Open Acme account**
+
 - System: "Acme Corp
   - Health: 35 (critical)
   - Why? (Product usage down 40% in 2 weeks, support escalation on critical feature, payment 10 days late)
@@ -538,6 +582,7 @@ Just the work, perfectly supported.
 - CSM: "Got it. Let's go."
 
 **2:00 PM: CEO call**
+
 - CSM: Leads with escalation resolution confidence
 - CSM: Discusses renewal + expansion
 - Deal outcome: Customer commits to stay + expands $3k/mo
@@ -572,6 +617,7 @@ Not: Build 200 capabilities, make them discoverable
 Yes: Build 200 capabilities, trigger them invisibly based on context
 
 ### Step 1: Context Detection
+
 ```
 When user does X (opens account, views lead list, starts AR review):
   Detect: User is trying to do Y
@@ -579,6 +625,7 @@ When user does X (opens account, views lead list, starts AR review):
 ```
 
 ### Step 2: Seamless Integration
+
 ```
 Capability Z runs:
   Assemble data → Synthesize → Recommend → Offer execution
@@ -586,6 +633,7 @@ As part of: Normal workflow user is already doing
 ```
 
 ### Step 3: Outcome Focus
+
 ```
 User sees: Result (prioritized list, flagged account, collection strategy)
 User doesn't see: Technology (AI, synthesis, recommendation engine)
@@ -605,4 +653,3 @@ Finance: "Month-end close was 3 hours instead of 3 days"
 
 No one mentions "capabilities"
 Everyone talks about outcomes.
-

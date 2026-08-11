@@ -1,6 +1,5 @@
 # Branding Integration Complete
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What You Now Have
@@ -10,24 +9,28 @@
 Integrated into your Account Success Workbench:
 
 #### Brand Blue (#4154A3)
+
 - Deep corporate blue
 - Default theme
 - Professional, tech-focused
 - Light & dark mode variants
 
 #### Forest (#1E4D2B)
+
 - Nature-inspired green
 - Growth-oriented aesthetic
 - Wellness/sustainability feel
 - Secondary sage green accent
 
 #### Paper (#5C4033)
+
 - Warm neutral brown
 - Craftsmanship aesthetic
 - Publishing/design focused
 - Tan/copper secondary
 
 #### Mono White
+
 - Minimalist approach
 - Black on light, white on dark
 - Universal compatibility
@@ -38,6 +41,7 @@ Integrated into your Account Success Workbench:
 **Location:** `/public/logos/`
 
 All logos available in 4 brand styles:
+
 - `brand-blue.svg` — Blue variant
 - `forest.svg` — Green variant
 - `paper.svg` — Brown variant
@@ -50,13 +54,14 @@ All logos available in 4 brand styles:
 **File:** `packages/domain-shells/utils/branding.ts` (215 lines)
 
 Exports 7 key functions:
+
 ```typescript
-getBrandConfig()          // Get full theme config
-getThemeColors()          // Get color palette
-applyTheme()              // Apply theme to DOM
-getStoredTheme()          // Get user preference
-generateCSSVariables()    // Generate CSS string
-brandConfigs              // All 4 themes
+getBrandConfig(); // Get full theme config
+getThemeColors(); // Get color palette
+applyTheme(); // Apply theme to DOM
+getStoredTheme(); // Get user preference
+generateCSSVariables(); // Generate CSS string
+brandConfigs; // All 4 themes
 ```
 
 **File:** `packages/domain-shells/components/theme-switcher.tsx` (79 lines)
@@ -80,6 +85,7 @@ brandConfigs              // All 4 themes
 **File:** `BRANDING_GUIDE.md` (397 lines)
 
 Complete reference covering:
+
 - Theme architecture & color systems
 - Usage examples for every function
 - Theme details (colors, logos, use cases)
@@ -94,6 +100,7 @@ Complete reference covering:
 ## Color Palettes
 
 ### Brand Blue (Professional)
+
 ```
 Light Mode:
   Background: #ffffff
@@ -115,6 +122,7 @@ Dark Mode:
 ```
 
 ### Forest (Growth-Oriented)
+
 ```
 Light Mode:
   Primary: #1E4D2B (forest green)
@@ -127,6 +135,7 @@ Dark Mode:
 ```
 
 ### Paper (Warm & Crafted)
+
 ```
 Light Mode:
   Primary: #5C4033 (warm brown)
@@ -139,6 +148,7 @@ Dark Mode:
 ```
 
 ### Mono White (Minimalist)
+
 ```
 Light Mode:
   Primary: #000000 (black)
@@ -226,18 +236,21 @@ export function Dashboard() {
 ## Integration Points
 
 ### Account Success Shell
+
 ✓ Branded logo in sidebar header (48x48px)
 ✓ Theme-aware styling
 ✓ Respects user preferences
 ✓ Smooth theme switching
 
 ### Exported from Domain Shells
+
 ✓ All 5 branding functions
 ✓ ThemeSwitcher component
 ✓ 4 TypeScript types
 ✓ Full type safety
 
 ### CSS Variables
+
 ✓ Auto-generated per theme
 ✓ Available in Tailwind classes
 ✓ Light & dark mode support
@@ -248,6 +261,7 @@ export function Dashboard() {
 ## Files Created/Updated
 
 ### New Files
+
 ```
 packages/domain-shells/utils/branding.ts (215 lines)
   └─ Complete branding system
@@ -272,6 +286,7 @@ BRANDING_GUIDE.md (397 lines)
 ```
 
 ### Updated Files
+
 ```
 packages/domain-shells/account-success-shell-redesigned.tsx
   └─ Added logo display
@@ -288,16 +303,19 @@ packages/domain-shells/index.ts
 ## TypeScript Types
 
 ### BrandTheme
+
 ```typescript
-type BrandTheme = 'brand-blue' | 'forest' | 'paper' | 'mono-white';
+type BrandTheme = "brand-blue" | "forest" | "paper" | "mono-white";
 ```
 
 ### ThemeMode
+
 ```typescript
-type ThemeMode = 'light' | 'dark';
+type ThemeMode = "light" | "dark";
 ```
 
 ### BrandConfig
+
 ```typescript
 interface BrandConfig {
   name: string;
@@ -313,6 +331,7 @@ interface BrandConfig {
 ```
 
 ### ThemeColors
+
 ```typescript
 interface ThemeColors {
   background: string;
@@ -355,19 +374,19 @@ interface ThemeColors {
 
 ```typescript
 // Get full configuration
-const config = getBrandConfig('forest');
+const config = getBrandConfig("forest");
 
 // Get color palette
-const colors = getThemeColors('forest', 'light');
+const colors = getThemeColors("forest", "light");
 
 // Apply theme globally
-applyTheme('forest', 'light');
+applyTheme("forest", "light");
 
 // Get user preference
 const { theme, mode } = getStoredTheme();
 
 // Generate CSS string
-const css = generateCSSVariables('forest', 'light');
+const css = generateCSSVariables("forest", "light");
 ```
 
 ---
@@ -388,10 +407,11 @@ Each theme includes optimized dark mode:
 
 ```typescript
 // Auto-adjusts all colors for dark mode
-applyTheme('forest', 'dark');
+applyTheme("forest", "dark");
 ```
 
 Dark mode features:
+
 - Lighter primary color for contrast
 - Readable borders on dark backgrounds
 - Accents that pop on dark UI
@@ -404,7 +424,7 @@ Dark mode features:
 Listen for theme changes across your app:
 
 ```typescript
-window.addEventListener('theme-changed', (event: CustomEvent) => {
+window.addEventListener("theme-changed", (event: CustomEvent) => {
   const { theme } = event.detail;
   console.log(`Theme changed to ${theme}`);
   // Re-render theme-dependent components
@@ -442,20 +462,24 @@ Your workbench now includes:
 ## Files to Reference
 
 **Core Branding:**
+
 - `packages/domain-shells/utils/branding.ts`
 - `packages/domain-shells/components/theme-switcher.tsx`
 
 **Documentation:**
+
 - `BRANDING_GUIDE.md` — Complete reference
 - `BRANDING_INTEGRATION_COMPLETE.md` — This file
 
 **Assets:**
+
 - `public/logos/brand-blue.svg`
 - `public/logos/forest.svg`
 - `public/logos/paper.svg`
 - `public/logos/mono-white.svg`
 
 **Integration:**
+
 - `packages/domain-shells/account-success-shell-redesigned.tsx`
 - `packages/domain-shells/index.ts`
 

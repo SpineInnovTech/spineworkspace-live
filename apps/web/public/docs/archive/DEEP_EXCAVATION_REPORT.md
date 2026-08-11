@@ -1,17 +1,17 @@
 # IntegrateWise Deep Excavation Report
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date**: July 10, 2026  
 **Codebase Scale**: 1,288 TypeScript files | 335,469 lines of code  
-**Status**: Massively complex platform with most subsystems implemented but not visibly wired  
+**Status**: Massively complex platform with most subsystems implemented but not visibly wired
 
 ---
 
 ## Executive Summary
 
 IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform** with:
+
 - 30+ packages implementing 34 subsystems
 - 27 microservices with sophisticated routing and state management
 - 24 frontend pages with role-based access
@@ -26,9 +26,11 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 ## What Actually Exists
 
 ### 1. Frontend (apps/live) - DEPLOYED & LIVE
+
 **Status**: Production deployment on Vercel
 
 **Pages**: 24 page.tsx files
+
 - Landing page (public)
 - Auth flows (login/signup)
 - 13-stage onboarding pipeline
@@ -38,6 +40,7 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - Schema discovery
 
 **Components**: 19 React components
+
 - UI primitives (Button, Input, Card, Badge, Tabs, Progress, etc.)
 - App shell and sidebar navigation
 - Workspace shell (role-adaptive)
@@ -45,11 +48,13 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - Footer and header components
 
 **API Routes**: 3 endpoints (bare minimum)
+
 - GET /api/capabilities/discover
 - POST /api/capabilities/execute
 - GET /api/integrations
 
 **Missing from Live App**:
+
 - No database integration (Supabase/Neon)
 - No real LLM integration
 - No service-to-app wiring
@@ -60,51 +65,29 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 ### 2. Services (27 Active Microservices)
 
 **Core Infrastructure**:
+
 1. **Gateway** (29 files) - JWT validation, tenant resolution, routing
 2. **Auth** - OAuth flow, JWT signing, session management
 3. **Tenants** (6 files) - Multi-tenancy management
 
-**Data & Memory**:
-4. **Continuity** (5 files) - Data normalization, Supabase sync, event store
-5. **Hermes** (6 files) - Personal/org memory lifecycle
-6. **Knowledge** (36 files) - Knowledge base, document indexing
-7. **Pipeline** (12 files) - Workflow execution, approval chains
-8. **Normalizer** (11 files) - Data transformation
+**Data & Memory**: 4. **Continuity** (5 files) - Data normalization, Supabase sync, event store 5. **Hermes** (6 files) - Personal/org memory lifecycle 6. **Knowledge** (36 files) - Knowledge base, document indexing 7. **Pipeline** (12 files) - Workflow execution, approval chains 8. **Normalizer** (11 files) - Data transformation
 
-**Intelligence & AI**:
-9. **Intelligence** (34 files) - AI pipeline, decision engine
-10. **Think** (21 files) - Reasoning engine
-11. **Agent Registry** - Agent lifecycle management
-12. **IW Agent Runtime** (16 files) - Agent execution
+**Intelligence & AI**: 9. **Intelligence** (34 files) - AI pipeline, decision engine 10. **Think** (21 files) - Reasoning engine 11. **Agent Registry** - Agent lifecycle management 12. **IW Agent Runtime** (16 files) - Agent execution
 
-**Integrations & Connectors**:
-13. **Connector** (9 files) - 80+ integrations (Salesforce, HubSpot, GitHub, etc.)
-14. **MCP Connector** (30 files) - Model Context Protocol bridge
-15. **Connector Sync** - Real-time sync with external systems
+**Integrations & Connectors**: 13. **Connector** (9 files) - 80+ integrations (Salesforce, HubSpot, GitHub, etc.) 14. **MCP Connector** (30 files) - Model Context Protocol bridge 15. **Connector Sync** - Real-time sync with external systems
 
-**Operations & Governance**:
-16. **Govern** (10 files) - Approval workflows, audit trails
-17. **Twin Orchestrator** (12 files) - Digital Twin lifecycle
-18. **Signals** (4 files) - Real-time signals (engagement, risk, opportunity)
-19. **Billing** (14 files) - Usage tracking, billing
+**Operations & Governance**: 16. **Govern** (10 files) - Approval workflows, audit trails 17. **Twin Orchestrator** (12 files) - Digital Twin lifecycle 18. **Signals** (4 files) - Real-time signals (engagement, risk, opportunity) 19. **Billing** (14 files) - Usage tracking, billing
 
-**Content & Search**:
-20. **Loader** (33 files) - Document ingestion
-21. **Coda Pack** - Coda integration
-22. **Webhooks** - Event ingestion
+**Content & Search**: 20. **Loader** (33 files) - Document ingestion 21. **Coda Pack** - Coda integration 22. **Webhooks** - Event ingestion
 
-**Admin & Utilities**:
-23. **Admin** (3 files) - Admin dashboard
-24. **Workflow** (9 files) - Workflow definition
-25. **Folder Watcher** - File system monitoring
-26. **ACT** - Activity tracking
-27. **Additional services**: Email, Integrations UI, etc.
+**Admin & Utilities**: 23. **Admin** (3 files) - Admin dashboard 24. **Workflow** (9 files) - Workflow definition 25. **Folder Watcher** - File system monitoring 26. **ACT** - Activity tracking 27. **Additional services**: Email, Integrations UI, etc.
 
 ---
 
 ### 3. Packages (30 Framework & Library Packages)
 
 **Core Capability Framework** (packages/core/):
+
 - ✅ capability-registry (200+ capability definitions)
 - ✅ capability-context (Spine data assembly)
 - ✅ capability-engine (state machine execution)
@@ -116,6 +99,7 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - ✅ governance-integration (audit trails)
 
 **Library Implementations**:
+
 - **capability-fabric** (1,434 lines) - Complete runtime
   - registry.ts (96 lines)
   - engine.ts (169 lines)
@@ -126,6 +110,7 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
   - types.ts (TypeScript definitions)
 
 **Infrastructure Packages**:
+
 - ✅ db - Database abstractions
 - ✅ rbac - Role-based access control
 - ✅ types - Shared TypeScript types
@@ -152,9 +137,11 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 ## The Life Cycles: Current State vs. Specification
 
 ### LC1: Work Surface (Visible, Interactive Layer)
+
 **Status**: ⚠️ Partially wired
 
 **Built in apps/live**:
+
 - ✅ Landing page
 - ✅ Auth flows
 - ✅ 13-stage onboarding
@@ -164,6 +151,7 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - ✅ Schema discovery
 
 **Missing**:
+
 - ❌ Real data binding (API only returns mocks)
 - ❌ Capability execution (no service wiring)
 - ❌ Integration sync (no backend)
@@ -171,15 +159,18 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - ❌ Real AI recommendations
 
 **Backend Built**:
+
 - ✅ Gateway service (routing, JWT, tenant resolution)
 - ✅ Auth service (OAuth, JWT)
 - ✅ Knowledge service (document indexing)
 - ✅ MCP connector (tool discovery)
 
 ### LC2: Silent Partner (AI Twin, Memory, Context)
+
 **Status**: ⚠️ Frameworks exist, not connected to Live
 
 **Built in services & packages**:
+
 - ✅ Twin Orchestrator service (12 files)
 - ✅ Hermes memory service (6 files)
 - ✅ Intelligence service (34 files) - AI pipeline
@@ -188,15 +179,18 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - ✅ hermes-spine-memory package (memory lifecycle)
 
 **Missing**:
+
 - ❌ Connection from apps/live to these services
 - ❌ Real LLM integration
 - ❌ Memory persistence
 - ❌ Twin training pipeline
 
 ### LC3: Connected Fabric (System-of-Systems Integration)
+
 **Status**: ⚠️ Framework built, orchestration incomplete
 
 **Built**:
+
 - ✅ Connector service (80+ integrations)
 - ✅ MCP Connector (Model Context Protocol)
 - ✅ Signals service (engagement, risk, opportunity)
@@ -204,6 +198,7 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 - ✅ Pipeline service (workflow execution)
 
 **Missing**:
+
 - ❌ Live app → service integration
 - ❌ Real connector sync
 - ❌ Signal aggregation
@@ -213,24 +208,24 @@ IntegrateWise is not a v4.2 MVP—it's a **complete, production-scale platform**
 
 ## The 34 Subsystems: Implemented vs. Connected
 
-| Subsystem | Implemented | In apps/live | In services | Status |
-|-----------|---|---|---|---|
-| 01. Ingress Gateway | ✅ | ❌ | ✅ | Can't reach from web |
-| 02. Operational Spine | ✅ | ❌ | ✅ | No DB schema visible |
-| 03. Workspace Runtime | ✅ | ⚠️ | ✅ | Limited in frontend |
-| 04. Projection Engine | ⚠️ | ❌ | ✅ | Not connected |
-| 05. Capability Fabric | ✅ | ⚠️ | ✅ | Shell exists, not wired |
-| 06. Twin Runtime | ✅ | ❌ | ✅ | Separate service |
-| 07. Memory System | ✅ | ❌ | ✅ | Not accessible |
-| 08. Connector Framework | ✅ | ⚠️ | ✅ | UI exists, not functional |
-| 09. Governance Engine | ✅ | ❌ | ✅ | Not visible |
-| 10. Signal Engine | ✅ | ❌ | ✅ | Not visible |
-| 11. Workflow Engine | ✅ | ❌ | ✅ | Not visible |
-| 12. Event Bus | ✅ | ❌ | ✅ | Not connected |
-| 13. Entity Framework | ✅ | ❌ | ✅ | Not in frontend |
-| 14. Marketplace | ⚠️ | ❌ | ⚠️ | Partial |
-| 15. Security | ✅ | ❌ | ✅ | Minimal in frontend |
-| ... (19 more) | Mixed | Mostly❌ | Mixed | **The Gap** |
+| Subsystem               | Implemented | In apps/live | In services | Status                    |
+| ----------------------- | ----------- | ------------ | ----------- | ------------------------- |
+| 01. Ingress Gateway     | ✅          | ❌           | ✅          | Can't reach from web      |
+| 02. Operational Spine   | ✅          | ❌           | ✅          | No DB schema visible      |
+| 03. Workspace Runtime   | ✅          | ⚠️           | ✅          | Limited in frontend       |
+| 04. Projection Engine   | ⚠️          | ❌           | ✅          | Not connected             |
+| 05. Capability Fabric   | ✅          | ⚠️           | ✅          | Shell exists, not wired   |
+| 06. Twin Runtime        | ✅          | ❌           | ✅          | Separate service          |
+| 07. Memory System       | ✅          | ❌           | ✅          | Not accessible            |
+| 08. Connector Framework | ✅          | ⚠️           | ✅          | UI exists, not functional |
+| 09. Governance Engine   | ✅          | ❌           | ✅          | Not visible               |
+| 10. Signal Engine       | ✅          | ❌           | ✅          | Not visible               |
+| 11. Workflow Engine     | ✅          | ❌           | ✅          | Not visible               |
+| 12. Event Bus           | ✅          | ❌           | ✅          | Not connected             |
+| 13. Entity Framework    | ✅          | ❌           | ✅          | Not in frontend           |
+| 14. Marketplace         | ⚠️          | ❌           | ⚠️          | Partial                   |
+| 15. Security            | ✅          | ❌           | ✅          | Minimal in frontend       |
+| ... (19 more)           | Mixed       | Mostly❌     | Mixed       | **The Gap**               |
 
 ---
 
@@ -284,6 +279,7 @@ Result displayed to user
 ### On Vercel (https://pull-from-main-5mbnielco-consolidated.vercel.app)
 
 **Working**:
+
 - ✅ Landing page renders
 - ✅ Authentication (Clerk) works
 - ✅ 13-stage onboarding flow navigates
@@ -293,6 +289,7 @@ Result displayed to user
 - ✅ Schema discovery page displays fields
 
 **Not Working**:
+
 - ❌ API endpoints return mock data
 - ❌ No database persistence
 - ❌ No actual capability execution
@@ -305,6 +302,7 @@ Result displayed to user
 ## The Architecture That Should Exist
 
 ### Current (Disconnected):
+
 ```
 apps/live (Vercel)
   ├─ Frontend pages (24)
@@ -322,6 +320,7 @@ services/ (Backend, undeployed)
 ```
 
 ### Should Be (Connected):
+
 ```
 apps/live (Vercel) ──HTTP──> services/gateway (Backend)
   ├─ /api/capabilities/execute    ──> services/intelligence ──> LLM
@@ -341,18 +340,21 @@ services/gateway ──routes to──> [27 services working together]
 ## Priority: Connect the Dots
 
 ### Immediate (1-2 hours):
+
 1. Wire `apps/live/app/api/capabilities/execute/route.ts` to real backend
 2. Create database schema (users, organizations, entities)
 3. Connect Gateway service
 4. Test single capability execution end-to-end
 
 ### Next (2-4 hours):
+
 1. Integrate LLM provider
 2. Wire memory system to frontend
 3. Test Twin generation
 4. Test connector sync
 
 ### Then (Full Platform):
+
 1. All 24 pages connected to services
 2. All 34 subsystems visible and functional
 3. Complete Customer Zero walkthrough
@@ -372,16 +374,19 @@ services/gateway ──routes to──> [27 services working together]
 ## What You Should Build Next
 
 **Option A (Recommended)**: Wire apps/live → services/gateway → capability execution
+
 - Proves architecture works
 - Enables Customer Zero demo
 - Unblocks all other features
 
 **Option B**: Enhance apps/live UI
+
 - Add more pages
 - Add more components
 - But still no real functionality
 
 **Option C**: Start fresh minimal backend
+
 - Ignore existing services
 - Build simpler integration
 - But wastes 335K lines of code

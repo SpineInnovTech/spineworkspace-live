@@ -1435,10 +1435,10 @@ const handler = {
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
-  allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
-  requestOrigin = request.headers.get("Origin") || "";
-  // Keep API responses credential-safe: only explicitly allowlisted origins are reflected.
-  corsOrigin = resolveCorsOrigin(request, allowedOrigins);
+    allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
+    requestOrigin = request.headers.get("Origin") || "";
+    // Keep API responses credential-safe: only explicitly allowlisted origins are reflected.
+    corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
     // CORS preflight
     if (request.method === "OPTIONS") {

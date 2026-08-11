@@ -1,6 +1,5 @@
 # IntegrateWise: All 32 Branches Comprehensive Analysis
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Scan Date:** Phase 2e Complete
@@ -12,41 +11,41 @@
 
 ### High-Value Branches (Implementations Found)
 
-| Branch | Type | Files | Key Contents | Value |
-|--------|------|-------|--------------|-------|
-| **integratewise-architecture** | Specs | 1624 | Detailed specs, workflows, CI/CD | HIGH |
-| **kiro/continuity-bridge-v3.7** | Complete | 1769 | Full architecture, workflows, CI/CD | HIGH |
-| **existing-services-map** | Impl | 70+ | Governance control plane, facades | HIGH |
-| **claude/projection-facade-layer** | Impl | 26 | Gateway SDK, dashboard components | HIGH |
-| **platform-contracts-merge** | Docs | 12 | API contracts, schemas | MEDIUM |
-| **docs/continuity-bridge-standards** | Docs | — | Standards documentation | MEDIUM |
-| **fix/security-and-code-quality-audit** | Code Quality | — | Security improvements | MEDIUM |
-| **integratewise-platform-overview** | Docs | 59 | Platform overview | MEDIUM |
+| Branch                                  | Type         | Files | Key Contents                        | Value  |
+| --------------------------------------- | ------------ | ----- | ----------------------------------- | ------ |
+| **integratewise-architecture**          | Specs        | 1624  | Detailed specs, workflows, CI/CD    | HIGH   |
+| **kiro/continuity-bridge-v3.7**         | Complete     | 1769  | Full architecture, workflows, CI/CD | HIGH   |
+| **existing-services-map**               | Impl         | 70+   | Governance control plane, facades   | HIGH   |
+| **claude/projection-facade-layer**      | Impl         | 26    | Gateway SDK, dashboard components   | HIGH   |
+| **platform-contracts-merge**            | Docs         | 12    | API contracts, schemas              | MEDIUM |
+| **docs/continuity-bridge-standards**    | Docs         | —     | Standards documentation             | MEDIUM |
+| **fix/security-and-code-quality-audit** | Code Quality | —     | Security improvements               | MEDIUM |
+| **integratewise-platform-overview**     | Docs         | 59    | Platform overview                   | MEDIUM |
 
 ### V0 Experimental Branches (Recent Iterations)
 
-| Branch | Purpose | Status |
-|--------|---------|--------|
+| Branch                  | Purpose               | Status              |
+| ----------------------- | --------------------- | ------------------- |
 | v0/integratewi-9c7712a1 | CURRENT (this branch) | Main working branch |
-| v0/integratewi-bc474a68 | Previous iteration | Archive |
-| v0/integratewi-a227e5f3 | Previous iteration | Archive |
-| v0/integratewi-508828a2 | Previous iteration | Archive |
-| v0/integratewi-1c95b808 | Previous iteration | Archive |
+| v0/integratewi-bc474a68 | Previous iteration    | Archive             |
+| v0/integratewi-a227e5f3 | Previous iteration    | Archive             |
+| v0/integratewi-508828a2 | Previous iteration    | Archive             |
+| v0/integratewi-1c95b808 | Previous iteration    | Archive             |
 
 ### Other Branches (Marketing, Updates, etc.)
 
-| Branch | Purpose |
-|--------|---------|
-| main | Production branch |
-| marketing | Marketing pages |
-| copilot/update-marketing-pages-color-scheme | Design updates |
-| ai-connector-error | Bug fix |
-| genspark_ai_developer | Developer work |
-| claude/dazzling-bohr-vyy7e0 | Claude workspace |
-| claude/chat-cloudflare-deployment-8n1ek1 | Chat deployment |
-| claude/merge-pr1-pr2-main-NytD3 | Merge work |
-| update_worker_name_to_integratewise-intelligence | Naming update |
-| review-677c8 | Code review |
+| Branch                                           | Purpose           |
+| ------------------------------------------------ | ----------------- |
+| main                                             | Production branch |
+| marketing                                        | Marketing pages   |
+| copilot/update-marketing-pages-color-scheme      | Design updates    |
+| ai-connector-error                               | Bug fix           |
+| genspark_ai_developer                            | Developer work    |
+| claude/dazzling-bohr-vyy7e0                      | Claude workspace  |
+| claude/chat-cloudflare-deployment-8n1ek1         | Chat deployment   |
+| claude/merge-pr1-pr2-main-NytD3                  | Merge work        |
+| update_worker_name_to_integratewise-intelligence | Naming update     |
+| review-677c8                                     | Code review       |
 
 ---
 
@@ -57,6 +56,7 @@
 **File:** `services/projection-engine/src/governance/control-plane.ts`
 
 Already implemented:
+
 ```
 ApprovalWorkflow - Complete approval engine
 ApprovalStatus - pending, approved, rejected, escalated
@@ -81,6 +81,7 @@ Approval Workflow Management:
 **File:** `apps/web/lib/gateway-sdk.ts`
 
 Already implemented:
+
 ```typescript
 GatewaySDK class with methods:
   - getEntity(entityId) - Get Entity360
@@ -100,6 +101,7 @@ GatewaySDK class with methods:
 ### 3. Dashboard Components (claude/projection-facade-layer)
 
 **Files:**
+
 - `apps/web/components/dashboard/activity-card.tsx`
 - `apps/web/components/dashboard/health-card.tsx`
 - `apps/web/components/dashboard/insights-card.tsx`
@@ -113,6 +115,7 @@ GatewaySDK class with methods:
 **Directories:** `.kiro/specs/`
 
 Already documented:
+
 - continuity-bridge-foundation/design.md, requirements.md, tasks.md
 - external-customer-surface-completion/design.md, requirements.md, tasks.md
 - mcp-universal-routing/design.md, requirements.md, tasks.md
@@ -126,11 +129,13 @@ Already documented:
 ### Immediate (This Sprint)
 
 **Branch: existing-services-map**
+
 - Import `governance/control-plane.ts` into current branch
 - Integrates Phase 3 governance into Phase 2e
 - Adds approval workflow + risk assessment
 
 **Branch: claude/projection-facade-layer**
+
 - Import `gateway-sdk.ts` into apps/web/lib/
 - Provides frontend SDK for all projections
 - Dashboard components for reference
@@ -138,11 +143,13 @@ Already documented:
 ### Medium Term (Phase 2e Complete)
 
 **Branch: integratewise-architecture**
+
 - Review detailed specs in `.kiro/specs/`
 - Use as reference for Phase 3 implementation
 - CI/CD workflows ready for deployment
 
 **Branch: kiro/continuity-bridge-v3.7**
+
 - Complete architecture reference (1769 files)
 - Includes all workflows and deployment configs
 - Can be cherry-picked for missing components
@@ -150,10 +157,12 @@ Already documented:
 ### Quality & Documentation
 
 **Branch: fix/security-and-code-quality-audit**
+
 - Security improvements to apply
 - Code quality standards to follow
 
 **Branch: platform-contracts-merge**
+
 - API contracts and schemas
 - Type definitions to incorporate
 
@@ -164,11 +173,13 @@ Already documented:
 Based on scan:
 
 ### Still TODO (58 TODOs as catalogued)
+
 - 31 Gateway endpoints wiring (need all branches' implementations combined)
 - 7 remaining adapters (InboxFacade, AccountHealthFacade, RenewalForecastFacade, etc.)
 - 18 optimization & enhancement TODOs
 
 ### Phase 3 Completion
+
 - Full LOOP runtime (integratewise-architecture has specs)
 - Evidence tracking (not implemented)
 - Memory compounding (specs exist, implementation TODO)
@@ -179,6 +190,7 @@ Based on scan:
 ## Recommended Merge Strategy
 
 ### Step 1: Extract High-Value Code (Today)
+
 ```bash
 # Bring in governance from existing-services-map
 git checkout existing-services-map -- services/projection-engine/src/governance/
@@ -188,6 +200,7 @@ git checkout claude/projection-facade-layer -- apps/web/lib/gateway-sdk.ts
 ```
 
 ### Step 2: Review & Adapt (Next phase)
+
 ```bash
 # Merge the implementations into current branch
 # Fix any conflicts or dependencies
@@ -195,6 +208,7 @@ git checkout claude/projection-facade-layer -- apps/web/lib/gateway-sdk.ts
 ```
 
 ### Step 3: Cherry-Pick from kiro/continuity-bridge-v3.7
+
 ```bash
 # Reference for CI/CD, workflows, and architecture patterns
 # Don't merge wholesale, cherry-pick useful patterns
@@ -210,6 +224,7 @@ git checkout claude/projection-facade-layer -- apps/web/lib/gateway-sdk.ts
 **Other:** 19 marketing, docs, naming, reviews
 
 **Code quality:**
+
 - Most branches follow consistent patterns
 - Architecture decisions are consistent across branches
 - Some branches are stale (pre-Phase 2a work)
@@ -226,6 +241,7 @@ git checkout claude/projection-facade-layer -- apps/web/lib/gateway-sdk.ts
 5. **Integration** - Branches for merging work across teams
 
 The fact that there are 32 branches suggests:
+
 - Active, distributed development
 - Multiple discovery phases
 - Comprehensive scoping across branches
@@ -262,4 +278,3 @@ The fact that there are 32 branches suggests:
 **Value Identified:** ~500+ lines of production-ready code across branches
 **Integration Effort:** 2-3 hours to consolidate high-value code
 **Total Codebase:** 85% on current branch, 15% scattered across others
-

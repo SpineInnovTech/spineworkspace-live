@@ -1,6 +1,5 @@
 # Two-Layer Connection Model: The Complete GTM Motion
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -17,6 +16,7 @@ This creates a **multiplicative effect**: One AI client connected to IntegrateWi
 ## Layer 1: Identity (AI Client → IntegrateWise)
 
 ### What Happens
+
 User clicks IntegrateWise in marketplace app (Claude, ChatGPT, Perplexity, Replit, Lovable):
 
 ```
@@ -49,6 +49,7 @@ Step 4: AI Client Ready
 ## Layer 2: Connectivity (IntegrateWise ↔ Customer Systems)
 
 ### What Happens
+
 Meanwhile, the company's admin has already connected customer systems to IntegrateWise:
 
 ```
@@ -86,6 +87,7 @@ Step 4: Admin Connects 7 More Systems
 ### Scenario
 
 **Company A**:
+
 - Has Claude connected (Layer 1: Identity)
 - Has HubSpot, Salesforce, Stripe connected (Layer 2: Connectivity)
 
@@ -119,11 +121,13 @@ Claude displays: Top 5 deals
 ### Scenario: Company B has 3 AI Clients Connected
 
 **Layer 1 (Identity)**: 3 different AI clients, same tenant
+
 - Claude Desktop connected (alice@companyB.com)
 - ChatGPT connected (alice@companyB.com)
 - Perplexity connected (alice@companyB.com)
 
 **Layer 2 (Connectivity)**: 10 systems connected
+
 - HubSpot, Salesforce, Stripe, Zendesk, Slack, GitHub, Jira, Google Workspace, Microsoft 365, Notion
 
 **Result**: Each AI client can independently query all 10 systems
@@ -210,13 +214,13 @@ All 3 AI clients have access to ALL 10 systems.
 
 3. Spine Query Service:
    Query: SELECT * FROM metrics WHERE tenant_id=X AND metric="cash_position"
-   
+
 4. Normalizer:
    "cash_position" metric depends on:
    • stripe_mrr (Monthly Recurring Revenue from Stripe)
    • bank_balance (from Bank API if connected)
    • payroll_run (from Gusto if connected)
-   
+
 5. Hydration:
    • Looks up Connectivity records: tenant=X
    • Finds: Stripe connected, Bank API connected, Gusto connected
@@ -292,6 +296,7 @@ All 3 AI clients have access to ALL 10 systems.
 ## Key Points
 
 ### 1. Identity is User + Tenant Scoped
+
 ```
 JWT payload:
 {
@@ -305,20 +310,24 @@ JWT payload:
 Every API call filtered automatically by tenant_id.
 
 ### 2. Connectivity is Admin Configured
+
 Admin connects HubSpot, Salesforce, Stripe once per company.
 All users in that company can query those systems (if they have permission).
 
 ### 3. Multiplicative Effect
+
 - 1 AI client × 10 connected systems = 10 data sources
 - 5 AI clients × 10 connected systems = 50 combinations, but same Spine
 - 5 AI clients × 28 connectors = 140 combinations, same Spine
 
 ### 4. Data Freshness
+
 - Real-time queries (Stripe balance, Salesforce opportunities)
 - Cached queries (company history, metrics)
 - Mixed: Some from cache, some real-time
 
 ### 5. Failure Isolation
+
 - If Stripe is down, Spine still returns HubSpot + Salesforce data
 - If HubSpot is down, Spine still returns Salesforce + Stripe data
 - Users see partial data, not errors
@@ -328,6 +337,7 @@ All users in that company can query those systems (if they have permission).
 ## Deployment Checklist
 
 ### Identity Layer (Day 1)
+
 - [ ] OAuth endpoint deployed (CONTINUITY_BRIDGE_SIMPLE.md)
 - [ ] JWT generation working
 - [ ] All 5 marketplace apps configured
@@ -335,18 +345,21 @@ All users in that company can query those systems (if they have permission).
 - [ ] Manual OAuth flow tested
 
 ### Gateway Layer (Day 1)
+
 - [ ] JWT validator middleware added
 - [ ] Feature gate middleware added
 - [ ] Tenant scoping automatic on all queries
 - [ ] No data leakage between tenants
 
 ### Connectivity Layer (Day 2)
+
 - [ ] Connector handlers updated to store OAuth tokens
 - [ ] Connectivity records created for each connected system
 - [ ] Hydration logic updated to query connected systems
 - [ ] Normalizer handles missing systems gracefully
 
 ### Verification (Day 2)
+
 - [ ] Claude → IntegrateWise → Salesforce (full chain)
 - [ ] ChatGPT → IntegrateWise → HubSpot (full chain)
 - [ ] Multiple AI clients see same Spine data
@@ -357,6 +370,7 @@ All users in that company can query those systems (if they have permission).
 ## What's Different (vs. Individual Integrations)
 
 ### Old Way (Direct Integration)
+
 ```
 Claude → Salesforce (direct OAuth)
 ChatGPT → Salesforce (direct OAuth)
@@ -367,6 +381,7 @@ Each connection: Separate OAuth, separate credentials, separate logic
 ```
 
 ### New Way (Via IntegrateWise)
+
 ```
 Claude → IntegrateWise → Salesforce (OAuth once at Salesforce level)
 ChatGPT → IntegrateWise → Salesforce (same Salesforce credentials)
@@ -381,16 +396,19 @@ One connection: Shared OAuth, shared credentials, merged logic
 ## Success Metrics
 
 ### Identity Layer
+
 - OAuth success rate: > 99%
 - JWT token validity: 24 hours
 - Redirect success: 100% to all 5 apps
 
 ### Connectivity Layer
+
 - Connected systems per tenant: 1-28
 - Query time (Spine → System): < 500ms
 - Failure isolation: Partial data returned
 
 ### Overall
+
 - Time from "Click" to "Features Available": < 2 minutes
 - AI clients seeing same Spine: 100%
 - Data consistency: No stale data in Spine

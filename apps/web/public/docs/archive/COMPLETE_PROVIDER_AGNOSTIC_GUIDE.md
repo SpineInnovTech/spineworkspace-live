@@ -1,6 +1,5 @@
 # Complete Provider-Agnostic Architecture Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
@@ -20,37 +19,37 @@ IntegrateWise is now **completely provider-agnostic** across all four critical l
 
 ### Layer 1: Authentication Provider
 
-| Provider | Configuration | Best For |
-|----------|---------------|----------|
+| Provider          | Configuration                        | Best For                         |
+| ----------------- | ------------------------------------ | -------------------------------- |
 | **Supabase Auth** | `NEXT_PUBLIC_AUTH_PROVIDER=supabase` | Full-featured auth, RLS policies |
-| **Clerk Auth** | `NEXT_PUBLIC_AUTH_PROVIDER=clerk` | Modern UX, multi-tenancy |
+| **Clerk Auth**    | `NEXT_PUBLIC_AUTH_PROVIDER=clerk`    | Modern UX, multi-tenancy         |
 
 **Location:** `lib/auth/factory.ts` → `getAuthProvider()`
 
 ### Layer 2: Database Provider
 
-| Provider | Configuration | Best For |
-|----------|---------------|----------|
-| **Supabase PostgreSQL** | `NEXT_PUBLIC_DB_PROVIDER=supabase` | Complex queries, full SQL |
-| **Cloudflare D1** | `NEXT_PUBLIC_DB_PROVIDER=d1` | Edge-first, zero cold starts |
+| Provider                | Configuration                      | Best For                     |
+| ----------------------- | ---------------------------------- | ---------------------------- |
+| **Supabase PostgreSQL** | `NEXT_PUBLIC_DB_PROVIDER=supabase` | Complex queries, full SQL    |
+| **Cloudflare D1**       | `NEXT_PUBLIC_DB_PROVIDER=d1`       | Edge-first, zero cold starts |
 
 **Location:** `lib/db/factory.ts` → `getDatabaseProvider()`
 
 ### Layer 3: AI Provider
 
-| Provider | Configuration | Best For |
-|----------|---------------|----------|
-| **Claude (Anthropic)** | `NEXT_PUBLIC_AI_PROVIDER=claude` | Quality, reasoning |
-| **GPT (OpenAI)** | `NEXT_PUBLIC_AI_PROVIDER=gpt` | Versatility, balanced |
-| **Groq** | `NEXT_PUBLIC_AI_PROVIDER=groq` | Speed, cost-efficiency |
+| Provider               | Configuration                    | Best For               |
+| ---------------------- | -------------------------------- | ---------------------- |
+| **Claude (Anthropic)** | `NEXT_PUBLIC_AI_PROVIDER=claude` | Quality, reasoning     |
+| **GPT (OpenAI)**       | `NEXT_PUBLIC_AI_PROVIDER=gpt`    | Versatility, balanced  |
+| **Groq**               | `NEXT_PUBLIC_AI_PROVIDER=groq`   | Speed, cost-efficiency |
 
 **Location:** `lib/ai/factory.ts` → `getAIProvider()`
 
 ### Layer 4: Agent Provider
 
-| Provider | Configuration | Best For |
-|----------|---------------|----------|
-| **Vercel AI** | `NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai` | Simplicity, zero deps |
+| Provider      | Configuration                          | Best For                 |
+| ------------- | -------------------------------------- | ------------------------ |
+| **Vercel AI** | `NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai` | Simplicity, zero deps    |
 | **LangChain** | `NEXT_PUBLIC_AGENT_PROVIDER=langchain` | Complex workflows, tools |
 
 **Location:** `lib/agent/factory.ts` → `getAgentProvider()`
@@ -64,6 +63,7 @@ IntegrateWise is now **completely provider-agnostic** across all four critical l
 **Use Case:** Traditional SaaS, complex queries, full PostgreSQL features
 
 **Environment:**
+
 ```bash
 # Auth
 NEXT_PUBLIC_AUTH_PROVIDER=supabase
@@ -93,6 +93,7 @@ NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai
 **Use Case:** Edge computing, serverless-first, Cloudflare ecosystem
 
 **Environment:**
+
 ```bash
 # Auth
 NEXT_PUBLIC_AUTH_PROVIDER=clerk
@@ -126,6 +127,7 @@ NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai
 **Use Case:** Cost-sensitive, speed important, MVP/startup
 
 **Environment:**
+
 ```bash
 # Auth
 NEXT_PUBLIC_AUTH_PROVIDER=clerk
@@ -157,6 +159,7 @@ NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai
 **Use Case:** High-performance, mixed requirements, enterprise
 
 **Environment:**
+
 ```bash
 # Auth
 NEXT_PUBLIC_AUTH_PROVIDER=supabase
@@ -189,12 +192,12 @@ NEXT_PUBLIC_AGENT_PROVIDER=langchain  # For complex workflows
 
 ```typescript
 // Works with Supabase Auth OR Clerk
-import { getAuthProvider } from '@/lib/auth/factory'
+import { getAuthProvider } from "@/lib/auth/factory";
 
 export async function getUserAction() {
-  const auth = getAuthProvider()
-  const user = await auth.getCurrentUser()
-  return user
+  const auth = getAuthProvider();
+  const user = await auth.getCurrentUser();
+  return user;
 }
 ```
 
@@ -202,15 +205,12 @@ export async function getUserAction() {
 
 ```typescript
 // Works with Supabase PostgreSQL OR D1
-import { getDatabaseProvider } from '@/lib/db/factory'
+import { getDatabaseProvider } from "@/lib/db/factory";
 
 export async function fetchUserData(userId: string) {
-  const db = getDatabaseProvider()
-  const result = await db.query(
-    'SELECT * FROM users WHERE id = ?',
-    [userId]
-  )
-  return result.data?.[0]
+  const db = getDatabaseProvider();
+  const result = await db.query("SELECT * FROM users WHERE id = ?", [userId]);
+  return result.data?.[0];
 }
 ```
 
@@ -218,15 +218,12 @@ export async function fetchUserData(userId: string) {
 
 ```typescript
 // Works with Claude, GPT, or Groq
-import { getAIProvider } from '@/lib/ai/factory'
+import { getAIProvider } from "@/lib/ai/factory";
 
 export async function generateSummary(text: string) {
-  const ai = getAIProvider()
-  const response = await ai.generate(
-    `Summarize this text: ${text}`,
-    { maxTokens: 200 }
-  )
-  return response.content
+  const ai = getAIProvider();
+  const response = await ai.generate(`Summarize this text: ${text}`, { maxTokens: 200 });
+  return response.content;
 }
 ```
 
@@ -234,21 +231,21 @@ export async function generateSummary(text: string) {
 
 ```typescript
 // Works with Vercel AI or LangChain
-import { getAgentProvider } from '@/lib/agent/factory'
+import { getAgentProvider } from "@/lib/agent/factory";
 
 export async function executeAnalysis(task: string) {
-  const agents = getAgentProvider()
+  const agents = getAgentProvider();
   const result = await agents.executeAgent(
     {
-      id: 'analyst_1',
-      name: 'Analyst',
-      role: 'analyst',
-      capabilities: ['analysis'],
-      tools: ['data_query']
+      id: "analyst_1",
+      name: "Analyst",
+      role: "analyst",
+      capabilities: ["analysis"],
+      tools: ["data_query"],
     },
-    { id: 'task_1', description: task }
-  )
-  return result.output
+    { id: "task_1", description: task }
+  );
+  return result.output;
 }
 ```
 
@@ -256,44 +253,40 @@ export async function executeAnalysis(task: string) {
 
 ```typescript
 // Use all four layers together
-import { getAuthProvider } from '@/lib/auth/factory'
-import { getDatabaseProvider } from '@/lib/db/factory'
-import { getAIProvider } from '@/lib/ai/factory'
-import { getAgentProvider } from '@/lib/agent/factory'
+import { getAuthProvider } from "@/lib/auth/factory";
+import { getDatabaseProvider } from "@/lib/db/factory";
+import { getAIProvider } from "@/lib/ai/factory";
+import { getAgentProvider } from "@/lib/agent/factory";
 
 export async function complexWorkflow(userId: string, query: string) {
   // 1. Get user (auth agnostic)
-  const auth = getAuthProvider()
-  const user = await auth.getCurrentUser()
+  const auth = getAuthProvider();
+  const user = await auth.getCurrentUser();
 
   // 2. Fetch data (db agnostic)
-  const db = getDatabaseProvider()
-  const data = await db.query(
-    'SELECT * FROM reports WHERE user_id = ?',
-    [userId]
-  )
+  const db = getDatabaseProvider();
+  const data = await db.query("SELECT * FROM reports WHERE user_id = ?", [userId]);
 
   // 3. Generate analysis (ai agnostic)
-  const ai = getAIProvider()
-  const analysis = await ai.generate(
-    `Analyze this data: ${JSON.stringify(data)}`,
-    { temperature: 0.7 }
-  )
+  const ai = getAIProvider();
+  const analysis = await ai.generate(`Analyze this data: ${JSON.stringify(data)}`, {
+    temperature: 0.7,
+  });
 
   // 4. Execute agents (agent agnostic)
-  const agents = getAgentProvider()
+  const agents = getAgentProvider();
   const result = await agents.executeAgent(
     {
-      id: 'executor',
-      name: 'Executor',
-      role: 'executor',
-      capabilities: ['execution'],
-      tools: ['api_call']
+      id: "executor",
+      name: "Executor",
+      role: "executor",
+      capabilities: ["execution"],
+      tools: ["api_call"],
     },
-    { id: 'task', description: analysis.content }
-  )
+    { id: "task", description: analysis.content }
+  );
 
-  return result.output
+  return result.output;
 }
 ```
 
@@ -376,28 +369,28 @@ NEXT_PUBLIC_AGENT_PROVIDER=langchain
 
 ```typescript
 // Auth Detection
-import { isSupabaseAuth, isClerkAuth } from '@/lib/auth/factory'
+import { isSupabaseAuth, isClerkAuth } from "@/lib/auth/factory";
 
 if (isClerkAuth()) {
   // Clerk-specific logic
 }
 
 // Database Detection
-import { isSupabaseDatabase, isD1Database } from '@/lib/db/factory'
+import { isSupabaseDatabase, isD1Database } from "@/lib/db/factory";
 
 if (isD1Database()) {
   // D1-specific optimization
 }
 
 // AI Detection
-import { isClaudeAI, isGPTAI, isGroqAI } from '@/lib/ai/factory'
+import { isClaudeAI, isGPTAI, isGroqAI } from "@/lib/ai/factory";
 
 if (isGroqAI()) {
   // Use Groq's fast inference for real-time tasks
 }
 
 // Agent Detection
-import { isVercelAIAgent, isLangChainAgent } from '@/lib/agent/factory'
+import { isVercelAIAgent, isLangChainAgent } from "@/lib/agent/factory";
 
 if (isLangChainAgent()) {
   // Use LangChain's advanced features
@@ -425,7 +418,7 @@ for AUTH in supabase clerk; do
         export NEXT_PUBLIC_DB_PROVIDER=$DB
         export NEXT_PUBLIC_AI_PROVIDER=$AI
         export NEXT_PUBLIC_AGENT_PROVIDER=$AGENT
-        
+
         pnpm build 2>&1 | grep -E "error|Error" && echo "✗ FAILED" || echo "✓ PASSED"
       done
     done
@@ -475,16 +468,19 @@ apps/web/lib/
 ## Deployment Considerations
 
 ### For Supabase Stack
+
 - Keep Supabase service connected
 - Use environment variables for secrets
 - No additional configuration needed
 
 ### For Cloudflare Stack
+
 - Deploy to Cloudflare Workers
 - Configure wrangler.toml for D1
 - Set environment variables in Vercel/Cloudflare
 
 ### For Mixed Stack
+
 - Configure all relevant services
 - Test all provider combinations
 - Monitor costs per provider
@@ -532,20 +528,24 @@ NEXT_PUBLIC_AGENT_PROVIDER=langchain   # For complexity
 ## Troubleshooting
 
 ### "Unknown auth provider" Error
+
 - Check `NEXT_PUBLIC_AUTH_PROVIDER` env var is set to `supabase` or `clerk`
 - Verify required API keys are present
 
 ### "Database connection failed"
+
 - Check `NEXT_PUBLIC_DB_PROVIDER` is `supabase` or `d1`
 - Verify database credentials
 - Check D1 binding in wrangler.toml
 
 ### "AI provider timeout"
+
 - Check API key validity
 - Verify network connectivity
 - Try Groq for faster responses
 
 ### "Agent execution failed"
+
 - Check `NEXT_PUBLIC_AGENT_PROVIDER` value
 - Verify agent config is valid
 - Check tools are registered
@@ -554,11 +554,11 @@ NEXT_PUBLIC_AGENT_PROVIDER=langchain   # For complexity
 
 ## Performance Metrics
 
-| Metric | Supabase | D1 | Claude | GPT | Groq |
-|--------|----------|-----|--------|-----|------|
-| Latency | 50-200ms | 10-50ms | 1-3s | 0.5-2s | 0.2-0.8s |
-| Cost/M | $50-200 | $0-5 | $15 | $1-5 | $0.5-2 |
-| Throughput | High | Very High | Medium | High | Very High |
+| Metric     | Supabase | D1        | Claude | GPT    | Groq      |
+| ---------- | -------- | --------- | ------ | ------ | --------- |
+| Latency    | 50-200ms | 10-50ms   | 1-3s   | 0.5-2s | 0.2-0.8s  |
+| Cost/M     | $50-200  | $0-5      | $15    | $1-5   | $0.5-2    |
+| Throughput | High     | Very High | Medium | High   | Very High |
 
 ---
 

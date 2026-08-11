@@ -16,6 +16,8 @@
     "test:coverage": "turbo test:coverage",
     "clean": "turbo clean",
     "typecheck": "turbo typecheck",
+    "generate:spreadsheets": "pnpm --filter @integratewise/spreadsheet-importer generate",
+    "check:generated-spreadsheets": "pnpm --filter @integratewise/spreadsheet-importer check:generated",
     "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
     "verify:total-end-state": "node --test scripts/verify-total-end-state-contract.test.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",

@@ -10,16 +10,16 @@
 
 ## Executive Summary
 
-| Metric | Value | Status |
-|--------|-------|--------|
-| **Total Lines of Code** | 19,572 | - |
-| **React Components** | 63 | ✅ |
-| **API Services** | 9 | ✅ |
-| **SQL Migrations** | 48 files (944KB) | ✅ |
-| **Build Status** | Successful | ✅ |
-| **Console Statements** | 26 | ⚠️ |
-| **TODO/FIXME** | 1 | ✅ |
-| **Test Coverage** | 0% | 🔴 |
+| Metric                  | Value            | Status |
+| ----------------------- | ---------------- | ------ |
+| **Total Lines of Code** | 19,572           | -      |
+| **React Components**    | 63               | ✅     |
+| **API Services**        | 9                | ✅     |
+| **SQL Migrations**      | 48 files (944KB) | ✅     |
+| **Build Status**        | Successful       | ✅     |
+| **Console Statements**  | 26               | ⚠️     |
+| **TODO/FIXME**          | 1                | ✅     |
+| **Test Coverage**       | 0%               | 🔴     |
 
 ---
 
@@ -51,13 +51,13 @@
 
 ### 1.2 Data Flow Verification
 
-| Flow Path | Implementation | Status |
-|-----------|---------------|--------|
-| `spine_entities` → `entity_360` view → UI | Full query chain | ✅ |
-| `knowledge_insights` → Signals → UI | Live subscription | ✅ |
-| `actions` → HITL approval → Execution | Full workflow | ✅ |
-| Auth → Profile → Settings | Context propagation | ✅ |
-| 12 Domain Views → Entity Types | Domain mapping | ✅ |
+| Flow Path                                 | Implementation      | Status |
+| ----------------------------------------- | ------------------- | ------ |
+| `spine_entities` → `entity_360` view → UI | Full query chain    | ✅     |
+| `knowledge_insights` → Signals → UI       | Live subscription   | ✅     |
+| `actions` → HITL approval → Execution     | Full workflow       | ✅     |
+| Auth → Profile → Settings                 | Context propagation | ✅     |
+| 12 Domain Views → Entity Types            | Domain mapping      | ✅     |
 
 ---
 
@@ -65,30 +65,33 @@
 
 ### 2.1 Service Implementation Matrix
 
-| Service | File Size | Supabase Calls | Tables Used | Status |
-|---------|-----------|----------------|-------------|--------|
-| **entities.ts** | 184 lines | 8 queries | `entity_360`, `spine_entities` | ✅ Complete |
-| **insights.ts** | 111 lines | 5 queries | `knowledge_insights` | ✅ Complete |
-| **actions.ts** | 143 lines | 6 queries | `actions` | ✅ Complete |
-| **tasks.ts** | 139 lines | 6 queries | `spine_tasks` | ✅ Complete |
-| **calendar.ts** | 125 lines | 5 queries | `spine_events` | ✅ Complete |
-| **dashboard.ts** | 353 lines | 8 queries | `spine_entities`, `knowledge_insights` | ✅ Complete |
-| **settings.ts** | 395 lines | 12 queries | `user_settings`, `workspace_settings`, `integrations`, `audit_logs` | ✅ Complete |
-| **auth.ts** | 174 lines | 6 auth calls | `profiles`, `workspaces` (via auth) | ✅ Complete |
+| Service          | File Size | Supabase Calls | Tables Used                                                         | Status      |
+| ---------------- | --------- | -------------- | ------------------------------------------------------------------- | ----------- |
+| **entities.ts**  | 184 lines | 8 queries      | `entity_360`, `spine_entities`                                      | ✅ Complete |
+| **insights.ts**  | 111 lines | 5 queries      | `knowledge_insights`                                                | ✅ Complete |
+| **actions.ts**   | 143 lines | 6 queries      | `actions`                                                           | ✅ Complete |
+| **tasks.ts**     | 139 lines | 6 queries      | `spine_tasks`                                                       | ✅ Complete |
+| **calendar.ts**  | 125 lines | 5 queries      | `spine_events`                                                      | ✅ Complete |
+| **dashboard.ts** | 353 lines | 8 queries      | `spine_entities`, `knowledge_insights`                              | ✅ Complete |
+| **settings.ts**  | 395 lines | 12 queries     | `user_settings`, `workspace_settings`, `integrations`, `audit_logs` | ✅ Complete |
+| **auth.ts**      | 174 lines | 6 auth calls   | `profiles`, `workspaces` (via auth)                                 | ✅ Complete |
 
 ### 2.2 Query Complexity Analysis
 
-**Simple Queries (SELECT * with filters):**
+**Simple Queries (SELECT \* with filters):**
+
 - `getEntities()` - 3 filter conditions
 - `getPendingActions()` - status filter
 - `getRecentActivity()` - limit/offset
 
 **Complex Queries (JOINs/RPCs):**
+
 - `getEntityWithContext()` - RPC call to `get_entity_360`
 - `getDomainEntities()` - IN operator with 12 domain mappings
 - `getDomainSignals()` - Multi-table aggregation
 
 **Write Operations:**
+
 - `createEntity()` - INSERT with JSON data
 - `updateEntity()` - PATCH with timestamp
 - `approveAction()` - UPDATE with cascading execute
@@ -125,13 +128,13 @@ ProtectedRoute allows access
 
 ### 3.2 Vulnerability Scan
 
-| Issue | Location | Severity | Mitigation |
-|-------|----------|----------|------------|
-| Console warnings | supabase.ts:13 | Low | Remove in production |
-| Placeholder fallback | supabase.ts:17-18 | Medium | Will fail gracefully |
-| SQL injection risk | entities.ts:87 | Low | Uses parameterized queries |
-| No rate limiting | API layer | Medium | Add Cloudflare rate limits |
-| No audit logging | Client-side | Low | Server handles this |
+| Issue                | Location          | Severity | Mitigation                 |
+| -------------------- | ----------------- | -------- | -------------------------- |
+| Console warnings     | supabase.ts:13    | Low      | Remove in production       |
+| Placeholder fallback | supabase.ts:17-18 | Medium   | Will fail gracefully       |
+| SQL injection risk   | entities.ts:87    | Low      | Uses parameterized queries |
+| No rate limiting     | API layer         | Medium   | Add Cloudflare rate limits |
+| No audit logging     | Client-side       | Low      | Server handles this        |
 
 ---
 
@@ -150,26 +153,28 @@ Total                          ~10.5 MB    ~315 KB
 ```
 
 **Concerns:**
+
 - JS bundle > 500KB warning from Vite
 - 3 large PNG images (9.4MB) - should use WebP
 - No code splitting implemented
 
 ### 4.2 Runtime Performance
 
-| Metric | Current | Target | Status |
-|--------|---------|--------|--------|
-| Initial load | ~2.5s | <2s | ⚠️ |
-| Time to interactive | ~3s | <2.5s | ⚠️ |
-| API response | <200ms | <200ms | ✅ |
-| Render cycles | 13 useEffects | Minimize | ✅ |
+| Metric              | Current       | Target   | Status |
+| ------------------- | ------------- | -------- | ------ |
+| Initial load        | ~2.5s         | <2s      | ⚠️     |
+| Time to interactive | ~3s           | <2.5s    | ⚠️     |
+| API response        | <200ms        | <200ms   | ✅     |
+| Render cycles       | 13 useEffects | Minimize | ✅     |
 
 ### 4.3 Optimization Opportunities
 
 1. **Code Splitting**
+
    ```typescript
    // Current: All routes in main bundle
    // Recommended:
-   const DashboardPage = lazy(() => import('./DashboardPage'));
+   const DashboardPage = lazy(() => import("./DashboardPage"));
    ```
 
 2. **Image Optimization**
@@ -188,13 +193,13 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 5.1 React Hooks Analysis
 
-| Hook | Usage Count | Purpose |
-|------|-------------|---------|
-| `useState` | 45 | Local component state |
-| `useEffect` | 38 | Side effects, data fetching |
-| `useCallback` | 12 | Memoized callbacks |
-| `useContext` | 2 | Auth context access |
-| Custom hooks | 8 | Data fetching abstraction |
+| Hook          | Usage Count | Purpose                     |
+| ------------- | ----------- | --------------------------- |
+| `useState`    | 45          | Local component state       |
+| `useEffect`   | 38          | Side effects, data fetching |
+| `useCallback` | 12          | Memoized callbacks          |
+| `useContext`  | 2           | Auth context access         |
+| Custom hooks  | 8           | Data fetching abstraction   |
 
 ### 5.2 State Flow Diagram
 
@@ -219,12 +224,12 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 5.3 Caching Strategy
 
-| Data Type | Cache Strategy | TTL | Status |
-|-----------|---------------|-----|--------|
-| User profile | Memory (Context) | Session | ✅ |
-| Entities | No caching | - | 🔴 |
-| Dashboard stats | No caching | - | 🔴 |
-| Settings | No caching | - | 🔴 |
+| Data Type       | Cache Strategy   | TTL     | Status |
+| --------------- | ---------------- | ------- | ------ |
+| User profile    | Memory (Context) | Session | ✅     |
+| Entities        | No caching       | -       | 🔴     |
+| Dashboard stats | No caching       | -       | 🔴     |
+| Settings        | No caching       | -       | 🔴     |
 
 **Recommendation:** Implement TanStack Query for server state caching.
 
@@ -234,22 +239,22 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 6.1 Error Boundaries
 
-| Component | Coverage | Type |
-|-----------|----------|------|
-| `ErrorBoundary` | Global (root) | Class component |
-| `ProtectedRoute` | Auth failures | Redirect |
-| API hooks | try/catch | Console + state |
+| Component        | Coverage      | Type            |
+| ---------------- | ------------- | --------------- |
+| `ErrorBoundary`  | Global (root) | Class component |
+| `ProtectedRoute` | Auth failures | Redirect        |
+| API hooks        | try/catch     | Console + state |
 
 ### 6.2 Error Scenarios
 
-| Scenario | Handling | Status |
-|----------|----------|--------|
-| API timeout | Not handled | 🔴 |
-| Network offline | Not handled | 🔴 |
-| 404 Not Found | `NotFound` page | ✅ |
-| 403 Forbidden | Redirect to login | ✅ |
-| 500 Server Error | ErrorBoundary | ✅ |
-| Supabase unavailable | Placeholder fallback | ⚠️ |
+| Scenario             | Handling             | Status |
+| -------------------- | -------------------- | ------ |
+| API timeout          | Not handled          | 🔴     |
+| Network offline      | Not handled          | 🔴     |
+| 404 Not Found        | `NotFound` page      | ✅     |
+| 403 Forbidden        | Redirect to login    | ✅     |
+| 500 Server Error     | ErrorBoundary        | ✅     |
+| Supabase unavailable | Placeholder fallback | ⚠️     |
 
 ---
 
@@ -257,22 +262,24 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 7.1 Current Test Coverage
 
-| Type | Files | Coverage |
-|------|-------|----------|
-| Unit tests | 0 | 0% |
-| Integration tests | 0 | 0% |
-| E2E tests | 0 | 0% |
-| Visual regression | 0 | 0% |
+| Type              | Files | Coverage |
+| ----------------- | ----- | -------- |
+| Unit tests        | 0     | 0%       |
+| Integration tests | 0     | 0%       |
+| E2E tests         | 0     | 0%       |
+| Visual regression | 0     | 0%       |
 
 ### 7.2 Critical Test Scenarios
 
 **High Priority:**
+
 - [ ] Auth flow (login/logout/OAuth)
 - [ ] Entity CRUD operations
 - [ ] Action approval workflow
 - [ ] Domain view switching
 
 **Medium Priority:**
+
 - [ ] Settings persistence
 - [ ] Real-time signal updates
 - [ ] Search functionality
@@ -284,40 +291,40 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 8.1 Migration Status
 
-| Migration | Purpose | Applied |
-|-----------|---------|---------|
-| 001_supabase_schema.sql | Core tables | ⚠️ Manual |
-| 002_accounts_intelligence_os.sql | Intelligence | ⚠️ Manual |
-| ... (45 more) | Various features | ⚠️ Manual |
-| 028_entity_360_view.sql | 360 view | ⚠️ Manual |
+| Migration                        | Purpose          | Applied   |
+| -------------------------------- | ---------------- | --------- |
+| 001_supabase_schema.sql          | Core tables      | ⚠️ Manual |
+| 002_accounts_intelligence_os.sql | Intelligence     | ⚠️ Manual |
+| ... (45 more)                    | Various features | ⚠️ Manual |
+| 028_entity_360_view.sql          | 360 view         | ⚠️ Manual |
 
 ### 8.2 Required Tables
 
-| Table | Purpose | RLS Required | Status |
-|-------|---------|--------------|--------|
-| `profiles` | User profiles | ✅ | ⚠️ |
-| `spine_entities` | Core entities | ✅ | ⚠️ |
-| `entity_360` | Unified view | N/A (view) | ⚠️ |
-| `knowledge_insights` | AI insights | ✅ | ⚠️ |
-| `actions` | HITL actions | ✅ | ⚠️ |
-| `spine_tasks` | Task management | ✅ | ⚠️ |
-| `spine_events` | Calendar events | ✅ | ⚠️ |
-| `user_settings` | Preferences | ✅ | ⚠️ |
-| `workspace_settings` | Workspace config | ✅ | ⚠️ |
-| `integrations` | Connected tools | ✅ | ⚠️ |
+| Table                | Purpose          | RLS Required | Status |
+| -------------------- | ---------------- | ------------ | ------ |
+| `profiles`           | User profiles    | ✅           | ⚠️     |
+| `spine_entities`     | Core entities    | ✅           | ⚠️     |
+| `entity_360`         | Unified view     | N/A (view)   | ⚠️     |
+| `knowledge_insights` | AI insights      | ✅           | ⚠️     |
+| `actions`            | HITL actions     | ✅           | ⚠️     |
+| `spine_tasks`        | Task management  | ✅           | ⚠️     |
+| `spine_events`       | Calendar events  | ✅           | ⚠️     |
+| `user_settings`      | Preferences      | ✅           | ⚠️     |
+| `workspace_settings` | Workspace config | ✅           | ⚠️     |
+| `integrations`       | Connected tools  | ✅           | ⚠️     |
 
 ---
 
 ## 9. Accessibility Audit
 
-| Check | Status | Notes |
-|-------|--------|-------|
-| Semantic HTML | ⚠️ | Uses divs for buttons in some places |
-| ARIA labels | 🔴 | Missing on icon buttons |
-| Keyboard navigation | ⚠️ | Basic support, needs focus indicators |
-| Color contrast | ✅ | Tailwind defaults acceptable |
-| Screen reader | 🔴 | No live regions for notifications |
-| Focus management | 🔴 | No focus trap in modals |
+| Check               | Status | Notes                                 |
+| ------------------- | ------ | ------------------------------------- |
+| Semantic HTML       | ⚠️     | Uses divs for buttons in some places  |
+| ARIA labels         | 🔴     | Missing on icon buttons               |
+| Keyboard navigation | ⚠️     | Basic support, needs focus indicators |
+| Color contrast      | ✅     | Tailwind defaults acceptable          |
+| Screen reader       | 🔴     | No live regions for notifications     |
+| Focus management    | 🔴     | No focus trap in modals               |
 
 ---
 
@@ -325,12 +332,12 @@ Total                          ~10.5 MB    ~315 KB
 
 ### 10.1 Environment Requirements
 
-| Variable | Required | Status |
-|----------|----------|--------|
-| `VITE_SUPABASE_URL` | ✅ | ⚠️ Not set |
-| `VITE_SUPABASE_ANON_KEY` | ✅ | ⚠️ Not set |
-| `VITE_APP_URL` | Optional | ⚠️ Not set |
-| `VITE_ENABLE_ANALYTICS` | Optional | ⚠️ Not set |
+| Variable                 | Required | Status     |
+| ------------------------ | -------- | ---------- |
+| `VITE_SUPABASE_URL`      | ✅       | ⚠️ Not set |
+| `VITE_SUPABASE_ANON_KEY` | ✅       | ⚠️ Not set |
+| `VITE_APP_URL`           | Optional | ⚠️ Not set |
+| `VITE_ENABLE_ANALYTICS`  | Optional | ⚠️ Not set |
 
 ### 10.2 Infrastructure Checklist
 
@@ -351,12 +358,14 @@ Total                          ~10.5 MB    ~315 KB
 ### 🔴 Critical (Block Deployment)
 
 1. **Configure Environment Variables**
+
    ```bash
    VITE_SUPABASE_URL=https://your-project.supabase.co
    VITE_SUPABASE_ANON_KEY=eyJhbG...
    ```
 
 2. **Apply Database Migrations**
+
    ```bash
    # Run all 48 SQL files in Supabase SQL Editor
    for f in sql-migrations/*.sql; do
@@ -421,19 +430,20 @@ Total                          ~10.5 MB    ~315 KB
 
 ## 12. Risk Assessment
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| Database connection failure | Low | High | Fallback to placeholder mode |
-| Auth token expiration | Medium | Medium | Auto-refresh implemented |
-| Large bundle size | High | Medium | Code splitting needed |
-| No test coverage | High | High | Manual QA required |
-| Missing RLS policies | Medium | Critical | Apply before production |
+| Risk                        | Likelihood | Impact   | Mitigation                   |
+| --------------------------- | ---------- | -------- | ---------------------------- |
+| Database connection failure | Low        | High     | Fallback to placeholder mode |
+| Auth token expiration       | Medium     | Medium   | Auto-refresh implemented     |
+| Large bundle size           | High       | Medium   | Code splitting needed        |
+| No test coverage            | High       | High     | Manual QA required           |
+| Missing RLS policies        | Medium     | Critical | Apply before production      |
 
 ---
 
 ## Appendix: File Inventory
 
 ### Source Code (19,572 lines)
+
 ```
 src/
 ├── components/
@@ -451,6 +461,7 @@ src/
 ```
 
 ### Database (48 migrations, 944KB)
+
 ```
 sql-migrations/
 ├── 001-020: Core schema

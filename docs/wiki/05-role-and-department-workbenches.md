@@ -60,4 +60,3 @@ Each projected view must identify:
 - `docs/architecture/WORKBENCH_MATRIX.md`
 - `docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md`
 - `packages/workbench-config/src/roles.ts`
-

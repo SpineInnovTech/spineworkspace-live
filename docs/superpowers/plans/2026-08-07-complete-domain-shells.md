@@ -23,6 +23,7 @@
 ### Task 1: Projection completion contract
 
 **Files:**
+
 - Modify: `apps/web/lib/projection-registry/types.ts`
 - Create: `apps/web/lib/projection-registry/donor-catalog.ts`
 - Create: `apps/web/lib/projection-registry/complete-manifest.ts`
@@ -30,6 +31,7 @@
 - Test: `apps/web/lib/projection-registry/completion.test.ts`
 
 **Interfaces:**
+
 - Consumes: existing `ProjectionManifest`, `ViewManifest`, `PROJECTION_REGISTRY`.
 - Produces: `DonorSource`, richer `ViewManifest` metadata, `completeProjectionManifest(base)`, and a registry where every projection has a donor-derived view inventory.
 
@@ -43,10 +45,12 @@
 ### Task 2: Deterministic domain view model
 
 **Files:**
+
 - Create: `apps/web/lib/projection-registry/view-model.ts`
 - Test: `apps/web/lib/projection-registry/view-model.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ProjectionManifest`, `ViewManifest`.
 - Produces: `buildDomainViewModel(projection, view)` with metrics, rows/cards, signals, timeline, canvas blocks, and action labels.
 
@@ -58,11 +62,13 @@
 ### Task 3: Complete reusable domain shell
 
 **Files:**
+
 - Create: `apps/web/components/projections/domain-view-shell.tsx`
 - Create: `apps/web/components/projections/domain-surface.tsx`
 - Create: `apps/web/components/projections/execution-preview.tsx`
 
 **Interfaces:**
+
 - Consumes: completed `ProjectionManifest`, `ViewManifest`, `buildDomainViewModel()`.
 - Produces: a responsive operational shell with `View`, `Canvas`, and `Execution` modes.
 
@@ -75,9 +81,11 @@
 ### Task 4: Bind PR #127 routing to real shells
 
 **Files:**
+
 - Modify: `apps/web/app/(workspace)/[...view]/page.tsx`
 
 **Interfaces:**
+
 - Consumes: `useDepartment()`, completed projection registry, `DomainViewShell`.
 - Produces: actual domain shells at `https://<projection>.spineworkspace.com/<view>` instead of the current manifest-inspection placeholder.
 
@@ -88,10 +96,12 @@
 ### Task 5: Donor coverage normalization
 
 **Files:**
+
 - Modify: `apps/web/lib/projection-registry/donor-catalog.ts`
 - Test: `apps/web/lib/projection-registry/completion.test.ts`
 
 **Interfaces:**
+
 - Consumes donor inventories from:
   - uploaded `technical-accountsuccess-main.zip`
   - uploaded `account-success-main.zip`
@@ -109,6 +119,7 @@
 ### Task 6: Verification
 
 **Files:**
+
 - No new production files.
 
 - [ ] Run `pnpm --filter my-v0-project test` or the repository-equivalent `apps/web` Vitest command.

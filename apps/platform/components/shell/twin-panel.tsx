@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 /**
  * Active Context panel.
@@ -29,27 +29,27 @@
  * deleted once it does. Do not ship this panel to a customer tenant as-is.
  */
 
-import { Sparkles, ArrowUpRight, Database, HelpCircle, UserCheck, Zap } from 'lucide-react'
-import { activeContext, fourButtons, type OodaAction } from '@/lib/data'
+import { Sparkles, ArrowUpRight, Database, HelpCircle, UserCheck, Zap } from "lucide-react";
+import { activeContext, fourButtons, type OodaAction } from "@/lib/data";
 
-const phaseIcons: Record<OodaAction['phase'], typeof Sparkles> = {
+const phaseIcons: Record<OodaAction["phase"], typeof Sparkles> = {
   Observe: Database,
   Orient: HelpCircle,
   Decide: UserCheck,
   Act: Zap,
-}
+};
 
-const approvalColors: Record<OodaAction['approval'], string> = {
-  none: 'bg-success/10 text-success',
-  policy: 'bg-primary/10 text-primary',
-  human: 'bg-destructive/10 text-destructive',
-}
+const approvalColors: Record<OodaAction["approval"], string> = {
+  none: "bg-success/10 text-success",
+  policy: "bg-primary/10 text-primary",
+  human: "bg-destructive/10 text-destructive",
+};
 
 const freshnessColors = {
-  live: 'bg-success',
-  fresh: 'bg-primary',
-  stale: 'bg-muted-foreground',
-}
+  live: "bg-success",
+  fresh: "bg-primary",
+  stale: "bg-muted-foreground",
+};
 
 export interface ActiveContextPanelProps {
   /**
@@ -57,11 +57,11 @@ export interface ActiveContextPanelProps {
    * to the static fixture — a development-only path that must not survive to a
    * customer tenant.
    */
-  context?: typeof activeContext
+  context?: typeof activeContext;
 }
 
 export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
-  const ctx = context ?? activeContext
+  const ctx = context ?? activeContext;
 
   return (
     <aside
@@ -77,10 +77,7 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span
-            className={`size-1.5 rounded-full ${freshnessColors[ctx.freshness]}`}
-            aria-hidden
-          />
+          <span className={`size-1.5 rounded-full ${freshnessColors[ctx.freshness]}`} aria-hidden />
           <span className="font-mono text-[10px] text-muted-foreground">{ctx.freshness}</span>
         </div>
       </div>
@@ -95,11 +92,11 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
           <span className="text-muted-foreground/40">·</span>
           <span
             className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-              ctx.oodaPhase === 'Act'
-                ? 'bg-destructive/10 text-destructive'
-                : ctx.oodaPhase === 'Decide'
-                  ? 'bg-primary/10 text-primary'
-                  : 'bg-success/10 text-success'
+              ctx.oodaPhase === "Act"
+                ? "bg-destructive/10 text-destructive"
+                : ctx.oodaPhase === "Decide"
+                  ? "bg-primary/10 text-primary"
+                  : "bg-success/10 text-success"
             }`}
           >
             {ctx.oodaPhase}
@@ -126,7 +123,7 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
         </span>
         <div className="mt-2 flex flex-col gap-1.5">
           {fourButtons.map((btn) => {
-            const Icon = phaseIcons[btn.phase]
+            const Icon = phaseIcons[btn.phase];
             return (
               <button
                 key={btn.phase}
@@ -144,7 +141,7 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
                   {btn.approval}
                 </span>
               </button>
-            )
+            );
           })}
         </div>
       </div>
@@ -204,7 +201,7 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
         </ul>
       </div>
     </aside>
-  )
+  );
 }
 
 /**
@@ -212,4 +209,4 @@ export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
  * not a Twin destination — Twin is a capability of the Workbench, not a panel.
  * Update `components/shell/app-shell.tsx` and remove this alias.
  */
-export const TwinPanel = ActiveContextPanel
+export const TwinPanel = ActiveContextPanel;

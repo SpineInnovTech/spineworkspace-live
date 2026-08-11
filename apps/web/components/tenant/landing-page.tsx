@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useAuth } from '@/lib/auth';
-import { useTenant } from '@/lib/context/tenant-context';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { useAuth } from "@/lib/auth";
+import { useTenant } from "@/lib/context/tenant-context";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function TenantLandingPage() {
   const { user, isLoading } = useAuth();
@@ -14,20 +14,20 @@ export default function TenantLandingPage() {
   // Apply tenant branding via CSS variables
   const brandingStyle = tenant?.branding
     ? {
-        '--primary-color': tenant.branding.primaryColor || '#3B82F6',
-        '--background-color': tenant.branding.backgroundColor || '#F0F9FF',
+        "--primary-color": tenant.branding.primaryColor || "#3B82F6",
+        "--background-color": tenant.branding.backgroundColor || "#F0F9FF",
       }
     : {};
 
   const handleGetStarted = () => {
     if (user) {
       if (user.onboardingComplete) {
-        router.push('/work');
+        router.push("/work");
       } else {
-        router.push('/onboarding');
+        router.push("/onboarding");
       }
     } else {
-      router.push('/auth/sign-in');
+      router.push("/auth/sign-in");
     }
   };
 
@@ -60,23 +60,18 @@ export default function TenantLandingPage() {
           <div className="flex items-center gap-2">
             {user ? (
               <>
-                <span className="text-sm text-muted-foreground hidden sm:inline">
-                  {user.email}
-                </span>
+                <span className="text-sm text-muted-foreground hidden sm:inline">{user.email}</span>
                 <Button
                   onClick={handleGetStarted}
                   size="sm"
                   className="bg-[var(--primary-color)] text-white hover:opacity-90"
                 >
-                  {user.onboardingComplete ? 'Go to Workspace' : 'Continue Onboarding'}
+                  {user.onboardingComplete ? "Go to Workspace" : "Continue Onboarding"}
                 </Button>
               </>
             ) : (
               <Link href="/auth/sign-in">
-                <Button
-                  size="sm"
-                  className="bg-[var(--primary-color)] text-white hover:opacity-90"
-                >
+                <Button size="sm" className="bg-[var(--primary-color)] text-white hover:opacity-90">
                   Sign In
                 </Button>
               </Link>
@@ -125,15 +120,10 @@ export default function TenantLandingPage() {
                 onClick={handleGetStarted}
                 className="bg-[var(--primary-color)] text-white hover:opacity-90 text-base h-12"
               >
-                {user ? 'Enter Workspace' : 'Get Started'}
+                {user ? "Enter Workspace" : "Get Started"}
               </Button>
               {!user && (
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-base h-12"
-                  asChild
-                >
+                <Button size="lg" variant="outline" className="text-base h-12" asChild>
                   <Link href="/auth/sign-up">Create Account</Link>
                 </Button>
               )}
@@ -155,28 +145,28 @@ export default function TenantLandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {[
               {
-                title: 'One-Click Integrations',
+                title: "One-Click Integrations",
                 description:
-                  'Connect to your favorite tools and services instantly with our secure connection system.',
-                icon: '🔗',
+                  "Connect to your favorite tools and services instantly with our secure connection system.",
+                icon: "🔗",
               },
               {
-                title: 'Intelligent Workflows',
+                title: "Intelligent Workflows",
                 description:
-                  'Automate complex processes with AI-powered agents that learn your workflow patterns.',
-                icon: '⚡',
+                  "Automate complex processes with AI-powered agents that learn your workflow patterns.",
+                icon: "⚡",
               },
               {
-                title: 'Real-Time Collaboration',
+                title: "Real-Time Collaboration",
                 description:
-                  'Work together seamlessly with team members in a shared workspace built for speed.',
-                icon: '👥',
+                  "Work together seamlessly with team members in a shared workspace built for speed.",
+                icon: "👥",
               },
               {
-                title: 'Enterprise Security',
+                title: "Enterprise Security",
                 description:
-                  'Enterprise-grade security with role-based access control and audit logging.',
-                icon: '🔒',
+                  "Enterprise-grade security with role-based access control and audit logging.",
+                icon: "🔒",
               },
             ].map((feature, idx) => (
               <div
@@ -208,16 +198,16 @@ export default function TenantLandingPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 {
-                  label: 'Pre-built Templates',
+                  label: "Pre-built Templates",
                   value: `${Math.floor(Math.random() * 50) + 20}+`,
                 },
                 {
-                  label: 'Available Integrations',
+                  label: "Available Integrations",
                   value: `${Math.floor(Math.random() * 100) + 50}+`,
                 },
                 {
-                  label: 'Team Members',
-                  value: 'Unlimited',
+                  label: "Team Members",
+                  value: "Unlimited",
                 },
               ].map((stat, idx) => (
                 <div
@@ -242,12 +232,12 @@ export default function TenantLandingPage() {
       <section className="px-4 sm:px-6 lg:px-8 py-20">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-            {user ? 'Ready to Continue?' : 'Ready to Get Started?'}
+            {user ? "Ready to Continue?" : "Ready to Get Started?"}
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
             {user
-              ? 'Pick up where you left off and keep building.'
-              : 'Join the workspace and start integrating your tools today.'}
+              ? "Pick up where you left off and keep building."
+              : "Join the workspace and start integrating your tools today."}
           </p>
 
           <Button
@@ -255,7 +245,7 @@ export default function TenantLandingPage() {
             onClick={handleGetStarted}
             className="bg-[var(--primary-color)] text-white hover:opacity-90 text-base h-12"
           >
-            {user ? 'Enter Workspace' : 'Create Account'}
+            {user ? "Enter Workspace" : "Create Account"}
           </Button>
         </div>
       </section>

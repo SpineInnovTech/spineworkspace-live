@@ -1,37 +1,47 @@
-import { Store, Terminal, ArrowUpRight, Puzzle, Wrench, Check, Cpu, Network, Zap } from 'lucide-react'
-import Link from 'next/link'
-import { marketplace, extendedCatalog, spineTools } from '@/lib/data'
+import {
+  Store,
+  Terminal,
+  ArrowUpRight,
+  Puzzle,
+  Wrench,
+  Check,
+  Cpu,
+  Network,
+  Zap,
+} from "lucide-react";
+import Link from "next/link";
+import { marketplace, extendedCatalog, spineTools } from "@/lib/data";
 
 export const metadata = {
-  title: 'Marketplace — IntegrateWise Platform',
-}
+  title: "Marketplace — IntegrateWise Platform",
+};
 
 const mcpTools = [
-  { name: 'spine.search', desc: 'AI Search across all connected sources' },
-  { name: 'spine.connectors.list', desc: 'Enumerate the 64-connector catalog' },
-  { name: 'omni.execute', desc: 'Run an approved action through the Omni Router' },
-  { name: 'workspace.blocks.crud', desc: 'Read and propose workspace block edits' },
-  { name: 'gateway.health', desc: 'Live health of spine workers and routes' },
-  { name: 'memory.recall', desc: 'Recall user, org, or agent memory' },
-  { name: 'twin.ask', desc: 'Query active context; returns grounded draft' },
-  { name: 'twin.assign', desc: 'Create a governed assignment proposal' },
-  { name: 'governance.approve', desc: 'Record human approval token for a proposal' },
-  { name: 'entity.read', desc: 'Read a canonical entity projection' },
-  { name: 'entity.propose', desc: 'Propose a governed entity mutation' },
-  { name: 'connector.status', desc: 'Check health of a connected tool' },
-  { name: 'workspace.page.read', desc: 'Read a Workbench canvas page' },
-  { name: 'workspace.page.propose', desc: 'Propose a page block change' },
-  { name: 'inbox.read', desc: 'Read cross-channel communications projection' },
-  { name: 'signal.list', desc: 'List recent classified signals' },
-  { name: 'memory.promote', desc: 'Propose an operational-memory candidate' },
-  { name: 'audit.query', desc: 'Query immutable governance audit log' },
-  { name: 'handoff.create', desc: 'Create a secure one-time Workbench handoff' },
-]
+  { name: "spine.search", desc: "AI Search across all connected sources" },
+  { name: "spine.connectors.list", desc: "Enumerate the 64-connector catalog" },
+  { name: "omni.execute", desc: "Run an approved action through the Omni Router" },
+  { name: "workspace.blocks.crud", desc: "Read and propose workspace block edits" },
+  { name: "gateway.health", desc: "Live health of spine workers and routes" },
+  { name: "memory.recall", desc: "Recall user, org, or agent memory" },
+  { name: "twin.ask", desc: "Query active context; returns grounded draft" },
+  { name: "twin.assign", desc: "Create a governed assignment proposal" },
+  { name: "governance.approve", desc: "Record human approval token for a proposal" },
+  { name: "entity.read", desc: "Read a canonical entity projection" },
+  { name: "entity.propose", desc: "Propose a governed entity mutation" },
+  { name: "connector.status", desc: "Check health of a connected tool" },
+  { name: "workspace.page.read", desc: "Read a Workbench canvas page" },
+  { name: "workspace.page.propose", desc: "Propose a page block change" },
+  { name: "inbox.read", desc: "Read cross-channel communications projection" },
+  { name: "signal.list", desc: "List recent classified signals" },
+  { name: "memory.promote", desc: "Propose an operational-memory candidate" },
+  { name: "audit.query", desc: "Query immutable governance audit log" },
+  { name: "handoff.create", desc: "Create a secure one-time Workbench handoff" },
+];
 
-const plugins = marketplace.filter((m) => m.lane === 'plugin')
-const mcpListings = marketplace.filter((m) => m.lane === 'mcp')
-const managedCount = extendedCatalog.filter((c) => c.managed).length
-const mcpCount     = extendedCatalog.filter((c) => c.spineNative).length
+const plugins = marketplace.filter((m) => m.lane === "plugin");
+const mcpListings = marketplace.filter((m) => m.lane === "mcp");
+const managedCount = extendedCatalog.filter((c) => c.managed).length;
+const mcpCount = extendedCatalog.filter((c) => c.spineNative).length;
 
 export default function MarketplacePage() {
   return (
@@ -47,12 +57,15 @@ export default function MarketplacePage() {
       {/* Catalog stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { icon: Store,   label: 'Connectors', value: extendedCatalog.length },
-          { icon: Zap,     label: 'Managed',    value: managedCount },
-          { icon: Cpu,     label: 'MCP-native', value: mcpCount },
-          { icon: Network, label: 'Spine tools', value: spineTools.length },
+          { icon: Store, label: "Connectors", value: extendedCatalog.length },
+          { icon: Zap, label: "Managed", value: managedCount },
+          { icon: Cpu, label: "MCP-native", value: mcpCount },
+          { icon: Network, label: "Spine tools", value: spineTools.length },
         ].map(({ icon: Icon, label, value }) => (
-          <div key={label} className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
+          <div
+            key={label}
+            className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3"
+          >
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Icon className="size-3.5" />
               <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
@@ -74,7 +87,8 @@ export default function MarketplacePage() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Connect Claude, Cursor, ChatGPT, and any MCP-compatible AI tool to your Spine in one step.
+            Connect Claude, Cursor, ChatGPT, and any MCP-compatible AI tool to your Spine in one
+            step.
           </p>
         </div>
         <Link
@@ -127,12 +141,12 @@ export default function MarketplacePage() {
                 type="button"
                 className={`mt-3 flex items-center justify-center gap-1.5 self-start rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   listing.installed
-                    ? 'border-success/40 bg-success/10 text-success'
-                    : 'border-transparent bg-primary text-primary-foreground hover:opacity-90'
+                    ? "border-success/40 bg-success/10 text-success"
+                    : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
                 }`}
               >
                 {listing.installed && <Check className="size-3.5" />}
-                {listing.installed ? 'Installed' : 'Install'}
+                {listing.installed ? "Installed" : "Install"}
               </button>
             </div>
           ))}
@@ -169,12 +183,12 @@ export default function MarketplacePage() {
                 type="button"
                 className={`mt-3 flex items-center justify-center gap-1.5 self-start rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   listing.installed
-                    ? 'border-success/40 bg-success/10 text-success'
-                    : 'border-transparent bg-primary text-primary-foreground hover:opacity-90'
+                    ? "border-success/40 bg-success/10 text-success"
+                    : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
                 }`}
               >
                 {listing.installed && <Check className="size-3.5" />}
-                {listing.installed ? 'Installed' : 'Install plugin'}
+                {listing.installed ? "Installed" : "Install plugin"}
               </button>
             </div>
           ))}
@@ -219,5 +233,5 @@ export default function MarketplacePage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

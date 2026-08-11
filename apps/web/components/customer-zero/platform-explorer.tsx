@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { 
-  BookOpen, 
-  Code2, 
-  Zap, 
-  Database, 
-  Network, 
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  BookOpen,
+  Code2,
+  Zap,
+  Database,
+  Network,
   Layers,
   ExternalLink,
   Copy,
-  CheckCircle2
-} from "lucide-react"
+  CheckCircle2,
+} from "lucide-react";
 
 const PLATFORM_DOCS = {
   onboarding: {
@@ -24,7 +24,7 @@ const PLATFORM_DOCS = {
     icon: <Zap className="w-5 h-5" />,
     phases: 6,
     endpoints: 13,
-    file: "ONBOARDING_FLOW.md"
+    file: "ONBOARDING_FLOW.md",
   },
   api: {
     title: "Platform API",
@@ -32,7 +32,7 @@ const PLATFORM_DOCS = {
     icon: <Code2 className="w-5 h-5" />,
     endpoints: 45,
     categories: 10,
-    file: "PLATFORM_API.md"
+    file: "PLATFORM_API.md",
   },
   topology: {
     title: "Service Topology",
@@ -40,7 +40,7 @@ const PLATFORM_DOCS = {
     icon: <Network className="w-5 h-5" />,
     services: 12,
     bindings: 12,
-    file: "SERVICE_TOPOLOGY.md"
+    file: "SERVICE_TOPOLOGY.md",
   },
   design: {
     title: "UI Design System",
@@ -48,7 +48,7 @@ const PLATFORM_DOCS = {
     icon: <Layers className="w-5 h-5" />,
     components: 10,
     tokens: 18,
-    file: "UI_DESIGN.md"
+    file: "UI_DESIGN.md",
   },
   database: {
     title: "Spine Architecture",
@@ -56,9 +56,9 @@ const PLATFORM_DOCS = {
     icon: <Database className="w-5 h-5" />,
     tables: 5,
     entityTypes: 13,
-    file: "grand-build.md"
-  }
-}
+    file: "grand-build.md",
+  },
+};
 
 const CONNECTORS = [
   { name: "Salesforce", category: "CRM", icon: "salesforce" },
@@ -69,33 +69,45 @@ const CONNECTORS = [
   { name: "Stripe", category: "Finance", icon: "stripe" },
   { name: "Jira", category: "Project Mgmt", icon: "jira" },
   { name: "Google Sheets", category: "Productivity", icon: "google" },
-]
+];
 
 const API_ENDPOINTS = {
   workspace: [
-    { method: "GET", path: "/api/v1/workspace/projection/:department", description: "Get workbench data" },
+    {
+      method: "GET",
+      path: "/api/v1/workspace/projection/:department",
+      description: "Get workbench data",
+    },
     { method: "GET", path: "/api/v1/workspace/entities", description: "List entities" },
     { method: "GET", path: "/api/v1/workspace/readiness", description: "Department readiness" },
   ],
   connectors: [
     { method: "GET", path: "/api/v1/workspace/connectors", description: "List connectors" },
-    { method: "POST", path: "/api/v1/workspace/register-connector", description: "Register connector" },
-    { method: "POST", path: "/api/v1/integrations/:provider/authorize", description: "Start OAuth" },
+    {
+      method: "POST",
+      path: "/api/v1/workspace/register-connector",
+      description: "Register connector",
+    },
+    {
+      method: "POST",
+      path: "/api/v1/integrations/:provider/authorize",
+      description: "Start OAuth",
+    },
   ],
   capabilities: [
     { method: "POST", path: "/api/v1/capabilities/resolve", description: "Execute capability" },
     { method: "GET", path: "/api/v1/workbench/capabilities", description: "List capabilities" },
-  ]
-}
+  ],
+};
 
 export function PlatformExplorer() {
-  const [copied, setCopied] = useState<string | null>(null)
+  const [copied, setCopied] = useState<string | null>(null);
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text)
-    setCopied(text)
-    setTimeout(() => setCopied(null), 2000)
-  }
+    navigator.clipboard.writeText(text);
+    setCopied(text);
+    setTimeout(() => setCopied(null), 2000);
+  };
 
   return (
     <div className="space-y-8">
@@ -128,14 +140,38 @@ export function PlatformExplorer() {
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{doc.title}</h3>
                 <p className="text-sm text-muted-foreground mb-4">{doc.description}</p>
-                
+
                 <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
-                  {doc.phases && <div>Phases: <span className="font-semibold">{doc.phases}</span></div>}
-                  {doc.endpoints && <div>Endpoints: <span className="font-semibold">{doc.endpoints}</span></div>}
-                  {doc.services && <div>Services: <span className="font-semibold">{doc.services}</span></div>}
-                  {doc.components && <div>Components: <span className="font-semibold">{doc.components}</span></div>}
-                  {doc.tables && <div>Tables: <span className="font-semibold">{doc.tables}</span></div>}
-                  {doc.entityTypes && <div>Entity Types: <span className="font-semibold">{doc.entityTypes}</span></div>}
+                  {doc.phases && (
+                    <div>
+                      Phases: <span className="font-semibold">{doc.phases}</span>
+                    </div>
+                  )}
+                  {doc.endpoints && (
+                    <div>
+                      Endpoints: <span className="font-semibold">{doc.endpoints}</span>
+                    </div>
+                  )}
+                  {doc.services && (
+                    <div>
+                      Services: <span className="font-semibold">{doc.services}</span>
+                    </div>
+                  )}
+                  {doc.components && (
+                    <div>
+                      Components: <span className="font-semibold">{doc.components}</span>
+                    </div>
+                  )}
+                  {doc.tables && (
+                    <div>
+                      Tables: <span className="font-semibold">{doc.tables}</span>
+                    </div>
+                  )}
+                  {doc.entityTypes && (
+                    <div>
+                      Entity Types: <span className="font-semibold">{doc.entityTypes}</span>
+                    </div>
+                  )}
                 </div>
 
                 <Button variant="outline" size="sm" className="w-full" asChild>
@@ -210,12 +246,13 @@ export function PlatformExplorer() {
                     <h4 className="font-semibold">{connector.name}</h4>
                     <p className="text-xs text-muted-foreground">{connector.category}</p>
                   </div>
-                  <img 
+                  <img
                     src={`https://cdn.jsdelivr.net/gh/gilbarbara/logos/logos/${connector.icon}.svg`}
                     alt={connector.name}
                     className="w-8 h-8"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect fill='%23f0f0f0' width='32' height='32'/%3E%3C/svg%3E`
+                      (e.target as HTMLImageElement).src =
+                        `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect fill='%23f0f0f0' width='32' height='32'/%3E%3C/svg%3E`;
                     }}
                   />
                 </div>
@@ -240,7 +277,10 @@ export function PlatformExplorer() {
                 { phase: 5, name: "Activation", desc: "Initialize & sync" },
                 { phase: 6, name: "Complete", desc: "Redirect to workspace" },
               ].map((step) => (
-                <div key={step.phase} className="flex items-center gap-4 pb-3 border-b last:border-0">
+                <div
+                  key={step.phase}
+                  className="flex items-center gap-4 pb-3 border-b last:border-0"
+                >
                   <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center font-semibold text-sm">
                     {step.phase}
                   </div>
@@ -282,11 +322,15 @@ export function PlatformExplorer() {
               <div className="space-y-3 text-sm">
                 <div>
                   <p className="font-medium mb-1">API Token</p>
-                  <code className="text-xs bg-muted p-2 rounded block">INTEGRATEWISE_API_TOKEN</code>
+                  <code className="text-xs bg-muted p-2 rounded block">
+                    INTEGRATEWISE_API_TOKEN
+                  </code>
                 </div>
                 <div>
                   <p className="font-medium mb-1">Tenant ID</p>
-                  <code className="text-xs bg-muted p-2 rounded block">INTEGRATEWISE_TENANT_ID</code>
+                  <code className="text-xs bg-muted p-2 rounded block">
+                    INTEGRATEWISE_TENANT_ID
+                  </code>
                 </div>
               </div>
             </Card>
@@ -294,5 +338,5 @@ export function PlatformExplorer() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

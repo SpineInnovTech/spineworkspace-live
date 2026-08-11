@@ -1,7 +1,7 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Layers, Mail } from "lucide-react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Layers, Mail } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function SignUpSuccessPage() {
   return (
@@ -24,8 +24,8 @@ export default function SignUpSuccessPage() {
             </CardHeader>
             <CardContent className="text-center">
               <p className="text-sm text-muted-foreground mb-6">
-                Please check your email and click the confirmation link to activate your account. Once confirmed, you
-                can sign in.
+                Please check your email and click the confirmation link to activate your account.
+                Once confirmed, you can sign in.
               </p>
               <Button asChild variant="outline" className="w-full bg-transparent">
                 <Link href="/auth/login">Back to sign in</Link>
@@ -35,5 +35,5 @@ export default function SignUpSuccessPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

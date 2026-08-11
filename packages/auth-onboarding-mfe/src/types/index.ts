@@ -3,7 +3,7 @@
  * Self-contained types for independence
  */
 
-import type React from 'react';
+import type React from "react";
 
 // Auth Types
 export interface AuthState {
@@ -28,7 +28,7 @@ export interface UserMetadata {
   onboardingComplete: boolean;
   domain?: string;
   department?: string;
-  useCase?: 'personal' | 'work' | 'business';
+  useCase?: "personal" | "work" | "business";
   connectors?: Record<string, string>;
   userName?: string;
   userRole?: string;
@@ -53,7 +53,7 @@ export interface SignUpCredentials {
 }
 
 export interface OAuthProvider {
-  id: 'google' | 'github' | 'microsoft' | 'slack';
+  id: "google" | "github" | "microsoft" | "slack";
   label: string;
   icon: React.ReactNode;
 }
@@ -79,7 +79,7 @@ export interface OnboardingStepProps {
 
 export interface OnboardingData {
   // Step 1: Welcome / Use Case
-  useCase?: 'personal' | 'work' | 'business';
+  useCase?: "personal" | "work" | "business";
 
   // Step 2: Profile (Industry, Department, Company Size)
   industry?: string;
@@ -98,7 +98,7 @@ export interface OnboardingData {
   userName: string;
 
   // Step 6: Preferences
-  workspacePreference: 'WORK' | 'PERSONAL' | 'BOTH';
+  workspacePreference: "WORK" | "PERSONAL" | "BOTH";
   notifications: boolean;
 
   // Step 7: Complete
@@ -110,7 +110,7 @@ export interface AuthProviderInterface {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  signInWithOAuth: (provider: 'google' | 'github') => Promise<void>;
+  signInWithOAuth: (provider: "google" | "github") => Promise<void>;
   resetPassword: (email: string) => Promise<boolean>;
   refreshSession: () => Promise<Session | null>;
 

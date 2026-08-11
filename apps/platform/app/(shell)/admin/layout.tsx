@@ -1,6 +1,6 @@
-import type { ReactNode } from "react"
-import { ShieldCheck } from "lucide-react"
-import { AdminSubnav } from "@/components/admin/admin-subnav"
+import type { ReactNode } from "react";
+import { ShieldCheck } from "lucide-react";
+import { AdminSubnav } from "@/components/admin/admin-subnav";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
@@ -18,8 +18,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           Super-admin control plane
         </h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
-          Govern the entire IntegrateWise fleet — every tenant, agent, worker, the
-          Brain, and the Capability Manager from one control plane.
+          Govern the entire IntegrateWise fleet — every tenant, agent, worker, the Brain, and the
+          Capability Manager from one control plane.
         </p>
       </header>
 
@@ -27,5 +27,5 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
       <div className="mt-6">{children}</div>
     </div>
-  )
+  );
 }

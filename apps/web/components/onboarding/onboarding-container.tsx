@@ -1,17 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { getDataProvider } from '@/lib/data';
-import { OnboardingLayout } from './layout';
-import {
-  IdentityStep,
-  RoleStep,
-  DepartmentStep,
-  IndustryStep,
-  ConfirmStep,
-} from './steps';
-import type { Department, Industry, Role } from '@/lib/data/types';
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { getDataProvider } from "@/lib/data";
+import { OnboardingLayout } from "./layout";
+import { IdentityStep, RoleStep, DepartmentStep, IndustryStep, ConfirmStep } from "./steps";
+import type { Department, Industry, Role } from "@/lib/data/types";
 
 interface OnboardingContainerProps {
   userId: string;
@@ -23,8 +17,8 @@ interface OnboardingContainerProps {
 export function OnboardingContainer({
   userId,
   tenantId,
-  initialName = '',
-  initialEmail = '',
+  initialName = "",
+  initialEmail = "",
 }: OnboardingContainerProps) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
@@ -32,25 +26,26 @@ export function OnboardingContainer({
   // Form state
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
-  const [tenant, setTenant] = useState('');
+  const [tenant, setTenant] = useState("");
   const [role, setRole] = useState<Role | null>(null);
   const [department, setDepartment] = useState<Department | null>(null);
   const [industry, setIndustry] = useState<Industry | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validation
-  const isIdentityValid = name.trim().length > 0 && email.trim().length > 0 && tenant.trim().length > 0;
+  const isIdentityValid =
+    name.trim().length > 0 && email.trim().length > 0 && tenant.trim().length > 0;
   const isRoleValid = role !== null;
   const isDepartmentValid = department !== null;
   const isIndustryValid = industry !== null;
   const isConfirmValid = isIdentityValid && isRoleValid && isDepartmentValid && isIndustryValid;
 
   const steps = [
-    { id: 1, label: 'Identity', completed: isIdentityValid, current: currentStep === 1 },
-    { id: 2, label: 'Role', completed: isRoleValid, current: currentStep === 2 },
-    { id: 3, label: 'Department', completed: isDepartmentValid, current: currentStep === 3 },
-    { id: 4, label: 'Industry', completed: isIndustryValid, current: currentStep === 4 },
-    { id: 5, label: 'Confirm', completed: isConfirmValid, current: currentStep === 5 },
+    { id: 1, label: "Identity", completed: isIdentityValid, current: currentStep === 1 },
+    { id: 2, label: "Role", completed: isRoleValid, current: currentStep === 2 },
+    { id: 3, label: "Department", completed: isDepartmentValid, current: currentStep === 3 },
+    { id: 4, label: "Industry", completed: isIndustryValid, current: currentStep === 4 },
+    { id: 5, label: "Confirm", completed: isConfirmValid, current: currentStep === 5 },
   ];
 
   const getStepIsValid = useCallback(() => {
@@ -68,7 +63,14 @@ export function OnboardingContainer({
       default:
         return false;
     }
-  }, [currentStep, isIdentityValid, isRoleValid, isDepartmentValid, isIndustryValid, isConfirmValid]);
+  }, [
+    currentStep,
+    isIdentityValid,
+    isRoleValid,
+    isDepartmentValid,
+    isIndustryValid,
+    isConfirmValid,
+  ]);
 
   const handleBack = () => {
     if (currentStep > 1) {
@@ -111,16 +113,16 @@ export function OnboardingContainer({
         await provider.audit.log({
           tenantId,
           actorId: userId,
-          action: 'onboarding_completed',
-          entity: 'user_profile',
+          action: "onboarding_completed",
+          entity: "user_profile",
           entityId: userId,
           metadata: { role, department, industry },
         });
 
         // Redirect to work view
-        router.push('/work');
+        router.push("/work");
       } catch (error) {
-        console.error('[v0] Onboarding submission error:', error);
+        console.error("[v0] Onboarding submission error:", error);
         setIsSubmitting(false);
       }
     } else if (getStepIsValid()) {
@@ -152,25 +154,14 @@ export function OnboardingContainer({
         />
       )}
 
-      {currentStep === 2 && (
-        <RoleStep
-          selectedRole={role}
-          onRoleSelect={setRole}
-        />
-      )}
+      {currentStep === 2 && <RoleStep selectedRole={role} onRoleSelect={setRole} />}
 
       {currentStep === 3 && (
-        <DepartmentStep
-          selectedDepartment={department}
-          onDepartmentSelect={setDepartment}
-        />
+        <DepartmentStep selectedDepartment={department} onDepartmentSelect={setDepartment} />
       )}
 
       {currentStep === 4 && (
-        <IndustryStep
-          selectedIndustry={industry}
-          onIndustrySelect={setIndustry}
-        />
+        <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
       )}
 
       {currentStep === 5 && (

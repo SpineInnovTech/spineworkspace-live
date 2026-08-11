@@ -1,7 +1,7 @@
-import TenantPicker from '@/components/tenant/tenant-picker';
+import TenantPicker from "@/components/tenant/tenant-picker";
 
 export const metadata = {
-  title: 'Workspace Picker',
+  title: "Workspace Picker",
 };
 
 export default function Page() {

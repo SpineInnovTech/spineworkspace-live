@@ -2,11 +2,7 @@
  * Slack Connector Executor
  */
 
-import type {
-  ConnectorExecutionContext,
-  ToolResult,
-  ConnectorCredentials,
-} from "../types";
+import type { ConnectorExecutionContext, ToolResult, ConnectorCredentials } from "../types";
 import { BaseConnectorExecutor } from "../base-executor";
 
 const SLACK_API_BASE = "https://slack.com/api";
@@ -68,7 +64,12 @@ export class SlackExecutor extends BaseConnectorExecutor {
     };
 
     if (!channel || !text) {
-      return this.errorResult("INVALID_ARGS", "channel and text are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "channel and text are required",
+        connector.id,
+        startTime
+      );
     }
 
     const body: Record<string, unknown> = { channel, text };
@@ -86,7 +87,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "POST_MESSAGE_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -113,7 +114,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_CHANNELS_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -135,7 +136,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_CHANNEL_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -161,7 +162,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "CREATE_CHANNEL_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -186,7 +187,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_USERS_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -208,7 +209,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_USER_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -222,7 +223,12 @@ export class SlackExecutor extends BaseConnectorExecutor {
     };
 
     if (!channel || !timestamp || !name) {
-      return this.errorResult("INVALID_ARGS", "channel, timestamp, and name are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "channel, timestamp, and name are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -235,7 +241,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "ADD_REACTION_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -249,7 +255,12 @@ export class SlackExecutor extends BaseConnectorExecutor {
     };
 
     if (!channel || !ts) {
-      return this.errorResult("INVALID_ARGS", "channel and ts are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "channel and ts are required",
+        connector.id,
+        startTime
+      );
     }
 
     const params = new URLSearchParams({ channel, ts });
@@ -264,7 +275,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_THREAD_REPLIES_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -294,7 +305,7 @@ export class SlackExecutor extends BaseConnectorExecutor {
           "Content-Type": "application/json",
         },
       });
-      const data = await response.json() as Record<string, unknown>;
+      const data = (await response.json()) as Record<string, unknown>;
       return response.ok && data.ok === true;
     } catch {
       return false;

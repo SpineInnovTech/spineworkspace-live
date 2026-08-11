@@ -1,67 +1,90 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 import type {
-  DataProvider, UserProfile, Tenant, User, Permission, RoleDefinition, RolePermission,
-  Plugin, Capability, Agent, AgentCapability, Deployment, MemoryItem, AuditLog,
-  ProfileRepo, TenantRepo, UserRepo, PermissionRepo, RoleDefinitionRepo, RolePermissionRepo,
-  PluginRepo, CapabilityRepo, AgentRepo, DeploymentRepo, MemoryRepo, AuditRepo, Role,
-} from './types';
+  DataProvider,
+  UserProfile,
+  Tenant,
+  User,
+  Permission,
+  RoleDefinition,
+  RolePermission,
+  Plugin,
+  Capability,
+  Agent,
+  AgentCapability,
+  Deployment,
+  MemoryItem,
+  AuditLog,
+  ProfileRepo,
+  TenantRepo,
+  UserRepo,
+  PermissionRepo,
+  RoleDefinitionRepo,
+  RolePermissionRepo,
+  PluginRepo,
+  CapabilityRepo,
+  AgentRepo,
+  DeploymentRepo,
+  MemoryRepo,
+  AuditRepo,
+  Role,
+} from "./types";
 
 // Seed data
-const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
-  'saas-demo': {
-    name: 'SaaS Corp',
-    slug: 'saas-corp',
-    industry: 'saas',
-    environment: 'customer-zero',
-    status: 'active',
+const SEED_TENANTS: Record<string, Omit<Tenant, "id">> = {
+  "saas-demo": {
+    name: "SaaS Corp",
+    slug: "saas-corp",
+    industry: "saas",
+    environment: "customer-zero",
+    status: "active",
     branding: {
-      primaryColor: '#2563EB',
-      backgroundColor: '#F0F9FF',
-      tagline: 'Streamline your SaaS operations',
+      primaryColor: "#2563EB",
+      backgroundColor: "#F0F9FF",
+      tagline: "Streamline your SaaS operations",
     },
     landing: {
-      headline: 'Run your SaaS with confidence',
-      subhead: 'Connect your tools, automate workflows, and scale without limits',
+      headline: "Run your SaaS with confidence",
+      subhead: "Connect your tools, automate workflows, and scale without limits",
       featuredPluginIds: [],
       featuredAgentIds: [],
     },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
-  'health-demo': {
-    name: 'HealthTech Inc',
-    slug: 'healthtech',
-    industry: 'healthcare',
-    environment: 'customer-zero',
-    status: 'active',
+  "health-demo": {
+    name: "HealthTech Inc",
+    slug: "healthtech",
+    industry: "healthcare",
+    environment: "customer-zero",
+    status: "active",
     branding: {
-      primaryColor: '#DC2626',
-      backgroundColor: '#FEF2F2',
-      tagline: 'Healthcare at scale',
+      primaryColor: "#DC2626",
+      backgroundColor: "#FEF2F2",
+      tagline: "Healthcare at scale",
     },
     landing: {
-      headline: 'Transform healthcare delivery',
-      subhead: 'Integrate your clinical and business systems for better patient outcomes',
+      headline: "Transform healthcare delivery",
+      subhead: "Integrate your clinical and business systems for better patient outcomes",
       featuredPluginIds: [],
       featuredAgentIds: [],
     },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
-  'fintech-demo': {
-    name: 'Fintech Solutions',
-    slug: 'fintech-solutions',
-    industry: 'fintech',
-    environment: 'customer-zero',
-    status: 'active',
+  "fintech-demo": {
+    name: "Fintech Solutions",
+    slug: "fintech-solutions",
+    industry: "fintech",
+    environment: "customer-zero",
+    status: "active",
     branding: {
-      primaryColor: '#059669',
-      backgroundColor: '#F0FDF4',
-      tagline: 'Financial operations reimagined',
+      primaryColor: "#059669",
+      backgroundColor: "#F0FDF4",
+      tagline: "Financial operations reimagined",
     },
     landing: {
-      headline: 'Build fintech your way',
-      subhead: 'Connect banking, payments, compliance, and trading in one platform',
+      headline: "Build fintech your way",
+      subhead: "Connect banking, payments, compliance, and trading in one platform",
       featuredPluginIds: [],
       featuredAgentIds: [],
     },
@@ -70,95 +93,99 @@ const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
   },
 };
 
-const SEED_ROLES: Record<Role, Omit<RoleDefinition, 'id'>> = {
-  'founder': {
-    key: 'founder',
-    name: 'Founder',
-    description: 'Company overview and strategic decisions',
-    icon: 'Crown',
-    defaultSections: ['company-overview', 'priorities', 'revenue', 'pipeline', 'agent-activity'],
+const SEED_ROLES: Record<Role, Omit<RoleDefinition, "id">> = {
+  founder: {
+    key: "founder",
+    name: "Founder",
+    description: "Company overview and strategic decisions",
+    icon: "Crown",
+    defaultSections: ["company-overview", "priorities", "revenue", "pipeline", "agent-activity"],
     createdAt: new Date().toISOString(),
   },
-  'sales-rep': {
-    key: 'sales-rep',
-    name: 'Sales Representative',
-    description: 'Account and opportunity management',
-    icon: 'TrendingUp',
-    defaultSections: ['accounts', 'contacts', 'opportunities', 'activities', 'playbooks'],
+  "sales-rep": {
+    key: "sales-rep",
+    name: "Sales Representative",
+    description: "Account and opportunity management",
+    icon: "TrendingUp",
+    defaultSections: ["accounts", "contacts", "opportunities", "activities", "playbooks"],
     createdAt: new Date().toISOString(),
   },
-  'sales-manager': {
-    key: 'sales-manager',
-    name: 'Sales Manager',
-    description: 'Pipeline and team performance',
-    icon: 'BarChart3',
-    defaultSections: ['pipeline', 'forecast', 'team-performance', 'deal-risk'],
+  "sales-manager": {
+    key: "sales-manager",
+    name: "Sales Manager",
+    description: "Pipeline and team performance",
+    icon: "BarChart3",
+    defaultSections: ["pipeline", "forecast", "team-performance", "deal-risk"],
     createdAt: new Date().toISOString(),
   },
-  'cs-manager': {
-    key: 'cs-manager',
-    name: 'Customer Success Manager',
-    description: 'Customer portfolio and renewals',
-    icon: 'Users',
-    defaultSections: ['portfolio', 'account-360', 'health', 'renewals', 'qbrs'],
+  "cs-manager": {
+    key: "cs-manager",
+    name: "Customer Success Manager",
+    description: "Customer portfolio and renewals",
+    icon: "Users",
+    defaultSections: ["portfolio", "account-360", "health", "renewals", "qbrs"],
     createdAt: new Date().toISOString(),
   },
-  'marketing': {
-    key: 'marketing',
-    name: 'Marketing',
-    description: 'Campaigns and content management',
-    icon: 'Megaphone',
-    defaultSections: ['campaigns', 'content', 'calendar', 'analytics', 'launches'],
+  marketing: {
+    key: "marketing",
+    name: "Marketing",
+    description: "Campaigns and content management",
+    icon: "Megaphone",
+    defaultSections: ["campaigns", "content", "calendar", "analytics", "launches"],
     createdAt: new Date().toISOString(),
   },
-  'finance': {
-    key: 'finance',
-    name: 'Finance',
-    description: 'Revenue and financial planning',
-    icon: 'DollarSign',
-    defaultSections: ['revenue', 'expenses', 'subscriptions', 'forecast', 'costs'],
+  finance: {
+    key: "finance",
+    name: "Finance",
+    description: "Revenue and financial planning",
+    icon: "DollarSign",
+    defaultSections: ["revenue", "expenses", "subscriptions", "forecast", "costs"],
     createdAt: new Date().toISOString(),
   },
-  'operations': {
-    key: 'operations',
-    name: 'Operations',
-    description: 'Tasks and service health',
-    icon: 'Zap',
-    defaultSections: ['queues', 'tasks', 'approvals', 'incidents', 'deployments'],
+  operations: {
+    key: "operations",
+    name: "Operations",
+    description: "Tasks and service health",
+    icon: "Zap",
+    defaultSections: ["queues", "tasks", "approvals", "incidents", "deployments"],
     createdAt: new Date().toISOString(),
   },
-  'product': {
-    key: 'product',
-    name: 'Product',
-    description: 'Roadmap and feature management',
-    icon: 'Lightbulb',
-    defaultSections: ['roadmap', 'feedback', 'releases', 'decisions'],
+  product: {
+    key: "product",
+    name: "Product",
+    description: "Roadmap and feature management",
+    icon: "Lightbulb",
+    defaultSections: ["roadmap", "feedback", "releases", "decisions"],
     createdAt: new Date().toISOString(),
   },
-  'engineering': {
-    key: 'engineering',
-    name: 'Engineering & Integration',
-    description: 'Connections and deployments',
-    icon: 'Code',
-    defaultSections: ['connections', 'capabilities', 'runs', 'logs', 'deployments'],
+  engineering: {
+    key: "engineering",
+    name: "Engineering & Integration",
+    description: "Connections and deployments",
+    icon: "Code",
+    defaultSections: ["connections", "capabilities", "runs", "logs", "deployments"],
     createdAt: new Date().toISOString(),
   },
-  'admin': {
-    key: 'admin',
-    name: 'Platform Administrator',
-    description: 'Organization and system management',
-    icon: 'Settings',
-    defaultSections: ['organizations', 'users', 'roles', 'plugins', 'audit'],
+  admin: {
+    key: "admin",
+    name: "Platform Administrator",
+    description: "Organization and system management",
+    icon: "Settings",
+    defaultSections: ["organizations", "users", "roles", "plugins", "audit"],
     createdAt: new Date().toISOString(),
   },
 };
 
-const SEED_PERMISSIONS: Omit<Permission, 'id'>[] = [
-  { key: 'view:dashboard', description: 'View dashboards', createdAt: new Date().toISOString() },
-  { key: 'view:reports', description: 'View reports', createdAt: new Date().toISOString() },
-  { key: 'edit:opportunities', description: 'Edit opportunities', createdAt: new Date().toISOString() },
-  { key: 'manage:users', description: 'Manage users', createdAt: new Date().toISOString() },
-  { key: 'view:admin', description: 'Access admin panel', createdAt: new Date().toISOString() },
+const SEED_PERMISSIONS: Omit<Permission, "id">[] = [
+  { key: "view:dashboard", description: "View dashboards", createdAt: new Date().toISOString() },
+  { key: "view:reports", description: "View reports", createdAt: new Date().toISOString() },
+  {
+    key: "edit:opportunities",
+    description: "Edit opportunities",
+    createdAt: new Date().toISOString(),
+  },
+  { key: "manage:users", description: "Manage users", createdAt: new Date().toISOString() },
+  { key: "view:admin", description: "Access admin panel", createdAt: new Date().toISOString() },
 ];
 
 // In-memory storage
@@ -202,14 +229,14 @@ class InMemoryStorage {
 
     // Seed demo user profile for quick testing
     const demoProfile: UserProfile = {
-      id: 'profile-demo-001',
-      userId: 'user-demo-001',
-      tenantId: 'saas-demo',
-      name: 'Demo User',
-      email: 'demo@integratewise.com',
-      role: 'founder',
-      department: 'engineering',
-      industry: 'saas',
+      id: "profile-demo-001",
+      userId: "user-demo-001",
+      tenantId: "saas-demo",
+      name: "Demo User",
+      email: "demo@integratewise.com",
+      role: "founder",
+      department: "engineering",
+      industry: "saas",
       onboardedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -278,7 +305,7 @@ class InMemoryProfileRepo implements ProfileRepo {
     return storage.getProfiles().get(userId) || null;
   }
 
-  async create(profile: Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(profile: Omit<UserProfile, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullProfile: UserProfile = {
       ...profile,
@@ -303,7 +330,7 @@ class InMemoryProfileRepo implements ProfileRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getProfiles().values()).filter(p => p.tenantId === tenantId);
+    return Array.from(storage.getProfiles().values()).filter((p) => p.tenantId === tenantId);
   }
 }
 
@@ -313,10 +340,10 @@ class InMemoryTenantRepo implements TenantRepo {
   }
 
   async getBySlug(slug: string) {
-    return Array.from(storage.getTenants().values()).find(t => t.slug === slug) || null;
+    return Array.from(storage.getTenants().values()).find((t) => t.slug === slug) || null;
   }
 
-  async create(tenant: Omit<Tenant, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(tenant: Omit<Tenant, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullTenant: Tenant = {
       ...tenant,
@@ -347,12 +374,12 @@ class InMemoryTenantRepo implements TenantRepo {
   async validateSlug(slug: string) {
     // Check if slug is DNS-safe and unique
     const dnsRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
-    const reserved = ['www', 'app', 'api', 'admin', 'docs', 'localhost', 'staging', 'dev'];
-    
+    const reserved = ["www", "app", "api", "admin", "docs", "localhost", "staging", "dev"];
+
     if (!dnsRegex.test(slug)) return false;
     if (reserved.includes(slug)) return false;
     if (await this.getBySlug(slug)) return false;
-    
+
     return true;
   }
 }
@@ -363,10 +390,12 @@ class InMemoryUserRepo implements UserRepo {
   }
 
   async getByDescope(descopeUserId: string) {
-    return Array.from(storage.getUsers().values()).find(u => u.descopeUserId === descopeUserId) || null;
+    return (
+      Array.from(storage.getUsers().values()).find((u) => u.descopeUserId === descopeUserId) || null
+    );
   }
 
-  async create(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(user: Omit<User, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullUser: User = {
       ...user,
@@ -391,7 +420,7 @@ class InMemoryUserRepo implements UserRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getUsers().values()).filter(u => u.tenantId === tenantId);
+    return Array.from(storage.getUsers().values()).filter((u) => u.tenantId === tenantId);
   }
 }
 
@@ -401,7 +430,7 @@ class InMemoryPermissionRepo implements PermissionRepo {
   }
 
   async getByKey(key: string) {
-    return Array.from(storage.getPermissions().values()).find(p => p.key === key) || null;
+    return Array.from(storage.getPermissions().values()).find((p) => p.key === key) || null;
   }
 
   async listAll() {
@@ -425,8 +454,10 @@ class InMemoryRoleDefinitionRepo implements RoleDefinitionRepo {
 
 class InMemoryRolePermissionRepo implements RolePermissionRepo {
   async getPermissionsForRole(roleId: string) {
-    const rolePerms = Array.from(storage.getRolePermissions().values()).filter(rp => rp.roleId === roleId);
-    return rolePerms.map(rp => storage.getPermissions().get(rp.permissionId)!).filter(Boolean);
+    const rolePerms = Array.from(storage.getRolePermissions().values()).filter(
+      (rp) => rp.roleId === roleId
+    );
+    return rolePerms.map((rp) => storage.getPermissions().get(rp.permissionId)!).filter(Boolean);
   }
 
   async grant(roleId: string, permissionId: string) {
@@ -458,10 +489,10 @@ class InMemoryPluginRepo implements PluginRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getPlugins().values()).filter(p => p.tenantId === tenantId);
+    return Array.from(storage.getPlugins().values()).filter((p) => p.tenantId === tenantId);
   }
 
-  async create(plugin: Omit<Plugin, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(plugin: Omit<Plugin, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullPlugin: Plugin = {
       ...plugin,
@@ -492,16 +523,16 @@ class InMemoryCapabilityRepo implements CapabilityRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getCapabilities().values()).filter(c => c.tenantId === tenantId);
+    return Array.from(storage.getCapabilities().values()).filter((c) => c.tenantId === tenantId);
   }
 
   async listAvailable(tenantId: string) {
     return Array.from(storage.getCapabilities().values()).filter(
-      c => c.tenantId === tenantId && c.risk !== 'high'
+      (c) => c.tenantId === tenantId && c.risk !== "high"
     );
   }
 
-  async create(capability: Omit<Capability, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(capability: Omit<Capability, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullCapability: Capability = {
       ...capability,
@@ -520,10 +551,10 @@ class InMemoryAgentRepo implements AgentRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getAgents().values()).filter(a => a.tenantId === tenantId);
+    return Array.from(storage.getAgents().values()).filter((a) => a.tenantId === tenantId);
   }
 
-  async create(agent: Omit<Agent, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(agent: Omit<Agent, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullAgent: Agent = {
       ...agent,
@@ -536,8 +567,10 @@ class InMemoryAgentRepo implements AgentRepo {
   }
 
   async getCapabilities(agentId: string) {
-    const agentCaps = Array.from(storage.getAgentCapabilities().values()).filter(ac => ac.agentId === agentId);
-    return agentCaps.map(ac => storage.getCapabilities().get(ac.capabilityId)!).filter(Boolean);
+    const agentCaps = Array.from(storage.getAgentCapabilities().values()).filter(
+      (ac) => ac.agentId === agentId
+    );
+    return agentCaps.map((ac) => storage.getCapabilities().get(ac.capabilityId)!).filter(Boolean);
   }
 }
 
@@ -547,16 +580,16 @@ class InMemoryDeploymentRepo implements DeploymentRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getDeployments().values()).filter(d => d.tenantId === tenantId);
+    return Array.from(storage.getDeployments().values()).filter((d) => d.tenantId === tenantId);
   }
 
   async listByEnvironment(tenantId: string, environment) {
     return Array.from(storage.getDeployments().values()).filter(
-      d => d.tenantId === tenantId && d.environment === environment
+      (d) => d.tenantId === tenantId && d.environment === environment
     );
   }
 
-  async create(deployment: Omit<Deployment, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(deployment: Omit<Deployment, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullDeployment: Deployment = {
       ...deployment,
@@ -575,10 +608,10 @@ class InMemoryMemoryRepo implements MemoryRepo {
   }
 
   async listByTenant(tenantId: string) {
-    return Array.from(storage.getMemoryItems().values()).filter(m => m.tenantId === tenantId);
+    return Array.from(storage.getMemoryItems().values()).filter((m) => m.tenantId === tenantId);
   }
 
-  async create(memory: Omit<MemoryItem, 'id' | 'createdAt' | 'updatedAt'>) {
+  async create(memory: Omit<MemoryItem, "id" | "createdAt" | "updatedAt">) {
     const now = new Date().toISOString();
     const fullMemory: MemoryItem = {
       ...memory,
@@ -592,7 +625,7 @@ class InMemoryMemoryRepo implements MemoryRepo {
 }
 
 class InMemoryAuditRepo implements AuditRepo {
-  async log(audit: Omit<AuditLog, 'id' | 'createdAt'>) {
+  async log(audit: Omit<AuditLog, "id" | "createdAt">) {
     const now = new Date().toISOString();
     const fullAudit: AuditLog = {
       ...audit,
@@ -604,8 +637,9 @@ class InMemoryAuditRepo implements AuditRepo {
   }
 
   async listByTenant(tenantId: string, limit = 100) {
-    return storage.getAuditLogs()
-      .filter(a => a.tenantId === tenantId)
+    return storage
+      .getAuditLogs()
+      .filter((a) => a.tenantId === tenantId)
       .slice(-limit)
       .reverse();
   }

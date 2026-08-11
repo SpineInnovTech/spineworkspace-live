@@ -28,12 +28,7 @@ interface ServiceAudit {
   bindings: ResourceBinding[];
 }
 
-const PLACEHOLDER_PATTERNS = [
-  /placeholder/i,
-  /your-id-here/i,
-  /xxx/i,
-  /example/i,
-];
+const PLACEHOLDER_PATTERNS = [/placeholder/i, /your-id-here/i, /xxx/i, /example/i];
 
 function simpleTomlParse(content: string): any {
   const result: any = {};
@@ -106,11 +101,7 @@ function simpleTomlParse(content: string): any {
   return result;
 }
 
-function extractBindings(
-  toml: any,
-  serviceName: string,
-  environment: string
-): ResourceBinding[] {
+function extractBindings(toml: any, serviceName: string, environment: string): ResourceBinding[] {
   const bindings: ResourceBinding[] = [];
   const target = environment === "default" ? toml : toml[environment] || {};
 
@@ -323,11 +314,7 @@ function main() {
 
     for (const violation of audit.violations) {
       const emoji =
-        violation.severity === "critical"
-          ? "🚨"
-          : violation.severity === "error"
-            ? "❌"
-            : "⚠️";
+        violation.severity === "critical" ? "🚨" : violation.severity === "error" ? "❌" : "⚠️";
       console.log(`${emoji} ${violation.type.toUpperCase()}: ${violation.resource}`);
       console.log(`   Details: ${violation.details}`);
 
@@ -345,9 +332,7 @@ function main() {
   console.log(`   Total Violations: ${allViolations.length}`);
 
   if (criticalCount > 0 || errorCount > 0) {
-    console.log(
-      "\n❌ DEPLOYMENT BLOCKED: Fix critical and error violations before release."
-    );
+    console.log("\n❌ DEPLOYMENT BLOCKED: Fix critical and error violations before release.");
     process.exit(1);
   } else if (warningCount > 0) {
     console.log("\n⚠️  Warnings present: Review before release.");

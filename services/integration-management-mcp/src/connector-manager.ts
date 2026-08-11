@@ -208,7 +208,8 @@ export class ConnectorManager {
       iconUrl: params.config.iconUrl as string,
       config: params.config,
       capabilities: (params.config.capabilities as DiscoveredCapability[]) || [],
-      authType: (params.config.authType as "oauth" | "api_key" | "personal_access_token") || "oauth",
+      authType:
+        (params.config.authType as "oauth" | "api_key" | "personal_access_token") || "oauth",
       isConnected: false,
       metadata: (params.config.metadata as Record<string, unknown>) || undefined,
       integrationManagerId,
@@ -222,14 +223,17 @@ export class ConnectorManager {
 
   /** List all discovered tools for a tenant, optionally filtered by platform. */
   listDiscoveredTools(tenantId: string, platform?: HostPlatform): DiscoveredTool[] {
-    let result = Array.from(this.discoveredTools.values())
-      .filter((tool) => tool.metadata?.tenantId === tenantId || tool.config.tenantId === tenantId);
+    let result = Array.from(this.discoveredTools.values()).filter(
+      (tool) => tool.metadata?.tenantId === tenantId || tool.config.tenantId === tenantId
+    );
 
     if (platform) {
       result = result.filter((tool) => tool.platform === platform);
     }
 
-    return result.sort((a, b) => new Date(b.discoveredAt).getTime() - new Date(a.discoveredAt).getTime());
+    return result.sort(
+      (a, b) => new Date(b.discoveredAt).getTime() - new Date(a.discoveredAt).getTime()
+    );
   }
 
   /** Get a specific discovered tool by integration manager ID. */
@@ -238,7 +242,10 @@ export class ConnectorManager {
   }
 
   /** Update a discovered tool's connection status. */
-  updateDiscoveredToolStatus(integrationManagerId: string, isConnected: boolean): DiscoveredToolEntry | undefined {
+  updateDiscoveredToolStatus(
+    integrationManagerId: string,
+    isConnected: boolean
+  ): DiscoveredToolEntry | undefined {
     const tool = this.discoveredTools.get(integrationManagerId);
     if (tool) {
       tool.isConnected = isConnected;

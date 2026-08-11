@@ -1,62 +1,64 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { FileText, Search, ChevronRight, Loader2 } from "lucide-react"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { useState, useEffect } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FileText, Search, ChevronRight, Loader2 } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface DocFile {
-  path: string
-  name: string
+  path: string;
+  name: string;
 }
 
 export function DocumentationBrowser() {
-  const [docs, setDocs] = useState<DocFile[]>([])
-  const [search, setSearch] = useState("")
-  const [selectedDoc, setSelectedDoc] = useState<string | null>(null)
-  const [docContent, setDocContent] = useState<string>("")
-  const [loading, setLoading] = useState(true)
-  const [contentLoading, setContentLoading] = useState(false)
+  const [docs, setDocs] = useState<DocFile[]>([]);
+  const [search, setSearch] = useState("");
+  const [selectedDoc, setSelectedDoc] = useState<string | null>(null);
+  const [docContent, setDocContent] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [contentLoading, setContentLoading] = useState(false);
 
   useEffect(() => {
-    loadDocIndex()
-  }, [])
+    loadDocIndex();
+  }, []);
 
   async function loadDocIndex() {
     try {
-      const response = await fetch("/api/docs/index")
-      const data = await response.json()
-      const files = data.files || []
+      const response = await fetch("/api/docs/index");
+      const data = await response.json();
+      const files = data.files || [];
       // Sort by name and filter markdown files
-      setDocs(files.filter((f: DocFile) => f.name.endsWith(".md")).sort((a: DocFile, b: DocFile) => a.name.localeCompare(b.name)))
+      setDocs(
+        files
+          .filter((f: DocFile) => f.name.endsWith(".md"))
+          .sort((a: DocFile, b: DocFile) => a.name.localeCompare(b.name))
+      );
     } catch (error) {
-      console.error("Failed to load docs:", error)
-      setDocs([])
+      console.error("Failed to load docs:", error);
+      setDocs([]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   async function openDoc(path: string) {
-    setContentLoading(true)
+    setContentLoading(true);
     try {
-      const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`)
-      const data = await response.json()
-      setDocContent(data.content || "")
-      setSelectedDoc(path)
+      const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`);
+      const data = await response.json();
+      setDocContent(data.content || "");
+      setSelectedDoc(path);
     } catch (error) {
-      console.error("Failed to load document:", error)
-      setDocContent("Error loading document")
+      console.error("Failed to load document:", error);
+      setDocContent("Error loading document");
     } finally {
-      setContentLoading(false)
+      setContentLoading(false);
     }
   }
 
-  const filteredDocs = docs.filter((doc) =>
-    doc.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredDocs = docs.filter((doc) => doc.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="space-y-4">
@@ -92,7 +94,9 @@ export function DocumentationBrowser() {
                     key={doc.path}
                     onClick={() => openDoc(doc.path)}
                     className={`w-full text-left p-3 rounded text-sm transition-colors hover:bg-accent ${
-                      selectedDoc === doc.path ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                      selectedDoc === doc.path
+                        ? "bg-primary text-primary-foreground"
+                        : "hover:bg-muted"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -114,7 +118,7 @@ export function DocumentationBrowser() {
                 <h3 className="font-bold text-lg">{selectedDoc.split("/").pop()}</h3>
                 <p className="text-xs text-muted-foreground mt-1">{selectedDoc}</p>
               </div>
-              
+
               {contentLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -145,5 +149,5 @@ export function DocumentationBrowser() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

@@ -16,7 +16,7 @@ The company's revenue metric dictionary and dashboard spec: one definition per m
 
 ## 1. The North Star & The Tree
 
-**North star: Approved Twin Actions per active seat per week (ATA/seat/wk).** Why: it's the one number that proves the category claim — humans and Twins *actually collaborating* on governed work. Revenue follows it: activation predicts retention, retention carries NRR, NRR carries the model.
+**North star: Approved Twin Actions per active seat per week (ATA/seat/wk).** Why: it's the one number that proves the category claim — humans and Twins _actually collaborating_ on governed work. Revenue follows it: activation predicts retention, retention carries NRR, NRR carries the model.
 
 ```
 ARR
@@ -29,21 +29,21 @@ ARR
 
 ## 2. Canonical Definitions (the dictionary)
 
-| Metric | Definition (exact) | Target (2027 steady-state) |
-| --- | --- | --- |
-| **ARR** | Annualized committed subscription revenue (excl. one-time add-ons [31 §3](../05-value-pricing/31-packaging-strategy.md)); design-partner discounts at *realized* value | per [77 plan](77-annual-gtm-plan.md) |
-| **New ARR** | First-order-form ARR from net-new logos | — |
-| **Expansion ARR** | Net positive change in existing-customer ARR (seats + tiers + benches) | ≥ 40% of gross new ARR by end-2027 |
-| **NRR** | Cohort ARR now ÷ cohort ARR 12 mo ago, churn included, logo-constant | ≥ 120% |
-| **GRR** | Same, expansions excluded | ≥ 92% |
-| **ACV** | Total contract value ÷ years | Land ~$10K · blended ~$22K |
-| **CAC** | Fully-loaded S&M cost ÷ new logos (founder time priced at market salary — no free-founder illusions) | < $8K blended |
-| **CAC payback** | CAC ÷ (ACV × gross margin ÷ 12) | < 6 months |
-| **LTV/CAC** | (ACV × GM × avg lifetime yrs) ÷ CAC | ≥ 4x |
-| **Gross margin** | (Revenue − COGS: infra + AI inference + connector infra) ÷ revenue (FINANCIAL_MODEL §2) | ≥ 97% |
-| **Activated seat** | ≥ 5 approved Twin actions **and** ≥ 4 workbench-first mornings in one week ([45 §3](../08-customer-success/45-onboarding-playbook.md)) | ≥ 70% of seats by day 30 |
-| **ATA/seat/wk** | Approved Twin actions (memory + execution approvals) ÷ active seats, weekly | ≥ 8 at maturity (5 = activation floor) |
-| **Pipeline coverage** | Open qualified pipeline $ ÷ next-quarter new-ARR target | ≥ 3x |
+| Metric                | Definition (exact)                                                                                                                                                     | Target (2027 steady-state)             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **ARR**               | Annualized committed subscription revenue (excl. one-time add-ons [31 §3](../05-value-pricing/31-packaging-strategy.md)); design-partner discounts at _realized_ value | per [77 plan](77-annual-gtm-plan.md)   |
+| **New ARR**           | First-order-form ARR from net-new logos                                                                                                                                | —                                      |
+| **Expansion ARR**     | Net positive change in existing-customer ARR (seats + tiers + benches)                                                                                                 | ≥ 40% of gross new ARR by end-2027     |
+| **NRR**               | Cohort ARR now ÷ cohort ARR 12 mo ago, churn included, logo-constant                                                                                                   | ≥ 120%                                 |
+| **GRR**               | Same, expansions excluded                                                                                                                                              | ≥ 92%                                  |
+| **ACV**               | Total contract value ÷ years                                                                                                                                           | Land ~$10K · blended ~$22K             |
+| **CAC**               | Fully-loaded S&M cost ÷ new logos (founder time priced at market salary — no free-founder illusions)                                                                   | < $8K blended                          |
+| **CAC payback**       | CAC ÷ (ACV × gross margin ÷ 12)                                                                                                                                        | < 6 months                             |
+| **LTV/CAC**           | (ACV × GM × avg lifetime yrs) ÷ CAC                                                                                                                                    | ≥ 4x                                   |
+| **Gross margin**      | (Revenue − COGS: infra + AI inference + connector infra) ÷ revenue (FINANCIAL_MODEL §2)                                                                                | ≥ 97%                                  |
+| **Activated seat**    | ≥ 5 approved Twin actions **and** ≥ 4 workbench-first mornings in one week ([45 §3](../08-customer-success/45-onboarding-playbook.md))                                 | ≥ 70% of seats by day 30               |
+| **ATA/seat/wk**       | Approved Twin actions (memory + execution approvals) ÷ active seats, weekly                                                                                            | ≥ 8 at maturity (5 = activation floor) |
+| **Pipeline coverage** | Open qualified pipeline $ ÷ next-quarter new-ARR target                                                                                                                | ≥ 3x                                   |
 
 **Anti-vanity rules:** signups, page views, and connector counts never appear on the revenue dashboard · design-partner cohort reported separately from standard cohort (discounted ARR would flatter NRR) · every metric reported with its denominator visible.
 

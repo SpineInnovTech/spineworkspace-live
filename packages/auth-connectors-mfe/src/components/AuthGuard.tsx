@@ -2,47 +2,42 @@
  * Auth Guard Component - Protects routes requiring authentication
  */
 
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import { useAuthConnectors } from './AuthConnectorsProvider';
-import { AuthConnectorsShell } from './AuthConnectorsShell';
-import { iwTokens, cssVars } from '../lib/design-tokens';
+import React, { useEffect } from "react";
+import { useAuthConnectors } from "./AuthConnectorsProvider";
+import { AuthConnectorsShell } from "./AuthConnectorsShell";
+import { iwTokens, cssVars } from "../lib/design-tokens";
 
 interface AuthGuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
-  mode?: 'auth' | 'connectors' | 'onboarding' | 'full';
+  mode?: "auth" | "connectors" | "onboarding" | "full";
   onAuthSuccess?: (user: any) => void;
 }
 
-export function AuthGuard({
-  children,
-  fallback,
-  mode = 'full',
-  onAuthSuccess,
-}: AuthGuardProps) {
+export function AuthGuard({ children, fallback, mode = "full", onAuthSuccess }: AuthGuardProps) {
   const { user, loading } = useAuthConnectors();
 
   if (loading) {
     return (
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '400px',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "400px",
           background: cssVars.background,
         }}
       >
         <div
           style={{
-            width: '40px',
-            height: '40px',
+            width: "40px",
+            height: "40px",
             border: `3px solid ${cssVars.border}`,
             borderTopColor: cssVars.primary,
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
+            borderRadius: "50%",
+            animation: "spin 1s linear infinite",
           }}
         />
         <style>{`
@@ -55,9 +50,7 @@ export function AuthGuard({
   }
 
   if (!user) {
-    return fallback || (
-      <AuthConnectorsShell mode={mode} onAuthSuccess={onAuthSuccess} />
-    );
+    return fallback || <AuthConnectorsShell mode={mode} onAuthSuccess={onAuthSuccess} />;
   }
 
   return <>{children}</>;

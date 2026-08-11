@@ -1,10 +1,10 @@
-import { FileText, Users, Clock, Table2 } from 'lucide-react'
-import { BlockEditor } from '@/components/workspace/block-editor'
-import { EntityTable } from '@/components/workbench/entity-table'
+import { FileText, Users, Clock, Table2 } from "lucide-react";
+import { BlockEditor } from "@/components/workspace/block-editor";
+import { EntityTable } from "@/components/workbench/entity-table";
 
 export const metadata = {
-  title: 'Workbench — IntegrateWise Platform',
-}
+  title: "Workbench — IntegrateWise Platform",
+};
 
 export default function WorkbenchPage() {
   return (
@@ -18,8 +18,7 @@ export default function WorkbenchPage() {
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-4 border-b border-border pb-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <Users className="size-3.5" />
-          3 collaborators
+          <Users className="size-3.5" />3 collaborators
         </span>
         <span className="flex items-center gap-1.5">
           <Clock className="size-3.5" />
@@ -54,5 +53,5 @@ export default function WorkbenchPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

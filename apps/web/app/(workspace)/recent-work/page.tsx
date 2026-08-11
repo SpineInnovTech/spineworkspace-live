@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Recent Work',
-  description: 'Recently viewed and worked-on entities',
-}
+  title: "Recent Work",
+  description: "Recently viewed and worked-on entities",
+};
 
 export default function RecentWorkPage() {
   return (
@@ -33,5 +33,5 @@ export default function RecentWorkPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

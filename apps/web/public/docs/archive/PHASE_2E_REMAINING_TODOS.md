@@ -1,6 +1,5 @@
 # Phase 2e Remaining Implementation (15%)
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** 58 TODOs across codebase
@@ -12,6 +11,7 @@
 ## Critical Path (Tier 1) - 12 TODOs
 
 ### Gateway Authentication (3 TODOs)
+
 These block all API access.
 
 1. **services/gateway/src/router.ts:51**
@@ -33,6 +33,7 @@ These block all API access.
    - Effort: 1 hour
 
 ### FacadeRegistry Initialization (3 TODOs)
+
 These block projection endpoint.
 
 4. **services/gateway/src/router.ts:75**
@@ -54,6 +55,7 @@ These block projection endpoint.
    - Effort: 2 hours
 
 ### Core Entity & Memory (6 TODOs)
+
 These are core continuity features.
 
 7. **services/gateway/src/router.ts:115**
@@ -97,6 +99,7 @@ These are core continuity features.
 ## Important (Tier 2) - 28 TODOs
 
 ### Remaining 7 Adapters (7 TODOs)
+
 These complete projection coverage.
 
 1. **GovernanceBoardFacade** - services/projection-engine/src/facades/adapters.ts
@@ -135,6 +138,7 @@ These complete projection coverage.
    - Effort: 4 hours
 
 ### Connector Management (4 TODOs)
+
 These enable integration hub.
 
 8. **services/gateway/src/router.ts:129**
@@ -162,6 +166,7 @@ These enable integration hub.
     - Effort: 3 hours
 
 ### Proposals & Governance (6 TODOs)
+
 These are core to doctrine.
 
 12. **services/gateway/src/router.ts:171**
@@ -183,6 +188,7 @@ These are core to doctrine.
     - Effort: 4 hours
 
 ### Capabilities & Execution (4 TODOs)
+
 These enable the workflow runtime.
 
 15. **services/gateway/src/router.ts:151**
@@ -210,6 +216,7 @@ These enable the workflow runtime.
     - Effort: 1 hour
 
 ### Insights (2 TODOs)
+
 These feed intelligence to frontends.
 
 19. **services/gateway/src/router.ts:177**
@@ -225,6 +232,7 @@ These feed intelligence to frontends.
     - Effort: 1 hour
 
 ### Tasks (3 TODOs)
+
 These are operational units.
 
 21. **services/gateway/src/router.ts:181**
@@ -246,6 +254,7 @@ These are operational units.
     - Effort: 2 hours
 
 ### Chat (3 TODOs)
+
 These enable conversational interface.
 
 24. **services/gateway/src/router.ts:187**
@@ -273,6 +282,7 @@ These enable conversational interface.
     - Effort: 1 hour
 
 ### Spine Events (2 TODOs)
+
 These track operational changes.
 
 28. **services/gateway/src/router.ts:145**
@@ -292,6 +302,7 @@ These track operational changes.
 ## Enhancement (Tier 3) - 18 TODOs
 
 ### Admin Analytics (4 TODOs)
+
 Low priority - not needed for MVP.
 
 1. **services/admin/src/index.ts:42**
@@ -311,6 +322,7 @@ Low priority - not needed for MVP.
    - Effort: 2 hours
 
 ### Intelligence & Signals (4 TODOs)
+
 Optimization layer - not blocking.
 
 5. **services/continuity/src/index.ts:28**
@@ -330,6 +342,7 @@ Optimization layer - not blocking.
    - Effort: 2 hours
 
 ### Twin & Execution (2 TODOs)
+
 Advanced features - Phase 3.
 
 9. **services/twin-orchestrator/src/index.ts:156**
@@ -341,6 +354,7 @@ Advanced features - Phase 3.
     - Effort: 6 hours (complex)
 
 ### Knowledge & Chunking (2 TODOs)
+
 Content processing - nice to have.
 
 11. **services/knowledge/src/chunking/chunker.ts:31**
@@ -352,6 +366,7 @@ Content processing - nice to have.
     - Effort: 1 hour
 
 ### MCP Connector (2 TODOs)
+
 Integration deepening - Phase 3.
 
 13. **services/mcp-connector/src/spine-mcp-server.ts:41**
@@ -363,6 +378,7 @@ Integration deepening - Phase 3.
     - Effort: 3 hours
 
 ### Infrastructure (4 TODOs)
+
 Plumbing - low priority.
 
 15. **services/loader/src/handlers/ai-relay.ts:1**
@@ -385,27 +401,30 @@ Plumbing - low priority.
 
 ## Summary by Effort
 
-| Tier | Count | Est. Hours | Critical? |
-|------|-------|-----------|-----------|
-| **Tier 1** | 12 | 30-35 | YES - blocks API |
-| **Tier 2** | 28 | 70-80 | YES - completes Phase 2e |
-| **Tier 3** | 18 | 40-50 | NO - Phase 3+ |
-| **TOTAL** | 58 | 140-165 | |
+| Tier       | Count | Est. Hours | Critical?                |
+| ---------- | ----- | ---------- | ------------------------ |
+| **Tier 1** | 12    | 30-35      | YES - blocks API         |
+| **Tier 2** | 28    | 70-80      | YES - completes Phase 2e |
+| **Tier 3** | 18    | 40-50      | NO - Phase 3+            |
+| **TOTAL**  | 58    | 140-165    |                          |
 
 ## Implementation Strategy
 
 **Minimum Viable**: Complete Tier 1 (12 TODOs, 30-35 hours)
+
 - All APIs become functional
 - Basic auth + projections work
 - Frontend can start consuming
 
 **Phase 2e Complete**: Add Tier 2 (28 TODOs, 70-80 hours)
+
 - Full projection coverage
 - All connector management
 - Governance loop complete
 - Chat & execution ready
 
 **Phase 3+**: Tier 3 (18 TODOs, 40-50 hours)
+
 - Analytics & optimization
 - Advanced Twin reasoning
 - Knowledge deepening

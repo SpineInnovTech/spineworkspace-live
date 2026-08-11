@@ -1,9 +1,9 @@
 /**
  * Canonical Authority Doctrine — IntegrateWise Platform
- * 
+ *
  * This is the supreme architectural principle that governs all AI-human interaction,
  * all capability execution, all data promotion, and all system behavior.
- * 
+ *
  * Version: 1.0.0
  * Status: CANONICAL — supersedes all other architectural rules
  */

@@ -7,15 +7,15 @@
 
 ## Current DNS State
 
-| Domain | Resolves | IP | Cloudflare | Status |
-| --- | --- | --- | --- | --- |
-| `integratewise.ai` | ✅ | 104.21.25.123, 172.67.134.57 | Proxied | Live |
-| `auth.integratewise.ai` | ✅ | 104.21.25.123, 172.67.134.57 | Proxied | Live |
-| `gateway.integratewise.ai` | ❌ | — | — | **Missing** |
-| `api.integratewise.ai` | ❌ | — | — | **Missing** |
-| `workbench.integratewise.ai` | ❌ | — | — | **Missing** |
-| `marketplace.integratewise.ai` | ❌ | — | — | **Missing** |
-| `status.integratewise.ai` | ❌ | — | — | **Missing** |
+| Domain                         | Resolves | IP                           | Cloudflare | Status      |
+| ------------------------------ | -------- | ---------------------------- | ---------- | ----------- |
+| `integratewise.ai`             | ✅       | 104.21.25.123, 172.67.134.57 | Proxied    | Live        |
+| `auth.integratewise.ai`        | ✅       | 104.21.25.123, 172.67.134.57 | Proxied    | Live        |
+| `gateway.integratewise.ai`     | ❌       | —                            | —          | **Missing** |
+| `api.integratewise.ai`         | ❌       | —                            | —          | **Missing** |
+| `workbench.integratewise.ai`   | ❌       | —                            | —          | **Missing** |
+| `marketplace.integratewise.ai` | ❌       | —                            | —          | **Missing** |
+| `status.integratewise.ai`      | ❌       | —                            | —          | **Missing** |
 
 ---
 
@@ -25,13 +25,13 @@
 
 For each missing subdomain, add a CNAME or A record in Cloudflare DNS:
 
-| Domain | Type | Target | Proxy | Notes |
-| --- | --- | --- | --- | --- |
-| `gateway.integratewise.ai` | CNAME | `integratewise-prod.<account>.workers.dev` | Proxied | Gateway Worker |
-| `api.integratewise.ai` | CNAME | `integratewise-prod.<account>.workers.dev` | Proxied | Same Gateway Worker (path-based routing) |
-| `workbench.integratewise.ai` | CNAME | `integratewise-web.pages.dev` or custom | Proxied | Next.js frontend |
-| `marketplace.integratewise.ai` | CNAME | `integratewise-web.pages.dev` or custom | Proxied | Same frontend (path-based) |
-| `status.integratewise.ai` | CNAME | `integratewise-status.pages.dev` or status page service | Proxied | Uptime/status page |
+| Domain                         | Type  | Target                                                  | Proxy   | Notes                                    |
+| ------------------------------ | ----- | ------------------------------------------------------- | ------- | ---------------------------------------- |
+| `gateway.integratewise.ai`     | CNAME | `integratewise-prod.<account>.workers.dev`              | Proxied | Gateway Worker                           |
+| `api.integratewise.ai`         | CNAME | `integratewise-prod.<account>.workers.dev`              | Proxied | Same Gateway Worker (path-based routing) |
+| `workbench.integratewise.ai`   | CNAME | `integratewise-web.pages.dev` or custom                 | Proxied | Next.js frontend                         |
+| `marketplace.integratewise.ai` | CNAME | `integratewise-web.pages.dev` or custom                 | Proxied | Same frontend (path-based)               |
+| `status.integratewise.ai`      | CNAME | `integratewise-status.pages.dev` or status page service | Proxied | Uptime/status page                       |
 
 ### Step 2: Create Cloudflare Workers routes
 
@@ -87,10 +87,10 @@ Expected: all resolve to Cloudflare IPs (104.21.x.x / 172.67.x.x)
 
 For Customer Zero isolation, consider:
 
-| Domain | Purpose | Required |
-| --- | --- | --- |
+| Domain                           | Purpose                      | Required                                        |
+| -------------------------------- | ---------------------------- | ----------------------------------------------- |
 | `customer-zero.integratewise.ai` | Dedicated Customer Zero host | Optional — can use header-based routing instead |
-| `gateway.integratewise.ai` | Shared Gateway | ✅ Required |
+| `gateway.integratewise.ai`       | Shared Gateway               | ✅ Required                                     |
 
 **Recommendation:** Use header-based tenant routing (`x-tenant-id: iw-customer-zero`) rather than a dedicated domain. Simpler DNS, same isolation via Gateway auth.
 
@@ -110,11 +110,11 @@ Once all DNS records are created and propagated:
 
 ## Blocking Status
 
-| Item | Blocks |
-| --- | --- |
-| DNS records | All deployment, Customer Zero activation, external product activation |
-| Clerk production keys | Auth node, Gateway auth middleware, MCP Connector auth |
-| Cloudflare Pages | Frontend deployment |
-| Worker routes | Gateway API routing |
+| Item                  | Blocks                                                                |
+| --------------------- | --------------------------------------------------------------------- |
+| DNS records           | All deployment, Customer Zero activation, external product activation |
+| Clerk production keys | Auth node, Gateway auth middleware, MCP Connector auth                |
+| Cloudflare Pages      | Frontend deployment                                                   |
+| Worker routes         | Gateway API routing                                                   |
 
 **None of these block code development.** They block deployment and live verification only.

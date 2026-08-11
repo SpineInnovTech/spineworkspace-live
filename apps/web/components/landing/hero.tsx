@@ -1,43 +1,67 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import Link from 'next/link'
-import { ArrowRight, Play } from 'lucide-react'
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowRight, Play } from "lucide-react";
 
 // Rotating inbox items to simulate live activity
 const INBOX_ITEMS = [
-  { title: 'Acme Corp renewal — risk flagged by Twin', tag: 'Approval', tagColor: 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400' },
-  { title: 'Q3 pipeline review prepared and ready', tag: 'Ready', tagColor: 'bg-green-500/10 text-green-600 border-green-500/20 dark:text-green-400' },
-  { title: 'Follow-up with Jordan scheduled', tag: 'Done', tagColor: 'bg-primary/10 text-primary border-primary/20' },
-  { title: 'SLA breach risk — Zendesk #40291', tag: 'Urgent', tagColor: 'bg-red-500/10 text-red-500 border-red-500/20' },
-  { title: 'Sprint 14 shipped — 3 incidents resolved', tag: 'Done', tagColor: 'bg-primary/10 text-primary border-primary/20' },
-  { title: 'Offer letter drafted for Senior PM role', tag: 'Review', tagColor: 'bg-secondary text-secondary-foreground border-border' },
-]
+  {
+    title: "Acme Corp renewal — risk flagged by Twin",
+    tag: "Approval",
+    tagColor: "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+  },
+  {
+    title: "Q3 pipeline review prepared and ready",
+    tag: "Ready",
+    tagColor: "bg-green-500/10 text-green-600 border-green-500/20 dark:text-green-400",
+  },
+  {
+    title: "Follow-up with Jordan scheduled",
+    tag: "Done",
+    tagColor: "bg-primary/10 text-primary border-primary/20",
+  },
+  {
+    title: "SLA breach risk — Zendesk #40291",
+    tag: "Urgent",
+    tagColor: "bg-red-500/10 text-red-500 border-red-500/20",
+  },
+  {
+    title: "Sprint 14 shipped — 3 incidents resolved",
+    tag: "Done",
+    tagColor: "bg-primary/10 text-primary border-primary/20",
+  },
+  {
+    title: "Offer letter drafted for Senior PM role",
+    tag: "Review",
+    tagColor: "bg-secondary text-secondary-foreground border-border",
+  },
+];
 
 // Source app logos shown in the workbench preview header
-const SOURCE_LOGOS = ['salesforce', 'slack', 'github', 'hubspot', 'zendesk', 'stripe']
+const SOURCE_LOGOS = ["salesforce", "slack", "github", "hubspot", "zendesk", "stripe"];
 
 function logoUrl(slug: string) {
-  return `https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/${slug}/default.svg`
+  return `https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/${slug}/default.svg`;
 }
 
 export function Hero() {
-  const [activeRow, setActiveRow] = useState(0)
+  const [activeRow, setActiveRow] = useState(0);
 
   // Cycle through inbox rows every 2s to show "live" activity
   useEffect(() => {
     const t = setInterval(() => {
-      setActiveRow((p) => (p + 1) % INBOX_ITEMS.length)
-    }, 2000)
-    return () => clearInterval(t)
-  }, [])
+      setActiveRow((p) => (p + 1) % INBOX_ITEMS.length);
+    }, 2000);
+    return () => clearInterval(t);
+  }, []);
 
   const visibleItems = [
     INBOX_ITEMS[activeRow % INBOX_ITEMS.length],
     INBOX_ITEMS[(activeRow + 1) % INBOX_ITEMS.length],
     INBOX_ITEMS[(activeRow + 2) % INBOX_ITEMS.length],
-  ]
+  ];
 
   return (
     <section className="relative min-h-[92vh] flex items-center justify-center bg-background overflow-hidden">
@@ -46,8 +70,8 @@ export function Hero() {
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            'linear-gradient(to right, oklch(0.55 0.18 265 / 0.05) 1px, transparent 1px), linear-gradient(to bottom, oklch(0.55 0.18 265 / 0.05) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
+            "linear-gradient(to right, oklch(0.55 0.18 265 / 0.05) 1px, transparent 1px), linear-gradient(to bottom, oklch(0.55 0.18 265 / 0.05) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
         }}
       />
       {/* Radial glow */}
@@ -67,7 +91,9 @@ export function Hero() {
             Your work arrives organized.
           </h1>
           <p className="animate-fade-up stagger-3 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed text-pretty">
-            IntegrateWise brings work from every connected application into one adaptive Workbench — so you can immediately see what changed, what matters, what is blocked, and what your AI Co-worker can handle next.
+            IntegrateWise brings work from every connected application into one adaptive Workbench —
+            so you can immediately see what changed, what matters, what is blocked, and what your AI
+            Co-worker can handle next.
           </p>
         </div>
 
@@ -83,7 +109,11 @@ export function Hero() {
               <ArrowRight className="ml-2 w-4 h-4" />
             </Link>
           </Button>
-          <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground h-12 gap-2">
+          <Button
+            size="lg"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground h-12 gap-2"
+          >
             <Play className="w-4 h-4" />
             See It in Action
           </Button>
@@ -91,14 +121,16 @@ export function Hero() {
 
         {/* Supporting pills */}
         <div className="animate-fade-up stagger-5 flex flex-wrap items-center justify-center gap-3 pt-2">
-          {['One connected ecosystem', 'One adaptive Workbench', 'One contextual Twin'].map((item) => (
-            <span
-              key={item}
-              className="text-xs px-3 py-1.5 rounded-full border border-border text-muted-foreground bg-muted/40"
-            >
-              {item}
-            </span>
-          ))}
+          {["One connected ecosystem", "One adaptive Workbench", "One contextual Twin"].map(
+            (item) => (
+              <span
+                key={item}
+                className="text-xs px-3 py-1.5 rounded-full border border-border text-muted-foreground bg-muted/40"
+              >
+                {item}
+              </span>
+            )
+          )}
         </div>
 
         {/* Workbench preview card — scale in + float */}
@@ -111,7 +143,9 @@ export function Hero() {
                 <span className="w-3 h-3 rounded-full bg-border" />
                 <span className="w-3 h-3 rounded-full bg-border" />
               </div>
-              <span className="text-xs text-muted-foreground ml-2 font-mono">IntegrateWise Workbench</span>
+              <span className="text-xs text-muted-foreground ml-2 font-mono">
+                IntegrateWise Workbench
+              </span>
             </div>
             {/* Source app logos */}
             <div className="flex items-center gap-1.5">
@@ -133,9 +167,17 @@ export function Hero() {
           {/* KPI strip */}
           <div className="p-4 grid grid-cols-3 gap-4 border-b border-border">
             {[
-              { label: 'What changed', value: '14 updates', color: 'text-primary' },
-              { label: 'Requires attention', value: '3 items', color: 'text-amber-500 dark:text-amber-400' },
-              { label: 'Co-worker handling', value: '7 tasks', color: 'text-green-500 dark:text-green-400' },
+              { label: "What changed", value: "14 updates", color: "text-primary" },
+              {
+                label: "Requires attention",
+                value: "3 items",
+                color: "text-amber-500 dark:text-amber-400",
+              },
+              {
+                label: "Co-worker handling",
+                value: "7 tasks",
+                color: "text-green-500 dark:text-green-400",
+              },
             ].map((stat) => (
               <div key={stat.label} className="space-y-1 text-left">
                 <p className="text-xs text-muted-foreground">{stat.label}</p>
@@ -162,7 +204,9 @@ export function Hero() {
                   )}
                   <span className="text-sm text-foreground truncate">{item.title}</span>
                 </div>
-                <span className={`text-xs px-2 py-0.5 rounded-full border font-medium flex-shrink-0 ml-3 ${item.tagColor}`}>
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full border font-medium flex-shrink-0 ml-3 ${item.tagColor}`}
+                >
                   {item.tag}
                 </span>
               </div>
@@ -171,5 +215,5 @@ export function Hero() {
         </div>
       </div>
     </section>
-  )
+  );
 }

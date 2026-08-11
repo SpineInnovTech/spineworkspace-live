@@ -116,7 +116,9 @@ COMMIT;
 
 export async function ensureSchema(db: D1Database): Promise<void> {
   // Check if core tables already exist; if so, skip creation to avoid D1 multi-statement parsing issues
-  const check = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='connections'").first();
+  const check = await db
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='connections'")
+    .first();
   if (check) {
     return; // Schema already initialized
   }

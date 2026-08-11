@@ -8,13 +8,13 @@
 
 Business workflows that run on a schedule.
 
-* Renewal risk scoring
-* Customer health recalculation
-* Opportunity pipeline refresh
-* Weekly executive summaries
-* SLA compliance checks
-* Invoice reconciliation
-* License utilization reports
+- Renewal risk scoring
+- Customer health recalculation
+- Opportunity pipeline refresh
+- Weekly executive summaries
+- SLA compliance checks
+- Invoice reconciliation
+- License utilization reports
 
 ---
 
@@ -39,13 +39,13 @@ These are condition-based rather than purely time-based.
 
 Maintain the Adaptive Spine.
 
-* Memory compaction
-* Duplicate detection
-* Entity merging
-* Timeline rebuilding
-* Embedding regeneration
-* Knowledge graph updates
-* Continuity validation
+- Memory compaction
+- Duplicate detection
+- Entity merging
+- Timeline rebuilding
+- Embedding regeneration
+- Knowledge graph updates
+- Continuity validation
 
 ---
 
@@ -53,13 +53,13 @@ Maintain the Adaptive Spine.
 
 Background intelligence.
 
-* Overnight account summaries
-* Ticket clustering
-* Meeting summarization
-* Opportunity forecasting
-* Churn prediction
-* Next-best-action generation
-* Knowledge synthesis
+- Overnight account summaries
+- Ticket clustering
+- Meeting summarization
+- Opportunity forecasting
+- Churn prediction
+- Next-best-action generation
+- Knowledge synthesis
 
 ---
 
@@ -67,13 +67,13 @@ Background intelligence.
 
 Connector operations.
 
-* Full sync
-* Incremental sync
-* Webhook verification
-* OAuth validation
-* Connector health checks
-* Schema discovery
-* Rate-limit monitoring
+- Full sync
+- Incremental sync
+- Webhook verification
+- OAuth validation
+- Connector health checks
+- Schema discovery
+- Rate-limit monitoring
 
 ---
 
@@ -81,13 +81,13 @@ Connector operations.
 
 Platform maintenance.
 
-* Worker health
-* Queue depth monitoring
-* Cache warming
-* Database optimization
-* Secret rotation checks
-* Backup verification
-* Storage cleanup
+- Worker health
+- Queue depth monitoring
+- Cache warming
+- Database optimization
+- Secret rotation checks
+- Backup verification
+- Storage cleanup
 
 ---
 
@@ -95,12 +95,12 @@ Platform maintenance.
 
 Compliance and policy.
 
-* Approval reminders
-* Policy drift detection
-* Permission audits
-* Access reviews
-* Audit report generation
-* Compliance validation
+- Approval reminders
+- Policy drift detection
+- Permission audits
+- Access reviews
+- Audit report generation
+- Compliance validation
 
 ---
 
@@ -108,12 +108,12 @@ Compliance and policy.
 
 Continuous security monitoring.
 
-* Token expiration checks
-* Secret exposure detection
-* Failed login analysis
-* API key validation
-* Certificate expiration
-* Suspicious activity detection
+- Token expiration checks
+- Secret exposure detection
+- Failed login analysis
+- API key validation
+- Certificate expiration
+- Suspicious activity detection
 
 ---
 
@@ -121,12 +121,12 @@ Continuous security monitoring.
 
 Per-workbench automation.
 
-* Refresh dashboards
-* Update KPIs
-* Refresh timelines
-* Compute priorities
-* Assign work
-* Generate daily briefings
+- Refresh dashboards
+- Update KPIs
+- Refresh timelines
+- Compute priorities
+- Assign work
+- Generate daily briefings
 
 ---
 
@@ -134,12 +134,12 @@ Per-workbench automation.
 
 Hermes self-management.
 
-* Evaluate completed plans
-* Retry failed executions
-* Clean execution history
-* Optimize workflows
-* Update capability cache
-* Learn from execution outcomes
+- Evaluate completed plans
+- Retry failed executions
+- Clean execution history
+- Optimize workflows
+- Update capability cache
+- Learn from execution outcomes
 
 ---
 
@@ -147,10 +147,10 @@ Hermes self-management.
 
 Connector ecosystem.
 
-* Discover new connector versions
-* Validate installed connectors
-* Update connector metadata
-* Check marketplace health
+- Discover new connector versions
+- Validate installed connectors
+- Update connector metadata
+- Check marketplace health
 
 ---
 
@@ -158,12 +158,12 @@ Connector ecosystem.
 
 Operational telemetry.
 
-* Aggregate metrics
-* Trace analysis
-* Error clustering
-* Latency analysis
-* Cost reporting
-* Capacity forecasting
+- Aggregate metrics
+- Trace analysis
+- Error clustering
+- Latency analysis
+- Cost reporting
+- Capacity forecasting
 
 ---
 
@@ -208,19 +208,17 @@ tasks.metrics
 Rather than relying only on cron, support both:
 
 1. **Time-based**
-
-   * Every hour
-   * Every day
-   * Every Monday
-   * First day of the month
+   - Every hour
+   - Every day
+   - Every Monday
+   - First day of the month
 
 2. **Event-based**
-
-   * GitHub push received
-   * Salesforce opportunity updated
-   * Slack message posted
-   * New customer onboarded
-   * OAuth connection revoked
-   * Cloudflare deployment completed
+   - GitHub push received
+   - Salesforce opportunity updated
+   - Slack message posted
+   - New customer onboarded
+   - OAuth connection revoked
+   - Cloudflare deployment completed
 
 This lets Hermes respond to real operational events while still handling recurring maintenance, giving you a unified execution model for automation across the platform.

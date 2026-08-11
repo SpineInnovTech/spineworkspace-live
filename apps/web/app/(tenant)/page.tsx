@@ -1,7 +1,7 @@
-import TenantLandingPage from '@/components/tenant/landing-page';
+import TenantLandingPage from "@/components/tenant/landing-page";
 
 export const metadata = {
-  title: 'Workspace Landing',
+  title: "Workspace Landing",
 };
 
 export default function Page() {

@@ -1,10 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Metadata } from 'next'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'My Work',
-  description: 'Everything assigned to you across all functions',
-}
+  title: "My Work",
+  description: "Everything assigned to you across all functions",
+};
 
 export default function MyWorkPage() {
   return (
@@ -34,5 +34,5 @@ export default function MyWorkPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

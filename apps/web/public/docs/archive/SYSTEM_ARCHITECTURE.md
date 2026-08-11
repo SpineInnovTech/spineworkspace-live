@@ -1,6 +1,5 @@
 # IntegrateWise System Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 > ⚠️ **TIER C — HISTORICAL SNAPSHOT (Pre-DECISION 22)**
@@ -11,15 +10,15 @@
 > (product name = **IW Continuity Bridge**; "knowledge workspace" is the plain-language descriptor).
 >
 > **Do not trust this file as current architecture. For authoritative state, read:**
+>
 > - `docs/CANON.md` — canonical doc index
 > - `AGENTS.md` (v3.8.0) — locked decisions 18–27
 > - `docs/architecture/PRODUCT_ARCHITECTURE.md` — product source of truth
 > - `CLAUDE.md` — code-derived guide
 
-
 **Status:** Production v3.8.0  
 **Last Updated:** June 25, 2026  
-**Authority:** Nirmal Prince J (Founder/CEO) + Engineering Team  
+**Authority:** Nirmal Prince J (Founder/CEO) + Engineering Team
 
 ---
 
@@ -90,7 +89,7 @@ integratewise/
 
 **Package Manager:** pnpm v9.0.0  
 **Build Tool:** Turbo (2.0.0) — orchestrates 28 services + apps in parallel  
-**Node Overseer:** Next.js 16 app router for web frontend  
+**Node Overseer:** Next.js 16 app router for web frontend
 
 ---
 
@@ -108,8 +107,9 @@ IntegrateWise implements a unique **three-spine lifecycle** where all signals (h
 **Example:** User creates quarterly revenue goal → validated → stored in MEMORY phase → triggers continuity compounding
 
 **Key Entities:**
+
 - Goals
-- Outcomes  
+- Outcomes
 - Decisions
 - Approvals
 
@@ -125,6 +125,7 @@ IntegrateWise implements a unique **three-spine lifecycle** where all signals (h
 **Example:** Twin analyzes customer churn signal → generates proposal → reasoning trace stored → confidence scored
 
 **Key Entities:**
+
 - REASONING_TRACE: Chain-of-thought + evidence
 - PROPOSAL: Recommended actions with success criteria
 - SIGNAL: Pattern detection + anomalies
@@ -142,6 +143,7 @@ IntegrateWise implements a unique **three-spine lifecycle** where all signals (h
 **Example:** Human approves AI proposal → joint outcome recorded → memory compounds for next cycle
 
 **Key Entities:**
+
 - APPROVAL: Human approval decisions
 - FEEDBACK: Human course corrections
 - COMPOUND_OUTCOME: Joint decision + outcome
@@ -165,6 +167,7 @@ CONTINUITY
 ```
 
 **Every signal** (human, AI, or collaborative) flows through these five phases. The system guarantees:
+
 - No action without approval (governance gate)
 - Full audit trail (all phases logged)
 - Learning loop (outcomes feed back into system memory)
@@ -177,6 +180,7 @@ CONTINUITY
 ### 4.1 Data Ingestion Pipeline (S1-S4)
 
 #### LOADER (`services/loader/`)
+
 - **Purpose:** Universal intake membrane for all connected tools
 - **Protocol:** MCP-native (Model Context Protocol)
 - **Responsibility:**
@@ -188,6 +192,7 @@ CONTINUITY
 - **Key Invariant:** Never reasons. Just intake + provenance.
 
 #### CONNECTOR (`services/connector/`) + CONNECTOR-SYNC (`services/connector-sync/`)
+
 - **Purpose:** Tool integration and scheduled polling
 - **Responsibility:**
   - OAuth/API auth to external systems
@@ -198,6 +203,7 @@ CONTINUITY
 - **Output:** Enqueued raw events to NORMALIZER
 
 #### NORMALIZER (`services/normalizer/`)
+
 - **Purpose:** 8-stage LLM-in-the-loop cognitive pipeline
 - **Stages:**
   1. **Intake:** Deserialize raw event
@@ -213,6 +219,7 @@ CONTINUITY
 - **Output:** Enqueued normalized MCP calls to PIPELINE
 
 #### PIPELINE (`services/pipeline/`)
+
 - **Purpose:** Entity resolution, Spine writes, relationship building
 - **Responsibility:**
   - Consumes normalized MCP calls
@@ -229,6 +236,7 @@ CONTINUITY
 ### 4.2 Intelligence & Reasoning (S5-S8)
 
 #### INTELLIGENCE (`services/intelligence/`)
+
 - **Purpose:** Signal analysis, anomaly detection, insights
 - **Responsibility:**
   - Analyzes entity changes
@@ -240,6 +248,7 @@ CONTINUITY
 - **Output:** Signals → Cognitive Overlay, Triage Inbox
 
 #### THINK (`services/think/`)
+
 - **Purpose:** Synchronous reasoning endpoint for L2/L3 surfaces
 - **Responsibility:**
   - Receives reasoning requests from Twin or Cognitive Overlay
@@ -250,6 +259,7 @@ CONTINUITY
 - **Output:** Reasoning trace → Twin interface
 
 #### IW-AGENT-RUNTIME (`services/iw-agent-runtime/`)
+
 - **Purpose:** Twin orchestration and LLM dispatch
 - **Responsibility:**
   - Manages conversational state
@@ -261,6 +271,7 @@ CONTINUITY
 - **Output:** Proposals → Governance queue
 
 #### CONTINUITY (`services/continuity/`)
+
 - **Purpose:** Memory consolidation and lifecycle management
 - **Responsibility:**
   - Implements 5-phase lifecycle (INTAKE → PROMOTION → MEMORY → DECAY → CONTINUITY)
@@ -277,6 +288,7 @@ CONTINUITY
 ### 4.3 Governance & Execution (S9-S10)
 
 #### GOVERN (`services/govern/`)
+
 - **Purpose:** Approval gate and governance
 - **Responsibility:**
   - Receives proposals from Twin, Think, Workflow
@@ -288,6 +300,7 @@ CONTINUITY
 - **Output:** Approved proposals → Workflow executor
 
 #### WORKFLOW (`services/workflow/`)
+
 - **Purpose:** Async execution orchestration
 - **Responsibility:**
   - Receives approved proposals from GOVERN
@@ -304,6 +317,7 @@ CONTINUITY
 ### 4.4 Memory & Knowledge (S11-S12 equivalent)
 
 #### KNOWLEDGE (`services/knowledge/`)
+
 - **Purpose:** Semantic search and retrieval augmented generation
 - **Responsibility:**
   - Maintains vector embeddings of Spine entities
@@ -314,6 +328,7 @@ CONTINUITY
 - **Output:** Search results → Twin context, L2 Cognitive Overlay
 
 #### HERMES (via `packages/hermes-spine-memory/`)
+
 - **Purpose:** Memory operations and recall
 - **Responsibility:**
   - Exposes org_memory, personal_memory APIs
@@ -328,6 +343,7 @@ CONTINUITY
 ### 4.5 Access & Gateway (S0 - Ingress)
 
 #### GATEWAY (`services/gateway/`)
+
 - **Purpose:** Single public ingress, auth, routing
 - **Responsibility:**
   - SSL/TLS termination
@@ -340,6 +356,7 @@ CONTINUITY
 - **Key Invariant:** All traffic enters via Gateway. No worker is exposed to the public internet.
 
 #### TENANTS (`services/tenants/`)
+
 - **Purpose:** Tenant provisioning and isolation
 - **Responsibility:**
   - Provisions new tenant (workspace)
@@ -351,6 +368,7 @@ CONTINUITY
 - **Output:** Tenant configs → all workers
 
 #### ADMIN (`services/admin/`)
+
 - **Purpose:** Internal operations interface
 - **Responsibility:**
   - Tenant management
@@ -366,6 +384,7 @@ CONTINUITY
 ### 4.6 Integrations & Adapters
 
 #### MCP-CONNECTOR (`services/mcp-connector/`)
+
 - **Purpose:** Model Context Protocol for external AI tools
 - **Responsibility:**
   - Exposes Spine as MCP tools (read-only for ChatGPT, Claude, etc.)
@@ -375,6 +394,7 @@ CONTINUITY
 - **Output:** MCP tools → ChatGPT, Claude, Perplexity, OpenRouter
 
 #### WEBHOOK-INGRESS (`services/webhook-ingress/`)
+
 - **Purpose:** Secure webhook receivers for all connectors
 - **Responsibility:**
   - HMAC verification of webhook signatures
@@ -388,6 +408,7 @@ CONTINUITY
 ### 4.7 Operations & Support
 
 #### BILLING (`services/billing/`)
+
 - **Purpose:** Usage tracking and SaaS management
 - **Responsibility:**
   - Tracks API calls, workers invoked, storage used
@@ -397,6 +418,7 @@ CONTINUITY
 - **Database:** Supabase `usage_logs`, `subscriptions`
 
 #### TELEMETRY (`services/telemetry/`)
+
 - **Purpose:** Observability and monitoring
 - **Responsibility:**
   - Collects performance metrics
@@ -406,6 +428,7 @@ CONTINUITY
 - **Output:** Grafana dashboards, Sentry alerts
 
 #### FOLDER-WATCHER (`services/folder-watcher/`)
+
 - **Purpose:** Local filesystem monitoring
 - **Responsibility:**
   - Monitors local folders for new files
@@ -481,14 +504,14 @@ Workbenches are scoped by **domain** (Customer Success, Sales, Marketing, etc.).
 
 ### 5.4 Key Surfaces
 
-| Surface | Purpose | Data Source | Interaction |
-|---------|---------|-------------|-------------|
-| **L1 Workbench** | Primary operational interface | Spine (domain partition) | Read/create goals, view entities |
-| **L2 Cognitive Overlay** | Intelligence layer (`⌘J`) | Intelligence service signals | Read-only, promote to proposal |
-| **L3 Twin Chat** | Reasoning and planning | IW-Agent-Runtime | Chat, ask Twin, get proposals |
-| **L4 Memory** | Search + documents | Knowledge service + Hermes | Full-text + semantic search |
-| **Approval Center** | Governance | GOVERN service queue | Review, approve, reject proposals |
-| **Public Demo** | Non-authenticated demo | Hard-coded sample data | Read-only visualization |
+| Surface                  | Purpose                       | Data Source                  | Interaction                       |
+| ------------------------ | ----------------------------- | ---------------------------- | --------------------------------- |
+| **L1 Workbench**         | Primary operational interface | Spine (domain partition)     | Read/create goals, view entities  |
+| **L2 Cognitive Overlay** | Intelligence layer (`⌘J`)     | Intelligence service signals | Read-only, promote to proposal    |
+| **L3 Twin Chat**         | Reasoning and planning        | IW-Agent-Runtime             | Chat, ask Twin, get proposals     |
+| **L4 Memory**            | Search + documents            | Knowledge service + Hermes   | Full-text + semantic search       |
+| **Approval Center**      | Governance                    | GOVERN service queue         | Review, approve, reject proposals |
+| **Public Demo**          | Non-authenticated demo        | Hard-coded sample data       | Read-only visualization           |
 
 ---
 
@@ -497,6 +520,7 @@ Workbenches are scoped by **domain** (Customer Success, Sales, Marketing, etc.).
 ### 6.1 Dual Storage Strategy
 
 **D1 (Edge, Hot):**
+
 - Domain partitions (`person_data`, `account_data`, `opportunity_data`, etc.)
 - Signal cache
 - Twin sessions
@@ -504,6 +528,7 @@ Workbenches are scoped by **domain** (Customer Success, Sales, Marketing, etc.).
 - Continuity graph
 
 **Supabase Fortress (SSOT, Authoritative):**
+
 - Source of truth for all entities
 - Audit logs
 - Memory tables (org_memory, personal_memory)
@@ -543,6 +568,7 @@ FINANCE: invoice, expense, budget, forecast
 ### 6.3 Relationships & Entity 360
 
 **Relationship Graph:**
+
 - Stores: `person` ← works-for → `account`, `person` ← owns → `opportunity`, etc.
 - Assembled on read from Spine (no materialized `relationships` table; expensive reads are cached in KV)
 - Enables Entity 360: Single view of a person across all connected systems
@@ -562,28 +588,33 @@ prod → app.integratewise.ai (live)
 ### 7.2 Deployment Targets
 
 **Cloudflare Workers:**
+
 - Deploy with `pnpm deploy:prod` (all 28 workers)
 - Staging: `pnpm deploy:test`
 - Each worker has own `wrangler.toml`
 
 **Next.js Frontend:**
+
 - Deployed to Vercel (automatic on Git push to main)
 - Environment variables via Vercel dashboard
 - Staging branch → staging-web.integratewise.ai
 
 **Database:**
+
 - D1: Cloudflare-managed SQLite (auto-replicated)
 - Supabase: Direct SQL + managed auth
 
 ### 7.3 Monitoring & Alerts
 
 **Observability Stack:**
+
 - Sentry (error tracking)
 - Grafana (metrics)
 - Cloudflare Analytics
 - Custom telemetry service
 
 **Key Metrics:**
+
 - P95 latency per worker
 - Error rate (5xx, 4xx)
 - Database query time
@@ -631,14 +662,14 @@ prod → app.integratewise.ai (live)
 
 ### 9.2 Observability Points
 
-| System | Metrics | Logs | Traces |
-|--------|---------|------|--------|
-| **Gateway** | Requests/sec, error rate, latency P95 | Auth failures, rate limits | Request → downstream |
-| **Normalizer** | Events processed, LLM cost, errors | Classification, mapping errors | Entity resolution |
-| **Pipeline** | Entities written, relationships added | Duplicates, conflicts | Spine write path |
-| **Continuity** | Signals triaged, promoted, decayed | Lifecycle transitions | Memory consolidation |
-| **Twin** | Conversations, proposals generated | Reasoning traces | Chat turns |
-| **Govern** | Approvals/rejections, SLA | Governance decisions | Approval path |
+| System         | Metrics                               | Logs                           | Traces               |
+| -------------- | ------------------------------------- | ------------------------------ | -------------------- |
+| **Gateway**    | Requests/sec, error rate, latency P95 | Auth failures, rate limits     | Request → downstream |
+| **Normalizer** | Events processed, LLM cost, errors    | Classification, mapping errors | Entity resolution    |
+| **Pipeline**   | Entities written, relationships added | Duplicates, conflicts          | Spine write path     |
+| **Continuity** | Signals triaged, promoted, decayed    | Lifecycle transitions          | Memory consolidation |
+| **Twin**       | Conversations, proposals generated    | Reasoning traces               | Chat turns           |
+| **Govern**     | Approvals/rejections, SLA             | Governance decisions           | Approval path        |
 
 ---
 
@@ -654,12 +685,12 @@ prod → app.integratewise.ai (live)
 
 ### 10.2 Bottlenecks & Mitigations
 
-| Bottleneck | Current | Mitigation |
-|-----------|---------|-----------|
-| LLM inference cost | Paid once per entity (normalizer) | Batch inference, cache schema |
-| Continuity processing | Single Durable Object per tenant | Sharded processor for large orgs |
-| Entity 360 assembly | Materialized in KV | Read-through cache with TTL |
-| Vector search latency | Sub-50ms | Index pruning per tenant |
+| Bottleneck            | Current                           | Mitigation                       |
+| --------------------- | --------------------------------- | -------------------------------- |
+| LLM inference cost    | Paid once per entity (normalizer) | Batch inference, cache schema    |
+| Continuity processing | Single Durable Object per tenant  | Sharded processor for large orgs |
+| Entity 360 assembly   | Materialized in KV                | Read-through cache with TTL      |
+| Vector search latency | Sub-50ms                          | Index pruning per tenant         |
 
 ---
 
@@ -707,9 +738,10 @@ prod → app.integratewise.ai (live)
 **Founder/CEO:** Nirmal Prince J  
 **Engineering Lead:** [To be assigned]  
 **Architecture Authority:** Nirmal + Engineering Team  
-**Last Review:** June 25, 2026  
+**Last Review:** June 25, 2026
 
 **For questions about architecture decisions, see:**
+
 - `AGENTS.md` (locked decisions)
 - `docs/architecture/PRODUCT_ARCHITECTURE.md` (product design)
 - `docs/architecture/SPINE_MODEL.md` (data model)

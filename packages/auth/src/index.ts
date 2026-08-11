@@ -20,40 +20,40 @@
 // Signed RS256. Private key in Cloudflare Secrets, public key in KV.
 // ---------------------------------------------------------------------------
 
-export type GatewayRole = 'owner' | 'admin' | 'member' | 'viewer' | 'api'
-export type GatewayScope = 'read' | 'write' | 'admin' | 'webhook' | 'mcp'
-export type GatewayTier = 'free' | 'pro' | 'enterprise' | 'customer_zero'
+export type GatewayRole = "owner" | "admin" | "member" | "viewer" | "api";
+export type GatewayScope = "read" | "write" | "admin" | "webhook" | "mcp";
+export type GatewayTier = "free" | "pro" | "enterprise" | "customer_zero";
 
 /**
  * Gateway-issued JWT claims (canonical — do not extend without architecture review).
  */
 export interface GatewayJwtPayload {
   /** JWT ID — unique per token, used for revocation tracking. */
-  jti: string
+  jti: string;
   /** Issuer — always "gateway". */
-  iss: 'gateway'
+  iss: "gateway";
   /** Subject — user UUID. */
-  sub: string
+  sub: string;
   /** Audience — tenant slug or "integratewise" for platform admin. */
-  aud: string
+  aud: string;
   /** Issued at (epoch seconds). */
-  iat: number
+  iat: number;
   /** Expiration (epoch seconds) — default 24 h, refresh tokens 30 d. */
-  exp: number
+  exp: number;
   /** Tenant context — the hard isolation boundary. */
-  tenant_id: string
+  tenant_id: string;
   /** Organization ID within tenant (for multi-org tenants). */
-  org_id: string
+  org_id: string;
   /** User role — resolved from RBAC at issue time. */
-  role: GatewayRole
+  role: GatewayRole;
   /** Capability scope — what this token can do. */
-  scope: GatewayScope[]
+  scope: GatewayScope[];
   /** Session ID — links to KV session store. */
-  sid: string
+  sid: string;
   /** Correlation ID — propagated across all service bindings. */
-  cid: string
+  cid: string;
   /** Plan tier — used for rate-limit bucket selection. */
-  tier: GatewayTier
+  tier: GatewayTier;
 }
 
 /**
@@ -61,17 +61,17 @@ export interface GatewayJwtPayload {
  * Fail-loud: any validation failure → 403 with an explicit reason.
  */
 export interface JwtVerificationResult {
-  valid: boolean
-  payload?: GatewayJwtPayload
+  valid: boolean;
+  payload?: GatewayJwtPayload;
   error?:
-    | 'missing'
-    | 'malformed'
-    | 'expired'
-    | 'invalid_signature'
-    | 'invalid_issuer'
-    | 'invalid_audience'
-    | 'revoked'
-    | 'tenant_suspended'
+    | "missing"
+    | "malformed"
+    | "expired"
+    | "invalid_signature"
+    | "invalid_issuer"
+    | "invalid_audience"
+    | "revoked"
+    | "tenant_suspended";
 }
 
 // ---------------------------------------------------------------------------
@@ -87,21 +87,21 @@ export interface SessionCredentialRequest {
    * authorization code issued by the Gateway OAuth authorization server.
    * The platform validates this server-side before creating iw_session.
    */
-  credential: string
+  credential: string;
   /**
    * Optional same-origin path to redirect to after session creation.
    * Validated server-side; any external URL is replaced with '/'.
    */
-  returnTo?: string
+  returnTo?: string;
 }
 
 export interface SessionCredentialResponse {
-  authenticated: true
-  userId: string
-  tenantId: string
-  profile: string
-  expiresAt: string
-  returnTo: string
+  authenticated: true;
+  userId: string;
+  tenantId: string;
+  profile: string;
+  expiresAt: string;
+  returnTo: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -109,16 +109,16 @@ export interface SessionCredentialResponse {
 // ---------------------------------------------------------------------------
 
 export interface ApiKeyRecord {
-  id: string
-  tenant_id: string
-  org_id: string
-  name: string
-  key_hash: string
-  scope: GatewayScope[]
-  created_at: string
-  expires_at: string | null
-  last_used_at: string | null
-  revoked_at: string | null
-  created_by: string
-  rate_limit_bucket: 'default' | 'elevated' | 'unlimited'
+  id: string;
+  tenant_id: string;
+  org_id: string;
+  name: string;
+  key_hash: string;
+  scope: GatewayScope[];
+  created_at: string;
+  expires_at: string | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_by: string;
+  rate_limit_bucket: "default" | "elevated" | "unlimited";
 }

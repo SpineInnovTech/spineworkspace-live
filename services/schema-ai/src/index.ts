@@ -189,7 +189,8 @@ export default {
         // Merge AI-generated schema with normalized schema
         const merged = mergeSchemas(inferred, {
           additionalEntities: (generatedSchema.additionalEntities || []) as NormalizedEntityType[],
-          capabilitySuggestions: (generatedSchema.capabilitySuggestions || []) as NormalizedCapability[],
+          capabilitySuggestions: (generatedSchema.capabilitySuggestions ||
+            []) as NormalizedCapability[],
         });
 
         // Adapt based on tenant context
@@ -198,7 +199,11 @@ export default {
         let lifecycleEvents: LifecycleEvent[] = [];
 
         if (body.tenantContext) {
-          const adapted = adaptSchemaForTenant(merged.entities, merged.capabilities, body.tenantContext);
+          const adapted = adaptSchemaForTenant(
+            merged.entities,
+            merged.capabilities,
+            body.tenantContext
+          );
           adaptedEntities = adapted.entities;
           adaptedCapabilities = adapted.capabilities;
           lifecycleEvents = adapted.lifecycleEvents;
@@ -336,7 +341,9 @@ export default {
 // ─── AI Helpers ────────────────────────────────────────────────
 
 function buildSchemaGenerationPrompt(
-  inferred: { entities: Array<{ name: string; fields: Array<{ canonical: string; role: string }> }> },
+  inferred: {
+    entities: Array<{ name: string; fields: Array<{ canonical: string; role: string }> }>;
+  },
   tenantContext?: TenantContext
 ): string {
   const entityList = inferred.entities
@@ -383,12 +390,20 @@ function parseAIResponse(response: unknown): {
   } catch {
     // Fall back to empty
   }
-  return { additionalEntities: [], additionalFields: {}, lifecycleEvents: [], capabilitySuggestions: [] };
+  return {
+    additionalEntities: [],
+    additionalFields: {},
+    lifecycleEvents: [],
+    capabilitySuggestions: [],
+  };
 }
 
 function mergeSchemas(
   inferred: { entities: NormalizedEntityType[]; capabilities: NormalizedCapability[] },
-  generated: { additionalEntities: NormalizedEntityType[]; capabilitySuggestions: NormalizedCapability[] }
+  generated: {
+    additionalEntities: NormalizedEntityType[];
+    capabilitySuggestions: NormalizedCapability[];
+  }
 ): { entities: NormalizedEntityType[]; capabilities: NormalizedCapability[] } {
   return {
     entities: [...inferred.entities, ...(generated.additionalEntities || [])],

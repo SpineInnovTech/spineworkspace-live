@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Knowledge Base',
-  description: 'Organizational knowledge and best practices',
-}
+  title: "Knowledge Base",
+  description: "Organizational knowledge and best practices",
+};
 
 export default function KnowledgeBasePage() {
   return (
@@ -33,5 +33,5 @@ export default function KnowledgeBasePage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,54 +1,52 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { FileText, Search, ChevronRight } from "lucide-react"
+import { useState, useEffect } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FileText, Search, ChevronRight } from "lucide-react";
 
 interface DocFile {
-  path: string
-  name: string
-  type: "file" | "folder"
+  path: string;
+  name: string;
+  type: "file" | "folder";
 }
 
 export function DocViewer() {
-  const [docs, setDocs] = useState<DocFile[]>([])
-  const [search, setSearch] = useState("")
-  const [selectedDoc, setSelectedDoc] = useState<string | null>(null)
-  const [docContent, setDocContent] = useState<string>("")
-  const [loading, setLoading] = useState(true)
+  const [docs, setDocs] = useState<DocFile[]>([]);
+  const [search, setSearch] = useState("");
+  const [selectedDoc, setSelectedDoc] = useState<string | null>(null);
+  const [docContent, setDocContent] = useState<string>("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadDocIndex()
-  }, [])
+    loadDocIndex();
+  }, []);
 
   async function loadDocIndex() {
     try {
-      const response = await fetch("/api/docs/index")
-      const data = await response.json()
-      setDocs(data.files || [])
+      const response = await fetch("/api/docs/index");
+      const data = await response.json();
+      setDocs(data.files || []);
     } catch (error) {
-      console.error("Failed to load docs:", error)
+      console.error("Failed to load docs:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   async function openDoc(path: string) {
     try {
-      const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`)
-      const data = await response.json()
-      setDocContent(data.content)
-      setSelectedDoc(path)
+      const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`);
+      const data = await response.json();
+      setDocContent(data.content);
+      setSelectedDoc(path);
     } catch (error) {
-      console.error("Failed to load document:", error)
+      console.error("Failed to load document:", error);
     }
   }
 
-  const filteredDocs = docs.filter((doc) =>
-    doc.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredDocs = docs.filter((doc) => doc.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -92,7 +90,9 @@ export function DocViewer() {
         {selectedDoc ? (
           <Card className="p-6 max-h-96 overflow-y-auto">
             <h3 className="font-bold mb-3">{selectedDoc}</h3>
-            <pre className="text-xs whitespace-pre-wrap break-words">{docContent.substring(0, 2000)}</pre>
+            <pre className="text-xs whitespace-pre-wrap break-words">
+              {docContent.substring(0, 2000)}
+            </pre>
           </Card>
         ) : (
           <Card className="p-8 text-center text-muted-foreground">
@@ -102,5 +102,5 @@ export function DocViewer() {
         )}
       </div>
     </div>
-  )
+  );
 }

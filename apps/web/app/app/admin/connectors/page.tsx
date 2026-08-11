@@ -1,34 +1,34 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { useTenantConnectors, useDeleteConnector } from '@/lib/hooks/use-connectors'
-import { Loader, Trash2, Edit2, Plus } from 'lucide-react'
-import type { TenantConnector } from '@/lib/types/connectors'
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useTenantConnectors, useDeleteConnector } from "@/lib/hooks/use-connectors";
+import { Loader, Trash2, Edit2, Plus } from "lucide-react";
+import type { TenantConnector } from "@/lib/types/connectors";
 
 export default function ConnectorsPage() {
-  const { connectors, isLoading, error } = useTenantConnectors()
-  const { delete: deleteConnector, isLoading: isDeleting } = useDeleteConnector()
-  const [selectedConnector, setSelectedConnector] = useState<TenantConnector | null>(null)
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const { connectors, isLoading, error } = useTenantConnectors();
+  const { delete: deleteConnector, isLoading: isDeleting } = useDeleteConnector();
+  const [selectedConnector, setSelectedConnector] = useState<TenantConnector | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleDelete = async (connectorId: string) => {
     if (await deleteConnector(connectorId)) {
-      setShowDeleteConfirm(false)
-      setSelectedConnector(null)
+      setShowDeleteConfirm(false);
+      setSelectedConnector(null);
     }
-  }
+  };
 
   const statusColors: Record<string, string> = {
-    active: 'bg-green-500/10 text-green-700 border-green-500/20',
-    beta: 'bg-blue-500/10 text-blue-700 border-blue-500/20',
-    deprecated: 'bg-yellow-500/10 text-yellow-700 border-yellow-500/20',
-    planned: 'bg-gray-500/10 text-gray-700 border-gray-500/20',
-    sunset: 'bg-red-500/10 text-red-700 border-red-500/20',
-    retired: 'bg-gray-500/10 text-gray-700 border-gray-500/20',
-  }
+    active: "bg-green-500/10 text-green-700 border-green-500/20",
+    beta: "bg-blue-500/10 text-blue-700 border-blue-500/20",
+    deprecated: "bg-yellow-500/10 text-yellow-700 border-yellow-500/20",
+    planned: "bg-gray-500/10 text-gray-700 border-gray-500/20",
+    sunset: "bg-red-500/10 text-red-700 border-red-500/20",
+    retired: "bg-gray-500/10 text-gray-700 border-gray-500/20",
+  };
 
   return (
     <div className="space-y-6 max-w-6xl">
@@ -48,7 +48,7 @@ export default function ConnectorsPage() {
 
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          {connectors.length} connector{connectors.length !== 1 ? 's' : ''}
+          {connectors.length} connector{connectors.length !== 1 ? "s" : ""}
         </div>
         <Button className="gap-2">
           <Plus className="w-4 h-4" />
@@ -102,8 +102,8 @@ export default function ConnectorsPage() {
                     size="sm"
                     className="gap-2 text-red-700 hover:text-red-700"
                     onClick={() => {
-                      setSelectedConnector(connector)
-                      setShowDeleteConfirm(true)
+                      setSelectedConnector(connector);
+                      setShowDeleteConfirm(true);
                     }}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -120,7 +120,8 @@ export default function ConnectorsPage() {
           <Card className="p-6 max-w-sm">
             <h2 className="font-semibold text-lg">Delete Connector?</h2>
             <p className="text-sm text-muted-foreground mt-2">
-              Are you sure you want to delete {selectedConnector.name}? This action cannot be undone.
+              Are you sure you want to delete {selectedConnector.name}? This action cannot be
+              undone.
             </p>
             <div className="flex items-center gap-3 mt-6">
               <Button
@@ -144,5 +145,5 @@ export default function ConnectorsPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

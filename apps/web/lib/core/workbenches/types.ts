@@ -53,19 +53,19 @@ export interface DepartmentWorkbench {
   description: string;
   icon?: string;
   color?: string;
-  
+
   // Core views
   default_view: string;
   views: WorkbenchView[];
-  
+
   // Actions & capabilities
   available_actions: WorkbenchAction[];
   default_capabilities: string[]; // Capability IDs
-  
+
   // Roles and access
   roles: string[];
   permissions?: Record<string, string[]>;
-  
+
   // Metadata
   created_at: Date;
   updated_at: Date;

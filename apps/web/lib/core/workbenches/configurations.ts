@@ -16,7 +16,7 @@ export const SALES_WORKBENCH: DepartmentWorkbench = {
   description: "Pipeline management, deal tracking, and revenue forecasting",
   icon: "trending-up",
   color: "#3b82f6",
-  
+
   default_view: "pipeline_view",
   views: [
     {
@@ -95,7 +95,7 @@ export const SALES_WORKBENCH: DepartmentWorkbench = {
   permissions: {
     "sales-rep": ["view_own_pipeline", "edit_own_deals"],
     "sales-manager": ["view_team_pipeline", "edit_team_deals", "manage_forecast"],
-    "cro": ["view_all_pipeline", "edit_all_deals"],
+    cro: ["view_all_pipeline", "edit_all_deals"],
   },
   created_at: new Date("2026-01-01"),
   updated_at: new Date("2026-07-01"),

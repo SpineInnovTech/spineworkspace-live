@@ -5,7 +5,12 @@ export type ProjectionHint = keyof typeof HOST_TO_PROJECTION;
 export type EntryHost =
   | { kind: "canonical"; hostname: string; projectionHint: null; tenantSlugHint: null }
   | { kind: "department"; hostname: string; projectionHint: ProjectionHint; tenantSlugHint: null }
-  | { kind: "tenant-department"; hostname: string; projectionHint: ProjectionHint; tenantSlugHint: string }
+  | {
+      kind: "tenant-department";
+      hostname: string;
+      projectionHint: ProjectionHint;
+      tenantSlugHint: string;
+    }
   | { kind: "preview"; hostname: string; projectionHint: null; tenantSlugHint: null }
   | { kind: "invalid"; hostname: string | null; projectionHint: null; tenantSlugHint: null };
 
@@ -44,13 +49,18 @@ function projectionHint(value: string): ProjectionHint | null {
 
 export function parseEntryHostname(input: string): EntryHost {
   const hostname = normalizeHostname(input);
-  if (!hostname) return { kind: "invalid", hostname: null, projectionHint: null, tenantSlugHint: null };
+  if (!hostname)
+    return { kind: "invalid", hostname: null, projectionHint: null, tenantSlugHint: null };
 
   if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".vercel.app")) {
     return { kind: "preview", hostname, projectionHint: null, tenantSlugHint: null };
   }
 
-  if (hostname === ROOT_DOMAIN || hostname === `www.${ROOT_DOMAIN}` || hostname === `app.${ROOT_DOMAIN}`) {
+  if (
+    hostname === ROOT_DOMAIN ||
+    hostname === `www.${ROOT_DOMAIN}` ||
+    hostname === `app.${ROOT_DOMAIN}`
+  ) {
     return { kind: "canonical", hostname, projectionHint: null, tenantSlugHint: null };
   }
 
@@ -58,13 +68,16 @@ export function parseEntryHostname(input: string): EntryHost {
     return { kind: "invalid", hostname, projectionHint: null, tenantSlugHint: null };
   }
 
-  const labels = hostname.slice(0, -(`.${ROOT_DOMAIN}`).length).split(".");
-  if (labels.length !== 1) return { kind: "invalid", hostname, projectionHint: null, tenantSlugHint: null };
+  const labels = hostname.slice(0, -`.${ROOT_DOMAIN}`.length).split(".");
+  if (labels.length !== 1)
+    return { kind: "invalid", hostname, projectionHint: null, tenantSlugHint: null };
 
   const label = labels[0];
   const directProjection = projectionHint(label);
-  if (directProjection) return { kind: "department", hostname, projectionHint: directProjection, tenantSlugHint: null };
-  if (RESERVED.has(label)) return { kind: "canonical", hostname, projectionHint: null, tenantSlugHint: null };
+  if (directProjection)
+    return { kind: "department", hostname, projectionHint: directProjection, tenantSlugHint: null };
+  if (RESERVED.has(label))
+    return { kind: "canonical", hostname, projectionHint: null, tenantSlugHint: null };
 
   const separator = label.indexOf("--");
   if (separator <= 0 || separator !== label.lastIndexOf("--")) {
@@ -78,7 +91,12 @@ export function parseEntryHostname(input: string): EntryHost {
     return { kind: "invalid", hostname, projectionHint: null, tenantSlugHint: null };
   }
 
-  return { kind: "tenant-department", hostname, projectionHint: tenantProjection, tenantSlugHint: tenantSlug };
+  return {
+    kind: "tenant-department",
+    hostname,
+    projectionHint: tenantProjection,
+    tenantSlugHint: tenantSlug,
+  };
 }
 
 export function projectionPath(projection: ProjectionHint): string {

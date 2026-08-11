@@ -9,7 +9,7 @@ Constraint honored: IW-Continuity-Bridge is **private alpha** — external MCP/m
 
 ## Purpose
 
-The two marketplace surfaces that matter — where we list to be *found*, and where we distribute to be *used* — with honest sequencing against the release gates.
+The two marketplace surfaces that matter — where we list to be _found_, and where we distribute to be _used_ — with honest sequencing against the release gates.
 
 **Target audience:** Founder; future growth hire.
 
@@ -19,16 +19,16 @@ The two marketplace surfaces that matter — where we list to be *found*, and wh
 
 **Game A — App marketplaces (discovery & trust):** listings where our ICP already shops: HubSpot App Marketplace (wedge connector — highest priority), Salesforce AppExchange, Slack App Directory, Zendesk Marketplace. The job: be present where the buyer's stack lives, harvest co-installed credibility ("works with what you own"), capture high-intent search ("AI account management," "customer 360").
 
-**Game B — AI/MCP ecosystem distribution (usage):** packaging bounded IW capabilities for MCP clients and skills registries via IW-Continuity-Bridge. The job: let approved external surfaces *use* governed continuity — the long-term moat-widening play. **Gated:** private alpha until tenant-membership authorization for external clients passes the doctrine's release gate (verified tenant binding, negative tests, product review). We do not ship distribution that could impersonate tenants; the gate list is the launch checklist.
+**Game B — AI/MCP ecosystem distribution (usage):** packaging bounded IW capabilities for MCP clients and skills registries via IW-Continuity-Bridge. The job: let approved external surfaces _use_ governed continuity — the long-term moat-widening play. **Gated:** private alpha until tenant-membership authorization for external clients passes the doctrine's release gate (verified tenant binding, negative tests, product review). We do not ship distribution that could impersonate tenants; the gate list is the launch checklist.
 
 ## 2. Sequencing
 
-| Phase | Action | Gate |
-| --- | --- | --- |
-| **Now** | HubSpot App Marketplace listing prepared (copy, screenshots, security review docs); AppExchange requirements scoped (their security review is months — start paperwork early) | Wedge connector production-hard |
-| **At public launch ([51](51-launch-strategy.md))** | HubSpot listing live; Slack directory live (notification/digest surface) | Launch |
-| **Post-launch quarter** | AppExchange listed; Zendesk listed | Security reviews passed |
-| **Bridge GA (doctrine-gated)** | MCP registry presence; skills packaging for approved clients | All five release-gate items in `04-distribution-access-doctrine.md` verified |
+| Phase                                              | Action                                                                                                                                                                        | Gate                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Now**                                            | HubSpot App Marketplace listing prepared (copy, screenshots, security review docs); AppExchange requirements scoped (their security review is months — start paperwork early) | Wedge connector production-hard                                              |
+| **At public launch ([51](51-launch-strategy.md))** | HubSpot listing live; Slack directory live (notification/digest surface)                                                                                                      | Launch                                                                       |
+| **Post-launch quarter**                            | AppExchange listed; Zendesk listed                                                                                                                                            | Security reviews passed                                                      |
+| **Bridge GA (doctrine-gated)**                     | MCP registry presence; skills packaging for approved clients                                                                                                                  | All five release-gate items in `04-distribution-access-doctrine.md` verified |
 
 ## 3. Listing Standards (Game A)
 

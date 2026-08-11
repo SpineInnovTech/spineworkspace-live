@@ -1,9 +1,9 @@
-import Link from "next/link"
-import { ArrowRight, MessageCircle, Users, Calendar, Award } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import { Card, CardContent } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
+import Link from "next/link";
+import { ArrowRight, MessageCircle, Users, Calendar, Award } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function CommunityPage() {
   return (
@@ -18,7 +18,8 @@ export default function CommunityPage() {
               Join the IntegrateWise Community
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              Connect with other users, share workflows, get help, and shape the future of effortless work.
+              Connect with other users, share workflows, get help, and shape the future of
+              effortless work.
             </p>
             <div className="mt-10">
               <Button size="lg" asChild>
@@ -87,7 +88,10 @@ export default function CommunityPage() {
               { title: "Second Brain workflows", replies: 41, views: 980 },
               { title: "Customer Success playbooks", replies: 38, views: 850 },
             ].map((topic) => (
-              <Card key={topic.title} className="border-border transition-colors hover:border-primary">
+              <Card
+                key={topic.title}
+                className="border-border transition-colors hover:border-primary"
+              >
                 <CardContent className="p-6">
                   <h3 className="font-semibold">
                     <Link href="#" className="hover:text-primary">
@@ -113,7 +117,9 @@ export default function CommunityPage() {
       <section className="border-t border-border py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Start contributing today</h2>
+            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+              Start contributing today
+            </h2>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground">
               Your experience and insights can help others succeed with IntegrateWise.
             </p>
@@ -133,5 +139,5 @@ export default function CommunityPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

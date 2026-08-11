@@ -35,7 +35,9 @@ function escapeSql(str: string): string {
 function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
-  lines.push("-- Run against D1: npx wrangler d1 execute marketplace_installations --remote --file=seed-d1.sql");
+  lines.push(
+    "-- Run against D1: npx wrangler d1 execute marketplace_installations --remote --file=seed-d1.sql"
+  );
   lines.push("");
 
   for (const c of connectors) {
@@ -49,14 +51,27 @@ function toSql(connectors: Connector[]): string {
       capabilities: c.capabilities || [],
       sync_config: c.sync_config || {},
     });
-    
+
     const status = c.status === "available" ? "available" : "preview";
 
     const cols = [
-      "id", "name", "description", "category", "logo_url", "connector_id",
-      "status", "required_scopes", "config_schema", "version", "icon",
-      "onboarding_trigger", "published", "tools", "manifest",
-      "created_at", "updated_at"
+      "id",
+      "name",
+      "description",
+      "category",
+      "logo_url",
+      "connector_id",
+      "status",
+      "required_scopes",
+      "config_schema",
+      "version",
+      "icon",
+      "onboarding_trigger",
+      "published",
+      "tools",
+      "manifest",
+      "created_at",
+      "updated_at",
     ];
     const vals = [
       `'${escapeSql(c.id)}'`,

@@ -4,6 +4,8 @@ packages:
   - "packages/connectors/*"
   - "packages/projection-engine"
   - "apps/*"
+  - "tools/*"
+  - "tools/scripts/*"
   # Exclude backup/reference/archive directories — they duplicate package names
   - "!packages/*-backup-*"
   - "!packages/lib-backup-*"

@@ -1171,7 +1171,8 @@ app.post("/v1/decide", async (c) => {
 // Export Queue Handler
 export const queue = {
   async queue(batch: MessageBatch<any>, env: Bindings): Promise<void> {
-    const supabaseKey = (env as any).FORTRESS_DATABASE_AUTH_TOKEN || (env as any).FORTRESS_DATABASE_AUTH_TOKEN;
+    const supabaseKey =
+      (env as any).FORTRESS_DATABASE_AUTH_TOKEN || (env as any).FORTRESS_DATABASE_AUTH_TOKEN;
     const getAllowedEntityTypes =
       env.FORTRESS_DATABASE_URL && supabaseKey
         ? (tid: string) => getTenantAllowedEntityTypes(env, tid)

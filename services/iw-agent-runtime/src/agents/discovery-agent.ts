@@ -68,10 +68,13 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
     try {
       if (this.env.PIPELINE) {
         const res = await this.env.PIPELINE.fetch(
-          new Request(`http://internal/api/v1/workspace/marketplace-items?tenant=${encodeURIComponent(tenantId)}`, {
-            method: "GET",
-            headers: { "x-tenant-id": tenantId },
-          })
+          new Request(
+            `http://internal/api/v1/workspace/marketplace-items?tenant=${encodeURIComponent(tenantId)}`,
+            {
+              method: "GET",
+              headers: { "x-tenant-id": tenantId },
+            }
+          )
         );
         if (res.ok) {
           const body: any = await res.json();
@@ -110,8 +113,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
     const q = query.toLowerCase();
     const hits = this.state.capabilities.filter(
       (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.provider && c.provider.toLowerCase().includes(q))
+        c.name.toLowerCase().includes(q) || (c.provider && c.provider.toLowerCase().includes(q))
     );
     return { query, hits };
   }
@@ -129,6 +131,8 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
 
   private generateSuggestions(capabilities: DiscoveredCapability[]): string[] {
     const uninstalled = capabilities.filter((c) => !c.installed);
-    return uninstalled.slice(0, 3).map((c) => `Install ${c.name} (${c.kind}) to unlock more capabilities.`);
+    return uninstalled
+      .slice(0, 3)
+      .map((c) => `Install ${c.name} (${c.kind}) to unlock more capabilities.`);
   }
 }

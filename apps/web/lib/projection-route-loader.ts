@@ -69,11 +69,11 @@ function gatewayHeaders(incoming: Headers, trustedOrigin: string): Headers {
 function selectedViewMatches(left: ResolvedWorkView | null, right: ResolvedWorkView | null) {
   return Boolean(
     left &&
-      right &&
-      left.id === right.id &&
-      left.path === right.path &&
-      left.kind === right.kind &&
-      left.entity === right.entity
+    right &&
+    left.id === right.id &&
+    left.path === right.path &&
+    left.kind === right.kind &&
+    left.entity === right.entity
   );
 }
 

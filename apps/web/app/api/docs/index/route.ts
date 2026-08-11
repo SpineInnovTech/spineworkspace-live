@@ -1,12 +1,12 @@
-import fs from "fs"
-import path from "path"
+import fs from "fs";
+import path from "path";
 
 export async function GET() {
   try {
-    const docsDir = path.join(process.cwd(), "public/docs")
-    
+    const docsDir = path.join(process.cwd(), "public/docs");
+
     if (!fs.existsSync(docsDir)) {
-      return Response.json({ files: [] })
+      return Response.json({ files: [] });
     }
 
     const files = getAllFiles(docsDir)
@@ -15,27 +15,27 @@ export async function GET() {
         name: path.basename(file),
         type: "file",
       }))
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-    return Response.json({ files })
+    return Response.json({ files });
   } catch (error) {
-    console.error("Error indexing docs:", error)
-    return Response.json({ files: [], error: "Failed to index docs" }, { status: 500 })
+    console.error("Error indexing docs:", error);
+    return Response.json({ files: [], error: "Failed to index docs" }, { status: 500 });
   }
 }
 
 function getAllFiles(dir: string): string[] {
-  let files: string[] = []
+  let files: string[] = [];
   try {
-    const items = fs.readdirSync(dir)
+    const items = fs.readdirSync(dir);
 
     for (const item of items) {
-      const full = path.join(dir, item)
+      const full = path.join(dir, item);
       try {
         if (fs.statSync(full).isDirectory()) {
-          files = files.concat(getAllFiles(full))
+          files = files.concat(getAllFiles(full));
         } else {
-          files.push(full)
+          files.push(full);
         }
       } catch (e) {
         // Skip files we can't stat
@@ -45,5 +45,5 @@ function getAllFiles(dir: string): string[] {
     // Skip directories we can't read
   }
 
-  return files
+  return files;
 }

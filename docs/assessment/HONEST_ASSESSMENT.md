@@ -25,96 +25,96 @@ We told users: "IntegrateWise Spine Workspace is a single operational surface wh
 
 ### Flow 1: Login → See Workbench
 
-| What | Status | Evidence |
-|---|---|---|
-| Auth (Descope/Clerk) | ⚠️ PLACEHOLDER | `services/gateway/wrangler.toml` has `DESCOPE_MANAGEMENT_KEY` but no production keys |
-| App Shell | ✅ EXISTS | `apps/web/src/AppShell.tsx` — L0→L1→L2→L3 wiring |
-| Workbench Shell | ✅ EXISTS | `apps/web/src/components/workbench/primitives/WorkbenchShell.tsx` (206 lines) |
-| **Data source** | ❌ MOCK | `apps/web/src/lib/api-client.ts` has `trySpineSeedFallback()` — falls back to 1,284-line seed data file |
+| What                 | Status         | Evidence                                                                                                |
+| -------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| Auth (Descope/Clerk) | ⚠️ PLACEHOLDER | `services/gateway/wrangler.toml` has `DESCOPE_MANAGEMENT_KEY` but no production keys                    |
+| App Shell            | ✅ EXISTS      | `apps/web/src/AppShell.tsx` — L0→L1→L2→L3 wiring                                                        |
+| Workbench Shell      | ✅ EXISTS      | `apps/web/src/components/workbench/primitives/WorkbenchShell.tsx` (206 lines)                           |
+| **Data source**      | ❌ MOCK        | `apps/web/src/lib/api-client.ts` has `trySpineSeedFallback()` — falls back to 1,284-line seed data file |
 
 **Verdict: UI exists, but shows MOCK DATA when gateway is unreachable (which is always, since nothing is deployed).**
 
 ### Flow 2: Switch Between Departments
 
-| What | Status | Evidence |
-|---|---|---|
-| Context Lenses | ✅ EXISTS | `apps/web/src/lib/platform/index.ts` — 4 lenses (Revenue, CS, Pipeline, Work) |
-| Department routing | ✅ EXISTS | `apps/web/src/components/core/hydration/use-hydrate-projection.ts` — maps dept → projection endpoint |
-| **Real projection data** | ❌ MOCK | Falls back to `DEPARTMENT_SEED` when gateway unreachable |
-| Role-based sections (16 per role) | ❌ NOT WIRED | Excel package defines them, but frontend only has 4 context lenses, not 16 sections |
+| What                              | Status       | Evidence                                                                                             |
+| --------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| Context Lenses                    | ✅ EXISTS    | `apps/web/src/lib/platform/index.ts` — 4 lenses (Revenue, CS, Pipeline, Work)                        |
+| Department routing                | ✅ EXISTS    | `apps/web/src/components/core/hydration/use-hydrate-projection.ts` — maps dept → projection endpoint |
+| **Real projection data**          | ❌ MOCK      | Falls back to `DEPARTMENT_SEED` when gateway unreachable                                             |
+| Role-based sections (16 per role) | ❌ NOT WIRED | Excel package defines them, but frontend only has 4 context lenses, not 16 sections                  |
 
 **Verdict: User can switch lenses, but sees seed data. 16 sections per role exist in spec, not in UI.**
 
 ### Flow 3: Click Entity → See Details
 
-| What | Status | Evidence |
-|---|---|---|
-| Entity Collection | ✅ EXISTS | `EntityCollection.tsx` (311 lines) — renders entity rows |
-| Entity Detail | ✅ EXISTS | `EntityDetail.tsx` (698 lines) — header, state, activity, intelligence, actions, twin |
-| Entity Card | ✅ EXISTS | `entity-card.tsx` (104 lines) |
-| **Data source** | ❌ MOCK | `platform.getEntity360()` calls `fetchEntities()` which may return seed data |
+| What              | Status    | Evidence                                                                              |
+| ----------------- | --------- | ------------------------------------------------------------------------------------- |
+| Entity Collection | ✅ EXISTS | `EntityCollection.tsx` (311 lines) — renders entity rows                              |
+| Entity Detail     | ✅ EXISTS | `EntityDetail.tsx` (698 lines) — header, state, activity, intelligence, actions, twin |
+| Entity Card       | ✅ EXISTS | `entity-card.tsx` (104 lines)                                                         |
+| **Data source**   | ❌ MOCK   | `platform.getEntity360()` calls `fetchEntities()` which may return seed data          |
 
 **Verdict: UI components exist and are well-built. Data is mock.**
 
 ### Flow 4: Edit Entity
 
-| What | Status | Evidence |
-|---|---|---|
-| UI action | ✅ EXISTS | `WorkbenchApp.tsx` — `platform.updateEntityStage()` |
-| **Backend write** | ⚠️ STUB | `spine-platform.ts` returns `{ ok: true }` without actually writing to D1 |
-| Governance gate | ✅ EXISTS | `services/intelligence/src/govern/` — governance engine with policies |
-| Hermes execution | ⚠️ PARTIAL | `services/hermes/src/executor.ts` exists (1,653 lines) but unclear if wired |
+| What              | Status     | Evidence                                                                    |
+| ----------------- | ---------- | --------------------------------------------------------------------------- |
+| UI action         | ✅ EXISTS  | `WorkbenchApp.tsx` — `platform.updateEntityStage()`                         |
+| **Backend write** | ⚠️ STUB    | `spine-platform.ts` returns `{ ok: true }` without actually writing to D1   |
+| Governance gate   | ✅ EXISTS  | `services/intelligence/src/govern/` — governance engine with policies       |
+| Hermes execution  | ⚠️ PARTIAL | `services/hermes/src/executor.ts` exists (1,653 lines) but unclear if wired |
 
 **Verdict: UI shows edit working, but backend doesn't actually persist. Governance and Hermes exist but aren't wired to the edit flow.**
 
 ### Flow 5: AI Twin Proposes Actions
 
-| What | Status | Evidence |
-|---|---|---|
-| Twin Panel UI | ✅ EXISTS | `EntityDetail.tsx` has `EntityIntelligence` and `TwinVerbs` components |
-| Intelligence service | ✅ EXISTS | `services/intelligence/` (22,014 lines) — largest service, has think/act/govern |
-| Think engine | ✅ EXISTS | `services/intelligence/src/think/` — cognitive brain, fusion, context assembly |
-| Action loop | ✅ EXISTS | `services/intelligence/src/action-loop.ts` |
-| **Wiring to frontend** | ❌ NOT WIRED | No API endpoint connects Twin proposals to the frontend Twin panel |
+| What                   | Status       | Evidence                                                                        |
+| ---------------------- | ------------ | ------------------------------------------------------------------------------- |
+| Twin Panel UI          | ✅ EXISTS    | `EntityDetail.tsx` has `EntityIntelligence` and `TwinVerbs` components          |
+| Intelligence service   | ✅ EXISTS    | `services/intelligence/` (22,014 lines) — largest service, has think/act/govern |
+| Think engine           | ✅ EXISTS    | `services/intelligence/src/think/` — cognitive brain, fusion, context assembly  |
+| Action loop            | ✅ EXISTS    | `services/intelligence/src/action-loop.ts`                                      |
+| **Wiring to frontend** | ❌ NOT WIRED | No API endpoint connects Twin proposals to the frontend Twin panel              |
 
 **Vervent: Intelligence service is real and substantial. But there's no API path from Intelligence → Gateway → Frontend Twin panel.**
 
 ### Flow 6: Connect a Tool (Connector Tray)
 
-| What | Status | Evidence |
-|---|---|---|
-| Connect Button | ✅ EXISTS | `apps/web/src/components/connectivity/connectors/connect-button.tsx` |
-| OAuth Callback | ✅ EXISTS | `apps/web/src/components/connectivity/connectors/oauth-callback.tsx` |
-| Connector Service | ✅ EXISTS | `services/connector/` (2,281 lines) |
-| Integration Manager | ✅ EXISTS | `services/integration-management-mcp/` (1,187 lines) |
-| **Connector Tray UI** | ❌ NOT BUILT | No dedicated Connector Tray component — only individual connect buttons |
-| **Activation Manager** | ⚠️ PARTIAL | `services/marketplace-installation/` (693 lines) — state machine exists |
+| What                   | Status       | Evidence                                                                |
+| ---------------------- | ------------ | ----------------------------------------------------------------------- |
+| Connect Button         | ✅ EXISTS    | `apps/web/src/components/connectivity/connectors/connect-button.tsx`    |
+| OAuth Callback         | ✅ EXISTS    | `apps/web/src/components/connectivity/connectors/oauth-callback.tsx`    |
+| Connector Service      | ✅ EXISTS    | `services/connector/` (2,281 lines)                                     |
+| Integration Manager    | ✅ EXISTS    | `services/integration-management-mcp/` (1,187 lines)                    |
+| **Connector Tray UI**  | ❌ NOT BUILT | No dedicated Connector Tray component — only individual connect buttons |
+| **Activation Manager** | ⚠️ PARTIAL   | `services/marketplace-installation/` (693 lines) — state machine exists |
 
 **Verdict: Individual connector wiring works. But the "Connector Tray" as a unified surface showing all discovered tools doesn't exist.**
 
 ### Flow 7: Canvas Views
 
-| What | Status | Evidence |
-|---|---|---|
-| Canvas Editor | ✅ EXISTS | `apps/web/src/components/workbench/canvas/canvas-editor.tsx` (408 lines) |
-| Block types | ✅ EXISTS | 9 block types: heading, paragraph, list, table, chart, twin_panel, entity_view, divider, callout |
-| **D1 tables** | ✅ MIGRATION | `services/knowledge/migrations/0005_canvases.sql` — canvases + canvas_blocks tables |
-| **Canvas API** | ❌ NOT WIRED | No Gateway endpoint for canvas CRUD |
-| **Entity projection in blocks** | ❌ NOT WIRED | Table/chart blocks say "Connected to Projection Engine" but aren't |
+| What                            | Status       | Evidence                                                                                         |
+| ------------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| Canvas Editor                   | ✅ EXISTS    | `apps/web/src/components/workbench/canvas/canvas-editor.tsx` (408 lines)                         |
+| Block types                     | ✅ EXISTS    | 9 block types: heading, paragraph, list, table, chart, twin_panel, entity_view, divider, callout |
+| **D1 tables**                   | ✅ MIGRATION | `services/knowledge/migrations/0005_canvases.sql` — canvases + canvas_blocks tables              |
+| **Canvas API**                  | ❌ NOT WIRED | No Gateway endpoint for canvas CRUD                                                              |
+| **Entity projection in blocks** | ❌ NOT WIRED | Table/chart blocks say "Connected to Projection Engine" but aren't                               |
 
 **Verdict: Canvas editor UI exists with block types. But no API to create/read/update canvases, and blocks don't fetch real data.**
 
 ### Flow 8: AI Search
 
-| What | Status | Evidence |
-|---|---|---|
-| Search Schema | ✅ EXISTS | `services/knowledge/src/search/searchable-record.ts` — full schema |
-| Search Service | ✅ EXISTS | `services/knowledge/src/search/ai-search-service.ts` — keyword + semantic hybrid |
-| Embedding Service | ✅ EXISTS | `services/knowledge/src/embedding/service.ts` — OpenAI text-embedding-3-small |
-| **D1 tables** | ✅ MIGRATION | `services/knowledge/migrations/0004_searchable_records.sql` — FTS5 + vector |
-| **Indexing pipeline** | ❌ NOT WIRED | No code that actually calls `indexEntities()` when entities change |
-| **Search API endpoint** | ❌ NOT WIRED | No Gateway endpoint for `/api/v1/search` |
-| **Frontend search UI** | ❌ NOT WIRED | `useSearch` hook exists but doesn't call the search service |
+| What                    | Status       | Evidence                                                                         |
+| ----------------------- | ------------ | -------------------------------------------------------------------------------- |
+| Search Schema           | ✅ EXISTS    | `services/knowledge/src/search/searchable-record.ts` — full schema               |
+| Search Service          | ✅ EXISTS    | `services/knowledge/src/search/ai-search-service.ts` — keyword + semantic hybrid |
+| Embedding Service       | ✅ EXISTS    | `services/knowledge/src/embedding/service.ts` — OpenAI text-embedding-3-small    |
+| **D1 tables**           | ✅ MIGRATION | `services/knowledge/migrations/0004_searchable_records.sql` — FTS5 + vector      |
+| **Indexing pipeline**   | ❌ NOT WIRED | No code that actually calls `indexEntities()` when entities change               |
+| **Search API endpoint** | ❌ NOT WIRED | No Gateway endpoint for `/api/v1/search`                                         |
+| **Frontend search UI**  | ❌ NOT WIRED | `useSearch` hook exists but doesn't call the search service                      |
 
 **Vervent: Search infrastructure exists (schema, service, embeddings, D1 migration). But nothing indexes data, nothing serves search results, and the frontend doesn't call it.**
 
@@ -122,17 +122,17 @@ We told users: "IntegrateWise Spine Workspace is a single operational surface wh
 
 ## What Actually Works (End-to-End)
 
-| Flow | UI | Backend | Data | Wired | **Verdict** |
-|---|---|---|---|---|---|
-| Login | ✅ | ⚠️ | ❌ | ❌ | Shows mock data |
-| See entities | ✅ | ⚠️ | ❌ | ❌ | Shows seed data |
-| Switch department | ✅ | ⚠️ | ❌ | ❌ | Shows seed data |
-| Click entity | ✅ | ⚠️ | ❌ | ❌ | Shows seed data |
-| Edit entity | ✅ | ❌ | ❌ | ❌ | Pretends to work |
-| Twin proposes | ✅ | ✅ | ❌ | ❌ | Intelligence exists, not wired |
-| Connect tool | ✅ | ✅ | ❌ | ⚠️ | Individual buttons work |
-| Canvas | ✅ | ❌ | ❌ | ❌ | Editor exists, no data |
-| AI Search | ❌ | ✅ | ❌ | ❌ | Service exists, not wired |
+| Flow              | UI  | Backend | Data | Wired | **Verdict**                    |
+| ----------------- | --- | ------- | ---- | ----- | ------------------------------ |
+| Login             | ✅  | ⚠️      | ❌   | ❌    | Shows mock data                |
+| See entities      | ✅  | ⚠️      | ❌   | ❌    | Shows seed data                |
+| Switch department | ✅  | ⚠️      | ❌   | ❌    | Shows seed data                |
+| Click entity      | ✅  | ⚠️      | ❌   | ❌    | Shows seed data                |
+| Edit entity       | ✅  | ❌      | ❌   | ❌    | Pretends to work               |
+| Twin proposes     | ✅  | ✅      | ❌   | ❌    | Intelligence exists, not wired |
+| Connect tool      | ✅  | ✅      | ❌   | ⚠️    | Individual buttons work        |
+| Canvas            | ✅  | ❌      | ❌   | ❌    | Editor exists, no data         |
+| AI Search         | ❌  | ✅      | ❌   | ❌    | Service exists, not wired      |
 
 ---
 
@@ -173,17 +173,17 @@ We told users: "IntegrateWise Spine Workspace is a single operational surface wh
 
 **To deliver on the promise, we need:**
 
-| Priority | What | Why |
-|---|---|---|
-| **P0** | Provision D1 databases | Nothing works without data |
-| **P0** | Deploy Gateway + Projection Engine | The backend needs to be live |
-| **P0** | Wire seed data → D1 | Frontend needs real data to stop showing mocks |
-| **P1** | Wire Canvas API endpoints | Canvas views need CRUD |
-| **P1** | Wire Search indexing pipeline | AI search needs data |
-| **P1** | Wire Intelligence → Gateway → Frontend | Twin proposals need to reach the UI |
-| **P2** | Build Connector Tray UI | Unified tool surface |
-| **P2** | Build role-based section routing | 16 sections per role |
-| **P2** | Wire AI projection pipeline | AI fields need to appear in views |
+| Priority | What                                   | Why                                            |
+| -------- | -------------------------------------- | ---------------------------------------------- |
+| **P0**   | Provision D1 databases                 | Nothing works without data                     |
+| **P0**   | Deploy Gateway + Projection Engine     | The backend needs to be live                   |
+| **P0**   | Wire seed data → D1                    | Frontend needs real data to stop showing mocks |
+| **P1**   | Wire Canvas API endpoints              | Canvas views need CRUD                         |
+| **P1**   | Wire Search indexing pipeline          | AI search needs data                           |
+| **P1**   | Wire Intelligence → Gateway → Frontend | Twin proposals need to reach the UI            |
+| **P2**   | Build Connector Tray UI                | Unified tool surface                           |
+| **P2**   | Build role-based section routing       | 16 sections per role                           |
+| **P2**   | Wire AI projection pipeline            | AI fields need to appear in views              |
 
 **The codebase has ~150K lines of TypeScript. The architecture is sound. But the gap between "code exists" and "user can log in and see their business" is the deployment + wiring layer.**
 

@@ -1,6 +1,5 @@
 # CANONICAL ARCHITECTURE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **How Platform Thesis is Implemented**
@@ -39,11 +38,13 @@ Each capability is independent, composable, observable.
 **Purpose:** Compute workspace health, metrics, reasoning
 
 **Inputs:**
+
 - workspace_id
 - entity_data, task_data, activity_data
 - time_range
 
 **Outputs:**
+
 ```typescript
 WorkspaceHealth {
   health_score: number,          // 0-100
@@ -74,6 +75,7 @@ WorkspaceHealth {
 **Purpose:** Manage tasks, workflows, events, entities
 
 **Capabilities:**
+
 - List tasks (filtered by user, status, priority)
 - List workflows (by status)
 - List events (calendar)
@@ -90,6 +92,7 @@ WorkspaceHealth {
 **Purpose:** Unified access to external services
 
 **Integrations:**
+
 - Gmail / email
 - Google Calendar
 - Google Drive
@@ -100,12 +103,13 @@ WorkspaceHealth {
 - Custom webhooks
 
 **Capability:**
+
 ```typescript
 interface IConnector {
-  authenticate(credentials)
-  fetch(query)
-  push(data)
-  sync()
+  authenticate(credentials);
+  fetch(query);
+  push(data);
+  sync();
 }
 ```
 
@@ -118,11 +122,13 @@ interface IConnector {
 **Purpose:** Generate signals, insights, recommendations
 
 **Inputs:**
+
 - workspace_id
 - entity_data, metrics, history
 - context (role, tier, features)
 
 **Outputs:**
+
 ```typescript
 Signal {
   id: string,
@@ -160,6 +166,7 @@ Recommendation {
 **Purpose:** Long-term context, learning, decision history
 
 **Capabilities:**
+
 - Store decisions and outcomes
 - Retrieve similar past scenarios
 - Track what worked, what didn't
@@ -174,6 +181,7 @@ Recommendation {
 **Purpose:** Approvals, rules, compliance
 
 **Workflows:**
+
 ```
 Observe → Understand → Propose → [GOVERNANCE] → Execute → Writeback
                                       ↓
@@ -191,6 +199,7 @@ Observe → Understand → Propose → [GOVERNANCE] → Execute → Writeback
 **Purpose:** Execute approved actions atomically
 
 **Capabilities:**
+
 - Execute workflows
 - Handle retries and idempotency
 - Update state atomically
@@ -209,16 +218,18 @@ Each facade composes capabilities into a projection shape.
 **Location:** `services/projection-engine/src/facades/facade-registry.ts`
 
 **Responsibility:**
+
 - Route projection requests to correct facade
 - Pass context through the facade
 - Handle facade instantiation and caching
 
 **Interface:**
+
 ```typescript
 class FacadeRegistry {
-  async loadProjection(context: ProjectionContext): Promise<Projection>
-  register(type: string, facade: IProjectionFacade): void
-  unregister(type: string): void
+  async loadProjection(context: ProjectionContext): Promise<Projection>;
+  register(type: string, facade: IProjectionFacade): void;
+  unregister(type: string): void;
 }
 ```
 
@@ -229,6 +240,7 @@ class FacadeRegistry {
 **Location:** `services/projection-engine/src/facades/workspace-facade.ts`
 
 **Composes:**
+
 - Adaptive Spine → health, metrics, kpis
 - Workspace Service → tasks, workflows
 - Intelligence Service → signals, insights, recommendations
@@ -236,6 +248,7 @@ class FacadeRegistry {
 - Connector Platform → search
 
 **Output:**
+
 ```typescript
 WorkspaceProjection {
   overview: { health_score, metrics, kpis },
@@ -247,29 +260,31 @@ WorkspaceProjection {
 ```
 
 **Filtering by Context:**
+
 ```typescript
 // Role-based
-if (context.role === 'viewer') {
-  projection.execution.tasks = filterReadOnly(tasks)
+if (context.role === "viewer") {
+  projection.execution.tasks = filterReadOnly(tasks);
 }
 
 // Tier-based
-if (context.tier !== 'enterprise') {
-  projection.intelligence.recommendations = projection.intelligence.recommendations.slice(0, 3)
+if (context.tier !== "enterprise") {
+  projection.intelligence.recommendations = projection.intelligence.recommendations.slice(0, 3);
 }
 
 // Device-based
-if (context.device === 'mobile') {
-  projection = compressForMobile(projection)
+if (context.device === "mobile") {
+  projection = compressForMobile(projection);
 }
 
 // Feature-based
-if (!context.features.includes('workflows')) {
-  delete projection.execution.workflows
+if (!context.features.includes("workflows")) {
+  delete projection.execution.workflows;
 }
 ```
 
 **Implementation Pattern:**
+
 ```typescript
 class WorkspaceFacade implements IProjectionFacade {
   async buildProjection(context: ProjectionContext) {
@@ -311,6 +326,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ### Other Facades (Template)
 
 **MobileFacade:**
+
 ```typescript
 // Smaller payload, pre-computed values
 // Focus on execution (tasks) and quick actions
@@ -318,6 +334,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **ExecutiveFacade:**
+
 ```typescript
 // Metrics-first, no operational details
 // Advanced intelligence and recommendations
@@ -325,6 +342,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **DeveloperFacade:**
+
 ```typescript
 // MCP registry, webhook config
 // Schema documentation
@@ -333,6 +351,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **AssistantFacade:**
+
 ```typescript
 // Memory-first context
 // Full LOOP integration
@@ -347,6 +366,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ### Main Endpoint: POST /api/v1/projection
 
 **Request:**
+
 ```typescript
 {
   projection_type: 'workspace' | 'mobile' | 'executive' | 'developer' | 'assistant',
@@ -362,6 +382,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **Response:**
+
 ```typescript
 {
   request_id: string,
@@ -385,6 +406,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ### Legacy Endpoints (Backward Compatibility)
 
 **GET /api/v1/workspace/dashboard**
+
 - Maps to: `facade.load({ projection_type: 'workspace' })`
 - Deprecated but maintained for transition
 
@@ -395,6 +417,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ### Frontend Receives One of These DTOs:
 
 **WorkspaceProjection:**
+
 ```typescript
 {
   overview: { health_score, metrics, kpis },
@@ -406,6 +429,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **MobileProjection:**
+
 ```typescript
 {
   quick_actions: [...],
@@ -416,6 +440,7 @@ class WorkspaceFacade implements IProjectionFacade {
 ```
 
 **ExecutiveProjection:**
+
 ```typescript
 {
   metrics: { revenue, growth, trends },
@@ -452,7 +477,7 @@ function HomeView() {
 
   if (loading) return <Loading />
   if (error) return <Error message={error} />
-  
+
   return (
     <>
       <OverviewSection data={projection.overview} />
@@ -469,34 +494,34 @@ function HomeView() {
 
 ## Implementation Checklist
 
-| Phase | Component | Status | Location |
-|-------|-----------|--------|----------|
-| 1 | Dashboard page routing | ✓ | apps/web/app/(app)/dashboard/page.tsx |
-| 1 | HomeView component | ✓ | apps/web/components/views/home-view.tsx |
-| 2a | ProjectionContext types | ✓ | services/projection-engine/src/types.ts |
-| 2a | WorkspaceFacade | ✓ | services/projection-engine/src/facades/workspace-facade.ts |
-| 2a | FacadeRegistry | ✓ | services/projection-engine/src/facades/facade-registry.ts |
-| 2a | Gateway endpoint | ✓ | services/gateway/src/router.ts |
-| 2b | Spine integration | ⏳ | services/projection-engine/src/facades/workspace-facade.ts |
-| 2c | Memory integration | ⏳ | services/memory/src/ |
-| 2d | Additional facades | ⏳ | services/projection-engine/src/facades/ |
-| 3 | Governance gates | ⏳ | services/governance/src/ |
-| 3 | LOOP implementation | ⏳ | services/workflow-runtime/src/ |
+| Phase | Component               | Status | Location                                                   |
+| ----- | ----------------------- | ------ | ---------------------------------------------------------- |
+| 1     | Dashboard page routing  | ✓      | apps/web/app/(app)/dashboard/page.tsx                      |
+| 1     | HomeView component      | ✓      | apps/web/components/views/home-view.tsx                    |
+| 2a    | ProjectionContext types | ✓      | services/projection-engine/src/types.ts                    |
+| 2a    | WorkspaceFacade         | ✓      | services/projection-engine/src/facades/workspace-facade.ts |
+| 2a    | FacadeRegistry          | ✓      | services/projection-engine/src/facades/facade-registry.ts  |
+| 2a    | Gateway endpoint        | ✓      | services/gateway/src/router.ts                             |
+| 2b    | Spine integration       | ⏳     | services/projection-engine/src/facades/workspace-facade.ts |
+| 2c    | Memory integration      | ⏳     | services/memory/src/                                       |
+| 2d    | Additional facades      | ⏳     | services/projection-engine/src/facades/                    |
+| 3     | Governance gates        | ⏳     | services/governance/src/                                   |
+| 3     | LOOP implementation     | ⏳     | services/workflow-runtime/src/                             |
 
 ---
 
 ## How Each Principle is Enforced
 
-| Principle | Mechanism | Verification |
-|-----------|-----------|--------------|
-| One Platform, Many Projections | Facade pattern | New projection = new facade only |
-| Frontends are Stateless Renderers | DTO contract | Frontend receives projection, renders it |
-| Projection Context | Context object | Every request carries full context |
-| Semantic Sections | Section definitions | projection.overview, .execution, .intelligence |
-| Tier Structure | Facade filtering | Facade removes tiers unavailable to user |
-| LOOP pattern | Workflow runtime | Observe → Understand → Propose → Govern → Execute |
-| Service Topology Hidden | FacadeRegistry | Facades abstract all service calls |
-| Composability | Capability interfaces | Each capability is independently callable |
+| Principle                         | Mechanism             | Verification                                      |
+| --------------------------------- | --------------------- | ------------------------------------------------- |
+| One Platform, Many Projections    | Facade pattern        | New projection = new facade only                  |
+| Frontends are Stateless Renderers | DTO contract          | Frontend receives projection, renders it          |
+| Projection Context                | Context object        | Every request carries full context                |
+| Semantic Sections                 | Section definitions   | projection.overview, .execution, .intelligence    |
+| Tier Structure                    | Facade filtering      | Facade removes tiers unavailable to user          |
+| LOOP pattern                      | Workflow runtime      | Observe → Understand → Propose → Govern → Execute |
+| Service Topology Hidden           | FacadeRegistry        | Facades abstract all service calls                |
+| Composability                     | Capability interfaces | Each capability is independently callable         |
 
 ---
 
@@ -563,16 +588,19 @@ function HomeView() {
 ## Testing Strategy
 
 ### Unit Tests
+
 - Each capability tested in isolation
 - Each facade method tested with mock capabilities
 - Context filtering verified
 
 ### Integration Tests
+
 - Facade + capabilities
 - Gateway endpoint
 - Frontend receiving projection
 
 ### Contract Tests
+
 - ProjectionDTO shape matches interface
 - Context filtering produces expected results
 - Role-based filtering works
@@ -582,20 +610,24 @@ function HomeView() {
 ## Deployment
 
 ### Capability Services
+
 - Deploy independently
 - Backward-compatible APIs
 - Circuit breakers for failures
 
 ### Projection Engine
+
 - Deploy with facades
 - Can be restarted without affecting capabilities
 
 ### Gateway
+
 - Stateless
 - Can scale horizontally
 - Load balances to projection engine
 
 ### Frontend
+
 - Deployed independently
 - No coordination needed with backend
 

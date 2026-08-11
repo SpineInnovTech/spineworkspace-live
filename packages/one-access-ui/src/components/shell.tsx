@@ -1,20 +1,16 @@
-'use client'
+"use client";
 
-import type { ReactNode } from 'react'
-import { Boxes, ChevronDown, KeyRound, Sparkles } from 'lucide-react'
-import type {
-  AccessContext,
-  CrossAppUrls,
-  HostClient,
-} from '../context/types'
+import type { ReactNode } from "react";
+import { Boxes, ChevronDown, KeyRound, Sparkles } from "lucide-react";
+import type { AccessContext, CrossAppUrls, HostClient } from "../context/types";
 
 function cx(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(' ')
+  return parts.filter(Boolean).join(" ");
 }
 
 export function OneAccessMark({ className }: { className?: string }) {
   return (
-    <span className={cx('flex items-center gap-2', className)}>
+    <span className={cx("flex items-center gap-2", className)}>
       <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
         <KeyRound className="h-4 w-4" aria-hidden />
       </span>
@@ -25,7 +21,7 @@ export function OneAccessMark({ className }: { className?: string }) {
         </span>
       </span>
     </span>
-  )
+  );
 }
 
 function ContextSelect({
@@ -34,10 +30,10 @@ function ContextSelect({
   options,
   onChange,
 }: {
-  label: string
-  value: string
-  options: Array<{ id: string; name: string }>
-  onChange: (id: string) => void
+  label: string;
+  value: string;
+  options: Array<{ id: string; name: string }>;
+  onChange: (id: string) => void;
 }) {
   return (
     <label className="flex items-center gap-1.5 text-xs">
@@ -61,7 +57,7 @@ function ContextSelect({
         />
       </span>
     </label>
-  )
+  );
 }
 
 export function OneAccessHeader({
@@ -72,28 +68,28 @@ export function OneAccessHeader({
   onHostChange,
   actions,
 }: {
-  context: AccessContext
-  hosts: HostClient[]
-  urls: CrossAppUrls
-  currentApp: 'auth' | 'activation' | 'connector'
-  onHostChange?: (hostId: string) => void
-  actions?: ReactNode
+  context: AccessContext;
+  hosts: HostClient[];
+  urls: CrossAppUrls;
+  currentApp: "auth" | "activation" | "connector";
+  onHostChange?: (hostId: string) => void;
+  actions?: ReactNode;
 }) {
   const apps = [
-    { id: 'auth' as const, name: 'Auth', href: urls.auth, icon: KeyRound },
+    { id: "auth" as const, name: "Auth", href: urls.auth, icon: KeyRound },
     {
-      id: 'activation' as const,
-      name: 'Activation',
+      id: "activation" as const,
+      name: "Activation",
       href: urls.activation,
       icon: Sparkles,
     },
     {
-      id: 'connector' as const,
-      name: 'Connector',
+      id: "connector" as const,
+      name: "Connector",
       href: urls.connector,
       icon: Boxes,
     },
-  ]
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -102,29 +98,26 @@ export function OneAccessHeader({
           <OneAccessMark />
         </a>
 
-        <nav
-          aria-label="One Access apps"
-          className="hidden items-center gap-1 md:flex"
-        >
+        <nav aria-label="One Access apps" className="hidden items-center gap-1 md:flex">
           {apps.map((app) => {
-            const Icon = app.icon
-            const active = app.id === currentApp
+            const Icon = app.icon;
+            const active = app.id === currentApp;
             return (
               <a
                 key={app.id}
                 href={app.href}
-                aria-current={active ? 'page' : undefined}
+                aria-current={active ? "page" : undefined}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium',
+                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium",
                   active
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 )}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden />
                 {app.name}
               </a>
-            )
+            );
           })}
         </nav>
 
@@ -136,17 +129,14 @@ export function OneAccessHeader({
             onChange={(id) => onHostChange?.(id)}
           />
           <span className="hidden items-center gap-1.5 rounded-md border border-border bg-muted px-2.5 py-1.5 text-xs font-medium text-muted-foreground lg:flex">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-[color:var(--oa-success)]"
-              aria-hidden
-            />
+            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--oa-success)]" aria-hidden />
             {context.workspace.name} · {context.environment}
           </span>
           {actions}
         </div>
       </div>
     </header>
-  )
+  );
 }
 
 export function PageHeader({
@@ -155,33 +145,27 @@ export function PageHeader({
   breadcrumb,
   actions,
 }: {
-  title: string
-  description?: string
-  breadcrumb?: ReactNode
-  actions?: ReactNode
+  title: string;
+  description?: string;
+  breadcrumb?: ReactNode;
+  actions?: ReactNode;
 }) {
   return (
     <div className="border-b border-border bg-background">
       <div className="px-4 py-5 lg:px-6">
-        {breadcrumb ? (
-          <div className="mb-2 text-xs text-muted-foreground">{breadcrumb}</div>
-        ) : null}
+        {breadcrumb ? <div className="mb-2 text-xs text-muted-foreground">{breadcrumb}</div> : null}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-balance text-xl font-semibold tracking-tight">
-              {title}
-            </h1>
+            <h1 className="text-balance text-xl font-semibold tracking-tight">{title}</h1>
             {description ? (
               <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground leading-6">
                 {description}
               </p>
             ) : null}
           </div>
-          {actions ? (
-            <div className="flex items-center gap-2">{actions}</div>
-          ) : null}
+          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </div>
       </div>
     </div>
-  )
+  );
 }

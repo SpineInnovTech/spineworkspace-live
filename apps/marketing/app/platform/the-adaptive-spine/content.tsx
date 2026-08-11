@@ -116,7 +116,8 @@ export function TheAdaptiveSpineContent() {
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-xl text-[17px] font-medium leading-[1.55] tracking-[-0.02em] text-white/50"
           >
-            A vendor-neutral data layer converting fragmented SaaS into one versioned source of truth for the Self-Organizing Workspace.
+            A vendor-neutral data layer converting fragmented SaaS into one versioned source of
+            truth for the Self-Organizing Workspace.
           </motion.p>
           <motion.div
             {...heroFade(0.5)}

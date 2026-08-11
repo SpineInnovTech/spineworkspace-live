@@ -167,10 +167,7 @@ export class Registry {
       };
     }
 
-    if (
-      entry.allowedTenants.length > 0 &&
-      !entry.allowedTenants.includes(context.tenantId)
-    ) {
+    if (entry.allowedTenants.length > 0 && !entry.allowedTenants.includes(context.tenantId)) {
       return {
         status: "error",
         error: `Tenant "${context.tenantId}" is not allowed to invoke service "${service.id}"`,

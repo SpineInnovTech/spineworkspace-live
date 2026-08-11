@@ -1,4 +1,5 @@
 # IntegrateWise Deployment & Environment Guide
+
 ## CI/CD, Release Management, and Infrastructure
 
 **Version:** 1.0  
@@ -25,12 +26,12 @@
 
 ## 1.1 Environment Summary
 
-| Environment | Purpose | URL | Branch |
-|-------------|---------|-----|--------|
-| **Development** | Local development | localhost:3000 | feature/* |
-| **Preview** | PR previews | *.preview.integratewise.com | PR branches |
-| **Staging** | Pre-production testing | staging.integratewise.com | staging |
-| **Production** | Live customers | app.integratewise.com | main |
+| Environment     | Purpose                | URL                          | Branch      |
+| --------------- | ---------------------- | ---------------------------- | ----------- |
+| **Development** | Local development      | localhost:3000               | feature/\*  |
+| **Preview**     | PR previews            | \*.preview.integratewise.com | PR branches |
+| **Staging**     | Pre-production testing | staging.integratewise.com    | staging     |
+| **Production**  | Live customers         | app.integratewise.com        | main        |
 
 ## 1.2 Environment Architecture
 
@@ -64,14 +65,14 @@
 
 ## 1.3 Environment Configuration
 
-| Config | Development | Staging | Production |
-|--------|-------------|---------|------------|
-| **Debug mode** | Enabled | Enabled | Disabled |
-| **Logging level** | Debug | Info | Warn |
-| **Rate limits** | Disabled | Reduced | Full |
-| **External APIs** | Sandbox | Sandbox | Live |
-| **Email sending** | Console | Mailtrap | Production |
-| **AI providers** | Mock/Live | Live | Live |
+| Config            | Development | Staging  | Production |
+| ----------------- | ----------- | -------- | ---------- |
+| **Debug mode**    | Enabled     | Enabled  | Disabled   |
+| **Logging level** | Debug       | Info     | Warn       |
+| **Rate limits**   | Disabled    | Reduced  | Full       |
+| **External APIs** | Sandbox     | Sandbox  | Live       |
+| **Email sending** | Console     | Mailtrap | Production |
+| **AI providers**  | Mock/Live   | Live     | Live       |
 
 ## 1.4 Environment Variables
 
@@ -157,8 +158,8 @@ jobs:
       - uses: pnpm/action-setup@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -171,8 +172,8 @@ jobs:
       - uses: pnpm/action-setup@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:unit
       - run: pnpm test:integration
@@ -219,16 +220,16 @@ jobs:
 
 ## 2.3 Pipeline Gates
 
-| Gate | Required | Blocking |
-|------|----------|----------|
-| **Lint pass** | Yes | Yes |
-| **Type check pass** | Yes | Yes |
-| **Unit tests pass** | Yes | Yes |
-| **Integration tests pass** | Yes | Yes |
-| **E2E tests pass** | Yes | Yes |
-| **Code coverage > 80%** | Yes | No (warning) |
-| **Security scan clean** | Yes | Yes |
-| **PR approval** | Yes | Yes |
+| Gate                       | Required | Blocking     |
+| -------------------------- | -------- | ------------ |
+| **Lint pass**              | Yes      | Yes          |
+| **Type check pass**        | Yes      | Yes          |
+| **Unit tests pass**        | Yes      | Yes          |
+| **Integration tests pass** | Yes      | Yes          |
+| **E2E tests pass**         | Yes      | Yes          |
+| **Code coverage > 80%**    | Yes      | No (warning) |
+| **Security scan clean**    | Yes      | Yes          |
+| **PR approval**            | Yes      | Yes          |
 
 ---
 
@@ -301,6 +302,7 @@ Cloudflare Workers provides zero-downtime deployments:
 ## Pre-Release Checklist
 
 ### Code Quality
+
 - [ ] All tests passing
 - [ ] No lint errors
 - [ ] Code review approved
@@ -308,22 +310,26 @@ Cloudflare Workers provides zero-downtime deployments:
 - [ ] Performance benchmarks acceptable
 
 ### Documentation
+
 - [ ] CHANGELOG updated
 - [ ] API docs updated (if applicable)
 - [ ] User docs updated (if applicable)
 - [ ] Internal runbook updated (if applicable)
 
 ### Database
+
 - [ ] Migration scripts reviewed
 - [ ] Migration tested in staging
 - [ ] Rollback migration prepared
 - [ ] Backup verified
 
 ### Feature Flags
+
 - [ ] New features behind flags
 - [ ] Flag configuration verified
 
 ### Communication
+
 - [ ] Status page prepared (if maintenance)
 - [ ] Customer notification drafted (if breaking)
 - [ ] Internal team notified
@@ -335,12 +341,14 @@ Cloudflare Workers provides zero-downtime deployments:
 ## Release Checklist
 
 ### Staging Deployment
+
 - [ ] Deploy to staging
 - [ ] Run smoke tests
 - [ ] Manual QA pass
 - [ ] Performance verified
 
 ### Production Deployment
+
 - [ ] Obtain deployment approval
 - [ ] Deploy to production
 - [ ] Run smoke tests
@@ -348,6 +356,7 @@ Cloudflare Workers provides zero-downtime deployments:
 - [ ] Monitor latency (15 min)
 
 ### Post-Release
+
 - [ ] Verify all health checks green
 - [ ] Check critical user flows
 - [ ] Monitor for 30 minutes
@@ -377,16 +386,16 @@ We use environment-based feature flags:
 // lib/flags.ts
 export const flags = {
   // Gradual rollout flags
-  ENABLE_AI_SUGGESTIONS: env.ENABLE_AI_SUGGESTIONS === 'true',
-  ENABLE_BULK_OPERATIONS: env.ENABLE_BULK_OPERATIONS === 'true',
-  
+  ENABLE_AI_SUGGESTIONS: env.ENABLE_AI_SUGGESTIONS === "true",
+  ENABLE_BULK_OPERATIONS: env.ENABLE_BULK_OPERATIONS === "true",
+
   // Beta flags
-  ENABLE_BETA_DASHBOARD: env.ENABLE_BETA_DASHBOARD === 'true',
-  ENABLE_ADVANCED_AUTOMATIONS: env.ENABLE_ADVANCED_AUTOMATIONS === 'true',
-  
+  ENABLE_BETA_DASHBOARD: env.ENABLE_BETA_DASHBOARD === "true",
+  ENABLE_ADVANCED_AUTOMATIONS: env.ENABLE_ADVANCED_AUTOMATIONS === "true",
+
   // Kill switches
-  ENABLE_EXTERNAL_INTEGRATIONS: env.ENABLE_EXTERNAL_INTEGRATIONS !== 'false',
-  ENABLE_DOCUMENT_GENERATION: env.ENABLE_DOCUMENT_GENERATION !== 'false',
+  ENABLE_EXTERNAL_INTEGRATIONS: env.ENABLE_EXTERNAL_INTEGRATIONS !== "false",
+  ENABLE_DOCUMENT_GENERATION: env.ENABLE_DOCUMENT_GENERATION !== "false",
 };
 
 // Usage
@@ -397,12 +406,12 @@ if (flags.ENABLE_AI_SUGGESTIONS) {
 
 ## 5.2 Flag Types
 
-| Type | Purpose | Default | Example |
-|------|---------|---------|---------|
-| **Release** | New feature rollout | Off | `ENABLE_NEW_DASHBOARD` |
-| **Experiment** | A/B testing | Off | `EXPERIMENT_PRICING_V2` |
-| **Ops** | Operational control | On | `ENABLE_WEBHOOKS` |
-| **Kill switch** | Emergency disable | On | `ENABLE_AI_PROVIDERS` |
+| Type            | Purpose             | Default | Example                 |
+| --------------- | ------------------- | ------- | ----------------------- |
+| **Release**     | New feature rollout | Off     | `ENABLE_NEW_DASHBOARD`  |
+| **Experiment**  | A/B testing         | Off     | `EXPERIMENT_PRICING_V2` |
+| **Ops**         | Operational control | On      | `ENABLE_WEBHOOKS`       |
+| **Kill switch** | Emergency disable   | On      | `ENABLE_AI_PROVIDERS`   |
 
 ## 5.3 Flag Lifecycle
 
@@ -458,48 +467,56 @@ pnpm prisma migrate resolve --applied "20260106_previous"
 
 ## 6.3 Rollback Decision Matrix
 
-| Scenario | Action | Time to Recover |
-|----------|--------|-----------------|
-| **App bug, no data impact** | Rollback app | < 5 minutes |
-| **Migration issue, no data loss** | Rollback migration + app | < 30 minutes |
-| **Data corruption** | Restore from backup | < 4 hours |
-| **Third-party outage** | Disable integration | < 5 minutes |
+| Scenario                          | Action                   | Time to Recover |
+| --------------------------------- | ------------------------ | --------------- |
+| **App bug, no data impact**       | Rollback app             | < 5 minutes     |
+| **Migration issue, no data loss** | Rollback migration + app | < 30 minutes    |
+| **Data corruption**               | Restore from backup      | < 4 hours       |
+| **Third-party outage**            | Disable integration      | < 5 minutes     |
 
 ## 6.4 Rollback Runbook
 
-```markdown
+````markdown
 ## Rollback Runbook
 
 ### Step 1: Assess Impact
+
 - [ ] Identify affected users/features
 - [ ] Determine root cause (app vs data)
 - [ ] Decide rollback strategy
 
 ### Step 2: Communicate
+
 - [ ] Update status page
 - [ ] Notify internal team
 - [ ] Prepare customer communication (if needed)
 
 ### Step 3: Execute Rollback
+
 - [ ] For app issues:
   ```bash
   wrangler rollback --env production
   ```
+````
+
 - [ ] For database issues:
   ```bash
   psql $DATABASE_URL -f migrations/rollback/xxx.sql
   ```
 
 ### Step 4: Verify
+
 - [ ] Run smoke tests
 - [ ] Check error rates
 - [ ] Verify critical flows
 - [ ] Monitor for 15 minutes
 
 ### Step 5: Post-Rollback
+
 - [ ] Update status page (resolved)
 - [ ] Create incident report
 - [ ] Schedule post-mortem
+
 ```
 
 ---
@@ -519,10 +536,12 @@ We follow SemVer (MAJOR.MINOR.PATCH):
 ## 7.2 API Versioning
 
 ```
+
 https://api.integratewise.com/v1/accounts
-                             ^^
-                             Version prefix
-```
+^^
+Version prefix
+
+````
 
 **Version policy:**
 - Major versions in URL path (`/v1/`, `/v2/`)
@@ -536,7 +555,7 @@ https://api.integratewise.com/v1/accounts
 X-API-Version: 2026-01-01
 X-App-Version: 1.5.2
 X-Request-ID: req_abc123
-```
+````
 
 ## 7.4 Changelog
 
@@ -546,19 +565,23 @@ X-Request-ID: req_abc123
 ## [1.5.0] - 2026-01-07
 
 ### Added
+
 - Bulk account operations
 - Advanced health score components
 - Webhook signature verification
 
 ### Changed
+
 - Improved sync performance (2x faster)
 - Updated dashboard design
 
 ### Fixed
+
 - Fixed timezone handling in date filters
 - Fixed pagination for large result sets
 
 ### Deprecated
+
 - `/v1/metrics` endpoint (use `/v1/health` instead)
 ```
 
@@ -589,13 +612,13 @@ pnpm db:seed
 
 ## 8.2 Migration Best Practices
 
-| Do | Don't |
-|----|-------|
-| ✅ Add columns as nullable first | ❌ Add NOT NULL without default |
-| ✅ Use transactions | ❌ Mix schema + data changes |
-| ✅ Create rollback script | ❌ Deploy without testing |
-| ✅ Run in low-traffic window | ❌ Drop columns immediately |
-| ✅ Backfill data separately | ❌ Lock tables for long operations |
+| Do                               | Don't                              |
+| -------------------------------- | ---------------------------------- |
+| ✅ Add columns as nullable first | ❌ Add NOT NULL without default    |
+| ✅ Use transactions              | ❌ Mix schema + data changes       |
+| ✅ Create rollback script        | ❌ Deploy without testing          |
+| ✅ Run in low-traffic window     | ❌ Drop columns immediately        |
+| ✅ Backfill data separately      | ❌ Lock tables for long operations |
 
 ## 8.3 Zero-Downtime Migration Pattern
 
@@ -619,12 +642,12 @@ CREATE INDEX CONCURRENTLY idx_accounts_new_field ON accounts(new_field);
 
 ## 9.1 Secret Storage
 
-| Secret Type | Storage | Access |
-|-------------|---------|--------|
-| **API keys** | Cloudflare Workers Secrets | Runtime only |
+| Secret Type              | Storage                    | Access       |
+| ------------------------ | -------------------------- | ------------ |
+| **API keys**             | Cloudflare Workers Secrets | Runtime only |
 | **Database credentials** | Cloudflare Workers Secrets | Runtime only |
-| **OAuth tokens** | Database (encrypted) | Application |
-| **Webhook secrets** | Database (encrypted) | Application |
+| **OAuth tokens**         | Database (encrypted)       | Application  |
+| **Webhook secrets**      | Database (encrypted)       | Application  |
 
 ## 9.2 Adding Secrets
 
@@ -640,16 +663,16 @@ done
 
 ## 9.3 Secret Rotation
 
-| Secret | Rotation Frequency | Process |
-|--------|-------------------|---------|
-| **API keys** | 90 days | Automated |
-| **Database password** | 180 days | Manual (coordinated) |
-| **OAuth client secret** | Annually | Manual (coordinated) |
-| **Webhook signing keys** | On demand | Customer-initiated |
+| Secret                   | Rotation Frequency | Process              |
+| ------------------------ | ------------------ | -------------------- |
+| **API keys**             | 90 days            | Automated            |
+| **Database password**    | 180 days           | Manual (coordinated) |
+| **OAuth client secret**  | Annually           | Manual (coordinated) |
+| **Webhook signing keys** | On demand          | Customer-initiated   |
 
 ## 9.4 Secret Rotation Runbook
 
-```markdown
+````markdown
 ## Secret Rotation Runbook
 
 ### Database Password Rotation
@@ -658,25 +681,30 @@ done
    ```bash
    openssl rand -base64 32
    ```
+````
 
 2. Update in Supabase console
 
 3. Update Cloudflare secret
+
    ```bash
    echo "new_password" | wrangler secret put DATABASE_PASSWORD --env production
    ```
 
 4. Verify connection
+
    ```bash
    pnpm test:smoke --env=production
    ```
 
 5. Update local .env files (do not commit)
+
 ```
 
 ---
 
-**IntegrateWise Deployment & Environment Guide**  
+**IntegrateWise Deployment & Environment Guide**
 *Version 1.0 — January 2026*
 
 For questions: engineering@integratewise.com
+```

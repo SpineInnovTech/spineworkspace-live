@@ -1,4 +1,5 @@
 # IntegrateWise - How It Works
+
 ## One Workspace. All Your Tools. AI-Powered.
 
 ---
@@ -194,31 +195,33 @@ IntegrateWise sits on top of all your tools and makes them work together — wit
 
 ## The 7 Steps at a Glance
 
-| Step | What It Does | Example |
-|------|--------------|---------|
-| **1. Connect** | Link your existing tools | Connect Slack, HubSpot, Gmail |
-| **2. Organize** | Route data to the right teams | Sales data → Sales team only |
-| **3. Import** | Pull in your data automatically | Sync contacts from HubSpot |
-| **4. Remember** | Save all your AI conversations | Search old ChatGPT chats |
-| **5. Automate** | Let AI handle repetitive work | Auto-sort emails, score leads |
-| **6. Create** | Generate docs, reports, emails | Create weekly report in 1 click |
-| **7. View** | See what matters to you | Personal, Team, or Business view |
+| Step            | What It Does                    | Example                          |
+| --------------- | ------------------------------- | -------------------------------- |
+| **1. Connect**  | Link your existing tools        | Connect Slack, HubSpot, Gmail    |
+| **2. Organize** | Route data to the right teams   | Sales data → Sales team only     |
+| **3. Import**   | Pull in your data automatically | Sync contacts from HubSpot       |
+| **4. Remember** | Save all your AI conversations  | Search old ChatGPT chats         |
+| **5. Automate** | Let AI handle repetitive work   | Auto-sort emails, score leads    |
+| **6. Create**   | Generate docs, reports, emails  | Create weekly report in 1 click  |
+| **7. View**     | See what matters to you         | Personal, Team, or Business view |
 
 ---
 
 ## Two Ways to Use IntegrateWise
 
 ### Full Mode
+
 - AI can read AND write to your tools
 - Create tasks, send emails, update records
 - Best for teams who want full automation
 
 ### Safe Mode (Read-Only)
+
 - AI can only read your data
 - Dashboards and reports only
 - Best for compliance-first teams or executive reporting
 
-*Switch between modes anytime based on your needs.*
+_Switch between modes anytime based on your needs._
 
 ---
 
@@ -226,37 +229,41 @@ IntegrateWise sits on top of all your tools and makes them work together — wit
 
 IntegrateWise includes smart automation that handles repetitive tasks:
 
-| What It Watches | What It Does |
-|-----------------|--------------|
-| **New leads come in** | Scores them, adds info, assigns to right person |
-| **Support tickets arrive** | Sorts by urgency, suggests answers, routes to team |
-| **Emails pile up** | Categorizes them, extracts action items |
-| **Customer stops using product** | Flags the risk, suggests what to do |
-| **Important mention on social** | Alerts you immediately |
-| **Payment fails** | Notifies billing team, tracks recovery |
+| What It Watches                  | What It Does                                       |
+| -------------------------------- | -------------------------------------------------- |
+| **New leads come in**            | Scores them, adds info, assigns to right person    |
+| **Support tickets arrive**       | Sorts by urgency, suggests answers, routes to team |
+| **Emails pile up**               | Categorizes them, extracts action items            |
+| **Customer stops using product** | Flags the risk, suggests what to do                |
+| **Important mention on social**  | Alerts you immediately                             |
+| **Payment fails**                | Notifies billing team, tracks recovery             |
 
-*You get alerts only when something needs your attention.*
+_You get alerts only when something needs your attention._
 
 ---
 
 ## Built For Everyone
 
 ### For Individuals
+
 - Your personal productivity dashboard
 - All your notes, tasks, and ideas in one place
 - Search across all your tools
 
 ### For Teams
+
 - Shared tasks and projects
 - Everyone sees the same information
 - No more "did you see my message?"
 
 ### For Business Operations
+
 - Revenue dashboards
 - Workflow automation
 - Analytics and reporting
 
 ### For Customer Success
+
 - Customer health tracking
 - Churn risk alerts
 - Renewal management
@@ -268,6 +275,7 @@ IntegrateWise includes smart automation that handles repetitive tasks:
 Every AI conversation you have — with ChatGPT, Claude, Gemini, or any other tool — can flow into IntegrateWise.
 
 **Why this matters:**
+
 - You'll never lose a good idea again
 - You can search past conversations
 - Turn brainstorms into actual plans and tasks
@@ -283,6 +291,7 @@ Every AI conversation you have — with ChatGPT, Claude, Gemini, or any other to
 - **Choose your mode** — full access or read-only
 
 ### Bring Your Own AI
+
 Start with our built-in AI. When you're ready, connect your own — commercial or self-hosted — using your own API key.
 
 ---
@@ -301,7 +310,7 @@ YOUR TOOLS                    INTEGRATEWISE                      YOU
                      ▼              ▼               ▼               ▼
                  Your data      Routed to      AI handles      You see
                  comes in       right team     the busywork    what matters
-                     
+
   ChatGPT  ─┐
   Claude   ─┼───▶  Remember  ────────────────────────────────▶  Search your
   Gemini   ─┘      (Second Brain)                               past ideas
@@ -319,6 +328,6 @@ YOUR TOOLS                    INTEGRATEWISE                      YOU
 ---
 
 **IntegrateWise**  
-*Normalize Once. Render Anywhere.*
+_Normalize Once. Render Anywhere._
 
 One workspace. All your tools. AI-powered.

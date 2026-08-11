@@ -50,15 +50,15 @@ export interface Connector {
   icon_url?: string;
   description?: string;
   status: ConnectorStatus;
-  
+
   // Connection details
   credentials: ConnectorCredentials;
   config: ConnectorConfig;
-  
+
   // Organization & scoping
   organization_id: string;
   scope?: string[]; // Permissions/scopes
-  
+
   // Metadata
   created_at: Date;
   updated_at: Date;

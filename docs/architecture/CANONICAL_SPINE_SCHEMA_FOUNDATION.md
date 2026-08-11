@@ -39,30 +39,30 @@ entities, connections, workspaces and projections.
 Every tenant-owned canonical or runtime row must carry `tenant_id`. New
 canonical writes also carry the complete scope envelope:
 
-| Field | Meaning |
-| --- | --- |
-| `tenant_id` | Isolation boundary and policy root. |
-| `tenant_account_id` | The tenant's operating account; not a customer/business account. |
-| `spine_network_id` | The tenant Spine Network containing connector and graph context. |
-| `organization_id`, `workspace_id` | Optional narrower context; neither replaces tenant scope. |
-| `connector_binding_id`, `spine_connection_id` | Provider-installation and connection lineage. |
-| `trace_id`, `correlation_id`, `causation_id`, `idempotency_key` | End-to-end execution and replay traceability. |
+| Field                                                           | Meaning                                                          |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `tenant_id`                                                     | Isolation boundary and policy root.                              |
+| `tenant_account_id`                                             | The tenant's operating account; not a customer/business account. |
+| `spine_network_id`                                              | The tenant Spine Network containing connector and graph context. |
+| `organization_id`, `workspace_id`                               | Optional narrower context; neither replaces tenant scope.        |
+| `connector_binding_id`, `spine_connection_id`                   | Provider-installation and connection lineage.                    |
+| `trace_id`, `correlation_id`, `causation_id`, `idempotency_key` | End-to-end execution and replay traceability.                    |
 
 `department_id` can exist as an organisational entity or projection input. It
 must not determine a table family, database schema, or tenant boundary.
 
 ## Storage planes
 
-| Plane | Canonical responsibility |
-| --- | --- |
-| Identity and tenancy | tenant, organisation, workspace, user, membership, role, permission, consent and delegation. |
-| Ontology and registries | entity, field, relationship, lifecycle, event, signal, capability, policy, projection and widget definitions. Platform-owned and tenant-readable. |
-| Entity kernel and typed domains | entity identity, source aliases, versions, field provenance, typed business entities and graph relationships. |
-| Work, communication and knowledge | work items, tasks, decisions, approvals, messages, meetings, documents, knowledge and evidence. |
-| Memory and promotion | personal, organisational, agent and operational memory; promotion is the governed memory-to-truth route. |
-| Integration, capability and governance | connector and connection bindings, sync, MCP, capability execution, policy, audit and outcome verification. |
-| Projection and canvas | projection rules, role/domain/field/row filters, canvas composition and cache-refresh metadata. |
-| Runtime reliability | idempotency, retries, dead letters, reconciliation, verification and health. Runtime records are not business truth. |
+| Plane                                  | Canonical responsibility                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity and tenancy                   | tenant, organisation, workspace, user, membership, role, permission, consent and delegation.                                                      |
+| Ontology and registries                | entity, field, relationship, lifecycle, event, signal, capability, policy, projection and widget definitions. Platform-owned and tenant-readable. |
+| Entity kernel and typed domains        | entity identity, source aliases, versions, field provenance, typed business entities and graph relationships.                                     |
+| Work, communication and knowledge      | work items, tasks, decisions, approvals, messages, meetings, documents, knowledge and evidence.                                                   |
+| Memory and promotion                   | personal, organisational, agent and operational memory; promotion is the governed memory-to-truth route.                                          |
+| Integration, capability and governance | connector and connection bindings, sync, MCP, capability execution, policy, audit and outcome verification.                                       |
+| Projection and canvas                  | projection rules, role/domain/field/row filters, canvas composition and cache-refresh metadata.                                                   |
+| Runtime reliability                    | idempotency, retries, dead letters, reconciliation, verification and health. Runtime records are not business truth.                              |
 
 Typed domain tables use provider-neutral names, for example
 `finance_invoices`, `crm_accounts` and `operations_projects` (or their
@@ -71,11 +71,11 @@ canonical `spine_*` equivalents). Provider identity belongs in
 
 ## Canonical versus operational boundary
 
-| Store | Role |
-| --- | --- |
-| **Neon Postgres / Fortress** | The only canonical structured source of truth. It holds approved entity state, versions, relationships, evidence, audit and promotion records. |
-| **D1/KV / Operational Spine** | Rebuildable cache, short-lived context, receipt, idempotency and projection state. It cannot become a second truth store. |
-| **R2 and vectors** | Raw evidence and derived retrieval indexes. Neither is canonical business truth. |
+| Store                         | Role                                                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Neon Postgres / Fortress**  | The only canonical structured source of truth. It holds approved entity state, versions, relationships, evidence, audit and promotion records. |
+| **D1/KV / Operational Spine** | Rebuildable cache, short-lived context, receipt, idempotency and projection state. It cannot become a second truth store.                      |
+| **R2 and vectors**            | Raw evidence and derived retrieval indexes. Neither is canonical business truth.                                                               |
 
 Canonical changes publish an outbox event for Projection Engine cache refresh.
 Operational candidates return only through validation, governance and the

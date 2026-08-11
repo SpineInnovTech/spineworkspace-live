@@ -30,22 +30,27 @@ The founder's profile is a landing page — optimize it once, properly:
 **Format templates (complete, reusable):**
 
 **F1 — The Wound Story (highest performer for our audience):**
+
 > Line 1 (the hook, standalone): `An $8M account went red. Everyone had the data. Nobody had the picture.`
 > Then: 8–12 short lines telling the story ([56 formats](56-content-strategy.md)) · one structural lesson · no CTA (credibility posts sell by not selling). Product mention: zero.
 
 **F2 — The Teardown:**
+
 > Hook: `I counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call.`
 > Body: the itemized ritual → the math (H × C × N napkin) → "this is a tax, not a job." CTA-light: "I write about ending this weekly → [newsletter]."
 
 **F3 — The Demotion Mirror:**
+
 > Hook: `You didn't stop believing in AI. You stopped believing in *that* AI.`
 > Body: the demotion story ([12 §3](../03-positioning-messaging/12-messaging-framework.md)) → the three failures (Amnesia, Babysitting, Hallucination) → the principle (approval restores trust). Soft bridge allowed in final line.
 
 **F4 — The Build Log (T4):**
+
 > Hook: `Our signal engine was too noisy for three versions. Design partners told us. Here's v4's numbers.`
-> Body: honest metrics, what changed, screenshot evidence. These posts convert *skeptics* — our exact market.
+> Body: honest metrics, what changed, screenshot evidence. These posts convert _skeptics_ — our exact market.
 
 **F5 — The Contrarian Take (used sparingly, 2×/month max):**
+
 > Hook: `Autonomous agents are a governance incident with a roadmap.`
 > Body: the argument with mechanisms, not adjectives → our counter-principle ("The Twin prepares. The human approves."). Expect argument in comments; that's the distribution.
 
@@ -59,7 +64,7 @@ Posts build audience; **comments and DMs build pipeline.** The protocol ([57 §3
 
 ## 4. What We Don't Do on LinkedIn
 
-Polls (engagement junk) · "I'm humbled to announce" corporate voice · carousel-decks of recycled frameworks · tagging spree posts · AI-writing tells (em-dash storms, "delve," rhetorical triplets without content) — the audience that got burned by AI *notices AI-flavored writing about AI trust*; everything ships in the founder's actual voice or not at all.
+Polls (engagement junk) · "I'm humbled to announce" corporate voice · carousel-decks of recycled frameworks · tagging spree posts · AI-writing tells (em-dash storms, "delve," rhetorical triplets without content) — the audience that got burned by AI _notices AI-flavored writing about AI trust_; everything ships in the founder's actual voice or not at all.
 
 **KPIs:** follower growth with ICP-share sampling (quality over count) · long-post average impressions trend · comment-to-post ratio (the resonance signal) · content-sourced discovery calls/week (the number) · DM protocol ≤ 24h compliance ≥ 90% ([73](../13-operations/73-marketing-metrics.md) dashboards).
 

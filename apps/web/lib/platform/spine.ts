@@ -4,7 +4,7 @@
  * All workbench data flows through this layer
  */
 
-import { IntegrateWiseClient } from '@/lib/integratewise/client'
+import { IntegrateWiseClient } from "@/lib/integratewise/client";
 import {
   SpineEntity,
   SpineEntityType,
@@ -13,62 +13,62 @@ import {
   SpineTimelineEvent,
   SpineRelationshipQuery,
   SpineRelationship,
-} from '@/lib/types/spine'
+} from "@/lib/types/spine";
 
-const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
-const cache = new Map<string, { data: unknown; timestamp: number }>()
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const cache = new Map<string, { data: unknown; timestamp: number }>();
 
 function getCacheKey(key: string): string {
-  return `spine:${key}`
+  return `spine:${key}`;
 }
 
 function getCached<T>(key: string): T | null {
-  const cacheKey = getCacheKey(key)
-  const entry = cache.get(cacheKey)
-  
-  if (!entry) return null
+  const cacheKey = getCacheKey(key);
+  const entry = cache.get(cacheKey);
+
+  if (!entry) return null;
   if (Date.now() - entry.timestamp > CACHE_TTL) {
-    cache.delete(cacheKey)
-    return null
+    cache.delete(cacheKey);
+    return null;
   }
-  
-  return entry.data as T
+
+  return entry.data as T;
 }
 
 function setCache<T>(key: string, data: T): T {
-  const cacheKey = getCacheKey(key)
-  cache.set(cacheKey, { data, timestamp: Date.now() })
-  return data
+  const cacheKey = getCacheKey(key);
+  cache.set(cacheKey, { data, timestamp: Date.now() });
+  return data;
 }
 
 function invalidatePatternCache(pattern?: string): void {
   if (!pattern) {
-    cache.clear()
-    return
+    cache.clear();
+    return;
   }
-  
-  const keys = Array.from(cache.keys())
-  keys.forEach(key => {
+
+  const keys = Array.from(cache.keys());
+  keys.forEach((key) => {
     if (key.includes(pattern)) {
-      cache.delete(key)
+      cache.delete(key);
     }
-  })
+  });
 }
 
 /**
  * Get all entity types from the Gateway API
  */
 export async function getEntityTypes(client: IntegrateWiseClient): Promise<SpineEntityType[]> {
-  const cached = getCached<SpineEntityType[]>('entity-types')
-  if (cached) return cached
+  const cached = getCached<SpineEntityType[]>("entity-types");
+  if (cached) return cached;
 
   try {
-    const response = await client.get('/api/v1/workspace/spine/entity-types')
-    const entityTypes = response.data?.entity_types || []
-    return setCache('entity-types', entityTypes)
+    const response = await client.get("/api/v1/workspace/spine/entity-types");
+    const entityTypes = response.data?.entity_types || [];
+    return setCache("entity-types", entityTypes);
   } catch (error) {
-    console.error('[v0] Failed to fetch entity types:', error)
-    return []
+    console.error("[v0] Failed to fetch entity types:", error);
+    return [];
   }
 }
 
@@ -79,8 +79,8 @@ export async function getEntityType(
   client: IntegrateWiseClient,
   typeName: string
 ): Promise<SpineEntityType | null> {
-  const entityTypes = await getEntityTypes(client)
-  return entityTypes.find(t => t.name === typeName) || null
+  const entityTypes = await getEntityTypes(client);
+  return entityTypes.find((t) => t.name === typeName) || null;
 }
 
 /**
@@ -91,31 +91,31 @@ export async function getEntities(
   type: string,
   filter?: SpineEntityFilter
 ): Promise<SpineEntityListResponse> {
-  const { limit = 50, offset = 0 } = filter || {}
-  
-  const cacheKey = `entities:${type}:${offset}:${limit}`
-  const cached = getCached<SpineEntityListResponse>(cacheKey)
-  if (cached) return cached
+  const { limit = 50, offset = 0 } = filter || {};
+
+  const cacheKey = `entities:${type}:${offset}:${limit}`;
+  const cached = getCached<SpineEntityListResponse>(cacheKey);
+  if (cached) return cached;
 
   try {
     const params = new URLSearchParams({
       type,
       limit: limit.toString(),
       offset: offset.toString(),
-    })
+    });
 
-    const response = await client.get(`/api/v1/workspace/spine/entities?${params}`)
+    const response = await client.get(`/api/v1/workspace/spine/entities?${params}`);
     const result: SpineEntityListResponse = {
       entities: response.data?.entities || [],
       total: response.data?.total || 0,
       limit,
       offset,
-      hasMore: (offset + limit) < (response.data?.total || 0),
-    }
-    return setCache(cacheKey, result)
+      hasMore: offset + limit < (response.data?.total || 0),
+    };
+    return setCache(cacheKey, result);
   } catch (error) {
-    console.error('[v0] Failed to fetch entities:', error)
-    return { entities: [], total: 0, limit, offset, hasMore: false }
+    console.error("[v0] Failed to fetch entities:", error);
+    return { entities: [], total: 0, limit, offset, hasMore: false };
   }
 }
 
@@ -127,20 +127,20 @@ export async function getEntity<T = Record<string, unknown>>(
   type: string,
   id: string
 ): Promise<SpineEntity<T> | null> {
-  const cacheKey = `entity:${type}:${id}`
-  const cached = getCached<SpineEntity<T>>(cacheKey)
-  if (cached) return cached
+  const cacheKey = `entity:${type}:${id}`;
+  const cached = getCached<SpineEntity<T>>(cacheKey);
+  if (cached) return cached;
 
   try {
-    const response = await client.get(`/api/v1/workspace/spine/entities/${type}/${id}`)
-    const entity = response.data?.entity
+    const response = await client.get(`/api/v1/workspace/spine/entities/${type}/${id}`);
+    const entity = response.data?.entity;
     if (entity) {
-      return setCache(cacheKey, entity)
+      return setCache(cacheKey, entity);
     }
-    return null
+    return null;
   } catch (error) {
-    console.error('[v0] Failed to fetch entity:', error)
-    return null
+    console.error("[v0] Failed to fetch entity:", error);
+    return null;
   }
 }
 
@@ -158,17 +158,17 @@ export async function createEntity<T = Record<string, unknown>>(
       type,
       data,
       metadata,
-    })
-    
-    const entity = response.data?.entity
+    });
+
+    const entity = response.data?.entity;
     if (entity) {
-      invalidatePatternCache(`entities:${type}`)
-      return entity
+      invalidatePatternCache(`entities:${type}`);
+      return entity;
     }
-    throw new Error('Failed to create entity')
+    throw new Error("Failed to create entity");
   } catch (error) {
-    console.error('[v0] Failed to create entity:', error)
-    throw error
+    console.error("[v0] Failed to create entity:", error);
+    throw error;
   }
 }
 
@@ -183,24 +183,21 @@ export async function updateEntity<T = Record<string, unknown>>(
   userId?: string
 ): Promise<SpineEntity<T>> {
   try {
-    const response = await client.patch(
-      `/api/v1/workspace/spine/entities/${type}/${id}`,
-      {
-        data,
-        updated_by: userId,
-      }
-    )
-    
-    const entity = response.data?.entity
+    const response = await client.patch(`/api/v1/workspace/spine/entities/${type}/${id}`, {
+      data,
+      updated_by: userId,
+    });
+
+    const entity = response.data?.entity;
     if (entity) {
-      invalidatePatternCache(`entity:${type}:${id}`)
-      invalidatePatternCache(`entities:${type}`)
-      return entity
+      invalidatePatternCache(`entity:${type}:${id}`);
+      invalidatePatternCache(`entities:${type}`);
+      return entity;
     }
-    throw new Error('Failed to update entity')
+    throw new Error("Failed to update entity");
   } catch (error) {
-    console.error('[v0] Failed to update entity:', error)
-    throw error
+    console.error("[v0] Failed to update entity:", error);
+    throw error;
   }
 }
 
@@ -214,13 +211,13 @@ export async function deleteEntity(
   userId?: string
 ): Promise<void> {
   try {
-    await client.delete(`/api/v1/workspace/spine/entities/${type}/${id}`)
-    
-    invalidatePatternCache(`entity:${type}:${id}`)
-    invalidatePatternCache(`entities:${type}`)
+    await client.delete(`/api/v1/workspace/spine/entities/${type}/${id}`);
+
+    invalidatePatternCache(`entity:${type}:${id}`);
+    invalidatePatternCache(`entities:${type}`);
   } catch (error) {
-    console.error('[v0] Failed to delete entity:', error)
-    throw error
+    console.error("[v0] Failed to delete entity:", error);
+    throw error;
   }
 }
 
@@ -232,25 +229,25 @@ export async function getRelated(
   entityId: string,
   query?: SpineRelationshipQuery
 ): Promise<SpineRelationship[]> {
-  const cacheKey = `related:${entityId}:${query?.relationshipType || 'all'}`
-  const cached = getCached<SpineRelationship[]>(cacheKey)
-  if (cached) return cached
+  const cacheKey = `related:${entityId}:${query?.relationshipType || "all"}`;
+  const cached = getCached<SpineRelationship[]>(cacheKey);
+  if (cached) return cached;
 
   try {
     const params = new URLSearchParams({
       entity_id: entityId,
-    })
-    
+    });
+
     if (query?.relationshipType) {
-      params.append('relationship_type', query.relationshipType)
+      params.append("relationship_type", query.relationshipType);
     }
 
-    const response = await client.get(`/api/v1/workspace/spine/relationships?${params}`)
-    const related = response.data?.relationships || []
-    return setCache(cacheKey, related)
+    const response = await client.get(`/api/v1/workspace/spine/relationships?${params}`);
+    const related = response.data?.relationships || [];
+    return setCache(cacheKey, related);
   } catch (error) {
-    console.error('[v0] Failed to fetch related entities:', error)
-    return []
+    console.error("[v0] Failed to fetch related entities:", error);
+    return [];
   }
 }
 
@@ -262,22 +259,22 @@ export async function getTimeline(
   entityId: string,
   limit: number = 50
 ): Promise<SpineTimelineEvent[]> {
-  const cacheKey = `timeline:${entityId}:${limit}`
-  const cached = getCached<SpineTimelineEvent[]>(cacheKey)
-  if (cached) return cached
+  const cacheKey = `timeline:${entityId}:${limit}`;
+  const cached = getCached<SpineTimelineEvent[]>(cacheKey);
+  if (cached) return cached;
 
   try {
     const params = new URLSearchParams({
       entity_id: entityId,
       limit: limit.toString(),
-    })
+    });
 
-    const response = await client.get(`/api/v1/workspace/spine/timeline?${params}`)
-    const timeline = response.data?.timeline || []
-    return setCache(cacheKey, timeline)
+    const response = await client.get(`/api/v1/workspace/spine/timeline?${params}`);
+    const timeline = response.data?.timeline || [];
+    return setCache(cacheKey, timeline);
   } catch (error) {
-    console.error('[v0] Failed to fetch timeline:', error)
-    return []
+    console.error("[v0] Failed to fetch timeline:", error);
+    return [];
   }
 }
 
@@ -289,20 +286,19 @@ export async function validateEntityData(
   type: string,
   data: unknown
 ): Promise<boolean> {
-  const entityType = await getEntityType(client, type)
-  if (!entityType) return false
+  const entityType = await getEntityType(client, type);
+  if (!entityType) return false;
 
   // Validate required fields
-  const requiredFields = entityType.fields?.filter(f => f.required) || []
-  const dataObj = data as Record<string, unknown>
-  
-  return requiredFields.every(field => field.name in dataObj)
+  const requiredFields = entityType.fields?.filter((f) => f.required) || [];
+  const dataObj = data as Record<string, unknown>;
+
+  return requiredFields.every((field) => field.name in dataObj);
 }
 
 /**
  * Cache management
  */
 export function invalidateCache(pattern?: string): void {
-  invalidatePatternCache(pattern)
+  invalidatePatternCache(pattern);
 }
-

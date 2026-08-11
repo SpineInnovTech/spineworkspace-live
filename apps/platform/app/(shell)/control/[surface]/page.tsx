@@ -1,19 +1,17 @@
-import { notFound } from 'next/navigation'
-import { adminSurfaces, isAdminSurfaceId } from '@/lib/admin-data'
-import { PlatformConsole } from '@/components/admin/platform-console'
+import { notFound } from "next/navigation";
+import { adminSurfaces, isAdminSurfaceId } from "@/lib/admin-data";
+import { PlatformConsole } from "@/components/admin/platform-console";
 
 interface ControlSurfacePageProps {
-  params: Promise<{ surface: string }>
+  params: Promise<{ surface: string }>;
 }
 
-export default async function ControlSurfacePage({
-  params,
-}: ControlSurfacePageProps) {
-  const { surface } = await params
+export default async function ControlSurfacePage({ params }: ControlSurfacePageProps) {
+  const { surface } = await params;
 
   if (!isAdminSurfaceId(surface)) {
-    notFound()
+    notFound();
   }
 
-  return <PlatformConsole view={adminSurfaces[surface]} />
+  return <PlatformConsole view={adminSurfaces[surface]} />;
 }

@@ -1,64 +1,64 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState, useEffect } from "react"
-import { Layers } from "lucide-react"
-import { isMockAuthEnabled, DEMO_CREDENTIALS } from "@/lib/mock-auth"
+import type React from "react";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { Layers } from "lucide-react";
+import { isMockAuthEnabled, DEMO_CREDENTIALS } from "@/lib/mock-auth";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     if (isMockAuthEnabled()) {
-      router.push("/")
+      router.push("/");
     }
-  }, [router])
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
 
     if (email === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
       // Set demo session cookie
-      document.cookie = `demo_session=true; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax`
-      router.push("/")
-      router.refresh()
-      return
+      document.cookie = `demo_session=true; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax`;
+      router.push("/");
+      router.refresh();
+      return;
     }
 
-    const supabase = createClient()
+    const supabase = createClient();
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
-      })
-      if (error) throw error
-      router.push("/")
-      router.refresh()
+      });
+      if (error) throw error;
+      router.push("/");
+      router.refresh();
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleDemoLogin = () => {
-    setEmail(DEMO_CREDENTIALS.email)
-    setPassword(DEMO_CREDENTIALS.password)
-  }
+    setEmail(DEMO_CREDENTIALS.email);
+    setPassword(DEMO_CREDENTIALS.password);
+  };
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-background via-background to-muted p-6 md:p-10">
@@ -101,7 +101,11 @@ export default function LoginPage() {
                       className="h-11"
                     />
                   </div>
-                  {error && <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">{error}</p>}
+                  {error && (
+                    <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
+                      {error}
+                    </p>
+                  )}
                   <Button type="submit" className="w-full h-11" disabled={isLoading}>
                     {isLoading ? "Signing in..." : "Sign in"}
                   </Button>
@@ -132,5 +136,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

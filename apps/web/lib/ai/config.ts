@@ -3,12 +3,12 @@
  * Centralizes model selection, routing, and provider configuration
  */
 
-import { openai } from '@ai-sdk/openai'
-import { anthropic } from '@ai-sdk/anthropic'
-import { google } from '@ai-sdk/google'
+import { openai } from "@ai-sdk/openai";
+import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 
-export type ModelProvider = 'openai' | 'anthropic' | 'google' | 'bedrock'
-export type ModelSize = 'small' | 'medium' | 'large'
+export type ModelProvider = "openai" | "anthropic" | "google" | "bedrock";
+export type ModelSize = "small" | "medium" | "large";
 
 /**
  * Model Selection Strategy:
@@ -19,44 +19,48 @@ export type ModelSize = 'small' | 'medium' | 'large'
 
 export const models = {
   small: {
-    reasoning: openai('gpt-4o-mini'),
-    fast: openai('gpt-4o-mini'),
+    reasoning: openai("gpt-4o-mini"),
+    fast: openai("gpt-4o-mini"),
   },
   medium: {
-    reasoning: openai('gpt-4-turbo'),
-    balanced: openai('gpt-4-turbo'),
-    tool_use: openai('gpt-4-turbo'),
+    reasoning: openai("gpt-4-turbo"),
+    balanced: openai("gpt-4-turbo"),
+    tool_use: openai("gpt-4-turbo"),
   },
   large: {
-    reasoning: openai('gpt-4'),
-    powerful: openai('gpt-4'),
+    reasoning: openai("gpt-4"),
+    powerful: openai("gpt-4"),
   },
-}
+};
 
 /**
  * Model Selection for Different Tasks
  */
-export const selectModel = (task: string, size: ModelSize = 'medium') => {
-  const taskLower = task.toLowerCase()
+export const selectModel = (task: string, size: ModelSize = "medium") => {
+  const taskLower = task.toLowerCase();
 
   // Fast path: Quick queries, summaries
-  if (taskLower.includes('summary') || taskLower.includes('list')) {
-    return models.small.fast
+  if (taskLower.includes("summary") || taskLower.includes("list")) {
+    return models.small.fast;
   }
 
   // Tool use: Need structured output, function calling
-  if (taskLower.includes('tool') || taskLower.includes('action') || taskLower.includes('execute')) {
-    return models.medium.tool_use
+  if (taskLower.includes("tool") || taskLower.includes("action") || taskLower.includes("execute")) {
+    return models.medium.tool_use;
   }
 
   // Reasoning: Complex analysis, multi-step
-  if (taskLower.includes('analyze') || taskLower.includes('reason') || taskLower.includes('explain')) {
-    return models.medium.reasoning
+  if (
+    taskLower.includes("analyze") ||
+    taskLower.includes("reason") ||
+    taskLower.includes("explain")
+  ) {
+    return models.medium.reasoning;
   }
 
   // Default
-  return models.medium.balanced
-}
+  return models.medium.balanced;
+};
 
 /**
  * System Prompts for Different Roles
@@ -108,7 +112,7 @@ Constraints:
 - Must create audit trail in Spine timeline
 - Must return confirmation before execution
 - Must handle errors gracefully`,
-}
+};
 
 /**
  * Temperature and Parameters by Task Type
@@ -119,4 +123,4 @@ export const taskParams = {
   execution: { temperature: 0.2, maxTokens: 1000 },
   reasoning: { temperature: 0.5, maxTokens: 4000 },
   creative: { temperature: 0.9, maxTokens: 2000 },
-}
+};

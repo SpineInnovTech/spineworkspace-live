@@ -1,6 +1,6 @@
 /**
  * Platform Surface Contracts — Standardized Namespace
- * 
+ *
  * All projection IDs use platform.* namespace
  * Version: 1.0.0
  */
@@ -28,11 +28,41 @@ export const integrationManagerSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "integration.create-connection", commandVersion: "1.0.0", capabilityId: "integration.manage", authority: "admin", governanceRequired: true },
-    { commandId: "integration.update-connection", commandVersion: "1.0.0", capabilityId: "integration.manage", authority: "admin", governanceRequired: true },
-    { commandId: "integration.delete-connection", commandVersion: "1.0.0", capabilityId: "integration.manage", authority: "admin", governanceRequired: true },
-    { commandId: "integration.test-connection", commandVersion: "1.0.0", capabilityId: "integration.test", authority: "user", governanceRequired: false },
-    { commandId: "integration.sync-now", commandVersion: "1.0.0", capabilityId: "sync.execute", authority: "user", governanceRequired: false },
+    {
+      commandId: "integration.create-connection",
+      commandVersion: "1.0.0",
+      capabilityId: "integration.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "integration.update-connection",
+      commandVersion: "1.0.0",
+      capabilityId: "integration.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "integration.delete-connection",
+      commandVersion: "1.0.0",
+      capabilityId: "integration.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "integration.test-connection",
+      commandVersion: "1.0.0",
+      capabilityId: "integration.test",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "integration.sync-now",
+      commandVersion: "1.0.0",
+      capabilityId: "sync.execute",
+      authority: "user",
+      governanceRequired: false,
+    },
   ],
   runtime: {
     queue: "connector-runtime",
@@ -69,9 +99,27 @@ export const connectorMarketplaceSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "marketplace.install-connector", commandVersion: "1.0.0", capabilityId: "marketplace.install", authority: "admin", governanceRequired: true },
-    { commandId: "marketplace.uninstall-connector", commandVersion: "1.0.0", capabilityId: "marketplace.install", authority: "admin", governanceRequired: true },
-    { commandId: "marketplace.review-connector", commandVersion: "1.0.0", capabilityId: "marketplace.review", authority: "user", governanceRequired: false },
+    {
+      commandId: "marketplace.install-connector",
+      commandVersion: "1.0.0",
+      capabilityId: "marketplace.install",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "marketplace.uninstall-connector",
+      commandVersion: "1.0.0",
+      capabilityId: "marketplace.install",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "marketplace.review-connector",
+      commandVersion: "1.0.0",
+      capabilityId: "marketplace.review",
+      authority: "user",
+      governanceRequired: false,
+    },
   ],
   runtime: {
     queue: "marketplace-operations",
@@ -108,9 +156,27 @@ export const activationHubSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "activation.create-definition", commandVersion: "1.0.0", capabilityId: "activation.manage", authority: "admin", governanceRequired: true },
-    { commandId: "activation.run", commandVersion: "1.0.0", capabilityId: "activation.execute", authority: "user", governanceRequired: false },
-    { commandId: "activation.approve-step", commandVersion: "1.0.0", capabilityId: "activation.approve", authority: "manager", governanceRequired: true },
+    {
+      commandId: "activation.create-definition",
+      commandVersion: "1.0.0",
+      capabilityId: "activation.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "activation.run",
+      commandVersion: "1.0.0",
+      capabilityId: "activation.execute",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "activation.approve-step",
+      commandVersion: "1.0.0",
+      capabilityId: "activation.approve",
+      authority: "manager",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "activation-runtime",
@@ -151,9 +217,27 @@ export const capabilityManagerSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "capability.register", commandVersion: "1.0.0", capabilityId: "capability.manage", authority: "admin", governanceRequired: true },
-    { commandId: "capability.bind-implementation", commandVersion: "1.0.0", capabilityId: "capability.manage", authority: "admin", governanceRequired: true },
-    { commandId: "capability.set-policy", commandVersion: "1.0.0", capabilityId: "capability.manage", authority: "admin", governanceRequired: true },
+    {
+      commandId: "capability.register",
+      commandVersion: "1.0.0",
+      capabilityId: "capability.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "capability.bind-implementation",
+      commandVersion: "1.0.0",
+      capabilityId: "capability.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "capability.set-policy",
+      commandVersion: "1.0.0",
+      capabilityId: "capability.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "capability-runtime",
@@ -162,9 +246,7 @@ export const capabilityManagerSurface: SurfaceBackendContract = {
       { eventType: "capability.bound", version: "1.0.0" },
       { eventType: "capability.policy.updated", version: "1.0.0" },
     ],
-    consumeEvents: [
-      { eventType: "provider.registered", supportedVersions: ">=1.0.0 <2.0.0" },
-    ],
+    consumeEvents: [{ eventType: "provider.registered", supportedVersions: ">=1.0.0 <2.0.0" }],
     idempotencyScope: "tenant:capability:command:idempotency-key",
     reprocessingPolicy: "governed",
   },
@@ -191,8 +273,20 @@ export const mcpPoolSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "mcp.register-server", commandVersion: "1.0.0", capabilityId: "mcp.manage", authority: "admin", governanceRequired: true },
-    { commandId: "mcp.bind-tool", commandVersion: "1.0.0", capabilityId: "mcp.manage", authority: "admin", governanceRequired: true },
+    {
+      commandId: "mcp.register-server",
+      commandVersion: "1.0.0",
+      capabilityId: "mcp.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "mcp.bind-tool",
+      commandVersion: "1.0.0",
+      capabilityId: "mcp.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "mcp-runtime",
@@ -229,8 +323,20 @@ export const aiModelsSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "ai-model.register", commandVersion: "1.0.0", capabilityId: "ai-model.manage", authority: "admin", governanceRequired: true },
-    { commandId: "ai-model.set-policy", commandVersion: "1.0.0", capabilityId: "ai-model.manage", authority: "admin", governanceRequired: true },
+    {
+      commandId: "ai-model.register",
+      commandVersion: "1.0.0",
+      capabilityId: "ai-model.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "ai-model.set-policy",
+      commandVersion: "1.0.0",
+      capabilityId: "ai-model.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "ai-model-runtime",
@@ -238,9 +344,7 @@ export const aiModelsSurface: SurfaceBackendContract = {
       { eventType: "ai-model.registered", version: "1.0.0" },
       { eventType: "ai-model.policy.updated", version: "1.0.0" },
     ],
-    consumeEvents: [
-      { eventType: "provider.registered", supportedVersions: ">=1.0.0 <2.0.0" },
-    ],
+    consumeEvents: [{ eventType: "provider.registered", supportedVersions: ">=1.0.0 <2.0.0" }],
     idempotencyScope: "tenant:ai-model:command:idempotency-key",
     reprocessingPolicy: "governed",
   },
@@ -267,8 +371,20 @@ export const knowledgeSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "knowledge.ingest", commandVersion: "1.0.0", capabilityId: "knowledge.ingest", authority: "user", governanceRequired: false },
-    { commandId: "knowledge.share", commandVersion: "1.0.0", capabilityId: "knowledge.share", authority: "user", governanceRequired: false },
+    {
+      commandId: "knowledge.ingest",
+      commandVersion: "1.0.0",
+      capabilityId: "knowledge.ingest",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "knowledge.share",
+      commandVersion: "1.0.0",
+      capabilityId: "knowledge.share",
+      authority: "user",
+      governanceRequired: false,
+    },
   ],
   runtime: {
     queue: "knowledge-pipeline",
@@ -276,9 +392,7 @@ export const knowledgeSurface: SurfaceBackendContract = {
       { eventType: "knowledge.ingested", version: "1.0.0" },
       { eventType: "knowledge.shared", version: "1.0.0" },
     ],
-    consumeEvents: [
-      { eventType: "document.updated", supportedVersions: ">=1.0.0 <2.0.0" },
-    ],
+    consumeEvents: [{ eventType: "document.updated", supportedVersions: ">=1.0.0 <2.0.0" }],
     idempotencyScope: "tenant:knowledge:command:idempotency-key",
     reprocessingPolicy: "automatic",
   },
@@ -305,8 +419,20 @@ export const memoryContinuitySurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "memory.promote", commandVersion: "1.0.0", capabilityId: "memory.promote", authority: "user", governanceRequired: false },
-    { commandId: "continuity.checkpoint", commandVersion: "1.0.0", capabilityId: "continuity.manage", authority: "admin", governanceRequired: true },
+    {
+      commandId: "memory.promote",
+      commandVersion: "1.0.0",
+      capabilityId: "memory.promote",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "continuity.checkpoint",
+      commandVersion: "1.0.0",
+      capabilityId: "continuity.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "continuity-runtime",
@@ -314,9 +440,7 @@ export const memoryContinuitySurface: SurfaceBackendContract = {
       { eventType: "memory.promoted", version: "1.0.0" },
       { eventType: "continuity.checkpoint.created", version: "1.0.0" },
     ],
-    consumeEvents: [
-      { eventType: "entity.lifecycle.changed", supportedVersions: ">=1.0.0 <2.0.0" },
-    ],
+    consumeEvents: [{ eventType: "entity.lifecycle.changed", supportedVersions: ">=1.0.0 <2.0.0" }],
     idempotencyScope: "tenant:memory:command:idempotency-key",
     reprocessingPolicy: "governed",
   },
@@ -342,8 +466,20 @@ export const automationSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "automation.create", commandVersion: "1.0.0", capabilityId: "automation.manage", authority: "admin", governanceRequired: true },
-    { commandId: "automation.trigger", commandVersion: "1.0.0", capabilityId: "automation.execute", authority: "user", governanceRequired: false },
+    {
+      commandId: "automation.create",
+      commandVersion: "1.0.0",
+      capabilityId: "automation.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "automation.trigger",
+      commandVersion: "1.0.0",
+      capabilityId: "automation.execute",
+      authority: "user",
+      governanceRequired: false,
+    },
   ],
   runtime: {
     queue: "automation-runtime",
@@ -383,9 +519,27 @@ export const pipelinesSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "pipeline.create", commandVersion: "1.0.0", capabilityId: "pipeline.manage", authority: "admin", governanceRequired: true },
-    { commandId: "pipeline.run", commandVersion: "1.0.0", capabilityId: "pipeline.execute", authority: "user", governanceRequired: false },
-    { commandId: "pipeline.reprocess", commandVersion: "1.0.0", capabilityId: "pipeline.reprocess", authority: "admin", governanceRequired: true },
+    {
+      commandId: "pipeline.create",
+      commandVersion: "1.0.0",
+      capabilityId: "pipeline.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "pipeline.run",
+      commandVersion: "1.0.0",
+      capabilityId: "pipeline.execute",
+      authority: "user",
+      governanceRequired: false,
+    },
+    {
+      commandId: "pipeline.reprocess",
+      commandVersion: "1.0.0",
+      capabilityId: "pipeline.reprocess",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "pipeline-runtime",
@@ -425,9 +579,27 @@ export const governanceSurface: SurfaceBackendContract = {
   ],
   readMode: "projection",
   commands: [
-    { commandId: "governance.create-policy", commandVersion: "1.0.0", capabilityId: "governance.manage", authority: "admin", governanceRequired: true },
-    { commandId: "governance.approve", commandVersion: "1.0.0", capabilityId: "governance.approve", authority: "manager", governanceRequired: true },
-    { commandId: "governance.exception", commandVersion: "1.0.0", capabilityId: "governance.exception", authority: "admin", governanceRequired: true },
+    {
+      commandId: "governance.create-policy",
+      commandVersion: "1.0.0",
+      capabilityId: "governance.manage",
+      authority: "admin",
+      governanceRequired: true,
+    },
+    {
+      commandId: "governance.approve",
+      commandVersion: "1.0.0",
+      capabilityId: "governance.approve",
+      authority: "manager",
+      governanceRequired: true,
+    },
+    {
+      commandId: "governance.exception",
+      commandVersion: "1.0.0",
+      capabilityId: "governance.exception",
+      authority: "admin",
+      governanceRequired: true,
+    },
   ],
   runtime: {
     queue: "governance-runtime",
@@ -470,8 +642,20 @@ export const observabilitySurface: SurfaceBackendContract = {
   ],
   readMode: "aggregate",
   commands: [
-    { commandId: "observability.acknowledge-incident", commandVersion: "1.0.0", capabilityId: "observability.manage", authority: "admin", governanceRequired: false },
-    { commandId: "observability.resolve-incident", commandVersion: "1.0.0", capabilityId: "observability.manage", authority: "admin", governanceRequired: false },
+    {
+      commandId: "observability.acknowledge-incident",
+      commandVersion: "1.0.0",
+      capabilityId: "observability.manage",
+      authority: "admin",
+      governanceRequired: false,
+    },
+    {
+      commandId: "observability.resolve-incident",
+      commandVersion: "1.0.0",
+      capabilityId: "observability.manage",
+      authority: "admin",
+      governanceRequired: false,
+    },
   ],
   runtime: {
     queue: "observability-runtime",

@@ -1,6 +1,5 @@
 # ORGANIZATIONAL WORKFLOWS — Cross-Domain Intelligence
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Philosophy
@@ -35,22 +34,22 @@ Defines **what each domain needs** from other domains:
 ```typescript
 export const DOMAIN_NEEDS = {
   sales: {
-    primary: ['deal', 'opportunity', 'account'],
+    primary: ["deal", "opportunity", "account"],
     secondary_context: {
-      csm: ['account_health_score', 'nrr_contribution', 'churn_probability'],
-      finance: ['contract_terms', 'mrr', 'overdue_status'],
-      support: ['open_incident_count', 'satisfaction_score', 'recent_incidents'],
+      csm: ["account_health_score", "nrr_contribution", "churn_probability"],
+      finance: ["contract_terms", "mrr", "overdue_status"],
+      support: ["open_incident_count", "satisfaction_score", "recent_incidents"],
     },
-    key_decision: 'Should I pursue this deal? Can we close it?'
+    key_decision: "Should I pursue this deal? Can we close it?",
   },
   csm: {
-    primary: ['account', 'customer_health', 'expansion_opportunity'],
+    primary: ["account", "customer_health", "expansion_opportunity"],
     secondary_context: {
-      sales: ['pipeline_for_account', 'upsell_opportunity'],
-      finance: ['mrr', 'churn_risk_score', 'contract_renewal_date'],
-      support: ['ticket_sentiment', 'nps_score'],
+      sales: ["pipeline_for_account", "upsell_opportunity"],
+      finance: ["mrr", "churn_risk_score", "contract_renewal_date"],
+      support: ["ticket_sentiment", "nps_score"],
     },
-    key_decision: 'Is this account at risk? Can we expand?'
+    key_decision: "Is this account at risk? Can we expand?",
   },
   // ... more domains
 };
@@ -102,12 +101,14 @@ Renders context widgets with proper UX:
 ### 1. Primary vs Secondary Context
 
 **Primary Context (80%)**
+
 - The main domain's data
 - Fully rendered, detailed
 - Editable if permissions allow
 - Example: Sales workbench shows full deal details
 
 **Secondary Context (20%)**
+
 - Other domains' relevant data
 - Minimal, compact display
 - Read-only (link to full view in other domain)
@@ -144,6 +145,7 @@ Sales rep clicks "View in CSM" on a deal
 ### 4. Data Freshness
 
 Cross-domain context is **real-time**:
+
 - Pulls from live Spine rows
 - Refreshes with main metrics refresh
 - Shows "last updated X minutes ago"
@@ -154,11 +156,13 @@ Cross-domain context is **real-time**:
 ### Sales/RevOps Workbench
 
 **Primary focus:**
+
 - Deal pipeline, forecast, velocity
 - Sales cycle metrics, win rates
 - Territory performance
 
 **Cross-domain context:**
+
 ```
 ┌─ CSM Context ─────────────────┐
 │ Account Health: 85             │
@@ -185,12 +189,14 @@ Cross-domain context is **real-time**:
 ### CSM Workbench
 
 **Primary focus:**
+
 - Account health scores
 - Expansion opportunities
 - Churn risk flags
 - NRR metrics
 
 **Cross-domain context:**
+
 ```
 ┌─ Sales Context ────────────────┐
 │ Pipeline for Account: $180k    │
@@ -210,12 +216,14 @@ Cross-domain context is **real-time**:
 ### Finance Workbench
 
 **Primary focus:**
+
 - Invoice management
 - Revenue recognition
 - Cash flow forecasting
 - Collections
 
 **Cross-domain context:**
+
 ```
 ┌─ Sales Context ────────────────┐
 │ Pipeline Forecast: $500k       │
@@ -240,7 +248,6 @@ Cross-domain context is **real-time**:
    - Sees Finance contract terms (payment schedule, terms)
    - Sees Support SLA agreements
    - Clicks "Hand off to CSM" button
-   
 2. **CSM context** is auto-populated from closed deal:
    - Account created
    - Health score initialized
@@ -259,7 +266,6 @@ Cross-domain context is **real-time**:
    - Support context shows high ticket volume
    - Finance context shows invoice overdue
    - Sales context shows no pipeline activity
-   
 2. **CSM clicks "View Financial Status"**
    - Navigates to Finance workbench
    - Pre-filtered to this account's invoices
@@ -295,13 +301,13 @@ For each workbench:
 ```typescript
 export const DOMAIN_NEEDS = {
   your_domain: {
-    primary: ['entity_type_1', 'entity_type_2'],
+    primary: ["entity_type_1", "entity_type_2"],
     secondary_context: {
-      other_domain_1: ['field_a', 'field_b'],
-      other_domain_2: ['field_c', 'field_d'],
+      other_domain_1: ["field_a", "field_b"],
+      other_domain_2: ["field_c", "field_d"],
     },
-    key_decision: 'What decision does this workbench enable?'
-  }
+    key_decision: "What decision does this workbench enable?",
+  },
 };
 ```
 
@@ -309,15 +315,15 @@ export const DOMAIN_NEEDS = {
 
 ```typescript
 const spineData = new Map([
-  ['spine_deals', deal_rows],
-  ['spine_accounts', account_rows],
+  ["spine_deals", deal_rows],
+  ["spine_accounts", account_rows],
   // ... all domains
 ]);
 
 const context = OrganizationalContextEngine.getEntityContext(
   selected_deal_id,
-  'DEAL',
-  'sales',
+  "DEAL",
+  "sales",
   spineData
 );
 ```
@@ -342,7 +348,7 @@ const context = OrganizationalContextEngine.getEntityContext(
 ✓ Keep secondary context compact and read-only  
 ✓ Preserve navigation context (breadcrumbs, back button)  
 ✓ Show "last updated" time for freshness  
-✓ Handle missing data gracefully (show "not connected yet")  
+✓ Handle missing data gracefully (show "not connected yet")
 
 ### DON'T
 
@@ -350,7 +356,7 @@ const context = OrganizationalContextEngine.getEntityContext(
 ✗ Allow editing of cross-domain data (stay in owner domain)  
 ✗ Make navigation complex (one button to view full context)  
 ✗ Break domain boundaries (Sales workbench is for sales, not CSM data)  
-✗ Assume all domains are connected (warn if critical data missing)  
+✗ Assume all domains are connected (warn if critical data missing)
 
 ## What This Enables
 
@@ -391,4 +397,3 @@ const context = OrganizationalContextEngine.getEntityContext(
 ---
 
 **The goal: Your workbenches feel like one integrated system, not 12 separate tools.**
-

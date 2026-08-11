@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from "react";
 import {
   Plus,
   GripVertical,
@@ -13,70 +13,70 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
-} from 'lucide-react'
-import { initialBlocks, type Block, type BlockType } from '@/lib/data'
+} from "lucide-react";
+import { initialBlocks, type Block, type BlockType } from "@/lib/data";
 
 const blockTypes: Array<{ type: BlockType; label: string; icon: typeof Type }> = [
-  { type: 'text', label: 'Text', icon: Type },
-  { type: 'heading', label: 'Heading', icon: Heading2 },
-  { type: 'todo', label: 'To-do', icon: CheckSquare },
-  { type: 'callout', label: 'Callout', icon: Megaphone },
-  { type: 'divider', label: 'Divider', icon: Minus },
-]
+  { type: "text", label: "Text", icon: Type },
+  { type: "heading", label: "Heading", icon: Heading2 },
+  { type: "todo", label: "To-do", icon: CheckSquare },
+  { type: "callout", label: "Callout", icon: Megaphone },
+  { type: "divider", label: "Divider", icon: Minus },
+];
 
-let nextId = 100
+let nextId = 100;
 
 export function BlockEditor() {
-  const [blocks, setBlocks] = useState<Block[]>(initialBlocks)
-  const [menuFor, setMenuFor] = useState<string | null>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuFor) return
+    if (!menuFor) return;
     const close = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuFor(null)
+        setMenuFor(null);
       }
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [menuFor])
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [menuFor]);
 
   const updateBlock = (id: string, patch: Partial<Block>) => {
-    setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)))
-  }
+    setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  };
 
   const removeBlock = (id: string) => {
-    setBlocks((prev) => prev.filter((b) => b.id !== id))
-  }
+    setBlocks((prev) => prev.filter((b) => b.id !== id));
+  };
 
   const addBlock = (afterId: string, type: BlockType) => {
     const block: Block = {
       id: `b${nextId++}`,
       type,
-      content: '',
-      ...(type === 'todo' ? { checked: false } : {}),
-    }
+      content: "",
+      ...(type === "todo" ? { checked: false } : {}),
+    };
     setBlocks((prev) => {
-      const idx = prev.findIndex((b) => b.id === afterId)
-      const next = [...prev]
-      next.splice(idx + 1, 0, block)
-      return next
-    })
-    setMenuFor(null)
-  }
+      const idx = prev.findIndex((b) => b.id === afterId);
+      const next = [...prev];
+      next.splice(idx + 1, 0, block);
+      return next;
+    });
+    setMenuFor(null);
+  };
 
   const moveBlock = (id: string, dir: -1 | 1) => {
     setBlocks((prev) => {
-      const idx = prev.findIndex((b) => b.id === id)
-      const target = idx + dir
-      if (target < 0 || target >= prev.length) return prev
-      const next = [...prev]
-      const [item] = next.splice(idx, 1)
-      next.splice(target, 0, item)
-      return next
-    })
-  }
+      const idx = prev.findIndex((b) => b.id === id);
+      const target = idx + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const [item] = next.splice(idx, 1);
+      next.splice(target, 0, item);
+      return next;
+    });
+  };
 
   return (
     <div className="flex flex-col gap-0.5">
@@ -102,7 +102,7 @@ export function BlockEditor() {
                     Insert below
                   </span>
                   {blockTypes.map((bt) => {
-                    const Icon = bt.icon
+                    const Icon = bt.icon;
                     return (
                       <button
                         key={bt.type}
@@ -114,7 +114,7 @@ export function BlockEditor() {
                         <Icon className="size-3.5 text-muted-foreground" />
                         {bt.label}
                       </button>
-                    )
+                    );
                   })}
                 </div>
               )}
@@ -156,21 +156,21 @@ export function BlockEditor() {
         </div>
       ))}
     </div>
-  )
+  );
 }
 
 function BlockView({
   block,
   onChange,
 }: {
-  block: Block
-  onChange: (id: string, patch: Partial<Block>) => void
+  block: Block;
+  onChange: (id: string, patch: Partial<Block>) => void;
 }) {
-  if (block.type === 'divider') {
-    return <hr className="my-2 border-border" />
+  if (block.type === "divider") {
+    return <hr className="my-2 border-border" />;
   }
 
-  if (block.type === 'callout') {
+  if (block.type === "callout") {
     return (
       <div className="flex items-start gap-2.5 rounded-md border border-primary/25 bg-primary/5 px-3 py-2.5">
         <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -182,10 +182,10 @@ function BlockView({
           aria-label="Callout block"
         />
       </div>
-    )
+    );
   }
 
-  if (block.type === 'todo') {
+  if (block.type === "todo") {
     return (
       <label className="flex cursor-pointer items-start gap-2.5 rounded px-1 py-0.5">
         <input
@@ -199,15 +199,15 @@ function BlockView({
           onChange={(e) => onChange(block.id, { content: e.target.value })}
           placeholder="To-do…"
           className={`w-full bg-transparent text-sm leading-relaxed outline-none placeholder:text-muted-foreground ${
-            block.checked ? 'text-muted-foreground line-through' : 'text-foreground'
+            block.checked ? "text-muted-foreground line-through" : "text-foreground"
           }`}
           aria-label="To-do block"
         />
       </label>
-    )
+    );
   }
 
-  if (block.type === 'heading') {
+  if (block.type === "heading") {
     return (
       <input
         value={block.content}
@@ -216,7 +216,7 @@ function BlockView({
         className="w-full bg-transparent px-1 text-lg font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
         aria-label="Heading block"
       />
-    )
+    );
   }
 
   return (
@@ -228,5 +228,5 @@ function BlockView({
       className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
       aria-label="Text block"
     />
-  )
+  );
 }

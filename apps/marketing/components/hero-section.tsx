@@ -343,7 +343,9 @@ export function HeroSection() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: isReveal ? 1.2 : 0 }}
             className="mx-auto mt-8 max-w-2xl text-[17px] sm:text-[19px] font-medium leading-[1.6] tracking-[-0.01em] text-white/50"
           >
-            Built over the Adaptive Spine — empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop. One canonical truth, zero re-connections, governed execution.
+            Built over the Adaptive Spine — empowered by One Auth Connectivity, Capability Fabric,
+            and Continuity Platform via Loop. One canonical truth, zero re-connections, governed
+            execution.
           </motion.p>
 
           <motion.div

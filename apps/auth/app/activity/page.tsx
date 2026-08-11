@@ -1,16 +1,16 @@
-import { Badge } from '@integratewise/one-access-ui'
-import { SubPage } from '../../components/subpage'
-import { AUTH_ACTIVITY } from '../../lib/fixtures'
+import { Badge } from "@integratewise/one-access-ui";
+import { SubPage } from "../../components/subpage";
+import { AUTH_ACTIVITY } from "../../lib/fixtures";
 
-const kindVariant: Record<string, 'info' | 'success' | 'destructive' | 'warning' | 'primary'> = {
-  login: 'info',
-  consent: 'success',
-  grant: 'primary',
-  revoke: 'warning',
-  deny: 'destructive',
-  'redirect-blocked': 'destructive',
-  session: 'info',
-}
+const kindVariant: Record<string, "info" | "success" | "destructive" | "warning" | "primary"> = {
+  login: "info",
+  consent: "success",
+  grant: "primary",
+  revoke: "warning",
+  deny: "destructive",
+  "redirect-blocked": "destructive",
+  session: "info",
+};
 
 export default function ActivityPage() {
   return (
@@ -26,7 +26,7 @@ export default function ActivityPage() {
               aria-hidden
             />
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={kindVariant[e.kind] ?? 'neutral'}>{e.kind}</Badge>
+              <Badge variant={kindVariant[e.kind] ?? "neutral"}>{e.kind}</Badge>
               <span className="text-xs text-muted-foreground">{e.at}</span>
             </div>
             <p className="mt-1.5 text-sm text-foreground leading-6">{e.message}</p>
@@ -35,5 +35,5 @@ export default function ActivityPage() {
         ))}
       </ol>
     </SubPage>
-  )
+  );
 }

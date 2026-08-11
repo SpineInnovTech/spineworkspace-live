@@ -1,5 +1,5 @@
-import { Marketplace } from '../../components/marketplace'
+import { Marketplace } from "../../components/marketplace";
 
 export default function MarketplacePage() {
-  return <Marketplace />
+  return <Marketplace />;
 }
