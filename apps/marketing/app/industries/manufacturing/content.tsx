@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkflowTransformLayout } from "../_shared/WorkflowTransformLayout";
+import { WorkflowTransformLayout } from "../../solutions/_shared/WorkflowTransformLayout";
 
 export function ManufacturingContent() {
   return (

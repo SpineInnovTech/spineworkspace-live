@@ -35,10 +35,10 @@ export default function SolutionsPage() {
         <SolutionsContent />
         <StatsBar
           stats={[
+            { value: 16, suffix: "", label: "Domain solutions" },
             { value: 5, suffix: "", label: "Industries served" },
-            { value: 4, suffix: "", label: "Roles supported" },
-            { value: 4, suffix: "", label: "Domain solutions" },
             { value: 1, suffix: "", label: "Unified Spine" },
+            { value: 100, suffix: "%", label: "Governed actions" },
           ]}
         />
         <BenefitsGrid tag="Why IntegrateWise" heading="Same Spine. Every context." />

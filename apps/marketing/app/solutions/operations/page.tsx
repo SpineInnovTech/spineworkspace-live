@@ -1,20 +1,21 @@
 import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { FinalCTA } from "@/components/final-cta";
 import { OperationsContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Operations & Delivery Leaders | IntegrateWise",
+  title: "Business Operations — Delivery, Utilization, SLAs | IntegrateWise",
   description:
-    "Utilisation, delivery, exceptions, escalations — the live view that keeps projects on track and clients happy.",
+    "Delivery, utilization, SLAs, and exceptions — the operational picture that business leaders need to run the business.",
   alternates: { canonical: "/solutions/operations" },
   openGraph: {
-    title: "Operations & Delivery Leaders | IntegrateWise",
+    title: "Business Operations — Delivery, Utilization, SLAs | IntegrateWise",
     description:
-      "Utilisation, delivery, exceptions, escalations — the live view that keeps projects on track and clients happy.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
+      "Delivery, utilization, SLAs, and exceptions — the operational picture that business leaders need to run the business.",
+    images: [
+      { url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise Business Operations" },
+    ],
   },
 };
 
@@ -31,7 +32,6 @@ export default function OperationsPage() {
       <Header />
       <main id="main">
         <OperationsContent />
-        <FinalCTA />
       </main>
       <Footer />
     </div>

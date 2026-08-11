@@ -1,18 +1,19 @@
 import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { FinalCTA } from "@/components/final-cta";
 import { RevOpsContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "RevOps & Business Operations | IntegrateWise",
-  description: "Pipelines, headcount, projects, exceptions — connected and actionable.",
+  title: "RevOps — Pipeline, Forecast, Quota Clarity | IntegrateWise",
+  description:
+    "Revenue pipeline, forecast accuracy, quota attainment, and sales-to-CS handoff — the revenue operations picture that RevOps leaders need.",
   alternates: { canonical: "/solutions/revops" },
   openGraph: {
-    title: "RevOps & Business Operations | IntegrateWise",
-    description: "Pipelines, headcount, projects, exceptions — connected and actionable.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
+    title: "RevOps — Pipeline, Forecast, Quota Clarity | IntegrateWise",
+    description:
+      "Revenue pipeline, forecast accuracy, quota attainment, and sales-to-CS handoff — the revenue operations picture that RevOps leaders need.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise RevOps" }],
   },
 };
 
@@ -29,7 +30,6 @@ export default function RevOpsPage() {
       <Header />
       <main id="main">
         <RevOpsContent />
-        <FinalCTA />
       </main>
       <Footer />
     </div>

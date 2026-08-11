@@ -1,14 +1,13 @@
 import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { FinalCTA } from "@/components/final-cta";
 import { AccountSuccessContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Account Success — One Customer, One Record | IntegrateWise",
   description:
-    "Detect churn signals across 4+ tools before it's too late. Cross-tool entity matching, confidence scoring, and human-approved merges. One customer. One record.",
+    "Detect churn signals across 4+ tools before it's too late. Cross-tool entity matching, confidence scoring, and human-approved merges.",
   alternates: { canonical: "/solutions/account-success" },
   openGraph: {
     title: "Account Success — One Customer, One Record | IntegrateWise",
@@ -47,7 +46,6 @@ export default function AccountSuccessPage() {
       <Header />
       <main id="main">
         <AccountSuccessContent />
-        <FinalCTA />
       </main>
       <Footer />
     </div>

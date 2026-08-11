@@ -1,6 +1,6 @@
 "use client";
 
-import { DayInLifeLayout } from "../_shared/DayInLifeLayout";
+import { DayInLifeLayout } from "../../solutions/_shared/DayInLifeLayout";
 
 export function ProfessionalServicesContent() {
   return (

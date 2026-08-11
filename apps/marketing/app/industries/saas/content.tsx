@@ -1,6 +1,6 @@
 "use client";
 
-import { SignalStoryLayout } from "../_shared/SignalStoryLayout";
+import { SignalStoryLayout } from "../../solutions/_shared/SignalStoryLayout";
 
 export function SaasContent() {
   return (
