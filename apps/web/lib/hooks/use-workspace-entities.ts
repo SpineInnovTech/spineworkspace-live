@@ -50,3 +50,22 @@ export function useWorkspaceEntitiesBatch(
 
   return { data, isLoading, error };
 }
+
+export interface UseWorkspaceEntitiesResult {
+  data: unknown[];
+  isLoading: boolean;
+  error: unknown;
+}
+
+export function useWorkspaceEntities(
+  entityType: string,
+  filter?: Record<string, string>
+): UseWorkspaceEntitiesResult {
+  const key = spineEntitiesKey({ type: entityType, limit: 100 });
+  const { data, isLoading, error } = useSWR<SpineEntitiesResponse>(key, apiFetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 30000,
+  });
+
+  return { data: data?.data || [], isLoading, error };
+}
