@@ -1,86 +1,124 @@
 # IntegrateWise Documentation
 
-> A Knowledge Workspace over the Spine, powered by AI.
+**Baseline:** 2026-08-11  
+**Authority routing:** [`CANON.md`](CANON.md)
 
----
+The documentation tree contains current specifications, implementation references, commercial material, runbooks, generated mirrors and historical evidence. File names alone do not establish authority.
 
-## Product
+## Start here
 
-What we sell. 3 surfaces, 20 products, 1 TruthLayer.
+1. [`CANON.md`](CANON.md) — authority order and disposition rules.
+2. [`architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) — single canonical architecture.
+3. [`architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) — host identity/connector authority.
+4. [`architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) — common Auth + Connectors + MCP + Platform across every frontend.
+5. [`architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md) — phase/lifecycle/continuity-driven user flow and backend table → frontend projection map.
+6. [`architecture/PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md) — Product Package contracts.
+7. [`architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) — Tool Capability Execution Mode.
+8. [`architecture/PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md) — operator/admin console.
+9. [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md) — release promotion and evidence gates.
 
-- [Product Catalog — 20 Products](product/PRODUCT_CATALOG_20.md)
-- [TruthLayer Spec (Approval-Gated Memory)](product/SPINEVAULT_PRODUCT_SPEC.md)
-- [Platform Features (Complete)](product/PLATFORM_FEATURES_COMPLETE.md)
-- [Solutions & Product Overview](product/SOLUTIONS_AND_PRODUCT.md)
-- [Product Family](product/MULESOFT_PRODUCT_FAMILY.md)
-- [Product Slide Deck](product/PRODUCT_SLIDE_DECK.md)
-- [Account Success + Business Ops](product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md)
-- [Feature Deck — Account Success](product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
+## Current product model
 
-## Go-To-Market
+```text
+Host identity + host connections
+→ One Auth
+→ connector projections
+→ Product Package
+→ Shared Frontend Runtime
+   Auth + Connectors + MCP + Platform
+→ frontend-owned lifecycle/domain projection
+→ Tool Capability
+→ Governance
+→ orchestrated execution
+→ reconciliation
+→ lifecycle transition + continuity update
+→ Spine / Business Context
+→ projection rehydrate
+```
 
-How we sell. Three markets, universal products, multi-market pricing.
+Product Package:
 
-- [Account Success GTM](gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md)
-- [Business Ops GTM](gtm/BIZOPS_GTM.md)
-- [Positioning Framework](gtm/POSITIONING_FRAMEWORK.md)
-- [Launch Phase Addendum (6 Gap Fixes)](gtm/LAUNCH_PHASE_ADDENDUM.md)
-- [India SMB GTM + Connector Roadmap](gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md)
-- [UAE SMB/FZE GTM](gtm/UAE_SMB_FZE_GTM.md)
-- [Selling Deck — Account Success](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
-- [Sales & Marketing Content](gtm/SALES_AND_MARKETING_CONTENT.md)
-- [Website & Marketing Playbook](gtm/WEBSITE_AND_MARKETING_PLAYBOOK.md)
+```text
+Discovery + Capabilities + Spine Cache + ADK + Orchestrator
++ Business Context + Loader + Normalizer + MCP Connector + Tool Capability
+```
 
-## Technical Architecture
+Platform Backend:
 
-How it works. Architecture decisions, data flows, boundaries.
+```text
+Package Control Plane + Services + AI + Agents + Memory + Pipelines
+```
 
-- [Data Access Patterns (Supabase vs Gateway vs Cloudflare)](tech/DATA_ACCESS_PATTERNS.md)
-- [Definitive System Flow (Every Step, Every DB Call)](tech/SYSTEM_FLOW_DEFINITIVE.md)
-- [Architecture Decisions](tech/ARCHITECTURE_DECISIONS.md)
-- [System Data Flow & Twin Activation](tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md)
-- [Entity 360 + Twin Trigger Scoring](tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md)
-- [Entity Dedup & Identity Resolution](tech/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION.md)
-- [AI Memory & Triage (Flow C)](tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md)
-- [Spine → Twin Boundary](tech/SPINE_TO_TWIN_BOUNDARY.md)
-- [Firebase Architecture Spec](tech/FIREBASE_ARCHITECTURE_SPEC.md)
-- [Account Success Flow Trace](tech/ACCOUNT_SUCCESS_FLOW_TRACE.md)
-- [Flow Trace & BizOps Steps](tech/FLOW_TRACE_AND_BIZOPS_STEPS.md)
+## Frontend contract
+
+Every frontend reuses:
+
+```text
+Auth + Connectors + MCP + Platform
+```
+
+Each frontend may independently own the rest: domain navigation, routes, lifecycle views, UX, local presentation state and domain-specific projection composition.
+
+Every frontend route must map back to backend canonical tables and declare its lifecycle, phase, continuity inputs, RBAC filters, projected capabilities, write path and rehydration trigger.
+
+## User/execution contract
+
+```text
+Resume → Orient → Decide → Govern → Execute → Reconcile → Transition → Continue
+```
+
+Execution is lifecycle/phase-aware. A connector capability is exposed only when technically available, valid for the current business phase, allowed for the principal/RBAC scope and permitted by tenant policy.
+
+## Documentation classes
+
+### Canonical
+
+Only `architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md` defines the complete architecture.
+
+### Normative focused contracts
+
+The One Auth, Shared Frontend, Lifecycle/Continuity/Projection, Product Package, Execution Mode, Platform Management Console and Go-Live documents are normative for their bounded topics and subordinate to v2.2.
+
+### Active implementation references
+
+Files under `architecture/`, `specifications/`, `platform/`, `api/`, `operations/`, `runbooks/`, `playbooks/`, `wiki/`, `product/`, `commercial/`, `marketing/` and related directories may be used where they conform to the canonical baseline.
+
+### Historical / evidence
+
+`archive/`, `outbox/`, `internal/status/`, `architecture/source/` and files explicitly marked historical/superseded are lineage and evidence. They do not override current architecture.
+
+### Published mirror
+
+`apps/web/public/docs/**` is a published copy of documentation. Source edits belong under `docs/**`; public copies should be generated or synchronized from the source tree.
+
+## Core invariants for documentation
+
+- One Auth is the ecosystem entry.
+- Host connectors remain host-owned; IntegrateWise stores governed projections, not copied provider credentials.
+- Every frontend shares Auth + Connectors + MCP + Platform runtime capabilities.
+- Remaining domain/product frontend UX may be independently owned.
+- Frontend surfaces project backend canonical tables; they do not create page-shaped truth stores.
+- User flow and execution are lifecycle-, phase- and continuity-driven.
+- Twin is contextual and non-authoritative.
+- Business Context/Spine owns governed operational truth; Memory does not.
+- Tool Capabilities are first-class executable contracts.
+- Every execution passes Governance.
+- Governance returns `allowed`, `approval_required` or `blocked`.
+- Approved/executed outcomes are reconciled, captured as evidence/audit, and may drive validated lifecycle/continuity updates.
+- Platform configuration, activation, integration, discovery and schema flows are connector-aware.
 
 ## Operations
 
-How we run. Deployment, onboarding, API reference, verification.
+Key operational references:
 
-- [API Reference](operations/API_REFERENCE.md)
-- [Deployment Guide](operations/DEPLOYMENT_GUIDE.md)
-- [Developer Onboarding](operations/DEVELOPER_ONBOARDING.md)
-- [Onboarding to Sync Specification](operations/ONBOARDING_TO_SYNC_SPECIFICATION.md)
-- [Verification Checklist (94 checks)](operations/VERIFICATION_ACCOUNT_SUCCESS_AND_BIZOPS.md)
-- [UI Defect & Reorg Plan](operations/UI_DEFECT_AND_REORG_PLAN.md)
-- [Change Manifest](operations/CHANGE_MANIFEST_FOR_LIVE_REPO.md)
+- [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md)
+- [`operations/DEPLOYMENT_GUIDE.md`](operations/DEPLOYMENT_GUIDE.md)
+- [`runbooks/deployment-and-rollback.md`](runbooks/deployment-and-rollback.md)
+- [`runbooks/incident-response.md`](runbooks/incident-response.md)
+- [`runbooks/connector-oauth-troubleshooting.md`](runbooks/connector-oauth-troubleshooting.md)
+- [`playbooks/connector-go-live.md`](playbooks/connector-go-live.md)
+- [`playbooks/tenant-onboarding-and-initial-hydration.md`](playbooks/tenant-onboarding-and-initial-hydration.md)
 
-## Design
+## Change rule
 
-How it looks. Figma context, marketing deck, website build spec.
-
-- [Website Figma Build Spec (Complete)](design/WEBSITE_FIGMA_BUILD_SPEC.md)
-- [Figma Design Context](design/FIGMA_DESIGN_CONTEXT.md)
-- [Master Marketing Deck](design/MASTER_MARKETING_DECK.md)
-
-## Playbooks
-
-- [Connector Go-Live](playbooks/connector-go-live.md)
-- [Release Readiness](playbooks/release-readiness.md)
-- [Tenant Onboarding](playbooks/tenant-onboarding-and-initial-hydration.md)
-
-## Runbooks
-
-- [Connector OAuth Troubleshooting](runbooks/connector-oauth-troubleshooting.md)
-- [Data Recovery](runbooks/data-recovery.md)
-- [Deployment & Rollback](runbooks/deployment-and-rollback.md)
-- [Incident Response](runbooks/incident-response.md)
-- [Sync Failure & DLQ Redrive](runbooks/sync-failure-and-dlq-redrive.md)
-
-## Archive
-
-Old docs preserved in `_archive/`. Not deleted, just organized.
+When a new document conflicts with v2.2, either change the proposal to conform or explicitly version the canonical architecture. Do not create another implicitly canonical `FINAL`, `COMPLETE`, `LOCKED` or `CANONICAL` document.
