@@ -1,383 +1,237 @@
 # IntegrateWise
 
-> **One connection per host. Entire ecosystem discovers. No N×M re-connections.**
+> **Operational continuity for work across connected systems.**
+>
+> **One Auth is the ecosystem entry. The User Workbench is the product. Tool Capabilities are the execution surface. The Spine preserves governed operational context.**
 
-IntegrateWise is a production-grade agentic integration platform. It gives every role in an organisation a silent AI Twin, a unified Workbench, and a governed pipeline that connects every tool, every agent, and every workflow — without re-connecting anything.
+**Documentation baseline:** 2026-08-11  
+**Canonical architecture:** [`docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md)
 
----
+IntegrateWise is an Operational Continuity Platform that sits beneath the SaaS stack and above models and agents. It keeps enterprise business context in owned infrastructure, projects that context into role/subdomain workbenches, and routes every executable operation through a governed Tool Capability runtime.
 
-## Architecture Overview
+The product is intentionally narrow at the surface and broad underneath:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           IntegrateWise Platform                            │
-│                                                                             │
-│  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐                   │
-│  │  apps/auth   │   │  apps/web    │   │ apps/platform│                   │
-│  │  OneAuth MFE │   │  Workbench   │   │  Control     │                   │
-│  │  Onboarding  │   │  Product App │   │  Board MFE   │                   │
-│  └──────┬───────┘   └──────┬───────┘   └──────┬───────┘                   │
-│         │                  │                  │                            │
-│         └──────────────────┼──────────────────┘                           │
-│                            │                                               │
-│                    ┌───────▼────────┐                                      │
-│                    │ services/gateway│  ← BFF: auth · routing · format     │
-│                    └───────┬────────┘                                      │
-│                            │                                               │
-│         ┌──────────────────┼──────────────────┐                           │
-│         ▼                  ▼                  ▼                            │
-│  ┌─────────────┐  ┌────────────────┐  ┌─────────────┐                    │
-│  │  services/  │  │ packages/      │  │  services/  │                    │
-│  │  pipeline   │  │ projection-    │  │  twin-      │                    │
-│  │             │  │ engine         │  │ orchestrator│                    │
-│  └──────┬──────┘  └───────┬────────┘  └──────┬──────┘                    │
-│         │                 │                   │                           │
-│         └─────────────────┼───────────────────┘                          │
-│                           │                                               │
-│                    ┌──────▼───────┐                                       │
-│                    │ services/    │                                        │
-│                    │ spine        │  ← Adaptive Spine (SSOT)              │
-│                    └──────┬───────┘                                       │
-│                           │                                               │
-│         ┌─────────────────┼─────────────────┐                            │
-│         ▼                 ▼                 ▼                             │
-│  ┌──────────────┐  ┌────────────┐  ┌──────────────┐                     │
-│  │ Clerk (Auth) │  │ Neon (DB)  │  │ D1/KV Cache  │                     │
-│  └──────────────┘  └────────────┘  └──────────────┘                     │
-└─────────────────────────────────────────────────────────────────────────────┘
+```text
+HOST
+Identity + existing connected apps + connector authority
+        │
+        ▼
+ONE AUTH
+Host-controlled ecosystem entry + tenant/session binding
+        │
+        ▼
+PRODUCT PACKAGE
+Discovery + Capabilities + Spine Cache + ADK + Orchestrator
++ Business Context + Loader + Normalizer + MCP Connector + Tool Capability
+        │
+        ▼
+USER WORKBENCH
+Role/subdomain projection + contextual Twin + Execution Mode
+        │
+        ▼
+PLATFORM BACKEND
+Package Control Plane + Services + AI + Agents + Memory + Pipelines
+        │
+        ▼
+GOVERNED OUTCOME LOOP
+Governance → Hermes/execution → provider → reconciliation → Spine
 ```
 
-**Pipeline (frozen):**
+## Product boundaries
 
+### One Auth — ecosystem entry
+
+One Auth is the single entry into the IntegrateWise ecosystem. Authentication and connector authority remain host-controlled wherever the host already owns those relationships.
+
+A host connector is **not copied** into IntegrateWise. IntegrateWise creates a governed **projection** of the host-owned connector containing identity references, effective capabilities, policy bindings, lifecycle/health state and schema metadata. Provider refresh tokens, provider secrets and unrestricted host grants are never part of the projection.
+
+**Rule:** one host connection should be reusable throughout the IntegrateWise ecosystem instead of creating N×M reconnections.
+
+### Product — User Workbench
+
+The User Workbench is the human product surface. Role, department, subdomain and business context change the projection; they do not create independent products or independent truth stores.
+
+The Twin is a contextual Workbench capability, not a second product or a permanent panel. It may reason, draft and propose from grounded context. It does not bypass Governance.
+
+### Product Package
+
+The Product Package is the reusable domain/runtime package installed behind a Workbench:
+
+| Component | Responsibility |
+| --- | --- |
+| **Discovery** | Discover host connector projections, packages, schemas, MCP endpoints, capabilities, versions and health. |
+| **Capabilities** | Resolve the effective typed/versioned capabilities available to an identity, connector projection, package, workflow, Twin or agent. |
+| **Spine Cache** | Rebuildable, freshness-aware operational cache/materialized view for fast Workbench navigation. |
+| **ADK** | Stable development/runtime kernel for context access, capability invocation, package lifecycle, policy hooks, errors and telemetry. |
+| **Orchestrator** | Coordinate durable workflows, retries, compensation, approvals, tools, services and bounded agent tasks. |
+| **Business Context** | Governed semantic context: entities, relations, assertions, provenance, policy and temporal validity. |
+| **Loader** | Ingest pages, webhooks, cursors, raw envelopes and replayable connector events. |
+| **Normalizer** | Convert provider data into canonical entities/relations with validation, deduplication, identity resolution and lineage. |
+| **MCP Connector** | Expose/consume approved capabilities through MCP without bypassing policy or copying provider credentials. |
+| **Tool Capability** | A typed, versioned executable operation with side-effect class, schema, policy, approval rule, idempotency and audit contract. |
+
+### Platform Backend
+
+The Platform Backend supplies shared infrastructure to all Product Packages and Workbenches:
+
+```text
+Package Control Plane
++ Services
++ AI
++ Agents
++ Memory
++ Pipelines
 ```
-LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
-                        ↑                  ↑
-                 Store in Spine     Approve Twin's Action
-                 Ask your Twin      Assign your Twin
+
+The Platform Management Console configures and operates this backend. It is an operator/admin surface, not the User Workbench.
+
+## Execution Mode
+
+Every configured Workbench can project Tool Capabilities into an **Execution** surface. Execution Mode is not a dashboard-only feature: capabilities are first-class actions available in entity context and subdomain context.
+
+```text
+Select capability
+→ bind entity/subdomain context
+→ validate typed parameters
+→ optional dry-run
+→ Governance decision
+   ├─ allowed            → execute
+   ├─ approval_required  → create proposal → human approval → execute
+   └─ blocked            → deny
+→ structured output + telemetry
+→ evidence/audit capture
+→ reconcile outcome into the Spine
 ```
 
-**Four Buttons — OODA Grammar:**
+Governance is mandatory for every invocation. Human approval is mandatory when policy returns `approval_required`. Consequential external mutations should default to `approval_required`; only explicit tenant policy may pre-authorize narrowly bounded operations.
 
-| OODA        | Button                | Meaning             |
-| ----------- | --------------------- | ------------------- |
-| **Observe** | Store in Spine        | Capture truth       |
-| **Orient**  | Ask your Twin         | Understand the work |
-| **Decide**  | Assign your Twin      | Delegate intent     |
-| **Act**     | Approve Twin's Action | Authorize execution |
+See [`docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md`](docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md).
 
-> The Twin **never** acts without approval. The user **always** has control.
+## Platform Management Console
 
----
+The canonical operator navigation is:
 
-## Quick Start
+- Integration Manager
+- Connector Marketplace
+- Activation Hub
+- Capability Manager
+- MCP Pool
+- AI Models
+- Knowledge
+- Memory & Continuity
+- Automation
+- Pipelines
+- Governance
+- Observability
+- Administration
+  - Organizations
+  - Users
+  - Roles
+  - Permissions
+  - Audit
+  - Billing
+  - Deployments
+  - API Keys
+  - Security
 
-**Prerequisites:** Node ≥ 20, pnpm ≥ 9, Infisical CLI (for secrets)
+Connector-aware routing is a hard platform constraint. Configuration, activation, integration, discovery and schema workflows must resolve against the actual connector/projection/capability registry rather than assume a provider.
+
+See [`docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md`](docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md).
+
+## Truth, context and memory
+
+- **Neon/Postgres** holds canonical governed business truth and control-plane records.
+- **D1/KV** holds bounded, reconstructable operational state and Spine Cache materializations.
+- **R2/object storage** may hold evidence bytes; canonical metadata and lineage remain governed records.
+- **Memory** helps reasoning and continuity but does not silently become operational truth.
+- **Agents/models** do not write canonical truth directly. Mutations enter through governed pipeline/writer contracts.
+
+## Core runtime
+
+```text
+Host identity / grants
+→ One Auth
+→ Discovery
+→ connector projections
+→ Loader
+→ Normalizer
+→ Business Context / canonical promotion
+→ Spine Cache
+→ Projection Engine
+→ User Workbench
+→ Twin / operator intent
+→ Tool Capability
+→ Governance
+→ Orchestrator / Hermes
+→ provider or internal service
+→ Sync / reconciliation
+→ outcome promotion
+→ refreshed Workbench projection
+```
+
+## Repository map
+
+The monorepo is organized around applications, reusable packages and backend services:
+
+```text
+integratewise-live/
+├── apps/          # User, auth, platform, connector, activation and channel surfaces
+├── packages/      # Contracts, projection, ADK/kernel, auth, RBAC, schemas and shared libraries
+├── services/      # Gateway, pipeline, Spine, intelligence, MCP, orchestration and operational services
+├── contracts/     # Cross-runtime frozen/versioned contracts
+├── docs/          # Canonical docs, subordinate specs, runbooks, playbooks and historical evidence
+├── scripts/       # Validation, architecture and repository tooling
+└── infrastructure/# Deployment/runtime infrastructure definitions
+```
+
+Do not infer architecture from folder names alone. The canonical architecture document defines ownership and boundaries.
+
+## Quick start
+
+Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/integratewise/integratewise-live.git
 cd integratewise-live
-
-# 2. Install all dependencies
 pnpm install
-
-# 3. Configure environment
 cp .env.example .env.local
-# Fill in required values — see Environment Variables below
-
-# 4. Start the full platform in development mode
 pnpm dev
-
-# 5. Or run a single package
-pnpm --filter @integratewise/web dev        # Workbench (localhost:3000)
-pnpm --filter @integratewise/platform dev   # Platform Control Board
-pnpm --filter @integratewise/auth dev       # Auth & Onboarding MFE
 ```
 
----
-
-## Monorepo Structure
-
-```
-integratewise-live/
-├── apps/                   # 12 canonical application surfaces
-│   ├── activation/         # @integratewise/one-access-activation  — Activation Hub MFE
-│   ├── auth/               # @integratewise/one-access-auth        — Auth & Onboarding MFE
-│   ├── connector/          # @integratewise/one-access-connector   — Connector Tray MFE
-│   ├── desktop/            # @integratewise/desktop                — Desktop App Host (Electron)
-│   ├── docs/               # @integratewise/docs                   — Developer Documentation Portal
-│   ├── marketing/          # @integratewise/marketing              — Public Marketing Site (integratewise.ai)
-│   ├── mcp-servers/        # (Worker App)                          — MCP Pool Endpoints
-│   ├── mobile/             # @integratewise/mobile                 — Mobile App Host (Expo)
-│   ├── one-access/         # @integratewise/one-access             — OneAuth Identity Core
-│   ├── platform/           # @integratewise/platform               — Platform Control Board MFE
-│   ├── portfolio/          # @integratewise/portfolio              — Demo Portfolio Showcase
-│   └── web/                # @integratewise/web                    — Primary Workbench Product App ★
-│
-├── packages/               # Shared libraries and engines
-│   ├── adk/                # Agentic Development Kit — capability-first routing, agent registry
-│   ├── auth/               # JWT, session, password hashing, identity resolution
-│   ├── contracts/          # Frozen integration contracts
-│   ├── design-system/      # UI primitives, shell components, shared hooks
-│   ├── kernel/             # Unified connector: MCP, Spine, ADK, Orchestrator, Tools, Agents
-│   ├── omni-router/        # OmniRouter — provider-agnostic tool execution engine
-│   ├── projection-engine/  # Sole composition layer → produces SharedWorkbench
-│   ├── rbac/               # Role-Based Access Control engine
-│   ├── sdk/                # Governed client for the Workbench capability API
-│   ├── spine-entities/     # 7 canonical Spine entity types
-│   ├── spine-schema/       # Canonical IntegrateWise Spine v1 schema
-│   ├── types/              # Frozen shared TypeScript types
-│   ├── workbench-config/   # 12 roles × departmental modules = 132 views
-│   └── ...
-│
-├── services/               # Cloudflare Worker backend services
-│   ├── continuity/         # Governed continuity and context service
-│   ├── gateway/            # BFF — auth, routing, response formatting
-│   ├── hermes/             # Hermes orchestration intelligence worker
-│   ├── intelligence/       # Intelligence runtime
-│   ├── iw-agent-runtime/   # Tenant-isolated Cloudflare-native agent runtime
-│   ├── mcp-pool/           # 55 registered MCP capabilities
-│   ├── pipeline/           # Core pipeline runtime
-│   ├── signals/            # Signal event bus — observe() + replay()
-│   ├── spine/              # Adaptive Spine service
-│   ├── twin-orchestrator/  # Silent Twin runtime
-│   ├── webhook-ingress/    # Webhook ingress + real-time connector event broadcasting
-│   └── ...
-│
-├── contracts/              # Frozen shared contracts (SharedWorkbench v1, etc.)
-├── docs/
-│   ├── architecture/       # ★ Canonical Architecture Lock — read before editing code
-│   └── adr/                # Architecture Decision Records
-├── scripts/                # CI architecture boundary checks + tooling
-├── .env.example            # Required environment variable template
-├── pnpm-workspace.yaml     # pnpm workspace definition
-├── turbo.json              # Turborepo pipeline configuration
-└── CHANGELOG.md            # Version history
-```
-
----
-
-## Applications
-
-| App                | Package                                | Deployment         | Description                                                           |
-| ------------------ | -------------------------------------- | ------------------ | --------------------------------------------------------------------- |
-| `apps/web`         | `@integratewise/web`                   | Vercel             | **Primary Workbench** — role-specific workspace for all 12 roles      |
-| `apps/platform`    | `@integratewise/platform`              | Cloudflare Workers | Platform Control Board — operator configuration surface               |
-| `apps/auth`        | `@integratewise/one-access-auth`       | Cloudflare Workers | Auth & Onboarding MFE — login, signup, session bootstrap              |
-| `apps/connector`   | `@integratewise/one-access-connector`  | Cloudflare Workers | Connector Tray MFE — universal identity, grants, discovery            |
-| `apps/activation`  | `@integratewise/one-access-activation` | Cloudflare Workers | Activation Hub MFE — onboarding completion, capability activation     |
-| `apps/one-access`  | `@integratewise/one-access`            | Cloudflare Workers | OneAuth Identity Core — single auth identity per host                 |
-| `apps/marketing`   | `@integratewise/marketing`             | Cloudflare Pages   | Public marketing site at [integratewise.ai](https://integratewise.ai) |
-| `apps/docs`        | `@integratewise/docs`                  | Cloudflare Pages   | Developer documentation portal                                        |
-| `apps/desktop`     | `@integratewise/desktop`               | Electron bundle    | Desktop application host                                              |
-| `apps/mobile`      | `@integratewise/mobile`                | Expo / App Stores  | Mobile application host                                               |
-| `apps/mcp-servers` | (Worker App)                           | Cloudflare Workers | MCP Pool endpoints (55 capabilities)                                  |
-| `apps/portfolio`   | `@integratewise/portfolio`             | Cloudflare Pages   | Demo portfolio showcase                                               |
-
----
-
-## Key Packages
-
-| Package             | Description                                                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projection-engine` | **Sole composition layer** — produces `SharedWorkbench`. No other package may construct it.                                                                                         |
-| `omni-router`       | Provider-agnostic tool execution — routes any agent call to the correct connector. Per-user sliding-window rate limiting, automatic credential refresh, tenant-isolated cache keys. |
-| `kernel`            | Unified connector: MCP · Spine · ADK · Orchestrator · Discovery · Tools · Agents                                                                                                    |
-| `adk`               | Agentic Development Kit — capability-first routing, agent registry, Spine cache                                                                                                     |
-| `workbench-config`  | 12 roles × departmental modules = **132 views**. Single source for `RoleConfig`.                                                                                                    |
-| `spine-schema`      | Canonical IntegrateWise Spine v1 schema (7 entity types)                                                                                                                            |
-| `design-system`     | UI primitives, shell components, shared hooks                                                                                                                                       |
-| `rbac`              | Role-Based Access Control engine                                                                                                                                                    |
-| `sdk`               | Governed client for the Workbench capability API                                                                                                                                    |
-| `auth`              | JWT, session, password hashing, identity resolution                                                                                                                                 |
-| `types`             | Frozen shared TypeScript types                                                                                                                                                      |
-| `contracts`         | Frozen integration contracts                                                                                                                                                        |
-
----
-
-## Services
-
-| Service             | Runtime           | Description                                                                                |
-| ------------------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `gateway`           | Cloudflare Worker | BFF — auth, routing, response formatting. Delegates all composition to `ProjectionEngine`. |
-| `pipeline`          | Cloudflare Worker | Core pipeline runtime: LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT           |
-| `spine`             | Cloudflare Worker | Adaptive Spine — 7 canonical entity types, D1/KV cache                                     |
-| `twin-orchestrator` | Cloudflare Worker | Silent Twin runtime — observes pipeline, surfaces contextually                             |
-| `hermes`            | Cloudflare Worker | Hermes orchestration intelligence                                                          |
-| `intelligence`      | Cloudflare Worker | Intelligence runtime                                                                       |
-| `mcp-pool`          | Cloudflare Worker | 55 registered MCP capabilities (registry → resolver → health → routing → versioning)       |
-| `continuity`        | Cloudflare Worker | Governed continuity and context service                                                    |
-| `signals`           | Cloudflare Worker | Signal event bus — `observe()` + `replay()` pattern                                        |
-| `iw-agent-runtime`  | Cloudflare Worker | Tenant-isolated Cloudflare-native agent runtime                                            |
-| `webhook-ingress`   | Cloudflare Worker | Webhook ingress and real-time connector event broadcasting                                 |
-
----
-
-## Technology Stack
-
-| Layer               | Technology                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| **Language**        | TypeScript / Node.js (exclusively — no Python in the product path)                    |
-| **Frontend**        | Next.js 16, React 19, Tailwind CSS v4                                                 |
-| **Backend / Edge**  | Cloudflare Workers, Hono                                                              |
-| **Monorepo**        | pnpm workspaces + Turborepo                                                           |
-| **Identity**        | Clerk                                                                                 |
-| **Canonical DB**    | Neon (PostgreSQL)                                                                     |
-| **Spine Cache**     | Cloudflare D1 + KV                                                                    |
-| **Secrets**         | Infisical                                                                             |
-| **MCP**             | Model Context Protocol — 55 registered capabilities                                   |
-| **AI SDK**          | Vercel AI SDK                                                                         |
-| **Auth (packages)** | JWT, session hashing, RBAC                                                            |
-| **Deployments**     | Vercel (apps/web) · Cloudflare Pages (apps/marketing) · Cloudflare Workers (services) |
-
----
-
-## Development Guide
-
-### Common Commands
+Common checks:
 
 ```bash
-# Install dependencies
-pnpm install
-
-# Run all apps in development mode (Turborepo parallel execution)
-pnpm dev
-
-# Production build across all packages
-pnpm build
-
-# Run all test suites
-pnpm test
-
-# Run a single package
-pnpm --filter @integratewise/web dev
-pnpm --filter @integratewise/platform dev
-pnpm --filter @integratewise/one-access-auth dev
-
-# Build a single package
-pnpm --filter @integratewise/web build
-
-# Lint all packages
 pnpm lint
-
-# Type-check all packages
 pnpm typecheck
+pnpm test
+pnpm build
 ```
 
-### Environment Variables
+## Hard invariants
 
-Copy `.env.example` to `.env.local` and populate required values.
-Secrets are managed via **Infisical** — run `infisical run -- pnpm dev` to inject secrets automatically.
+1. **One Auth is the ecosystem entry; host authority is not duplicated.**
+2. **Connector projections reference host-owned connections; they do not copy provider credentials.**
+3. **The User Workbench is the product surface; role/subdomain differences are projections.**
+4. **The Spine/Business Context owns governed operational truth; Memory does not.**
+5. **The Workbench projects Tool Capabilities; it does not rebuild every connected SaaS UI.**
+6. **Every capability invocation passes Governance.**
+7. **`approval_required` actions cannot execute without a scoped approval artifact.**
+8. **Execution captures audit/evidence and reconciles the resulting outcome.**
+9. **Agents and models are bounded participants, not identity, credential or truth authorities.**
+10. **Connector-aware routing is required across configuration, activation, integration, discovery and schema flows.**
+11. **Public/client surfaces do not own provider credentials or canonical workflow truth.**
+12. **New concepts must compose from existing contracts or explicitly version the architecture.**
 
-```bash
-# Core API
-NEXT_PUBLIC_IW_API_URL=
+## Documentation
 
-# Clerk Identity
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
+Start here:
 
-# Neon (Canonical DB)
-DATABASE_URL=
+1. [`docs/CANON.md`](docs/CANON.md) — documentation authority and disposition.
+2. [`docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) — single canonical architecture.
+3. [`docs/architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](docs/architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) — identity/connector authority boundary.
+4. [`docs/architecture/PRODUCT_PACKAGE_RUNTIME.md`](docs/architecture/PRODUCT_PACKAGE_RUNTIME.md) — Product Package component contracts.
+5. [`docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md`](docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) — capability runtime and approval semantics.
+6. [`docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md`](docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md) — platform operator information architecture.
+7. [`docs/operations/GO_LIVE_SEQUENCE.md`](docs/operations/GO_LIVE_SEQUENCE.md) — promotion and go-live evidence gates.
 
-# Cloudflare
-CLOUDFLARE_ACCOUNT_ID=
-CLOUDFLARE_API_TOKEN=
-
-# MCP / Agents
-MCP_POOL_URL=
-```
-
-See `.env.example` for the complete list.
-
-### Architecture Boundaries
-
-Architecture boundary checks are enforced in CI via `scripts/check-architecture-boundaries.mjs`:
-
-| Rule | Constraint                                                |
-| ---- | --------------------------------------------------------- |
-| R1   | Gateway cannot import connector internals                 |
-| R2   | UI packages cannot import backend Spine services directly |
-| R3   | Only `projection-engine` may export `SharedWorkbench`     |
-| R4   | `projection-engine` cannot import UI packages             |
-| R5   | Gateway never constructs `SharedWorkbench` directly       |
-
----
-
-## The 12 Kernel Terms
-
-Irreducible vocabulary. Everything else is downstream.
-
-> `WORK` · `CONTEXT` · `SPINE` · `CONTINUITY` · `WORKBENCH` · `TWIN` · `CAPABILITY` · `GOVERNANCE` · `HERMES` · `SYNC` · `BRIDGE` · `OUTCOME`
-
-Full definitions: [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)
-
----
-
-## Hard Rules
-
-- **Spine is SSOT.** Memory informs truth; memory is not truth.
-- **Governance is a hard gate.** No approval token = no execution.
-- **Twin never acts without approval.**
-- **No AI or agent has direct access to the Neon canonical database.** Agents read from the Spine cache (D1) and emit write intent to the governed Pipeline only.
-- **Do not introduce new platform concepts.** Platform Lock v1.0 is frozen.
-- **L1/L2/L4/L7 never appear in user-facing UI.** Engineering docs may use them; product/UI never does.
-- **TypeScript/Node only.** No Python in the product path.
-
----
-
-## Architecture Documentation
-
-All architecture is frozen under [`docs/architecture/`](docs/architecture/). Read before editing code.
-
-| Doc                                                                                                                  | Purpose                                                                                  |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                                                     | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence         |
-| [`IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)                               | Clerk identity, Neon truth, D1/KV bounds, Projection Engine, public 19-tool MCP          |
-| [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md) | Environment split, final runtime responsibility chain, marketplace, release gates        |
-| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                                             | 10 execution phases, four planes, definition of done                                     |
-| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md)                                                               | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation |
-| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md)                                                             | Twin runtime behavior — silence law, surfacing rules, capability boundaries              |
-| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md)                                                       | 12 roles × departmental modules = 132 views                                              |
-| [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md)                                                           | 3 microfrontends — auth-connectors-mfe, auth-onboarding-mfe, platform-mfe                |
-| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md)                                                   | Platform Lock v1.0 declaration — what is frozen and the implementation order             |
-| [`docs/adr/`](docs/adr/)                                                                                             | Architecture Decision Records                                                            |
-
----
-
-## Microfrontends
-
-Three host-neutral, composable microfrontends — other surfaces invoke them:
-
-| #   | Package                              | Role                                                  |
-| --- | ------------------------------------ | ----------------------------------------------------- |
-| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray |
-| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                      |
-| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features          |
-
-Host is detected during onboarding, not selected at runtime.
-
----
-
-## Contributing
-
-1. **Read the architecture docs first.** [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md) is the canonical source of truth.
-2. **Never introduce new platform concepts.** Platform Lock v1.0 is frozen — new work assembles from existing contracts.
-3. **TypeScript only.** No Python, no shell scripts in the product path.
-4. **Architecture boundaries are enforced in CI.** Run `node scripts/check-architecture-boundaries.mjs` before pushing.
-5. **All PRs must pass:** `pnpm build` (all tasks clean) and `pnpm test` (all tests passing).
-6. **Branching:** Feature branches off `main`. Use conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`).
-7. **When in doubt:** Halt and ask. Do not assume. Do not invent new platform concepts.
-
----
-
-## Links
-
-- **GitHub:** [integratewise/integratewise-live](https://github.com/integratewise/integratewise-live)
-- **Product:** [integratewise.ai](https://integratewise.ai)
-- **Architecture:** [`docs/architecture/`](docs/architecture/)
-- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
-
----
-
-_Architecture Lock v1.1 — Status: FROZEN. Last updated: 2026-07-28._
+Historical files remain useful as lineage, evidence and implementation detail only when they conform to the canonical baseline.

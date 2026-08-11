@@ -1,56 +1,74 @@
 # IntegrateWise Documentation Canon
 
-> **Status:** Canonical routing index
-> **Updated:** 2026-07-29
-> **Authority:** [`AGENTS.md`](../AGENTS.md)
+> **Status:** Canonical routing index  
+> **Updated:** 2026-08-11  
+> **Architecture authority:** [`architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md)
 
-This page routes readers to the governing documents. It does not create another
-architecture.
+This page defines documentation authority and disposition. It does not create a second architecture.
 
-## Governing set
+## Authority order
 
-| Order | Source                                                                                                                                | Governs                                                                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 1     | [`ARCHITECTURE_LOCK.md`](architecture/ARCHITECTURE_LOCK.md)                                                                           | Kernel vocabulary, frozen laws, Product boundary, Workbench, Twin and runtime sequence                                |
-| 2     | [`IMPLEMENTATION_CONTRACT_v1.1.md`](architecture/IMPLEMENTATION_CONTRACT_v1.1.md)                                                     | Clerk identity, Neon truth, D1/KV bounds, Projection Engine, 19-tool public MCP and governed execution                |
-| 3     | [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)                       | Environment, repository, marketplace, frontend and release implementation standard                                    |
-| 4     | [`SOURCE_PACK_RECONCILIATION_2026-07-28.md`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)                                   | Source classification, conflict resolution and deliberate exclusions                                                  |
-| 5     | [`FOUR_BUTTONS.md`](architecture/FOUR_BUTTONS.md)                                                                                     | Observe, Orient, Decide and Act user-control grammar                                                                  |
-| 6     | [`TWIN_BEHAVIOR.md`](architecture/TWIN_BEHAVIOR.md)                                                                                   | Silent, grounded and non-authoritative Twin behavior                                                                  |
-| 7     | [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)                     | Four flows, tenant entity schema, Operational Spine, Fortress, search, promotion, retention and environment lifecycle |
-| 8     | [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)     | Plugin Directory package, embedded host UI, MCP Marketplace package, browser Workbench and connected-app discovery    |
-| 9     | [`CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md`](architecture/CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md) | Customer Zero-first Product repositories, audience profiles, marketplace lanes and external promotion gates           |
+| Order | Source | Governs |
+| --- | --- | --- |
+| 1 | [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) | Product/platform boundaries, truth/authority model, runtime sequence, One Auth, shared frontend runtime, lifecycle/continuity projections, Tool Capability execution and Platform Backend. |
+| 2 | [`ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) | Host-controlled identity, connector ownership, connector projections and delegated execution. |
+| 3 | [`SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) | Common Auth + Connectors + MCP + Platform runtime shared by every frontend, with independent ownership of remaining domain/product UX. |
+| 4 | [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md) | Phase/lifecycle/continuity-driven user flow, backend table → Projection Engine → frontend map, phase-aware capabilities and write/rehydration rules. |
+| 5 | [`PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md) | Discovery, Capabilities, Spine Cache, ADK, Orchestrator, Business Context, Loader, Normalizer, MCP Connector and Tool Capability contracts. |
+| 6 | [`EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) | Execution Mode, policy states, dry-run/live execution, proposals, approvals, evidence and reconciliation. |
+| 7 | [`PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md) | Operator/admin navigation, module responsibilities and connector-aware routing constraints. |
+| 8 | [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md) | Development → Customer Zero → Customer Production promotion and evidence gates. |
 
-## Current truth
+Detailed implementation specifications remain authoritative only for their local contract where they do not conflict with the sources above.
 
-- **Product:** IntegrateWise.
-- **Product experience:** Onboarding → User Workbench → contextual Silent Twin.
-- **Plugin marketplace/directory:** IW-Spine-Network Plugin with an MCP-backed
-  app, focused interactive UI resources and workflow skills.
-- **MCP marketplace/directory:** IW-Spine-Network MCP with the exact 19-tool IW
-  Spine Tools contract and browser Workbench launch.
-- **Identity:** Clerk for browser users; the Gateway resolves tenant membership.
-- **Canonical truth:** Neon Postgres through Governed Spine Writers/Pipeline
-  promotion.
-- **Operational state:** D1/KV, bounded and reconstructable.
-- **Evidence:** R2 bytes with canonical metadata and lineage in Neon.
-- **Projection:** Entity-based truth rendered through tenant/RBAC-scoped
-  projections.
-- **Execution:** Capability → Governance → approval token → Hermes → provider.
-- **Environment progression:** Development → Customer Zero → Customer
-  Production, with isolated data, credentials and runtime state.
+## Current product truth
+
+- **Ecosystem entry:** One Auth.
+- **Shared frontend contract:** every frontend consumes the same Auth + Connectors + MCP + Platform runtime; the remaining domain/product UX may be independently owned.
+- **User Workbench:** composed by role, subdomain, lifecycle, phase, backend truth and continuity context.
+- **Frontend truth rule:** frontend routes are projections over backend canonical tables/relationships; they do not own page-shaped truth stores.
+- **User flow:** Resume → Orient → Decide → Govern → Execute → Reconcile → Transition → Continue.
+- **Twin:** contextual Workbench capability; never independent truth or execution authority.
+- **Product Package:** Discovery + Capabilities + Spine Cache + ADK + Orchestrator + Business Context + Loader + Normalizer + MCP Connector + Tool Capability.
+- **Platform Backend:** Package Control Plane + Services + AI + Agents + Memory + Pipelines.
+- **Platform operator surface:** Platform Management Console.
+- **Connector model:** host-owned connection → governed IntegrateWise projection. Provider secrets are not replicated into projections.
+- **Canonical business truth:** governed Neon/Postgres records written through approved writer/pipeline contracts.
+- **Operational cache/state:** bounded, reconstructable D1/KV state.
+- **Evidence bytes:** object storage where required, with governed metadata and lineage.
+- **Execution:** phase-valid Tool Capability → Governance → (`allowed` | `approval_required` | `blocked`) → orchestrated execution → audit/evidence → reconciliation → lifecycle/continuity update.
+- **Environment progression:** Development → Customer Zero → Customer Production with strict tenant/data/credential/runtime isolation.
+
+## Governance semantics
+
+Governance is mandatory on every invocation. Approval is policy-dependent:
+
+```text
+allowed            → execute under explicit pre-authorized policy
+approval_required  → proposal → scoped human approval → execute
+blocked            → deny
+```
+
+Consequential external mutations should default to `approval_required`. `allowed` is not a bypass; it is an explicit governed policy decision for a narrowly bounded operation.
 
 ## Classification
 
-- `docs/architecture/**` and `docs/wiki/**` are active only where they reference
-  and conform to the governing set.
-- `docs/platform-specs/**` are extracted target material, not canon.
-- `docs/archive/**`, `docs/outbox/**`, `docs/ip/**`,
-  `docs/internal/status/**` and `docs/architecture/source/**` are historical
-  evidence.
-- A title containing “canonical”, “final”, “complete” or “locked” does not
-  override this routing index.
+- `docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md` is the single canonical architecture document.
+- The focused architecture files named in the Authority order are subordinate normative contracts.
+- Other `docs/architecture/**`, `docs/specifications/**`, `docs/wiki/**`, `docs/platform/**`, `docs/api/**`, runbooks and playbooks are active only where they conform to the canonical baseline.
+- `docs/archive/**`, `docs/outbox/**`, `docs/internal/status/**`, `docs/architecture/source/**` and other explicitly historical/superseded files are evidence/lineage, not authority.
+- `apps/web/public/docs/**` is a published mirror. It is never the source of truth; generation/sync must originate from `docs/**`.
+- A filename or title containing `canonical`, `final`, `complete`, `lock` or `frozen` does not override this index.
 
-See [`docs/README.md`](README.md) for the complete documentation policy and
-[`SOURCE_PACK_RECONCILIATION_2026-07-28.md`](architecture/SOURCE_PACK_RECONCILIATION_2026-07-28.md)
-for adopted and rejected source claims.
+## Superseded authority claims
+
+The following are retained for lineage but no longer lead the authority chain:
+
+- `ARCHITECTURE_LOCK.md`
+- `IMPLEMENTATION_CONTRACT_v1.1.md`
+- `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`
+- earlier canonical/final architecture files
+
+Where those files contain still-valid implementation detail, that detail remains usable only if it conforms to v2.2.
+
+See [`README.md`](README.md) for the documentation map and repository policy.
