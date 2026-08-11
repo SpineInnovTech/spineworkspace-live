@@ -39,17 +39,17 @@ backend tenant tables
 
 ## Tenant lifecycle phases
 
-| Phase | Lifecycle | Primary backend tables | Primary frontend projections |
-| --- | --- | --- | --- |
-| 1 | Identity & Membership | `spine_organizations`, `spine_users`, `spine_memberships`, `spine_user_roles`, `spine_role_permissions`, `spine_policies` | onboarding, organizations, users, roles, permissions, security, profile |
-| 2 | Activation & Connector Consent | `spine_connector_catalog`, `spine_connectors`, `spine_activation_runs`, `spine_mcp_routes`, `spine_model_registry`, connector bindings | connector marketplace, integration manager, activation hub, data sources, integrations, capabilities, platform health |
-| 3 | External Intake & Communication | `spine_events`, `spine_messages`, `spine_calendar_events`, `spine_meetings`, `spine_calls`, `spine_documents`, `spine_document_chunks`, `spine_source_links`, `spine_evidence` | activity feed, email, calendar, meetings, calls, documents |
-| 4 | Triage, Continuity & Organizational Memory | timeline, signal, memory, continuity, knowledge, brainstorm and canvas tables | triage, brainstorming, notes, knowledge, memory & continuity, company/wiki projections |
-| 5 | Operational Work & Execution | `spine_work_items`, `spine_commitments`, `spine_work_queues`, `spine_tasks`, `spine_projects`, `spine_objectives`, `spine_outcomes`, `spine_approvals`, `spine_decisions`, `spine_projection_views` | home, inbox, tasks, queue, approvals, notifications, recent work, favorites, projects, Execution |
-| 6 | Commercial & Customer | `spine_accounts`, `spine_leads`, `spine_opportunities`, `spine_subscriptions`, `spine_invoices`, `spine_renewals`, `spine_contracts`, `spine_budgets`, `spine_expenses` | accounts, account health, contacts, renewals, pipeline, deals, forecast, revenue, invoices, reports, budget |
-| 7 | Product, Delivery & Operating Systems | `spine_processes`, `spine_workflows`, `spine_tickets`, `spine_incidents`, `spine_products`, `spine_features`, `spine_releases`, `spine_sprints`, `spine_assets` | roadmap, features, bugs, sprints, releases, incidents, systems, tickets, SLA |
-| 8 | Vendor, Procurement & Partner | `spine_vendors`, `spine_orders`, `spine_contracts`, `spine_expenses`, relevant `spine_accounts` | vendors, orders, contracts, spend, savings, partnerships |
-| 9 | Governance, Security, Billing & Observability | `spine_policies`, `spine_audit_log`, `spine_security_events`, `spine_capabilities`, `spine_capability_executions`, `spine_pipeline_runs`, `spine_observability_signals`, `spine_deployments`, `spine_api_keys` | governance, observability, audit, billing, deployments, API keys, security, pipelines, automation, AI models, MCP pool |
+| Phase | Lifecycle                                     | Primary backend tables                                                                                                                                                                                         | Primary frontend projections                                                                                           |
+| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1     | Identity & Membership                         | `spine_organizations`, `spine_users`, `spine_memberships`, `spine_user_roles`, `spine_role_permissions`, `spine_policies`                                                                                      | onboarding, organizations, users, roles, permissions, security, profile                                                |
+| 2     | Activation & Connector Consent                | `spine_connector_catalog`, `spine_connectors`, `spine_activation_runs`, `spine_mcp_routes`, `spine_model_registry`, connector bindings                                                                         | connector marketplace, integration manager, activation hub, data sources, integrations, capabilities, platform health  |
+| 3     | External Intake & Communication               | `spine_events`, `spine_messages`, `spine_calendar_events`, `spine_meetings`, `spine_calls`, `spine_documents`, `spine_document_chunks`, `spine_source_links`, `spine_evidence`                                 | activity feed, email, calendar, meetings, calls, documents                                                             |
+| 4     | Triage, Continuity & Organizational Memory    | timeline, signal, memory, continuity, knowledge, brainstorm and canvas tables                                                                                                                                  | triage, brainstorming, notes, knowledge, memory & continuity, company/wiki projections                                 |
+| 5     | Operational Work & Execution                  | `spine_work_items`, `spine_commitments`, `spine_work_queues`, `spine_tasks`, `spine_projects`, `spine_objectives`, `spine_outcomes`, `spine_approvals`, `spine_decisions`, `spine_projection_views`            | home, inbox, tasks, queue, approvals, notifications, recent work, favorites, projects, Execution                       |
+| 6     | Commercial & Customer                         | `spine_accounts`, `spine_leads`, `spine_opportunities`, `spine_subscriptions`, `spine_invoices`, `spine_renewals`, `spine_contracts`, `spine_budgets`, `spine_expenses`                                        | accounts, account health, contacts, renewals, pipeline, deals, forecast, revenue, invoices, reports, budget            |
+| 7     | Product, Delivery & Operating Systems         | `spine_processes`, `spine_workflows`, `spine_tickets`, `spine_incidents`, `spine_products`, `spine_features`, `spine_releases`, `spine_sprints`, `spine_assets`                                                | roadmap, features, bugs, sprints, releases, incidents, systems, tickets, SLA                                           |
+| 8     | Vendor, Procurement & Partner                 | `spine_vendors`, `spine_orders`, `spine_contracts`, `spine_expenses`, relevant `spine_accounts`                                                                                                                | vendors, orders, contracts, spend, savings, partnerships                                                               |
+| 9     | Governance, Security, Billing & Observability | `spine_policies`, `spine_audit_log`, `spine_security_events`, `spine_capabilities`, `spine_capability_executions`, `spine_pipeline_runs`, `spine_observability_signals`, `spine_deployments`, `spine_api_keys` | governance, observability, audit, billing, deployments, API keys, security, pipelines, automation, AI models, MCP pool |
 
 These are semantic lifecycle groupings over tenant-level tables, not separate physical schemas.
 
@@ -59,23 +59,23 @@ Every frontend route/view must have an explicit backend projection map equivalen
 
 ```ts
 type WorkbenchProjectionDefinition = {
-  id: string
-  lifecycle: string
-  phase: string
-  primaryTables: string[]
-  supportingTables: string[]
-  relationshipTypes?: string[]
-  continuityInputs: string[]
+  id: string;
+  lifecycle: string;
+  phase: string;
+  primaryTables: string[];
+  supportingTables: string[];
+  relationshipTypes?: string[];
+  continuityInputs: string[];
   filters: {
-    tenant: true
-    workspace?: boolean
-    role?: string[]
-    businessDomain?: string[]
-    lifecycleStage?: string[]
-  }
-  capabilities: string[]
-  output: "table" | "record" | "timeline" | "canvas" | "queue" | "dashboard" | "execution"
-}
+    tenant: true;
+    workspace?: boolean;
+    role?: string[];
+    businessDomain?: string[];
+    lifecycleStage?: string[];
+  };
+  capabilities: string[];
+  output: "table" | "record" | "timeline" | "canvas" | "queue" | "dashboard" | "execution";
+};
 ```
 
 The implementation may differ, but the mapping semantics must exist.
@@ -96,16 +96,16 @@ canonical table families
 
 Examples:
 
-| Surface | Primary truth | Supporting context | Phase logic | Capability examples |
-| --- | --- | --- | --- | --- |
-| Home | work items, tasks, approvals, signals | timelines, messages, meetings, outcomes | active/blocked/pending attention | assign, approve, update, open context |
-| Account 360 | `spine_accounts` | persons, opportunities, renewals, contracts, invoices, messages, meetings, signals | customer stage + current risk | update account, prepare renewal, create task |
-| Pipeline | `spine_opportunities` | accounts, persons, activities, meetings, signals | opportunity stage | advance stage, forecast, create follow-up |
-| Renewals | `spine_renewals` | accounts, subscriptions, contracts, invoices, signals | renewal stage/risk | prepare renewal, assign owner, propose action |
-| Roadmap | features, releases, sprints | objectives, projects, tickets, incidents | discovery/planned/in-progress/released | prioritize, assign, schedule |
-| Incidents | `spine_incidents` | signals, assets, tickets, activities, timelines | detected/triaged/mitigating/resolved | assign, escalate, remediate |
-| Approvals | approvals + Governance records | target entity, capability proposal, evidence | requested/approved/rejected/expired | approve, reject |
-| Execution | capabilities + capability executions | connector projections, policies, target context | availability + Governance policy | dry-run, execute, propose |
+| Surface     | Primary truth                         | Supporting context                                                                 | Phase logic                            | Capability examples                           |
+| ----------- | ------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------- |
+| Home        | work items, tasks, approvals, signals | timelines, messages, meetings, outcomes                                            | active/blocked/pending attention       | assign, approve, update, open context         |
+| Account 360 | `spine_accounts`                      | persons, opportunities, renewals, contracts, invoices, messages, meetings, signals | customer stage + current risk          | update account, prepare renewal, create task  |
+| Pipeline    | `spine_opportunities`                 | accounts, persons, activities, meetings, signals                                   | opportunity stage                      | advance stage, forecast, create follow-up     |
+| Renewals    | `spine_renewals`                      | accounts, subscriptions, contracts, invoices, signals                              | renewal stage/risk                     | prepare renewal, assign owner, propose action |
+| Roadmap     | features, releases, sprints           | objectives, projects, tickets, incidents                                           | discovery/planned/in-progress/released | prioritize, assign, schedule                  |
+| Incidents   | `spine_incidents`                     | signals, assets, tickets, activities, timelines                                    | detected/triaged/mitigating/resolved   | assign, escalate, remediate                   |
+| Approvals   | approvals + Governance records        | target entity, capability proposal, evidence                                       | requested/approved/rejected/expired    | approve, reject                               |
+| Execution   | capabilities + capability executions  | connector projections, policies, target context                                    | availability + Governance policy       | dry-run, execute, propose                     |
 
 ## User flow contract
 
@@ -153,25 +153,25 @@ The Projection Engine should be able to assemble a bounded packet equivalent to:
 
 ```ts
 type ContinuityPacket = {
-  tenantId: string
-  workspaceId?: string
-  subject: { entityType: string; entityId: string }
-  lifecycle: string
-  phase: string
-  lifecycleStage?: string
-  status: string
-  lastMaterialEvent?: unknown
-  openWork: unknown[]
-  pendingApprovals: unknown[]
-  blockers: unknown[]
-  risks: unknown[]
-  relevantRelationships: unknown[]
-  evidence: unknown[]
-  priorOutcomes: unknown[]
-  promotedMemory: unknown[]
-  capabilityAvailability: unknown[]
-  freshness: unknown
-}
+  tenantId: string;
+  workspaceId?: string;
+  subject: { entityType: string; entityId: string };
+  lifecycle: string;
+  phase: string;
+  lifecycleStage?: string;
+  status: string;
+  lastMaterialEvent?: unknown;
+  openWork: unknown[];
+  pendingApprovals: unknown[];
+  blockers: unknown[];
+  risks: unknown[];
+  relevantRelationships: unknown[];
+  evidence: unknown[];
+  priorOutcomes: unknown[];
+  promotedMemory: unknown[];
+  capabilityAvailability: unknown[];
+  freshness: unknown;
+};
 ```
 
 The packet is a projection, not a new truth store.

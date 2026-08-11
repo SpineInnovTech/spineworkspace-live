@@ -148,4 +148,34 @@ export const founder: ProjectionManifest = {
   capabilityRefs: ["workspace.home", "strategy.*", "analytics.*", "sales.*", "cs.*"],
   roleRules: ["founder", "executive", "ceo", "coo"],
   industryRules: [],
+  contextAssembly: [
+    {
+      id: "executive-context",
+      label: "Executive Context",
+      sources: ["spine", "finance", "sales", "cs", "engineering"],
+      description: "Cross-department executive context assembly",
+    },
+    {
+      id: "strategic-context",
+      label: "Strategic Context",
+      sources: ["okrs", "initiatives", "board-notes"],
+      description: "Strategic planning and board context",
+    },
+  ],
+  aiModels: [
+    {
+      id: "executive-summary",
+      label: "Executive Summary",
+      model: "gpt-4o",
+      purpose: "Generate executive summaries and board reports",
+      description: "AI model for executive-level analysis and reporting",
+    },
+    {
+      id: "strategic-analysis",
+      label: "Strategic Analysis",
+      model: "claude-3-opus",
+      purpose: "Strategic planning and scenario analysis",
+      description: "AI model for strategic decision support",
+    },
+  ],
 };

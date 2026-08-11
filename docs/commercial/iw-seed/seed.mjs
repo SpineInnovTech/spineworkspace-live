@@ -30,16 +30,23 @@ function parse(md) {
     if (!kv) continue;
     const [, k, raw] = kv;
     meta[k] = raw.startsWith("[")
-      ? raw.replace(/[\[\]]/g, "").split(",").map(s => s.trim()).filter(Boolean)
+      ? raw
+          .replace(/[\[\]]/g, "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       : raw.trim();
   }
   return { ...meta, content_md: m[2].trim() };
 }
 
-const files = readdirSync(DIR).filter(f => f.endsWith(".md")).sort();
+const files = readdirSync(DIR)
+  .filter((f) => f.endsWith(".md"))
+  .sort();
 console.log(`Seeding ${files.length} articles ${DRY ? "(DRY RUN)" : `→ ${BASE}${ENDPOINT}`}\n`);
 
-let ok = 0, fail = 0;
+let ok = 0,
+  fail = 0;
 for (const f of files) {
   const a = parse(readFileSync(join(DIR, f), "utf8"));
   const payload = {
@@ -50,7 +57,9 @@ for (const f of files) {
     visibility: a.visibility || "team",
   };
   if (DRY) {
-    console.log(`· ${f} → "${payload.title}" [${payload.topics.join(", ")}] (${payload.content_md.length} chars)`);
+    console.log(
+      `· ${f} → "${payload.title}" [${payload.topics.join(", ")}] (${payload.content_md.length} chars)`
+    );
     ok++;
     continue;
   }
@@ -61,10 +70,16 @@ for (const f of files) {
       body: JSON.stringify(payload),
     });
     const body = await res.text();
-    if (res.ok) { console.log(`✓ ${payload.title}`); ok++; }
-    else { console.error(`✗ ${payload.title} — HTTP ${res.status}: ${body.slice(0, 200)}`); fail++; }
+    if (res.ok) {
+      console.log(`✓ ${payload.title}`);
+      ok++;
+    } else {
+      console.error(`✗ ${payload.title} — HTTP ${res.status}: ${body.slice(0, 200)}`);
+      fail++;
+    }
   } catch (e) {
-    console.error(`✗ ${payload.title} — ${e.message}`); fail++;
+    console.error(`✗ ${payload.title} — ${e.message}`);
+    fail++;
   }
 }
 console.log(`\nDone: ${ok} ok, ${fail} failed.`);

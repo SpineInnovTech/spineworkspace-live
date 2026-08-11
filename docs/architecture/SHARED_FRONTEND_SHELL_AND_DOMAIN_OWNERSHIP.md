@@ -48,12 +48,12 @@ Domain frontend
 
 ## 3. Shared capability ownership
 
-| Shared concern | Canonical owner | Frontend responsibility |
-| --- | --- | --- |
-| Auth | One Auth / shared auth runtime | consume session, tenant, membership and permission context |
-| Connectors | connector projection / integration runtime | render connector state and invoke shared connector lifecycle actions |
-| MCP | MCP Pool / MCP Connector / capability registry | discover and invoke effective MCP-backed Tool Capabilities |
-| Platform | Platform Backend + Platform Management Console contracts | consume permitted platform capabilities/settings without duplicating control-plane truth |
+| Shared concern | Canonical owner                                          | Frontend responsibility                                                                  |
+| -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Auth           | One Auth / shared auth runtime                           | consume session, tenant, membership and permission context                               |
+| Connectors     | connector projection / integration runtime               | render connector state and invoke shared connector lifecycle actions                     |
+| MCP            | MCP Pool / MCP Connector / capability registry           | discover and invoke effective MCP-backed Tool Capabilities                               |
+| Platform       | Platform Backend + Platform Management Console contracts | consume permitted platform capabilities/settings without duplicating control-plane truth |
 
 A frontend may render a custom presentation of these capabilities, but it must not create an independent source of truth or independent runtime for them.
 
@@ -90,30 +90,30 @@ Every frontend should receive a common runtime context equivalent to:
 ```ts
 type SharedFrontendContext = {
   auth: {
-    userId: string
-    tenantId: string
-    workspaceId?: string
-    roles: string[]
-    permissions: string[]
-    sessionState: "active" | "expired" | "restricted"
-  }
+    userId: string;
+    tenantId: string;
+    workspaceId?: string;
+    roles: string[];
+    permissions: string[];
+    sessionState: "active" | "expired" | "restricted";
+  };
   connectors: {
-    projections: unknown[]
-    health: unknown[]
-    effectiveGrants: unknown[]
-  }
+    projections: unknown[];
+    health: unknown[];
+    effectiveGrants: unknown[];
+  };
   mcp: {
-    availableServers: unknown[]
-    effectiveCapabilities: unknown[]
-    health: unknown[]
-  }
+    availableServers: unknown[];
+    effectiveCapabilities: unknown[];
+    health: unknown[];
+  };
   platform: {
-    tenantConfig: unknown
-    featureAvailability: unknown
-    governancePosture: unknown
-    observabilitySummary?: unknown
-  }
-}
+    tenantConfig: unknown;
+    featureAvailability: unknown;
+    governancePosture: unknown;
+    observabilitySummary?: unknown;
+  };
+};
 ```
 
 The exact TypeScript type may differ, but these four namespaces are the shared contract.
@@ -124,9 +124,9 @@ A frontend adds its own domain projection on top of the shared context:
 
 ```ts
 type FrontendRuntime<TDomainProjection> = {
-  shared: SharedFrontendContext
-  domain: TDomainProjection
-}
+  shared: SharedFrontendContext;
+  domain: TDomainProjection;
+};
 ```
 
 The domain projection must follow the lifecycle/table mapping contract in [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md).

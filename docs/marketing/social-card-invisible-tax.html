@@ -1,89 +1,125 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>IntegrateWise — The Invisible Tax</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#111; display:flex; align-items:center; justify-content:center; min-height:100vh; }
-  .card {
-    width: 1200px; height: 627px;
-    background: linear-gradient(145deg, #1a3a2a 0%, #162018 60%, #0e1410 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-  }
-  /* Subtle grid texture */
-  .card::before {
-    content:''; position:absolute; inset:0;
-    background-image:
-      linear-gradient(rgba(184,148,63,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(184,148,63,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-  /* Gold accent line top */
-  .card::after {
-    content:''; position:absolute; top:0; left:0; right:0;
-    height:3px; background: linear-gradient(90deg, transparent, #b8943f, transparent);
-  }
-  .content { position:relative; z-index:1; text-align:center; }
-  .eyebrow {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px; font-weight:500;
-    color: rgba(244,240,232,0.35);
-    letter-spacing: 3px; text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-  .hero-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 120px; line-height: 1;
-    color: #b8943f;
-    letter-spacing: 4px;
-  }
-  .hero-sub {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 14px; font-weight:500;
-    color: rgba(244,240,232,0.45);
-    letter-spacing: 2px;
-    margin-top: 4px;
-  }
-  .headline {
-    font-family: 'DM Serif Display', serif;
-    font-size: 40px; line-height: 1.2;
-    color: #f4f0e8;
-    margin-top: 28px;
-  }
-  .subline {
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 17px;
-    color: rgba(244,240,232,0.5);
-    margin-top: 12px;
-  }
-  .gold-rule {
-    width: 48px; height: 2px;
-    background: #b8943f;
-    margin: 28px auto 0;
-  }
-  .logo {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px; font-weight:500;
-    color: #d4ac5a;
-    letter-spacing: 3px;
-    margin-top: 16px;
-  }
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="content">
-    <div class="eyebrow">The hidden cost</div>
-    <div class="hero-num">$10K</div>
-    <div class="hero-sub">PER EMPLOYEE &middot; PER YEAR</div>
-    <div class="headline">The Invisible Tax<br>of App Switching</div>
-    <div class="subline">1,200 daily toggles. 9% of every workday. Gone.</div>
-    <div class="gold-rule"></div>
-    <div class="logo">INTEGRATEWISE</div>
-  </div>
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>IntegrateWise — The Invisible Tax</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        width: 1200px;
+        height: 627px;
+        background: linear-gradient(145deg, #1a3a2a 0%, #162018 60%, #0e1410 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      /* Subtle grid texture */
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(184, 148, 63, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(184, 148, 63, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      /* Gold accent line top */
+      .card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #b8943f, transparent);
+      }
+      .content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+      .eyebrow {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(244, 240, 232, 0.35);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .hero-num {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 120px;
+        line-height: 1;
+        color: #b8943f;
+        letter-spacing: 4px;
+      }
+      .hero-sub {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 14px;
+        font-weight: 500;
+        color: rgba(244, 240, 232, 0.45);
+        letter-spacing: 2px;
+        margin-top: 4px;
+      }
+      .headline {
+        font-family: "DM Serif Display", serif;
+        font-size: 40px;
+        line-height: 1.2;
+        color: #f4f0e8;
+        margin-top: 28px;
+      }
+      .subline {
+        font-family: "Instrument Sans", sans-serif;
+        font-size: 17px;
+        color: rgba(244, 240, 232, 0.5);
+        margin-top: 12px;
+      }
+      .gold-rule {
+        width: 48px;
+        height: 2px;
+        background: #b8943f;
+        margin: 28px auto 0;
+      }
+      .logo {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        color: #d4ac5a;
+        letter-spacing: 3px;
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="content">
+        <div class="eyebrow">The hidden cost</div>
+        <div class="hero-num">$10K</div>
+        <div class="hero-sub">PER EMPLOYEE &middot; PER YEAR</div>
+        <div class="headline">The Invisible Tax<br />of App Switching</div>
+        <div class="subline">1,200 daily toggles. 9% of every workday. Gone.</div>
+        <div class="gold-rule"></div>
+        <div class="logo">INTEGRATEWISE</div>
+      </div>
+    </div>
+  </body>
 </html>

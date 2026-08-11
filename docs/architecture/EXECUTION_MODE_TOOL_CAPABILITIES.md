@@ -10,19 +10,19 @@ Execution Mode is the governed tool-runtime layer projected into every relevant 
 
 ```ts
 type ToolCapability = {
-  id: string
-  name: string
-  subdomain: string
-  description: string
-  policy: "allowed" | "approval_required" | "blocked"
-  inputSchema: JSONSchema
-  outputSchema?: JSONSchema
-  sideEffectClass: "read" | "derive" | "write" | "administrative"
-  version: string
-  idempotency: "required" | "supported" | "none"
-  connectorRequirements?: string[]
-  evidencePolicy?: string
-}
+  id: string;
+  name: string;
+  subdomain: string;
+  description: string;
+  policy: "allowed" | "approval_required" | "blocked";
+  inputSchema: JSONSchema;
+  outputSchema?: JSONSchema;
+  sideEffectClass: "read" | "derive" | "write" | "administrative";
+  version: string;
+  idempotency: "required" | "supported" | "none";
+  connectorRequirements?: string[];
+  evidencePolicy?: string;
+};
 ```
 
 The exact implementation type may vary, but the semantic fields above must be represented in the registry/runtime contract.

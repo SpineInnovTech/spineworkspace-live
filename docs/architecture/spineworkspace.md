@@ -84,35 +84,34 @@
 
 ## 2. Domain and subdomain map
 
-### Root domain
+### Root domain & public front-door
 
-- `spineworkspace.com`
-  - Product identity and origin.
+- `spineworkspace.com` / `www.spineworkspace.com` — `apps/marketing`
+  - **Root public front-door of the product ecosystem.**
+  - All public traffic enters through `apps/marketing` (`www.spineworkspace.com`), exposing product narrative, platform capabilities, and the `/solutions/*` catalog.
+  - Acts as the primary discovery & funnel engine, routing users into OneAuth (`auth.spineworkspace.com`) and domain workbenches (`*.spineworkspace.com`).
 
 ### Key subdomains
 
-- `www.spineworkspace.com` — public marketing (`apps/marketing`)
+- `www.spineworkspace.com` — public marketing (`apps/marketing`, canonical root)
 - `auth.spineworkspace.com` — OneAuth (identity, SSO, sessions)
 - `platform.spineworkspace.com` — platform control plane (`apps/platform`)
 
 - Domain workspaces (all powered by `apps/web`):
   - `founder.spineworkspace.com`
   - `sales.spineworkspace.com`
-  - `cs.spineworkspace.com`
   - `marketing.spineworkspace.com`
   - `finance.spineworkspace.com`
-  - `operations.spineworkspace.com` / `ops.spineworkspace.com`
-  - `product.spineworkspace.com`
+  - `ops.spineworkspace.com`
   - `engineering.spineworkspace.com`
   - `account-success.spineworkspace.com`
   - `technical-account-success.spineworkspace.com`
   - `business-intelligence.spineworkspace.com`
   - `campaigns.spineworkspace.com`
   - `knowledge-management.spineworkspace.com`
-  - `revops.spineworkspace.com`
   - `support.spineworkspace.com`
-  - `brandstore.spineworkspace.com`
-  - `book-of-records.spineworkspace.com`
+  - `brandstore.spineworkspace.com` (internal)
+  - `book-of-records.spineworkspace.com` (internal)
   - Future domain workspaces…
 
 Each domain subdomain corresponds to a **real domain workspace configuration** in `apps/web` (projection + Twin + capabilities + starter connectors).
@@ -291,26 +290,32 @@ All domain workspaces share a **common sidebar grammar** in `apps/web`. Only the
 
 ### Role of `apps/marketing`
 
-- `apps/marketing` (served at `www.spineworkspace.com`) is the **canonical catalog of Spine “solutions by domain”**.
-- The **Solutions** section is organized by domain (Sales, CS, Founder, Engineering, Finance, Ops, etc.).
+- `apps/marketing` (served at `www.spineworkspace.com`) is **one public Next.js App Router application** rooted at `apps/marketing/app`.
+- The **Solutions** section is organized by domain (Sales, CS, Founder, Engineering, Finance, Ops, etc.) namespaced explicitly under `/solutions/*`.
 - Each solution page is a “pre‑onboard mini domain landing” that:
   - Explains that domain’s workspace and Twin.
   - Shows real Workbench screenshots and flows.
   - Offers **domain‑scoped signup/sign‑in** that lands the user in the correct domain subdomain in `apps/web` via OneAuth.
-- This mirrors modern B2B SaaS best practices for domain‑specific solution pages and landing flows.[3][4]
 
-### URL and routing structure
+### Public URL contract & URL-stability invariant
 
-- Solutions index:
-  - `https://www.spineworkspace.com/solutions` → all domain solutions.
-- Domain solution pages:
-  - `/solutions/founder` → `founder.spineworkspace.com`
-  - `/solutions/sales` → `sales.spineworkspace.com`
-  - `/solutions/cs` → `cs.spineworkspace.com`
-  - `/solutions/engineering` → `engineering.spineworkspace.com`
-  - `/solutions/finance` → `finance.spineworkspace.com`
-  - `/solutions/ops` → `operations.spineworkspace.com` or `ops.spineworkspace.com`
-  - `…` other domains
+Top-level product/company routes and `/solutions/*` namespace routes are distinct canonical URLs and must remain stable:
+
+> **The Marketing application is a public Next.js App Router application rooted at `apps/marketing/app`. Top-level route folders represent canonical public URLs, while solution landing pages remain explicitly namespaced under `/solutions/*`. Internal code organization may change, but public URLs must remain stable unless the same change includes explicit redirects, sitemap updates, canonical metadata updates, and link rewrites.**
+
+- Top-level public routes: `/`, `/about`, `/product`, `/platform`, `/spine`, `/spine-workspace`, `/services`, `/integrations`, `/pricing`, `/resources`, `/security`, `/why`
+- Solution routes: `/solutions`, `/solutions/customer-success`, `/solutions/finance`, `/solutions/finance-leaders`, `/solutions/founders`, `/solutions/manufacturing`, `/solutions/operations`, `/solutions/professional-services`, `/solutions/retail`, `/solutions/revops`, `/solutions/saas`, `/solutions/services`
+
+Note: `/services` (top-level product/service narrative) ≠ `/solutions/services` (solution for services companies). Do not flatten `/solutions/*` to top-level routes.
+
+### Public Marketing versus Authenticated Workbenches
+
+```text
+PUBLIC MARKETING: www.spineworkspace.com/solutions/finance
+AUTHENTICATED WORKBENCH: finance.spineworkspace.com
+```
+
+Anonymous visitors to domain subdomains (e.g., `finance.spineworkspace.com`) may be redirected via 302/307 to `www.spineworkspace.com/solutions/finance`, while authenticated users route to `apps/web` with the domain projection.
 
 ### CTA and auth flow
 
@@ -329,9 +334,9 @@ For each domain solution page:
 ### Content & SEO patterns
 
 - Each `/solutions/:domain` page:
-  - Is optimized around a clear category keyword (“sales workspace”, “customer success workspace”, etc.).[4][3]
+  - Is optimized around a clear category keyword (“sales workspace”, “customer success workspace”, etc.).
   - Shows real UI and flows instead of abstract AI marketing.
-  - Aligns with search intent by focusing on domain‑specific workflows and outcomes (pipeline, QBRs, DORA metrics, ARR waterfall, etc.), which improves conversion compared to generic feature lists.[5][3][4]
+  - Aligns with search intent by focusing on domain‑specific workflows and outcomes (pipeline, QBRs, DORA metrics, ARR waterfall, etc.).
 
 ### Canonical marketing → Workbench rule
 

@@ -28,7 +28,9 @@ await client.query(`create table if not exists public._spine_migrations (
 
 const files = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
 for (const file of files) {
-  const { rows } = await client.query("select 1 from public._spine_migrations where name = $1", [file]);
+  const { rows } = await client.query("select 1 from public._spine_migrations where name = $1", [
+    file,
+  ]);
   if (rows.length) {
     console.log(`[v0] skip (applied): ${file}`);
     continue;

@@ -8,18 +8,18 @@ A Product Package is the reusable runtime unit that turns host-connected systems
 
 ## Components
 
-| Component | Owns | Does not own |
-| --- | --- | --- |
-| Discovery | packages, projections, schemas, MCP endpoints, capabilities, versions, health | provider credentials |
-| Capabilities | typed/versioned effective operation registry and resolution | executing operations |
-| Spine Cache | fast rebuildable materialized operational state | canonical history |
-| ADK | stable runtime/developer APIs for context, capability invocation, lifecycle, policy hooks, errors and telemetry | durable truth or credentials |
-| Orchestrator | durable workflow sequencing, retries, compensation, approvals, service/tool/agent tasks | Governance policy authority |
-| Business Context | canonical semantic entities, relationships, assertions, provenance and temporal validity | ephemeral model speculation |
-| Loader | extraction, pagination, webhooks, cursors, raw envelopes, checkpoints and replay | canonical semantics |
-| Normalizer | canonical mapping, validation, deduplication, identity resolution and lineage | provider auth |
-| MCP Connector | governed MCP lifecycle, translation, resources/tools and policy enforcement | bypassing Tool Capability policy |
-| Tool Capability | executable typed operation with schemas, policy, side-effect class, version, idempotency and audit contract | autonomous authority |
+| Component        | Owns                                                                                                            | Does not own                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Discovery        | packages, projections, schemas, MCP endpoints, capabilities, versions, health                                   | provider credentials             |
+| Capabilities     | typed/versioned effective operation registry and resolution                                                     | executing operations             |
+| Spine Cache      | fast rebuildable materialized operational state                                                                 | canonical history                |
+| ADK              | stable runtime/developer APIs for context, capability invocation, lifecycle, policy hooks, errors and telemetry | durable truth or credentials     |
+| Orchestrator     | durable workflow sequencing, retries, compensation, approvals, service/tool/agent tasks                         | Governance policy authority      |
+| Business Context | canonical semantic entities, relationships, assertions, provenance and temporal validity                        | ephemeral model speculation      |
+| Loader           | extraction, pagination, webhooks, cursors, raw envelopes, checkpoints and replay                                | canonical semantics              |
+| Normalizer       | canonical mapping, validation, deduplication, identity resolution and lineage                                   | provider auth                    |
+| MCP Connector    | governed MCP lifecycle, translation, resources/tools and policy enforcement                                     | bypassing Tool Capability policy |
+| Tool Capability  | executable typed operation with schemas, policy, side-effect class, version, idempotency and audit contract     | autonomous authority             |
 
 ## Package contract
 

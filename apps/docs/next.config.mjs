@@ -5,12 +5,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
-  transpilePackages: ["@integratewise/ui", "@integratewise/sdk", "@integratewise/types", "@integratewise/config"],
+  transpilePackages: [
+    "@integratewise/ui",
+    "@integratewise/sdk",
+    "@integratewise/types",
+    "@integratewise/config",
+  ],
   turbopack: { root: path.resolve(__dirname, "../..") },
   images: { unoptimized: true },
   experimental: {
-    optimizePackageImports: ["lucide-react", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-tabs"],
+    optimizePackageImports: [
+      "lucide-react",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-tabs",
+    ],
   },
   poweredByHeader: false,
-}
-export default nextConfig
+};
+export default nextConfig;
