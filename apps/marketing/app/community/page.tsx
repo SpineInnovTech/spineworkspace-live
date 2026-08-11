@@ -44,8 +44,8 @@ export default function CommunityPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Community", url: "https://integratewise.ai/community" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Community", url: "https://www.spineworkspace.com/community" },
         ]}
       />
       <Header />

@@ -22,11 +22,11 @@ export default function TheAdaptiveWorkspacePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Product", url: "https://integratewise.ai/product" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Product", url: "https://www.spineworkspace.com/product" },
           {
             name: "The Adaptive Workspace",
-            url: "https://integratewise.ai/product/the-adaptive-workspace",
+            url: "https://www.spineworkspace.com/product/the-adaptive-workspace",
           },
         ]}
       />

@@ -2,17 +2,16 @@
 
 ## Overview
 
-IntegrateWise requires three independent Vercel projects to deploy the marketing site, product web app, and portfolio. Each project has its own Git configuration, deployment pipeline, and domain mapping.
+IntegrateWise requires two independent Vercel projects to deploy the marketing site and product web app. Each project has its own Git configuration, deployment pipeline, and domain mapping.
 
-| App               | Location         | Vercel Project                 | Root Path        | Environment                                                   | Status            |
-| ----------------- | ---------------- | ------------------------------ | ---------------- | ------------------------------------------------------------- | ----------------- |
-| **Marketing**     | `apps/marketing` | `integratewise-live-marketing` | `apps/marketing` | `spineworkspace.com/marketing` → `integratewise.ai`           | ✅ Active         |
-| **Web (Product)** | `apps/web`       | `integratewise-live-web`       | `apps/web`       | `spineworkspace.com/web` → `app.integratewise.ai`             | 🔄 Create project |
-| **Portfolio**     | `apps/portfolio` | `integratewise-live-portfolio` | `apps/portfolio` | `spineworkspace.com/portfolio` → `portfolio.integratewise.ai` | 🔄 Create project |
+| App               | Location         | Vercel Project                 | Root Path        | Environment                                         | Status            |
+| ----------------- | ---------------- | ------------------------------ | ---------------- | --------------------------------------------------- | ----------------- |
+| **Marketing**     | `apps/marketing` | `integratewise-live-marketing` | `apps/marketing` | `spineworkspace.com/marketing` → `integratewise.ai` | ✅ Active         |
+| **Web (Product)** | `apps/web`       | `integratewise-live-web`       | `apps/web`       | `spineworkspace.com/web` → `app.integratewise.ai`   | 🔄 Create project |
 
 ## Git Deployment Status
 
-All three projects have Git auto-deployment enabled in their `vercel.json`:
+All projects have Git auto-deployment enabled in their `vercel.json`:
 
 ```json
 {
@@ -48,18 +47,6 @@ All three projects have Git auto-deployment enabled in their `vercel.json`:
 4. Custom Domains (after first deployment):
    - Add `app.integratewise.ai` → production domain
    - Marketing routes requests for `/app/*` to this project
-
-### `integratewise-live-portfolio` (Portfolio Site)
-
-1. Go to Vercel Dashboard → `spine-workspace-2a626284` team
-2. Create project:
-   - **Project Name**: `integratewise-live-portfolio`
-   - **Import from Git**: `https://github.com/integratewise/integratewise-live`
-   - **Root Directory**: `apps/portfolio`
-   - **Framework Preset**: Next.js (auto-detected)
-
-3. Custom Domains (after first deployment):
-   - Add `portfolio.integratewise.ai` → production domain
 
 ## Domain Routing
 

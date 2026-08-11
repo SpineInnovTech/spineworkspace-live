@@ -31,11 +31,11 @@ const footerColumns: {
   {
     heading: "Solutions",
     links: [
-      { name: "Account Success", href: "/account-success" },
-      { name: "Business Ops", href: "/business-ops" },
-      { name: "Personal Ops", href: "/personal-ops" },
-      { name: "By Industry", href: "/solutions" },
-      { name: "By Role", href: "/solutions" },
+      { name: "Customer Success", href: "/solutions/customer-success" },
+      { name: "RevOps", href: "/solutions/revops" },
+      { name: "Operations", href: "/solutions/operations" },
+      { name: "Finance", href: "/solutions/finance" },
+      { name: "Industries", href: "/solutions" },
     ],
   },
   {

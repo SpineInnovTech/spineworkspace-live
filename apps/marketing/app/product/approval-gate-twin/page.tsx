@@ -24,11 +24,11 @@ export default function ApprovalGateTwinPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Product", url: "https://integratewise.ai/product" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Product", url: "https://www.spineworkspace.com/product" },
           {
             name: "Approval Gate & Twin",
-            url: "https://integratewise.ai/product/approval-gate-twin",
+            url: "https://www.spineworkspace.com/product/approval-gate-twin",
           },
         ]}
       />

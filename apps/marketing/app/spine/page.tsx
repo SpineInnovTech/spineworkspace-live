@@ -23,8 +23,8 @@ export default function SpinePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Spine & Intelligence", url: "https://integratewise.ai/spine" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Spine & Intelligence", url: "https://www.spineworkspace.com/spine" },
         ]}
       />
       <Header />

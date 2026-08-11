@@ -47,8 +47,8 @@ export default function CareersPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Careers", url: "https://integratewise.ai/careers" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Careers", url: "https://www.spineworkspace.com/careers" },
         ]}
       />
       <Header />

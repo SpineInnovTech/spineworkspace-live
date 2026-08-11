@@ -26,8 +26,8 @@ export default function SolutionsPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Solutions", url: "https://integratewise.ai/solutions" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
         ]}
       />
       <Header />
@@ -35,10 +35,10 @@ export default function SolutionsPage() {
         <SolutionsContent />
         <StatsBar
           stats={[
-            { value: 6, suffix: "", label: "Industries served" },
-            { value: 6, suffix: "", label: "Roles supported" },
-            { value: 3, suffix: "", label: "Function workspaces" },
+            { value: 16, suffix: "", label: "Domain solutions" },
+            { value: 5, suffix: "", label: "Industries served" },
             { value: 1, suffix: "", label: "Unified Spine" },
+            { value: 100, suffix: "%", label: "Governed actions" },
           ]}
         />
         <BenefitsGrid tag="Why IntegrateWise" heading="Same Spine. Every context." />

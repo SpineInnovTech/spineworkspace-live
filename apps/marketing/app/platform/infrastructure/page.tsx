@@ -20,9 +20,9 @@ export default function InfrastructurePage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Platform", url: "https://integratewise.ai/platform" },
-          { name: "Infrastructure", url: "https://integratewise.ai/platform/infrastructure" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Platform", url: "https://www.spineworkspace.com/platform" },
+          { name: "Infrastructure", url: "https://www.spineworkspace.com/platform/infrastructure" },
         ]}
       />
       <InfrastructureContent />

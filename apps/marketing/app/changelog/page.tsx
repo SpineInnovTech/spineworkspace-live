@@ -57,8 +57,8 @@ export default function ChangelogPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Changelog", url: "https://integratewise.ai/changelog" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Changelog", url: "https://www.spineworkspace.com/changelog" },
         ]}
       />
       <Header />

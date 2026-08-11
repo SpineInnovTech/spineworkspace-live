@@ -21,8 +21,8 @@ export default function ContactPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Contact", url: "https://integratewise.ai/contact" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Contact", url: "https://www.spineworkspace.com/contact" },
         ]}
       />
       <Header />

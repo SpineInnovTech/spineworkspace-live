@@ -23,8 +23,8 @@ export default function ServicesPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Services", url: "https://integratewise.ai/services" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Services", url: "https://www.spineworkspace.com/services" },
         ]}
       />
       <Header />

@@ -22,8 +22,11 @@ export default function SpineWorkspacePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "IntegrateWise Workbench", url: "https://integratewise.ai/spine-workspace" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          {
+            name: "IntegrateWise Workbench",
+            url: "https://www.spineworkspace.com/spine-workspace",
+          },
         ]}
       />
       <Header />

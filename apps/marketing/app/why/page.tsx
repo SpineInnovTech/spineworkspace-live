@@ -26,8 +26,8 @@ export default function WhyPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Why IntegrateWise", url: "https://integratewise.ai/why" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Why IntegrateWise", url: "https://www.spineworkspace.com/why" },
         ]}
       />
       <Header />
