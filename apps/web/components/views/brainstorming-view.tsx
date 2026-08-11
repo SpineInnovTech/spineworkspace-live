@@ -1,43 +1,62 @@
-"use client"
+"use client";
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { createClient } from "@/lib/supabase/client"
-import { Calendar, CheckCircle2, FileText, Lightbulb, Linkedin, Mail, TrendingUp, Users, Zap } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createClient } from "@/lib/supabase/client";
+import {
+  Calendar,
+  CheckCircle2,
+  FileText,
+  Lightbulb,
+  Linkedin,
+  Mail,
+  TrendingUp,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 export function BrainstormingView() {
-  const [sessions, setSessions] = useState<any[]>([])
-  const [insights, setInsights] = useState<any[]>([])
-  const [dailyInsights, setDailyInsights] = useState<any | null>(null)
-  const [selectedSession, setSelectedSession] = useState<any | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [insights, setInsights] = useState<any[]>([]);
+  const [dailyInsights, setDailyInsights] = useState<any | null>(null);
+  const [selectedSession, setSelectedSession] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   const fetchData = async () => {
-    const supabase = createClient()
+    const supabase = createClient();
 
     const [sessionsRes, insightsRes, dailyRes] = await Promise.all([
-      supabase.from("brainstorm_sessions").select("*").order("session_date", { ascending: false }).limit(50),
+      supabase
+        .from("brainstorm_sessions")
+        .select("*")
+        .order("session_date", { ascending: false })
+        .limit(50),
       supabase
         .from("brainstorm_insights")
         .select("*, brainstorm_sessions(title)")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabase.from("daily_insights").select("*").order("insight_date", { ascending: false }).limit(1).single(),
-    ])
+      supabase
+        .from("daily_insights")
+        .select("*")
+        .order("insight_date", { ascending: false })
+        .limit(1)
+        .single(),
+    ]);
 
-    setSessions(sessionsRes.data || [])
-    setInsights(insightsRes.data || [])
-    setDailyInsights(dailyRes.data)
-    setLoading(false)
-  }
+    setSessions(sessionsRes.data || []);
+    setInsights(insightsRes.data || []);
+    setDailyInsights(dailyRes.data);
+    setLoading(false);
+  };
 
   const getInsightIcon = (type: string) => {
     const icons = {
@@ -47,9 +66,9 @@ export function BrainstormingView() {
       email_campaign: Mail,
       pipeline_update: TrendingUp,
       knowledge_article: FileText,
-    }
-    return icons[type as keyof typeof icons] || Lightbulb
-  }
+    };
+    return icons[type as keyof typeof icons] || Lightbulb;
+  };
 
   const getStatusColor = (status: string) => {
     const colors = {
@@ -58,9 +77,9 @@ export function BrainstormingView() {
       published: "green",
       completed: "green",
       cancelled: "red",
-    }
-    return colors[status as keyof typeof colors] || "gray"
-  }
+    };
+    return colors[status as keyof typeof colors] || "gray";
+  };
 
   return (
     <div className="space-y-6">
@@ -155,14 +174,18 @@ export function BrainstormingView() {
                     <Badge variant="outline" className="text-xs">
                       {session.session_type}
                     </Badge>
-                    <Badge variant={session.status === "active" ? "default" : "secondary"} className="text-xs">
+                    <Badge
+                      variant={session.status === "active" ? "default" : "secondary"}
+                      className="text-xs"
+                    >
                       {session.status}
                     </Badge>
                   </div>
 
                   {session.key_insights && session.key_insights.length > 0 && (
                     <div className="text-xs text-muted-foreground">
-                      {session.key_insights.length} insights • {session.action_items?.length || 0} actions
+                      {session.key_insights.length} insights • {session.action_items?.length || 0}{" "}
+                      actions
                     </div>
                   )}
                 </CardContent>
@@ -174,7 +197,7 @@ export function BrainstormingView() {
         <TabsContent value="insights" className="space-y-4">
           <div className="grid gap-4">
             {insights.map((insight) => {
-              const Icon = getInsightIcon(insight.insight_type)
+              const Icon = getInsightIcon(insight.insight_type);
 
               return (
                 <Card key={insight.id}>
@@ -190,7 +213,9 @@ export function BrainstormingView() {
                         </CardDescription>
                       </div>
                       <div className="flex flex-col items-end gap-2">
-                        <Badge variant={getStatusColor(insight.status) as any}>{insight.status}</Badge>
+                        <Badge variant={getStatusColor(insight.status) as any}>
+                          {insight.status}
+                        </Badge>
                         <Badge variant="outline" className="text-xs">
                           {Math.round(insight.confidence_score * 100)}% confidence
                         </Badge>
@@ -205,7 +230,10 @@ export function BrainstormingView() {
                         <Badge variant="secondary" className="text-xs">
                           {insight.insight_type.replace("_", " ")}
                         </Badge>
-                        <Badge variant={insight.priority === "urgent" ? "destructive" : "outline"} className="text-xs">
+                        <Badge
+                          variant={insight.priority === "urgent" ? "destructive" : "outline"}
+                          className="text-xs"
+                        >
                           {insight.priority}
                         </Badge>
                       </div>
@@ -218,12 +246,14 @@ export function BrainstormingView() {
                       )}
 
                       {insight.status === "completed" && insight.result_type && (
-                        <div className="text-xs text-muted-foreground">Created: {insight.result_type}</div>
+                        <div className="text-xs text-muted-foreground">
+                          Created: {insight.result_type}
+                        </div>
                       )}
                     </div>
                   </CardContent>
                 </Card>
-              )
+              );
             })}
           </div>
         </TabsContent>
@@ -239,7 +269,9 @@ export function BrainstormingView() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="text-sm font-medium">Context:</div>
-                <div className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">{selectedSession.context}</div>
+                <div className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">
+                  {selectedSession.context}
+                </div>
               </div>
 
               {selectedSession.key_insights && selectedSession.key_insights.length > 0 && (
@@ -274,5 +306,5 @@ export function BrainstormingView() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

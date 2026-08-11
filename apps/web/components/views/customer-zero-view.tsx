@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Activity,
   Bot,
@@ -17,44 +17,49 @@ import {
   Bell,
   ShieldCheck,
   ArrowRight,
-} from "lucide-react"
-import { platform } from "@/lib/platform"
-import { SectionCard, StatTile, StatusDot } from "@/components/platform/primitives"
+} from "lucide-react";
+import { platform } from "@/lib/platform";
+import { SectionCard, StatTile, StatusDot } from "@/components/platform/primitives";
 
 function relative(iso: string) {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
-  const h = Math.round(mins / 60)
-  return `${h}h ago`
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const h = Math.round(mins / 60);
+  return `${h}h ago`;
 }
 
 export function CustomerZeroView() {
-  const org = platform.identity.organization()
-  const activeAgents = platform.agentRuntime.active()
-  const runsToday = platform.agentRuntime.runsToday()
-  const capsExecuted = platform.capabilities.executedToday()
-  const connectorHealth = platform.integrations.health()
-  const spineTotals = platform.spine.totals()
-  const metric = (id: string) => platform.analytics.metric(id)
-  const approvals = platform.notifications.approvals()
-  const notifications = platform.notifications.list()
+  const org = platform.identity.organization();
+  const activeAgents = platform.agentRuntime.active();
+  const runsToday = platform.agentRuntime.runsToday();
+  const capsExecuted = platform.capabilities.executedToday();
+  const connectorHealth = platform.integrations.health();
+  const spineTotals = platform.spine.totals();
+  const metric = (id: string) => platform.analytics.metric(id);
+  const approvals = platform.notifications.approvals();
+  const notifications = platform.notifications.list();
 
-  const revenue = metric("mrr")
-  const pipeline = metric("pipeline")
-  const support = metric("support-queue")
-  const marketing = platform.agentRuntime.get("content-strategist")
-  const deploys = platform.capabilities.list().find((c) => c.id === "deploy-health-check")
+  const revenue = metric("mrr");
+  const pipeline = metric("pipeline");
+  const support = metric("support-queue");
+  const marketing = platform.agentRuntime.get("content-strategist");
+  const deploys = platform.capabilities.list().find((c) => c.id === "deploy-health-check");
 
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Customer Zero</p>
-          <h1 className="text-2xl font-semibold text-foreground">How is IntegrateWise operating today?</h1>
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            Customer Zero
+          </p>
+          <h1 className="text-2xl font-semibold text-foreground">
+            How is IntegrateWise operating today?
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            The live internal workspace that runs {org.name} on the same Platform API our customers use.
+            The live internal workspace that runs {org.name} on the same Platform API our customers
+            use.
           </p>
         </div>
         <Link href="/customer-zero">
@@ -103,16 +108,44 @@ export function CustomerZeroView() {
       {/* Business signal tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {revenue && (
-          <StatTile label="Revenue (MRR)" value={revenue.value} trend={revenue.trend} changePct={revenue.changePct} icon={<DollarSign className="h-4 w-4 text-primary" />} accent />
+          <StatTile
+            label="Revenue (MRR)"
+            value={revenue.value}
+            trend={revenue.trend}
+            changePct={revenue.changePct}
+            icon={<DollarSign className="h-4 w-4 text-primary" />}
+            accent
+          />
         )}
         {pipeline && (
-          <StatTile label="Pipeline" value={pipeline.value} trend={pipeline.trend} changePct={pipeline.changePct} icon={<Target className="h-4 w-4 text-primary" />} accent />
+          <StatTile
+            label="Pipeline"
+            value={pipeline.value}
+            trend={pipeline.trend}
+            changePct={pipeline.changePct}
+            icon={<Target className="h-4 w-4 text-primary" />}
+            accent
+          />
         )}
         {support && (
-          <StatTile label="Support Queue" value={support.value} trend={support.trend} changePct={support.changePct} detail="open tickets" icon={<Activity className="h-4 w-4 text-primary" />} accent />
+          <StatTile
+            label="Support Queue"
+            value={support.value}
+            trend={support.trend}
+            changePct={support.changePct}
+            detail="open tickets"
+            icon={<Activity className="h-4 w-4 text-primary" />}
+            accent
+          />
         )}
         {deploys && (
-          <StatTile label="Deployments" value={`${deploys.executionsToday}`} detail={`${deploys.successRate}% healthy today`} icon={<GitBranch className="h-4 w-4 text-primary" />} accent />
+          <StatTile
+            label="Deployments"
+            value={`${deploys.executionsToday}`}
+            detail={`${deploys.successRate}% healthy today`}
+            icon={<GitBranch className="h-4 w-4 text-primary" />}
+            accent
+          />
         )}
       </div>
 
@@ -132,27 +165,30 @@ export function CustomerZeroView() {
           className="lg:col-span-2"
         >
           <div className="space-y-2">
-            {platform.agentRuntime.list().slice(0, 5).map((a) => (
-              <Link
-                key={a.id}
-                href="/agents"
-                className="flex items-center justify-between rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                    <Bot className="h-4 w-4 text-primary" />
+            {platform.agentRuntime
+              .list()
+              .slice(0, 5)
+              .map((a) => (
+                <Link
+                  key={a.id}
+                  href="/agents"
+                  className="flex items-center justify-between rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{a.name}</p>
+                      <StatusDot status={a.status} />
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">{a.name}</p>
-                    <StatusDot status={a.status} />
+                  <div className="text-right">
+                    <p className="text-sm font-semibold">{a.executionsToday} runs</p>
+                    <p className="text-xs text-muted-foreground">{a.confidence}% confidence</p>
                   </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold">{a.executionsToday} runs</p>
-                  <p className="text-xs text-muted-foreground">{a.confidence}% confidence</p>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))}
           </div>
         </SectionCard>
 
@@ -168,7 +204,11 @@ export function CustomerZeroView() {
                     <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-emerald-600">
                       Approve
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-muted-foreground">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-xs text-muted-foreground"
+                    >
                       Later
                     </Button>
                   </div>
@@ -181,10 +221,17 @@ export function CustomerZeroView() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Connector status */}
-        <SectionCard title="Connector Status" surface="integrations" description="Connected systems keeping the Spine live">
+        <SectionCard
+          title="Connector Status"
+          surface="integrations"
+          description="Connected systems keeping the Spine live"
+        >
           <div className="space-y-2">
             {platform.integrations.list().map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5">
+              <div
+                key={c.id}
+                className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5"
+              >
                 <div>
                   <p className="text-sm font-medium">{c.name}</p>
                   <p className="text-xs text-muted-foreground">{c.category}</p>
@@ -199,7 +246,11 @@ export function CustomerZeroView() {
         </SectionCard>
 
         {/* Marketing + spine */}
-        <SectionCard title="Marketing" surface="capabilities" description="Content pipeline & competitive intel">
+        <SectionCard
+          title="Marketing"
+          surface="capabilities"
+          description="Content pipeline & competitive intel"
+        >
           <div className="space-y-3">
             {marketing && (
               <div className="rounded-lg bg-muted/40 p-3">
@@ -212,18 +263,25 @@ export function CustomerZeroView() {
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
-              {platform.knowledge.areas().slice(0, 2).map((k) => (
-                <div key={k.id} className="rounded-lg bg-muted/30 p-3">
-                  <p className="text-lg font-bold">{k.documents}</p>
-                  <p className="text-xs text-muted-foreground">{k.name}</p>
-                </div>
-              ))}
+              {platform.knowledge
+                .areas()
+                .slice(0, 2)
+                .map((k) => (
+                  <div key={k.id} className="rounded-lg bg-muted/30 p-3">
+                    <p className="text-lg font-bold">{k.documents}</p>
+                    <p className="text-xs text-muted-foreground">{k.name}</p>
+                  </div>
+                ))}
             </div>
           </div>
         </SectionCard>
 
         {/* Notifications */}
-        <SectionCard title="Notifications" surface="notifications" description="Platform-wide signal">
+        <SectionCard
+          title="Notifications"
+          surface="notifications"
+          description="Platform-wide signal"
+        >
           <div className="space-y-2">
             {notifications.map((n) => (
               <div key={n.id} className="flex items-start gap-3 rounded-lg bg-muted/30 p-2.5">
@@ -269,12 +327,13 @@ export function CustomerZeroView() {
         </div>
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-          {spineTotals.records.toLocaleString()} records on the Adaptive Spine · {spineTotals.updatedToday} updated today
+          {spineTotals.records.toLocaleString()} records on the Adaptive Spine ·{" "}
+          {spineTotals.updatedToday} updated today
           <Badge variant="secondary" className="ml-auto bg-primary/10 text-primary">
             Eat your own dog food
           </Badge>
         </div>
       </SectionCard>
     </div>
-  )
+  );
 }

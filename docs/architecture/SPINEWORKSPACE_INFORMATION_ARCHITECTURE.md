@@ -1,255 +1,465 @@
-# SpineWorkspace Information Architecture
+spineworkspace.com
+│
+├── [www.spineworkspace.com](https://www.spineworkspace.com)
+│ Public marketing
+│
+├── auth.spineworkspace.com
+│ One Access
+│
+├── platform.spineworkspace.com
+│ Platform control plane
+│
+├── founder.spineworkspace.com
+├── sales.spineworkspace.com
+├── cs.spineworkspace.com
+├── marketing.spineworkspace.com
+├── finance.spineworkspace.com
+├── operations.spineworkspace.com
+├── product.spineworkspace.com
+├── engineering.spineworkspace.com
+├── account-success.spineworkspace.com
+├── technical-account-success.spineworkspace.com
+├── business-intelligence.spineworkspace.com
+├── campaigns.spineworkspace.com
+├── knowledge-management.spineworkspace.com
+├── revops.spineworkspace.com
+├── support.spineworkspace.com
+├── brandstore.spineworkspace.com
+├── book-of-records.spineworkspace.com
+├── ops.spineworkspace.com
+│
+└── future projections...
 
-Status: CANONICAL
-Scope: Subdomain routing, sidebar structure, work projections, platform sections, and navigation contracts.
-Canonical Owner: IntegrateWise Platform
-Last Verified: 2026-08-07
+IW - Common Sidebar Structure for all sub domains,
+Home
+My Work
+Inbox
+Tasks
+My Queue
+Approvals
+Notifications
+Recent Work
+Favorites
+Communications
+Activity Feed
+Email
+Calendar
+Meetings
+Chat
+Calls
+Documents Shared
+Personal
+Notes
+Knowledge Base
+Brainstorming Sessions
+Activity
 
----
+Work - Route Based on Role _ Department _ Industry - Projections on spine + views + canvas + tool capability + twin executions via OODA invocations + Pipelines + Mappings between frontend and backend and also the Spine fabric in various operational db's and context gathering, Specific to sub domain + skills + agent and workflows - Views should be sufficinent for any one working on this domain plus that matches the agentic era,
 
-## 1. Purpose
+View 1
+view n
 
-This document defines the information architecture for SpineWorkspace — the
-unified operational surface of IntegrateWise.
+Platform - Provided by the apps/platform in common.
+Integration Manager
+Connector Marketplace
+Activation Hub
+Capability Manager
+MCP Pool
+AI Models
+Knowledge
+Memory & Continuity
+Automation
+Pipelines
+Governance
+Observability
+Administration
+Organizations
+Users
+Roles
+Permissions
+Audit
+Billing
+Deployments
+API Keys
+Security
+Admin
+Paywall
 
-SpineWorkspace is one application. Subdomain routing resolves the department
-context. Every subdomain shares the same shell, sidebar, platform capabilities,
-auth, connectors, marketplace, MCP, and integration manager. The Work section
-is the only section that changes per subdomain — it renders domain-specific
-projections based on Role × Department × Industry.
-
----
-
-## 2. Subdomain Topology
+Yes. I would make every top-level section describe its responsibility at the same architectural level as your Work section.
+SpineWorkspace Information Architecture
 
 ```
 spineworkspace.com
+
 │
-├── www.spineworkspace.com             Public marketing
-├── auth.spineworkspace.com            One Access (Descope)
-├── platform.spineworkspace.com        Platform control plane
+
+├── www.spineworkspace.com
+│     Public marketing
 │
-├── founder.spineworkspace.com         Founder workspace
-├── sales.spineworkspace.com           Sales workspace
-├── cs.spineworkspace.com              Customer Success workspace
-├── marketing.spineworkspace.com       Marketing workspace
-├── finance.spineworkspace.com         Finance workspace
-├── operations.spineworkspace.com      Operations workspace
-├── product.spineworkspace.com         Product workspace
-├── engineering.spineworkspace.com     Engineering workspace
-├── account-success.spineworkspace.com          Account Success
-├── technical-account-success.spineworkspace.com Technical Account Success
-├── business-intelligence.spineworkspace.com    Business Intelligence
-├── campaigns.spineworkspace.com       Campaigns workspace
-├── knowledge-management.spineworkspace.com     Knowledge Management
-├── revops.spineworkspace.com          Revenue Operations
-├── support.spineworkspace.com         Support workspace
-├── brandstore.spineworkspace.com      Brand Store
-├── book-of-records.spineworkspace.com Book of Records
-├── ops.spineworkspace.com             Ops workspace
+├── auth.spineworkspace.com
+│     One Access
+│
+├── platform.spineworkspace.com
+│     Platform control plane
+│
+├── founder.spineworkspace.com
+├── sales.spineworkspace.com
+├── cs.spineworkspace.com
+├── marketing.spineworkspace.com
+├── finance.spineworkspace.com
+├── operations.spineworkspace.com
+├── product.spineworkspace.com
+├── engineering.spineworkspace.com
+├── account-success.spineworkspace.com
+├── technical-account-success.spineworkspace.com
+├── business-intelligence.spineworkspace.com
+├── campaigns.spineworkspace.com
+├── knowledge-management.spineworkspace.com
+├── revops.spineworkspace.com
+├── support.spineworkspace.com
+├── brandstore.spineworkspace.com
+├── book-of-records.spineworkspace.com
+├── ops.spineworkspace.com
 │
 └── future projections...
 ```
 
-### Routing contract
+IW Common Sidebar Structure
+Home
+Common operational workspace independent of projection.
 
-The subdomain resolves to a department identifier. The department identifier,
-combined with the authenticated user's role and the tenant's industry, selects
-the Work projections rendered in the sidebar and main content area.
-
-Every department subdomain loads the same application shell. Only the Work
-section differs. `www`, `auth`, and `platform` are distinct surfaces with their
-own shells.
-
----
-
-## 3. Sidebar Structure
-
-The sidebar is consistent across all department subdomains. It has three
-top-level zones: **Common**, **Work**, and **Platform**. Common and Platform
-are identical on every subdomain. Work changes per subdomain.
-
-```
-┌─────────────────────────────┐
-│  COMMON                     │
-│  ├── Home                   │
-│  ├── My Work                │
-│  ├── Inbox                  │
-│  ├── Tasks                  │
-│  ├── My Queue               │
-│  ├── Approvals              │
-│  ├── Notifications          │
-│  ├── Recent Work            │
-│  ├── Favorites              │
-│  ├── Communications         │
-│  │   ├── Activity Feed      │
-│  │   ├── Email              │
-│  │   ├── Calendar           │
-│  │   ├── Meetings           │
-│  │   ├── Chat               │
-│  │   └── Calls              │
-│  ├── Documents              │
-│  │   └── Shared             │
-│  ├── Personal               │
-│  │   ├── Notes              │
-│  │   ├── Knowledge Base     │
-│  │   └── Brainstorming      │
-│  └── Activity               │
-├─────────────────────────────┤
-│  WORK                       │
-│  ├── View 1                 │  ← Department-specific
-│  ├── View 2                 │     projections
-│  ├── ...                    │
-│  └── View N                 │
-├─────────────────────────────┤
-│  PLATFORM                   │
-│  ├── Integration Manager    │
-│  ├── Connector Marketplace  │
-│  ├── Activation Hub         │
-│  ├── Capability Manager     │
-│  ├── MCP Pool               │
-│  ├── AI Models              │
-│  ├── Knowledge              │
-│  ├── Memory & Continuity    │
-│  ├── Automation             │
-│  ├── Pipelines              │
-│  ├── Governance             │
-│  ├── Observability          │
-│  └── Administration         │
-│      ├── Organizations      │
-│      ├── Users              │
-│      ├── Roles              │
-│      ├── Permissions        │
-│      ├── Audit              │
-│      ├── Billing            │
-│      ├── Deployments        │
-│      ├── API Keys           │
-│      ├── Security           │
-│      ├── Admin              │
-│      └── Paywall            │
-└─────────────────────────────┘
-```
-
----
-
-## 4. Common Sidebar Sections
-
-### Home
-
-Personal operational dashboard. Cross-domain aggregation independent of
-the current department projection.
-
-- Personal KPIs and priority ranking
+- Personal operational dashboard
+- Cross-domain aggregation
+- Workspace awareness
+- Recent activity
+- Priority ranking
+- Personal KPIs
 - Pending approvals
-- AI recommendations and quick actions
+- AI recommendations
+- Quick actions
 - Workspace continuity entry
 - Personal Twin context
 - Cross-projection navigation
-- Recent activity
 
-### My Work
-
+My Work
 Personal execution surface.
 
-- Assigned work and delegated work
-- Waiting on others / waiting for me
-- Tasks, goals, deliverables, follow-ups
-- Approvals and SLA commitments
+- Assigned work
+- Delegated work
+- Waiting on others
+- Waiting for me
+- Tasks
+- Goals
+- Deliverables
+- Follow-ups
+- Approvals
+- SLA commitments
 - Calendar-linked work
 - Twin-assisted execution
 
-### Inbox
+Inbox
+Unified operational inbox.
+Aggregated from:
 
-Unified operational inbox. Aggregated from email, chat, CRM, tickets,
-comments, mentions, notifications, AI-generated follow-ups, connector events,
-workflow events, and approval requests.
+- Email
+- Chat
+- CRM
+- Tickets
+- Comments
+- Mentions
+- Notifications
+- AI generated follow-ups
+- Connector events
+- Workflow events
+- Approval requests
 
-- Priority scoring and deduplication
-- Threading and AI summaries
+With:
+
+- Priority scoring
+- Deduplication
+- Threading
+- AI summaries
 - Suggested actions
 
-### Tasks
+Tasks
+Universal task execution.
+Supports:
 
-Universal task execution. Manual tasks, workflow tasks, agent-generated tasks,
-connector-generated tasks, scheduled tasks, recurring tasks, approvals,
-dependencies, SLA tracking, and context-aware execution.
+- Manual tasks
+- Workflow tasks
+- Agent-generated tasks
+- Connector-generated tasks
+- Scheduled tasks
+- Recurring tasks
+- Approvals
+- Dependencies
+- SLA tracking
+- Context-aware execution
 
-### My Queue
+My Queue
+Dynamic execution queue.
+Generated using:
 
-Dynamic execution queue generated from the priority engine, OODA, signals,
-deadlines, dependencies, AI prioritization, role, current context, business
-impact, and attention management.
+- Priority engine
+- OODA
+- Signals
+- Deadlines
+- Dependencies
+- AI prioritization
+- Role
+- Current context
+- Business impact
+- Attention management
 
-### Approvals
+Approvals
+Human-in-the-loop governance.
+Supports:
 
-Human-in-the-loop governance. Publishing, budget, connector, AI, write-back,
-customer, deployment, security, and policy approvals. Escalation workflows
-with full audit trail.
+- Publishing
+- Budget approval
+- Connector approval
+- AI approval
+- Write-back approval
+- Customer approval
+- Deployment approval
+- Security approval
+- Policy approval
+- Escalation workflows
+- Full audit trail
 
-### Notifications
+Notifications
+Workspace event stream.
+Sources:
 
-Workspace event stream from connectors, pipelines, agents, skills, workflows,
-governance, security, platform, workspace, Twin, and human collaboration.
-Intelligent grouping and prioritization.
+- Connectors
+- Pipelines
+- Agents
+- Skills
+- Workflows
+- Governance
+- Security
+- Platform
+- Workspace
+- Twin
+- Human collaboration
 
-### Recent Work
+With intelligent grouping and prioritization.
+Recent Work
+Continuity surface.
+Shows:
 
-Continuity surface. Recently viewed entities, edited records, conversations,
-workflows, approvals, Twin sessions, canvas work, documents, and context.
-Resume previous work.
+- Recently viewed entities
+- Recently edited records
+- Recent conversations
+- Recent workflows
+- Recent approvals
+- Recent Twin sessions
+- Recent canvas work
+- Recent documents
+- Recent context
+- Resume previous work
 
-### Favorites
+Favorites
+Pinned operational assets.
+Includes:
 
-Pinned operational assets. Views, dashboards, accounts, campaigns, customers,
-reports, skills, agents, workflows, documents, canvases, and pipelines.
+- Views
+- Dashboards
+- Accounts
+- Campaigns
+- Customers
+- Reports
+- Skills
+- Agents
+- Workflows
+- Documents
+- Canvases
+- Pipelines
 
-### Communications
-
+Communications
 Unified communication layer.
+Activity Feed
+Operational timeline.
+Combines:
 
-| Section       | Purpose                                                    |
-| ------------- | ---------------------------------------------------------- |
-| Activity Feed | Operational timeline combining CRM, emails, meetings, chats, deployments, customer interactions, agent activity, workflow execution, connector events, and platform events into one chronological Spine timeline. |
-| Email         | Multi-provider inbox with AI summaries, draft generation, smart replies, CRM linking, entity linking, Twin memory, knowledge retrieval, and workflow initiation. |
-| Calendar      | Multi-provider scheduling with AI scheduling, meeting preparation, agenda generation, follow-up generation, linked entities, and linked workflows. |
-| Meetings      | Meeting operating system: preparation, briefing, live assistance, recording, transcript, action extraction, decisions, follow-ups, memory promotion, and workflow creation. |
-| Chat          | Unified conversation across Slack, Teams, Discord, internal chat, MCP messaging, and AI conversations with context retrieval, entity linking, workspace memory, and suggested actions. |
-| Calls         | Voice communication with call preparation, live notes, transcript, CRM linking, entity extraction, tasks, decisions, follow-ups, and memory updates. |
+- CRM activity
+- Emails
+- Meetings
+- Chats
+- Deployments
+- Customer interactions
+- Agent activity
+- Workflow execution
+- Connector events
+- Platform events
 
-### Documents
+Mapped into one chronological Spine timeline.
+Email
+Unified email workspace.
+Provides:
 
-Collaborative document workspace across Google Docs, Office, Notion, Coda,
-PDFs, and internal documents. Semantic indexing, context retrieval, version
-awareness, AI understanding, and knowledge promotion.
+- Multi-provider inbox
+- AI summaries
+- Draft generation
+- Smart replies
+- CRM linking
+- Entity linking
+- Twin memory
+- Knowledge retrieval
+- Workflow initiation
+- Context gathering
 
-### Personal
+Calendar
+Unified scheduling.
+Supports:
 
+- Multiple providers
+- Availability
+- AI scheduling
+- Meeting preparation
+- Agenda generation
+- Follow-up generation
+- Linked entities
+- Linked workflows
+- Context retrieval
+
+Meetings
+Meeting operating system.
+Includes:
+
+- Preparation
+- Briefing
+- Live assistance
+- Recording
+- Transcript
+- Action extraction
+- Decisions
+- Follow-ups
+- Memory promotion
+- Workflow creation
+
+Chat
+Unified conversation layer.
+Across:
+
+- Slack
+- Teams
+- Discord
+- Internal chat
+- MCP messaging
+- AI conversations
+
+With:
+
+- Context retrieval
+- Entity linking
+- Workspace memory
+- Suggested actions
+
+Calls
+Voice communication.
+Supports:
+
+- Call preparation
+- Live notes
+- Transcript
+- CRM linking
+- Entity extraction
+- Tasks
+- Decisions
+- Follow-ups
+- Memory updates
+
+Documents Shared
+Collaborative document workspace.
+Supports:
+
+- Google Docs
+- Office
+- Notion
+- Coda
+- PDFs
+- Internal documents
+
+With:
+
+- Semantic indexing
+- Context retrieval
+- Version awareness
+- AI understanding
+- Knowledge promotion
+
+Personal
 Personal knowledge and thinking space.
+Notes
+Personal operational memory.
+Supports:
 
-| Section        | Purpose                                                   |
-| -------------- | --------------------------------------------------------- |
-| Notes          | Personal operational memory with quick capture, linked entities, AI organization, tags, knowledge promotion, Twin context, and search. |
-| Knowledge Base | Workspace knowledge graph: canonical knowledge, policies, documentation, procedures, product knowledge, customer knowledge, organizational knowledge, semantic search, RAG context, and source traceability. |
-| Brainstorming  | Collaborative ideation: whiteboards, structured thinking, AI ideation, Twin collaboration, decision capture, research, concept evolution, and memory promotion. |
+- Quick capture
+- Linked entities
+- AI organization
+- Tags
+- Knowledge promotion
+- Twin context
+- Search
+- Continuity
 
-### Activity
+Knowledge Base
+Workspace knowledge graph.
+Provides:
 
-Personal operational timeline. Work history, AI activity, decisions, context
-switches, workflow participation, learning, memory evolution, and workspace
-interactions.
+- Canonical knowledge
+- Policies
+- Documentation
+- Procedures
+- Product knowledge
+- Customer knowledge
+- Organizational knowledge
+- Semantic search
+- RAG context
+- Source traceability
 
----
+Brainstorming Sessions
+Collaborative ideation.
+Supports:
 
-## 5. Work Section
+- Whiteboards
+- Structured thinking
+- AI ideation
+- Twin collaboration
+- Decision capture
+- Research
+- Concept evolution
+- Memory promotion
 
-The Work section is the only section that changes per subdomain. It is built
-from:
+Activity
+Personal operational timeline.
+Tracks:
+
+- Work history
+- AI activity
+- Decisions
+- Context switches
+- Workflow participation
+- Learning
+- Memory evolution
+- Workspace interactions
+
+Work
+Route based on:
+
+- Role
+- Department
+- Industry
+- Workspace policy
+
+Built from:
 
 - Spine projections
 - Views
 - Canvas
 - Tool capabilities
-- Twin execution through OODA invocations
+- Twin execution through OODA
 - Skills
 - Agents
 - Workflows
@@ -260,157 +470,235 @@ from:
 - Entity360
 - Continuity memory
 
-Each projection contains enough operational depth for a user to perform
-their complete job in the agentic era.
-
-### Work section components
+Each projection should contain enough operational depth for a user to perform their complete job in the agentic era.
 
 ```
-Views               Spine-projected operational views for the domain
-Canvas              Spatial working surface for the domain
-Skills              Domain-specific skills available to the user
-Agents              Domain-specific agents (Twin, Triage, Co-worker)
-Workflows           Domain-specific automated workflows
-Twin                Domain-aware Twin context and execution
-Operational Objects Domain entities projected from the Spine
+Views
+Canvas
+Skills
+Agents
+Workflows
+Twin
+Operational Objects
 ```
 
-### Routing contract
+Platform
+Shared platform capability layer provided by `apps/platform`.
+Provides:
 
-Work projections are resolved by:
+- Workspace activation
+- Identity federation
+- Connector lifecycle
+- Capability registry
+- Tool registry
+- MCP infrastructure
+- AI provider management
+- Model routing
+- Knowledge services
+- Memory services
+- Automation runtime
+- Pipeline orchestration
+- Governance engine
+- Policy enforcement
+- Observability
+- Platform health
+- Usage analytics
+- Configuration management
+- Feature flags
+- Service discovery
 
-```
-subdomain → department
-session   → role
-tenant    → industry
-policy    → workspace configuration
+Integration Manager
+Connector lifecycle.
 
-projection = f(role, department, industry, workspace_policy)
-```
+- OAuth
+- Credentials
+- Sync
+- Health
+- Scopes
+- Events
+- Policies
+- Write-back
+- Diagnostics
 
-The views rendered in the Work section are sufficient for any person working
-in that domain. They are not a subset of a larger tool — they are the
-complete operational surface for that department.
+Connector Marketplace
+Connector discovery.
 
----
+- Providers
+- Templates
+- MCP connectors
+- Native connectors
+- Community connectors
+- Installation
+- Configuration
+- Ratings
+- Documentation
 
-## 6. Platform Section
+Activation Hub
+Workspace onboarding.
 
-Shared platform capability layer provided by `apps/platform`. Every subdomain
-renders the same Platform section. Administration is permission-aware and
-exposes only the capabilities the current user is authorized to manage.
+- Identity
+- Workspace
+- Connectors
+- Capabilities
+- Initial sync
+- Spine hydration
+- Memory bootstrap
+- Verification
+- Readiness
 
-### Integration Manager
+Capability Manager
+Capability fabric.
+Maps:
 
-Connector lifecycle: OAuth, credentials, sync, health, scopes, events,
-policies, write-back, and diagnostics.
+- Skills
+- Tools
+- Connectors
+- APIs
+- Agents
+- Workflows
+- Permissions
+- Policies
 
-### Connector Marketplace
+MCP Pool
+Unified MCP runtime.
+Provides:
 
-Connector discovery: providers, templates, MCP connectors, native connectors,
-community connectors, installation, configuration, ratings, and documentation.
+- Tool registry
+- MCP discovery
+- Invocation
+- Authentication
+- Sessions
+- Context
+- Security
+- Monitoring
 
-### Activation Hub
+AI Models
+Model management.
+Supports:
 
-Workspace onboarding: identity, workspace, connectors, capabilities, initial
-sync, Spine hydration, memory bootstrap, verification, and readiness.
+- Providers
+- Routing
+- Policies
+- Costs
+- Benchmarks
+- Prompt versions
+- Safety
+- Evaluation
+- Observability
 
-### Capability Manager
+Knowledge
+Knowledge infrastructure.
+Provides:
 
-Capability fabric mapping skills, tools, connectors, APIs, agents, workflows,
-permissions, and policies.
+- Indexing
+- Semantic search
+- Embeddings
+- Documents
+- Citations
+- Knowledge graph
+- Retrieval
+- Context assembly
 
-### MCP Pool
+Memory & Continuity
+Continuity infrastructure.
+Supports:
 
-Unified MCP runtime: tool registry, MCP discovery, invocation, authentication,
-sessions, context, security, and monitoring.
+- Personal memory
+- Workspace memory
+- Organizational memory
+- Twin memory
+- Timeline
+- Decisions
+- Context
+- Recall
+- Promotion
 
-### AI Models
+Automation
+Automation runtime.
+Provides:
 
-Model management: providers, routing, policies, costs, benchmarks, prompt
-versions, safety, evaluation, and observability.
+- Triggers
+- Schedules
+- Events
+- Conditions
+- Retries
+- Dead-letter queues
+- Idempotency
+- Human approvals
+- Monitoring
 
-### Knowledge
+Pipelines
+Operational data pipelines.
+Supports:
 
-Knowledge infrastructure: indexing, semantic search, embeddings, documents,
-citations, knowledge graph, retrieval, and context assembly.
+- Load
+- Normalize
+- Map
+- Validate
+- Enrich
+- Synchronize
+- Index
+- Publish
+- Observe
 
-### Memory & Continuity
+Governance
+Operational governance.
+Includes:
 
-Continuity infrastructure: personal memory, workspace memory, organizational
-memory, Twin memory, timeline, decisions, context, recall, and promotion.
+- Policies
+- Approvals
+- Compliance
+- Risk
+- Audit
+- Change control
+- AI governance
+- Connector governance
 
-### Automation
+Observability
+Platform intelligence.
+Tracks:
 
-Automation runtime: triggers, schedules, events, conditions, retries,
-dead-letter queues, idempotency, human approvals, and monitoring.
+- Logs
+- Metrics
+- Traces
+- Health
+- Costs
+- AI usage
+- Connector status
+- Pipeline status
+- Workflow execution
+- User experience
 
-### Pipelines
+Administration
+Workspace administration layer.
+Provides centralized management of:
 
-Operational data pipelines: load, normalize, map, validate, enrich,
-synchronize, index, publish, and observe.
+- Organizations
+- Workspaces
+- Users
+- Roles
+- Permissions
+- Security
+- Billing
+- Licensing
+- API access
+- Deployments
+- Feature access
+- Compliance
+- Audit
+- Tenant policies
+- Identity
+- Subscription management
+- Platform administration
 
-### Governance
+This section should be permission-aware and expose only the administrative capabilities the current user is authorized to manage.
+This structure is consistent across the platform:
 
-Operational governance: policies, approvals, compliance, risk, audit, change
-control, AI governance, and connector governance.
+- Home → my operational context
+- Communications → how information enters and leaves
+- Personal → my knowledge and continuity
+- Work → my domain-specific operational workspace
+- Platform → shared platform capabilities
+- Administration → workspace and platform governance
 
-### Observability
-
-Platform intelligence: logs, metrics, traces, health, costs, AI usage,
-connector status, pipeline status, workflow execution, and user experience.
-
-### Administration
-
-Workspace administration layer. Permission-aware — exposes only the
-administrative capabilities the current user is authorized to manage.
-
-| Section       | Scope                                              |
-| ------------- | -------------------------------------------------- |
-| Organizations | Workspace and tenant management                    |
-| Users         | Members, invitations, sessions                     |
-| Roles         | Role definitions and assignments                   |
-| Permissions   | Resource-level access control                      |
-| Audit         | Immutable audit trail and compliance records        |
-| Billing       | Plans, usage, invoices, payment methods             |
-| Deployments   | Release management and deployment history           |
-| API Keys      | API key lifecycle and scoping                       |
-| Security      | Security policies, SSO, MFA, threat detection       |
-| Admin         | Platform-level administration                       |
-| Paywall       | Feature access control and subscription enforcement |
-
----
-
-## 7. Architectural Principles
-
-1. SpineWorkspace is one application. Subdomain routing resolves department
-   context — it does not deploy separate applications.
-
-2. The Common sidebar and Platform section are identical across all department
-   subdomains.
-
-3. Intelligence (Skills, Agents, Workflows, Twin, OODA) is embedded inside
-   each domain projection, not isolated in a separate product area.
-
-4. The Work section renders projections sufficient for a complete job in the
-   agentic era — not a subset of a larger tool.
-
-5. The sidebar has three zones: Common (universal operations), Work
-   (department-specific projections), and Platform (shared infrastructure).
-
-6. `www`, `auth`, and `platform` are distinct surfaces with their own shells.
-   Department subdomains share one shell.
-
-7. Administration is permission-aware. The sidebar renders only the sections
-   the authenticated user is authorized to access.
-
----
-
-## 8. Invariants
-
-1. Every department subdomain loads the same application shell.
-2. The Work section is the only section that differs per subdomain.
-3. Work projections are resolved by Role × Department × Industry × Policy.
-4. Platform, auth, connectors, marketplace, MCP, and integration manager are
-   shared across all subdomains.
-5. The sidebar structure is frozen. New sections require architecture review.
+That creates a clear separation between user work, business operations, and platform infrastructure, while leaving the intelligence layer (Skills, Agents, Workflows, Twin, OODA) embedded inside each domain projection rather than isolated in a separate product area.

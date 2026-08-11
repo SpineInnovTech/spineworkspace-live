@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState, useEffect } from "react"
-import { createBrowserClient } from "@supabase/ssr"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Input } from "@/components/ui/input"
+import { useState, useEffect } from "react";
+import { createBrowserClient } from "@supabase/ssr";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -17,10 +17,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Target,
   Heart,
@@ -36,64 +42,64 @@ import {
   Users,
   ExternalLink,
   RefreshCw,
-} from "lucide-react"
+} from "lucide-react";
 
 interface Goal {
-  id: string
-  title: string
-  description: string
-  goal_type: string
-  period_type: string
-  period_start: string
-  period_end: string
-  target_value: number
-  current_value: number
-  target_unit: string
-  currency: string
-  status: string
-  progress: number
-  owner: string
-  priority: string
+  id: string;
+  title: string;
+  description: string;
+  goal_type: string;
+  period_type: string;
+  period_start: string;
+  period_end: string;
+  target_value: number;
+  current_value: number;
+  target_unit: string;
+  currency: string;
+  status: string;
+  progress: number;
+  owner: string;
+  priority: string;
 }
 
 interface Value {
-  id: string
-  name: string
-  description: string
-  icon: string
-  color: string
-  principles: string[]
-  examples: string[]
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  principles: string[];
+  examples: string[];
 }
 
 interface Tool {
-  id: string
-  name: string
-  description: string
-  category: string
-  vendor: string
-  url: string
-  icon: string
-  status: string
-  integration_status: string
-  api_connected: boolean
-  monthly_cost: number
-  currency: string
-  used_by: string[]
-  features: string[]
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  vendor: string;
+  url: string;
+  icon: string;
+  status: string;
+  integration_status: string;
+  api_connected: boolean;
+  monthly_cost: number;
+  currency: string;
+  used_by: string[];
+  features: string[];
 }
 
 interface ROI {
-  id: string
-  entity_type: string
-  entity_name: string
-  period_start: string
-  period_end: string
-  investment: number
-  revenue_generated: number
-  leads_generated: number
-  deals_closed: number
-  roi_percentage: number
+  id: string;
+  entity_type: string;
+  entity_name: string;
+  period_start: string;
+  period_end: string;
+  investment: number;
+  revenue_generated: number;
+  leads_generated: number;
+  deals_closed: number;
+  roi_percentage: number;
 }
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -102,7 +108,7 @@ const iconMap: Record<string, React.ReactNode> = {
   "book-open": <BookOpen className="h-5 w-5" />,
   lightbulb: <Lightbulb className="h-5 w-5" />,
   eye: <Eye className="h-5 w-5" />,
-}
+};
 
 const colorMap: Record<string, string> = {
   blue: "bg-blue-500/10 text-blue-600 border-blue-500/20",
@@ -110,34 +116,34 @@ const colorMap: Record<string, string> = {
   purple: "bg-purple-500/10 text-purple-600 border-purple-500/20",
   amber: "bg-amber-500/10 text-amber-600 border-amber-500/20",
   cyan: "bg-cyan-500/10 text-cyan-600 border-cyan-500/20",
-}
+};
 
 export function StrategicHubView() {
-  const [goals, setGoals] = useState<Goal[]>([])
-  const [values, setValues] = useState<Value[]>([])
-  const [tools, setTools] = useState<Tool[]>([])
-  const [roiData, setRoiData] = useState<ROI[]>([])
-  const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState("goals")
-  const [showAddGoal, setShowAddGoal] = useState(false)
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [values, setValues] = useState<Value[]>([]);
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [roiData, setRoiData] = useState<ROI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("goals");
+  const [showAddGoal, setShowAddGoal] = useState(false);
   const [metrics, setMetrics] = useState({
     totalRevenue: 0,
     totalDeals: 0,
     totalLeads: 0,
     avgRoi: 0,
-  })
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  )
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   async function fetchData() {
-    setLoading(true)
+    setLoading(true);
     try {
       const [goalsRes, valuesRes, toolsRes, roiRes, dealsRes, leadsRes] = await Promise.all([
         supabase.from("business_goals").select("*").order("priority"),
@@ -146,60 +152,67 @@ export function StrategicHubView() {
         supabase.from("roi_tracking").select("*").order("period_end", { ascending: false }),
         supabase.from("deals").select("value, stage"),
         supabase.from("leads").select("id, status"),
-      ])
+      ]);
 
-      if (goalsRes.data) setGoals(goalsRes.data)
-      if (valuesRes.data) setValues(valuesRes.data)
-      if (toolsRes.data) setTools(toolsRes.data)
-      if (roiRes.data) setRoiData(roiRes.data)
+      if (goalsRes.data) setGoals(goalsRes.data);
+      if (valuesRes.data) setValues(valuesRes.data);
+      if (toolsRes.data) setTools(toolsRes.data);
+      if (roiRes.data) setRoiData(roiRes.data);
 
       // Calculate metrics
-      const totalRevenue = roiRes.data?.reduce((sum, r) => sum + (r.revenue_generated || 0), 0) || 0
-      const totalDeals = dealsRes.data?.filter((d) => d.stage === "won").length || 0
-      const totalLeads = leadsRes.data?.length || 0
+      const totalRevenue =
+        roiRes.data?.reduce((sum, r) => sum + (r.revenue_generated || 0), 0) || 0;
+      const totalDeals = dealsRes.data?.filter((d) => d.stage === "won").length || 0;
+      const totalLeads = leadsRes.data?.length || 0;
       const avgRoi = roiRes.data?.length
         ? roiRes.data.reduce((sum, r) => sum + (r.roi_percentage || 0), 0) / roiRes.data.length
-        : 0
+        : 0;
 
-      setMetrics({ totalRevenue, totalDeals, totalLeads, avgRoi })
+      setMetrics({ totalRevenue, totalDeals, totalLeads, avgRoi });
     } catch (error) {
-      console.error("Error fetching strategic data:", error)
+      console.error("Error fetching strategic data:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   function formatCurrency(value: number, currency = "INR") {
     if (currency === "INR") {
-      if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-      if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-      if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`
-      return `₹${value.toLocaleString()}`
+      if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+      if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+      if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
+      return `₹${value.toLocaleString()}`;
     }
-    return `$${value.toLocaleString()}`
+    return `$${value.toLocaleString()}`;
   }
 
   function getStatusBadge(status: string) {
     switch (status) {
       case "achieved":
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Achieved</Badge>
+        return (
+          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Achieved</Badge>
+        );
       case "active":
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Active</Badge>
+        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Active</Badge>;
       case "missed":
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Missed</Badge>
+        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Missed</Badge>;
       default:
-        return <Badge variant="secondary">{status}</Badge>
+        return <Badge variant="secondary">{status}</Badge>;
     }
   }
 
   function getIntegrationBadge(status: string) {
     switch (status) {
       case "connected":
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Connected</Badge>
+        return (
+          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Connected</Badge>
+        );
       case "partial":
-        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Partial</Badge>
+        return (
+          <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Partial</Badge>
+        );
       default:
-        return <Badge className="bg-muted text-muted-foreground">Not Connected</Badge>
+        return <Badge className="bg-muted text-muted-foreground">Not Connected</Badge>;
     }
   }
 
@@ -208,7 +221,7 @@ export function StrategicHubView() {
       <div className="flex items-center justify-center h-96">
         <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
-    )
+    );
   }
 
   return (
@@ -310,7 +323,9 @@ export function StrategicHubView() {
                             </Badge>
                             {getStatusBadge(goal.status)}
                           </div>
-                          <span className="text-xs text-muted-foreground">{goal.priority} priority</span>
+                          <span className="text-xs text-muted-foreground">
+                            {goal.priority} priority
+                          </span>
                         </div>
                         <CardTitle className="text-base mt-2">{goal.title}</CardTitle>
                       </CardHeader>
@@ -423,53 +438,59 @@ export function StrategicHubView() {
         {/* Tools Tab */}
         <TabsContent value="tools" className="space-y-4">
           <div className="grid gap-4">
-            {["crm", "sales", "marketing", "analytics", "productivity", "development"].map((category) => {
-              const categoryTools = tools.filter((t) => t.category === category)
-              if (categoryTools.length === 0) return null
+            {["crm", "sales", "marketing", "analytics", "productivity", "development"].map(
+              (category) => {
+                const categoryTools = tools.filter((t) => t.category === category);
+                if (categoryTools.length === 0) return null;
 
-              return (
-                <div key={category}>
-                  <h3 className="text-sm font-medium text-muted-foreground mb-3 capitalize">{category}</h3>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {categoryTools.map((tool) => (
-                      <Card key={tool.id} className="hover:shadow-md transition-shadow">
-                        <CardContent className="pt-6">
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                                <Wrench className="h-5 w-5 text-muted-foreground" />
+                return (
+                  <div key={category}>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-3 capitalize">
+                      {category}
+                    </h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {categoryTools.map((tool) => (
+                        <Card key={tool.id} className="hover:shadow-md transition-shadow">
+                          <CardContent className="pt-6">
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="flex items-center gap-3">
+                                <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                                  <Wrench className="h-5 w-5 text-muted-foreground" />
+                                </div>
+                                <div>
+                                  <h4 className="font-medium">{tool.name}</h4>
+                                  <p className="text-xs text-muted-foreground">{tool.vendor}</p>
+                                </div>
                               </div>
-                              <div>
-                                <h4 className="font-medium">{tool.name}</h4>
-                                <p className="text-xs text-muted-foreground">{tool.vendor}</p>
+                              {getIntegrationBadge(tool.integration_status)}
+                            </div>
+                            <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                              {tool.description}
+                            </p>
+                            <div className="flex items-center justify-between">
+                              <div className="flex flex-wrap gap-1">
+                                {tool.used_by?.slice(0, 2).map((dept, i) => (
+                                  <Badge key={i} variant="secondary" className="text-xs">
+                                    {dept}
+                                  </Badge>
+                                ))}
                               </div>
+                              {tool.url && (
+                                <Button variant="ghost" size="sm" asChild>
+                                  <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="h-4 w-4" />
+                                  </a>
+                                </Button>
+                              )}
                             </div>
-                            {getIntegrationBadge(tool.integration_status)}
-                          </div>
-                          <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{tool.description}</p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex flex-wrap gap-1">
-                              {tool.used_by?.slice(0, 2).map((dept, i) => (
-                                <Badge key={i} variant="secondary" className="text-xs">
-                                  {dept}
-                                </Badge>
-                              ))}
-                            </div>
-                            {tool.url && (
-                              <Button variant="ghost" size="sm" asChild>
-                                <a href={tool.url} target="_blank" rel="noopener noreferrer">
-                                  <ExternalLink className="h-4 w-4" />
-                                </a>
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                );
+              }
+            )}
           </div>
         </TabsContent>
 
@@ -494,13 +515,17 @@ export function StrategicHubView() {
                       >
                         <div>
                           <p className="font-medium text-sm">{campaign.entity_name}</p>
-                          <p className="text-xs text-muted-foreground">{campaign.leads_generated} leads generated</p>
+                          <p className="text-xs text-muted-foreground">
+                            {campaign.leads_generated} leads generated
+                          </p>
                         </div>
                         <div className="text-right">
                           <p className="font-medium text-sm text-green-600">
                             {formatCurrency(campaign.revenue_generated)}
                           </p>
-                          <p className="text-xs text-muted-foreground">{campaign.roi_percentage}% ROI</p>
+                          <p className="text-xs text-muted-foreground">
+                            {campaign.roi_percentage}% ROI
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -530,11 +555,16 @@ export function StrategicHubView() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-muted-foreground">Conversion Rate</span>
                       <span className="font-medium">
-                        {metrics.totalLeads > 0 ? ((metrics.totalDeals / metrics.totalLeads) * 100).toFixed(1) : 0}%
+                        {metrics.totalLeads > 0
+                          ? ((metrics.totalDeals / metrics.totalLeads) * 100).toFixed(1)
+                          : 0}
+                        %
                       </span>
                     </div>
                     <Progress
-                      value={metrics.totalLeads > 0 ? (metrics.totalDeals / metrics.totalLeads) * 100 : 0}
+                      value={
+                        metrics.totalLeads > 0 ? (metrics.totalDeals / metrics.totalLeads) * 100 : 0
+                      }
                       className="h-2"
                     />
                   </div>
@@ -566,7 +596,9 @@ export function StrategicHubView() {
                           {new Date(roi.period_end).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className={`text-right ${roi.roi_percentage > 0 ? "text-green-600" : "text-red-600"}`}>
+                      <div
+                        className={`text-right ${roi.roi_percentage > 0 ? "text-green-600" : "text-red-600"}`}
+                      >
                         <p className="text-2xl font-bold">{roi.roi_percentage.toFixed(0)}%</p>
                         <p className="text-xs">ROI</p>
                       </div>
@@ -578,7 +610,9 @@ export function StrategicHubView() {
                       </div>
                       <div>
                         <p className="text-muted-foreground">Revenue</p>
-                        <p className="font-medium text-green-600">{formatCurrency(roi.revenue_generated)}</p>
+                        <p className="font-medium text-green-600">
+                          {formatCurrency(roi.revenue_generated)}
+                        </p>
                       </div>
                       <div>
                         <p className="text-muted-foreground">Leads</p>
@@ -606,8 +640,8 @@ export function StrategicHubView() {
           </DialogHeader>
           <form
             onSubmit={async (e) => {
-              e.preventDefault()
-              const formData = new FormData(e.currentTarget)
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
               const { error } = await supabase.from("business_goals").insert({
                 title: formData.get("title"),
                 description: formData.get("description"),
@@ -619,10 +653,10 @@ export function StrategicHubView() {
                 target_unit: formData.get("target_unit"),
                 owner: "Nirmal Prince",
                 priority: formData.get("priority"),
-              })
+              });
               if (!error) {
-                setShowAddGoal(false)
-                fetchData()
+                setShowAddGoal(false);
+                fetchData();
               }
             }}
           >
@@ -678,7 +712,13 @@ export function StrategicHubView() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="target_value">Target Value</Label>
-                  <Input id="target_value" name="target_value" type="number" placeholder="1000000" required />
+                  <Input
+                    id="target_value"
+                    name="target_value"
+                    type="number"
+                    placeholder="1000000"
+                    required
+                  />
                 </div>
                 <div>
                   <Label htmlFor="target_unit">Unit</Label>
@@ -718,5 +758,5 @@ export function StrategicHubView() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
