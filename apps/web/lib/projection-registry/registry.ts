@@ -1,74 +1,62 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
 import { completeProjectionManifest } from "./complete-manifest";
-import { founder as founderBase } from "./work/founder";
+import { founderops as founderopsBase } from "./work/founderops";
 import { sales as salesBase } from "./work/sales";
-import { customerSuccess as customerSuccessBase } from "./work/customer-success";
 import { accountSuccess as accountSuccessBase } from "./work/account-success";
 import { technicalAccountSuccess as technicalAccountSuccessBase } from "./work/technical-account-success";
-import { marketing as marketingBase } from "./work/marketing";
-import { campaigns as campaignsBase } from "./work/campaigns";
+import { businessops as businessopsBase } from "./work/businessops";
 import { finance as financeBase } from "./work/finance";
-import { operations as operationsBase } from "./work/operations";
-import { product as productBase } from "./work/product";
-import { engineering as engineeringBase } from "./work/engineering";
-import { support as supportBase } from "./work/support";
 import { revops as revopsBase } from "./work/revops";
-import { businessIntelligence as businessIntelligenceBase } from "./work/business-intelligence";
-import { knowledgeManagement as knowledgeManagementBase } from "./work/knowledge-management";
-import { people as peopleBase } from "./work/people";
-import { projects as projectsBase } from "./work/projects";
+import { marketing as marketingBase } from "./work/marketing";
+import { content as contentBase } from "./work/content";
+import { service as serviceBase } from "./work/service";
+import { productengineering as productengineeringBase } from "./work/productengineering";
+import { personal as personalBase } from "./work/personal";
+import { humanresources as humanresourcesBase } from "./work/humanresources";
 import { legal as legalBase } from "./work/legal";
-import { executive as executiveBase } from "./work/executive";
-import { brandstore as brandstoreBase } from "./work/brandstore";
-import { bookOfRecords as bookOfRecordsBase } from "./work/book-of-records";
+import { support as supportBase } from "./work/support";
 import { ops as opsBase } from "./work/ops";
+import { brandstore as brandstoreBase } from "./work/brandstore";
+import { orgmemory as orgmemoryBase } from "./work/orgmemory";
 
-const founder = completeProjectionManifest(founderBase);
+const founderops = completeProjectionManifest(founderopsBase);
 const sales = completeProjectionManifest(salesBase);
-const customerSuccess = completeProjectionManifest(customerSuccessBase);
 const accountSuccess = completeProjectionManifest(accountSuccessBase);
 const technicalAccountSuccess = completeProjectionManifest(technicalAccountSuccessBase);
-const marketing = completeProjectionManifest(marketingBase);
-const campaigns = completeProjectionManifest(campaignsBase);
+const businessops = completeProjectionManifest(businessopsBase);
 const finance = completeProjectionManifest(financeBase);
-const operations = completeProjectionManifest(operationsBase);
-const product = completeProjectionManifest(productBase);
-const engineering = completeProjectionManifest(engineeringBase);
-const support = completeProjectionManifest(supportBase);
 const revops = completeProjectionManifest(revopsBase);
-const businessIntelligence = completeProjectionManifest(businessIntelligenceBase);
-const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase);
-const people = completeProjectionManifest(peopleBase);
-const projects = completeProjectionManifest(projectsBase);
+const marketing = completeProjectionManifest(marketingBase);
+const content = completeProjectionManifest(contentBase);
+const service = completeProjectionManifest(serviceBase);
+const productengineering = completeProjectionManifest(productengineeringBase);
+const personal = completeProjectionManifest(personalBase);
+const humanresources = completeProjectionManifest(humanresourcesBase);
 const legal = completeProjectionManifest(legalBase);
-const executive = completeProjectionManifest(executiveBase);
-const brandstore = completeProjectionManifest(brandstoreBase);
-const bookOfRecords = completeProjectionManifest(bookOfRecordsBase);
+const support = completeProjectionManifest(supportBase);
 const ops = completeProjectionManifest(opsBase);
+const brandstore = completeProjectionManifest(brandstoreBase);
+const orgmemory = completeProjectionManifest(orgmemoryBase);
 
 export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
-  founder,
+  founderops,
   sales,
-  "customer-success": customerSuccess,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
-  marketing,
-  campaigns,
+  businessops,
   finance,
-  operations,
-  product,
-  engineering,
-  support,
   revops,
-  "business-intelligence": businessIntelligence,
-  "knowledge-management": knowledgeManagement,
-  people,
-  projects,
+  marketing,
+  content,
+  service,
+  productengineering,
+  personal,
+  humanresources,
   legal,
-  executive,
-  brandstore,
-  "book-of-records": bookOfRecords,
+  support,
   ops,
+  brandstore,
+  orgmemory,
 };
 
 export function getProjection(id: ProjectionId): ProjectionManifest {

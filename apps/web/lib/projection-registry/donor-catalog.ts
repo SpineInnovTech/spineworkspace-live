@@ -419,8 +419,8 @@ const customerSuccess = catalog(IW.accountSuccess, [
   ["playbooks", "Playbooks", "table", "Playbook", "BookOpen"],
 ] as const);
 
-const operations = catalog(IW.service, [
-  ["dashboard", "Operations Overview", "dashboard", "Operation", "LayoutDashboard"],
+const businessops = catalog(IW.service, [
+  ["dashboard", "Business Operations Overview", "dashboard", "Operation", "LayoutDashboard"],
   ["projects", "Projects", "table", "Project", "FolderOpen"],
   ["utilization", "Utilization", "dashboard", "Utilization", "Users"],
   ["sla", "SLAs", "table", "SLA", "Clock"],
@@ -429,10 +429,19 @@ const operations = catalog(IW.service, [
   ["resources", "Resources", "table", "Resource", "Users"],
 ] as const);
 
-const product = catalog(IW.productEngineering, [
-  ["dashboard", "Product Overview", "dashboard", "Product", "LayoutDashboard"],
+const productengineering = catalog(IW.productEngineering, [
+  [
+    "dashboard",
+    "Product Engineering Overview",
+    "dashboard",
+    "Product Engineering",
+    "LayoutDashboard",
+  ],
   ["roadmap", "Roadmap", "board", "Roadmap Item", "Map"],
   ["features", "Features", "table", "Feature", "Layers"],
+  ["sprints", "Sprints", "board", "Sprint", "RefreshCw"],
+  ["deployments", "Deployments", "table", "Deployment", "Rocket"],
+  ["code-reviews", "Code Reviews", "board", "Code Review", "GitPullRequest"],
   ["releases", "Releases", "table", "Release", "Rocket"],
   ["adoption", "Adoption", "dashboard", "Adoption", "TrendingUp"],
   ["feedback", "Feedback", "table", "Feedback", "MessageSquare"],
@@ -495,7 +504,7 @@ function withSource(items: ViewManifest[], source: DonorSource) {
   return items.map((item) => ({ ...item, source: { ...source, sourceView: item.path } }));
 }
 
-const founder = [
+const founderops = [
   ...withSource(
     pick(bizops, [
       "command-center",
@@ -645,6 +654,35 @@ const knowledgeManagement = [
   view(BOOK_APP, ["activity", "Knowledge Activity", "feed", "Knowledge Event", "Activity"]),
 ];
 
+const content = catalog(IW.marketing, [
+  ["dashboard", "Content Overview", "dashboard", "Content", "LayoutDashboard"],
+  ["articles", "Articles", "table", "Article", "FileText"],
+  ["calendar", "Content Calendar", "calendar", "Content Event", "Calendar"],
+  ["analytics", "Content Analytics", "dashboard", "Content Metric", "BarChart3"],
+] as const);
+
+const service = catalog(IW.service, [
+  ["dashboard", "Service Overview", "dashboard", "Service", "LayoutDashboard"],
+  ["tickets", "Tickets", "board", "Ticket", "Ticket"],
+  ["customers", "Customers", "table", "Customer", "Users"],
+  ["knowledge", "Knowledge", "table", "Knowledge Article", "Library"],
+  ["csat", "CSAT", "dashboard", "Satisfaction Metric", "Heart"],
+] as const);
+
+const personal = catalog(IW.bizops, [
+  ["dashboard", "Personal Overview", "dashboard", "Personal", "LayoutDashboard"],
+  ["tasks", "Tasks", "board", "Task", "CheckSquare"],
+  ["notes", "Notes", "canvas", "Note", "StickyNote"],
+  ["calendar", "Calendar", "calendar", "Event", "Calendar"],
+] as const);
+
+const humanresources = catalog(IW.bizops, [
+  ["dashboard", "HR Overview", "dashboard", "HR", "LayoutDashboard"],
+  ["employees", "Employees", "table", "Employee", "Users"],
+  ["positions", "Open Positions", "board", "Position", "Briefcase"],
+  ["benefits", "Benefits", "table", "Benefit", "Heart"],
+] as const);
+
 const brandstore = [
   view(BRAND_APP, ["brand-home", "Brand Home", "dashboard", "Brand Asset", "Palette"]),
   view(BRAND_APP, ["brand-system", "Brand System", "canvas", "Brand System", "Palette"]),
@@ -659,8 +697,8 @@ const brandstore = [
   view(BRAND_APP, ["usage", "Brand Usage", "dashboard", "Brand Usage", "BarChart3"]),
 ];
 
-const bookOfRecords = [
-  view(BOOK_APP, ["overview", "Book of Records", "dashboard", "Continuity Record", "BookOpen"]),
+const orgmemory = [
+  view(BOOK_APP, ["overview", "Org Memory", "dashboard", "Continuity Record", "BookOpen"]),
   view(BOOK_APP, ["episodes", "Episodes", "feed", "Episode", "History"]),
   view(BOOK_APP, ["decisions", "Decisions", "feed", "Decision", "CheckCircle"]),
   view(BOOK_APP, ["commitments", "Commitments", "board", "Commitment", "CheckSquare"]),
@@ -698,53 +736,45 @@ const ops = [
 ];
 
 export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
-  founder: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
+  founderops: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   sales: [IW.salesops, ACCOUNT_APP],
-  "customer-success": [IW.accountSuccess, ACCOUNT_APP],
   "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
   "technical-account-success": [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
-  marketing: [IW.marketing, REAL_NEXT],
-  campaigns: [IW.marketing, REAL_NEXT],
+  businessops: [IW.service, ACCOUNT_APP],
   finance: [IW.finance, ACCOUNT_APP],
-  operations: [IW.service, ACCOUNT_APP],
-  product: [IW.productEngineering, REAL_NEXT],
-  engineering: [IW.productEngineering, IW.itAdmin, REAL_NEXT],
-  support: [IW.service, ACCOUNT_APP],
   revops: [IW.bizops, ACCOUNT_APP],
-  "business-intelligence": [BI_APP, IW.bizops, ACCOUNT_APP],
-  "knowledge-management": [BOOK_APP, IW.bizops, ACCOUNT_APP],
-  people: [IW.bizops, ACCOUNT_APP],
-  projects: [IW.service, ACCOUNT_APP],
+  marketing: [IW.marketing, REAL_NEXT],
+  content: [IW.marketing, REAL_NEXT],
+  service: [IW.service, ACCOUNT_APP],
+  productengineering: [IW.productEngineering, REAL_NEXT],
+  personal: [IW.bizops, ACCOUNT_APP],
+  humanresources: [IW.bizops, ACCOUNT_APP],
   legal: [IW.bizops, ACCOUNT_APP],
-  executive: [BI_APP, IW.bizops],
-  brandstore: [BRAND_APP],
-  "book-of-records": [BOOK_APP],
+  support: [IW.service, ACCOUNT_APP],
   ops: [IW.itAdmin, IW.bizops, REAL_NEXT],
+  brandstore: [BRAND_APP],
+  orgmemory: [BOOK_APP],
 };
 
 export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
-  founder,
+  founderops,
   sales,
-  "customer-success": customerSuccess,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
-  marketing,
-  campaigns,
+  businessops,
   finance,
-  operations,
-  product,
-  engineering,
-  support,
   revops,
-  "business-intelligence": businessIntelligence,
-  "knowledge-management": knowledgeManagement,
-  people,
-  projects,
+  marketing,
+  content,
+  service,
+  productengineering,
+  personal,
+  humanresources,
   legal,
-  executive,
-  brandstore,
-  "book-of-records": bookOfRecords,
+  support,
   ops,
+  brandstore,
+  orgmemory,
 };
 
 export function getDonorViews(id: ProjectionId): ViewManifest[] {
