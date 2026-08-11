@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR from "swr"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState } from "react";
+import useSWR from "swr";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   GitBranch,
   Rocket,
@@ -20,9 +20,9 @@ import {
   AlertCircle,
   Activity,
   Github,
-} from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { AddProjectDialog } from "@/components/dialogs/add-project-dialog"
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { AddProjectDialog } from "@/components/dialogs/add-project-dialog";
 
 const statusColors: Record<string, string> = {
   planning: "bg-purple-500/10 text-purple-400 border-purple-500/20",
@@ -31,7 +31,7 @@ const statusColors: Record<string, string> = {
   deployed: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   on_hold: "bg-slate-500/10 text-slate-400 border-slate-500/20",
   completed: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-}
+};
 
 const typeColors: Record<string, string> = {
   mulesoft: "bg-blue-500/10 text-blue-400",
@@ -39,51 +39,54 @@ const typeColors: Record<string, string> = {
   saas: "bg-purple-500/10 text-purple-400",
   automation: "bg-amber-500/10 text-amber-400",
   training: "bg-emerald-500/10 text-emerald-400",
-}
+};
 
 const fetcher = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("client_projects")
-    .select(`
+    .select(
+      `
       *,
       clients(id, company),
       deployments(id, environment, status, deployed_at, version),
       project_milestones(id, name, status, due_date)
-    `)
-    .order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
+    `
+    )
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 export function ProjectsView() {
-  const { data: projects, isLoading } = useSWR("all-projects", fetcher)
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [typeFilter, setTypeFilter] = useState<string>("all")
+  const { data: projects, isLoading } = useSWR("all-projects", fetcher);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
 
   const filteredProjects = projects?.filter((project: any) => {
     const matchesSearch =
       !search ||
       project.name?.toLowerCase().includes(search.toLowerCase()) ||
-      project.clients?.company?.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = statusFilter === "all" || project.status === statusFilter
-    const matchesType = typeFilter === "all" || project.type === typeFilter
-    return matchesSearch && matchesStatus && matchesType
-  })
+      project.clients?.company?.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter === "all" || project.status === statusFilter;
+    const matchesType = typeFilter === "all" || project.type === typeFilter;
+    return matchesSearch && matchesStatus && matchesType;
+  });
 
   const stats = {
     total: projects?.length || 0,
     inProgress: projects?.filter((p: any) => p.status === "in_progress").length || 0,
-    deployed: projects?.filter((p: any) => p.status === "deployed" || p.status === "completed").length || 0,
+    deployed:
+      projects?.filter((p: any) => p.status === "deployed" || p.status === "completed").length || 0,
     totalBudget: projects?.reduce((sum: number, p: any) => sum + (p.budget || 0), 0) || 0,
-  }
+  };
 
   const formatCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-    return `₹${value.toLocaleString()}`
-  }
+    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+    return `₹${value.toLocaleString()}`;
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -137,7 +140,9 @@ export function ProjectsView() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Budget</p>
-              <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalBudget)}</p>
+              <p className="text-2xl font-bold text-foreground">
+                {formatCurrency(stats.totalBudget)}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -184,11 +189,12 @@ export function ProjectsView() {
         <div className="space-y-3">
           {filteredProjects?.map((project: any) => {
             const latestDeployment = project.deployments?.sort(
-              (a: any, b: any) => new Date(b.deployed_at).getTime() - new Date(a.deployed_at).getTime(),
-            )[0]
+              (a: any, b: any) =>
+                new Date(b.deployed_at).getTime() - new Date(a.deployed_at).getTime()
+            )[0];
             const pendingMilestones = project.project_milestones?.filter(
-              (m: any) => m.status === "pending" || m.status === "in_progress",
-            ).length
+              (m: any) => m.status === "pending" || m.status === "in_progress"
+            ).length;
 
             return (
               <Link key={project.id} href={`/clients/${project.client_id}`}>
@@ -211,7 +217,9 @@ export function ProjectsView() {
                               {project.type}
                             </Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground line-clamp-1">{project.description}</p>
+                          <p className="text-sm text-muted-foreground line-clamp-1">
+                            {project.description}
+                          </p>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Building2 className="h-3.5 w-3.5" />
@@ -257,7 +265,9 @@ export function ProjectsView() {
 
                         {/* Budget */}
                         <div className="text-center min-w-[80px]">
-                          <p className="text-lg font-semibold text-foreground">{formatCurrency(project.budget || 0)}</p>
+                          <p className="text-lg font-semibold text-foreground">
+                            {formatCurrency(project.budget || 0)}
+                          </p>
                           <p className="text-xs text-muted-foreground">Budget</p>
                         </div>
 
@@ -303,7 +313,10 @@ export function ProjectsView() {
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <Button size="sm" className="gap-1 bg-emerald-600 hover:bg-emerald-700">
+                              <Button
+                                size="sm"
+                                className="gap-1 bg-emerald-600 hover:bg-emerald-700"
+                              >
                                 <Rocket className="h-3.5 w-3.5" />
                                 Live
                               </Button>
@@ -337,14 +350,16 @@ export function ProjectsView() {
                   </CardContent>
                 </Card>
               </Link>
-            )
+            );
           })}
 
           {filteredProjects?.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">No projects found matching your filters.</div>
+            <div className="text-center py-12 text-muted-foreground">
+              No projects found matching your filters.
+            </div>
           )}
         </div>
       )}
     </div>
-  )
+  );
 }

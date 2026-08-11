@@ -1,23 +1,28 @@
-"use client"
+"use client";
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Bot, Boxes, Gauge, Timer } from "lucide-react"
-import { platform } from "@/lib/platform"
-import { WorkspaceHeader, SectionCard, StatTile, StatusDot } from "@/components/platform/primitives"
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Bot, Boxes, Gauge, Timer } from "lucide-react";
+import { platform } from "@/lib/platform";
+import {
+  WorkspaceHeader,
+  SectionCard,
+  StatTile,
+  StatusDot,
+} from "@/components/platform/primitives";
 
 function relative(iso: string) {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
-  return `${Math.round(mins / 60)}h ago`
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  return `${Math.round(mins / 60)}h ago`;
 }
 
 export function AgentRuntimeView() {
-  const agents = platform.agentRuntime.list()
-  const active = platform.agentRuntime.active()
-  const runsToday = platform.agentRuntime.runsToday()
-  const avgConfidence = Math.round(agents.reduce((n, a) => n + a.confidence, 0) / agents.length)
+  const agents = platform.agentRuntime.list();
+  const active = platform.agentRuntime.active();
+  const runsToday = platform.agentRuntime.runsToday();
+  const avgConfidence = Math.round(agents.reduce((n, a) => n + a.confidence, 0) / agents.length);
 
   return (
     <div className="space-y-6 p-6">
@@ -29,10 +34,27 @@ export function AgentRuntimeView() {
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile label="Active Workers" value={`${active}/${agents.length}`} icon={<Bot className="h-4 w-4 text-primary" />} accent />
-        <StatTile label="Runs Today" value={`${runsToday}`} icon={<Boxes className="h-4 w-4 text-primary" />} />
-        <StatTile label="Avg Confidence" value={`${avgConfidence}%`} icon={<Gauge className="h-4 w-4 text-primary" />} />
-        <StatTile label="Capabilities Executed" value={`${platform.capabilities.executedToday()}`} icon={<Timer className="h-4 w-4 text-primary" />} />
+        <StatTile
+          label="Active Workers"
+          value={`${active}/${agents.length}`}
+          icon={<Bot className="h-4 w-4 text-primary" />}
+          accent
+        />
+        <StatTile
+          label="Runs Today"
+          value={`${runsToday}`}
+          icon={<Boxes className="h-4 w-4 text-primary" />}
+        />
+        <StatTile
+          label="Avg Confidence"
+          value={`${avgConfidence}%`}
+          icon={<Gauge className="h-4 w-4 text-primary" />}
+        />
+        <StatTile
+          label="Capabilities Executed"
+          value={`${platform.capabilities.executedToday()}`}
+          icon={<Timer className="h-4 w-4 text-primary" />}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -46,7 +68,9 @@ export function AgentRuntimeView() {
                   </div>
                   <div>
                     <p className="font-semibold">{a.name}</p>
-                    <p className="text-xs capitalize text-muted-foreground">{a.department.replace("-", " ")}</p>
+                    <p className="text-xs capitalize text-muted-foreground">
+                      {a.department.replace("-", " ")}
+                    </p>
                   </div>
                 </div>
                 <StatusDot status={a.status} />
@@ -72,13 +96,20 @@ export function AgentRuntimeView() {
               </div>
 
               <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${a.confidence}%` }} />
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${a.confidence}%` }}
+                />
               </div>
 
               <div className="mt-3 flex items-center justify-between">
                 <div className="flex flex-wrap gap-1">
                   {a.capabilities.map((c) => (
-                    <Badge key={c} variant="secondary" className="bg-primary/10 text-[11px] text-primary">
+                    <Badge
+                      key={c}
+                      variant="secondary"
+                      className="bg-primary/10 text-[11px] text-primary"
+                    >
                       {c}
                     </Badge>
                   ))}
@@ -90,7 +121,11 @@ export function AgentRuntimeView() {
         ))}
       </div>
 
-      <SectionCard title="Platform Capabilities" surface="capabilities" description="The reusable capabilities agents compose to do their work">
+      <SectionCard
+        title="Platform Capabilities"
+        surface="capabilities"
+        description="The reusable capabilities agents compose to do their work"
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -115,5 +150,5 @@ export function AgentRuntimeView() {
         </div>
       </SectionCard>
     </div>
-  )
+  );
 }

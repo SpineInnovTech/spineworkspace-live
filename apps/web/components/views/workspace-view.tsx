@@ -1,45 +1,58 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Bot, ArrowRight, Plug } from "lucide-react"
-import { platform } from "@/lib/platform"
-import type { DepartmentId } from "@/lib/platform/types"
-import { WorkspaceHeader, SectionCard, StatTile, StatusDot } from "@/components/platform/primitives"
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Bot, ArrowRight, Plug } from "lucide-react";
+import { platform } from "@/lib/platform";
+import type { DepartmentId } from "@/lib/platform/types";
+import {
+  WorkspaceHeader,
+  SectionCard,
+  StatTile,
+  StatusDot,
+} from "@/components/platform/primitives";
 
 interface Signal {
-  label: string
-  value: string
-  detail?: string
+  label: string;
+  value: string;
+  detail?: string;
 }
 
 interface QuickLink {
-  label: string
-  href: string
+  label: string;
+  href: string;
 }
 
 interface WorkspaceConfig {
-  id: DepartmentId
-  title: string
-  description: string
+  id: DepartmentId;
+  title: string;
+  description: string;
   /** Department signals projected from platform surfaces. */
-  signals: () => Signal[]
-  links: QuickLink[]
+  signals: () => Signal[];
+  links: QuickLink[];
 }
 
-const metric = (id: string) => platform.analytics.metric(id)
-const v = (id: string) => metric(id)?.value ?? "—"
+const metric = (id: string) => platform.analytics.metric(id);
+const v = (id: string) => metric(id)?.value ?? "—";
 
 export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
   founder: {
     id: "founder",
     title: "Founder Workspace",
-    description: "The whole company at a glance — health, revenue, agents, and what needs a decision.",
+    description:
+      "The whole company at a glance — health, revenue, agents, and what needs a decision.",
     signals: () => [
-      { label: "Organization Health", value: `${platform.identity.organization().healthScore}/100` },
+      {
+        label: "Organization Health",
+        value: `${platform.identity.organization().healthScore}/100`,
+      },
       { label: "MRR", value: v("mrr"), detail: "monthly recurring" },
       { label: "Pipeline", value: v("pipeline") },
-      { label: "Active Agents", value: `${platform.agentRuntime.active()}`, detail: "production workers" },
+      {
+        label: "Active Agents",
+        value: `${platform.agentRuntime.active()}`,
+        detail: "production workers",
+      },
     ],
     links: [
       { label: "Strategic Hub", href: "/strategy" },
@@ -55,7 +68,11 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Open Opportunities", value: v("open-opps") },
       { label: "Qualified Leads", value: v("qualified-leads"), detail: "scored by agent" },
       { label: "Pipeline", value: v("pipeline") },
-      { label: "Competitor Signals", value: `${platform.agentRuntime.get("competitive-intelligence")?.itemsProcessed ?? 0}`, detail: "captured today" },
+      {
+        label: "Competitor Signals",
+        value: `${platform.agentRuntime.get("competitive-intelligence")?.itemsProcessed ?? 0}`,
+        detail: "captured today",
+      },
     ],
     links: [
       { label: "Leads", href: "/leads" },
@@ -66,11 +83,19 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
   marketing: {
     id: "marketing",
     title: "Marketing Workspace",
-    description: "Content pipeline, campaigns, and website analytics powered by Content Strategist.",
+    description:
+      "Content pipeline, campaigns, and website analytics powered by Content Strategist.",
     signals: () => [
-      { label: "Content Published", value: `${platform.agentRuntime.get("content-strategist")?.itemsProcessed ?? 0}`, detail: "today" },
+      {
+        label: "Content Published",
+        value: `${platform.agentRuntime.get("content-strategist")?.itemsProcessed ?? 0}`,
+        detail: "today",
+      },
       { label: "Knowledge Docs", value: `${platform.knowledge.totals().documents}` },
-      { label: "Competitor Signals", value: `${platform.agentRuntime.get("competitive-intelligence")?.itemsProcessed ?? 0}` },
+      {
+        label: "Competitor Signals",
+        value: `${platform.agentRuntime.get("competitive-intelligence")?.itemsProcessed ?? 0}`,
+      },
       { label: "Campaigns Live", value: "6", detail: "across channels" },
     ],
     links: [
@@ -82,12 +107,20 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
   operations: {
     id: "operations",
     title: "Operations Workspace",
-    description: "Day-to-day execution — tasks, projects, and the capabilities keeping work flowing.",
+    description:
+      "Day-to-day execution — tasks, projects, and the capabilities keeping work flowing.",
     signals: () => [
-      { label: "Capabilities Executed", value: `${platform.capabilities.executedToday()}`, detail: "today" },
+      {
+        label: "Capabilities Executed",
+        value: `${platform.capabilities.executedToday()}`,
+        detail: "today",
+      },
       { label: "Open Approvals", value: `${platform.notifications.approvals().length}` },
       { label: "Spine Updates", value: `${platform.spine.totals().updatedToday}`, detail: "today" },
-      { label: "Connector Syncs", value: platform.integrations.health().syncsToday.toLocaleString() },
+      {
+        label: "Connector Syncs",
+        value: platform.integrations.health().syncsToday.toLocaleString(),
+      },
     ],
     links: [
       { label: "Tasks", href: "/tasks" },
@@ -100,10 +133,23 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
     title: "Technology Workspace",
     description: "GitHub PRs, deployments, and connector health monitored by DevOps Monitor.",
     signals: () => [
-      { label: "Deployments Today", value: `${platform.capabilities.list().find((c) => c.id === "deploy-health-check")?.executionsToday ?? 0}` },
-      { label: "Deploy Success", value: `${platform.capabilities.list().find((c) => c.id === "deploy-health-check")?.successRate ?? 0}%` },
-      { label: "Connectors Healthy", value: `${platform.integrations.health().healthy}/${platform.integrations.health().total}` },
-      { label: "GitHub Syncs", value: `${platform.integrations.list().find((c) => c.id === "github")?.syncsToday ?? 0}`, detail: "today" },
+      {
+        label: "Deployments Today",
+        value: `${platform.capabilities.list().find((c) => c.id === "deploy-health-check")?.executionsToday ?? 0}`,
+      },
+      {
+        label: "Deploy Success",
+        value: `${platform.capabilities.list().find((c) => c.id === "deploy-health-check")?.successRate ?? 0}%`,
+      },
+      {
+        label: "Connectors Healthy",
+        value: `${platform.integrations.health().healthy}/${platform.integrations.health().total}`,
+      },
+      {
+        label: "GitHub Syncs",
+        value: `${platform.integrations.list().find((c) => c.id === "github")?.syncsToday ?? 0}`,
+        detail: "today",
+      },
     ],
     links: [
       { label: "Architecture", href: "/architecture" },
@@ -114,12 +160,20 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
   "customer-success": {
     id: "customer-success",
     title: "Customer Success Workspace",
-    description: "Health scores, support queue, and renewals watched by Support Triage & Customer Health.",
+    description:
+      "Health scores, support queue, and renewals watched by Support Triage & Customer Health.",
     signals: () => [
       { label: "Avg Customer Health", value: v("avg-health") },
       { label: "Support Queue", value: v("support-queue"), detail: "open tickets" },
-      { label: "Tickets Triaged", value: `${platform.agentRuntime.get("support-triage")?.itemsProcessed ?? 0}`, detail: "today" },
-      { label: "Accounts Scored", value: `${platform.agentRuntime.get("customer-health")?.itemsProcessed ?? 0}` },
+      {
+        label: "Tickets Triaged",
+        value: `${platform.agentRuntime.get("support-triage")?.itemsProcessed ?? 0}`,
+        detail: "today",
+      },
+      {
+        label: "Accounts Scored",
+        value: `${platform.agentRuntime.get("customer-health")?.itemsProcessed ?? 0}`,
+      },
     ],
     links: [
       { label: "Clients", href: "/clients" },
@@ -134,7 +188,11 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "MRR", value: v("mrr") },
       { label: "Revenue (MTD)", value: v("revenue") },
       { label: "Net Revenue Retention", value: v("nrr") },
-      { label: "Invoices Reconciled", value: `${platform.agentRuntime.get("billing-manager")?.itemsProcessed ?? 0}`, detail: "today" },
+      {
+        label: "Invoices Reconciled",
+        value: `${platform.agentRuntime.get("billing-manager")?.itemsProcessed ?? 0}`,
+        detail: "today",
+      },
     ],
     links: [
       { label: "Metrics Dashboard", href: "/metrics" },
@@ -157,13 +215,13 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Data Sources", href: "/data-sources" },
     ],
   },
-}
+};
 
 export function WorkspaceView({ department }: { department: DepartmentId }) {
-  const config = WORKSPACES[department]
-  const dept = platform.identity.department(department)
-  const agents = platform.agentRuntime.byDepartment(department)
-  const connectors = platform.integrations.byDepartment(department)
+  const config = WORKSPACES[department];
+  const dept = platform.identity.department(department);
+  const agents = platform.agentRuntime.byDepartment(department);
+  const connectors = platform.integrations.byDepartment(department);
 
   return (
     <div className="space-y-6 p-6">
@@ -176,7 +234,13 @@ export function WorkspaceView({ department }: { department: DepartmentId }) {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {config.signals().map((s, i) => (
-          <StatTile key={s.label} label={s.label} value={s.value} detail={s.detail} accent={i === 0} />
+          <StatTile
+            key={s.label}
+            label={s.label}
+            value={s.value}
+            detail={s.detail}
+            accent={i === 0}
+          />
         ))}
       </div>
 
@@ -218,13 +282,20 @@ export function WorkspaceView({ department }: { department: DepartmentId }) {
           )}
         </SectionCard>
 
-        <SectionCard title="Connectors" surface="integrations" description="Systems feeding this workspace">
+        <SectionCard
+          title="Connectors"
+          surface="integrations"
+          description="Systems feeding this workspace"
+        >
           {connectors.length === 0 ? (
             <p className="text-sm text-muted-foreground">Reads shared connectors via the Spine.</p>
           ) : (
             <div className="space-y-2">
               {connectors.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5">
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5"
+                >
                   <div className="flex items-center gap-2">
                     <Plug className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm font-medium">{c.name}</span>
@@ -237,7 +308,10 @@ export function WorkspaceView({ department }: { department: DepartmentId }) {
         </SectionCard>
       </div>
 
-      <SectionCard title="Operational surfaces" description="Jump into the detailed operational pages for this department">
+      <SectionCard
+        title="Operational surfaces"
+        description="Jump into the detailed operational pages for this department"
+      >
         <div className="flex flex-wrap gap-2">
           {config.links.map((l) => (
             <Link key={l.href} href={l.href}>
@@ -250,5 +324,5 @@ export function WorkspaceView({ department }: { department: DepartmentId }) {
         </div>
       </SectionCard>
     </div>
-  )
+  );
 }

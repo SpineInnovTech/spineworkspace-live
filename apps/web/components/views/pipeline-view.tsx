@@ -1,12 +1,12 @@
-"use client"
-import useSWR from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Progress } from "@/components/ui/progress"
-import { Target, Plus, Calendar, User, IndianRupee, ArrowRight } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
+"use client";
+import useSWR from "swr";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import { Target, Plus, Calendar, User, IndianRupee, ArrowRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 const stages = [
   { id: "discovery", name: "Discovery", color: "bg-blue-500" },
@@ -15,47 +15,55 @@ const stages = [
   { id: "negotiation", name: "Negotiation", color: "bg-orange-500" },
   { id: "closed_won", name: "Closed Won", color: "bg-green-500" },
   { id: "closed_lost", name: "Closed Lost", color: "bg-red-500" },
-]
+];
 
 const fetcher = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("opportunities")
-    .select(`
+    .select(
+      `
       *,
       client:clients(company_name),
       service:services(name, tier)
-    `)
-    .order("expected_close_date")
-  if (error) throw error
-  return data
-}
+    `
+    )
+    .order("expected_close_date");
+  if (error) throw error;
+  return data;
+};
 
 function formatValue(value: number) {
-  if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-  if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-  return `₹${(value / 1000).toFixed(0)}K`
+  if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+  if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+  return `₹${(value / 1000).toFixed(0)}K`;
 }
 
 export function PipelineView() {
-  const { data: opportunities, isLoading } = useSWR("opportunities", fetcher)
+  const { data: opportunities, isLoading } = useSWR("opportunities", fetcher);
 
   const pipelineByStage = stages.map((stage) => {
-    const stageOpps = opportunities?.filter((o: any) => o.stage === stage.id) || []
-    const totalValue = stageOpps.reduce((sum: number, o: any) => sum + (o.value || 0), 0)
+    const stageOpps = opportunities?.filter((o: any) => o.stage === stage.id) || [];
+    const totalValue = stageOpps.reduce((sum: number, o: any) => sum + (o.value || 0), 0);
     const weightedValue = stageOpps.reduce(
       (sum: number, o: any) => sum + ((o.value || 0) * (o.probability || 0)) / 100,
-      0,
-    )
-    return { ...stage, opportunities: stageOpps, totalValue, weightedValue, count: stageOpps.length }
-  })
+      0
+    );
+    return {
+      ...stage,
+      opportunities: stageOpps,
+      totalValue,
+      weightedValue,
+      count: stageOpps.length,
+    };
+  });
 
   const totalPipeline = pipelineByStage
     .filter((s) => !s.id.startsWith("closed"))
-    .reduce((sum, s) => sum + s.totalValue, 0)
+    .reduce((sum, s) => sum + s.totalValue, 0);
   const weightedPipeline = pipelineByStage
     .filter((s) => !s.id.startsWith("closed"))
-    .reduce((sum, s) => sum + s.weightedValue, 0)
+    .reduce((sum, s) => sum + s.weightedValue, 0);
 
   return (
     <div className="p-6 space-y-6">
@@ -81,7 +89,9 @@ export function PipelineView() {
         <Card className="bg-card">
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground">Weighted Pipeline</p>
-            <p className="text-2xl font-bold text-foreground mt-1">{formatValue(weightedPipeline)}</p>
+            <p className="text-2xl font-bold text-foreground mt-1">
+              {formatValue(weightedPipeline)}
+            </p>
           </CardContent>
         </Card>
         <Card className="bg-card">
@@ -97,7 +107,10 @@ export function PipelineView() {
             <p className="text-sm text-muted-foreground">Avg Deal Size</p>
             <p className="text-2xl font-bold text-foreground mt-1">
               {opportunities?.length
-                ? formatValue(totalPipeline / opportunities.filter((o: any) => !o.stage.startsWith("closed")).length)
+                ? formatValue(
+                    totalPipeline /
+                      opportunities.filter((o: any) => !o.stage.startsWith("closed")).length
+                  )
                 : "₹0"}
             </p>
           </CardContent>
@@ -116,7 +129,9 @@ export function PipelineView() {
                 <p className="text-lg font-bold text-foreground">{formatValue(stage.totalValue)}</p>
                 <p className="text-xs text-muted-foreground">{stage.count} deals</p>
               </div>
-              {stage.id !== "negotiation" && <ArrowRight className="h-4 w-4 mx-2 text-muted-foreground" />}
+              {stage.id !== "negotiation" && (
+                <ArrowRight className="h-4 w-4 mx-2 text-muted-foreground" />
+              )}
             </div>
           ))}
       </div>
@@ -133,13 +148,15 @@ export function PipelineView() {
           {opportunities
             ?.filter((o: any) => !o.stage.startsWith("closed"))
             .map((opp: any) => {
-              const stage = stages.find((s) => s.id === opp.stage)
+              const stage = stages.find((s) => s.id === opp.stage);
               return (
                 <Card key={opp.id} className="bg-card hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className={`h-12 w-12 rounded-xl ${stage?.color}/10 flex items-center justify-center`}>
+                        <div
+                          className={`h-12 w-12 rounded-xl ${stage?.color}/10 flex items-center justify-center`}
+                        >
                           <Target className={`h-6 w-6 ${stage?.color?.replace("bg-", "text-")}`} />
                         </div>
                         <div>
@@ -162,7 +179,9 @@ export function PipelineView() {
                           </p>
                           <div className="flex items-center gap-2 mt-1">
                             <Progress value={opp.probability} className="w-16 h-1.5" />
-                            <span className="text-xs text-muted-foreground">{opp.probability}%</span>
+                            <span className="text-xs text-muted-foreground">
+                              {opp.probability}%
+                            </span>
                           </div>
                         </div>
                         <Badge variant="outline" className={`${stage?.color}/10 border-current`}>
@@ -185,10 +204,10 @@ export function PipelineView() {
                     </div>
                   </CardContent>
                 </Card>
-              )
+              );
             })}
         </div>
       )}
     </div>
-  )
+  );
 }

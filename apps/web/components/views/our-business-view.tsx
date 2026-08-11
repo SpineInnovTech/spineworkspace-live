@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Building2, Users } from "lucide-react"
-import { platform } from "@/lib/platform"
-import { WorkspaceHeader, SectionCard, StatusDot } from "@/components/platform/primitives"
+import { Card, CardContent } from "@/components/ui/card";
+import { Building2, Users } from "lucide-react";
+import { platform } from "@/lib/platform";
+import { WorkspaceHeader, SectionCard, StatusDot } from "@/components/platform/primitives";
 
 export function OurBusinessView() {
-  const org = platform.identity.organization()
-  const departments = platform.identity.departments()
-  const systems = platform.identity.connectedSystems()
-  const spine = platform.spine.totals()
-  const knowledge = platform.knowledge.totals()
+  const org = platform.identity.organization();
+  const departments = platform.identity.departments();
+  const systems = platform.identity.connectedSystems();
+  const spine = platform.spine.totals();
+  const knowledge = platform.knowledge.totals();
 
   const dailyActivity = [
     { label: "Capability Executions", value: `${platform.capabilities.executedToday()}` },
@@ -19,7 +19,7 @@ export function OurBusinessView() {
     { label: "Connector Syncs", value: platform.integrations.health().syncsToday.toLocaleString() },
     { label: "Knowledge Updates", value: `${knowledge.updatedToday}` },
     { label: "Spine Updates", value: `${spine.updatedToday}` },
-  ]
+  ];
 
   return (
     <div className="space-y-6 p-6">
@@ -56,7 +56,12 @@ export function OurBusinessView() {
           </CardContent>
         </Card>
 
-        <SectionCard title="Departments" surface="identity" description="Each is a projection over the same Spine" className="lg:col-span-2">
+        <SectionCard
+          title="Departments"
+          surface="identity"
+          description="Each is a projection over the same Spine"
+          className="lg:col-span-2"
+        >
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {departments.map((d) => (
               <div key={d.id} className="rounded-lg bg-muted/40 p-3">
@@ -71,10 +76,17 @@ export function OurBusinessView() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SectionCard title="Connected Systems" surface="integrations" description="The tools wired into the Spine">
+        <SectionCard
+          title="Connected Systems"
+          surface="integrations"
+          description="The tools wired into the Spine"
+        >
           <div className="space-y-2">
             {platform.integrations.list().map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5">
+              <div
+                key={c.id}
+                className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5"
+              >
                 <div>
                   <p className="text-sm font-medium">{c.name}</p>
                   <p className="text-xs text-muted-foreground">{c.category}</p>
@@ -83,12 +95,18 @@ export function OurBusinessView() {
               </div>
             ))}
             {systems.length > platform.integrations.list().length && (
-              <p className="text-xs text-muted-foreground">+ {systems.length - platform.integrations.list().length} more</p>
+              <p className="text-xs text-muted-foreground">
+                + {systems.length - platform.integrations.list().length} more
+              </p>
             )}
           </div>
         </SectionCard>
 
-        <SectionCard title="Daily Activity" surface="analytics" description="What the platform did for us today">
+        <SectionCard
+          title="Daily Activity"
+          surface="analytics"
+          description="What the platform did for us today"
+        >
           <div className="grid grid-cols-2 gap-3">
             {dailyActivity.map((a) => (
               <div key={a.label} className="rounded-lg border border-border p-4">
@@ -100,5 +118,5 @@ export function OurBusinessView() {
         </SectionCard>
       </div>
     </div>
-  )
+  );
 }
