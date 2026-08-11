@@ -27,8 +27,8 @@ export default function ProductPage() {
       <SoftwareApplicationJsonLd />
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Product", url: "https://integratewise.ai/product" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Product", url: "https://www.spineworkspace.com/product" },
         ]}
       />
       <Header />

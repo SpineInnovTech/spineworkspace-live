@@ -61,8 +61,8 @@ export default function PricingPage() {
       <FAQPageJsonLd questions={pricingFAQData} />
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Pricing", url: "https://integratewise.ai/pricing" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Pricing", url: "https://www.spineworkspace.com/pricing" },
         ]}
       />
       <Header />

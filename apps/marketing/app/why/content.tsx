@@ -286,7 +286,7 @@ export function WhyContent() {
             className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="https://app.spineworkspace.com/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",

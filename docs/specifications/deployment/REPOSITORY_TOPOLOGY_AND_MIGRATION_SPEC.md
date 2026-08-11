@@ -76,15 +76,15 @@ packages/          spine-entities · spine-schema · types · connector-contract
                    connectors · lib · rbac · tenancy · projection-engine · sdk
 migrations/        canonical schema — one root, one sequence
 infrastructure/    connector catalog · models · MCP tools registry · ADK
-apps/              marketing · portfolio          ← no truth authority, no runtime coupling
+apps/              marketing                  ← no truth authority, no runtime coupling
 docs/              architecture · specifications · adr · runbooks · evidence · changelog
 ```
 
 Publishes `@integratewise/sdk` and `@integratewise/spine-schema`. Nothing else is publishable
 (architecture S12 — 16 packages currently omit `private`; fix during the split, not after).
 
-`apps/marketing` and `apps/portfolio` stay here because they carry no truth authority and no
-runtime coupling. Moving them buys nothing and costs a deployment path.
+`apps/marketing` stays here because it carries no truth authority and no
+runtime coupling. Moving it buys nothing and costs a deployment path.
 
 ### 2.2 `integratewise-product`
 

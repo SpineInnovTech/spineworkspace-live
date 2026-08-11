@@ -57,8 +57,8 @@ export default function DocsPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Documentation", url: "https://integratewise.ai/docs" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Documentation", url: "https://www.spineworkspace.com/docs" },
         ]}
       />
       <Header />

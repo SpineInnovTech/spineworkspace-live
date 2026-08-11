@@ -11,7 +11,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://integratewise.ai"),
+  metadataBase: new URL("https://www.spineworkspace.com"),
   alternates: {
     canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
@@ -55,8 +55,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "IntegrateWise",
-              url: "https://integratewise.ai",
-              logo: "https://integratewise.ai/icon.svg",
+              url: "https://www.spineworkspace.com",
+              logo: "https://www.spineworkspace.com/icon.svg",
               sameAs: [],
               contactPoint: [
                 {

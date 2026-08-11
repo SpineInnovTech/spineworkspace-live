@@ -24,9 +24,9 @@ export default function ProductHowItWorksPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Product", url: "https://integratewise.ai/product" },
-          { name: "How it Works", url: "https://integratewise.ai/product/how-it-works" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Product", url: "https://www.spineworkspace.com/product" },
+          { name: "How it Works", url: "https://www.spineworkspace.com/product/how-it-works" },
         ]}
       />
       <Header />

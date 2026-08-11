@@ -3,7 +3,7 @@
 import { posts } from "../content/blog";
 import { writeFileSync } from "fs";
 
-const SITE = "https://integratewise.ai";
+const SITE = "https://www.spineworkspace.com";
 
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

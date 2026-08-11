@@ -16,8 +16,8 @@ export default function DemoPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Demo", url: "https://integratewise.ai/demo" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Demo", url: "https://www.spineworkspace.com/demo" },
         ]}
       />
       <Header />

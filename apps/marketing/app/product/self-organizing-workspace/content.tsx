@@ -208,7 +208,7 @@ function Hero() {
                 boxShadow: "var(--shadow-button)",
               }}
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">Activate IntegrateWise</Link>
+              <Link href="https://app.spineworkspace.com/app?signup=1">Activate IntegrateWise</Link>
             </Button>
             <Button
               asChild

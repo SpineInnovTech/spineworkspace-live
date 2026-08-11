@@ -30,8 +30,8 @@ export default function PlatformPage() {
       <SoftwareApplicationJsonLd />
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Platform", url: "https://integratewise.ai/platform" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Platform", url: "https://www.spineworkspace.com/platform" },
         ]}
       />
       <Header />

@@ -123,7 +123,7 @@ export function InfrastructureContent() {
               Firebase, Cloudflare Workers, and six purpose-built microservices power every sync.
             </p>
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="https://app.spineworkspace.com/app?signup=1"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-[15px] font-semibold text-white"
               style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
             >
@@ -264,7 +264,7 @@ export function InfrastructureContent() {
               Walk through the full architecture in a 30-minute session.
             </p>
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="https://app.spineworkspace.com/app?signup=1"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-white"
               style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
             >

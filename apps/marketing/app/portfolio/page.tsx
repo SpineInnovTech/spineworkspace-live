@@ -56,8 +56,8 @@ export default function PortfolioPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Portfolio", url: "https://integratewise.ai/portfolio" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Portfolio", url: "https://www.spineworkspace.com/portfolio" },
         ]}
       />
       <Header />

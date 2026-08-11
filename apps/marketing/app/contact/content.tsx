@@ -113,7 +113,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
                 title: "Activate IntegrateWise",
                 desc: "Sign up free and connect your tools in minutes — no sales call required.",
                 cta: "Activate IntegrateWise",
-                href: "https://app.integratewise.ai/app?signup=1",
+                href: "https://app.spineworkspace.com/app?signup=1",
                 external: true,
               },
               {

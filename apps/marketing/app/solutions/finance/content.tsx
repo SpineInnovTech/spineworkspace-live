@@ -2,7 +2,7 @@
 
 import { ExecutiveDashboardLayout } from "../_shared/ExecutiveDashboardLayout";
 
-export function FinanceIndustryContent() {
+export function FinanceContent() {
   return (
     <ExecutiveDashboardLayout
       role="Finance & Revenue Operations"

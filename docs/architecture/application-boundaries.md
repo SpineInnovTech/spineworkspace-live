@@ -7,7 +7,6 @@ Status: **Frozen for implementation**
 | Application             | Responsibility                                                 | Primary users                                                      |
 | ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `apps/marketing`        | Public website, blog, changelog and public connector catalogue | Prospects and public visitors                                      |
-| `apps/portfolio`        | Founder and company portfolio                                  | Public visitors                                                    |
 | `apps/docs`             | Public product, API, SDK and MCP documentation                 | Customers and developers                                           |
 | `apps/platform-console` | IntegrateWise platform control plane                           | Platform operators, support engineers and delegated administrators |
 | `apps/workspace`        | Complete customer-facing continuity product                    | Customer users and workspace administrators                        |

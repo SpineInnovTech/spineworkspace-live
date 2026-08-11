@@ -1,50 +1,62 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
 import { completeProjectionManifest } from "./complete-manifest";
-import { founder as founderBase } from "./work/founder";
+import { founderops as founderopsBase } from "./work/founderops";
 import { sales as salesBase } from "./work/sales";
-import { marketing as marketingBase } from "./work/marketing";
-import { finance as financeBase } from "./work/finance";
-import { engineering as engineeringBase } from "./work/engineering";
 import { accountSuccess as accountSuccessBase } from "./work/account-success";
 import { technicalAccountSuccess as technicalAccountSuccessBase } from "./work/technical-account-success";
-import { businessIntelligence as businessIntelligenceBase } from "./work/business-intelligence";
-import { campaigns as campaignsBase } from "./work/campaigns";
-import { knowledgeManagement as knowledgeManagementBase } from "./work/knowledge-management";
+import { businessops as businessopsBase } from "./work/businessops";
+import { finance as financeBase } from "./work/finance";
+import { revops as revopsBase } from "./work/revops";
+import { marketing as marketingBase } from "./work/marketing";
+import { content as contentBase } from "./work/content";
+import { service as serviceBase } from "./work/service";
+import { productengineering as productengineeringBase } from "./work/productengineering";
+import { personal as personalBase } from "./work/personal";
+import { humanresources as humanresourcesBase } from "./work/humanresources";
+import { legal as legalBase } from "./work/legal";
 import { support as supportBase } from "./work/support";
-import { brandstore as brandstoreBase } from "./work/brandstore";
-import { bookOfRecords as bookOfRecordsBase } from "./work/book-of-records";
 import { ops as opsBase } from "./work/ops";
+import { brandstore as brandstoreBase } from "./work/brandstore";
+import { orgmemory as orgmemoryBase } from "./work/orgmemory";
 
-const founder = completeProjectionManifest(founderBase);
+const founderops = completeProjectionManifest(founderopsBase);
 const sales = completeProjectionManifest(salesBase);
-const marketing = completeProjectionManifest(marketingBase);
-const finance = completeProjectionManifest(financeBase);
-const engineering = completeProjectionManifest(engineeringBase);
 const accountSuccess = completeProjectionManifest(accountSuccessBase);
 const technicalAccountSuccess = completeProjectionManifest(technicalAccountSuccessBase);
-const businessIntelligence = completeProjectionManifest(businessIntelligenceBase);
-const campaigns = completeProjectionManifest(campaignsBase);
-const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase);
+const businessops = completeProjectionManifest(businessopsBase);
+const finance = completeProjectionManifest(financeBase);
+const revops = completeProjectionManifest(revopsBase);
+const marketing = completeProjectionManifest(marketingBase);
+const content = completeProjectionManifest(contentBase);
+const service = completeProjectionManifest(serviceBase);
+const productengineering = completeProjectionManifest(productengineeringBase);
+const personal = completeProjectionManifest(personalBase);
+const humanresources = completeProjectionManifest(humanresourcesBase);
+const legal = completeProjectionManifest(legalBase);
 const support = completeProjectionManifest(supportBase);
-const brandstore = completeProjectionManifest(brandstoreBase);
-const bookOfRecords = completeProjectionManifest(bookOfRecordsBase);
 const ops = completeProjectionManifest(opsBase);
+const brandstore = completeProjectionManifest(brandstoreBase);
+const orgmemory = completeProjectionManifest(orgmemoryBase);
 
 export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
-  founder,
+  founderops,
   sales,
-  marketing,
-  finance,
-  engineering,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
-  "business-intelligence": businessIntelligence,
-  campaigns,
-  "knowledge-management": knowledgeManagement,
+  businessops,
+  finance,
+  revops,
+  marketing,
+  content,
+  service,
+  productengineering,
+  personal,
+  humanresources,
+  legal,
   support,
-  brandstore,
-  "book-of-records": bookOfRecords,
   ops,
+  brandstore,
+  orgmemory,
 };
 
 export function getProjection(id: ProjectionId): ProjectionManifest {

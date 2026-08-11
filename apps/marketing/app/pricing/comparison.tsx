@@ -151,7 +151,7 @@ export function PricingComparison() {
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="https://app.spineworkspace.com/app?signup=1"
               className="inline-flex h-10 items-center rounded-xl bg-primary px-5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
             >
               Activate IntegrateWise

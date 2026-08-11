@@ -27,13 +27,9 @@ describe("buildDomainViewModel", () => {
     const calendar = accountSuccess.views.find((view) => view.path === "calendar")!;
     expect(buildDomainViewModel(accountSuccess, calendar).events.length).toBeGreaterThanOrEqual(5);
 
-    const book = getProjection("book-of-records");
+    const book = getProjection("orgmemory");
     const episodes = book.views.find((view) => view.path === "episodes")!;
     expect(buildDomainViewModel(book, episodes).timeline.length).toBeGreaterThanOrEqual(5);
-
-    const bi = getProjection("business-intelligence");
-    const iqHub = bi.views.find((view) => view.path === "iq-hub")!;
-    expect(buildDomainViewModel(bi, iqHub).canvasBlocks.length).toBeGreaterThanOrEqual(4);
   });
 
   it("does not imply persistence or live connector execution", () => {
