@@ -1,6 +1,5 @@
 # Doppler Infrastructure Migration
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** February 27, 2026  
@@ -13,6 +12,7 @@
 ### 1. Removed Local .env Workflow
 
 **Deleted:**
+
 - `scripts/setup-env.sh` — No longer needed
 - `apps/web/.env.example` — Not used with Doppler
 
@@ -21,6 +21,7 @@
 ### 2. Updated Documentation
 
 **Modified Files:**
+
 - `AGENTS.md` — Added Doppler to infrastructure stack
 - `DEPLOYMENT_GUIDE.md` — Complete Doppler-based deployment workflow
 - `scripts/deploy-check.sh` — Checks Doppler instead of .env files
@@ -28,6 +29,7 @@
 ### 3. Updated Source Code Comments
 
 **Modified:**
+
 - `apps/web/src/lib/api/supabase.ts` — Added Doppler workflow note
 - `apps/web/src/test/setup.ts` — Added note about Doppler
 
@@ -67,13 +69,13 @@ doppler run -- wrangler pages deploy dist
 
 Configure these in your Doppler project (dev/staging/prod):
 
-| Secret | Description | Example |
-|--------|-------------|---------|
-| `VITE_SUPABASE_URL` | Supabase project URL | `https://abc123.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon key | `eyJhbG...` |
-| `SUPABASE_SERVICE_KEY` | Service role key | `eyJhbG...` (backend only) |
-| `OPENROUTER_API_KEY` | AI inference | Optional |
-| `N8N_WEBHOOK_SECRET` | Workflow auth | Optional |
+| Secret                   | Description          | Example                      |
+| ------------------------ | -------------------- | ---------------------------- |
+| `VITE_SUPABASE_URL`      | Supabase project URL | `https://abc123.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key    | `eyJhbG...`                  |
+| `SUPABASE_SERVICE_KEY`   | Service role key     | `eyJhbG...` (backend only)   |
+| `OPENROUTER_API_KEY`     | AI inference         | Optional                     |
+| `N8N_WEBHOOK_SECRET`     | Workflow auth        | Optional                     |
 
 ---
 
@@ -99,6 +101,7 @@ integratewise (Doppler Project)
 ### For Developers
 
 1. **Install Doppler CLI:**
+
    ```bash
    brew install doppler
    # or
@@ -106,11 +109,13 @@ integratewise (Doppler Project)
    ```
 
 2. **Login:**
+
    ```bash
    doppler login
    ```
 
 3. **Setup Project:**
+
    ```bash
    cd integratewise-complete/apps/web
    doppler setup
@@ -119,6 +124,7 @@ integratewise (Doppler Project)
 
 4. **Migrate Secrets:**
    If you have an existing .env file:
+
    ```bash
    # Add each secret to Doppler
    doppler secrets set VITE_SUPABASE_URL "value"
@@ -126,6 +132,7 @@ integratewise (Doppler Project)
    ```
 
 5. **Delete .env:**
+
    ```bash
    rm .env .env.local .env.*.local
    ```
@@ -139,15 +146,15 @@ integratewise (Doppler Project)
 
 ## Benefits of Doppler
 
-| Feature | Benefit |
-|---------|---------|
-| **Centralized Secrets** | One source of truth for all environments |
-| **No .env Files** | No risk of committing secrets |
-| **Environment Switching** | Easy dev/staging/prod switching |
-| **Secret Rotation** | Automatic rotation support |
-| **Audit Logs** | Track who accessed what secrets |
-| **Team Sharing** | Secure team secret sharing |
-| **CI/CD Integration** | Native GitHub Actions, etc. support |
+| Feature                   | Benefit                                  |
+| ------------------------- | ---------------------------------------- |
+| **Centralized Secrets**   | One source of truth for all environments |
+| **No .env Files**         | No risk of committing secrets            |
+| **Environment Switching** | Easy dev/staging/prod switching          |
+| **Secret Rotation**       | Automatic rotation support               |
+| **Audit Logs**            | Track who accessed what secrets          |
+| **Team Sharing**          | Secure team secret sharing               |
+| **CI/CD Integration**     | Native GitHub Actions, etc. support      |
 
 ---
 
@@ -175,13 +182,13 @@ integratewise (Doppler Project)
 
 ## Security Improvements
 
-| Before (.env) | After (Doppler) |
-|---------------|-----------------|
-| Files scattered on dev machines | Centralized vault |
-| Risk of committing secrets | No local files to commit |
-| Manual sync across team | Automatic sync |
-| No audit trail | Full access logging |
-| Hard to rotate | One-click rotation |
+| Before (.env)                   | After (Doppler)          |
+| ------------------------------- | ------------------------ |
+| Files scattered on dev machines | Centralized vault        |
+| Risk of committing secrets      | No local files to commit |
+| Manual sync across team         | Automatic sync           |
+| No audit trail                  | Full access logging      |
+| Hard to rotate                  | One-click rotation       |
 
 ---
 
@@ -225,6 +232,7 @@ cd /Users/nirmal/Github/integratewise-live
 ```
 
 Expected output:
+
 ```
 ✓ Doppler CLI installed
 ✓ Doppler authenticated
@@ -241,6 +249,7 @@ Expected output:
 ## Questions?
 
 See:
+
 - `DEPLOYMENT_GUIDE.md` — Full deployment instructions
 - `AGENTS.md` — Architecture documentation
 - [Doppler Docs](https://docs.doppler.com)

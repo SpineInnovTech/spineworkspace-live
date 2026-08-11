@@ -1,18 +1,18 @@
-import { OnboardingContainer } from '@/components/onboarding/onboarding-container';
+import { OnboardingContainer } from "@/components/onboarding/onboarding-container";
 
 // Mock Descope auth - replace with actual auth in production
 function getDemoUser() {
   return {
-    userId: 'user-demo-001',
-    tenantId: 'saas-demo',
-    name: '',
-    email: '',
+    userId: "user-demo-001",
+    tenantId: "saas-demo",
+    name: "",
+    email: "",
   };
 }
 
 export const metadata = {
-  title: 'Onboarding - IntegrateWise',
-  description: 'Set up your IntegrateWise workspace',
+  title: "Onboarding - IntegrateWise",
+  description: "Set up your IntegrateWise workspace",
 };
 
 export default function OnboardingPage() {

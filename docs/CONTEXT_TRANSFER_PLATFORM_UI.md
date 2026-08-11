@@ -1,6 +1,7 @@
 # Context Transfer: Universal Layer → Platform UI
 
 ## Overview
+
 This document transfers all architectural context needed to build the **IntegrateWise Platform UI** (`apps/platform`) as a privileged consumer of the **Universal One Access Network** (`apps/one-access`).
 
 ---
@@ -9,14 +10,14 @@ This document transfers all architectural context needed to build the **Integrat
 
 Defined in `packages/spine-schema/src/tenant-schema.ts`:
 
-| Agent | Type | Operates On | Modifies |
-|-------|------|-------------|----------|
-| **Twin Orchestrator** | `twin-orchestrator` | context, memory, relationships, proposals, approvals | context, proposals, orchestration-plans |
-| **Schema Generator** | `schema-generator` | source-schemas, tenant-context, business-knowledge | tenant-schema, field-mappings, transforms |
-| **Schema Orchestrator** | `schema-orchestrator` | tenant-schema, schema-mappings, source-changes | schema-mappings, mapping-status, sync-triggers |
+| Agent                   | Type                  | Operates On                                                       | Modifies                                                     |
+| ----------------------- | --------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Twin Orchestrator**   | `twin-orchestrator`   | context, memory, relationships, proposals, approvals              | context, proposals, orchestration-plans                      |
+| **Schema Generator**    | `schema-generator`    | source-schemas, tenant-context, business-knowledge                | tenant-schema, field-mappings, transforms                    |
+| **Schema Orchestrator** | `schema-orchestrator` | tenant-schema, schema-mappings, source-changes                    | schema-mappings, mapping-status, sync-triggers               |
 | **Adaptive Auto-Tuner** | `adaptive-auto-tuner` | performance-metrics, execution-patterns, kpi-trends, cost-metrics | tuning-parameters, resource-allocation, execution-strategies |
-| **Co-Worker** | `co-worker` | tasks, actions, executions | tasks, actions, executions |
-| **Triage** | `triage` | signals, intents, priorities | priorities, assignments |
+| **Co-Worker**           | `co-worker`           | tasks, actions, executions                                        | tasks, actions, executions                                   |
+| **Triage**              | `triage`              | signals, intents, priorities                                      | priorities, assignments                                      |
 
 **Platform UI must surface all 6 agent types** in the agents management page.
 
@@ -27,6 +28,7 @@ Defined in `packages/spine-schema/src/tenant-schema.ts`:
 `apps/one-access` provides universal APIs consumed by ALL hosts:
 
 ### Universal Routes
+
 ```
 /auth              → Universal identity, tenant, consent, delegation, client authorization
 /marketplace       → Universal catalog (connectors, MCP, plugins, agents, models, templates)
@@ -39,6 +41,7 @@ Defined in `packages/spine-schema/src/tenant-schema.ts`:
 ```
 
 ### Universal API Endpoints (already implemented)
+
 ```
 GET  /api/v1/auth/session                    → Current session + tenant config
 POST /api/v1/auth/login                      → Initiate login flow (Descope)
@@ -62,46 +65,52 @@ GET  /api/v1/tool-capabilities               → Tool Capability Matrix
 ## 3. Kernel Packages (Available for Platform UI)
 
 ### `@integratewise/kernel` — Unified Connector
+
 ```typescript
 import { KernelConnector } from "@integratewise/kernel";
 
 const kernel = new KernelConnector({
   tenant_id: "integratewise-dev",
   project_id: "platform",
-  profile: "development"
+  profile: "development",
 });
 
 // Access all subsystems
-kernel.getTenantSchema()          // TenantSpineSchema with business context
-kernel.getBusinessContext()       // BusinessContext
-kernel.getBusinessKPIs()          // BusinessKPIs
-kernel.getMCPConfig()             // Tenant-scoped MCP pool config
-kernel.ingestData()               // Loader → Normalizer pipeline
-kernel.executeCapability()        // Orchestrator execution
-kernel.discover()                 // Discovery across all sources
-kernel.sendAgentMessage()         // Agent-to-agent communication
-kernel.getToolMemory()            // Tool memory visibility
+kernel.getTenantSchema(); // TenantSpineSchema with business context
+kernel.getBusinessContext(); // BusinessContext
+kernel.getBusinessKPIs(); // BusinessKPIs
+kernel.getMCPConfig(); // Tenant-scoped MCP pool config
+kernel.ingestData(); // Loader → Normalizer pipeline
+kernel.executeCapability(); // Orchestrator execution
+kernel.discover(); // Discovery across all sources
+kernel.sendAgentMessage(); // Agent-to-agent communication
+kernel.getToolMemory(); // Tool memory visibility
 ```
 
 ### `@integratewise/loader` — Data Ingestion
+
 - Flow A: API → Loader → Normalizer → Spine
 - Flow B: Webhook → Loader → Normalizer → Spine
 - Flow C: Batch → Loader → Normalizer → Spine
 
 ### `@integratewise/normalizer` — 6-Stage Pipeline
+
 NA0: Schema Detector → NA1: Canonical Transformer → NA2: SSOT Binder → NA3: Lineage Manager → NA4: Relation Binder → NA5: Spine Publisher
 
 ### `@integratewise/orchestrator` — Execution Engine
+
 - Tenant-scoped capability execution
 - Governance policies
 - Concurrent execution limits
 
 ### `@integratewise/contracts` — Shared Types
+
 - `TenantMCPConfig` — Tenant-scoped MCP pool (dev vs CZ)
 - `PlatformCapability` — Capability with governance
 - `BusinessContext`, `BusinessKPIs` — Tenant-defined
 
 ### `@integratewise/spine-schema` — Tenant Schema
+
 - `TenantSpineSchema` — Business context, MCP tools, connectors, agents
 - `DEVELOPMENT_SPINE_SCHEMA` — Generic dev schema
 - `getTenantSpineSchema(tenantId)` — Registry lookup
@@ -111,6 +120,7 @@ NA0: Schema Detector → NA1: Canonical Transformer → NA2: SSOT Binder → NA3
 ## 4. Platform UI Architecture (`apps/platform`)
 
 ### Current Structure (from v0 merge)
+
 ```
 apps/platform/
 ├── app/
@@ -172,30 +182,33 @@ apps/platform/
 ## 5. Integration Requirements for Platform UI
 
 ### 5.1 One Auth Integration
+
 Replace custom auth with Universal `/auth` endpoints:
+
 - `GET /api/v1/auth/session` → Get session + tenant config
 - `POST /api/v1/auth/login` → Initiate Descope flow
 - Consent flow enforced server-side (identical for all channels)
 
 ### 5.2 Platform UI Pages → Universal APIs Mapping
 
-| Platform Page | Universal API | Notes |
-|---------------|---------------|-------|
-| **Overview** | `/api/v1/spine?type=business-context` | KPIs, domain, entity types |
-| **My Work** | `/api/v1/capabilities/matrix?dimension=roles` | Task assignments by role |
-| **Communications** | `/api/v1/discovery?type=hosts` | Host activity feed |
-| **Workbench** | `/api/v1/spine?type=schema` | Entity types, relationships |
-| **Network** | `/api/v1/marketplace/connectors` + `/api/v1/connected-tools` | Catalog + connection status |
-| **MCP Pool** | `/api/v1/spine?type=agents` + `/api/v1/capabilities` | Agent types + tool capabilities |
-| **Marketplace** | `/api/v1/marketplace/connectors` | Full catalog with categories |
-| **Governance** | `/api/v1/capabilities/matrix?dimension=hosts` | Approval states by host |
-| **Settings** | `/api/v1/auth/session` + `/api/v1/connectors` | Tenant config + connections |
-| **Connectors** | `/api/v1/connectors` + `/api/v1/tool-capabilities` | Installed + capability matrix |
-| **Agents** | `/api/v1/spine?type=agents` | All 6 agent types with business context |
+| Platform Page      | Universal API                                                | Notes                                   |
+| ------------------ | ------------------------------------------------------------ | --------------------------------------- |
+| **Overview**       | `/api/v1/spine?type=business-context`                        | KPIs, domain, entity types              |
+| **My Work**        | `/api/v1/capabilities/matrix?dimension=roles`                | Task assignments by role                |
+| **Communications** | `/api/v1/discovery?type=hosts`                               | Host activity feed                      |
+| **Workbench**      | `/api/v1/spine?type=schema`                                  | Entity types, relationships             |
+| **Network**        | `/api/v1/marketplace/connectors` + `/api/v1/connected-tools` | Catalog + connection status             |
+| **MCP Pool**       | `/api/v1/spine?type=agents` + `/api/v1/capabilities`         | Agent types + tool capabilities         |
+| **Marketplace**    | `/api/v1/marketplace/connectors`                             | Full catalog with categories            |
+| **Governance**     | `/api/v1/capabilities/matrix?dimension=hosts`                | Approval states by host                 |
+| **Settings**       | `/api/v1/auth/session` + `/api/v1/connectors`                | Tenant config + connections             |
+| **Connectors**     | `/api/v1/connectors` + `/api/v1/tool-capabilities`           | Installed + capability matrix           |
+| **Agents**         | `/api/v1/spine?type=agents`                                  | All 6 agent types with business context |
 
 ### 5.3 Shared Components (Consumed from Universal Layer)
 
 Extract these as reusable packages:
+
 ```
 packages/
 ├── one-auth-ui          → Login, consent, session, client management
@@ -214,12 +227,12 @@ packages/
 
 ## 6. Shell Separation Invariant (Critical)
 
-| Shell | Routes | Use Case |
-|-------|--------|----------|
-| **MarketingShell** | `/`, `/marketplace` (public) | Unauthenticated marketing pages |
-| **AppShell → WorkspaceShellNew** | `/app/*` | Authenticated business application |
-| **OnboardingShell** | `/onboarding/*` | First-time user onboarding |
-| **PluginHostShell** | `/plugin/*` | Embedded plugin (sandboxed iframe) |
+| Shell                            | Routes                       | Use Case                           |
+| -------------------------------- | ---------------------------- | ---------------------------------- |
+| **MarketingShell**               | `/`, `/marketplace` (public) | Unauthenticated marketing pages    |
+| **AppShell → WorkspaceShellNew** | `/app/*`                     | Authenticated business application |
+| **OnboardingShell**              | `/onboarding/*`              | First-time user onboarding         |
+| **PluginHostShell**              | `/plugin/*`                  | Embedded plugin (sandboxed iframe) |
 
 **Platform UI uses MarketingShell for public pages, AppShell for authenticated control plane.**
 
@@ -262,6 +275,7 @@ From `@integratewise/contracts`:
 ## 8. Business Context is First-Class
 
 The Spine schema includes:
+
 ```typescript
 business_context: {
   domain: "saas",
@@ -277,6 +291,7 @@ business_context: {
 ```
 
 **Platform UI must:**
+
 - Display business context editor (domain, entity types, KPIs, fields)
 - Show KPI dashboard with real-time values
 - Map connector capabilities to business context
@@ -300,6 +315,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ```
 
 ### Platform UI Gets Full Projection:
+
 ```typescript
 // Full control-plane projection
 {
@@ -320,6 +336,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ```
 
 ### ChatGPT Gets Limited Projection:
+
 ```typescript
 // Host-specific projection
 {
@@ -341,12 +358,14 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ## 10. Implementation Checklist for Platform UI
 
 ### Phase 1: One Auth Integration
+
 - [ ] Replace `lib/server/session.ts` with universal `/api/v1/auth/session` calls
 - [ ] Update `lib/api-client.ts` to use universal auth endpoints
 - [ ] Integrate Descope Inbound App flow in `components/shell/topbar.tsx`
 - [ ] Add consent UI using universal `/auth/consent` endpoint
 
 ### Phase 2: Universal API Integration
+
 - [ ] Replace `lib/data.ts` mock data with real universal API calls
 - [ ] Update `components/network/mcp-hub.tsx` to use `/api/v1/spine?type=agents`
 - [ ] Update `components/connectors/connector-catalog.tsx` to use `/api/v1/marketplace/connectors`
@@ -354,21 +373,25 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 - [ ] Update `components/governance/governance-queue.tsx` to use `/api/v1/capabilities/matrix`
 
 ### Phase 3: Business Context & KPIs
+
 - [ ] Add business context editor in Settings (domain, entity types, KPIs, fields)
 - [ ] Add KPI dashboard in Overview using `/api/v1/spine?type=business-context`
 - [ ] Map connectors to business context in Network page
 
 ### Phase 4: Agent Management (6 Agents)
+
 - [ ] Update `app/(shell)/agents/page.tsx` to show all 6 agent types
 - [ ] Show business context each agent operates on/modifies
 - [ ] Add agent configuration per tenant
 
 ### Phase 5: Capability Matrices
+
 - [ ] Add Connected Tool Matrix page using `/api/v1/connected-tools`
 - [ ] Add Tool Capability Matrix page using `/api/v1/tool-capabilities`
 - [ ] Add Capability Matrix views (hosts, roles, agents) in Governance
 
 ### Phase 6: Shared Component Extraction
+
 - [ ] Extract reusable UI packages from platform components
 - [ ] Publish to `@integratewise/*-ui` packages
 - [ ] Update both `apps/platform` and `apps/web` to consume shared packages
@@ -378,6 +401,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ## 11. Key Files to Reference
 
 ### Universal Layer (Source of Truth)
+
 ```
 /Users/nirmal/Github/integratewise-live/apps/one-access/src/lib/universal-types.ts
 /Users/nirmal/Github/integratewise-live/apps/one-access/src/app/api/v1/
@@ -387,6 +411,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ```
 
 ### Platform UI (Consumer)
+
 ```
 /Users/nirmal/Github/integratewise-live/apps/platform/app/(shell)/
 /Users/nirmal/Github/integratewise-live/apps/platform/components/
@@ -394,6 +419,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ```
 
 ### Kernel Packages (Logic)
+
 ```
 /Users/nirmal/Github/integratewise-live/packages/kernel/
 /Users/nirmal/Github/integratewise-live/packages/loader/

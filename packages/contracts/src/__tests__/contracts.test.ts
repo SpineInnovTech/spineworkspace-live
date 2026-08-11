@@ -1,11 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  allSurfaces,
-  ProjectionIds,
-  NavIds,
-  Routes,
-  spineAccessPlaneSurface,
-} from "../index";
+import { allSurfaces, ProjectionIds, NavIds, Routes, spineAccessPlaneSurface } from "../index";
 
 describe("@integratewise/contracts", () => {
   describe("surfaces", () => {
@@ -19,20 +13,14 @@ describe("@integratewise/contracts", () => {
     });
 
     it("should include IW-Spine-Network after MCP Pool", () => {
-      const mcpIndex = allSurfaces.findIndex(
-        (s) => s.navId === "mcp-pool"
-      );
-      const spineIndex = allSurfaces.findIndex(
-        (s) => s.navId === "iw-spine-network"
-      );
+      const mcpIndex = allSurfaces.findIndex((s) => s.navId === "mcp-pool");
+      const spineIndex = allSurfaces.findIndex((s) => s.navId === "iw-spine-network");
       expect(spineIndex).toBe(mcpIndex + 1);
     });
 
     it("should include Spine Access Plane", () => {
       expect(spineAccessPlaneSurface).toBeDefined();
-      expect(spineAccessPlaneSurface.projectionId).toBe(
-        "platform.spine-access-plane"
-      );
+      expect(spineAccessPlaneSurface.projectionId).toBe("platform.spine-access-plane");
     });
 
     it("all surfaces should have contractVersion", () => {
@@ -67,9 +55,7 @@ describe("@integratewise/contracts", () => {
     });
 
     it("should have spine access plane projection ID", () => {
-      expect(ProjectionIds.SPINE_ACCESS_PLANE).toBe(
-        "platform.spine-access-plane"
-      );
+      expect(ProjectionIds.SPINE_ACCESS_PLANE).toBe("platform.spine-access-plane");
     });
   });
 

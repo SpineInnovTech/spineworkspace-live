@@ -78,9 +78,7 @@ describe("server projection route loader", () => {
         const url = String(input);
         const headers = new Headers(init?.headers);
         requests.push({ url, headers });
-        const authenticated = url.includes("/compose/")
-          ? composeAuthority
-          : profileAuthority;
+        const authenticated = url.includes("/compose/") ? composeAuthority : profileAuthority;
         return routeProjectionRequest(new Request(url, { headers }), gatewayEnv, authenticated);
       },
     });

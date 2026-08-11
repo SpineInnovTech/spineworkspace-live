@@ -1,6 +1,5 @@
 # Implementation Ready: Complete GTM Motion
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status**: PRODUCTION READY | Build Time: 2 Days | Launch: This Week
@@ -30,7 +29,9 @@ Total time: 2 minutes
 ## 3 Documents to Read (In Order)
 
 ### 1. QUICK_START_SIMPLE.md (13 min read)
+
 **What to do**: 3-step implementation plan
+
 - Step 1: Deploy OAuth endpoint (4 hours)
 - Step 2: Add feature gate (2 hours)
 - Step 3: Update frontends (4 hours)
@@ -39,7 +40,9 @@ Total time: 2 minutes
 **Action**: Read this first if you want to START BUILDING TODAY
 
 ### 2. CONTINUITY_BRIDGE_SIMPLE.md (15 min read)
+
 **What to do**: Complete OAuth implementation with full code
+
 - OAuth endpoint code (copy-paste ready)
 - JWT validator code (copy-paste ready)
 - Multi-app support (5 platforms)
@@ -48,7 +51,9 @@ Total time: 2 minutes
 **Action**: Read this when building the backend
 
 ### 3. FEATURE_ACTIVATION_SIMPLE.md (15 min read)
+
 **What to do**: Frontend integration + feature visibility
+
 - useAuth hook (copy-paste ready)
 - ConnectButton component (copy-paste ready)
 - OAuth callback handler (copy-paste ready)
@@ -90,6 +95,7 @@ Features Available (Spine, Agent Lee, Memory, Tasks)
 ### Backend (Day 1, 8 hours)
 
 **Create**:
+
 ```
 services/continuity-bridge/src/
 ├── oauth-handler.ts (NEW)
@@ -97,6 +103,7 @@ services/continuity-bridge/src/
 ```
 
 **Modify**:
+
 ```
 services/gateway/src/
 ├── middleware/feature-gate.ts (NEW)
@@ -104,6 +111,7 @@ services/gateway/src/
 ```
 
 **Setup**:
+
 ```
 .env
 ├── JWT_SECRET (production value)
@@ -113,6 +121,7 @@ services/gateway/src/
 ### Frontend (Day 1, 4 hours)
 
 **Create**:
+
 ```
 frontends/workbench/src/
 ├── hooks/useAuth.ts (NEW)
@@ -121,6 +130,7 @@ frontends/workbench/src/
 ```
 
 **Modify**:
+
 ```
 frontends/workbench/src/
 ├── app/page.tsx (conditional render)
@@ -131,6 +141,7 @@ frontends/workbench/src/
 ## Checklist: Day 1
 
 Morning (OAuth Endpoint):
+
 - [ ] Read QUICK_START_SIMPLE.md
 - [ ] Read CONTINUITY_BRIDGE_SIMPLE.md
 - [ ] Create oauth-handler.ts
@@ -139,12 +150,14 @@ Morning (OAuth Endpoint):
 - [ ] Test OAuth flow manually
 
 Afternoon (Feature Gate):
+
 - [ ] Create feature-gate.ts
 - [ ] Add JWT validation to Gateway
 - [ ] Add feature gate to all routes
 - [ ] Test with Postman (without token → 401, with token → 200)
 
 Evening (Frontend):
+
 - [ ] Read FEATURE_ACTIVATION_SIMPLE.md
 - [ ] Create useAuth hook
 - [ ] Create ConnectButton component
@@ -157,12 +170,14 @@ Evening (Frontend):
 ## Checklist: Day 2
 
 Morning (Production):
+
 - [ ] Deploy OAuth endpoint to production
 - [ ] Deploy Gateway changes to production
 - [ ] Deploy frontend to production
 - [ ] Verify all 5 marketplace apps redirect correctly
 
 Afternoon (Monitor + Iterate):
+
 - [ ] Watch OAuth success rate (target: > 99%)
 - [ ] Watch first 10 users onboard
 - [ ] Check feature visibility
@@ -170,6 +185,7 @@ Afternoon (Monitor + Iterate):
 - [ ] Fix any issues
 
 Evening (Wrap):
+
 - [ ] Document any changes
 - [ ] Update playbooks
 - [ ] Plan Phase 2
@@ -179,12 +195,14 @@ Evening (Wrap):
 ## Success Metrics (Track These)
 
 **Launch Day**:
+
 - OAuth success rate: > 99%
 - Time to features: < 3 seconds
 - Token storage success: 100%
 - Feature consistency across 5 platforms: 100%
 
 **Launch Week**:
+
 - Daily active users: +20% per day
 - Feature usage: > 80% of users try at least one feature
 - Support tickets about "why can't I see features": 0
@@ -195,6 +213,7 @@ Evening (Wrap):
 ## Deployment Commands
 
 ### Build
+
 ```bash
 cd services/continuity-bridge && npm run build
 cd services/gateway && npm run build
@@ -202,16 +221,19 @@ cd frontends/workbench && npm run build
 ```
 
 ### Deploy to Staging
+
 ```bash
 wrangler deploy --env staging
 ```
 
 ### Deploy to Production
+
 ```bash
 wrangler deploy --env production
 ```
 
 ### Monitor
+
 ```bash
 wrangler tail --env production
 ```
@@ -221,6 +243,7 @@ wrangler tail --env production
 ## Verification Commands
 
 ### Test OAuth Endpoint
+
 ```bash
 curl https://integratewise.com/auth/authorize \
   -G \
@@ -233,6 +256,7 @@ curl https://integratewise.com/auth/authorize \
 Expected: 302 redirect with `?token=...&tenant_id=...`
 
 ### Test JWT Validation
+
 ```bash
 # Without token:
 curl https://gateway.integratewise.com/api/v1/health
@@ -245,6 +269,7 @@ curl https://gateway.integratewise.com/api/v1/health \
 ```
 
 ### Test All 5 Apps
+
 ```bash
 # Claude Desktop
 curl "https://integratewise.com/auth/authorize?app=claude&..."
@@ -269,12 +294,14 @@ All should redirect with token.
 ## Rollback Plan (If Issues)
 
 1. Disable feature gate middleware
+
    ```typescript
    // Comment out in Gateway app.ts
    // app.use(featureGate);
    ```
 
 2. Revert JWT validation
+
    ```typescript
    // Comment out in Gateway app.ts
    // app.use(validateJWT);
@@ -301,6 +328,7 @@ Time to rollback: < 10 minutes
 ## Support
 
 If issues:
+
 1. Check logs: `wrangler tail`
 2. Check database: OAuth tokens being created?
 3. Check frontend: Token stored in localStorage?

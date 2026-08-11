@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { Suspense } from 'react';
-import { useParams } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
-import { 
+import React, { Suspense } from "react";
+import { useParams } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
   FounderDashboard,
   SalesDashboard,
   CSDashboard,
@@ -13,12 +13,12 @@ import {
   ProductDashboard,
   EngineeringDashboard,
   AdminDashboard,
-} from '@/components/workbench/dashboards';
+} from "@/components/workbench/dashboards";
 
 const DASHBOARDS: Record<string, React.ComponentType> = {
   founder: FounderDashboard,
   sales: SalesDashboard,
-  'customer-success': CSDashboard,
+  "customer-success": CSDashboard,
   marketing: MarketingDashboard,
   finance: FinanceDashboard,
   operations: OperationsDashboard,
@@ -32,9 +32,11 @@ function DashboardSkeleton() {
     <div className="space-y-8 p-6">
       <Skeleton className="h-10 w-64" />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {Array(3).fill(0).map((_, i) => (
-          <Skeleton key={i} className="h-32" />
-        ))}
+        {Array(3)
+          .fill(0)
+          .map((_, i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
       </div>
     </div>
   );
@@ -43,7 +45,7 @@ function DashboardSkeleton() {
 export default function WorkbenchPage() {
   const params = useParams();
   const role = params.role as string;
-  
+
   const DashboardComponent = DASHBOARDS[role];
 
   if (!DashboardComponent) {

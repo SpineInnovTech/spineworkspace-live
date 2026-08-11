@@ -2,12 +2,7 @@
  * Model Registry — Manages provider and model registrations
  */
 
-import type {
-  ModelProviderConfig,
-  ModelEntry,
-  ModelRegistry,
-  ModelCapability,
-} from "./types";
+import type { ModelProviderConfig, ModelEntry, ModelRegistry, ModelCapability } from "./types";
 
 export class ModelRegistryImpl implements ModelRegistry {
   providers = new Map<string, ModelProviderConfig>();
@@ -70,9 +65,7 @@ export class ModelRegistryImpl implements ModelRegistry {
   }
 
   listModelsByCapability(capability: ModelCapability): ModelEntry[] {
-    return Array.from(this.models.values()).filter((m) =>
-      m.capabilities.includes(capability)
-    );
+    return Array.from(this.models.values()).filter((m) => m.capabilities.includes(capability));
   }
 
   // ─── Helper Methods ────────────────────────────────────────────────────

@@ -58,15 +58,15 @@ PULL QUOTES (3): the skeptic-converted quote · the number quote · the trust qu
 
 ## 3. Template B — The Catch Story (single-outcome mini, ~250 words)
 
-For one documented catch: SITUATION (account, stakes) → THE SIGNAL (what composed it, which systems — the evidence chain *is* the story) → THE ACTION (Twin prepared, human approved, what executed) → THE OUTCOME (saved/expanded, $ where permitted) → the one-liner quote. Uses: sales follow-ups, LinkedIn ([59 F4](../11-marketing/59-linkedin-strategy.md)), proof band rotation ([53](../10-website/53-website-copy.md)).
+For one documented catch: SITUATION (account, stakes) → THE SIGNAL (what composed it, which systems — the evidence chain _is_ the story) → THE ACTION (Twin prepared, human approved, what executed) → THE OUTCOME (saved/expanded, $ where permitted) → the one-liner quote. Uses: sales follow-ups, LinkedIn ([59 F4](../11-marketing/59-linkedin-strategy.md)), proof band rotation ([53](../10-website/53-website-copy.md)).
 
 ## 4. Template C — The Internal Champion Deck (8 slides, per-customer)
 
-Built by CS for the champion to present *inside* their org (the expansion weapon [46 Play V3](../08-customer-success/46-expansion-strategy.md)): 1 their baseline · 2 what changed (numbers) · 3 a catch walkthrough · 4 the governance receipt · 5 team adoption · 6 what other departments would see · 7 cost/value math ([29](../05-value-pricing/29-roi-framework.md) realized) · 8 proposed next step. Their logo, their numbers, our template.
+Built by CS for the champion to present _inside_ their org (the expansion weapon [46 Play V3](../08-customer-success/46-expansion-strategy.md)): 1 their baseline · 2 what changed (numbers) · 3 a catch walkthrough · 4 the governance receipt · 5 team adoption · 6 what other departments would see · 7 cost/value math ([29](../05-value-pricing/29-roi-framework.md) realized) · 8 proposed next step. Their logo, their numbers, our template.
 
 ## 5. Rules of Evidence
 
-Every number traces to an instrumented baseline — no baseline, no case study ([28 §4](../05-value-pricing/28-customer-outcomes.md)) · attribution tiers used honestly: named > industry-described ("a 40-CSM fintech") > "design partner" — never fake precision upward · customer approval on the *exact* text, changes accepted gracefully (their comfort outranks our adjectives) · the $8M story stays founder-origin, never customer-cased ([14 §4](../01-foundation/14-founder-story.md)) · refresh annually or at churn (a churned logo comes down within 30 days).
+Every number traces to an instrumented baseline — no baseline, no case study ([28 §4](../05-value-pricing/28-customer-outcomes.md)) · attribution tiers used honestly: named > industry-described ("a 40-CSM fintech") > "design partner" — never fake precision upward · customer approval on the _exact_ text, changes accepted gracefully (their comfort outranks our adjectives) · the $8M story stays founder-origin, never customer-cased ([14 §4](../01-foundation/14-founder-story.md)) · refresh annually or at churn (a churned logo comes down within 30 days).
 
 **Production targets:** 2 flagship + 6 catch stories by launch+90 · 1 flagship/quarter thereafter · every named customer has a champion deck by day 120.
 

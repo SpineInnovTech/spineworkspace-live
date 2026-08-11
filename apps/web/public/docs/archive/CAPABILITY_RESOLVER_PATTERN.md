@@ -1,11 +1,10 @@
 # Selective Backend Architecture: Capability Resolver Pattern
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** ✅ ARCHITECTURAL ENHANCEMENT  
 **Date:** June 27, 2026  
-**Motivation:** "Backend is capable of everything. Don't make everything follow everything."  
+**Motivation:** "Backend is capable of everything. Don't make everything follow everything."
 
 ---
 
@@ -50,6 +49,7 @@ Spine + Governance (Centralized auth, data access, audit)
 ### 1. Brainstorming Workspace (Human Layer)
 
 **What it needs:**
+
 ```
 Memory ─→ Save ideas
 Entity360 ─→ Understand context
@@ -59,6 +59,7 @@ Tasks ─→ Create action items
 ```
 
 **What it doesn't need:**
+
 - MCP (not building integrations)
 - ADK (not developing agents)
 - Workflow runtime (not orchestrating)
@@ -66,6 +67,7 @@ Tasks ─→ Create action items
 - Developer tools (not debugging)
 
 **Gateway calls:**
+
 ```
 POST   /api/v1/memory/save
 POST   /api/v1/memory/query
@@ -83,6 +85,7 @@ POST   /api/v1/tasks
 ### 2. Customer Success Platform
 
 **What it needs:**
+
 ```
 Entity360 ─→ Customer context
 Signals ─→ Risk detection
@@ -94,6 +97,7 @@ Approvals ─→ Workflow approvals
 ```
 
 **What it doesn't need:**
+
 - MCP (no external data integration needed)
 - ADK/Workflows (no automation building)
 - Developer console (not debugging)
@@ -101,6 +105,7 @@ Approvals ─→ Workflow approvals
 - Executive metrics (not dashboards)
 
 **Gateway calls:**
+
 ```
 GET    /api/v1/entity/:type/:id
 POST   /api/v1/insights/query
@@ -118,6 +123,7 @@ POST   /api/v1/tasks
 ### 3. Developer Console
 
 **What it needs:**
+
 ```
 MCP ─→ 200+ data sources
 ADK ─→ Build agents
@@ -128,6 +134,7 @@ Schema Discovery ─→ Understand models
 ```
 
 **What it doesn't need:**
+
 - Customer data (not a CSM)
 - Customer insights (not relevant)
 - Business forecasting (not analyzing)
@@ -135,6 +142,7 @@ Schema Discovery ─→ Understand models
 - Brainstorm ideas (not ideating)
 
 **Gateway calls:**
+
 ```
 GET    /api/v1/capabilities
 POST   /api/v1/capabilities/:id/execute
@@ -151,6 +159,7 @@ POST   /api/v1/spine/query (logs)
 ### 4. Executive Dashboard
 
 **What it needs:**
+
 ```
 Metrics ─→ KPIs
 Goals ─→ Business objectives
@@ -162,6 +171,7 @@ Approvals ─→ Strategic decisions
 ```
 
 **What it doesn't need:**
+
 - MCP (not integrating)
 - Developer tools (not coding)
 - Technical logs (not debugging)
@@ -169,6 +179,7 @@ Approvals ─→ Strategic decisions
 - Customer details (not managing)
 
 **Gateway calls:**
+
 ```
 POST   /api/v1/insights/query
 GET    /api/v1/proposals/:id
@@ -208,6 +219,7 @@ Signals ─→ Pattern detection
 ### Step 1: Frontend Declares Its Manifest
 
 **Brainstorming workspace:**
+
 ```yaml
 frontendId: brainstorming
 capabilities:
@@ -222,6 +234,7 @@ projections:
 ```
 
 **Customer Success:**
+
 ```yaml
 frontendId: customer-success
 capabilities:
@@ -330,6 +343,7 @@ await client.metrics.getKPI() // Error: Not in manifest
 ### Step 5: Platform Enforces Access
 
 Everything still goes through:
+
 - ✅ **Spine:** Central audit log (who did what)
 - ✅ **Governance:** Permission checks (are you allowed?)
 - ✅ **Auth:** Session validation (are you logged in?)
@@ -363,10 +377,10 @@ Everything still goes through:
          │           │           │
          ▼           ▼           ▼
     Memory      Entity360    Signals
-    
+
          Gateway (30 endpoints)
     ═════════════════════════════════
-    
+
     ┌─────────────────────────────────┐
     │  Spine (Audit Log)              │
     │  Governance (Permissions)       │
@@ -378,13 +392,13 @@ Everything still goes through:
 
 ## EFFICIENCY METRICS
 
-| Frontend | Layers Used | % of Platform | Typical Load | Impact |
-|----------|------------|--------|-----|--------|
-| Brainstorming | 4 | 35% | Light | Individual use |
-| Customer Success | 4 | 45% | Medium | Account management |
-| Developer | 4 | 40% | Variable | Depends on testing |
-| Executive | 3 | 25% | Very light | Dashboard only |
-| AI Twin | 15 | 100% | High | Full experience |
+| Frontend         | Layers Used | % of Platform | Typical Load | Impact             |
+| ---------------- | ----------- | ------------- | ------------ | ------------------ |
+| Brainstorming    | 4           | 35%           | Light        | Individual use     |
+| Customer Success | 4           | 45%           | Medium       | Account management |
+| Developer        | 4           | 40%           | Variable     | Depends on testing |
+| Executive        | 3           | 25%           | Very light   | Dashboard only     |
+| AI Twin          | 15          | 100%          | High         | Full experience    |
 
 **Result:** Platform scales efficiently based on usage patterns.
 
@@ -393,6 +407,7 @@ Everything still goes through:
 ## IMPLEMENTATION LAYERS
 
 ### 1. Capability Resolver (New)
+
 ```
 services/capability-resolver/
   ├─ Validates manifest
@@ -402,6 +417,7 @@ services/capability-resolver/
 ```
 
 ### 2. Projection Registry (New)
+
 ```
 services/projection-registry/
   ├─ Defines UI projections
@@ -411,6 +427,7 @@ services/projection-registry/
 ```
 
 ### 3. Feature Manifests (New)
+
 ```
 services/gateway/manifests/
   ├─ brainstorming.ts
@@ -421,6 +438,7 @@ services/gateway/manifests/
 ```
 
 ### 4. Gateway (Updated)
+
 ```
 services/gateway/
   ├─ Added: /resolve-capabilities
@@ -430,6 +448,7 @@ services/gateway/
 ```
 
 ### 5. Client SDK (Updated)
+
 ```
 lib/gateway-client.ts
   ├─ Accepts manifest parameter
@@ -482,26 +501,18 @@ lib/gateway-client.ts
 ```typescript
 // Startup may only need analytics + chat
 const startupManifest = {
-  frontendId: 'startup-app',
-  capabilities: [
-    'metrics',
-    'chat',
-    'entity360',
-    'tasks'
-  ]
-}
+  frontendId: "startup-app",
+  capabilities: ["metrics", "chat", "entity360", "tasks"],
+};
 
 // Request resolution
-const resolved = await fetch(
-  'https://gateway.integratewise.dev/api/v1/resolve-capabilities',
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      frontendType: 'custom',
-      customCapabilities: startupManifest.capabilities
-    })
-  }
-)
+const resolved = await fetch("https://gateway.integratewise.dev/api/v1/resolve-capabilities", {
+  method: "POST",
+  body: JSON.stringify({
+    frontendType: "custom",
+    customCapabilities: startupManifest.capabilities,
+  }),
+});
 
 // Response includes:
 // - Which endpoints are allowed
@@ -515,6 +526,7 @@ const resolved = await fetch(
 ## SUMMARY
 
 **Before:** One size fits all
+
 ```
 Frontend
     ↓
@@ -526,6 +538,7 @@ Backend
 ```
 
 **After:** Right-sized for each use case
+
 ```
 Frontend (type)
     ↓
@@ -541,6 +554,7 @@ Backend (provides what's asked)
 ```
 
 **Impact:**
+
 - ✅ Each frontend only loads what it needs
 - ✅ Platform still enforces auth, permissions, audit
 - ✅ Backend is simple: one API, multiple entry points
@@ -577,4 +591,3 @@ Backend (provides what's asked)
 ---
 
 **This is the architectural leap that makes the platform truly multi-product, not multi-tenant.**
-

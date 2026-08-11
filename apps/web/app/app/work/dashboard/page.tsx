@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import { useRouter } from 'next/navigation'
-import { useAuthSession, useWorkbench, type Department } from '@/lib/integratewise'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useRouter } from "next/navigation";
+import { useAuthSession, useWorkbench, type Department } from "@/lib/integratewise";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BarChart,
   Users,
@@ -13,38 +13,35 @@ import {
   TrendingUp,
   AlertCircle,
   Loader,
-} from 'lucide-react'
-import { useEffect, useState } from 'react'
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 const DEPARTMENTS: Array<{ value: Department; label: string }> = [
-  { value: 'SALES', label: 'Sales' },
-  { value: 'CUSTOMER_SUCCESS', label: 'Customer Success' },
-  { value: 'MARKETING', label: 'Marketing' },
-  { value: 'PRODUCT_ENGINEERING', label: 'Product Engineering' },
-]
+  { value: "SALES", label: "Sales" },
+  { value: "CUSTOMER_SUCCESS", label: "Customer Success" },
+  { value: "MARKETING", label: "Marketing" },
+  { value: "PRODUCT_ENGINEERING", label: "Product Engineering" },
+];
 
 export default function DashboardPage() {
-  const router = useRouter()
-  const { session, loading: sessionLoading } = useAuthSession()
-  const [selectedDept, setSelectedDept] = useState<Department>('SALES')
-  const { workbench, loading: workbenchLoading, error } = useWorkbench(
-    session,
-    selectedDept
-  )
+  const router = useRouter();
+  const { session, loading: sessionLoading } = useAuthSession();
+  const [selectedDept, setSelectedDept] = useState<Department>("SALES");
+  const { workbench, loading: workbenchLoading, error } = useWorkbench(session, selectedDept);
 
   // Redirect to login if no session
   useEffect(() => {
     if (!sessionLoading && !session) {
-      router.push('/login')
+      router.push("/login");
     }
-  }, [session, sessionLoading, router])
+  }, [session, sessionLoading, router]);
 
   if (sessionLoading || !session) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader className="w-8 h-8 animate-spin" />
       </div>
-    )
+    );
   }
 
   return (
@@ -62,7 +59,7 @@ export default function DashboardPage() {
         {DEPARTMENTS.map((dept) => (
           <Button
             key={dept.value}
-            variant={selectedDept === dept.value ? 'default' : 'outline'}
+            variant={selectedDept === dept.value ? "default" : "outline"}
             onClick={() => setSelectedDept(dept.value)}
           >
             {dept.label}
@@ -95,25 +92,13 @@ export default function DashboardPage() {
               />
             )}
             {workbench.entities.person && (
-              <MetricCard
-                icon={Users}
-                label="People"
-                value={workbench.entities.person.length}
-              />
+              <MetricCard icon={Users} label="People" value={workbench.entities.person.length} />
             )}
             {workbench.entities.deal && (
-              <MetricCard
-                icon={TrendingUp}
-                label="Deals"
-                value={workbench.entities.deal.length}
-              />
+              <MetricCard icon={TrendingUp} label="Deals" value={workbench.entities.deal.length} />
             )}
             {workbench.entities.task && (
-              <MetricCard
-                icon={CheckSquare}
-                label="Tasks"
-                value={workbench.entities.task.length}
-              />
+              <MetricCard icon={CheckSquare} label="Tasks" value={workbench.entities.task.length} />
             )}
           </div>
 
@@ -164,9 +149,7 @@ export default function DashboardPage() {
                       >
                         <div>
                           <p className="font-medium">{deal.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            From {deal.source_tool}
-                          </p>
+                          <p className="text-xs text-muted-foreground">From {deal.source_tool}</p>
                         </div>
                         <span className="text-sm font-semibold capitalize px-2 py-1 rounded bg-primary/10 text-primary">
                           {deal.status}
@@ -189,7 +172,7 @@ export default function DashboardPage() {
                         <div>
                           <p className="font-medium">{account.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {account.metadata?.industry || 'Unknown industry'}
+                            {account.metadata?.industry || "Unknown industry"}
                           </p>
                         </div>
                         <span className="text-sm px-2 py-1 rounded bg-accent/10">
@@ -209,17 +192,14 @@ export default function DashboardPage() {
                   <h3 className="text-lg font-semibold mb-4">Activity Signals</h3>
                   <div className="space-y-3">
                     {workbench.signals.slice(0, 10).map((signal) => (
-                      <div
-                        key={signal.id}
-                        className="flex items-start gap-3 p-3 border rounded-lg"
-                      >
+                      <div key={signal.id} className="flex items-start gap-3 p-3 border rounded-lg">
                         <div
                           className={`w-2 h-2 rounded-full mt-1.5 ${
-                            signal.severity === 'critical'
-                              ? 'bg-destructive'
-                              : signal.severity === 'warning'
-                              ? 'bg-yellow-500'
-                              : 'bg-blue-500'
+                            signal.severity === "critical"
+                              ? "bg-destructive"
+                              : signal.severity === "warning"
+                                ? "bg-yellow-500"
+                                : "bg-blue-500"
                           }`}
                         />
                         <div className="flex-1">
@@ -247,7 +227,7 @@ export default function DashboardPage() {
                     <Card key={cap.name} className="p-4">
                       <p className="font-medium text-sm">{cap.name}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Status:{' '}
+                        Status:{" "}
                         <span className="capitalize font-semibold text-foreground">
                           {cap.status}
                         </span>
@@ -270,8 +250,8 @@ export default function DashboardPage() {
           {workbench.provenance && (
             <Card className="p-4 bg-muted/50">
               <p className="text-xs text-muted-foreground">
-                Data composed by {workbench.composed_by} at{' '}
-                {new Date(workbench.composed_at).toLocaleString()} • Confidence:{' '}
+                Data composed by {workbench.composed_by} at{" "}
+                {new Date(workbench.composed_at).toLocaleString()} • Confidence:{" "}
                 {Math.round(workbench.provenance.confidence * 100)}%
               </p>
             </Card>
@@ -283,7 +263,7 @@ export default function DashboardPage() {
         </Card>
       )}
     </div>
-  )
+  );
 }
 
 function MetricCard({
@@ -291,9 +271,9 @@ function MetricCard({
   label,
   value,
 }: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: number
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number;
 }) {
   return (
     <Card className="p-6">
@@ -307,5 +287,5 @@ function MetricCard({
         </div>
       </div>
     </Card>
-  )
+  );
 }

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   Bell,
   Check,
@@ -11,25 +11,17 @@ import {
   XCircle,
   ShieldAlert,
   ExternalLink,
-} from "lucide-react"
+} from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useNotificationsList, useNotificationsMarkRead } from "@/lib/mcp-pool/hooks"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNotificationsList, useNotificationsMarkRead } from "@/lib/mcp-pool/hooks";
 
 const TYPE_CONFIG = {
   info: {
@@ -57,42 +49,40 @@ const TYPE_CONFIG = {
     color: "text-purple-500",
     bg: "bg-purple-500/10",
   },
-} as const
+} as const;
 
 export function NotificationCenter() {
-  const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState("all")
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState("all");
   const { data, mutate } = useNotificationsList(
     open ? { status: tab === "unread" ? "unread" : "all", limit: 50 } : null,
     { revalidate: true }
-  )
-  const { markRead } = useNotificationsMarkRead()
+  );
+  const { markRead } = useNotificationsMarkRead();
 
   const handleMarkRead = async (ids: string[]) => {
-    await markRead({ notificationIds: ids })
-    mutate()
-  }
+    await markRead({ notificationIds: ids });
+    mutate();
+  };
 
   const handleMarkAllRead = async () => {
-    const unreadIds = data.notifications
-      .filter((n) => !n.read)
-      .map((n) => n.id)
+    const unreadIds = data.notifications.filter((n) => !n.read).map((n) => n.id);
     if (unreadIds.length) {
-      await handleMarkRead(unreadIds)
+      await handleMarkRead(unreadIds);
     }
-  }
+  };
 
   const formatTime = (timestamp: string) => {
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diff = now.getTime() - date.getTime()
-    const minutes = Math.floor(diff / 60000)
-    if (minutes < 1) return "Just now"
-    if (minutes < 60) return `${minutes}m ago`
-    const hours = Math.floor(minutes / 60)
-    if (hours < 24) return `${hours}h ago`
-    return `${Math.floor(hours / 24)}d ago`
-  }
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -113,11 +103,7 @@ export function NotificationCenter() {
             {data.unreadCount > 0 && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={handleMarkAllRead}
-                  >
+                  <Button variant="ghost" size="icon-sm" onClick={handleMarkAllRead}>
                     <CheckCheck className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -167,7 +153,7 @@ export function NotificationCenter() {
         </Tabs>
       </PopoverContent>
     </Popover>
-  )
+  );
 }
 
 function NotificationList({
@@ -176,17 +162,17 @@ function NotificationList({
   onMarkRead,
 }: {
   notifications: Array<{
-    id: string
-    type: keyof typeof TYPE_CONFIG
-    title: string
-    message: string
-    timestamp: string
-    read: boolean
-    actionUrl?: string
-    linkedEntity?: { id: string; type: string; name: string }
-  }>
-  formatTime: (ts: string) => string
-  onMarkRead: (ids: string[]) => void
+    id: string;
+    type: keyof typeof TYPE_CONFIG;
+    title: string;
+    message: string;
+    timestamp: string;
+    read: boolean;
+    actionUrl?: string;
+    linkedEntity?: { id: string; type: string; name: string };
+  }>;
+  formatTime: (ts: string) => string;
+  onMarkRead: (ids: string[]) => void;
 }) {
   if (!notifications.length) {
     return (
@@ -194,15 +180,15 @@ function NotificationList({
         <Bell className="mb-2 h-8 w-8 opacity-30" />
         <p className="text-sm">All caught up</p>
       </div>
-    )
+    );
   }
 
   return (
     <ScrollArea className="max-h-[400px]">
       <div className="divide-y">
         {notifications.map((n) => {
-          const config = TYPE_CONFIG[n.type] || TYPE_CONFIG.info
-          const Icon = config.icon
+          const config = TYPE_CONFIG[n.type] || TYPE_CONFIG.info;
+          const Icon = config.icon;
 
           return (
             <div
@@ -212,21 +198,22 @@ function NotificationList({
                 !n.read && "bg-accent/30"
               )}
             >
-              <div className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full", config.bg)}>
+              <div
+                className={cn(
+                  "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+                  config.bg
+                )}
+              >
                 <Icon className={cn("h-3.5 w-3.5", config.color)} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className={cn("text-sm", !n.read && "font-medium")}>
-                    {n.title}
-                  </p>
+                  <p className={cn("text-sm", !n.read && "font-medium")}>{n.title}</p>
                   <span className="shrink-0 text-[10px] text-muted-foreground">
                     {formatTime(n.timestamp)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">
-                  {n.message}
-                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{n.message}</p>
                 <div className="mt-1.5 flex items-center gap-2">
                   {n.linkedEntity && (
                     <Badge variant="outline" className="h-5 text-[10px]">
@@ -253,9 +240,9 @@ function NotificationList({
                 </div>
               </div>
             </div>
-          )
+          );
         })}
       </div>
     </ScrollArea>
-  )
+  );
 }

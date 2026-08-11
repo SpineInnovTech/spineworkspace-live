@@ -1,19 +1,19 @@
-import { connectors, connectorTotal, originLabel } from '@/lib/data'
-import { NetworkCatalog } from '@/components/network/network-catalog'
+import { connectors, connectorTotal, originLabel } from "@/lib/data";
+import { NetworkCatalog } from "@/components/network/network-catalog";
 
 export const metadata = {
-  title: 'Network — IntegrateWise Platform',
-}
+  title: "Network — IntegrateWise Platform",
+};
 
 export default function NetworkPage() {
-  const connected = connectors.filter((c) => c.state === 'connected').length
+  const connected = connectors.filter((c) => c.state === "connected").length;
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Network</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {connected} active of {connectorTotal} in the catalog.{' '}
+          {connected} active of {connectorTotal} in the catalog.{" "}
           <span className="text-muted-foreground/60">
             Connect to provision, Manage active connections, Build private definitions.
           </span>
@@ -30,21 +30,21 @@ export default function NetworkPage() {
             >
               <span
                 className={`size-1.5 shrink-0 rounded-full ${
-                  key === 'iw_direct'
-                    ? 'bg-primary'
-                    : key === 'host_delegated'
-                      ? 'bg-success'
-                      : 'bg-muted-foreground'
+                  key === "iw_direct"
+                    ? "bg-primary"
+                    : key === "host_delegated"
+                      ? "bg-success"
+                      : "bg-muted-foreground"
                 }`}
                 aria-hidden
               />
               {label}
             </span>
-          ),
+          )
         )}
       </div>
 
       <NetworkCatalog />
     </div>
-  )
+  );
 }

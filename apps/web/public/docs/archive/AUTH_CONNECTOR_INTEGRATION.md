@@ -1,6 +1,5 @@
 # Auth ↔ Connector Integration Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## IntegrateWise - Continuity Bridge: Complete Flow
@@ -53,6 +52,7 @@ The authentication system is seamlessly integrated with the One Connector to cre
 **File:** `lib/auth/connector-approval.ts` (304 lines)
 
 Core functions:
+
 - `getAuthorizationContext()` - Get user's authorization level
 - `requestConnectorApproval()` - Request ecosystem connection approval
 - `connectToEcosystem()` - Establish One Connector connection
@@ -60,7 +60,7 @@ Core functions:
 
 ```typescript
 // Full initialization
-const result = await initializeConnectorWithAuth()
+const result = await initializeConnectorWithAuth();
 if (result.success) {
   // User is authenticated, authorized, and connected
   // All ecosystem services available
@@ -72,12 +72,14 @@ if (result.success) {
 **File:** `components/auth/connector-approval-modal.tsx` (200 lines)
 
 Shows user:
+
 - Their identity information
 - Granted permissions
 - Connected services
 - Security notice
 
 User can:
+
 - Approve connection
 - Cancel/dismiss
 
@@ -86,17 +88,18 @@ User can:
 **File:** `lib/auth/use-connector-approval.ts` (203 lines)
 
 Manages entire flow:
+
 ```typescript
 const {
-  showModal,      // Modal visibility
-  loading,        // Operation in progress
-  context,        // User authorization context
-  approval,       // Connector approval response
-  error,          // Error message
-  isConnected,    // Connection status
-  approve,        // Function to approve
-  dismiss,        // Function to dismiss modal
-} = useConnectorApproval()
+  showModal, // Modal visibility
+  loading, // Operation in progress
+  context, // User authorization context
+  approval, // Connector approval response
+  error, // Error message
+  isConnected, // Connection status
+  approve, // Function to approve
+  dismiss, // Function to dismiss modal
+} = useConnectorApproval();
 ```
 
 ### 4. Auth Connector Provider
@@ -104,6 +107,7 @@ const {
 **File:** `components/auth/auth-connector-provider.tsx` (60 lines)
 
 Wrapper component that:
+
 - Checks connector status on mount
 - Shows approval modal when needed
 - Handles full flow automatically
@@ -175,25 +179,27 @@ function MyComponent() {
 
 ```typescript
 interface ConnectorAuthorizationContext {
-  userId: string
-  tenantId: string
-  email: string
-  name: string
-  isAdmin: boolean
-  permissions: string[]
-  hasConnectorAccess: boolean
+  userId: string;
+  tenantId: string;
+  email: string;
+  name: string;
+  isAdmin: boolean;
+  permissions: string[];
+  hasConnectorAccess: boolean;
 }
 ```
 
 ### Default Permissions
 
 **Regular Users:**
+
 - `connector:read` - Read connector status
 - `connector:execute` - Execute through connector
 - `auth:access` - Access auth service
 - `database:read` - Read database
 
 **Administrators:**
+
 - All regular user permissions +
 - `connector:admin` - Full connector control
 - `auth:admin` - Full auth control
@@ -205,12 +211,12 @@ interface ConnectorAuthorizationContext {
 
 ```typescript
 interface ConnectorApprovalResponse {
-  approved: boolean
-  connectorId: string
-  connectedAt: number
-  expiresAt: number            // 24 hours
-  permissions: string[]
-  error?: string
+  approved: boolean;
+  connectorId: string;
+  connectedAt: number;
+  expiresAt: number; // 24 hours
+  permissions: string[];
+  error?: string;
 }
 ```
 
@@ -222,6 +228,7 @@ interface ConnectorApprovalResponse {
 ## Storage
 
 Connection context stored in:
+
 - **SessionStorage**: `connector_context`
 - **Cleared on**: Logout, disconnect, window close
 
@@ -240,12 +247,14 @@ Connection context stored in:
 ## Lifecycle
 
 ### On Login
+
 1. Auth provider authenticates user
 2. AuthConnectorProvider detects authenticated user
 3. Checks if connector already connected
 4. If not connected, shows approval modal
 
 ### On Approval
+
 1. User reviews information
 2. Clicks "Approve & Connect"
 3. System:
@@ -256,6 +265,7 @@ Connection context stored in:
    - Closes modal
 
 ### On Use
+
 1. Application calls `getConnector()`
 2. Returns same connector instance (singleton)
 3. All services route through connector
@@ -263,6 +273,7 @@ Connection context stored in:
 5. Heartbeat sent every 30 seconds
 
 ### On Logout
+
 1. Auth provider signs out user
 2. AuthConnectorProvider detects logout
 3. Clears connector context
@@ -272,18 +283,21 @@ Connection context stored in:
 ## Security
 
 ### Token Management
+
 - Connector approval includes `expiresAt` (24 hours)
 - Session storage cleared on tab close
 - Service role keys never exposed to client
 - Only necessary permissions scoped
 
 ### Spine Integration
+
 - All connections authenticated with Spine API key
 - Heartbeat validates connection health
 - Signals can revoke connector at any time
 - Tenant isolation enforced
 
 ### MCP Bridges
+
 - Each service has its own credentials
 - Never shared across connectors
 - Per-service rate limiting
@@ -292,16 +306,19 @@ Connection context stored in:
 ## Troubleshooting
 
 ### Modal Not Showing
+
 1. Check if user is authenticated
 2. Verify `AuthConnectorProvider` is in layout
 3. Check browser console for errors
 
 ### Approval Fails
+
 1. Check Spine API connectivity
 2. Verify user has connector access permission
 3. Check MCP pool status
 
 ### Services Not Working After Connection
+
 1. Verify connector is connected: `useConnector().getStatus()`
 2. Check individual service health
 3. Verify environment variables are set
@@ -381,48 +398,46 @@ NEXT_PUBLIC_SUPABASE_URL=https://...
 ## API Reference
 
 ### getAuthorizationContext()
+
 Returns user's authorization level and permissions
 
 ```typescript
-const context = await getAuthorizationContext()
+const context = await getAuthorizationContext();
 ```
 
 ### requestConnectorApproval(context)
+
 Request approval for connector connection
 
 ```typescript
-const approval = await requestConnectorApproval(context)
+const approval = await requestConnectorApproval(context);
 ```
 
 ### connectToEcosystem(context, approval)
+
 Establish One Connector connection
 
 ```typescript
-const connected = await connectToEcosystem(context, approval)
+const connected = await connectToEcosystem(context, approval);
 ```
 
 ### initializeConnectorWithAuth()
+
 Execute full flow (recommended)
 
 ```typescript
-const result = await initializeConnectorWithAuth()
+const result = await initializeConnectorWithAuth();
 if (result.success) {
   // Connected
 }
 ```
 
 ### useConnectorApproval()
+
 React hook for managing approval flow
 
 ```typescript
-const {
-  showModal,
-  context,
-  isConnected,
-  approve,
-  dismiss,
-  disconnect,
-} = useConnectorApproval()
+const { showModal, context, isConnected, approve, dismiss, disconnect } = useConnectorApproval();
 ```
 
 ## Summary

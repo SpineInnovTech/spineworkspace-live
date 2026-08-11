@@ -1,14 +1,10 @@
 /**
  * Salesforce Connector Executor
- * 
+ *
  * Example implementation showing how to build a connector executor.
  */
 
-import type {
-  ConnectorExecutionContext,
-  ToolResult,
-  ConnectorCredentials,
-} from "../types";
+import type { ConnectorExecutionContext, ToolResult, ConnectorCredentials } from "../types";
 import { BaseConnectorExecutor } from "../base-executor";
 
 const SALESFORCE_API_VERSION = "v58.0";
@@ -27,7 +23,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
         case "salesforce.create_record":
           return await this.createRecord(ctx);
         case "salesforce.update_record":
-            return await this.updateRecord(ctx);
+          return await this.updateRecord(ctx);
         case "salesforce.delete_record":
           return await this.deleteRecord(ctx);
         case "salesforce.describe_object":
@@ -80,7 +76,8 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -89,8 +86,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "QUERY_FAILED",
         errorMessage,
@@ -101,7 +99,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -123,7 +121,8 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -133,8 +132,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "CREATE_FAILED",
         errorMessage,
@@ -145,7 +145,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -168,7 +168,8 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -178,8 +179,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "UPDATE_FAILED",
         errorMessage,
@@ -211,7 +213,8 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -220,8 +223,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "DELETE_FAILED",
         errorMessage,
@@ -242,15 +246,11 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     const { objectType } = call.args as { objectType: string };
 
     if (!objectType) {
-      return this.errorResult(
-        "INVALID_ARGS",
-        "objectType is required",
-        connector.id,
-        startTime
-      );
+      return this.errorResult("INVALID_ARGS", "objectType is required", connector.id, startTime);
     }
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -259,8 +259,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "DESCRIBE_FAILED",
         errorMessage,
@@ -271,7 +272,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -280,7 +281,8 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     const startTime = Date.now();
     const { credentials, connector } = ctx;
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     const response = await this.request(ctx, {
@@ -289,8 +291,9 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({} as Record<string, unknown>));
-      const errorMessage = (error as Record<string, unknown>)?.message as string || `HTTP ${response.status}`;
+      const error = await response.json().catch(() => ({}) as Record<string, unknown>);
+      const errorMessage =
+        ((error as Record<string, unknown>)?.message as string) || `HTTP ${response.status}`;
       return this.errorResult(
         "LIST_FAILED",
         errorMessage,
@@ -301,7 +304,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
       );
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -309,16 +312,20 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
   async validateCredentials(credentials: ConnectorCredentials): Promise<boolean> {
     if (!credentials.accessToken) return false;
 
-    const instanceUrl = credentials.extra?.instanceUrl as string || 
+    const instanceUrl =
+      (credentials.extra?.instanceUrl as string) ||
       `https://${credentials.extra?.domain}.my.salesforce.com`;
 
     try {
-      const response = await fetch(`${instanceUrl}/services/data/${SALESFORCE_API_VERSION}/limits`, {
-        headers: {
-          Authorization: `Bearer ${credentials.accessToken}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `${instanceUrl}/services/data/${SALESFORCE_API_VERSION}/limits`,
+        {
+          headers: {
+            Authorization: `Bearer ${credentials.accessToken}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       return response.ok;
     } catch {
       return false;
@@ -327,7 +334,11 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
 
   /** Refresh OAuth token */
   async refreshCredentials(credentials: ConnectorCredentials): Promise<ConnectorCredentials> {
-    if (!credentials.refreshToken || !credentials.extra?.clientId || !credentials.extra?.clientSecret) {
+    if (
+      !credentials.refreshToken ||
+      !credentials.extra?.clientId ||
+      !credentials.extra?.clientSecret
+    ) {
       return credentials;
     }
 
@@ -345,7 +356,7 @@ export class SalesforceExecutor extends BaseConnectorExecutor {
 
       if (!response.ok) return credentials;
 
-      const data = await response.json() as Record<string, unknown>;
+      const data = (await response.json()) as Record<string, unknown>;
       return {
         ...credentials,
         accessToken: data.access_token as string,

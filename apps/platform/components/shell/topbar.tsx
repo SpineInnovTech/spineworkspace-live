@@ -1,13 +1,13 @@
-'use client'
+"use client";
 
-import { Search, Bell, PanelRight } from 'lucide-react'
+import { Search, Bell, PanelRight } from "lucide-react";
 
 export function Topbar({
   onToggleTwin,
   twinOpen,
 }: {
-  onToggleTwin: () => void
-  twinOpen: boolean
+  onToggleTwin: () => void;
+  twinOpen: boolean;
 }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4">
@@ -43,7 +43,7 @@ export function Topbar({
           onClick={onToggleTwin}
           aria-pressed={twinOpen}
           className={`flex size-8 items-center justify-center rounded-md transition-colors hover:bg-accent ${
-            twinOpen ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+            twinOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"
           }`}
           aria-label="Toggle Active Context panel"
         >
@@ -57,5 +57,5 @@ export function Topbar({
         </div>
       </div>
     </header>
-  )
+  );
 }

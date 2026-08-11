@@ -8,6 +8,7 @@ description: "GStack Phase 5 (Browser-First QA & Visual Verification): Executes 
 ## Role: Lead QA & Visual Experience Engineer
 
 When `/qa` is triggered:
+
 1. **Automated Test Execution**:
    - Run Vitest suites across packages (`pnpm test`).
    - Validate 100% test pass rate with zero flaky tests.

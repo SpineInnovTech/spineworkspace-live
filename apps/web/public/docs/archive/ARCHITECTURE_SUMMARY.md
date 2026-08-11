@@ -1,6 +1,5 @@
 # IntegrateWise: Complete Architectural Vision
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Insight
@@ -34,6 +33,7 @@ Capabilities (Stable for Years)
 ## The Architecture
 
 ### Layer 1: Identity (Who?)
+
 ```
 User
 ├─ Role (Sales, CSM, Finance, Engineer, etc.)
@@ -45,6 +45,7 @@ User
 ```
 
 ### Layer 2: Organization (Why?)
+
 ```
 Company
 ├─ Mission & Vision
@@ -56,6 +57,7 @@ Company
 ```
 
 ### Layer 3: Operational Memory (What We Know?)
+
 ```
 The Spine (Canonical Source)
 ├─ Customers
@@ -73,6 +75,7 @@ The Spine (Canonical Source)
 ```
 
 ### Layer 4: Execution (What Must Happen?)
+
 ```
 Work Model
 ├─ Decisions (to be made)
@@ -87,6 +90,7 @@ Work Model
 ```
 
 ### Layer 5: Collaboration (Who Works Together?)
+
 ```
 Communication & Coordination
 ├─ Email
@@ -99,6 +103,7 @@ Communication & Coordination
 ```
 
 ### Layer 6: Intelligence (What Should Happen?)
+
 ```
 AI Analysis
 ├─ Observations (patterns, anomalies)
@@ -111,6 +116,7 @@ AI Analysis
 ```
 
 ### Layer 7: Governance (Can We Do This?)
+
 ```
 Safety & Compliance
 ├─ Policy Checks
@@ -122,6 +128,7 @@ Safety & Compliance
 ```
 
 ### Layer 8: Learning & Continuity (What Did We Learn?)
+
 ```
 Feedback Loop
 ├─ Observation (what happened)
@@ -161,6 +168,7 @@ Customer: Acme Corp
 ```
 
 Same pattern for all entities:
+
 - Customers, Deals, Invoices, Projects, Employees, Products, Meetings, etc.
 
 ---
@@ -170,6 +178,7 @@ Same pattern for all entities:
 Not departments. Not screens. Capabilities.
 
 **Revenue Domain**
+
 1. Find Prospect
 2. Research Account
 3. Qualify Opportunity
@@ -184,6 +193,7 @@ Not departments. Not screens. Capabilities.
 12. Expand Account
 
 **Customer Success Domain**
+
 1. Monitor Health
 2. Prepare Meeting
 3. Review Adoption
@@ -194,6 +204,7 @@ Not departments. Not screens. Capabilities.
 8. Drive Renewal
 
 **Support Domain**
+
 1. Triage Ticket
 2. Diagnose Issue
 3. Resolve Ticket
@@ -203,6 +214,7 @@ Not departments. Not screens. Capabilities.
 7. Close & Learn
 
 **Finance Domain**
+
 1. Create Invoice
 2. Track Payment
 3. Collect Payment
@@ -214,6 +226,7 @@ Not departments. Not screens. Capabilities.
 9. Plan Taxes
 
 **Engineering Domain**
+
 1. Plan Sprint
 2. Review Pull Request
 3. Deploy Release
@@ -224,6 +237,7 @@ Not departments. Not screens. Capabilities.
 8. Manage Dependencies
 
 **People Domain**
+
 1. Plan Hire
 2. Recruit
 3. Onboard
@@ -233,6 +247,7 @@ Not departments. Not screens. Capabilities.
 7. Manage Workload
 
 **Operations Domain**
+
 1. Vendor Management
 2. Procurement
 3. Facilities
@@ -359,6 +374,7 @@ This is the same pattern for all 200+ capabilities.
 Businesses don't just work randomly. They operate in rhythms.
 
 ### Daily Rhythms
+
 - Stand-ups (AI surfaces blockers + risks)
 - Priorities (AI prioritizes work)
 - Customer follow-ups (AI prepares context)
@@ -366,6 +382,7 @@ Businesses don't just work randomly. They operate in rhythms.
 - Support escalations (AI flags critical)
 
 ### Weekly Rhythms
+
 - Sales forecast (AI updates based on deals)
 - Sprint planning (AI prioritizes backlog)
 - Marketing review (AI flags underperformers)
@@ -373,6 +390,7 @@ Businesses don't just work randomly. They operate in rhythms.
 - Team reviews (AI surfaces performance insights)
 
 ### Monthly Rhythms
+
 - Payroll (AI pre-validates)
 - Invoicing & Collections (AI prioritizes AR)
 - Performance reviews (AI compiles feedback)
@@ -380,6 +398,7 @@ Businesses don't just work randomly. They operate in rhythms.
 - OKR review (AI tracks progress)
 
 ### Quarterly Rhythms
+
 - Planning (AI surfaces historical data + constraints)
 - Hiring (AI surfaces skill gaps)
 - Budget (AI models scenarios)
@@ -395,30 +414,35 @@ AI doesn't replace these rhythms. It makes them dramatically more effective.
 Every major entity has an AI Twin:
 
 **Customer Twin**
+
 - Understands buying behavior
 - Predicts churn & expansion
 - Recommends engagement timing
 - Learns from interactions
 
 **Deal Twin**
+
 - Predicts close probability
 - Identifies blockers
 - Suggests positioning vs competitors
 - Learns from won/lost deals
 
 **Employee Twin**
+
 - Understands skills & capacity
 - Predicts performance & burnout
 - Recommends development paths
 - Learns from work patterns
 
 **Finance Twin**
+
 - Forecasts cash flow
 - Predicts collections timing
 - Identifies fraud patterns
 - Learns seasonal trends
 
 **Product Twin**
+
 - Understands feature adoption
 - Predicts product-market fit
 - Identifies customer pain points
@@ -429,24 +453,28 @@ Every major entity has an AI Twin:
 ## Implementation: 8-Week Roadmap
 
 ### Week 1-2: Foundation
+
 - Define 40 core capabilities
 - Build capability lifecycle engine
 - Implement entity enrichment (13 dimensions)
 - Create first Digital Twin (Customer)
 
 ### Week 3-4: Scale
+
 - Model remaining 160 capabilities
 - Build capability discovery/search
 - Implement orchestration (handoffs)
 - Configure operating rhythms
 
 ### Week 5-6: Intelligence
+
 - Predictive alerts (churn, cash, risk)
 - Scenario modeling (what if)
 - Outcome tracking + learning
 - Pattern recognition
 
 ### Week 7-8: UX & Adoption
+
 - Build capability-first UI
 - Run adoption playbook
 - Gather feedback
@@ -457,24 +485,28 @@ Every major entity has an AI Twin:
 ## What This Enables
 
 ### For Individuals
+
 - "What do I need to do?" → AI handles everything
 - Context always ready, never forgotten
 - Recommendations improve over time
 - Work feels seamless, not fragmented
 
 ### For Teams
+
 - No silos (everyone sees everyone's data)
 - Handoffs automated
 - Coordination seamless
 - Collective intelligence amplified
 
 ### For Organization
+
 - Decisions 10x faster
 - Decisions 2x better (100% data)
 - Processes scale without headcount
 - Continuous organizational learning
 
 ### For Business
+
 - Revenue predictability
 - Operational efficiency
 - Competitive speed
@@ -495,4 +527,3 @@ By completing this architecture:
 This is not a CRM with AI bolted on.
 
 This is an **Operating System for Organizational Execution**.
-

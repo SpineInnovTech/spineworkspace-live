@@ -1,55 +1,51 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import {
-  CircleAlert,
-  Loader2,
-  Pause,
-  Play,
-  Rocket,
-  Square,
-} from "lucide-react"
-import type { Agent, AgentStatus, Worker } from "@/lib/admin-data"
-import { Bar, Badge, Card, CardHeader, StatusDot } from "@/components/admin/primitives"
+import { useState } from "react";
+import { CircleAlert, Loader2, Pause, Play, Rocket, Square } from "lucide-react";
+import type { Agent, AgentStatus, Worker } from "@/lib/admin-data";
+import { Bar, Badge, Card, CardHeader, StatusDot } from "@/components/admin/primitives";
 
-const STATUS_BADGE: Record<AgentStatus, { tone: "success" | "warning" | "danger" | "neutral" | "info"; label: string }> = {
+const STATUS_BADGE: Record<
+  AgentStatus,
+  { tone: "success" | "warning" | "danger" | "neutral" | "info"; label: string }
+> = {
   running: { tone: "success", label: "Running" },
   paused: { tone: "warning", label: "Paused" },
   deploying: { tone: "info", label: "Deploying" },
   error: { tone: "danger", label: "Error" },
   stopped: { tone: "neutral", label: "Stopped" },
-}
+};
 
 const KIND_TONE: Record<Agent["kind"], string> = {
   Triage: "text-[var(--success)]",
   Twin: "text-[var(--primary)]",
   "Co-worker": "text-foreground",
-}
+};
 
 export function AgentFleet({
   initialAgents,
   workers,
 }: {
-  initialAgents: Agent[]
-  workers: Worker[]
+  initialAgents: Agent[];
+  workers: Worker[];
 }) {
-  const [agents, setAgents] = useState<Agent[]>(initialAgents)
+  const [agents, setAgents] = useState<Agent[]>(initialAgents);
 
   function setStatus(id: string, status: AgentStatus) {
-    setAgents((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)))
+    setAgents((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
   }
 
   function deployNext() {
-    const target = agents.find((a) => a.status === "stopped" || a.status === "error")
+    const target = agents.find((a) => a.status === "stopped" || a.status === "error");
     if (target) {
-      setStatus(target.id, "deploying")
-      setTimeout(() => setStatus(target.id, "running"), 1200)
+      setStatus(target.id, "deploying");
+      setTimeout(() => setStatus(target.id, "running"), 1200);
     }
   }
 
-  const running = agents.filter((a) => a.status === "running").length
-  const totalTasks = agents.reduce((sum, a) => sum + a.tasksToday, 0)
-  const totalQueue = agents.reduce((sum, a) => sum + a.queueDepth, 0)
+  const running = agents.filter((a) => a.status === "running").length;
+  const totalTasks = agents.reduce((sum, a) => sum + a.tasksToday, 0);
+  const totalQueue = agents.reduce((sum, a) => sum + a.queueDepth, 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,9 +81,12 @@ export function AgentFleet({
           <CardHeader title="Agent fleet" sub="Deploy, pause, and stop agents across all tenants" />
           <ul className="divide-y divide-border">
             {agents.map((a) => {
-              const badge = STATUS_BADGE[a.status]
+              const badge = STATUS_BADGE[a.status];
               return (
-                <li key={a.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                <li
+                  key={a.id}
+                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center"
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="truncate text-sm font-medium text-foreground">{a.name}</p>
@@ -113,10 +112,7 @@ export function AgentFleet({
                         <span>Success</span>
                         <span>{a.successRate}%</span>
                       </div>
-                      <Bar
-                        value={a.successRate}
-                        tone={a.successRate < 80 ? "danger" : "success"}
-                      />
+                      <Bar value={a.successRate} tone={a.successRate < 80 ? "danger" : "success"} />
                     </div>
                   </div>
 
@@ -144,7 +140,7 @@ export function AgentFleet({
                     </ControlButton>
                   </div>
                 </li>
-              )
+              );
             })}
           </ul>
         </Card>
@@ -173,7 +169,7 @@ export function AgentFleet({
         </Card>
       </div>
     </div>
-  )
+  );
 }
 
 function ControlButton({
@@ -183,11 +179,11 @@ function ControlButton({
   disabled,
   tone = "neutral",
 }: {
-  children: React.ReactNode
-  label: string
-  onClick: () => void
-  disabled?: boolean
-  tone?: "neutral" | "primary"
+  children: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  tone?: "neutral" | "primary";
 }) {
   return (
     <button
@@ -204,7 +200,7 @@ function ControlButton({
     >
       {children}
     </button>
-  )
+  );
 }
 
 function Metric({ label, value }: { label: string; value: number }) {
@@ -216,5 +212,5 @@ function Metric({ label, value }: { label: string; value: number }) {
       </div>
       <Bar value={value} tone={value > 85 ? "danger" : "primary"} />
     </div>
-  )
+  );
 }

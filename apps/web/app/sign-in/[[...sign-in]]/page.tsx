@@ -1,13 +1,13 @@
-import Link from "next/link"
+import Link from "next/link";
 
 // Only import Clerk's SignIn when the publishable key is present.
 // Without it the component crashes because it calls useSession outside ClerkProvider.
-const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-let ClerkSignIn: React.ComponentType | null = null
+let ClerkSignIn: React.ComponentType | null = null;
 if (clerkKey) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  ClerkSignIn = require("@clerk/nextjs").SignIn
+  ClerkSignIn = require("@clerk/nextjs").SignIn;
 }
 
 export default function SignInPage() {
@@ -23,12 +23,12 @@ export default function SignInPage() {
           Go to workspace
         </Link>
       </div>
-    )
+    );
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <ClerkSignIn />
     </div>
-  )
+  );
 }

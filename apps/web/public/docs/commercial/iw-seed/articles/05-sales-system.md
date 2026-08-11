@@ -15,7 +15,7 @@ Sell the way the product works — assemble truth → prepare with evidence → 
 
 # Discovery (30 min — 8 required outputs)
 
-Pain sentence verbatim (confirmed back) · tool map (count + names) · H/C/N · wound story (last churn surprise) · AI-demotion status ("what did they *stop* using it for?") · why-now signal · eval path · demo booked on-call with P1 + the skeptic invited. Napkin out loud: "That's [H×C×N×22]/month in reconstruction — keep that number, you'll grade us against it."
+Pain sentence verbatim (confirmed back) · tool map (count + names) · H/C/N · wound story (last churn surprise) · AI-demotion status ("what did they _stop_ using it for?") · why-now signal · eval path · demo booked on-call with P1 + the skeptic invited. Napkin out loud: "That's [H×C×N×22]/month in reconstruction — keep that number, you'll grade us against it."
 
 # Demo (15 min — 6 fixed beats, never reordered)
 
@@ -29,4 +29,4 @@ Pain sentence verbatim (confirmed back) · tool map (count + names) · H/C/N · 
 
 "Dashboards show work. Workbenches do work." · "Copilots visit your apps. IntegrateWise is where work lives." · "ChatGPT remembers what it wants. IntegrateWise remembers what you approve." · Doctrine anchor once per conversation: "Truth you own. AI you rent. Approval in between."
 
-*Source: repo docs/commercial/07-sales/ (§36–§43) + §09 battle cards + legacy docs/sales/ drills · Synced 2026-07-21*
+_Source: repo docs/commercial/07-sales/ (§36–§43) + §09 battle cards + legacy docs/sales/ drills · Synced 2026-07-21_

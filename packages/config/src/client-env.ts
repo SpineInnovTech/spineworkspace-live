@@ -45,10 +45,7 @@ const intFromString = (fallback: number) =>
 
 export const clientEnvSchema = z.object({
   // Platform API — single canonical base URL for all frontend↔backend calls
-  NEXT_PUBLIC_API_BASE_URL: z
-    .string()
-    .url()
-    .default("https://api.integratewise.ai"),
+  NEXT_PUBLIC_API_BASE_URL: z.string().url().default("https://api.integratewise.ai"),
 
   // App version surfaced in UI + sent as X-App-Version on API calls
   NEXT_PUBLIC_APP_VERSION: z.string().default("1.0.0"),
@@ -59,10 +56,7 @@ export const clientEnvSchema = z.object({
     .default("operator"),
 
   // Gateway (frontend↔backend communication plane)
-  NEXT_PUBLIC_GATEWAY_ENDPOINT: z
-    .string()
-    .url()
-    .default("https://api.integratewise.ai/api/v1"),
+  NEXT_PUBLIC_GATEWAY_ENDPOINT: z.string().url().default("https://api.integratewise.ai/api/v1"),
   NEXT_PUBLIC_GATEWAY_TIMEOUT: intFromString(30_000),
   NEXT_PUBLIC_GATEWAY_RETRIES: intFromString(3),
 
@@ -70,14 +64,9 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_SESSION_TIMEOUT: intFromString(3_600_000),
 
   // Spine (context plane)
-  NEXT_PUBLIC_SPINE_ENDPOINT: z
-    .string()
-    .url()
-    .default("https://api.integratewise.ai/api/v1/spine"),
+  NEXT_PUBLIC_SPINE_ENDPOINT: z.string().url().default("https://api.integratewise.ai/api/v1/spine"),
   NEXT_PUBLIC_SPINE_NETWORK_ID: z.string().default("spn_0xA1B"),
-  NEXT_PUBLIC_SPINE_PROVIDER: z
-    .enum(["gateway-proxy", "direct"])
-    .default("gateway-proxy"),
+  NEXT_PUBLIC_SPINE_PROVIDER: z.enum(["gateway-proxy", "direct"]).default("gateway-proxy"),
 
   // Workspace identity — same tenant/workspace everywhere
   NEXT_PUBLIC_TENANT_ID: z.string().default("iw-customer-zero"),
@@ -112,9 +101,7 @@ export function getClientEnv(): ClientEnv {
   });
 
   if (!parsed.success) {
-    const issues = parsed.error.issues
-      .map((i) => `${i.path.join(".")}: ${i.message}`)
-      .join("\n");
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid shared client environment:\n${issues}`);
   }
 

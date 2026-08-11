@@ -129,7 +129,10 @@ export interface ChatCompletionRequest {
   user?: string;
   tools?: ChatTool[];
   tool_choice?: "none" | "auto" | { type: "function"; function: { name: string } };
-  response_format?: { type: "text" | "json_object" | "json_schema"; json_schema?: Record<string, unknown> };
+  response_format?: {
+    type: "text" | "json_object" | "json_schema";
+    json_schema?: Record<string, unknown>;
+  };
   seed?: number;
 }
 

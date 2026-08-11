@@ -1,4 +1,5 @@
 # IntegrateWise API & Integration Developer Documentation
+
 ## Build Integrations with IntegrateWise
 
 **Version:** 1.0  
@@ -39,22 +40,22 @@ curl -X GET "https://api.integratewise.com/v1/accounts" \
 
 ## 1.2 Base URLs
 
-| Environment | Base URL | Purpose |
-|-------------|----------|---------|
-| **Production** | `https://api.integratewise.com/v1` | Live data |
-| **Sandbox** | `https://sandbox.api.integratewise.com/v1` | Testing |
+| Environment    | Base URL                                   | Purpose   |
+| -------------- | ------------------------------------------ | --------- |
+| **Production** | `https://api.integratewise.com/v1`         | Live data |
+| **Sandbox**    | `https://sandbox.api.integratewise.com/v1` | Testing   |
 
 ## 1.3 API Conventions
 
-| Convention | Description |
-|------------|-------------|
-| **Protocol** | HTTPS only (TLS 1.2+) |
-| **Format** | JSON request/response bodies |
-| **Encoding** | UTF-8 |
-| **Dates** | ISO 8601 (`2026-01-07T10:30:00Z`) |
-| **IDs** | UUID v4 format |
-| **Pagination** | Cursor-based |
-| **Versioning** | URL path (`/v1/`) |
+| Convention     | Description                       |
+| -------------- | --------------------------------- |
+| **Protocol**   | HTTPS only (TLS 1.2+)             |
+| **Format**     | JSON request/response bodies      |
+| **Encoding**   | UTF-8                             |
+| **Dates**      | ISO 8601 (`2026-01-07T10:30:00Z`) |
+| **IDs**        | UUID v4 format                    |
+| **Pagination** | Cursor-based                      |
+| **Versioning** | URL path (`/v1/`)                 |
 
 ---
 
@@ -79,20 +80,20 @@ Authorization: Bearer YOUR_API_KEY
 
 ### API Key Scopes
 
-| Scope | Permissions |
-|-------|-------------|
-| `read:accounts` | Read account data |
-| `write:accounts` | Create/update accounts |
-| `read:contacts` | Read contact data |
-| `write:contacts` | Create/update contacts |
-| `read:deals` | Read deal data |
-| `write:deals` | Create/update deals |
-| `read:tasks` | Read task data |
-| `write:tasks` | Create/update/complete tasks |
-| `read:health` | Read health scores |
-| `read:automations` | Read automation configs |
-| `write:automations` | Create/update automations |
-| `admin:webhooks` | Manage webhooks |
+| Scope               | Permissions                  |
+| ------------------- | ---------------------------- |
+| `read:accounts`     | Read account data            |
+| `write:accounts`    | Create/update accounts       |
+| `read:contacts`     | Read contact data            |
+| `write:contacts`    | Create/update contacts       |
+| `read:deals`        | Read deal data               |
+| `write:deals`       | Create/update deals          |
+| `read:tasks`        | Read task data               |
+| `write:tasks`       | Create/update/complete tasks |
+| `read:health`       | Read health scores           |
+| `read:automations`  | Read automation configs      |
+| `write:automations` | Create/update automations    |
+| `admin:webhooks`    | Manage webhooks              |
 
 ## 2.2 OAuth 2.0 (Coming Q2 2026)
 
@@ -121,16 +122,16 @@ GET /v1/accounts
 
 **Query Parameters:**
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `page` | string | Pagination cursor |
-| `limit` | integer | Results per page (max 100) |
-| `status` | string | Filter by status (`active`, `churned`, `prospect`) |
-| `health_min` | integer | Minimum health score (0-100) |
-| `health_max` | integer | Maximum health score (0-100) |
-| `search` | string | Search by name or domain |
-| `sort` | string | Sort field (`name`, `created_at`, `health_score`) |
-| `order` | string | Sort order (`asc`, `desc`) |
+| Parameter    | Type    | Description                                        |
+| ------------ | ------- | -------------------------------------------------- |
+| `page`       | string  | Pagination cursor                                  |
+| `limit`      | integer | Results per page (max 100)                         |
+| `status`     | string  | Filter by status (`active`, `churned`, `prospect`) |
+| `health_min` | integer | Minimum health score (0-100)                       |
+| `health_max` | integer | Maximum health score (0-100)                       |
+| `search`     | string  | Search by name or domain                           |
+| `sort`       | string  | Sort field (`name`, `created_at`, `health_score`)  |
+| `order`      | string  | Sort order (`asc`, `desc`)                         |
 
 **Example Request:**
 
@@ -151,8 +152,8 @@ curl -X GET "https://api.integratewise.com/v1/accounts?status=active&health_max=
       "domain": "acme.com",
       "industry": "Technology",
       "size": "mid-market",
-      "mrr": 5000.00,
-      "arr": 60000.00,
+      "mrr": 5000.0,
+      "arr": 60000.0,
       "currency": "USD",
       "status": "active",
       "health_score": 35,
@@ -282,7 +283,7 @@ POST /v1/deals
 ```json
 {
   "name": "Acme Corp - Enterprise Plan",
-  "amount": 50000.00,
+  "amount": 50000.0,
   "currency": "USD",
   "stage": "negotiation",
   "probability": 60,
@@ -424,13 +425,7 @@ POST /v1/webhooks
 ```json
 {
   "url": "https://your-app.com/webhooks/integratewise",
-  "events": [
-    "account.created",
-    "account.updated",
-    "deal.won",
-    "health.changed",
-    "alert.created"
-  ],
+  "events": ["account.created", "account.updated", "deal.won", "health.changed", "alert.created"],
   "secret": "your-webhook-secret-min-32-chars",
   "active": true
 }
@@ -438,22 +433,22 @@ POST /v1/webhooks
 
 ## 4.2 Webhook Events
 
-| Event | Description |
-|-------|-------------|
-| `account.created` | New account created |
-| `account.updated` | Account fields changed |
-| `account.deleted` | Account deleted |
-| `contact.created` | New contact created |
-| `contact.updated` | Contact fields changed |
-| `deal.created` | New deal created |
-| `deal.stage_changed` | Deal moved to new stage |
-| `deal.won` | Deal marked as won |
-| `deal.lost` | Deal marked as lost |
-| `task.created` | New task created |
-| `task.completed` | Task marked complete |
-| `health.changed` | Health score changed |
-| `alert.created` | New alert triggered |
-| `automation.triggered` | Automation executed |
+| Event                  | Description             |
+| ---------------------- | ----------------------- |
+| `account.created`      | New account created     |
+| `account.updated`      | Account fields changed  |
+| `account.deleted`      | Account deleted         |
+| `contact.created`      | New contact created     |
+| `contact.updated`      | Contact fields changed  |
+| `deal.created`         | New deal created        |
+| `deal.stage_changed`   | Deal moved to new stage |
+| `deal.won`             | Deal marked as won      |
+| `deal.lost`            | Deal marked as lost     |
+| `task.created`         | New task created        |
+| `task.completed`       | Task marked complete    |
+| `health.changed`       | Health score changed    |
+| `alert.created`        | New alert triggered     |
+| `automation.triggered` | Automation executed     |
 
 ## 4.3 Webhook Payload Format
 
@@ -488,15 +483,12 @@ X-IntegrateWise-Timestamp: 1704622200
 **Node.js Verification:**
 
 ```javascript
-const crypto = require('crypto');
+const crypto = require("crypto");
 
 function verifyWebhookSignature(payload, signature, timestamp, secret) {
   const signedPayload = `${timestamp}.${payload}`;
-  const expected = crypto
-    .createHmac('sha256', secret)
-    .update(signedPayload)
-    .digest('hex');
-  
+  const expected = crypto.createHmac("sha256", secret).update(signedPayload).digest("hex");
+
   return signature === `sha256=${expected}`;
 }
 ```
@@ -519,13 +511,13 @@ def verify_webhook_signature(payload, signature, timestamp, secret):
 
 ## 4.5 Retry Policy
 
-| Attempt | Delay |
-|---------|-------|
-| 1 | Immediate |
-| 2 | 1 minute |
-| 3 | 5 minutes |
-| 4 | 30 minutes |
-| 5-10 | Exponential (up to 24h) |
+| Attempt | Delay                   |
+| ------- | ----------------------- |
+| 1       | Immediate               |
+| 2       | 1 minute                |
+| 3       | 5 minutes               |
+| 4       | 30 minutes              |
+| 5-10    | Exponential (up to 24h) |
 
 After 10 failures, webhook is disabled and admin is notified.
 
@@ -535,11 +527,11 @@ After 10 failures, webhook is disabled and admin is notified.
 
 ## 5.1 Limits by Tier
 
-| Tier | Requests/Min | Requests/Hour |
-|------|--------------|---------------|
-| **Free** | 60 | 1,000 |
-| **Pro** | 300 | 10,000 |
-| **Enterprise** | 1,000 | 100,000 |
+| Tier           | Requests/Min | Requests/Hour |
+| -------------- | ------------ | ------------- |
+| **Free**       | 60           | 1,000         |
+| **Pro**        | 300          | 10,000        |
+| **Enterprise** | 1,000        | 100,000       |
 
 ## 5.2 Rate Limit Headers
 
@@ -554,13 +546,13 @@ X-RateLimit-Reset: 1704622260
 ```javascript
 async function apiRequestWithRetry(url, options) {
   const response = await fetch(url, options);
-  
+
   if (response.status === 429) {
-    const retryAfter = response.headers.get('X-RateLimit-Retry-After') || 60;
+    const retryAfter = response.headers.get("X-RateLimit-Retry-After") || 60;
     await sleep(retryAfter * 1000);
     return apiRequestWithRetry(url, options);
   }
-  
+
   return response;
 }
 ```
@@ -588,14 +580,14 @@ async function apiRequestWithRetry(url, options) {
 
 ## 6.2 Error Codes
 
-| Code | HTTP | Description |
-|------|------|-------------|
-| `UNAUTHORIZED` | 401 | Invalid API key |
-| `FORBIDDEN` | 403 | Insufficient permissions |
-| `NOT_FOUND` | 404 | Resource doesn't exist |
-| `VALIDATION_ERROR` | 400 | Invalid request data |
-| `RATE_LIMITED` | 429 | Too many requests |
-| `INTERNAL_ERROR` | 500 | Server error |
+| Code               | HTTP | Description              |
+| ------------------ | ---- | ------------------------ |
+| `UNAUTHORIZED`     | 401  | Invalid API key          |
+| `FORBIDDEN`        | 403  | Insufficient permissions |
+| `NOT_FOUND`        | 404  | Resource doesn't exist   |
+| `VALIDATION_ERROR` | 400  | Invalid request data     |
+| `RATE_LIMITED`     | 429  | Too many requests        |
+| `INTERNAL_ERROR`   | 500  | Server error             |
 
 ---
 
@@ -612,8 +604,8 @@ async function apiRequestWithRetry(url, options) {
   "domain": "acme.com",
   "industry": "Technology",
   "size": "mid-market",
-  "mrr": 5000.00,
-  "arr": 60000.00,
+  "mrr": 5000.0,
+  "arr": 60000.0,
   "currency": "USD",
   "status": "active",
   "health_score": 72,
@@ -670,9 +662,9 @@ async function apiRequestWithRetry(url, options) {
 ## Tutorial: Slack Alerts for At-Risk Accounts
 
 ```javascript
-const express = require('express');
-const crypto = require('crypto');
-const { WebClient } = require('@slack/web-api');
+const express = require("express");
+const crypto = require("crypto");
+const { WebClient } = require("@slack/web-api");
 
 const app = express();
 app.use(express.json());
@@ -681,35 +673,33 @@ const WEBHOOK_SECRET = process.env.INTEGRATEWISE_WEBHOOK_SECRET;
 const slack = new WebClient(process.env.SLACK_TOKEN);
 
 function verifySignature(req) {
-  const signature = req.headers['x-integratewise-signature'];
-  const timestamp = req.headers['x-integratewise-timestamp'];
+  const signature = req.headers["x-integratewise-signature"];
+  const timestamp = req.headers["x-integratewise-timestamp"];
   const payload = JSON.stringify(req.body);
-  
+
   const signedPayload = `${timestamp}.${payload}`;
-  const expected = 'sha256=' + crypto
-    .createHmac('sha256', WEBHOOK_SECRET)
-    .update(signedPayload)
-    .digest('hex');
-  
+  const expected =
+    "sha256=" + crypto.createHmac("sha256", WEBHOOK_SECRET).update(signedPayload).digest("hex");
+
   return signature === expected;
 }
 
-app.post('/webhooks/integratewise', async (req, res) => {
+app.post("/webhooks/integratewise", async (req, res) => {
   if (!verifySignature(req)) {
-    return res.status(401).send('Invalid signature');
+    return res.status(401).send("Invalid signature");
   }
-  
-  res.status(200).send('OK');
-  
+
+  res.status(200).send("OK");
+
   const event = req.body;
-  
-  if (event.type === 'health.changed') {
+
+  if (event.type === "health.changed") {
     const { object } = event.data;
-    
-    if (object.status === 'at_risk') {
+
+    if (object.status === "at_risk") {
       await slack.chat.postMessage({
-        channel: '#customer-alerts',
-        text: `⚠️ Account at risk: Health score dropped to ${object.score}`
+        channel: "#customer-alerts",
+        text: `⚠️ Account at risk: Health score dropped to ${object.score}`,
       });
     }
   }
@@ -729,7 +719,7 @@ npm install @integratewise/sdk
 ```
 
 ```typescript
-import { IntegrateWise } from '@integratewise/sdk';
+import { IntegrateWise } from "@integratewise/sdk";
 
 const client = new IntegrateWise({
   apiKey: process.env.INTEGRATEWISE_API_KEY,
@@ -737,15 +727,15 @@ const client = new IntegrateWise({
 
 // List accounts
 const accounts = await client.accounts.list({
-  status: 'active',
+  status: "active",
   healthMax: 50,
 });
 
 // Get health score
-const health = await client.health.get('acc_abc123');
+const health = await client.health.get("acc_abc123");
 
 // Webhook handler
-client.webhooks.on('health.changed', async (event) => {
+client.webhooks.on("health.changed", async (event) => {
   console.log(`Health changed: ${event.data.object.score}`);
 });
 ```
@@ -775,6 +765,7 @@ health = client.health.get('acc_abc123')
 ## 10.1 API Usage
 
 **Paginate large result sets:**
+
 ```javascript
 let cursor = null;
 do {
@@ -785,6 +776,7 @@ do {
 ```
 
 **Cache frequently accessed data:**
+
 ```javascript
 const CACHE_TTL = 5 * 60 * 1000;
 const cache = new Map();
@@ -803,19 +795,21 @@ async function getAccount(id) {
 ## 10.2 Webhooks
 
 **Respond quickly, process async:**
+
 ```javascript
-app.post('/webhooks', (req, res) => {
-  res.status(200).send('OK');
+app.post("/webhooks", (req, res) => {
+  res.status(200).send("OK");
   processWebhookAsync(req.body);
 });
 ```
 
 **Make handlers idempotent:**
+
 ```javascript
 async function processWebhook(event) {
   const processed = await db.events.findOne({ id: event.id });
   if (processed) return;
-  
+
   await handleEvent(event);
   await db.events.insert({ id: event.id, processedAt: new Date() });
 }
@@ -824,26 +818,28 @@ async function processWebhook(event) {
 ## 10.3 Security
 
 **Store API keys securely:**
+
 ```javascript
 // ✅ Environment variables
 const apiKey = process.env.INTEGRATEWISE_API_KEY;
 
 // ❌ Hardcoded
-const apiKey = 'iw_live_abc123...';
+const apiKey = "iw_live_abc123...";
 ```
 
 **Use minimal scopes:**
+
 ```javascript
 // ✅ Only needed scopes
-scopes: ['read:accounts', 'read:health']
+scopes: ["read:accounts", "read:health"];
 
 // ❌ All scopes
-scopes: ['*']
+scopes: ["*"];
 ```
 
 ---
 
 **IntegrateWise API Documentation**  
-*Version 1.0 — January 2026*
+_Version 1.0 — January 2026_
 
 For questions: api-support@integratewise.com

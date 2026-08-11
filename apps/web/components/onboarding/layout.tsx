@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { ReactNode } from 'react';
-import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ReactNode } from "react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface OnboardingStep {
   id: number;
@@ -38,7 +38,9 @@ export function OnboardingLayout({
         <div className="mb-8 px-8 pt-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold text-foreground">IntegrateWise Setup</h1>
-            <span className="text-sm text-muted-foreground">Step {currentStep} of {steps.length}</span>
+            <span className="text-sm text-muted-foreground">
+              Step {currentStep} of {steps.length}
+            </span>
           </div>
 
           {/* Stepper */}
@@ -48,12 +50,12 @@ export function OnboardingLayout({
                 {/* Step indicator */}
                 <div
                   className={cn(
-                    'flex items-center justify-center w-8 h-8 rounded-full border-2 font-medium text-sm transition-all',
+                    "flex items-center justify-center w-8 h-8 rounded-full border-2 font-medium text-sm transition-all",
                     step.completed
-                      ? 'bg-primary border-primary text-primary-foreground'
+                      ? "bg-primary border-primary text-primary-foreground"
                       : step.current
-                        ? 'bg-accent border-primary text-primary'
-                        : 'bg-secondary border-border text-muted-foreground'
+                        ? "bg-accent border-primary text-primary"
+                        : "bg-secondary border-border text-muted-foreground"
                   )}
                 >
                   {step.completed ? <Check className="w-4 h-4" /> : idx + 1}
@@ -63,8 +65,8 @@ export function OnboardingLayout({
                 {idx < steps.length - 1 && (
                   <div
                     className={cn(
-                      'flex-1 h-0.5 mx-2 transition-colors',
-                      step.completed ? 'bg-primary' : 'bg-border'
+                      "flex-1 h-0.5 mx-2 transition-colors",
+                      step.completed ? "bg-primary" : "bg-border"
                     )}
                   />
                 )}
@@ -104,13 +106,13 @@ export function OnboardingLayout({
             onClick={onContinue}
             disabled={continueDisabled}
             className={cn(
-              'px-8 py-2 rounded-lg font-medium transition-all',
+              "px-8 py-2 rounded-lg font-medium transition-all",
               continueDisabled
-                ? 'bg-muted text-muted-foreground cursor-not-allowed'
-                : 'bg-primary text-primary-foreground hover:shadow-lg hover:scale-105'
+                ? "bg-muted text-muted-foreground cursor-not-allowed"
+                : "bg-primary text-primary-foreground hover:shadow-lg hover:scale-105"
             )}
           >
-            {currentStep === steps.length ? 'Enter Workspace' : 'Continue'}
+            {currentStep === steps.length ? "Enter Workspace" : "Continue"}
           </button>
         </div>
       </div>

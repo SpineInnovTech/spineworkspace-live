@@ -3,6 +3,7 @@
 ## What's New
 
 Your IntegrateWise app now has **multi-tenant support via subdomains**. Each tenant gets:
+
 - ✅ Branded landing page at their own subdomain
 - ✅ Customizable colors, logo, and copy
 - ✅ Industry-specific content (SaaS/Healthcare/Fintech)
@@ -11,6 +12,7 @@ Your IntegrateWise app now has **multi-tenant support via subdomains**. Each ten
 ## Test It Locally
 
 ### Start the dev server
+
 ```bash
 cd apps/web
 npm run dev
@@ -20,16 +22,17 @@ npm run dev
 
 Open these URLs in your browser (on localhost:3000):
 
-| URL | Workspace | Industry | Color |
-|-----|-----------|----------|-------|
-| http://saas-corp.localhost:3000 | SaaS Corp | SaaS | Blue 🚀 |
-| http://healthtech.localhost:3000 | HealthTech Inc | Healthcare | Green ⚕️ |
-| http://fintech-solutions.localhost:3000 | Fintech Solutions | Fintech | Purple 💰 |
-| http://app.localhost:3000 | Workspace Picker | Hub | Default |
+| URL                                     | Workspace         | Industry   | Color     |
+| --------------------------------------- | ----------------- | ---------- | --------- |
+| http://saas-corp.localhost:3000         | SaaS Corp         | SaaS       | Blue 🚀   |
+| http://healthtech.localhost:3000        | HealthTech Inc    | Healthcare | Green ⚕️  |
+| http://fintech-solutions.localhost:3000 | Fintech Solutions | Fintech    | Purple 💰 |
+| http://app.localhost:3000               | Workspace Picker  | Hub        | Default   |
 
 ### Try it out
 
 Each landing page has:
+
 1. **Navigation** with tenant logo and sign-in
 2. **Hero section** with industry-specific headline
 3. **Features grid** showing key capabilities
@@ -40,15 +43,19 @@ Each landing page has:
 ### Test flows
 
 **Not signed in:**
+
 - Click "Get Started" or "Sign In" → redirects to `/auth/sign-in`
 
 **Signed in, not onboarded:**
+
 - Click any CTA → redirects to `/onboarding`
 
 **Signed in, onboarded:**
+
 - Click any CTA → redirects to `/work`
 
 **Try tenant picker:**
+
 - Visit http://app.localhost:3000 → see all workspaces
 - Click on any workspace card → navigates to subdomain
 
@@ -86,7 +93,7 @@ import { useTenant } from '@/lib/context/tenant-context';
 
 export default function MyComponent() {
   const tenant = useTenant();
-  
+
   return (
     <div>
       <h1>{tenant?.name}</h1>
@@ -132,22 +139,22 @@ apps/web/
 Edit `lib/data/in-memory-provider.ts`:
 
 ```typescript
-const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
-  'my-company': {
-    name: 'My Company',
-    slug: 'my-company',
-    industry: 'saas',
-    environment: 'customer-zero',
-    status: 'active',
+const SEED_TENANTS: Record<string, Omit<Tenant, "id">> = {
+  "my-company": {
+    name: "My Company",
+    slug: "my-company",
+    industry: "saas",
+    environment: "customer-zero",
+    status: "active",
     branding: {
-      logoUrl: '🎉',
-      primaryColor: '#EC4899',
-      backgroundColor: '#FCE7F3',
-      tagline: 'Custom tagline here',
+      logoUrl: "🎉",
+      primaryColor: "#EC4899",
+      backgroundColor: "#FCE7F3",
+      tagline: "Custom tagline here",
     },
     landing: {
-      headline: 'Custom headline',
-      subhead: 'Custom subheading',
+      headline: "Custom headline",
+      subhead: "Custom subheading",
       featuredPluginIds: [],
       featuredAgentIds: [],
     },
@@ -159,6 +166,7 @@ const SEED_TENANTS: Record<string, Omit<Tenant, 'id'>> = {
 ```
 
 Then restart dev server and visit:
+
 ```
 http://my-company.localhost:3000
 ```
@@ -166,6 +174,7 @@ http://my-company.localhost:3000
 ### Customize branding
 
 Update the `branding` object:
+
 - `logoUrl`: emoji or image URL
 - `primaryColor`: hex color (e.g., "#3B82F6")
 - `backgroundColor`: hex color (e.g., "#F0F9FF")
@@ -174,6 +183,7 @@ Update the `branding` object:
 ### Customize landing copy
 
 Update the `landing` object:
+
 - `headline`: main heading
 - `subhead`: subheading
 - `featuredPluginIds`: array of plugin IDs to highlight
@@ -182,6 +192,7 @@ Update the `landing` object:
 ## Slug Requirements
 
 Slugs must be:
+
 - ✅ Lowercase alphanumeric + hyphens: `my-company`, `saas-corp`
 - ✅ 2-63 characters long
 - ✅ No leading/trailing hyphens
@@ -189,15 +200,17 @@ Slugs must be:
 - ❌ Not already taken
 
 Use the validation method:
+
 ```typescript
 const provider = getDataProvider();
-const isValid = await provider.tenants.validateSlug('my-company');
+const isValid = await provider.tenants.validateSlug("my-company");
 // Returns true if valid and available
 ```
 
 ## Production Readiness
 
 ### What's ready for production:
+
 - ✅ Subdomain routing
 - ✅ Tenant context propagation
 - ✅ Branding system
@@ -205,6 +218,7 @@ const isValid = await provider.tenants.validateSlug('my-company');
 - ✅ Error handling & fallbacks
 
 ### What needs work for production:
+
 - ⚠️ Move to persistent database (Neon PostgreSQL)
 - ⚠️ Add admin UI for tenant provisioning
 - ⚠️ Implement custom domain support (CNAME)
@@ -223,6 +237,7 @@ See `TENANT_ROUTING_IMPLEMENTATION.md` for full details.
 3. Restart browser
 
 Or use the browser's developer tools to test:
+
 ```javascript
 // In console:
 console.log(window.location.hostname); // should show subdomain
@@ -281,6 +296,7 @@ console.log(window.location.hostname); // should show subdomain
 ## Support
 
 For questions or issues:
+
 1. Check the architecture diagrams in `TENANT_ARCHITECTURE.md`
 2. Review the data flow section in `DELIVERY_SUMMARY.md`
 3. Check component source code (well-commented)

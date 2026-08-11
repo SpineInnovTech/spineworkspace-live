@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useMemo, useReducer, useState } from "react"
+import { useMemo, useReducer, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -19,45 +19,45 @@ import {
   ShieldCheck,
   Sparkles,
   X,
-} from "lucide-react"
-import { customerZeroSeed } from "@/lib/customer-zero/data"
+} from "lucide-react";
+import { customerZeroSeed } from "@/lib/customer-zero/data";
 import {
   filterWorkByDomain,
   initialWorkbenchState,
   selectContent,
   workbenchReducer,
-} from "@/lib/customer-zero/state"
-import { DOMAINS, type CustomerZeroSnapshot, type WorkbenchView } from "@/lib/customer-zero/types"
-import styles from "./customer-zero-workbench.module.css"
+} from "@/lib/customer-zero/state";
+import { DOMAINS, type CustomerZeroSnapshot, type WorkbenchView } from "@/lib/customer-zero/types";
+import styles from "./customer-zero-workbench.module.css";
 
 interface CustomerZeroWorkbenchProps {
-  embedded?: boolean
-  snapshot?: CustomerZeroSnapshot
-  initialView?: WorkbenchView
-  initialDomain?: (typeof DOMAINS)[number]
-  initialContentId?: string
+  embedded?: boolean;
+  snapshot?: CustomerZeroSnapshot;
+  initialView?: WorkbenchView;
+  initialDomain?: (typeof DOMAINS)[number];
+  initialContentId?: string;
   onApprovalDecision?: (decision: {
-    approvalId: string
-    decision: "approved" | "declined"
-  }) => void
+    approvalId: string;
+    decision: "approved" | "declined";
+  }) => void;
 }
 
 const VIEW_LABELS: Array<{
-  id: WorkbenchView
-  label: string
-  icon: typeof Home
+  id: WorkbenchView;
+  label: string;
+  icon: typeof Home;
 }> = [
   { id: "today", label: "Today", icon: Home },
   { id: "content", label: "Content Studio", icon: FileText },
   { id: "approvals", label: "Approval Queue", icon: ShieldCheck },
-]
+];
 
 const STATE_LABELS = {
   ready: "Ready",
   review: "Review",
   blocked: "Needs decision",
   "in-progress": "In progress",
-} as const
+} as const;
 
 export function CustomerZeroWorkbench({
   embedded = false,
@@ -72,43 +72,39 @@ export function CustomerZeroWorkbench({
     view: initialView,
     domain: initialDomain,
     selectedContentId: initialContentId,
-  })
-  const [search, setSearch] = useState("")
-  const [decisionNote, setDecisionNote] = useState<string | null>(null)
+  });
+  const [search, setSearch] = useState("");
+  const [decisionNote, setDecisionNote] = useState<string | null>(null);
 
   const priorityWork = useMemo(() => {
-    const filtered = filterWorkByDomain(snapshot, state.domain)
-    const query = search.trim().toLowerCase()
-    if (!query) return filtered
+    const filtered = filterWorkByDomain(snapshot, state.domain);
+    const query = search.trim().toLowerCase();
+    if (!query) return filtered;
 
     return filtered.filter((item) =>
-      [item.title, item.domain, item.source, item.evidence]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    )
-  }, [search, snapshot, state.domain])
+      [item.title, item.domain, item.source, item.evidence].join(" ").toLowerCase().includes(query)
+    );
+  }, [search, snapshot, state.domain]);
 
-  const selectedContent =
-    selectContent(snapshot, state.selectedContentId) ?? snapshot.content[0]
+  const selectedContent = selectContent(snapshot, state.selectedContentId) ?? snapshot.content[0];
   const selectedApproval = snapshot.approvals.find(
-    (approval) => approval.id === state.selectedApprovalId,
-  )
+    (approval) => approval.id === state.selectedApprovalId
+  );
 
   const setView = (view: WorkbenchView) => {
-    dispatch({ type: "set-view", view })
-    setDecisionNote(null)
-  }
+    dispatch({ type: "set-view", view });
+    setDecisionNote(null);
+  };
 
   const decide = (decision: "approved" | "declined") => {
-    if (!selectedApproval) return
-    onApprovalDecision?.({ approvalId: selectedApproval.id, decision })
+    if (!selectedApproval) return;
+    onApprovalDecision?.({ approvalId: selectedApproval.id, decision });
     setDecisionNote(
       decision === "approved"
         ? "Approval recorded locally. External execution remains disabled until the Drive connector is authorized."
-        : "The prepared action was declined. No external system was changed.",
-    )
-  }
+        : "The prepared action was declined. No external system was changed."
+    );
+  };
 
   return (
     <section
@@ -122,7 +118,7 @@ export function CustomerZeroWorkbench({
           </div>
           <div className={styles.railDivider} />
           {VIEW_LABELS.map((item) => {
-            const Icon = item.icon
+            const Icon = item.icon;
             return (
               <button
                 key={item.id}
@@ -136,7 +132,7 @@ export function CustomerZeroWorkbench({
               >
                 <Icon size={18} aria-hidden="true" />
               </button>
-            )
+            );
           })}
           <div className={styles.railSpacer} />
           <div className={styles.railAvatar}>CZ</div>
@@ -185,7 +181,7 @@ export function CustomerZeroWorkbench({
             <div>
               <p className={styles.navLabel}>Control board</p>
               {VIEW_LABELS.map((item) => {
-                const Icon = item.icon
+                const Icon = item.icon;
                 return (
                   <button
                     key={item.id}
@@ -201,7 +197,7 @@ export function CustomerZeroWorkbench({
                       <span className={styles.navCount}>{snapshot.summary.approvals}</span>
                     )}
                   </button>
-                )
+                );
               })}
             </div>
 
@@ -256,18 +252,14 @@ export function CustomerZeroWorkbench({
               <ContentStudio
                 snapshot={snapshot}
                 selectedContent={selectedContent}
-                onSelect={(contentId) =>
-                  dispatch({ type: "select-content", contentId })
-                }
+                onSelect={(contentId) => dispatch({ type: "select-content", contentId })}
               />
             )}
 
             {state.view === "approvals" && (
               <ApprovalQueue
                 snapshot={snapshot}
-                onSelect={(approvalId) =>
-                  dispatch({ type: "select-approval", approvalId })
-                }
+                onSelect={(approvalId) => dispatch({ type: "select-approval", approvalId })}
               />
             )}
           </main>
@@ -281,14 +273,14 @@ export function CustomerZeroWorkbench({
           approval={selectedApproval}
           decisionNote={decisionNote}
           onClose={() => {
-            setDecisionNote(null)
-            dispatch({ type: "close-approval" })
+            setDecisionNote(null);
+            dispatch({ type: "close-approval" });
           }}
           onDecision={decide}
         />
       )}
     </section>
-  )
+  );
 }
 
 function TodayView({
@@ -298,11 +290,11 @@ function TodayView({
   onReviewApproval,
   onOpenContent,
 }: {
-  snapshot: CustomerZeroSnapshot
-  priorityWork: CustomerZeroSnapshot["priorityWork"]
-  domain: string
-  onReviewApproval: () => void
-  onOpenContent: () => void
+  snapshot: CustomerZeroSnapshot;
+  priorityWork: CustomerZeroSnapshot["priorityWork"];
+  domain: string;
+  onReviewApproval: () => void;
+  onOpenContent: () => void;
 }) {
   return (
     <div className={styles.viewStack}>
@@ -311,8 +303,8 @@ function TodayView({
           <p className={styles.kicker}>Cross-domain operating view</p>
           <h2>Decisions, evidence, and continuity in one surface</h2>
           <p>
-            Triage has organized the current signals. Review what needs attention,
-            inspect the evidence, and keep every consequential action governed.
+            Triage has organized the current signals. Review what needs attention, inspect the
+            evidence, and keep every consequential action governed.
           </p>
         </div>
         <button type="button" className={styles.primaryButton} onClick={onReviewApproval}>
@@ -413,8 +405,8 @@ function TodayView({
             <p className={styles.kicker}>Controlled content</p>
             <h3>Nine artifacts share one message house</h3>
             <p>
-              The homepage, founder narrative, sales materials, launch series,
-              demo, and calendar are versioned and ready for review.
+              The homepage, founder narrative, sales materials, launch series, demo, and calendar
+              are versioned and ready for review.
             </p>
           </div>
           <button type="button" className={styles.textButton} onClick={onOpenContent}>
@@ -424,7 +416,7 @@ function TodayView({
         </div>
       </section>
     </div>
-  )
+  );
 }
 
 function StatTile({
@@ -434,11 +426,11 @@ function StatTile({
   icon: Icon,
   emphasis = false,
 }: {
-  label: string
-  value: number
-  detail: string
-  icon: typeof Home
-  emphasis?: boolean
+  label: string;
+  value: number;
+  detail: string;
+  icon: typeof Home;
+  emphasis?: boolean;
 }) {
   return (
     <article className={`${styles.statTile} ${emphasis ? styles.statEmphasis : ""}`}>
@@ -451,7 +443,7 @@ function StatTile({
         <small>{detail}</small>
       </div>
     </article>
-  )
+  );
 }
 
 function ContentStudio({
@@ -459,9 +451,9 @@ function ContentStudio({
   selectedContent,
   onSelect,
 }: {
-  snapshot: CustomerZeroSnapshot
-  selectedContent: CustomerZeroSnapshot["content"][number]
-  onSelect: (contentId: string) => void
+  snapshot: CustomerZeroSnapshot;
+  selectedContent: CustomerZeroSnapshot["content"][number];
+  onSelect: (contentId: string) => void;
 }) {
   return (
     <div className={styles.contentStudio}>
@@ -534,15 +526,15 @@ function ContentStudio({
         </div>
       </article>
     </div>
-  )
+  );
 }
 
 function ApprovalQueue({
   snapshot,
   onSelect,
 }: {
-  snapshot: CustomerZeroSnapshot
-  onSelect: (approvalId: string) => void
+  snapshot: CustomerZeroSnapshot;
+  onSelect: (approvalId: string) => void;
 }) {
   return (
     <div className={styles.viewStack}>
@@ -551,8 +543,8 @@ function ApprovalQueue({
           <p className={styles.kicker}>Approval Queue</p>
           <h2>Human control points</h2>
           <p>
-            Every proposed action is scoped to an exact target, version, and
-            evidence set before execution can be considered.
+            Every proposed action is scoped to an exact target, version, and evidence set before
+            execution can be considered.
           </p>
         </div>
       </div>
@@ -585,14 +577,13 @@ function ApprovalQueue({
         <div>
           <strong>Execution boundary</strong>
           <p>
-            This workspace can review and record a decision locally. External
-            provider writes remain disabled until the exact connector and authority
-            are configured.
+            This workspace can review and record a decision locally. External provider writes remain
+            disabled until the exact connector and authority are configured.
           </p>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function TwinPane({ snapshot }: { snapshot: CustomerZeroSnapshot }) {
@@ -647,7 +638,7 @@ function TwinPane({ snapshot }: { snapshot: CustomerZeroSnapshot }) {
         </div>
       </div>
     </aside>
-  )
+  );
 }
 
 function ApprovalDialog({
@@ -656,10 +647,10 @@ function ApprovalDialog({
   onClose,
   onDecision,
 }: {
-  approval: CustomerZeroSnapshot["approvals"][number]
-  decisionNote: string | null
-  onClose: () => void
-  onDecision: (decision: "approved" | "declined") => void
+  approval: CustomerZeroSnapshot["approvals"][number];
+  decisionNote: string | null;
+  onClose: () => void;
+  onDecision: (decision: "approved" | "declined") => void;
 }) {
   return (
     <div className={styles.dialogBackdrop} role="presentation" onMouseDown={onClose}>
@@ -726,8 +717,8 @@ function ApprovalDialog({
           <div className={styles.warning}>
             <CircleAlert size={18} aria-hidden="true" />
             <p>
-              This review uses seeded evidence. Recording approval here does not
-              write to Drive; provider execution requires an authorized connector.
+              This review uses seeded evidence. Recording approval here does not write to Drive;
+              provider execution requires an authorized connector.
             </p>
           </div>
 
@@ -756,5 +747,5 @@ function ApprovalDialog({
         </footer>
       </section>
     </div>
-  )
+  );
 }

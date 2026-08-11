@@ -2,10 +2,7 @@
  * Connector Registry — Manages connector registrations and resolution
  */
 
-import type {
-  ConnectorRegistration,
-  ConnectorCredentials,
-} from "./types";
+import type { ConnectorRegistration, ConnectorCredentials } from "./types";
 
 export class ConnectorRegistry {
   private connectors = new Map<string, ConnectorRegistration>();
@@ -43,25 +40,16 @@ export class ConnectorRegistry {
 
   /** List connectors by provider */
   listByProvider(provider: string): ConnectorRegistration[] {
-    return Array.from(this.connectors.values()).filter(
-      (c) => c.provider === provider
-    );
+    return Array.from(this.connectors.values()).filter((c) => c.provider === provider);
   }
 
   /** Store user credentials for a connector */
-  setCredentials(
-    userId: string,
-    connectorId: string,
-    credentials: ConnectorCredentials
-  ): void {
+  setCredentials(userId: string, connectorId: string, credentials: ConnectorCredentials): void {
     this.credentialsStore.set(`${userId}:${connectorId}`, credentials);
   }
 
   /** Get user credentials for a connector */
-  getCredentials(
-    userId: string,
-    connectorId: string
-  ): ConnectorCredentials | undefined {
+  getCredentials(userId: string, connectorId: string): ConnectorCredentials | undefined {
     return this.credentialsStore.get(`${userId}:${connectorId}`);
   }
 

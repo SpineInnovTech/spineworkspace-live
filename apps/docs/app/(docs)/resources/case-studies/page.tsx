@@ -1,14 +1,14 @@
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { Button } from "@integratewise/ui"
-import { Card, CardContent } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
-import { cms } from "@/lib/cms"
-import { CloudinaryImage } from "@/components/media/CloudinaryImage"
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import { cms } from "@/lib/cms";
+import { CloudinaryImage } from "@/components/media/CloudinaryImage";
 
 export default async function CaseStudiesPage() {
-  const caseStudies = await cms.getCaseStudies()
+  const caseStudies = await cms.getCaseStudies();
 
   return (
     <div className="min-h-screen">
@@ -18,7 +18,9 @@ export default async function CaseStudiesPage() {
       <section className="border-b border-border bg-gradient-to-b from-background to-muted/20 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">Customer Success Stories</h1>
+            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
+              Customer Success Stories
+            </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
               See how teams across industries use IntegrateWise to achieve effortless work.
             </p>
@@ -119,5 +121,5 @@ export default async function CaseStudiesPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

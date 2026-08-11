@@ -1,4 +1,4 @@
-import type { CustomerZeroSnapshot } from "./types"
+import type { CustomerZeroSnapshot } from "./types";
 
 export const customerZeroSeed: CustomerZeroSnapshot = {
   updatedAt: "2026-07-28T09:30:00+05:30",
@@ -165,7 +165,8 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       type: "Founder story",
       domain: "Founder",
       audience: "Customers, investors, partners, and future team members",
-      objective: "Connect the founder experience to the product thesis without making unsupported claims.",
+      objective:
+        "Connect the founder experience to the product thesis without making unsupported claims.",
       status: "ready-for-review",
       version: "v1.0",
       evidence: [
@@ -333,7 +334,8 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       type: "Social series",
       domain: "Marketing",
       audience: "Operators, founders, and AI product leaders",
-      objective: "Teach the category through five distinct ideas rather than repeat a launch announcement.",
+      objective:
+        "Teach the category through five distinct ideas rather than repeat a launch announcement.",
       status: "ready-for-review",
       version: "v1.0",
       evidence: [
@@ -419,7 +421,8 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       type: "Editorial calendar",
       domain: "Marketing",
       audience: "IntegrateWise owned audiences",
-      objective: "Sequence category education, product proof, and founder perspective over four weeks.",
+      objective:
+        "Sequence category education, product proof, and founder perspective over four weeks.",
       status: "ready-for-review",
       version: "v1.0",
       evidence: [
@@ -462,4 +465,4 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       "No external write is enabled in this seeded environment.",
     ],
   },
-}
+};

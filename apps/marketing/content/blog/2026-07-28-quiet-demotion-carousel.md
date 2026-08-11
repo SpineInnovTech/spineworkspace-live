@@ -14,7 +14,7 @@
 
 > You didn't stop believing in AI.
 >
-> You stopped believing in *that* AI.
+> You stopped believing in _that_ AI.
 
 **Footnote (small):**
 _80% of enterprises that piloted AI last year quietly demoted it to low-risk work (email, formatting, summaries). Source: enterprise AI adoption surveys, 2026._

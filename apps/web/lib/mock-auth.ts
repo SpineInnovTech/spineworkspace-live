@@ -11,7 +11,7 @@ export const MOCK_USER = {
   app_metadata: {},
   aud: "authenticated",
   created_at: "2024-01-01T00:00:00.000Z",
-}
+};
 
 export const MOCK_SESSION = {
   access_token: "demo-access-token",
@@ -20,24 +20,24 @@ export const MOCK_SESSION = {
   expires_at: Math.floor(Date.now() / 1000) + 3600,
   token_type: "bearer",
   user: MOCK_USER,
-}
+};
 
 export const DEMO_CREDENTIALS = {
   email: "demo@integratewise.online",
   password: "demo123",
-}
+};
 
 // Always return true - no auth required
 export function isMockAuthEnabled() {
-  return true
+  return true;
 }
 
 // Always return true - demo session always active
 export function isDemoSession(cookieHeader: string | null): boolean {
-  return true
+  return true;
 }
 
 // All routes allowed - no restrictions
 export function isDemoRouteAllowed(pathname: string): { allowed: boolean; viewOnly: boolean } {
-  return { allowed: true, viewOnly: false }
+  return { allowed: true, viewOnly: false };
 }

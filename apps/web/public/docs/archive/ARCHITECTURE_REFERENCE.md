@@ -1,6 +1,5 @@
 # Workspace Projection Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -16,21 +15,21 @@ This document defines the architectural contract between frontend and backend fo
 ```typescript
 interface WorkspaceDashboard {
   // Tier 1: Operational (required)
-  health_score: number
-  metrics: WorkspaceMetrics
-  tasks: DashboardTask[]
-  activity: DashboardActivity[]
-  insights: DashboardInsight[]
-  search: DashboardSearch
+  health_score: number;
+  metrics: WorkspaceMetrics;
+  tasks: DashboardTask[];
+  activity: DashboardActivity[];
+  insights: DashboardInsight[];
+  search: DashboardSearch;
 
   // Tier 2: Optional (nice to have)
-  calendar?: DashboardCalendarEvent[]
-  email?: DashboardEmail[]
-  documents?: DashboardDocument[]
+  calendar?: DashboardCalendarEvent[];
+  email?: DashboardEmail[];
+  documents?: DashboardDocument[];
 
   // Metadata
-  last_updated: string
-  next_sync: string
+  last_updated: string;
+  next_sync: string;
 }
 ```
 
@@ -76,6 +75,7 @@ export function HomeView() {
 ```
 
 **Key properties:**
+
 - ✅ Single `dashboard` state (not 10 different states)
 - ✅ Single useEffect (not multiple per widget)
 - ✅ Widgets are pure presentation (receive data as props)
@@ -101,11 +101,12 @@ function HealthCard({ health }: { health?: number }) {
         )}
       </CardContent>
     </Card>
-  )
+  );
 }
 ```
 
 **Rules:**
+
 - ✅ Receives data as props
 - ✅ No API calls
 - ✅ No Supabase hooks
@@ -160,7 +161,7 @@ async function buildDashboard(workspaceId: string): WorkspaceDashboard {
     taskService.list(workspaceId),
     auditLog.recent(workspaceId, 5),
     intelligence.signals(workspaceId, { limit: 5 }),
-  ])
+  ]);
 
   // Build DTO with fallbacks
   return {
@@ -172,7 +173,7 @@ async function buildDashboard(workspaceId: string): WorkspaceDashboard {
     search: { query: "", recent_queries: [], suggestions: [] },
     last_updated: new Date().toISOString(),
     next_sync: new Date(Date.now() + 5 * 60000).toISOString(),
-  }
+  };
 }
 ```
 
@@ -193,47 +194,47 @@ The `GatewaySDK` exposes business operations:
 
 ```typescript
 // ✅ GOOD - Business operations
-sdk.workspace.dashboard()
-sdk.accounts.list()
-sdk.tasks.list()
-sdk.search.query("term")
+sdk.workspace.dashboard();
+sdk.accounts.list();
+sdk.tasks.list();
+sdk.search.query("term");
 
 // ❌ BAD - Service topology
-sdk.cognitiveSpine.getHealth()
-sdk.intelligence.signals()
-sdk.adaptiveMemory.list()
+sdk.cognitiveSpine.getHealth();
+sdk.intelligence.signals();
+sdk.adaptiveMemory.list();
 ```
 
 ### Usage
 
 ```typescript
-const gateway = getGateway()
-gateway.setToken(authToken)
+const gateway = getGateway();
+gateway.setToken(authToken);
 
 // Single call for entire dashboard
-const dashboard = await gateway.workspace.dashboard()
+const dashboard = await gateway.workspace.dashboard();
 
 // Individual operations for other pages
-const accounts = await gateway.accounts.list()
-const searchResults = await gateway.search.query("customer")
+const accounts = await gateway.accounts.list();
+const searchResults = await gateway.search.query("customer");
 ```
 
 ---
 
 ## Phase 1 Success Criteria
 
-| Item | Status |
-|------|--------|
-| Dashboard renders at `/dashboard` | ✅ |
-| No redirects | ✅ |
-| Single DTO pattern | ✅ |
-| Health metrics live | ✅ |
-| KPI cards live | ✅ |
-| Tasks live | ✅ |
-| Activity live | ✅ |
-| Zero mock data | ⏳ |
-| Backend Projection Builder | ⏳ |
-| Search live | ⏳ |
+| Item                              | Status |
+| --------------------------------- | ------ |
+| Dashboard renders at `/dashboard` | ✅     |
+| No redirects                      | ✅     |
+| Single DTO pattern                | ✅     |
+| Health metrics live               | ✅     |
+| KPI cards live                    | ✅     |
+| Tasks live                        | ✅     |
+| Activity live                     | ✅     |
+| Zero mock data                    | ⏳     |
+| Backend Projection Builder        | ⏳     |
+| Search live                       | ⏳     |
 
 ---
 
@@ -304,12 +305,12 @@ Render all widgets from single DTO
 
 ## Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/lib/src/workspace-dashboard.ts` | DTO definitions (Tier 1, 2, 3) |
-| `packages/lib/src/gateway-sdk.ts` | SDK wrapper (business operations) |
-| `apps/web/components/views/home-view.tsx` | Dashboard view (uses DTO) |
-| `apps/web/app/(app)/dashboard/page.tsx` | Route handler |
+| File                                      | Purpose                           |
+| ----------------------------------------- | --------------------------------- |
+| `packages/lib/src/workspace-dashboard.ts` | DTO definitions (Tier 1, 2, 3)    |
+| `packages/lib/src/gateway-sdk.ts`         | SDK wrapper (business operations) |
+| `apps/web/components/views/home-view.tsx` | Dashboard view (uses DTO)         |
+| `apps/web/app/(app)/dashboard/page.tsx`   | Route handler                     |
 
 ---
 
@@ -318,12 +319,13 @@ Render all widgets from single DTO
 If you have existing components using Supabase hooks:
 
 ### Before
+
 ```tsx
 function OldDashboard() {
   const { data: health } = useWorkspaceHealth()
   const { data: tasks } = useTasks()
   const { data: activity } = useActivities()
-  
+
   return (
     <HealthCard health={health} />
     <TasksPanel tasks={tasks} />
@@ -333,6 +335,7 @@ function OldDashboard() {
 ```
 
 ### After
+
 ```tsx
 function NewDashboard() {
   const [dashboard] = useDashboard() // Single hook

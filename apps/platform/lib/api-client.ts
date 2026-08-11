@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import useSWR, { mutate } from 'swr'
+import useSWR, { mutate } from "swr";
 
-import type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
 
 // Re-export for consumers that only import from this client.
-export type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+export type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
 
 /**
  * Typed frontend client for the shared platform API.
@@ -20,40 +20,40 @@ export type { WorkspaceDiscoveryProjection } from '@integratewise/projection-con
 // ---------------------------------------------------------------------------
 
 export interface ApiKeySummary {
-  id: string
-  name: string
-  prefix: string
-  scopes: string[]
-  createdBy: string
-  createdAt: string
-  lastUsedAt: string | null
-  revokedAt: string | null
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  createdBy: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
 }
 
 export interface SharedConnection {
-  provider: string
-  tenantId: string
-  status: 'connected' | 'error' | 'revoked'
-  authType: 'oauth' | 'api-key'
-  connectedBy: string
-  connectedAt: string
-  usedByApps: string[]
-  scopes: string[]
+  provider: string;
+  tenantId: string;
+  status: "connected" | "error" | "revoked";
+  authType: "oauth" | "api-key";
+  connectedBy: string;
+  connectedAt: string;
+  usedByApps: string[];
+  scopes: string[];
 }
 
 export interface SessionInfo {
-  authenticated: boolean
-  userId?: string
-  tenantId?: string
-  profile?: string
-  via?: string
+  authenticated: boolean;
+  userId?: string;
+  tenantId?: string;
+  profile?: string;
+  via?: string;
 }
 
 class ApiError extends Error {
-  status: number
+  status: number;
   constructor(message: string, status: number) {
-    super(message)
-    this.status = status
+    super(message);
+    this.status = status;
   }
 }
 
@@ -61,40 +61,40 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v1${path}`, {
     ...init,
     headers: {
-      'content-type': 'application/json',
+      "content-type": "application/json",
       ...init?.headers,
     },
-  })
+  });
 
   if (!res.ok) {
-    let message = `Request failed (${res.status})`
+    let message = `Request failed (${res.status})`;
     try {
-      const body = (await res.json()) as { error?: string }
-      if (body.error) message = body.error
+      const body = (await res.json()) as { error?: string };
+      if (body.error) message = body.error;
     } catch {
       // keep default message
     }
-    throw new ApiError(message, res.status)
+    throw new ApiError(message, res.status);
   }
 
-  return res.json() as Promise<T>
+  return res.json() as Promise<T>;
 }
 
-const fetcher = <T,>(path: string) => request<T>(path)
+const fetcher = <T>(path: string) => request<T>(path);
 
 // ---------------------------------------------------------------------------
 // Session
 // ---------------------------------------------------------------------------
 
 export function useSession() {
-  return useSWR<SessionInfo>('/auth/session', fetcher, {
+  return useSWR<SessionInfo>("/auth/session", fetcher, {
     shouldRetryOnError: false,
-  })
+  });
 }
 
 export async function signOut(): Promise<void> {
-  await request('/auth/session', { method: 'DELETE' })
-  await mutate('/auth/session')
+  await request("/auth/session", { method: "DELETE" });
+  await mutate("/auth/session");
 }
 
 // ---------------------------------------------------------------------------
@@ -102,30 +102,30 @@ export async function signOut(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 interface KeysResponse {
-  keys: ApiKeySummary[]
-  availableScopes: string[]
+  keys: ApiKeySummary[];
+  availableScopes: string[];
 }
 
 export function useApiKeys() {
-  return useSWR<KeysResponse>('/keys', fetcher)
+  return useSWR<KeysResponse>("/keys", fetcher);
 }
 
 export async function createKey(input: {
-  name: string
-  scopes: string[]
-  environment?: 'live' | 'test'
+  name: string;
+  scopes: string[];
+  environment?: "live" | "test";
 }): Promise<{ key: ApiKeySummary; plaintext: string }> {
-  const result = await request<{ key: ApiKeySummary; plaintext: string }>('/keys', {
-    method: 'POST',
+  const result = await request<{ key: ApiKeySummary; plaintext: string }>("/keys", {
+    method: "POST",
     body: JSON.stringify(input),
-  })
-  await mutate('/keys')
-  return result
+  });
+  await mutate("/keys");
+  return result;
 }
 
 export async function revokeKey(keyId: string): Promise<void> {
-  await request(`/keys/${keyId}`, { method: 'DELETE' })
-  await mutate('/keys')
+  await request(`/keys/${keyId}`, { method: "DELETE" });
+  await mutate("/keys");
 }
 
 // ---------------------------------------------------------------------------
@@ -133,11 +133,11 @@ export async function revokeKey(keyId: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 interface ConnectionsResponse {
-  connections: SharedConnection[]
+  connections: SharedConnection[];
 }
 
 export function useSharedConnections() {
-  return useSWR<ConnectionsResponse>('/connections', fetcher)
+  return useSWR<ConnectionsResponse>("/connections", fetcher);
 }
 
 /**
@@ -146,19 +146,19 @@ export function useSharedConnections() {
  */
 export async function connectProvider(
   provider: string,
-  appId = 'platform',
+  appId = "platform"
 ): Promise<SharedConnection> {
-  const result = await request<{ connection: SharedConnection }>('/connections', {
-    method: 'POST',
+  const result = await request<{ connection: SharedConnection }>("/connections", {
+    method: "POST",
     body: JSON.stringify({ provider, appId }),
-  })
-  await mutate('/connections')
-  return result.connection
+  });
+  await mutate("/connections");
+  return result.connection;
 }
 
 export async function disconnectProvider(provider: string): Promise<void> {
-  await request(`/connections/${provider}`, { method: 'DELETE' })
-  await mutate('/connections')
+  await request(`/connections/${provider}`, { method: "DELETE" });
+  await mutate("/connections");
 }
 
 // ---------------------------------------------------------------------------
@@ -177,18 +177,14 @@ export async function disconnectProvider(provider: string): Promise<void> {
  *   to skip fetching until the session is confirmed.
  */
 export function useWorkspaceDiscovery(enabled = true) {
-  return useSWR<WorkspaceDiscoveryProjection>(
-    enabled ? '/workspace/discovery' : null,
-    fetcher,
-    {
-      // Respect freshUntil from the projection — default 5 min dedupe window.
-      dedupingInterval: 5 * 60 * 1000,
-      shouldRetryOnError: false,
-      revalidateOnFocus: false,
-    },
-  )
+  return useSWR<WorkspaceDiscoveryProjection>(enabled ? "/workspace/discovery" : null, fetcher, {
+    // Respect freshUntil from the projection — default 5 min dedupe window.
+    dedupingInterval: 5 * 60 * 1000,
+    shouldRetryOnError: false,
+    revalidateOnFocus: false,
+  });
 }
 
 export async function refreshWorkspaceDiscovery(): Promise<void> {
-  await mutate('/workspace/discovery')
+  await mutate("/workspace/discovery");
 }

@@ -46,6 +46,7 @@ The MCP Pool must handle three distinct operational profiles while maintaining t
 **Access**: Internal only via `iw-customer-zero` tenant
 
 **Characteristics**:
+
 - Full operational spine fabric integration
 - All internal MCP services (Provider, Integration, Task, Spine)
 - Complete ADK capability resolution
@@ -54,6 +55,7 @@ The MCP Pool must handle three distinct operational profiles while maintaining t
 - Complete marketplace connector access
 
 **Service Bindings**:
+
 ```toml
 [[services]]
 binding = "PROVIDER_MANAGEMENT"
@@ -85,6 +87,7 @@ service = "integratewise-spine-prod"
 **Access**: Internal development teams
 
 **Characteristics**:
+
 - Full operational spine fabric (development copies)
 - All internal MCP services (dev versions)
 - Complete ADK capability resolution
@@ -94,6 +97,7 @@ service = "integratewise-spine-prod"
 - Hot-reload and debugging capabilities
 
 **Service Bindings**:
+
 ```toml
 [[services]]
 binding = "PROVIDER_MANAGEMENT"
@@ -125,6 +129,7 @@ service = "integratewise-spine-dev"
 **Access**: External customers via marketplace connectors
 
 **Characteristics**:
+
 - **Subset of capabilities** (19-tool semantic contract)
 - **Selected internal MCP services** only
 - **Capability filtering** based on customer tier
@@ -134,6 +139,7 @@ service = "integratewise-spine-dev"
 - **Governance enforcement** per customer
 
 **Service Bindings**:
+
 ```toml
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
@@ -155,16 +161,16 @@ service = "integratewise-task-management-prod"
 
 ## Capability Exposure Matrix
 
-| Capability | Customer Zero | Development | External |
-|-------------|---------------|-------------|----------|
-| Provider Management | ✅ Full | ✅ Full | ❌ None |
-| Integration Management | ✅ Full | ✅ Full | ✅ Filtered |
-| Task Management | ✅ Full | ✅ Full | ✅ Filtered |
-| Spine CRUD | ✅ Full | ✅ Full | ❌ Gateway Only |
-| Memory Access | ✅ Full | ✅ Full | ✅ Customer-Scoped |
-| Marketplace Connectors | ✅ All | ✅ All | ✅ Purchased |
-| ADK Resolution | ✅ Full | ✅ Full | ✅ Filtered |
-| Internal MCPs | ✅ All | ✅ All | ✅ Selected |
+| Capability             | Customer Zero | Development | External           |
+| ---------------------- | ------------- | ----------- | ------------------ |
+| Provider Management    | ✅ Full       | ✅ Full     | ❌ None            |
+| Integration Management | ✅ Full       | ✅ Full     | ✅ Filtered        |
+| Task Management        | ✅ Full       | ✅ Full     | ✅ Filtered        |
+| Spine CRUD             | ✅ Full       | ✅ Full     | ❌ Gateway Only    |
+| Memory Access          | ✅ Full       | ✅ Full     | ✅ Customer-Scoped |
+| Marketplace Connectors | ✅ All        | ✅ All      | ✅ Purchased       |
+| ADK Resolution         | ✅ Full       | ✅ Full     | ✅ Filtered        |
+| Internal MCPs          | ✅ All        | ✅ All      | ✅ Selected        |
 
 ---
 
@@ -173,15 +179,17 @@ service = "integratewise-task-management-prod"
 ### Cloudflare Workers Configuration
 
 **Three separate worker deployments**:
+
 ```
 integratewise-mcp-pool-customer-zero (prod)
-integratewise-mcp-pool-dev (dev)  
+integratewise-mcp-pool-dev (dev)
 integratewise-mcp-pool-external (prod)
 ```
 
 ### Isolation Strategy
 
 **Each MCP Pool has its own**:
+
 - D1 databases (separate per environment)
 - KV namespaces (separate per environment)
 - Vectorize indexes (separate per environment)
@@ -201,6 +209,7 @@ integratewise-mcp-pool-external (prod)
 ### Ingress Routing
 
 **Client Configuration** (Codex config.toml):
+
 ```toml
 # Customer Zero
 [mcp_servers.iw-mcp]
@@ -222,18 +231,19 @@ enabled = false  # Enabled via marketplace
 ### Tenant-Based Routing
 
 **MCP Connector** routes requests based on tenant:
+
 ```typescript
 function routeToMCPPool(tenantId: string): string {
-  if (tenantId === 'iw-customer-zero') {
-    return 'mcp-pool-customer-zero';
+  if (tenantId === "iw-customer-zero") {
+    return "mcp-pool-customer-zero";
   }
-  if (tenantId.startsWith('iw-dev')) {
-    return 'mcp-pool-dev';
+  if (tenantId.startsWith("iw-dev")) {
+    return "mcp-pool-dev";
   }
-  if (tenantId.startsWith('external-')) {
-    return 'mcp-pool-external';
+  if (tenantId.startsWith("external-")) {
+    return "mcp-pool-external";
   }
-  return 'mcp-pool-external'; // Default for external customers
+  return "mcp-pool-external"; // Default for external customers
 }
 ```
 
@@ -242,16 +252,19 @@ function routeToMCPPool(tenantId: string): string {
 ## Governance Integration
 
 ### Customer Zero Governance
+
 - Full internal governance policies
 - No capability restrictions
 - Direct approval workflows
 
-### Development Governance  
+### Development Governance
+
 - Internal development governance
 - Test capability restrictions
 - Debug and monitoring capabilities
 
 ### External Governance
+
 - Customer tier-based capability restrictions
 - Per-customer approval workflows
 - Usage-based capability limits
@@ -262,16 +275,19 @@ function routeToMCPPool(tenantId: string): string {
 ## Resource Requirements
 
 ### Customer Zero MCP Pool
+
 - D1: `mcp-pool-customer-zero-registry`
 - KV: `mcp-pool-customer-zero-cache`
 - Vectorize: `mcp-pool-customer-zero-index`
 
 ### Development MCP Pool
+
 - D1: `mcp-pool-dev-registry`
 - KV: `mcp-pool-dev-cache`
 - Vectorize: `mcp-pool-dev-index`
 
 ### External MCP Pool
+
 - D1: `mcp-pool-external-registry`
 - KV: `mcp-pool-external-cache`
 - Vectorize: `mcp-pool-external-index`
@@ -281,18 +297,21 @@ function routeToMCPPool(tenantId: string): string {
 ## Implementation Steps
 
 ### Phase 1: Customer Zero (Current)
+
 - ✅ Complete PR #109 (remote-only architecture)
 - ⏳ Deploy isolated MCP Pool for Customer Zero
 - ⏳ Update Codex config for Customer Zero
 - ⏳ Test full operational spine integration
 
 ### Phase 2: Development Environment
+
 - ⏳ Create dev MCP Pool deployment
 - ⏳ Set up dev service bindings
 - ⏳ Configure development Codex profiles
 - ⏳ Test development workflow
 
 ### Phase 3: External Profile
+
 - ⏳ Create external MCP Pool deployment
 - ⏳ Implement capability filtering
 - ⏳ Integrate with marketplace
@@ -303,17 +322,20 @@ function routeToMCPPool(tenantId: string): string {
 ## Security Considerations
 
 ### Isolation Requirements
+
 - **No resource sharing** between MCP Pools
 - **Tenant-based routing** enforced at MCP Connector
 - **Capability filtering** for external pool
 - **Internal-only services** protected from external access
 
 ### Data Protection
+
 - **Customer Zero**: Full internal data access
 - **Development**: Development data isolation
 - **External**: Customer-scoped data only, no internal access
 
 ### Access Control
+
 - **Tenant allowlists** per MCP Pool
 - **Service binding validation** at startup
 - **Runtime capability checks** on each invocation
@@ -324,12 +346,14 @@ function routeToMCPPool(tenantId: string): string {
 ## Monitoring and Observability
 
 ### Metrics per MCP Pool
+
 - Invocation counts per capability
 - Success/failure rates by tenant
 - Latency metrics by service binding
 - Resource utilization (D1, KV, Vectorize)
 
 ### Logging Strategy
+
 - **Customer Zero**: Full debug logging
 - **Development**: Enhanced logging for debugging
 - **External**: Security-focused logging, customer isolation
@@ -339,16 +363,19 @@ function routeToMCPPool(tenantId: string): string {
 ## Compliance and Auditing
 
 ### Customer Zero
+
 - Internal audit trail
 - Full capability access logging
 - No external compliance requirements
 
 ### Development
+
 - Development activity logging
 - Change tracking and rollback
 - No external compliance requirements
 
 ### External
+
 - Per-customer audit trails
 - Capability access logging
 - GDPR/SOC2 compliance requirements
@@ -359,11 +386,13 @@ function routeToMCPPool(tenantId: string): string {
 ## Cost Optimization
 
 ### Resource Scaling
+
 - **Customer Zero**: High-performance, full resources
 - **Development**: Variable resources, auto-scale
 - **External**: Tiered resources based on customer plan
 
 ### Usage-Based Allocation
+
 - External customers pay for capability usage
 - Development environment cost allocation
 - Customer Zero internal cost center
@@ -373,6 +402,7 @@ function routeToMCPPool(tenantId: string): string {
 ## Migration Strategy
 
 ### From Current Architecture
+
 1. Deploy Customer Zero MCP Pool (isolated)
 2. Update Codex configuration for Customer Zero
 3. Deploy Development MCP Pool
@@ -381,6 +411,7 @@ function routeToMCPPool(tenantId: string): string {
 6. Deprecate old shared MCP Pool
 
 ### Rollback Plan
+
 - Keep old MCP Pool available during transition
 - Per-tenant routing with fallback
 - Gradual migration of customer base
@@ -391,6 +422,7 @@ function routeToMCPPool(tenantId: string): string {
 ## Success Criteria
 
 ### Customer Zero MCP Pool
+
 - ✅ Remote-only architecture (no local MCP processes)
 - ✅ Full operational spine integration
 - ✅ All internal MCP services connected
@@ -398,12 +430,14 @@ function routeToMCPPool(tenantId: string): string {
 - ✅ Zero violations in audit script
 
 ### Development MCP Pool
+
 - ✅ Complete development environment parity
 - ✅ Hot-reload and debugging capabilities
 - ✅ Development resource isolation
 - ✅ No interference with production
 
 ### External MCP Pool
+
 - ✅ Capability filtering working correctly
 - ✅ Tenant-based routing functioning
 - ✅ No internal data exposure
@@ -413,6 +447,7 @@ function routeToMCPPool(tenantId: string): string {
 ---
 
 **Related Documents**:
+
 - [PR #109 - Remote-Only MCP Architecture](../../pull/109)
 - [Resource Isolation Audit](../operations/RESOURCE_ISOLATION_AUDIT.md)
 - [Architecture Lock](../architecture/ARCHITECTURE_LOCK.md)

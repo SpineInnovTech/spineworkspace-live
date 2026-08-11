@@ -20,13 +20,13 @@ We publish one thing, in many forms: **the truth about work, AI, and trust — f
 
 **The five standing themes (canon-evolved):**
 
-| Theme | The story | Cadence |
-| --- | --- | --- |
-| **T1 The Human API** | Fragmentation lived: mornings, handovers, the reconstruction tax | Weekly presence |
-| **T2 The Quiet Demotion** | AI trust: what broke it, what restores it (approval, evidence, silence) | Weekly presence |
-| **T3 The Category** | Work is leaving the apps; what a collaborative-work workspace is; the rubric | 2×/month |
-| **T4 Build in the Open** | Design-partner learnings, honest metrics, the noisy-v1 → good-v4 journey | 2×/month |
-| **T5 The Craft** | For technical readers: spine architecture, provenance, governed execution, MCP | Monthly |
+| Theme                     | The story                                                                      | Cadence         |
+| ------------------------- | ------------------------------------------------------------------------------ | --------------- |
+| **T1 The Human API**      | Fragmentation lived: mornings, handovers, the reconstruction tax               | Weekly presence |
+| **T2 The Quiet Demotion** | AI trust: what broke it, what restores it (approval, evidence, silence)        | Weekly presence |
+| **T3 The Category**       | Work is leaving the apps; what a collaborative-work workspace is; the rubric   | 2×/month        |
+| **T4 Build in the Open**  | Design-partner learnings, honest metrics, the noisy-v1 → good-v4 journey       | 2×/month        |
+| **T5 The Craft**          | For technical readers: spine architecture, provenance, governed execution, MCP | Monthly         |
 
 ## 2. The Engine (one essay, five surfaces)
 
@@ -39,24 +39,24 @@ Wed–Fri (3×20m)  Derivative posts: one sharp excerpt/day on LinkedIn; comment
 Fri (30m)  Log performance; bank reader replies as future essay seeds
 ```
 
-Everything else — webinar talks ([61](61-webinar-strategy.md)), event talks ([63](63-events-strategy.md)), sales-sequence assets ([37 Play 1](../07-sales/37-sales-playbook.md)) — is *recycled essays*, never net-new writing. The essay is the atom; the system is the reactor.
+Everything else — webinar talks ([61](61-webinar-strategy.md)), event talks ([63](63-events-strategy.md)), sales-sequence assets ([37 Play 1](../07-sales/37-sales-playbook.md)) — is _recycled essays_, never net-new writing. The essay is the atom; the system is the reactor.
 
 ## 3. Format Library (complete, reusable)
 
-| Format | Structure | Example title |
-| --- | --- | --- |
-| **The Wound Story** | Anecdote (real, anonymized) → the structural cause → the principle → soft bridge | "The $8M account nobody saw going red" |
-| **The Demotion Essay** | Reader's AI disappointment mirrored → why it was *correct* → what would have to be true → the rubric | "You were right to demote your AI" |
-| **The Contrarian Take** | Popular claim → why it fails operationally → our counter-principle | "Autonomous agents are a governance incident with a roadmap" |
-| **The Teardown** | A work ritual dissected minute-by-minute → the tax computed → the alternative | "The eight-tab morning, itemized" |
-| **The Build Log** | What we tried → what broke → what we learned → honest numbers | "Our signal engine was noisy for three versions. Here's v4." |
-| **The Explainer** | One concept ([22](../04-product-marketing/22-adaptive-spine-story.md)–[27](../04-product-marketing/27-governance-story.md) stories rendered) → why it exists → proof beat | "Why our AI is designed to stay silent" |
+| Format                  | Structure                                                                                                                                                                 | Example title                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **The Wound Story**     | Anecdote (real, anonymized) → the structural cause → the principle → soft bridge                                                                                          | "The $8M account nobody saw going red"                       |
+| **The Demotion Essay**  | Reader's AI disappointment mirrored → why it was _correct_ → what would have to be true → the rubric                                                                      | "You were right to demote your AI"                           |
+| **The Contrarian Take** | Popular claim → why it fails operationally → our counter-principle                                                                                                        | "Autonomous agents are a governance incident with a roadmap" |
+| **The Teardown**        | A work ritual dissected minute-by-minute → the tax computed → the alternative                                                                                             | "The eight-tab morning, itemized"                            |
+| **The Build Log**       | What we tried → what broke → what we learned → honest numbers                                                                                                             | "Our signal engine was noisy for three versions. Here's v4." |
+| **The Explainer**       | One concept ([22](../04-product-marketing/22-adaptive-spine-story.md)–[27](../04-product-marketing/27-governance-story.md) stories rendered) → why it exists → proof beat | "Why our AI is designed to stay silent"                      |
 
 ## 4. Standards (the editorial bar)
 
 Every piece: names a failure before a feature ([20 §2](../04-product-marketing/20-product-marketing-guide.md)) · contains ≥ 1 number, mechanism, or evidence artifact · passes the terminology checklist ([18 §8](../03-positioning-messaging/18-terminology-guide.md)) · written in the voice ([13 §2](../01-foundation/13-brand-story.md)): calm, precise, on the human's side · zero hype-words (revolutionize, game-changing, unleash — auto-reject list) · product mentions earn their place or get cut; T1/T2 essays may mention the product only in the final paragraph.
 
-**The credibility rule:** we publish honest numbers including unflattering ones (build logs showing failure). One inflated claim costs the entire demoted-AI audience — they've been lied to before; that's *why* they're our audience.
+**The credibility rule:** we publish honest numbers including unflattering ones (build logs showing failure). One inflated claim costs the entire demoted-AI audience — they've been lied to before; that's _why_ they're our audience.
 
 ## 5. Distribution & Compounding
 

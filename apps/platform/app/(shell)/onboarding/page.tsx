@@ -1,42 +1,46 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useProfile } from '@/lib/contexts/profile-context'
-import { onboardTenant, TenantOnboardingRequest, OnboardingResult } from '@/lib/services/tenant-onboarding'
+import { useState } from "react";
+import { useProfile } from "@/lib/contexts/profile-context";
+import {
+  onboardTenant,
+  TenantOnboardingRequest,
+  OnboardingResult,
+} from "@/lib/services/tenant-onboarding";
 
-type Step = 'form' | 'processing' | 'complete'
+type Step = "form" | "processing" | "complete";
 
 export default function OnboardingPage() {
-  const { activeProfile } = useProfile()
-  const [step, setStep] = useState<Step>('form')
-  const [result, setResult] = useState<OnboardingResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { activeProfile } = useProfile();
+  const [step, setStep] = useState<Step>("form");
+  const [result, setResult] = useState<OnboardingResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (formData: FormData) => {
-    setStep('processing')
-    setError(null)
+    setStep("processing");
+    setError(null);
 
     try {
       const request: TenantOnboardingRequest = {
-        tenantName: formData.get('tenantName') as string,
-        adminEmail: formData.get('adminEmail') as string,
+        tenantName: formData.get("tenantName") as string,
+        adminEmail: formData.get("adminEmail") as string,
         profile: activeProfile,
-        region: formData.get('region') as string,
-        tier: (formData.get('tier') as string) as any,
-      }
+        region: formData.get("region") as string,
+        tier: formData.get("tier") as string as any,
+      };
 
-      const onboardingResult = await onboardTenant(request)
-      setResult(onboardingResult)
-      setStep('complete')
+      const onboardingResult = await onboardTenant(request);
+      setResult(onboardingResult);
+      setStep("complete");
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Onboarding failed'
-      setError(message)
-      console.error('[v0] Onboarding error:', err)
-      setStep('form')
+      const message = err instanceof Error ? err.message : "Onboarding failed";
+      setError(message);
+      console.error("[v0] Onboarding error:", err);
+      setStep("form");
     }
-  }
+  };
 
-  if (step === 'complete' && result) {
+  if (step === "complete" && result) {
     return (
       <div className="max-w-2xl mx-auto p-8 space-y-6">
         <div>
@@ -50,11 +54,11 @@ export default function OnboardingPage() {
             <div key={s.step} className="border rounded-lg p-4 flex items-center gap-4">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-white ${
-                  s.status === 'completed'
-                    ? 'bg-green-600'
-                    : s.status === 'failed'
-                      ? 'bg-red-600'
-                      : 'bg-gray-400'
+                  s.status === "completed"
+                    ? "bg-green-600"
+                    : s.status === "failed"
+                      ? "bg-red-600"
+                      : "bg-gray-400"
                 }`}
               >
                 {s.step}
@@ -67,7 +71,7 @@ export default function OnboardingPage() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -90,7 +94,7 @@ export default function OnboardingPage() {
             required
             className="w-full px-4 py-2 border rounded-lg"
             placeholder="e.g., Acme Corp"
-            disabled={step === 'processing'}
+            disabled={step === "processing"}
           />
         </div>
 
@@ -102,7 +106,7 @@ export default function OnboardingPage() {
             required
             className="w-full px-4 py-2 border rounded-lg"
             placeholder="admin@example.com"
-            disabled={step === 'processing'}
+            disabled={step === "processing"}
           />
         </div>
 
@@ -113,7 +117,7 @@ export default function OnboardingPage() {
               name="region"
               required
               className="w-full px-4 py-2 border rounded-lg"
-              disabled={step === 'processing'}
+              disabled={step === "processing"}
             >
               <option value="us-east">US East</option>
               <option value="eu-west">EU West</option>
@@ -127,7 +131,7 @@ export default function OnboardingPage() {
               name="tier"
               required
               className="w-full px-4 py-2 border rounded-lg"
-              disabled={step === 'processing'}
+              disabled={step === "processing"}
             >
               <option value="starter">Starter</option>
               <option value="growth">Growth</option>
@@ -138,12 +142,12 @@ export default function OnboardingPage() {
 
         <button
           type="submit"
-          disabled={step === 'processing'}
+          disabled={step === "processing"}
           className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
         >
-          {step === 'processing' ? 'Onboarding...' : 'Start Onboarding'}
+          {step === "processing" ? "Onboarding..." : "Start Onboarding"}
         </button>
       </form>
     </div>
-  )
+  );
 }

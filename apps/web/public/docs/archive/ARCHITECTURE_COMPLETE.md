@@ -1,6 +1,5 @@
 # IntegrateWise Complete Architecture - Tasks 1-3 Built & Documented
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## High-Level Data Flow (End-to-End)
@@ -488,6 +487,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 ## Key Files Reference
 
 ### Documentation (Read First)
+
 - `PIPELINE_AUTH_TO_MEMORY.md` — 666 lines, complete spec
 - `ONBOARDING_IMPLEMENTATION.md` — 206 lines, task 1
 - `IW_BRIDGE_IMPLEMENTATION.md` — 387 lines, task 2
@@ -497,18 +497,21 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - `v0_memories/user/integratewise-pipeline-implementation.md` — 236 lines, quick ref
 
 ### Task 1: Onboarding (9 files)
+
 - `services/gateway/src/onboarding.ts` — 432 lines
 - `apps/web/app/api/v1/onboarding/{start,complete}/route.ts` — ~100 lines
 - `apps/web/components/onboarding/{wizard,role-selector,connector-selector}.tsx` — ~420 lines
 - `apps/web/app/onboarding/page.tsx` — ~30 lines
 
 ### Task 2: MCP Bridge (4 files)
+
 - `services/mcp-connector/src/middleware/auth.ts` — 209 lines
 - `services/mcp-connector/src/middleware/actor.ts` — 327 lines
 - `CHATGPT_CONNECTOR_GUIDE.md` — 342 lines
 - `IW_BRIDGE_IMPLEMENTATION.md` — 387 lines
 
 ### Task 3: Connectors (2 files)
+
 - `packages/connectors/src/adapters/freshsales.ts` — 376 lines
 - `packages/connectors/src/adapters/razorpay.ts` — 396 lines
 
@@ -517,6 +520,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 ## What's Done vs TODO
 
 ### ✅ DONE (Tasks 1-3)
+
 - [x] Onboarding UI + API endpoints
 - [x] 10 role options with suggested connectors
 - [x] Role → domain mapping
@@ -531,6 +535,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - [x] Complete documentation
 
 ### ❌ TODO (Next Immediate Steps - Blocking)
+
 1. **D1 Schema Creation** (prerequisite for all)
    - Create users table
    - Create tenant_spine_config table
@@ -555,6 +560,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
    - "Sync Now" button
 
 ### ⏳ TODO (Tasks 4-6)
+
 6. **Workspace Loader** — hydrate dashboards with Spine data
 7. **Intelligent Overlay** — risk badges, recommendations
 8. **Memory Governance** — capture, triage, promote conversations
@@ -564,6 +570,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 ## Success Criteria
 
 ### Task 1 (Onboarding) ✅ Built → ⏳ Testing
+
 - [ ] New user → /onboarding
 - [ ] 10 roles render + select
 - [ ] Suggested connectors show
@@ -573,6 +580,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - [ ] MCP token in session
 
 ### Task 2 (MCP Bridge) ✅ Built → ⏳ Integration
+
 - [ ] Token valid for 15 min
 - [ ] Invalid signature rejected
 - [ ] Tenant isolation enforced
@@ -583,6 +591,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - [ ] ChatGPT can authenticate
 
 ### Task 3 (Connectors) ✅ Built → ⏳ Testing
+
 - [ ] Freshsales API credentials work
 - [ ] syncContacts() returns entities
 - [ ] Merge fields populated
@@ -598,6 +607,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 ## Timeline to Full Launch
 
 **Week 1: Wiring (Tasks 1-3 integration)**
+
 - D1 schema creation (2 hours)
 - Auth → onboarding wiring (4 hours)
 - MCP auth integration (4 hours)
@@ -605,6 +615,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - **Deliverable:** New users can complete onboarding
 
 **Week 2: Data Hydration**
+
 - Sync UI creation (4 hours)
 - Test Freshsales connector (4 hours)
 - Test Razorpay connector (4 hours)
@@ -612,6 +623,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - **Deliverable:** Live data in Spine
 
 **Week 3-4: Dashboard + AI (Tasks 4-5)**
+
 - Workspace Loader (8 hours)
 - Normalizer (8 hours)
 - AI Home + overlays (16 hours)
@@ -619,6 +631,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - **Deliverable:** Dashboards with live metrics
 
 **Week 5-6: Memory (Task 6)**
+
 - Memory capture (8 hours)
 - Triage Bot (8 hours)
 - Org memory UI (8 hours)

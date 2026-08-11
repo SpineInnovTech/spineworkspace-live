@@ -3,20 +3,20 @@
  */
 
 export async function authMiddleware(request: Request, env: Env): Promise<void> {
-  const authHeader = request.headers.get('Authorization')
-  
+  const authHeader = request.headers.get("Authorization");
+
   if (!authHeader) {
-    throw new Error('Missing Authorization header')
+    throw new Error("Missing Authorization header");
   }
 
-  const [scheme, token] = authHeader.split(' ')
-  
-  if (scheme !== 'Bearer') {
-    throw new Error('Invalid Authorization scheme')
+  const [scheme, token] = authHeader.split(" ");
+
+  if (scheme !== "Bearer") {
+    throw new Error("Invalid Authorization scheme");
   }
 
   if (!token) {
-    throw new Error('Missing Bearer token')
+    throw new Error("Missing Bearer token");
   }
 
   // Validate token against MCP registry
@@ -24,5 +24,5 @@ export async function authMiddleware(request: Request, env: Env): Promise<void> 
 }
 
 interface Env {
-  ENVIRONMENT: string
+  ENVIRONMENT: string;
 }

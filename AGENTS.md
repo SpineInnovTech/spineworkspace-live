@@ -14,7 +14,7 @@
 All architecture is frozen under [`docs/architecture/`](docs/architecture/). Read these before editing code:
 
 | Doc                                                                                                                                        | Purpose                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --- |
 | [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                                                                           | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, corrected Flow A/B/C/D responsibilities, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
 | [`IMPLEMENTATION_CONTRACT_v1.1.md`](docs/architecture/IMPLEMENTATION_CONTRACT_v1.1.md)                                                     | **Canonical implementation alignment.** Clerk identity, Neon truth, D1/KV bounds, Projection Engine, public 19-tool MCP, and governed execution path.                             |
 | [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](docs/architecture/CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)                       | **Consolidated derived implementation standard.** Environment split, final runtime responsibility chain, marketplace, frontend/API and release gates.                             |
@@ -30,17 +30,17 @@ All architecture is frozen under [`docs/architecture/`](docs/architecture/). Rea
 | [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)                                                   | Role → module → capability mapping.                                                                                                                                               |
 | [`CANONICAL_ARCHITECTURE.md`](docs/architecture/CANONICAL_ARCHITECTURE.md)                                                                 | End-to-end canonical architecture reference.                                                                                                                                      |
 | [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                                                                   | 10 execution phases, four planes, definition of done.                                                                                                                             |
-|| [`source/`](docs/architecture/source/)                                                                                                     | Excavated source documents (data flow, code map, service offers).                                                                                                                 ||
+|                                                                                                                                            | [`source/`](docs/architecture/source/)                                                                                                                                            | Excavated source documents (data flow, code map, service offers). |     |
 
 ## 1a. Microfrontends (three invokable surfaces)
 
 Three host-neutral, composable microfrontends — other surfaces invoke them:
 
-| # | Package | Role | Docs |
-| --- | --- | --- | --- |
-| 1 | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
-| 2 | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
-| 3 | `@integratewise/platform-mfe` | Platform Control Board — all kernel features | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+| #   | Package                              | Role                                                  | Docs                                                       |
+| --- | ------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------- |
+| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                      | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features          | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
 
 Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
 

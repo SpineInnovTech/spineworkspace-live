@@ -16,7 +16,7 @@ existing IntegrateWise Book of Record.
 1. Replace the copied template home page with `README.md`.
 2. Create one top-level page for every numbered Markdown file, in numeric order.
 3. Preserve useful template databases and views under a final `Company
-   Operations` section.
+Operations` section.
 4. Remove or archive residual Cedar.io sample copy and template to-dos from the
    copied document only.
 5. Add source links from every Coda page back to the matching repository file.

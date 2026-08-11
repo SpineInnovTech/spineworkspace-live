@@ -339,7 +339,10 @@ export function AboutContent() {
         </div>
       </section>
 
-      <section className="py-20 border-t border-white/[0.04]" style={{ background: "rgb(var(--dark-section))" }}>
+      <section
+        className="py-20 border-t border-white/[0.04]"
+        style={{ background: "rgb(var(--dark-section))" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <blockquote className="border-l-2 border-primary pl-6 text-[18px] italic font-medium text-white/60 leading-[1.7]">

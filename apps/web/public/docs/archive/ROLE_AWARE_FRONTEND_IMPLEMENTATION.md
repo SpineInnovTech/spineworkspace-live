@@ -1,6 +1,5 @@
 # Role-Aware Frontend: L1 Projection Integration
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -30,6 +29,7 @@ User sees personalized workbench tailored to their responsibilities
 **Key function:** `generateProjectionForRole(role: UserRole) → L1Projection`
 
 **Supported roles:**
+
 - Sales: sales_rep, sales_manager
 - Customer Success: cs_manager, cs_specialist
 - Finance: finance_manager, finance_analyst
@@ -40,6 +40,7 @@ User sees personalized workbench tailored to their responsibilities
 - Executive: ceo
 
 **Each role includes:**
+
 - 4 key metrics (tailored to the role's KPIs)
 - 3-4 widgets (charts, tables specific to their work)
 - 3-4 quick actions (common tasks they perform)
@@ -49,11 +50,13 @@ User sees personalized workbench tailored to their responsibilities
 **Example: Sales Rep vs Sales Manager**
 
 Sales Rep sees:
+
 - Metrics: My Pipeline, Qualified Leads, Activities Today, Next Close
 - Widgets: My Active Deals, Hot Leads (Qualified), Today's Activities
 - Actions: New Deal, Log Activity, Call Lead, Send Proposal
 
 Sales Manager sees:
+
 - Metrics: Team Pipeline, Win Rate, Avg Deal Size, Sales Forecast
 - Widgets: Pipeline by Stage, Rep Performance, Forecast vs Actual, At-Risk Deals
 - Actions: Create Forecast, Coach Rep, View Deal Signals, Export Report
@@ -63,12 +66,14 @@ Sales Manager sees:
 **Purpose:** Provide L1 Projection context to child components
 
 **What it does:**
+
 1. Takes `user_role` as prop
 2. Calls `generateProjectionForRole()` to get the L1 projection
 3. Wraps the projection in `L1Context`
 4. Components can access via `useL1Projection()`
 
 **Key features:**
+
 - Automatically regenerates when role changes
 - Includes loading/error states
 - Creates WorkbenchContext with time range + preferences
@@ -79,11 +84,13 @@ Sales Manager sees:
 **Purpose:** Render the role-specific workbench UI
 
 **Components:**
+
 - `RoleAwareDashboard` — main component, renders full workbench
 - `MetricCard` — displays KPI with trend, target, formatting
 - `WidgetCard` — placeholder for charts, tables, analytics
 
 **Features:**
+
 - Loading skeleton while projection loads
 - Error boundary with alert
 - Formats metrics: currency ($45K), percent (92%), duration (5d)
@@ -95,6 +102,7 @@ Sales Manager sees:
 **Purpose:** Bridge server and client, validate role
 
 **What it does:**
+
 1. Accepts `userRole` from server component
 2. Validates against allowed roles
 3. Wraps with `L1Provider`
@@ -103,6 +111,7 @@ Sales Manager sees:
 ### 5. Updated `apps/web/app/(app)/dashboard/page.tsx`
 
 **Changes:**
+
 - Gets `userRole` from session (or defaults to "sales_rep")
 - Passes to `RoleAwareDashboardWrapper`
 - Renders role-aware dashboard instead of generic HomeView
@@ -142,61 +151,73 @@ Sales Manager sees:
 ## Projections by Role
 
 ### Sales Rep
+
 - Focus: Personal pipeline, qualified leads, daily activities
 - Metrics: My Pipeline, Qualified Leads, Activities Today, Next Close
 - Goal: Close deals, log activities
 
 ### Sales Manager
+
 - Focus: Team performance, forecast, win rate
 - Metrics: Team Pipeline, Win Rate, Avg Deal Size, Forecast
 - Goal: Manage team, forecast revenue, identify stalled deals
 
 ### CS Manager
+
 - Focus: Health score, churn, renewals, at-risk accounts
 - Metrics: NRR, Churn Rate, Avg Health Score, At-Risk Renewals
 - Goal: Reduce churn, drive expansions, manage renewals
 
 ### CS Specialist
+
 - Focus: My accounts, health tracking, renewal dates
 - Metrics: My Accounts, Avg Health, Pending Tasks, Next Renewal
 - Goal: Support customers, increase adoption
 
 ### Finance Manager
+
 - Focus: Cash position, MRR, runway, collections
 - Metrics: Cash Position, MRR, Runway, Payables Overdue
 - Goal: Manage cash, forecast runway, collect payments
 
 ### Finance Analyst
+
 - Focus: Invoice aging, payment status, collections
 - Metrics: Invoices Pending, Collections This Week, Avg Payment Time
 - Goal: Process invoices, collect payments
 
 ### Support Lead
+
 - Focus: Team performance, ticket queue, CSAT
 - Metrics: Open Tickets, Avg Resolution Time, CSAT Score, Team Utilization
 - Goal: Manage queue, improve CSAT
 
 ### Support Agent
+
 - Focus: My tickets, resolution time, daily tasks
 - Metrics: My Open Tickets, Resolved Today, Avg Response Time
 - Goal: Resolve tickets, improve metrics
 
 ### Marketing Manager
+
 - Focus: Lead generation, campaign ROI, cost per lead
 - Metrics: Leads Generated, Cost Per Lead, Conversion Rate, Campaign ROI
 - Goal: Generate leads, optimize spend
 
 ### Engineering Lead
+
 - Focus: Bugs, deployments, build success
 - Metrics: Open Bugs, Deployment Frequency, Build Success Rate, PR Review Time
 - Goal: Manage bugs, increase deployments
 
 ### Ops Manager
+
 - Focus: System uptime, incidents, process efficiency
 - Metrics: System Uptime, Incidents This Week, Process Efficiency
 - Goal: Maintain uptime, respond to incidents
 
 ### CEO
+
 - Focus: ARR, NRR, cash runway, all departments
 - Metrics: ARR, NRR, Cash Runway, Headcount
 - Goal: Overall company health, board reporting
@@ -204,23 +225,26 @@ Sales Manager sees:
 ## Integration Points
 
 ### 1. Authentication
+
 ```typescript
-const session = await getSession()
-const userRole = session.user?.role || "sales_rep"
+const session = await getSession();
+const userRole = session.user?.role || "sales_rep";
 // Pass to RoleAwareDashboardWrapper
 ```
 
 ### 2. Real-time Updates
+
 ```typescript
 // When user's role changes
-const { refresh } = useL1Projection()
+const { refresh } = useL1Projection();
 // Call refresh() to regenerate projection
 ```
 
 ### 3. Connector Data
+
 ```typescript
 // In future: merge role-specific projections with live connector data
-const { projection } = useL1Projection()
+const { projection } = useL1Projection();
 // projection.metrics are placeholders, wire to real data sources
 // e.g., metrics[0].value = await fetchPipelineValue(userId)
 ```
@@ -238,6 +262,7 @@ const { projection } = useL1Projection()
 ## Example Usage
 
 ### Render a specific workbench directly
+
 ```typescript
 import { generateProjectionForRole } from "@/lib/workbench-projections"
 import { RoleAwareDashboard } from "@/components/views/role-aware-dashboard"
@@ -253,6 +278,7 @@ export default function CustomWorkbench() {
 ```
 
 ### Access projection in a component
+
 ```typescript
 "use client"
 
@@ -260,9 +286,9 @@ import { useL1Projection } from "@/lib/l1-l2-context"
 
 export function MyComponent() {
   const { projection, loading } = useL1Projection()
-  
+
   if (!projection) return null
-  
+
   return (
     <div>
       <h1>{projection.workbench} Workbench</h1>
@@ -304,16 +330,16 @@ Replace placeholder values in projections with live API calls:
 
 ```typescript
 // In workbench-projections.ts
-const { data: pipeline } = await fetch('/api/metrics/pipeline')
+const { data: pipeline } = await fetch("/api/metrics/pipeline");
 return {
   metrics: [
     {
       id: "team_pipeline",
-      value: pipeline.total,  // Real data
+      value: pipeline.total, // Real data
       // ...
-    }
-  ]
-}
+    },
+  ],
+};
 ```
 
 ### Connect Twin Memory to recommendations
@@ -321,32 +347,35 @@ return {
 Use L2 twin patterns to enhance projections:
 
 ```typescript
-const { l2 } = useUnifiedContext()
-const twinRecommendations = l2.query_twins({ 
-  tag: "sales_signal" 
-})
+const { l2 } = useUnifiedContext();
+const twinRecommendations = l2.query_twins({
+  tag: "sales_signal",
+});
 // Highlight deals matching twin patterns in the UI
 ```
 
 ## Testing the System
 
 ### Test role change
+
 1. Switch user role in database
 2. Refresh dashboard
 3. Verify different metrics, widgets, actions appear
 
 ### Test specific projections
+
 ```typescript
 // In browser console
-import { generateProjectionForRole } from "@/lib/workbench-projections"
-generateProjectionForRole("ceo")  // See CEO workbench definition
+import { generateProjectionForRole } from "@/lib/workbench-projections";
+generateProjectionForRole("ceo"); // See CEO workbench definition
 ```
 
 ### Test L1Provider
+
 ```typescript
 // Verify context is provided
-const { projection } = useL1Projection()
-console.log(projection)  // Should show role-specific projection
+const { projection } = useL1Projection();
+console.log(projection); // Should show role-specific projection
 ```
 
 ## Performance
@@ -376,7 +405,7 @@ console.log(projection)  // Should show role-specific projection
 
 ## Summary
 
-The frontend now has a complete **L1 Projection system** that automatically renders different workbenches based on user role. 
+The frontend now has a complete **L1 Projection system** that automatically renders different workbenches based on user role.
 
 - ✅ Role-specific metrics, widgets, actions
 - ✅ Automatic projection generation based on role

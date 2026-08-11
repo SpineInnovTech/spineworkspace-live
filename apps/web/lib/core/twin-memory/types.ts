@@ -91,7 +91,10 @@ export interface TwinMemoryStore {
 
 export interface SessionLogStore {
   createSession(userId: string, twinId: string): Promise<SessionLog>;
-  addTurn(sessionId: string, turn: Omit<ConversationTurn, "id" | "timestamp">): Promise<ConversationTurn>;
+  addTurn(
+    sessionId: string,
+    turn: Omit<ConversationTurn, "id" | "timestamp">
+  ): Promise<ConversationTurn>;
   completeSession(sessionId: string): Promise<SessionLog>;
   getSession(sessionId: string): Promise<SessionLog | undefined>;
   getUserSessions(userId: string, limit?: number): Promise<SessionLog[]>;

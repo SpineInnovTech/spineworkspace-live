@@ -305,7 +305,10 @@ export function WhyContent() {
         </div>
       </section>
 
-      <section className="py-20 border-t border-white/[0.04]" style={{ background: "rgb(var(--dark-section))" }}>
+      <section
+        className="py-20 border-t border-white/[0.04]"
+        style={{ background: "rgb(var(--dark-section))" }}
+      >
         <div className="mx-auto max-w-[700px] px-6 text-center">
           <motion.div {...fade(0)}>
             <div className="flex items-center justify-center gap-3 text-primary mb-4">

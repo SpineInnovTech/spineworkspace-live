@@ -56,9 +56,7 @@ export default function StatusPage() {
 
             <div className="mt-12 p-6 rounded-xl border bg-card">
               <h2 className="text-lg font-semibold mb-4">Recent Incidents</h2>
-              <p className="text-muted-foreground">
-                No incidents reported in the last 30 days.
-              </p>
+              <p className="text-muted-foreground">No incidents reported in the last 30 days.</p>
             </div>
           </div>
         </section>

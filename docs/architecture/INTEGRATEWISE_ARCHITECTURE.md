@@ -10,24 +10,24 @@
 ## How to read this document
 
 This is the only architecture document. If something contradicts it, this wins — including
-`AGENTS.md`, `CLAUDE.md`, and any file in `docs/architecture/` not listed as *Retained* in
+`AGENTS.md`, `CLAUDE.md`, and any file in `docs/architecture/` not listed as _Retained_ in
 Appendix K.
 
 Three parts, read in order or entered at any heading:
 
-| Part | Answers | Changes |
-| --- | --- | --- |
-| **I — Foundations** | Why the system is shaped this way | Rarely. A change here is a major version. |
-| **II — The System** | What each part owns and where the boundaries are | Slowly. Implementations improve; responsibilities do not move. |
-| **III — Reality** | What is actually built, what has drifted, what is undecided | Continuously. Dated evidence, not aspiration. |
-| **Appendices** | Exact tables, routes, bindings, contracts | With the code. |
+| Part                | Answers                                                     | Changes                                                        |
+| ------------------- | ----------------------------------------------------------- | -------------------------------------------------------------- |
+| **I — Foundations** | Why the system is shaped this way                           | Rarely. A change here is a major version.                      |
+| **II — The System** | What each part owns and where the boundaries are            | Slowly. Implementations improve; responsibilities do not move. |
+| **III — Reality**   | What is actually built, what has drifted, what is undecided | Continuously. Dated evidence, not aspiration.                  |
+| **Appendices**      | Exact tables, routes, bindings, contracts                   | With the code.                                                 |
 
 **A note on what this document is for.** IntegrateWise accumulated 94 architecture
 documents totalling 265,000 words. Sixteen were declared canonical. Six had "canonical" in
 the filename. That is not a documentation problem — it is an architectural risk, because a
 system whose architecture cannot be held in one head is a system whose invariants will be
-violated by accident. The purpose of consolidating is to make the invariants *cheap to
-know*.
+violated by accident. The purpose of consolidating is to make the invariants _cheap to
+know_.
 
 ---
 
@@ -52,12 +52,12 @@ the person doing the work, and lets AI act only through approvals that a human g
 Four failure modes name what goes wrong without it. Each is architectural, and each is
 answered by a specific component:
 
-| Failure | Root cause | Answered by |
-| --- | --- | --- |
-| **Amnesia** — the AI knows nothing today about yesterday | No canonical state to stand on; session memory that guesses | **Adaptive Spine** |
-| **Human API** — the person bridges the tools | No capability fabric; integration done by hand | **Capability Fabric + Workbench** |
-| **Hallucination** — confident, wrong | Reasoning without grounded operational truth | **Grounded context** |
-| **Babysitting** — starts a task, stops halfway | No governed execution path that carries an action to completion | **Governance + Hermes** |
+| Failure                                                  | Root cause                                                      | Answered by                       |
+| -------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------- |
+| **Amnesia** — the AI knows nothing today about yesterday | No canonical state to stand on; session memory that guesses     | **Adaptive Spine**                |
+| **Human API** — the person bridges the tools             | No capability fabric; integration done by hand                  | **Capability Fabric + Workbench** |
+| **Hallucination** — confident, wrong                     | Reasoning without grounded operational truth                    | **Grounded context**              |
+| **Babysitting** — starts a task, stops halfway           | No governed execution path that carries an action to completion | **Governance + Hermes**           |
 
 ## 2. Five commitments, and what each costs
 
@@ -72,7 +72,7 @@ organisation owns, with provenance on every field.
 **Buys:** cross-system questions become answerable; AI reasoning has ground to stand on;
 the switching cost is accumulated verified memory rather than data hostage-taking.
 **Costs:** an ingestion and reconciliation burden that never ends, and a permanent
-consistency question — the Spine is *eventually* consistent with source systems, never
+consistency question — the Spine is _eventually_ consistent with source systems, never
 instantaneously. Every projection therefore carries freshness state, and "unknown" is a
 legitimate answer the system must be able to give.
 
@@ -106,7 +106,7 @@ input to human judgement, never a substitute for it.
 
 ### 2.4 One surface, composed per role
 
-There is one Workbench. Role, department and industry select what is *projected* onto it;
+There is one Workbench. Role, department and industry select what is _projected_ onto it;
 they never create a separate product, a separate database, or a separate navigation model.
 
 **Buys:** cross-functional work stays possible — one account, one person, one decision,
@@ -161,20 +161,20 @@ Twelve terms. Every concept in the system reduces to one of them. This is not a 
 it is a completeness claim: if a proposal cannot be expressed in these terms, it is either
 duplicating an existing primitive or it is a major version.
 
-| Term | Definition | Owner |
-| --- | --- | --- |
-| **WORK** | A human or machine is moving an objective through state | Spine |
-| **CONTEXT** | The minimum relevant connected state required to understand current work | Continuity |
-| **SPINE** | The canonical connected model of operational work state | Spine |
-| **CONTINUITY** | Preservation and bounded transfer of relevant context across time, systems, humans and agents | Bridge |
-| **WORKBENCH** | The role-specific projection of work and context presented to a human | Product |
-| **TWIN** | The non-authoritative cognitive participant that consumes grounded context | Intelligence |
-| **CAPABILITY** | A registered operation that may read, derive, or change work state | MCP Pool |
-| **GOVERNANCE** | The authority that determines whether a capability or proposed consequence is permitted | Governance |
-| **HERMES** | The execution coordinator for authorised capability invocations | Execution |
-| **SYNC** | The reconciliation of resulting state across connected systems | Sync |
-| **BRIDGE** | The governed exchange boundary through which an authorised consumer receives or contributes bounded continuity | Bridge |
-| **OUTCOME** | The observed result of work or execution that may become new canonical state | Spine |
+| Term           | Definition                                                                                                     | Owner        |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | ------------ |
+| **WORK**       | A human or machine is moving an objective through state                                                        | Spine        |
+| **CONTEXT**    | The minimum relevant connected state required to understand current work                                       | Continuity   |
+| **SPINE**      | The canonical connected model of operational work state                                                        | Spine        |
+| **CONTINUITY** | Preservation and bounded transfer of relevant context across time, systems, humans and agents                  | Bridge       |
+| **WORKBENCH**  | The role-specific projection of work and context presented to a human                                          | Product      |
+| **TWIN**       | The non-authoritative cognitive participant that consumes grounded context                                     | Intelligence |
+| **CAPABILITY** | A registered operation that may read, derive, or change work state                                             | MCP Pool     |
+| **GOVERNANCE** | The authority that determines whether a capability or proposed consequence is permitted                        | Governance   |
+| **HERMES**     | The execution coordinator for authorised capability invocations                                                | Execution    |
+| **SYNC**       | The reconciliation of resulting state across connected systems                                                 | Sync         |
+| **BRIDGE**     | The governed exchange boundary through which an authorised consumer receives or contributes bounded continuity | Bridge       |
+| **OUTCOME**    | The observed result of work or execution that may become new canonical state                                   | Spine        |
 
 **Why these twelve and not fewer.** WORK and OUTCOME are the beginning and end of the loop.
 SPINE holds truth; CONTEXT and CONTINUITY carry the relevant slice of it across boundaries.
@@ -193,16 +193,16 @@ existing primitives wearing new names. See [Appendix J](#appendix-j--vocabulary-
 Each settles a class of argument permanently. When a design debate recurs, find the law
 that already answers it.
 
-| # | Law | Statement | What it prevents |
-| --- | --- | --- | --- |
-| 1 | **Twin Law** | Twin is a capability of the Workbench, not a panel | The Twin becoming a permanent sidebar destination, i.e. a second product |
-| 2 | **Context Law** | The human never explains already-known work context to AI | Re-briefing; the Human API failure returning through the front door |
-| 3 | **Memory Law** | Spine owns truth. Memory informs truth. Memory is not truth | AI-generated material silently becoming operational record |
-| 4 | **Authority Law** | Confidence increases trust. Confidence never grants authority | Threshold-based auto-approval |
-| 5 | **Silence Law** | Twin prefers silence over low-value commentary | Notification fatigue destroying the signal the Twin exists to carry |
-| 6 | **Capability Law** | Workbench projects tool capabilities, doesn't duplicate tools | Rebuilding Salesforce inside the Workbench |
-| 7 | **Bridge Law** | One platform. One boundary. Different projections | A second entry point with its own identity authority |
-| 8 | **Product–Platform Law** | Broad underneath. Narrow at the surface | Platform capability leaking into user-facing vocabulary |
+| #   | Law                      | Statement                                                     | What it prevents                                                         |
+| --- | ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | **Twin Law**             | Twin is a capability of the Workbench, not a panel            | The Twin becoming a permanent sidebar destination, i.e. a second product |
+| 2   | **Context Law**          | The human never explains already-known work context to AI     | Re-briefing; the Human API failure returning through the front door      |
+| 3   | **Memory Law**           | Spine owns truth. Memory informs truth. Memory is not truth   | AI-generated material silently becoming operational record               |
+| 4   | **Authority Law**        | Confidence increases trust. Confidence never grants authority | Threshold-based auto-approval                                            |
+| 5   | **Silence Law**          | Twin prefers silence over low-value commentary                | Notification fatigue destroying the signal the Twin exists to carry      |
+| 6   | **Capability Law**       | Workbench projects tool capabilities, doesn't duplicate tools | Rebuilding Salesforce inside the Workbench                               |
+| 7   | **Bridge Law**           | One platform. One boundary. Different projections             | A second entry point with its own identity authority                     |
+| 8   | **Product–Platform Law** | Broad underneath. Narrow at the surface                       | Platform capability leaking into user-facing vocabulary                  |
 
 Laws 1, 5 and 8 are violated by well-intentioned product requests. Laws 3, 4 and 7 are
 violated by well-intentioned engineering shortcuts. Both classes are currently present in
@@ -210,15 +210,15 @@ the codebase — see [§20](#20-drift-register).
 
 ## 5. What is frozen, and what may change
 
-| Change | Version impact |
-| --- | --- |
-| New kernel concept | Major |
-| New runtime step | Major |
-| New doctrine or law | Minor |
-| New capability type | Minor |
-| Implementation improvement | Patch |
-| New projection | Patch |
-| New role composition | Patch |
+| Change                     | Version impact |
+| -------------------------- | -------------- |
+| New kernel concept         | Major          |
+| New runtime step           | Major          |
+| New doctrine or law        | Minor          |
+| New capability type        | Minor          |
+| Implementation improvement | Patch          |
+| New projection             | Patch          |
+| New role composition       | Patch          |
 
 Frozen: the product doctrine, the twelve kernel terms, the runtime sequence, the Adaptive
 Spine entity contract, and the Capability Fabric model.
@@ -272,21 +272,21 @@ Configuration → Integration → Pipeline → Adaptive Spine → Workbench Comp
 → Hermes → Sync → Promotion
 ```
 
-| # | Step | Owns |
-| --- | --- | --- |
-| 1 | Configuration | Tenant schema, depth matrix, policies, runtime bindings |
-| 2 | Integration | Connector installation, consent, credential references, provider bindings |
-| 3 | Pipeline | Deterministic normalisation, triage routing, promotion — the only canonical writer |
-| 4 | Adaptive Spine | Canonical entities, relationships, timeline, provenance, permissions |
-| 5 | Workbench Composition | Role- and permission-scoped projection assembly |
-| 6 | Continuity Bridge | Bounded, governed context exchange across time, systems, hosts |
-| 7 | User Workbench | The single human surface |
-| 8 | Twin | Grounded reasoning, drafts, proposals — never execution |
-| 9 | Capability | Resolution of an intent to a registered, versioned operation |
-| 10 | **Governance** | The hard gate. Policy evaluation, authority check, approval token |
-| 11 | Hermes | The only coordinator of approved external execution |
-| 12 | Sync | Reconciliation of the resulting state across connected systems |
-| 13 | Promotion | Re-ingested outcome becomes new canonical state |
+| #   | Step                  | Owns                                                                               |
+| --- | --------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Configuration         | Tenant schema, depth matrix, policies, runtime bindings                            |
+| 2   | Integration           | Connector installation, consent, credential references, provider bindings          |
+| 3   | Pipeline              | Deterministic normalisation, triage routing, promotion — the only canonical writer |
+| 4   | Adaptive Spine        | Canonical entities, relationships, timeline, provenance, permissions               |
+| 5   | Workbench Composition | Role- and permission-scoped projection assembly                                    |
+| 6   | Continuity Bridge     | Bounded, governed context exchange across time, systems, hosts                     |
+| 7   | User Workbench        | The single human surface                                                           |
+| 8   | Twin                  | Grounded reasoning, drafts, proposals — never execution                            |
+| 9   | Capability            | Resolution of an intent to a registered, versioned operation                       |
+| 10  | **Governance**        | The hard gate. Policy evaluation, authority check, approval token                  |
+| 11  | Hermes                | The only coordinator of approved external execution                                |
+| 12  | Sync                  | Reconciliation of the resulting state across connected systems                     |
+| 13  | Promotion             | Re-ingested outcome becomes new canonical state                                    |
 
 Step 10 is the one that gets routed around under delivery pressure. It is the product, not
 an obstacle to it.
@@ -294,7 +294,7 @@ an obstacle to it.
 **The loop closes.** Step 13 feeds step 4. An approved action does not end at the provider —
 it returns through re-ingestion, verification and reconciliation, and only then becomes
 canonical. This is why "did it work?" is answerable, and why an ambiguous provider response
-must be *queried and reconciled* rather than retried blindly.
+must be _queried and reconciled_ rather than retried blindly.
 
 ## 8. Truth
 
@@ -303,20 +303,20 @@ must be *queried and reconciled* rather than retried blindly.
 The word "Spine" covers two different things that are not tiers of each other, plus a cache
 that is frequently mistaken for both.
 
-| | **Canonical Spine** | **Operational Spine** | **Edge cache** |
-| --- | --- | --- | --- |
-| Answers | *What is true about the business?* | *What is wired, and is it working?* | *What did we just compute?* |
-| Technology | Neon Postgres | D1 | D1 + KV |
-| Holds | Governed entity state, typed relationships, version history, lifecycle events, evidence links, approvals, audit, promotion records, change outbox | Connections · connectors · sync jobs · webhooks · schemas · capabilities · timeline events | Projection snapshots, active context, idempotency, connector health |
-| Lifecycle | Append-only, versioned; durable fact | High-churn; reflects runtime state | Expiring |
-| Written by | **Pipeline promotion only** | The service that owns the runtime object | Pipeline and Projection Engine |
-| Read by | Workbench projections, Twin, capabilities | Activation Hub, Integration Manager, Observability | Everything, transparently |
-| Governance | **Hard gate** | None needed — it holds no business truth | None — it holds nothing |
-| If lost | **Unrecoverable** | Rewire and resync | Recompute |
+|            | **Canonical Spine**                                                                                                                               | **Operational Spine**                                                                      | **Edge cache**                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Answers    | _What is true about the business?_                                                                                                                | _What is wired, and is it working?_                                                        | _What did we just compute?_                                         |
+| Technology | Neon Postgres                                                                                                                                     | D1                                                                                         | D1 + KV                                                             |
+| Holds      | Governed entity state, typed relationships, version history, lifecycle events, evidence links, approvals, audit, promotion records, change outbox | Connections · connectors · sync jobs · webhooks · schemas · capabilities · timeline events | Projection snapshots, active context, idempotency, connector health |
+| Lifecycle  | Append-only, versioned; durable fact                                                                                                              | High-churn; reflects runtime state                                                         | Expiring                                                            |
+| Written by | **Pipeline promotion only**                                                                                                                       | The service that owns the runtime object                                                   | Pipeline and Projection Engine                                      |
+| Read by    | Workbench projections, Twin, capabilities                                                                                                         | Activation Hub, Integration Manager, Observability                                         | Everything, transparently                                           |
+| Governance | **Hard gate**                                                                                                                                     | None needed — it holds no business truth                                                   | None — it holds nothing                                             |
+| If lost    | **Unrecoverable**                                                                                                                                 | Rewire and resync                                                                          | Recompute                                                           |
 
 **Operational Spine is the state of the machine. Canonical Spine is the state of the
 business.** That formulation resolves a conflation that has caused repeated confusion: the
-seven operational entity types are *first-class runtime objects*, not a cache of anything
+seven operational entity types are _first-class runtime objects_, not a cache of anything
 canonical. A `SyncJob` has no counterpart in Neon it could be a projection of. It is simply
 a different kind of fact, with a different lifecycle and no need of a governance gate.
 
@@ -333,15 +333,15 @@ by surviving.
 
 ### 8.2 Storage ownership
 
-| Store | Owns | Never |
-| --- | --- | --- |
-| **Neon (Fortress)** | Canonical entities, relationships, lineage, connector metadata, schema mappings, work, governance, audit, promoted outcomes | — |
-| **R2** | Files, attachments, raw payloads, exports, immutable evidence bytes | Canonical structured truth |
-| **Vectorize / AI Search** | Derived embeddings and retrieval indexes | Truth |
-| **Spine Cache** | The read-optimised, policy-filtered, LLM-readable projection of Spine. **The default agent read surface** | Truth, and never a write target |
-| **D1** | Active context, idempotency, runtime indexes, projection snapshots | Independent record |
-| **KV** | Sessions, hot projections, connector state, invalidation | Truth |
-| **Credential wall (Nango)** | Tenant-owned OAuth/API credentials | — the Spine stores opaque references only |
+| Store                       | Owns                                                                                                                        | Never                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| **Neon (Fortress)**         | Canonical entities, relationships, lineage, connector metadata, schema mappings, work, governance, audit, promoted outcomes | —                                         |
+| **R2**                      | Files, attachments, raw payloads, exports, immutable evidence bytes                                                         | Canonical structured truth                |
+| **Vectorize / AI Search**   | Derived embeddings and retrieval indexes                                                                                    | Truth                                     |
+| **Spine Cache**             | The read-optimised, policy-filtered, LLM-readable projection of Spine. **The default agent read surface**                   | Truth, and never a write target           |
+| **D1**                      | Active context, idempotency, runtime indexes, projection snapshots                                                          | Independent record                        |
+| **KV**                      | Sessions, hot projections, connector state, invalidation                                                                    | Truth                                     |
+| **Credential wall (Nango)** | Tenant-owned OAuth/API credentials                                                                                          | — the Spine stores opaque references only |
 
 ### 8.2a Fortress is never directly exposed
 
@@ -365,23 +365,23 @@ Six stores, one rule for choosing between them:
 > **Numbers you aggregate go to Postgres. Everything else goes to the store that matches its
 > shape — and none of those stores is truth.**
 
-| Data class | Store |
-| --- | --- |
-| Entity structured fields · KPI aggregations · counts · status · relationships · approval state · provenance | **Neon Postgres** |
-| Long-form text · semantic search · similar-entity matching · Twin context retrieval · duplicate detection | **Vectorize / AI Search** |
-| Attachments · invoice and contract PDFs · images and media · raw email bodies · exports | **R2** |
-| Bounded active context · idempotency · projection snapshots · runtime indexes | **D1** |
-| Session cache · hot projections · connector health · SLA and build flags · feature flags · invalidation | **KV** |
-| Twin conversation runtime · per-subject active context · agent working memory | **Durable Objects** |
+| Data class                                                                                                  | Store                     |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Entity structured fields · KPI aggregations · counts · status · relationships · approval state · provenance | **Neon Postgres**         |
+| Long-form text · semantic search · similar-entity matching · Twin context retrieval · duplicate detection   | **Vectorize / AI Search** |
+| Attachments · invoice and contract PDFs · images and media · raw email bodies · exports                     | **R2**                    |
+| Bounded active context · idempotency · projection snapshots · runtime indexes                               | **D1**                    |
+| Session cache · hot projections · connector health · SLA and build flags · feature flags · invalidation     | **KV**                    |
+| Twin conversation runtime · per-subject active context · agent working memory                               | **Durable Objects**       |
 
 **Durable Objects are the sixth store and were previously unnamed.** They hold the live
 working state of a reasoning session — the Twin's conversation, the active context for one
 account, an agent's in-flight working memory. That state is real, it is scoped, and it is
-*not* truth: it expires, and anything in it that should survive must be promoted through the
+_not_ truth: it expires, and anything in it that should survive must be promoted through the
 governed path like anything else.
 
 **A caution on "Postgres/D1."** Those two are not interchangeable and must never be written
-as one tier. Neon is canonical. D1 holds a *bounded, rebuildable projection* of it. A KPI
+as one tier. Neon is canonical. D1 holds a _bounded, rebuildable projection_ of it. A KPI
 may be **computed into** D1 as a cache; a KPI may not **live in** D1 as its record. The same
 applies to "live entity state" in KV — a cached current value is fine, an authoritative one
 is a violation of §8.1.
@@ -391,17 +391,17 @@ is a violation of §8.1.
 Memory is neither canonical nor operational. It is **interpreted** — derived from canonical
 facts and session evidence, carrying confidence and provenance. That is precisely why it
 needs a governance gate that neither Spine requires: an entity is observed, but a memory is
-*concluded*.
+_concluded_.
 
-| Scope | Boundary | Governance | Store |
-| --- | --- | --- | --- |
-| **Personal** | One user. Hard boundary — no other principal reads it, including the org's own Twin acting for someone else | User owns it; no approval needed | `personal_memory` |
-| **Agent** | One agent or Twin instance within one tenant. Working state, learned routing, tool outcomes | Not directly promotable; must pass triage as evidence | `agent_memory` |
-| **Conversational** | One session or thread. Ephemeral working context | Decays; never promoted directly | `conversational_memory` |
-| **Organisational** | Tenant-wide interpreted truth | **Governed:** `staging` → approved → published | `org_memory` |
+| Scope              | Boundary                                                                                                    | Governance                                            | Store                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------- |
+| **Personal**       | One user. Hard boundary — no other principal reads it, including the org's own Twin acting for someone else | User owns it; no approval needed                      | `personal_memory`       |
+| **Agent**          | One agent or Twin instance within one tenant. Working state, learned routing, tool outcomes                 | Not directly promotable; must pass triage as evidence | `agent_memory`          |
+| **Conversational** | One session or thread. Ephemeral working context                                                            | Decays; never promoted directly                       | `conversational_memory` |
+| **Organisational** | Tenant-wide interpreted truth                                                                               | **Governed:** `staging` → approved → published        | `org_memory`            |
 
 **Scope only ever widens through promotion, and promotion is always governed.**
-Conversational and Agent memory are *evidence*, not truth. Personal memory never widens at
+Conversational and Agent memory are _evidence_, not truth. Personal memory never widens at
 all — it can only be cited by the user who owns it.
 
 That last rule is stronger than a privacy preference. If personal memory could be promoted,
@@ -425,7 +425,7 @@ canonical entities     ┘
 These are two responsibilities and they must not merge. **A classifier that can also approve
 is not a gate.** Triage may receive, validate, classify, redact, deduplicate, link,
 quarantine and stage. It may not decide that unverified material has become organisational
-truth; it decides only *where a candidate goes for review*.
+truth; it decides only _where a candidate goes for review_.
 
 **Automation may reach `staging`. It may never reach `approved`.** This is the defensible
 middle between "every extraction needs a human" and "high confidence auto-approves": the
@@ -434,8 +434,8 @@ system does the sorting, a human does the deciding, and material sitting in `sta
 bypass.
 
 This is the Authority Law again — confidence never grants authority — expressed at the
-memory layer. It deserves to be a test, not a comment: *no promotion path may write
-`governance_state = 'approved'` without an approver identity.*
+memory layer. It deserves to be a test, not a comment: _no promotion path may write
+`governance_state = 'approved'` without an approver identity._
 
 ### 8.2c-ii The same separation governs learned behaviour
 
@@ -546,11 +546,11 @@ persisted states. **The platform never converts uncertainty into a guessed canon
 
 This applies at three levels, and all three are required:
 
-| Level | Carries |
-| --- | --- |
-| **Field** | `normalizationStatus`: valid · coerced · invalid · missing · conflicted — with `rawValue` preserved whenever coercion fails |
-| **Identity** | `resolution_status` and `canonical_status`; an unresolved entity is `provisional` and **not eligible for automation** |
-| **Response** | `state` (§11.4) and `completeness` — orthogonal, both required |
+| Level        | Carries                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **Field**    | `normalizationStatus`: valid · coerced · invalid · missing · conflicted — with `rawValue` preserved whenever coercion fails |
+| **Identity** | `resolution_status` and `canonical_status`; an unresolved entity is `provisional` and **not eligible for automation**       |
+| **Response** | `state` (§11.4) and `completeness` — orthogonal, both required                                                              |
 
 Two rules that follow and are violated often:
 
@@ -558,21 +558,21 @@ Two rules that follow and are violated often:
 match is how a system quietly invents facts.
 
 **Null, blank and absent are three different things.** Collapsing them destroys the difference
-between *we know it is empty* and *we never asked*.
+between _we know it is empty_ and _we never asked_.
 
 ### 8.4 The entity contract
 
 Every canonical entity owns seven properties. This is frozen:
 
-| Property | Meaning |
-| --- | --- |
-| **identity** | Canonical reference (id, provider, tenant) |
-| **fields** | Structured attributes |
-| **relationships** | Connected entities |
-| **timeline** | Temporal history |
-| **provenance** | Source and lineage |
-| **permissions** | Access governance |
-| **capabilities** | Available operations |
+| Property          | Meaning                                    |
+| ----------------- | ------------------------------------------ |
+| **identity**      | Canonical reference (id, provider, tenant) |
+| **fields**        | Structured attributes                      |
+| **relationships** | Connected entities                         |
+| **timeline**      | Temporal history                           |
+| **provenance**    | Source and lineage                         |
+| **permissions**   | Access governance                          |
+| **capabilities**  | Available operations                       |
 
 Provenance is not metadata. It is the reason any number on a Workbench can be traced to the
 system and field it came from and the time it last changed — which is what makes grounded
@@ -600,36 +600,36 @@ Storage rules:
 
 ### 8.6 The scope envelope
 
-| Concern | Field | Meaning |
-| --- | --- | --- |
-| Isolation boundary | `tenant_id` | The owning tenant. **Always required.** |
-| Tenant operating account | `tenant_account_id` | The tenant's root account identifier |
-| Tenant Spine Network | `spine_network_id` | Groups the entity graph, connector bindings, events and projections |
-| Workspace context | `workspace_id` | Optional active scope; never replaces `tenant_id` |
-| Entity identity | `<entity>_id`, `canonical_id` | Row identity and merge identity |
-| Connector install binding | `connector_binding_id` | The user/tenant/provider-workspace installation |
-| Connector connection | `spine_connection_id` | Lineage of one provider connection |
-| Traceability | `trace_id`, `correlation_id`, `source_flow` | The end-to-end route |
+| Concern                   | Field                                       | Meaning                                                             |
+| ------------------------- | ------------------------------------------- | ------------------------------------------------------------------- |
+| Isolation boundary        | `tenant_id`                                 | The owning tenant. **Always required.**                             |
+| Tenant operating account  | `tenant_account_id`                         | The tenant's root account identifier                                |
+| Tenant Spine Network      | `spine_network_id`                          | Groups the entity graph, connector bindings, events and projections |
+| Workspace context         | `workspace_id`                              | Optional active scope; never replaces `tenant_id`                   |
+| Entity identity           | `<entity>_id`, `canonical_id`               | Row identity and merge identity                                     |
+| Connector install binding | `connector_binding_id`                      | The user/tenant/provider-workspace installation                     |
+| Connector connection      | `spine_connection_id`                       | Lineage of one provider connection                                  |
+| Traceability              | `trace_id`, `correlation_id`, `source_flow` | The end-to-end route                                                |
 
 `spine_network_id` and `spine_connection_id` are not interchangeable. The first is the
 tenant's network root, required for cross-connector grouping. The second is the lineage of
 one connection inside it. A tenant network has many connections and also holds user-created,
 imported and governed entities that belong to no connection.
 
-`spine_users` are authenticated product users. A business person or contact is a *canonical
-entity* with a person subtype. Conflating them is a recurring bug class.
+`spine_users` are authenticated product users. A business person or contact is a _canonical
+entity_ with a person subtype. Conflating them is a recurring bug class.
 
 ## 9. The four flows
 
 Everything entering the system is classified into one of four flows, and only two can create
 truth.
 
-| Flow | Carries | Canonical boundary |
-| --- | --- | --- |
-| **A — Structured operational data** | Entities, typed fields, relationships, metrics, events, status, ownership, lifecycle | Deterministic normalisation prepares candidates; governed writers commit |
-| **B — Documents and communications** | Threads, messages, meetings, calls, documents, attachments, transcripts, evidence | Raw artifacts preserved; extracted meaning retains lineage; promotion uses governed writers |
-| **C — AI and cognitive context** | Twin/external-AI sessions, model output, plans, proposals, tool calls, candidate memory | **Never directly mutates operational truth.** Triage proposes promotion |
-| **D — Platform binding and control** | Identity, tenant, workspace, role, department, permissions, configuration, connections, credential references, capabilities, policies, runtime bindings | Governed platform configuration writers only. Not a business-data partition |
+| Flow                                 | Carries                                                                                                                                                 | Canonical boundary                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **A — Structured operational data**  | Entities, typed fields, relationships, metrics, events, status, ownership, lifecycle                                                                    | Deterministic normalisation prepares candidates; governed writers commit                    |
+| **B — Documents and communications** | Threads, messages, meetings, calls, documents, attachments, transcripts, evidence                                                                       | Raw artifacts preserved; extracted meaning retains lineage; promotion uses governed writers |
+| **C — AI and cognitive context**     | Twin/external-AI sessions, model output, plans, proposals, tool calls, candidate memory                                                                 | **Never directly mutates operational truth.** Triage proposes promotion                     |
+| **D — Platform binding and control** | Identity, tenant, workspace, role, department, permissions, configuration, connections, credential references, capabilities, policies, runtime bindings | Governed platform configuration writers only. Not a business-data partition                 |
 
 **Flow C is where every well-meaning shortcut wants to live.** "Let the model write it,
 we'll review later" is precisely what this partition exists to prevent.
@@ -642,19 +642,19 @@ record without a tenant cannot be written; it fails closed.
 **Flow D is not the execution path.** An approved effect follows
 `Capability → Governance → Hermes → provider → outcome → re-ingestion → reconciliation →
 promotion`. Flow D supplies the authority and binding context that path runs under; it does
-not turn external execution into platform-binding data. *(This is a recorded post-lock
+not turn external execution into platform-binding data. _(This is a recorded post-lock
 correction: Architecture Lock v1.0 described Flow D as approved external actions. v1.1
-corrected it.)*
+corrected it.)_
 
 ### 9.0a Three things arrive from an AI, and they are not the same thing
 
 Conflating them is the most consequential modelling error at the host boundary.
 
-| What the AI produced | It is | Destination |
-| --- | --- | --- |
-| **Tool result** — it invoked an app and got records | Evidence | **Flow A or B**, via Loader → Normalizer |
-| **Model output** — reasoning, summary, conclusion | Interpretation | **Flow C** — candidate only |
-| **Requested action** — "send this", "update that" | Intent | **Not a flow.** The governed execution path; its *outcome* re-enters as A/B |
+| What the AI produced                                | It is          | Destination                                                                 |
+| --------------------------------------------------- | -------------- | --------------------------------------------------------------------------- |
+| **Tool result** — it invoked an app and got records | Evidence       | **Flow A or B**, via Loader → Normalizer                                    |
+| **Model output** — reasoning, summary, conclusion   | Interpretation | **Flow C** — candidate only                                                 |
+| **Requested action** — "send this", "update that"   | Intent         | **Not a flow.** The governed execution path; its _outcome_ re-enters as A/B |
 
 The sharpest case: **when a host's model reasons over IntegrateWise data and reaches a
 conclusion, that conclusion is Flow C.** It does not become organisational truth because a
@@ -666,11 +666,11 @@ Detailed channel mapping:
 
 ### 9.1 Normalizer and Triage are separate runtimes
 
-| | **Normalizer** | **Triage** |
-| --- | --- | --- |
-| Nature | Deterministic | Adaptive |
-| Does | Validate, parse, type, map, deduplicate, resolve identity and relationships, construct provenance, prepare a write candidate | Classify cognitive/unstructured material, bind evidence, estimate materiality and confidence, select a memory or knowledge scope, route for review |
-| Authority | None — prepares candidates | None — **cannot self-authorise or auto-promote** |
+|           | **Normalizer**                                                                                                               | **Triage**                                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nature    | Deterministic                                                                                                                | Adaptive                                                                                                                                           |
+| Does      | Validate, parse, type, map, deduplicate, resolve identity and relationships, construct provenance, prepare a write candidate | Classify cognitive/unstructured material, bind evidence, estimate materiality and confidence, select a memory or knowledge scope, route for review |
+| Authority | None — prepares candidates                                                                                                   | None — **cannot self-authorise or auto-promote**                                                                                                   |
 
 Neither commits. **Loader Runtime** is the sole outer ingress controller; **Governed Spine
 Writers / Pipeline promotion** are the only modules that commit canonical truth.
@@ -683,14 +683,14 @@ One kernel term, three effect classes. Every registered capability declares whic
 its governance requirement follows deterministically — it is not a judgement call at
 invocation time.
 
-| Effect class | Does | External effect | Governance | Examples |
-| --- | --- | --- | --- | --- |
-| **read** | Retrieves state from a system of record | None | Policy scope only | Fetch an opportunity, list messages |
-| **derive** | Computes over truth, memory and evidence | None | Policy scope only; output is a candidate, never a fact | Memory view, AI search, context assembly, entity resolution, Twin reasoning |
-| **mutate** | Changes external or canonical business state | **Yes** | **Proposal → policy → approval token → receipt → reconciliation** | Send an email, update a CRM record, create an obligation |
+| Effect class | Does                                         | External effect | Governance                                                        | Examples                                                                    |
+| ------------ | -------------------------------------------- | --------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **read**     | Retrieves state from a system of record      | None            | Policy scope only                                                 | Fetch an opportunity, list messages                                         |
+| **derive**   | Computes over truth, memory and evidence     | None            | Policy scope only; output is a candidate, never a fact            | Memory view, AI search, context assembly, entity resolution, Twin reasoning |
+| **mutate**   | Changes external or canonical business state | **Yes**         | **Proposal → policy → approval token → receipt → reconciliation** | Send an email, update a CRM record, create an obligation                    |
 
 This resolves a conflation that ran through the whole prior document set. The Capability
-Law reads *"Workbench projects **tool** capabilities"* — the word "tool" was already there,
+Law reads _"Workbench projects **tool** capabilities"_ — the word "tool" was already there,
 which means the doctrine only ever governed provider operations and left the cognitive half
 of the system unnamed. Fourteen of the nineteen public tools are `derive` or `read`:
 `get_context`, `get_related`, `get_permitted_memory`, `get_relevant_knowledge`, `ask_twin`.
@@ -724,14 +724,14 @@ Twin or user intent
 ```
 
 **Governance route and execution route are separate decisions.** This is the correction
-that makes multi-host deployment possible. *Whether* an action is permitted, and *where* it
+that makes multi-host deployment possible. _Whether_ an action is permitted, and _where_ it
 runs, are answered independently:
 
 - The **governance route** is invariant. Canonical entity resolution → policy evaluation →
   proposal → approval or confirmation → route resolution → execution → receipt capture →
   reconciliation into Spine. Every material write passes through all of it.
 - The **execution route** is resolved per operation. A write may execute through a
-  host-native tool *or* through the IntegrateWise Capability Fabric. Both produce the same
+  host-native tool _or_ through the IntegrateWise Capability Fabric. Both produce the same
   canonical receipt structure and both reconcile into the same Spine.
 
 Hermes **orchestrates** — it plans, sequences, tracks, retries and reconciles, and it
@@ -765,7 +765,7 @@ pool.health();
 pool.capabilities();
 ```
 
-The Workbench *projects* capabilities; it does not implement them (Law 6). A capability
+The Workbench _projects_ capabilities; it does not implement them (Law 6). A capability
 catalogue or executor built inside the Workbench is a Law 6 violation regardless of how
 convenient it is.
 
@@ -854,25 +854,25 @@ And it appears in exactly one projected view — the quarterly business review, 
 Every operational surface where a decision actually gets made omits it.
 
 That is backwards, and the cost is concrete. Consider an identical operational signal:
-*health 42, renewal in 18 days, two unresolved P1 tickets.*
+_health 42, renewal in 18 days, two unresolved P1 tickets._
 
-| Business context | What the signal probably means | Right next action |
-| --- | --- | --- |
-| `leader` · `cloud_native` · `optimizing` · `Cloud-first` | They have outgrown the current configuration or found a gap | Product and roadmap conversation, executive-to-executive |
-| `follower` · `on_premise` · `initial` · 40 legacy systems | They cannot absorb what they bought | Enablement and adoption plan, hands-on |
+| Business context                                          | What the signal probably means                              | Right next action                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
+| `leader` · `cloud_native` · `optimizing` · `Cloud-first`  | They have outgrown the current configuration or found a gap | Product and roadmap conversation, executive-to-executive |
+| `follower` · `on_premise` · `initial` · 40 legacy systems | They cannot absorb what they bought                         | Enablement and adoption plan, hands-on                   |
 
 Same numbers. Opposite actions. A Twin reasoning without business context will confidently
 recommend the wrong one, and will do so with evidence — because the evidence is real; only
 the interpretation is unqualified.
 
 **The test.** If an entity is one-to-one with its parent, is never usefully listed on its
-own, and changes how other entities should be *read* — it is a **projection dimension**, not
+own, and changes how other entities should be _read_ — it is a **projection dimension**, not
 a destination. Dimensions travel with the subject into every view. Destinations are places
 you go.
 
 Business Context, lifecycle stage and industry classification are dimensions. Accounts,
 tasks, risks and engagements are destinations. Giving a dimension its own page and stopping
-there is how the *why* gets separated from the *what* — and the whole product proposition is
+there is how the _why_ gets separated from the _what_ — and the whole product proposition is
 that they arrive together.
 
 **Consequence for the projection contract:** the subject's qualifying context is composed
@@ -920,7 +920,7 @@ destination (Law 1).
 user, role and profile — which is exactly what makes the structure durable.
 
 **`Platform` is one destination, not twenty-two.** It opens a settings-style module index
-*within* the Workbench shell. Twenty-two top-level entries would make the Workbench a
+_within_ the Workbench shell. Twenty-two top-level entries would make the Workbench a
 launcher for twenty-two workspaces, contradicting "one surface" — and would be unrenderable
 in a constrained plugin surface, which forces the same conclusion independently.
 
@@ -933,7 +933,7 @@ projection contract.
 
 Organisational memory is a projection family, not a store. It behaves like the company
 operating handbook: the front door for promoted knowledge, decisions, rituals and canonical
-references. It is *backed by* memory, knowledge, documents, events and approved outcomes;
+references. It is _backed by_ memory, knowledge, documents, events and approved outcomes;
 it **owns no separate truth store**.
 
 ### 11.4 Required response shape
@@ -950,7 +950,7 @@ with the list of missing systems. These are orthogonal: a response can be `ready
 
 This is the honesty mechanism that makes a host deployment safe. "Summarise my unread mail"
 answered from the host alone is a correct, useful, `host-local` answer. The failure mode is
-not incompleteness — it is *undisclosed* incompleteness.
+not incompleteness — it is _undisclosed_ incompleteness.
 
 **A live failure never silently becomes seed or demo data.** A projection cache miss returns
 an explicit partial-evidence state. Mock and fixture data are Development-only. This is a
@@ -996,7 +996,7 @@ approval.**
 
 **Passive.** Continuously aware, never continuously reasoning. It observes pipeline events,
 Spine changes, the current surface and entity, user actions, OODA state, approvals and
-outcomes. Only a *material* signal produces a small contextual surfacing: "Renewal risk
+outcomes. Only a _material_ signal produces a small contextual surfacing: "Renewal risk
 detected." "Connector sync failed; account data may be stale." Passive mode does not open a
 panel, generate long analysis, or compete with the user's work.
 
@@ -1006,8 +1006,8 @@ entities, **the subject's business context**, the Spine projection with timeline
 provenance, pipeline freshness, OODA state, evidence, connected-system context, and
 organisational memory. It produces an evidence-backed recommendation. It never decides.
 
-Business context is load-bearing in that list, not decorative. It is what separates *what
-happened* from *what it means here* — see §11.1a. A recommendation grounded in operational
+Business context is load-bearing in that list, not decorative. It is what separates _what
+happened_ from _what it means here_ — see §11.1a. A recommendation grounded in operational
 facts alone is defensible and frequently wrong.
 
 ### 12.2 Active Context hydration is not Twin activation
@@ -1026,12 +1026,12 @@ Law, or an approved assignment requires monitoring.
 The entire user-facing action grammar. Everything else is ordinary product interaction —
 navigating, editing a record, logging activity.
 
-| OODA | Button | User intent | Platform behaviour |
-| --- | --- | --- | --- |
-| **Observe** | **Store in Spine** | Capture a durable observation or decision | Workbench submits a governed write through Pipeline; Spine records entity, timeline, provenance, links. The Twin does not write |
-| **Orient** | **Ask your Twin** | Understand the current work | Twin reads the surface and bounded context, reasons over Spine, evidence, connected systems and memory |
-| **Decide** | **Assign your Twin** | Delegate a bounded task | Twin produces a draft, analysis or proposed action. **No external execution** |
-| **Act** | **Approve Twin's Action** | Authorise a proposal | Governance validates; the authorised capability is invoked through Hermes; the result reconciles back to Spine |
+| OODA        | Button                    | User intent                               | Platform behaviour                                                                                                              |
+| ----------- | ------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Observe** | **Store in Spine**        | Capture a durable observation or decision | Workbench submits a governed write through Pipeline; Spine records entity, timeline, provenance, links. The Twin does not write |
+| **Orient**  | **Ask your Twin**         | Understand the current work               | Twin reads the surface and bounded context, reasons over Spine, evidence, connected systems and memory                          |
+| **Decide**  | **Assign your Twin**      | Delegate a bounded task                   | Twin produces a draft, analysis or proposed action. **No external execution**                                                   |
+| **Act**     | **Approve Twin's Action** | Authorise a proposal                      | Governance validates; the authorised capability is invoked through Hermes; the result reconciles back to Spine                  |
 
 The Twin participates in the system loop only at THINK:
 
@@ -1057,7 +1057,7 @@ receive — not a document someone remembered to write.
 
 **Across hosts.** When an agent in one host needs a system that host cannot reach, the gap
 is filled by **Spine completion** — canonical context the Spine already holds, or an
-IntegrateWise-managed connector to that system. It is *not* filled by brokering to another
+IntegrateWise-managed connector to that system. It is _not_ filled by brokering to another
 host's connection.
 
 This distinction matters and is easy to get wrong. IntegrateWise does not reach into
@@ -1075,14 +1075,14 @@ an N×N integration, and not a credential-sharing arrangement.
 
 ## 14. Identity, tenancy and isolation
 
-| Layer | Contract |
-| --- | --- |
-| Browser identity | Descope is the identity authority |
-| Authority derivation | Gateway validates the session and resolves tenant membership; injects trusted identity headers downstream |
-| Browser claims | Non-authoritative. Tenant, user, role and permission values from the browser are rejected |
-| AI / MCP consumers | Public OAuth-protected MCP boundary |
+| Layer                | Contract                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Browser identity     | Descope is the identity authority                                                                           |
+| Authority derivation | Gateway validates the session and resolves tenant membership; injects trusted identity headers downstream   |
+| Browser claims       | Non-authoritative. Tenant, user, role and permission values from the browser are rejected                   |
+| AI / MCP consumers   | Public OAuth-protected MCP boundary                                                                         |
 | Provider credentials | Tenant-owned, held in the credential wall. **Never** in a product repository, a projection, or an AI prompt |
-| Tenant scope | Mandatory on every canonical row, relationship, event, cache entry, evidence link and runtime operation |
+| Tenant scope         | Mandatory on every canonical row, relationship, event, cache entry, evidence link and runtime operation     |
 
 Stale, ambiguous, revoked or expired bindings **fail closed** and are removed from sync,
 projections, Twin context, capabilities and execution.
@@ -1101,18 +1101,18 @@ This is a property of the runtime a tenant is served by, not of the tenant.
 
 Only five modules vary by profile:
 
-| Module | `development` | `customer_zero` | `external` |
-| --- | --- | --- | --- |
-| MCP Pool (admin UI) | full | full | **not exposed** |
-| Capability Manager | all + experimental | all governed | tenant-permitted subset |
-| Administration | full | full | tenant-scoped |
-| Billing | bypassed | internal accounting | live metering |
-| Deployments | full | full | **not exposed** |
+| Module              | `development`      | `customer_zero`     | `external`              |
+| ------------------- | ------------------ | ------------------- | ----------------------- |
+| MCP Pool (admin UI) | full               | full                | **not exposed**         |
+| Capability Manager  | all + experimental | all governed        | tenant-permitted subset |
+| Administration      | full               | full                | tenant-scoped           |
+| Billing             | bypassed           | internal accounting | live metering           |
+| Deployments         | full               | full                | **not exposed**         |
 
 **Everything else is identical across all three.** Identity, Integration Manager, Connector
 Marketplace, Activation Hub, AI Models, Knowledge, Memory & Continuity, Automation,
 Pipelines, Governance, Observability, Organizations, Users, Roles, Permissions, Audit, API
-Keys and Security vary by *tenant scope*, which RBAC already handles. Adding profile
+Keys and Security vary by _tenant scope_, which RBAC already handles. Adding profile
 branches to them invents variance that does not exist and creates eighteen new drift sites.
 
 This table is resolved **server-side at the Gateway** and returned in the capability
@@ -1122,27 +1122,27 @@ profile excludes.
 **On MCP versus MCP Pool.** They are two different jobs, not two sizes of one thing.
 Verified at HEAD: `services/mcp-pool/src` contains **zero** of the 19 semantic tools — it
 exposes five lifecycle verbs (`register`, `unregister`, `capabilities`, `health`, `invoke`)
-over nine platform-management namespaces. A profile running on Pool could not *use*
-IntegrateWise; it could only *administer* it. The public MCP surface is therefore
+over nine platform-management namespaces. A profile running on Pool could not _use_
+IntegrateWise; it could only _administer_ it. The public MCP surface is therefore
 **byte-identical across all three profiles**. MCP Pool is an operator control plane — `register`, `unregister`, `capabilities`,
-`health`, `invoke` — whose *administration UI* is exposed only in `development` and
+`health`, `invoke` — whose _administration UI_ is exposed only in `development` and
 `customer_zero`. Pool is never a tool surface and never a per-profile alternative to MCP.
 If Customer Zero ran on Pool while external ran on the public surface, Customer Zero would
 stop proving the external contract, which is its entire purpose.
 
 ### 15.2 Entry channel — where identity comes from, and where UI renders
 
-| Channel | Identity source | UI surface | First connection |
-| --- | --- | --- | --- |
-| `connected_tool` | OAuth with a provider the user already holds | IntegrateWise browser Workbench | The authenticating provider |
-| `mcp_workbench` | IW OAuth via MCP registry | IntegrateWise browser Workbench | Chosen in the Workbench |
-| `plugin_host` | Host installation grant | Embedded surface inside the host | **Host-declared, runtime-confirmed capability context** |
+| Channel          | Identity source                              | UI surface                       | First connection                                        |
+| ---------------- | -------------------------------------------- | -------------------------------- | ------------------------------------------------------- |
+| `connected_tool` | OAuth with a provider the user already holds | IntegrateWise browser Workbench  | The authenticating provider                             |
+| `mcp_workbench`  | IW OAuth via MCP registry                    | IntegrateWise browser Workbench  | Chosen in the Workbench                                 |
+| `plugin_host`    | Host installation grant                      | Embedded surface inside the host | **Host-declared, runtime-confirmed capability context** |
 
-**On "inherited."** Earlier wording described the plugin's first connection as *inherited
-from the host's connections*. That phrasing is retired: it reads as credential inheritance,
+**On "inherited."** Earlier wording described the plugin's first connection as _inherited
+from the host's connections_. That phrasing is retired: it reads as credential inheritance,
 which is precisely what §15.4 forbids. Credentials remain inside their owning trust boundary.
 Where the host cannot supply a required capability, the user creates an explicit
-IntegrateWise connection. Nothing is inherited — capability is *declared and then confirmed*.
+IntegrateWise connection. Nothing is inherited — capability is _declared and then confirmed_.
 
 One onboarding state machine serves all three:
 
@@ -1217,12 +1217,12 @@ Treating a host as merely a place to draw pixels is the mistake that produces pe
 This resolves what looked like a question about which surface is primary. Neither is.
 **Domain logic is primary; every host — including the browser — is an adapter.**
 
-| Layer | Owns | Never |
-| --- | --- | --- |
-| **Domain packages** | Canonical types, application services, projections, governance rules, capability contracts, core UI | Host specifics |
-| **Adapters** | Host and infrastructure translation: identity validation, payload translation, schema enforcement, structured results | Domain policy, provider business rules, canonical schema |
-| **Apps** | Assembly of deployable surfaces | Behaviour not present in domain packages |
-| **Deploy** | Environment configuration | Anything that changes behaviour |
+| Layer               | Owns                                                                                                                  | Never                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Domain packages** | Canonical types, application services, projections, governance rules, capability contracts, core UI                   | Host specifics                                           |
+| **Adapters**        | Host and infrastructure translation: identity validation, payload translation, schema enforcement, structured results | Domain policy, provider business rules, canonical schema |
+| **Apps**            | Assembly of deployable surfaces                                                                                       | Behaviour not present in domain packages                 |
+| **Deploy**          | Environment configuration                                                                                             | Anything that changes behaviour                          |
 
 No adapter may redefine canonical entities, governance policy or projection semantics. The
 test is falsifiable: the same domain and application-service packages serve the web and the
@@ -1248,12 +1248,12 @@ required. Otherwise the Spine completes the request.
 Every request is classified before it is routed. The classification determines whether Spine
 enrichment is mandatory:
 
-| Scope | Spine enrichment |
-| --- | --- |
-| `host-local` | Optional — lightweight provenance only |
-| `entity` · `continuity` · `cross-system` · `governance` · `write` | **Mandatory** |
+| Scope                                                             | Spine enrichment                       |
+| ----------------------------------------------------------------- | -------------------------------------- |
+| `host-local`                                                      | Optional — lightweight provenance only |
+| `entity` · `continuity` · `cross-system` · `governance` · `write` | **Mandatory**                          |
 
-A strictly host-local read may stay local only when *all* of the following hold: the user is
+A strictly host-local read may stay local only when _all_ of the following hold: the user is
 asking only about the active host; no canonical entity or cross-system context is needed; no
 material write is involved; policy permits it; provenance is retained; and **the result does
 not claim to represent complete operational truth.**
@@ -1296,13 +1296,13 @@ transport logic, and every agent invocation receives a **policy-filtered Active 
 Bundle** — never raw provider payloads, unless the task is explicitly ingestion or
 normalisation.
 
-| Agent | Responsibility |
-| --- | --- |
-| **Twin** | Reasoning, synthesis, recommendations, proposal drafting |
-| **Triage** | Intent, urgency, ownership and attention classification |
-| **Governance** | Policy interpretation, approval requirements, risk classification |
-| **Entity Resolver** | Canonical entity and identity matching |
-| **Evidence** | Evidence selection, provenance checks, contradiction detection |
+| Agent               | Responsibility                                                    |
+| ------------------- | ----------------------------------------------------------------- |
+| **Twin**            | Reasoning, synthesis, recommendations, proposal drafting          |
+| **Triage**          | Intent, urgency, ownership and attention classification           |
+| **Governance**      | Policy interpretation, approval requirements, risk classification |
+| **Entity Resolver** | Canonical entity and identity matching                            |
+| **Evidence**        | Evidence selection, provenance checks, contradiction detection    |
 
 The Active Context Bundle is the single input contract: actor and permissions, host and
 session, entities, relationships, continuity, commitments, signals, decisions, evidence,
@@ -1369,11 +1369,11 @@ that boundary.
 
 ### 16.3 Distribution — one product, three entry points
 
-| Distribution | Marketplace promise | Primary experience | Package |
-| --- | --- | --- | --- |
-| **IW-Spine-Network MCP** | Bring continuity and governed action into your AI workspace | Tool-first, conversational invocation | Remote MCP server exposing the 19 semantic tools |
+| Distribution                | Marketplace promise                                         | Primary experience                               | Package                                                  |
+| --------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| **IW-Spine-Network MCP**    | Bring continuity and governed action into your AI workspace | Tool-first, conversational invocation            | Remote MCP server exposing the 19 semantic tools         |
 | **IW-Spine-Network Plugin** | See and operate your connected workspace inside the AI host | Embedded Workbench, contextual Twin, approval UI | Host app with UI resources and skills, same MCP contract |
-| **IntegrateWise Workbench** | Operate the complete connected workspace directly | Full browser Workbench | Browser application on the same Gateway |
+| **IntegrateWise Workbench** | Operate the complete connected workspace directly           | Full browser Workbench                           | Browser application on the same Gateway                  |
 
 ```
 One product:      IntegrateWise Workbench on IW-Spine-Network
@@ -1388,11 +1388,11 @@ this document exists to prevent at the architectural one.
 
 The three marketplace surfaces have different commercial jobs:
 
-| Marketplace | GTM role | What it installs or activates | Where value appears |
-| --- | --- | --- | --- |
-| **Plugin Marketplace** | External acquisition and embedded activation | `IW-Spine-Network Plugin` | Focused UI, skills and approvals inside the AI host |
-| **MCP Marketplace** | External acquisition and tool-first activation | `IW-Spine-Network MCP` | Exact 19-tool interface, fallback results, optional widgets and browser Workbench launch |
-| **Connector Marketplace** | In-product capability activation and expansion | Tenant-scoped provider connection, connector binding, schema mapping and capability grant | Hydrated Spine context and governed provider capabilities inside IntegrateWise |
+| Marketplace               | GTM role                                       | What it installs or activates                                                             | Where value appears                                                                      |
+| ------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Plugin Marketplace**    | External acquisition and embedded activation   | `IW-Spine-Network Plugin`                                                                 | Focused UI, skills and approvals inside the AI host                                      |
+| **MCP Marketplace**       | External acquisition and tool-first activation | `IW-Spine-Network MCP`                                                                    | Exact 19-tool interface, fallback results, optional widgets and browser Workbench launch |
+| **Connector Marketplace** | In-product capability activation and expansion | Tenant-scoped provider connection, connector binding, schema mapping and capability grant | Hydrated Spine context and governed provider capabilities inside IntegrateWise           |
 
 Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace does not
 install IntegrateWise; it expands what an activated workspace can observe and govern.
@@ -1432,7 +1432,7 @@ ConnectorBinding · SpineConnection · CredentialReference · CapabilityManifest
 RoutingPreference · SchemaBindingSet · HydrationJob · ProjectionManifest.
 
 **First use must be semantic, not administrative.** In the MCP channel the first interaction
-should be *"What needs my attention?"* — and if no workspace exists yet, the activation
+should be _"What needs my attention?"_ — and if no workspace exists yet, the activation
 detour must **preserve the original intent and return to it**. An onboarding flow that
 discards the question the user actually asked has failed at the Context Law.
 
@@ -1441,21 +1441,21 @@ discards the question the user actually asked has failed at the Context Law.
 Payloads are classified **individually**. A single AI-host interaction spans all four flows,
 and labelling the whole exchange "AI data" is the error that lets model output become truth.
 
-| # | Event | Flow |
-| --- | --- | --- |
-| 1 | Plugin installed; identity, tenant, consent, bindings resolved | **D** |
-| 2 | User asks "What needs my attention?" | **C** |
-| 3 | Host retrieves mail messages | **B** |
-| 4 | Host retrieves structured CRM objects | **A** |
-| 5 | IntegrateWise supplies canonical continuity | *Spine read* |
-| 6 | Model produces analysis and recommendations | **C** |
-| 7 | Model proposes an escalation email | **C** — proposal |
-| 8 | User approves | *Governance* |
-| 9 | Host or IW connector sends it | *Governed execution* |
-| 10 | Sent-message artifact | **B** |
-| 11 | Delivery and status metadata | **A** |
-| 12 | Execution receipt | *Audit evidence* |
-| 13 | Reconciliation updates the Spine | *Canonical promotion* |
+| #   | Event                                                          | Flow                  |
+| --- | -------------------------------------------------------------- | --------------------- |
+| 1   | Plugin installed; identity, tenant, consent, bindings resolved | **D**                 |
+| 2   | User asks "What needs my attention?"                           | **C**                 |
+| 3   | Host retrieves mail messages                                   | **B**                 |
+| 4   | Host retrieves structured CRM objects                          | **A**                 |
+| 5   | IntegrateWise supplies canonical continuity                    | _Spine read_          |
+| 6   | Model produces analysis and recommendations                    | **C**                 |
+| 7   | Model proposes an escalation email                             | **C** — proposal      |
+| 8   | User approves                                                  | _Governance_          |
+| 9   | Host or IW connector sends it                                  | _Governed execution_  |
+| 10  | Sent-message artifact                                          | **B**                 |
+| 11  | Delivery and status metadata                                   | **A**                 |
+| 12  | Execution receipt                                              | _Audit evidence_      |
+| 13  | Reconciliation updates the Spine                               | _Canonical promotion_ |
 
 **A tool call is three things, not one:**
 
@@ -1473,26 +1473,26 @@ it is Flow C.
 
 The commercial funnel and the activation state machine are the same events. Instrument once.
 
-| GTM stage | Runtime evidence |
-| --- | --- |
-| Impression | Listing viewed |
-| Install | MarketplaceInstallation created |
-| Activation started | `initiated` |
-| Identity completed | Canonical actor resolved |
-| Workspace activated | Tenant · workspace · SpineNetwork resolved |
-| First connection | Confirmed host or IntegrateWise binding |
-| Hydration started | Initial sync job created |
-| **First value** | First `canonical` — or explicitly disclosed `partial` — response |
-| Engaged | Repeated continuity and context use |
-| **Governed value** | First proposal approved |
-| **Closed loop** | First execution reconciled into the Spine |
-| Expanded | Additional provider connected |
-| Retained | Recurring cross-system use |
+| GTM stage           | Runtime evidence                                                 |
+| ------------------- | ---------------------------------------------------------------- |
+| Impression          | Listing viewed                                                   |
+| Install             | MarketplaceInstallation created                                  |
+| Activation started  | `initiated`                                                      |
+| Identity completed  | Canonical actor resolved                                         |
+| Workspace activated | Tenant · workspace · SpineNetwork resolved                       |
+| First connection    | Confirmed host or IntegrateWise binding                          |
+| Hydration started   | Initial sync job created                                         |
+| **First value**     | First `canonical` — or explicitly disclosed `partial` — response |
+| Engaged             | Repeated continuity and context use                              |
+| **Governed value**  | First proposal approved                                          |
+| **Closed loop**     | First execution reconciled into the Spine                        |
+| Expanded            | Additional provider connected                                    |
+| Retained            | Recurring cross-system use                                       |
 
-**"Installed" is not an activation metric.** The first real milestone is *a grounded
+**"Installed" is not an activation metric.** The first real milestone is _a grounded
 continuity answer produced from a resolved workspace, with provenance and disclosed
-completeness*. The milestone that predicts retention is *first governed action executed and
-reconciled*.
+completeness_. The milestone that predicts retention is _first governed action executed and
+reconciled_.
 
 Detail — activation envelope, per-channel journeys, read/write routing precedence, acceptance
 criteria: [Marketplace Channels and Data Flow
@@ -1500,8 +1500,8 @@ Spec](../specifications/surfaces/MARKETPLACE_CHANNELS_AND_DATA_FLOW_SPEC.md).
 
 ### 16.7 Product and platform ownership
 
-| Product owns | Platform owns |
-| --- | --- |
+| Product owns                                                                                                                            | Platform owns                                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Workbench rendering, canvas composition, interaction state, contextual Twin UI, approval UI, onboarding and administration presentation | Identity resolution, tenant authority, connector catalog and credentials, canonical truth, projections, capability resolution, governance, execution, reconciliation, audit, semantic APIs |
 
 **No product deployment becomes a second Fortress, connector runtime, credential store,
@@ -1520,11 +1520,11 @@ internal MCP Pool.
 
 ## 17. Environments and promotion
 
-| Environment | Purpose | Isolation |
-| --- | --- | --- |
-| **Development** | Product engineering, local/preview apps, CI, disposable tests | Synthetic data; development identity, Gateway, Neon, D1/KV/R2/queues and secrets only |
-| **Customer Zero** | IntegrateWise operating IntegrateWise as its first real customer | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and bindings. **Never a general test tenant** |
-| **Customer Production** | External customers | Tenant-scoped everything; no access to Development or Customer Zero |
+| Environment             | Purpose                                                          | Isolation                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Development**         | Product engineering, local/preview apps, CI, disposable tests    | Synthetic data; development identity, Gateway, Neon, D1/KV/R2/queues and secrets only                                              |
+| **Customer Zero**       | IntegrateWise operating IntegrateWise as its first real customer | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and bindings. **Never a general test tenant** |
+| **Customer Production** | External customers                                               | Tenant-scoped everything; no access to Development or Customer Zero                                                                |
 
 Promotion is one-way: `Development proof → Customer Zero validation → Customer Production
 release`. Production data, credentials and bindings never flow back.
@@ -1592,10 +1592,10 @@ stop-ship list.
 
 Claims about the system use one of three states, and **code presence is not live proof**:
 
-| State | Meaning |
-| --- | --- |
-| **Defined** | The contract is decided |
-| **Implemented** | Repository code or migration evidence exists |
+| State             | Meaning                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| **Defined**       | The contract is decided                                             |
+| **Implemented**   | Repository code or migration evidence exists                        |
 | **Live verified** | The environment has passed the required runtime and isolation tests |
 
 ---
@@ -1642,14 +1642,14 @@ Fabric implementations, 2 orphaned application roots, a retired GCP product, 102
 
 ## 19. Scale
 
-| Layer | Count |
-| --- | --- |
-| Source files (`.ts/.tsx/.js/.jsx/.mjs`, build output excluded) | 2,082 |
-| `apps/` | 5 folders, 1,006 files |
-| `services/` | 39 folders (30 with Worker config, 5 empty, 4 non-Worker) |
-| `packages/` | 40 folders |
-| Markdown | 787 documents (94 in `docs/architecture/`) |
-| Migration SQL | 478 files across 17 independent roots |
+| Layer                                                          | Count                                                     |
+| -------------------------------------------------------------- | --------------------------------------------------------- |
+| Source files (`.ts/.tsx/.js/.jsx/.mjs`, build output excluded) | 2,082                                                     |
+| `apps/`                                                        | 5 folders, 1,006 files                                    |
+| `services/`                                                    | 39 folders (30 with Worker config, 5 empty, 4 non-Worker) |
+| `packages/`                                                    | 40 folders                                                |
+| Markdown                                                       | 787 documents (94 in `docs/architecture/`)                |
+| Migration SQL                                                  | 478 files across 17 independent roots                     |
 
 Verified against HEAD on 2026-07-31: nine `CORE_SERVICES` in the stated order, 51 Gateway
 `ROUTES` entries, 12 roles in `packages/workbench-config`, `/api/v1/workspace/discovery`
@@ -1696,18 +1696,18 @@ to `console.warn`, so even a resolving binding would fail quietly. Three lines l
 return json({ success: true, written: entities.length, via: "d1-primary" });
 ```
 
-Entities written only to the D1 *entity cache* (`integratewise-spine-cache`) are reported as
+Entities written only to the D1 _entity cache_ (`integratewise-spine-cache`) are reported as
 written. **A cache write is being returned as canonical persistence.**
 
 Four implementations claim Spine authority; the two that matter are not the two anyone
 expected:
 
-| Implementation | LOC | Store | State |
-| --- | --- | --- | --- |
-| `spine/src/entity-store.ts` + `index.ts` | 898 | D1 | **LIVE** — and correct. This is the Operational Spine: the seven runtime entity types |
-| `spine/src/neon-workbench.ts` | 558 | Neon | **LIVE** — tenant/actor-scoped Workbench projection |
-| `spine/src/canonical-store.ts` | 995 | D1 | **DEAD** — no importers. Declares the 16 root concepts and asserts itself the single source of truth. Its types were *copy-pasted* into `pipeline/src/canonical/entity-type-map.ts:16` with the comment *"Types duplicated from spine canonical-store to avoid cross-service dependency"* |
-| `pipeline/src/spine/index.ts` | 2,773 | Supabase | **LEGACY** — self-labelled *"the legacy writer"*, still in the release path |
+| Implementation                           | LOC   | Store    | State                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ----- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spine/src/entity-store.ts` + `index.ts` | 898   | D1       | **LIVE** — and correct. This is the Operational Spine: the seven runtime entity types                                                                                                                                                                                                     |
+| `spine/src/neon-workbench.ts`            | 558   | Neon     | **LIVE** — tenant/actor-scoped Workbench projection                                                                                                                                                                                                                                       |
+| `spine/src/canonical-store.ts`           | 995   | D1       | **DEAD** — no importers. Declares the 16 root concepts and asserts itself the single source of truth. Its types were _copy-pasted_ into `pipeline/src/canonical/entity-type-map.ts:16` with the comment _"Types duplicated from spine canonical-store to avoid cross-service dependency"_ |
+| `pipeline/src/spine/index.ts`            | 2,773 | Supabase | **LEGACY** — self-labelled _"the legacy writer"_, still in the release path                                                                                                                                                                                                               |
 
 This inverts §S8. There are not two competing canonical writers to choose between. **There
 are zero working ones**, plus a retired Supabase writer that still runs.
@@ -1720,20 +1720,20 @@ are zero working ones**, plus a retired Supabase writer that still runs.
 Ordered, because each step removes an ambiguity the next would otherwise encode:
 
 1. **Make canonical write failure hard-fail.** Replace the `console.warn` swallow; a failed
-   canonical write must not return `success: true`. *This is the highest-value single change
-   in the register — it converts silent data loss into a visible error.*
+   canonical write must not return `success: true`. _This is the highest-value single change
+   in the register — it converts silent data loss into a visible error._
 2. **Route canonical writes through the `SPINE` binding to Neon; delete `CANONICAL_SPINE_DB`.**
    A second D1 canonical store is not needed and recreates the split it was meant to solve.
 3. **Move the 16-concept ontology into `packages/spine-entities`** (already consumed by
    `services/spine`) and delete the copy-paste in `entity-type-map.ts`. One definition.
 4. Retire `services/pipeline/src/spine/` once 1–3 land.
-5. Stop using the word "Spine" unqualified in new code. It is *Canonical* or *Operational*.
+5. Stop using the word "Spine" unqualified in new code. It is _Canonical_ or _Operational_.
 
 Steps 1–3 also unblock the repo split (§15.5): a boundary cannot be drawn while the
 canonical store on one side of it is a placeholder.
 
 **S0b · `org_memory` is a documented cache with six writers.**
-`d1_knowledge.sql:12` describes it as *"Mirror of memory.org_memory for edge-fast reads."*
+`d1_knowledge.sql:12` describes it as _"Mirror of memory.org_memory for edge-fast reads."_
 Six services `INSERT`/`UPDATE` it directly — `pipeline/src/index.ts`,
 `pipeline/src/memory-promoter.ts`, `intelligence/src/memory/evolutionary-memory.ts`,
 `intelligence/src/handoff/outcome.ts`, `intelligence/src/workflows/triage-workflow.ts`,
@@ -1752,14 +1752,14 @@ Verified 2026-07-31. Each blocks marketplace submission; all but the last are co
 or copy. Detail: [MCP and Plugin Publishing
 Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md).
 
-| # | Finding | Evidence |
-| --- | --- | --- |
-| **F1** | **Two Workers claim `mcp.integratewise.ai`** — the top-level Worker and `env.prod` both bind the public custom domain. Last deploy wins; a routine default-env deploy silently repoints the public MCP endpoint. `validate-platform-deployment.sh` checks *existence* of `mcp-connector-test`/`-prod`, not route uniqueness, so it passes | `services/mcp-connector/wrangler.toml:6, 226` |
-| **F2** | **The published manifest advertises 23 tools.** The `tools` array holds 19; the description says 23 — the connector count (20 operational + 3 cognitive) written as a tool count. Violates stop-ship invariant #2 | `marketplace/apps/iw-spine-network.json` |
-| **F3** | **The public manifest names `mcp-pool` as its routing target.** Either the public path runs through the internal control plane, or the manifest is wrong and leaks internal topology. Both block | `marketplace/apps/iw-spine-network.json` → `ownership.routing` |
-| **F4** | **MCP Pool has no `env.test`, and `env.dev` binds `integratewise-integration-management-mcp-prod`.** The development control plane talks to production, on the component with the most privilege | `services/mcp-pool/wrangler.toml` |
-| **F5** | `iw-continuity-bridge.json` — a retired public name (**D9**) — sits in the publishable directory | `marketplace/apps/` |
-| **F6** | Five release flavours against a two-package doctrine, with no stated mapping | `releases/` |
+| #      | Finding                                                                                                                                                                                                                                                                                                                                   | Evidence                                                       |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **F1** | **Two Workers claim `mcp.integratewise.ai`** — the top-level Worker and `env.prod` both bind the public custom domain. Last deploy wins; a routine default-env deploy silently repoints the public MCP endpoint. `validate-platform-deployment.sh` checks _existence_ of `mcp-connector-test`/`-prod`, not route uniqueness, so it passes | `services/mcp-connector/wrangler.toml:6, 226`                  |
+| **F2** | **The published manifest advertises 23 tools.** The `tools` array holds 19; the description says 23 — the connector count (20 operational + 3 cognitive) written as a tool count. Violates stop-ship invariant #2                                                                                                                         | `marketplace/apps/iw-spine-network.json`                       |
+| **F3** | **The public manifest names `mcp-pool` as its routing target.** Either the public path runs through the internal control plane, or the manifest is wrong and leaks internal topology. Both block                                                                                                                                          | `marketplace/apps/iw-spine-network.json` → `ownership.routing` |
+| **F4** | **MCP Pool has no `env.test`, and `env.dev` binds `integratewise-integration-management-mcp-prod`.** The development control plane talks to production, on the component with the most privilege                                                                                                                                          | `services/mcp-pool/wrangler.toml`                              |
+| **F5** | `iw-continuity-bridge.json` — a retired public name (**D9**) — sits in the publishable directory                                                                                                                                                                                                                                          | `marketplace/apps/`                                            |
+| **F6** | Five release flavours against a two-package doctrine, with no stated mapping                                                                                                                                                                                                                                                              | `releases/`                                                    |
 
 ### Tier 1 — Correctness and security
 
@@ -1769,7 +1769,7 @@ three to the same unsuffixed Worker with one D1 database. The Gateway explicitly
 own authentication for every `/api/*` path that is not `/api/v1/*`. It carries `billing.ts`,
 `auth.ts` and `capability-routes.ts` — money, identity and capability execution. No deploy
 script references it, so its deployed code is unversioned relative to the release ledger.
-*Violates Law 7 (one boundary), §14 (Gateway derives authority), §17 (test/prod isolation).*
+_Violates Law 7 (one boundary), §14 (Gateway derives authority), §17 (test/prod isolation)._
 
 **S2 · Fifteen dangling service bindings.** The core nine were renamed from
 `integratewise-*` to bare names; consumers were never updated. These resolve to nothing at
@@ -1786,7 +1786,7 @@ at identical targets in both environments. `validate-platform-deployment.sh` ass
 `services/spine` claims to be the platform's single source of truth and holds `DATABASE_URL`
 plus a 995-line canonical store; `services/billing` asserts Supabase. Additionally
 `services/pipeline/src/spine/` is a second, self-labelled-legacy Spine implementation
-(2,773 LOC, Supabase-backed) that is live in the release path. *Violates §8.3 directly.*
+(2,773 LOC, Supabase-backed) that is live in the release path. _Violates §8.3 directly._
 `services/spine` is Gateway-bound and named canonical, yet is **not in `CORE_SERVICES`** — so
 `release:deploy --service core` never publishes it.
 
@@ -1818,10 +1818,10 @@ and router, all committed and unreachable), plus 102 tracked `_deprecated` compo
 ### Tier 3b — Contradictory governance, and doctrine enforced by nothing
 
 **S5b · Two opposite promotion rules in one service.**
-`knowledge/src/triage-bot.ts:13` — *"The Triage Bot **NEVER auto-approves.** Every
-extraction requires customer review."*
-`knowledge/src/synthesis/promotion-gate.ts:8` — *"**AUTO-APPROVE:** High confidence + no
-governance flags + trusted domain"*, with `decision: "auto_approved"` at lines 124 and 144.
+`knowledge/src/triage-bot.ts:13` — _"The Triage Bot **NEVER auto-approves.** Every
+extraction requires customer review."_
+`knowledge/src/synthesis/promotion-gate.ts:8` — _"**AUTO-APPROVE:** High confidence + no
+governance flags + trusted domain"_, with `decision: "auto_approved"` at lines 124 and 144.
 
 Both are in `services/knowledge`. The never-auto-approve position is correct per §8.2c-i and
 the Authority Law. `pipeline/src/memory-promoter.ts` (415 LOC, live, queue-driven) already
@@ -1839,11 +1839,11 @@ have **no equivalent in the live path**. `memory-promoter.ts` writes an audit ro
 not track lineage across promotions. That is a real capability gap, not dead weight.
 
 **S5d · The canonical Authority Doctrine is in a package with zero consumers.**
-`packages/contracts/src/authority.ts` (228 LOC) declares itself *"supersedes all other
-architectural rules"* and states the Triage Boundary that settles S5b exactly. Verified:
+`packages/contracts/src/authority.ts` (228 LOC) declares itself _"supersedes all other
+architectural rules"_ and states the Triage Boundary that settles S5b exactly. Verified:
 `@integratewise/contracts` has **0 importers**. The doctrine is exported as a template
 literal — human-readable, machine-inert. Its neighbours share the fate, including
-`surfaces/chat.ts` (*"The Chat surface IS the Triage Hub"*) and `marketplace/installation.ts`
+`surfaces/chat.ts` (_"The Chat surface IS the Triage Hub"_) and `marketplace/installation.ts`
 (which `services/marketplace-installation` ignores in favour of its own types).
 
 A rule enforced by nothing is not a rule. Move `authority.ts` into `packages/types` (99
@@ -1854,19 +1854,19 @@ consumers) and convert the Triage Boundary into a test.
 **S6 · Retired L-layer vocabulary is the frontend's primary organising principle, and it
 leaks to users.** `components/l1/` is 240 files — the largest component tree in the repo —
 plus `l2/`, `l4/`, `l7/`, `layers/`. A product surface renders the literal string
-*"12 L1 domain views + 14 L2 cognitive overlay components"*. The Gateway exposes 19
+_"12 L1 domain views + 14 L2 cognitive overlay components"_. The Gateway exposes 19
 `/api/v1/cognitive/*` routes; "cognitive" is not a kernel term. Most seriously,
-`intelligence/src/agents/specialized/twin-orchestrator.ts` embeds *"CODA L4 & MCP TOOLS…
-Coda documents are connected L4 projection surfaces"* **inside a live LLM system prompt** —
+`intelligence/src/agents/specialized/twin-orchestrator.ts` embeds _"CODA L4 & MCP TOOLS…
+Coda documents are connected L4 projection surfaces"_ **inside a live LLM system prompt** —
 so retired vocabulary is shaping the Twin's reasoning, not merely sitting in comments.
-*Violates Law 8 and §6.*
+_Violates Law 8 and §6._
 
 **S7 · The Workbench is not one surface.** Four parallel entry namespaces resolve to
 Workbench content: `/workbench/[department]/work/[module]`,
 `/workspace/[department]/work/[module]`, `/domains/[domain]/[view]`, `/app/[...segments]`.
 The first two page files are byte-identical except for one route string. Separately,
 `components/capability-shell/`, `inline-executor/` and `proactive-capabilities/` place a
-capability catalogue and executor inside the Workbench. *Violates §11.2 and Law 6.*
+capability catalogue and executor inside the Workbench. _Violates §11.2 and Law 6._
 
 **S13 · Naming collisions.** `packages/adapters` (infrastructure) vs
 `packages/connectors/src/adapters` (providers); two "accelerator" concepts; two Twin
@@ -1875,20 +1875,20 @@ contract homes; two marketing implementations, of which the `legacy-pages` set i
 one.
 
 **S15 · Canonical documentation is itself a sprawl surface.** 94 documents in
-`docs/architecture/`, 16 declared canonical, six with "canonical" in the filename. *This
-document is the remediation.*
+`docs/architecture/`, 16 declared canonical, six with "canonical" in the filename. _This
+document is the remediation._
 
 ### Schema gaps against the store model
 
 Verified at HEAD on 2026-07-31 against the six-store assignment in §8.2b:
 
-| Column | Purpose | State |
-| --- | --- | --- |
-| `embedding_id` | Vectorize reference on the entity | Present (7 files) |
-| `r2_key` | R2 reference on attachments | Present, thin (2 files) |
-| `memory_scope` | user · work · org (§8.2c) | Present, thin (2 files) |
-| `conversational_store_id` | Raw conversational memory reference on inbox items | **Missing** |
-| `source_records` | Cross-source provider fragments on assembled entities (§8.2e) | **Missing** |
+| Column                    | Purpose                                                       | State                   |
+| ------------------------- | ------------------------------------------------------------- | ----------------------- |
+| `embedding_id`            | Vectorize reference on the entity                             | Present (7 files)       |
+| `r2_key`                  | R2 reference on attachments                                   | Present, thin (2 files) |
+| `memory_scope`            | user · work · org (§8.2c)                                     | Present, thin (2 files) |
+| `conversational_store_id` | Raw conversational memory reference on inbox items            | **Missing**             |
+| `source_records`          | Cross-source provider fragments on assembled entities (§8.2e) | **Missing**             |
 
 Chunking is confirmed at 512 tokens (`services/knowledge/src/embeddings.ts:122`). Durable
 Objects are declared across six services — `intelligence`, `iw-agent-runtime`, `hermes`,
@@ -1909,25 +1909,25 @@ approved external execution, and it is not wired.
 
 Genuine forks, not deferred work. Each blocks something.
 
-| # | Decision | Blocks | Note |
-| --- | --- | --- | --- |
-| **D1** | Is `plugin_host` a peer surface or a reduced companion to the browser Workbench? | Plugin channel implementation | Changes what "one Workbench" means. A constrained host panel cannot render six groups and forty items |
-| **D2** | Does `Platform` become one gated destination or twenty-two sidebar entries? | Navigation consolidation | §11.2 records the recommendation (one destination); `packages/workbench-config` currently asserts the opposite |
-| **D3** | How is the Industry axis derived — tenant Spine schema, or explicit config? | `workbench-config` shape | 12 roles × ~12 departments × N industries cannot be enumerated statically |
-| ~~D4~~ | ~~Which Spine writer survives?~~ | — | **RESOLVED 2026-07-31.** Neither was writing. Canonical = Neon via the `SPINE` binding; Operational = D1 in `services/spine`; Pipeline is the sole canonical writer. See **S0** |
-| **D5** | Does `development` get its own tenant, or is it `customer_zero` on `test`? | Profile resolution | §15.3 permits either |
-| **D10** | Are the Customer Zero Supabase migrations part of the Spine? | Store model, S8 | A 2026-07-22 store mapping describes 34 Supabase migrations as *"the Postgres partition of the Spine."* `SOURCE_PACK_RECONCILIATION` (07-28) states Supabase **is not in the frozen product path**, and S8 flags two live Supabase-backed writers. Later date wins; the mapping's storage framing is superseded even where its data-class assignment is sound |
-| ~~D7~~ | ~~Is Co-worker a distinct agent or Twin behaviour?~~ | — | **RESOLVED — it was already decided twice.** `docs/wiki/21-adrs…md:66` records *"'Co-worker' as a second runtime → Twin is the contextual AI Co-worker behavior"* as a superseded concept, and `packages/contracts/src/authority.ts` states the boundary: Twin understands context · Co-worker performs bounded prepared work · Human owns authority. **Co-worker is a behavioural mode of the Twin** — never a type, table, service or route. Good positioning language in user-facing copy; not a second runtime. The Host-Aware Spec §11 listing should be amended |
-| **D11** | Clerk or Descope as the browser identity authority? | §14, every onboarding path | **Live conflict.** §14 declares Clerk canonical, following `IMPLEMENTATION_CONTRACT_v1.1` §3, which also states *"Descope browser-session paths are legacy compatibility only."* A more recent Customer Zero decision selects **Descope** for Magic Link and OTP. Both cannot be authoritative. Resolve before any marketplace listing — identity is the first state in the onboarding machine, and a fork here forks both channels |
-| ~~M1~~ | ~~`org_memory`: store or cache?~~ | — | **RESOLVED.** Neon `memory.org_memory` is the store; the D1 table is a projection fed by the transactional outbox; the promotion gate is the only writer. The other five services become read-only consumers |
-| **M2** | Does a `team` memory scope exist? | `gateway/src/memory-governance.ts` | Currently a type with no backing table anywhere. If wanted, it is a new scope decision — not an orphaned type file |
-| ~~M3~~ | ~~May agent memory be cited before triage?~~ | — | **RESOLVED.** The Twin may cite agent memory **within its own scope**. It may not let agent memory inform an organisational-level claim until that material has passed triage and promotion |
-| **M4** | Does Personal Memory ever widen to Org, and by what act? | §8.2c | The hard boundary is currently absolute, and that is defensible |
-| **M5** | Canonical Spine on Neon only, or Neon plus a D1 read projection? | S0 step 2 | |
-| **M6** | Is the Chat surface the Triage Hub, per `contracts/src/surfaces/chat.ts`? | Sidebar structure, §11.2 | Better than a separate Triage nav entry; connects `Personal → Brainstorming Sessions` to the pipeline |
-| ~~D8~~ | ~~Repository structure~~ | — | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`integratewise-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@integratewise/auth-connectors-mfe`, `@integratewise/auth-onboarding-mfe`, `@integratewise/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md) |
-| **D9** | Is `IW-Continuity-Bridge` a live product name? | Naming | The spec's header carries it; `CONSOLIDATED v1.2 §2` retires it as *"historical/superseded wording only."* Pick one |
-| ~~D6~~ | ~~MCP Pool: one control plane or three per-profile pools?~~ | — | **RESOLVED 2026-07-31.** One control plane. The public MCP surface is byte-identical across all three profiles; Pool is an operator control plane whose *administration UI* is exposed only in `development` and `customer_zero`. Pool is never a tool surface, never a public route, and never named in a published artifact. `MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md` is superseded. See [MCP and Plugin Publishing Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md) |
+| #       | Decision                                                                         | Blocks                             | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------- | -------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D1**  | Is `plugin_host` a peer surface or a reduced companion to the browser Workbench? | Plugin channel implementation      | Changes what "one Workbench" means. A constrained host panel cannot render six groups and forty items                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **D2**  | Does `Platform` become one gated destination or twenty-two sidebar entries?      | Navigation consolidation           | §11.2 records the recommendation (one destination); `packages/workbench-config` currently asserts the opposite                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **D3**  | How is the Industry axis derived — tenant Spine schema, or explicit config?      | `workbench-config` shape           | 12 roles × ~12 departments × N industries cannot be enumerated statically                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ~~D4~~  | ~~Which Spine writer survives?~~                                                 | —                                  | **RESOLVED 2026-07-31.** Neither was writing. Canonical = Neon via the `SPINE` binding; Operational = D1 in `services/spine`; Pipeline is the sole canonical writer. See **S0**                                                                                                                                                                                                                                                                                                                                                                                       |
+| **D5**  | Does `development` get its own tenant, or is it `customer_zero` on `test`?       | Profile resolution                 | §15.3 permits either                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **D10** | Are the Customer Zero Supabase migrations part of the Spine?                     | Store model, S8                    | A 2026-07-22 store mapping describes 34 Supabase migrations as _"the Postgres partition of the Spine."_ `SOURCE_PACK_RECONCILIATION` (07-28) states Supabase **is not in the frozen product path**, and S8 flags two live Supabase-backed writers. Later date wins; the mapping's storage framing is superseded even where its data-class assignment is sound                                                                                                                                                                                                         |
+| ~~D7~~  | ~~Is Co-worker a distinct agent or Twin behaviour?~~                             | —                                  | **RESOLVED — it was already decided twice.** `docs/wiki/21-adrs…md:66` records _"'Co-worker' as a second runtime → Twin is the contextual AI Co-worker behavior"_ as a superseded concept, and `packages/contracts/src/authority.ts` states the boundary: Twin understands context · Co-worker performs bounded prepared work · Human owns authority. **Co-worker is a behavioural mode of the Twin** — never a type, table, service or route. Good positioning language in user-facing copy; not a second runtime. The Host-Aware Spec §11 listing should be amended |
+| **D11** | Clerk or Descope as the browser identity authority?                              | §14, every onboarding path         | **Live conflict.** §14 declares Clerk canonical, following `IMPLEMENTATION_CONTRACT_v1.1` §3, which also states _"Descope browser-session paths are legacy compatibility only."_ A more recent Customer Zero decision selects **Descope** for Magic Link and OTP. Both cannot be authoritative. Resolve before any marketplace listing — identity is the first state in the onboarding machine, and a fork here forks both channels                                                                                                                                   |
+| ~~M1~~  | ~~`org_memory`: store or cache?~~                                                | —                                  | **RESOLVED.** Neon `memory.org_memory` is the store; the D1 table is a projection fed by the transactional outbox; the promotion gate is the only writer. The other five services become read-only consumers                                                                                                                                                                                                                                                                                                                                                          |
+| **M2**  | Does a `team` memory scope exist?                                                | `gateway/src/memory-governance.ts` | Currently a type with no backing table anywhere. If wanted, it is a new scope decision — not an orphaned type file                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ~~M3~~  | ~~May agent memory be cited before triage?~~                                     | —                                  | **RESOLVED.** The Twin may cite agent memory **within its own scope**. It may not let agent memory inform an organisational-level claim until that material has passed triage and promotion                                                                                                                                                                                                                                                                                                                                                                           |
+| **M4**  | Does Personal Memory ever widen to Org, and by what act?                         | §8.2c                              | The hard boundary is currently absolute, and that is defensible                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **M5**  | Canonical Spine on Neon only, or Neon plus a D1 read projection?                 | S0 step 2                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **M6**  | Is the Chat surface the Triage Hub, per `contracts/src/surfaces/chat.ts`?        | Sidebar structure, §11.2           | Better than a separate Triage nav entry; connects `Personal → Brainstorming Sessions` to the pipeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ~~D8~~  | ~~Repository structure~~                                                         | —                                  | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`integratewise-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@integratewise/auth-connectors-mfe`, `@integratewise/auth-onboarding-mfe`, `@integratewise/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md)                                                                                                                                   |
+| **D9**  | Is `IW-Continuity-Bridge` a live product name?                                   | Naming                             | The spec's header carries it; `CONSOLIDATED v1.2 §2` retires it as _"historical/superseded wording only."_ Pick one                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ~~D6~~  | ~~MCP Pool: one control plane or three per-profile pools?~~                      | —                                  | **RESOLVED 2026-07-31.** One control plane. The public MCP surface is byte-identical across all three profiles; Pool is an operator control plane whose _administration UI_ is exposed only in `development` and `customer_zero`. Pool is never a tool surface, never a public route, and never named in a published artifact. `MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md` is superseded. See [MCP and Plugin Publishing Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md)                                                                             |
 
 ## 22. Change discipline
 
@@ -1935,8 +1935,8 @@ Genuine forks, not deferred work. Each blocks something.
 terms. If you cannot, it is either duplication of an existing primitive or a genuine major
 version — and a major version is a founder decision, not a pull request.
 
-**Before renaming.** Record which of five things is happening: *fundamental · evolved ·
-renamed · superseded · experimental*. Mixing these is how documents start conflicting. Every
+**Before renaming.** Record which of five things is happening: _fundamental · evolved ·
+renamed · superseded · experimental_. Mixing these is how documents start conflicting. Every
 rename goes in [Appendix J](#appendix-j--vocabulary-ledger).
 
 **Before shipping.** Does the surface stay narrow? New platform capability should rarely
@@ -1988,17 +1988,17 @@ product concept):
 
 **Core nine (canonical publication order, Gateway last):**
 
-| Worker | Responsibility |
-| --- | --- |
-| `pipeline` | Normalizer + Spine writer. Self-declared sole holder of Spine write credentials |
-| `connector` | Compatibility router → loader · store · mcp-connector |
-| `mcp-connector` | MCP tool server + OAuth authorisation server |
-| `connector-sync` | Schema-driven scheduled and on-demand provider sync |
-| `knowledge` | Chunking, embedding, search, synthesis, promotion gate, lineage |
-| `continuity` | Append-only session event log, checkpoints, continuity assembler |
-| `intelligence` | think + act + govern + agents |
-| `workflow` | Bound as `BFF`. Views, analytics, stream gateway, HITL Durable Object |
-| `gateway` | Single entry point |
+| Worker           | Responsibility                                                                  |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `pipeline`       | Normalizer + Spine writer. Self-declared sole holder of Spine write credentials |
+| `connector`      | Compatibility router → loader · store · mcp-connector                           |
+| `mcp-connector`  | MCP tool server + OAuth authorisation server                                    |
+| `connector-sync` | Schema-driven scheduled and on-demand provider sync                             |
+| `knowledge`      | Chunking, embedding, search, synthesis, promotion gate, lineage                 |
+| `continuity`     | Append-only session event log, checkpoints, continuity assembler                |
+| `intelligence`   | think + act + govern + agents                                                   |
+| `workflow`       | Bound as `BFF`. Views, analytics, stream gateway, HITL Durable Object           |
+| `gateway`        | Single entry point                                                              |
 
 **Bound but outside the release path:** `spine` (`SPINE`) · `iw-agent-runtime`
 (`AGENT_RUNTIME`) · `webhook-ingress` · `mcp-pool` · `admin` · `billing` · `tenants` ·
@@ -2010,72 +2010,72 @@ product concept):
 
 ## Appendix D — Gateway routes
 
-| Route | Target | Purpose |
-| --- | --- | --- |
-| `/api/v1/auth` | INTERNAL_AUTH | Authentication |
-| `/api/v1/projections` | INTERNAL_PROJECTIONS | Projection Engine |
-| `/api/v1/workspace/discovery` | Gateway → Spine | First canonical read |
-| `/api/v1/workspace/*` | BFF | Workspace operations |
-| `/api/v1/billing` | INTERNAL_BILLING | Billing |
-| `/api/v1/tenants` | INTERNAL_TENANTS | Tenant management |
-| `/api/v1/support` | INTERNAL_SUPPORT | Support |
-| `/api/v1/analytics` | BFF | Analytics |
-| `/api/v1/agents` | INTELLIGENCE | Agent management |
-| `/api/v1/continuity-bridge` | MCP_CONNECTOR | Public 19-tool Spine MCP |
-| `/api/v1/connectors` | CONNECTOR | Connector management |
-| `/api/v1/pipeline` | PIPELINE | Data pipeline |
-| `/api/v1/intelligence` | INTELLIGENCE | Intelligence layer |
-| `/api/v1/cognitive/spine` | PIPELINE | Spine operations |
-| `/api/v1/cognitive/entity360` | PIPELINE | Entity 360 |
-| `/api/v1/cognitive/memories` | KNOWLEDGE | Memory operations |
-| `/api/v1/cognitive/signals` | INTELLIGENCE | Signal processing |
-| `/api/v1/cognitive/think` | INTELLIGENCE | Think / Twin |
-| `/api/v1/cognitive/act` | INTELLIGENCE | Act execution |
-| `/api/v1/cognitive/govern` | INTELLIGENCE | Governance |
-| `/api/v1/cognitive/twin` | AGENT_RUNTIME | Twin runtime |
-| `/api/v1/knowledge` | KNOWLEDGE | Knowledge management |
-| `/api/v1/marketplace/installations*` | MARKETPLACE_INSTALLATION | Onboarding state machine |
-| `/api/v1/marketplace/apps` | SPINE | Catalogue (Spine data) |
-| `/api/v1/l2` | L2 | Cognitive overlay *(retired label — see S6)* |
-| `/admin` | INTERNAL_ADMIN | Admin |
-| `/oauth` | INTERNAL_AUTH | OAuth flows |
-| `/ws`, `/sse`, `/stream` | BFF | Real-time |
+| Route                                | Target                   | Purpose                                      |
+| ------------------------------------ | ------------------------ | -------------------------------------------- |
+| `/api/v1/auth`                       | INTERNAL_AUTH            | Authentication                               |
+| `/api/v1/projections`                | INTERNAL_PROJECTIONS     | Projection Engine                            |
+| `/api/v1/workspace/discovery`        | Gateway → Spine          | First canonical read                         |
+| `/api/v1/workspace/*`                | BFF                      | Workspace operations                         |
+| `/api/v1/billing`                    | INTERNAL_BILLING         | Billing                                      |
+| `/api/v1/tenants`                    | INTERNAL_TENANTS         | Tenant management                            |
+| `/api/v1/support`                    | INTERNAL_SUPPORT         | Support                                      |
+| `/api/v1/analytics`                  | BFF                      | Analytics                                    |
+| `/api/v1/agents`                     | INTELLIGENCE             | Agent management                             |
+| `/api/v1/continuity-bridge`          | MCP_CONNECTOR            | Public 19-tool Spine MCP                     |
+| `/api/v1/connectors`                 | CONNECTOR                | Connector management                         |
+| `/api/v1/pipeline`                   | PIPELINE                 | Data pipeline                                |
+| `/api/v1/intelligence`               | INTELLIGENCE             | Intelligence layer                           |
+| `/api/v1/cognitive/spine`            | PIPELINE                 | Spine operations                             |
+| `/api/v1/cognitive/entity360`        | PIPELINE                 | Entity 360                                   |
+| `/api/v1/cognitive/memories`         | KNOWLEDGE                | Memory operations                            |
+| `/api/v1/cognitive/signals`          | INTELLIGENCE             | Signal processing                            |
+| `/api/v1/cognitive/think`            | INTELLIGENCE             | Think / Twin                                 |
+| `/api/v1/cognitive/act`              | INTELLIGENCE             | Act execution                                |
+| `/api/v1/cognitive/govern`           | INTELLIGENCE             | Governance                                   |
+| `/api/v1/cognitive/twin`             | AGENT_RUNTIME            | Twin runtime                                 |
+| `/api/v1/knowledge`                  | KNOWLEDGE                | Knowledge management                         |
+| `/api/v1/marketplace/installations*` | MARKETPLACE_INSTALLATION | Onboarding state machine                     |
+| `/api/v1/marketplace/apps`           | SPINE                    | Catalogue (Spine data)                       |
+| `/api/v1/l2`                         | L2                       | Cognitive overlay _(retired label — see S6)_ |
+| `/admin`                             | INTERNAL_ADMIN           | Admin                                        |
+| `/oauth`                             | INTERNAL_AUTH            | OAuth flows                                  |
+| `/ws`, `/sse`, `/stream`             | BFF                      | Real-time                                    |
 
 Endpoint ownership by intent:
 
-| Intent | Family | Owner |
-| --- | --- | --- |
-| Discover product | `/api/v1/workspace/discovery` | Gateway + Configuration + Activation + Projection |
-| Onboard / configure / activate | `/api/v1/workspace/*` | Configuration + Activation |
-| Browse / connect / sync / revoke | `/api/v1/connectors/*` | Integration Manager |
-| Compose Workbench, Inbox, Entity 360, canvas | `/api/v1/projections/*` | Projection Engine |
-| Read knowledge / evidence | `/api/v1/knowledge/*` | Knowledge and evidence services |
-| Ask / assign Twin | Semantic Twin routes | Twin runtime — drafts only |
-| Approve / reject / execute | Governance command routes | Governance → Hermes |
+| Intent                                       | Family                        | Owner                                             |
+| -------------------------------------------- | ----------------------------- | ------------------------------------------------- |
+| Discover product                             | `/api/v1/workspace/discovery` | Gateway + Configuration + Activation + Projection |
+| Onboard / configure / activate               | `/api/v1/workspace/*`         | Configuration + Activation                        |
+| Browse / connect / sync / revoke             | `/api/v1/connectors/*`        | Integration Manager                               |
+| Compose Workbench, Inbox, Entity 360, canvas | `/api/v1/projections/*`       | Projection Engine                                 |
+| Read knowledge / evidence                    | `/api/v1/knowledge/*`         | Knowledge and evidence services                   |
+| Ask / assign Twin                            | Semantic Twin routes          | Twin runtime — drafts only                        |
+| Approve / reject / execute                   | Governance command routes     | Governance → Hermes                               |
 
 ## Appendix E — Gateway bindings
 
-| Category | Binding | Type |
-| --- | --- | --- |
-| Database | `DB` | D1Database (`integratewise-spine-cache`) |
-| KV | `RATE_LIMITS`, `SESSIONS`, `CONNECTOR_STATUS`, `SIGNAL_CACHE`, `METRICS`, `OAUTH_STATE_KV` | KVNamespace |
-| R2 | `FILES` | R2Bucket |
-| Services | `CONNECTOR`, `CONNECTOR_SYNC`, `PIPELINE`, `INTELLIGENCE`, `KNOWLEDGE`, `BFF`, `L2`, `AGENT_RUNTIME`, `ADMIN`, `BILLING`, `TENANTS`, `WEBHOOK_INGRESS`, `HUB_CONTROLLER`, `SPINE`, `MCP_POOL`, `MARKETPLACE_INSTALLATION` | Fetcher |
+| Category | Binding                                                                                                                                                                                                                   | Type                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Database | `DB`                                                                                                                                                                                                                      | D1Database (`integratewise-spine-cache`) |
+| KV       | `RATE_LIMITS`, `SESSIONS`, `CONNECTOR_STATUS`, `SIGNAL_CACHE`, `METRICS`, `OAUTH_STATE_KV`                                                                                                                                | KVNamespace                              |
+| R2       | `FILES`                                                                                                                                                                                                                   | R2Bucket                                 |
+| Services | `CONNECTOR`, `CONNECTOR_SYNC`, `PIPELINE`, `INTELLIGENCE`, `KNOWLEDGE`, `BFF`, `L2`, `AGENT_RUNTIME`, `ADMIN`, `BILLING`, `TENANTS`, `WEBHOOK_INGRESS`, `HUB_CONTROLLER`, `SPINE`, `MCP_POOL`, `MARKETPLACE_INSTALLATION` | Fetcher                                  |
 
 Isolation invariant: no `env.test` target may equal any `env.prod` target, for any binding
 class. `validate-platform-deployment.sh` currently asserts this only for `mcp-connector`.
 
 ## Appendix F — Canonical entities
 
-| Entity | Source |
-| --- | --- |
-| Connection | `packages/spine-entities/src/connection.ts` |
-| Connector | `packages/spine-entities/src/connector.ts` |
-| SyncJob | `packages/spine-entities/src/sync-job.ts` |
-| Webhook | `packages/spine-entities/src/webhook.ts` |
-| Schema | `packages/spine-entities/src/schema.ts` |
-| Capability | `packages/spine-entities/src/capability.ts` |
-| TimelineEvent | `packages/spine-entities/src/timeline.ts` |
+| Entity        | Source                                      |
+| ------------- | ------------------------------------------- |
+| Connection    | `packages/spine-entities/src/connection.ts` |
+| Connector     | `packages/spine-entities/src/connector.ts`  |
+| SyncJob       | `packages/spine-entities/src/sync-job.ts`   |
+| Webhook       | `packages/spine-entities/src/webhook.ts`    |
+| Schema        | `packages/spine-entities/src/schema.ts`     |
+| Capability    | `packages/spine-entities/src/capability.ts` |
+| TimelineEvent | `packages/spine-entities/src/timeline.ts`   |
 
 Tenant lifecycle families: `spine_organizations` · `spine_workspaces` · `spine_users` ·
 `spine_memberships` · `spine_roles` · `spine_permissions` · `spine_tenant_accounts` ·
@@ -2151,44 +2151,44 @@ publication outside `Release Core Workers`.
 
 ## Appendix J — Vocabulary ledger
 
-| Retired | Current | Status |
-| --- | --- | --- |
-| Cognitive OS · IntegrateWise OS · AI OS | IntegrateWise Platform | Superseded — category |
-| OS Shell · Views · Topic Boards | Workbench | Renamed — one surface |
-| Atlas Spine | Adaptive Spine | Renamed |
-| 16 AI Agents (named personas) | Capabilities in the Capability Fabric | Superseded — taxonomy retired |
-| Cognitive Twin · AI assistant · copilot | Twin | Renamed — silent by default |
-| Co-worker (as separate runtime) | Twin | Superseded — one runtime |
-| Normalizer · Hermes (external use) | *(internal only)* | Never customer-facing |
-| IW Continuity Bridge | IntegrateWise / Continuity Bridge (internal) | Retired public name |
-| TenantClass | Profile | Renamed — it was a runtime property, not a tenant property |
-| L1 / L2 / L4 / L7 | Workbench / Twin / Continuity / Governance | Engineering-internal only; never user-facing |
-| `/api/v1/cognitive/*` | *(unresolved)* | "Cognitive" is not a kernel term — rename or sanction as an alias |
-| Brain *(as a write destination or truth store)* | Brain — a reasoning and learning **projection** used by the Twin | Never a second store. The durable path is `Spine → Twin proposal → Governance → Hermes → re-ingestion into Spine` |
+| Retired                                         | Current                                                          | Status                                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Cognitive OS · IntegrateWise OS · AI OS         | IntegrateWise Platform                                           | Superseded — category                                                                                             |
+| OS Shell · Views · Topic Boards                 | Workbench                                                        | Renamed — one surface                                                                                             |
+| Atlas Spine                                     | Adaptive Spine                                                   | Renamed                                                                                                           |
+| 16 AI Agents (named personas)                   | Capabilities in the Capability Fabric                            | Superseded — taxonomy retired                                                                                     |
+| Cognitive Twin · AI assistant · copilot         | Twin                                                             | Renamed — silent by default                                                                                       |
+| Co-worker (as separate runtime)                 | Twin                                                             | Superseded — one runtime                                                                                          |
+| Normalizer · Hermes (external use)              | _(internal only)_                                                | Never customer-facing                                                                                             |
+| IW Continuity Bridge                            | IntegrateWise / Continuity Bridge (internal)                     | Retired public name                                                                                               |
+| TenantClass                                     | Profile                                                          | Renamed — it was a runtime property, not a tenant property                                                        |
+| L1 / L2 / L4 / L7                               | Workbench / Twin / Continuity / Governance                       | Engineering-internal only; never user-facing                                                                      |
+| `/api/v1/cognitive/*`                           | _(unresolved)_                                                   | "Cognitive" is not a kernel term — rename or sanction as an alias                                                 |
+| Brain _(as a write destination or truth store)_ | Brain — a reasoning and learning **projection** used by the Twin | Never a second store. The durable path is `Spine → Twin proposal → Governance → Hermes → re-ingestion into Spine` |
 
 ## Appendix K — Path to alignment
 
 The ordered sequence that closes the gap between Part II and Part III. Ordering is not
 arbitrary: each step removes an ambiguity the next step would otherwise encode.
 
-| # | Step | Closes |
-| --- | --- | --- |
-| 0 | **Make canonical write failure hard-fail** instead of `console.warn` + `success: true`; route canonical writes through `SPINE` to Neon; delete `CANONICAL_SPINE_DB` | **S0 — silent data loss.** Nothing else in this table matters if canonical writes are not landing |
-| 1 | Close the `hub-controller-api` bypass — fold into `services/` behind Gateway auth with isolated test/prod D1, or delete the catch-all route and the bypass branch | S1 |
-| 2 | Repair the 15 dangling bindings and 5 test/prod leaks; extend `validate-platform-deployment.sh` to assert, for every binding class, that no `env.test` target equals any `env.prod` target and that every `service =` resolves to a declared `name =` | S2, S3 — and converts them into a permanently-caught error class |
-| 3 | Decide the Spine writer (**D4**); retire the loser; add `spine` to `CORE_SERVICES` | S8 |
-| 4 | Wire or formally retire `hermes` — it is stage 11 of the frozen sequence and currently unreachable | Tier 5 |
-| 5 | Normalise environment vocabulary to `dev`/`test`/`prod`; delete both root wrangler configs and `ci-cd.yml` | S4 |
-| 6 | Consolidate the migration ledger to one root, one sequence, no duplicate numbers | S9 |
-| 7 | Consolidate frontend calls on `NEXT_PUBLIC_IW_API_URL` and one typed Gateway client; remove production localhost and direct-service fallbacks | §16.3 |
-| 8 | Complete live deployment plus negative tenant/RBAC and frontend acceptance for `/api/v1/workspace/discovery` | §16.3 |
-| 9 | Rename the L-layer trees; fix the rendered string in `releases-view.tsx`; **rewrite the L4 passage in the Twin's system prompt**; resolve `/api/v1/cognitive/*` | S6 |
-| 10 | Collapse to one Workbench URL namespace; remove the capability catalogue and executor from the Workbench | S7 |
-| 11 | Delete inert mass — dead Capability Fabrics, orphaned Vite root, `_deprecated`, retired GCP surfaces, zero-consumer packages | S5, S10, S11 |
-| 12 | Add `"private": true` to the 16 unmarked packages; make `release:packages:check` fail on any non-private package other than `sdk` and `spine-schema` | S12 |
-| 13 | Complete one connector end to end: consent → strict binding → discovery → schema mapping → hydration → delta sync → revoke → projection invalidation | §16, Appendix G |
-| 14 | Validate the full four-button governed loop: proposal → approval token → Hermes → provider outcome → re-ingestion → reconciliation → projection refresh | §10 |
-| 15 | Validate Development → Customer Zero → Customer Production promotion with isolated credentials, data, bindings, queues, caches, evidence and audit | §17 |
+| #   | Step                                                                                                                                                                                                                                                  | Closes                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 0   | **Make canonical write failure hard-fail** instead of `console.warn` + `success: true`; route canonical writes through `SPINE` to Neon; delete `CANONICAL_SPINE_DB`                                                                                   | **S0 — silent data loss.** Nothing else in this table matters if canonical writes are not landing |
+| 1   | Close the `hub-controller-api` bypass — fold into `services/` behind Gateway auth with isolated test/prod D1, or delete the catch-all route and the bypass branch                                                                                     | S1                                                                                                |
+| 2   | Repair the 15 dangling bindings and 5 test/prod leaks; extend `validate-platform-deployment.sh` to assert, for every binding class, that no `env.test` target equals any `env.prod` target and that every `service =` resolves to a declared `name =` | S2, S3 — and converts them into a permanently-caught error class                                  |
+| 3   | Decide the Spine writer (**D4**); retire the loser; add `spine` to `CORE_SERVICES`                                                                                                                                                                    | S8                                                                                                |
+| 4   | Wire or formally retire `hermes` — it is stage 11 of the frozen sequence and currently unreachable                                                                                                                                                    | Tier 5                                                                                            |
+| 5   | Normalise environment vocabulary to `dev`/`test`/`prod`; delete both root wrangler configs and `ci-cd.yml`                                                                                                                                            | S4                                                                                                |
+| 6   | Consolidate the migration ledger to one root, one sequence, no duplicate numbers                                                                                                                                                                      | S9                                                                                                |
+| 7   | Consolidate frontend calls on `NEXT_PUBLIC_IW_API_URL` and one typed Gateway client; remove production localhost and direct-service fallbacks                                                                                                         | §16.3                                                                                             |
+| 8   | Complete live deployment plus negative tenant/RBAC and frontend acceptance for `/api/v1/workspace/discovery`                                                                                                                                          | §16.3                                                                                             |
+| 9   | Rename the L-layer trees; fix the rendered string in `releases-view.tsx`; **rewrite the L4 passage in the Twin's system prompt**; resolve `/api/v1/cognitive/*`                                                                                       | S6                                                                                                |
+| 10  | Collapse to one Workbench URL namespace; remove the capability catalogue and executor from the Workbench                                                                                                                                              | S7                                                                                                |
+| 11  | Delete inert mass — dead Capability Fabrics, orphaned Vite root, `_deprecated`, retired GCP surfaces, zero-consumer packages                                                                                                                          | S5, S10, S11                                                                                      |
+| 12  | Add `"private": true` to the 16 unmarked packages; make `release:packages:check` fail on any non-private package other than `sdk` and `spine-schema`                                                                                                  | S12                                                                                               |
+| 13  | Complete one connector end to end: consent → strict binding → discovery → schema mapping → hydration → delta sync → revoke → projection invalidation                                                                                                  | §16, Appendix G                                                                                   |
+| 14  | Validate the full four-button governed loop: proposal → approval token → Hermes → provider outcome → re-ingestion → reconciliation → projection refresh                                                                                               | §10                                                                                               |
+| 15  | Validate Development → Customer Zero → Customer Production promotion with isolated credentials, data, bindings, queues, caches, evidence and audit                                                                                                    | §17                                                                                               |
 
 **Integrated-testing gate.** Do not begin the integrated testing event until every item below
 has evidence. Any missing item is a blocker, not post-launch cleanup:
@@ -2313,13 +2313,13 @@ and [`CONTROL_PLANE_SCHEMA_AMENDMENTS.sql`](CONTROL_PLANE_SCHEMA_AMENDMENTS.sql)
 
 ## Consolidation record
 
-| Before | After |
-| --- | --- |
-| 94 documents, 265,000 words | 1 document + 10 retained specifications + 1 amendment |
-| 16 declared canonical | 1 canonical + 1 amendment |
-| 6 files with "canonical" in the name | 0 |
-| Conflicts resolved by precedence chains | Conflicts resolved in place; evolutions recorded |
-| Drift discoverable only by excavation | Drift register, dated, in Part III |
+| Before                                  | After                                                 |
+| --------------------------------------- | ----------------------------------------------------- |
+| 94 documents, 265,000 words             | 1 document + 10 retained specifications + 1 amendment |
+| 16 declared canonical                   | 1 canonical + 1 amendment                             |
+| 6 files with "canonical" in the name    | 0                                                     |
+| Conflicts resolved by precedence chains | Conflicts resolved in place; evolutions recorded      |
+| Drift discoverable only by excavation   | Drift register, dated, in Part III                    |
 
 **Guiding principle.** Success is not more code or more documents. It is better thinking,
 coherent architecture, less complexity, and a product customers genuinely adopt. If a change

@@ -83,9 +83,7 @@ describe("Intelligence (Consolidated Worker)", () => {
     const runtimeEnv = vi.mocked(actWorker.fetch).mock.calls.at(-1)?.[1] as any;
     expect(runtimeEnv.DB).toBe(env.D1);
     expect(runtimeEnv.FORTRESS_DATABASE_URL).toBe(env.FORTRESS_DATABASE_URL);
-    expect(runtimeEnv.FORTRESS_DATABASE_AUTH_TOKEN).toBe(
-      env.FORTRESS_DATABASE_AUTH_TOKEN
-    );
+    expect(runtimeEnv.FORTRESS_DATABASE_AUTH_TOKEN).toBe(env.FORTRESS_DATABASE_AUTH_TOKEN);
     expect(runtimeEnv.THINK.fetch).toBeTypeOf("function");
     expect(runtimeEnv.ACT.fetch).toBeTypeOf("function");
     expect(runtimeEnv.GOVERN.fetch).toBeTypeOf("function");

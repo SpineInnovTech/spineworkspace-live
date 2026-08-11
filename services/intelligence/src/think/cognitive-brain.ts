@@ -524,28 +524,25 @@ Response Style:
             const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
             const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
             const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-            const openrouterResponse = await fetch(
-              `${gatewayUrl}/chat/completions`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${apiKey}`,
-                  "HTTP-Referer": "https://integratewise.ai",
-                  "X-Title": "IntegrateWise",
-                },
-                body: JSON.stringify({
-                  model: modelToUse,
-                  max_tokens: modelParams.max_tokens,
-                  temperature: modelParams.temperature,
-                  stream: true,
-                  messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: query },
-                  ],
-                }),
-              }
-            );
+            const openrouterResponse = await fetch(`${gatewayUrl}/chat/completions`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+                "HTTP-Referer": "https://integratewise.ai",
+                "X-Title": "IntegrateWise",
+              },
+              body: JSON.stringify({
+                model: modelToUse,
+                max_tokens: modelParams.max_tokens,
+                temperature: modelParams.temperature,
+                stream: true,
+                messages: [
+                  { role: "system", content: systemPrompt },
+                  { role: "user", content: query },
+                ],
+              }),
+            });
 
             if (!openrouterResponse.ok) {
               throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
@@ -1696,25 +1693,22 @@ Response Guidelines:
             const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
             const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
             const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-            const openrouterResponse = await fetch(
-              `${gatewayUrl}/chat/completions`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${apiKey}`,
-                  "HTTP-Referer": "https://integratewise.ai",
-                  "X-Title": "IntegrateWise Twin",
-                },
-                body: JSON.stringify({
-                  model: modelToUse,
-                  max_tokens: modelParams.max_tokens,
-                  temperature: modelParams.temperature,
-                  stream: true,
-                  messages,
-                }),
-              }
-            );
+            const openrouterResponse = await fetch(`${gatewayUrl}/chat/completions`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+                "HTTP-Referer": "https://integratewise.ai",
+                "X-Title": "IntegrateWise Twin",
+              },
+              body: JSON.stringify({
+                model: modelToUse,
+                max_tokens: modelParams.max_tokens,
+                temperature: modelParams.temperature,
+                stream: true,
+                messages,
+              }),
+            });
 
             if (!openrouterResponse.ok) {
               throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
@@ -1908,20 +1902,23 @@ app.post("/v1/ai/config", async (c) => {
     };
 
     // Upsert config to Supabase
-    const { data: _data, error } = await fetch(`${c.env.FORTRESS_DATABASE_URL || ""}/rest/v1/ai_config`, {
-      method: "POST",
-      headers: {
-        apikey: c.env.FORTRESS_DATABASE_AUTH_TOKEN || "",
-        Authorization: `Bearer ${c.env.FORTRESS_DATABASE_AUTH_TOKEN || ""}`,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates",
-      },
-      body: JSON.stringify({
-        tenant_id: tenantId,
-        user_id: userId || null,
-        ...config,
-      }),
-    }).then(async (r) => ({
+    const { data: _data, error } = await fetch(
+      `${c.env.FORTRESS_DATABASE_URL || ""}/rest/v1/ai_config`,
+      {
+        method: "POST",
+        headers: {
+          apikey: c.env.FORTRESS_DATABASE_AUTH_TOKEN || "",
+          Authorization: `Bearer ${c.env.FORTRESS_DATABASE_AUTH_TOKEN || ""}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          user_id: userId || null,
+          ...config,
+        }),
+      }
+    ).then(async (r) => ({
       data: r.ok ? await r.json() : null,
       error: r.ok ? null : await r.text(),
     }));
@@ -2249,23 +2246,26 @@ async function updateRuleEffectiveness(
         (record.avg_execution_time_ms * record.total_triggered + executionTimeMs) / newTotal
       );
 
-      await fetch(`${env.FORTRESS_DATABASE_URL || ""}/rest/v1/rule_effectiveness?id=eq.${record.id}`, {
-        method: "PATCH",
-        headers: {
-          apikey: env.FORTRESS_DATABASE_AUTH_TOKEN || "",
-          Authorization: `Bearer ${env.FORTRESS_DATABASE_AUTH_TOKEN || ""}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          total_triggered: newTotal,
-          successful_outcomes: newSuccess,
-          failed_outcomes: newFailed,
-          avg_execution_time_ms: newAvgTime,
-          last_triggered_at: now,
-          effectiveness_score: newEffectiveness,
-          updated_at: now,
-        }),
-      });
+      await fetch(
+        `${env.FORTRESS_DATABASE_URL || ""}/rest/v1/rule_effectiveness?id=eq.${record.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: env.FORTRESS_DATABASE_AUTH_TOKEN || "",
+            Authorization: `Bearer ${env.FORTRESS_DATABASE_AUTH_TOKEN || ""}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            total_triggered: newTotal,
+            successful_outcomes: newSuccess,
+            failed_outcomes: newFailed,
+            avg_execution_time_ms: newAvgTime,
+            last_triggered_at: now,
+            effectiveness_score: newEffectiveness,
+            updated_at: now,
+          }),
+        }
+      );
     } else {
       // Create new record
       await fetch(`${env.FORTRESS_DATABASE_URL || ""}/rest/v1/rule_effectiveness`, {

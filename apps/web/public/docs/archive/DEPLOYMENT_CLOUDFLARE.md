@@ -1,11 +1,11 @@
 # Cloudflare-Native Serverless Deployment Guide
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
 
 This deployment optimizes IntegrateWise for **Cloudflare Workers** using:
+
 - **Durable Objects** for stateful services at the edge
 - **Service Bindings** for inter-worker communication (no HTTP overhead)
 - **Queues** for async task processing
@@ -80,6 +80,7 @@ export CLOUDFLARE_API_TOKEN="your_api_token"
 ### 2. Create Required Resources in Cloudflare Dashboard
 
 #### Durable Objects Namespaces
+
 ```bash
 # Create 4 DO namespaces
 wrangler tail GATEWAY_STATE
@@ -89,6 +90,7 @@ wrangler tail PROPOSAL_ORCHESTRATOR
 ```
 
 #### Queues
+
 ```bash
 # Create 3 queues
 wrangler publish --name integratewise-signals-prod
@@ -97,6 +99,7 @@ wrangler publish --name integratewise-events-prod
 ```
 
 #### KV Namespace
+
 ```bash
 # Create KV namespace
 wrangler kv:namespace create "KV_CACHE"
@@ -104,6 +107,7 @@ wrangler kv:namespace create "KV_CACHE" --preview
 ```
 
 #### D1 Database
+
 ```bash
 # Create D1 database
 wrangler d1 create integratewise-prod
@@ -170,24 +174,28 @@ wrangler analytics --env production
 ### Durable Objects
 
 **GatewayState** (One per instance)
+
 - Tracks active connections
 - Rate limits per tenant (1000 req/min default)
 - Records request metrics
 - TTL: Persistent
 
 **AuthSessionStore** (One per tenant)
+
 - Caches JWT sessions locally
 - No database round trips
 - 24-hour session TTL
 - Automatic cleanup
 
 **MemoryStore** (One per tenant)
+
 - Stores adaptive memory
 - 1-week decay (relevance decreases over time)
 - Access promotion (frequently used items boosted)
 - 30-day retention
 
 **ProposalOrchestrator** (One per instance)
+
 - Manages proposal workflow state
 - Approval/rejection tracking
 - No external coordination needed
@@ -196,18 +204,21 @@ wrangler analytics --env production
 ### Service Bindings
 
 **MCP Connector**
+
 - Fetches entities from IW-MCP
 - Searches knowledge base
 - Manages memory (query/save/delete)
 - Cache: 5 minutes
 
 **ADK Connector**
+
 - Gets capabilities list
 - Executes capabilities
 - Fetches capability schemas
 - Cache: 5 minutes (schema: 1 hour)
 
 **Spine Connector**
+
 - Queries signals
 - Queries events
 - Creates events
@@ -217,18 +228,21 @@ wrangler analytics --env production
 ### Queues
 
 **SIGNAL_QUEUE**
+
 - Batch size: 100 items
 - Timeout: 30 seconds
 - Concurrency: 10 workers
 - Use: Signal processing, memory saves
 
 **PROPOSAL_QUEUE**
+
 - Batch size: 50 items
 - Timeout: 30 seconds
 - Concurrency: 5 workers
 - Use: Proposal workflow execution
 
 **EVENT_QUEUE**
+
 - Batch size: 100 items
 - Timeout: 10 seconds
 - Concurrency: 20 workers
@@ -236,31 +250,34 @@ wrangler analytics --env production
 
 ### Cache Strategy
 
-| Type | TTL | Reason |
-|------|-----|--------|
-| Entities | 5 min | High-change data |
-| Capabilities | 5 min | Configuration |
-| Schemas | 1 hour | Stable structure |
-| Discovery | 5 min | Tenant config |
-| Events | None | Real-time |
+| Type         | TTL    | Reason           |
+| ------------ | ------ | ---------------- |
+| Entities     | 5 min  | High-change data |
+| Capabilities | 5 min  | Configuration    |
+| Schemas      | 1 hour | Stable structure |
+| Discovery    | 5 min  | Tenant config    |
+| Events       | None   | Real-time        |
 
 ---
 
 ## Performance Metrics
 
 ### Before Optimization
+
 - Auth response: 100ms (DB roundtrip)
 - Entity lookup: 150ms (external API)
 - Memory query: 200ms (service call)
 - Proposal creation: 300ms (coordination)
 
 ### After Optimization
+
 - Auth response: <5ms (DO cache)
 - Entity lookup: <10ms (KV + DO)
 - Memory query: <15ms (DO local)
 - Proposal creation: <30ms (DO state machine)
 
 ### Cache Hit Rates
+
 - Authentication: 95% (sessions cached)
 - Entities: 70% (5-min TTL)
 - Capabilities: 80% (5-min TTL)
@@ -272,16 +289,17 @@ wrangler analytics --env production
 
 ### Pricing Breakdown (per 10K req/min)
 
-| Component | Cost/Month | Details |
-|-----------|-----------|---------|
-| Workers | $5 | Unlimited requests |
-| Durable Objects | $0.15 | @0.15/million reads |
-| Queues | $0.50 | @50/million messages |
-| KV | $0.50 | @0.5/million reads |
-| D1 | Included | SQLite at edge |
-| **Total** | **~$6/month** | -70% vs traditional |
+| Component       | Cost/Month    | Details              |
+| --------------- | ------------- | -------------------- |
+| Workers         | $5            | Unlimited requests   |
+| Durable Objects | $0.15         | @0.15/million reads  |
+| Queues          | $0.50         | @50/million messages |
+| KV              | $0.50         | @0.5/million reads   |
+| D1              | Included      | SQLite at edge       |
+| **Total**       | **~$6/month** | -70% vs traditional  |
 
 ### Cost Savings
+
 - Eliminated: External auth service calls
 - Eliminated: Entity lookup service
 - Eliminated: Memory backend calls
@@ -293,6 +311,7 @@ wrangler analytics --env production
 ## Monitoring & Observling
 
 ### CloudFlare Dashboard
+
 1. Workers → Metrics → Requests
 2. Analytics Engine → Custom queries
 3. Logs → Real-time request logs
@@ -358,16 +377,19 @@ wrangler tail --env production --status error
 ## Scaling
 
 ### Horizontal Scaling
+
 - Add more worker instances: Automatic (CF handles)
 - Add more DO instances: One per tenant (auto-created)
 - Add more queue workers: Increase concurrency
 
 ### Vertical Scaling
+
 - Increase KV cache size: Default 100MB
 - Increase D1 database size: Upgrade tier
 - Increase queue batch size: Tune performance
 
 ### Regional Distribution
+
 - Automatic: CF replicates globally
 - Durable Objects: Sticky to region (by tenant ID)
 - KV: Automatically replicated

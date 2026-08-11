@@ -166,19 +166,27 @@ function ContinuityDiagram() {
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A9CCFA]/60">
                 One Auth entry
               </p>
-              <p className="text-[16px] font-semibold tracking-[-0.03em] text-white">Tenant Spine</p>
+              <p className="text-[16px] font-semibold tracking-[-0.03em] text-white">
+                Tenant Spine
+              </p>
             </div>
           </div>
 
           <div className="mt-5 space-y-2">
-            {["Identity resolved", "Tools discovered", "Context normalized", "Provenance retained"].map(
-              (line) => (
-                <div key={line} className="flex items-center gap-2 text-[11px] font-medium text-white/55">
-                  <Check className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
-                  {line}
-                </div>
-              )
-            )}
+            {[
+              "Identity resolved",
+              "Tools discovered",
+              "Context normalized",
+              "Provenance retained",
+            ].map((line) => (
+              <div
+                key={line}
+                className="flex items-center gap-2 text-[11px] font-medium text-white/55"
+              >
+                <Check className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
+                {line}
+              </div>
+            ))}
           </div>
 
           <p className="mt-5 rounded-lg bg-black/20 px-3 py-2.5 text-[10px] leading-relaxed text-white/35">
@@ -282,14 +290,16 @@ export function SpineWorkspaceContent() {
                 </Link>
               </div>
               <div className="mt-9 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-medium text-white/35">
-                {["Host grants stay with the host", "Spine owns canonical truth", "Approval before execution"].map(
-                  (claim) => (
-                    <span key={claim} className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#628BEA]/80" aria-hidden="true" />
-                      {claim}
-                    </span>
-                  )
-                )}
+                {[
+                  "Host grants stay with the host",
+                  "Spine owns canonical truth",
+                  "Approval before execution",
+                ].map((claim) => (
+                  <span key={claim} className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#628BEA]/80" aria-hidden="true" />
+                    {claim}
+                  </span>
+                ))}
               </div>
             </div>
 
@@ -321,7 +331,9 @@ export function SpineWorkspaceContent() {
                   key={step.number}
                   className="grid gap-3 border-b border-[#17241d]/15 py-7 sm:grid-cols-[70px_190px_1fr] sm:gap-6"
                 >
-                  <span className="font-mono text-[11px] font-bold text-[#2B4EA7]">{step.number}</span>
+                  <span className="font-mono text-[11px] font-bold text-[#2B4EA7]">
+                    {step.number}
+                  </span>
                   <h3 className="text-[17px] font-semibold tracking-[-0.025em]">{step.title}</h3>
                   <p className="text-[14px] font-medium leading-[1.65] text-[#4c5b53]">
                     {step.description}
@@ -444,7 +456,9 @@ export function SpineWorkspaceContent() {
                     </span>
                     <p className="mt-5 text-[12px] font-semibold text-white/70">{stage}</p>
                     {stage === "Think" && (
-                      <p className="mt-2 text-[9px] font-medium text-[#b6afff]">Twin participates</p>
+                      <p className="mt-2 text-[9px] font-medium text-[#b6afff]">
+                        Twin participates
+                      </p>
                     )}
                     {stage === "Approve" && (
                       <p className="mt-2 text-[9px] font-medium text-[#f2ca86]">Human authority</p>

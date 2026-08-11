@@ -2,11 +2,7 @@
  * GitHub Connector Executor
  */
 
-import type {
-  ConnectorExecutionContext,
-  ToolResult,
-  ConnectorCredentials,
-} from "../types";
+import type { ConnectorExecutionContext, ToolResult, ConnectorCredentials } from "../types";
 import { BaseConnectorExecutor } from "../base-executor";
 
 const GITHUB_API_BASE = "https://api.github.com";
@@ -91,7 +87,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "LIST_REPOS_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -101,7 +97,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     const { owner, repo } = call.args as { owner: string; repo: string };
 
     if (!owner || !repo) {
-      return this.errorResult("INVALID_ARGS", "owner and repo are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner and repo are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -113,14 +114,19 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_REPO_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
   private async createRepo(ctx: ConnectorExecutionContext): Promise<ToolResult> {
     const startTime = Date.now();
     const { call, credentials: _credentials, connector } = ctx;
-    const { name, description, private: isPrivate, org } = call.args as {
+    const {
+      name,
+      description,
+      private: isPrivate,
+      org,
+    } = call.args as {
       name: string;
       description?: string;
       private?: boolean;
@@ -146,7 +152,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "CREATE_REPO_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -162,7 +168,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo) {
-      return this.errorResult("INVALID_ARGS", "owner and repo are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner and repo are required",
+        connector.id,
+        startTime
+      );
     }
 
     const params = new URLSearchParams();
@@ -179,7 +190,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "LIST_ISSUES_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -196,7 +207,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo || !title) {
-      return this.errorResult("INVALID_ARGS", "owner, repo, and title are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner, repo, and title are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -209,7 +225,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "CREATE_ISSUE_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -223,7 +239,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo || !issue_number) {
-      return this.errorResult("INVALID_ARGS", "owner, repo, and issue_number are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner, repo, and issue_number are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -235,7 +256,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_ISSUE_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -254,7 +275,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo || !issue_number) {
-      return this.errorResult("INVALID_ARGS", "owner, repo, and issue_number are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner, repo, and issue_number are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -267,7 +293,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "UPDATE_ISSUE_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -284,7 +310,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo) {
-      return this.errorResult("INVALID_ARGS", "owner and repo are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner and repo are required",
+        connector.id,
+        startTime
+      );
     }
 
     const params = new URLSearchParams();
@@ -302,7 +333,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "LIST_PRS_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -320,7 +351,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo || !title || !head || !base) {
-      return this.errorResult("INVALID_ARGS", "owner, repo, title, head, and base are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner, repo, title, head, and base are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {
@@ -333,7 +369,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "CREATE_PR_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -348,7 +384,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo) {
-      return this.errorResult("INVALID_ARGS", "owner and repo are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner and repo are required",
+        connector.id,
+        startTime
+      );
     }
 
     let url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/actions/runs`;
@@ -368,7 +409,7 @@ export class GitHubExecutor extends BaseConnectorExecutor {
       return this.handleError(response, connector.id, startTime, "GET_WORKFLOWS_FAILED");
     }
 
-    const data = await response.json() as unknown;
+    const data = (await response.json()) as unknown;
     return this.successResult(data, connector.id, startTime);
   }
 
@@ -384,7 +425,12 @@ export class GitHubExecutor extends BaseConnectorExecutor {
     };
 
     if (!owner || !repo || !workflow_id || !ref) {
-      return this.errorResult("INVALID_ARGS", "owner, repo, workflow_id, and ref are required", connector.id, startTime);
+      return this.errorResult(
+        "INVALID_ARGS",
+        "owner, repo, workflow_id, and ref are required",
+        connector.id,
+        startTime
+      );
     }
 
     const response = await this.request(ctx, {

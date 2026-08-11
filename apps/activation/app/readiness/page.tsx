@@ -1,10 +1,10 @@
-import { PageHeader } from '@integratewise/one-access-ui'
-import { Check } from 'lucide-react'
-import { ActivationShell } from '../../components/activation-shell'
-import { READINESS_STAGES } from '../../lib/fixtures'
+import { PageHeader } from "@integratewise/one-access-ui";
+import { Check } from "lucide-react";
+import { ActivationShell } from "../../components/activation-shell";
+import { READINESS_STAGES } from "../../lib/fixtures";
 
 function cx(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(' ')
+  return parts.filter(Boolean).join(" ");
 }
 
 export default function ReadinessPage() {
@@ -23,21 +23,16 @@ export default function ReadinessPage() {
             >
               <span
                 className={cx(
-                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold',
-                  r.status === 'complete' &&
-                    'border-primary bg-primary text-primary-foreground',
-                  r.status === 'in-progress' &&
-                    'border-[color:var(--oa-info)] text-[color:var(--oa-info)]',
-                  r.status === 'blocked' &&
-                    'border-[color:var(--oa-destructive)] text-[color:var(--oa-destructive)]',
-                  r.status === 'pending' && 'border-border text-muted-foreground',
+                  "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
+                  r.status === "complete" && "border-primary bg-primary text-primary-foreground",
+                  r.status === "in-progress" &&
+                    "border-[color:var(--oa-info)] text-[color:var(--oa-info)]",
+                  r.status === "blocked" &&
+                    "border-[color:var(--oa-destructive)] text-[color:var(--oa-destructive)]",
+                  r.status === "pending" && "border-border text-muted-foreground"
                 )}
               >
-                {r.status === 'complete' ? (
-                  <Check className="h-3 w-3" aria-hidden />
-                ) : (
-                  r.label[0]
-                )}
+                {r.status === "complete" ? <Check className="h-3 w-3" aria-hidden /> : r.label[0]}
               </span>
               <div>
                 <p className="text-sm font-medium">{r.label}</p>
@@ -48,5 +43,5 @@ export default function ReadinessPage() {
         </ol>
       </div>
     </ActivationShell>
-  )
+  );
 }

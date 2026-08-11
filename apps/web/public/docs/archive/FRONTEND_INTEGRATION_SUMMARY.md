@@ -1,6 +1,5 @@
 # FRONTEND Integration & Enhancement Plan
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Imported
@@ -8,6 +7,7 @@
 A complete Vite React frontend reference implementation covering:
 
 **Domains Implemented:**
+
 - Account Success (CS) — 20+ views (accounts, contacts, dashboards, intelligence)
 - RevOps — Sales pipeline, forecasting, intelligence overlay
 - SalesOps — Leads, opportunities, workflow canvas
@@ -15,6 +15,7 @@ A complete Vite React frontend reference implementation covering:
 - Admin — Tenant management, RBAC, approval workflows, audit logs
 
 **Core Components:**
+
 - Auth system (login, signup, forgot password, intelligence activation)
 - Command palette
 - Governance workbench
@@ -26,6 +27,7 @@ A complete Vite React frontend reference implementation covering:
 - Multi-domain routing
 
 **Tech Stack:**
+
 - React Router v6 (client-side routing)
 - Tailwind CSS (styling)
 - Lucide icons
@@ -38,6 +40,7 @@ A complete Vite React frontend reference implementation covering:
 ## How to Use
 
 ### Reference Location
+
 ```
 /vercel/share/v0-project/apps/web-frontend-reference/
 ├── app/
@@ -64,22 +67,26 @@ A complete Vite React frontend reference implementation covering:
 ## Enhancement Opportunities
 
 ### Phase 1: Integrate with Current AI Workspace
+
 - Port Account Success shell to the AI Workspace
 - Use domain sidebar to switch between Twin Workbench contexts
 - Connect Intelligence Overlay to real Spine signals
 
 ### Phase 2: Extract Shared Components
+
 - Create `packages/domain-shells/` — Reusable domain UI patterns
 - Extract goal framework, health scoring, signal detection
 - Package intelligence overlay as standalone component
 
 ### Phase 3: Connect to Platform Services
+
 - Replace mock data with Gateway SDK calls
 - Integrate real Entity360 data
 - Wire approvals to Governance service
 - Sync RBAC with actual user roles
 
 ### Phase 4: Multi-App Deployment
+
 - Use domain shells to scaffold Wise Docs, Wise Ops, Wise ERMS
 - Each app imports same shells, different routing roots
 - All apps share platform services via Gateway SDK
@@ -89,18 +96,22 @@ A complete Vite React frontend reference implementation covering:
 ## Key Files to Study
 
 **Domain Architecture:**
+
 - `app/components/domains/account-success/shell.tsx` — Complete CS domain example
 - `app/components/domains/domain-sidebar.tsx` — Multi-domain navigation
 
 **Intelligence System:**
+
 - `app/components/domains/account-success/intelligence-overlay.tsx` — Signal detection UI
 - `app/components/domains/account-success/csm-intelligence-data.ts` — Mock data structure
 
 **Auth & State:**
+
 - `app/context/auth-context.tsx` — Session management
 - `app/components/auth/intelligence-activation.tsx` — Post-login intelligence setup
 
 **Routing:**
+
 - `app/routes.tsx` — Complete routing tree
 - `app/App.tsx` — Provider setup and router integration
 

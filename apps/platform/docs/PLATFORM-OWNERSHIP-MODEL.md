@@ -21,6 +21,7 @@ The platform operates on a clear principle of **what it owns** and **what it pro
 **Connectors** — All connectors are **projections from host systems**.
 
 The platform does not define, manage, or own connectors. Instead:
+
 - Connectors are **discovered** from host systems
 - Connectors are **projected** into the platform's address space
 - Connectors are **read-only views** of what hosts provide

@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
 import {
   Save,
   Trash2,
@@ -14,15 +14,15 @@ import {
   Plus,
   ExternalLink,
   AlertTriangle,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Switch } from "@/components/ui/switch"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,14 +41,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Form,
   FormControl,
@@ -57,31 +57,32 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Slider } from "@/components/ui/slider"
+} from "@/components/ui/form";
+import { Slider } from "@/components/ui/slider";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
+} from "@/components/ui/accordion";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useEntityGet, useRecordUpdate, useRecordDelete, useEntityLink } from "@/lib/mcp-pool/hooks"
-import type { SpineEntity } from "@/lib/types/spine"
+  useEntityGet,
+  useRecordUpdate,
+  useRecordDelete,
+  useEntityLink,
+} from "@/lib/mcp-pool/hooks";
+import type { SpineEntity } from "@/lib/types/spine";
 
 interface RecordEditorProps {
-  entityType: string
-  entityId: string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSaved?: () => void
-  onDeleted?: () => void
+  entityType: string;
+  entityId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
+  onDeleted?: () => void;
 }
 
 const ENTITY_SCHEMAS: Record<string, z.ZodObject<any>> = {
@@ -116,7 +117,7 @@ const ENTITY_SCHEMAS: Record<string, z.ZodObject<any>> = {
     dueDate: z.string().optional(),
     assignedTo: z.string().optional(),
   }),
-}
+};
 
 const STAGE_OPTIONS = [
   "Discovery",
@@ -125,20 +126,20 @@ const STAGE_OPTIONS = [
   "Negotiation",
   "Closed Won",
   "Closed Lost",
-]
+];
 
 const PRIORITY_OPTIONS = [
   { value: "low", label: "Low", color: "bg-slate-500" },
   { value: "medium", label: "Medium", color: "bg-blue-500" },
   { value: "high", label: "High", color: "bg-orange-500" },
   { value: "urgent", label: "Urgent", color: "bg-red-500" },
-]
+];
 
 const STATUS_OPTIONS = [
   { value: "todo", label: "To Do" },
   { value: "in-progress", label: "In Progress" },
   { value: "done", label: "Done" },
-]
+];
 
 export function RecordEditor({
   entityType,
@@ -150,23 +151,23 @@ export function RecordEditor({
 }: RecordEditorProps) {
   const { data: entityData, isLoading: loadingEntity } = useEntityGet(
     open ? { entityType, entityId } : null
-  )
-  const { update, isLoading: saving } = useRecordUpdate()
-  const { remove, isLoading: deleting } = useRecordDelete()
-  const { link, isLoading: linking } = useEntityLink()
-  const [deleteReason, setDeleteReason] = useState("")
+  );
+  const { update, isLoading: saving } = useRecordUpdate();
+  const { remove, isLoading: deleting } = useRecordDelete();
+  const { link, isLoading: linking } = useEntityLink();
+  const [deleteReason, setDeleteReason] = useState("");
 
-  const schema = ENTITY_SCHEMAS[entityType] || ENTITY_SCHEMAS.account
+  const schema = ENTITY_SCHEMAS[entityType] || ENTITY_SCHEMAS.account;
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {},
-  })
+  });
 
   useEffect(() => {
     if (entityData?.entity?.data) {
-      form.reset(entityData.entity.data as Record<string, unknown>)
+      form.reset(entityData.entity.data as Record<string, unknown>);
     }
-  }, [entityData, form])
+  }, [entityData, form]);
 
   async function handleSave(values: Record<string, unknown>) {
     try {
@@ -175,20 +176,20 @@ export function RecordEditor({
         entityId,
         fields: values,
         reasoning: "User updated record via Record Editor",
-      })
+      });
 
       if (result.governanceStatus === "pending_review") {
         toast.info("Update submitted for review", {
           description: "Changes require approval before taking effect.",
-        })
+        });
       } else {
         toast.success("Record updated", {
           description: `${entityType} record saved successfully.`,
-        })
+        });
       }
-      onSaved?.()
+      onSaved?.();
     } catch {
-      toast.error("Failed to update record")
+      toast.error("Failed to update record");
     }
   }
 
@@ -198,17 +199,17 @@ export function RecordEditor({
         entityType,
         entityId,
         reasoning: deleteReason || "User deleted via Record Editor",
-      })
+      });
 
       if (result.governanceStatus === "pending_review") {
-        toast.info("Deletion submitted for review")
+        toast.info("Deletion submitted for review");
       } else {
-        toast.success("Record deleted")
-        onOpenChange(false)
-        onDeleted?.()
+        toast.success("Record deleted");
+        onOpenChange(false);
+        onDeleted?.();
       }
     } catch {
-      toast.error("Failed to delete record")
+      toast.error("Failed to delete record");
     }
   }
 
@@ -220,10 +221,10 @@ export function RecordEditor({
         targetId,
         targetType,
         relationshipType: "related_to",
-      })
-      toast.success("Entity linked")
+      });
+      toast.success("Entity linked");
     } catch {
-      toast.error("Failed to link entity")
+      toast.error("Failed to link entity");
     }
   }
 
@@ -254,7 +255,9 @@ export function RecordEditor({
         ) : (
           <Tabs defaultValue="fields" className="mt-2">
             <TabsList className="w-full">
-              <TabsTrigger value="fields" className="flex-1">Fields</TabsTrigger>
+              <TabsTrigger value="fields" className="flex-1">
+                Fields
+              </TabsTrigger>
               <TabsTrigger value="relationships" className="flex-1">
                 <Link2 className="mr-1.5 h-3.5 w-3.5" />
                 Links
@@ -285,9 +288,7 @@ export function RecordEditor({
                         className="flex items-center justify-between rounded-md border p-3"
                       >
                         <div>
-                          <p className="text-sm font-medium capitalize">
-                            {rel.targetType}
-                          </p>
+                          <p className="text-sm font-medium capitalize">{rel.targetType}</p>
                           <p className="text-xs text-muted-foreground">
                             {rel.relationshipType} · {rel.targetId.slice(0, 12)}...
                           </p>
@@ -331,10 +332,7 @@ export function RecordEditor({
                 <div className="space-y-2 py-2">
                   {entityData?.timeline?.length ? (
                     entityData.timeline.map((event, i) => (
-                      <div
-                        key={i}
-                        className="flex items-start gap-3 rounded-md border p-3 text-sm"
-                      >
+                      <div key={i} className="flex items-start gap-3 rounded-md border p-3 text-sm">
                         <div className="mt-0.5 h-2 w-2 rounded-full bg-primary" />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium capitalize">{event.action}</p>
@@ -372,8 +370,8 @@ export function RecordEditor({
                   Delete {entityType}?
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  This action requires governance approval and cannot be undone. The
-                  record will be soft-deleted and archived in the Spine timeline.
+                  This action requires governance approval and cannot be undone. The record will be
+                  soft-deleted and archived in the Spine timeline.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <div className="py-2">
@@ -405,11 +403,7 @@ export function RecordEditor({
             <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              size="sm"
-              disabled={saving}
-              onClick={form.handleSubmit(handleSave)}
-            >
+            <Button size="sm" disabled={saving} onClick={form.handleSubmit(handleSave)}>
               {saving ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -421,7 +415,7 @@ export function RecordEditor({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function renderFields(entityType: string, form: any) {
@@ -509,15 +503,13 @@ function renderFields(entityType: string, form: any) {
                     onValueChange={([v]) => field.onChange(v)}
                   />
                 </FormControl>
-                <FormDescription>
-                  Estimated probability of closing this deal
-                </FormDescription>
+                <FormDescription>Estimated probability of closing this deal</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </>
-      )
+      );
     case "task":
       return (
         <>
@@ -601,7 +593,7 @@ function renderFields(entityType: string, form: any) {
             />
           </div>
         </>
-      )
+      );
     default:
       return (
         <>
@@ -667,6 +659,6 @@ function renderFields(entityType: string, form: any) {
             </AccordionItem>
           </Accordion>
         </>
-      )
+      );
   }
 }

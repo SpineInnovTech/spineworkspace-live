@@ -1,4 +1,4 @@
-import 'server-only'
+import "server-only";
 
 /**
  * Tenant-scoped server store.
@@ -19,40 +19,40 @@ import 'server-only'
 // ---------------------------------------------------------------------------
 
 export interface ApiKeyRecord {
-  id: string
-  tenantId: string
-  name: string
+  id: string;
+  tenantId: string;
+  name: string;
   /** Prefix shown in UI, e.g. `iw_live_a1b2` — never the full key. */
-  prefix: string
+  prefix: string;
   /** SHA-256 hex digest of the full key. Plaintext is never stored. */
-  hash: string
-  scopes: string[]
-  createdBy: string
-  createdAt: string
-  lastUsedAt: string | null
-  revokedAt: string | null
+  hash: string;
+  scopes: string[];
+  createdBy: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
 }
 
-export type ConnectionStatus = 'connected' | 'error' | 'revoked'
+export type ConnectionStatus = "connected" | "error" | "revoked";
 
 export interface SharedConnection {
   /** Provider id, e.g. `salesforce`. One connection per provider per tenant. */
-  provider: string
-  tenantId: string
-  status: ConnectionStatus
-  authType: 'oauth' | 'api-key'
+  provider: string;
+  tenantId: string;
+  status: ConnectionStatus;
+  authType: "oauth" | "api-key";
   /** User who connected it — every app shares this single connection. */
-  connectedBy: string
-  connectedAt: string
+  connectedBy: string;
+  connectedAt: string;
   /** Apps that have consumed this connection, for observability. */
-  usedByApps: string[]
-  scopes: string[]
-  metadata: Record<string, string>
+  usedByApps: string[];
+  scopes: string[];
+  metadata: Record<string, string>;
 }
 
 interface TenantStore {
-  apiKeys: Map<string, ApiKeyRecord>
-  connections: Map<string, SharedConnection>
+  apiKeys: Map<string, ApiKeyRecord>;
+  connections: Map<string, SharedConnection>;
 }
 
 // ---------------------------------------------------------------------------
@@ -60,19 +60,19 @@ interface TenantStore {
 // ---------------------------------------------------------------------------
 
 const globalStore = globalThis as unknown as {
-  __iwTenantStores?: Map<string, TenantStore>
-}
+  __iwTenantStores?: Map<string, TenantStore>;
+};
 
 function tenantStore(tenantId: string): TenantStore {
   if (!globalStore.__iwTenantStores) {
-    globalStore.__iwTenantStores = new Map()
+    globalStore.__iwTenantStores = new Map();
   }
-  let store = globalStore.__iwTenantStores.get(tenantId)
+  let store = globalStore.__iwTenantStores.get(tenantId);
   if (!store) {
-    store = { apiKeys: new Map(), connections: new Map() }
-    globalStore.__iwTenantStores.set(tenantId, store)
+    store = { apiKeys: new Map(), connections: new Map() };
+    globalStore.__iwTenantStores.set(tenantId, store);
   }
-  return store
+  return store;
 }
 
 // ---------------------------------------------------------------------------
@@ -81,34 +81,31 @@ function tenantStore(tenantId: string): TenantStore {
 
 export function listApiKeys(tenantId: string): ApiKeyRecord[] {
   return Array.from(tenantStore(tenantId).apiKeys.values()).sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  )
+    b.createdAt.localeCompare(a.createdAt)
+  );
 }
 
 export function saveApiKey(record: ApiKeyRecord): void {
-  tenantStore(record.tenantId).apiKeys.set(record.id, record)
+  tenantStore(record.tenantId).apiKeys.set(record.id, record);
 }
 
-export function findApiKeyByHash(
-  tenantId: string,
-  hash: string,
-): ApiKeyRecord | undefined {
+export function findApiKeyByHash(tenantId: string, hash: string): ApiKeyRecord | undefined {
   for (const key of tenantStore(tenantId).apiKeys.values()) {
-    if (key.hash === hash && !key.revokedAt) return key
+    if (key.hash === hash && !key.revokedAt) return key;
   }
-  return undefined
+  return undefined;
 }
 
 export function revokeApiKey(tenantId: string, keyId: string): boolean {
-  const key = tenantStore(tenantId).apiKeys.get(keyId)
-  if (!key || key.revokedAt) return false
-  key.revokedAt = new Date().toISOString()
-  return true
+  const key = tenantStore(tenantId).apiKeys.get(keyId);
+  if (!key || key.revokedAt) return false;
+  key.revokedAt = new Date().toISOString();
+  return true;
 }
 
 export function touchApiKey(tenantId: string, keyId: string): void {
-  const key = tenantStore(tenantId).apiKeys.get(keyId)
-  if (key) key.lastUsedAt = new Date().toISOString()
+  const key = tenantStore(tenantId).apiKeys.get(keyId);
+  if (key) key.lastUsedAt = new Date().toISOString();
 }
 
 // ---------------------------------------------------------------------------
@@ -117,44 +114,41 @@ export function touchApiKey(tenantId: string, keyId: string): void {
 
 export function listConnections(tenantId: string): SharedConnection[] {
   return Array.from(tenantStore(tenantId).connections.values()).sort((a, b) =>
-    a.provider.localeCompare(b.provider),
-  )
+    a.provider.localeCompare(b.provider)
+  );
 }
 
-export function getConnection(
-  tenantId: string,
-  provider: string,
-): SharedConnection | undefined {
-  return tenantStore(tenantId).connections.get(provider)
+export function getConnection(tenantId: string, provider: string): SharedConnection | undefined {
+  return tenantStore(tenantId).connections.get(provider);
 }
 
 export function upsertConnection(connection: SharedConnection): SharedConnection {
-  const store = tenantStore(connection.tenantId)
-  const existing = store.connections.get(connection.provider)
-  if (existing && existing.status === 'connected') {
+  const store = tenantStore(connection.tenantId);
+  const existing = store.connections.get(connection.provider);
+  if (existing && existing.status === "connected") {
     // Never create a duplicate — merge app usage into the shared connection.
-    const apps = new Set([...existing.usedByApps, ...connection.usedByApps])
-    existing.usedByApps = Array.from(apps)
-    existing.scopes = Array.from(new Set([...existing.scopes, ...connection.scopes]))
-    return existing
+    const apps = new Set([...existing.usedByApps, ...connection.usedByApps]);
+    existing.usedByApps = Array.from(apps);
+    existing.scopes = Array.from(new Set([...existing.scopes, ...connection.scopes]));
+    return existing;
   }
-  store.connections.set(connection.provider, connection)
-  return connection
+  store.connections.set(connection.provider, connection);
+  return connection;
 }
 
 export function markConnectionUsedBy(
   tenantId: string,
   provider: string,
-  appId: string,
+  appId: string
 ): SharedConnection | undefined {
-  const connection = tenantStore(tenantId).connections.get(provider)
-  if (!connection) return undefined
+  const connection = tenantStore(tenantId).connections.get(provider);
+  if (!connection) return undefined;
   if (!connection.usedByApps.includes(appId)) {
-    connection.usedByApps.push(appId)
+    connection.usedByApps.push(appId);
   }
-  return connection
+  return connection;
 }
 
 export function removeConnection(tenantId: string, provider: string): boolean {
-  return tenantStore(tenantId).connections.delete(provider)
+  return tenantStore(tenantId).connections.delete(provider);
 }

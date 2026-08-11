@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { useCallback, useEffect, useState } from 'react'
-import { useProfile } from '@/lib/contexts/profile-context'
+import { useCallback, useEffect, useState } from "react";
+import { useProfile } from "@/lib/contexts/profile-context";
 import {
   gatewayClient,
   tenantsClient,
@@ -15,27 +15,27 @@ import {
   observabilityClient,
   spineClient,
   agentsClient,
-} from '@/lib/services'
+} from "@/lib/services";
 
 /**
  * Hook to access all services with profile context
  * Automatically scopes all service calls to active profile
  */
 export function useServices() {
-  const { activeProfile, profileConfig } = useProfile()
-  const [isReady, setIsReady] = useState(false)
+  const { activeProfile, profileConfig } = useProfile();
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    if (profileConfig) setIsReady(true)
-  }, [profileConfig])
+    if (profileConfig) setIsReady(true);
+  }, [profileConfig]);
 
   const withProfile = useCallback(
-    async <T,>(fn: () => Promise<T>): Promise<T> => {
-      if (!isReady) throw new Error('Services not ready')
-      return fn()
+    async <T>(fn: () => Promise<T>): Promise<T> => {
+      if (!isReady) throw new Error("Services not ready");
+      return fn();
     },
     [isReady]
-  )
+  );
 
   return {
     // Gateway
@@ -64,7 +64,7 @@ export function useServices() {
       users: {
         list: (tenantId: string) => withProfile(() => adminClient.listUsers(tenantId)),
         create: (tenantId: string, email: string, role: string) =>
-          withProfile(() => adminClient.createUser({ tenantId, email, role, status: 'active' })),
+          withProfile(() => adminClient.createUser({ tenantId, email, role, status: "active" })),
         delete: (userId: string) => withProfile(() => adminClient.deleteUser(userId)),
       },
       roles: {
@@ -125,14 +125,16 @@ export function useServices() {
       },
       approvals: {
         list: () => withProfile(() => governanceClient.listProposals()),
-        approve: (proposalId: string) => withProfile(() => governanceClient.approveProposal(proposalId)),
+        approve: (proposalId: string) =>
+          withProfile(() => governanceClient.approveProposal(proposalId)),
       },
     },
 
     // Observability
     observability: {
       health: () => withProfile(() => observabilityClient.getSystemHealth()),
-      metrics: (metricName: string) => withProfile(() => observabilityClient.getMetrics(metricName)),
+      metrics: (metricName: string) =>
+        withProfile(() => observabilityClient.getMetrics(metricName)),
       events: () => withProfile(() => observabilityClient.getSecurityEvents()),
     },
 
@@ -163,5 +165,5 @@ export function useServices() {
       isReady,
       config: profileConfig,
     },
-  }
+  };
 }

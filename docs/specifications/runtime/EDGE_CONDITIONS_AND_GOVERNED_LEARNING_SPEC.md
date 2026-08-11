@@ -30,8 +30,8 @@
    learned patterns and execution policies require version history, provenance, evaluation
    evidence and rollback.
 
-Invariant 4 is the agent-scoped corollary of the **Authority Law** (*confidence increases
-trust; confidence never grants authority*). It is not a ninth law — it is the same law applied
+Invariant 4 is the agent-scoped corollary of the **Authority Law** (_confidence increases
+trust; confidence never grants authority_). It is not a ninth law — it is the same law applied
 where it is most often violated.
 
 ---
@@ -67,14 +67,14 @@ is wrong.
 
 ### 2.2 Partial failure
 
-| Failure | Resulting state |
-| --- | --- |
-| Spine transaction fails | No canonical change **and** no outbox event |
-| Spine succeeds, projection fails | Canonical state valid; outbox retries |
-| Search/vector projection fails | Canonical valid; that projection is `lagging` |
-| Retry limit exceeded | Event enters the projection repair queue |
-| Projection receives an older version | Successful no-op |
-| Projection receives a duplicate | Successful no-op |
+| Failure                              | Resulting state                               |
+| ------------------------------------ | --------------------------------------------- |
+| Spine transaction fails              | No canonical change **and** no outbox event   |
+| Spine succeeds, projection fails     | Canonical state valid; outbox retries         |
+| Search/vector projection fails       | Canonical valid; that projection is `lagging` |
+| Retry limit exceeded                 | Event enters the projection repair queue      |
+| Projection receives an older version | Successful no-op                              |
+| Projection receives a duplicate      | Successful no-op                              |
 
 ```ts
 interface ProjectionStatus {
@@ -116,28 +116,28 @@ Every pipeline stage registers its known edge conditions:
 
 ### 3.1 Canonical edge conditions
 
-| Code | Condition | Required handling | Fallback |
-| --- | --- | --- | --- |
-| `SOURCE_UNKNOWN` | Source system unidentifiable | Deterministic fingerprinting; classifier *recommendation* only | Quarantine for triage |
-| `SOURCE_CLASSIFICATION_AMBIGUOUS` | Multiple source candidates within margin | **Do not assign automatically** | Quarantine with candidate list |
-| `SCHEMA_VERSION_UNKNOWN` | Payload schema unsupported | Preserve raw; request mapping | Dead-letter |
-| `FIELD_COERCION_FAILED` | Value not convertible to canonical type | Store raw; emit field-level error | Canonical field null |
-| `REQUIRED_FIELD_MISSING` | Required canonical field absent | Configured derivation only | Incomplete provisional record |
-| `IDENTITY_COLLISION` | Multiple candidates exceed threshold | **Require disambiguation; do not merge** | Unresolved identity queue |
-| `IDENTITY_LOW_CONFIDENCE` | No candidate meets threshold | Provisional identity only where policy permits | Quarantine |
-| `IDENTITY_SPLIT_SUSPECTED` | Entity appears to represent multiple real entities | Suspend automatic updates to conflicting fields | Identity-review case |
-| `IDENTITY_MERGE_CONFLICT` | Merge would overwrite incompatible values | Field-level merge proposal | Leave entities separate |
-| `STALE_EVENT` | Event older than stored watermark | Record; **do not overwrite** current state | Historical event store |
-| `OUT_OF_ORDER_EVENT` | Sequence gap or reorder | Buffer where possible; else reconciliation marker | Reconciliation queue |
-| `DUPLICATE_EVENT` | Idempotency key already seen | Successful no-op | Audit duplicate |
-| `SPINE_COMMIT_FAILED` | Canonical transaction fails | Retry transient only | Dead-letter and alert |
-| `PROJECTION_UPDATE_FAILED` | Projection consumer error | Async retry from outbox | Projection repair queue |
-| `HEALTH_INPUT_INCOMPLETE` | Required dimensions absent | Calculate only where permitted; expose completeness | `insufficient_data` |
-| `HEALTH_INPUT_STALE` | Inputs exceed freshness policy | Reduce confidence or suppress | `stale` |
-| `RLS_CONTEXT_MISSING` | Workspace context unset | **Reject; return no data** | Security audit event |
-| `AUTOMATION_POLICY_MISSING` | No applicable approval policy | **Block execution** | Governance queue |
-| `ACTION_PARTIAL_FAILURE` | Multi-step action partly completed | Stop dependents; compensate where defined | Manual recovery case |
-| `LEARNING_DRIFT_DETECTED` | Rule performance degrades | **Suspend autonomous mode** | Return rule to shadow |
+| Code                              | Condition                                          | Required handling                                              | Fallback                       |
+| --------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| `SOURCE_UNKNOWN`                  | Source system unidentifiable                       | Deterministic fingerprinting; classifier _recommendation_ only | Quarantine for triage          |
+| `SOURCE_CLASSIFICATION_AMBIGUOUS` | Multiple source candidates within margin           | **Do not assign automatically**                                | Quarantine with candidate list |
+| `SCHEMA_VERSION_UNKNOWN`          | Payload schema unsupported                         | Preserve raw; request mapping                                  | Dead-letter                    |
+| `FIELD_COERCION_FAILED`           | Value not convertible to canonical type            | Store raw; emit field-level error                              | Canonical field null           |
+| `REQUIRED_FIELD_MISSING`          | Required canonical field absent                    | Configured derivation only                                     | Incomplete provisional record  |
+| `IDENTITY_COLLISION`              | Multiple candidates exceed threshold               | **Require disambiguation; do not merge**                       | Unresolved identity queue      |
+| `IDENTITY_LOW_CONFIDENCE`         | No candidate meets threshold                       | Provisional identity only where policy permits                 | Quarantine                     |
+| `IDENTITY_SPLIT_SUSPECTED`        | Entity appears to represent multiple real entities | Suspend automatic updates to conflicting fields                | Identity-review case           |
+| `IDENTITY_MERGE_CONFLICT`         | Merge would overwrite incompatible values          | Field-level merge proposal                                     | Leave entities separate        |
+| `STALE_EVENT`                     | Event older than stored watermark                  | Record; **do not overwrite** current state                     | Historical event store         |
+| `OUT_OF_ORDER_EVENT`              | Sequence gap or reorder                            | Buffer where possible; else reconciliation marker              | Reconciliation queue           |
+| `DUPLICATE_EVENT`                 | Idempotency key already seen                       | Successful no-op                                               | Audit duplicate                |
+| `SPINE_COMMIT_FAILED`             | Canonical transaction fails                        | Retry transient only                                           | Dead-letter and alert          |
+| `PROJECTION_UPDATE_FAILED`        | Projection consumer error                          | Async retry from outbox                                        | Projection repair queue        |
+| `HEALTH_INPUT_INCOMPLETE`         | Required dimensions absent                         | Calculate only where permitted; expose completeness            | `insufficient_data`            |
+| `HEALTH_INPUT_STALE`              | Inputs exceed freshness policy                     | Reduce confidence or suppress                                  | `stale`                        |
+| `RLS_CONTEXT_MISSING`             | Workspace context unset                            | **Reject; return no data**                                     | Security audit event           |
+| `AUTOMATION_POLICY_MISSING`       | No applicable approval policy                      | **Block execution**                                            | Governance queue               |
+| `ACTION_PARTIAL_FAILURE`          | Multi-step action partly completed                 | Stop dependents; compensate where defined                      | Manual recovery case           |
+| `LEARNING_DRIFT_DETECTED`         | Rule performance degrades                          | **Suspend autonomous mode**                                    | Return rule to shadow          |
 
 ---
 
@@ -196,19 +196,24 @@ interface CanonicalFieldValue<T> {
 }
 ```
 
-| Input condition | Behaviour |
-| --- | --- |
-| Safe, lossless conversion | Convert; mark `coerced` |
-| Locale-dependent value | Use source or workspace locale |
-| Ambiguous date or currency | **Reject automatic conversion** |
-| Numeric field contains units or text | Parse only through a registered rule |
-| Value exceeds canonical range | Preserve raw; mark `invalid` |
-| Enumerated value unknown | Map to `unknown` — **never the nearest known value** |
-| Null vs blank vs absent | **Preserve the distinction** |
+| Input condition                      | Behaviour                                            |
+| ------------------------------------ | ---------------------------------------------------- |
+| Safe, lossless conversion            | Convert; mark `coerced`                              |
+| Locale-dependent value               | Use source or workspace locale                       |
+| Ambiguous date or currency           | **Reject automatic conversion**                      |
+| Numeric field contains units or text | Parse only through a registered rule                 |
+| Value exceeds canonical range        | Preserve raw; mark `invalid`                         |
+| Enumerated value unknown             | Map to `unknown` — **never the nearest known value** |
+| Null vs blank vs absent              | **Preserve the distinction**                         |
 
 ```json
-{ "field": "arr", "value": null, "rawValue": "around 2 lakh",
-  "normalizationStatus": "invalid", "errorCode": "FIELD_COERCION_FAILED" }
+{
+  "field": "arr",
+  "value": null,
+  "rawValue": "around 2 lakh",
+  "normalizationStatus": "invalid",
+  "errorCode": "FIELD_COERCION_FAILED"
+}
 ```
 
 ---
@@ -237,8 +242,11 @@ When several candidates clear the threshold without separation: **do not pick th
 not merge.** Open an identity-resolution case preserving all candidate scores and evidence.
 
 ```json
-{ "resolution_status": "unresolved", "canonical_status": "provisional",
-  "eligible_for_automation": false }
+{
+  "resolution_status": "unresolved",
+  "canonical_status": "provisional",
+  "eligible_for_automation": false
+}
 ```
 
 ---
@@ -262,11 +270,11 @@ interface HealthScore {
 
 **Bands are half-open**, so boundaries are deterministic:
 
-| Band | Definition |
-| --- | --- |
-| Critical | `0 <= score < 50` |
-| At Risk | `50 <= score < 80` |
-| Healthy | `80 <= score <= 100` |
+| Band     | Definition           |
+| -------- | -------------------- |
+| Critical | `0 <= score < 50`    |
+| At Risk  | `50 <= score < 80`   |
+| Healthy  | `80 <= score <= 100` |
 
 Exactly 50 is **At Risk**. Exactly 80 is **Healthy**.
 
@@ -319,16 +327,16 @@ observation → candidate → suggested → shadow → approval review → activ
                             remain active · return to shadow · suspend · retire
 ```
 
-| State | Meaning | Execution permission |
-| --- | --- | --- |
-| `observation` | Individual event or outcome | None |
-| `candidate` | Statistically recurring pattern | None |
-| `suggested` | Human-readable proposed behaviour | None |
-| `shadow` | Evaluated against live opportunities, no action | None |
-| `approved_proactive` | May present recommendations | User action required |
-| `approved_autonomous` | May execute within a policy envelope | Governed execution |
-| `suspended` | Disabled by drift, error or policy change | None |
-| `retired` | Permanently inactive, retained for audit | None |
+| State                 | Meaning                                         | Execution permission |
+| --------------------- | ----------------------------------------------- | -------------------- |
+| `observation`         | Individual event or outcome                     | None                 |
+| `candidate`           | Statistically recurring pattern                 | None                 |
+| `suggested`           | Human-readable proposed behaviour               | None                 |
+| `shadow`              | Evaluated against live opportunities, no action | None                 |
+| `approved_proactive`  | May present recommendations                     | User action required |
+| `approved_autonomous` | May execute within a policy envelope            | Governed execution   |
+| `suspended`           | Disabled by drift, error or policy change       | None                 |
+| `retired`             | Permanently inactive, retained for audit        | None                 |
 
 **An agent may move a pattern from `observation` to `candidate` or `suggested`. An agent may
 never promote a rule to `approved_autonomous`.**
@@ -372,10 +380,15 @@ segment · performance over time.
 
 ```ts
 interface RuleEvaluation {
-  ruleVersionId: string; opportunityId: string;
-  predictedOutcome: unknown; observedDecision?: unknown; observedOutcome?: unknown;
-  matched: boolean; correct?: boolean;
-  falsePositive?: boolean; falseNegative?: boolean;
+  ruleVersionId: string;
+  opportunityId: string;
+  predictedOutcome: unknown;
+  observedDecision?: unknown;
+  observedOutcome?: unknown;
+  matched: boolean;
+  correct?: boolean;
+  falsePositive?: boolean;
+  falseNegative?: boolean;
   evaluatedAt: string;
 }
 ```
@@ -384,7 +397,7 @@ interface RuleEvaluation {
 policy violations, an explanation the approver understands, and a recorded Governance approval.
 Proactive rules may create suggestions and proposals. **They may not perform external writes.**
 
-**Autonomous approval** requires successful shadow *and* proactive operation, false-positive
+**Autonomous approval** requires successful shadow _and_ proactive operation, false-positive
 rate within policy, every possible action explicitly enumerated, an action budget, a rollback
 or compensation strategy, authorisation by required approvers of that rule version, and a
 Governance-specified envelope:
@@ -431,14 +444,14 @@ The repository split ([Repository Topology](../deployment/REPOSITORY_TOPOLOGY_AN
 assigns operational state to Product and governed records to Platform. The learning tables fall
 on both sides, and the boundary is **the approval record**:
 
-| Table | Repo | Why |
-| --- | --- | --- |
-| `learning.observations` | **Product** | Operational, high-churn evidence |
-| `learning.pattern_candidates` | **Product** | Derived evidence; no authority |
-| `learning.rules`, `rule_versions` | **Platform** | Carry `approved_by` / `approved_at` — governance records |
-| `learning.rule_evaluations` | **Platform** | The evidence that justifies approval; an auditor needs it beside the approval |
-| `learning.feedback_events` | **Platform** | Same — evidence supporting a governance decision |
-| `learning.rule_execution_audit` | **Platform** | Immutable execution record; belongs with the gate |
+| Table                             | Repo         | Why                                                                           |
+| --------------------------------- | ------------ | ----------------------------------------------------------------------------- |
+| `learning.observations`           | **Product**  | Operational, high-churn evidence                                              |
+| `learning.pattern_candidates`     | **Product**  | Derived evidence; no authority                                                |
+| `learning.rules`, `rule_versions` | **Platform** | Carry `approved_by` / `approved_at` — governance records                      |
+| `learning.rule_evaluations`       | **Platform** | The evidence that justifies approval; an auditor needs it beside the approval |
+| `learning.feedback_events`        | **Platform** | Same — evidence supporting a governance decision                              |
+| `learning.rule_execution_audit`   | **Platform** | Immutable execution record; belongs with the gate                             |
 
 The rule: **evidence generation is Product; the approval and everything an auditor needs to
 reconstruct it is Platform.** Observations reach Platform through the same outbox path as any
@@ -448,14 +461,14 @@ other promotion — never by direct cross-repo write.
 
 ## 11. Confidence is six things
 
-| Concept | Question it answers |
-| --- | --- |
-| Pattern confidence | How consistent is the observed pattern? |
-| Prediction confidence | How sure is this specific prediction? |
-| Input completeness | How much of the required input is present? |
-| Data freshness | How current is it? |
-| Historical precision | How often has this rule been right? |
-| Policy eligibility | Is this permitted at all? |
+| Concept               | Question it answers                        |
+| --------------------- | ------------------------------------------ |
+| Pattern confidence    | How consistent is the observed pattern?    |
+| Prediction confidence | How sure is this specific prediction?      |
+| Input completeness    | How much of the required input is present? |
+| Data freshness        | How current is it?                         |
+| Historical precision  | How often has this rule been right?        |
+| Policy eligibility    | Is this permitted at all?                  |
 
 ```ts
 interface DecisionEvidence {
@@ -477,7 +490,7 @@ Confidence must be calibrated against observed outcomes, and for small samples a
 **lower bound** is used rather than raw accuracy. A rule at 100% over 3 observations is not
 more reliable than one at 94% over 500.
 
-*Addition to the source proposal:* the method must be **named, not left to each service**, or
+_Addition to the source proposal:_ the method must be **named, not left to each service**, or
 two components will compute "confidence" differently — the exact drift this architecture
 exists to prevent. Specify the **Wilson score lower bound at 95%**, with the confidence level
 recorded on the rule version. Under Wilson, 3/3 yields ≈ 0.44 and 470/500 yields ≈ 0.92 — the
@@ -513,16 +526,16 @@ suggested memory entries · feedback requests · candidate patterns.
 **May never write directly:** canonical entity changes · approved organisational memory ·
 autonomous policies · active rule versions · external system mutations.
 
-This closes **M3**: agent memory may be *cited* by the Twin within its own scope, but may not
+This closes **M3**: agent memory may be _cited_ by the Twin within its own scope, but may not
 inform organisational-level claims until it has passed triage and promotion.
 
 ### 13.1 Agent modes
 
-| Mode | May do | May not |
-| --- | --- | --- |
-| **Advisory** | Explain and analyse | Create executable proposals; mutate anything |
-| **Proactive** | Detect conditions; create proposals | Execute without approval |
-| **Autonomous** | Execute a previously approved rule version within its envelope | Create or broaden its own authority |
+| Mode           | May do                                                         | May not                                      |
+| -------------- | -------------------------------------------------------------- | -------------------------------------------- |
+| **Advisory**   | Explain and analyse                                            | Create executable proposals; mutate anything |
+| **Proactive**  | Detect conditions; create proposals                            | Execute without approval                     |
+| **Autonomous** | Execute a previously approved rule version within its envelope | Create or broaden its own authority          |
 
 Autonomous mode must verify input completeness and freshness before each execution, use
 idempotency keys, record a complete audit, and stop when confidence or policy eligibility falls
@@ -563,8 +576,8 @@ All broken out by workspace, connector, rule and pipeline stage.
 13. Rules and projections are idempotent and replayable
 14. Every learned behaviour is tenant-scoped, versioned, explainable and reversible
 15. The Twin cannot mutate canonical truth or external systems outside governed paths
-16. *(added)* No component performs a synchronous write to both Spine and a projection
-17. *(added)* Confidence lower bounds are computed by the single named method (§11.1)
+16. _(added)_ No component performs a synchronous write to both Spine and a projection
+17. _(added)_ Confidence lower bounds are computed by the single named method (§11.1)
 
 ---
 

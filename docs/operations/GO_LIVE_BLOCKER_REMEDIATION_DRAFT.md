@@ -5,23 +5,23 @@
 
 ## Application ledger
 
-| Item | State |
-| --- | --- |
-| F1 — duplicate public MCP domain | **Applied.** Top-level route removed from `services/mcp-connector/wrangler.toml`; `[env.prod]` is now sole claimant. |
-| F2 — manifest tool count | **Applied.** Description now reads "19-tool"; `tools` array was already correct at 19. |
-| F3 — manifest routing leak | **Applied.** `ownership.routing` removed. Nothing in the product path reads it. |
-| F4 — mcp-pool profiles | **Applied structurally.** `[env.prod]` removed (no external surface), dangling `SPINE` binding corrected, `workers_dev = false` added, `[env.test]` added but marked BLOCKED — see §5. |
-| F5 — retired manifest | **Not applied.** `marketplace/apps/iw-continuity-bridge.json` still present; needs `git rm` (no shell available this session). |
-| Canonical D1 split | **Not applied.** Requires two real D1 databases. Writing a placeholder ID would itself be stop-ship #2 — the exact defect that caused S0. Commands in §4. |
-| Validator assertions | **Applied.** Route uniqueness, test/prod binding disjointness, placeholder-ID detection, and manifest contract added to `scripts/release/validate-platform-deployment.sh`. |
-| `mcp-pool` → `CORE_SERVICES` | **Not applied.** Correctly blocked until its customer-zero targets exist. |
+| Item                             | State                                                                                                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1 — duplicate public MCP domain | **Applied.** Top-level route removed from `services/mcp-connector/wrangler.toml`; `[env.prod]` is now sole claimant.                                                                   |
+| F2 — manifest tool count         | **Applied.** Description now reads "19-tool"; `tools` array was already correct at 19.                                                                                                 |
+| F3 — manifest routing leak       | **Applied.** `ownership.routing` removed. Nothing in the product path reads it.                                                                                                        |
+| F4 — mcp-pool profiles           | **Applied structurally.** `[env.prod]` removed (no external surface), dangling `SPINE` binding corrected, `workers_dev = false` added, `[env.test]` added but marked BLOCKED — see §5. |
+| F5 — retired manifest            | **Not applied.** `marketplace/apps/iw-continuity-bridge.json` still present; needs `git rm` (no shell available this session).                                                         |
+| Canonical D1 split               | **Not applied.** Requires two real D1 databases. Writing a placeholder ID would itself be stop-ship #2 — the exact defect that caused S0. Commands in §4.                              |
+| Validator assertions             | **Applied.** Route uniqueness, test/prod binding disjointness, placeholder-ID detection, and manifest contract added to `scripts/release/validate-platform-deployment.sh`.             |
+| `mcp-pool` → `CORE_SERVICES`     | **Not applied.** Correctly blocked until its customer-zero targets exist.                                                                                                              |
 
 **Expect `release:check` to fail after these changes.** The new binding-disjointness
 assertion catches the shared canonical Spine D1, and the new placeholder assertion catches
 `services/task-management/wrangler.toml:10` (`database_id = ""`). Both are real defects that
 were previously invisible. The gate going red is the change working, not a regression.
 **Verified against:** working tree at time of writing
-**Reconciled against:** *OneAuth Ecosystem — Final Implementation and Go-Live Specification v1.0*
+**Reconciled against:** _OneAuth Ecosystem — Final Implementation and Go-Live Specification v1.0_
 (6 Aug 2026), which declares itself the release authority and supersedes conflicting older notes.
 **Scope:** Tier 0b publication blockers (F1–F5), the canonical Spine D1 isolation leak, and the
 release validator that failed to catch any of them.
@@ -31,13 +31,13 @@ release validator that failed to catch any of them.
 The v1.0 spec reverses two positions that `INTEGRATEWISE_ARCHITECTURE.md` v2.1 still states.
 Both change what "aligned" means:
 
-| Subject | v2.1 (31 Jul) | OneAuth spec v1.0 (6 Aug) | Effect here |
-| --- | --- | --- | --- |
-| Canonical store | Canonical Spine is **Neon Postgres** (Fortress); D1 is operational + cache (§8.1–8.2) | **D1 is the V1 canonical product-plane database.** PostgreSQL excluded from the V1 product plane (§2.2, §11, §25.7); §15.1(5) requires quarantining Neon product-plane migrations | §4 below changes from stopgap to **permanent target**. The Neon migration is cancelled, not deferred. |
-| Identity | **Clerk** is canonical primary (`ARCHITECTURE_LOCK` §VII) | **Descope** is the direct-host IdP; §15.1(7) requires retiring Clerk runtime paths | Out of scope here, but `services/spine/wrangler.toml:7` still references `FORTRESS_DATABASE_URL` as canonical — now legacy. |
+| Subject         | v2.1 (31 Jul)                                                                         | OneAuth spec v1.0 (6 Aug)                                                                                                                                                         | Effect here                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Canonical store | Canonical Spine is **Neon Postgres** (Fortress); D1 is operational + cache (§8.1–8.2) | **D1 is the V1 canonical product-plane database.** PostgreSQL excluded from the V1 product plane (§2.2, §11, §25.7); §15.1(5) requires quarantining Neon product-plane migrations | §4 below changes from stopgap to **permanent target**. The Neon migration is cancelled, not deferred.                       |
+| Identity        | **Clerk** is canonical primary (`ARCHITECTURE_LOCK` §VII)                             | **Descope** is the direct-host IdP; §15.1(7) requires retiring Clerk runtime paths                                                                                                | Out of scope here, but `services/spine/wrangler.toml:7` still references `FORTRESS_DATABASE_URL` as canonical — now legacy. |
 
 Neither reversal is reflected in `INTEGRATEWISE_ARCHITECTURE.md` yet. Under that document's own
-rule — *"When this document is wrong, change it here"* — v2.1 §8.1, §8.2 and the S0 resolution
+rule — _"When this document is wrong, change it here"_ — v2.1 §8.1, §8.2 and the S0 resolution
 text need amending, or the next person to read it will re-plan the Neon migration.
 
 Delete this file once the changes are applied and `release:check` passes. It is a work order,
@@ -54,7 +54,7 @@ marketplace manifest at all.
 
 There is also a structural gap. `CORE_SERVICES` (line 64) deliberately excludes any Worker
 "without those surfaces" — so `mcp-pool`, which has no `[env.test]`, is exempt from validation
-*because* it is misconfigured. The component with the most privilege is the one the gate does
+_because_ it is misconfigured. The component with the most privilege is the one the gate does
 not look at.
 
 Fixing F1–F5 without §5 below means this recurs. It already has: S0's silent-write defect was
@@ -146,11 +146,11 @@ History preserves it. If it must be retained for reference, move it to
 
 **Evidence:** `services/pipeline/wrangler.toml` binds `CANONICAL_SPINE_DB` to database id
 `1dfe12bc-27be-4c5c-976e-8da691f5dde4` at `:126` (top level), `:269` (`env.test`) and `:392`
-(`env.prod`). This is the anti-pattern named verbatim in `CLAUDE.md`: *"Do not make a warning
-disappear by copying a production binding into env.test."*
+(`env.prod`). This is the anti-pattern named verbatim in `CLAUDE.md`: _"Do not make a warning
+disappear by copying a production binding into env.test."_
 
-This is the most consequential item in this document. While it stands, §17.2 gate 4 — *prove
-complete Customer Zero isolation* — is not merely unmet but **unprovable**: there is no
+This is the most consequential item in this document. While it stands, §17.2 gate 4 — _prove
+complete Customer Zero isolation_ — is not merely unmet but **unprovable**: there is no
 isolation to produce evidence of.
 
 ```diff
@@ -187,13 +187,13 @@ isolation to produce evidence of.
    inspection, not assumption.
 
 **Superseded guidance — read this before acting on the drift register.** The register resolves
-S0 with *"The Canonical Spine is Neon; delete `CANONICAL_SPINE_DB`."* The OneAuth spec v1.0
+S0 with _"The Canonical Spine is Neon; delete `CANONICAL_SPINE_DB`."_ The OneAuth spec v1.0
 reverses that: D1 **is** the V1 canonical product-plane store (§25.7), and §15.1(5) requires
 Neon product-plane migrations to be quarantined out of the release lane.
 
 Under the current authority, the diffs above are therefore the **permanent** fix, not a stopgap.
 `CANONICAL_SPINE_DB` stays. What remains open from S0 is different work: making Pipeline the
-*only* canonical writer (spec §25.8, §15.1(4)), retiring the Supabase legacy writer, and
+_only_ canonical writer (spec §25.8, §15.1(4)), retiring the Supabase legacy writer, and
 consolidating the duplicated 16-concept ontology out of `pipeline/src/canonical/entity-type-map.ts`.
 
 This also satisfies spec stop-ship condition #1 and §16.2 (G1 — physical resource isolation),
@@ -219,11 +219,11 @@ warns that a binding to an undeployed Worker fails the deploy.
 **Blocking dependency — do not add `[env.test]` to mcp-pool first.** Its natural targets do not
 exist:
 
-| Binding | Needs | Present? |
-| --- | --- | --- |
+| Binding                  | Needs                                           | Present?                                                    |
+| ------------------------ | ----------------------------------------------- | ----------------------------------------------------------- |
 | `INTEGRATION_MANAGEMENT` | `integratewise-integration-management-mcp-test` | No — that service defines only `[env.dev]` and `[env.prod]` |
-| `TASK_MANAGEMENT` | `integratewise-task-management-test` | No — same gap |
-| `SPINE` | `integratewise-live-test` | Yes |
+| `TASK_MANAGEMENT`        | `integratewise-task-management-test`            | No — same gap                                               |
+| `SPINE`                  | `integratewise-live-test`                       | Yes                                                         |
 
 **Required order:**
 
@@ -239,16 +239,16 @@ exist:
 @@ -28,15 +28,31 @@
  [env.dev]
  vars = { ENVIRONMENT = "development" }
- 
+
  [[env.dev.services]]
  binding = "TASK_MANAGEMENT"
  service = "integratewise-task-management"
- 
+
  [[env.dev.services]]
  binding = "INTEGRATION_MANAGEMENT"
 -service = "integratewise-integration-management-mcp-prod"
 +service = "integratewise-integration-management-mcp"
- 
+
  [[env.dev.services]]
  binding = "SPINE"
 -service = "integratewise-spine"
@@ -269,7 +269,7 @@ exist:
 +[[env.test.services]]
 +binding = "SPINE"
 +service = "integratewise-live-test"
- 
+
  [env.prod]
 +name = "integratewise-mcp-pool-prod"
  vars = { ENVIRONMENT = "production" }
@@ -278,11 +278,11 @@ exist:
  binding = "TASK_MANAGEMENT"
 -service = "integratewise-task-management"
 +service = "integratewise-task-management-prod"
- 
+
  [[env.prod.services]]
  binding = "INTEGRATION_MANAGEMENT"
  service = "integratewise-integration-management-mcp-prod"
- 
+
  [[env.prod.services]]
  binding = "SPINE"
 -service = "integratewise-live"
@@ -309,11 +309,11 @@ This settles the ambiguity below in favour of Reading A: three physical surfaces
 wrangler environment names as the physical handles and the OneAuth spec names as the logical
 ones.
 
-| Logical (OneAuth spec §11.2) | Physical (wrangler / `CLAUDE.md`) |
-| --- | --- |
-| `dev` — engineering and contract testing | `[env.dev]` |
-| `customer-zero` — production reference tenant | `[env.test]` |
-| `external` — external production tenants | `[env.prod]` |
+| Logical (OneAuth spec §11.2)                  | Physical (wrangler / `CLAUDE.md`) |
+| --------------------------------------------- | --------------------------------- |
+| `dev` — engineering and contract testing      | `[env.dev]`                       |
+| `customer-zero` — production reference tenant | `[env.test]`                      |
+| `external` — external production tenants      | `[env.prod]`                      |
 
 It also adds a rule the drift register did not capture: **not every Worker exists on every
 surface.** MCP Pool is Platform/Customer Zero infrastructure per
@@ -328,13 +328,13 @@ Worth recording this mapping in `CLAUDE.md` so the next reader does not re-deriv
 
 Three documents disagreed:
 
-| Source | Profiles named |
-| --- | --- |
-| `CLAUDE.md` | *"Deployment surfaces are fixed: local `dev`, demo `test`, and live `prod`"* |
-| Every `wrangler.toml` in the repo | `[env.dev]`, `[env.test]`, `[env.prod]` |
-| `INTEGRATEWISE_ARCHITECTURE.md` §17 | Development · Customer Zero · Customer Production |
-| OneAuth spec §11.2 | *"Three physical profiles are mandatory"* — `dev`, `customer-zero`, `external` |
-| OneAuth spec §1.1(1) and §23(1) | *"test, Customer Zero, or external"* — reads as **four** |
+| Source                              | Profiles named                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `CLAUDE.md`                         | _"Deployment surfaces are fixed: local `dev`, demo `test`, and live `prod`"_   |
+| Every `wrangler.toml` in the repo   | `[env.dev]`, `[env.test]`, `[env.prod]`                                        |
+| `INTEGRATEWISE_ARCHITECTURE.md` §17 | Development · Customer Zero · Customer Production                              |
+| OneAuth spec §11.2                  | _"Three physical profiles are mandatory"_ — `dev`, `customer-zero`, `external` |
+| OneAuth spec §1.1(1) and §23(1)     | _"test, Customer Zero, or external"_ — reads as **four**                       |
 
 Two readings, with very different costs:
 

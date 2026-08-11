@@ -662,10 +662,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
   /** Act / Approve Twin's Action: interact with TenantBrainDO governance gate. */
   @callable()
-  async approveTwinAction(params: {
-    approval_id: string;
-    action: "approve" | "reject";
-  }) {
+  async approveTwinAction(params: { approval_id: string; action: "approve" | "reject" }) {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     if (!this.env.TENANT_BRAIN) {
       return { success: false, error: "TenantBrain binding not available" };

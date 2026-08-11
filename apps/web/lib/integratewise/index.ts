@@ -1,5 +1,5 @@
 // API Client
-export { IntegrateWiseClient, createClient, getClient } from './client'
+export { IntegrateWiseClient, createClient, getClient } from "./client";
 
 // Auth
 export {
@@ -12,7 +12,7 @@ export {
   extractAuthFromCallback,
   refreshTokenIfNeeded,
   type AuthSession,
-} from './auth'
+} from "./auth";
 
 // Types
 export type {
@@ -28,7 +28,7 @@ export type {
   EntityType,
   Readiness,
   ApiResponse,
-} from './types'
+} from "./types";
 
 // Hooks
 export {
@@ -39,4 +39,4 @@ export {
   useOnboarding,
   useCapabilities,
   useEntities,
-} from './hooks'
+} from "./hooks";

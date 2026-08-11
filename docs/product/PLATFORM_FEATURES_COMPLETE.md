@@ -75,7 +75,7 @@ Entity 360 is the single API that assembles the complete picture of any entity. 
 
 | Layer         | Source                          | What it contains                                                         |
 | ------------- | ------------------------------- | ------------------------------------------------------------------------ |
-| Truth         | Spine (Neon)                | Canonical entity data with freshness indicator (live/recent/stale)       |
+| Truth         | Spine (Neon)                    | Canonical entity data with freshness indicator (live/recent/stale)       |
 | Context       | Knowledge service               | Emails, documents, meeting notes, conversation summaries (Flow B)        |
 | Signals       | Signals table                   | Active alerts with severity, evidence chain, confidence score            |
 | Memory        | Knowledge consolidated_memories | AI-extracted knowledge: decisions, preferences, insights, rules (Flow C) |

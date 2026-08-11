@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,23 +10,29 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { mutate } from "swr"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { mutate } from "swr";
 
 interface AddProjectDialogProps {
-  clientId?: string
+  clientId?: string;
 }
 
 export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
-  const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     client_id: clientId || "",
     name: "",
@@ -39,14 +45,14 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
     team_members: "",
     estimated_hours: 0,
     budget: 0,
-  })
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
 
     try {
-      const supabase = createClient()
+      const supabase = createClient();
 
       const { error } = await supabase.from("client_projects").insert({
         ...formData,
@@ -54,12 +60,12 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
         team_members: formData.team_members.split(",").map((t) => t.trim()),
         status: "planning",
         progress: 0,
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
 
-      mutate("client-projects")
-      setOpen(false)
+      mutate("client-projects");
+      setOpen(false);
       setFormData({
         client_id: clientId || "",
         name: "",
@@ -72,13 +78,13 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
         team_members: "",
         estimated_hours: 0,
         budget: 0,
-      })
+      });
     } catch (error) {
-      console.error("Error creating project:", error)
+      console.error("Error creating project:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -119,7 +125,10 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="type">Project Type</Label>
-              <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+              <Select
+                value={formData.type}
+                onValueChange={(value) => setFormData({ ...formData, type: value })}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -199,7 +208,9 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
                 id="estimated_hours"
                 type="number"
                 value={formData.estimated_hours}
-                onChange={(e) => setFormData({ ...formData, estimated_hours: Number.parseInt(e.target.value) })}
+                onChange={(e) =>
+                  setFormData({ ...formData, estimated_hours: Number.parseInt(e.target.value) })
+                }
               />
             </div>
             <div className="space-y-2">
@@ -208,7 +219,9 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
                 id="budget"
                 type="number"
                 value={formData.budget}
-                onChange={(e) => setFormData({ ...formData, budget: Number.parseInt(e.target.value) })}
+                onChange={(e) =>
+                  setFormData({ ...formData, budget: Number.parseInt(e.target.value) })
+                }
               />
             </div>
           </div>
@@ -224,5 +237,5 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

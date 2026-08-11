@@ -28,51 +28,52 @@ You are tasked with completing the IntegrateWise AI Workspace platform—a unive
 /* Individual Theme - MailerLite Style */
 :root[data-theme="individual"] {
   /* Primary Colors */
-  --primary-green: #09C269;           /* MailerLite signature green */
-  --primary-green-light: #0ED47B;     /* Hover state */
-  --primary-green-dark: #07A558;      /* Active state */
-  --primary-green-subtle: #E8F8F0;    /* Backgrounds */
-  
+  --primary-green: #09c269; /* MailerLite signature green */
+  --primary-green-light: #0ed47b; /* Hover state */
+  --primary-green-dark: #07a558; /* Active state */
+  --primary-green-subtle: #e8f8f0; /* Backgrounds */
+
   /* Coral/Warm Accents */
-  --accent-coral: #FF6B6B;            /* CTAs, notifications */
-  --accent-coral-light: #FF8787;      /* Hover */
-  --accent-coral-subtle: #FFF0F0;     /* Light background */
-  
+  --accent-coral: #ff6b6b; /* CTAs, notifications */
+  --accent-coral-light: #ff8787; /* Hover */
+  --accent-coral-subtle: #fff0f0; /* Light background */
+
   /* Neutrals */
-  --background: #FFFFFF;
-  --background-secondary: #F9FAFB;
-  --background-tertiary: #F3F4F6;
-  --text-primary: #1A1A2E;
-  --text-secondary: #6B7280;
-  --text-muted: #9CA3AF;
-  --border: #E5E7EB;
-  --border-light: #F3F4F6;
-  
+  --background: #ffffff;
+  --background-secondary: #f9fafb;
+  --background-tertiary: #f3f4f6;
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+
   /* Semantic */
-  --success: #09C269;
-  --warning: #F59E0B;
-  --error: #EF4444;
-  --info: #3B82F6;
-  
+  --success: #09c269;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  
+
   /* Radius */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
-  
+
   /* Typography */
-  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Plus Jakarta Sans', var(--font-primary);
+  --font-primary: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", var(--font-primary);
 }
 ```
 
 **Individual Theme UI Characteristics:**
+
 - Rounded buttons with generous padding (radius-lg)
 - Soft shadows, no hard edges
 - Generous whitespace
@@ -90,55 +91,56 @@ You are tasked with completing the IntegrateWise AI Workspace platform—a unive
 /* Enterprise Theme - Corporate Blue */
 :root[data-theme="enterprise"] {
   /* Primary Colors */
-  --primary-blue: #1E3A8A;            /* Deep corporate blue */
-  --primary-blue-light: #2563EB;      /* Hover state */
-  --primary-blue-dark: #1E40AF;       /* Active state */
-  --primary-blue-subtle: #EFF6FF;     /* Backgrounds */
-  
+  --primary-blue: #1e3a8a; /* Deep corporate blue */
+  --primary-blue-light: #2563eb; /* Hover state */
+  --primary-blue-dark: #1e40af; /* Active state */
+  --primary-blue-subtle: #eff6ff; /* Backgrounds */
+
   /* Secondary Navy */
-  --secondary-navy: #0F172A;          /* Headers, important text */
-  --secondary-slate: #334155;         /* Body text */
-  
+  --secondary-navy: #0f172a; /* Headers, important text */
+  --secondary-slate: #334155; /* Body text */
+
   /* Accent */
-  --accent-teal: #0891B2;             /* Links, highlights */
-  --accent-teal-light: #22D3EE;       /* Hover */
-  --accent-gold: #D97706;             /* Premium features */
-  
+  --accent-teal: #0891b2; /* Links, highlights */
+  --accent-teal-light: #22d3ee; /* Hover */
+  --accent-gold: #d97706; /* Premium features */
+
   /* Neutrals */
-  --background: #FFFFFF;
-  --background-secondary: #F8FAFC;
-  --background-tertiary: #F1F5F9;
-  --text-primary: #0F172A;
+  --background: #ffffff;
+  --background-secondary: #f8fafc;
+  --background-tertiary: #f1f5f9;
+  --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  --border: #CBD5E1;
-  --border-light: #E2E8F0;
-  
+  --text-muted: #94a3b8;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+
   /* Semantic */
   --success: #059669;
-  --warning: #D97706;
-  --error: #DC2626;
-  --info: #2563EB;
-  
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #2563eb;
+
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
   --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.1);
   --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.12);
-  
+
   /* Radius */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-full: 9999px;
-  
+
   /* Typography */
-  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'IBM Plex Sans', var(--font-primary);
+  --font-primary: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "IBM Plex Sans", var(--font-primary);
 }
 ```
 
 **Enterprise Theme UI Characteristics:**
+
 - Sharp, professional corners (radius-sm to radius-md)
 - Structured data tables with sorting
 - Dense information display
@@ -176,7 +178,7 @@ AI Layer:
   orchestration: n8n (self-hosted)
   llm_providers: [OpenAI, Anthropic, OpenRouter]
   agents: Custom n8n workflows
-  
+
 Infrastructure:
   hosting: Vercel (Frontend) + Cloudflare (Edge)
   monitoring: Better Stack
@@ -257,15 +259,15 @@ const onboardingSteps = [
     duration: "15s",
     component: "SignupForm",
     fields: ["email", "password", "company_name"],
-    theme_detection: true  // Auto-detect individual vs enterprise
+    theme_detection: true, // Auto-detect individual vs enterprise
   },
   {
     step: 2,
     name: "profile",
     duration: "10s",
     component: "ProfileSetup",
-    ai_assist: true,  // AI suggests based on email domain
-    fields: ["role", "team_size", "primary_goal"]
+    ai_assist: true, // AI suggests based on email domain
+    fields: ["role", "team_size", "primary_goal"],
   },
   {
     step: 3,
@@ -273,7 +275,7 @@ const onboardingSteps = [
     duration: "20s",
     component: "QuickConnect",
     suggested_tools: ["HubSpot", "Salesforce", "Slack", "Google Workspace"],
-    oauth_popup: true
+    oauth_popup: true,
   },
   {
     step: 4,
@@ -281,12 +283,13 @@ const onboardingSteps = [
     duration: "15s",
     component: "InsightsPreview",
     show_sample_data: true,
-    cta: "Start Free Trial"
-  }
+    cta: "Start Free Trial",
+  },
 ];
 ```
 
 **Implementation Requirements:**
+
 - Supabase Auth with email/password + OAuth (Google, Microsoft)
 - Magic link login option
 - SSO/SAML ready for enterprise (config-based)
@@ -302,22 +305,22 @@ const connectors = {
   crm: [
     { id: "hubspot", name: "HubSpot", oauth: true, status: "ready" },
     { id: "salesforce", name: "Salesforce", oauth: true, status: "ready" },
-    { id: "pipedrive", name: "Pipedrive", oauth: true, status: "beta" }
+    { id: "pipedrive", name: "Pipedrive", oauth: true, status: "beta" },
   ],
   communication: [
     { id: "slack", name: "Slack", oauth: true, status: "ready" },
     { id: "teams", name: "Microsoft Teams", oauth: true, status: "ready" },
-    { id: "gmail", name: "Gmail", oauth: true, status: "ready" }
+    { id: "gmail", name: "Gmail", oauth: true, status: "ready" },
   ],
   productivity: [
     { id: "notion", name: "Notion", oauth: true, status: "ready" },
     { id: "asana", name: "Asana", oauth: true, status: "ready" },
-    { id: "monday", name: "Monday.com", oauth: true, status: "beta" }
+    { id: "monday", name: "Monday.com", oauth: true, status: "beta" },
   ],
   data: [
     { id: "google_sheets", name: "Google Sheets", oauth: true, status: "ready" },
-    { id: "airtable", name: "Airtable", api_key: true, status: "ready" }
-  ]
+    { id: "airtable", name: "Airtable", api_key: true, status: "ready" },
+  ],
 };
 
 // Connection Card Component Props
@@ -333,6 +336,7 @@ interface ConnectorCardProps {
 ```
 
 **UI Requirements:**
+
 - Grid layout showing all available connectors
 - Status badges (Connected/Disconnected/Syncing/Error)
 - OAuth popup flow with loading states
@@ -349,10 +353,10 @@ interface SyncConfig {
   id: string;
   source: {
     connector_id: string;
-    objects: string[];  // ["contacts", "deals", "companies"]
+    objects: string[]; // ["contacts", "deals", "companies"]
     filters?: Record<string, any>;
   };
-  destination: "atlas_spine";  // Internal unified database
+  destination: "atlas_spine"; // Internal unified database
   schedule: {
     type: "realtime" | "scheduled" | "manual";
     interval?: "5m" | "15m" | "1h" | "6h" | "24h";
@@ -370,7 +374,7 @@ interface AtlasSpineSchema {
   // Core Entities
   accounts: {
     id: string;
-    external_ids: Record<string, string>;  // {"hubspot": "123", "salesforce": "abc"}
+    external_ids: Record<string, string>; // {"hubspot": "123", "salesforce": "abc"}
     name: string;
     domain: string;
     industry: string;
@@ -381,7 +385,7 @@ interface AtlasSpineSchema {
     created_at: Date;
     updated_at: Date;
   };
-  
+
   contacts: {
     id: string;
     external_ids: Record<string, string>;
@@ -394,7 +398,7 @@ interface AtlasSpineSchema {
     engagement_score: number;
     custom_fields: Record<string, any>;
   };
-  
+
   activities: {
     id: string;
     type: "email" | "call" | "meeting" | "note" | "task";
@@ -405,7 +409,7 @@ interface AtlasSpineSchema {
     sentiment: "positive" | "neutral" | "negative";
     timestamp: Date;
   };
-  
+
   deals: {
     id: string;
     external_ids: Record<string, string>;
@@ -421,6 +425,7 @@ interface AtlasSpineSchema {
 ```
 
 **Sync Dashboard Requirements:**
+
 - Real-time sync status visualization
 - Record count comparisons (source vs destination)
 - Error log with retry functionality
@@ -455,8 +460,8 @@ const workflowTemplates = [
     actions: [
       { type: "send_slack_message", delay: "0m" },
       { type: "create_task", delay: "1d" },
-      { type: "send_email", delay: "3d" }
-    ]
+      { type: "send_email", delay: "3d" },
+    ],
   },
   {
     id: "churn_alert",
@@ -466,8 +471,8 @@ const workflowTemplates = [
     actions: [
       { type: "send_slack_alert", channel: "#cs-alerts" },
       { type: "create_task", assignee: "account_owner" },
-      { type: "send_email", template: "churn_intervention" }
-    ]
+      { type: "send_email", template: "churn_intervention" },
+    ],
   },
   {
     id: "renewal_reminder",
@@ -476,13 +481,14 @@ const workflowTemplates = [
     trigger: { type: "days_until_renewal", days: 90 },
     actions: [
       { type: "send_email", template: "renewal_notice" },
-      { type: "create_deal", stage: "renewal" }
-    ]
-  }
+      { type: "create_deal", stage: "renewal" },
+    ],
+  },
 ];
 ```
 
 **Workflow Builder UI:**
+
 - Visual canvas with drag-and-drop nodes
 - Trigger selection panel (events from connected tools)
 - Action library with categorization
@@ -518,33 +524,34 @@ const dashboardWidgets = [
     type: "donut_chart",
     title: "Portfolio Health",
     data_source: "accounts.health_score",
-    segments: ["healthy", "at_risk", "critical"]
+    segments: ["healthy", "at_risk", "critical"],
   },
   {
     id: "arr_trend",
     type: "area_chart",
     title: "ARR Trend",
     data_source: "accounts.arr",
-    timeframe: "12_months"
+    timeframe: "12_months",
   },
   {
     id: "engagement_heatmap",
     type: "heatmap",
     title: "Engagement Activity",
     data_source: "activities",
-    dimensions: ["day_of_week", "hour"]
+    dimensions: ["day_of_week", "hour"],
   },
   {
     id: "upcoming_renewals",
     type: "table",
     title: "Upcoming Renewals",
     data_source: "accounts",
-    filters: { renewal_in_days: { lte: 90 } }
-  }
+    filters: { renewal_in_days: { lte: 90 } },
+  },
 ];
 ```
 
 **Dashboard Requirements:**
+
 - Customizable widget grid (draggable, resizable)
 - AI insights feed with dismiss/action options
 - Real-time data refresh
@@ -569,7 +576,7 @@ interface RenderTemplate {
 interface RenderRequest {
   template_id: string;
   account_id?: string;
-  data_sources: string[];  // ["health_scores", "activities", "deals"]
+  data_sources: string[]; // ["health_scores", "activities", "deals"]
   date_range: { start: Date; end: Date };
   custom_variables?: Record<string, any>;
   output_format: "pdf" | "pptx" | "docx";
@@ -793,20 +800,14 @@ import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <div className="flex h-screen bg-background">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
           <Header />
-          <main className="flex-1 overflow-y-auto p-6">
-            {children}
-          </main>
+          <main className="flex-1 overflow-y-auto p-6">{children}</main>
         </div>
       </div>
     </ThemeProvider>
@@ -825,14 +826,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/theme/theme-provider";
-import { 
-  RefreshCw, 
-  Settings, 
-  Unplug, 
-  CheckCircle, 
-  AlertCircle,
-  Loader2
-} from "lucide-react";
+import { RefreshCw, Settings, Unplug, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 
 interface ConnectorCardProps {
   connector: {
@@ -867,25 +861,25 @@ export function ConnectorCard({
   const hasError = connection?.status === "error";
 
   const statusConfig = {
-    connected: { 
-      label: "Connected", 
+    connected: {
+      label: "Connected",
       color: "bg-success/10 text-success",
-      icon: CheckCircle 
+      icon: CheckCircle,
     },
-    disconnected: { 
-      label: "Not Connected", 
+    disconnected: {
+      label: "Not Connected",
       color: "bg-muted text-muted-foreground",
-      icon: Unplug 
+      icon: Unplug,
     },
-    syncing: { 
-      label: "Syncing...", 
+    syncing: {
+      label: "Syncing...",
       color: "bg-info/10 text-info",
-      icon: Loader2 
+      icon: Loader2,
     },
-    error: { 
-      label: "Error", 
+    error: {
+      label: "Error",
       color: "bg-error/10 text-error",
-      icon: AlertCircle 
+      icon: AlertCircle,
     },
   };
 
@@ -893,46 +887,37 @@ export function ConnectorCard({
   const StatusIcon = statusConfig[status].icon;
 
   return (
-    <Card className={cn(
-      "transition-all duration-200 hover:shadow-md",
-      theme === "individual" ? "rounded-xl" : "rounded-lg",
-      hasError && "border-error/50"
-    )}>
+    <Card
+      className={cn(
+        "transition-all duration-200 hover:shadow-md",
+        theme === "individual" ? "rounded-xl" : "rounded-lg",
+        hasError && "border-error/50"
+      )}
+    >
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div className="flex items-center gap-3">
-          <img 
-            src={connector.icon} 
-            alt={connector.name} 
-            className="w-10 h-10 rounded-lg"
-          />
+          <img src={connector.icon} alt={connector.name} className="w-10 h-10 rounded-lg" />
           <div>
             <CardTitle className="text-lg">{connector.name}</CardTitle>
-            <p className="text-sm text-muted-foreground capitalize">
-              {connector.category}
-            </p>
+            <p className="text-sm text-muted-foreground capitalize">{connector.category}</p>
           </div>
         </div>
         <Badge className={statusConfig[status].color}>
-          <StatusIcon className={cn(
-            "w-3 h-3 mr-1",
-            isSyncing && "animate-spin"
-          )} />
+          <StatusIcon className={cn("w-3 h-3 mr-1", isSyncing && "animate-spin")} />
           {statusConfig[status].label}
         </Badge>
       </CardHeader>
-      
+
       <CardContent>
         {isConnected && (
           <div className="mb-4 space-y-1 text-sm text-muted-foreground">
-            {connection.lastSync && (
-              <p>Last synced: {formatRelativeTime(connection.lastSync)}</p>
-            )}
+            {connection.lastSync && <p>Last synced: {formatRelativeTime(connection.lastSync)}</p>}
             {connection.recordCount !== undefined && (
               <p>{connection.recordCount.toLocaleString()} records synced</p>
             )}
           </div>
         )}
-        
+
         {hasError && connection?.error && (
           <div className="mb-4 p-3 rounded-md bg-error/10 text-error text-sm">
             {connection.error}
@@ -941,12 +926,12 @@ export function ConnectorCard({
 
         <div className="flex gap-2">
           {!isConnected ? (
-            <Button 
-              onClick={onConnect} 
+            <Button
+              onClick={onConnect}
               className={cn(
                 "flex-1",
-                theme === "individual" 
-                  ? "bg-primary-green hover:bg-primary-green-light" 
+                theme === "individual"
+                  ? "bg-primary-green hover:bg-primary-green-light"
                   : "bg-primary-blue hover:bg-primary-blue-light"
               )}
             >
@@ -954,25 +939,17 @@ export function ConnectorCard({
             </Button>
           ) : (
             <>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={onSync}
-                disabled={isSyncing}
-              >
-                <RefreshCw className={cn(
-                  "w-4 h-4 mr-1",
-                  isSyncing && "animate-spin"
-                )} />
+              <Button variant="outline" size="sm" onClick={onSync} disabled={isSyncing}>
+                <RefreshCw className={cn("w-4 h-4 mr-1", isSyncing && "animate-spin")} />
                 Sync
               </Button>
               <Button variant="outline" size="sm" onClick={onConfigure}>
                 <Settings className="w-4 h-4 mr-1" />
                 Configure
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={onDisconnect}
                 className="text-error hover:text-error hover:bg-error/10"
               >
@@ -998,14 +975,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
-import {
-  AlertTriangle,
-  TrendingUp,
-  TrendingDown,
-  Lightbulb,
-  X,
-  ChevronRight,
-} from "lucide-react";
+import { AlertTriangle, TrendingUp, TrendingDown, Lightbulb, X, ChevronRight } from "lucide-react";
 
 interface InsightCardProps {
   insight: {
@@ -1030,7 +1000,7 @@ interface InsightCardProps {
 
 export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) {
   const { theme } = useTheme();
-  
+
   const typeConfig = {
     health_alert: { icon: AlertTriangle, color: "text-error" },
     opportunity: { icon: TrendingUp, color: "text-success" },
@@ -1049,20 +1019,24 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
   const TypeIcon = typeConfig[insight.type].icon;
 
   return (
-    <Card className={cn(
-      "relative overflow-hidden",
-      theme === "individual" ? "rounded-xl" : "rounded-lg",
-      insight.priority === "critical" && "border-l-4 border-l-error"
-    )}>
+    <Card
+      className={cn(
+        "relative overflow-hidden",
+        theme === "individual" ? "rounded-xl" : "rounded-lg",
+        insight.priority === "critical" && "border-l-4 border-l-error"
+      )}
+    >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className={cn(
-            "p-2 rounded-lg",
-            theme === "individual" ? "bg-primary-green-subtle" : "bg-primary-blue-subtle"
-          )}>
+          <div
+            className={cn(
+              "p-2 rounded-lg",
+              theme === "individual" ? "bg-primary-green-subtle" : "bg-primary-blue-subtle"
+            )}
+          >
             <TypeIcon className={cn("w-5 h-5", typeConfig[insight.type].color)} />
           </div>
-          
+
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <Badge className={priorityColors[insight.priority]} variant="secondary">
@@ -1074,20 +1048,16 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
                 </span>
               )}
             </div>
-            
-            <h4 className="font-semibold text-text-primary mb-1">
-              {insight.title}
-            </h4>
-            <p className="text-sm text-text-secondary mb-3">
-              {insight.description}
-            </p>
-            
+
+            <h4 className="font-semibold text-text-primary mb-1">{insight.title}</h4>
+            <p className="text-sm text-text-secondary mb-3">{insight.description}</p>
+
             {insight.data.potential_impact && (
               <p className="text-sm font-medium mb-3">
                 Potential impact: ${insight.data.potential_impact.toLocaleString()}
               </p>
             )}
-            
+
             <div className="flex items-center gap-2">
               {insight.actions.map((action, index) => (
                 <Button
@@ -1096,8 +1066,12 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
                   variant={index === 0 ? "default" : "outline"}
                   onClick={() => onAction(insight.id, action.action)}
                   className={cn(
-                    index === 0 && theme === "individual" && "bg-primary-green hover:bg-primary-green-light",
-                    index === 0 && theme === "enterprise" && "bg-primary-blue hover:bg-primary-blue-light"
+                    index === 0 &&
+                      theme === "individual" &&
+                      "bg-primary-green hover:bg-primary-green-light",
+                    index === 0 &&
+                      theme === "enterprise" &&
+                      "bg-primary-blue hover:bg-primary-blue-light"
                   )}
                 >
                   {action.label}
@@ -1106,7 +1080,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
               ))}
             </div>
           </div>
-          
+
           <Button
             variant="ghost"
             size="sm"
@@ -1116,17 +1090,20 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
             <X className="w-4 h-4" />
           </Button>
         </div>
-        
+
         {/* Confidence indicator */}
         <div className="mt-3 pt-3 border-t border-border">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">Confidence:</span>
             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-              <div 
+              <div
                 className={cn(
                   "h-full rounded-full",
-                  insight.data.confidence >= 80 ? "bg-success" :
-                  insight.data.confidence >= 60 ? "bg-warning" : "bg-error"
+                  insight.data.confidence >= 80
+                    ? "bg-success"
+                    : insight.data.confidence >= 60
+                      ? "bg-warning"
+                      : "bg-error"
                 )}
                 style={{ width: `${insight.data.confidence}%` }}
               />
@@ -1145,6 +1122,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 ## 🚀 IMPLEMENTATION PRIORITY ORDER
 
 ### Phase 1: Foundation (Week 1-2)
+
 1. ✅ Project scaffolding with Next.js 14
 2. ✅ Theme system implementation (Individual + Enterprise)
 3. ✅ Supabase setup with RLS policies
@@ -1153,6 +1131,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 6. ✅ Basic navigation and routing
 
 ### Phase 2: Core Integrations (Week 3-4)
+
 1. Connection Hub UI
 2. OAuth flow implementation (HubSpot, Salesforce, Slack)
 3. Connection management (CRUD)
@@ -1160,6 +1139,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 5. Sync status monitoring
 
 ### Phase 3: Intelligence Layer (Week 5-6)
+
 1. AI Insights dashboard
 2. Health score calculation
 3. Widget system (charts, tables, metrics)
@@ -1167,6 +1147,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 5. Action handlers
 
 ### Phase 4: Automation (Week 7-8)
+
 1. Workflow builder UI
 2. Trigger configuration
 3. Action library
@@ -1174,6 +1155,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 5. Workflow templates
 
 ### Phase 5: Polish & Launch (Week 9-10)
+
 1. RENDER (content generation)
 2. Settings & preferences
 3. Admin panel (enterprise)
@@ -1186,12 +1168,14 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 ## 📋 ACCEPTANCE CRITERIA
 
 ### Theme System
+
 - [ ] Theme toggle works instantly without page reload
 - [ ] All components respect current theme
 - [ ] Theme persists across sessions
 - [ ] Theme auto-detected from organization settings
 
 ### Authentication
+
 - [ ] Signup completes in under 60 seconds
 - [ ] OAuth flows for Google/Microsoft
 - [ ] Magic link login works
@@ -1199,24 +1183,28 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 - [ ] Protected routes redirect to login
 
 ### Connections
+
 - [ ] At least 5 connectors working (HubSpot, Salesforce, Slack, Gmail, Notion)
 - [ ] OAuth popup flow with success/error states
 - [ ] Connection status real-time updates
 - [ ] Disconnect with data retention prompt
 
 ### Data Sync
+
 - [ ] Initial sync pulls all records
 - [ ] Incremental sync only new/updated records
 - [ ] Conflict resolution working
 - [ ] Sync errors logged and retryable
 
 ### Dashboard
+
 - [ ] Loads in under 2 seconds
 - [ ] All widgets render with real data
 - [ ] AI insights display and are dismissible
 - [ ] Responsive on tablet and desktop
 
 ### Performance
+
 - [ ] Lighthouse score > 90
 - [ ] First Contentful Paint < 1.5s
 - [ ] Time to Interactive < 3s
@@ -1227,6 +1215,7 @@ export function InsightCard({ insight, onDismiss, onAction }: InsightCardProps) 
 ## 🔗 INTEGRATION POINTS
 
 ### n8n Webhook Endpoints
+
 ```
 POST /webhooks/n8n/sync-complete
 POST /webhooks/n8n/workflow-trigger
@@ -1234,6 +1223,7 @@ POST /webhooks/n8n/insight-generated
 ```
 
 ### External APIs
+
 ```
 HubSpot API: https://api.hubapi.com/
 Salesforce API: https://login.salesforce.com/services/oauth2/
@@ -1243,6 +1233,7 @@ Notion API: https://api.notion.com/
 ```
 
 ### Internal Services
+
 ```
 Edge Workers: https://api.integratewise.com/
 n8n: https://n8n.integratewise.com/
@@ -1266,6 +1257,7 @@ n8n: https://n8n.integratewise.com/
 ## 🎨 VISUAL REFERENCE
 
 **Individual Theme (MailerLite-style):**
+
 - Clean white backgrounds with subtle green accents
 - Rounded corners everywhere
 - Friendly, approachable feel
@@ -1273,6 +1265,7 @@ n8n: https://n8n.integratewise.com/
 - Single primary CTA per section
 
 **Enterprise Theme (Corporate Blue):**
+
 - Professional gray backgrounds with navy accents
 - Sharp corners, structured layouts
 - Dense information display

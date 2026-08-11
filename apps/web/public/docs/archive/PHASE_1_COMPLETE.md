@@ -1,6 +1,5 @@
 # Phase 1: Dashboard Restoration - Complete
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -17,6 +16,7 @@ Implemented the Workspace Projection Architecture - a clean separation between f
 ### 1. Frontend Architecture (Complete)
 
 **Files Created:**
+
 - `packages/lib/src/workspace-dashboard.ts` (109 lines)
   - `WorkspaceDashboard` DTO with all dashboard data
   - Nested DTOs: Task, Insight, Activity, Metrics
@@ -30,6 +30,7 @@ Implemented the Workspace Projection Architecture - a clean separation between f
   - Proper error handling and auth headers
 
 **Files Updated:**
+
 - `apps/web/components/views/home-view.tsx`
   - Removed 2+ useEffect hooks → 1 useEffect
   - Removed 5+ state variables → 1 state (dashboard DTO)
@@ -54,6 +55,7 @@ Implemented the Workspace Projection Architecture - a clean separation between f
 **File Updated:** `services/gateway/src/router.ts`
 
 **New Endpoint:**
+
 ```
 GET /api/v1/workspace/dashboard
 ```
@@ -81,6 +83,7 @@ GET /api/v1/workspace/dashboard
 ```
 
 **Tier Structure:**
+
 - **Tier 1 (Required):** health, metrics, tasks, insights, activity, search
 - **Tier 2 (Optional):** calendar events, emails
 - **Tier 3 (Future):** webhooks, integrations, notifications
@@ -90,9 +93,10 @@ GET /api/v1/workspace/dashboard
 ## Architecture Pattern
 
 ### Frontend Call
+
 ```typescript
-const gateway = getGateway()
-const dashboard = await gateway.workspace.dashboard()
+const gateway = getGateway();
+const dashboard = await gateway.workspace.dashboard();
 
 // Dashboard is fully typed: WorkspaceDashboard
 // Contains all widgets' data
@@ -105,6 +109,7 @@ const dashboard = await gateway.workspace.dashboard()
 ```
 
 ### Widget Pattern
+
 ```typescript
 {isLoading && <Skeleton />}
 {error && <ErrorCard message={error} />}
@@ -120,6 +125,7 @@ const dashboard = await gateway.workspace.dashboard()
 ```
 
 ### Backend Orchestration (Ready to Implement)
+
 ```typescript
 // GET /api/v1/workspace/dashboard
 async function buildDashboard(workspaceId: string) {
@@ -128,7 +134,7 @@ async function buildDashboard(workspaceId: string) {
     taskService.list(workspaceId, { limit: 10 }),
     auditService.getRecent(workspaceId, { limit: 5 }),
     intelligenceService.getSignals(workspaceId, { limit: 3 }),
-  ])
+  ]);
 
   return {
     health_score: health.score,
@@ -136,8 +142,8 @@ async function buildDashboard(workspaceId: string) {
     tasks: tasks.items,
     activity: activity.items,
     insights: insights.items,
-    search: { enabled: true, placeholder: '...', recent_queries: [] },
-  }
+    search: { enabled: true, placeholder: "...", recent_queries: [] },
+  };
 }
 ```
 
@@ -146,6 +152,7 @@ async function buildDashboard(workspaceId: string) {
 ## Files & Commits
 
 ### New Files (1,629 lines)
+
 - `packages/lib/src/workspace-dashboard.ts` (109 lines) - DTO definitions
 - `packages/lib/src/gateway-sdk.ts` (194 lines) - SDK wrapper
 - `ARCHITECTURE_REFERENCE.md` (375 lines) - Implementation guide
@@ -153,12 +160,14 @@ async function buildDashboard(workspaceId: string) {
 - `PHASE_1_COMPLETE.md` (this file)
 
 ### Modified Files
+
 - `apps/web/app/(app)/dashboard/page.tsx` - Restored rendering
 - `apps/web/components/views/home-view.tsx` - Wired to backend
 - `services/gateway/src/router.ts` - Added projection endpoint
 - `packages/lib/src/index.ts` - Added exports
 
 ### Git Commits
+
 1. `9983c53` - Restore dashboard page to render HomeView
 2. `8acf9a5` - Wire HomeView to backend APIs
 3. `8cb19f2` - Add workspace dashboard projection endpoint
@@ -170,26 +179,30 @@ async function buildDashboard(workspaceId: string) {
 ## Key Achievements
 
 ### ✅ Eliminated Widget Coupling
-| Before | After |
-|--------|-------|
+
+| Before                  | After                 |
+| ----------------------- | --------------------- |
 | HomeView → 4+ API calls | HomeView → 1 API call |
-| `useEffect` per widget | 1 `useEffect` for all |
-| Service names exposed | No service topology |
-| High coupling | Pure presentation |
+| `useEffect` per widget  | 1 `useEffect` for all |
+| Service names exposed   | No service topology   |
+| High coupling           | Pure presentation     |
 
 ### ✅ Type Safety
+
 - 100% TypeScript coverage
 - No `any` types
 - IDE autocomplete for all fields
 - Compile-time validation
 
 ### ✅ Error Handling
+
 - Graceful fallbacks
 - Loading states
 - Error messages with retry guidance
 - Network error resilience
 
 ### ✅ Scalability
+
 - Add new dashboard service → Only backend changes
 - Add new widget → Pure props, no API wiring
 - Change service topology → Frontend unaffected
@@ -200,6 +213,7 @@ async function buildDashboard(workspaceId: string) {
 ## What's Next
 
 ### Immediate (Backend Integration)
+
 1. **Adaptive Spine Integration**
    - Fetch health score
    - Fetch metrics (revenue, customers, tasks)
@@ -221,6 +235,7 @@ async function buildDashboard(workspaceId: string) {
    - Surface risks and opportunities
 
 ### Short Term (Phase 2)
+
 - Real-time updates via WebSocket
 - Search functionality
 - Calendar events
@@ -228,6 +243,7 @@ async function buildDashboard(workspaceId: string) {
 - Caching with React Query/SWR
 
 ### Long Term (Phase 3)
+
 - Webhooks dashboard
 - Integration status
 - Notifications
@@ -239,6 +255,7 @@ async function buildDashboard(workspaceId: string) {
 ## Validation Checklist
 
 ### Frontend
+
 - ✅ Dashboard renders without redirect
 - ✅ HomeView uses single DTO
 - ✅ No widget-level API calls
@@ -248,6 +265,7 @@ async function buildDashboard(workspaceId: string) {
 - ✅ TypeScript clean (dashboard-related code)
 
 ### Backend
+
 - ✅ Endpoint responds with mock data
 - ✅ DTO shape correct
 - ✅ Mock data realistic
@@ -255,6 +273,7 @@ async function buildDashboard(workspaceId: string) {
 - ✅ Auth headers required
 
 ### Architecture
+
 - ✅ Single DTO pattern
 - ✅ No service topology exposure
 - ✅ Tier structure defined
@@ -266,18 +285,20 @@ async function buildDashboard(workspaceId: string) {
 ## How to Use
 
 ### For Frontend Developers
-```typescript
-import { getGateway } from '@integratewise/lib'
-import type { WorkspaceDashboard } from '@integratewise/lib'
 
-const gateway = getGateway()
-const dashboard = await gateway.workspace.dashboard()
+```typescript
+import { getGateway } from "@integratewise/lib";
+import type { WorkspaceDashboard } from "@integratewise/lib";
+
+const gateway = getGateway();
+const dashboard = await gateway.workspace.dashboard();
 
 // dashboard is fully typed
 // Use dashboard.health_score, dashboard.tasks, etc.
 ```
 
 ### For Backend Developers
+
 1. Edit `services/gateway/src/router.ts`
 2. In the `GET /api/v1/workspace/dashboard` handler:
    - Call Adaptive Spine for health/metrics
@@ -287,6 +308,7 @@ const dashboard = await gateway.workspace.dashboard()
    - Combine and return as `WorkspaceDashboard`
 
 ### For DevOps
+
 - Endpoint: `GET /api/v1/workspace/dashboard`
 - Auth: Bearer token in Authorization header
 - Rate limiting: Recommended 10 req/min per user
@@ -312,6 +334,7 @@ const dashboard = await gateway.workspace.dashboard()
 ## Technical Stack
 
 ### Frontend
+
 - Next.js 16 + App Router
 - React 19 with Hooks
 - TypeScript with strict mode
@@ -319,11 +342,13 @@ const dashboard = await gateway.workspace.dashboard()
 - Shadcn/ui for components
 
 ### Backend
+
 - Hono framework (gateway)
 - Zod for validation
 - Mock data (ready for service integration)
 
 ### Data Flow
+
 ```
 Frontend Component
     ↓
@@ -361,6 +386,7 @@ Render with real data
 ## Questions?
 
 Refer to the architectural documentation in `ARCHITECTURE_REFERENCE.md` for:
+
 - Complete DTO specification
 - Widget presentation pattern
 - Backend choreography

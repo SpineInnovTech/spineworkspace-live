@@ -7,8 +7,7 @@ import { MapPin, Clock, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Careers | IntegrateWise",
-  description:
-    "Join the IntegrateWise team — build the future of connected work.",
+  description: "Join the IntegrateWise team — build the future of connected work.",
   alternates: { canonical: "/careers" },
 };
 
@@ -18,32 +17,28 @@ const openRoles = [
     department: "Engineering",
     location: "Remote",
     type: "Full-time",
-    description:
-      "Build the Workbench surface that thousands of users interact with daily.",
+    description: "Build the Workbench surface that thousands of users interact with daily.",
   },
   {
     title: "Platform Engineer",
     department: "Engineering",
     location: "Remote",
     type: "Full-time",
-    description:
-      "Design and build the Spine, Gateway, and connector infrastructure.",
+    description: "Design and build the Spine, Gateway, and connector infrastructure.",
   },
   {
     title: "Product Designer",
     department: "Design",
     location: "Remote",
     type: "Full-time",
-    description:
-      "Shape the user experience of the self-organizing workspace.",
+    description: "Shape the user experience of the self-organizing workspace.",
   },
   {
     title: "Developer Advocate",
     department: "DevRel",
     location: "Remote",
     type: "Full-time",
-    description:
-      "Build the developer community around IntegrateWise and MCP.",
+    description: "Build the developer community around IntegrateWise and MCP.",
   },
 ];
 
@@ -64,8 +59,8 @@ export default function CareersPage() {
               Build the future of work
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              We&apos;re building a workspace where nothing is forgotten, context
-              follows the work, and AI assists under human control.
+              We&apos;re building a workspace where nothing is forgotten, context follows the work,
+              and AI assists under human control.
             </p>
           </div>
         </section>
@@ -82,9 +77,7 @@ export default function CareersPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="text-lg font-semibold">{role.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {role.description}
-                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">{role.description}</p>
                       <div className="flex items-center gap-4 mt-3">
                         <span className="flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin className="w-3 h-3" />

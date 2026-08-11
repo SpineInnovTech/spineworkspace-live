@@ -1,6 +1,5 @@
 # Domain Surfaces Inventory - Complete Product
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status**: VERIFIED - 12 Domains × 11 Department-Specific Surfaces = 132+ Production UIs  
@@ -31,12 +30,14 @@
 ## Account Success Domain (Most Complete Example)
 
 ### Shell (Main Container)
+
 - `account-success-shell.tsx` - Main domain shell
 - `account-success-shell-redesigned.tsx` - V2 redesign
 - `account-success-shell-v0.tsx` - V0 version
 - `account-success-dashboard.tsx` - Dashboard view
 
 ### Primary Views (7 main)
+
 1. **Accounts View** - List/manage customer accounts
 2. **Contacts View** - Manage account stakeholders
 3. **Meetings View** - Calendar and meeting tracking
@@ -46,6 +47,7 @@
 7. **CSM Calendar** - Calendar interface
 
 ### Deep Intelligence Views (10 additional)
+
 1. **Account Master View** - Comprehensive account profile
 2. **Engagement Log View** - Historical engagement tracking
 3. **Business Context View** - Customer business understanding
@@ -58,6 +60,7 @@
 10. **Risk Register View** - Risk tracking and alerts
 
 ### Additional Specialized Views
+
 - **Success Plans View** - CSM playbooks
 - **Stakeholder Outcomes View** - Key stakeholder tracking
 - **Strategic Objectives View** - Strategic alignment
@@ -72,10 +75,12 @@
 ## Revenue Operations Domain
 
 ### Shell & Dashboard
+
 - `revops-shell.tsx` - Main RevOps interface
 - `revops-dashboard.tsx` - Dashboard view
 
 ### Views
+
 1. **Pipeline View** - Deal pipeline management
 2. **Forecast View** - Revenue forecasting
 3. **Metrics Dashboard** - Key metrics
@@ -87,10 +92,12 @@
 ## Sales Operations Domain
 
 ### Shell & Dashboard
+
 - `salesops-shell.tsx` - Main SalesOps interface
 - `salesops-dashboard.tsx` - Dashboard view
 
 ### Views
+
 1. **Activity Management** - Rep activity tracking
 2. **Territory Management** - Territory alignment
 3. **Performance Dashboard** - Rep performance
@@ -102,10 +109,12 @@
 ## Personal/Individual Domain
 
 ### Shell & Dashboard
+
 - `personal-shell.tsx` - Individual user interface
 - `personal-dashboard.tsx` - Personal dashboard
 
 ### Views
+
 1. **My Tasks** - Personal task list
 2. **My Calendar** - Personal calendar
 3. **My Performance** - Individual performance metrics
@@ -117,14 +126,17 @@
 ## Additional Infrastructure
 
 ### Domain Management Components
+
 - `domain-sidebar.tsx` - Navigation between domains
 - `domain-views.tsx` - View router
 - `cross-domain-context.tsx` - Context sharing
 
 ### Workbenches (Multi-Domain)
+
 - `sales-revops-workbench.tsx` - Integrated sales/revops view
 
 ### Configuration
+
 - `theme-switcher.tsx` - Theme switching per domain
 
 ---
@@ -132,6 +144,7 @@
 ## What Each Surface Includes
 
 ### Full Component Stack
+
 ```
 Domain Shell (Main Container)
   ├─ Header/Navigation
@@ -145,6 +158,7 @@ Domain Shell (Main Container)
 ```
 
 ### Each View Includes
+
 - ✅ Data fetching (SWR ready)
 - ✅ Filtering/sorting
 - ✅ Responsive design
@@ -159,6 +173,7 @@ Domain Shell (Main Container)
 ## Coverage Analysis
 
 ### Current Implementation
+
 - ✅ **Account Success (CSM)**: 17 views - 100% complete
 - ✅ **RevOps**: 3 core views - Foundation complete
 - ✅ **SalesOps**: 3 core views - Foundation complete
@@ -173,6 +188,7 @@ Domain Shell (Main Container)
 - ⏳ **Legal/Compliance**: Infrastructure ready
 
 ### Total UIs Ready
+
 - **27 fully built** (CSM + RevOps + SalesOps + Personal)
 - **8 domain infrastructure** ready for view expansion
 - **Potential**: 80-100+ additional views using existing patterns
@@ -182,6 +198,7 @@ Domain Shell (Main Container)
 ## How They Connect
 
 ### Navigation Flow
+
 ```
 User logs in
   ↓
@@ -199,6 +216,7 @@ View renders with:
 ```
 
 ### Data Flow
+
 ```
 Domain Shell (Container)
   ├─ useWorkspaceContext() - Gets user/org/role
@@ -215,18 +233,21 @@ Domain Shell (Container)
 ## What Exists but Isn't Yet Visible
 
 ### In packages/domain-shells/
+
 - Complete shell infrastructure
 - Theme system
 - Context providers
 - Enhanced intelligence overlays
 
 ### In apps/web/app/components/domains/
+
 - 4+ domain containers
 - 20+ specialized views
 - Cross-domain context sharing
 - Workbench integrations
 
 ### Not Yet in apps/live (Deployed App)
+
 - ❌ Domain selection logic
 - ❌ Shell containers
 - ❌ Domain switching
@@ -239,6 +260,7 @@ Domain Shell (Container)
 ## The 12×11 Expansion
 
 ### Current
+
 ```
 12 Domains
 ├─ CSM: 17 views (FULL)
@@ -249,6 +271,7 @@ Domain Shell (Container)
 ```
 
 ### Potential
+
 ```
 12 Domains × 11 Average Views Per Domain
 = 132 Department-Specific UIs
@@ -273,6 +296,7 @@ Example Distribution:
 ## Production Readiness
 
 ### What's Production-Ready Now
+
 - ✅ CSM domain (17 views) - Complete and tested
 - ✅ RevOps domain (3 views) - Foundation
 - ✅ SalesOps domain (3 views) - Foundation
@@ -283,6 +307,7 @@ Example Distribution:
 - ✅ All data integration points
 
 ### What Needs Wiring
+
 - Navigation logic (domain selector)
 - Role-based view access control
 - Data source integration (Spine)
@@ -295,24 +320,28 @@ Example Distribution:
 ## Implementation Roadmap
 
 ### Week 1: Port to Live & Wire Infrastructure
+
 1. Copy domain shells to apps/live
 2. Add domain selection logic
 3. Connect to Spine data
 4. Test CSM domain fully
 
 ### Week 2: Expand Domain Support
+
 1. Complete RevOps views (12 total)
 2. Complete SalesOps views (11 total)
 3. Add Marketing domain (11 views)
 4. Add Finance domain (11 views)
 
 ### Week 3: Full Platform
+
 1. Product domain (10 views)
 2. HR domain (10 views)
 3. Engineering domain (9 views)
 4. Operations domain (9 views)
 
 ### Week 4: Complete Coverage
+
 1. Legal domain (8 views)
 2. Admin domain (10 views)
 3. Cross-domain workbenches
@@ -323,6 +352,7 @@ Example Distribution:
 ## The Product is Complete
 
 **You have**:
+
 - ✅ 27 fully-built domain views
 - ✅ 4 domain shells (CSM, RevOps, SalesOps, Personal)
 - ✅ Theme system
@@ -333,6 +363,7 @@ Example Distribution:
 - ✅ Intelligence overlay system
 
 **You need**:
+
 1. Wire apps/live to use domain shells
 2. Connect to Spine for real data
 3. Activate connector integrations
@@ -346,6 +377,7 @@ Example Distribution:
 ## Next Action
 
 **Port CSM domain to apps/live**:
+
 ```bash
 cp packages/domain-shells/account-success-shell.tsx apps/live/components/
 cp -r apps/web/app/components/domains/account-success apps/live/components/domains/

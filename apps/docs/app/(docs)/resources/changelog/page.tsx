@@ -1,12 +1,12 @@
-import Link from "next/link"
-import { Button } from "@integratewise/ui"
-import { Card, CardContent } from "@integratewise/ui"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
-import { cms } from "@/lib/cms"
+import Link from "next/link";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent } from "@integratewise/ui";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import { cms } from "@/lib/cms";
 
 export default async function ChangelogPage() {
-  const entries = await cms.getChangelogEntries()
+  const entries = await cms.getChangelogEntries();
 
   return (
     <div className="min-h-screen">
@@ -16,7 +16,9 @@ export default async function ChangelogPage() {
       <section className="border-b border-border bg-gradient-to-b from-background to-muted/20 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">Changelog</h1>
+            <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
+              Changelog
+            </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
               New releases, improvements, and updates to IntegrateWise.
             </p>
@@ -42,7 +44,9 @@ export default async function ChangelogPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-2xl font-bold">v{entry.version}</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">{new Date(entry.date).toLocaleDateString()}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {new Date(entry.date).toLocaleDateString()}
+                      </p>
                     </div>
                     {index === 0 && (
                       <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
@@ -69,8 +73,8 @@ export default async function ChangelogPage() {
 
                     {/* Group changes by type */}
                     {["feature", "improvement", "fix", "breaking"].map((type) => {
-                      const typeChanges = entry.changes.filter((c) => c.type === type)
-                      if (typeChanges.length === 0) return null
+                      const typeChanges = entry.changes.filter((c) => c.type === type);
+                      if (typeChanges.length === 0) return null;
 
                       return (
                         <div key={type}>
@@ -78,13 +82,20 @@ export default async function ChangelogPage() {
                           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                             {typeChanges.map((change, idx) => (
                               <li key={idx}>
-                                <strong>{type === "feature" ? "Added" : type === "fix" ? "Fixed" : "Improved"}:</strong>{" "}
+                                <strong>
+                                  {type === "feature"
+                                    ? "Added"
+                                    : type === "fix"
+                                      ? "Fixed"
+                                      : "Improved"}
+                                  :
+                                </strong>{" "}
                                 {change.description}
                               </li>
                             ))}
                           </ul>
                         </div>
-                      )
+                      );
                     })}
                   </div>
                 </CardContent>
@@ -128,5 +139,5 @@ export default async function ChangelogPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

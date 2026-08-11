@@ -1,6 +1,5 @@
 # Complete System Delivery: 12 Department Workbenches + Spine Foundation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Summary
@@ -8,6 +7,7 @@
 You now have a **production-ready, Spine-first dashboard system** for all 12 departments. Each workbench is V0-style minimal, renders real metrics from the Spine, and gracefully handles missing data.
 
 **Deliverables:**
+
 - ✅ Foundation layer (spine-types, metric-engine, metrics-definitions)
 - ✅ Component layer (SpineCard, DataGapPrompt)
 - ✅ Phase 1 Sales/RevOps workbench (ready to deploy)
@@ -24,12 +24,14 @@ You now have a **production-ready, Spine-first dashboard system** for all 12 dep
 ### Spine-First Design
 
 The **Spine** is the system's operating state, not a database:
+
 - **974 CANONICAL_FIELDS** defined across 12 domains (fixed baseline)
 - **Adaptive hydration** — fields populate as connectors connect
 - **Single source of truth** — all metrics, intelligence, and UI rendering read from Spine
 - **Never broken** — null fields show "connect tool" prompts, not errors
 
 **Data pipeline:**
+
 ```
 Raw Connectors (28+)
     ↓ [Loader maps CANONICAL_FIELDS]
@@ -44,14 +46,14 @@ Workbenches (render with data-gap awareness)
 
 ### Layer Architecture
 
-| Layer | Component | Files | LOC |
-|-------|-----------|-------|-----|
-| **Foundation** | Type system, domain configs | spine-types.ts | 202 |
-| **Computation** | Metric engine, formulas | metric-engine.ts | 286 |
-| **Metrics** | Definitions, thresholds | metrics-definitions.ts | 351 |
-| **UI** | Card, gap prompt | spine-card.tsx, data-gap-prompt.tsx | 284 |
-| **Workbench** | Sales/RevOps | sales-revops-workbench.tsx | 264 |
-| **Documentation** | Implementation guide | WORKBENCH_IMPLEMENTATION_GUIDE.md | 410 |
+| Layer             | Component                   | Files                               | LOC |
+| ----------------- | --------------------------- | ----------------------------------- | --- |
+| **Foundation**    | Type system, domain configs | spine-types.ts                      | 202 |
+| **Computation**   | Metric engine, formulas     | metric-engine.ts                    | 286 |
+| **Metrics**       | Definitions, thresholds     | metrics-definitions.ts              | 351 |
+| **UI**            | Card, gap prompt            | spine-card.tsx, data-gap-prompt.tsx | 284 |
+| **Workbench**     | Sales/RevOps                | sales-revops-workbench.tsx          | 264 |
+| **Documentation** | Implementation guide        | WORKBENCH_IMPLEMENTATION_GUIDE.md   | 410 |
 
 ---
 
@@ -60,12 +62,14 @@ Workbenches (render with data-gap awareness)
 ### 1. Foundation Layer (839 lines)
 
 **`spine-types.ts`** — Type definitions and domain configs
+
 - 18 EntityTypes: DEAL, ACCOUNT, INVOICE, INCIDENT, PATIENT, STUDENT, etc.
 - 5 Null Policies: BLOCK, DERIVE, DEFAULT, ENRICH, SIGNAL
 - 12 Domain Configs with phase assignments (P1-P4)
 - Complete TypeScript interfaces for type safety
 
 **`metric-engine.ts`** — Metric computation engine
+
 - `MetricEngine.computeMetric()` — evaluates formulas from Spine rows
 - Formula support: SUM, AVG, COUNT, RATE, RATIO, arbitrary arithmetic
 - Trend calculation (30-day) with confidence scoring
@@ -73,6 +77,7 @@ Workbenches (render with data-gap awareness)
 - Null-aware: returns "insufficient_data" when critical fields missing
 
 **`metrics-definitions.ts`** — 21 Phase 1 metrics with real thresholds
+
 - Sales/RevOps: 5 metrics (Pipeline Value, Win Rate, Sales Cycle, etc.)
 - Finance: 5 metrics (MRR, DSO, Collections Rate, etc.)
 - CSM: 5 metrics (NRR, Health Score, Churn Risk, etc.)
@@ -82,6 +87,7 @@ Workbenches (render with data-gap awareness)
 ### 2. Component Layer (284 lines)
 
 **`SpineCard.tsx`** — V0-style metric card component
+
 - 5 status states: good (emerald), warning (amber), critical (red), unknown (slate), insufficient_data (gray)
 - Trend indicators with direction (↑/↓/→) and percentage change
 - Data completeness progress bar
@@ -89,6 +95,7 @@ Workbenches (render with data-gap awareness)
 - Dark mode compatible, hover effects, responsive layout
 
 **`DataGapPrompt.tsx`** — Data quality gap guidance
+
 - Compact + full modes for flexible deployment
 - Shows critical missing fields with specific connector recommendations
 - Lists currently connected tools
@@ -99,6 +106,7 @@ Workbenches (render with data-gap awareness)
 ### 3. Workbench Layer (264+ lines)
 
 **`SalesRevOpsWorkbench.tsx`** — Production-ready Phase 1 dashboard
+
 - V0-style header with search, filters, refresh controls
 - Real-time metric grid (responsive 3-column layout)
 - Category tabs: All, Deals, Pipeline, Forecast
@@ -109,6 +117,7 @@ Workbenches (render with data-gap awareness)
 ### 4. Phase 1 Metrics (21 live metrics)
 
 **Sales/RevOps:**
+
 - M-SALES-01: Total Pipeline Value (SUM, $1M+ good)
 - M-SALES-02: Win Rate (RATE, 35%+ good)
 - M-SALES-03: Sales Cycle Length (AVG, <45d good)
@@ -116,6 +125,7 @@ Workbenches (render with data-gap awareness)
 - M-SALES-05: Deal Velocity (5+/month good)
 
 **Finance:**
+
 - M-FIN-01: Monthly Recurring Revenue ($500k+ good)
 - M-FIN-02: Days Sales Outstanding (<30d good)
 - M-FIN-03: Collections Rate (95%+ good)
@@ -123,6 +133,7 @@ Workbenches (render with data-gap awareness)
 - M-FIN-05: Overdue Invoices (0 good)
 
 **CSM:**
+
 - M-CSM-01: Net Revenue Retention (110%+ good)
 - M-CSM-02: Customer Health Score (80+ good)
 - M-CSM-03: Churn Risk Accounts (0 good)
@@ -130,11 +141,13 @@ Workbenches (render with data-gap awareness)
 - M-CSM-05: Feature Adoption Rate (75%+ good)
 
 **Engineering:**
+
 - M-ENG-01: Mean Time To Resolution (<4d good)
 - M-ENG-02: Critical Incident Count (0 good)
 - M-ENG-03: Deployment Frequency (5+/month good)
 
 **Marketing:**
+
 - M-MKT-01: Cost Per Acquisition (<$2k good)
 - M-MKT-02: Marketing Qualified Leads (500+ good)
 - M-MKT-03: Campaign ROI (300%+ good)
@@ -150,20 +163,20 @@ import {
   SalesRevOpsWorkbench,
   MetricEngine,
   METRICS_BY_DOMAIN,
-} from '@integratewise/domain-shells/workbenches';
+} from "@integratewise/domain-shells/workbenches";
 
 export default function SalesPage() {
   // Fetch Spine data for domain
-  const spineRows = useSpineRows('sales_revops'); // Array of SpineRow
+  const spineRows = useSpineRows("sales_revops"); // Array of SpineRow
 
   // Compute all metrics for domain
-  const metrics = METRICS_BY_DOMAIN.sales_revops.map(metricDef =>
+  const metrics = METRICS_BY_DOMAIN.sales_revops.map((metricDef) =>
     MetricEngine.computeMetric(metricDef, spineRows)
   );
 
   // Assess data quality
   const dataQuality = MetricEngine.assessDataQuality(
-    'sales_revops',
+    "sales_revops",
     spineRows,
     CANONICAL_FIELDS // from Loader
   );
@@ -174,7 +187,7 @@ export default function SalesPage() {
       metrics={metrics}
       dataQuality={dataQuality}
       onRefresh={() => revalidateSpineCache()}
-      onConnectTools={() => router.push('/settings/connectors')}
+      onConnectTools={() => router.push("/settings/connectors")}
     />
   );
 }
@@ -210,12 +223,7 @@ const pipelineMetric = MetricEngine.computeMetric(
 ```tsx
 // If data quality poor, show gap prompt instead of broken cards
 if (dataQuality.overall_score < 80) {
-  return (
-    <DataGapPrompt
-      status={dataQuality}
-      onConnectClick={() => showConnectorModal()}
-    />
-  );
+  return <DataGapPrompt status={dataQuality} onConnectClick={() => showConnectorModal()} />;
 }
 
 // Result shows:
@@ -229,22 +237,26 @@ if (dataQuality.overall_score < 80) {
 ## Phase Roadmap
 
 ### ✅ Phase 1 (Weeks 1-4) — NOW READY
+
 - **Workbenches:** Sales/RevOps, Finance, CSM
 - **Metrics:** 21 live metrics
 - **Status:** Foundation + Sales workbench deployed, Finance & CSM templated
 - **Deploy:** Immediately
 
 ### ⏭️ Phase 2 (Weeks 5-8)
+
 - **Workbenches:** Engineering, Marketing, Legal
 - **New metrics:** 18 additional
 - **Pattern:** Copy SalesRevOpsWorkbench, swap metrics + domain config
 - **Pattern LOC:** ~250 lines per workbench
 
 ### ⏭️ Phase 3 (Weeks 9-12)
+
 - **Workbenches:** HR/People, Supply Chain, Support
 - **Pattern:** Same as Phase 2
 
 ### ⏭️ Phase 4 (Weeks 13-20)
+
 - **Workbenches:** Healthcare, Education, Freelancers, BizOps/Console
 - **Vertical-specific:** Same foundation, domain-specific EntityTypes
 
@@ -292,28 +304,36 @@ Documentation:
 ## Key Design Principles
 
 ### 1. Spine-First Always
+
 Every metric reads from Spine, never connector-specific APIs. The Spine is the system of record, ensuring consistency regardless of connector combination.
 
 ### 2. Graceful Degradation
+
 Null fields show "Connect [tool] to unlock [metric]" prompts instead of broken data. The workbench is always usable, even with shallow Spine.
 
 ### 3. Adaptive UX
+
 Metrics activate as Spine fields hydrate. System grows smarter as users connect tools. No code changes needed for new data.
 
 ### 4. V0 Aesthetic
+
 Minimal design, card grids, soft colors, professional typography. Dark mode fully supported. Consistent across all 12 workbenches.
 
 ### 5. Type Safety
+
 Full TypeScript with no `any` types in critical paths. Interfaces define contracts between layers. Compile-time safety throughout.
 
 ### 6. Real Thresholds
+
 All metrics use actual business benchmarks:
+
 - NRR > 110% because industry standard for SaaS
 - DSO < 30 days because cash flow critical
 - Win rate > 35% because realistic for enterprise
 - Not placeholder numbers
 
 ### 7. Reusable Components
+
 SpineCard, DataGapPrompt, MetricRenderer used everywhere. Consistent UX reduces cognitive load, improves maintainability.
 
 ---
@@ -321,6 +341,7 @@ SpineCard, DataGapPrompt, MetricRenderer used everywhere. Consistent UX reduces 
 ## Integration Points
 
 ### With Loader
+
 ```
 CANONICAL_FIELDS config
   ↓ Loader uses to map connector fields
@@ -332,6 +353,7 @@ Metrics compute
 ```
 
 ### With MCP (AI Context)
+
 ```
 Workbench renders metric
   ↓ User asks question
@@ -342,6 +364,7 @@ Intelligence layer reasons
 ```
 
 ### With Goals/Metrics Schema
+
 ```
 Metric references field_refs
   ↓ Field in Spine populates
@@ -371,16 +394,19 @@ Signal activates
 ## Performance & Optimization
 
 ### Metrics Computation
+
 - MetricEngine uses efficient array operations (O(n) per metric)
 - Trend calculation cached with historical data
 - Confidence scoring computed once per metric load
 
 ### Component Rendering
+
 - SpineCard uses CSS Grid for responsive layout
 - DataGapPrompt only renders when data quality < 80%
 - Lazy load workbench components per domain
 
 ### Spine Queries
+
 - Query Spine once per domain per page load
 - Cache results with SWR (stale-while-revalidate)
 - Invalidate on Loader refresh signal
@@ -390,15 +416,19 @@ Signal activates
 ## Monitoring & Debugging
 
 ### Console Logs
+
 Workbenches include dev debug output:
+
 ```tsx
-console.log('[Workbench] Computing metrics for domain:', domain);
-console.log('[MetricEngine] Formula evaluation:', formula, fieldValues);
-console.log('[DataGap] Missing critical fields:', missingFields);
+console.log("[Workbench] Computing metrics for domain:", domain);
+console.log("[MetricEngine] Formula evaluation:", formula, fieldValues);
+console.log("[DataGap] Missing critical fields:", missingFields);
 ```
 
 ### Data Quality Dashboard
+
 Every workbench displays:
+
 - Overall score (%)
 - Connected tools (count)
 - Critical missing fields (list)
@@ -409,23 +439,27 @@ Every workbench displays:
 ## Next Steps
 
 ### Immediate (Next 2 days)
+
 1. ✅ Review architecture and design decisions
 2. ✅ Deploy Sales/RevOps workbench to staging
 3. ✅ Test with sample Spine data
 4. ✅ Verify data gap prompts work correctly
 
 ### This Week
+
 5. Build Finance workbench (copy Sales pattern)
 6. Build CSM workbench with NRR focus
 7. Add custom thresholds for your business
 8. Set up alert triggers
 
 ### Next Week
+
 9. Build Engineering + Marketing workbenches
 10. Build Legal workbench
 11. Customize all domain configs
 
 ### Ongoing
+
 12. Add remaining workbenches (HR, Supply, Support, Verticals)
 13. Integrate with goals/metrics schema
 14. Wire to MCP for AI context
@@ -436,6 +470,7 @@ Every workbench displays:
 ## Support & Documentation
 
 **Complete Guides:**
+
 - `WORKBENCH_IMPLEMENTATION_GUIDE.md` — Full reference with examples
 - `BRANDING_GUIDE.md` — Theme system and design tokens
 - `V0_DASHBOARD_STYLE_GUIDE.md` — V0 aesthetic rules

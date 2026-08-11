@@ -45,15 +45,15 @@ User Workbench
 
 ## Platform Lock Implementation Order
 
-| #   | Layer                      | Responsibility                                   |
-| --- | -------------------------- | ------------------------------------------------ |
-| 1   | Adaptive Spine Runtime     | Canonical entity model                           |
-| 2   | Projection Engine          | Assemble workbench projections                   |
-| 3   | User Workbench Runtime     | Universal frontend shell                         |
-| 4   | Twin Runtime               | Embedded cognitive assistance                    |
-| 5   | Capability Runtime         | Governed operation invocation                    |
-| 6   | Department Projections     | Customer Success, Sales, Finance, HR, Operations |
-| 7   | Role-Specific Compositions | Different views over same Spine                  |
+| #   | Layer                      | Responsibility                                                   |
+| --- | -------------------------- | ---------------------------------------------------------------- | ------------- |
+| 1   | Adaptive Spine Runtime     | Canonical entity model                                           |
+| 2   | Projection Engine          | Assemble workbench projections                                   |
+| 3   | User Workbench Runtime     | Universal frontend shell                                         |
+| 4   | Twin Runtime               | Embedded cognitive assistance                                    |
+| 5   | Capability Runtime         | Governed operation invocation                                    |
+| 6   | Department Projections     | Customer Success, Sales, Finance, HR, Operations                 |
+| 7   | Role-Specific Compositions | Different views over same Spine                                  |
 | 8   | **Microfrontends**         | Three invokable surfaces (Auth+Connectors, Onboarding, Platform) | ✅ Scaffolded |
 
 ## The Tagline

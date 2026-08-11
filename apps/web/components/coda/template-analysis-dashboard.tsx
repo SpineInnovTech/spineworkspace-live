@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertCircle, Zap, Database, Users, TrendingUp, Clock } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertCircle, Zap, Database, Users, TrendingUp, Clock } from "lucide-react";
 
 interface TemplateAnalysis {
   summary: {
@@ -46,7 +46,7 @@ interface DataFlow {
 export function TemplateAnalysisDashboard() {
   const [analysis, setAnalysis] = useState<TemplateAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedDomain, setSelectedDomain] = useState<string>('');
+  const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,10 +56,8 @@ export function TemplateAnalysisDashboard() {
   const fetchAnalysis = async () => {
     try {
       setLoading(true);
-      const response = await fetch(
-        '/api/integrations/coda/templates/analysis?include=all'
-      );
-      if (!response.ok) throw new Error('Failed to fetch analysis');
+      const response = await fetch("/api/integrations/coda/templates/analysis?include=all");
+      if (!response.ok) throw new Error("Failed to fetch analysis");
 
       const data = await response.json();
       setAnalysis(data);
@@ -67,8 +65,8 @@ export function TemplateAnalysisDashboard() {
         setSelectedDomain(data.domains[0].domain);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
-      console.error('[v0] Analysis error:', err);
+      setError(err instanceof Error ? err.message : "Unknown error");
+      console.error("[v0] Analysis error:", err);
     } finally {
       setLoading(false);
     }
@@ -111,7 +109,7 @@ export function TemplateAnalysisDashboard() {
     return null;
   }
 
-  const currentDomain = analysis.domains.find(d => d.domain === selectedDomain);
+  const currentDomain = analysis.domains.find((d) => d.domain === selectedDomain);
 
   return (
     <div className="space-y-6">
@@ -124,9 +122,7 @@ export function TemplateAnalysisDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {analysis.summary.totalTemplates}
-            </div>
+            <div className="text-2xl font-bold">{analysis.summary.totalTemplates}</div>
             <p className="text-xs text-muted-foreground mt-1">
               {analysis.summary.domainCount} domains
             </p>
@@ -143,9 +139,7 @@ export function TemplateAnalysisDashboard() {
             <div className="text-2xl font-bold">
               {Object.values(analysis.operationalMatrix).flat().length}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              across all templates
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">across all templates</p>
           </CardContent>
         </Card>
 
@@ -156,12 +150,8 @@ export function TemplateAnalysisDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {analysis.criticalPaths?.length || 0}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              high-priority paths
-            </p>
+            <div className="text-2xl font-bold">{analysis.criticalPaths?.length || 0}</div>
+            <p className="text-xs text-muted-foreground mt-1">high-priority paths</p>
           </CardContent>
         </Card>
 
@@ -172,12 +162,8 @@ export function TemplateAnalysisDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {analysis.capabilities?.length || 0}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              enabled by templates
-            </p>
+            <div className="text-2xl font-bold">{analysis.capabilities?.length || 0}</div>
+            <p className="text-xs text-muted-foreground mt-1">enabled by templates</p>
           </CardContent>
         </Card>
       </div>
@@ -193,35 +179,31 @@ export function TemplateAnalysisDashboard() {
         {/* Domains Tab */}
         <TabsContent value="domains" className="space-y-4">
           <div className="flex gap-2 flex-wrap">
-            {analysis.domains.map(domain => (
+            {analysis.domains.map((domain) => (
               <button
                 key={domain.domain}
                 onClick={() => setSelectedDomain(domain.domain)}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedDomain === domain.domain
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
                 {domain.domain}
-                <span className="ml-2 text-xs opacity-70">
-                  ({domain.templateCount})
-                </span>
+                <span className="ml-2 text-xs opacity-70">({domain.templateCount})</span>
               </button>
             ))}
           </div>
 
           {currentDomain && (
             <div className="space-y-4 mt-6">
-              {currentDomain.templates.map(template => (
+              {currentDomain.templates.map((template) => (
                 <Card key={template.name}>
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div>
                         <CardTitle className="text-lg">{template.name}</CardTitle>
-                        <CardDescription className="mt-2">
-                          {template.purpose}
-                        </CardDescription>
+                        <CardDescription className="mt-2">{template.purpose}</CardDescription>
                       </div>
                       <Badge variant="outline">{template.frequency}</Badge>
                     </div>
@@ -234,7 +216,7 @@ export function TemplateAnalysisDashboard() {
                         Operational Needs
                       </h4>
                       <div className="flex flex-wrap gap-2">
-                        {template.operationalNeeds.map(need => (
+                        {template.operationalNeeds.map((need) => (
                           <Badge key={need} variant="secondary">
                             {need}
                           </Badge>
@@ -249,7 +231,7 @@ export function TemplateAnalysisDashboard() {
                         Integration Points
                       </h4>
                       <div className="flex flex-wrap gap-2">
-                        {template.integrationPoints.map(point => (
+                        {template.integrationPoints.map((point) => (
                           <Badge key={point} variant="outline">
                             {point}
                           </Badge>
@@ -312,8 +294,11 @@ export function TemplateAnalysisDashboard() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {analysis.capabilities?.map(capability => (
-                  <div key={capability} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                {analysis.capabilities?.map((capability) => (
+                  <div
+                    key={capability}
+                    className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg"
+                  >
                     <TrendingUp className="h-4 w-4 text-primary flex-shrink-0" />
                     <span className="font-medium">{capability}</span>
                   </div>

@@ -14,15 +14,15 @@
 
 ### SEO Metadata
 
-| Field | Value |
-|-------|-------|
-| Title tag | The Eight-Tab Morning, Itemized — IntegrateWise |
-| Meta description | We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and the alternative. |
-| Canonical URL | https://integratewise.ai/blog/the-eight-tab-morning-itemized |
-| Target keywords | too many tools customer success, CSM morning routine, reduce QBR prep time, customer success workflow, integration platform for CS teams |
-| Reading time | 5 min read |
-| Internal links | /customer-success (CS wedge), /platform/how-it-works (product), /product/how-it-works (product), /manifesto (category) |
-| Schema | Article (headline, datePublished, author, wordCount) |
+| Field            | Value                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Title tag        | The Eight-Tab Morning, Itemized — IntegrateWise                                                                                          |
+| Meta description | We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and the alternative.      |
+| Canonical URL    | https://integratewise.ai/blog/the-eight-tab-morning-itemized                                                                             |
+| Target keywords  | too many tools customer success, CSM morning routine, reduce QBR prep time, customer success workflow, integration platform for CS teams |
+| Reading time     | 5 min read                                                                                                                               |
+| Internal links   | /customer-success (CS wedge), /platform/how-it-works (product), /product/how-it-works (product), /manifesto (category)                   |
+| Schema           | Article (headline, datePublished, author, wordCount)                                                                                     |
 
 ### Headline & Deck
 
@@ -90,6 +90,7 @@ That is the difference between a tool and a workspace. A tool does one thing. A 
 ```
 
 ### Editorial Check
+
 - [x] Names a failure before a feature (the 47-minute tax, before the solution)
 - [x] Contains ≥1 number, mechanism, or evidence artifact (47 min, $312/week, 8-tab list, Projection Engine.morningContext())
 - [x] Passes terminology checklist (no forbidden terms: "operational continuity," "digital memory," "canonical spine," etc.)
@@ -107,11 +108,13 @@ That is the difference between a tool and a workspace. A tool does one thing. A 
 **Rule:** No recycled frameworks. This is a proof artifact.
 
 ### Slide 1 — Hook
+
 **Text:** I counted every click of a CSM's morning.  
 8 tools. 47 minutes.  
 Before the first customer call.
 
 ### Slide 2 — The Itemized List
+
 Salesforce → 12 min  
 Zendesk → 8 min  
 Stripe → 5 min  
@@ -119,15 +122,17 @@ Jira → 6 min
 Email → 7 min  
 Spreadsheet → 6 min  
 Slack → 5 min  
-Calendar → 4 min  
+Calendar → 4 min
 
 ### Slide 3 — The Tax
+
 5 days × 47 min = 3.9 hrs/week per CSM  
 At $80/hr loaded = **$312/week per CSM**  
 10 CSMs = **$3,120/week**  
 **$162,000/year** on infrastructure that doesn't serve customers.
 
 ### Slide 4 — The Structural Cause
+
 The tools aren't broken.  
 The customer data is just trapped in eight different names:
 
@@ -138,44 +143,55 @@ The customer data is just trapped in eight different names:
 A human reconciles these. A human always has.
 
 ### Slide 5 — The Alternative
+
 **One identity.** One assembled view. One query.  
-"*What changed overnight?*" — answered before you ask.
+"_What changed overnight?_" — answered before you ask.
 
 No copy-pasting. No tab-switching.  
 The morning briefing is ready before you are.
 
-*Carousel footnote:* This is a real design-partner observation. The 47-minute number comes from time-tracking across two CS teams (n=6) over two weeks. Methodology: screen recording + manual tagging. Full write-up: [link to essay]
+_Carousel footnote:_ This is a real design-partner observation. The 47-minute number comes from time-tracking across two CS teams (n=6) over two weeks. Methodology: screen recording + manual tagging. Full write-up: [link to essay]
 
 ---
 
 ## 3. SEO Check
 
 ### Keyword Alignment
-| Keyword cluster | Search intent | Asset placement |
-|-----------------|---------------|-----------------|
-| too many tools customer success | Pain / solution | Hero + body H2 |
-| CSM morning routine | Pain / research | Body intro + itemized list |
-| reduce QBR prep time | Outcome | Body + soft bridge |
-| customer success workflow | Category | Body + internal link to /customer-success |
-| integration platform for CS teams | Solution | Final paragraph + CTA |
+
+| Keyword cluster                   | Search intent   | Asset placement                           |
+| --------------------------------- | --------------- | ----------------------------------------- |
+| too many tools customer success   | Pain / solution | Hero + body H2                            |
+| CSM morning routine               | Pain / research | Body intro + itemized list                |
+| reduce QBR prep time              | Outcome         | Body + soft bridge                        |
+| customer success workflow         | Category        | Body + internal link to /customer-success |
+| integration platform for CS teams | Solution        | Final paragraph + CTA                     |
 
 ### Meta Tags
+
 ```html
 <title>The Eight-Tab Morning, Itemized — IntegrateWise</title>
-<meta name="description" content="We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and what we built against it.">
-<link rel="canonical" href="https://integratewise.ai/blog/the-eight-tab-morning-itemized">
-<meta name="keywords" content="too many tools, customer success, CSM morning routine, reduce QBR prep time, integration platform">
+<meta
+  name="description"
+  content="We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and what we built against it."
+/>
+<link rel="canonical" href="https://integratewise.ai/blog/the-eight-tab-morning-itemized" />
+<meta
+  name="keywords"
+  content="too many tools, customer success, CSM morning routine, reduce QBR prep time, integration platform"
+/>
 ```
 
 ### Internal Link Map
-| Anchor text | Destination | Context |
-|-------------|-------------|---------|
-| customer success leaders | /customer-success | "Built for CS leaders..." |
-| how the morning briefing works | /product/how-it-works | Product explanation |
-| the workspace platform | /platform/how-it-works | Platform overview |
-| read the manifesto | /manifesto | Category context |
+
+| Anchor text                    | Destination            | Context                   |
+| ------------------------------ | ---------------------- | ------------------------- |
+| customer success leaders       | /customer-success      | "Built for CS leaders..." |
+| how the morning briefing works | /product/how-it-works  | Product explanation       |
+| the workspace platform         | /platform/how-it-works | Platform overview         |
+| read the manifesto             | /manifesto             | Category context          |
 
 ### Schema
+
 ```json
 {
   "@context": "https://schema.org",
@@ -193,15 +209,16 @@ The morning briefing is ready before you are.
 
 **File:** `docs/internal/publishing-queue.md` (append)
 
-| ID | Asset | Format | Status | Scheduled | Owner |
-|----|-------|--------|--------|-----------|-------|
-| TUE-2026-07-21-01 | The Eight-Tab Morning, Itemized | Blog post (markdown) | Draft ready | Tue 2026-07-21 | PMM hat |
-| TUE-2026-07-21-02 | Morning Tax Carousel | LinkedIn carousel (5 slides) | Draft ready | Tue 2026-07-21 | PMM hat |
-| TUE-2026-07-21-03 | Newsletter teaser | Email (1 paragraph) | Pending | Tue 2026-07-21 | Founder |
-| TUE-2026-07-21-04 | LinkedIn long-post adaptation | Native LinkedIn post | Pending | Tue 2026-07-21 | Founder |
-| TUE-2026-07-21-05 | Excerpt posts (×3) | LinkedIn short posts | Pending | Wed–Fri 2026-07-22 to 25 | Founder |
+| ID                | Asset                           | Format                       | Status      | Scheduled                | Owner   |
+| ----------------- | ------------------------------- | ---------------------------- | ----------- | ------------------------ | ------- |
+| TUE-2026-07-21-01 | The Eight-Tab Morning, Itemized | Blog post (markdown)         | Draft ready | Tue 2026-07-21           | PMM hat |
+| TUE-2026-07-21-02 | Morning Tax Carousel            | LinkedIn carousel (5 slides) | Draft ready | Tue 2026-07-21           | PMM hat |
+| TUE-2026-07-21-03 | Newsletter teaser               | Email (1 paragraph)          | Pending     | Tue 2026-07-21           | Founder |
+| TUE-2026-07-21-04 | LinkedIn long-post adaptation   | Native LinkedIn post         | Pending     | Tue 2026-07-21           | Founder |
+| TUE-2026-07-21-05 | Excerpt posts (×3)              | LinkedIn short posts         | Pending     | Wed–Fri 2026-07-22 to 25 | Founder |
 
 **Action required:**
+
 1. Add new blog post entry to `apps/marketing/content/blog/index.ts`
 2. Verify blog route renders at `/blog/the-eight-tab-morning-itemized`
 3. Schedule LinkedIn carousel for Tuesday 8:00 AM ET
@@ -214,24 +231,26 @@ The morning briefing is ready before you are.
 
 ### Channels & Timing
 
-| Channel | Asset | Timing | Owner |
-|---------|-------|--------|-------|
-| Marketing site (canonical) | Full blog post | Publish Tue AM | PMM hat |
-| LinkedIn — Founder profile | Long-post adaptation | Tue 8:00 AM ET | Founder |
-| LinkedIn — Carousel | 5-slide napkin-math visual | Tue 9:00 AM ET | Founder |
-| LinkedIn — Excerpt 1 | "47 minutes. Before the first customer call." | Wed 8:30 AM ET | Founder |
-| LinkedIn — Excerpt 2 | "$162K/year on infrastructure that doesn't serve customers." | Thu 8:30 AM ET | Founder |
-| LinkedIn — Excerpt 3 | "A human reconciles these. A human always has." | Fri 8:30 AM ET | Founder |
-| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned | Tue 10:00 AM ET | Founder |
-| HN / X | Comment-only engagement on related threads | Wed–Fri | Founder |
+| Channel                    | Asset                                                        | Timing          | Owner   |
+| -------------------------- | ------------------------------------------------------------ | --------------- | ------- |
+| Marketing site (canonical) | Full blog post                                               | Publish Tue AM  | PMM hat |
+| LinkedIn — Founder profile | Long-post adaptation                                         | Tue 8:00 AM ET  | Founder |
+| LinkedIn — Carousel        | 5-slide napkin-math visual                                   | Tue 9:00 AM ET  | Founder |
+| LinkedIn — Excerpt 1       | "47 minutes. Before the first customer call."                | Wed 8:30 AM ET  | Founder |
+| LinkedIn — Excerpt 2       | "$162K/year on infrastructure that doesn't serve customers." | Thu 8:30 AM ET  | Founder |
+| LinkedIn — Excerpt 3       | "A human reconciles these. A human always has."              | Fri 8:30 AM ET  | Founder |
+| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned                      | Tue 10:00 AM ET | Founder |
+| HN / X                     | Comment-only engagement on related threads                   | Wed–Fri         | Founder |
 
 ### Engagement Protocol
+
 - Answer every substantive comment within 24h
 - Pain-revealing replies → soft-bridge DM within 24h
 - Profile visitors from ICP companies → connection note referencing the eight-tab thread
 - Target: 2–4 content-sourced discovery calls this week
 
 ### Cross-Posting Rules
+
 - LinkedIn long-post is a native rewrite, not a link dump
 - Links in first comment, not in post body
 - 0–1 hashtags
@@ -239,6 +258,7 @@ The morning briefing is ready before you are.
 - No engagement bait, no competitor dunking
 
 ### Amplification
+
 - Sales outbound (T1 sequence) references the piece: "the post most CS leaders forward internally"
 - No outbound to people mid-conversation in comments
 

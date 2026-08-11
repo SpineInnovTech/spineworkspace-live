@@ -5,6 +5,7 @@
 This prompt builds the **Platform App Shell** (`apps/platform`) — the privileged control plane that manages the entire IntegrateWise platform. It inherits from the universal layer (`apps/one-access`) and provides department-specific workbenches for 12 departments.
 
 ### What Already Exists (Don't Rebuild)
+
 - **Universal Layer** (`apps/one-access`): One Auth + Connectors, Marketplace, Discovery, Capabilities, Spine APIs
 - **Kernel** (`@integratewise/kernel`): 49 tests passing — MCP, Spine, Loader, Normalizer, ADK, Orchestrator, Discovery, Agent-to-Agent, Tool Memory
 - **Tenant Spine Schema** (`@integratewise/spine-schema`): Business context, KPIs, entities, connectors, agents, mappings
@@ -12,7 +13,9 @@ This prompt builds the **Platform App Shell** (`apps/platform`) — the privileg
 - **5 Platform Agents**: Twin Orchestrator, Schema Generator, Schema Orchestrator, Adaptive Auto-Tuner, Coworker, Triage
 
 ### What This Prompt Builds
+
 The **Platform App Shell** — a single unified shell that serves as:
+
 1. **Twin Orchestrator UI** — central coordination surface
 2. **5 Platform Agent Workbenches** — Schema Generator, Schema Orchestrator, Adaptive Auto-Tuner, Coworker, Triage
 3. **12 Department Workbenches** — inherited from platform but customized per department
@@ -114,7 +117,9 @@ Create a complete shell with:
 **Purpose:** Central coordination surface showing the Twin's intent interpretation, context resolution, agent selection, delegation, and result reconciliation.
 
 ### Layout
+
 Three-pane layout:
+
 - **Left:** Active Sessions / Execution Plans / Delegation Queue
 - **Center:** Current Execution Graph (live mermaid/flow visualization)
 - **Right:** Inspector — Context, Agent, Capabilities, Grants, Policies, Result
@@ -122,6 +127,7 @@ Three-pane layout:
 ### Key Components
 
 #### Twin Status Card
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  Twin Orchestrator          ● Active  ◐ Processing  ○ Idle  │
@@ -142,6 +148,7 @@ Three-pane layout:
 ```
 
 #### Execution Graph (Center Pane)
+
 - Live directed graph showing: Intent → Triage → Twin → Agent(s) → Capabilities → Execution → Reconciliation
 - Node types: Intent, Context, Agent, Capability, Grant, Execution, Result, Memory Write, KPI Update
 - Edge types: delegates, resolves, invokes, grants, reconciles, updates
@@ -149,12 +156,14 @@ Three-pane layout:
 - Zoom, pan, fit view, minimap, time-window selector
 
 #### Delegation Queue (Left Pane)
+
 - Table of pending/active/completed delegations
 - Columns: Agent, Function, Status, Entity Refs, Capabilities, Started, Duration, Result
 - Status badges: planned, waiting_context, waiting_approval, running, completed, failed, cancelled
 - Filter by agent, status, priority, time window
 
 #### Inspector (Right Pane)
+
 Tabs: Context | Agent | Capabilities | Grants | Policies | Result | Memory | Trace
 
 ---
@@ -164,6 +173,7 @@ Tabs: Context | Agent | Capabilities | Grants | Policies | Result | Memory | Tra
 Each agent workbench follows a consistent pattern:
 
 ### Shared Shell Components
+
 ```
 Agent Header:
 ┌─────────────────────────────────────────────────────────────┐
@@ -188,10 +198,12 @@ Agent Header:
 ### 2.1 Schema Generator (`/platform/agents/schema-generator`)
 
 **Left Pane:** Discovery Runs
+
 - Table: Run ID, Source, Status, Entities Detected, Fields, Relationships, Confidence, Created, Actions
 - Actions: View Proposals, Re-run, Configure Sources
 
 **Center Pane:** Proposed Schema Canvas
+
 - Visual entity-relationship diagram of proposed tenant schema
 - Nodes: Entity Types (proposed), Fields, Relationships
 - Edge: has_field, relates_to, maps_from
@@ -204,10 +216,12 @@ Tabs: Overview | Entities | Fields | Relationships | Mappings | Conflicts | Conf
 ### 2.2 Schema Orchestrator (`/platform/agents/schema-orchestrator`)
 
 **Left Pane:** Schema Lifecycle
+
 - Kanban board: Discovered → Generated → Mapped → Contextualized → Validated → Reviewed → Approved → Activated → Monitored
 - Cards show: Entity count, Breaking changes, Reviewers, Approval status
 
 **Center Pane:** Active Schema Version
+
 - Current tenant schema visualization with version history
 - Diff view between versions
 - Breaking change detector
@@ -218,10 +232,12 @@ Tabs: Discovery | Mapping Review | Business Context | KPI Binding | Capability B
 ### 2.3 Adaptive Auto-Tuner (`/platform/agents/adaptive-auto-tuner`)
 
 **Left Pane:** Tuning Recommendations
+
 - Table: Area, Current Value, Recommended, Expected Benefit, Risk, Affected Agents, Approval Required, Status
 - Status: observe, recommend, simulate, canary, approve, apply, monitor, rollback
 
 **Center Pane:** Impact Simulation
+
 - Before/after charts for latency, cost, failure rate, approval rejection rate, KPI trends
 - Canary deployment configuration
 
@@ -231,10 +247,12 @@ Tabs: Observations | Recommendations | Simulations | Canary Results | Approvals 
 ### 2.4 Coworker (`/platform/agents/coworker`)
 
 **Left Pane:** Active Collaborations
+
 - List of user sessions the Coworker is assisting
 - Columns: User, Role, Department, Workbench, Current Task, Intent, Status
 
 **Center Pane:** Coworker Workspace
+
 - Shows the user's current workbench with Coworker overlay
 - Structured intent builder: Category → Function → Entities → Process → KPIs → Capabilities
 - "Send to Twin" button
@@ -245,10 +263,12 @@ Tabs: User Profile | Workbench State | Available Capabilities | Recent Memory | 
 ### 2.5 Triage (`/platform/agents/triage`)
 
 **Left Pane:** Incoming Work Queue
+
 - Table: Source, Category, Function, Priority, Risk, Entities, Process, KPIs, Recommended Agent, Capabilities, Approval Required, Missing Context, Duplicate Of, Created
 - Sources: User, Email, Ticket, Alert, Incident, Connector Failure, Agent Failure, Schema Conflict, Approval Request, Deployment Event, Discovery Event
 
 **Center Pane:** Triage Detail
+
 - Selected item detail with classification confidence
 - Entity enrichment suggestions
 - Process/KPI matching
@@ -263,15 +283,27 @@ Tabs: Classification | Enrichment | Routing | Escalation | Audit
 Each department inherits the **Platform Shell** but customizes:
 
 ### Department Configuration (from workspace-config.ts)
+
 ```typescript
 // 12 Departments:
-CUSTOMER_SUCCESS, SALES, REVOPS, MARKETING, PRODUCT_ENGINEERING,
-FINANCE, SERVICE, PROCUREMENT, IT_ADMIN, STUDENT_TEACHER, PERSONAL, BIZOPS
+(CUSTOMER_SUCCESS,
+  SALES,
+  REVOPS,
+  MARKETING,
+  PRODUCT_ENGINEERING,
+  FINANCE,
+  SERVICE,
+  PROCUREMENT,
+  IT_ADMIN,
+  STUDENT_TEACHER,
+  PERSONAL,
+  BIZOPS);
 ```
 
 ### Department Workbench Route: `/platform/departments/[dept]`
 
 **Inherits from Platform:**
+
 - Global shell (tenant, workspace, host, env selectors)
 - Twin Orchestrator access (Cmd+K or header button)
 - Platform agents (via navigation)
@@ -280,6 +312,7 @@ FINANCE, SERVICE, PROCUREMENT, IT_ADMIN, STUDENT_TEACHER, PERSONAL, BIZOPS
 - One Auth + Connectors (auth, marketplace, connectors, grants)
 
 **Department-Specific:**
+
 - Domain theme (accent color, icon, label)
 - Work navigation sections (L1, Intelligence, Tools, etc.)
 - Dashboard metrics (5 priority metrics)
@@ -334,24 +367,29 @@ FINANCE, SERVICE, PROCUREMENT, IT_ADMIN, STUDENT_TEACHER, PERSONAL, BIZOPS
 ### Department Workbench Features
 
 #### 1. Metric Tiles (5 per department)
+
 - Real-time values from Spine projection
 - Types: currency, number, percentage, trend
 - Click → drill into entity list
 
 #### 2. Operational Canvas (Two-column)
+
 - **Left:** Active Entities (cards with health score, status, sources, actions)
 - **Right:** Governance Queue (approve/reject for elevated roles)
 
 #### 3. Three Tabs (Work | Organization | Personal)
+
 - **Work:** Department-specific operational view
 - **Organization:** Shared context (OrgView component)
 - **Personal:** Personal productivity (PersonalView component)
 
 #### 4. Twin Intelligence Slot
+
 - Contextual Twin suggestions on shell modules (dashboard, today, workbench)
 - Max 1 item, dismissible
 
 #### 5. Content Router Integration
+
 - Non-shell modules render via `AnimatedContentRouter`
 - Lazy-loaded per domain module registry
 - Density-gated empty states
@@ -361,6 +399,7 @@ FINANCE, SERVICE, PROCUREMENT, IT_ADMIN, STUDENT_TEACHER, PERSONAL, BIZOPS
 ## 4. Platform Control Plane Surfaces
 
 ### 4.1 Spine Overview (`/platform/spine`)
+
 **Graph Canvas** — Semantic and operational network view
 
 **Node Types (16):**
@@ -375,13 +414,17 @@ Zoom, Pan, Fit view, Minimap, Filters, Grouping, Expand neighbors, Collapse grou
 **Node Inspector:** Metadata, Business meaning, Related capabilities, Related KPIs, Related hosts, Related agents, Source mappings, Activity, Health, Policies, Lineage
 
 ### 4.2 Schema Studio (`/platform/spine/schema`)
+
 **Three-pane layout:**
+
 - **Schema Navigator** (tree): Generic Spine → Tenant Schema → Source Schemas → Entity Types → Fields → Relationships → Events → Domain Packs → Versions
 - **Schema Canvas/Table** (center): Visual ERD or field table for selected entity type
 - **Schema Inspector** (right): Technical name, Business name, Description, Fields, Relationships, Source mappings, Business contexts, KPIs, Capabilities (read/write), Agents, Policies, Lineage
 
 ### 4.3 Business Context Studio (`/platform/spine/business-context`)
+
 **Three-pane layout:**
+
 - **Context Tree** (left): Organization → Industry → Departments → Functions → Objectives → Processes → Terminology → Policies → Roles → Owners → Related KPIs → Related Entities → Related Capabilities → Related Knowledge
 - **Context Canvas** (center): Visual relationship map
 - **Context Inspector** (right): Full detail with create/link/version actions
@@ -391,9 +434,11 @@ Zoom, Pan, Fit view, Minimap, Filters, Grouping, Expand neighbors, Collapse grou
 **Mock examples:** Software development, Sales, Finance, Operations — but UI is generic
 
 ### 4.4 KPI Studio (`/platform/spine/kpis`)
+
 **Views:** KPI Catalog | Definitions | Targets | Dimensions | Data Sources | Related Processes | Related Capabilities | Owners | Calculation History
 
 **Visual differentiation:**
+
 - Raw metric (neutral)
 - Derived metric (blue)
 - Business KPI (green)
@@ -404,17 +449,20 @@ Zoom, Pan, Fit view, Minimap, Filters, Grouping, Expand neighbors, Collapse grou
 **KPI Detail:** Name, Business purpose, Formula, Unit, Current value, Target, Warning threshold, Critical threshold, Trend, Data sources, Related entities, Related processes, Related capabilities, Owners, Agent influence, Version, Last calculated
 
 ### 4.5 Business Knowledge (`/platform/spine/knowledge`)
+
 **Knowledge Types:** Policy, SOP, Runbook, Playbook, Contract, Product documentation, Process documentation, Decision, Meeting outcome, Exception, Lesson learned
 
 **Workspace:** Source list | Document viewer | Provenance | Related business context | Related entities | Related capabilities | Related KPIs | Related agents | Freshness | Sensitivity | Retention | Version
 
 ### 4.6 Schema Mappings (`/platform/spine/mappings`)
+
 **Source-to-tenant mappings table:**
 Source system | Source object | Tenant entity type | Field mappings | Transformations | Confidence | Mapping status | Reviewer | Version | Last sync | Conflicts | Validation errors
 
 **Visual Mapper:** Drag-and-drop mapping lines, Suggested mappings, Conflict resolution, Mapping inspector, Draft → Review → Approve → Activate states
 
 ### 4.7 Lineage (`/platform/spine/lineage`)
+
 **Graph mode | Timeline mode | Table mode**
 Upstream trace | Downstream trace | Sensitive-data filter | Export | Impact analysis
 
@@ -425,11 +473,13 @@ Columns: Source system → Source object → Transformation → Tenant entity �
 ## 5. Integration Control Plane
 
 ### 5.1 Configuration Manager (`/platform/configuration`)
+
 **Sections (tabs):** Providers | Tenant | Workbench | Twin | Memory | Notifications | Retention
 
 Each section: Key-value editor with validation, schema-driven forms, environment overrides, version history, rollback
 
 ### 5.2 Activation Manager (`/platform/activation`)
+
 **Pipeline view:** Discovered → Configured → Validating → Activating → Active → Degraded → Suspended
 
 **Per connection:** Provider, Connection name, Tenant, Connected account, Auth method, Granted scopes, Authorized hosts, Used by agents, Health, Last sync, Status, Expiry, Actions
@@ -439,7 +489,9 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 **Flows:** Mock reconnect, Scope review, Host assignment
 
 ### 5.3 Discovery Engine (`/platform/discovery`)
+
 **Three-pane layout:**
+
 - **Discovery Sources** (left): Host platforms, Workspace connections, Connector catalog, MCP servers, OpenAPI specs, GraphQL schemas, Databases, Plugins, Agents, Knowledge sources
 - **Discovered Resources** (center): Table with type badges, confidence, status, proposed mapping
 - **Discovery Inspector** (right): Technical metadata, Auth requirements, Input/output schemas, Source authority, Duplicate matches, Proposed tenant mapping, Business-context relationships, KPI relationships, Risk, Approval state
@@ -447,6 +499,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 **Controls:** Start discovery, Progress, Live events, Source health, Deduplication status
 
 ### 5.4 Capability Registry (`/platform/capabilities`)
+
 **Sections:** Available to me | Installed | Connector capabilities | MCP tools | Plugin capabilities | Agent capabilities | AI capabilities | Native platform capabilities | Recently used | Recommended
 
 **Capability Card:** Name, Provider, Type, Read/Write, Risk, Approval requirement, Connected state, Host availability, Agent availability, Input schema summary, Output schema summary, Health, Last used
@@ -462,6 +515,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 ## 6. Matrix Views
 
 ### 6.1 Capability Matrix (`/platform/capability-matrix`)
+
 **Rows:** Connectors | Tools | Agents | Hosts | Roles | Workspaces
 **Columns:** Capabilities | Permissions | Environments | Providers | Host platforms
 
@@ -470,6 +524,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 **Features:** Freeze rows/cols, Search, Filters, Grouping, Column selection, Density toggle, Export, Compare mode, Cell inspector, Mock bulk assignment
 
 ### 6.2 Connected Tool Matrix (`/platform/connected-tool-matrix`)
+
 **Rows (switchable):** Hosts | Applications | Agents | Workspaces | Tenants
 **Columns:** Slack, GitHub, Stripe, Salesforce, Notion, Snowflake, OpenAI, Anthropic, Custom MCP Server, etc.
 
@@ -478,10 +533,12 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 **Cell Inspector:** Connection, Granted scopes, Authorized capabilities, Assigned host/agent, Environment, Last use, Grant expiry, Policy, Audit events
 
 ### 6.3 Tool Capability Matrix (`/platform/tool-capability-matrix`)
+
 **Rows:** Tools/Providers (nested groups)
 **Columns:** Read | Create | Update | Delete | Search | Trigger | Subscribe | Execute | Export | Administrative
 
 **Example GitHub:**
+
 - Repository: read ✓, create ✓, update ✓, delete ✗, search ✓
 - Issue: read ✓, create ✓, update ✓, delete ✗
 - Pull Request: read ✓, create ✓, update ✓, merge ✓
@@ -514,11 +571,13 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 ## 9. Governance & Approvals
 
 ### 9.1 Governance (`/platform/governance`)
+
 **Tabs:** Permissions | Policies | Approval Rules | Data Sharing Controls | Risk Classification | Audit
 
 **Policy Editor:** Schema-driven policy definition with conditions, actions, targets, exceptions
 
 ### 9.2 Approvals (`/platform/approvals`)
+
 **Unified queue:** Schema changes, Tool invocations, Data sharing, Agent deployments, Configuration changes, Access grants
 
 **Approval Item:** Requestor, Type, Target, Risk, Context, Required Approvers, Current Votes, Deadline, Actions: Approve, Reject, Defer, Request Info
@@ -528,19 +587,23 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 ## 10. Observability
 
 ### 10.1 Observability Overview (`/platform/observability`)
+
 **Dashboard:** Agent Communication | Tool Executions | Data Movement | KPI Influence | Failures | Costs | Traces
 
 ### 10.2 Agent Communication (`/platform/agent-communication`)
+
 **Log table:** Timestamp, Source Agent, Target Agent, Twin Session, Intent, Capabilities, Status, Duration, Trace ID
 
 **Detail:** Full message payload, Context, Policy checks, Result
 
 ### 10.3 Tool Executions (`/platform/tool-executions`)
+
 **Log table:** Timestamp, Actor (User/Agent/Automation), Tool, Capability, Input (truncated), Output (truncated), Status, Duration, Cost, Trace ID, Tenant, Workspace, Host
 
 **Filters:** By actor, tool, capability, status, time, tenant, risk
 
 ### 10.4 Data Sharing (`/platform/data-sharing`)
+
 **Log table:** Timestamp, Source, Destination, Entity Types, Fields, Purpose, Grant ID, Policy, Consent, Risk
 
 ---
@@ -548,6 +611,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 ## 11. Hosts & Grants
 
 ### 11.1 Hosts (`/hosts`)
+
 **List:** IntegrateWise Web, IntegrateWise Platform, ChatGPT, Claude, MCP Clients, Agent Runtimes, Plugins, External Applications
 
 **Host Detail:** Host type, Client ID, Status, Allowed scopes, Granted connections, Available capabilities, Unsupported capabilities, Active sessions, Grants, Last activity, Environment, Policies, Audit
@@ -555,6 +619,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 **Capability Projection Preview:** What this host would receive (MCP tool list, scopes, entity access)
 
 ### 11.2 Grants (`/grants`)
+
 **Table:** Grant ID, Subject, Audience, Tenant, Workspace, Host, Connection, Capability scopes, Purpose, Environment, Issued, Expires, Status, Policy version, Last used
 
 **Actions:** Revoke, Extend, Duplicate, Inspect
@@ -623,6 +688,7 @@ Provide rich mock datasets for:
 - **Multiple connection states** (connected, degraded, expired, revoked, configuration required)
 
 **The UI should demonstrate:**
+
 - Healthy states
 - Empty states
 - Loading states
@@ -640,6 +706,7 @@ Provide rich mock datasets for:
 ## Technical Constraints
 
 **Frontend Only**
+
 - React + TypeScript
 - Next.js App Router conventions
 - Tailwind CSS
@@ -648,6 +715,7 @@ Provide rich mock datasets for:
 - Local component state
 
 **No Backend Implementation**
+
 - No real authentication
 - No real OAuth
 - No real API calls
@@ -660,6 +728,7 @@ Provide rich mock datasets for:
 - No hardcoded business-domain assumptions in reusable components
 
 **Create production-quality UI shells with:**
+
 - Realistic data density
 - Navigation
 - Detail pages
@@ -715,17 +784,17 @@ apps/platform (Platform App Shell)
 
 ## Department-to-Platform Mapping
 
-| Department | Domain Config Key | Primary Entity | Accent Color | Key Modules |
-|------------|------------------|----------------|--------------|-------------|
-| Customer Success | CUSTOMER_SUCCESS | Account | #1a3a2a | Dashboard, Accounts, Today, Tasks, Meetings, Renewals, Risk Matrix, At-Risk, Health, API Portfolio, Engagement, BI, Insights, Queue, Decisions, Knowledge, Workflows, Integrations, Settings |
-| Sales | SALES | Deal | #2d5a3d | Dashboard, Pipeline, Pipeline Kanban, Deals, Contacts, Activities, Forecasting, Quotes, Sequences, Sales Analytics, Sales Today, Sales Queue, Sales Decisions |
-| RevOps | REVOPS | Revenue | #28332c | Dashboard, Pipeline, Forecasting, Quotas, Analytics, Cohorts, Team, Metrics, Pending Review, Decision Log, RevOps Today, RevOps Queue, RevOps Decisions |
-| Marketing | MARKETING | Campaign | #b8943f | Dashboard, Campaigns, Leads, Analytics, Email, Social, Attribution, Forms, Blog, Website, SEO, Media, Pages, Theme, Marketing Today, Marketing Queue, Marketing Decisions |
-| Product & Engineering | PRODUCT_ENGINEERING | Incident | #2d5a3d | Dashboard, Incident Queue, Roadmap, Features, Bugs, Sprints, Tasks, Releases, Analytics, Feedback, PE Today, PE Queue, PE Decisions, Fabric Admin, Settings |
-| Finance | FINANCE | Revenue | #2d5a3d | Dashboard, Revenue, Expenses, Invoices, Invoice Approvals, Reports, Forecasting, Budget, Data Governance, Finance Today, Finance Queue, Finance Decisions |
-| Service | SERVICE | Ticket | #1a3a2a | Dashboard, SLA Dashboard, Tickets, Customers, Knowledge, Analytics, Satisfaction, Service Today, Service Queue, Service Decisions, Fabric Admin |
-| Procurement | PROCUREMENT | Contract | #1a3a2a | Dashboard, Renewals, Vendors, Orders, Contracts, Spend, Savings, Procurement Today, Procurement Queue, Procurement Decisions |
-| IT Admin | IT_ADMIN | System | #28332c | Dashboard, Systems, Incidents, Vulnerabilities, Certificates, Licenses, IT Admin Today, IT Admin Queue, IT Admin Decisions |
-| Student Teacher | STUDENT_TEACHER | Student | #b8943f | Dashboard, At-Risk, Students, Courses, Assignments, Gradebook, Student Today, Student Queue, Student Decisions |
-| Personal | PERSONAL | Task | #6b7280 | Dashboard, Hub Home, Hub Today, Founder Today, Founder Projects, Founder Decisions, Knowledge Hub, What's New, Tasks, Calendar, Notes, Projects, Docs, Bookmarks, Wealth Pilot, Wellness Core, Learning Desk, Relationship Map, Fabric Admin, Settings |
-| BizOps | BIZOPS | Revenue | #2d5a3d | Dashboard, Ops Command Center, Strategic Hub, Metrics, CRM, Leads, Sales Hub, Clients, Projects, Workflows, Analytics, Accounts, Tasks, Docs, Calendar, Integrations, Workflow Canvas, BizOps Today, BizOps Queue, BizOps Decisions, Founder Ops, CEO Dashboard, COO Dashboard, CIO/CTO Dashboard, 14 Department Unified Views |
+| Department            | Domain Config Key   | Primary Entity | Accent Color | Key Modules                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ------------------- | -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Customer Success      | CUSTOMER_SUCCESS    | Account        | #1a3a2a      | Dashboard, Accounts, Today, Tasks, Meetings, Renewals, Risk Matrix, At-Risk, Health, API Portfolio, Engagement, BI, Insights, Queue, Decisions, Knowledge, Workflows, Integrations, Settings                                                                                                                                   |
+| Sales                 | SALES               | Deal           | #2d5a3d      | Dashboard, Pipeline, Pipeline Kanban, Deals, Contacts, Activities, Forecasting, Quotes, Sequences, Sales Analytics, Sales Today, Sales Queue, Sales Decisions                                                                                                                                                                  |
+| RevOps                | REVOPS              | Revenue        | #28332c      | Dashboard, Pipeline, Forecasting, Quotas, Analytics, Cohorts, Team, Metrics, Pending Review, Decision Log, RevOps Today, RevOps Queue, RevOps Decisions                                                                                                                                                                        |
+| Marketing             | MARKETING           | Campaign       | #b8943f      | Dashboard, Campaigns, Leads, Analytics, Email, Social, Attribution, Forms, Blog, Website, SEO, Media, Pages, Theme, Marketing Today, Marketing Queue, Marketing Decisions                                                                                                                                                      |
+| Product & Engineering | PRODUCT_ENGINEERING | Incident       | #2d5a3d      | Dashboard, Incident Queue, Roadmap, Features, Bugs, Sprints, Tasks, Releases, Analytics, Feedback, PE Today, PE Queue, PE Decisions, Fabric Admin, Settings                                                                                                                                                                    |
+| Finance               | FINANCE             | Revenue        | #2d5a3d      | Dashboard, Revenue, Expenses, Invoices, Invoice Approvals, Reports, Forecasting, Budget, Data Governance, Finance Today, Finance Queue, Finance Decisions                                                                                                                                                                      |
+| Service               | SERVICE             | Ticket         | #1a3a2a      | Dashboard, SLA Dashboard, Tickets, Customers, Knowledge, Analytics, Satisfaction, Service Today, Service Queue, Service Decisions, Fabric Admin                                                                                                                                                                                |
+| Procurement           | PROCUREMENT         | Contract       | #1a3a2a      | Dashboard, Renewals, Vendors, Orders, Contracts, Spend, Savings, Procurement Today, Procurement Queue, Procurement Decisions                                                                                                                                                                                                   |
+| IT Admin              | IT_ADMIN            | System         | #28332c      | Dashboard, Systems, Incidents, Vulnerabilities, Certificates, Licenses, IT Admin Today, IT Admin Queue, IT Admin Decisions                                                                                                                                                                                                     |
+| Student Teacher       | STUDENT_TEACHER     | Student        | #b8943f      | Dashboard, At-Risk, Students, Courses, Assignments, Gradebook, Student Today, Student Queue, Student Decisions                                                                                                                                                                                                                 |
+| Personal              | PERSONAL            | Task           | #6b7280      | Dashboard, Hub Home, Hub Today, Founder Today, Founder Projects, Founder Decisions, Knowledge Hub, What's New, Tasks, Calendar, Notes, Projects, Docs, Bookmarks, Wealth Pilot, Wellness Core, Learning Desk, Relationship Map, Fabric Admin, Settings                                                                         |
+| BizOps                | BIZOPS              | Revenue        | #2d5a3d      | Dashboard, Ops Command Center, Strategic Hub, Metrics, CRM, Leads, Sales Hub, Clients, Projects, Workflows, Analytics, Accounts, Tasks, Docs, Calendar, Integrations, Workflow Canvas, BizOps Today, BizOps Queue, BizOps Decisions, Founder Ops, CEO Dashboard, COO Dashboard, CIO/CTO Dashboard, 14 Department Unified Views |

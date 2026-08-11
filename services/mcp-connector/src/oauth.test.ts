@@ -321,11 +321,12 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
       alg: privateJwk.alg,
       use: privateJwk.use,
     };
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ keys: [publicJwk] }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      })
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ keys: [publicJwk] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -378,11 +379,12 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
       alg: privateJwk.alg,
       use: privateJwk.use,
     };
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ keys: [publicJwk] }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      })
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ keys: [publicJwk] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
     );
     vi.stubGlobal("fetch", fetchMock);
 

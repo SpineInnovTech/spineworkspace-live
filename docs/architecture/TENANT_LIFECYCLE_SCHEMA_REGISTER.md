@@ -37,17 +37,17 @@ scoped.
 
 For tenant-owned durable rows, use the following grouping logic:
 
-| Concern | Canonical key |
-| --- | --- |
-| Tenant boundary | `tenant_id` |
-| Tenant operating account | `tenant_account_id` |
-| Tenant Spine Network | `spine_network_id` |
-| Workspace context | `workspace_id` |
-| Durable identity | `canonical_id` |
-| Version lineage | `version` |
-| External connector binding | `connector_binding_id` |
-| Provider connection lineage | `spine_connection_id` |
-| User/actor responsibility | `owner_user_id`, `assigned_user_id`, `submitted_by_user_id`, or equivalent role field |
+| Concern                     | Canonical key                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| Tenant boundary             | `tenant_id`                                                                           |
+| Tenant operating account    | `tenant_account_id`                                                                   |
+| Tenant Spine Network        | `spine_network_id`                                                                    |
+| Workspace context           | `workspace_id`                                                                        |
+| Durable identity            | `canonical_id`                                                                        |
+| Version lineage             | `version`                                                                             |
+| External connector binding  | `connector_binding_id`                                                                |
+| Provider connection lineage | `spine_connection_id`                                                                 |
+| User/actor responsibility   | `owner_user_id`, `assigned_user_id`, `submitted_by_user_id`, or equivalent role field |
 
 Important clarification:
 
@@ -62,25 +62,25 @@ Do not create per-department copies of the same business entity.
 
 Every tenant-scoped durable entity table should follow this shape:
 
-| Column class | Required | Meaning |
-| --- | --- | --- |
-| `tenant_id` | yes | storage and policy boundary |
-| `tenant_account_id` | yes for new writes | the tenant root account; distinct from a customer/business `account_id` |
-| `spine_network_id` | yes for new writes | the tenant's Spine Network grouping key |
-| `app_category` | yes through entity classification | connector/source category that originated the entity |
-| `business_domain` | yes through entity classification | RBAC classification; never a department table family |
-| `lifecycle_stage` | yes through entity classification | cross-domain signal, playbook and projection routing key |
-| `workspace_id` | recommended | active workspace scope |
-| `<entity>_id` | yes | opaque stable row identity |
-| `canonical_id` | yes | dedupe/merge/projection identity |
-| `version` | yes | mutable truth lineage |
-| `status` | yes | current operating state |
-| `lifecycle_stage` | recommended | the current lifecycle step for that entity family |
-| ownership fields | recommended | user/person responsible for the record |
-| connector lineage | optional but preferred for imported rows | `connector_binding_id`, `spine_connection_id` |
-| provenance | yes | `source_class`, `confidence`, `provenance_jsonb` |
-| metadata | yes | `metadata_jsonb` for additive attributes |
-| timestamps | yes | `created_at`, `updated_at` and entity-specific dates |
+| Column class        | Required                                 | Meaning                                                                 |
+| ------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| `tenant_id`         | yes                                      | storage and policy boundary                                             |
+| `tenant_account_id` | yes for new writes                       | the tenant root account; distinct from a customer/business `account_id` |
+| `spine_network_id`  | yes for new writes                       | the tenant's Spine Network grouping key                                 |
+| `app_category`      | yes through entity classification        | connector/source category that originated the entity                    |
+| `business_domain`   | yes through entity classification        | RBAC classification; never a department table family                    |
+| `lifecycle_stage`   | yes through entity classification        | cross-domain signal, playbook and projection routing key                |
+| `workspace_id`      | recommended                              | active workspace scope                                                  |
+| `<entity>_id`       | yes                                      | opaque stable row identity                                              |
+| `canonical_id`      | yes                                      | dedupe/merge/projection identity                                        |
+| `version`           | yes                                      | mutable truth lineage                                                   |
+| `status`            | yes                                      | current operating state                                                 |
+| `lifecycle_stage`   | recommended                              | the current lifecycle step for that entity family                       |
+| ownership fields    | recommended                              | user/person responsible for the record                                  |
+| connector lineage   | optional but preferred for imported rows | `connector_binding_id`, `spine_connection_id`                           |
+| provenance          | yes                                      | `source_class`, `confidence`, `provenance_jsonb`                        |
+| metadata            | yes                                      | `metadata_jsonb` for additive attributes                                |
+| timestamps          | yes                                      | `created_at`, `updated_at` and entity-specific dates                    |
 
 ## Tenant lifecycle stages
 
@@ -433,45 +433,45 @@ The current UI inventory implies the following tenant-level entity families.
 
 ### Already present in the typed Spine
 
-| Entity family | Table |
-| --- | --- |
-| Person / stakeholder / employee / contact identity | `spine_persons` |
-| Team | `spine_teams` |
-| Process | `spine_processes` |
-| Project / initiative | `spine_projects` |
-| Objective / OKR | `spine_objectives` |
-| Outcome | `spine_outcomes` |
-| Asset / system / file | `spine_assets` |
-| Signal / insight / risk | `spine_signals` |
-| Conversation | `spine_conversations` |
-| Activity | `spine_activities` |
-| Timeline container | `spine_timelines` |
-| Task | `spine_tasks` |
-| Meeting | `spine_meetings` |
+| Entity family                                      | Table                 |
+| -------------------------------------------------- | --------------------- |
+| Person / stakeholder / employee / contact identity | `spine_persons`       |
+| Team                                               | `spine_teams`         |
+| Process                                            | `spine_processes`     |
+| Project / initiative                               | `spine_projects`      |
+| Objective / OKR                                    | `spine_objectives`    |
+| Outcome                                            | `spine_outcomes`      |
+| Asset / system / file                              | `spine_assets`        |
+| Signal / insight / risk                            | `spine_signals`       |
+| Conversation                                       | `spine_conversations` |
+| Activity                                           | `spine_activities`    |
+| Timeline container                                 | `spine_timelines`     |
+| Task                                               | `spine_tasks`         |
+| Meeting                                            | `spine_meetings`      |
 
 ### Added for tenant lifecycle completeness
 
-| Entity family | Table |
-| --- | --- |
-| Account / client / customer / company record | `spine_accounts` |
-| Lead | `spine_leads` |
-| Opportunity / deal | `spine_opportunities` |
-| Campaign | `spine_campaigns` |
-| Workflow / automation definition | `spine_workflows` |
-| Ticket / case | `spine_tickets` |
-| Incident | `spine_incidents` |
-| Subscription | `spine_subscriptions` |
-| Invoice | `spine_invoices` |
-| Renewal | `spine_renewals` |
-| Vendor | `spine_vendors` |
-| Contract | `spine_contracts` |
-| Order / purchase | `spine_orders` |
-| Product / SKU / offering | `spine_products` |
-| Feature | `spine_features` |
-| Release | `spine_releases` |
-| Sprint | `spine_sprints` |
-| Budget | `spine_budgets` |
-| Expense | `spine_expenses` |
+| Entity family                                | Table                 |
+| -------------------------------------------- | --------------------- |
+| Account / client / customer / company record | `spine_accounts`      |
+| Lead                                         | `spine_leads`         |
+| Opportunity / deal                           | `spine_opportunities` |
+| Campaign                                     | `spine_campaigns`     |
+| Workflow / automation definition             | `spine_workflows`     |
+| Ticket / case                                | `spine_tickets`       |
+| Incident                                     | `spine_incidents`     |
+| Subscription                                 | `spine_subscriptions` |
+| Invoice                                      | `spine_invoices`      |
+| Renewal                                      | `spine_renewals`      |
+| Vendor                                       | `spine_vendors`       |
+| Contract                                     | `spine_contracts`     |
+| Order / purchase                             | `spine_orders`        |
+| Product / SKU / offering                     | `spine_products`      |
+| Feature                                      | `spine_features`      |
+| Release                                      | `spine_releases`      |
+| Sprint                                       | `spine_sprints`       |
+| Budget                                       | `spine_budgets`       |
+| Expense                                      | `spine_expenses`      |
 
 ## Projection rule
 

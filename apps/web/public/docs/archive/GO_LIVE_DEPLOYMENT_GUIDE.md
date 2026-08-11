@@ -1,19 +1,19 @@
 # INTEGRATEWISE v1.0 — GO-LIVE DEPLOYMENT GUIDE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Ready for Production  
 **Date:** June 27, 2026  
 **Architecture:** Locked (15 layers, 30 Gateway endpoints)  
 **Deployment:** Multi-service (Gateway, Core Engine, Database)  
-**Frontends:** Web, Mobile, Desktop (all use same Gateway)  
+**Frontends:** Web, Mobile, Desktop (all use same Gateway)
 
 ---
 
 ## EXECUTIVE SUMMARY
 
 You now have:
+
 - ✅ Complete, locked backend architecture
 - ✅ 30-endpoint Gateway contract (frozen, no changes)
 - ✅ Core Engine for event processing + AI routing
@@ -50,11 +50,13 @@ curl https://integratewise-gateway.workers.dev/api/v1/health
 ```
 
 **What happens:**
+
 - Hono worker deployed to CloudFlare Workers
 - All 30 routes become accessible
 - Auto-scales to handle 1M+ requests/day
 
 **Environment variables needed:**
+
 ```
 NEON_DATABASE_URL=postgresql://...
 CORE_ENGINE_URL=https://integratewise-core-engine.workers.dev
@@ -79,11 +81,13 @@ curl https://integratewise-core-engine.workers.dev/health
 ```
 
 **What happens:**
+
 - Event ingestion worker deployed
 - AI routing engine ready
 - Async task generation enabled
 
 **Environment variables:**
+
 ```
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
@@ -103,7 +107,7 @@ psql $DATABASE_URL
 npm run migrate
 
 # Verify tables created
-SELECT table_name FROM information_schema.tables 
+SELECT table_name FROM information_schema.tables
   WHERE table_schema = 'public';
 
 # Expected tables:
@@ -118,6 +122,7 @@ SELECT table_name FROM information_schema.tables
 ```
 
 **Database setup:**
+
 ```bash
 # In services/core-engine
 npm run db:seed  # Load sample data
@@ -132,6 +137,7 @@ SELECT COUNT(*) FROM connectors;     # Should show ~100 sources
 For each provider, create OAuth app:
 
 **Stripe:**
+
 ```bash
 # Go to https://dashboard.stripe.com/apikeys
 # Create Restricted API Key
@@ -139,6 +145,7 @@ export STRIPE_API_KEY="sk_test_..."
 ```
 
 **Slack:**
+
 ```bash
 # Go to https://api.slack.com/apps
 # Create app, get OAuth token
@@ -146,6 +153,7 @@ export SLACK_BOT_TOKEN="xoxb-..."
 ```
 
 **GitHub:**
+
 ```bash
 # Go to https://github.com/settings/apps
 # Create OAuth app
@@ -154,11 +162,12 @@ export GITHUB_APP_SECRET="ghp_..."
 ```
 
 **HubSpot:**
+
 ```bash
 export HUBSPOT_PRIVATE_APP_TOKEN="pat-..."
 ```
 
-*Repeat for 96+ other sources (setup script available)*
+_Repeat for 96+ other sources (setup script available)_
 
 ```bash
 npm run setup:connectors --auto
@@ -194,6 +203,7 @@ npm run deploy
 ```
 
 **What this does:**
+
 - Chat Shell now talks to Gateway
 - All API calls routed through Gateway Client SDK
 - Real-time WebSocket updates enabled
@@ -280,7 +290,7 @@ SELECT COUNT(*) FROM spine_events WHERE source = 'stripe';
 # Expected: 10000
 
 # Check latency
-SELECT 
+SELECT
   COUNT(*) as total_events,
   AVG(EXTRACT(EPOCH FROM (created_at - timestamp))) as avg_latency_ms
 FROM spine_events;
@@ -448,16 +458,19 @@ Connectors:
 ### Horizontal Scaling
 
 **Gateway Workers:**
+
 - Auto-scales with CloudFlare (unlimited)
 - No manual scaling needed
 - Edge locations worldwide
 
 **Core Engine:**
+
 - Deploy multiple instances to different regions
 - Use API Gateway for routing
 - Handle 1M+ events/day per region
 
 **Database:**
+
 - Neon auto-scales read replicas
 - Configure point-in-time recovery
 - Set up replication to backup region
@@ -465,12 +478,13 @@ Connectors:
 ### Vertical Scaling
 
 **Increase query performance:**
+
 ```sql
 -- Add indexes
-CREATE INDEX idx_spine_source_timestamp 
+CREATE INDEX idx_spine_source_timestamp
   ON spine_events(source, timestamp DESC);
 
-CREATE INDEX idx_memory_scope_class 
+CREATE INDEX idx_memory_scope_class
   ON memory(scope, classification);
 
 -- Analyze performance
@@ -479,6 +493,7 @@ EXPLAIN SELECT * FROM spine_events WHERE source = 'stripe' LIMIT 10;
 ```
 
 **Increase memory capacity:**
+
 ```bash
 # Upgrade Neon plan
 neon project update --plan=enterprise
@@ -548,18 +563,21 @@ Adoption:
 ## POST-LAUNCH
 
 ### Week 1
+
 - Monitor metrics
 - Respond to user feedback
 - Patch bugs
 - Optimize slow queries
 
 ### Week 2
+
 - Add more connectors
 - Improve AI models
 - Expand capabilities
 - Add new projections
 
 ### Week 3+
+
 - Scale to 100k+ users
 - Add enterprise features
 - Build vertical solutions
@@ -570,12 +588,14 @@ Adoption:
 ## SUPPORT
 
 **During Launch:**
+
 - On-call team: 24/7
 - War room: Slack #incidents
 - Runbooks: Notion wiki
 - Escalation: VP Engineering
 
 **Issues Template:**
+
 ```
 Issue: [description]
 Impact: [# users affected]
@@ -609,4 +629,3 @@ Before you click "Deploy":
 **You are ready. The platform is locked. Frontends can talk to the system.**
 
 **Deploy with confidence.** 🚀
-

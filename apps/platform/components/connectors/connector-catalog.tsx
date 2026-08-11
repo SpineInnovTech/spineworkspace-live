@@ -1,40 +1,36 @@
-'use client'
+"use client";
 
-import { useMemo, useState } from 'react'
-import { Search, Check } from 'lucide-react'
-import { BrandLogo } from '@/components/brand-logo'
-import { getConnectorLogo } from '@/lib/connector-logos'
-import {
-  connectors,
-  type Connector,
-  type ConnectorCategory,
-} from '@/lib/data'
+import { useMemo, useState } from "react";
+import { Search, Check } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+import { getConnectorLogo } from "@/lib/connector-logos";
+import { connectors, type Connector, type ConnectorCategory } from "@/lib/data";
 
-const categories: Array<'All' | ConnectorCategory> = [
-  'All',
-  'MCP',
-  'CRM',
-  'Messaging',
-  'Dev Tools',
-  'Storage',
-  'Finance',
-  'Productivity',
-  'Data',
-  'Support',
-]
+const categories: Array<"All" | ConnectorCategory> = [
+  "All",
+  "MCP",
+  "CRM",
+  "Messaging",
+  "Dev Tools",
+  "Storage",
+  "Finance",
+  "Productivity",
+  "Data",
+  "Support",
+];
 
 export function ConnectorCatalog() {
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<'All' | ConnectorCategory>('All')
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"All" | ConnectorCategory>("All");
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim().toLowerCase();
     return connectors.filter((c) => {
-      if (category !== 'All' && c.category !== category) return false
-      if (q && !c.name.toLowerCase().includes(q)) return false
-      return true
-    })
-  }, [query, category])
+      if (category !== "All" && c.category !== category) return false;
+      if (q && !c.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [query, category]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,8 +55,8 @@ export function ConnectorCatalog() {
               aria-pressed={category === cat}
               className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
                 category === cat
-                  ? 'border-primary/40 bg-primary/10 text-primary'
-                  : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
             >
               {cat}
@@ -81,11 +77,11 @@ export function ConnectorCatalog() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function ConnectorCard({ connector }: { connector: Connector }) {
-  const [connected, setConnected] = useState(connector.state === 'connected')
+  const [connected, setConnected] = useState(connector.state === "connected");
 
   return (
     <div className="flex flex-col rounded-lg border border-border bg-card p-4">
@@ -121,15 +117,15 @@ function ConnectorCard({ connector }: { connector: Connector }) {
       </h3>
       <p className="mt-0.5 flex-1 text-xs text-muted-foreground">
         {connector.category}
-        {connector.origin ? ` · ${connector.origin.replace(/_/g, ' ')}` : ''}
+        {connector.origin ? ` · ${connector.origin.replace(/_/g, " ")}` : ""}
       </p>
       <button
         type="button"
         onClick={() => setConnected((v) => !v)}
         className={`mt-3 flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
           connected
-            ? 'border border-success/40 bg-success/10 text-success'
-            : 'bg-primary text-primary-foreground hover:opacity-90'
+            ? "border border-success/40 bg-success/10 text-success"
+            : "bg-primary text-primary-foreground hover:opacity-90"
         }`}
       >
         {connected ? (
@@ -138,9 +134,9 @@ function ConnectorCard({ connector }: { connector: Connector }) {
             Connected
           </>
         ) : (
-          'Connect'
+          "Connect"
         )}
       </button>
     </div>
-  )
+  );
 }

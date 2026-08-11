@@ -9,7 +9,7 @@ export interface PlatformConfig {
   token: string;
   tenantId: string;
   userId?: string;
-  userRole?: 'owner' | 'admin' | 'manager' | 'member' | 'viewer';
+  userRole?: "owner" | "admin" | "manager" | "member" | "viewer";
 }
 
 export class PlatformClient {
@@ -18,16 +18,16 @@ export class PlatformClient {
 
   constructor(config: PlatformConfig) {
     this.config = config;
-    this.baseUrl = config.baseUrl || 'https://gateway.dev.integratewise.ai/api/v1';
+    this.baseUrl = config.baseUrl || "https://gateway.dev.integratewise.ai/api/v1";
   }
 
   private getHeaders(): Record<string, string> {
     return {
-      'Authorization': `Bearer ${this.config.token}`,
-      'x-tenant-id': this.config.tenantId,
-      ...(this.config.userId && { 'x-user-id': this.config.userId }),
-      ...(this.config.userRole && { 'x-user-role': this.config.userRole }),
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.config.token}`,
+      "x-tenant-id": this.config.tenantId,
+      ...(this.config.userId && { "x-user-id": this.config.userId }),
+      ...(this.config.userRole && { "x-user-role": this.config.userRole }),
+      "Content-Type": "application/json",
     };
   }
 
@@ -37,12 +37,12 @@ export class PlatformClient {
     bodyOrOptions?: any,
     options?: { params?: Record<string, any> }
   ): Promise<T> {
-    let method = 'GET';
+    let method = "GET";
     let path = methodOrPath;
     let body = pathOrBody;
     let opts = bodyOrOptions;
 
-    if (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(methodOrPath.toUpperCase())) {
+    if (["GET", "POST", "PUT", "PATCH", "DELETE"].includes(methodOrPath.toUpperCase())) {
       method = methodOrPath.toUpperCase();
       path = pathOrBody as string;
       body = bodyOrOptions;
@@ -50,7 +50,7 @@ export class PlatformClient {
     }
 
     const url = new URL(`${this.baseUrl}${path}`);
-    
+
     if (opts?.params) {
       Object.entries(opts.params).forEach(([key, value]) => {
         url.searchParams.append(key, String(value));
@@ -74,87 +74,87 @@ export class PlatformClient {
   // === Workspace & Projection ===
 
   async getWorkspaceProjection(department: string) {
-    return this.request('GET', `/workspace/projection/${department}`);
+    return this.request("GET", `/workspace/projection/${department}`);
   }
 
   async getWorkspaceEntities(type?: string, limit?: number) {
-    return this.request<{ entities?: unknown[] }>('GET', `/workspace/entities`, undefined, {
+    return this.request<{ entities?: unknown[] }>("GET", `/workspace/entities`, undefined, {
       params: { ...(type && { type }), ...(limit && { limit }) },
     });
   }
 
   async getWorkspaceReadiness() {
-    return this.request('GET', `/workspace/readiness`);
+    return this.request("GET", `/workspace/readiness`);
   }
 
   async getWorkspaceMetadata() {
-    return this.request('GET', `/workspace/metadata`);
+    return this.request("GET", `/workspace/metadata`);
   }
 
   // === Connectors ===
 
   async listConnectors() {
-    return this.request<{ connectors?: unknown[] }>('GET', `/workspace/connectors`);
+    return this.request<{ connectors?: unknown[] }>("GET", `/workspace/connectors`);
   }
 
   async getConnectorCatalog(department?: string) {
-    return this.request('GET', `/workspace/connectors/catalog`, undefined, {
+    return this.request("GET", `/workspace/connectors/catalog`, undefined, {
       params: { ...(department && { department }) },
     });
   }
 
-  async registerConnector(provider: string, flowType: 'A' | 'B' | 'C') {
-    return this.request('POST', `/workspace/register-connector`, {
+  async registerConnector(provider: string, flowType: "A" | "B" | "C") {
+    return this.request("POST", `/workspace/register-connector`, {
       provider,
       flowType,
     });
   }
 
   async disconnectConnector(connectorId: string) {
-    return this.request('POST', `/workspace/connectors/${connectorId}/disconnect`);
+    return this.request("POST", `/workspace/connectors/${connectorId}/disconnect`);
   }
 
   async createNangoSession() {
-    return this.request('POST', `/workspace/connectors/nango-session`);
+    return this.request("POST", `/workspace/connectors/nango-session`);
   }
 
   // === Integrations ===
 
   async listIntegrations() {
-    return this.request<unknown[]>('GET', `/integrations`);
+    return this.request<unknown[]>("GET", `/integrations`);
   }
 
   async getIntegration(provider: string) {
-    return this.request('GET', `/integrations/${provider}`);
+    return this.request("GET", `/integrations/${provider}`);
   }
 
   async authorizeIntegration(provider: string) {
-    return this.request('POST', `/integrations/${provider}/authorize`);
+    return this.request("POST", `/integrations/${provider}/authorize`);
   }
 
   async disconnectIntegration(provider: string) {
-    return this.request('DELETE', `/integrations/${provider}`);
+    return this.request("DELETE", `/integrations/${provider}`);
   }
 
   // === Capabilities ===
 
   async listCapabilities() {
-    return this.request<{ capabilities?: unknown[] }>('GET', `/capabilities`);
+    return this.request<{ capabilities?: unknown[] }>("GET", `/capabilities`);
   }
 
   async resolveCapability(capability: string, params?: any) {
-    return this.request('POST', `/capabilities/resolve`, {
+    return this.request("POST", `/capabilities/resolve`, {
       capability,
       params: params || {},
     });
   }
 
   async getWorkbenchCapabilities() {
-    return this.request('GET', `/workbench/capabilities`);
+    return this.request("GET", `/workbench/capabilities`);
   }
 
   async executeCapabilityPlan(planId: string, params?: any) {
-    return this.request('POST', `/workbench/capability-plans/${planId}/execute`, {
+    return this.request("POST", `/workbench/capability-plans/${planId}/execute`, {
       params: params || {},
     });
   }
@@ -162,52 +162,52 @@ export class PlatformClient {
   // === Intelligence & Cognitive ===
 
   async brainstorm(query: string, context?: any) {
-    return this.request('POST', `/brainstorm`, {
+    return this.request("POST", `/brainstorm`, {
       query,
       context: context || {},
     });
   }
 
   async twinReasoning(query: string, context?: any) {
-    return this.request('POST', `/cognitive/twin`, {
+    return this.request("POST", `/cognitive/twin`, {
       query,
       context: context || {},
     });
   }
 
   async getInsights() {
-    return this.request('GET', `/cognitive/insights`);
+    return this.request("GET", `/cognitive/insights`);
   }
 
   // === Twin & Proposals ===
 
   async handoffToHuman(proposal: any, context?: any) {
-    return this.request('POST', `/twin/handoff`, {
+    return this.request("POST", `/twin/handoff`, {
       proposal,
       context: context || {},
     });
   }
 
   async approveTwinHandoff(handoffId: string, reason?: string) {
-    return this.request('POST', `/twin/handoff/${handoffId}/approve`, {
-      reason: reason || 'Approved',
+    return this.request("POST", `/twin/handoff/${handoffId}/approve`, {
+      reason: reason || "Approved",
     });
   }
 
   async rejectTwinHandoff(handoffId: string, reason?: string) {
-    return this.request('POST', `/twin/handoff/${handoffId}/reject`, {
-      reason: reason || 'Rejected',
+    return this.request("POST", `/twin/handoff/${handoffId}/reject`, {
+      reason: reason || "Rejected",
     });
   }
 
   // === Onboarding ===
 
   async getOnboardingState() {
-    return this.request<{ onboarding?: unknown }>('GET', `/workspace/onboarding-state`);
+    return this.request<{ onboarding?: unknown }>("GET", `/workspace/onboarding-state`);
   }
 
   async initializeSpine(domain: string, industry: string, department: string, connectors: any[]) {
-    return this.request('POST', `/workspace/initialize-spine`, {
+    return this.request("POST", `/workspace/initialize-spine`, {
       domain,
       industry,
       department,
@@ -216,29 +216,29 @@ export class PlatformClient {
   }
 
   async completeOnboarding(preferences?: any) {
-    return this.request('POST', `/workspace/complete-onboarding`, {
+    return this.request("POST", `/workspace/complete-onboarding`, {
       preferences: preferences || {},
     });
   }
 
   async getOnboardingProgress() {
-    return this.request('GET', `/workspace/progress`);
+    return this.request("GET", `/workspace/progress`);
   }
 
   async getLoaderProgress(jobId: string) {
-    return this.request('GET', `/loader/creamy/${jobId}`);
+    return this.request("GET", `/loader/creamy/${jobId}`);
   }
 
   // === Metrics ===
 
   async getSignalMetrics() {
-    return this.request('GET', `/metrics/signals`);
+    return this.request("GET", `/metrics/signals`);
   }
 
   // === Pipeline ===
 
   async getDashboardEntities(limit?: number) {
-    return this.request('GET', `/pipeline/entities`, undefined, {
+    return this.request("GET", `/pipeline/entities`, undefined, {
       params: { ...(limit && { limit }) },
     });
   }
@@ -246,11 +246,11 @@ export class PlatformClient {
   // === Health ===
 
   async getHealth() {
-    return fetch(`https://gateway.dev.integratewise.ai/health`).then(r => r.json());
+    return fetch(`https://gateway.dev.integratewise.ai/health`).then((r) => r.json());
   }
 
   async getReadiness() {
-    return fetch(`https://gateway.dev.integratewise.ai/health/ready`).then(r => r.json());
+    return fetch(`https://gateway.dev.integratewise.ai/health/ready`).then((r) => r.json());
   }
 }
 

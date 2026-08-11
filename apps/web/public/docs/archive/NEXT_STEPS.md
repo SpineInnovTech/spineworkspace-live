@@ -1,11 +1,11 @@
 # Next Steps: FRONTEND → Integration
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 📌 You Are Here
 
 You've successfully:
+
 1. ✅ Built Platform Bootstrap (PlatformProvider + context)
 2. ✅ Built Gateway SDK (5 essential methods)
 3. ✅ Imported FRONTEND reference (70+ production components)
@@ -19,9 +19,11 @@ You've successfully:
 ## 🎯 Immediate Next Steps (Choose One)
 
 ### Option A: Execute Phase 1 Immediately
+
 **Goal:** Make Account Success domain aware of Platform
 
 **Tasks (1 day):**
+
 1. Copy `apps/web-frontend-reference/app/components/domains/account-success/shell.tsx`
 2. Create enhanced version in `packages/domain-shells/account-success-shell.tsx`
 3. Add hooks:
@@ -31,6 +33,7 @@ You've successfully:
 5. Test in browser with mock Platform Provider
 
 **Success Criteria:**
+
 - [ ] Domain shell renders in browser
 - [ ] Sidebar shows current user role
 - [ ] Tab permissions filter based on role
@@ -39,9 +42,11 @@ You've successfully:
 ---
 
 ### Option B: Create Domain Shells Package First
+
 **Goal:** Build foundation for all 12 apps
 
 **Tasks (2 days):**
+
 1. Analyze all domain shells in FRONTEND
 2. Extract common patterns:
    - Header with user info
@@ -53,6 +58,7 @@ You've successfully:
 5. Document TypeScript interfaces
 
 **Success Criteria:**
+
 - [ ] Base shell component created
 - [ ] 3 example implementations work
 - [ ] All tests pass
@@ -61,9 +67,11 @@ You've successfully:
 ---
 
 ### Option C: Create Shell App for Each Domain
+
 **Goal:** Pre-build 12 app scaffolds
 
 **Tasks (3-4 days):**
+
 1. For each domain (CS, RevOps, SalesOps, etc.):
    - Create `/apps/workbench-{domain}/`
    - Set up Vite + React + Tailwind
@@ -73,6 +81,7 @@ You've successfully:
 3. Test local builds for each app
 
 **Success Criteria:**
+
 - [ ] 4 workbench apps scaffold locally
 - [ ] Each connects to Platform Provider
 - [ ] Each has basic domain views
@@ -91,12 +100,14 @@ You've successfully:
 ## 🗂️ File Locations Reference
 
 **FRONTEND Components:**
+
 - Account Success shell: `apps/web-frontend-reference/app/components/domains/account-success/shell.tsx`
 - RevOps shell: `apps/web-frontend-reference/app/components/domains/revops/shell.tsx`
 - Intelligence overlay: `apps/web-frontend-reference/app/components/domains/account-success/intelligence-overlay.tsx`
 - RBAC manager: `apps/web-frontend-reference/app/components/admin/rbac-manager.tsx`
 
 **Your Code:**
+
 - Platform Provider: `packages/bootstrap/platform-provider.tsx`
 - Gateway SDK: `packages/gateway-sdk/client.ts`
 - Gateway API routes: `apps/web/app/api/gateway/*/route.ts`
@@ -132,12 +143,10 @@ const accessibleViews = views.filter(
   - Extract Account Success shell
   - Integrate with Platform
   - Test end-to-end
-  
 - **Phase 2 (Next week):** 3-5 days
   - Build `packages/domain-shells/`
   - Create 3 example implementations
   - Document interfaces
-  
 - **Phase 3 (Week after):** 5-7 days
   - Scaffold all 12 apps
   - Deploy to Vercel
@@ -150,17 +159,20 @@ const accessibleViews = views.filter(
 ## ✅ Recommended Starting Point
 
 **Start with Option A** (Execute Phase 1 immediately):
+
 - Quickest validation that architecture works
 - Tests Platform Provider in real scenario
 - Produces working Account Success workbench
 - Foundation for Phase 2 extraction
 
 **Then proceed to Option B** (Extract patterns):
+
 - Ensures consistency across all 12 apps
 - Reduces code duplication
 - Makes future maintenance easier
 
 **Finally Option C** (Scale to all 12):
+
 - Apply patterns to every domain
 - Deploy multi-app portfolio
 - Celebrate 🎉

@@ -35,7 +35,9 @@ function escapeSql(str: string): string {
 function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
-  lines.push("-- Run against D1: npx wrangler d1 execute connector_catalog --remote --file=seed-d1.sql");
+  lines.push(
+    "-- Run against D1: npx wrangler d1 execute connector_catalog --remote --file=seed-d1.sql"
+  );
   lines.push("");
 
   for (const c of connectors) {
@@ -43,15 +45,26 @@ function toSql(connectors: Connector[]): string {
     const capabilities = JSON.stringify(c.capabilities || []);
     const syncConfig = JSON.stringify(c.sync_config || {});
     const fields = JSON.stringify(c.fields || []);
-    
-    const providerCount = connectors.filter(x => x.provider === c.provider).length;
+
+    const providerCount = connectors.filter((x) => x.provider === c.provider).length;
     const key = providerCount > 1 ? `${c.provider}:${c.id}` : c.provider;
 
     const cols = [
-      "connector_id", "key", "name", "category", "provider", "auth_type", "status",
-      "logo_url", "description", "documentation_url",
-      "supported_entities_jsonb", "event_types_jsonb", "capabilities_jsonb", 
-      "sync_config_jsonb", "fields_jsonb"
+      "connector_id",
+      "key",
+      "name",
+      "category",
+      "provider",
+      "auth_type",
+      "status",
+      "logo_url",
+      "description",
+      "documentation_url",
+      "supported_entities_jsonb",
+      "event_types_jsonb",
+      "capabilities_jsonb",
+      "sync_config_jsonb",
+      "fields_jsonb",
     ];
     const vals = [
       `'${escapeSql(c.id)}'`,

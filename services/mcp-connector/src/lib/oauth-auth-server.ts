@@ -3,7 +3,7 @@
  * Issues RS256 JWTs via the shared gateway JWT helper.
  * Supports: authorization_code, client_credentials, refresh_token grants.
  * Client registry backed by D1 (oauth_clients table).
- * 
+ *
  * User membership binding: Consent is bound to an authenticated Descope principal.
  * When MCP_EXTERNAL_OAUTH_ENABLED=true, user must provide valid Descope token
  * and belong to the workspace requested by the OAuth client.
@@ -19,10 +19,7 @@ import {
   validateUserTenantAccess,
 } from "./oauth-clients";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
-import {
-  extractDescopeSessionToken,
-  verifyDescopeSession,
-} from "./descope-session";
+import { extractDescopeSessionToken, verifyDescopeSession } from "./descope-session";
 import { mapDescopePrincipal } from "../../../gateway/src/descope-auth";
 
 type OAuthStore = {
@@ -119,7 +116,7 @@ export function renderAuthorizeConsentHtml(params: {
   const { client_id, redirect_uri, state, scope, user_email, tenant_id, descope_session } = params;
   const displayTenant = tenant_id || "unresolved";
   const displayUser = user_email || "unknown";
-  
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -217,10 +214,9 @@ export async function handleAuthorizeConfirm(
   let user_id: string | undefined;
   if (publicOAuthEnabled(env)) {
     if (!env.DESCOPE_PROJECT_ID) {
-      return new Response(
-        "Public OAuth requires Descope configuration (DESCOPE_PROJECT_ID)",
-        { status: 503 }
-      );
+      return new Response("Public OAuth requires Descope configuration (DESCOPE_PROJECT_ID)", {
+        status: 503,
+      });
     }
 
     const sessionToken = extractDescopeSessionToken(request, descopeSessionField);

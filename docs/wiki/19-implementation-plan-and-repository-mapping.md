@@ -4,22 +4,22 @@
 
 ## Canonical ownership map
 
-| Responsibility | Repository owner |
-| --- | --- |
-| App Router Workbench | `apps/web/` |
-| Public control, identity, tenant resolution | `services/gateway/` |
-| Public nineteen-tool MCP | `services/mcp-connector/` |
-| Internal capability registry and routing | `services/mcp-pool/` |
-| Connector catalog and provider transport | `packages/connectors/`, connector services |
-| Load and normalisation | `services/loader/`, `services/normalizer/` |
-| Triage, promotion, canonical writes | `services/pipeline/` |
-| Canonical Spine reads | `services/spine/` |
-| SharedWorkbench composition | `packages/projection-engine/` |
-| Governance and approved execution | `services/govern/`, `services/hermes/` |
-| Knowledge and retrieval | `services/knowledge/` |
-| Twin and agent runtime | `services/intelligence/`, `services/iw-agent-runtime/` |
-| Role composition | `packages/workbench-config/` |
-| Canonical entity contracts | `packages/spine-entities/`, `packages/spine-schema/` |
+| Responsibility                              | Repository owner                                       |
+| ------------------------------------------- | ------------------------------------------------------ |
+| App Router Workbench                        | `apps/web/`                                            |
+| Public control, identity, tenant resolution | `services/gateway/`                                    |
+| Public nineteen-tool MCP                    | `services/mcp-connector/`                              |
+| Internal capability registry and routing    | `services/mcp-pool/`                                   |
+| Connector catalog and provider transport    | `packages/connectors/`, connector services             |
+| Load and normalisation                      | `services/loader/`, `services/normalizer/`             |
+| Triage, promotion, canonical writes         | `services/pipeline/`                                   |
+| Canonical Spine reads                       | `services/spine/`                                      |
+| SharedWorkbench composition                 | `packages/projection-engine/`                          |
+| Governance and approved execution           | `services/govern/`, `services/hermes/`                 |
+| Knowledge and retrieval                     | `services/knowledge/`                                  |
+| Twin and agent runtime                      | `services/intelligence/`, `services/iw-agent-runtime/` |
+| Role composition                            | `packages/workbench-config/`                           |
+| Canonical entity contracts                  | `packages/spine-entities/`, `packages/spine-schema/`   |
 
 ## Component validity contract
 

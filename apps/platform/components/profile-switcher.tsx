@@ -1,34 +1,34 @@
-'use client'
+"use client";
 
-import { useProfile, DeploymentProfile } from '@/lib/contexts/profile-context'
-import { useState } from 'react'
+import { useProfile, DeploymentProfile } from "@/lib/contexts/profile-context";
+import { useState } from "react";
 
 const PROFILES: { id: DeploymentProfile; name: string; description: string }[] = [
   {
-    id: 'dev',
-    name: 'Development',
-    description: 'Internal development (95% SLA, TLS 1.2)',
+    id: "dev",
+    name: "Development",
+    description: "Internal development (95% SLA, TLS 1.2)",
   },
   {
-    id: 'customer-zero',
-    name: 'Customer Zero',
-    description: 'First customer pilot (99.5% SLA, TLS 1.3 + mTLS)',
+    id: "customer-zero",
+    name: "Customer Zero",
+    description: "First customer pilot (99.5% SLA, TLS 1.3 + mTLS)",
   },
   {
-    id: 'external-users',
-    name: 'External Users',
-    description: 'Multi-region production (99.9% SLA, TLS 1.3 + mTLS + pinning)',
+    id: "external-users",
+    name: "External Users",
+    description: "Multi-region production (99.9% SLA, TLS 1.3 + mTLS + pinning)",
   },
-]
+];
 
 export function ProfileSwitcher() {
-  const { activeProfile, setProfile, isLoading, profileConfig } = useProfile()
-  const [open, setOpen] = useState(false)
+  const { activeProfile, setProfile, isLoading, profileConfig } = useProfile();
+  const [open, setOpen] = useState(false);
 
   const handleSwitch = async (profile: DeploymentProfile) => {
-    await setProfile(profile)
-    setOpen(false)
-  }
+    await setProfile(profile);
+    setOpen(false);
+  };
 
   return (
     <div className="relative">
@@ -48,7 +48,7 @@ export function ProfileSwitcher() {
               key={profile.id}
               onClick={() => handleSwitch(profile.id)}
               className={`w-full px-4 py-3 text-left border-b last:border-b-0 hover:bg-gray-50 ${
-                activeProfile === profile.id ? 'bg-blue-50' : ''
+                activeProfile === profile.id ? "bg-blue-50" : ""
               }`}
             >
               <div className="font-semibold">{profile.name}</div>
@@ -61,5 +61,5 @@ export function ProfileSwitcher() {
         </div>
       )}
     </div>
-  )
+  );
 }

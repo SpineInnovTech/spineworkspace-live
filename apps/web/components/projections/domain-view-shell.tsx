@@ -421,7 +421,14 @@ export function DomainViewShell({
     id: view.id,
     label: `${view.label} section`,
   };
-  const sectionDecision = decisionForOwner(profile, payload, activeContext, sectionOwner, now, interactions);
+  const sectionDecision = decisionForOwner(
+    profile,
+    payload,
+    activeContext,
+    sectionOwner,
+    now,
+    interactions
+  );
 
   const openTwin = (
     action: "ask" | "assign",
@@ -494,12 +501,16 @@ export function DomainViewShell({
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="rounded-lg border bg-card p-3">
-                    <p className="text-xs text-muted-foreground">Total {view.entity || "Records"}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Total {view.entity || "Records"}
+                    </p>
                     <p className="text-2xl font-bold">{entities.length}</p>
                   </div>
                   <div className="rounded-lg border bg-card p-3">
                     <p className="text-xs text-muted-foreground">Active Signals</p>
-                    <p className="text-2xl font-bold text-amber-500">{payload.workbench.signals.length}</p>
+                    <p className="text-2xl font-bold text-amber-500">
+                      {payload.workbench.signals.length}
+                    </p>
                   </div>
                   <div className="rounded-lg border bg-card p-3">
                     <p className="text-xs text-muted-foreground">Pending Proposals</p>
@@ -554,7 +565,9 @@ export function DomainViewShell({
                       >
                         <div className="min-w-0">
                           <span className="font-medium">{record.name}</span>
-                          <span className="ml-2 text-xs text-muted-foreground font-mono">{record.id}</span>
+                          <span className="ml-2 text-xs text-muted-foreground font-mono">
+                            {record.id}
+                          </span>
                         </div>
                         {record.status && (
                           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
@@ -577,12 +590,20 @@ export function DomainViewShell({
                 id: selected.id,
                 label: selected.name,
               };
-              const decision = decisionForOwner(profile, payload, activeContext, owner, now, interactions, {
-                entity: selected,
-                action,
-                proposal,
-                candidate: { origin: "canonical", evidenceIds: [], canonical: true },
-              });
+              const decision = decisionForOwner(
+                profile,
+                payload,
+                activeContext,
+                owner,
+                now,
+                interactions,
+                {
+                  entity: selected,
+                  action,
+                  proposal,
+                  candidate: { origin: "canonical", evidenceIds: [], canonical: true },
+                }
+              );
               return (
                 <section
                   className="space-y-3 rounded-lg border bg-card p-4"
@@ -648,7 +669,10 @@ export function DomainViewShell({
                       };
                       const entityAction = actionForEntity(payload, signal.entity_id);
                       return (
-                        <article key={signal.id} className="space-y-2 rounded-lg border bg-card p-4 shadow-xs">
+                        <article
+                          key={signal.id}
+                          className="space-y-2 rounded-lg border bg-card p-4 shadow-xs"
+                        >
                           <div className="flex items-start justify-between gap-2">
                             <h2 className="font-medium text-sm">{signal.title}</h2>
                             <span className="rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -658,16 +682,26 @@ export function DomainViewShell({
                           <p className="text-xs text-muted-foreground">{signal.description}</p>
                           <ContextActionSlot
                             owner={owner}
-                            decision={decisionForOwner(profile, payload, activeContext, owner, now, interactions, {
-                              action: entityAction,
-                            })}
+                            decision={decisionForOwner(
+                              profile,
+                              payload,
+                              activeContext,
+                              owner,
+                              now,
+                              interactions,
+                              {
+                                action: entityAction,
+                              }
+                            )}
                             invocation={invocationForOwner(owner, activeContext, {
                               action: entityAction,
                               signal,
                             })}
                             onInvokeTwin={openTwin}
                             onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
-                            onApprove={(proposalId, o) => interactions?.onApproveProposal?.(proposalId, o)}
+                            onApprove={(proposalId, o) =>
+                              interactions?.onApproveProposal?.(proposalId, o)
+                            }
                           />
                         </article>
                       );
@@ -687,11 +721,15 @@ export function DomainViewShell({
                         key={`${relationship.source_entity_id}-${relationship.relationship_type}-${relationship.target_entity_id}`}
                         className="rounded-lg border bg-card p-3 text-xs flex items-center justify-between"
                       >
-                        <span className="font-mono text-foreground">{relationship.source_entity_id}</span>
+                        <span className="font-mono text-foreground">
+                          {relationship.source_entity_id}
+                        </span>
                         <span className="rounded bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
                           {relationship.relationship_type}
                         </span>
-                        <span className="font-mono text-foreground">{relationship.target_entity_id}</span>
+                        <span className="font-mono text-foreground">
+                          {relationship.target_entity_id}
+                        </span>
                       </p>
                     ))}
                   </div>
@@ -705,11 +743,16 @@ export function DomainViewShell({
                   </h3>
                   <div className="space-y-2">
                     {payload.workbench.timeline.map((event) => (
-                      <article key={event.id} className="rounded-lg border bg-card p-3 flex items-start justify-between gap-3">
+                      <article
+                        key={event.id}
+                        className="rounded-lg border bg-card p-3 flex items-start justify-between gap-3"
+                      >
                         <div>
                           <h2 className="font-medium text-sm">{event.title}</h2>
                           {event.description && (
-                            <p className="text-xs text-muted-foreground mt-0.5">{event.description}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {event.description}
+                            </p>
                           )}
                         </div>
                         <span className="text-[11px] text-muted-foreground whitespace-nowrap">
@@ -729,158 +772,184 @@ export function DomainViewShell({
     if (mode === "execution") {
       return (
         <div className="space-y-4">
-        {payload.workbench.capabilities.length === 0 &&
-        payload.workbench.twinContext.recent_proposals.length === 0 ? (
-          <HonestState name="Empty execution surface">
-            No authorized capabilities or pending proposals were returned.
-          </HonestState>
-        ) : (
-          <div className="space-y-4">
-            {/* MCP & Platform Tool Pool Strip */}
-            <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Tool Capabilities & MCP Pool
-                </h4>
-                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  MCP Runtime Active
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Governed tool execution via native MCP (Claude, Cursor, ChatGPT) and Spine subagents under tenant policy constraints.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {["Claude (MCP native)", "Cursor IDE", "ChatGPT Plugin", "Spine Ingestion", "REST Gateway"].map((proto) => (
-                  <span key={proto} className="rounded-full bg-background border px-2.5 py-0.5 text-[11px] font-mono text-foreground">
-                    {proto}
+          {payload.workbench.capabilities.length === 0 &&
+          payload.workbench.twinContext.recent_proposals.length === 0 ? (
+            <HonestState name="Empty execution surface">
+              No authorized capabilities or pending proposals were returned.
+            </HonestState>
+          ) : (
+            <div className="space-y-4">
+              {/* MCP & Platform Tool Pool Strip */}
+              <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Tool Capabilities & MCP Pool
+                  </h4>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    MCP Runtime Active
                   </span>
-                ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Governed tool execution via native MCP (Claude, Cursor, ChatGPT) and Spine
+                  subagents under tenant policy constraints.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {[
+                    "Claude (MCP native)",
+                    "Cursor IDE",
+                    "ChatGPT Plugin",
+                    "Spine Ingestion",
+                    "REST Gateway",
+                  ].map((proto) => (
+                    <span
+                      key={proto}
+                      className="rounded-full bg-background border px-2.5 py-0.5 text-[11px] font-mono text-foreground"
+                    >
+                      {proto}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {payload.workbench.capabilities.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Domain Tool Capabilities ({payload.workbench.capabilities.length})
-                </h3>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {payload.workbench.capabilities.map((capability) => {
-                    const governance = payload.workbench.governance.find(
-                      (decision) => decision.capability_id === capability.id
-                    );
-                    const isAllowed = !governance || governance.decision === "allowed";
-                    return (
-                      <article key={capability.id} className="rounded-lg border bg-card p-4 space-y-2 shadow-xs">
-                        <div className="flex items-start justify-between gap-2">
-                          <h2 className="font-medium text-sm">{capability.name}</h2>
-                          <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase font-mono text-muted-foreground">
-                            {capability.category || "Tool"}
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted-foreground">{capability.description}</p>
-                        <div className="pt-2 flex items-center justify-between border-t text-xs">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Policy:</span>
-                            <span className="font-medium capitalize text-foreground">
-                              {governance?.decision.replaceAll("_", " ") ?? capability.status}
+              {payload.workbench.capabilities.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Domain Tool Capabilities ({payload.workbench.capabilities.length})
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {payload.workbench.capabilities.map((capability) => {
+                      const governance = payload.workbench.governance.find(
+                        (decision) => decision.capability_id === capability.id
+                      );
+                      const isAllowed = !governance || governance.decision === "allowed";
+                      return (
+                        <article
+                          key={capability.id}
+                          className="rounded-lg border bg-card p-4 space-y-2 shadow-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <h2 className="font-medium text-sm">{capability.name}</h2>
+                            <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase font-mono text-muted-foreground">
+                              {capability.category || "Tool"}
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            className="text-xs font-medium text-primary hover:underline"
-                            onClick={() => {
-                              setActiveCapabilityId(capability.id);
-                              setCapabilityPrompt(`Execute ${capability.name} on ${selected?.name || view.label}`);
-                              setCapabilityTargetEntity(selected?.id || entities[0]?.id || "");
-                              setCapabilityResult(null);
-                            }}
-                          >
-                            Configure & Run →
-                          </button>
-                        </div>
-                      </article>
+                          <p className="text-xs text-muted-foreground">{capability.description}</p>
+                          <div className="pt-2 flex items-center justify-between border-t text-xs">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-muted-foreground">Policy:</span>
+                              <span className="font-medium capitalize text-foreground">
+                                {governance?.decision.replaceAll("_", " ") ?? capability.status}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              className="text-xs font-medium text-primary hover:underline"
+                              onClick={() => {
+                                setActiveCapabilityId(capability.id);
+                                setCapabilityPrompt(
+                                  `Execute ${capability.name} on ${selected?.name || view.label}`
+                                );
+                                setCapabilityTargetEntity(selected?.id || entities[0]?.id || "");
+                                setCapabilityResult(null);
+                              }}
+                            >
+                              Configure & Run →
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {payload.workbench.twinContext.recent_proposals.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Pending Proposals (Human-in-the-Loop)
+                  </h3>
+                  {payload.workbench.twinContext.recent_proposals.map((currentProposal) => {
+                    const propAny = currentProposal as unknown as {
+                      action_id?: string;
+                      capability_id?: string;
+                      entity_id?: string;
+                      owner?: { kind: ContextActionOwner["kind"]; id: string };
+                    };
+                    const action = payload.workbench.actions.find(
+                      (candidate) =>
+                        candidate.id === propAny.action_id ||
+                        (propAny.capability_id &&
+                          candidate.capability_id === propAny.capability_id) ||
+                        (propAny.entity_id && candidate.metadata?.entityId === propAny.entity_id)
+                    );
+                    const entity = Object.values(payload.workbench.entities)
+                      .flat()
+                      .find((e) => e.id === propAny.entity_id);
+                    const owner: ContextActionOwner = {
+                      kind: propAny.owner?.kind ?? "record",
+                      id: propAny.owner?.id ?? propAny.entity_id ?? currentProposal.id,
+                      label: entity?.name ?? currentProposal.title,
+                    };
+                    return (
+                      <ProposalApprovalCard
+                        key={currentProposal.id}
+                        proposal={currentProposal}
+                        actions={
+                          <ContextActionSlot
+                            owner={owner}
+                            decision={decisionForOwner(
+                              profile,
+                              payload,
+                              activeContext,
+                              owner,
+                              now,
+                              interactions,
+                              {
+                                action,
+                                proposal: currentProposal,
+                              }
+                            )}
+                            invocation={invocationForOwner(owner, activeContext, {
+                              action,
+                              proposal: currentProposal,
+                            })}
+                            onInvokeTwin={openTwin}
+                            onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
+                            onApprove={(proposalId, o) =>
+                              interactions?.onApproveProposal?.(proposalId, o)
+                            }
+                          />
+                        }
+                      />
                     );
                   })}
                 </div>
-              </div>
-            )}
-
-            {payload.workbench.twinContext.recent_proposals.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Pending Proposals (Human-in-the-Loop)
-                </h3>
-                {payload.workbench.twinContext.recent_proposals.map((currentProposal) => {
-                  const propAny = currentProposal as unknown as {
-                    action_id?: string;
-                    capability_id?: string;
-                    entity_id?: string;
-                    owner?: { kind: ContextActionOwner["kind"]; id: string };
-                  };
-                  const action = payload.workbench.actions.find(
-                    (candidate) =>
-                      candidate.id === propAny.action_id ||
-                      (propAny.capability_id && candidate.capability_id === propAny.capability_id) ||
-                      (propAny.entity_id && candidate.metadata?.entityId === propAny.entity_id)
-                  );
-                  const entity = Object.values(payload.workbench.entities)
-                    .flat()
-                    .find((e) => e.id === propAny.entity_id);
-                  const owner: ContextActionOwner = {
-                    kind: propAny.owner?.kind ?? "record",
-                    id: propAny.owner?.id ?? propAny.entity_id ?? currentProposal.id,
-                    label: entity?.name ?? currentProposal.title,
-                  };
-                  return (
-                    <ProposalApprovalCard
-                      key={currentProposal.id}
-                      proposal={currentProposal}
-                      actions={
-                        <ContextActionSlot
-                          owner={owner}
-                          decision={decisionForOwner(profile, payload, activeContext, owner, now, interactions, {
-                            action,
-                            proposal: currentProposal,
-                          })}
-                          invocation={invocationForOwner(owner, activeContext, {
-                            action,
-                            proposal: currentProposal,
-                          })}
-                          onInvokeTwin={openTwin}
-                          onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
-                          onApprove={(proposalId, o) => interactions?.onApproveProposal?.(proposalId, o)}
-                        />
-                      }
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (mode === "agents") {
-        return (
-          <AgentActivationDrawer
-            domain={view.path.split("/")[0] || "general"}
-            domainTitle={view.label}
-            focusedEntityId={selectedId ?? undefined}
-            focusedEntityType={view.entity}
-            onContextAction={(actionType) => {
-              if (actionType === "store_in_spine") {
-                interactions?.onStoreInSpine?.(sectionOwner);
-              } else if (actionType === "approve_action" && proposal) {
-                interactions?.onApproveProposal?.(proposal.id, sectionOwner);
-              }
-            }}
-          />
-        );
-      }
-      return null;
-    })();
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+    if (mode === "agents") {
+      return (
+        <AgentActivationDrawer
+          domain={view.path.split("/")[0] || "general"}
+          domainTitle={view.label}
+          focusedEntityId={selectedId ?? undefined}
+          focusedEntityType={view.entity}
+          onContextAction={(actionType) => {
+            if (actionType === "store_in_spine") {
+              interactions?.onStoreInSpine?.(sectionOwner);
+            } else if (actionType === "approve_action" && proposal) {
+              interactions?.onApproveProposal?.(proposal.id, sectionOwner);
+            }
+          }}
+        />
+      );
+    }
+    return null;
+  })();
 
   return (
     <div className="flex min-h-full">
@@ -894,7 +963,9 @@ export function DomainViewShell({
                 </span>
                 <span className="text-[10px] text-muted-foreground">•</span>
                 <span className="text-[10px] text-muted-foreground font-mono">
-                  {profile.projectionId ? `${profile.projectionId}.spineworkspace.com` : "Adaptive Spine"}
+                  {profile.projectionId
+                    ? `${profile.projectionId}.spineworkspace.com`
+                    : "Adaptive Spine"}
                 </span>
               </div>
               <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
@@ -1021,7 +1092,9 @@ export function DomainViewShell({
 
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Target Entity Context</label>
+                <label className="text-xs font-medium text-muted-foreground">
+                  Target Entity Context
+                </label>
                 <select
                   className="w-full mt-1 rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   value={capabilityTargetEntity}
@@ -1037,7 +1110,9 @@ export function DomainViewShell({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Execution Instructions</label>
+                <label className="text-xs font-medium text-muted-foreground">
+                  Execution Instructions
+                </label>
                 <textarea
                   rows={3}
                   className="w-full mt-1 rounded-md border bg-background p-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
@@ -1100,7 +1175,9 @@ export function DomainViewShell({
               <div className="rounded-lg border bg-muted/40 p-3 space-y-2 mt-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold">Execution Output</span>
-                  <span className="text-[10px] text-muted-foreground">{capabilityResult.timestamp}</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {capabilityResult.timestamp}
+                  </span>
                 </div>
                 <p className="text-xs text-foreground">{capabilityResult.summary}</p>
                 <pre className="rounded bg-background p-2 text-[10px] font-mono overflow-x-auto max-h-32 text-muted-foreground border">

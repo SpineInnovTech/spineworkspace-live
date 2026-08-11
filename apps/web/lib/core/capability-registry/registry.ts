@@ -4,14 +4,8 @@
  * Provides discovery, permission checking, and capability loading
  */
 
-import type {
-  CapabilityDefinition,
-  CapabilityRegistry,
-} from "./types";
-import {
-  CapabilityDomain,
-  HandlerType,
-} from "./types";
+import type { CapabilityDefinition, CapabilityRegistry } from "./types";
+import { CapabilityDomain, HandlerType } from "./types";
 
 export class CapabilityRegistryImpl implements CapabilityRegistry {
   capabilities: Map<string, CapabilityDefinition> = new Map();

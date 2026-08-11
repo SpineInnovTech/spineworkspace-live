@@ -1,6 +1,5 @@
 # Preview Deployment Fix — Root Cause & Solution
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Problem
@@ -12,6 +11,7 @@ Preview deployment was failing with 404 errors. The platform was fully built and
 **Missing `vercel.json` configuration file.**
 
 Vercel needs explicit instructions for Vite-based SPA applications:
+
 1. Where the build output is located (`apps/web/dist`)
 2. How to handle routing for single-page apps (rewrite all paths to `index.html`)
 3. Build command (Turbo monorepo: `pnpm build`)
@@ -40,6 +40,7 @@ Created `vercel.json` with proper Vite configuration:
 ```
 
 **Key configurations:**
+
 - `outputDirectory`: Points Vercel to the Vite build output
 - `rewrites`: SPA routing (all paths → index.html for React Router)
 - `cleanUrls`: Remove `.html` extensions from URLs
@@ -56,6 +57,7 @@ Created `vercel.json` with proper Vite configuration:
 ## Deployment Readiness Status
 
 ✅ All checks passed:
+
 - Vite build: 8.9MB dist directory created
 - TypeScript: 0 errors (clean type check)
 - Dependencies: pnpm-lock.yaml (reproducible builds)
@@ -66,6 +68,7 @@ Created `vercel.json` with proper Vite configuration:
 ## Why This Wasn't Needed Before
 
 Previous deployments may have worked because:
+
 - Local dev server (Vite) handles routing internally
 - Cloudflare Workers deployments don't need Vercel routing config
 - Early deployments may have been manual or used different hosting
@@ -75,6 +78,7 @@ Now that preview URLs are public-facing, Vercel needs explicit config for SPAs.
 ## Testing the Fix
 
 After pushing to GitHub:
+
 1. Vercel automatically builds the deployment
 2. Preview URL should load without 404s
 3. All routes (/, /app, /dashboard) should work

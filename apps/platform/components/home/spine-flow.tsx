@@ -1,12 +1,12 @@
-import { Plug, Activity, Database, Bot, CheckCircle2, ChevronRight } from 'lucide-react'
+import { Plug, Activity, Database, Bot, CheckCircle2, ChevronRight } from "lucide-react";
 
 interface Stage {
-  id: string
-  label: string
-  value: string
-  hint: string
-  icon: typeof Plug
-  tone: 'default' | 'primary' | 'success'
+  id: string;
+  label: string;
+  value: string;
+  hint: string;
+  icon: typeof Plug;
+  tone: "default" | "primary" | "success";
 }
 
 /**
@@ -20,31 +20,59 @@ export function SpineFlow({
   proposals,
   approvedToday,
 }: {
-  connected: number
-  degraded: number
-  proposals: number
-  approvedToday: number
+  connected: number;
+  degraded: number;
+  proposals: number;
+  approvedToday: number;
 }) {
   const stages: Stage[] = [
     {
-      id: 'connectors',
-      label: 'Connectors',
+      id: "connectors",
+      label: "Connectors",
       value: String(connected),
-      hint: degraded > 0 ? `${degraded} degraded` : 'all healthy',
+      hint: degraded > 0 ? `${degraded} degraded` : "all healthy",
       icon: Plug,
-      tone: degraded > 0 ? 'default' : 'success',
+      tone: degraded > 0 ? "default" : "success",
     },
-    { id: 'gateway', label: 'Gateway', value: 'live', hint: 'semantic API', icon: Activity, tone: 'default' },
-    { id: 'spine', label: 'Spine', value: 'healthy', hint: 'canonical truth', icon: Database, tone: 'success' },
-    { id: 'twin', label: 'Twin', value: String(proposals), hint: 'proposals open', icon: Bot, tone: 'primary' },
-    { id: 'outcome', label: 'Outcomes', value: String(approvedToday), hint: 'approved today', icon: CheckCircle2, tone: 'success' },
-  ]
+    {
+      id: "gateway",
+      label: "Gateway",
+      value: "live",
+      hint: "semantic API",
+      icon: Activity,
+      tone: "default",
+    },
+    {
+      id: "spine",
+      label: "Spine",
+      value: "healthy",
+      hint: "canonical truth",
+      icon: Database,
+      tone: "success",
+    },
+    {
+      id: "twin",
+      label: "Twin",
+      value: String(proposals),
+      hint: "proposals open",
+      icon: Bot,
+      tone: "primary",
+    },
+    {
+      id: "outcome",
+      label: "Outcomes",
+      value: String(approvedToday),
+      hint: "approved today",
+      icon: CheckCircle2,
+      tone: "success",
+    },
+  ];
 
-  const toneClasses: Record<Stage['tone'], string> = {
-    default: 'text-foreground bg-accent',
-    primary: 'text-primary bg-primary/10',
-    success: 'text-success bg-success/10',
-  }
+  const toneClasses: Record<Stage["tone"], string> = {
+    default: "text-foreground bg-accent",
+    primary: "text-primary bg-primary/10",
+    success: "text-success bg-success/10",
+  };
 
   return (
     <section className="overflow-hidden rounded-lg border border-border bg-card">
@@ -60,11 +88,13 @@ export function SpineFlow({
 
       <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-stretch">
         {stages.map((stage, i) => {
-          const Icon = stage.icon
+          const Icon = stage.icon;
           return (
             <div key={stage.id} className="flex flex-1 items-center gap-2 sm:flex-col sm:gap-0">
               <div className="flex w-full flex-1 items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 sm:flex-col sm:items-start sm:gap-2">
-                <div className={`flex size-7 shrink-0 items-center justify-center rounded-md ${toneClasses[stage.tone]}`}>
+                <div
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-md ${toneClasses[stage.tone]}`}
+                >
                   <Icon className="size-4" />
                 </div>
                 <div className="min-w-0">
@@ -74,7 +104,9 @@ export function SpineFlow({
                   <p className="text-sm font-semibold tabular-nums leading-tight text-foreground">
                     {stage.value}
                   </p>
-                  <p className="truncate font-mono text-[10px] text-muted-foreground/70">{stage.hint}</p>
+                  <p className="truncate font-mono text-[10px] text-muted-foreground/70">
+                    {stage.hint}
+                  </p>
                 </div>
               </div>
               {i < stages.length - 1 && (
@@ -84,9 +116,9 @@ export function SpineFlow({
                 />
               )}
             </div>
-          )
+          );
         })}
       </div>
     </section>
-  )
+  );
 }

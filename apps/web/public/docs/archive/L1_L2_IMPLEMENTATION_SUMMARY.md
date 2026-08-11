@@ -1,6 +1,5 @@
 # IntegrateWise: Complete L1/L2 Projection + Twin Memory Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Built
@@ -18,6 +17,7 @@ A complete, type-safe implementation of:
 ### Type Definitions (`packages/types/src/projection-layers.ts` - 650 lines)
 
 **L1 Projection:**
+
 - `L1Projection` — workbench definition with metrics, widgets, actions, filters, permissions
 - `MetricProjection` — KPI with trend, target, format (currency, percent, duration)
 - `WidgetProjection` — chart/table reference with data source
@@ -25,6 +25,7 @@ A complete, type-safe implementation of:
 - `WorkbenchContext` — user's current view (filters, time range, preferences)
 
 **L2 Twin Memory:**
+
 - `Twin` — learned pattern (correlation, anomaly, recommendation, prediction)
 - `KnowledgeDocument` — playbook, best practice, template, with approval workflow
 - `TwinMemory` — org's twins, knowledge, insights, correlations, rules
@@ -32,6 +33,7 @@ A complete, type-safe implementation of:
 - `MemoryRule` — actionable rule derived from twins (alert, recommend, automate)
 
 **Runtime Validation:**
+
 - Zod schemas for Twin, KnowledgeDocument, TwinMemory
 
 ### React Context Providers (`apps/web/lib/l1-l2-context.ts` - 155 lines)
@@ -45,12 +47,14 @@ A complete, type-safe implementation of:
 ### Connector Integration (`apps/web/lib/connector-integration.ts` - 280 lines)
 
 **Flow:**
+
 1. `activateConnectorForCategory(connector, category)` → gets schema from Spine Schema Provider
 2. Validates connector auth
 3. Tests connector can provide required merge fields
 4. Wires merge field hydration
 
 **Sync:**
+
 - `syncConnectorData()` — fetch raw records, apply merge fields, validate, persist
 - `fetchConnectorRecords()` — connector-specific record fetching
 - `applyMergeFieldsToRecord()` — collapse connector fields → canonical fields
@@ -59,12 +63,14 @@ A complete, type-safe implementation of:
 ### Workbench Components (`apps/web/lib/workbench-generator.tsx` - 320 lines)
 
 **Components:**
+
 - `MetricCard` — displays KPI with trend arrow and target
 - `WidgetCard` — renders chart/table placeholder
 - `QuickActionButton` — action trigger with icon
 - `WorkbenchRenderer` — full workbench from L1Projection
 
 **Example workbench:**
+
 - `buildSalesWorkbench()` → L1Projection with 4 metrics, 4 widgets, 4 actions
 
 ## How It Works
@@ -178,24 +184,28 @@ L1Projection {
 ## Example: Sales Workbench with Connector
 
 **Setup:**
+
 ```typescript
 // User has Freshsales + Apollo connected
-const integration = await activateConnectorForCategory("freshsales", "sales")
-const syncJob = await syncConnectorData(integration, auth_token)
+const integration = await activateConnectorForCategory("freshsales", "sales");
+const syncJob = await syncConnectorData(integration, auth_token);
 // syncJob.records_synced = 127 opportunities
 ```
 
 **Workbench renders:**
+
 ```tsx
 <WorkbenchRenderer projection={buildSalesWorkbench()} />
 ```
 
 **Shows:**
+
 - **Metrics:** Pipeline ($1.2M up 12%), Win Rate (32% up 3%)
 - **Actions:** New Deal, Update Stage, Create Forecast, View Signals
 - **Widgets:** Pipeline by Stage, Forecast Accuracy, Rep Rankings, Deal Signals
 
 **Behind scenes:**
+
 - L1 projection defines what to show
 - Merge fields unified: freshsales.amount → value
 - L2 twin engine learned: "High engagement deals close 35% faster"
@@ -204,16 +214,19 @@ const syncJob = await syncConnectorData(integration, auth_token)
 ## Authentication
 
 **ConnectorAuth:**
+
 - Per-connector access tokens, scopes, status
 - Validated before activating connector
 
 **User Auth:**
+
 - user_id, org_id, user_role
 - Permissions checked: can this role view this workbench?
 
 **Example:**
+
 ```typescript
-const auth = useAuth()
+const auth = useAuth();
 // auth.user_role = "sales_manager"
 // auth.connectors["freshsales"] = { access_token: "...", status: "connected" }
 // auth.connectors["apollo"] = { access_token: "...", status: "connected" }
@@ -243,23 +256,28 @@ const auth = useAuth()
 ## Twin Workbench Features
 
 **Twin Discovery:**
+
 - Browse all twins by type (correlation, pattern, anomaly)
 - Filter by: domain, connector, confidence, frequency
 
 **Correlation Map:**
+
 - Visualize relationships between twins
 - Identify synergistic patterns
 
 **Timeline:**
+
 - How patterns evolve over time
 - Trend: strengthening, weakening, stable
 
 **Impact Analysis:**
+
 - How many entities affected by this twin?
 - Estimated revenue impact
 - Recommended actions
 
 **Approval:**
+
 - Team reviews new twins before rules activate
 - Confidence threshold to auto-approve
 
@@ -316,6 +334,7 @@ apps/web/lib/
 - **Context providers simplify access** — useL1Projection(), useL2Memory() from anywhere
 
 The system now has:
+
 - ✅ Deterministic schema derivation (Spine Schema Provider)
 - ✅ Unified data (Merge Fields)
 - ✅ Role-specific UI rendering (L1 Projection)

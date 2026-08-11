@@ -45,4 +45,4 @@ Three failures → three pillars: **Fragmentation** ("I'm the Human API") → **
 
 "Operating System"/"platform" as category · "Capability Fabric" in customer-facing copy (internal name only; say "governed actions across your connected tools") · "assistant/chatbot/copilot" for the Twin · "replace your CRM" · "AI that runs your business" / autonomy promises · competitor names in advertising.
 
-*Source of truth: repo docs/commercial/03-positioning-messaging/18-terminology-guide.md · Synced 2026-07-21*
+_Source of truth: repo docs/commercial/03-positioning-messaging/18-terminology-guide.md · Synced 2026-07-21_

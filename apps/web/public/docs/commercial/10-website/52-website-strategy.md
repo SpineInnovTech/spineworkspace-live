@@ -21,7 +21,7 @@ What the website is for, its information architecture, conversion design, and qu
 3. **Serve the sales motion.** Every page is send-able mid-deal: the pricing page survives procurement, the security page survives a CISO, the platform page survives an architect.
 4. **Bank the category's vocabulary for search** ([55](55-seo-strategy.md)).
 
-**Design north star:** the site must *feel* like the product's promise — calm, assembled, evidence-forward ([13 §5 visual direction](../01-foundation/13-brand-story.md)). A cluttered site selling calm workbenches is self-refuting.
+**Design north star:** the site must _feel_ like the product's promise — calm, assembled, evidence-forward ([13 §5 visual direction](../01-foundation/13-brand-story.md)). A cluttered site selling calm workbenches is self-refuting.
 
 ## 2. Information Architecture
 
@@ -54,16 +54,17 @@ Rules: max depth 2 clicks · every product page ends in both CTAs · Solutions p
 ## 3. Conversion Design
 
 **Two CTAs, everywhere, consistently named:**
+
 - **"Get started"** → Starter/Growth self-serve (email → connect first tool → first morning). Practitioner path.
 - **"See the morning"** → the demo request (named deliberately after the product's signature moment, not "book a demo" — the CTA teaches the promise).
 
-**Conversion principles:** the hero demo is a 90-second film of the Day narrative (auto-muted, captioned) — show, don't claim · social proof appears as *numbers with context* (QBR 4h→12min, attributed honestly as design-partner results) not logo walls we don't have · pricing is public and honest ([30](../05-value-pricing/30-pricing-strategy.md)) — hiding pricing at our stage reads enterprise-cosplay · every claim on the site must exist in the claims register ([79 Appendix](../14-appendix/79-appendix.md)).
+**Conversion principles:** the hero demo is a 90-second film of the Day narrative (auto-muted, captioned) — show, don't claim · social proof appears as _numbers with context_ (QBR 4h→12min, attributed honestly as design-partner results) not logo walls we don't have · pricing is public and honest ([30](../05-value-pricing/30-pricing-strategy.md)) — hiding pricing at our stage reads enterprise-cosplay · every claim on the site must exist in the claims register ([79 Appendix](../14-appendix/79-appendix.md)).
 
 **Trust furniture (site-wide footer/nav):** Security page · pricing transparency · "AI never owns your truth" doctrine link → manifesto · status page link when live.
 
 ## 4. Build & Operations
 
-Stack: static/fast (the site *is* a latency claim — sub-second loads or the "calm workspace" story wobbles) · analytics: page → CTA funnel per visitor type; UTM discipline on all founder-content links ([73](../13-operations/73-marketing-metrics.md)) · copy changes go through the terminology checklist ([18 §8](../03-positioning-messaging/18-terminology-guide.md)) — the website is the most public terminology surface we have · quarterly voice audit includes every live page ([20 §4](../04-product-marketing/20-product-marketing-guide.md)).
+Stack: static/fast (the site _is_ a latency claim — sub-second loads or the "calm workspace" story wobbles) · analytics: page → CTA funnel per visitor type; UTM discipline on all founder-content links ([73](../13-operations/73-marketing-metrics.md)) · copy changes go through the terminology checklist ([18 §8](../03-positioning-messaging/18-terminology-guide.md)) — the website is the most public terminology surface we have · quarterly voice audit includes every live page ([20 §4](../04-product-marketing/20-product-marketing-guide.md)).
 
 **Pre-launch staging ([51](../09-gtm/51-launch-strategy.md)):** pre-launch site = Home + Manifesto + CS solution + Pricing + Security + waitlist CTA; full IA ships at launch gate.
 

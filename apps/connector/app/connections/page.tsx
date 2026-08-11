@@ -1,15 +1,21 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Badge, Banner, Button, HealthBadge, Panel } from '@integratewise/one-access-ui'
-import { ConnectorSubpage } from '../../components/subpage'
-import { CONNECTIONS, type Connection } from '../../lib/fixtures'
-import { Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { useState } from "react";
+import { Badge, Banner, Button, HealthBadge, Panel } from "@integratewise/one-access-ui";
+import { ConnectorSubpage } from "../../components/subpage";
+import { CONNECTIONS, type Connection } from "../../lib/fixtures";
+import { Plus, RefreshCw, Trash2 } from "lucide-react";
 
-function ConnectionCard({ connection, onRemove }: { connection: Connection; onRemove: (id: string) => void }) {
-  const [granting, setGranting] = useState(false)
-  const [granted, setGranted] = useState(false)
-  const canGrant = connection.health === 'healthy' && !granted
+function ConnectionCard({
+  connection,
+  onRemove,
+}: {
+  connection: Connection;
+  onRemove: (id: string) => void;
+}) {
+  const [granting, setGranting] = useState(false);
+  const [granted, setGranted] = useState(false);
+  const canGrant = connection.health === "healthy" && !granted;
 
   return (
     <Panel className="p-5">
@@ -44,10 +50,14 @@ function ConnectionCard({ connection, onRemove }: { connection: Connection; onRe
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {connection.scopes.map((scope) => (
-          <Badge key={scope} variant="primary">{scope}</Badge>
+          <Badge key={scope} variant="primary">
+            {scope}
+          </Badge>
         ))}
         {connection.hosts.length > 0 && (
-          <Badge variant="neutral">{connection.hosts.length} host{connection.hosts.length > 1 ? 's' : ''}</Badge>
+          <Badge variant="neutral">
+            {connection.hosts.length} host{connection.hosts.length > 1 ? "s" : ""}
+          </Badge>
         )}
       </div>
 
@@ -64,7 +74,7 @@ function ConnectionCard({ connection, onRemove }: { connection: Connection; onRe
 
       <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
         <span className="text-xs text-muted-foreground">
-          {granted ? 'Scoped grant issued' : 'Scoped grants only — no credentials shared'}
+          {granted ? "Scoped grant issued" : "Scoped grants only — no credentials shared"}
         </span>
         {granted ? (
           <Badge variant="success">Grant active</Badge>
@@ -73,24 +83,28 @@ function ConnectionCard({ connection, onRemove }: { connection: Connection; onRe
             variant="secondary"
             disabled={!canGrant || granting}
             onClick={() => {
-              setGranting(true)
-              setTimeout(() => { setGranting(false); setGranted(true) }, 700)
+              setGranting(true);
+              setTimeout(() => {
+                setGranting(false);
+                setGranted(true);
+              }, 700);
             }}
           >
-            {granting ? 'Issuing…' : 'Issue scoped grant'}
+            {granting ? "Issuing…" : "Issue scoped grant"}
           </Button>
         )}
       </div>
     </Panel>
-  )
+  );
 }
 
 export default function ConnectionsPage() {
-  const [connections, setConnections] = useState<Connection[]>(CONNECTIONS)
+  const [connections, setConnections] = useState<Connection[]>(CONNECTIONS);
 
   const degraded = connections.filter(
-    (c) => c.health === 'degraded' || c.health === 'expired' || c.health === 'configuration-required',
-  )
+    (c) =>
+      c.health === "degraded" || c.health === "expired" || c.health === "configuration-required"
+  );
 
   return (
     <ConnectorSubpage
@@ -105,11 +119,15 @@ export default function ConnectionsPage() {
       }
     >
       <Banner variant="info" title="No re-authentication required">
-        These connections were authorised once at the team level. Issuing a grant to a new host or project does not prompt users to re-authenticate with the provider.
+        These connections were authorised once at the team level. Issuing a grant to a new host or
+        project does not prompt users to re-authenticate with the provider.
       </Banner>
 
       {degraded.length > 0 && (
-        <Banner variant="warning" title={`${degraded.length} connection${degraded.length > 1 ? 's' : ''} need attention`}>
+        <Banner
+          variant="warning"
+          title={`${degraded.length} connection${degraded.length > 1 ? "s" : ""} need attention`}
+        >
           Re-authorise or reconfigure to restore access for downstream grants.
         </Banner>
       )}
@@ -133,5 +151,5 @@ export default function ConnectionsPage() {
         )}
       </div>
     </ConnectorSubpage>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 /**
  * Connector Registration Helper
- * 
+ *
  * Pre-built connector registrations for common providers.
  * Use these to quickly register connectors with the Omni Router.
  */

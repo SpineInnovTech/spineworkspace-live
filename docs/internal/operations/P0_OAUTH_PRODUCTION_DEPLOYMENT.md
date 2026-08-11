@@ -2,13 +2,14 @@
 
 **Status**: Execute ONLY after test deployment passes all validation checks  
 **Risk Level**: MEDIUM — enables public API for external clients  
-**Rollback Time**: ~5 minutes  
+**Rollback Time**: ~5 minutes
 
 ---
 
 ## Prerequisites
 
 MUST complete before proceeding:
+
 - [ ] Test deployment passed all validation checks (see P0_OAUTH_TEST_DEPLOYMENT_CHECKLIST.md)
 - [ ] Successful test workflow URL captured (e.g., integratewise/integratewise-live/actions/runs/12345)
 - [ ] No critical production incidents in last 24 hours
@@ -23,6 +24,7 @@ Update production environment to enable OAuth:
 **File**: `services/mcp-connector/wrangler.toml`
 
 **Change**:
+
 ```toml
 [env.prod.vars]
 ...
@@ -30,6 +32,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "false"  # ← CHANGE THIS
 ```
 
 To:
+
 ```toml
 [env.prod.vars]
 ...
@@ -37,6 +40,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"   # ← Enable for production
 ```
 
 **Commit**:
+
 ```bash
 git add services/mcp-connector/wrangler.toml
 git commit -m "P0: Enable public OAuth for production connector platform
@@ -50,6 +54,7 @@ with proper tenant membership authorization."
 ```
 
 **Push**:
+
 ```bash
 git push origin release/public-connector-go-live
 ```
@@ -61,6 +66,7 @@ git push origin release/public-connector-go-live
 Always do a dry-run first to catch any configuration issues:
 
 **Command**:
+
 ```bash
 pnpm release:core \
   --env prod \
@@ -69,6 +75,7 @@ pnpm release:core \
 ```
 
 **Expected Output**:
+
 - ✓ All 10 services validated for production deployment
 - ✓ No secrets missing
 - ✓ All service bindings correct
@@ -83,6 +90,7 @@ pnpm release:core \
 Execute the live deployment with mandatory confirmation:
 
 **Command**:
+
 ```bash
 pnpm release:core \
   --env prod \
@@ -96,6 +104,7 @@ pnpm release:core \
 Example: `https://github.com/integratewise/integratewise-live/actions/runs/12345`
 
 **The workflow will**:
+
 1. Verify test workflow URL is valid and successful
 2. Deploy all 10 services to production
 3. Cloudflare DNS switches to new Workers
@@ -150,14 +159,15 @@ Expected: 200 HTML (consent form)
 
 Watch these metrics in Cloudflare Workers dashboard:
 
-| Metric | Threshold | Action |
-|--------|-----------|--------|
-| 5xx errors | > 0.5% | Page on-call + check logs |
-| 401 responses | Normal | OAuth challenge is expected |
-| OAuth token endpoint latency | < 500ms | Check JWT signing performance |
-| Request rate to /oauth/* | Expected growth | Normal for new availability |
+| Metric                       | Threshold       | Action                        |
+| ---------------------------- | --------------- | ----------------------------- |
+| 5xx errors                   | > 0.5%          | Page on-call + check logs     |
+| 401 responses                | Normal          | OAuth challenge is expected   |
+| OAuth token endpoint latency | < 500ms         | Check JWT signing performance |
+| Request rate to /oauth/\*    | Expected growth | Normal for new availability   |
 
 **Logs to check**:
+
 ```bash
 # MCP-Connector errors
 wrangler tail integratewise-mcp-connector --env prod
@@ -208,6 +218,7 @@ pnpm release:core \
 ```
 
 **Verification**:
+
 ```bash
 curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.integratewise_availability'
 # Should return: "private_alpha"
@@ -266,17 +277,17 @@ After 24 hours of successful production operation:
 
 **Release Lead**: [Team Member]  
 **On-Call Monitor**: [Team Member]  
-**Incident Escalation**: [Manager]  
+**Incident Escalation**: [Manager]
 
 ---
 
 ## Deployment Record
 
-| Phase | Date/Time | Status | Notes |
-|-------|-----------|--------|-------|
-| Test Deployment | | | |
-| Prod Dry-Run | | | |
-| Prod Deployment | | | |
-| Smoke Tests Pass | | | |
-| 24h Monitoring | | | |
-| Marketplace P4 Start | | | |
+| Phase                | Date/Time | Status | Notes |
+| -------------------- | --------- | ------ | ----- |
+| Test Deployment      |           |        |       |
+| Prod Dry-Run         |           |        |       |
+| Prod Deployment      |           |        |       |
+| Smoke Tests Pass     |           |        |       |
+| 24h Monitoring       |           |        |       |
+| Marketplace P4 Start |           |        |       |

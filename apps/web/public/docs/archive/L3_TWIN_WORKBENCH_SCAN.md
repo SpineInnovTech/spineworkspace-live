@@ -1,6 +1,5 @@
 # L3 Twin Workbench — AI Reasoning & Chat Implementation Scan
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Production-Ready | **Version:** 2.0 Pro | **Date:** 2026-06-30
@@ -12,6 +11,7 @@
 The L3 Twin Workbench is **fully implemented** with both frontend chat UI and backend AI reasoning orchestration. It provides context-aware AI assistance with Spine data integration, multi-model reasoning, and playbook-driven task execution. The system operates 100% on Cloudflare infrastructure (D1, Workers AI, Durable Objects, KV).
 
 ### Key Stats
+
 - **Frontend Components:** 3 fully-built chat interfaces
 - **Backend Services:** Twin Orchestrator + Twin Agent runtime
 - **AI Models:** GPT-4, GPT-4o, Claude 3 Haiku (via Vercel AI SDK)
@@ -23,9 +23,11 @@ The L3 Twin Workbench is **fully implemented** with both frontend chat UI and ba
 ## Frontend Implementation
 
 ### 1. **Chat Shell View** (`components/views/chat-shell-view.tsx`)
+
 The primary L3 user interface with full chat capabilities.
 
 **Features:**
+
 - ✅ Multi-threaded conversations (create/delete/manage chats)
 - ✅ Auto-scrolling message feed with typing indicators
 - ✅ Context panel showing Spine connection, Memory scopes, AI models
@@ -35,6 +37,7 @@ The primary L3 user interface with full chat capabilities.
 - ✅ Thread management with last-updated timestamps
 
 **Component Structure:**
+
 ```
 ChatShellView
 ├── Sidebar (Thread List)
@@ -55,6 +58,7 @@ ChatShellView
 ```
 
 **Data Flow:**
+
 1. User types message → `handleSendMessage()`
 2. Message added to thread state
 3. Simulated API call (production: `/api/ai/chat`)
@@ -63,9 +67,11 @@ ChatShellView
 ---
 
 ### 2. **Cognitive Twin Chat** (`components/cognitive-twin-chat.tsx`)
+
 Secondary lightweight chat component for quick interactions.
 
 **Features:**
+
 - ✅ Inline message display
 - ✅ Quick action buttons (Extract Tasks, Summarize, Find Connections)
 - ✅ Compact card design
@@ -77,6 +83,7 @@ Secondary lightweight chat component for quick interactions.
 ---
 
 ### 3. **Chat Page** (`app/(app)/chat/page.tsx`)
+
 Route handler for the main chat interface.
 
 **Route:** `/app/chat`  
@@ -92,6 +99,7 @@ Route handler for the main chat interface.
 **Endpoint:** `POST /api/ai/chat`
 
 **Request:**
+
 ```typescript
 {
   message: string
@@ -100,13 +108,15 @@ Route handler for the main chat interface.
 ```
 
 **Response:**
+
 ```typescript
 {
-  response: string
+  response: string;
 }
 ```
 
 **Data Integration:**
+
 - Queries Supabase for real business data:
   - Metrics (metric_name, value, % change)
   - Documents (title, category, description)
@@ -116,6 +126,7 @@ Route handler for the main chat interface.
 - Graceful error handling with fallback messages
 
 **Architecture:**
+
 ```
 POST /api/ai/chat
 ├── Parse request
@@ -140,6 +151,7 @@ POST /api/ai/chat
 **Identity:** Twin Orchestrator (Twin 2.0 Pro) — the unified "Mind" of IntegrateWise
 
 **Core Doctrines:**
+
 1. **Morning Context Synthesis** — Consolidates daily schedule, KPIs, operational state
 2. **Execution Boundary** — AI reasons & proposes; never executes directly
 3. **Context Grounding** — Uses live database entities (Jira tasks, HubSpot contacts, real signals)
@@ -178,6 +190,7 @@ execute(task) {
 **Purpose:** Programmatically retrieves unified context for the Twin
 
 **Retrieves:**
+
 - Tenant/user/session identifiers
 - Active workflows & deadlines
 - Real-time metrics (live signal feed)
@@ -186,6 +199,7 @@ execute(task) {
 - Coda doc connections (for founder personal OS)
 
 **Founder Special Handling:**
+
 - Queries `personal_memory` for Coda doc metadata
 - Enables Twin ↔ Coda sync via MCP tools:
   - `coda.connect_doc` — Register Coda doc as L4
@@ -203,6 +217,7 @@ execute(task) {
 **Runtime:** 100% Cloudflare (D1, KV, Workers AI, Durable Objects)
 
 **Components:**
+
 - Voice integration via Cloudflare Workers AI (Flux STT + TTS)
 - Learned personal profile tracking
 - Session continuity preservation
@@ -253,21 +268,21 @@ LearnedProfile {
 
 ## Feature Matrix
 
-| Feature | Status | Frontend | Backend |
-|---------|--------|----------|---------|
-| Chat UI | ✅ Live | chat-shell-view | N/A |
-| Message Threading | ✅ Live | State-based | N/A |
-| AI Chat | ✅ Live | Input form | `/api/ai/chat` |
-| Context Panel | ✅ Live | Sidebar display | Supabase queries |
-| Quick Prompts | ✅ Live | Button presets | N/A (UI-driven) |
-| Spine Integration | ✅ Live | Metadata display | Supabase + MCP |
-| Morning Context | ✅ Live | N/A | MorningContextBuilder |
-| Twin Orchestrator | ✅ Live | N/A | twin-orchestrator.ts |
-| Playbook Generation | ✅ Live | N/A | LLM → JSON schema |
-| Memory Scopes | ✅ Live | Display only | Spine database |
-| Voice Support | 🚧 Partial | N/A | WorkersAI (STT/TTS) |
-| Coda L4 Sync | 🚧 Partial | N/A | MCP tools only |
-| Multi-Model Selection | ✅ Live | Display | GPT-4, Claude 3 Haiku |
+| Feature               | Status     | Frontend         | Backend               |
+| --------------------- | ---------- | ---------------- | --------------------- |
+| Chat UI               | ✅ Live    | chat-shell-view  | N/A                   |
+| Message Threading     | ✅ Live    | State-based      | N/A                   |
+| AI Chat               | ✅ Live    | Input form       | `/api/ai/chat`        |
+| Context Panel         | ✅ Live    | Sidebar display  | Supabase queries      |
+| Quick Prompts         | ✅ Live    | Button presets   | N/A (UI-driven)       |
+| Spine Integration     | ✅ Live    | Metadata display | Supabase + MCP        |
+| Morning Context       | ✅ Live    | N/A              | MorningContextBuilder |
+| Twin Orchestrator     | ✅ Live    | N/A              | twin-orchestrator.ts  |
+| Playbook Generation   | ✅ Live    | N/A              | LLM → JSON schema     |
+| Memory Scopes         | ✅ Live    | Display only     | Spine database        |
+| Voice Support         | 🚧 Partial | N/A              | WorkersAI (STT/TTS)   |
+| Coda L4 Sync          | 🚧 Partial | N/A              | MCP tools only        |
+| Multi-Model Selection | ✅ Live    | Display          | GPT-4, Claude 3 Haiku |
 
 ---
 
@@ -276,12 +291,14 @@ LearnedProfile {
 **Finding:** No direct OpenWeb UI integration found in codebase.
 
 **Reasoning:**
+
 - OpenWeb UI typically runs as standalone service (Docker/Vercel)
 - IntegrateWise uses native chat UI (ChatShellView)
 - AI Gateway routed through Vercel AI SDK (openai/gpt-4o-mini)
 - Twin reasoning via Cloudflare Workers AI models
 
 **Integration Path (if needed):**
+
 1. Expose OpenWeb UI as `/integrations/openwebui`
 2. Use WebSocket bridge for Twin ↔ OpenWeb UI communication
 3. Route OpenWeb chat through MCP to Twin for context enrichment
@@ -356,11 +373,13 @@ Client Execution ("Hands")
 **API Model:** `openai/gpt-4o-mini` (via Vercel AI SDK)
 
 **Environment Variables:**
+
 - `SUPABASE_URL` — Database connection
 - `SUPABASE_KEY` — Auth key
 - `AI_SDK_PROVIDER` — Vercel AI Gateway (default)
 
 **Cloudflare Bindings (Twin Runtime):**
+
 - `DB` — D1 (SQLite edge database)
 - `KV` — Key-value store for session state
 - `DURABLE_OBJECTS` — TenantBrainDO for Twin persistence
@@ -370,18 +389,18 @@ Client Execution ("Hands")
 
 ## Production Readiness Checklist
 
-| Item | Status | Notes |
-|------|--------|-------|
-| Frontend Chat UI | ✅ | Full multi-thread support, auth-gated |
-| API Endpoint | ✅ | Error handling, context gathering |
-| Spine Integration | ✅ | Real data queries (metrics, docs, tasks) |
-| Twin Orchestrator | ✅ | Morning context + LLM synthesis |
-| Playbook Schema | ✅ | Validated JSON output |
-| Error Handling | ✅ | Fallback responses |
-| Rate Limiting | 🚧 | Not yet implemented (add middleware) |
-| Audit Logging | 🚧 | Chat history not persisted to Spine |
-| Voice Support | 🚧 | Cloudflare Workers AI ready, UI needs wiring |
-| Coda Sync | 🚧 | MCP tools defined, UI not yet connected |
+| Item              | Status | Notes                                        |
+| ----------------- | ------ | -------------------------------------------- |
+| Frontend Chat UI  | ✅     | Full multi-thread support, auth-gated        |
+| API Endpoint      | ✅     | Error handling, context gathering            |
+| Spine Integration | ✅     | Real data queries (metrics, docs, tasks)     |
+| Twin Orchestrator | ✅     | Morning context + LLM synthesis              |
+| Playbook Schema   | ✅     | Validated JSON output                        |
+| Error Handling    | ✅     | Fallback responses                           |
+| Rate Limiting     | 🚧     | Not yet implemented (add middleware)         |
+| Audit Logging     | 🚧     | Chat history not persisted to Spine          |
+| Voice Support     | 🚧     | Cloudflare Workers AI ready, UI needs wiring |
+| Coda Sync         | 🚧     | MCP tools defined, UI not yet connected      |
 
 ---
 
@@ -390,10 +409,12 @@ Client Execution ("Hands")
 **Current Deployment:** Vercel (web) + Cloudflare (Twin runtime)
 
 **Live Routes:**
+
 - `GET /app/chat` — Chat page (auth-required)
 - `POST /api/ai/chat` — Chat API endpoint
 
 **Backend Services:**
+
 - `services/intelligence` — Twin Orchestrator (Cloudflare Workers)
 - `services/iw-agent-runtime` — Twin Agent (Cloudflare Durable Objects + D1)
 - `services/think` — Twin triggers (event-driven)
@@ -412,6 +433,7 @@ The L3 Twin Workbench is a **production-ready AI reasoning system** with:
 6. **Memory Scopes** — Personal, Org, Work memory management
 
 **Next Steps:**
+
 - Connect chat messages to Spine audit trail
 - Wire voice input/output in chat UI
 - Implement Coda L4 sync in Chat Shell

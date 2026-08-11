@@ -10,11 +10,11 @@
 
 Three different things in this repository are called "profile":
 
-| Source | Values | Axis it actually encodes |
-| --- | --- | --- |
-| `packages/types/src/handoff.ts:60`, `services/intelligence/src/tenant.ts:8` | `customer_zero` \| `external` | Capability exposure / trust tier |
-| `CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md §3` | `cz-plugin`, `external-plugin`, `cz-mcp-workbench`, `external-mcp-workbench` | Audience **×** entry channel (2×2) |
-| Product direction (2026-07-30) | `development` \| `customer_zero` \| `external` | Operating context |
+| Source                                                                      | Values                                                                       | Axis it actually encodes           |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| `packages/types/src/handoff.ts:60`, `services/intelligence/src/tenant.ts:8` | `customer_zero` \| `external`                                                | Capability exposure / trust tier   |
+| `CUSTOMER_ZERO_TO_EXTERNAL_PRODUCT_AND_MARKETPLACE_SPEC.md §3`              | `cz-plugin`, `external-plugin`, `cz-mcp-workbench`, `external-mcp-workbench` | Audience **×** entry channel (2×2) |
+| Product direction (2026-07-30)                                              | `development` \| `customer_zero` \| `external`                               | Operating context                  |
 
 These are not three revisions of one idea. They are three orthogonal axes collapsed into one word. Choosing "3" over "4" does not resolve the collision — it selects a different axis and silently discards the other two.
 
@@ -24,7 +24,7 @@ These are not three revisions of one idea. They are three orthogonal axes collap
 
 ## 2. The three axes
 
-### 2.1 Profile — *which capabilities exist, and who may administer*
+### 2.1 Profile — _which capabilities exist, and who may administer_
 
 ```ts
 type Profile = "development" | "customer_zero" | "external";
@@ -32,19 +32,19 @@ type Profile = "development" | "customer_zero" | "external";
 
 Replaces `TenantClass`. `TenantClass` was never a property of a tenant; it was a property of the runtime the tenant is served by. The rename is the point.
 
-### 2.2 Entry channel — *where identity comes from, and where UI renders*
+### 2.2 Entry channel — _where identity comes from, and where UI renders_
 
 ```ts
 type EntryChannel = "connected_tool" | "mcp_workbench" | "plugin_host";
 ```
 
-| Channel | Identity source | UI surface | Connector origin |
-| --- | --- | --- | --- |
-| `connected_tool` | OAuth with a provider the user already holds (Notion, Vercel, GitHub, Coda) | IntegrateWise browser Workbench | The authenticating provider is the first connection |
-| `mcp_workbench` | IW OAuth via MCP registry/marketplace | IntegrateWise browser Workbench | Chosen in the Workbench after landing |
-| `plugin_host` | Host installation grant (ChatGPT, Claude, Perplexity) | Embedded surface **inside the host** | **Inherited from the host's existing connections** |
+| Channel          | Identity source                                                             | UI surface                           | Connector origin                                    |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
+| `connected_tool` | OAuth with a provider the user already holds (Notion, Vercel, GitHub, Coda) | IntegrateWise browser Workbench      | The authenticating provider is the first connection |
+| `mcp_workbench`  | IW OAuth via MCP registry/marketplace                                       | IntegrateWise browser Workbench      | Chosen in the Workbench after landing               |
+| `plugin_host`    | Host installation grant (ChatGPT, Claude, Perplexity)                       | Embedded surface **inside the host** | **Inherited from the host's existing connections**  |
 
-### 2.3 Surface — *infrastructure isolation only*
+### 2.3 Surface — _infrastructure isolation only_
 
 ```ts
 type Surface = "dev" | "test" | "prod";
@@ -56,14 +56,14 @@ Already correct in `wrangler.toml` for the core nine. Carries no product semanti
 
 The frozen spec's four profiles are `profile × entry_channel` **computed**, never stored:
 
-| profile | entry_channel | Frozen spec ID |
-| --- | --- | --- |
-| `customer_zero` | `plugin_host` | `cz-plugin` |
-| `external` | `plugin_host` | `external-plugin` |
-| `customer_zero` | `mcp_workbench` | `cz-mcp-workbench` |
-| `external` | `mcp_workbench` | `external-mcp-workbench` |
-| `development` | any | *(no ID in the frozen spec — this is the gap)* |
-| `customer_zero` / `external` | `connected_tool` | *(no ID in the frozen spec — this is the second gap)* |
+| profile                      | entry_channel    | Frozen spec ID                                        |
+| ---------------------------- | ---------------- | ----------------------------------------------------- |
+| `customer_zero`              | `plugin_host`    | `cz-plugin`                                           |
+| `external`                   | `plugin_host`    | `external-plugin`                                     |
+| `customer_zero`              | `mcp_workbench`  | `cz-mcp-workbench`                                    |
+| `external`                   | `mcp_workbench`  | `external-mcp-workbench`                              |
+| `development`                | any              | _(no ID in the frozen spec — this is the gap)_        |
+| `customer_zero` / `external` | `connected_tool` | _(no ID in the frozen spec — this is the second gap)_ |
 
 Keeping the 2×2 as a derived label preserves the frozen spec's vocabulary in reports and audit records while making it structurally impossible for the label and the underlying state to drift apart.
 
@@ -73,13 +73,13 @@ Keeping the 2×2 as a derived label preserves the frozen spec's vocabulary in re
 
 Of the platform modules, only these vary by profile:
 
-| Module | `development` | `customer_zero` | `external` |
-| --- | --- | --- | --- |
-| MCP Pool | full administration | full administration | **not exposed** |
-| Capability Manager | all + experimental | all governed | tenant-permitted subset |
-| Administration | full | full | tenant-scoped |
-| Billing | bypassed | internal accounting | live metering |
-| Deployments | full | full | **not exposed** |
+| Module             | `development`       | `customer_zero`     | `external`              |
+| ------------------ | ------------------- | ------------------- | ----------------------- |
+| MCP Pool           | full administration | full administration | **not exposed**         |
+| Capability Manager | all + experimental  | all governed        | tenant-permitted subset |
+| Administration     | full                | full                | tenant-scoped           |
+| Billing            | bypassed            | internal accounting | live metering           |
+| Deployments        | full                | full                | **not exposed**         |
 
 **Everything else is identical across all three profiles**: Identity, Integration Manager, Connector Marketplace, Activation Hub, AI Models, Knowledge, Memory & Continuity, Automation, Pipelines, Governance, Observability, Organizations, Users, Roles, Permissions, Audit, API Keys, Security.
 
@@ -97,7 +97,7 @@ The direction "MCP is for external users while MCP Pool is for development and C
 
 **Correct statement:**
 
-> The public MCP surface is byte-identical across all three profiles. MCP Pool is an operator control plane whose *administration UI* is exposed only in `development` and `customer_zero`. Pool is never a tool surface, and never a per-profile alternative to MCP.
+> The public MCP surface is byte-identical across all three profiles. MCP Pool is an operator control plane whose _administration UI_ is exposed only in `development` and `customer_zero`. Pool is never a tool surface, and never a per-profile alternative to MCP.
 
 ---
 
@@ -113,10 +113,10 @@ initiated → identity_required → workspace_required → consent_required
 
 Every entry channel enters this same machine. Only two states are channel-dependent:
 
-| State | `connected_tool` | `mcp_workbench` | `plugin_host` |
-| --- | --- | --- | --- |
-| `identity_required` | Provider OAuth (Notion / Vercel / GitHub / Coda) | IW OAuth from registry | Host installation grant |
-| `workspace_required` | Tenant from email domain or new-tenant creation | Tenant from IW identity | Host account/team → tenant binding |
+| State                | `connected_tool`                                 | `mcp_workbench`         | `plugin_host`                      |
+| -------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------- |
+| `identity_required`  | Provider OAuth (Notion / Vercel / GitHub / Coda) | IW OAuth from registry  | Host installation grant            |
+| `workspace_required` | Tenant from email domain or new-tenant creation  | Tenant from IW identity | Host account/team → tenant binding |
 
 `consent_required`, `binding`, `hydrating` and `active` are **identical for all channels**. This is the invariant that matters: the Spine write path, hydration, projection composition and governance do not fork per channel. Fork them and you get three onboarding funnels that hydrate differently — which is the current state.
 
@@ -126,8 +126,7 @@ Every entry channel enters this same machine. Only two states are channel-depend
 
 ```ts
 // current — conflates class with provider
-type InstallationChannel =
-  | "vercel" | "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
+type InstallationChannel = "vercel" | "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
 ```
 
 `vercel`/`github`/`notion`/`coda` are `connected_tool` providers; `chatgpt` is a `plugin_host`; `mcp-directory` is an `mcp_workbench` registry. Routing logic that switches on this union must be edited every time a provider is added.
@@ -135,8 +134,8 @@ type InstallationChannel =
 ```ts
 // proposed — orthogonal
 interface InstallationOrigin {
-  channel: EntryChannel;           // connected_tool | mcp_workbench | plugin_host
-  provider: string;                // "notion" | "chatgpt" | "perplexity" | "claude" | …
+  channel: EntryChannel; // connected_tool | mcp_workbench | plugin_host
+  provider: string; // "notion" | "chatgpt" | "perplexity" | "claude" | …
   external_installation_id: string;
 }
 ```
@@ -158,7 +157,7 @@ Consequence: on the live path there was no state machine. `consent_required` was
 - Bindings added to all three surfaces with correct isolation:
   `integratewise-marketplace-installation` (top-level) · `-test` (`env.test`) · `-prod` (`env.prod`).
 
-`/api/v1/marketplace/apps` is unchanged and still reads `spine/marketplace_apps` — correct, because the catalogue **is** Spine data. Only installation *state* needed the state machine.
+`/api/v1/marketplace/apps` is unchanged and still reads `spine/marketplace_apps` — correct, because the catalogue **is** Spine data. Only installation _state_ needed the state machine.
 
 ---
 
@@ -186,7 +185,7 @@ The host arrives already connected to N applications. Those connections become a
 
 Two rules that must hold:
 
-1. **Inherited connections are readable, not writable.** A host-granted connection confers the host's read scope. Any *mutation* through it is a capability execution and passes the governance gate like any other.
+1. **Inherited connections are readable, not writable.** A host-granted connection confers the host's read scope. Any _mutation_ through it is a capability execution and passes the governance gate like any other.
 2. **Inherited connections are still Spine-mediated.** Host connector data enters through the same `hydrating` path. The Workbench never reads a provider directly because the host happens to hold the token.
 
 ### 5.3 Cross-host bridging is a Spine function, not a host function
@@ -203,13 +202,13 @@ The architectural claim worth stating plainly: **Spine is the interop substrate 
 
 ### 6.1 Current state: five competing definitions
 
-| Definition | Items | Note |
-| --- | --- | --- |
-| `apps/web/src/components/l1/navigation/global-nav-bar.tsx` | Home, My Work, Contexts, Meetings, Knowledge, Approvals, Timeline, Connections, Contextual guidance, Settings, Help, Administration | 7 primary + 5 secondary |
-| `apps/web/src/config/os-shell-registry.ts` | Inbox, Today, Accounts, Contacts, Deals, Tasks, Connectors, Knowledge, Brainstorm, Goals, Accelerators, Reports, Workflows | Flat, entity-oriented |
-| `apps/web/src/components/l1/workspace/workspace-config.ts` | Role-scoped groups | **Contains a nav group literally labelled `"L1"`** (line 163) — user-visible L-layer leak |
-| `apps/web/src/components/l1/domains/domain-sidebar.tsx` | Domain-scoped | |
-| `packages/workbench-config/src/roles.ts` | 12 roles + `PLATFORM_MODULES` (6 items) | Closest to the target model |
+| Definition                                                 | Items                                                                                                                               | Note                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `apps/web/src/components/l1/navigation/global-nav-bar.tsx` | Home, My Work, Contexts, Meetings, Knowledge, Approvals, Timeline, Connections, Contextual guidance, Settings, Help, Administration | 7 primary + 5 secondary                                                                   |
+| `apps/web/src/config/os-shell-registry.ts`                 | Inbox, Today, Accounts, Contacts, Deals, Tasks, Connectors, Knowledge, Brainstorm, Goals, Accelerators, Reports, Workflows          | Flat, entity-oriented                                                                     |
+| `apps/web/src/components/l1/workspace/workspace-config.ts` | Role-scoped groups                                                                                                                  | **Contains a nav group literally labelled `"L1"`** (line 163) — user-visible L-layer leak |
+| `apps/web/src/components/l1/domains/domain-sidebar.tsx`    | Domain-scoped                                                                                                                       |                                                                                           |
+| `packages/workbench-config/src/roles.ts`                   | 12 roles + `PLATFORM_MODULES` (6 items)                                                                                             | Closest to the target model                                                               |
 
 The proposed sidebar would be a sixth. It should instead **replace** all five, with `packages/workbench-config` as the single home.
 
@@ -228,7 +227,7 @@ Platform           ← resolved by Profile (§3)
 
 Three observations.
 
-**The Twin is correctly absent.** No sidebar entry, consistent with *"Twin is a contextual capability, not a persistent panel or sidebar destination."* Preserve this.
+**The Twin is correctly absent.** No sidebar entry, consistent with _"Twin is a contextual capability, not a persistent panel or sidebar destination."_ Preserve this.
 
 **`Work` and `Platform` are the only computed groups.** The first four groups are static and identical for every user, role and profile. `Work` resolves through `Role × Department × Industry`; `Platform` resolves through the five-row profile table. Everything else is a constant — which is exactly what makes this structure durable.
 
@@ -236,9 +235,9 @@ Three observations.
 
 ### 6.3 The `Platform` group contradicts the existing config comment
 
-`packages/workbench-config/src/roles.ts:14–16` states that platform modules are *"NOT sidebar destinations that open separate 'workspaces'."* The proposed sidebar makes 22 of them sidebar destinations.
+`packages/workbench-config/src/roles.ts:14–16` states that platform modules are _"NOT sidebar destinations that open separate 'workspaces'."_ The proposed sidebar makes 22 of them sidebar destinations.
 
-Both positions are defensible; they cannot both be encoded. The reconciliation that preserves *"the Workbench is one surface"*:
+Both positions are defensible; they cannot both be encoded. The reconciliation that preserves _"the Workbench is one surface"_:
 
 > `Platform` is a **single sidebar destination** that opens a settings-style module index **within** the Workbench shell — not 22 top-level entries, and not 22 separate workspaces. The module list inside it is profile-gated per §3.
 
@@ -246,15 +245,15 @@ This keeps the Workbench one surface, keeps platform administration reachable, a
 
 ### 6.4 Navigation per entry channel
 
-| Channel | Navigation |
-| --- | --- |
-| `connected_tool` | Full sidebar |
-| `mcp_workbench` | Full sidebar |
-| `plugin_host` | **Constrained.** The host owns the frame. |
+| Channel          | Navigation                                |
+| ---------------- | ----------------------------------------- |
+| `connected_tool` | Full sidebar                              |
+| `mcp_workbench`  | Full sidebar                              |
+| `plugin_host`    | **Constrained.** The host owns the frame. |
 
 The embedded plugin surface cannot render six groups and ~40 items. It needs a documented reduction — a defensible default is `Home`, `My Work`, `Approvals`, and the active `Work` view, with everything else reachable by deep link into the full Workbench.
 
-This is a genuine open design question, not a detail: it determines whether `plugin_host` is a *peer surface* to the browser Workbench or a *reduced companion* to it. The answer changes what "one Workbench" means. **Decision required.**
+This is a genuine open design question, not a detail: it determines whether `plugin_host` is a _peer surface_ to the browser Workbench or a _reduced companion_ to it. The answer changes what "one Workbench" means. **Decision required.**
 
 ---
 
@@ -262,19 +261,19 @@ This is a genuine open design question, not a detail: it determines whether `plu
 
 Stated direction: this repository owns operational memory, the operational DB and agent memory; the platform repository owns core concepts; operational → canonical synchronisation runs between them.
 
-This needs care, because `CLAUDE.md` states *"Spine is the single source of operational truth"* — and `CODEBASE_EXCAVATION.md` §S8 already found **two live Spine writers** with conflicting SSOT claims (`services/pipeline/src/index.ts:6` versus `services/spine/src/index.ts:4`, plus `services/billing` asserting Supabase). Splitting Spine across two repositories before resolving that would make a two-way ambiguity a four-way one.
+This needs care, because `CLAUDE.md` states _"Spine is the single source of operational truth"_ — and `CODEBASE_EXCAVATION.md` §S8 already found **two live Spine writers** with conflicting SSOT claims (`services/pipeline/src/index.ts:6` versus `services/spine/src/index.ts:4`, plus `services/billing` asserting Supabase). Splitting Spine across two repositories before resolving that would make a two-way ambiguity a four-way one.
 
 The boundary is only safe if it is drawn by **write authority**, not by proximity:
 
-| Concern | Owner | Write authority |
-| --- | --- | --- |
-| Operational memory, operational DB, agent memory, continuity, active context | **This repo** | Writes freely; this is its truth |
-| Canonical Spine entities | **Platform repo** | This repo **proposes**; promotion is governed |
-| Projections | This repo | Derived — never a write target |
+| Concern                                                                      | Owner             | Write authority                               |
+| ---------------------------------------------------------------------------- | ----------------- | --------------------------------------------- |
+| Operational memory, operational DB, agent memory, continuity, active context | **This repo**     | Writes freely; this is its truth              |
+| Canonical Spine entities                                                     | **Platform repo** | This repo **proposes**; promotion is governed |
+| Projections                                                                  | This repo         | Derived — never a write target                |
 
 The synchronisation direction must be one-way with a gate: operational state promotes to canonical through the existing promotion path (`Continuity Bridge → Promotion` in the frozen runtime sequence), never a bidirectional merge. `packages/spine-schema` and `contracts/shared-workbench/v1.ts` are the shared contract surface; both must be versioned before the split, because after it they become a cross-repo API.
 
-**Prerequisite:** resolve §S8 first. Retire `services/pipeline/src/spine/` (self-labelled legacy, Supabase-backed) so that exactly one Spine writer exists, *then* draw the repo boundary. Drawing it first would encode the ambiguity into the contract.
+**Prerequisite:** resolve §S8 first. Retire `services/pipeline/src/spine/` (self-labelled legacy, Supabase-backed) so that exactly one Spine writer exists, _then_ draw the repo boundary. Drawing it first would encode the ambiguity into the contract.
 
 ---
 
@@ -294,10 +293,10 @@ Steps 1–3 are prerequisites for the plugin-host channel existing at all: today
 
 ## 9. Open decisions
 
-| # | Decision | Blocks |
-| --- | --- | --- |
-| D1 | Is `plugin_host` a peer surface or a reduced companion to the browser Workbench? | §6.4, plugin channel implementation |
-| D2 | Does `Platform` become one gated destination, or 22 sidebar entries? | §6.3, navigation consolidation |
-| D3 | How is the Industry axis derived — tenant Spine schema, or explicit config? | §6.2, `workbench-config` shape |
-| D4 | Which Spine writer survives, `services/spine` or `services/pipeline/src/spine`? | §7, the entire repo split |
-| D5 | Does `development` get its own tenant, or is it `customer_zero` on `test`? | §2.3, profile resolution |
+| #   | Decision                                                                         | Blocks                              |
+| --- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| D1  | Is `plugin_host` a peer surface or a reduced companion to the browser Workbench? | §6.4, plugin channel implementation |
+| D2  | Does `Platform` become one gated destination, or 22 sidebar entries?             | §6.3, navigation consolidation      |
+| D3  | How is the Industry axis derived — tenant Spine schema, or explicit config?      | §6.2, `workbench-config` shape      |
+| D4  | Which Spine writer survives, `services/spine` or `services/pipeline/src/spine`?  | §7, the entire repo split           |
+| D5  | Does `development` get its own tenant, or is it `customer_zero` on `test`?       | §2.3, profile resolution            |

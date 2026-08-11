@@ -27,7 +27,7 @@ as runtime data, never as branches, directories or build variants (§4).
 
 The earlier proposal placed the Plugin Marketplace and MCP Marketplace in separate
 repositories. They are not two products; they are two adapters over one domain
-(architecture §15.5: *domain logic is built once; hosts are adapters*).
+(architecture §15.5: _domain logic is built once; hosts are adapters_).
 
 A repository boundary between them makes them peers, and peers drift. The onboarding state
 machine is the concrete case: `consent_required → binding → hydrating → active` must be
@@ -42,16 +42,16 @@ without institutionalising the channel fork.
 
 This table is the boundary. Everything else follows from it.
 
-| Concern | Owner | Write authority |
-| --- | --- | --- |
-| Canonical Spine entities, relationships, lineage, promotion records, audit | **Platform** | Pipeline promotion, sole writer |
-| Operational Spine — connections, connectors, sync jobs, webhooks, schemas, capabilities, timeline | **Platform** | The service owning the runtime object |
-| Organisational memory | **Platform** | Promotion gate — governance lives with the gate |
-| Model providers, models, capability registry, agent **runtime** | **Platform** | Platform |
-| Operational store, active context, projection cache | **Product** | Writes freely — this is its state |
-| Personal · agent · conversational memory | **Product** | Writes freely; **proposes** to organisational memory |
-| Agent **contracts** and invocation, host adapters, Workbench UI | **Product** | Product |
-| Projections | **Product** | **Derived — never a write target** |
+| Concern                                                                                           | Owner        | Write authority                                      |
+| ------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------- |
+| Canonical Spine entities, relationships, lineage, promotion records, audit                        | **Platform** | Pipeline promotion, sole writer                      |
+| Operational Spine — connections, connectors, sync jobs, webhooks, schemas, capabilities, timeline | **Platform** | The service owning the runtime object                |
+| Organisational memory                                                                             | **Platform** | Promotion gate — governance lives with the gate      |
+| Model providers, models, capability registry, agent **runtime**                                   | **Platform** | Platform                                             |
+| Operational store, active context, projection cache                                               | **Product**  | Writes freely — this is its state                    |
+| Personal · agent · conversational memory                                                          | **Product**  | Writes freely; **proposes** to organisational memory |
+| Agent **contracts** and invocation, host adapters, Workbench UI                                   | **Product**  | Product                                              |
+| Projections                                                                                       | **Product**  | **Derived — never a write target**                   |
 
 **Synchronisation is one-way with a gate.** Operational state promotes to canonical through
 the existing path (`Continuity Bridge → Promotion`). There is no bidirectional merge, and
@@ -118,12 +118,12 @@ contains no policy and no canonical schema.
 The original proposal placed agents in both the monorepo and each frontend. That cannot hold:
 two Twin implementations is a Twin Law violation.
 
-| Concern | Repo | Reason |
-| --- | --- | --- |
-| Agent **runtime** (reasoning, tool invocation, model routing) | **Platform** | Needs Spine access and sits behind the governance gate |
-| Agent **contracts** (Twin · Triage · Governance · Entity Resolver · Evidence) | **Product** | Consumed as types; defined once |
-| Agent **working memory** and session state | **Product** | Operational, high-churn, session-scoped |
-| Model providers and model selection | **Platform** | Policy decision, not a surface decision |
+| Concern                                                                       | Repo         | Reason                                                 |
+| ----------------------------------------------------------------------------- | ------------ | ------------------------------------------------------ |
+| Agent **runtime** (reasoning, tool invocation, model routing)                 | **Platform** | Needs Spine access and sits behind the governance gate |
+| Agent **contracts** (Twin · Triage · Governance · Entity Resolver · Evidence) | **Product**  | Consumed as types; defined once                        |
+| Agent **working memory** and session state                                    | **Product**  | Operational, high-churn, session-scoped                |
+| Model providers and model selection                                           | **Platform** | Policy decision, not a surface decision                |
 
 In `plugin_host` the platform ships **no inference at all** — the host's model reasons, and
 IntegrateWise supplies tools, truth, memory, governance and UI. The agent runtime in Platform
@@ -168,8 +168,8 @@ per repo:  one build per surface (dev · test · prod)
 ```
 
 Only five modules vary by profile — MCP Pool administration, Capability Manager,
-Administration, Billing, Deployments (architecture §15.1). Everything else varies by *tenant
-scope*, which RBAC already handles.
+Administration, Billing, Deployments (architecture §15.1). Everything else varies by _tenant
+scope_, which RBAC already handles.
 
 **If profile becomes a build variant you get nine artifacts to keep in sync and eighteen new
 drift sites** — precisely the outcome §15.1 exists to prevent. The frontend never computes
@@ -186,21 +186,21 @@ Decision of 2026-07-31: **split now, repair inside the new structure.** That is 
 the ordering below is not negotiable — step 0 exists because the window between split and
 repair is the dangerous part.
 
-| # | Step | Why here |
-| --- | --- | --- |
+| #     | Step                                                                                                                                                   | Why here                                                                                                                                                                                                                                                                                 |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **0** | **Land the S0 hard-fail in the split commit.** Replace the `console.warn` swallow so a failed or skipped canonical write cannot return `success: true` | **Non-negotiable.** During the transition the Product repo builds against canonical persistence it cannot see. Today that path reports success and writes nothing. Split without this and the new repo receives silent lies instead of errors — with the Platform code no longer in view |
-| 1 | Freeze the shared contract surface: `spine-schema`, `types`, `contracts/shared-workbench`. Version at `0.x` unstable | These become a cross-repo API the moment the split lands |
-| 2 | Make `apps/web` consume the SDK on one real path | Proves the seam before it becomes a boundary (§3) |
-| 3 | Add `"private": true` to the 16 unmarked packages | Cheaper now than after; prevents accidental publish from either repo |
-| 4 | Create `integratewise-product`; move `apps/web`, UI packages, adapters. Preserve git history (`git subtree split` or `filter-repo`) | The move itself |
-| 5 | Wire Product → Platform via workspace link, then published `0.x` | |
-| 6 | Repair S0 fully — route canonical writes through `SPINE` to Neon; delete `CANONICAL_SPINE_DB` | In Platform, where it lives |
-| 7 | Resolve S8 — one surviving Spine writer; retire `pipeline/src/spine/` | |
-| 8 | Wire Hermes; add `spine` to `CORE_SERVICES` | |
-| 9 | Repair the 15 dangling bindings and 5 test/prod leaks **in both repos**; extend `validate-platform-deployment.sh` | Now a two-repo invariant |
-| 10 | Consolidate the three memory scopes into one Product implementation; add `agent_memory` to D1 **before** retiring `pipeline/src/spine/` | Sole definition of `agent_memory` is inside the file being deleted |
-| 11 | Prove one connector lifecycle and one governed action end to end | Architecture Appendix K, 13–14 |
-| 12 | Freeze contracts to `1.0` | Only now is there observed behaviour to promise |
+| 1     | Freeze the shared contract surface: `spine-schema`, `types`, `contracts/shared-workbench`. Version at `0.x` unstable                                   | These become a cross-repo API the moment the split lands                                                                                                                                                                                                                                 |
+| 2     | Make `apps/web` consume the SDK on one real path                                                                                                       | Proves the seam before it becomes a boundary (§3)                                                                                                                                                                                                                                        |
+| 3     | Add `"private": true` to the 16 unmarked packages                                                                                                      | Cheaper now than after; prevents accidental publish from either repo                                                                                                                                                                                                                     |
+| 4     | Create `integratewise-product`; move `apps/web`, UI packages, adapters. Preserve git history (`git subtree split` or `filter-repo`)                    | The move itself                                                                                                                                                                                                                                                                          |
+| 5     | Wire Product → Platform via workspace link, then published `0.x`                                                                                       |                                                                                                                                                                                                                                                                                          |
+| 6     | Repair S0 fully — route canonical writes through `SPINE` to Neon; delete `CANONICAL_SPINE_DB`                                                          | In Platform, where it lives                                                                                                                                                                                                                                                              |
+| 7     | Resolve S8 — one surviving Spine writer; retire `pipeline/src/spine/`                                                                                  |                                                                                                                                                                                                                                                                                          |
+| 8     | Wire Hermes; add `spine` to `CORE_SERVICES`                                                                                                            |                                                                                                                                                                                                                                                                                          |
+| 9     | Repair the 15 dangling bindings and 5 test/prod leaks **in both repos**; extend `validate-platform-deployment.sh`                                      | Now a two-repo invariant                                                                                                                                                                                                                                                                 |
+| 10    | Consolidate the three memory scopes into one Product implementation; add `agent_memory` to D1 **before** retiring `pipeline/src/spine/`                | Sole definition of `agent_memory` is inside the file being deleted                                                                                                                                                                                                                       |
+| 11    | Prove one connector lifecycle and one governed action end to end                                                                                       | Architecture Appendix K, 13–14                                                                                                                                                                                                                                                           |
+| 12    | Freeze contracts to `1.0`                                                                                                                              | Only now is there observed behaviour to promise                                                                                                                                                                                                                                          |
 
 ### 5.1 Risk this sequence accepts
 
@@ -231,12 +231,12 @@ should be spent deliberately, not discovered.
 
 ## 7. Open questions
 
-| # | Question | Blocks |
-| --- | --- | --- |
-| R1 | Does `apps/marketing` stay in Platform, or move to its own deployment? | Low-risk either way; default is stay |
-| R2 | Workspace link or published `0.x` during steps 4–11? | Link is faster; published is closer to the end state |
-| R3 | Do `apps/mobile` and `apps/desktop` (10 files combined) move, or archive? | Architecture Tier 5 already asks for a verdict |
-| R4 | Who owns `contracts/shared-workbench` after the split? | Currently the only versioned cross-surface contract outside `packages/` |
+| #   | Question                                                                  | Blocks                                                                  |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| R1  | Does `apps/marketing` stay in Platform, or move to its own deployment?    | Low-risk either way; default is stay                                    |
+| R2  | Workspace link or published `0.x` during steps 4–11?                      | Link is faster; published is closer to the end state                    |
+| R3  | Do `apps/mobile` and `apps/desktop` (10 files combined) move, or archive? | Architecture Tier 5 already asks for a verdict                          |
+| R4  | Who owns `contracts/shared-workbench` after the split?                    | Currently the only versioned cross-surface contract outside `packages/` |
 
 ---
 

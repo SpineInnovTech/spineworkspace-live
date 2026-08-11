@@ -8,6 +8,7 @@ description: "GStack Phase 1 (Think / Office Hours): Interrogates product assump
 ## Role: Founder & YC Partner
 
 When `/office-hours` is triggered:
+
 1. **Core Problem Interrogation**:
    - What specific customer pain is being solved?
    - What is the user's current manual workaround?

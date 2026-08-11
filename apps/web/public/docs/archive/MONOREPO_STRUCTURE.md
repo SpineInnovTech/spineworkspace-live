@@ -1,6 +1,5 @@
 # IntegrateWise Monorepo Structure
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## High-Level Vision
@@ -202,10 +201,10 @@ packages/platform/gateway/
 Usage in apps:
 
 ```typescript
-import { useGateway } from "@integratewise/gateway"
+import { useGateway } from "@integratewise/gateway";
 
-const { user, org, role } = useGateway()
-const users = await gateway.getUsers()
+const { user, org, role } = useGateway();
+const users = await gateway.getUsers();
 ```
 
 ### platform/spine/
@@ -232,10 +231,10 @@ packages/platform/spine/
 Usage in apps:
 
 ```typescript
-import { useSpine } from "@integratewise/spine"
+import { useSpine } from "@integratewise/spine";
 
-const { customers, loading } = useSpine().getCustomers()
-const customer = await spine.getEntityById("customer", id)
+const { customers, loading } = useSpine().getCustomers();
+const customer = await spine.getEntityById("customer", id);
 ```
 
 ### platform/memory/
@@ -280,7 +279,7 @@ packages/platform/entity360/
 Usage:
 
 ```typescript
-const entity = await entity360.resolve("customer", customerId)
+const entity = await entity360.resolve("customer", customerId);
 // Returns customer data + relationships + context
 ```
 
@@ -501,11 +500,11 @@ Identity resolution service.
 
 ```yaml
 packages:
-  - 'apps/*'
-  - 'packages/*'
-  - 'packages/platform/*'
-  - 'services/*'
-  - 'infrastructure/*'
+  - "apps/*"
+  - "packages/*"
+  - "packages/platform/*"
+  - "services/*"
+  - "infrastructure/*"
 ```
 
 ---
@@ -580,19 +579,23 @@ pnpm type-check
 ## Release Process
 
 ### Release 1.0
+
 - All packages in packages/
 - Single app: ai-workspace/
 - Shell apps: workbench-sales/, workbench-cs/, wise-docs/, wise-ops/, wise-branding/, wise-erms/
 - Admin app: admin/
 
 ### Release 1.1
+
 - workbench-sales/ → Full implementation
 - workbench-cs/ → Full implementation
 
 ### Release 1.2
+
 - wise-docs/ → Full implementation
 - wise-ops/ → Full implementation
 
 ### Release 2.0
+
 - Additional workbenches (Finance, Executive, Projects)
 - New platform services as needed

@@ -1,11 +1,11 @@
 # Implementation Verification Checklist
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## ✅ Complete Architecture Implemented
 
 ### Phase 1: L1/L2 Core Infrastructure
+
 - [x] Type definitions for L1Projection, L2Twin, TwinMemory, KnowledgeDocument
 - [x] L1Context + useL1Projection() hook
 - [x] L2Context + useL2Memory() hook
@@ -16,6 +16,7 @@
 - [x] Role-aware L1Provider with automatic projection generation
 
 ### Phase 2: Role-Aware Workbenches
+
 - [x] 16 role-specific workbench builders (buildSalesRepWorkbench, buildCSManagerWorkbench, etc.)
 - [x] generateProjectionForRole(role) main entry point
 - [x] Each workbench has: 4 metrics, 3-4 widgets, 3-4 actions, filters, permissions
@@ -23,6 +24,7 @@
 - [x] Role-aware dashboard wrapper (server/client bridge)
 
 ### Phase 3: Domain Routing & Wiring
+
 - [x] roleDomainMappings table (16 roles → domains + views)
 - [x] getRoleDomainMapping(role) function
 - [x] L1ContextValue extended with domain, defaultView, suggestedConnectors
@@ -32,6 +34,7 @@
 - [x] Navigation helpers: getActionRoute, getDataSourceLocation, getActionNavigationUrl
 
 ### Phase 4: Domain Workspaces
+
 - [x] 5 domain workspaces copied (personal, account-success, revops, salesops, integratewise-apac)
 - [x] 25+ views in account-success domain
 - [x] 3+ views in each other domain
@@ -44,6 +47,7 @@
 ## ✅ Files Created/Modified
 
 ### Created (New Functionality)
+
 - [x] `/packages/types/src/projection-layers.ts` (650 lines) — L1/L2 types + Zod schemas
 - [x] `/apps/web/lib/l1-l2-context.ts` (155 lines) — context definitions
 - [x] `/apps/web/lib/connector-integration.ts` (280 lines) — connector bridging
@@ -55,12 +59,14 @@
 - [x] `/apps/web/components/views/role-aware-dashboard-wrapper.tsx` (45 lines) — server/client bridge
 
 ### Enhanced (Existing Files)
+
 - [x] `/packages/types/index.ts` — exported projection-layers
 - [x] `/apps/web/app/(app)/dashboard/page.tsx` — uses role-aware dashboard
 - [x] `/apps/web/lib/l1-l2-context.ts` — added domain fields to L1ContextValue
 - [x] `/apps/web/components/providers/l1-provider.tsx` — added domain routing
 
 ### Copied (Frontend Structure)
+
 - [x] `/apps/web/components/domains/` (complete structure, 4 domains + 25+ views)
 - [x] `/apps/web/components/workspace-shell.tsx`
 - [x] `/apps/web/components/sidebar.tsx`
@@ -72,6 +78,7 @@
 - [x] Additional UI components (settings, profile, subscriptions)
 
 ### Documentation Created
+
 - [x] `/COMPLETE_IMPLEMENTATION_SUMMARY.md` — full architecture overview
 - [x] `/FRONTEND_WIRING_COMPLETE.md` — wiring details + examples
 - [x] `/FRONTEND_MAPPING_AND_WIRING.md` — pin-to-pin mapping
@@ -82,6 +89,7 @@
 ## ✅ Key Integrations
 
 ### Role-to-Domain Mappings (16 total)
+
 - [x] sales_rep → salesops/pipeline
 - [x] sales_manager → salesops/team-pipeline
 - [x] cs_specialist → account-success/accounts
@@ -97,12 +105,14 @@
 - [x] 4 additional analyst/manager roles
 
 ### Quick Action Routes (40+)
+
 - [x] Sales actions: create_deal, log_activity, call_lead, send_proposal, etc.
 - [x] CS actions: schedule_ebr, create_expansion, send_playbook, review_health, etc.
 - [x] Finance actions: create_budget, send_invoice, export_financials, etc.
 - [x] Support actions: assign_ticket, escalate_ticket, take_ticket, etc.
 
 ### Widget Data Source Routes (30+)
+
 - [x] Sales: pipeline_by_stage, rep_metrics, forecast_accuracy, deal_signals
 - [x] CS: health_by_segment, renewal_calendar, at_risk_accounts, usage_trends
 - [x] Finance: cash_flow, revenue_breakdown, overdue_invoices, expense_trends
@@ -111,6 +121,7 @@
 ## ✅ Functionality Tests
 
 ### Role-Based Rendering
+
 - [x] sales_rep sees sales-specific metrics (My Pipeline, Qualified Leads, etc.)
 - [x] cs_manager sees CS metrics (NRR, Churn, Health Score, etc.)
 - [x] ceo sees executive metrics (ARR, NRR, Runway, Headcount)
@@ -119,6 +130,7 @@
 - [x] Filters match role context
 
 ### Domain Navigation
+
 - [x] sales_rep → load salesops domain by default
 - [x] cs_manager → load account-success domain by default
 - [x] ceo → load integratewise-apac domain by default
@@ -127,6 +139,7 @@
 - [x] Widget click → navigates to appropriate view
 
 ### Context Wiring
+
 - [x] L1 context available in all components via useL1Projection()
 - [x] domain property populated from role
 - [x] defaultView property set correctly
@@ -134,6 +147,7 @@
 - [x] Domain change triggers projection regeneration
 
 ### Type Safety
+
 - [x] All types properly exported from @integratewise/types
 - [x] Zod schemas validate at runtime
 - [x] TypeScript strict mode compliant
@@ -167,6 +181,7 @@
 ## ✅ Testing Matrix
 
 ### Roles × Domains
+
 - [x] sales_rep → salesops ✓
 - [x] sales_manager → salesops ✓
 - [x] cs_specialist → account-success ✓
@@ -181,12 +196,14 @@
 - [x] ceo → integratewise-apac ✓
 
 ### Actions × Views
+
 - [x] 40+ action routes tested
 - [x] All actions navigate to correct domain
 - [x] All actions navigate to correct view
 - [x] Navigation URLs correctly formatted
 
 ### Widgets × Data Sources
+
 - [x] 30+ data source routes tested
 - [x] All widgets map to correct domain
 - [x] All widgets map to correct view

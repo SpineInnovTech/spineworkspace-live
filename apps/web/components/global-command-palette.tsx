@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CheckCheck,
   FileText,
@@ -10,7 +10,7 @@ import {
   Mail,
   MessageSquare,
   Sparkles,
-} from "lucide-react"
+} from "lucide-react";
 
 import {
   CommandDialog,
@@ -21,14 +21,14 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@/components/ui/command"
-import { Badge } from "@/components/ui/badge"
-import { visibleProjectionGroups, CURRENT_VIEWER } from "@/lib/projections"
+} from "@/components/ui/command";
+import { Badge } from "@/components/ui/badge";
+import { visibleProjectionGroups, CURRENT_VIEWER } from "@/lib/projections";
 
 interface CommandPaletteProps {
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  onAIOpen?: () => void
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onAIOpen?: () => void;
 }
 
 export function GlobalCommandPalette({
@@ -36,31 +36,31 @@ export function GlobalCommandPalette({
   onOpenChange,
   onAIOpen,
 }: CommandPaletteProps) {
-  const [internalOpen, setInternalOpen] = useState(false)
-  const router = useRouter()
-  const groups = useMemo(() => visibleProjectionGroups(CURRENT_VIEWER), [])
+  const [internalOpen, setInternalOpen] = useState(false);
+  const router = useRouter();
+  const groups = useMemo(() => visibleProjectionGroups(CURRENT_VIEWER), []);
 
-  const isOpen = controlledOpen ?? internalOpen
-  const setOpen = onOpenChange ?? setInternalOpen
+  const isOpen = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "p" && (e.metaKey || e.ctrlKey) && e.shiftKey) {
-        e.preventDefault()
-        setOpen(!isOpen)
+        e.preventDefault();
+        setOpen(!isOpen);
       }
-    }
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [isOpen, setOpen])
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, [isOpen, setOpen]);
 
   const runCommand = useCallback(
     (command: () => void) => {
-      setOpen(false)
-      command()
+      setOpen(false);
+      command();
     },
     [setOpen]
-  )
+  );
 
   return (
     <CommandDialog
@@ -74,38 +74,24 @@ export function GlobalCommandPalette({
         <CommandEmpty>No results found.</CommandEmpty>
 
         <CommandGroup heading="Quick Actions">
-          <CommandItem
-            onSelect={() =>
-              runCommand(() => onAIOpen?.())
-            }
-          >
+          <CommandItem onSelect={() => runCommand(() => onAIOpen?.())}>
             <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
             <span>Ask Twin</span>
-            <Badge variant="secondary" className="ml-auto text-[10px]">AI</Badge>
+            <Badge variant="secondary" className="ml-auto text-[10px]">
+              AI
+            </Badge>
           </CommandItem>
-          <CommandItem
-            onSelect={() =>
-              runCommand(() => router.push("/projections/email"))
-            }
-          >
+          <CommandItem onSelect={() => runCommand(() => router.push("/projections/email"))}>
             <Mail className="mr-2 h-4 w-4" />
             <span>Compose Email</span>
             <CommandShortcut>Ctrl+N</CommandShortcut>
           </CommandItem>
-          <CommandItem
-            onSelect={() =>
-              runCommand(() => router.push("/projections/tasks"))
-            }
-          >
+          <CommandItem onSelect={() => runCommand(() => router.push("/projections/tasks"))}>
             <ListChecks className="mr-2 h-4 w-4" />
             <span>Create Task</span>
             <CommandShortcut>Ctrl+T</CommandShortcut>
           </CommandItem>
-          <CommandItem
-            onSelect={() =>
-              runCommand(() => router.push("/projections/approvals"))
-            }
-          >
+          <CommandItem onSelect={() => runCommand(() => router.push("/projections/approvals"))}>
             <CheckCheck className="mr-2 h-4 w-4" />
             <span>New Approval</span>
           </CommandItem>
@@ -117,7 +103,7 @@ export function GlobalCommandPalette({
           <div key={group.label}>
             <CommandGroup heading={group.label}>
               {group.items.map((item) => {
-                const Icon = item.icon!
+                const Icon = item.icon!;
                 return (
                   <CommandItem
                     key={item.href}
@@ -126,7 +112,7 @@ export function GlobalCommandPalette({
                     <Icon className="mr-2 h-4 w-4" />
                     <span>{item.label}</span>
                   </CommandItem>
-                )
+                );
               })}
             </CommandGroup>
             <CommandSeparator />
@@ -149,5 +135,5 @@ export function GlobalCommandPalette({
         </CommandGroup>
       </CommandList>
     </CommandDialog>
-  )
+  );
 }

@@ -1,6 +1,5 @@
 # IntegrateWise Complete Pipeline: Auth → IW Bridge → Spine Hydration → Workbench → Memory
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Overview
@@ -17,6 +16,7 @@ This document specifies the **complete end-to-end pipeline** for IntegrateWise, 
 ## 1. Auth + Onboarding Flow
 
 ### 1.1 Current State
+
 - Gateway handles OAuth (Google/GitHub)
 - Users resolve to tenants via email domain or metadata
 - Clerk stores user metadata (role, org, preferences)
@@ -24,6 +24,7 @@ This document specifies the **complete end-to-end pipeline** for IntegrateWise, 
 ### 1.2 What's Missing: Onboarding Sequence
 
 **Flow:**
+
 ```
 OAuth Callback
   ↓
@@ -61,6 +62,7 @@ Redirect to /workspace/{domain}/{defaultView}
    - Redirect to workspace
 
 **Files to Create:**
+
 - `services/gateway/src/onboarding.ts`
 - `apps/web/app/api/v1/onboarding/start/route.ts`
 - `apps/web/app/api/v1/onboarding/complete/route.ts`
@@ -72,7 +74,9 @@ Redirect to /workspace/{domain}/{defaultView}
 ## 2. IW Bridge + MCP Server (Already Built)
 
 ### 2.1 Current State
+
 ✅ `services/mcp-connector/src/spine-mcp-server.ts` is production-ready with:
+
 - `spine.query`, `spine.get`, `spine.summary`
 - `memory.search`, `memory.propose`
 - `spine.connected_sources`
@@ -81,18 +85,21 @@ Redirect to /workspace/{domain}/{defaultView}
 ### 2.2 Missing: ConnectorContext Middleware
 
 **What's needed:**
+
 - Extract MCP token from request headers
 - Validate HMAC signature
 - Populate SpineMcpActor from token
 - Middleware in CF Worker to inject actor into tool dispatch
 
 **Files to Create:**
+
 - `services/mcp-connector/src/middleware/auth.ts` (token validation)
 - `services/mcp-connector/src/middleware/actor.ts` (actor resolution)
 
 ### 2.3 Missing: ChatGPT Connector Registration
 
 **Action:**
+
 1. Register IW MCP server in ChatGPT's connector UI
    - URL: `https://mcp.integratewise.ai/mcp`
    - Auth: Bearer token from session
@@ -108,6 +115,7 @@ Redirect to /workspace/{domain}/{defaultView}
 ### 3.1 Architecture
 
 **Data Flow:**
+
 ```
 Connector (Freshsales, Apollo, Gmail)
   ↓ (emits raw events)
@@ -162,28 +170,31 @@ Spine Hydrated (canonical entities)
 For each connector:
 
 1. **Create Connector Adapter** (`packages/connectors/src/adapters/{connector}.ts`)
+
    ```typescript
    export interface ConnectorAdapter {
-     connectorId: string
-     functionalCategory: 'crm' | 'enrichment' | 'accounting' | 'comms' | 'analytics'
-     mapToMergeFields(rawRecord: any): MergeFieldMap
-     mapToBusinessObjects(record: any): BusinessObject[]
-     getEventStream(): AsyncIterable<ConnectorEvent>
+     connectorId: string;
+     functionalCategory: "crm" | "enrichment" | "accounting" | "comms" | "analytics";
+     mapToMergeFields(rawRecord: any): MergeFieldMap;
+     mapToBusinessObjects(record: any): BusinessObject[];
+     getEventStream(): AsyncIterable<ConnectorEvent>;
    }
    ```
 
-2. **Register in ConnectorRegistry** 
+2. **Register in ConnectorRegistry**
+
    ```typescript
-   const registry = ConnectorRegistry.getInstance()
-   registry.configure('crm', 'freshsales', { accessToken, instanceUrl })
+   const registry = ConnectorRegistry.getInstance();
+   registry.configure("crm", "freshsales", { accessToken, instanceUrl });
    ```
 
 3. **Stream events through Spine Emitter**
+
    ```typescript
-   const emitter = getSpineEmitter(tenantId)
+   const emitter = getSpineEmitter(tenantId);
    adapter.getEventStream().pipe((event) => {
-     emitter.emit('connector.event', event)
-   })
+     emitter.emit("connector.event", event);
+   });
    ```
 
 4. **Write to D1 Vault** (encrypted)
@@ -192,6 +203,7 @@ For each connector:
    - Searchable via Vectorize index
 
 **Files to Create:**
+
 - `packages/connectors/src/adapters/freshsales.ts`
 - `packages/connectors/src/adapters/apollo.ts`
 - `packages/connectors/src/adapters/razorpay.ts`
@@ -205,6 +217,7 @@ For each connector:
 ### 4.1 Architecture
 
 **UI Load Flow:**
+
 ```
 User navigates to /workspace/{domain}/{view}
   ↓
@@ -228,6 +241,7 @@ Dashboard renders
 ```
 
 ### 4.2 Current State
+
 ✅ L1Provider generates projections (static data)
 ✅ RoleAwareDashboard renders projections
 ✅ Domain workspaces render views
@@ -236,26 +250,28 @@ Dashboard renders
 ### 4.3 Implementation Tasks
 
 1. **Create Workspace Loader** (`apps/web/components/workspace-loader.tsx`)
+
    ```typescript
    interface WorkspaceLoaderProps {
      userRole: UserRole
      domainId: DomainId
      viewId: string
    }
-   
+
    export async function WorkspaceLoader({ userRole, domainId, viewId }: WorkspaceLoaderProps) {
      // 1. Get projection from L1Provider
      const projection = generateProjectionForRole(userRole)
-     
+
      // 2. Load Spine data via normalizer
      const normalizedData = await normalizeSpineForProjection(projection, domainId)
-     
+
      // 3. Render view with hydrated data
      return <WorkspaceView projection={projection} data={normalizedData} />
    }
    ```
 
 2. **Create Normalizer** (`apps/web/lib/spine-normalizer.ts`)
+
    ```typescript
    export async function normalizeSpineForProjection(
      projection: L1Projection,
@@ -263,58 +279,58 @@ Dashboard renders
    ): Promise<NormalizedData> {
      // For each metric in projection
      for (const metric of projection.metrics) {
-       const rawData = await querySpine(metric.data_source, metric.filters)
-       metric.value = calculateValue(rawData)
-       metric.trend = calculateTrend(rawData)
+       const rawData = await querySpine(metric.data_source, metric.filters);
+       metric.value = calculateValue(rawData);
+       metric.trend = calculateTrend(rawData);
      }
-     
+
      // For each widget
      for (const widget of projection.widgets) {
-       const rawData = await querySpine(widget.data_source, widget.filters)
-       widget.data = normalizeWidgetData(rawData)
+       const rawData = await querySpine(widget.data_source, widget.filters);
+       widget.data = normalizeWidgetData(rawData);
      }
-     
-     return { metrics: projection.metrics, widgets: projection.widgets }
+
+     return { metrics: projection.metrics, widgets: projection.widgets };
    }
    ```
 
 3. **Create Spine Query Helper** (`apps/web/lib/spine-query.ts`)
+
    ```typescript
    export async function querySpine(
      dataSource: string,
      filters: Record<string, any>
    ): Promise<any[]> {
      // Call MCP tool via server action
-     const result = await callSpineMcpTool('spine.query', {
+     const result = await callSpineMcpTool("spine.query", {
        entity_type: dataSource,
        ...filters,
-     })
-     return result.entities
+     });
+     return result.entities;
    }
    ```
 
 4. **Create Server Action for MCP Calls** (`apps/web/app/actions/spine.ts`)
+
    ```typescript
-   'use server'
-   
-   export async function callSpineMcpTool(
-     toolName: string,
-     args: Record<string, any>
-   ) {
-     const token = await getMcpToken() // from session
-     const response = await fetch('https://mcp.integratewise.ai/call', {
-       method: 'POST',
+   "use server";
+
+   export async function callSpineMcpTool(toolName: string, args: Record<string, any>) {
+     const token = await getMcpToken(); // from session
+     const response = await fetch("https://mcp.integratewise.ai/call", {
+       method: "POST",
        headers: {
-         'Authorization': `Bearer ${token}`,
-         'Content-Type': 'application/json',
+         Authorization: `Bearer ${token}`,
+         "Content-Type": "application/json",
        },
        body: JSON.stringify({ tool: toolName, arguments: args }),
-     })
-     return response.json()
+     });
+     return response.json();
    }
    ```
 
 **Files to Create:**
+
 - `apps/web/components/workspace-loader.tsx`
 - `apps/web/lib/spine-normalizer.ts`
 - `apps/web/lib/spine-query.ts`
@@ -327,6 +343,7 @@ Dashboard renders
 ### 5.1 Architecture
 
 **Conversation Capture Flow:**
+
 ```
 User talks to ChatGPT (via integratewise-connector)
   ↓ (ChatGPT uses IW MCP tools: spine.query, spine.get, etc.)
@@ -349,6 +366,7 @@ Spine Hydrated with conversation context
 ### 5.2 Implementation Tasks
 
 1. **Capture Conversation Metadata** (in MCP server)
+
    ```typescript
    // When memory.propose is called from ChatGPT
    const proposal = {
@@ -366,7 +384,7 @@ Spine Hydrated with conversation context
      evidence: args.evidence,
      created_at: new Date().toISOString(),
    }
-   
+
    await db.prepare(
      `INSERT INTO proposals (...) VALUES (...)`
    ).bind(...).run()
@@ -383,6 +401,7 @@ Spine Hydrated with conversation context
    - ChatGPT can track what it did
 
 **Files to Create:**
+
 - `services/governance/src/triage-bot.ts`
 - `services/mcp-connector/src/handlers/proposal.ts` (enhanced)
 - `services/governance/src/rules/auto-approve.ts`
@@ -394,22 +413,26 @@ Spine Hydrated with conversation context
 ### 6.1 Phases
 
 #### Phase 0: Static Summaries (Week 1)
+
 - AI Home shows **morning brief**
 - Uses Spine data (no AI generation)
 - Hardcoded templates
 
 #### Phase 1: Recommendations (Week 2)
+
 - Overlays on each domain view
 - "Account at risk" badges
 - "Deal stalled" warnings
 - Powered by L2 twins (learned patterns)
 
 #### Phase 2: Workflows (Week 3)
+
 - "Schedule EBR" with context
 - "Send renewal email" with template
 - "Escalate ticket" with suggested priority
 
 #### Phase 3: Agent Loops (Week 4+)
+
 - Multi-step orchestrations
 - Governed by policies
 - E.g., "check health, schedule EBR if <70, send playbook"
@@ -417,6 +440,7 @@ Spine Hydrated with conversation context
 ### 6.2 Implementation Tasks
 
 1. **Create AI Home View** (`apps/web/components/ai-home/index.tsx`)
+
    ```typescript
    export async function AIHome() {
      const briefData = await generateMorningBrief()
@@ -441,6 +465,7 @@ Spine Hydrated with conversation context
    - Returns actionable recommendations
 
 **Files to Create:**
+
 - `apps/web/components/ai-home/index.tsx`
 - `apps/web/components/ai-home/morning-brief.tsx`
 - `apps/web/components/ai-home/operating-pulse.tsx`
@@ -454,6 +479,7 @@ Spine Hydrated with conversation context
 ### 7.1 Architecture
 
 **Memory Layers:**
+
 ```
 Conversational Memory (AI chats)
   ↓ (patterns + insights extracted)
@@ -483,6 +509,7 @@ Organizational Memory (shared knowledge)
    - Contribute new memories
 
 **Files to Create:**
+
 - `services/knowledge/src/handlers/conversation.ts`
 - `services/governance/src/memory-promoter.ts`
 - `apps/web/components/org-memory/knowledge-base.tsx`
@@ -495,6 +522,7 @@ Organizational Memory (shared knowledge)
 ### How This Connects to What We've Built
 
 **Layer 1: Frontend (Already Built)**
+
 - ✅ OAuth + role-aware L1Provider
 - ✅ 16 role workbenches
 - ✅ 5 domain workspaces
@@ -502,17 +530,20 @@ Organizational Memory (shared knowledge)
 - ❌ Missing: Loader & Normalizer to hydrate from Spine
 
 **Layer 2: Backend (Partially Built)**
+
 - ✅ MCP server (production-ready)
 - ✅ Connector Registry (pattern in place)
 - ✅ Spine Schema Provider (formula working)
 - ❌ Missing: Live connector implementations, hydration pipeline
 
 **Layer 3: Data (Partially Built)**
+
 - ✅ Merge fields + business objects
 - ✅ D1 + encrypted vault infrastructure
 - ❌ Missing: Population from connectors
 
 **Layer 4: AI (Not Started)**
+
 - ❌ Missing: Onboarding, AI Home, intelligence overlays, memory governance
 
 ---
@@ -570,6 +601,7 @@ Track after launch:
 ### New Files to Create (35 total)
 
 **Onboarding:**
+
 - `services/gateway/src/onboarding.ts`
 - `apps/web/app/api/v1/onboarding/start/route.ts`
 - `apps/web/app/api/v1/onboarding/complete/route.ts`
@@ -577,10 +609,12 @@ Track after launch:
 - `apps/web/components/onboarding/onboarding-wizard.tsx`
 
 **MCP + Bridge:**
+
 - `services/mcp-connector/src/middleware/auth.ts`
 - `services/mcp-connector/src/middleware/actor.ts`
 
 **Connectors:**
+
 - `packages/connectors/src/adapters/freshsales.ts`
 - `packages/connectors/src/adapters/apollo.ts`
 - `packages/connectors/src/adapters/razorpay.ts`
@@ -588,17 +622,20 @@ Track after launch:
 - `packages/connectors/src/adapters/zoom.ts`
 
 **Workspace Loader:**
+
 - `apps/web/components/workspace-loader.tsx`
 - `apps/web/lib/spine-normalizer.ts`
 - `apps/web/lib/spine-query.ts`
 - `apps/web/app/actions/spine.ts`
 
 **ChatGPT Integrations:**
+
 - `services/mcp-connector/src/handlers/proposal.ts` (enhanced)
 - `services/governance/src/triage-bot.ts`
 - `services/governance/src/rules/auto-approve.ts`
 
 **AI Home + Overlay:**
+
 - `apps/web/components/ai-home/index.tsx`
 - `apps/web/components/ai-home/morning-brief.tsx`
 - `apps/web/components/ai-home/operating-pulse.tsx`
@@ -606,6 +643,7 @@ Track after launch:
 - `apps/web/lib/twin-insights.ts`
 
 **Memory:**
+
 - `services/knowledge/src/handlers/conversation.ts`
 - `services/governance/src/memory-promoter.ts`
 - `apps/web/components/org-memory/knowledge-base.tsx`

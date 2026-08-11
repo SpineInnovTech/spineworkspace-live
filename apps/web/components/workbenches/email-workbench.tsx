@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
-import type { ProjectionDestination } from "@/lib/projections"
-import { ProjectionShell } from "@/components/projections/projection-shell"
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import type { ProjectionDestination } from "@/lib/projections";
+import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   Archive,
   ChevronDown,
@@ -25,38 +25,38 @@ import {
   Tag,
   Trash2,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type EmailFolder = "inbox" | "sent" | "archive" | "starred" | "spam"
+type EmailFolder = "inbox" | "sent" | "archive" | "starred" | "spam";
 
 interface EmailMessage {
-  id: string
-  from: string
-  fromInitials: string
-  fromRole: string
-  to: string[]
-  subject: string
-  preview: string
-  timestamp: string
-  date: string
-  read: boolean
-  starred: boolean
-  folder: EmailFolder
-  hasAttachment: boolean
-  body: string
-  linkedEntities: { id: string; name: string; type: string }[]
-  sentiment: "positive" | "neutral" | "negative" | "urgent"
-  twinSummary: string
-  draftReply: string
+  id: string;
+  from: string;
+  fromInitials: string;
+  fromRole: string;
+  to: string[];
+  subject: string;
+  preview: string;
+  timestamp: string;
+  date: string;
+  read: boolean;
+  starred: boolean;
+  folder: EmailFolder;
+  hasAttachment: boolean;
+  body: string;
+  linkedEntities: { id: string; name: string; type: string }[];
+  sentiment: "positive" | "neutral" | "negative" | "urgent";
+  twinSummary: string;
+  draftReply: string;
   thread: {
-    from: string
-    fromInitials: string
-    fromRole: string
-    timestamp: string
-    body: string
-  }[]
+    from: string;
+    fromInitials: string;
+    fromRole: string;
+    timestamp: string;
+    body: string;
+  }[];
 }
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -82,8 +82,10 @@ const EMAILS: EmailMessage[] = [
       { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
     ],
     sentiment: "urgent",
-    twinSummary: "High-value renewal at risk. SLA and pricing need resolution. Board deadline on the 15th. Recommend prioritising legal escalation today.",
-    draftReply: "Hi Sarah,\n\nThank you for the follow-up. I can confirm we're aligned on the 3-year $480k structure. I'll loop in legal for the SLA clause today and get you a response by EOD Thursday.\n\nWould Thursday 3 PM EST work?\n\nBest,",
+    twinSummary:
+      "High-value renewal at risk. SLA and pricing need resolution. Board deadline on the 15th. Recommend prioritising legal escalation today.",
+    draftReply:
+      "Hi Sarah,\n\nThank you for the follow-up. I can confirm we're aligned on the 3-year $480k structure. I'll loop in legal for the SLA clause today and get you a response by EOD Thursday.\n\nWould Thursday 3 PM EST work?\n\nBest,",
     thread: [
       {
         from: "You",
@@ -121,8 +123,10 @@ const EMAILS: EmailMessage[] = [
       { id: "DEA-771", name: "New Business $120k", type: "Deal" },
     ],
     sentiment: "neutral",
-    twinSummary: "Technical due diligence phase. Delta Tech needs Kafka connector, EU residency, and SOC 2 attestation confirmed. All three are available — just need written confirmation.",
-    draftReply: "Hi Raj,\n\nThank you for the summary. I can confirm:\n\n1. Kafka-compatible event streaming is available via our Connector Marketplace\n2. EU data residency is fully supported\n3. Our SOC 2 Type II report is available — I'll have it sent over today\n\nExpect a formal capabilities response from our solutions team by Friday.\n\nBest,",
+    twinSummary:
+      "Technical due diligence phase. Delta Tech needs Kafka connector, EU residency, and SOC 2 attestation confirmed. All three are available — just need written confirmation.",
+    draftReply:
+      "Hi Raj,\n\nThank you for the summary. I can confirm:\n\n1. Kafka-compatible event streaming is available via our Connector Marketplace\n2. EU data residency is fully supported\n3. Our SOC 2 Type II report is available — I'll have it sent over today\n\nExpect a formal capabilities response from our solutions team by Friday.\n\nBest,",
     thread: [],
   },
   {
@@ -132,7 +136,8 @@ const EMAILS: EmailMessage[] = [
     fromRole: "Procurement · Pinnacle Group",
     to: ["you@integratewise.com"],
     subject: "Contract redlines — ready to countersign",
-    preview: "Please find attached the final redlines. Our legal team has accepted all standard terms...",
+    preview:
+      "Please find attached the final redlines. Our legal team has accepted all standard terms...",
     timestamp: "Yesterday",
     date: "Yesterday",
     read: true,
@@ -145,8 +150,10 @@ const EMAILS: EmailMessage[] = [
       { id: "DEA-667", name: "$240k New Business", type: "Deal" },
     ],
     sentiment: "positive",
-    twinSummary: "Deal at closing stage. Two minor legal items remain — both are standard. EU hosting confirmed. Countersign and return by Thursday to close this week.",
-    draftReply: "Hi Linda,\n\nEU data residency is confirmed for Section 8.3. The 12-month liability cap in 12.1 is acceptable.\n\nI'll have our countersigned contract returned to you by Thursday.\n\nBest,",
+    twinSummary:
+      "Deal at closing stage. Two minor legal items remain — both are standard. EU hosting confirmed. Countersign and return by Thursday to close this week.",
+    draftReply:
+      "Hi Linda,\n\nEU data residency is confirmed for Section 8.3. The 12-month liability cap in 12.1 is acceptable.\n\nI'll have our countersigned contract returned to you by Thursday.\n\nBest,",
     thread: [],
   },
   {
@@ -169,8 +176,10 @@ const EMAILS: EmailMessage[] = [
       { id: "DEA-901", name: "New Business $80k", type: "Deal" },
     ],
     sentiment: "neutral",
-    twinSummary: "Procurement delayed to Q4 — budget freeze. Not a lost deal. Mark as Q4 and schedule follow-up reminder for October 1st.",
-    draftReply: "Hi Amanda,\n\nThank you for the update — I completely understand. We'll plan to reconnect in October.\n\nI'll reach back out the first week of the month to pick up where we left off. Wishing your team a great Q3!\n\nBest,",
+    twinSummary:
+      "Procurement delayed to Q4 — budget freeze. Not a lost deal. Mark as Q4 and schedule follow-up reminder for October 1st.",
+    draftReply:
+      "Hi Amanda,\n\nThank you for the update — I completely understand. We'll plan to reconnect in October.\n\nI'll reach back out the first week of the month to pick up where we left off. Wishing your team a great Q3!\n\nBest,",
     thread: [],
   },
   {
@@ -180,7 +189,8 @@ const EMAILS: EmailMessage[] = [
     fromRole: "CEO · Nexus Ventures",
     to: ["you@integratewise.com"],
     subject: "Investor intro — requesting materials for LP",
-    preview: "One of our LPs is exploring enterprise software investments and asked specifically about...",
+    preview:
+      "One of our LPs is exploring enterprise software investments and asked specifically about...",
     timestamp: "Sun",
     date: "Sun",
     read: true,
@@ -188,12 +198,12 @@ const EMAILS: EmailMessage[] = [
     folder: "inbox",
     hasAttachment: false,
     body: `Hi,\n\nOne of our LPs is exploring enterprise software investments and asked specifically about your company.\n\nCould you send me a brief overview deck and recent metrics? I'd like to make a warm intro.\n\nMichael`,
-    linkedEntities: [
-      { id: "CON-771", name: "Michael Brennan", type: "Contact" },
-    ],
+    linkedEntities: [{ id: "CON-771", name: "Michael Brennan", type: "Contact" }],
     sentiment: "positive",
-    twinSummary: "Inbound investor interest via trusted VC. Send investor deck + metrics summary. This is a qualified warm intro — high priority relationship signal.",
-    draftReply: "Hi Michael,\n\nThank you for thinking of us — that's fantastic to hear.\n\nI'm attaching our latest investor overview and key metrics. Happy to set up a brief call with your LP whenever convenient.\n\nBest,",
+    twinSummary:
+      "Inbound investor interest via trusted VC. Send investor deck + metrics summary. This is a qualified warm intro — high priority relationship signal.",
+    draftReply:
+      "Hi Michael,\n\nThank you for thinking of us — that's fantastic to hear.\n\nI'm attaching our latest investor overview and key metrics. Happy to set up a brief call with your LP whenever convenient.\n\nBest,",
     thread: [],
   },
   {
@@ -203,7 +213,8 @@ const EMAILS: EmailMessage[] = [
     fromRole: "CSM · IntegrateWise",
     to: ["you@integratewise.com"],
     subject: "Vertex Systems — onboarding escalation update",
-    preview: "Engineering has identified the SAML SSO issue. Fix is scheduled for deployment tomorrow...",
+    preview:
+      "Engineering has identified the SAML SSO issue. Fix is scheduled for deployment tomorrow...",
     timestamp: "Sat",
     date: "Sat",
     read: true,
@@ -211,39 +222,55 @@ const EMAILS: EmailMessage[] = [
     folder: "inbox",
     hasAttachment: false,
     body: `Hi,\n\nEngineering has identified the root cause of the SAML SSO issue. The API endpoint was returning 403 due to a misconfigured tenant ID parser on our side.\n\nFix is scheduled for deployment tomorrow at 8 AM ET. I'll send Vertex's CTO a status update today.\n\nOnboarding should be back on track by mid-week.\n\nPriya`,
-    linkedEntities: [
-      { id: "ACC-104", name: "Vertex Systems", type: "Account" },
-    ],
+    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
     sentiment: "positive",
-    twinSummary: "Onboarding blocker resolved. Engineering fix deploying tomorrow. Good news to share with Vertex CTO proactively to rebuild confidence.",
+    twinSummary:
+      "Onboarding blocker resolved. Engineering fix deploying tomorrow. Good news to share with Vertex CTO proactively to rebuild confidence.",
     draftReply: "",
     thread: [],
   },
-]
+];
 
 // ─── Folder sidebar ───────────────────────────────────────────────────────────
 
 const FOLDERS: { key: EmailFolder; label: string; count?: number }[] = [
-  { key: "inbox", label: "Inbox", count: EMAILS.filter((e) => e.folder === "inbox" && !e.read).length },
+  {
+    key: "inbox",
+    label: "Inbox",
+    count: EMAILS.filter((e) => e.folder === "inbox" && !e.read).length,
+  },
   { key: "starred", label: "Starred", count: EMAILS.filter((e) => e.starred).length },
   { key: "sent", label: "Sent" },
   { key: "archive", label: "Archive" },
   { key: "spam", label: "Spam" },
-]
+];
 
 const SENTIMENT_META = {
-  positive: { label: "Positive", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
+  positive: {
+    label: "Positive",
+    className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
+  },
   neutral: { label: "Neutral", className: "bg-muted text-muted-foreground border-border" },
   negative: { label: "Negative", className: "bg-red-500/15 text-red-400 border-red-500/20" },
   urgent: { label: "Urgent", className: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
-}
+};
 
 // ─── Thread message ───────────────────────────────────────────────────────────
 
-function ThreadMessage({ from, fromInitials, fromRole, timestamp, body }: {
-  from: string; fromInitials: string; fromRole: string; timestamp: string; body: string
+function ThreadMessage({
+  from,
+  fromInitials,
+  fromRole,
+  timestamp,
+  body,
+}: {
+  from: string;
+  fromInitials: string;
+  fromRole: string;
+  timestamp: string;
+  body: string;
 }) {
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, setExpanded] = useState(true);
   return (
     <div className="rounded-lg border border-border bg-background">
       <button
@@ -258,7 +285,11 @@ function ThreadMessage({ from, fromInitials, fromRole, timestamp, body }: {
           <p className="text-xs text-muted-foreground">{fromRole}</p>
         </div>
         <span className="flex-shrink-0 text-xs text-muted-foreground">{timestamp}</span>
-        {expanded ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+        {expanded ? (
+          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+        ) : (
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        )}
       </button>
       {expanded && (
         <div className="border-t border-border px-4 py-3">
@@ -266,15 +297,15 @@ function ThreadMessage({ from, fromInitials, fromRole, timestamp, body }: {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // ─── Email detail ─────────────────────────────────────────────────────────────
 
 function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => void }) {
-  const [replyOpen, setReplyOpen] = useState(false)
-  const [replyText, setReplyText] = useState(email.draftReply)
-  const [draftUsed, setDraftUsed] = useState(false)
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replyText, setReplyText] = useState(email.draftReply);
+  const [draftUsed, setDraftUsed] = useState(false);
 
   return (
     <div className="flex h-full flex-col bg-card">
@@ -282,11 +313,18 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
       <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-foreground">{email.subject}</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">{email.fromRole} · {email.date}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {email.fromRole} · {email.date}
+          </p>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Star className={cn("h-4 w-4", email.starred ? "fill-amber-400 text-amber-400" : "text-muted-foreground")} />
+            <Star
+              className={cn(
+                "h-4 w-4",
+                email.starred ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
+              )}
+            />
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -296,7 +334,12 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
 
       {/* Action bar */}
       <div className="flex flex-shrink-0 items-center gap-1 border-b border-border px-4 py-2">
-        <Button size="sm" variant="outline" className="gap-1.5 text-xs" onClick={() => setReplyOpen((v) => !v)}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1.5 text-xs"
+          onClick={() => setReplyOpen((v) => !v)}
+        >
           <CornerDownLeft className="h-3.5 w-3.5" />
           Reply
         </Button>
@@ -332,17 +375,26 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-xs font-semibold">Twin</p>
-                <Badge variant="outline" className={cn("text-[10px]", SENTIMENT_META[email.sentiment].className)}>
+                <Badge
+                  variant="outline"
+                  className={cn("text-[10px]", SENTIMENT_META[email.sentiment].className)}
+                >
                   {SENTIMENT_META[email.sentiment].label}
                 </Badge>
               </div>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{email.twinSummary}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                {email.twinSummary}
+              </p>
               {email.draftReply && !draftUsed && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="mt-2 gap-1.5 text-xs border-primary/25 text-primary hover:bg-primary/10"
-                  onClick={() => { setReplyText(email.draftReply); setReplyOpen(true); setDraftUsed(true) }}
+                  onClick={() => {
+                    setReplyText(email.draftReply);
+                    setReplyOpen(true);
+                    setDraftUsed(true);
+                  }}
                 >
                   <Sparkles className="h-3 w-3" />
                   Use draft reply
@@ -355,7 +407,9 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
         {/* Linked entities */}
         {email.linkedEntities.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked entities</p>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Linked entities
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {email.linkedEntities.map((ent) => (
                 <button
@@ -389,11 +443,15 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
                   <p className="text-sm font-semibold">{email.from}</p>
                   <p className="text-xs text-muted-foreground">{email.fromRole}</p>
                 </div>
-                <span className="flex-shrink-0 text-xs text-muted-foreground">{email.timestamp}</span>
+                <span className="flex-shrink-0 text-xs text-muted-foreground">
+                  {email.timestamp}
+                </span>
                 {email.hasAttachment && <Paperclip className="h-3.5 w-3.5 text-muted-foreground" />}
               </div>
               <div className="border-t border-border px-4 py-3">
-                <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{email.body}</p>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+                  {email.body}
+                </p>
               </div>
             </div>
           </div>
@@ -402,7 +460,9 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
         {/* Reply composer */}
         {replyOpen && (
           <div className="rounded-lg border border-border bg-background p-3">
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Reply to {email.from}</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">
+              Reply to {email.from}
+            </p>
             <Textarea
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
@@ -420,7 +480,12 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
                 </Button>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={() => setReplyOpen(false)} className="text-xs">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setReplyOpen(false)}
+                  className="text-xs"
+                >
                   Discard
                 </Button>
                 <Button size="sm" className="gap-1.5 text-xs">
@@ -434,21 +499,21 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
         <div className="h-4" />
       </div>
     </div>
-  )
+  );
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export function EmailWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [activeFolder, setActiveFolder] = useState<EmailFolder>("inbox")
-  const [selectedId, setSelectedId] = useState<string | null>(EMAILS[0].id)
+  const [activeFolder, setActiveFolder] = useState<EmailFolder>("inbox");
+  const [selectedId, setSelectedId] = useState<string | null>(EMAILS[0].id);
 
   const folderEmails = EMAILS.filter((e) => {
-    if (activeFolder === "starred") return e.starred
-    return e.folder === activeFolder
-  })
+    if (activeFolder === "starred") return e.starred;
+    return e.folder === activeFolder;
+  });
 
-  const selectedEmail = EMAILS.find((e) => e.id === selectedId) ?? null
+  const selectedEmail = EMAILS.find((e) => e.id === selectedId) ?? null;
 
   return (
     <ProjectionShell
@@ -460,26 +525,42 @@ export function EmailWorkbench({ destination }: { destination: ProjectionDestina
       projectionSwitcher={["feed", "table"]}
       activeProjection="feed"
       savedViews={["Inbox", "Starred", "Sent", "Archive"]}
-      selected={selectedEmail ? { id: selectedEmail.id, title: selectedEmail.subject, type: "email", subtitle: selectedEmail.fromRole } : null}
+      selected={
+        selectedEmail
+          ? {
+              id: selectedEmail.id,
+              title: selectedEmail.subject,
+              type: "email",
+              subtitle: selectedEmail.fromRole,
+            }
+          : null
+      }
     >
       <div className="-m-6 flex h-[calc(100%+3rem)] overflow-hidden">
         {/* Left: folder sidebar */}
         <div className="flex w-[180px] flex-shrink-0 flex-col border-r border-border bg-card/50 py-3">
-          <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Folders</p>
+          <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Folders
+          </p>
           {FOLDERS.map((folder) => (
             <button
               key={folder.key}
-              onClick={() => { setActiveFolder(folder.key); setSelectedId(null) }}
+              onClick={() => {
+                setActiveFolder(folder.key);
+                setSelectedId(null);
+              }}
               className={cn(
                 "flex items-center justify-between rounded-md mx-2 px-2.5 py-1.5 text-sm transition-colors",
                 activeFolder === folder.key
                   ? "bg-accent font-medium text-accent-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               <span>{folder.label}</span>
               {folder.count != null && folder.count > 0 && (
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{folder.count}</Badge>
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                  {folder.count}
+                </Badge>
               )}
             </button>
           ))}
@@ -505,7 +586,7 @@ export function EmailWorkbench({ destination }: { destination: ProjectionDestina
                   className={cn(
                     "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors",
                     selectedId === email.id ? "bg-accent" : "hover:bg-muted/50",
-                    !email.read && "bg-card/80",
+                    !email.read && "bg-card/80"
                   )}
                 >
                   <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold">
@@ -513,17 +594,31 @@ export function EmailWorkbench({ destination }: { destination: ProjectionDestina
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <p className={cn("truncate text-sm", !email.read ? "font-semibold" : "text-muted-foreground")}>
+                      <p
+                        className={cn(
+                          "truncate text-sm",
+                          !email.read ? "font-semibold" : "text-muted-foreground"
+                        )}
+                      >
                         {email.from}
                       </p>
-                      <span className="flex-shrink-0 text-[11px] text-muted-foreground">{email.timestamp}</span>
+                      <span className="flex-shrink-0 text-[11px] text-muted-foreground">
+                        {email.timestamp}
+                      </span>
                     </div>
-                    <p className={cn("mt-0.5 truncate text-xs", !email.read ? "font-medium text-foreground" : "text-muted-foreground")}>
+                    <p
+                      className={cn(
+                        "mt-0.5 truncate text-xs",
+                        !email.read ? "font-medium text-foreground" : "text-muted-foreground"
+                      )}
+                    >
                       {email.subject}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">{email.preview}</p>
                   </div>
-                  {email.starred && <Star className="mt-1 h-3.5 w-3.5 flex-shrink-0 fill-amber-400 text-amber-400" />}
+                  {email.starred && (
+                    <Star className="mt-1 h-3.5 w-3.5 flex-shrink-0 fill-amber-400 text-amber-400" />
+                  )}
                 </button>
               ))
             )}
@@ -543,5 +638,5 @@ export function EmailWorkbench({ destination }: { destination: ProjectionDestina
         </div>
       </div>
     </ProjectionShell>
-  )
+  );
 }

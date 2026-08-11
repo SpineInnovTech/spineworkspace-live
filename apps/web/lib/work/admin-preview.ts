@@ -1,7 +1,7 @@
 // Admin preview mode - allows administrators to preview any role/dept/industry combination
 
-import { getDataProvider } from '@/lib/data';
-import type { Role, Department, Industry, UserProfile } from '@/lib/data/types';
+import { getDataProvider } from "@/lib/data";
+import type { Role, Department, Industry, UserProfile } from "@/lib/data/types";
 
 export interface AdminPreviewConfig {
   role: Role;
@@ -22,8 +22,8 @@ export async function createAdminPreviewProfile(
 
   // Verify admin user exists and has admin role
   const adminProfile = await provider.profiles.get(config.adminUserId);
-  if (!adminProfile || adminProfile.role !== 'admin') {
-    throw new Error('Only administrators can use preview mode');
+  if (!adminProfile || adminProfile.role !== "admin") {
+    throw new Error("Only administrators can use preview mode");
   }
 
   // Create a temporary preview profile (not persisted)
@@ -49,35 +49,30 @@ export async function createAdminPreviewProfile(
  */
 export function getAvailablePreviewCombinations() {
   const roles: Role[] = [
-    'founder',
-    'sales-rep',
-    'sales-manager',
-    'cs-manager',
-    'marketing',
-    'finance',
-    'operations',
-    'product',
-    'engineering',
-    'admin',
+    "founder",
+    "sales-rep",
+    "sales-manager",
+    "cs-manager",
+    "marketing",
+    "finance",
+    "operations",
+    "product",
+    "engineering",
+    "admin",
   ];
 
   const departments: Department[] = [
-    'engineering',
-    'sales',
-    'marketing',
-    'operations',
-    'finance',
-    'cs',
-    'product',
-    'leadership',
+    "engineering",
+    "sales",
+    "marketing",
+    "operations",
+    "finance",
+    "cs",
+    "product",
+    "leadership",
   ];
 
-  const industries: Industry[] = [
-    'saas',
-    'healthcare',
-    'fintech',
-    'other',
-  ];
+  const industries: Industry[] = ["saas", "healthcare", "fintech", "other"];
 
   return { roles, departments, industries };
 }

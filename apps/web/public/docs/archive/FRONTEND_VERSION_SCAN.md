@@ -11,6 +11,7 @@
 ## Executive Summary
 
 IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** with:
+
 - ✅ **98 app routes** across 5 domain lenses (Personal, Business, CS, Auth, App)
 - ✅ **67 API endpoints** (workflows, webhooks, cron, billing, loaders)
 - ✅ **117 reusable components** (UI library + domain-specific views)
@@ -21,26 +22,26 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 
 ## Frontend Stack
 
-| Category | Technology | Version |
-|----------|-----------|---------|
-| **Runtime** | Node.js | 18+ |
-| **Framework** | Next.js | 16.0.10 |
-| **UI Library** | React | 19.2.0 |
-| **Package Manager** | pnpm | 9.0.0 |
-| **Language** | TypeScript | 5.x |
-| **Styling** | Tailwind CSS | 4.1.9 |
-| **UI Components** | shadcn/ui + Radix UI | Latest |
-| **Form Library** | react-hook-form | 7.60.0 |
-| **Validation** | Zod | 3.25.76 |
-| **Auth** | Clerk | 7.5.8 |
-| **Database** | Supabase + Neon | Via API |
-| **Analytics** | Vercel Analytics | 1.3.1 |
-| **Data Fetching** | SWR | 2.3.8 |
-| **Charts** | Recharts | 2.15.4 |
-| **Toast/Notifications** | Sonner | 1.7.4 |
-| **Animations** | Framer Motion | 12.23.26 |
-| **AI SDK** | Vercel AI | 5.0.115 |
-| **Icons** | lucide-react | 0.454.0 |
+| Category                | Technology           | Version  |
+| ----------------------- | -------------------- | -------- |
+| **Runtime**             | Node.js              | 18+      |
+| **Framework**           | Next.js              | 16.0.10  |
+| **UI Library**          | React                | 19.2.0   |
+| **Package Manager**     | pnpm                 | 9.0.0    |
+| **Language**            | TypeScript           | 5.x      |
+| **Styling**             | Tailwind CSS         | 4.1.9    |
+| **UI Components**       | shadcn/ui + Radix UI | Latest   |
+| **Form Library**        | react-hook-form      | 7.60.0   |
+| **Validation**          | Zod                  | 3.25.76  |
+| **Auth**                | Clerk                | 7.5.8    |
+| **Database**            | Supabase + Neon      | Via API  |
+| **Analytics**           | Vercel Analytics     | 1.3.1    |
+| **Data Fetching**       | SWR                  | 2.3.8    |
+| **Charts**              | Recharts             | 2.15.4   |
+| **Toast/Notifications** | Sonner               | 1.7.4    |
+| **Animations**          | Framer Motion        | 12.23.26 |
+| **AI SDK**              | Vercel AI            | 5.0.115  |
+| **Icons**               | lucide-react         | 0.454.0  |
 
 ---
 
@@ -49,6 +50,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ### 1. Route Structure (98 Routes)
 
 #### Authentication Routes (5 routes)
+
 ```
 (auth)/
 ├── login/
@@ -57,6 +59,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ```
 
 #### Application Routes (8 routes)
+
 ```
 (app)/
 ├── browser-read/
@@ -70,6 +73,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ```
 
 #### Business Lens (6 routes)
+
 ```
 (business)/
 ├── clients/
@@ -81,6 +85,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ```
 
 #### Customer Success Lens (5 routes)
+
 ```
 (cs)/
 ├── accounts/
@@ -90,6 +95,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ```
 
 #### Personal Lens (70+ additional routes)
+
 ```
 - /today - Today view & daily operations
 - /cockpit - Business cockpit dashboard
@@ -109,6 +115,7 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 ## Component Architecture (117 Files)
 
 ### Core Shell Components
+
 - **`app-shell.tsx`** — Main application container (sidebar, header, AI assistant)
 - **`enterprise-app-shell.tsx`** — Enterprise-mode shell variant
 - **`enhanced-header.tsx`** — Header with context switching
@@ -116,12 +123,14 @@ IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** wit
 - **`enhanced-user-menu.tsx`** — User profile & account menu
 
 ### Domain-Specific Components
+
 - **`command-center.tsx`** — Command palette & entity search (⌘K)
 - **`command-search.tsx`** — Advanced search interface
 - **`cognitive-twin-chat.tsx`** — AI Twin chat interface (⌘J)
 - **`ai-assistant.tsx`** — Floating AI assistant panel
 
 ### Department/Domain Components
+
 ```
 department/
 ├── department-switcher.tsx — Switch between Personal/Business/CS
@@ -129,6 +138,7 @@ department/
 ```
 
 ### Layout Components
+
 ```
 layouts/
 ├── page-layout.tsx — Standard page wrapper
@@ -137,6 +147,7 @@ layouts/
 ```
 
 ### Dialog/Modal Components
+
 ```
 dialogs/
 ├── action-dialog.tsx
@@ -146,6 +157,7 @@ dialogs/
 ```
 
 ### Feature Components
+
 ```
 views/ (20+ view components)
 ├── account-360-view.tsx
@@ -163,6 +175,7 @@ widgets/ (Widget library)
 ```
 
 ### UI Library (25 shadcn/ui Components)
+
 ```
 ui/
 ├── button.tsx
@@ -201,6 +214,7 @@ ui/
 ## Library Architecture (70+ Modules)
 
 ### Authentication & Authorization
+
 ```
 lib/auth/
 ├── auth.ts — Session & auth utilities
@@ -219,6 +233,7 @@ lib/department/ — Multi-lens context switching
 ```
 
 ### Data & Database Layer
+
 ```
 lib/db.ts — Database client wrapper
 lib/db-concurrency.ts — Concurrency handling
@@ -230,6 +245,7 @@ lib/supabase/
 ```
 
 ### AI & Machine Learning
+
 ```
 lib/ai-loader/ — 2-stage data ingestion
 ├── governance-engine.ts — Data governance
@@ -242,6 +258,7 @@ lib/insights/ — Insight generation engine
 ```
 
 ### Integrations
+
 ```
 lib/loaders/ — Data loader adapters
 ├── gmail.ts
@@ -258,6 +275,7 @@ lib/ai-webhook-service.ts — Webhook relay to AI
 ```
 
 ### Feature Modules
+
 ```
 lib/billing/ — Complete billing system
 ├── admin.ts — Admin functions
@@ -284,6 +302,7 @@ lib/workspace.ts — Workspace management
 ```
 
 ### Utilities & Helpers
+
 ```
 lib/config.ts — App configuration
 lib/env.ts — Environment variables
@@ -294,6 +313,7 @@ lib/design-tokens.ts — Tailwind theme tokens
 ```
 
 ### React Hooks
+
 ```
 hooks/
 ├── use-brainstorm.ts
@@ -310,6 +330,7 @@ hooks/
 ## API Endpoints (67 Routes)
 
 ### AI & Intelligence (5 endpoints)
+
 - `POST /api/ai/chat` — AI chat with context
 - `POST /api/brainstorm/analyze` — Analyze brainstorming session
 - `POST /api/brainstorm/execute` — Execute brainstorm actions
@@ -317,6 +338,7 @@ hooks/
 - `GET /api/insights/patterns` — Pattern analysis
 
 ### Webhooks (11 endpoints)
+
 - `POST /api/webhook` — Generic webhook receiver
 - `POST /api/webhooks/[provider]` — Provider-specific
 - `POST /api/webhooks/slack` — Slack integration
@@ -328,6 +350,7 @@ hooks/
 - `GET /api/webhooks/health` — Health check
 
 ### Billing & Subscriptions (9 endpoints)
+
 - `GET /api/billing/plans` — Available plans
 - `POST /api/billing/subscribe` — Subscribe to plan
 - `POST /api/billing/cancel` — Cancel subscription
@@ -339,6 +362,7 @@ hooks/
 - `POST /api/billing/webhook/[provider]` — Payment webhooks
 
 ### Data Loaders (9 endpoints)
+
 - `POST /api/loader/[source]` — Load from source
 - `POST /api/loader/stage1` — Creamy preview
 - `POST /api/loader/stage2` — Full ingestion
@@ -350,6 +374,7 @@ hooks/
 - `POST /api/loader/input-source` — Add source
 
 ### Cron Jobs (7 endpoints)
+
 - `GET /api/cron/daily-insights` — Daily digest
 - `GET /api/cron/hourly-insights` — Hourly updates
 - `GET /api/cron/spend-insights` — Spend analysis
@@ -359,6 +384,7 @@ hooks/
 - `POST /api/health` — Health check
 
 ### Data & Search (5 endpoints)
+
 - `POST /api/search` — Full-text search
 - `POST /api/data-sync` — Data synchronization
 - `GET /api/cs/health-score` — Health metrics
@@ -366,6 +392,7 @@ hooks/
 - `POST /api/goals/progress` — Goal tracking
 
 ### Infrastructure (11 endpoints)
+
 - `GET /api/ping` — Ping
 - `GET /api/liveness` — Liveness probe
 - `GET /api/readiness` — Readiness check
@@ -379,15 +406,18 @@ hooks/
 - `GET /api/spend/trend` — Spend trends
 
 ### Bring Your Own (2 endpoints)
+
 - `POST /api/byom` — Bring Your Own Model
 - `POST /api/byot` — Bring Your Own Template
 
 ### Neutron (3 endpoints)
+
 - `POST /api/neutron/ingest` — Ingest data
 - `POST /api/neutron/promote` — Promote memory
 - `POST /api/neutron/clear` — Clear cache
 
 ### Other Services (5 endpoints)
+
 - `GET /api/billing/webhook/[provider]` — Webhook listener
 - `POST /api/stripe/webhook` — Stripe events
 - `POST /api/webhook-scheduler/trigger` — Schedule trigger
@@ -399,6 +429,7 @@ hooks/
 ## Key Features Implemented
 
 ### ✅ Authentication & Multi-Tenancy
+
 - Clerk-based authentication
 - Per-tenant isolation (all queries scoped to `tenant_id`)
 - Session management via middleware
@@ -406,6 +437,7 @@ hooks/
 - Department/lens switching (Personal, Business, CS)
 
 ### ✅ Workspace & Domain Views
+
 - **Today View** — Daily digest & quick actions
 - **Domain Workbenches** — Department-specific dashboards
   - Account Success — Account health, risk tracking
@@ -417,6 +449,7 @@ hooks/
 - **Command Center** — Search, entity navigation, quick actions
 
 ### ✅ AI Integration
+
 - **Cognitive Twin Chat** (⌘J) — Reasoning, proposals, decision support
 - **AI Assistant** — Floating panel for assistance
 - **Brainstorming** — AI-powered brainstorming sessions
@@ -424,6 +457,7 @@ hooks/
 - **Pattern Analysis** — Anomaly & pattern detection
 
 ### ✅ Data Management
+
 - **2-Stage Loader** — Creamy (preview) + Full (production)
 - **Data Connectors** — Gmail, HubSpot, Notion, Sheets, Slack
 - **Real-time Sync** — Webhook-driven data updates
@@ -431,18 +465,21 @@ hooks/
 - **Data Integrity** — Scheduled validation & audits
 
 ### ✅ Billing & Plans
+
 - **Plan Tiers** — Free, Starter, Pro, Enterprise
 - **Stripe Integration** — Checkout, subscriptions, invoices
 - **Paywall Enforcement** — Feature gating by plan
 - **Domain Accelerators** — Feature packages (Foundation, CS Growth, Revenue Intel)
 
 ### ✅ Governance & Approval
+
 - **Approval Center** — Human-in-the-loop action gating
 - **Audit Trails** — Comprehensive action logging
 - **Governance Workbench** — Admin visibility into proposals
 - **Role-Based Access** — RBAC with render-level control
 
 ### ✅ Developer Experience
+
 - Middleware for auth & context propagation
 - SWR for data fetching & caching
 - React hooks for state management
@@ -454,20 +491,22 @@ hooks/
 
 ## Frontend Version History
 
-| Version | Date | Status | Milestone |
-|---------|------|--------|-----------|
-| v0.1 | Dec 2025 | Alpha | Initial setup, auth flow |
-| v0.5 | Jan 2026 | Beta | Workspace MVP, basic views |
-| v0.8 | Apr 2026 | RC1 | Multi-lens, AI integration |
-| v1.0 | Jun 2026 | Production | Full feature launch |
-| **v1.0.0** | **Jun 30, 2026** | **Live** | **External customer release** |
+| Version    | Date             | Status     | Milestone                     |
+| ---------- | ---------------- | ---------- | ----------------------------- |
+| v0.1       | Dec 2025         | Alpha      | Initial setup, auth flow      |
+| v0.5       | Jan 2026         | Beta       | Workspace MVP, basic views    |
+| v0.8       | Apr 2026         | RC1        | Multi-lens, AI integration    |
+| v1.0       | Jun 2026         | Production | Full feature launch           |
+| **v1.0.0** | **Jun 30, 2026** | **Live**   | **External customer release** |
 
 ---
 
 ## Current Product Surface
 
 ### External Customer Mode (Current)
+
 Trimmed surface with 5 customer-facing layers:
+
 - **L1 Workbench** — Domain dashboards & operations
 - **L2 Cognitive Overlay** — Signals, insights, context
 - **L3 Twin Workbench** — Chat, reasoning, planning
@@ -475,6 +514,7 @@ Trimmed surface with 5 customer-facing layers:
 - **Approval Center** — Human-in-the-loop gating
 
 ### Customer Zero Mode (Internal)
+
 Full stack with 7 layers (+ Operations, Execution, Governance workbenches visible)
 
 ---
@@ -482,6 +522,7 @@ Full stack with 7 layers (+ Operations, Execution, Governance workbenches visibl
 ## Database Schema
 
 ### Core Spine Tables (Supabase)
+
 - `tasks` — Task management & tracking
 - `notes` — Notes & documentation
 - `conversations` — Communication threads
@@ -495,6 +536,7 @@ Full stack with 7 layers (+ Operations, Execution, Governance workbenches visibl
 - `spine_audit_log` — Spine mutations
 
 ### Feature Tables
+
 - `billing_subscriptions` — Subscription state
 - `billing_invoices` — Invoice records
 - `loader_jobs` — Data ingestion jobs
@@ -546,6 +588,7 @@ Full stack with 7 layers (+ Operations, Execution, Governance workbenches visibl
 ## Conclusion
 
 **IntegrateWise Frontend (v1.0.0) is a complete, production-ready, enterprise-grade SPA with:**
+
 - 98 app routes across 5 domain lenses
 - 67 API endpoints (workflows, webhooks, cron, billing, loaders)
 - 117 reusable components

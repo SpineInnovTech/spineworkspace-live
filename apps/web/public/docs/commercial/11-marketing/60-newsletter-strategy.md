@@ -16,8 +16,8 @@ The owned-audience asset: the one channel no algorithm can take away, where the 
 
 ## 1. The Publication
 
-**Name:** ***The Workbench*** — a weekly letter on work, AI, and trust.
-**Promise (subscribe-page copy):** *"One essay a week on why work got scattered, why AI got demoted, and how humans and AI actually work together. From a former MuleSoft architect and CSM who lived both problems. No hype. Numbers included."*
+**Name:** **_The Workbench_** — a weekly letter on work, AI, and trust.
+**Promise (subscribe-page copy):** _"One essay a week on why work got scattered, why AI got demoted, and how humans and AI actually work together. From a former MuleSoft architect and CSM who lived both problems. No hype. Numbers included."_
 **Cadence:** weekly, Tuesday morning ET (the essay from Monday's write session [56 §2](56-content-strategy.md), newsletter-formatted).
 **Platform:** any owned-list provider with export (the list is the asset; portability is doctrine — practice what we preach).
 
@@ -44,7 +44,7 @@ Double opt-in (deliverability + the trust posture) · quarterly sunset flow for 
 
 ## 5. The Long Game
 
-The newsletter is the company's compounding asset with three future payoffs, planned now: the launch's owned audience (Layer 1 primes, Layer 2 converts [51](../09-gtm/51-launch-strategy.md)) · the Series A narrative's demand evidence ("N thousand ICP readers, X% reply rate" — [68](../12-corporate/68-fundraising-story.md)) · the community seed ([62](62-community-strategy.md) launches *from* the most-engaged repliers, not from zero).
+The newsletter is the company's compounding asset with three future payoffs, planned now: the launch's owned audience (Layer 1 primes, Layer 2 converts [51](../09-gtm/51-launch-strategy.md)) · the Series A narrative's demand evidence ("N thousand ICP readers, X% reply rate" — [68](../12-corporate/68-fundraising-story.md)) · the community seed ([62](62-community-strategy.md) launches _from_ the most-engaged repliers, not from zero).
 
 **KPIs:** net subscriber growth ≥ 10%/mo · open rate ≥ 45% (owned-audience quality bar) · reply rate ≥ 1% per issue (the metric that matters) · newsletter-sourced discovery calls ([73](../13-operations/73-marketing-metrics.md)) · list-health: < 30% 90-day-inactive.
 

@@ -13,321 +13,316 @@
  * the platform's Integration Manager and Configuration Manager for governance.
  */
 
-import type { SpineEntity } from '@/lib/types/spine'
+import type { SpineEntity } from "@/lib/types/spine";
 
 /**
  * Request/Response types for MCP Pool tools
  */
 
 export interface SpineQueryRequest {
-  entity: string
-  filters?: Record<string, any>
-  search?: string
-  limit?: number
-  offset?: number
-  sort?: { field: string; order: 'asc' | 'desc' }
+  entity: string;
+  filters?: Record<string, any>;
+  search?: string;
+  limit?: number;
+  offset?: number;
+  sort?: { field: string; order: "asc" | "desc" };
 }
 
 export interface SpineQueryResponse {
-  entities: SpineEntity[]
-  total: number
-  limit: number
-  offset: number
-  hasMore: boolean
+  entities: SpineEntity[];
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
 }
 
 export interface SpineSearchRequest {
-  query: string
-  entityTypes?: string[]
-  limit?: number
+  query: string;
+  entityTypes?: string[];
+  limit?: number;
 }
 
 export interface SpineSearchResponse {
   results: Array<{
-    entity: SpineEntity
-    score: number
-    highlights?: string[]
-  }>
+    entity: SpineEntity;
+    score: number;
+    highlights?: string[];
+  }>;
 }
 
 export interface MemoryReadRequest {
-  scope: 'user' | 'team' | 'org'
-  scopeId?: string
-  category?: string
+  scope: "user" | "team" | "org";
+  scopeId?: string;
+  category?: string;
 }
 
 export interface MemoryReadResponse {
   memory: {
-    scope: string
-    scopeId: string
+    scope: string;
+    scopeId: string;
     entries: Array<{
-      id: string
-      key: string
-      value: any
-      category?: string
-      timestamp: string
-      source?: string
-    }>
-  }
+      id: string;
+      key: string;
+      value: any;
+      category?: string;
+      timestamp: string;
+      source?: string;
+    }>;
+  };
 }
 
 export interface MemoryProposeRequest {
-  scope: 'user' | 'team' | 'org'
-  scopeId?: string
-  category: string
-  data: Record<string, any>
-  reasoning?: string
-  confidence?: number
+  scope: "user" | "team" | "org";
+  scopeId?: string;
+  category: string;
+  data: Record<string, any>;
+  reasoning?: string;
+  confidence?: number;
 }
 
 export interface MemoryProposeResponse {
   proposal: {
-    id: string
-    status: 'pending' | 'approved' | 'rejected'
+    id: string;
+    status: "pending" | "approved" | "rejected";
     governance?: {
-      confidenceScore: number
-      requiresHITL: boolean
-      approvalThreshold: number
-    }
-  }
+      confidenceScore: number;
+      requiresHITL: boolean;
+      approvalThreshold: number;
+    };
+  };
 }
 
 export interface InboxListRequest {
-  status?: 'unread' | 'read' | 'all'
-  source?: string[]
-  urgency?: 'urgent' | 'high' | 'normal' | 'low'
-  limit?: number
-  offset?: number
+  status?: "unread" | "read" | "all";
+  source?: string[];
+  urgency?: "urgent" | "high" | "normal" | "low";
+  limit?: number;
+  offset?: number;
 }
 
 export interface InboxListResponse {
   items: Array<{
-    id: string
-    source: string
-    sender: string
-    subject: string
-    preview: string
-    timestamp: string
-    urgency: string
-    linkedEntities: Array<{ id: string; type: string; name: string }>
-  }>
-  total: number
+    id: string;
+    source: string;
+    sender: string;
+    subject: string;
+    preview: string;
+    timestamp: string;
+    urgency: string;
+    linkedEntities: Array<{ id: string; type: string; name: string }>;
+  }>;
+  total: number;
 }
 
 export interface ConnectorsStatusResponse {
   connectors: Array<{
-    id: string
-    provider: string
-    status: 'connected' | 'disconnected' | 'error'
-    lastSyncTime?: string
-    nextSyncTime?: string
-    syncStatus?: 'idle' | 'syncing' | 'error'
-    dataPointsAvailable?: number
-  }>
+    id: string;
+    provider: string;
+    status: "connected" | "disconnected" | "error";
+    lastSyncTime?: string;
+    nextSyncTime?: string;
+    syncStatus?: "idle" | "syncing" | "error";
+    dataPointsAvailable?: number;
+  }>;
 }
 
 export interface EntityGetRequest {
-  entityType: string
-  entityId: string
+  entityType: string;
+  entityId: string;
 }
 
 export interface EntityGetResponse {
-  entity: SpineEntity
+  entity: SpineEntity;
   relationships?: Array<{
-    targetId: string
-    targetType: string
-    relationshipType: string
-  }>
+    targetId: string;
+    targetType: string;
+    relationshipType: string;
+  }>;
   timeline?: Array<{
-    action: string
-    timestamp: string
-    changedBy: string
-  }>
+    action: string;
+    timestamp: string;
+    changedBy: string;
+  }>;
 }
 
 export interface EmailSendRequest {
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
-  subject: string
-  body: string
-  replyToMessageId?: string
-  linkedEntityIds?: string[]
+  to: string[];
+  cc?: string[];
+  bcc?: string[];
+  subject: string;
+  body: string;
+  replyToMessageId?: string;
+  linkedEntityIds?: string[];
 }
 
 export interface EmailSendResponse {
-  messageId: string
-  status: 'sent' | 'queued' | 'failed'
-  timestamp: string
+  messageId: string;
+  status: "sent" | "queued" | "failed";
+  timestamp: string;
 }
 
 export interface RecordUpdateRequest {
-  entityType: string
-  entityId: string
-  fields: Record<string, unknown>
-  reasoning?: string
+  entityType: string;
+  entityId: string;
+  fields: Record<string, unknown>;
+  reasoning?: string;
 }
 
 export interface RecordUpdateResponse {
-  entity: SpineEntity
+  entity: SpineEntity;
   changelog: Array<{
-    field: string
-    oldValue: unknown
-    newValue: unknown
-  }>
-  governanceStatus: 'approved' | 'pending_review' | 'rejected'
+    field: string;
+    oldValue: unknown;
+    newValue: unknown;
+  }>;
+  governanceStatus: "approved" | "pending_review" | "rejected";
 }
 
 export interface RecordCreateRequest {
-  entityType: string
-  fields: Record<string, unknown>
-  linkedEntities?: Array<{ id: string; type: string; relationshipType: string }>
+  entityType: string;
+  fields: Record<string, unknown>;
+  linkedEntities?: Array<{ id: string; type: string; relationshipType: string }>;
 }
 
 export interface RecordCreateResponse {
-  entity: SpineEntity
-  governanceStatus: 'approved' | 'pending_review'
+  entity: SpineEntity;
+  governanceStatus: "approved" | "pending_review";
 }
 
 export interface RecordDeleteRequest {
-  entityType: string
-  entityId: string
-  reasoning: string
+  entityType: string;
+  entityId: string;
+  reasoning: string;
 }
 
 export interface RecordDeleteResponse {
-  success: boolean
-  governanceStatus: 'approved' | 'pending_review' | 'rejected'
+  success: boolean;
+  governanceStatus: "approved" | "pending_review" | "rejected";
 }
 
 export interface TaskUpdateRequest {
-  taskId: string
-  status?: 'todo' | 'in-progress' | 'done'
-  priority?: 'low' | 'medium' | 'high' | 'urgent'
-  assignedTo?: string
-  dueDate?: string
-  title?: string
-  description?: string
+  taskId: string;
+  status?: "todo" | "in-progress" | "done";
+  priority?: "low" | "medium" | "high" | "urgent";
+  assignedTo?: string;
+  dueDate?: string;
+  title?: string;
+  description?: string;
 }
 
 export interface TaskUpdateResponse {
-  task: SpineEntity
-  changelog: Array<{ field: string; oldValue: unknown; newValue: unknown }>
+  task: SpineEntity;
+  changelog: Array<{ field: string; oldValue: unknown; newValue: unknown }>;
 }
 
 export interface ApprovalRespondRequest {
-  approvalId: string
-  decision: 'approve' | 'reject' | 'defer'
-  comment?: string
+  approvalId: string;
+  decision: "approve" | "reject" | "defer";
+  comment?: string;
 }
 
 export interface ApprovalRespondResponse {
-  approvalId: string
-  status: 'approved' | 'rejected' | 'deferred'
-  nextApprovers?: string[]
+  approvalId: string;
+  status: "approved" | "rejected" | "deferred";
+  nextApprovers?: string[];
 }
 
 export interface EntityLinkRequest {
-  sourceId: string
-  sourceType: string
-  targetId: string
-  targetType: string
-  relationshipType: string
+  sourceId: string;
+  sourceType: string;
+  targetId: string;
+  targetType: string;
+  relationshipType: string;
 }
 
 export interface EntityLinkResponse {
-  relationshipId: string
-  status: 'created' | 'already_exists'
+  relationshipId: string;
+  status: "created" | "already_exists";
 }
 
 export interface NotificationListRequest {
-  status?: 'unread' | 'read' | 'all'
-  limit?: number
-  offset?: number
+  status?: "unread" | "read" | "all";
+  limit?: number;
+  offset?: number;
 }
 
 export interface NotificationListResponse {
   notifications: Array<{
-    id: string
-    type: 'info' | 'warning' | 'success' | 'error' | 'action_required'
-    title: string
-    message: string
-    timestamp: string
-    read: boolean
-    actionUrl?: string
-    linkedEntity?: { id: string; type: string; name: string }
-  }>
-  total: number
-  unreadCount: number
+    id: string;
+    type: "info" | "warning" | "success" | "error" | "action_required";
+    title: string;
+    message: string;
+    timestamp: string;
+    read: boolean;
+    actionUrl?: string;
+    linkedEntity?: { id: string; type: string; name: string };
+  }>;
+  total: number;
+  unreadCount: number;
 }
 
 export interface NotificationMarkReadRequest {
-  notificationIds: string[]
+  notificationIds: string[];
 }
 
 export interface NotificationMarkReadResponse {
-  updated: number
+  updated: number;
 }
 
 /**
  * MCPPoolClient - Main client class
  */
 export class MCPPoolClient {
-  private mpcUrl: string
-  private tenantId: string
-  private userId?: string
-  private sessionToken?: string
+  private mpcUrl: string;
+  private tenantId: string;
+  private userId?: string;
+  private sessionToken?: string;
 
   constructor(config: {
-    mpcUrl?: string
-    tenantId: string
-    userId?: string
-    sessionToken?: string
+    mpcUrl?: string;
+    tenantId: string;
+    userId?: string;
+    sessionToken?: string;
   }) {
-    this.mpcUrl = config.mpcUrl || 'https://mcp.integratewise.ai'
-    this.tenantId = config.tenantId
-    this.userId = config.userId
-    this.sessionToken = config.sessionToken
+    this.mpcUrl = config.mpcUrl || "https://mcp.integratewise.ai";
+    this.tenantId = config.tenantId;
+    this.userId = config.userId;
+    this.sessionToken = config.sessionToken;
   }
 
   /**
    * Internal fetch helper - routes all requests through the MCP Pool
    */
-  private async callTool<TReq, TRes>(
-    toolName: string,
-    request: TReq
-  ): Promise<TRes> {
+  private async callTool<TReq, TRes>(toolName: string, request: TReq): Promise<TRes> {
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'x-tenant-id': this.tenantId,
-    }
+      "Content-Type": "application/json",
+      "x-tenant-id": this.tenantId,
+    };
 
     if (this.userId) {
-      headers['x-user-id'] = this.userId
+      headers["x-user-id"] = this.userId;
     }
 
     if (this.sessionToken) {
-      headers['Authorization'] = `Bearer ${this.sessionToken}`
+      headers["Authorization"] = `Bearer ${this.sessionToken}`;
     }
 
     try {
       const response = await fetch(`${this.mpcUrl}/tool/${toolName}`, {
-        method: 'POST',
+        method: "POST",
         headers,
         body: JSON.stringify(request),
-      })
+      });
 
       if (!response.ok) {
-        const error = (await response.json().catch(() => ({}))) as any
-        throw new Error(
-          error.message || `MCP Pool tool failed: ${toolName} (${response.status})`
-        )
+        const error = (await response.json().catch(() => ({}))) as any;
+        throw new Error(error.message || `MCP Pool tool failed: ${toolName} (${response.status})`);
       }
 
-      return response.json()
+      return response.json();
     } catch (error) {
-      console.error(`[MCPPoolClient] Error calling tool ${toolName}:`, error)
-      throw error
+      console.error(`[MCPPoolClient] Error calling tool ${toolName}:`, error);
+      throw error;
     }
   }
 
@@ -336,10 +331,7 @@ export class MCPPoolClient {
    * Routes through Integration Manager to resolve correct data source
    */
   async spineQuery(request: SpineQueryRequest): Promise<SpineQueryResponse> {
-    return this.callTool<SpineQueryRequest, SpineQueryResponse>(
-      'spine.query',
-      request
-    )
+    return this.callTool<SpineQueryRequest, SpineQueryResponse>("spine.query", request);
   }
 
   /**
@@ -347,10 +339,7 @@ export class MCPPoolClient {
    * Uses Vectorize for embeddings, scores results by relevance
    */
   async spineSearch(request: SpineSearchRequest): Promise<SpineSearchResponse> {
-    return this.callTool<SpineSearchRequest, SpineSearchResponse>(
-      'spine.search',
-      request
-    )
+    return this.callTool<SpineSearchRequest, SpineSearchResponse>("spine.search", request);
   }
 
   /**
@@ -358,10 +347,7 @@ export class MCPPoolClient {
    * Returns context from KV/Durable Objects scoped to the tenant
    */
   async memoryRead(request: MemoryReadRequest): Promise<MemoryReadResponse> {
-    return this.callTool<MemoryReadRequest, MemoryReadResponse>(
-      'memory.read',
-      request
-    )
+    return this.callTool<MemoryReadRequest, MemoryReadResponse>("memory.read", request);
   }
 
   /**
@@ -369,10 +355,7 @@ export class MCPPoolClient {
    * Every write proposal goes through: triage → HITL gate → approval
    */
   async memoryPropose(request: MemoryProposeRequest): Promise<MemoryProposeResponse> {
-    return this.callTool<MemoryProposeRequest, MemoryProposeResponse>(
-      'memory.propose',
-      request
-    )
+    return this.callTool<MemoryProposeRequest, MemoryProposeResponse>("memory.propose", request);
   }
 
   /**
@@ -380,10 +363,7 @@ export class MCPPoolClient {
    * Channels include email, Slack, manual input, and Twin proposals
    */
   async inboxList(request: InboxListRequest): Promise<InboxListResponse> {
-    return this.callTool<InboxListRequest, InboxListResponse>(
-      'inbox.list',
-      request
-    )
+    return this.callTool<InboxListRequest, InboxListResponse>("inbox.list", request);
   }
 
   /**
@@ -391,10 +371,7 @@ export class MCPPoolClient {
    * Shows sync state, data availability, and error status per connector
    */
   async connectorsStatus(): Promise<ConnectorsStatusResponse> {
-    return this.callTool<{}, ConnectorsStatusResponse>(
-      'connectors.status',
-      {}
-    )
+    return this.callTool<{}, ConnectorsStatusResponse>("connectors.status", {});
   }
 
   /**
@@ -402,10 +379,7 @@ export class MCPPoolClient {
    * Returns full entity data, linked entities, and change history
    */
   async entityGet(request: EntityGetRequest): Promise<EntityGetResponse> {
-    return this.callTool<EntityGetRequest, EntityGetResponse>(
-      'entity.get',
-      request
-    )
+    return this.callTool<EntityGetRequest, EntityGetResponse>("entity.get", request);
   }
 
   /**
@@ -413,10 +387,7 @@ export class MCPPoolClient {
    * Routes through Integration Manager to resolve email provider
    */
   async emailSend(request: EmailSendRequest): Promise<EmailSendResponse> {
-    return this.callTool<EmailSendRequest, EmailSendResponse>(
-      'email.send',
-      request
-    )
+    return this.callTool<EmailSendRequest, EmailSendResponse>("email.send", request);
   }
 
   /**
@@ -424,10 +395,7 @@ export class MCPPoolClient {
    * Every field change is validated and audited in Spine timeline
    */
   async recordUpdate(request: RecordUpdateRequest): Promise<RecordUpdateResponse> {
-    return this.callTool<RecordUpdateRequest, RecordUpdateResponse>(
-      'record.update',
-      request
-    )
+    return this.callTool<RecordUpdateRequest, RecordUpdateResponse>("record.update", request);
   }
 
   /**
@@ -435,10 +403,7 @@ export class MCPPoolClient {
    * New entities are validated, linked, and indexed in Spine
    */
   async recordCreate(request: RecordCreateRequest): Promise<RecordCreateResponse> {
-    return this.callTool<RecordCreateRequest, RecordCreateResponse>(
-      'record.create',
-      request
-    )
+    return this.callTool<RecordCreateRequest, RecordCreateResponse>("record.create", request);
   }
 
   /**
@@ -446,10 +411,7 @@ export class MCPPoolClient {
    * Requires reasoning for audit trail; high-value entities need HITL approval
    */
   async recordDelete(request: RecordDeleteRequest): Promise<RecordDeleteResponse> {
-    return this.callTool<RecordDeleteRequest, RecordDeleteResponse>(
-      'record.delete',
-      request
-    )
+    return this.callTool<RecordDeleteRequest, RecordDeleteResponse>("record.delete", request);
   }
 
   /**
@@ -457,10 +419,7 @@ export class MCPPoolClient {
    * Quick-action verb that wraps record.update with task-specific validation
    */
   async taskUpdate(request: TaskUpdateRequest): Promise<TaskUpdateResponse> {
-    return this.callTool<TaskUpdateRequest, TaskUpdateResponse>(
-      'task.update',
-      request
-    )
+    return this.callTool<TaskUpdateRequest, TaskUpdateResponse>("task.update", request);
   }
 
   /**
@@ -469,9 +428,9 @@ export class MCPPoolClient {
    */
   async approvalRespond(request: ApprovalRespondRequest): Promise<ApprovalRespondResponse> {
     return this.callTool<ApprovalRespondRequest, ApprovalRespondResponse>(
-      'approval.respond',
+      "approval.respond",
       request
-    )
+    );
   }
 
   /**
@@ -479,10 +438,7 @@ export class MCPPoolClient {
    * Validates relationship types against Spine schema
    */
   async entityLink(request: EntityLinkRequest): Promise<EntityLinkResponse> {
-    return this.callTool<EntityLinkRequest, EntityLinkResponse>(
-      'entity.link',
-      request
-    )
+    return this.callTool<EntityLinkRequest, EntityLinkResponse>("entity.link", request);
   }
 
   /**
@@ -490,46 +446,46 @@ export class MCPPoolClient {
    */
   async notificationsList(request: NotificationListRequest): Promise<NotificationListResponse> {
     return this.callTool<NotificationListRequest, NotificationListResponse>(
-      'notifications.list',
+      "notifications.list",
       request
-    )
+    );
   }
 
   /**
    * notifications.markRead - Mark notifications as read
    */
-  async notificationsMarkRead(request: NotificationMarkReadRequest): Promise<NotificationMarkReadResponse> {
+  async notificationsMarkRead(
+    request: NotificationMarkReadRequest
+  ): Promise<NotificationMarkReadResponse> {
     return this.callTool<NotificationMarkReadRequest, NotificationMarkReadResponse>(
-      'notifications.markRead',
+      "notifications.markRead",
       request
-    )
+    );
   }
 }
 
 /**
  * Singleton instance and factory
  */
-let clientInstance: MCPPoolClient | null = null
+let clientInstance: MCPPoolClient | null = null;
 
 export function createMCPPoolClient(config: {
-  mpcUrl?: string
-  tenantId: string
-  userId?: string
-  sessionToken?: string
+  mpcUrl?: string;
+  tenantId: string;
+  userId?: string;
+  sessionToken?: string;
 }): MCPPoolClient {
-  clientInstance = new MCPPoolClient(config)
-  return clientInstance
+  clientInstance = new MCPPoolClient(config);
+  return clientInstance;
 }
 
 export function getMCPPoolClient(): MCPPoolClient {
   if (!clientInstance) {
-    throw new Error(
-      'MCPPoolClient not initialized. Call createMCPPoolClient() first.'
-    )
+    throw new Error("MCPPoolClient not initialized. Call createMCPPoolClient() first.");
   }
-  return clientInstance
+  return clientInstance;
 }
 
 export function resetMCPPoolClient(): void {
-  clientInstance = null
+  clientInstance = null;
 }

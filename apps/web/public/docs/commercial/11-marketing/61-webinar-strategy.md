@@ -16,16 +16,16 @@ Live formats that convert warm audience into evaluators — run lean (one repeat
 
 ## 1. The Flagship: "The Eight-Tab Morning" (monthly, 45 min)
 
-One webinar, perfected and repeated — not a webinar *program*:
+One webinar, perfected and repeated — not a webinar _program_:
 
-| Segment | Min | Content |
-| --- | --- | --- |
-| The ritual, itemized | 0–10 | The teardown ([56 F2](56-content-strategy.md)): a CSM morning, minute-by-minute, the tax computed live with audience numbers (poll: "how many tools?") |
-| Why AI made it worse | 10–20 | The demotion arc; the Four Enemies; why copilots multiplied the silos ([12 §2](../03-positioning-messaging/12-messaging-framework.md)) |
+| Segment               | Min   | Content                                                                                                                                                                    |
+| --------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The ritual, itemized  | 0–10  | The teardown ([56 F2](56-content-strategy.md)): a CSM morning, minute-by-minute, the tax computed live with audience numbers (poll: "how many tools?")                     |
+| Why AI made it worse  | 10–20 | The demotion arc; the Four Enemies; why copilots multiplied the silos ([12 §2](../03-positioning-messaging/12-messaging-framework.md))                                     |
 | The morning, replaced | 20–35 | **Live product** — the Day demo ([40](../07-sales/40-demo-script.md) beats 2–5 compressed): workbench open → evidence → Ask/Assign/**Approve** → the refusal + audit trail |
-| Q&A + the ask | 35–45 | Honest answers ([41](../07-sales/41-objection-handling.md) discipline); the POV offer ([54 LP-6](../10-website/54-landing-pages.md)); replay + newsletter for registrants |
+| Q&A + the ask         | 35–45 | Honest answers ([41](../07-sales/41-objection-handling.md) discipline); the POV offer ([54 LP-6](../10-website/54-landing-pages.md)); replay + newsletter for registrants  |
 
-**Why this shape:** the audience is the Quiet Demotion demographic — they need their skepticism *respected* (segments 1–2) before a demo earns attention (segment 3). The refusal beat stays in even at webinar scale; it converts skeptics better than any feature.
+**Why this shape:** the audience is the Quiet Demotion demographic — they need their skepticism _respected_ (segments 1–2) before a demo earns attention (segment 3). The refusal beat stays in even at webinar scale; it converts skeptics better than any feature.
 
 ## 2. Production System (≤ 4 hours/month total)
 
@@ -35,7 +35,7 @@ Registration page from the LP template ([54 standards](../10-website/54-landing-
 
 ## 3. Follow-Up Doctrine (where webinar ROI actually lives)
 
-Within 24h, three-way split of attendees: **ICP + engaged** (asked questions, poll answers ≥ 8 tools) → personal founder note referencing *their* question + POV invitation · **ICP + passive** → replay + the demotion essay + newsletter enrollment · **non-ICP** → replay + newsletter only. No generic "thanks for attending" blasts — every ICP touch is specific or skipped.
+Within 24h, three-way split of attendees: **ICP + engaged** (asked questions, poll answers ≥ 8 tools) → personal founder note referencing _their_ question + POV invitation · **ICP + passive** → replay + the demotion essay + newsletter enrollment · **non-ICP** → replay + newsletter only. No generic "thanks for attending" blasts — every ICP touch is specific or skipped.
 
 ## 4. What We Don't Do
 

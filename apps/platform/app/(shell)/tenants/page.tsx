@@ -1,40 +1,42 @@
-'use client'
+"use client";
 
-import { useServices } from '@/lib/hooks/useServices'
-import { useProfile } from '@/lib/contexts/profile-context'
-import { useEffect, useState } from 'react'
+import { useServices } from "@/lib/hooks/useServices";
+import { useProfile } from "@/lib/contexts/profile-context";
+import { useEffect, useState } from "react";
 
 interface Tenant {
-  id: string
-  name: string
-  profile: string
-  tier: string
-  status: string
-  createdAt: string
+  id: string;
+  name: string;
+  profile: string;
+  tier: string;
+  status: string;
+  createdAt: string;
 }
 
 export default function TenantsPage() {
-  const services = useServices()
-  const { activeProfile } = useProfile()
-  const [tenants, setTenants] = useState<Tenant[]>([])
-  const [loading, setLoading] = useState(true)
+  const services = useServices();
+  const { activeProfile } = useProfile();
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchTenants = async () => {
       try {
-        const data = await services.tenants.list()
-        setTenants((data as any)?.tenants || (Array.isArray(data) ? (data as unknown as Tenant[]) : []))
+        const data = await services.tenants.list();
+        setTenants(
+          (data as any)?.tenants || (Array.isArray(data) ? (data as unknown as Tenant[]) : [])
+        );
       } catch (error) {
-        console.error('[v0] Failed to fetch tenants:', error)
+        console.error("[v0] Failed to fetch tenants:", error);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    if (services.meta.isReady) fetchTenants()
-  }, [services.meta.isReady])
+    if (services.meta.isReady) fetchTenants();
+  }, [services.meta.isReady]);
 
-  if (loading) return <div className="p-8">Loading tenants...</div>
+  if (loading) return <div className="p-8">Loading tenants...</div>;
 
   return (
     <div className="space-y-6 p-8">
@@ -57,5 +59,5 @@ export default function TenantsPage() {
         ))}
       </div>
     </div>
-  )
+  );
 }

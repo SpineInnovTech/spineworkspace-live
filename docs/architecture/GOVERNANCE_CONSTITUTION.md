@@ -71,6 +71,7 @@ Gate 2: Post-Proposal
 ## 5a. Cryptographic Approval Semantics (Amendment 14)
 
 Every approval record includes:
+
 - `payload_hash`: SHA-256 of the canonical payload (deterministic serialization)
 - `previous_event_hash`: hash-chain predecessor for tamper detection
 - `signature_algorithm`: algorithm identifier

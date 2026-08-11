@@ -1,6 +1,5 @@
 # Human-AI Collaboration Architecture for IntegrateWise Operations
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Core Philosophy
@@ -8,6 +7,7 @@
 **AI doesn't replace humans. AI augments human judgment at scale.**
 
 For each functional capability across 12 departments:
+
 1. **Human judgment** — Make the decision
 2. **AI augmentation** — Synthesize data, suggest options, surface patterns
 3. **Feedback loop** — Human validates, AI learns
@@ -22,26 +22,31 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 1.1 Account Health Assessment
+
 **What CSMs do:** Evaluate account status, identify risks, plan interventions
 
 **Data inputs:**
+
 - Usage metrics (engagement, feature adoption)
 - Support ticket sentiment & volume
 - Renewal dates & expansion potential
 - NRR contribution & trend
 
 **AI augmentation:**
+
 - **Synthesize:** Combine usage + support + financial data into single health score
 - **Pattern detection:** Flag accounts with churn signals (usage drop + support sentiment decline)
 - **Benchmark:** Compare account against cohort (similar size/industry)
 - **Suggest:** "This account shows churn signals. Try expansion offer to rebuild engagement"
 
 **Human judgment:**
+
 - Is this account worth saving? (strategic decision)
 - What intervention should we try? (relationship knowledge)
 - Who should own the relationship? (resource allocation)
 
 **Execution:**
+
 - CSM creates action plan
 - Sets renewal date
 - Assigns expansion champion
@@ -52,9 +57,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 1.2 Renewal Planning & Forecasting
+
 **What CSMs do:** Predict renewal likelihood, plan renewal conversations, structure offers
 
 **Data inputs:**
+
 - Contract end date
 - Historical renewal rate for similar accounts
 - Customer health score
@@ -63,6 +70,7 @@ For each functional capability across 12 departments:
 - Expansion opportunities identified
 
 **AI augmentation:**
+
 - **Predict:** Calculate renewal probability (based on historical patterns)
 - **Synthesize:** Show "accounts most likely to churn" ranked by save opportunity
 - **Suggest:** "Expand to save this renewal" vs "Urgent health call needed"
@@ -70,11 +78,13 @@ For each functional capability across 12 departments:
 - **Model:** "If we expand to $X, NRR impact: +2%"
 
 **Human judgment:**
+
 - Should we fight for this renewal or let it go?
 - What's the right expansion offer for this customer?
 - Who should lead the renewal conversation?
 
 **Execution:**
+
 - CSM schedules renewal call
 - Prepares proposal with expansion upsell
 - Negotiates terms
@@ -85,9 +95,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 1.3 Expansion Opportunity Identification
+
 **What CSMs do:** Find cross-sell & upsell opportunities, assess fit, prioritize
 
 **Data inputs:**
+
 - Current product usage & adoption rate
 - Customer industry & company size
 - Adjacent product features customer hasn't adopted
@@ -96,6 +108,7 @@ For each functional capability across 12 departments:
 - Support issues that adjacent products solve
 
 **AI augmentation:**
+
 - **Pattern match:** "Accounts like this expanded to [product] and grew 23%"
 - **Identify gaps:** "Customer uses core but not [feature] that solves their problem X"
 - **Score opportunities:** Rank by probability of success + revenue potential
@@ -103,11 +116,13 @@ For each functional capability across 12 departments:
 - **Suggest approach:** "Expansion to [product] fits their growth trajectory"
 
 **Human judgment:**
+
 - Which opportunity has best relationship fit right now?
 - What's the strategic value vs just revenue?
 - Is customer ready or should we wait?
 
 **Execution:**
+
 - CSM schedules expansion conversation
 - Positions solution against customer pain
 - Negotiates & closes
@@ -118,9 +133,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 1.4 Risk Mitigation & Escalation
+
 **What CSMs do:** Identify at-risk situations, escalate appropriately, coordinate intervention
 
 **Data inputs:**
+
 - Health score decline
 - Support ticket volume spike
 - Usage drop
@@ -129,6 +146,7 @@ For each functional capability across 12 departments:
 - Payment issues or overdue invoices
 
 **AI augmentation:**
+
 - **Alert:** "Account X dropped 40% in feature usage this week—flag for urgent review"
 - **Diagnose:** "Spike in support tickets + usage drop + no engagement = likely churn signal"
 - **Recommend escalation:** "This account needs executive intervention. Suggest VP-level call"
@@ -136,11 +154,13 @@ For each functional capability across 12 departments:
 - **Coordinate:** "Finance shows payment overdue—CSM outreach + Finance collection offer"
 
 **Human judgment:**
+
 - Is this really at risk or temporary fluctuation?
 - What intervention should we try?
 - Should we escalate to leadership?
 
 **Execution:**
+
 - CSM or executive reaches out
 - Diagnosis conversation
 - Agrees on intervention
@@ -155,9 +175,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 2.1 Lead Qualification & Prioritization
+
 **What sales does:** Assess inbound/outbound leads, qualify for sales efforts, prioritize by deal potential
 
 **Data inputs:**
+
 - Lead source & profile (company size, industry, location)
 - Engagement indicators (email opens, website visits, content downloads)
 - Budget/authority signals
@@ -166,6 +188,7 @@ For each functional capability across 12 departments:
 - Sales rep capacity & current pipeline
 
 **AI augmentation:**
+
 - **Score leads:** "This lead has 85% conversion probability (vs. cohort avg 42%)"
 - **Surface signals:** Show engagement timeline + intent triggers
 - **Benchmark:** "Similar leads at your company closed for $X avg"
@@ -173,11 +196,13 @@ For each functional capability across 12 departments:
 - **Auto-qualify:** "This lead meets criteria. Ready to hand off to sales"
 
 **Human judgment:**
+
 - Does this deal strategically matter beyond revenue?
 - Is our product the right fit for their problem?
 - Who should own this relationship?
 
 **Execution:**
+
 - Sales rep takes lead
 - Researches company & contact
 - Crafts outreach
@@ -188,9 +213,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 2.2 Opportunity Assessment & Positioning
+
 **What sales does:** Evaluate deal potential, determine win probability, craft winning positioning
 
 **Data inputs:**
+
 - Deal size & stage
 - Customer buying signals (calls, RFP, time spent in product)
 - Competitor signals (we're being evaluated against whom?)
@@ -200,6 +227,7 @@ For each functional capability across 12 departments:
 - Product fit assessment (does our solution solve their problem?)
 
 **AI augmentation:**
+
 - **Assess probability:** "Based on similar deals, this has 68% win rate at this stage"
 - **Surface risks:** "Competitor A is strong in their use case. Need to position on [axis]"
 - **Identify gaps:** "Budget concern emerging. Consider multi-year discount vs. higher price"
@@ -208,12 +236,14 @@ For each functional capability across 12 departments:
 - **Generate materials:** Draft executive summary, ROI calc, comparison matrix
 
 **Human judgment:**
+
 - Can we actually win this deal?
 - What's our competitive advantage here?
 - What should we concede vs. hold firm on?
 - Is this the right customer long-term?
 
 **Execution:**
+
 - Sales rep presents solution
 - Handles objections
 - Negotiates terms
@@ -224,9 +254,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 2.3 Pipeline Forecasting & Planning
+
 **What sales does:** Forecast revenue, identify pipeline gaps, plan recruitment/efforts
 
 **Data inputs:**
+
 - Current deals by stage + age
 - Historical conversion rates per stage
 - Sales rep performance (deals closed, deal size, cycle length)
@@ -235,6 +267,7 @@ For each functional capability across 12 departments:
 - Market conditions & competitive pressure
 
 **AI augmentation:**
+
 - **Forecast revenue:** "80% confidence interval: $X to $Y. Most likely: $Z"
 - **Identify gaps:** "To hit target, need $X more pipeline. At current rate, miss by 15%"
 - **Surface trends:** "Q4 typically 30% higher conversion. Pipeline positions us for 25% growth"
@@ -242,11 +275,13 @@ For each functional capability across 12 departments:
 - **Rep performance:** "Rep A closing larger deals faster. Rep B needs support with negotiations"
 
 **Human judgment:**
+
 - Should we hire, shift focus, or change pricing?
 - Which deals should we prioritize?
 - Are we being realistic or optimistic?
 
 **Execution:**
+
 - Sales leader adjusts priorities
 - Allocates resources
 - Sets rep targets
@@ -257,9 +292,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 2.4 Deal Negotiation & Closing
+
 **What sales does:** Navigate customer objections, negotiate terms, close contracts
 
 **Data inputs:**
+
 - Customer objections (price, features, timeline)
 - Customer buying timeline & urgency
 - Deal profitability (deal size - CAC vs. LTV)
@@ -268,6 +305,7 @@ For each functional capability across 12 departments:
 - Stakeholder alignment (who needs to approve)
 
 **AI augmentation:**
+
 - **Surface objections early:** "Based on call transcripts, customer concerned about [X]. Prepare response"
 - **Suggest concessions:** "Discount 10% on price OR extend payment terms. Financial impact: +$X NRR"
 - **Model scenarios:** "Multi-year locks in $X. No-lock gives flexibility but lower confidence"
@@ -275,11 +313,13 @@ For each functional capability across 12 departments:
 - **Generate materials:** Draft contract terms, pricing model, ROI doc
 
 **Human judgment:**
+
 - Which concession keeps the deal healthy?
 - Is this customer strategically valuable?
 - Should we walk away if they won't meet terms?
 
 **Execution:**
+
 - Sales rep negotiates with customer
 - Coordinates with legal/finance if needed
 - Handles last-minute objections
@@ -294,9 +334,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 3.1 Ticket Triage & Routing
+
 **What support does:** Assess incoming tickets, categorize, route to appropriate resolver, set urgency
 
 **Data inputs:**
+
 - Ticket content & customer description
 - Customer account status (at-risk, VIP, churned)
 - Support ticket history (similar issues, resolution patterns)
@@ -305,6 +347,7 @@ For each functional capability across 12 departments:
 - Support agent expertise & current load
 
 **AI augmentation:**
+
 - **Auto-categorize:** "This is [product area]. Related to [known issue] we fixed in 2.3"
 - **Surface context:** "Same customer reported similar issue 3 months ago. Resolved by [approach]"
 - **Suggest urgency:** "VIP customer + critical feature down = P1. Typical resolution: 2h"
@@ -312,11 +355,13 @@ For each functional capability across 12 departments:
 - **Generate first response:** "Customer likely needs to [solution]. Generate response template"
 
 **Human judgment:**
+
 - Is this truly P1 or P2?
 - Is this a real bug or customer misunderstanding?
 - Who in team can resolve best?
 
 **Execution:**
+
 - Support agent takes ticket
 - Investigates issue
 - Troubleshoots with customer
@@ -327,9 +372,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 3.2 Issue Resolution & Troubleshooting
+
 **What support does:** Diagnose problems, execute fixes, communicate with customer
 
 **Data inputs:**
+
 - Customer error logs & system data
 - Known issues & solutions
 - Product documentation & code
@@ -337,6 +384,7 @@ For each functional capability across 12 departments:
 - Customer configuration & usage pattern
 
 **AI augmentation:**
+
 - **Suggest diagnosis:** "Error X typically caused by [root cause]. Check customer's [setting]"
 - **Generate solution:** "Known issue #427. Fixed in v2.3 OR workaround is [steps]"
 - **Provide context:** "Customer using feature differently than intended. Educate on [right approach]"
@@ -344,11 +392,13 @@ For each functional capability across 12 departments:
 - **Generate documentation:** "Create KB article so this doesn't repeat"
 
 **Human judgment:**
+
 - What's the real problem here?
 - Can customer use workaround or need engineering fix?
 - Is this worth fixing globally or just for this customer?
 
 **Execution:**
+
 - Support implements fix or workaround
 - Tests with customer
 - Verifies resolution
@@ -359,9 +409,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 3.3 Customer Communication & Escalation
+
 **What support does:** Communicate status, manage expectations, escalate when needed, maintain relationship
 
 **Data inputs:**
+
 - Ticket history & resolution progress
 - Customer communication preferences & tone
 - Account relationship status (strategic, at-risk, churned)
@@ -369,6 +421,7 @@ For each functional capability across 12 departments:
 - Timeline to deadline (if external)
 
 **AI augmentation:**
+
 - **Generate responses:** Draft update keeping customer informed
 - **Suggest escalation:** "Issue unresolved 4h. Customer frustration rising. Escalate to manager"
 - **Coordinate:** "This affects Sales—notify rep about issue. Offer account concession if needed"
@@ -376,11 +429,13 @@ For each functional capability across 12 departments:
 - **Suggest compensation:** "Rare issue, customer impacted $X. Offer [credit/discount]"
 
 **Human judgment:**
+
 - How much to escalate vs. reassure?
 - Is customer satisfied or just tolerating?
 - Should we offer compensation?
 
 **Execution:**
+
 - Support communicates with customer
 - Escalates appropriately
 - Coordinates with other teams
@@ -391,9 +446,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 3.4 Knowledge Base & Process Improvement
+
 **What support does:** Document solutions, identify patterns, improve processes
 
 **Data inputs:**
+
 - Resolved tickets & solutions
 - Common issues emerging
 - Resolution time trends
@@ -401,6 +458,7 @@ For each functional capability across 12 departments:
 - Product changes & new issues they cause
 
 **AI augmentation:**
+
 - **Identify patterns:** "50% of tickets in product area X. Suggest focused KB articles"
 - **Generate KB:** Auto-create documentation from resolved tickets + engineer input
 - **Suggest process improvement:** "If customers trained on [topic], reduce tickets by 30%"
@@ -408,11 +466,13 @@ For each functional capability across 12 departments:
 - **Burndown tracking:** "Ticket volume trending up 15% MoM. Hire/train agents or improve product?"
 
 **Human judgment:**
+
 - Which patterns warrant KB investment?
 - Should we fix in product or educate customers?
 - Is support team capacity sufficient?
 
 **Execution:**
+
 - Support lead prioritizes improvements
 - Coordinates with product/engineering
 - Updates KB
@@ -427,9 +487,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 4.1 Scope & Timeline Planning
+
 **What PMs do:** Define project scope, break into milestones, estimate timelines, align stakeholders
 
 **Data inputs:**
+
 - Customer requirements (RFP, discovery calls)
 - Product roadmap & dependencies
 - Resource availability (team capacity)
@@ -438,6 +500,7 @@ For each functional capability across 12 departments:
 - Customer timeline & constraints
 
 **AI augmentation:**
+
 - **Analyze requirements:** Identify scope creep risks, missing requirements
 - **Benchmark:** "Similar implementation took 8 weeks. Your scope suggests 6-10 weeks"
 - **Break down tasks:** Generate task list from scope (scope → milestones → tasks)
@@ -445,11 +508,13 @@ For each functional capability across 12 departments:
 - **Risk identify:** "Integration with [system] adds 20% timeline risk. Mitigate by [approach]"
 
 **Human judgment:**
+
 - Is scope realistic or customer dreaming?
 - Which tradeoffs (scope/time/cost) matter most?
 - Can our team deliver this?
 
 **Execution:**
+
 - PM creates project plan
 - Gets customer sign-off
 - Allocates resources
@@ -460,9 +525,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 4.2 Delivery Execution & Tracking
+
 **What PMs do:** Execute milestones, track progress, manage risks, keep stakeholders informed
 
 **Data inputs:**
+
 - Milestone completion status
 - Task progress & blockers
 - Resource utilization
@@ -471,6 +538,7 @@ For each functional capability across 12 departments:
 - Risks & issues emerging
 
 **AI augmentation:**
+
 - **Status synthesis:** "Week 3 of 8. On track: 2/4 tasks. At-risk: [task]. Blocker: [dependency]"
 - **Risk alert:** "Integration testing is 2 weeks behind. Recommend mitigations: [A or B]"
 - **Resource optimization:** "Developer X underutilized. Can pick up [task] and help [milestone]"
@@ -478,11 +546,13 @@ For each functional capability across 12 departments:
 - **Forecast:** "Current pace: 8.5 weeks. On target or need intervention?"
 
 **Human judgment:**
+
 - How serious is this delay?
 - Should we replan or push through?
 - Does customer need to know now?
 
 **Execution:**
+
 - PM removes blockers
 - Coordinates team
 - Updates customer
@@ -493,9 +563,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 4.3 Risk & Issue Management
+
 **What PMs do:** Identify risks, assess impact, execute mitigation, escalate issues
 
 **Data inputs:**
+
 - Project risks (technical, resource, timeline, customer)
 - Issues emerging (blockers, conflicts, changes)
 - Historical issues & resolutions
@@ -503,6 +575,7 @@ For each functional capability across 12 departments:
 - Market/competitive changes affecting project
 
 **AI augmentation:**
+
 - **Risk identify:** "Integration dependencies could delay [milestone]. Probability: 40%"
 - **Impact model:** "If [risk happens], delay: 2 weeks, cost: $X, customer impact: [Y]"
 - **Suggest mitigation:** "Run integration testing in parallel—reduces risk to 20%"
@@ -510,11 +583,13 @@ For each functional capability across 12 departments:
 - **Escalate:** "Risk matrix shows 3 red risks. Escalate to exec sponsor"
 
 **Human judgment:**
+
 - Which risks are worth mitigating vs. accepting?
 - How should we communicate issues to customer?
 - When do we need executive help?
 
 **Execution:**
+
 - PM executes mitigations
 - Escalates if needed
 - Communicates impact to stakeholders
@@ -525,9 +600,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 4.4 Post-Implementation & Handoff
+
 **What PMs do:** Verify delivery meets requirements, hand off to support/CSM, gather learning
 
 **Data inputs:**
+
 - Deliverables vs. requirements
 - User acceptance test results
 - Training completion
@@ -536,6 +613,7 @@ For each functional capability across 12 departments:
 - Actual vs. projected costs/timeline
 
 **AI augmentation:**
+
 - **UAT readiness:** "All critical requirements met. 3 minor gaps. Acceptable? Recommend fix later"
 - **Training effectiveness:** "60% of users passed test. Recommend re-training for [role]"
 - **Handoff package:** Generate documentation, known issues, escalation procedures for support team
@@ -543,11 +621,13 @@ For each functional capability across 12 departments:
 - **CSM handoff:** Summary of implementation, expansion opportunities, health forecast
 
 **Human judgment:**
+
 - Is this good enough to go live?
 - What issues need immediate attention vs. later?
 - What did we learn for next project?
 
 **Execution:**
+
 - PM coordinates UAT
 - Trains support/CSM
 - Hands off to them
@@ -562,9 +642,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 5.1 Campaign Planning & Strategy
+
 **What marketers do:** Define campaigns, select audience, plan messaging, set targets
 
 **Data inputs:**
+
 - Target audience (firmographics, personas, past behavior)
 - Campaign goals (leads, brand awareness, sales velocity)
 - Historical campaign performance (similar campaigns, conversion rates)
@@ -573,6 +655,7 @@ For each functional capability across 12 departments:
 - Budget & resources available
 
 **AI augmentation:**
+
 - **Audience targeting:** "Based on [criteria], target these 5K accounts. Estimated conversion: 3.2%"
 - **Campaign benchmarking:** "Similar campaigns: 2.4% conversion avg. You're targeting 3%—ambitious but possible"
 - **Messaging testing:** Generate 3 subject lines + 3 value props. A/B test with sample audience
@@ -580,11 +663,13 @@ For each functional capability across 12 departments:
 - **Forecast:** "Campaign: $100k spend. Expected leads: 3.2K. Cost per lead: $31. At 8% conversion: 256 SQLs"
 
 **Human judgment:**
+
 - Is this the right audience to pursue?
 - What's our competitive positioning?
 - Is this aligned with product strategy?
 
 **Execution:**
+
 - Marketer develops campaign
 - Creates messaging & assets
 - Sets up execution (email, ads, event)
@@ -595,9 +680,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 5.2 Content Creation & Optimization
+
 **What marketers do:** Create content (blogs, videos, webinars, whitepapers), optimize for engagement
 
 **Data inputs:**
+
 - Audience pain points & interests
 - Content performance history (what topics resonate)
 - Sales conversation themes (what questions customers have)
@@ -606,6 +693,7 @@ For each functional capability across 12 departments:
 - Engagement metrics (time on page, CTR, shares)
 
 **AI augmentation:**
+
 - **Topic suggestion:** Based on search intent + customer pain points, suggest top 5 content ideas
 - **Outline generation:** Generate content structure, key points, CTAs
 - **Draft writing:** Generate first draft (marketer edits for brand/accuracy)
@@ -614,11 +702,13 @@ For each functional capability across 12 departments:
 - **Repurposing:** "Blog + video + infographic + social series + webinar—all from 1 core idea"
 
 **Human judgment:**
+
 - What story do we need to tell?
 - Is this accurate & on-brand?
 - Does this differentiate us?
 
 **Execution:**
+
 - Marketer writes/creates content
 - Designs & publishes
 - Promotes across channels
@@ -629,9 +719,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 5.3 Lead Nurturing & Scoring
+
 **What marketers do:** Score leads by purchase intent, nurture with relevant messaging, hand off to sales
 
 **Data inputs:**
+
 - Lead behavior (email opens, website visits, content downloads, webinar attendance)
 - Firmographics (company size, industry, location)
 - Lead engagement timeline
@@ -639,6 +731,7 @@ For each functional capability across 12 departments:
 - Historical conversion data
 
 **AI augmentation:**
+
 - **Lead scoring:** "This lead: engagement score 82/100, fit score 76/100. Ready for sales? 89% probability"
 - **Engagement timeline:** Show lead journey—what did they consume, when, in what order
 - **Nurture recommendation:** "Lead engaged with [topic]. Nurture with [follow-up content]. Next email in 3 days"
@@ -646,11 +739,13 @@ For each functional capability across 12 departments:
 - **Readiness alert:** "10 leads crossed threshold yesterday. Ready for sales handoff"
 
 **Human judgment:**
+
 - Is this lead quality high enough for sales?
 - What's the right nurture cadence?
 - Should we buy more of this audience?
 
 **Execution:**
+
 - Marketer sets up nurture sequences
 - Monitors lead progression
 - Hands off to sales when ready
@@ -661,9 +756,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 5.4 Campaign Analytics & Optimization
+
 **What marketers do:** Measure campaign performance, identify winners/losers, optimize spend
 
 **Data inputs:**
+
 - Campaign metrics (impressions, clicks, leads, SQL, won deals)
 - Cost data (media spend, team time, tools)
 - Sales cycle data (lead to deal, conversion rates)
@@ -671,6 +768,7 @@ For each functional capability across 12 departments:
 - Market trends & competitive changes
 
 **AI augmentation:**
+
 - **Dashboard synthesis:** "ROI by channel: Email 4.2x, Paid 2.1x, Event 1.8x. Recommend reallocate budget"
 - **Cohort analysis:** "Leads from [source] convert 3x better + faster. Increase spend by $X to hit target"
 - **Variance explain:** "Lead volume down 15% MoM. Root cause: email deliverability issue [fixed]. Forecast recovery"
@@ -678,11 +776,13 @@ For each functional capability across 12 departments:
 - **Forecast:** "Current pace: $X revenue from marketing. To hit $Y, need to [increase spend/improve conversion]"
 
 **Human judgment:**
+
 - Where should we invest next?
 - Is this data telling us something real or noise?
 - Should we kill campaigns or optimize?
 
 **Execution:**
+
 - Marketer reallocates budget
 - Implements optimizations
 - Scales winning campaigns
@@ -697,9 +797,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 6.1 Process Optimization & Automation
+
 **What Ops does:** Identify bottlenecks, redesign processes, implement automation
 
 **Data inputs:**
+
 - Process execution data (time per step, cycle time, error rates)
 - Tool logs & system data (handoffs, delays, rework)
 - User feedback (pain points, frustrations)
@@ -707,6 +809,7 @@ For each functional capability across 12 departments:
 - Technology capabilities & constraints
 
 **AI augmentation:**
+
 - **Identify bottlenecks:** "Deal close process: 80% time in contract review. Current: 5 days. Benchmark: 2 days"
 - **Root cause analysis:** "Contract bottleneck is legal review. 40% of time is waiting for signature. Could auto-sign 60%"
 - **Redesign suggestion:** Generate process workflow with automation points marked
@@ -714,11 +817,13 @@ For each functional capability across 12 departments:
 - **Automation roadmap:** Prioritize by (impact × ease) to maximize early wins
 
 **Human judgment:**
+
 - Which bottlenecks matter most strategically?
 - Is the automation worth the investment?
 - What's the right level of human review?
 
 **Execution:**
+
 - Ops designs new process
 - Implements tools/automation
 - Trains team
@@ -729,9 +834,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 6.2 Vendor & System Management
+
 **What Ops does:** Evaluate vendors, manage contracts, optimize spend, ensure compliance
 
 **Data inputs:**
+
 - Vendor performance (uptime, support quality, feature roadmap)
 - Cost data (current spend, benchmarks, volumes)
 - System usage data (adoption, underutilization)
@@ -740,6 +847,7 @@ For each functional capability across 12 departments:
 - Compliance requirements
 
 **AI augmentation:**
+
 - **Vendor evaluation:** "Comparing 3 vendors. Option A: 20% cheaper, 95% uptime. Option B: 99.9% uptime, 40% more. Score: A=72, B=68"
 - **Spend optimization:** "Current spend: $X. Benchmarked vs. cohort: overpaying by 25%. Negotiation target: -$Y"
 - **Usage insight:** "Tool usage: 40% of employees monthly active. Training improves adoption. ROI: +$X"
@@ -747,11 +855,13 @@ For each functional capability across 12 departments:
 - **Integration recommendation:** "System X + Y integration could save 5 hrs/week in manual work"
 
 **Human judgment:**
+
 - Which system is the right cultural fit?
 - Should we consolidate vendors or best-of-breed?
 - Is this vendor relationship strategic?
 
 **Execution:**
+
 - Ops selects vendor
 - Negotiates contract
 - Implements system
@@ -762,9 +872,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 6.3 Metrics & Reporting
+
 **What Ops does:** Define KPIs, track performance, report to leadership, identify trends
 
 **Data inputs:**
+
 - Business performance data (revenue, growth, churn, NRR)
 - Operational metrics (cycle time, error rates, capacity)
 - Team metrics (productivity, satisfaction, retention)
@@ -772,6 +884,7 @@ For each functional capability across 12 departments:
 - Financial data (costs, margins, ROI)
 
 **AI augmentation:**
+
 - **Dashboard synthesis:** Generate executive dashboard (KPIs + sparklines + trends + alerts)
 - **Anomaly detection:** "Revenue 5% below trend. Root cause analysis: [sales cycle lengthened / churn uptick / expansion down]"
 - **Forecast & alert:** "NRR trending to 108% from 112%. If trend continues: miss guidance by $X next quarter"
@@ -779,11 +892,13 @@ For each functional capability across 12 departments:
 - **Scenario modeling:** "If churn improves to X%, revenue impact: +$Y. If CAC increases to Z%, ARR impact: -$X"
 
 **Human judgment:**
+
 - Are these metrics the right ones?
 - Should we be concerned about this trend?
 - What actions should we take?
 
 **Execution:**
+
 - Ops builds dashboards
 - Presents to leadership
 - Drives decisions
@@ -794,9 +909,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 6.4 Compliance & Risk Management
+
 **What Ops does:** Ensure compliance with regulations, manage risk, audit processes
 
 **Data inputs:**
+
 - Regulatory requirements (SOC 2, HIPAA, GDPR, etc.)
 - Current compliance status
 - Risk assessments (security, financial, operational)
@@ -804,6 +921,7 @@ For each functional capability across 12 departments:
 - Third-party audit results
 
 **AI augmentation:**
+
 - **Compliance checklist:** "For SOC 2, you need: [list]. Current status: [X completed, Y missing]"
 - **Risk assessment:** "Identified risks: [A - medium impact], [B - high impact but low probability]"
 - **Evidence collection:** Automate evidence gathering for audits (system logs, access controls, etc.)
@@ -811,11 +929,13 @@ For each functional capability across 12 departments:
 - **Audit readiness:** "SOC 2 audit in 90 days. Current readiness: 70%. Recommend sprint: [items] to reach 95%"
 
 **Human judgment:**
+
 - Which compliance requirements are most critical?
 - What's the right risk tolerance?
 - How much should we invest in compliance?
 
 **Execution:**
+
 - Ops implements controls
 - Prepares audit documentation
 - Manages remediation
@@ -830,9 +950,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 7.1 Feature Prioritization & Planning
+
 **What engineers do:** Define technical requirements, prioritize backlog, plan releases
 
 **Data inputs:**
+
 - Customer requests & feedback
 - Product roadmap & strategy
 - Technical complexity estimates
@@ -842,6 +964,7 @@ For each functional capability across 12 departments:
 - Competitive intelligence
 
 **AI augmentation:**
+
 - **Impact analysis:** "Feature X: 50 customer requests, 15% NRR impact, high adoption probability. Effort: 4 weeks"
 - **Prioritization scoring:** Rank by (customer impact × NRR impact × strategic value / effort)
 - **Dependency mapping:** "Feature Y blocks features A & B. Recommend: build Y first, then A+B in parallel"
@@ -849,11 +972,13 @@ For each functional capability across 12 departments:
 - **Release plan:** Generate 3-month roadmap with dependencies + milestones
 
 **Human judgment:**
+
 - What does the market actually need?
 - What's our technical differentiation?
 - Can we really build this?
 
 **Execution:**
+
 - Engineer leads planning
 - Breaks features into technical tasks
 - Estimates effort & complexity
@@ -864,9 +989,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 7.2 Code Quality & Review
+
 **What engineers do:** Write code, review PRs, ensure quality standards, manage technical debt
 
 **Data inputs:**
+
 - Code metrics (test coverage, complexity, performance)
 - Defect rates & severity
 - Review feedback patterns
@@ -874,6 +1001,7 @@ For each functional capability across 12 departments:
 - Performance benchmarks
 
 **AI augmentation:**
+
 - **Code review assist:** "PR review: [X passes tests, Y fails]. Risk areas: [complexity spike in Z]. Suggestions: [A, B]"
 - **Quality gate:** "Test coverage dropped to 78%. Target: 85%. Block merge until fixed"
 - **Debt alert:** "This module: 50% more complex than peer. Recommend refactor. ROI: fewer bugs, faster development"
@@ -881,11 +1009,13 @@ For each functional capability across 12 departments:
 - **Suggest improvements:** Automated refactoring suggestions based on best practices
 
 **Human judgment:**
+
 - Is this code good enough to ship?
 - Should we fix now or defer to later?
 - Is this technical debt worth it?
 
 **Execution:**
+
 - Engineer writes code
 - Peers review
 - Addresses feedback
@@ -896,9 +1026,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 7.3 Incident Response & Reliability
+
 **What engineers do:** Respond to incidents, debug issues, implement fixes, prevent recurrence
 
 **Data inputs:**
+
 - System monitoring & alerts
 - Error logs & stack traces
 - Incident history & patterns
@@ -906,6 +1038,7 @@ For each functional capability across 12 departments:
 - Similar past incidents & resolutions
 
 **AI augmentation:**
+
 - **Incident severity:** "API error affecting 500 customers. Revenue at risk: $X/hour. P1: escalate to on-call lead"
 - **Root cause suggestion:** "Error pattern matches issue #427 from last month. Root cause was [X]. Try [solution]"
 - **Mitigation options:** "Option A: Rollback (5min). Option B: Hotfix (30min). Impact: [tradeoff]"
@@ -913,11 +1046,13 @@ For each functional capability across 12 departments:
 - **Post-mortem:** "Incident: [what], [impact], [root cause]. Prevention: [what should we change]"
 
 **Human judgment:**
+
 - How serious is this really?
 - What should we prioritize: fast fix or right fix?
 - Should we communicate to customer?
 
 **Execution:**
+
 - Engineer investigates
 - Implements fix or rollback
 - Communicates with customer
@@ -928,9 +1063,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 7.4 Infrastructure & DevOps
+
 **What engineers do:** Maintain systems, optimize infrastructure, enable developer productivity
 
 **Data inputs:**
+
 - Infrastructure metrics (cost, performance, utilization)
 - Deployment frequency & success rate
 - System reliability (uptime, availability)
@@ -938,6 +1075,7 @@ For each functional capability across 12 departments:
 - Development tooling effectiveness
 
 **AI augmentation:**
+
 - **Cost optimization:** "Infrastructure: $X/month. Opportunity: [rightsizing / reserved instances]. Savings: $Y/month (20%)"
 - **Performance tuning:** "Database CPU at 75%. Slow queries: [list]. Optimization: [index / cache]. Improves latency by 40%"
 - **Deployment acceleration:** "Deployment time: 45min. Bottleneck: testing (30min). Parallelize tests: -50% time"
@@ -945,11 +1083,13 @@ For each functional capability across 12 departments:
 - **Security scanning:** Automated security + compliance scanning in CI/CD pipeline
 
 **Human judgment:**
+
 - Is this infrastructure cost acceptable?
 - Should we invest in optimization or accept cost?
 - How much reliability is enough?
 
 **Execution:**
+
 - Engineer designs infrastructure
 - Implements improvements
 - Monitors performance
@@ -964,9 +1104,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 8.1 Hiring & Recruitment
+
 **What HR does:** Define roles, recruit candidates, screen, interview, hire
 
 **Data inputs:**
+
 - Headcount plan & budget
 - Job descriptions & requirements
 - Candidate pool & sourcing channels
@@ -976,6 +1118,7 @@ For each functional capability across 12 departments:
 - Cultural fit requirements
 
 **AI augmentation:**
+
 - **Job description:** Generate job description from role requirements
 - **Candidate screening:** "Candidate A: 8/10 fit (experience matches). Candidate B: 7/10 (less experience, high potential)"
 - **Sourcing recommendation:** "For this role: LinkedIn search [criteria], referral bonus works well, recruiter likely 6 weeks"
@@ -984,11 +1127,13 @@ For each functional capability across 12 departments:
 - **Diversity tracking:** "Current team: [demographics]. Pipeline: [demographics]. Opportunity: improve [group]"
 
 **Human judgment:**
+
 - Can this person actually do the job?
 - Do they fit our culture?
 - Are we offering competitively?
 
 **Execution:**
+
 - HR sources candidates
 - Coordinates interviews
 - Makes offer decision
@@ -999,9 +1144,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 8.2 Onboarding & Development
+
 **What HR does:** Onboard new hires, develop talent, track progress, identify leaders
 
 **Data inputs:**
+
 - Onboarding checklist & timeline
 - Learning paths & training resources
 - Employee performance metrics
@@ -1010,6 +1157,7 @@ For each functional capability across 12 departments:
 - Historical success patterns
 
 **AI augmentation:**
+
 - **Personalized onboarding:** Generate onboarding plan based on role + team + learning style
 - **Development plan:** "Employee X: current level, target level, skills needed. Recommend training: [A], [B]"
 - **Learning recommendation:** Track what trainings correlate with high performance. Recommend to similar employees
@@ -1017,11 +1165,13 @@ For each functional capability across 12 departments:
 - **Promotion readiness:** "Employee Y meets promotion criteria for [role]. Readiness: 85%. Recommend action plan: [X]"
 
 **Human judgment:**
+
 - Is this person ready for the next role?
 - What should their development focus be?
 - Do we have room to promote?
 
 **Execution:**
+
 - HR creates development plan
 - Tracks progress
 - Coordinates training
@@ -1032,9 +1182,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 8.3 Performance Management & Compensation
+
 **What HR does:** Set goals, evaluate performance, provide feedback, adjust compensation
 
 **Data inputs:**
+
 - OKRs & individual goals
 - Performance metrics (productivity, quality, collaboration)
 - Peer feedback & 360s
@@ -1043,6 +1195,7 @@ For each functional capability across 12 departments:
 - Retention risk indicators
 
 **AI augmentation:**
+
 - **Goal setting:** Help cascade company OKRs to team goals to individual goals
 - **Performance synthesis:** Aggregate feedback from peers + manager + self-assessment into performance rating
 - **Calibration:** "Across team, [X% are high/mid/low performers]. Compare to benchmarks: on track"
@@ -1050,11 +1203,13 @@ For each functional capability across 12 departments:
 - **Retention risk:** "Employee A showing flight signals: [limited growth, external opportunities]. Recommend intervention"
 
 **Human judgment:**
+
 - Is this performance rating fair?
 - Should we adjust compensation?
 - What intervention might keep this person?
 
 **Execution:**
+
 - HR facilitates reviews
 - Makes compensation decisions
 - Communicates outcomes
@@ -1065,9 +1220,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 8.4 Culture & Engagement
+
 **What HR does:** Build culture, run engagement initiatives, handle conflicts, support wellbeing
 
 **Data inputs:**
+
 - Engagement survey results
 - Employee feedback & sentiment
 - Retention/churn data + reasons
@@ -1076,6 +1233,7 @@ For each functional capability across 12 departments:
 - Benefits usage data
 
 **AI augmentation:**
+
 - **Engagement synthesis:** Analyze survey + feedback + retention data into culture insights
 - **Action recommendation:** "Engagement down 15% in [department]. Root causes: [manager relationship, growth opportunity, comp]"
 - **Diversity analysis:** Current state + trends + goals. Gaps + action recommendations
@@ -1083,11 +1241,13 @@ For each functional capability across 12 departments:
 - **Initiative ideas:** "Try [wellness program / team building / learning stipend]. Similar companies: [adoption rate], [impact]"
 
 **Human judgment:**
+
 - What matters most to our team?
 - Should we change this policy?
 - Is this conflict worth addressing?
 
 **Execution:**
+
 - HR designs initiatives
 - Communicates to team
 - Measures impact
@@ -1102,9 +1262,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 9.1 Invoice & Collections Management
+
 **What finance does:** Generate invoices, track payments, collect overdue amounts, manage cash
 
 **Data inputs:**
+
 - Contract terms (payment schedule, terms)
 - Invoice status (sent, paid, overdue)
 - Customer payment history & patterns
@@ -1113,6 +1275,7 @@ For each functional capability across 12 departments:
 - Cash flow projections
 
 **AI augmentation:**
+
 - **Invoice generation:** Auto-generate invoices from contracts + usage. Flag unusual amounts
 - **Payment prediction:** "Customer typically pays in 35 days. Invoice sent today: expect payment [date]. Flag if late by 5 days"
 - **Collection priority:** "Overdue invoices: rank by [days late + amount + account value]. Recommend urgent follow-up: [list]"
@@ -1120,11 +1283,13 @@ For each functional capability across 12 departments:
 - **Cash flow forecast:** "Based on invoices + expected payments, cash on [date]: $X. Concern if below $Y"
 
 **Human judgment:**
+
 - Should we follow up hard or soft with this customer?
 - What payment terms should we offer?
 - Is this customer a credit risk?
 
 **Execution:**
+
 - Finance generates invoices
 - Tracks payments
 - Follows up on overdue
@@ -1135,9 +1300,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 9.2 Expense Management & Approval
+
 **What finance does:** Approve expenses, manage budgets, identify overspending, ensure compliance
 
 **Data inputs:**
+
 - Expense submitted (amount, category, business purpose)
 - Budget allocations per department
 - Historical spend patterns
@@ -1145,6 +1312,7 @@ For each functional capability across 12 departments:
 - Compliance requirements
 
 **AI augmentation:**
+
 - **Expense review:** "Expense $X for [category]. Budget remaining: $Y. Policy compliant? Yes/No/Flag"
 - **Approval routing:** Route to appropriate approver based on [amount, category, authority]
 - **Anomaly detection:** "Expense: $5K for [category]. Unusual: 3x avg. Flag for review"
@@ -1152,11 +1320,13 @@ For each functional capability across 12 departments:
 - **Policy enforcement:** Auto-flag expenses violating policy (over limit, missing receipt, wrong category)
 
 **Human judgment:**
+
 - Should we approve this expense?
 - Is this budget allocation right?
 - Should we change our policy?
 
 **Execution:**
+
 - Finance receives expense
 - Reviews & approves/denies
 - Flags anomalies
@@ -1167,9 +1337,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 9.3 Revenue Recognition & Financial Reporting
+
 **What finance does:** Recognize revenue correctly, close monthly/quarterly, prepare financial reports
 
 **Data inputs:**
+
 - Contracts & ASC 606 requirements
 - Performance obligations & satisfaction
 - Invoice status & payment
@@ -1178,6 +1350,7 @@ For each functional capability across 12 departments:
 - External audit requirements
 
 **AI augmentation:**
+
 - **Revenue recognition:** "Contract terms require monthly recognition. This period: $X recognized, $Y deferred"
 - **Close checklist:** Generate close checklist + status (items completed, items pending)
 - **Journal entries:** Generate standard JEs (accruals, reversals, adjustments)
@@ -1185,11 +1358,13 @@ For each functional capability across 12 departments:
 - **Variance analysis:** "Revenue $X higher than forecast. Root cause: [larger deals / higher churn]. Update forecast"
 
 **Human judgment:**
+
 - Is this revenue recognized correctly?
 - Should we adjust our forecast?
 - Are we internally consistent?
 
 **Execution:**
+
 - Finance closes month
 - Reviews revenue
 - Reconciles accounts
@@ -1200,9 +1375,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 9.4 Financial Planning & Analysis
+
 **What finance does:** Forecast financials, model scenarios, advise leadership on financial health
 
 **Data inputs:**
+
 - Historical financials & trends
 - Sales pipeline & conversion probabilities
 - Customer churn & expansion data
@@ -1211,6 +1388,7 @@ For each functional capability across 12 departments:
 - Loan/debt covenants
 
 **AI augmentation:**
+
 - **Financial forecast:** Generate 3-year forecast (revenue, costs, EBITDA, cash)
 - **Scenario modeling:** "If churn improves to X%: revenue +$Y. If CAC increases to Z%: EBITDA -$X"
 - **Waterfall analysis:** "Revenue $A + costs $B - expenses $C = EBITDA $D vs. prior $E"
@@ -1218,11 +1396,13 @@ For each functional capability across 12 departments:
 - **Raise strategy:** "To fund growth, need $X capital. Valuation implications: [if Series A / if debt]"
 
 **Human judgment:**
+
 - What growth rate is sustainable?
 - Should we focus on profitability or growth?
 - Is this raise timing right?
 
 **Execution:**
+
 - Finance builds models
 - Presents to board/leadership
 - Advises on decisions
@@ -1237,9 +1417,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 10.1 Contract Review & Negotiation
+
 **What legal does:** Review contracts, identify risks, negotiate terms, protect company
 
 **Data inputs:**
+
 - Contract type & terms
 - Standard company terms & policies
 - Risk tolerance & precedent
@@ -1248,6 +1430,7 @@ For each functional capability across 12 departments:
 - External counsel capabilities
 
 **AI augmentation:**
+
 - **Risk assessment:** "Contract X: high risk areas: [limitation of liability, IP ownership]. Recommend changes: [A, B]"
 - **Clause matching:** "Comparison to standard: differs on [payment terms, liability cap]. Justification needed: [Y/N]"
 - **Playbook application:** "Standard SaaS contract. Template: [standard], recommended changes: [list]"
@@ -1255,11 +1438,13 @@ For each functional capability across 12 departments:
 - **Turnaround time:** "Historical: 2 weeks with external counsel. Critical: 2 days. Escalate if needed"
 
 **Human judgment:**
+
 - What risks matter for this deal?
 - What can we negotiate vs. must accept?
 - Should we walk away?
 
 **Execution:**
+
 - Legal reviews contract
 - Identifies risks
 - Negotiates terms
@@ -1270,9 +1455,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 10.2 Compliance & Risk Management
+
 **What legal does:** Ensure compliance with laws, manage risk, identify exposures
 
 **Data inputs:**
+
 - Applicable regulations (jurisdiction, industry)
 - Current compliance status
 - Risk assessments (contract, employment, IP, regulatory)
@@ -1281,6 +1468,7 @@ For each functional capability across 12 departments:
 - Third-party assessments
 
 **AI augmentation:**
+
 - **Compliance audit:** "For [jurisdiction], regulatory requirements: [list]. Current status: [X complete, Y gap]"
 - **Risk identification:** "Identified risk: [employment law exposure]. Impact if materialized: [financial / legal / reputational]"
 - **Mitigation plan:** "Recommended actions: [A] cost $X, timeline Y. [B] cost $X', timeline Y'"
@@ -1288,11 +1476,13 @@ For each functional capability across 12 departments:
 - **Regulatory tracking:** Alert on new regulations that affect company
 
 **Human judgment:**
+
 - What risks are worth taking vs. mitigating?
 - How much should we invest in compliance?
 - Should we get external counsel?
 
 **Execution:**
+
 - Legal implements compliance measures
 - Updates policies
 - Trains team
@@ -1303,9 +1493,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 10.3 Intellectual Property Protection
+
 **What legal does:** Protect IP (patents, trademarks, copyrights), handle infringement
 
 **Data inputs:**
+
 - IP inventory (patents, trademarks, copyrights)
 - Development roadmap (new IP coming)
 - Competitive landscape & potential conflicts
@@ -1313,17 +1505,20 @@ For each functional capability across 12 departments:
 - Employee agreements & assignments
 
 **AI augmentation:**
+
 - **Protection strategy:** "New feature: [description]. IP opportunity: [patent / trade secret]. Recommend filing: [timeline]"
 - **Conflict detection:** "New product similar to patent [X] held by [competitor]. Risk: 40% (based on similar cases)"
 - **Trademark search:** Search US + international for conflicts before filing
 - **Infringement defense:** "Competitor using similar mark. Options: [C&D / negotiate / litigation]. Recommend: [A]"
 
 **Human judgment:**
+
 - Is this IP worth protecting?
 - Should we file patent or keep as trade secret?
 - How hard should we defend?
 
 **Execution:**
+
 - Legal files IP protections
 - Monitors competitors
 - Defends if needed
@@ -1334,9 +1529,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 10.4 Dispute Resolution & Litigation
+
 **What legal does:** Handle disputes, resolve conflicts, manage litigation if needed
 
 **Data inputs:**
+
 - Dispute details & allegations
 - Contract terms & precedent
 - Historical resolution patterns
@@ -1344,17 +1541,20 @@ For each functional capability across 12 departments:
 - Insurance coverage
 
 **AI augmentation:**
+
 - **Dispute assessment:** "Dispute: [details]. Claim merit: 60% (based on similar cases). Settlement range: $X - $Y"
 - **Resolution strategy:** "Options: [negotiation / mediation / litigation]. Success probability: [probabilities]. Cost: [estimates]"
 - **External counsel:** "Dispute requires [type] expertise. Recommend firms: [list + fees]"
 - **Timeline:** "Likely resolution: [settlement in 6 months / trial in 2 years / appeal adds 1 year]"
 
 **Human judgment:**
+
 - Should we settle or fight?
 - How much should we spend?
 - Is settlement reasonable?
 
 **Execution:**
+
 - Legal engages counsel
 - Negotiates settlement
 - Manages litigation
@@ -1369,9 +1569,11 @@ For each functional capability across 12 departments:
 **Core Functions Humans Perform:**
 
 #### 11.1 Vendor Selection & Management
+
 **What Ops does:** Select vendors, manage relationships, optimize terms, ensure performance
 
 **Data inputs:**
+
 - Vendor capability & capacity
 - Pricing & terms & payment history
 - Quality & delivery performance
@@ -1379,6 +1581,7 @@ For each functional capability across 12 departments:
 - Alternative suppliers & benchmarks
 
 **AI augmentation:**
+
 - **Vendor scoring:** "Vendor A: quality 9/10, on-time 95%, cost $X. Vendor B: quality 8/10, on-time 98%, cost $Y. Score: A=8.2, B=8.5"
 - **Negotiation:** "Market rate: $X. Vendor asking: $Y. Recommend: $Z (15% savings)"
 - **Performance tracking:** "Vendor on-time last month: 92% vs. target 95%. Quality issues: [count]. Trend: improving"
@@ -1386,11 +1589,13 @@ For each functional capability across 12 departments:
 - **Capacity planning:** "Q4 volume: +30%. Check vendor capacity: [confirm / concern]"
 
 **Human judgment:**
+
 - Can we trust this vendor?
 - Is the price fair?
 - Should we diversify suppliers?
 
 **Execution:**
+
 - Ops evaluates vendors
 - Negotiates contracts
 - Manages relationships
@@ -1401,9 +1606,11 @@ For each functional capability across 12 departments:
 ---
 
 #### 11.2 Logistics & Fulfillment
+
 **What Ops does:** Plan shipments, manage fulfillment, track delivery, handle issues
 
 **Data inputs:**
+
 - Order volume & patterns
 - Customer locations & delivery requirements
 - Shipping costs & carriers
@@ -1412,6 +1619,7 @@ For each functional capability across 12 departments:
 - Carrier performance data
 
 **AI augmentation:**
+
 - **Shipment optimization:** "Orders: [list]. Recommend: [shipping method/carrier/consolidation] to minimize cost $X & meet delivery dates"
 - **Carrier selection:** "Route to [location]. Recommend carrier: [X] (speed) vs [Y] (cost)"
 - **Inventory forecast:** "Demand forecast: $X units next month. Current inventory: $Y. Recommend order: $Z from vendor"
@@ -1419,11 +1627,13 @@ For each functional capability across 12 departments:
 - **Cost optimization:** "Average shipping cost: $X per order. Opportunity: [consolidate / negotiate / change carrier]. Savings: $Y"
 
 **Human judgment:**
+
 - Should we prioritize cost or speed?
 - Is this inventory level right?
 - Should we change carriers?
 
 **Execution:**
+
 - Ops manages shipments
 - Arranges logistics
 - Tracks delivery
@@ -1467,24 +1677,28 @@ Marketing: Update campaign attribution
 ## Implementation Phases
 
 ### Phase 1: Foundation (Weeks 1-4)
+
 - Core functions mapped
 - Data integration (Spine = source of truth)
 - AI suggestion layer for top 3 functions (Sales, CSM, Finance)
 - Dashboards showing human decision + AI recommendation
 
 ### Phase 2: Scale (Weeks 5-8)
+
 - Add AI augmentation for all 12 departments
 - Cross-domain coordination layer
 - Automated handoffs for routine tasks
 - Feedback learning system
 
 ### Phase 3: Intelligence (Weeks 9-12)
+
 - Predictive alerts (churn risk, deal risk, cash risk)
 - Scenario modeling (sales comp plan impact, headcount plan impact)
 - Autonomous workflow execution (approvals, notifications)
 - Real-time organizational dashboard
 
 ### Phase 4: Optimization (Weeks 13+)
+
 - Continuous learning from outcomes
 - Process improvements based on data
 - New AI capabilities as patterns emerge
@@ -1519,6 +1733,7 @@ Marketing: Update campaign attribution
 **A truly integrated organization where humans make decisions at the right level and AI handles the rest.**
 
 Every decision is informed by:
+
 - Real-time data from all systems
 - Historical patterns & benchmarks
 - Cross-functional impact
@@ -1526,4 +1741,3 @@ Every decision is informed by:
 - Recommended next steps
 
 Execution is coordinated automatically, freeing humans to focus on strategy, creativity, relationships—the work only humans can do.
-

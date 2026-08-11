@@ -1,121 +1,121 @@
 export type ProjectionId =
-  | 'founder'
-  | 'sales'
-  | 'cs'
-  | 'marketing'
-  | 'finance'
-  | 'operations'
-  | 'product'
-  | 'engineering'
-  | 'account-success'
-  | 'technical-account-success'
-  | 'business-intelligence'
-  | 'campaigns'
-  | 'knowledge-management'
-  | 'revops'
-  | 'support'
-  | 'brandstore'
-  | 'book-of-records'
-  | 'ops'
+  | "founder"
+  | "sales"
+  | "cs"
+  | "marketing"
+  | "finance"
+  | "operations"
+  | "product"
+  | "engineering"
+  | "account-success"
+  | "technical-account-success"
+  | "business-intelligence"
+  | "campaigns"
+  | "knowledge-management"
+  | "revops"
+  | "support"
+  | "brandstore"
+  | "book-of-records"
+  | "ops";
 
-export type ViewKind = 'table' | 'board' | 'calendar' | 'dashboard' | 'canvas' | 'feed'
+export type ViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
 
 export type DonorId =
-  | 'iw-spine-network-mcp'
-  | 'account-success-app'
-  | 'technical-account-success-app'
-  | 'business-intelligence-app'
-  | 'book-of-projects-app'
-  | 'branding-app'
-  | 'real-next-app'
-  | 'integratewise-live'
+  | "iw-spine-network-mcp"
+  | "account-success-app"
+  | "technical-account-success-app"
+  | "business-intelligence-app"
+  | "book-of-projects-app"
+  | "branding-app"
+  | "real-next-app"
+  | "integratewise-live";
 
 export interface DonorSource {
-  donorId: DonorId
-  repo: string
-  sourcePath: string
-  sourceView?: string
-  mode: 'direct' | 'composed' | 'derived'
+  donorId: DonorId;
+  repo: string;
+  sourcePath: string;
+  sourceView?: string;
+  mode: "direct" | "composed" | "derived";
 }
 
 export interface ViewMetricDefinition {
-  id: string
-  label: string
-  format: 'number' | 'currency' | 'percent' | 'duration' | 'score'
-  emphasis?: 'positive' | 'neutral' | 'attention'
+  id: string;
+  label: string;
+  format: "number" | "currency" | "percent" | "duration" | "score";
+  emphasis?: "positive" | "neutral" | "attention";
 }
 
 export interface ViewFieldDefinition {
-  id: string
-  label: string
-  type: 'text' | 'status' | 'owner' | 'date' | 'number' | 'score' | 'currency' | 'percent'
+  id: string;
+  label: string;
+  type: "text" | "status" | "owner" | "date" | "number" | "score" | "currency" | "percent";
 }
 
 export interface ViewActionDefinition {
-  id: string
-  label: string
-  intent?: 'primary' | 'secondary' | 'danger'
-  requiresApproval?: boolean
+  id: string;
+  label: string;
+  intent?: "primary" | "secondary" | "danger";
+  requiresApproval?: boolean;
 }
 
 export interface CanvasBlockDefinition {
-  id: string
-  type: 'metric' | 'chart' | 'table' | 'timeline' | 'signals' | 'notes' | 'twin'
-  title: string
+  id: string;
+  type: "metric" | "chart" | "table" | "timeline" | "signals" | "notes" | "twin";
+  title: string;
 }
 
 export interface ViewManifest {
-  id: string
-  label: string
-  path: string
-  icon: string
-  kind: ViewKind
-  entity: string
-  description: string
-  group?: string
-  source?: DonorSource
-  metrics?: ViewMetricDefinition[]
-  fields?: ViewFieldDefinition[]
-  actions?: ViewActionDefinition[]
-  signals?: string[]
-  canvas?: CanvasBlockDefinition[]
+  id: string;
+  label: string;
+  path: string;
+  icon: string;
+  kind: ViewKind;
+  entity: string;
+  description: string;
+  group?: string;
+  source?: DonorSource;
+  metrics?: ViewMetricDefinition[];
+  fields?: ViewFieldDefinition[];
+  actions?: ViewActionDefinition[];
+  signals?: string[];
+  canvas?: CanvasBlockDefinition[];
 }
 
 export interface SkillManifest {
-  id: string
-  label: string
-  capabilityRef: string
-  description: string
+  id: string;
+  label: string;
+  capabilityRef: string;
+  description: string;
 }
 
 export interface AgentBinding {
-  id: string
-  label: string
-  capabilityRef: string
-  description: string
+  id: string;
+  label: string;
+  capabilityRef: string;
+  description: string;
 }
 
 export interface WorkflowBinding {
-  id: string
-  label: string
-  trigger: 'manual' | 'signal' | 'schedule' | 'event'
-  description: string
+  id: string;
+  label: string;
+  trigger: "manual" | "signal" | "schedule" | "event";
+  description: string;
 }
 
 export interface ProjectionManifest {
-  id: ProjectionId
-  host: string
-  name: string
-  description: string
-  icon: string
-  color: string
-  views: ViewManifest[]
-  skills: SkillManifest[]
-  agents: AgentBinding[]
-  workflows: WorkflowBinding[]
-  capabilityRefs: string[]
-  roleRules: string[]
-  industryRules: string[]
-  donors?: DonorSource[]
-  homeView?: string
+  id: ProjectionId;
+  host: string;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  views: ViewManifest[];
+  skills: SkillManifest[];
+  agents: AgentBinding[];
+  workflows: WorkflowBinding[];
+  capabilityRefs: string[];
+  roleRules: string[];
+  industryRules: string[];
+  donors?: DonorSource[];
+  homeView?: string;
 }

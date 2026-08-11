@@ -1,6 +1,5 @@
 # Phase 2c: Projection Context Gating - COMPLETE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -16,33 +15,39 @@
 ### 1. Context Gating Engine (`services/projection-engine/src/gating/context-gating.ts` - 379 lines)
 
 **Role-Based Visibility** (ROLE_VISIBILITY matrix)
+
 - `viewer`: read-only access, no sensitive data, limited object scope
-- `editor`: read-write access, sensitive data visible, full object access  
+- `editor`: read-write access, sensitive data visible, full object access
 - `admin`: read-write-delete, all sensitive data, org-wide access
 - `owner`: admin permissions + billing, security, integrations
 
 **Tier-Based Feature Gates** (TIER_GATES matrix)
+
 - `free`: basic features only (no AI, no workflows, no audit log)
 - `pro`: most features (AI signals/insights, workflows, audit log access)
 - `enterprise`: all features (recommendations, VIP signals, SSO, custom domain)
 
 **Item Limits by Tier** (TIER_LIMITS matrix)
+
 - `free`: 5 tasks, 3 signals, 2 insights, 0 recommendations, 3 activities, 0 workflows (15 items max total)
 - `pro`: 50 tasks, 20 signals, 10 insights, 0 recommendations, 20 activities, 10 workflows (150 items max)
 - `enterprise`: unlimited everywhere
 
 **Device-Aware Optimization** (DEVICE_OPTIMIZATION matrix)
+
 - `web`: full payload, all metadata, relationships, derived fields
 - `mobile`: 3 items/section, no metadata, text timestamps only, no relationships
 - `slack`: 1 item/section, text-only, minimal metadata
 - `vscode`: code-focused, 10 items/section, include metadata, no heavy computation
 
 **Sensitive Field Masking** (SENSITIVE_FIELDS registry)
+
 - Maps field paths to required permissions (e.g., `metrics.total_revenue` requires 'read')
 - Redacts fields with `[REDACTED]` if user lacks permission
 - Covers revenue, costs, IP addresses, audit trails, user IDs
 
 **Core Methods**:
+
 - `hasPermission()` - check if role has permission
 - `isFeatureEnabled()` - check if tier has feature
 - `getItemLimit()` - retrieve limit for section/tier
@@ -53,6 +58,7 @@
 - `applyAllGates()` - apply all rules in sequence
 
 **Permission Checker** (companion class)
+
 - `checkAccess()` - validate resource access
 - `getAccessibleResources()` - list resources for role
 
@@ -73,17 +79,20 @@
 - `createTestContext()` - helper for unit tests
 
 **Middleware Support**
+
 - `createGatingMiddleware()` - returns middleware function for gateway integration
 
 ### 3. Updated FacadeRegistry (`services/projection-engine/src/facades/facade-registry.ts`)
 
 **New flow in loadProjection()**:
+
 1. Route to correct facade
 2. Facade assembles capabilities (parallel fetching)
 3. **GatingIntegration applies all context rules** (NEW)
 4. Return gated projection to frontend
 
 **Integration**:
+
 - Imports GatingIntegration
 - Calls `GatingIntegration.gateProjection()` after facade.buildProjection()
 - Handles errors gracefully
@@ -136,6 +145,7 @@ Frontend receives typed, filtered DTO
 ### Scenario 1: Viewer on Free Tier, Mobile
 
 **Input**:
+
 ```json
 {
   "projection_type": "workspace",
@@ -146,6 +156,7 @@ Frontend receives typed, filtered DTO
 ```
 
 **Output**:
+
 - Sensitive fields redacted (total_revenue, margin, etc.)
 - No recommendations (free tier)
 - Max 5 tasks, 3 signals
@@ -154,6 +165,7 @@ Frontend receives typed, filtered DTO
 ### Scenario 2: Admin on Enterprise Tier, Web
 
 **Input**:
+
 ```json
 {
   "projection_type": "workspace",
@@ -164,6 +176,7 @@ Frontend receives typed, filtered DTO
 ```
 
 **Output**:
+
 - All fields visible (including costs, audit trails)
 - All recommendations enabled
 - Unlimited items
@@ -172,6 +185,7 @@ Frontend receives typed, filtered DTO
 ### Scenario 3: Editor on Pro Tier, Slack
 
 **Input**:
+
 ```json
 {
   "projection_type": "workspace",
@@ -182,6 +196,7 @@ Frontend receives typed, filtered DTO
 ```
 
 **Output**:
+
 - Sensitive fields redacted (not admin)
 - Recommendations disabled (pro tier)
 - Max 50 tasks, 20 signals (pro limits)
@@ -190,28 +205,34 @@ Frontend receives typed, filtered DTO
 ## Key Principles Applied
 
 ✓ **Per Platform Thesis §3**: Context-aware assembly
+
 - Every frontend request includes full context (role, tier, device)
 - Gating engine uses context to make assembly decisions
 
 ✓ **Per Platform Thesis §7**: Service topology hidden
+
 - Frontend never knows about gating rules
 - Backend decides what to show
 
 ✓ **Per Platform Thesis §8**: Composability
+
 - Gating rules are composable (can add new rules without changing existing)
 - Each rule type (role, tier, device) is independent
 
 ✓ **Security**: Defense in depth
+
 - Role-based masking prevents unauthorized access
 - Field-level redaction for sensitive data
 - Minimal projection fallback on denied access
 
 ✓ **Performance**: Device-aware optimization
+
 - Mobile gets fewer items, less metadata
 - Slack gets minimal text payload
 - VSCode gets code-focused data
 
 ✓ **Testability**: Dependency injection
+
 - ContextGatingEngine has no state
 - All rules are deterministic
 - Easy to unit test each rule type
@@ -251,6 +272,7 @@ Frontend receives typed, filtered DTO
 ## Testing Strategy
 
 **Unit Tests** (to add):
+
 - `test('viewer cannot see revenue metrics')`
 - `test('free tier cannot see recommendations')`
 - `test('mobile device gets optimized payload')`
@@ -258,12 +280,14 @@ Frontend receives typed, filtered DTO
 - `test('tier limits are applied')`
 
 **Integration Tests** (to add):
+
 - Full flow: context → facade → gating → response
 - Verify each role receives correct data
 - Verify each tier receives correct features
 - Verify each device receives correct format
 
 **Scenarios** (to add):
+
 - Cross-role projections (same data, different views)
 - Cross-tier projections (free vs pro vs enterprise)
 - Cross-device projections (web vs mobile vs slack)
@@ -293,7 +317,7 @@ Phase 2c transforms the platform from "one projection shape fits all" to "each u
 
 - Same backend, infinite data shapes
 - Security baked in (role-based)
-- Business logic enforced (tier-based)  
+- Business logic enforced (tier-based)
 - UX optimized (device-aware)
 - Extensible (new rules easy to add)
 

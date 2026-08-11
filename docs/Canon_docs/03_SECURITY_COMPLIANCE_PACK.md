@@ -1,4 +1,5 @@
 # IntegrateWise Security & Compliance Pack
+
 ## Security Whitepaper & Compliance Documentation
 
 **Version:** 1.0  
@@ -35,28 +36,28 @@ IntegrateWise is built with security as a foundational principle. We understand 
 
 **Core Security Principles:**
 
-| Principle | Implementation |
-|-----------|----------------|
-| **Defense in Depth** | Multiple layers of security controls |
-| **Least Privilege** | Minimum access required for function |
-| **Zero Trust** | Verify all requests, trust nothing by default |
-| **Encryption Everywhere** | Data encrypted at rest and in transit |
-| **Transparency** | Clear audit trails and logging |
-| **User Control** | You own your data, always |
+| Principle                 | Implementation                                |
+| ------------------------- | --------------------------------------------- |
+| **Defense in Depth**      | Multiple layers of security controls          |
+| **Least Privilege**       | Minimum access required for function          |
+| **Zero Trust**            | Verify all requests, trust nothing by default |
+| **Encryption Everywhere** | Data encrypted at rest and in transit         |
+| **Transparency**          | Clear audit trails and logging                |
+| **User Control**          | You own your data, always                     |
 
 ## 1.2 Security Highlights
 
-| Feature | Status |
-|---------|--------|
-| Data Encryption (Transit) | ✅ TLS 1.3 |
-| Data Encryption (Rest) | ✅ AES-256 |
-| Multi-Tenant Isolation | ✅ Row-Level Security |
-| MFA Support | ✅ TOTP-based |
-| SSO/SAML | ✅ Enterprise plan |
-| SOC 2 Type II | 🔄 In progress (Q2 2026) |
-| GDPR Compliant | ✅ |
-| Data Export | ✅ On-demand |
-| Data Deletion | ✅ Within 30 days |
+| Feature                   | Status                   |
+| ------------------------- | ------------------------ |
+| Data Encryption (Transit) | ✅ TLS 1.3               |
+| Data Encryption (Rest)    | ✅ AES-256               |
+| Multi-Tenant Isolation    | ✅ Row-Level Security    |
+| MFA Support               | ✅ TOTP-based            |
+| SSO/SAML                  | ✅ Enterprise plan       |
+| SOC 2 Type II             | 🔄 In progress (Q2 2026) |
+| GDPR Compliant            | ✅                       |
+| Data Export               | ✅ On-demand             |
+| Data Deletion             | ✅ Within 30 days        |
 
 ## 1.3 You Own Your Data
 
@@ -135,26 +136,26 @@ IntegrateWise operates on a fundamental principle: **your data belongs to you**.
 
 ## 2.2 Network Security
 
-| Control | Implementation |
-|---------|----------------|
+| Control             | Implementation                    |
+| ------------------- | --------------------------------- |
 | **DDoS Protection** | Cloudflare (automatic, always-on) |
-| **WAF** | Cloudflare WAF with custom rules |
-| **Rate Limiting** | Per-endpoint, per-tenant limits |
+| **WAF**             | Cloudflare WAF with custom rules  |
+| **Rate Limiting**   | Per-endpoint, per-tenant limits   |
 | **IP Allowlisting** | Optional for enterprise customers |
-| **TLS Version** | TLS 1.3 required (1.2 minimum) |
-| **Certificate** | Managed, auto-renewed |
+| **TLS Version**     | TLS 1.3 required (1.2 minimum)    |
+| **Certificate**     | Managed, auto-renewed             |
 
 ## 2.3 Application Security
 
-| Control | Implementation |
-|---------|----------------|
-| **Input Validation** | Zod schema validation on all inputs |
-| **Output Encoding** | Context-aware encoding |
-| **SQL Injection** | Parameterized queries (Prisma ORM) |
-| **XSS Prevention** | React auto-escaping + CSP headers |
-| **CSRF Protection** | SameSite cookies + tokens |
-| **Dependency Scanning** | Automated (Dependabot, Snyk) |
-| **Code Review** | Required for all changes |
+| Control                 | Implementation                      |
+| ----------------------- | ----------------------------------- |
+| **Input Validation**    | Zod schema validation on all inputs |
+| **Output Encoding**     | Context-aware encoding              |
+| **SQL Injection**       | Parameterized queries (Prisma ORM)  |
+| **XSS Prevention**      | React auto-escaping + CSP headers   |
+| **CSRF Protection**     | SameSite cookies + tokens           |
+| **Dependency Scanning** | Automated (Dependabot, Snyk)        |
+| **Code Review**         | Required for all changes            |
 
 ---
 
@@ -162,12 +163,12 @@ IntegrateWise operates on a fundamental principle: **your data belongs to you**.
 
 ## 3.1 Data Classification
 
-| Classification | Description | Examples | Controls |
-|----------------|-------------|----------|----------|
-| **Public** | Non-sensitive | Marketing materials | Basic |
-| **Internal** | Business data | Account names, emails | Encrypted, access-controlled |
-| **Confidential** | Sensitive business | Revenue, health scores | Encrypted, audit logged |
-| **Restricted** | Highly sensitive | API keys, tokens | Encrypted, minimal access |
+| Classification   | Description        | Examples               | Controls                     |
+| ---------------- | ------------------ | ---------------------- | ---------------------------- |
+| **Public**       | Non-sensitive      | Marketing materials    | Basic                        |
+| **Internal**     | Business data      | Account names, emails  | Encrypted, access-controlled |
+| **Confidential** | Sensitive business | Revenue, health scores | Encrypted, audit logged      |
+| **Restricted**   | Highly sensitive   | API keys, tokens       | Encrypted, minimal access    |
 
 ## 3.2 Data Flow Security
 
@@ -227,13 +228,13 @@ CREATE POLICY tenant_isolation ON accounts
 -- Even if SQL injection occurred, RLS prevents cross-tenant access
 ```
 
-| Isolation Method | Implementation |
-|------------------|----------------|
-| **Database** | Row-Level Security (RLS) |
-| **Application** | Tenant context in every request |
-| **Storage** | Prefixed by organization ID |
-| **Cache** | Tenant-scoped keys |
-| **Logs** | Filtered by organization |
+| Isolation Method | Implementation                  |
+| ---------------- | ------------------------------- |
+| **Database**     | Row-Level Security (RLS)        |
+| **Application**  | Tenant context in every request |
+| **Storage**      | Prefixed by organization ID     |
+| **Cache**        | Tenant-scoped keys              |
+| **Logs**         | Filtered by organization        |
 
 ---
 
@@ -241,22 +242,24 @@ CREATE POLICY tenant_isolation ON accounts
 
 ## 4.1 Primary Data Locations
 
-| Data Type | Location | Provider | Region |
-|-----------|----------|----------|--------|
-| **Primary Database** | AWS | Supabase | us-east-1 (N. Virginia) |
-| **Database Backups** | AWS | Supabase | us-east-1 |
-| **File Storage** | Cloudflare | R2 | Global (edge-cached) |
-| **Edge Cache** | Cloudflare | KV | Global (300+ PoPs) |
-| **Application** | Cloudflare | Workers | Global (edge) |
+| Data Type            | Location   | Provider | Region                  |
+| -------------------- | ---------- | -------- | ----------------------- |
+| **Primary Database** | AWS        | Supabase | us-east-1 (N. Virginia) |
+| **Database Backups** | AWS        | Supabase | us-east-1               |
+| **File Storage**     | Cloudflare | R2       | Global (edge-cached)    |
+| **Edge Cache**       | Cloudflare | KV       | Global (300+ PoPs)      |
+| **Application**      | Cloudflare | Workers  | Global (edge)           |
 
 ## 4.2 Data Residency Statement
 
 **Current Status:**
+
 - Primary data storage is in **United States (AWS us-east-1)**
 - Edge caching occurs globally but is temporary (< 60 minutes)
 - Backups remain in the same region as primary data
 
 **EU Data Residency (Roadmap Q4 2026):**
+
 - Dedicated EU region option (AWS eu-west-1)
 - EU-only data processing
 - Data sovereignty compliance
@@ -265,11 +268,11 @@ CREATE POLICY tenant_isolation ON accounts
 
 For customers outside the United States:
 
-| Mechanism | Status |
-|-----------|--------|
-| **Standard Contractual Clauses (SCCs)** | Available on request |
-| **Data Processing Agreement (DPA)** | Included in Enterprise contracts |
-| **EU-US Data Privacy Framework** | Pending (vendors in progress) |
+| Mechanism                               | Status                           |
+| --------------------------------------- | -------------------------------- |
+| **Standard Contractual Clauses (SCCs)** | Available on request             |
+| **Data Processing Agreement (DPA)**     | Included in Enterprise contracts |
+| **EU-US Data Privacy Framework**        | Pending (vendors in progress)    |
 
 ---
 
@@ -277,13 +280,13 @@ For customers outside the United States:
 
 ## 5.1 Encryption Overview
 
-| State | Method | Key Size | Details |
-|-------|--------|----------|---------|
-| **In Transit** | TLS 1.3 | 256-bit | All connections |
-| **At Rest (Database)** | AES-256 | 256-bit | Supabase managed |
-| **At Rest (Files)** | AES-256 | 256-bit | Cloudflare R2 |
-| **At Rest (Backups)** | AES-256 | 256-bit | Encrypted snapshots |
-| **Secrets** | AES-256-GCM | 256-bit | Cloudflare Workers secrets |
+| State                  | Method      | Key Size | Details                    |
+| ---------------------- | ----------- | -------- | -------------------------- |
+| **In Transit**         | TLS 1.3     | 256-bit  | All connections            |
+| **At Rest (Database)** | AES-256     | 256-bit  | Supabase managed           |
+| **At Rest (Files)**    | AES-256     | 256-bit  | Cloudflare R2              |
+| **At Rest (Backups)**  | AES-256     | 256-bit  | Encrypted snapshots        |
+| **Secrets**            | AES-256-GCM | 256-bit  | Cloudflare Workers secrets |
 
 ## 5.2 Encryption in Transit
 
@@ -308,6 +311,7 @@ For customers outside the United States:
 ```
 
 **TLS Configuration:**
+
 - Minimum version: TLS 1.2 (TLS 1.3 preferred)
 - Cipher suites: Modern, AEAD-only
 - HSTS: Enabled (max-age=31536000)
@@ -316,6 +320,7 @@ For customers outside the United States:
 ## 5.3 Encryption at Rest
 
 **Database Encryption:**
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      DATABASE ENCRYPTION                                     │
@@ -346,6 +351,7 @@ For customers outside the United States:
 ```
 
 **Key Management:**
+
 - Customer Master Keys (CMK): AWS KMS managed
 - Data Encryption Keys (DEK): Rotated automatically
 - Key access: Logged and audited
@@ -355,11 +361,11 @@ For customers outside the United States:
 
 Additional encryption for highly sensitive fields:
 
-| Field | Encryption | Notes |
-|-------|------------|-------|
-| **OAuth Tokens** | AES-256-GCM | Application-level encryption |
-| **API Keys** | Hashed (bcrypt) | One-way hash, cannot be decrypted |
-| **Webhook Secrets** | AES-256-GCM | Application-level encryption |
+| Field               | Encryption      | Notes                             |
+| ------------------- | --------------- | --------------------------------- |
+| **OAuth Tokens**    | AES-256-GCM     | Application-level encryption      |
+| **API Keys**        | Hashed (bcrypt) | One-way hash, cannot be decrypted |
+| **Webhook Secrets** | AES-256-GCM     | Application-level encryption      |
 
 ---
 
@@ -369,28 +375,28 @@ Additional encryption for highly sensitive fields:
 
 IntegrateWise implements RBAC with four standard roles:
 
-| Role | Description | Permissions |
-|------|-------------|-------------|
-| **Admin** | Full access | All permissions including user management |
-| **Manager** | Team lead access | Read/write + cross-team visibility |
-| **Member** | Standard user | Read/write within assigned team |
-| **Viewer** | Read-only | View dashboards and reports only |
+| Role        | Description      | Permissions                               |
+| ----------- | ---------------- | ----------------------------------------- |
+| **Admin**   | Full access      | All permissions including user management |
+| **Manager** | Team lead access | Read/write + cross-team visibility        |
+| **Member**  | Standard user    | Read/write within assigned team           |
+| **Viewer**  | Read-only        | View dashboards and reports only          |
 
 ## 6.2 Permission Matrix
 
-| Permission | Admin | Manager | Member | Viewer |
-|------------|:-----:|:-------:|:------:|:------:|
-| View accounts | ✅ | ✅ | ✅ | ✅ |
-| Edit accounts | ✅ | ✅ | ✅ | ❌ |
-| Delete accounts | ✅ | ✅ | ❌ | ❌ |
-| View all teams | ✅ | ✅ | ❌ | ❌ |
-| Manage users | ✅ | ❌ | ❌ | ❌ |
-| API key management | ✅ | ❌ | ❌ | ❌ |
-| Integration setup | ✅ | ✅ | ❌ | ❌ |
-| Automation create | ✅ | ✅ | ✅ | ❌ |
-| Automation approve | ✅ | ✅ | ❌ | ❌ |
-| View audit logs | ✅ | ✅ | ❌ | ❌ |
-| Export data | ✅ | ✅ | ❌ | ❌ |
+| Permission         | Admin | Manager | Member | Viewer |
+| ------------------ | :---: | :-----: | :----: | :----: |
+| View accounts      |  ✅   |   ✅    |   ✅   |   ✅   |
+| Edit accounts      |  ✅   |   ✅    |   ✅   |   ❌   |
+| Delete accounts    |  ✅   |   ✅    |   ❌   |   ❌   |
+| View all teams     |  ✅   |   ✅    |   ❌   |   ❌   |
+| Manage users       |  ✅   |   ❌    |   ❌   |   ❌   |
+| API key management |  ✅   |   ❌    |   ❌   |   ❌   |
+| Integration setup  |  ✅   |   ✅    |   ❌   |   ❌   |
+| Automation create  |  ✅   |   ✅    |   ✅   |   ❌   |
+| Automation approve |  ✅   |   ✅    |   ❌   |   ❌   |
+| View audit logs    |  ✅   |   ✅    |   ❌   |   ❌   |
+| Export data        |  ✅   |   ✅    |   ❌   |   ❌   |
 
 ## 6.3 Hub-Based Access Control
 
@@ -420,13 +426,13 @@ In addition to roles, access is controlled by Hub (team/function) membership:
 
 ## 6.4 SOC 2 Control Mapping
 
-| SOC 2 Control | IntegrateWise Implementation |
-|---------------|------------------------------|
-| **CC6.1** - Logical access | RBAC + Hub-based access |
-| **CC6.2** - Prior authorization | Role assignment requires Admin |
-| **CC6.3** - Access removal | Immediate on user deactivation |
-| **CC6.6** - Access review | Quarterly access review (Admin tool) |
-| **CC6.7** - User responsibilities | Security policy acceptance |
+| SOC 2 Control                     | IntegrateWise Implementation         |
+| --------------------------------- | ------------------------------------ |
+| **CC6.1** - Logical access        | RBAC + Hub-based access              |
+| **CC6.2** - Prior authorization   | Role assignment requires Admin       |
+| **CC6.3** - Access removal        | Immediate on user deactivation       |
+| **CC6.6** - Access review         | Quarterly access review (Admin tool) |
+| **CC6.7** - User responsibilities | Security policy acceptance           |
 
 ---
 
@@ -434,34 +440,34 @@ In addition to roles, access is controlled by Hub (team/function) membership:
 
 ## 7.1 Authentication Methods
 
-| Method | Availability | Details |
-|--------|--------------|---------|
-| **Email + Password** | All plans | Minimum 12 characters, complexity required |
-| **Magic Link** | All plans | Passwordless email authentication |
-| **Google SSO** | All plans | OAuth 2.0 |
-| **Microsoft SSO** | Pro+ plans | OAuth 2.0 / Azure AD |
-| **SAML 2.0** | Enterprise | Custom IdP integration |
-| **MFA (TOTP)** | All plans | Google Authenticator, Authy, etc. |
+| Method               | Availability | Details                                    |
+| -------------------- | ------------ | ------------------------------------------ |
+| **Email + Password** | All plans    | Minimum 12 characters, complexity required |
+| **Magic Link**       | All plans    | Passwordless email authentication          |
+| **Google SSO**       | All plans    | OAuth 2.0                                  |
+| **Microsoft SSO**    | Pro+ plans   | OAuth 2.0 / Azure AD                       |
+| **SAML 2.0**         | Enterprise   | Custom IdP integration                     |
+| **MFA (TOTP)**       | All plans    | Google Authenticator, Authy, etc.          |
 
 ## 7.2 Password Policy
 
-| Requirement | Value |
-|-------------|-------|
-| Minimum length | 12 characters |
-| Complexity | Upper, lower, number, symbol |
-| History | Last 5 passwords blocked |
-| Expiration | Optional (90 days recommended) |
-| Lockout | 5 failed attempts → 15 min lockout |
+| Requirement    | Value                              |
+| -------------- | ---------------------------------- |
+| Minimum length | 12 characters                      |
+| Complexity     | Upper, lower, number, symbol       |
+| History        | Last 5 passwords blocked           |
+| Expiration     | Optional (90 days recommended)     |
+| Lockout        | 5 failed attempts → 15 min lockout |
 
 ## 7.3 Session Management
 
-| Setting | Value |
-|---------|-------|
-| Session timeout (web) | 24 hours |
-| Session timeout (API) | No expiration (API key) |
-| Concurrent sessions | Unlimited (configurable) |
-| Session invalidation | Immediate on logout/password change |
-| Refresh token | 7 days |
+| Setting               | Value                               |
+| --------------------- | ----------------------------------- |
+| Session timeout (web) | 24 hours                            |
+| Session timeout (API) | No expiration (API key)             |
+| Concurrent sessions   | Unlimited (configurable)            |
+| Session invalidation  | Immediate on logout/password change |
+| Refresh token         | 7 days                              |
 
 ## 7.4 MFA Implementation
 
@@ -501,13 +507,13 @@ In addition to roles, access is controlled by Hub (team/function) membership:
 
 For Enterprise customers:
 
-| Feature | Support |
-|---------|---------|
-| **IdP Support** | Okta, Azure AD, OneLogin, PingFederate, custom |
-| **Just-In-Time (JIT)** | User auto-provisioning on first login |
-| **Group Mapping** | IdP groups → IntegrateWise roles |
-| **Forced SSO** | Disable password auth for org |
-| **SCIM** | Coming Q3 2026 |
+| Feature                | Support                                        |
+| ---------------------- | ---------------------------------------------- |
+| **IdP Support**        | Okta, Azure AD, OneLogin, PingFederate, custom |
+| **Just-In-Time (JIT)** | User auto-provisioning on first login          |
+| **Group Mapping**      | IdP groups → IntegrateWise roles               |
+| **Forced SSO**         | Disable password auth for org                  |
+| **SCIM**               | Coming Q3 2026                                 |
 
 ---
 
@@ -515,14 +521,14 @@ For Enterprise customers:
 
 ## 8.1 Sub-Processors List
 
-| Vendor | Purpose | Data Processed | Location | Certifications |
-|--------|---------|----------------|----------|----------------|
-| **Cloudflare** | CDN, Edge compute, WAF | All traffic, cached content | Global | SOC 2, ISO 27001 |
-| **Supabase** | Database, Auth | All customer data | US (AWS) | SOC 2 |
-| **AWS** | Infrastructure (via Supabase) | Database storage | us-east-1 | SOC 2, ISO 27001, FedRAMP |
-| **OpenAI** | AI completions | Prompts, responses | US | SOC 2 |
-| **Anthropic** | AI completions | Prompts, responses | US | SOC 2 |
-| **n8n Cloud** | Workflow automation | Workflow data | EU/US | SOC 2 in progress |
+| Vendor         | Purpose                       | Data Processed              | Location  | Certifications            |
+| -------------- | ----------------------------- | --------------------------- | --------- | ------------------------- |
+| **Cloudflare** | CDN, Edge compute, WAF        | All traffic, cached content | Global    | SOC 2, ISO 27001          |
+| **Supabase**   | Database, Auth                | All customer data           | US (AWS)  | SOC 2                     |
+| **AWS**        | Infrastructure (via Supabase) | Database storage            | us-east-1 | SOC 2, ISO 27001, FedRAMP |
+| **OpenAI**     | AI completions                | Prompts, responses          | US        | SOC 2                     |
+| **Anthropic**  | AI completions                | Prompts, responses          | US        | SOC 2                     |
+| **n8n Cloud**  | Workflow automation           | Workflow data               | EU/US     | SOC 2 in progress         |
 
 ## 8.2 Vendor Security Requirements
 
@@ -538,12 +544,12 @@ All vendors must meet:
 
 **OpenAI / Anthropic:**
 
-| Concern | Policy |
-|---------|--------|
-| **Data retention** | Not retained after response |
-| **Model training** | Your data is NOT used for training |
-| **API security** | TLS encryption, API key auth |
-| **Data minimization** | Only necessary context sent |
+| Concern               | Policy                             |
+| --------------------- | ---------------------------------- |
+| **Data retention**    | Not retained after response        |
+| **Model training**    | Your data is NOT used for training |
+| **API security**      | TLS encryption, API key auth       |
+| **Data minimization** | Only necessary context sent        |
 
 We use the **API** versions of these services, not the consumer products. API terms explicitly prohibit using customer data for model training.
 
@@ -553,20 +559,20 @@ We use the **API** versions of these services, not the consumer products. API te
 
 ## 9.1 Backup Strategy
 
-| Backup Type | Frequency | Retention | Location |
-|-------------|-----------|-----------|----------|
-| **Full database** | Daily | 30 days | Same region |
-| **Point-in-time** | Continuous | 7 days | Same region |
-| **Transaction logs** | Continuous | 7 days | Same region |
-| **File storage** | Replicated | 30 days | Multi-region |
+| Backup Type          | Frequency  | Retention | Location     |
+| -------------------- | ---------- | --------- | ------------ |
+| **Full database**    | Daily      | 30 days   | Same region  |
+| **Point-in-time**    | Continuous | 7 days    | Same region  |
+| **Transaction logs** | Continuous | 7 days    | Same region  |
+| **File storage**     | Replicated | 30 days   | Multi-region |
 
 ## 9.2 Recovery Objectives
 
-| Metric | Target | Tested |
-|--------|--------|--------|
-| **RTO** (Recovery Time Objective) | 4 hours | Quarterly |
-| **RPO** (Recovery Point Objective) | 1 hour | Quarterly |
-| **Backup verification** | Weekly | Automated |
+| Metric                             | Target  | Tested    |
+| ---------------------------------- | ------- | --------- |
+| **RTO** (Recovery Time Objective)  | 4 hours | Quarterly |
+| **RPO** (Recovery Point Objective) | 1 hour  | Quarterly |
+| **Backup verification**            | Weekly  | Automated |
 
 ## 9.3 Disaster Recovery Plan
 
@@ -606,11 +612,11 @@ We use the **API** versions of these services, not the consumer products. API te
 
 ## 9.4 Data Recovery for Customers
 
-| Request Type | SLA | Process |
-|--------------|-----|---------|
-| **Accidental deletion (< 24 hours)** | 4 hours | Support request |
-| **Historical data recovery** | 24-48 hours | Support request |
-| **Point-in-time recovery** | 24 hours | Enterprise only |
+| Request Type                         | SLA         | Process         |
+| ------------------------------------ | ----------- | --------------- |
+| **Accidental deletion (< 24 hours)** | 4 hours     | Support request |
+| **Historical data recovery**         | 24-48 hours | Support request |
+| **Point-in-time recovery**           | 24 hours    | Enterprise only |
 
 ---
 
@@ -618,12 +624,12 @@ We use the **API** versions of these services, not the consumer products. API te
 
 ## 10.1 Incident Classification
 
-| Severity | Definition | Response Time | Notification |
-|----------|------------|---------------|--------------|
-| **Critical (P1)** | Service unavailable, data breach | 15 minutes | Immediate |
-| **High (P2)** | Major feature unavailable | 1 hour | Within 4 hours |
-| **Medium (P3)** | Minor feature issue | 4 hours | Within 24 hours |
-| **Low (P4)** | Cosmetic, minor bugs | Next business day | None |
+| Severity          | Definition                       | Response Time     | Notification    |
+| ----------------- | -------------------------------- | ----------------- | --------------- |
+| **Critical (P1)** | Service unavailable, data breach | 15 minutes        | Immediate       |
+| **High (P2)**     | Major feature unavailable        | 1 hour            | Within 4 hours  |
+| **Medium (P3)**   | Minor feature issue              | 4 hours           | Within 24 hours |
+| **Low (P4)**      | Cosmetic, minor bugs             | Next business day | None            |
 
 ## 10.2 Incident Response Process
 
@@ -664,21 +670,23 @@ We use the **API** versions of these services, not the consumer products. API te
 
 **Customer Notification Timeline:**
 
-| Event | Notification |
-|-------|--------------|
-| **Security incident detected** | Status page update within 1 hour |
-| **Customer data potentially affected** | Direct email within 24 hours |
-| **Incident contained** | Status page update |
-| **Root cause determined** | Detailed report within 72 hours |
-| **Remediation complete** | Final report within 7 days |
+| Event                                  | Notification                     |
+| -------------------------------------- | -------------------------------- |
+| **Security incident detected**         | Status page update within 1 hour |
+| **Customer data potentially affected** | Direct email within 24 hours     |
+| **Incident contained**                 | Status page update               |
+| **Root cause determined**              | Detailed report within 72 hours  |
+| **Remediation complete**               | Final report within 7 days       |
 
 ## 10.4 Contact for Security Issues
 
 **Security Team Contact:**
+
 - Email: security@integratewise.com
 - Response SLA: 24 hours for non-critical, 4 hours for critical
 
 **Vulnerability Disclosure:**
+
 - Email: security@integratewise.com
 - Subject: "Responsible Disclosure: [Brief Description]"
 - We do not currently have a bug bounty program
@@ -689,14 +697,14 @@ We use the **API** versions of these services, not the consumer products. API te
 
 ## 11.1 What We Log
 
-| Event Category | Events Logged | Retention |
-|----------------|---------------|-----------|
-| **Authentication** | Login, logout, MFA, password change | 2 years |
-| **Authorization** | Permission changes, role changes | 2 years |
-| **Data Access** | Read, create, update, delete | 1 year |
-| **Administrative** | User management, settings changes | 2 years |
-| **Integration** | Connection, sync, disconnect | 1 year |
-| **Security** | Failed logins, blocked requests | 2 years |
+| Event Category     | Events Logged                       | Retention |
+| ------------------ | ----------------------------------- | --------- |
+| **Authentication** | Login, logout, MFA, password change | 2 years   |
+| **Authorization**  | Permission changes, role changes    | 2 years   |
+| **Data Access**    | Read, create, update, delete        | 1 year    |
+| **Administrative** | User management, settings changes   | 2 years   |
+| **Integration**    | Connection, sync, disconnect        | 1 year    |
+| **Security**       | Failed logins, blocked requests     | 2 years   |
 
 ## 11.2 Audit Log Format
 
@@ -725,6 +733,7 @@ We use the **API** versions of these services, not the consumer products. API te
 ## 11.3 Accessing Audit Logs
 
 **In Application:**
+
 - Settings → Audit Logs (Admin role required)
 - Filter by user, action, date range
 - Export to CSV
@@ -741,22 +750,22 @@ GET /v1/audit-logs?start_date=2026-01-01&end_date=2026-01-07&action=account.*
 
 ## 12.1 Retention Policies
 
-| Log Type | Retention | Storage | Deletion |
-|----------|-----------|---------|----------|
-| **Audit logs** | 2 years | PostgreSQL | Automatic |
-| **Application logs** | 30 days | Cloudflare | Automatic |
-| **Security logs** | 2 years | PostgreSQL | Automatic |
-| **Access logs** | 90 days | Cloudflare | Automatic |
-| **Error logs** | 90 days | External service | Automatic |
+| Log Type             | Retention | Storage          | Deletion  |
+| -------------------- | --------- | ---------------- | --------- |
+| **Audit logs**       | 2 years   | PostgreSQL       | Automatic |
+| **Application logs** | 30 days   | Cloudflare       | Automatic |
+| **Security logs**    | 2 years   | PostgreSQL       | Automatic |
+| **Access logs**      | 90 days   | Cloudflare       | Automatic |
+| **Error logs**       | 90 days   | External service | Automatic |
 
 ## 12.2 Customer Data Retention
 
-| Data Type | Active Account | After Account Closure |
-|-----------|----------------|----------------------|
-| **Business data** | Retained | 30 days then deleted |
-| **Audit logs** | 2 years | 30 days then deleted |
-| **Backups** | 30 days rolling | Purged within 30 days |
-| **Files/attachments** | Retained | 30 days then deleted |
+| Data Type             | Active Account  | After Account Closure |
+| --------------------- | --------------- | --------------------- |
+| **Business data**     | Retained        | 30 days then deleted  |
+| **Audit logs**        | 2 years         | 30 days then deleted  |
+| **Backups**           | 30 days rolling | Purged within 30 days |
+| **Files/attachments** | Retained        | 30 days then deleted  |
 
 ## 12.3 Data Deletion Process
 
@@ -773,37 +782,37 @@ Upon account closure or deletion request:
 
 ## 13.1 Current Certifications
 
-| Framework | Status | Timeline |
-|-----------|--------|----------|
-| **SOC 2 Type I** | In progress | Q1 2026 |
-| **SOC 2 Type II** | Planned | Q2 2026 |
-| **ISO 27001** | Roadmap | 2027 |
-| **HIPAA** | Roadmap | 2027 |
-| **GDPR** | ✅ Compliant | - |
-| **CCPA** | ✅ Compliant | - |
+| Framework         | Status       | Timeline |
+| ----------------- | ------------ | -------- |
+| **SOC 2 Type I**  | In progress  | Q1 2026  |
+| **SOC 2 Type II** | Planned      | Q2 2026  |
+| **ISO 27001**     | Roadmap      | 2027     |
+| **HIPAA**         | Roadmap      | 2027     |
+| **GDPR**          | ✅ Compliant | -        |
+| **CCPA**          | ✅ Compliant | -        |
 
 ## 13.2 GDPR Compliance
 
-| GDPR Right | Implementation |
-|------------|----------------|
-| **Right to Access** | Data export feature (Settings → Export) |
-| **Right to Rectification** | Edit any record in app |
-| **Right to Erasure** | Account deletion (30-day process) |
-| **Right to Portability** | Export in standard formats (JSON, CSV) |
-| **Right to Object** | Contact support to object to processing |
-| **Data Minimization** | Only collect necessary data |
+| GDPR Right                 | Implementation                          |
+| -------------------------- | --------------------------------------- |
+| **Right to Access**        | Data export feature (Settings → Export) |
+| **Right to Rectification** | Edit any record in app                  |
+| **Right to Erasure**       | Account deletion (30-day process)       |
+| **Right to Portability**   | Export in standard formats (JSON, CSV)  |
+| **Right to Object**        | Contact support to object to processing |
+| **Data Minimization**      | Only collect necessary data             |
 
 **Data Processing Agreement (DPA):** Available upon request for customers who require it.
 
 ## 13.3 SOC 2 Trust Service Criteria
 
-| Criteria | Controls in Place |
-|----------|-------------------|
-| **Security** | WAF, encryption, access controls, MFA |
-| **Availability** | 99.9% SLA, DR plan, monitoring |
+| Criteria                 | Controls in Place                     |
+| ------------------------ | ------------------------------------- |
+| **Security**             | WAF, encryption, access controls, MFA |
+| **Availability**         | 99.9% SLA, DR plan, monitoring        |
 | **Processing Integrity** | Input validation, audit logs, testing |
-| **Confidentiality** | Encryption, access controls, NDA |
-| **Privacy** | GDPR compliance, data minimization |
+| **Confidentiality**      | Encryption, access controls, NDA      |
+| **Privacy**              | GDPR compliance, data minimization    |
 
 ---
 
@@ -864,25 +873,25 @@ A: Yes. All primary vendors have SOC 2 Type II or equivalent.
 
 # Appendix A: Security Contacts
 
-| Purpose | Contact |
-|---------|---------|
-| **Security questions** | security@integratewise.com |
-| **Vulnerability reports** | security@integratewise.com |
-| **DPA requests** | legal@integratewise.com |
-| **Compliance inquiries** | compliance@integratewise.com |
-| **General support** | support@integratewise.com |
+| Purpose                   | Contact                      |
+| ------------------------- | ---------------------------- |
+| **Security questions**    | security@integratewise.com   |
+| **Vulnerability reports** | security@integratewise.com   |
+| **DPA requests**          | legal@integratewise.com      |
+| **Compliance inquiries**  | compliance@integratewise.com |
+| **General support**       | support@integratewise.com    |
 
 ---
 
 # Appendix B: Document History
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | January 2026 | Initial release |
+| Version | Date         | Changes         |
+| ------- | ------------ | --------------- |
+| 1.0     | January 2026 | Initial release |
 
 ---
 
 **IntegrateWise Security & Compliance Pack**  
-*Version 1.0 — January 2026*
+_Version 1.0 — January 2026_
 
 For security questions: security@integratewise.com

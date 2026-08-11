@@ -1,6 +1,5 @@
 # Launch Playbook: Two-Layer Connection Model
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Complete Go-To-Market Motion
@@ -14,18 +13,21 @@
 ## What You're Building
 
 ### Layer 1: Identity (User ↔ IntegrateWise)
+
 - User clicks marketplace app (Claude, ChatGPT, Perplexity, Replit, Lovable)
 - OAuth flow → IntegrateWise creates tenant + user
 - JWT token issued (24-hour expiration)
 - MPC client now authenticated
 
 ### Layer 2: Connectivity (IntegrateWise ↔ Business Systems)
+
 - Admin connects HubSpot, Salesforce, Stripe, etc. to IntegrateWise
 - IntegrateWise stores OAuth tokens for each system
 - Spine now hydrated with data from all systems
 - All AI clients automatically access all systems
 
 ### Result
+
 - 1 AI client × 10 systems = 10 integrations
 - 5 AI clients × 10 systems = still 10 integrations (shared Spine)
 - 5 AI clients × 28 systems = still 28 integrations (shared Spine)
@@ -37,16 +39,19 @@
 ### Day 1-2: OAuth Endpoint (CONTINUITY_BRIDGE_SIMPLE.md)
 
 **What to build**:
+
 - GET /auth/authorize endpoint (accepts email, org_name, app, redirect_uri)
 - JWT generation (tenant_id, user_id, exp=24h)
 - Redirect back to marketplace app with token
 
 **Code**: Copy from CONTINUITY_BRIDGE_SIMPLE.md
+
 - oauth-handler.ts
 - jwt-validator.ts
 - feature-gate.ts
 
 **Verification**:
+
 ```bash
 # Test OAuth flow
 curl https://integratewise.com/auth/authorize \
@@ -66,18 +71,21 @@ curl https://integratewise.com/auth/authorize \
 ### Day 3: Feature Gate (FEATURE_ACTIVATION_SIMPLE.md)
 
 **What to build**:
+
 - Frontend useAuth hook (checks localStorage for JWT)
 - ConnectButton component (redirects to OAuth)
 - OAuth callback handler (stores token, redirects to app)
 - Middleware: Automatic tenant scoping on all queries
 
 **Code**: Copy from FEATURE_ACTIVATION_SIMPLE.md
+
 - useAuth.ts (React hook)
 - ConnectButton.tsx
 - callback/page.tsx
 - tenant-scoping middleware
 
 **Verification**:
+
 ```bash
 # Test without token
 curl https://gateway.integratewise.com/api/v1/spine/accounts
@@ -90,6 +98,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ```
 
 **Deployment**: Deploy to all 5 frontends
+
 - Claude Desktop extension
 - ChatGPT action
 - Perplexity integration
@@ -101,12 +110,14 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 4-5: Frontend Integration
 
 **Update all 5 frontends**:
+
 - Add useAuth hook to pages
 - Show ConnectButton if not authenticated
 - Show features if authenticated
 - Handle OAuth callback
 
 **Test**:
+
 1. Open Claude Desktop
 2. Click "Connect IntegrateWise"
 3. Enter email + org
@@ -120,6 +131,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 6-7: System Connectivity
 
 **What admin does**:
+
 - Goes to IntegrateWise dashboard
 - Clicks "Connect HubSpot"
 - Authorizes with HubSpot OAuth
@@ -128,6 +140,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - Repeats for Salesforce, Stripe, etc.
 
 **What engineers build**:
+
 - Dashboard UI (CloudFlare Pages + React)
 - Connector handlers (accept OAuth code, store token)
 - Connectivity table (tenant_id, system, token)
@@ -140,6 +153,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 8-9: Integration Testing
 
 **Test scenarios**:
+
 1. Claude → IntegrateWise → Salesforce (full chain)
    - Claude user queries opportunities
    - Gateway validates JWT
@@ -172,16 +186,19 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 10-11: Performance Testing
 
 **Load test**:
+
 - 100 concurrent users
 - 10 requests per second
 - Measure latency: Query → Response
 
 **Targets**:
+
 - OAuth: < 1 second
 - Query: < 500ms
 - Token validation: < 10ms
 
 **Monitor**:
+
 - Error rate: < 0.1%
 - Success rate: > 99.9%
 - P95 latency: < 1 second
@@ -191,6 +208,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 12-13: Production Deployment
 
 **Deployment checklist**:
+
 - [ ] OAuth endpoint deployed (Cloudflare)
 - [ ] JWT validator middleware in Gateway
 - [ ] Feature gate middleware in Gateway
@@ -201,6 +219,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - [ ] Support playbooks ready
 
 **Verification**:
+
 - [ ] Claude marketplace app works
 - [ ] ChatGPT app works
 - [ ] Perplexity app works
@@ -215,17 +234,20 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ### Day 14: Launch
 
 **Pre-launch (morning)**:
+
 - [ ] Final smoke tests
 - [ ] Monitor error rates
 - [ ] Team on standby
 
 **Launch (noon)**:
+
 - [ ] Publish Claude marketplace app
 - [ ] Announce on Product Hunt
 - [ ] Email beta list
 - [ ] Social media posts
 
 **Post-launch (afternoon)**:
+
 - [ ] Monitor OAuth success rate
 - [ ] Monitor first connections
 - [ ] Track feature usage
@@ -236,23 +258,27 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ## Success Metrics
 
 ### Launch Day
+
 - OAuth success rate: > 99%
 - Time to features: < 2 minutes
 - First 50 users connected
 
 ### Launch Week
+
 - 100+ connections
 - 50+ active users
 - All 5 platforms working
 - 0 support tickets about "can't see features"
 
 ### Week 2
+
 - 500+ connections
 - 250+ active users
 - Multi-system queries working
 - Revenue tracked
 
 ### Month 1
+
 - 5,000+ connections
 - 2,000+ active users
 - All 28 connectors available
@@ -263,18 +289,21 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ## Marketing Timeline
 
 ### Week 1 (Build)
+
 - [ ] Product Hunt landing page
 - [ ] Social media assets
 - [ ] Email templates
 - [ ] Launch announcement
 
 ### Week 2 (Pre-launch)
+
 - [ ] Product Hunt scheduling
 - [ ] Email list segmentation
 - [ ] Social media queue
 - [ ] Press outreach
 
 ### Week 2-3 (Launch)
+
 - [ ] Product Hunt launch (Tuesday 10 AM)
 - [ ] Email to beta list
 - [ ] Social media blitz
@@ -282,6 +311,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - [ ] Press coverage
 
 ### Week 3-4 (Growth)
+
 - [ ] Case studies
 - [ ] User interviews
 - [ ] Feature announcements (Phase 2)
@@ -292,12 +322,14 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ## Sales Timeline
 
 ### Week 1-2
+
 - [ ] Sales team training (product + GTM motion)
 - [ ] Sales deck ready
 - [ ] Demo script ready
 - [ ] Objection handling playbook
 
 ### Week 3-4
+
 - [ ] Pilot customers (5-10)
 - [ ] Feedback collection
 - [ ] Case study development
@@ -308,6 +340,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 ## Developer Responsibilities
 
 ### Backend
+
 - OAuth endpoint (Day 1-2)
 - JWT validation (Day 3)
 - Feature gate (Day 3)
@@ -315,6 +348,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - Hydration logic (Day 6-7)
 
 ### Frontend
+
 - useAuth hook (Day 4)
 - ConnectButton (Day 4)
 - OAuth callback (Day 4-5)
@@ -322,6 +356,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - Dashboard (Day 6-7)
 
 ### DevOps
+
 - Deploy OAuth to Cloudflare (Day 2)
 - Deploy middleware to Gateway (Day 3)
 - Deploy frontend updates (Day 5)
@@ -329,6 +364,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 - Load testing (Day 10-11)
 
 ### QA
+
 - Integration tests (Day 8-9)
 - Performance tests (Day 10-11)
 - Smoke tests (Day 14)
@@ -355,16 +391,19 @@ If critical issues found:
 ## Communication Plan
 
 ### To Team
+
 - Daily standup (Slack #integratewise-launch)
 - Weekly sync (Tuesday 9 AM)
 - Escalation: Slack @here if critical issue
 
 ### To Beta Users
+
 - Email: "Launching this week, early access"
 - Feature preview: "Here's what you'll get"
 - Post-launch: "We're live!"
 
 ### To Public
+
 - Product Hunt: "One marketplace connection, infinite business systems"
 - Twitter: Show demo video
 - LinkedIn: Long-form post
@@ -398,18 +437,21 @@ If critical issues found:
 ## Quick Reference
 
 **File structure**:
+
 - OAuth code: CONTINUITY_BRIDGE_SIMPLE.md
 - Feature gate: FEATURE_ACTIVATION_SIMPLE.md
 - Visual diagrams: TWO_LAYER_VISUAL_DIAGRAMS.md
 - Complete model: TWO_LAYER_CONNECTION_MODEL.md
 
 **Key URLs**:
+
 - OAuth endpoint: https://integratewise.com/auth/authorize
 - Gateway: https://gateway.integratewise.com
 - Dashboard: https://integratewise.com/dashboard
 - Claude app: Claude Marketplace (search "IntegrateWise")
 
 **Key contacts**:
+
 - Engineering lead: [name]
 - Product lead: [name]
 - Marketing lead: [name]

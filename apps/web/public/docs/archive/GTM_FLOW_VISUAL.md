@@ -1,6 +1,5 @@
 # GTM Flow: Visual Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Three Simple Pieces
@@ -77,7 +76,6 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-
 ## Complete User Journey (2 Minutes)
 
 ```
@@ -126,7 +124,6 @@
 └─────────────────────────────────────────────────────────────┘
 ```
 
-
 ## Data Flow: One Question
 
 ```
@@ -159,7 +156,6 @@ MCP Server (with JWT):
 All clients (ChatGPT, Perplexity, etc.) see:
   "Acme Corp: Decision to pursue logged by Claude. 92% confidence."
 ```
-
 
 ## Architecture: Three Layers
 
@@ -216,7 +212,6 @@ All clients (ChatGPT, Perplexity, etc.) see:
 └────────────────────────────────────────────────────────────────┘
 ```
 
-
 ## Deployment Path
 
 ```
@@ -241,10 +236,8 @@ Week 4:
   • Scale to 1000+ users
 ```
 
-
 ## That's It
 
 Click marketplace app → One OAuth → Features available.
 
 No magic. No complexity. Just three pieces working together.
-

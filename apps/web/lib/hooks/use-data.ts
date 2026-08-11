@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import useSWR from "swr"
+import useSWR from "swr";
 
 /**
  * Data hooks for the IntegrateWise Workbench.
@@ -21,11 +21,11 @@ import useSWR from "swr"
 // ── Generic fetcher ──────────────────────────────────────────────────────────
 
 async function apiFetcher<T>(url: string): Promise<T> {
-  const res = await fetch(url)
+  const res = await fetch(url);
   if (!res.ok) {
-    throw new Error(`API ${res.status}: ${res.statusText}`)
+    throw new Error(`API ${res.status}: ${res.statusText}`);
   }
-  return res.json()
+  return res.json();
 }
 
 // ── Spine entity URL builder ────────────────────────────────────────────────
@@ -35,38 +35,38 @@ async function apiFetcher<T>(url: string): Promise<T> {
 
 /** Shape of a Spine entity row returned by /api/spine/entities. */
 export interface SpineEntityRow {
-  id: string
-  type: string
-  name: string
-  email?: string
-  workspace?: string
-  metadata?: Record<string, unknown>
-  updatedAt?: string
-  [key: string]: unknown
+  id: string;
+  type: string;
+  name: string;
+  email?: string;
+  workspace?: string;
+  metadata?: Record<string, unknown>;
+  updatedAt?: string;
+  [key: string]: unknown;
 }
 
 /** Response envelope from /api/spine/entities. */
 export interface SpineEntitiesResponse {
-  data: SpineEntityRow[]
-  total: number
+  data: SpineEntityRow[];
+  total: number;
 }
 
 export interface SpineEntitiesQuery {
-  type?: string
-  limit?: number
-  date?: string
-  category?: string
-  source?: string
+  type?: string;
+  limit?: number;
+  date?: string;
+  category?: string;
+  source?: string;
 }
 
 export function spineEntitiesKey(query: SpineEntitiesQuery = {}): string {
-  const params = new URLSearchParams()
-  if (query.type) params.set("type", query.type)
-  if (query.limit != null) params.set("limit", String(query.limit))
-  if (query.date) params.set("date", query.date)
-  if (query.category) params.set("category", query.category)
-  if (query.source) params.set("source", query.source)
-  return `/api/spine/entities?${params}`
+  const params = new URLSearchParams();
+  if (query.type) params.set("type", query.type);
+  if (query.limit != null) params.set("limit", String(query.limit));
+  if (query.date) params.set("date", query.date);
+  if (query.category) params.set("category", query.category);
+  if (query.source) params.set("source", query.source);
+  return `/api/spine/entities?${params}`;
 }
 
 // ── Spine entity hooks ─────────────────────────────────────────────────────
@@ -74,11 +74,10 @@ export function spineEntitiesKey(query: SpineEntitiesQuery = {}): string {
 // to Gateway → D1. Each hook filters by entity type.
 
 export function useSpineEntities(entityType?: string, limit = 50) {
-  return useSWR<SpineEntitiesResponse>(
-    spineEntitiesKey({ type: entityType, limit }),
-    apiFetcher,
-    { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  return useSWR<SpineEntitiesResponse>(spineEntitiesKey({ type: entityType, limit }), apiFetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 30000,
+  });
 }
 
 // Tasks — Spine entity type "task"
@@ -87,13 +86,13 @@ export function useTasks() {
     spineEntitiesKey({ type: "task", limit: 50 }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Calendar events — Spine entity type "event"
@@ -106,13 +105,13 @@ export function useCalendarEvents(date?: Date) {
     }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Emails — Spine entity type "email"
@@ -121,13 +120,13 @@ export function useEmails(folder = "inbox") {
     spineEntitiesKey({ type: "email", limit: 20, category: folder }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Drive files — Spine entity type "document"
@@ -136,13 +135,13 @@ export function useDriveFiles() {
     spineEntitiesKey({ type: "document", limit: 20 }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Activities — Spine entity type "activity"
@@ -151,13 +150,13 @@ export function useActivities(limit = 10) {
     spineEntitiesKey({ type: "activity", limit }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 15000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Documents — Spine entity type "document" with optional category filter
@@ -166,13 +165,13 @@ export function useDocuments(category?: string) {
     spineEntitiesKey({ type: "document", limit: 50, category }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Metrics — Gateway workspace dashboard
@@ -181,13 +180,13 @@ export function useMetrics() {
     "/api/platform/api/v1/workspace/dashboard",
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 60000 }
-  )
+  );
   return {
     data: data || {},
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Interactions — Spine entity type "interaction"
@@ -196,13 +195,13 @@ export function useInteractions(source?: string, limit = 50) {
     spineEntitiesKey({ type: "interaction", limit, source }),
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
+  );
   return {
     data: data?.data || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }
 
 // Search — uses the existing /api/search endpoint
@@ -211,11 +210,11 @@ export function useSearch(query: string) {
     query ? `/api/search?q=${encodeURIComponent(query)}` : null,
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 10000 }
-  )
+  );
   return {
     data: Array.isArray(data) ? data : data?.results || [],
     error,
     isLoading,
     mutate,
-  }
+  };
 }

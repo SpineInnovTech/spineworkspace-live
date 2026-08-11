@@ -2,9 +2,9 @@
  * useAuth Hook - Authentication state and actions
  */
 
-'use client';
+"use client";
 
-import { useAuthConnectors } from '../components/AuthConnectorsProvider';
+import { useAuthConnectors } from "../components/AuthConnectorsProvider";
 
 export function useAuth() {
   const {

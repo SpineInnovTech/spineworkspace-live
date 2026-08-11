@@ -33,11 +33,11 @@ the document above:
 
 Three host-neutral, composable microfrontends — other surfaces invoke them:
 
-| # | Package | Role | Status |
-| --- | --- | --- | --- |
-| 1 | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
-| 2 | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow | ✅ Scaffolded |
-| 3 | `@integratewise/platform-mfe` | Platform Control Board — all kernel features | ✅ Scaffolded |
+| #   | Package                              | Role                                                                       | Status        |
+| --- | ------------------------------------ | -------------------------------------------------------------------------- | ------------- |
+| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
+| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                                           | ✅ Scaffolded |
+| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features                               | ✅ Scaffolded |
 
 Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
 

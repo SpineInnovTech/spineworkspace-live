@@ -127,11 +127,13 @@ const organizeSteps = [
 const promises = [
   {
     title: "Nothing is forgotten",
-    description: "Decisions, signals, and conversations become part of the Spine, not lost threads.",
+    description:
+      "Decisions, signals, and conversations become part of the Spine, not lost threads.",
   },
   {
     title: "Context follows the work",
-    description: "Open any record and the surrounding narrative, people, and history are already there.",
+    description:
+      "Open any record and the surrounding narrative, people, and history are already there.",
   },
   {
     title: "The workspace organizes itself",
@@ -191,13 +193,11 @@ function Hero() {
             variants={fadeUp}
             className="mt-8 max-w-[680px] text-xl leading-relaxed text-white/70 md:text-2xl"
           >
-            For Human and AI Collaborative Work over the Adaptive Spine — empowered by One Auth Connectivity, Capability Fabric, and the Continuity Platform via Loop.
+            For Human and AI Collaborative Work over the Adaptive Spine — empowered by One Auth
+            Connectivity, Capability Fabric, and the Continuity Platform via Loop.
           </motion.p>
 
-          <motion.div
-            variants={fadeUp}
-            className="mt-10 flex flex-col gap-3 sm:flex-row"
-          >
+          <motion.div variants={fadeUp} className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button
               asChild
               size="lg"
@@ -240,11 +240,7 @@ function HeroSpine() {
       aria-hidden="true"
     >
       <div className="relative h-[420px] w-[360px]">
-        <svg
-          viewBox="0 0 360 420"
-          fill="none"
-          className="absolute inset-0 h-full w-full"
-        >
+        <svg viewBox="0 0 360 420" fill="none" className="absolute inset-0 h-full w-full">
           <motion.path
             d="M 80 80 C 150 80, 220 140, 220 210 S 140 340, 280 360"
             stroke="url(#hero-spine-gradient)"
@@ -342,17 +338,14 @@ function TablesSection() {
           </motion.h2>
           <motion.p variants={fadeUp} className="mt-6 text-lg leading-[1.7] text-white/70">
             Tables form the underlying Spine of the workspace. They contain the operational records
-            that keep the business running: accounts, contacts, tasks, signals, objectives, decisions,
-            risks.
+            that keep the business running: accounts, contacts, tasks, signals, objectives,
+            decisions, risks.
           </motion.p>
           <motion.p variants={fadeUp} className="mt-4 text-lg leading-[1.7] text-white/70">
             Users do not work with raw tables. Tables operate beneath the workspace as the governed
             source of truth from which every view, page, workflow, and Twin action is derived.
           </motion.p>
-          <motion.ul
-            variants={stagger}
-            className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3"
-          >
+          <motion.ul variants={stagger} className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3">
             {records.map((record) => (
               <motion.li
                 key={record}
@@ -373,7 +366,10 @@ function TablesSection() {
           className="order-1 lg:order-2"
         >
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
+            <div
+              className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl"
+              aria-hidden="true"
+            />
             <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
@@ -450,7 +446,10 @@ function ViewsSection() {
           className="order-1"
         >
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
+            <div
+              className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl"
+              aria-hidden="true"
+            />
             <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="border-b border-white/[0.06] px-4 py-3">
                 <div className="flex flex-wrap gap-2">
@@ -541,8 +540,8 @@ function ViewsSection() {
           </motion.p>
           <motion.p variants={fadeUp} className="mt-4 text-lg leading-[1.7] text-white/70">
             Each role sees what matters to them. The same account appears as health data to a CSM,
-            opportunity data to an AE, dependencies to a Solutions Architect, and portfolio exposure to
-            an executive.
+            opportunity data to an AE, dependencies to a Solutions Architect, and portfolio exposure
+            to an executive.
           </motion.p>
           <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
             {["Customer Success", "Sales", "Solutions", "Executives"].map((tag) => (
@@ -588,8 +587,8 @@ function DocsSection() {
           </motion.p>
           <motion.p variants={fadeUp} className="mt-4 text-lg leading-[1.7] text-white/70">
             Every page can be connected to accounts, initiatives, objectives, contacts, tasks,
-            risks, and other Spine entities. Pages can contain live views, so structured
-            information stays current inside the narrative.
+            risks, and other Spine entities. Pages can contain live views, so structured information
+            stays current inside the narrative.
           </motion.p>
           <motion.p variants={fadeUp} className="mt-4 text-lg leading-[1.7] text-white/70">
             A decision written in a document can become a task. A concern can become a risk. A
@@ -604,7 +603,10 @@ function DocsSection() {
           className="order-1 lg:order-2"
         >
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl" aria-hidden="true" />
+            <div
+              className="absolute -inset-4 rounded-[32px] bg-emerald-500/[0.06] blur-3xl"
+              aria-hidden="true"
+            />
             <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-dark-section shadow-2xl">
               <div className="border-b border-white/[0.06] px-4 py-3">
                 <span className="font-mono text-[11px] uppercase tracking-widest text-white/30">
@@ -641,8 +643,8 @@ function DocsSection() {
                   <div>
                     <p className="text-xs font-semibold text-emerald-200">Twin suggestion</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-emerald-200/70">
-                      The renewal conversation surfaced budget pressure. Create a risk and link it to
-                      the account?
+                      The renewal conversation surfaced budget pressure. Create a risk and link it
+                      to the account?
                     </p>
                     <div className="mt-2 flex gap-2">
                       <span className="inline-flex items-center rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
@@ -671,11 +673,7 @@ function TwinSection() {
     <section className="px-6 py-28 md:px-10 md:py-36" ref={ref}>
       <div className="mx-auto max-w-[1200px]">
         <div className="grid gap-16 lg:grid-cols-2">
-          <motion.div
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
-            variants={stagger}
-          >
+          <motion.div initial="hidden" animate={inView ? "visible" : "hidden"} variants={stagger}>
             <motion.div variants={fadeUp}>
               <SectionEyebrow>04 — Twin</SectionEyebrow>
             </motion.div>
@@ -718,11 +716,7 @@ function TwinSection() {
             className="flex items-center justify-center"
           >
             <div className="relative h-[360px] w-full max-w-[420px]">
-              <svg
-                viewBox="0 0 420 360"
-                fill="none"
-                className="absolute inset-0 h-full w-full"
-              >
+              <svg viewBox="0 0 420 360" fill="none" className="absolute inset-0 h-full w-full">
                 <motion.path
                   d="M 210 180 L 210 80 M 210 180 L 80 280 M 210 180 L 340 280"
                   stroke="rgba(52,211,153,0.25)"
@@ -805,7 +799,10 @@ function HowItOrganizesSection() {
           >
             How the workspace organizes itself
           </motion.h2>
-          <motion.p variants={fadeUp} className="mt-5 max-w-2xl text-lg leading-[1.7] text-white/70">
+          <motion.p
+            variants={fadeUp}
+            className="mt-5 max-w-2xl text-lg leading-[1.7] text-white/70"
+          >
             As work happens, IntegrateWise continuously maintains the relationships between
             structured records, operational views, documents, decisions, and actions.
           </motion.p>
@@ -860,9 +857,12 @@ function PromiseSection() {
           >
             Your workspace should understand how your work fits together
           </motion.h2>
-          <motion.p variants={fadeUp} className="mx-auto mt-5 max-w-2xl text-lg leading-[1.7] text-white/70">
-            IntegrateWise keeps truth, context, decisions, and action connected—so people spend
-            less time reconstructing what happened and more time moving work forward.
+          <motion.p
+            variants={fadeUp}
+            className="mx-auto mt-5 max-w-2xl text-lg leading-[1.7] text-white/70"
+          >
+            IntegrateWise keeps truth, context, decisions, and action connected—so people spend less
+            time reconstructing what happened and more time moving work forward.
           </motion.p>
         </motion.div>
 

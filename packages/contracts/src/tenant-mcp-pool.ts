@@ -14,7 +14,7 @@ export interface TenantMCPoolConfig {
   tenant_id: string;
   tenant_name: string;
   profile: "development" | "customer_zero" | "production";
-  
+
   // MCP Pool settings
   mcp_pool: {
     enabled: boolean;
@@ -213,7 +213,10 @@ export const CUSTOMER_ZERO_TENANT_CONFIG: TenantMCPoolConfig = {
       name: "CRM Read",
       description: "Read CRM entities",
       capability: "crm.account.read",
-      input_schema: { type: "object", properties: { entity_type: { type: "string" }, id: { type: "string" } } },
+      input_schema: {
+        type: "object",
+        properties: { entity_type: { type: "string" }, id: { type: "string" } },
+      },
       permissions: ["crm.read"],
       governance: { risk: "low", approval_required: false },
       status: "active",
@@ -223,7 +226,14 @@ export const CUSTOMER_ZERO_TENANT_CONFIG: TenantMCPoolConfig = {
       name: "CRM Write",
       description: "Write CRM entities",
       capability: "crm.account.update",
-      input_schema: { type: "object", properties: { entity_type: { type: "string" }, id: { type: "string" }, data: { type: "object" } } },
+      input_schema: {
+        type: "object",
+        properties: {
+          entity_type: { type: "string" },
+          id: { type: "string" },
+          data: { type: "object" },
+        },
+      },
       permissions: ["crm.write"],
       governance: { risk: "medium", approval_required: true },
       status: "active",

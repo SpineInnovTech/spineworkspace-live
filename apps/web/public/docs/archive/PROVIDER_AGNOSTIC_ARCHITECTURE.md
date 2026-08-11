@@ -1,6 +1,5 @@
 # Provider-Agnostic Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -9,12 +8,12 @@ IntegrateWise now supports **multiple auth and database providers** through an a
 
 ### Supported Combinations
 
-| Auth Provider | Database Provider | Description |
-|---------------|-------------------|-------------|
-| Supabase Auth | Supabase DB | Full Supabase stack (PostgreSQL) |
-| Supabase Auth | Cloudflare D1 | Auth via Supabase, DB via D1 |
-| Clerk Auth | Supabase DB | Auth via Clerk, DB via Supabase |
-| Clerk Auth | Cloudflare D1 | Full Cloudflare stack (Workers + D1) |
+| Auth Provider | Database Provider | Description                          |
+| ------------- | ----------------- | ------------------------------------ |
+| Supabase Auth | Supabase DB       | Full Supabase stack (PostgreSQL)     |
+| Supabase Auth | Cloudflare D1     | Auth via Supabase, DB via D1         |
+| Clerk Auth    | Supabase DB       | Auth via Clerk, DB via Supabase      |
+| Clerk Auth    | Cloudflare D1     | Full Cloudflare stack (Workers + D1) |
 
 ## Architecture
 
@@ -26,28 +25,30 @@ IntegrateWise now supports **multiple auth and database providers** through an a
 
 ```typescript
 interface AuthProvider {
-  getSession(): Promise<Session | null>
-  getCurrentUser(): Promise<User | null>
-  signUp(email, password, name?): Promise<User>
-  signIn(email, password): Promise<Session>
-  signOut(): Promise<void>
-  getUserById(userId): Promise<User | null>
-  updateUser(userId, updates): Promise<User>
-  deleteUser(userId): Promise<void>
-  provider: 'supabase' | 'clerk'
+  getSession(): Promise<Session | null>;
+  getCurrentUser(): Promise<User | null>;
+  signUp(email, password, name?): Promise<User>;
+  signIn(email, password): Promise<Session>;
+  signOut(): Promise<void>;
+  getUserById(userId): Promise<User | null>;
+  updateUser(userId, updates): Promise<User>;
+  deleteUser(userId): Promise<void>;
+  provider: "supabase" | "clerk";
 }
 ```
 
 **Implementations:**
+
 - `lib/auth/providers/supabase-auth.ts` - Supabase Auth implementation
 - `lib/auth/providers/clerk-auth.ts` - Clerk Auth implementation
 
 **Usage:**
-```typescript
-import { getAuthProvider } from '@/lib/auth/factory'
 
-const auth = getAuthProvider()
-const user = await auth.getCurrentUser()
+```typescript
+import { getAuthProvider } from "@/lib/auth/factory";
+
+const auth = getAuthProvider();
+const user = await auth.getCurrentUser();
 ```
 
 ---
@@ -60,29 +61,31 @@ const user = await auth.getCurrentUser()
 
 ```typescript
 interface DatabaseProvider {
-  query<T>(sql, params?, options?): Promise<QueryResult<T>>
-  insert<T>(table, data, options?): Promise<QueryResult<T>>
-  update<T>(table, updates, where, options?): Promise<QueryResult<T>>
-  delete(table, where, options?): Promise<QueryResult>
-  raw<T>(sql, params?, options?): Promise<QueryResult<T>>
-  beginTransaction(): Promise<void>
-  commit(): Promise<void>
-  rollback(): Promise<void>
-  healthCheck(): Promise<boolean>
-  provider: 'supabase' | 'd1'
+  query<T>(sql, params?, options?): Promise<QueryResult<T>>;
+  insert<T>(table, data, options?): Promise<QueryResult<T>>;
+  update<T>(table, updates, where, options?): Promise<QueryResult<T>>;
+  delete(table, where, options?): Promise<QueryResult>;
+  raw<T>(sql, params?, options?): Promise<QueryResult<T>>;
+  beginTransaction(): Promise<void>;
+  commit(): Promise<void>;
+  rollback(): Promise<void>;
+  healthCheck(): Promise<boolean>;
+  provider: "supabase" | "d1";
 }
 ```
 
 **Implementations:**
+
 - `lib/db/providers/supabase-db.ts` - Supabase PostgreSQL implementation
 - `lib/db/providers/d1-db.ts` - Cloudflare D1 implementation
 
 **Usage:**
-```typescript
-import { getDatabaseProvider } from '@/lib/db/factory'
 
-const db = getDatabaseProvider()
-const result = await db.query('SELECT * FROM users WHERE id = ?', [userId])
+```typescript
+import { getDatabaseProvider } from "@/lib/db/factory";
+
+const db = getDatabaseProvider();
+const result = await db.query("SELECT * FROM users WHERE id = ?", [userId]);
 ```
 
 ---
@@ -92,12 +95,14 @@ const result = await db.query('SELECT * FROM users WHERE id = ?', [userId])
 ### Environment Variables
 
 **Auth Provider Selection:**
+
 ```bash
 # Set to 'supabase' or 'clerk'
 NEXT_PUBLIC_AUTH_PROVIDER=clerk
 ```
 
 **Database Provider Selection:**
+
 ```bash
 # Set to 'supabase' or 'd1'
 NEXT_PUBLIC_DB_PROVIDER=d1
@@ -121,6 +126,7 @@ CLERK_SECRET_KEY=sk_test_...
 ### Deployment (Cloudflare)
 
 For D1 database, add to `wrangler.toml`:
+
 ```toml
 [[d1_databases]]
 binding = "DB"
@@ -136,12 +142,12 @@ database_id = "your-db-id"
 
 ```typescript
 // Works with both Supabase and Clerk
-import { getAuthProvider } from '@/lib/auth/factory'
+import { getAuthProvider } from "@/lib/auth/factory";
 
 export async function getCurrentUserAction() {
-  const auth = getAuthProvider()
-  const user = await auth.getCurrentUser()
-  return user
+  const auth = getAuthProvider();
+  const user = await auth.getCurrentUser();
+  return user;
 }
 ```
 
@@ -149,47 +155,36 @@ export async function getCurrentUserAction() {
 
 ```typescript
 // Works with both Supabase and D1
-import { getDatabaseProvider } from '@/lib/db/factory'
+import { getDatabaseProvider } from "@/lib/db/factory";
 
 export async function getUserData(userId: string) {
-  const db = getDatabaseProvider()
-  const result = await db.query(
-    'SELECT * FROM users WHERE id = ?',
-    [userId]
-  )
-  return result.data?.[0]
+  const db = getDatabaseProvider();
+  const result = await db.query("SELECT * FROM users WHERE id = ?", [userId]);
+  return result.data?.[0];
 }
 ```
 
 ### Example 3: Transaction (DB Agnostic)
 
 ```typescript
-import { getDatabaseProvider } from '@/lib/db/factory'
+import { getDatabaseProvider } from "@/lib/db/factory";
 
 export async function transferCredits(fromId: string, toId: string, amount: number) {
-  const db = getDatabaseProvider()
+  const db = getDatabaseProvider();
 
   try {
-    await db.beginTransaction()
+    await db.beginTransaction();
 
     // Deduct from sender
-    await db.update(
-      'users',
-      { credits: db.raw('credits - ?', [amount]) },
-      { id: fromId }
-    )
+    await db.update("users", { credits: db.raw("credits - ?", [amount]) }, { id: fromId });
 
     // Add to receiver
-    await db.update(
-      'users',
-      { credits: db.raw('credits + ?', [amount]) },
-      { id: toId }
-    )
+    await db.update("users", { credits: db.raw("credits + ?", [amount]) }, { id: toId });
 
-    await db.commit()
+    await db.commit();
   } catch (error) {
-    await db.rollback()
-    throw error
+    await db.rollback();
+    throw error;
   }
 }
 ```
@@ -197,13 +192,8 @@ export async function transferCredits(fromId: string, toId: string, amount: numb
 ### Example 4: Check Provider (Advanced)
 
 ```typescript
-import { 
-  isSupabaseAuth, 
-  isClerkAuth, 
-  isSupabaseDatabase, 
-  isD1Database 
-} from '@/lib/auth/factory'
-import { isDatabaseProvider } from '@/lib/db/factory'
+import { isSupabaseAuth, isClerkAuth, isSupabaseDatabase, isD1Database } from "@/lib/auth/factory";
+import { isDatabaseProvider } from "@/lib/db/factory";
 
 // Can provide provider-specific optimizations
 if (isClerkAuth()) {
@@ -244,16 +234,19 @@ apps/web/lib/
 ### Supabase Auth
 
 **Pros:**
+
 - Full-featured auth system
 - RLS (Row Level Security) support
 - Built-in email verification
 - OAuth providers built-in
 
 **Cons:**
+
 - Requires Supabase account
 - Additional service dependency
 
 **When to use:**
+
 - Need advanced auth features
 - Using Supabase PostgreSQL for data
 - Need RLS policies
@@ -261,16 +254,19 @@ apps/web/lib/
 ### Clerk Auth
 
 **Pros:**
+
 - Modern auth UI/UX
 - No passwords option (passkeys, OAuth only)
 - Multi-tenancy support
 - Great developer experience
 
 **Cons:**
+
 - Another service dependency
 - Can't disable email/password if you want it
 
 **When to use:**
+
 - Want modern auth experience
 - Using D1 for data
 - Multi-tenant requirements
@@ -278,17 +274,20 @@ apps/web/lib/
 ### Supabase Database
 
 **Pros:**
+
 - Full PostgreSQL power
 - Built-in real-time subscriptions
 - RLS policies
 - Full SQL support
 
 **Cons:**
+
 - External service
 - Can be costly at scale
 - Network latency
 
 **When to use:**
+
 - Complex relational queries needed
 - Using Supabase Auth (same provider)
 - Need advanced features
@@ -296,17 +295,20 @@ apps/web/lib/
 ### Cloudflare D1
 
 **Pros:**
+
 - Zero cold starts (Workers)
 - Integrated with Cloudflare ecosystem
 - No external dependencies
 - Edge-optimized
 
 **Cons:**
+
 - SQLite (not PostgreSQL)
 - Fewer advanced features
 - Learning curve for distributed queries
 
 **When to use:**
+
 - Using Cloudflare Workers for backend
 - Deploying on Cloudflare stack
 - Want edge-first architecture
@@ -318,6 +320,7 @@ apps/web/lib/
 ### Switching from Supabase → Clerk Auth
 
 1. Update `.env.local`:
+
 ```bash
 NEXT_PUBLIC_AUTH_PROVIDER=clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
@@ -325,6 +328,7 @@ CLERK_SECRET_KEY=sk_...
 ```
 
 2. Add ClerkProvider to `app/layout.tsx`:
+
 ```typescript
 import { ClerkProvider } from '@clerk/nextjs'
 
@@ -343,6 +347,7 @@ export default function RootLayout({ children }) {
 
 1. Set up D1 in `wrangler.toml`
 2. Update `.env.local`:
+
 ```bash
 NEXT_PUBLIC_DB_PROVIDER=d1
 ```
@@ -406,4 +411,3 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 - Add dynamic provider switching
 - Add provider health monitoring
 - Add metrics per provider
-

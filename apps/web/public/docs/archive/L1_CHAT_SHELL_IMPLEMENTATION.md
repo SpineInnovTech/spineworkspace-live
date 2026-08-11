@@ -9,6 +9,7 @@
 ## Overview
 
 The **L1 Chat Shell** is a first-class Next.js chat interface that:
+
 - Has full context of user's Spine data (events, memory, entities)
 - Routes intelligently to multiple AI models (GPT-4o, Claude 3, etc.)
 - Generates actionable tasks from conversations
@@ -58,6 +59,7 @@ The **L1 Chat Shell** is a first-class Next.js chat interface that:
 ## Files Added
 
 ### 1. **Page Route**
+
 **Location:** `apps/web/app/(app)/chat/page.tsx`
 
 - Entry point for the chat interface
@@ -66,9 +68,11 @@ The **L1 Chat Shell** is a first-class Next.js chat interface that:
 - Server-side rendering with dynamic content
 
 ### 2. **Chat Shell Component**
+
 **Location:** `apps/web/components/views/chat-shell-view.tsx` (467 lines)
 
 **Features:**
+
 - **Thread Management**: Create, switch, delete conversations
 - **Message Display**: User/assistant messages with rich formatting
 - **Spine Context Panel**: Shows live connection status, memory scopes, AI models
@@ -78,26 +82,28 @@ The **L1 Chat Shell** is a first-class Next.js chat interface that:
 - **Message Metadata**: Sources, actions, suggested next steps
 
 **Key Components:**
+
 ```typescript
 interface Message {
-  id: string
-  role: "user" | "assistant"
-  content: string
-  timestamp: Date
-  sources?: string[]      // Where data came from
-  actions?: string[]      // Suggested next steps
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: Date;
+  sources?: string[]; // Where data came from
+  actions?: string[]; // Suggested next steps
 }
 
 interface ChatThread {
-  id: string
-  title: string
-  messages: Message[]
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 ```
 
 ### 3. **Chat API Route**
+
 **Location:** `apps/web/app/api/chat/route.ts`
 
 **Endpoints:**
@@ -120,6 +126,7 @@ GET /api/chat?threadId=...&limit=50&offset=0
 ```
 
 **Flow:**
+
 1. Validate user session (authentication required)
 2. Query Spine for context (events, memory, entities)
 3. Route to appropriate AI model based on query type
@@ -128,9 +135,11 @@ GET /api/chat?threadId=...&limit=50&offset=0
 6. Return to client with metadata
 
 ### 4. **Sidebar Navigation Update**
+
 **Location:** `apps/web/components/sidebar.tsx`
 
 Added "Chat with Spine" link to Core navigation section:
+
 ```typescript
 {renderLink("/chat", <MessageSquare className="h-5 w-5" />, "Chat with Spine")}
 ```
@@ -168,17 +177,17 @@ The Chat Shell queries the Spine database for:
 
 ```sql
 -- Recent events (all sources)
-SELECT * FROM spine_events 
-ORDER BY created_at DESC 
+SELECT * FROM spine_events
+ORDER BY created_at DESC
 LIMIT 100;
 
 -- Events by source
-SELECT * FROM spine_events 
-WHERE source = 'stripe' 
+SELECT * FROM spine_events
+WHERE source = 'stripe'
 ORDER BY created_at DESC;
 
 -- AI tasks generated
-SELECT * FROM ai_tasks 
+SELECT * FROM ai_tasks
 WHERE event_id IN (...)
 ORDER BY created_at DESC;
 
@@ -203,7 +212,7 @@ ORDER BY created_at DESC;
    - GitHub PRs
    - Notion updates
    - HubSpot deals
-   - + all other integrated sources
+   - - all other integrated sources
 
 3. **Memory Scopes**
    - Org: Team insights, company goals
@@ -261,22 +270,26 @@ POST /api/chat/import
 ## Features & Use Cases
 
 ### 1. **Context-Aware Conversation**
+
 - Chat remembers all events, memory, tasks
 - Provides source citations for all statements
 - Suggests next steps automatically
 
 ### 2. **Task Extraction**
+
 - "Extract tasks from my last 10 messages"
 - Auto-generates title, description, due date, priority
 - Stores in task system
 
 ### 3. **Multi-Threading**
+
 - Start new conversations
 - Switch between threads
 - Thread history preserved
 - Quick search + filter
 
 ### 4. **Quick Actions**
+
 ```
 • Extract Tasks       → Analyze content + generate tasks
 • Summarize          → Condense long content
@@ -286,6 +299,7 @@ POST /api/chat/import
 ```
 
 ### 5. **Spine Context Panel**
+
 - Shows live Spine connection status
 - Displays active memory scopes
 - Shows which AI models are available
@@ -296,11 +310,13 @@ POST /api/chat/import
 ## Deployment
 
 ### Prerequisites
+
 - Neon database with spine_events + ai_tasks tables
 - Core Engine deployed (CF Workers)
 - Authentication configured (Clerk)
 
 ### Environment Variables
+
 ```env
 # Core Engine
 CORE_ENGINE_API_URL=https://core-engine.integratewise.com
@@ -319,6 +335,7 @@ OPENWEBUI_API_KEY=...
 ```
 
 ### Build & Deploy
+
 ```bash
 # Install dependencies
 npm install
@@ -338,18 +355,21 @@ vercel deploy
 ## Future Enhancements
 
 ### Phase 1 (Current)
+
 - [x] Basic chat interface
 - [x] Thread management
 - [x] Context panel (Spine info)
 - [x] API routes (stubs)
 
 ### Phase 2 (Next)
+
 - [ ] Wire Core Engine integration
 - [ ] Add chat history persistence
 - [ ] Implement task generation
 - [ ] Add file upload support
 
 ### Phase 3 (Advanced)
+
 - [ ] Voice input + output
 - [ ] Image generation from chat
 - [ ] Collaborative chats (multiple users)
@@ -357,6 +377,7 @@ vercel deploy
 - [ ] OpenWebUI full sync
 
 ### Phase 4 (Enterprise)
+
 - [ ] Custom instructions per user
 - [ ] Chat guardrails + compliance
 - [ ] Audit logging
@@ -368,21 +389,25 @@ vercel deploy
 ## Integration Timeline
 
 **Week 1: This Week**
+
 - ✓ Chat Shell UI complete
 - ✓ API routes scaffolded
 - ✓ Sidebar navigation added
 
 **Week 2**
+
 - Wire Core Engine /events API
 - Add Spine database queries
 - Implement AI routing selection
 
 **Week 3**
+
 - Add chat history persistence
 - Connect to task generation
 - Implement memory scope access
 
 **Week 4**
+
 - Add file upload + processing
 - Implement voice input
 - Add analytics + metrics
@@ -391,16 +416,16 @@ vercel deploy
 
 ## Technical Stack
 
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| Framework | Next.js | 16 |
-| Language | TypeScript | 5.0 |
-| UI Library | shadcn/ui | Latest |
-| Database | Neon Postgres | - |
-| API | CF Workers | - |
-| AI Models | Multi (OpenAI, Anthropic) | - |
-| State | React hooks + component state | - |
-| Styling | Tailwind CSS | Latest |
+| Component  | Technology                    | Version |
+| ---------- | ----------------------------- | ------- |
+| Framework  | Next.js                       | 16      |
+| Language   | TypeScript                    | 5.0     |
+| UI Library | shadcn/ui                     | Latest  |
+| Database   | Neon Postgres                 | -       |
+| API        | CF Workers                    | -       |
+| AI Models  | Multi (OpenAI, Anthropic)     | -       |
+| State      | React hooks + component state | -       |
+| Styling    | Tailwind CSS                  | Latest  |
 
 ---
 
@@ -415,7 +440,6 @@ vercel deploy
 
 ---
 
-*Implementation: L1 Chat Shell*
-*Status: UI Complete, API Scaffolded, Ready for Core Engine Integration*
-*Next: Wire Chat Shell to Core Engine (Week 2)*
-
+_Implementation: L1 Chat Shell_
+_Status: UI Complete, API Scaffolded, Ready for Core Engine Integration_
+_Next: Wire Chat Shell to Core Engine (Week 2)_

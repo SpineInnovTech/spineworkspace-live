@@ -6,16 +6,16 @@ The primary Next.js 16 application for the IntegrateWise platform. This is the r
 
 ## Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 16 (App Router) |
-| **UI** | React 19, Tailwind CSS v4 |
-| **Identity** | Clerk |
-| **Data Fetching** | SWR |
-| **AI** | Vercel AI SDK |
-| **Type Safety** | TypeScript (strict) |
-| **Testing** | Vitest + Testing Library |
-| **Linting** | ESLint + Prettier |
+| Layer             | Technology                |
+| ----------------- | ------------------------- |
+| **Framework**     | Next.js 16 (App Router)   |
+| **UI**            | React 19, Tailwind CSS v4 |
+| **Identity**      | Clerk                     |
+| **Data Fetching** | SWR                       |
+| **AI**            | Vercel AI SDK             |
+| **Type Safety**   | TypeScript (strict)       |
+| **Testing**       | Vitest + Testing Library  |
+| **Linting**       | ESLint + Prettier         |
 
 ---
 
@@ -144,6 +144,7 @@ In production, secrets are injected via **Infisical**. Run `infisical run -- pnp
 ### Workbench is One Surface
 
 The Workbench is a **single surface** — not layers. The sidebar contains:
+
 - **Operational** sections: role-specific workspace, integrations, inbox
 - **Platform** sections: Integration Manager, Configuration Manager, Activation Hub, Network Graphs, Governance, Continuity
 
@@ -157,12 +158,12 @@ All Workbench composition is delegated to `packages/projection-engine` via `serv
 
 The Twin is a **capability of the Workbench**, not a panel or sidebar destination. It surfaces only when there is material value, or when the user explicitly engages via the **Four Buttons**:
 
-| Button | OODA | Action |
-|---|---|---|
-| Store in Spine | Observe | Capture truth |
-| Ask your Twin | Orient | Understand the work |
-| Assign your Twin | Decide | Delegate intent |
-| Approve Twin's Action | Act | Authorize execution |
+| Button                | OODA    | Action              |
+| --------------------- | ------- | ------------------- |
+| Store in Spine        | Observe | Capture truth       |
+| Ask your Twin         | Orient  | Understand the work |
+| Assign your Twin      | Decide  | Delegate intent     |
+| Approve Twin's Action | Act     | Authorize execution |
 
 The Twin **never** acts without explicit user approval.
 
@@ -173,6 +174,7 @@ The Twin **never** acts without explicit user approval.
 ### OmniRouter
 
 `lib/omni-router/` wraps `@integratewise/omni-router` for:
+
 - Per-user sliding-window rate limiting (returns `RATE_LIMIT_EXCEEDED` with retryable flag)
 - Automatic credential refresh before tool execution
 - Tenant-isolated cache keys (prefixed with `tenantId`)
@@ -194,15 +196,15 @@ Vercel preview deployments are created for every PR automatically.
 
 ## Related Packages
 
-| Package | Description |
-|---|---|
-| `packages/projection-engine` | Sole composition layer → produces `SharedWorkbench` |
-| `packages/design-system` | UI primitives and shell components consumed by this app |
-| `packages/workbench-config` | 12 roles × departmental modules = 132 views |
-| `packages/omni-router` | Provider-agnostic tool execution engine |
-| `packages/sdk` | Governed Workbench capability API client |
-| `packages/rbac` | Role-Based Access Control engine |
-| `services/gateway` | BFF this app talks to for all platform data |
+| Package                      | Description                                             |
+| ---------------------------- | ------------------------------------------------------- |
+| `packages/projection-engine` | Sole composition layer → produces `SharedWorkbench`     |
+| `packages/design-system`     | UI primitives and shell components consumed by this app |
+| `packages/workbench-config`  | 12 roles × departmental modules = 132 views             |
+| `packages/omni-router`       | Provider-agnostic tool execution engine                 |
+| `packages/sdk`               | Governed Workbench capability API client                |
+| `packages/rbac`              | Role-Based Access Control engine                        |
+| `services/gateway`           | BFF this app talks to for all platform data             |
 
 ---
 

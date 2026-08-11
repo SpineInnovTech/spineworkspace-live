@@ -1,6 +1,5 @@
 # Complete Deployment Analysis: Dec 14, 2025 - Jan 31, 2026
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Code recovered. Deployment analysis complete.  
@@ -14,6 +13,7 @@
 The deployed `IntegrateWise Operating System` app was successfully recovered from the source repository and restored to `apps/web`. This was a **Next.js 16 + React 19** application that existed separately during the Dec 14 - Jan 15 period, then was consolidated into this monorepo during the June 23-24 code excavation.
 
 **What Happened:**
+
 1. **Dec 14 - Jan 15:** Deployed app lived in separate repo (`integratewise/integratewise-ai-workspace@consolidation/monorepo-v11-features`)
 2. **Jun 23-24:** Code consolidation into main repo (branch merges, v0 work, Replit handoff)
 3. **Jun 25:** Deployed app source recovered and restored to `apps/web`
@@ -23,7 +23,9 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## Deployment Timeline & Phases
 
 ### Phase 1: Initial Development (Pre-Dec 14)
+
 **Commits visible in history:**
+
 - `d204d65` - init (starting point)
 - `aab0aa2` - chore: add vitest dependencies
 - `5262310` - feat(agent): implement MCP connector
@@ -31,7 +33,9 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 **Status:** Foundation laid for backend services, MCP integration started.
 
 ### Phase 2: Active Deployment Period (Dec 14 - Jan 15)
+
 **In separate repo (not directly visible here):**
+
 - Built deployed Next.js landing page
 - Implemented 56+ route segments
 - Created 16 component directories
@@ -41,14 +45,17 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 **Note:** This period's commits are in `integratewise-ai-workspace@consolidation/monorepo-v11-features`, not in this repo's main branch.
 
 ### Phase 3: Platform Services Build (Jan 15 - Jun 23)
+
 **Visible commits showing service implementation:**
 
 **Service Infrastructure:**
+
 - `1d0a611` - enhance auth, fix service bindings, add missing route
 - `d2de377` - enable queues and update service bindings
 - `d1091dc` - platform verification & validation backend
 
 **Features Added:**
+
 - `ff2cd7f` - add filter to dev script
 - `632622c` - CF stack monitor + platform wiring
 - `73e9174` - Customer Zero Workspace component
@@ -56,19 +63,23 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - `82d4a51` - initial HTML and architecture docs
 
 **CI/Automation:**
+
 - `2356d72` - update Babel dependencies
 - `47` (Merge #21) - code consolidation
 - `04a8a03` (Merge #20) - spec/v37-rc1-conflict-resolved
 
 ### Phase 4: Code Excavation & Consolidation (Jun 23-24)
+
 **Major consolidation work:**
 
 **Cleanup & Handoff:**
+
 - `cd065ff` - platform delivery summary
 - `fa7abcc` - remove v0 experimental FE files
 - `c539a3d` - add public landing page + founder dashboard
 
 **Documentation Explosion:**
+
 - `db82920` - CONTRIBUTING guide
 - `2521210` - cleanup + memory/logging architecture
 - `3fb38a8` - cleanup summary
@@ -82,7 +93,9 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - `d54ecc8` - handoff acceptance
 
 ### Phase 5: Service Fixes & TS Cleanup (Jun 24)
+
 **13 TypeScript/Build Fixes:**
+
 - `756c3a4` - outcome event ID generation (TS2339)
 - `7d2152d` - drop unused EdgeEntity (TS6196)
 - `6eb5cb6` - D1 .results vs .data patterns (TS2304/TS2339)
@@ -99,13 +112,16 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 **Result:** All TS errors in services resolved.
 
 **Main Merge:**
+
 - `c6288ab` - Merge #25 (deployment-pipeline-issues)
 - Pulled 19 files from main
 - SERVICE_INVENTORY.md added (26 services)
 - PIPELINE_SERVICE_AUDIT.md added
 
 ### Phase 6: App Recovery (Jun 25)
+
 **Recovery & Analysis:**
+
 - `310d10a` - final deployment ready checklist
 - `c560b40` - merge summary
 - **`e838312` - RECOVERED DEPLOYED APP** (current)
@@ -117,15 +133,18 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ### Backend Services (26 Total)
 
 **Tier 0: Ingress & Routing**
+
 - Gateway (single ingress, 9 bindings)
 - Webhook-Ingress
 
 **Tier 1: Core Data**
+
 - Tenants
 - Connector-Sync
 - Normalizer
 
 **Tier 2: Projection & Rendering**
+
 - Pipeline
 - Twin-Orchestrator
 - L2
@@ -136,6 +155,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - Act
 
 **Tier 3: Capability Runtime**
+
 - Hermes
 - Triage
 - Workflow
@@ -143,6 +163,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - MCP-Connector
 
 **Tier 4: Supporting**
+
 - Agent-Registry, Billing, Admin, Loader
 - Folder-Watcher, Continuity
 - Telemetry, Think, Connector
@@ -154,6 +175,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 **Framework:** Next.js 16.0.10 + React 19.2
 
 **Structure:**
+
 - **56+ route segments** in `app/` directory
 - **16 component directories** (ui, layout, forms, etc.)
 - **25 lib utility directories** (auth, api, db, hooks, etc.)
@@ -161,6 +183,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - **UI Framework:** shadcn/ui
 
 **Current Status:**
+
 - ✅ Structure recovered
 - ✅ All files restored
 - ⚠️ **13 build errors** (missing dependencies)
@@ -168,6 +191,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - ⚠️ **Missing shadcn/ui components** (table, etc.)
 
 **Build Errors:**
+
 1. Missing `@/components/ui/table`
 2. Missing `@/components/ui/command`
 3. Missing `@/components/ui/dialog`
@@ -181,12 +205,14 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## Key Events & Transitions
 
 ### December 14 - January 15 (Deployment Period)
+
 - **App deployed:** Next.js landing page + operating system UI
 - **Location:** Separate repo, integratewize org
 - **URL:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app
 - **Status:** Live and working
 
 ### January 15 - June 23 (Service Build Phase)
+
 - Backend services built and deployed
 - Service bindings wired through gateway
 - D1 database schema created
@@ -194,6 +220,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - MCP connector operational
 
 ### June 23-24 (Code Consolidation)
+
 - Branch consolidation across repos
 - v0 cleanup (experimental files removed)
 - Extensive documentation added
@@ -201,6 +228,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - Code excavation completed
 
 ### June 25 (Recovery)
+
 - **Deployed app source recovered** from separate repo
 - Restored to `apps/web` in main repo
 - Created `recovery/integratewise-os-deployed` branch
@@ -212,11 +240,13 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## What Was Lost & How It Was Recovered
 
 ### Loss Timeline
+
 1. **Source Location:** `integratewise/integratewise-ai-workspace@consolidation/monorepo-v11-features`
 2. **Why Lost:** During branch consolidation, the deployed code wasn't in the main GitHub repo history visible here
 3. **Where It Was:** In separate organization (integratewise) under integratewize account
 
 ### Recovery Method
+
 1. Extracted from deployed URL metadata
 2. Located source branch in separate repo
 3. Copied entire `apps/integrationwise-os/` directory
@@ -225,6 +255,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 6. Created recovery branch for tracking
 
 ### Current State
+
 - ✅ **Code is recovered and in repo**
 - ✅ **Recovery branch created:** `recovery/integratewise-os-deployed`
 - ✅ **Full structure intact:** 56 routes, 16 components, 25 lib utils
@@ -236,6 +267,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## Next Steps
 
 ### Immediate (Fix Build)
+
 1. Add missing shadcn/ui components via CLI
 2. Resolve route conflicts (consolidate duplicate /today routes)
 3. Verify all imports resolve
@@ -243,12 +275,14 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 5. Push to production branch
 
 ### Short Term (Verify Deployment)
+
 1. Deploy to Vercel via `recovery/integratewise-os-deployed` branch
 2. Test production URL
 3. Verify API connections to backend services
 4. Test auth flow
 
 ### Medium Term (Integration)
+
 1. Wire frontend to real backend APIs
 2. Test M3 data integration paths
 3. Implement platform JWT/OAuth
@@ -259,11 +293,13 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## Files & Locations
 
 **Recovery Branch:**
+
 ```bash
 git checkout recovery/integratewise-os-deployed
 ```
 
 **App Location:**
+
 ```
 apps/web/                              # Recovered Next.js app
 apps/web/app/                          # 56+ route segments
@@ -273,6 +309,7 @@ apps/web.old/                          # Backup of old Vite app
 ```
 
 **Documentation:**
+
 ```
 DEPLOYMENT_ANALYSIS_FULL.md            # This file
 MERGE_SUMMARY_FROM_MAIN.md            # Main branch merge details

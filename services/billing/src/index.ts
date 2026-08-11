@@ -390,19 +390,25 @@ app.post("/v1/subscriptions", async (c) => {
     const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.FORTRESS_DATABASE_URL, c.env.FORTRESS_DATABASE_AUTH_TOKEN, "subscriptions", "POST", {
-      id,
-      tenant_id: tenantId,
-      plan_id: planId,
-      status: "active",
-      billing_interval: billingInterval || "monthly",
-      current_period_start: now,
-      current_period_end: periodEnd,
-      stripe_customer_id: stripeCustomerId || null,
-      stripe_subscription_id: stripeSubscriptionId || null,
-      created_at: now,
-      updated_at: now,
-    });
+    await supabaseMutate(
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
+      "subscriptions",
+      "POST",
+      {
+        id,
+        tenant_id: tenantId,
+        plan_id: planId,
+        status: "active",
+        billing_interval: billingInterval || "monthly",
+        current_period_start: now,
+        current_period_end: periodEnd,
+        stripe_customer_id: stripeCustomerId || null,
+        stripe_subscription_id: stripeSubscriptionId || null,
+        created_at: now,
+        updated_at: now,
+      }
+    );
 
     return c.json(
       {
@@ -467,14 +473,20 @@ app.post("/v1/usage", async (c) => {
     const now = new Date().toISOString();
 
     // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.FORTRESS_DATABASE_URL, c.env.FORTRESS_DATABASE_AUTH_TOKEN, "usage_records", "POST", {
-      id,
-      tenant_id: tenantId,
-      metric_key: metricKey,
-      quantity,
-      metadata: metadata || {},
-      timestamp: now,
-    });
+    await supabaseMutate(
+      c.env.FORTRESS_DATABASE_URL,
+      c.env.FORTRESS_DATABASE_AUTH_TOKEN,
+      "usage_records",
+      "POST",
+      {
+        id,
+        tenant_id: tenantId,
+        metric_key: metricKey,
+        quantity,
+        metadata: metadata || {},
+        timestamp: now,
+      }
+    );
 
     return c.json({ id, message: "Usage recorded" }, 201);
   } catch (error) {

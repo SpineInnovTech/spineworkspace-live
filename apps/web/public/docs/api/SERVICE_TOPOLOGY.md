@@ -39,14 +39,14 @@ The Gateway is the single entry point. It routes requests to downstream services
 
 These are handled directly by the Gateway Worker:
 
-| Target | Routes | Handler |
-|--------|--------|---------|
-| `INTERNAL_AUTH` | `/api/v1/auth/*` | `routeAuthRequest()` |
-| `INTERNAL_ADMIN` | `/admin/*` | `routeAdminRequest()` |
-| `INTERNAL_SUPPORT` | `/api/v1/public/*`, `/api/v1/support/*` | `routeSupportRequest()` |
-| `INTERNAL_BILLING` | `/api/v1/billing/*` | `routeBillingRequest()` |
+| Target                 | Routes                                                         | Handler                    |
+| ---------------------- | -------------------------------------------------------------- | -------------------------- |
+| `INTERNAL_AUTH`        | `/api/v1/auth/*`                                               | `routeAuthRequest()`       |
+| `INTERNAL_ADMIN`       | `/admin/*`                                                     | `routeAdminRequest()`      |
+| `INTERNAL_SUPPORT`     | `/api/v1/public/*`, `/api/v1/support/*`                        | `routeSupportRequest()`    |
+| `INTERNAL_BILLING`     | `/api/v1/billing/*`                                            | `routeBillingRequest()`    |
 | `INTERNAL_PROJECTIONS` | `/api/v1/workspace/projection/*`, `/api/v1/workspace/entities` | `routeProjectionRequest()` |
-| `INTERNAL_TENANTS` | `/api/v1/tenants/*` | `routeTenantsRequest()` |
+| `INTERNAL_TENANTS`     | `/api/v1/tenants/*`                                            | `routeTenantsRequest()`    |
 
 ---
 
@@ -54,21 +54,21 @@ These are handled directly by the Gateway Worker:
 
 These are separate Cloudflare Workers connected via service bindings:
 
-| Binding | Service | Handles | Endpoints |
-|---------|---------|---------|-----------|
-| `CONNECTOR` | `integratewise-connector` | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
-| `CONNECTOR_SYNC` | `integratewise-connector-sync` | Sync operations | `/api/v1/workspace/connectors/nango-session` |
-| `PIPELINE` | `integratewise-pipeline` | Data processing | `/api/v1/pipeline/*`, `/api/v1/loader/*` |
-| `INTELLIGENCE` | `integratewise-intelligence` | AI/ML operations | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*` |
-| `KNOWLEDGE` | `integratewise-knowledge` | Knowledge base | `/api/v1/knowledge/*` |
-| `BFF` | `integratewise-bff` | Backend for Frontend | `/api/v1/workbench/*` |
-| `AGENT_RUNTIME` | `iw-agent-runtime` | Agent operations | `/api/v1/agent/*`, `/api/v1/twin/*` |
-| `L2` | `integratewise-l2` | L2 API layer | `/api/v1/l2/*` |
-| `WEBHOOK_INGRESS` | `integratewise-webhook-ingress` | Webhook ingestion | `/webhooks/*` |
-| `HUB_CONTROLLER` | `hub-controller-api` | Hub operations | `/api/v1/hub/*` |
-| `ADMIN` | `integratewise-admin` | Admin operations | `/admin/*` |
-| `BILLING` | `integratewise-billing` | Billing operations | `/api/v1/billing/*` |
-| `TENANTS` | `integratewise-tenants` | Tenant management | `/api/v1/tenants/*` |
+| Binding           | Service                         | Handles              | Endpoints                                                                |
+| ----------------- | ------------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `CONNECTOR`       | `integratewise-connector`       | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
+| `CONNECTOR_SYNC`  | `integratewise-connector-sync`  | Sync operations      | `/api/v1/workspace/connectors/nango-session`                             |
+| `PIPELINE`        | `integratewise-pipeline`        | Data processing      | `/api/v1/pipeline/*`, `/api/v1/loader/*`                                 |
+| `INTELLIGENCE`    | `integratewise-intelligence`    | AI/ML operations     | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*`    |
+| `KNOWLEDGE`       | `integratewise-knowledge`       | Knowledge base       | `/api/v1/knowledge/*`                                                    |
+| `BFF`             | `integratewise-bff`             | Backend for Frontend | `/api/v1/workbench/*`                                                    |
+| `AGENT_RUNTIME`   | `iw-agent-runtime`              | Agent operations     | `/api/v1/agent/*`, `/api/v1/twin/*`                                      |
+| `L2`              | `integratewise-l2`              | L2 API layer         | `/api/v1/l2/*`                                                           |
+| `WEBHOOK_INGRESS` | `integratewise-webhook-ingress` | Webhook ingestion    | `/webhooks/*`                                                            |
+| `HUB_CONTROLLER`  | `hub-controller-api`            | Hub operations       | `/api/v1/hub/*`                                                          |
+| `ADMIN`           | `integratewise-admin`           | Admin operations     | `/admin/*`                                                               |
+| `BILLING`         | `integratewise-billing`         | Billing operations   | `/api/v1/billing/*`                                                      |
+| `TENANTS`         | `integratewise-tenants`         | Tenant management    | `/api/v1/tenants/*`                                                      |
 
 ---
 
@@ -183,17 +183,18 @@ curl https://gateway.dev.integratewise.ai/health/ready
 ```
 
 **Response:**
+
 ```json
 {
   "status": "ready",
   "services": [
-    {"name": "connector", "healthy": true, "latency_ms": 45},
-    {"name": "pipeline", "healthy": true, "latency_ms": 32},
-    {"name": "intelligence", "healthy": true, "latency_ms": 67},
-    {"name": "knowledge", "healthy": true, "latency_ms": 28},
-    {"name": "bff", "healthy": true, "latency_ms": 41},
-    {"name": "agent-runtime", "healthy": true, "latency_ms": 55},
-    {"name": "webhook-ingress", "healthy": true, "latency_ms": 22}
+    { "name": "connector", "healthy": true, "latency_ms": 45 },
+    { "name": "pipeline", "healthy": true, "latency_ms": 32 },
+    { "name": "intelligence", "healthy": true, "latency_ms": 67 },
+    { "name": "knowledge", "healthy": true, "latency_ms": 28 },
+    { "name": "bff", "healthy": true, "latency_ms": 41 },
+    { "name": "agent-runtime", "healthy": true, "latency_ms": 55 },
+    { "name": "webhook-ingress", "healthy": true, "latency_ms": 22 }
   ]
 }
 ```
@@ -206,7 +207,7 @@ curl https://gateway.dev.integratewise.ai/health/ready
 export interface Env {
   // D1 Database
   DB: D1Database;
-  
+
   // Service Bindings
   CONNECTOR: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
@@ -221,7 +222,7 @@ export interface Env {
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
-  
+
   // KV Namespaces
   RATE_LIMITS: KVNamespace;
   SESSIONS: KVNamespace;
@@ -229,7 +230,7 @@ export interface Env {
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
   OAUTH_STATE_KV?: KVNamespace;
-  
+
   // Secrets
   NANGO_SECRET_KEY?: string;
   DESCOPE_MANAGEMENT_KEY?: string;
@@ -244,22 +245,22 @@ export interface Env {
 
 ## Summary
 
-| Endpoint Category | Handler |
-|-------------------|---------|
-| Auth | Gateway (internal) |
-| Workspace/Projection | Gateway (internal) |
-| Connectors | CONNECTOR service |
-| Integrations | CONNECTOR service |
-| Sync | CONNECTOR_SYNC service |
-| Capabilities | INTELLIGENCE service |
-| Brainstorm/Cognitive | INTELLIGENCE service |
-| Workbench | BFF service |
-| Twin/Proposals | AGENT_RUNTIME service |
-| Webhooks | WEBHOOK_INGRESS service |
-| Pipeline/Loader | PIPELINE service |
-| Knowledge | KNOWLEDGE service |
-| Admin | ADMIN service |
-| Billing | BILLING service |
+| Endpoint Category    | Handler                 |
+| -------------------- | ----------------------- |
+| Auth                 | Gateway (internal)      |
+| Workspace/Projection | Gateway (internal)      |
+| Connectors           | CONNECTOR service       |
+| Integrations         | CONNECTOR service       |
+| Sync                 | CONNECTOR_SYNC service  |
+| Capabilities         | INTELLIGENCE service    |
+| Brainstorm/Cognitive | INTELLIGENCE service    |
+| Workbench            | BFF service             |
+| Twin/Proposals       | AGENT_RUNTIME service   |
+| Webhooks             | WEBHOOK_INGRESS service |
+| Pipeline/Loader      | PIPELINE service        |
+| Knowledge            | KNOWLEDGE service       |
+| Admin                | ADMIN service           |
+| Billing              | BILLING service         |
 
 ---
 

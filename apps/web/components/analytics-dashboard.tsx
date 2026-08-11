@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useMemo } from "react"
+import { useMemo } from "react";
 import {
   BarChart,
   Bar,
@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-} from "recharts"
+} from "recharts";
 import {
   TrendingUp,
   TrendingDown,
@@ -24,12 +24,12 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-} from "lucide-react"
+} from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ChartContainer,
   ChartTooltip,
@@ -37,17 +37,17 @@ import {
   ChartLegend,
   ChartLegendContent,
   type ChartConfig,
-} from "@/components/ui/chart"
+} from "@/components/ui/chart";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@/components/ui/carousel"
-import { Progress } from "@/components/ui/progress"
-import { AspectRatio } from "@/components/ui/aspect-ratio"
-import { useSpineQuery } from "@/lib/mcp-pool/hooks"
+} from "@/components/ui/carousel";
+import { Progress } from "@/components/ui/progress";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { useSpineQuery } from "@/lib/mcp-pool/hooks";
 
 const REVENUE_DATA = [
   { month: "Jan", revenue: 45000, target: 40000 },
@@ -58,7 +58,7 @@ const REVENUE_DATA = [
   { month: "Jun", revenue: 67000, target: 60000 },
   { month: "Jul", revenue: 72000, target: 65000 },
   { month: "Aug", revenue: 69000, target: 68000 },
-]
+];
 
 const PIPELINE_DATA = [
   { name: "Discovery", value: 12, amount: 240000, fill: "var(--color-discovery)" },
@@ -66,7 +66,7 @@ const PIPELINE_DATA = [
   { name: "Proposal", value: 5, amount: 350000, fill: "var(--color-proposal)" },
   { name: "Negotiation", value: 3, amount: 280000, fill: "var(--color-negotiation)" },
   { name: "Closed Won", value: 7, amount: 420000, fill: "var(--color-won)" },
-]
+];
 
 const ACTIVITY_DATA = [
   { day: "Mon", emails: 24, calls: 8, meetings: 3 },
@@ -74,7 +74,7 @@ const ACTIVITY_DATA = [
   { day: "Wed", emails: 32, calls: 6, meetings: 2 },
   { day: "Thu", emails: 28, calls: 10, meetings: 4 },
   { day: "Fri", emails: 22, calls: 14, meetings: 6 },
-]
+];
 
 const CONNECTOR_HEALTH = [
   { name: "HubSpot", health: 98, synced: "2m ago", status: "healthy" },
@@ -82,12 +82,12 @@ const CONNECTOR_HEALTH = [
   { name: "Gmail", health: 95, synced: "5m ago", status: "healthy" },
   { name: "Asana", health: 72, synced: "1h ago", status: "degraded" },
   { name: "Discord", health: 0, synced: "Never", status: "disconnected" },
-]
+];
 
 const revenueConfig: ChartConfig = {
   revenue: { label: "Revenue", color: "oklch(0.65 0.2 260)" },
   target: { label: "Target", color: "oklch(0.7 0.05 260)" },
-}
+};
 
 const pipelineConfig: ChartConfig = {
   discovery: { label: "Discovery", color: "oklch(0.7 0.15 220)" },
@@ -95,30 +95,28 @@ const pipelineConfig: ChartConfig = {
   proposal: { label: "Proposal", color: "oklch(0.6 0.2 280)" },
   negotiation: { label: "Negotiation", color: "oklch(0.55 0.18 310)" },
   won: { label: "Closed Won", color: "oklch(0.65 0.2 150)" },
-}
+};
 
 const activityConfig: ChartConfig = {
   emails: { label: "Emails", color: "oklch(0.65 0.18 250)" },
   calls: { label: "Calls", color: "oklch(0.65 0.2 150)" },
   meetings: { label: "Meetings", color: "oklch(0.65 0.2 30)" },
-}
+};
 
 interface StatCardProps {
-  title: string
-  value: string
-  change: number
-  icon: React.ElementType
-  description: string
+  title: string;
+  value: string;
+  change: number;
+  icon: React.ElementType;
+  description: string;
 }
 
 function StatCard({ title, value, change, icon: Icon, description }: StatCardProps) {
-  const isPositive = change >= 0
+  const isPositive = change >= 0;
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         <div className="flex h-8 w-8 items-center justify-center rounded-md bg-muted">
           <Icon className="h-4 w-4 text-muted-foreground" />
         </div>
@@ -146,25 +144,20 @@ function StatCard({ title, value, change, icon: Icon, description }: StatCardPro
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function AnalyticsDashboard() {
-  const { data: accountsData } = useSpineQuery({ entity: "account", limit: 100 })
-  const { data: dealsData } = useSpineQuery({ entity: "deal", limit: 100 })
+  const { data: accountsData } = useSpineQuery({ entity: "account", limit: 100 });
+  const { data: dealsData } = useSpineQuery({ entity: "deal", limit: 100 });
 
-  const totalPipelineValue = useMemo(
-    () => PIPELINE_DATA.reduce((sum, d) => sum + d.amount, 0),
-    []
-  )
+  const totalPipelineValue = useMemo(() => PIPELINE_DATA.reduce((sum, d) => sum + d.amount, 0), []);
 
   return (
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold">Analytics</h1>
-        <p className="text-sm text-muted-foreground">
-          Performance overview across your workspace
-        </p>
+        <p className="text-sm text-muted-foreground">Performance overview across your workspace</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -286,10 +279,7 @@ export function AnalyticsDashboard() {
                         {stage.value} deals · ${(stage.amount / 1000).toFixed(0)}K
                       </span>
                     </div>
-                    <Progress
-                      value={(stage.amount / totalPipelineValue) * 100}
-                      className="h-2"
-                    />
+                    <Progress value={(stage.amount / totalPipelineValue) * 100} className="h-2" />
                   </div>
                 ))}
               </CardContent>
@@ -311,21 +301,9 @@ export function AnalyticsDashboard() {
                   <YAxis />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <ChartLegend content={<ChartLegendContent />} />
-                  <Bar
-                    dataKey="emails"
-                    fill="var(--color-emails)"
-                    radius={[2, 2, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="calls"
-                    fill="var(--color-calls)"
-                    radius={[2, 2, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="meetings"
-                    fill="var(--color-meetings)"
-                    radius={[2, 2, 0, 0]}
-                  />
+                  <Bar dataKey="emails" fill="var(--color-emails)" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="calls" fill="var(--color-calls)" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="meetings" fill="var(--color-meetings)" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ChartContainer>
             </CardContent>
@@ -381,5 +359,5 @@ export function AnalyticsDashboard() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

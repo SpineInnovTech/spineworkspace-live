@@ -7,13 +7,14 @@
 
 **Date:** July 25, 2026  
 **Status:** ✓ Ready for immediate use  
-**Components:** 5 registries + CLI + APIs  
+**Components:** 5 registries + CLI + APIs
 
 ---
 
 ## What Was Built
 
 A centralized infrastructure configuration system that consolidates all:
+
 - Infrastructure secrets (database, Redis, R2, API keys)
 - Connector definitions (65+ connectors, all metadata)
 - MCP tools (19+ tools exposed through Spine Network)
@@ -55,6 +56,7 @@ cd /vercel/share/v0-project
 ```
 
 This:
+
 - Reads from `infrastructure/secrets/registry.yaml`
 - Creates `.env.local` with all secrets
 - All 10+ services can now run without manual env setup
@@ -234,16 +236,16 @@ External Applications
 
 ## File Reference
 
-| File | Purpose | Lines |
-|------|---------|-------|
-| `infrastructure/secrets/registry.yaml` | All credentials + distribution | 334 |
-| `infrastructure/config/connectors/catalog.yaml` | 65+ connectors defined | 529 |
-| `infrastructure/config/mcp/tools-registry.yaml` | 19 MCP tools | 474 |
-| `infrastructure/config/spine-network/manifest.yaml` | Marketplace manifest | 368 |
-| `infrastructure/config/adk/manifest.yaml` | Capability resolver config | 385 |
-| `scripts/secrets-manager.sh` | Distribution CLI | 325 |
-| `infrastructure/README.md` | Documentation | 440 |
-| **Total** | **Everything** | **~2,800** |
+| File                                                | Purpose                        | Lines      |
+| --------------------------------------------------- | ------------------------------ | ---------- |
+| `infrastructure/secrets/registry.yaml`              | All credentials + distribution | 334        |
+| `infrastructure/config/connectors/catalog.yaml`     | 65+ connectors defined         | 529        |
+| `infrastructure/config/mcp/tools-registry.yaml`     | 19 MCP tools                   | 474        |
+| `infrastructure/config/spine-network/manifest.yaml` | Marketplace manifest           | 368        |
+| `infrastructure/config/adk/manifest.yaml`           | Capability resolver config     | 385        |
+| `scripts/secrets-manager.sh`                        | Distribution CLI               | 325        |
+| `infrastructure/README.md`                          | Documentation                  | 440        |
+| **Total**                                           | **Everything**                 | **~2,800** |
 
 ---
 
@@ -265,6 +267,7 @@ External Applications
 ## No 4-Week Phased Approach Needed
 
 All code already exists in the repository. We've simply:
+
 1. Extracted and consolidated it into central registries
 2. Created the distribution infrastructure
 3. Documented everything

@@ -8,21 +8,22 @@
 
 ## Channels & Timing
 
-| Channel | Asset | Timing | Owner |
-|---------|-------|--------|-------|
-| Marketing site (canonical) | Full blog post | Publish Tue AM | PMM hat |
-| LinkedIn — Founder profile | Long-post adaptation (native rewrite) | Tue 08:00 AM ET | Founder |
-| LinkedIn — Founder profile | 5-slide carousel (morning tax visual) | Tue 09:00 AM ET | Founder |
-| LinkedIn — Excerpt 1 | "47 minutes. Before the first customer call." | Wed 08:30 AM ET | Founder |
-| LinkedIn — Excerpt 2 | "$162K/year on infrastructure that doesn't serve customers." | Thu 08:30 AM ET | Founder |
-| LinkedIn — Excerpt 3 | "A human reconciles these. A human always has." | Fri 08:30 AM ET | Founder |
-| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned | Tue 10:00 AM ET | Founder |
-| X/Twitter | Thread (if T5-technical only; skip for this post) | — | — |
-| HN | Event-based only; not applicable this week | — | — |
+| Channel                    | Asset                                                        | Timing          | Owner   |
+| -------------------------- | ------------------------------------------------------------ | --------------- | ------- |
+| Marketing site (canonical) | Full blog post                                               | Publish Tue AM  | PMM hat |
+| LinkedIn — Founder profile | Long-post adaptation (native rewrite)                        | Tue 08:00 AM ET | Founder |
+| LinkedIn — Founder profile | 5-slide carousel (morning tax visual)                        | Tue 09:00 AM ET | Founder |
+| LinkedIn — Excerpt 1       | "47 minutes. Before the first customer call."                | Wed 08:30 AM ET | Founder |
+| LinkedIn — Excerpt 2       | "$162K/year on infrastructure that doesn't serve customers." | Thu 08:30 AM ET | Founder |
+| LinkedIn — Excerpt 3       | "A human reconciles these. A human always has."              | Fri 08:30 AM ET | Founder |
+| Newsletter (The Workbench) | Full essay + 1 number + 1 thing learned                      | Tue 10:00 AM ET | Founder |
+| X/Twitter                  | Thread (if T5-technical only; skip for this post)            | —               | —       |
+| HN                         | Event-based only; not applicable this week                   | —               | —       |
 
 ## Engagement Protocol
 
 ### Comment Protocol
+
 - Answer every substantive comment within **24 hours**.
 - Pain-revealing replies get the soft-bridge DM within **24 hours**:
   > "That eight-tab morning you described — that's literally what we're building against. Want to see what we've got? No pitch, 20 minutes."
@@ -30,6 +31,7 @@
 - **Target:** 2–4 content-sourced discovery calls this week.
 
 ### Ratio Discipline
+
 - ≥ 3 useful comments elsewhere per 1 post of our own.
 - Show up as the person who understands the problem, not the vendor circling it.
 
@@ -48,14 +50,14 @@
 
 ## KPI Tracking
 
-| Metric | Target |
-|--------|--------|
-| Long-post impressions trend | Rising week-over-week |
-| Comment-to-post ratio | ≥ 2% |
-| Content-sourced discovery calls/week | 2–4 |
-| DM protocol compliance | ≥ 90% within 24h |
-| Newsletter open rate | ≥ 45% |
-| Reply rate | ≥ 1% per issue |
+| Metric                               | Target                |
+| ------------------------------------ | --------------------- |
+| Long-post impressions trend          | Rising week-over-week |
+| Comment-to-post ratio                | ≥ 2%                  |
+| Content-sourced discovery calls/week | 2–4                   |
+| DM protocol compliance               | ≥ 90% within 24h      |
+| Newsletter open rate                 | ≥ 45%                 |
+| Reply rate                           | ≥ 1% per issue        |
 
 ## Related Docs
 

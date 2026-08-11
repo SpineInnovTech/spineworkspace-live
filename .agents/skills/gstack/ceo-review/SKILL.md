@@ -8,6 +8,7 @@ description: "GStack Phase 2A (CEO Strategic Architecture Review): Locks strateg
 ## Role: Chief Executive Officer
 
 When `/plan-ceo-review` is triggered:
+
 1. **User Experience Affordance Check**:
    - Are the four user controls preserved contextually? (`Store in Spine`, `Ask your Twin`, `Assign your Twin`, `Approve Twin's Action`).
    - Is the UI premium, modern, and free of placeholder "AI slop"?

@@ -27,28 +27,29 @@ x-user-role: owner|admin|manager|member|viewer  # optional
 
 ### Health & Status (No Auth Required)
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
-| `GET` | `/health` | Gateway health check | `{"status":"ok","service":"gateway","ts":1784601533721}` |
-| `GET` | `/health/ready` | Full readiness probe (all services) | `{"status":"ready","services":[...]}` |
+| Method | Endpoint        | Description                         | Response                                                 |
+| ------ | --------------- | ----------------------------------- | -------------------------------------------------------- |
+| `GET`  | `/health`       | Gateway health check                | `{"status":"ok","service":"gateway","ts":1784601533721}` |
+| `GET`  | `/health/ready` | Full readiness probe (all services) | `{"status":"ready","services":[...]}`                    |
 
 ---
 
 ### Workspace & Projection
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
-| `GET` | `/api/v1/workspace/projection/:department` | Full department workbench | SharedWorkbench |
-| `GET` | `/api/v1/workspace/entities?type=:type&limit=:n` | Entities filtered by type | `{"entities":[...],"provenance":{}}` |
-| `GET` | `/api/v1/workspace/readiness` | Department readiness scores | `{"overall_score":0.85,"buckets":[...]}` |
-| `GET` | `/api/v1/workspace/metadata` | Workspace metadata | `{"domains":[...],"connectors":[...]}` |
-| `GET` | `/api/v1/pipeline/entities` | Dashboard entities (limited) | `{"entities":[...],"provenance":{}}` |
+| Method | Endpoint                                         | Description                  | Response                                 |
+| ------ | ------------------------------------------------ | ---------------------------- | ---------------------------------------- |
+| `GET`  | `/api/v1/workspace/projection/:department`       | Full department workbench    | SharedWorkbench                          |
+| `GET`  | `/api/v1/workspace/entities?type=:type&limit=:n` | Entities filtered by type    | `{"entities":[...],"provenance":{}}`     |
+| `GET`  | `/api/v1/workspace/readiness`                    | Department readiness scores  | `{"overall_score":0.85,"buckets":[...]}` |
+| `GET`  | `/api/v1/workspace/metadata`                     | Workspace metadata           | `{"domains":[...],"connectors":[...]}`   |
+| `GET`  | `/api/v1/pipeline/entities`                      | Dashboard entities (limited) | `{"entities":[...],"provenance":{}}`     |
 
 **Department Codes:** `SALES`, `CUSTOMER_SUCCESS`, `MARKETING`, `PRODUCT_ENGINEERING`, `FINANCE`, `SERVICE`, `PROCUREMENT`, `BIZOPS`, `PERSONAL`, `REVOPS`
 
 **Entity Types:** `account`, `person`, `deal`, `task`, `signal`, `event`, `document`, `campaign`, `invoice`, `ticket`, `project`, `incident`, `vendor`, `contract`, `engagement`, `note`
 
 **Example Request:**
+
 ```bash
 curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
      -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
@@ -56,6 +57,7 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 ```
 
 **Example Response:**
+
 ```json
 {
   "workspace_id": "ws_123",
@@ -113,20 +115,22 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 
 ### Connectors
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `GET` | `/api/v1/workspace/connectors` | List installed connectors | - | `{"connectors":[...]}` |
-| `GET` | `/api/v1/workspace/connectors/catalog` | Full connector catalog (100+) | - | `{"connectors":[...],"domain":"SALES","total":45}` |
-| `POST` | `/api/v1/workspace/connectors/nango-session` | Create sync session | `{"connector_id":"salesforce"}` | `{"session_id":"...","status":"active"}` |
-| `POST` | `/api/v1/workspace/connectors/:id/disconnect` | Disconnect connector | - | `{"success":true}` |
-| `POST` | `/api/v1/workspace/register-connector` | Register new connector | `{"provider":"salesforce","flowType":"A"}` | `{"success":true,"connector_id":"..."}` |
+| Method | Endpoint                                      | Description                   | Request Body                               | Response                                           |
+| ------ | --------------------------------------------- | ----------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| `GET`  | `/api/v1/workspace/connectors`                | List installed connectors     | -                                          | `{"connectors":[...]}`                             |
+| `GET`  | `/api/v1/workspace/connectors/catalog`        | Full connector catalog (100+) | -                                          | `{"connectors":[...],"domain":"SALES","total":45}` |
+| `POST` | `/api/v1/workspace/connectors/nango-session`  | Create sync session           | `{"connector_id":"salesforce"}`            | `{"session_id":"...","status":"active"}`           |
+| `POST` | `/api/v1/workspace/connectors/:id/disconnect` | Disconnect connector          | -                                          | `{"success":true}`                                 |
+| `POST` | `/api/v1/workspace/register-connector`        | Register new connector        | `{"provider":"salesforce","flowType":"A"}` | `{"success":true,"connector_id":"..."}`            |
 
 **Flow Types:**
+
 - `A` — OAuth (Nango-managed)
 - `B` — API Key
 - `C` — AI Provider
 
 **Example Request — Register Connector:**
+
 ```bash
 curl -X POST \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
@@ -137,6 +141,7 @@ curl -X POST \
 ```
 
 **Example Response — Catalog:**
+
 ```json
 {
   "connectors": [
@@ -185,15 +190,16 @@ curl -X POST \
 
 ### Integrations
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `GET` | `/api/v1/integrations` | List connected integrations | - | `[{id, provider, status, ...}]` |
-| `GET` | `/api/v1/integrations/:provider` | Connection status | - | `{id, provider, status, last_sync, ...}` |
-| `POST` | `/api/v1/integrations/:provider/authorize` | Start OAuth flow | - | `{auth_url, state}` |
-| `DELETE` | `/api/v1/integrations/:provider` | Disconnect integration | - | `{success: true}` |
-| `GET` | `/api/v1/integrations/callback` | OAuth callback (public) | - | Redirect to app |
+| Method   | Endpoint                                   | Description                 | Request Body | Response                                 |
+| -------- | ------------------------------------------ | --------------------------- | ------------ | ---------------------------------------- |
+| `GET`    | `/api/v1/integrations`                     | List connected integrations | -            | `[{id, provider, status, ...}]`          |
+| `GET`    | `/api/v1/integrations/:provider`           | Connection status           | -            | `{id, provider, status, last_sync, ...}` |
+| `POST`   | `/api/v1/integrations/:provider/authorize` | Start OAuth flow            | -            | `{auth_url, state}`                      |
+| `DELETE` | `/api/v1/integrations/:provider`           | Disconnect integration      | -            | `{success: true}`                        |
+| `GET`    | `/api/v1/integrations/callback`            | OAuth callback (public)     | -            | Redirect to app                          |
 
 **Example Request — Start OAuth:**
+
 ```bash
 curl -X POST \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
@@ -202,6 +208,7 @@ curl -X POST \
 ```
 
 **Example Response:**
+
 ```json
 {
   "auth_url": "https://connect.nango.dev/oauth/authorize?...",
@@ -210,6 +217,7 @@ curl -X POST \
 ```
 
 **Example Response — List Integrations:**
+
 ```json
 [
   {
@@ -235,15 +243,16 @@ curl -X POST \
 
 ### Capabilities
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `GET` | `/api/v1/capabilities` | List available capabilities | - | `{tier, capabilities:[...]}` |
-| `POST` | `/api/v1/capabilities/resolve` | Execute capability | `{capability, params}` | `{resolved, result, governance}` |
-| `GET` | `/api/v1/workbench/capabilities` | Capability manifest | - | `{capabilities:[...]}` |
-| `GET` | `/api/v1/workbench/connected-ecosystem` | Ecosystem status | - | `{connected, available, ...}` |
-| `POST` | `/api/v1/workbench/capability-plans/:id/execute` | Execute plan | `{params}` | `{execution_id, status, ...}` |
+| Method | Endpoint                                         | Description                 | Request Body           | Response                         |
+| ------ | ------------------------------------------------ | --------------------------- | ---------------------- | -------------------------------- |
+| `GET`  | `/api/v1/capabilities`                           | List available capabilities | -                      | `{tier, capabilities:[...]}`     |
+| `POST` | `/api/v1/capabilities/resolve`                   | Execute capability          | `{capability, params}` | `{resolved, result, governance}` |
+| `GET`  | `/api/v1/workbench/capabilities`                 | Capability manifest         | -                      | `{capabilities:[...]}`           |
+| `GET`  | `/api/v1/workbench/connected-ecosystem`          | Ecosystem status            | -                      | `{connected, available, ...}`    |
+| `POST` | `/api/v1/workbench/capability-plans/:id/execute` | Execute plan                | `{params}`             | `{execution_id, status, ...}`    |
 
 **Example Request — Execute Capability:**
+
 ```bash
 curl -X POST \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
@@ -254,14 +263,15 @@ curl -X POST \
 ```
 
 **Example Response:**
+
 ```json
 {
   "resolved": true,
   "capability": "salesforce:read-accounts",
   "result": {
     "accounts": [
-      {"id": "acc_001", "name": "Acme Corp", "industry": "Technology"},
-      {"id": "acc_002", "name": "TechStart Inc", "industry": "Technology"}
+      { "id": "acc_001", "name": "Acme Corp", "industry": "Technology" },
+      { "id": "acc_002", "name": "TechStart Inc", "industry": "Technology" }
     ],
     "total": 156,
     "page": 1
@@ -277,57 +287,58 @@ curl -X POST \
 
 ### Cognitive & Intelligence
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `POST` | `/api/v1/brainstorm` | AI brainstorm session | `{query, context}` | `{insights:[...]}` |
-| `POST` | `/api/v1/cognitive/twin` | Twin reasoning | `{query, context}` | `{response, reasoning}` |
-| `GET` | `/api/v1/cognitive/insights` | Get insights | - | `{insights:[...]}` |
+| Method | Endpoint                     | Description           | Request Body       | Response                |
+| ------ | ---------------------------- | --------------------- | ------------------ | ----------------------- |
+| `POST` | `/api/v1/brainstorm`         | AI brainstorm session | `{query, context}` | `{insights:[...]}`      |
+| `POST` | `/api/v1/cognitive/twin`     | Twin reasoning        | `{query, context}` | `{response, reasoning}` |
+| `GET`  | `/api/v1/cognitive/insights` | Get insights          | -                  | `{insights:[...]}`      |
 
 ---
 
 ### Twin & Proposals
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `POST` | `/api/v1/twin/handoff` | Twin handoff to human | `{proposal, context}` | `{handoff_id, status}` |
-| `POST` | `/api/v1/twin/handoff/:id/approve` | Approve twin action | `{reason}` | `{success, decision}` |
-| `POST` | `/api/v1/twin/handoff/:id/reject` | Reject twin action | `{reason}` | `{success, decision}` |
+| Method | Endpoint                           | Description           | Request Body          | Response               |
+| ------ | ---------------------------------- | --------------------- | --------------------- | ---------------------- |
+| `POST` | `/api/v1/twin/handoff`             | Twin handoff to human | `{proposal, context}` | `{handoff_id, status}` |
+| `POST` | `/api/v1/twin/handoff/:id/approve` | Approve twin action   | `{reason}`            | `{success, decision}`  |
+| `POST` | `/api/v1/twin/handoff/:id/reject`  | Reject twin action    | `{reason}`            | `{success, decision}`  |
 
 ---
 
 ### MCP (Model Context Protocol)
 
-| Method | Endpoint | Description | Response |
-|--------|----------|-------------|----------|
-| `GET` | `/tools` | List available tools | `{tools:[...]}` |
-| `POST` | `/tools/invoke` | Invoke a tool | `{result}` |
-| `GET` | `/mcp` | MCP server info | `{name, version, tools}` |
-| `GET` | `/sessions` | Active sessions | `{sessions:[...]}` |
-| `GET` | `/config/mcp-server` | MCP server config | `{config}` |
-| `GET` | `/v1/mcp/*` | MCP endpoints | - |
+| Method | Endpoint             | Description          | Response                 |
+| ------ | -------------------- | -------------------- | ------------------------ |
+| `GET`  | `/tools`             | List available tools | `{tools:[...]}`          |
+| `POST` | `/tools/invoke`      | Invoke a tool        | `{result}`               |
+| `GET`  | `/mcp`               | MCP server info      | `{name, version, tools}` |
+| `GET`  | `/sessions`          | Active sessions      | `{sessions:[...]}`       |
+| `GET`  | `/config/mcp-server` | MCP server config    | `{config}`               |
+| `GET`  | `/v1/mcp/*`          | MCP endpoints        | -                        |
 
 ---
 
 ### Continuity Bridge
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `*` | `/api/v1/continuity-bridge/*` | Continuity state management |
+| Method | Endpoint                      | Description                 |
+| ------ | ----------------------------- | --------------------------- |
+| `*`    | `/api/v1/continuity-bridge/*` | Continuity state management |
 
 ---
 
 ### Webhooks (Inbound)
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `POST` | `/webhooks/stripe` | Signature | Stripe webhooks |
-| `POST` | `/webhooks/razorpay` | Signature | Razorpay webhooks |
-| `POST` | `/webhooks/hubspot` | Signature | HubSpot webhooks |
-| `POST` | `/webhooks/slack` | Signature | Slack events |
-| `POST` | `/webhooks/github` | Signature | GitHub webhooks |
-| `POST` | `/webhooks/billing` | Signature | Generic billing webhooks |
+| Method | Endpoint             | Auth      | Description              |
+| ------ | -------------------- | --------- | ------------------------ |
+| `POST` | `/webhooks/stripe`   | Signature | Stripe webhooks          |
+| `POST` | `/webhooks/razorpay` | Signature | Razorpay webhooks        |
+| `POST` | `/webhooks/hubspot`  | Signature | HubSpot webhooks         |
+| `POST` | `/webhooks/slack`    | Signature | Slack events             |
+| `POST` | `/webhooks/github`   | Signature | GitHub webhooks          |
+| `POST` | `/webhooks/billing`  | Signature | Generic billing webhooks |
 
 **Webhook Event Types:**
+
 - `contact.created`, `contact.updated`
 - `deal.created`, `deal.updated`
 - `sync.completed`
@@ -338,24 +349,25 @@ curl -X POST \
 
 ### Public (No Auth)
 
-| Method | Endpoint | Description | Request Body | Response |
-|--------|----------|-------------|--------------|----------|
-| `POST` | `/api/v1/public/contact` | Contact form submission | `{name, email, message}` | `{success: true}` |
-| `POST` | `/api/v1/public/newsletter` | Newsletter signup | `{email}` | `{success: true}` |
+| Method | Endpoint                    | Description             | Request Body             | Response          |
+| ------ | --------------------------- | ----------------------- | ------------------------ | ----------------- |
+| `POST` | `/api/v1/public/contact`    | Contact form submission | `{name, email, message}` | `{success: true}` |
+| `POST` | `/api/v1/public/newsletter` | Newsletter signup       | `{email}`                | `{success: true}` |
 
 ---
 
 ### Metrics
 
-| Method | Endpoint | Auth | Description | Response |
-|--------|----------|------|-------------|----------|
-| `GET` | `/metrics/signals` | Yes | Signal metrics and pipeline latency | `{recent_signals, hitl_pending, pipeline_latency}` |
+| Method | Endpoint           | Auth | Description                         | Response                                           |
+| ------ | ------------------ | ---- | ----------------------------------- | -------------------------------------------------- |
+| `GET`  | `/metrics/signals` | Yes  | Signal metrics and pipeline latency | `{recent_signals, hitl_pending, pipeline_latency}` |
 
 ---
 
 ## 📊 Entity Shapes
 
 ### SpineEntity
+
 ```json
 {
   "id": "string",
@@ -379,6 +391,7 @@ curl -X POST \
 ```
 
 ### SharedWorkbench
+
 ```json
 {
   "workspace_id": "string",
@@ -476,6 +489,7 @@ curl -X POST \
 ```
 
 ### Connector
+
 ```json
 {
   "id": "string",
@@ -498,6 +512,7 @@ curl -X POST \
 ```
 
 ### Capability
+
 ```json
 {
   "name": "string",
@@ -511,12 +526,13 @@ curl -X POST \
 
 ## ⏱️ Rate Limits
 
-| Category | Limit | Window |
-|----------|-------|--------|
-| General API | 100 requests | 1 minute |
-| AI/Cognitive | 10 requests | 1 minute |
+| Category     | Limit        | Window   |
+| ------------ | ------------ | -------- |
+| General API  | 100 requests | 1 minute |
+| AI/Cognitive | 10 requests  | 1 minute |
 
 **Headers:**
+
 ```
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -528,6 +544,7 @@ X-RateLimit-Reset: 1721580060
 ## 🔄 Common Patterns
 
 ### Making a Request
+
 ```bash
 curl -X GET \
   https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES \
@@ -536,6 +553,7 @@ curl -X GET \
 ```
 
 ### With JSON Body
+
 ```bash
 curl -X POST \
   https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve \
@@ -546,6 +564,7 @@ curl -X POST \
 ```
 
 ### With Query Parameters
+
 ```bash
 curl -X GET \
   "https://gateway.dev.integratewise.ai/api/v1/workspace/entities?type=deal&limit=20" \
@@ -558,20 +577,26 @@ curl -X GET \
 ## 📊 Response Format
 
 ### Success (2xx)
+
 ```json
 {
   "status": "success",
-  "data": { /* response data */ }
+  "data": {
+    /* response data */
+  }
 }
 ```
 
 ### Error (4xx/5xx)
+
 ```json
 {
   "error": "Error message",
   "code": "ERROR_CODE",
   "status": 400,
-  "details": { /* optional details */ }
+  "details": {
+    /* optional details */
+  }
 }
 ```
 
@@ -579,47 +604,47 @@ curl -X GET \
 
 ## 🚨 Error Codes
 
-| Code | Status | Meaning |
-|------|--------|---------|
-| `Unauthorized` | 401 | Missing or invalid JWT |
-| `Forbidden` | 403 | Insufficient permissions |
-| `Not Found` | 404 | Resource not found |
-| `Rate Limit Exceeded` | 429 | Too many requests |
-| `Service Unavailable` | 503 | Downstream service down |
+| Code                  | Status | Meaning                  |
+| --------------------- | ------ | ------------------------ |
+| `Unauthorized`        | 401    | Missing or invalid JWT   |
+| `Forbidden`           | 403    | Insufficient permissions |
+| `Not Found`           | 404    | Resource not found       |
+| `Rate Limit Exceeded` | 429    | Too many requests        |
+| `Service Unavailable` | 503    | Downstream service down  |
 
 ---
 
 ## 🔌 Connector Categories
 
-| Category | Connectors |
-|----------|------------|
-| CRM | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close |
-| Marketing | Mailchimp, Marketo, SendGrid, Segment, Braze, Customer.io |
-| Communication | Slack, Discord, Microsoft Teams, Gmail, Outlook, Zoom, Twilio |
-| Project Management | Jira, GitHub, GitLab, Linear, Asana, Bitbucket |
-| Productivity | Notion, Google Sheets, Google Drive, Airtable, Dropbox, OneDrive |
-| Analytics | Mixpanel, Amplitude, Heap, Google Analytics, Tableau, Metabase |
-| Finance | Stripe, Razorpay, QuickBooks, Xero, Chargebee, Paddle |
-| Support | Zendesk, Freshdesk, Intercom, Help Scout, Kustomer, Front |
-| E-commerce | Shopify, WooCommerce, BigCommerce |
-| AI/LLM | OpenAI, Anthropic, Cohere, Perplexity |
+| Category           | Connectors                                                       |
+| ------------------ | ---------------------------------------------------------------- |
+| CRM                | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close      |
+| Marketing          | Mailchimp, Marketo, SendGrid, Segment, Braze, Customer.io        |
+| Communication      | Slack, Discord, Microsoft Teams, Gmail, Outlook, Zoom, Twilio    |
+| Project Management | Jira, GitHub, GitLab, Linear, Asana, Bitbucket                   |
+| Productivity       | Notion, Google Sheets, Google Drive, Airtable, Dropbox, OneDrive |
+| Analytics          | Mixpanel, Amplitude, Heap, Google Analytics, Tableau, Metabase   |
+| Finance            | Stripe, Razorpay, QuickBooks, Xero, Chargebee, Paddle            |
+| Support            | Zendesk, Freshdesk, Intercom, Help Scout, Kustomer, Front        |
+| E-commerce         | Shopify, WooCommerce, BigCommerce                                |
+| AI/LLM             | OpenAI, Anthropic, Cohere, Perplexity                            |
 
 ---
 
 ## 🛠️ Integration Sources
 
-| Source | Description |
-|--------|-------------|
-| `salesforce` | Salesforce CRM |
-| `hubspot` | HubSpot CRM |
-| `slack` | Slack workspace |
-| `github` | GitHub repositories |
-| `notion` | Notion databases |
-| `jira` | Jira projects |
-| `stripe` | Stripe payments |
-| `google-sheets` | Google Sheets |
-| `gmail` | Gmail inbox |
-| `quickbooks` | QuickBooks accounting |
+| Source          | Description           |
+| --------------- | --------------------- |
+| `salesforce`    | Salesforce CRM        |
+| `hubspot`       | HubSpot CRM           |
+| `slack`         | Slack workspace       |
+| `github`        | GitHub repositories   |
+| `notion`        | Notion databases      |
+| `jira`          | Jira projects         |
+| `stripe`        | Stripe payments       |
+| `google-sheets` | Google Sheets         |
+| `gmail`         | Gmail inbox           |
+| `quickbooks`    | QuickBooks accounting |
 
 ---
 
@@ -639,10 +664,10 @@ const client = new IntegrateWise({
     identity: {
       userId: "user-123",
       tenantId: process.env.INTEGRATEWISE_TENANT_ID,
-      organizationId: "org-789"
+      organizationId: "org-789",
     },
-    request: { id: `req-${Date.now()}`, timestamp: Date.now(), version: "1.0" }
-  }
+    request: { id: `req-${Date.now()}`, timestamp: Date.now(), version: "1.0" },
+  },
 });
 
 // Discover capabilities
@@ -652,21 +677,21 @@ const capabilities = await client.capability.discover({ query: "salesforce" });
 const result = await client.capability.execute({
   capabilityId: "salesforce:read-accounts",
   input: { limit: 10 },
-  context: client.context
+  context: client.context,
 });
 
 // Store memory
 await client.memory.store({
   type: "semantic",
   content: { insight: "Customer prefers email" },
-  tags: ["sales", "communication"]
+  tags: ["sales", "communication"],
 });
 
 // Create proposal
 const proposal = await client.proposals.create({
   action: "update-contact",
   reasoning: "Contact moved to new company",
-  data: { contactId: "123", company: "Acme Inc" }
+  data: { contactId: "123", company: "Acme Inc" },
 });
 ```
 

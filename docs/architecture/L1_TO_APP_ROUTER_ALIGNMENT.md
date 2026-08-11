@@ -14,7 +14,7 @@ One test decides every file:
 
 A file belongs in `app/` if it reads or writes location, maps a path to a view, or owns chrome that persists across a URL change. Everything else is a component, regardless of how large or important it is.
 
-Today `components/l1` contains all four App Router primitives — route table, layout, template, loading — implemented as client components. That is the entire misalignment. Nothing is *missing*; it is all in the wrong place, so Next.js cannot see it.
+Today `components/l1` contains all four App Router primitives — route table, layout, template, loading — implemented as client components. That is the entire misalignment. Nothing is _missing_; it is all in the wrong place, so Next.js cannot see it.
 
 ---
 
@@ -26,7 +26,7 @@ Today `components/l1` contains all four App Router primitives — route table, l
 `/domains/[domain]/[view]` resolves through `domain-route-manifest.ts` (server-safe) into `domain-route-shell.tsx`, which uses `next/navigation` and drives navigation by URL. This is correct and should be the template for everything else.
 
 **World B — SPA (everything else).**
-Thirteen entry points in `app/` return the *identical* component:
+Thirteen entry points in `app/` return the _identical_ component:
 
 ```tsx
 // app/settings/page.tsx, app/admin/page.tsx, app/knowledge/page.tsx,
@@ -35,7 +35,9 @@ Thirteen entry points in `app/` return the *identical* component:
 // app/workspace/[department]/page.tsx, .../work/[module]/page.tsx,
 // app/workbench/[department]/page.tsx, .../work/[module]/page.tsx
 import { WorkbenchRoute } from "../_components/route-views";
-export default function Page() { return <WorkbenchRoute />; }
+export default function Page() {
+  return <WorkbenchRoute />;
+}
 ```
 
 `WorkbenchRoute` → `ClientProviders` (mounts `<BrowserRouter>`) → `AppShell` (`ssr: false`) → `WorkspaceShellNew` → `ContentRouter`. Next.js sees one indistinguishable page at seven distinct URLs. The real routing happens in `content-router.tsx` reading `useLocation()`.
@@ -46,11 +48,11 @@ export default function Page() { return <WorkbenchRoute />; }
 
 `content-router.tsx` · `domain-view-registry.tsx` (774) + its hand-synced twin `domain-route-manifest.ts` · `platform-registry.tsx` · `config/os-shell-registry.ts` · `app/_lib/workbench-routes.ts`
 
-The manifest file's own header — *"Keep in sync with domain-view-registry.tsx"* — is the cost being paid. The App Router filesystem is the registry; these collapse into it.
+The manifest file's own header — _"Keep in sync with domain-view-registry.tsx"_ — is the cost being paid. The App Router filesystem is the registry; these collapse into it.
 
 ### 2.3 The shim points backwards
 
-`shims/next-navigation.ts` maps `next/navigation` → react-router, commented *"Used during migration from Next.js to Vite + React Router."* The repo has since reversed direction. 37 files import `react-router`; 16 use `next/navigation`. The shim now actively holds the codebase in the world it is trying to leave.
+`shims/next-navigation.ts` maps `next/navigation` → react-router, commented _"Used during migration from Next.js to Vite + React Router."_ The repo has since reversed direction. 37 files import `react-router`; 16 use `next/navigation`. The shim now actively holds the codebase in the world it is trying to leave.
 
 ---
 
@@ -60,25 +62,25 @@ The manifest file's own header — *"Keep in sync with domain-view-registry.tsx"
 
 These are routers wearing component costumes. The App Router replaces them with directories.
 
-| File | LOC | Becomes |
-|---|---|---|
-| `workspace/content-router.tsx` | 794 | route segments + `generateStaticParams` |
-| `l1-module-content.tsx` | 908 | route segments |
-| `domains/domain-view-registry.tsx` | 774 | filesystem routes (retires `domain-route-manifest.ts` with it) |
+| File                                    | LOC | Becomes                                                                                                                 |
+| --------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------- |
+| `workspace/content-router.tsx`          | 794 | route segments + `generateStaticParams`                                                                                 |
+| `l1-module-content.tsx`                 | 908 | route segments                                                                                                          |
+| `domains/domain-view-registry.tsx`      | 774 | filesystem routes (retires `domain-route-manifest.ts` with it)                                                          |
 | `workspace/animated-content-router.tsx` | 384 | `template.tsx` — Next remounts templates on navigation, which is precisely the transition semantic this file hand-rolls |
-| `workspace/platform-registry.tsx` | 118 | folded into segments |
+| `workspace/platform-registry.tsx`       | 118 | folded into segments                                                                                                    |
 
 ### 3.2 PROMOTE to `layout.tsx` — persistent chrome
 
-Stay as presentational components; get *mounted by* a layout instead of wrapping their own children. This is what stops sidebars remounting on every navigation.
+Stay as presentational components; get _mounted by_ a layout instead of wrapping their own children. This is what stops sidebars remounting on every navigation.
 
-| File | LOC | Becomes |
-|---|---|---|
-| `admin/admin-shell.tsx` | 350 | `app/admin/layout.tsx` — already does `isActive(pathname, href)` with react-router `Link`; a mechanical swap to `next/link` + `usePathname` |
-| `domains/domain-route-shell.tsx` | 214 | `app/domains/[domain]/layout.tsx`; `page.tsx` renders only the view |
-| `workspace/workspace-shell-new.tsx` | 1436 | split: chrome → `app/(workbench)/layout.tsx`, nav data → server module, view state → segments |
-| `navigation/global-nav-bar.tsx` | 342 | layout-mounted |
-| `workspace/loader-phase1.tsx` | 463 | `loading.tsx` |
+| File                                | LOC  | Becomes                                                                                                                                     |
+| ----------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin/admin-shell.tsx`             | 350  | `app/admin/layout.tsx` — already does `isActive(pathname, href)` with react-router `Link`; a mechanical swap to `next/link` + `usePathname` |
+| `domains/domain-route-shell.tsx`    | 214  | `app/domains/[domain]/layout.tsx`; `page.tsx` renders only the view                                                                         |
+| `workspace/workspace-shell-new.tsx` | 1436 | split: chrome → `app/(workbench)/layout.tsx`, nav data → server module, view state → segments                                               |
+| `navigation/global-nav-bar.tsx`     | 342  | layout-mounted                                                                                                                              |
+| `workspace/loader-phase1.tsx`       | 463  | `loading.tsx`                                                                                                                               |
 
 ### 3.3 CONVERT to `page.tsx` — files already named "page" that are not pages
 
@@ -127,13 +129,13 @@ The seven duplicate `WorkbenchRoute` URL families collapse into one `(workbench)
 
 Ordered by **evidence per unit of risk** — each phase proves the pattern before the next inherits it.
 
-| # | Move | Risk | Why first |
-|---|---|---|---|
-| **1** | `admin/pages/*` → `app/admin/*/page.tsx` + `admin-shell` → `layout.tsx` | Low | 17 files already 1:1 with URLs; isolated subtree; zero product-surface impact. Proves the pattern end to end. |
-| **2** | `domain-route-shell` → `layout.tsx`; delete `domain-route-manifest.ts` | Low | Already `next/navigation`. Removes the hand-synced registry and stops sidebar remount. |
-| **3** | Collapse 7 `WorkbenchRoute` families into `(workbench)` | Medium | Redirects from retired paths; decide canonical vocabulary first (§6). |
-| **4** | `content-router` + `l1-module-content` → segments | High | Only safe once 1–3 have established the layout contract. |
-| **5** | Delete `shims/next-navigation.ts`; convert remaining react-router imports | High | Last. Deleting the shim is the completion signal, not the starting move. |
+| #     | Move                                                                      | Risk   | Why first                                                                                                     |
+| ----- | ------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| **1** | `admin/pages/*` → `app/admin/*/page.tsx` + `admin-shell` → `layout.tsx`   | Low    | 17 files already 1:1 with URLs; isolated subtree; zero product-surface impact. Proves the pattern end to end. |
+| **2** | `domain-route-shell` → `layout.tsx`; delete `domain-route-manifest.ts`    | Low    | Already `next/navigation`. Removes the hand-synced registry and stops sidebar remount.                        |
+| **3** | Collapse 7 `WorkbenchRoute` families into `(workbench)`                   | Medium | Redirects from retired paths; decide canonical vocabulary first (§6).                                         |
+| **4** | `content-router` + `l1-module-content` → segments                         | High   | Only safe once 1–3 have established the layout contract.                                                      |
+| **5** | Delete `shims/next-navigation.ts`; convert remaining react-router imports | High   | Last. Deleting the shim is the completion signal, not the starting move.                                      |
 
 Phases 1–2 are independently shippable and reversible.
 
@@ -141,7 +143,7 @@ Phases 1–2 are independently shippable and reversible.
 
 ## 6. Two decisions this surfaces
 
-**Route vocabulary.** `/app`, `/workspace`, `/workbench`, and `/domains` currently mount the same shell. `CLAUDE.md` says *"The Workbench is one surface."* Four URL families for one surface is naming drift with a routing cost. Recommend `/workbench/*` canonical, the rest permanent redirects.
+**Route vocabulary.** `/app`, `/workspace`, `/workbench`, and `/domains` currently mount the same shell. `CLAUDE.md` says _"The Workbench is one surface."_ Four URL families for one surface is naming drift with a routing cost. Recommend `/workbench/*` canonical, the rest permanent redirects.
 
 **The `l1/` folder name.** `CLAUDE.md` forbids `L1`/`L2`/`L4`/`L7` in user-facing UI. The prohibition is about UI, so the folder is not a violation — but `layers/`, `l1/`, `l2/`, `l4/`, `l7/`, and `_deprecated/l2-removed/` keep retired vocabulary alive in the paths every contributor reads daily. Moving route concerns out shrinks `l1/` naturally; renaming the remainder to `components/workbench/` is a follow-on, not part of this work.
 

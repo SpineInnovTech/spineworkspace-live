@@ -12,7 +12,7 @@
 ✓ Test environment enabled (flag = true)  
 ✓ Production flag ready (flag = false, manual enable after test)  
 ✓ 8 smoke tests (public OAuth flow coverage)  
-✓ Deployment checklists (test + prod runbooks)  
+✓ Deployment checklists (test + prod runbooks)
 
 ---
 
@@ -26,15 +26,16 @@
 
 ## Files to Review
 
-| File | Lines | Purpose |
-|------|-------|---------|
-| `services/mcp-connector/src/lib/oauth-auth-server.ts` | +200 | User binding + tenant validation |
-| `services/mcp-connector/src/lib/oauth-clients.ts` | +26 | Membership check function |
-| `services/mcp-connector/src/index.ts` | +6 | Header injection from Gateway |
-| `services/mcp-connector/wrangler.toml` | 1 line | Test flag: false → true |
-| `services/mcp-connector/src/oauth.test.ts` | +104 | 8 new smoke tests |
+| File                                                  | Lines  | Purpose                          |
+| ----------------------------------------------------- | ------ | -------------------------------- |
+| `services/mcp-connector/src/lib/oauth-auth-server.ts` | +200   | User binding + tenant validation |
+| `services/mcp-connector/src/lib/oauth-clients.ts`     | +26    | Membership check function        |
+| `services/mcp-connector/src/index.ts`                 | +6     | Header injection from Gateway    |
+| `services/mcp-connector/wrangler.toml`                | 1 line | Test flag: false → true          |
+| `services/mcp-connector/src/oauth.test.ts`            | +104   | 8 new smoke tests                |
 
 **Docs** (for deployment team):
+
 - `docs/internal/operations/P0_OAUTH_RELEASE_BLOCKER_COMPLETE.md` (overview)
 - `docs/internal/operations/P0_OAUTH_RELEASE_BLOCKER_IMPLEMENTATION.md` (technical spec)
 - `docs/internal/operations/P0_OAUTH_TEST_DEPLOYMENT_CHECKLIST.md` (test validation)
@@ -98,7 +99,7 @@ curl "https://mcp.integratewise.ai/oauth/authorize?response_type=code&client_id=
 # Expected: 200 (HTML)
 
 # 4. Token endpoint?
-curl -X POST https://mcp.integratewise.ai/oauth/token -d "grant_type=..." 
+curl -X POST https://mcp.integratewise.ai/oauth/token -d "grant_type=..."
 # Expected: 200 or 400 (never 403 unless disabled)
 ```
 
@@ -123,12 +124,14 @@ curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.
 ### Debug
 
 Check logs:
+
 ```bash
 wrangler tail integratewise-mcp-connector --env prod
 wrangler tail integratewise-gateway --env prod
 ```
 
 Common issues:
+
 - **403 private_alpha**: Flag not set or didn't deploy
 - **Missing D1**: oauth_clients table not found (should exist)
 - **Redirect validation fails**: Client D1 record missing or redirect not in whitelist
@@ -148,6 +151,7 @@ Once production is stable for 24h:
 ```
 
 External users can then:
+
 1. Add IntegrateWise connector → OAuth flow
 2. Sign in with Descope
 3. Authorize workspace access
@@ -159,18 +163,21 @@ External users can then:
 ## Key Metrics
 
 **Deployment Impact**:
+
 - 0 breaking changes for existing customers
 - 0 database migrations
 - 0 secrets rotation
 - 1 feature flag enabled per environment
 
 **Blast Radius**:
+
 - Test: 65+ connectors + new OAuth interface
 - Production: Same, gated by feature flag
 
 **Rollback Time**: < 5 minutes
 
-**Success Criteria**: 
+**Success Criteria**:
+
 - External clients connect via OAuth
 - Tenant membership validated
 - No credential leaks
@@ -192,6 +199,6 @@ External users can then:
 ✓ Implementation: COMPLETE  
 ✓ Tests: PASSING  
 ✓ Documentation: READY  
-⏳ Deployment: READY (awaiting release team)  
+⏳ Deployment: READY (awaiting release team)
 
 **Next**: Merge to `release/public-connector-go-live`, deploy to test, validate, promote to production.

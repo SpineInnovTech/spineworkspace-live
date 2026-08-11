@@ -2,7 +2,7 @@
 
 **Start Date:** August 5, 2026 (23:45 UTC)  
 **Repository:** integratewise/integratewise-live (main branch)  
-**Remediation Branch:** v0/integratewi-ec09669b  
+**Remediation Branch:** v0/integratewi-ec09669b
 
 ---
 
@@ -15,23 +15,23 @@
 ### Completed Actions
 
 #### 1.1 Resolve Merge Conflicts (9 markers → 0)
+
 - **files/api/src/db.ts:** 5 conflict markers
   - Accepted remote branch (251ba7d) containing tenancy implementation
   - Added `tenantId` parameter to createEntity, listEntities, getDashboardStats
   - Enforced WHERE clause filtering on all queries: `WHERE tenant_id = ?`
   - Result: Full tenant isolation in entity operations
-  
 - **packages/api/src/index.ts:** 3 conflict markers
   - Consolidated webhook handlers (HEAD) with onboarding/tenant config endpoints (remote)
   - Added getTenantIdFromAuth helper for JWT validation
   - Tenant-scoped all entity queries
   - Result: All routes now require Authorization header with valid JWT
-  
 - **packages/api/src/types.ts:** 1 conflict marker (Env interface)
   - Added JWT_SECRET, billing/payment secrets, and onboarding types
   - Result: Full environment support for multi-tenant auth
 
 #### 1.2 Remove Backup Files (4 → 0)
+
 - services/gateway/src/memory-governance.ts.bak
 - services/knowledge/src/synthesis/promotion-gate.ts.bak
 - services/knowledge/src/synthesis/triage-bot.ts.bak
@@ -40,15 +40,18 @@
 **Reason:** These backup files in source tree pollute production builds and create ambiguity.
 
 #### 1.3 Create Repository Inventory (384 lines)
+
 **Location:** docs/internal/remediation/repository-inventory.md
 
 Comprehensive inventory includes:
+
 - 9 canonical applications (workspace, platform-console, marketing, docs, portfolio, desktop, mobile, web, one-access)
 - 34+ microservices (Gateway, Pipeline, Spine, MCP Pool, Hermes, Intelligence, Knowledge, Connectors, etc.)
 - 45 shared packages (db, spine, auth, tenancy, rbac, connectors, projection-engine, model-gateway, omni-router, etc.)
 - 35 Cloudflare Workers
 
 **Key Findings:**
+
 - Descope: 952 references vs Clerk: 199 references → identity conflict
 - Duplicate admin surfaces: apps/platform-console (shell) vs apps/platform (active)
 - 8 stop-ship invariants at risk (see inventory for details)
@@ -59,7 +62,7 @@ Comprehensive inventory includes:
 
 ### High Priority
 
-1. **Identity Duplication:** 
+1. **Identity Duplication:**
    - Descope (952 refs) vs Clerk (199 refs)
    - IMPLEMENTATION_CONTRACT_v1.1 declares Clerk authoritative
    - Action: Phase 4 (Normalize Identity & Tenancy)
@@ -67,7 +70,7 @@ Comprehensive inventory includes:
 2. **Admin Surface Duplication:**
    - apps/platform-console (canonical per architecture, currently shell)
    - apps/platform (active implementation)
-   - apps/web/admin/* (embedded routes)
+   - apps/web/admin/\* (embedded routes)
    - Action: Phase 2 (Consolidate Administrative Surfaces)
 
 3. **Public MCP Tool Count:**
@@ -83,7 +86,7 @@ Comprehensive inventory includes:
    - Action: Phase 3 (Platform Management Console)
 
 5. **Provider Connector Duplication:**
-   - Unclear if packages/connectors/* are copies of runtime implementations
+   - Unclear if packages/connectors/\* are copies of runtime implementations
    - Action: Phase 9 (Consolidate Connector & Capability Administration)
 
 ---
@@ -108,11 +111,13 @@ pnpm run test:e2e
 ## Architecture Alignment
 
 **Governing Documents:**
+
 1. ✅ ARCHITECTURE_LOCK.md — Validated against inventory
 2. ✅ IMPLEMENTATION_CONTRACT_v1.1.md — Conflicts identified, fixes staged
 3. ✅ application-boundaries.md — Duplicates flagged
 
 **Canonical Path (Operational Truth):**
+
 - ✅ Neon Postgres owns canonical state
 - ✅ D1/KV bounded to caches and session state
 - ✅ Pipeline promotion is sole Spine writer
@@ -127,6 +132,7 @@ pnpm run test:e2e
 **Prerequisite:** Phase 1 (COMPLETE ✅)
 
 **Deliverables:**
+
 - Surface migration map: docs/internal/remediation/surface-migration-map.md
 - Canonical platform-console with real routing
 - Removal of duplicate admin implementations

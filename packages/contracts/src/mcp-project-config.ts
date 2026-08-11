@@ -344,9 +344,7 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
  * Get project configuration by tenant ID
  */
 export function getProjectConfig(tenantId: string): TenantMCPConfig | undefined {
-  return Object.values(PROJECT_CONFIGS).find(
-    (config) => config.tenant_id === tenantId
-  );
+  return Object.values(PROJECT_CONFIGS).find((config) => config.tenant_id === tenantId);
 }
 
 /**

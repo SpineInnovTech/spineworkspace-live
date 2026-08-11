@@ -1,9 +1,9 @@
-'use client'
+"use client";
 
-import { ReactNode, useState, useMemo } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ReactNode, useState, useMemo } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Search,
   Plus,
@@ -15,55 +15,55 @@ import {
   Compass,
   Brain,
   Zap,
-} from 'lucide-react'
-import { useSpineEntities } from '@/lib/hooks/use-spine'
-import { getDepartment } from '@/lib/platform/departments'
-import type { DepartmentId } from '@/lib/platform/departments'
+} from "lucide-react";
+import { useSpineEntities } from "@/lib/hooks/use-spine";
+import { getDepartment } from "@/lib/platform/departments";
+import type { DepartmentId } from "@/lib/platform/departments";
 
 interface DepartmentWorkbenchProps {
-  departmentId: DepartmentId
-  onOODAAction?: (action: 'observe' | 'orient' | 'decide' | 'act') => void
+  departmentId: DepartmentId;
+  onOODAAction?: (action: "observe" | "orient" | "decide" | "act") => void;
 }
 
-export function DepartmentWorkbench({
-  departmentId,
-  onOODAAction,
-}: DepartmentWorkbenchProps) {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
-  const [selectedEntity, setSelectedEntity] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState('overview')
+export function DepartmentWorkbench({ departmentId, onOODAAction }: DepartmentWorkbenchProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("overview");
 
-  const dept = getDepartment(departmentId)
-  if (!dept) return <div className="p-6">Department not found</div>
+  const dept = getDepartment(departmentId);
+  if (!dept) return <div className="p-6">Department not found</div>;
 
   // Load entities for all primary entity types
-  const entityQueries = dept.primaryEntities.map(entityType => {
+  const entityQueries = dept.primaryEntities.map((entityType) => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    const query = useSpineEntities(entityType)
-    return { entityType, ...query }
-  })
+    const query = useSpineEntities(entityType);
+    return { entityType, ...query };
+  });
 
   const allEntities = useMemo(() => {
-    return entityQueries.flatMap(q => 
-      (q.entities || []).map(e => ({ ...e, category: q.entityType }))
-    ).filter(e => !searchQuery || e.data.name?.toLowerCase().includes(searchQuery.toLowerCase()))
-  }, [entityQueries, searchQuery])
+    return entityQueries
+      .flatMap((q) => (q.entities || []).map((e) => ({ ...e, category: q.entityType })))
+      .filter(
+        (e) => !searchQuery || e.data.name?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+  }, [entityQueries, searchQuery]);
 
   const stats = useMemo(() => {
     return {
       total: allEntities.length,
       today: allEntities.filter((e: any) => {
-        const created = new Date(e.createdAt)
-        const today = new Date()
-        return created.toDateString() === today.toDateString()
+        const created = new Date(e.createdAt);
+        const today = new Date();
+        return created.toDateString() === today.toDateString();
       }).length,
-      active: allEntities.filter((e: any) => e.data.status === 'active' || e.data.status === 'open').length,
-    }
-  }, [allEntities])
+      active: allEntities.filter((e: any) => e.data.status === "active" || e.data.status === "open")
+        .length,
+    };
+  }, [allEntities]);
 
   // Get icon component
-  const IconComponent = require('lucide-react')[dept.icon] || Clock
+  const IconComponent = require("lucide-react")[dept.icon] || Clock;
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -73,14 +73,8 @@ export function DepartmentWorkbench({
           {/* Title Row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div 
-                className="p-3 rounded-lg"
-                style={{ backgroundColor: `${dept.color}20` }}
-              >
-                <IconComponent 
-                  className="w-6 h-6"
-                  style={{ color: dept.color }}
-                />
+              <div className="p-3 rounded-lg" style={{ backgroundColor: `${dept.color}20` }}>
+                <IconComponent className="w-6 h-6" style={{ color: dept.color }} />
               </div>
               <div>
                 <h1 className="text-2xl font-bold">{dept.name}</h1>
@@ -98,7 +92,7 @@ export function DepartmentWorkbench({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder={`Search ${dept.primaryEntities.join(', ')}...`}
+              placeholder={`Search ${dept.primaryEntities.join(", ")}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -109,8 +103,15 @@ export function DepartmentWorkbench({
           <div className="grid grid-cols-4 gap-2">
             <QuickStat label="Today" value={stats.today} icon={<Clock className="w-4 h-4" />} />
             <QuickStat label="Total" value={stats.total} icon={<Users className="w-4 h-4" />} />
-            <QuickStat label="Active" value={stats.active} icon={<TrendingUp className="w-4 h-4" />} />
-            <QuickStat label="Brief Time" value={`${String(dept.defaultTimeslot).padStart(2, '0')}:00`} />
+            <QuickStat
+              label="Active"
+              value={stats.active}
+              icon={<TrendingUp className="w-4 h-4" />}
+            />
+            <QuickStat
+              label="Brief Time"
+              value={`${String(dept.defaultTimeslot).padStart(2, "0")}:00`}
+            />
           </div>
         </div>
       </div>
@@ -132,19 +133,29 @@ export function DepartmentWorkbench({
                 <div className="space-y-3 text-sm">
                   <div>
                     <p className="font-medium text-muted-foreground">Primary Entities</p>
-                    <p className="mt-1">{dept.primaryEntities.join(', ')}</p>
+                    <p className="mt-1">{dept.primaryEntities.join(", ")}</p>
                   </div>
                   <div>
                     <p className="font-medium text-muted-foreground">Daily Brief</p>
-                    <p className="mt-1">Every day at {String(dept.defaultTimeslot).padStart(2, '0')}:00 IST</p>
+                    <p className="mt-1">
+                      Every day at {String(dept.defaultTimeslot).padStart(2, "0")}:00 IST
+                    </p>
                   </div>
                   <div>
                     <p className="font-medium text-muted-foreground">OODA Cycle</p>
                     <div className="mt-2 space-y-1 text-xs">
-                      <p><strong>Observe:</strong> {dept.ooodaActions.observe}</p>
-                      <p><strong>Orient:</strong> {dept.ooodaActions.orient}</p>
-                      <p><strong>Decide:</strong> {dept.ooodaActions.decide}</p>
-                      <p><strong>Act:</strong> {dept.ooodaActions.act}</p>
+                      <p>
+                        <strong>Observe:</strong> {dept.ooodaActions.observe}
+                      </p>
+                      <p>
+                        <strong>Orient:</strong> {dept.ooodaActions.orient}
+                      </p>
+                      <p>
+                        <strong>Decide:</strong> {dept.ooodaActions.decide}
+                      </p>
+                      <p>
+                        <strong>Act:</strong> {dept.ooodaActions.act}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -152,7 +163,7 @@ export function DepartmentWorkbench({
             </TabsContent>
 
             <TabsContent value="items" className="space-y-2 mt-4">
-              {entityQueries.some(q => q.isLoading) ? (
+              {entityQueries.some((q) => q.isLoading) ? (
                 <div className="text-center py-8 text-muted-foreground">Loading items...</div>
               ) : allEntities.length === 0 ? (
                 <Card className="p-6 text-center">
@@ -164,13 +175,13 @@ export function DepartmentWorkbench({
                     <Card
                       key={entity.id}
                       className={`p-4 cursor-pointer hover:bg-accent transition ${
-                        selectedEntity === entity.id ? 'ring-2 ring-primary' : ''
+                        selectedEntity === entity.id ? "ring-2 ring-primary" : ""
                       }`}
                       onClick={() => setSelectedEntity(entity.id)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
-                          <p className="font-medium">{entity.data.name || 'Untitled'}</p>
+                          <p className="font-medium">{entity.data.name || "Untitled"}</p>
                           <p className="text-xs text-muted-foreground mt-1">
                             {entity.category} • {new Date(entity.createdAt).toLocaleDateString()}
                           </p>
@@ -224,39 +235,39 @@ export function DepartmentWorkbench({
             label="Observe"
             description={dept.ooodaActions.observe}
             disabled={!selectedEntity}
-            onClick={() => onOODAAction?.('observe')}
+            onClick={() => onOODAAction?.("observe")}
           />
           <OODAButton
             icon={<Compass className="w-5 h-5" />}
             label="Orient"
             description={dept.ooodaActions.orient}
             disabled={!selectedEntity}
-            onClick={() => onOODAAction?.('orient')}
+            onClick={() => onOODAAction?.("orient")}
           />
           <OODAButton
             icon={<Brain className="w-5 h-5" />}
             label="Decide"
             description={dept.ooodaActions.decide}
             disabled={!selectedEntity}
-            onClick={() => onOODAAction?.('decide')}
+            onClick={() => onOODAAction?.("decide")}
           />
           <OODAButton
             icon={<Zap className="w-5 h-5" />}
             label="Act"
             description={dept.ooodaActions.act}
             disabled={!selectedEntity}
-            onClick={() => onOODAAction?.('act')}
+            onClick={() => onOODAAction?.("act")}
           />
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 interface QuickStatProps {
-  label: string
-  value: string | number
-  icon?: ReactNode
+  label: string;
+  value: string | number;
+  icon?: ReactNode;
 }
 
 function QuickStat({ label, value, icon }: QuickStatProps) {
@@ -270,15 +281,15 @@ function QuickStat({ label, value, icon }: QuickStatProps) {
         {icon && <div className="text-primary/60">{icon}</div>}
       </div>
     </Card>
-  )
+  );
 }
 
 interface OODAButtonProps {
-  icon: ReactNode
-  label: string
-  description: string
-  disabled?: boolean
-  onClick?: () => void
+  icon: ReactNode;
+  label: string;
+  description: string;
+  disabled?: boolean;
+  onClick?: () => void;
 }
 
 function OODAButton({ icon, label, description, disabled, onClick }: OODAButtonProps) {
@@ -288,12 +299,12 @@ function OODAButton({ icon, label, description, disabled, onClick }: OODAButtonP
       disabled={disabled}
       onClick={onClick}
       className={`h-auto py-3 flex flex-col items-center gap-1.5 ${
-        disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary/10'
+        disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-primary/10"
       }`}
     >
       <div className="text-primary">{icon}</div>
       <span className="font-semibold text-xs">{label}</span>
       <span className="text-xs text-muted-foreground text-center leading-tight">{description}</span>
     </Button>
-  )
+  );
 }

@@ -101,12 +101,7 @@ app.post("/register", async (c) => {
     );
   }
 
-  const result = pool.register(
-    body.manifest,
-    body.binding,
-    body.allowedTenants,
-    body.allowedUsers
-  );
+  const result = pool.register(body.manifest, body.binding, body.allowedTenants, body.allowedUsers);
   if (!result.success) {
     return c.json<PoolApiResponse>({ success: false, error: result.error }, 400);
   }
@@ -198,10 +193,7 @@ app.post("/tools/local_llm_chat", async (c) => {
   }>();
 
   if (!body.prompt) {
-    return c.json<PoolApiResponse>(
-      { success: false, error: "Missing 'prompt'" },
-      400
-    );
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'prompt'" }, 400);
   }
 
   try {

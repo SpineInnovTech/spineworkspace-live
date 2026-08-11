@@ -75,7 +75,10 @@ export class CascadeDiscoveryServiceImpl implements CascadeDiscoveryService {
         if (importResult.success) {
           imported.push(importResult);
         } else {
-          failed.push({ toolId: tool.id, error: importResult.errors?.join(", ") || "Import failed" });
+          failed.push({
+            toolId: tool.id,
+            error: importResult.errors?.join(", ") || "Import failed",
+          });
         }
       } catch (error) {
         failed.push({
@@ -180,7 +183,10 @@ export class CascadeDiscoveryServiceImpl implements CascadeDiscoveryService {
 // Client classes for communicating with the three managers
 
 class IntegrationManagerClient {
-  constructor(private baseUrl: string, private authToken: string) {}
+  constructor(
+    private baseUrl: string,
+    private authToken: string
+  ) {}
 
   async registerDiscoveredTool(params: {
     tenantId: string;
@@ -237,7 +243,10 @@ class IntegrationManagerClient {
 }
 
 class ConfigurationManagerClient {
-  constructor(private baseUrl: string, private authToken: string) {}
+  constructor(
+    private baseUrl: string,
+    private authToken: string
+  ) {}
 
   async configureTool(params: {
     tenantId: string;
@@ -271,7 +280,10 @@ class ConfigurationManagerClient {
 }
 
 class ActivationManagerClient {
-  constructor(private baseUrl: string, private authToken: string) {}
+  constructor(
+    private baseUrl: string,
+    private authToken: string
+  ) {}
 
   async startActivation(params: {
     tenantId: string;

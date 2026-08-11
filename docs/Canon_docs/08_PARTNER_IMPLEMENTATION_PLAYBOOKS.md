@@ -1,4 +1,5 @@
 # IntegrateWise Partner & Implementation Playbooks
+
 ## Implementation Blueprints, Rollout Patterns, and Best Practices
 
 **Version:** 1.0  
@@ -24,23 +25,23 @@
 
 ## 1.1 Partner Program Tiers
 
-| Tier | Requirements | Benefits |
-|------|--------------|----------|
-| **Referral** | Signed agreement | 15% commission |
-| **Silver** | 3 implementations | 20% commission, co-marketing |
-| **Gold** | 10 implementations + certification | 25% commission, priority support |
-| **Platinum** | 25+ implementations + dedicated support | 30% commission, roadmap input |
+| Tier         | Requirements                            | Benefits                         |
+| ------------ | --------------------------------------- | -------------------------------- |
+| **Referral** | Signed agreement                        | 15% commission                   |
+| **Silver**   | 3 implementations                       | 20% commission, co-marketing     |
+| **Gold**     | 10 implementations + certification      | 25% commission, priority support |
+| **Platinum** | 25+ implementations + dedicated support | 30% commission, roadmap input    |
 
 ## 1.2 Partner Resources
 
-| Resource | Access |
-|----------|--------|
-| **Partner Portal** | partners.integratewise.com |
-| **Documentation** | docs.integratewise.com/partners |
-| **Training** | academy.integratewise.com |
+| Resource              | Access                           |
+| --------------------- | -------------------------------- |
+| **Partner Portal**    | partners.integratewise.com       |
+| **Documentation**     | docs.integratewise.com/partners  |
+| **Training**          | academy.integratewise.com        |
 | **Deal Registration** | partners.integratewise.com/deals |
-| **Support** | partners@integratewise.com |
-| **Slack Channel** | #integratewise-partners |
+| **Support**           | partners@integratewise.com       |
+| **Slack Channel**     | #integratewise-partners          |
 
 ## 1.3 Partner Certification
 
@@ -71,14 +72,14 @@
 
 ## 2.1 Standard Implementation Timeline
 
-| Phase | Duration | Activities |
-|-------|----------|------------|
-| **Discovery** | Week 1 | Requirements, current state, goals |
-| **Design** | Week 2 | Architecture, integrations, workflows |
-| **Build** | Week 3-4 | Configuration, integrations, customization |
-| **Test** | Week 5 | UAT, data validation, training |
-| **Deploy** | Week 6 | Go-live, monitoring, handoff |
-| **Optimize** | Week 7-8 | Fine-tuning, adoption support |
+| Phase         | Duration | Activities                                 |
+| ------------- | -------- | ------------------------------------------ |
+| **Discovery** | Week 1   | Requirements, current state, goals         |
+| **Design**    | Week 2   | Architecture, integrations, workflows      |
+| **Build**     | Week 3-4 | Configuration, integrations, customization |
+| **Test**      | Week 5   | UAT, data validation, training             |
+| **Deploy**    | Week 6   | Go-live, monitoring, handoff               |
+| **Optimize**  | Week 7-8 | Fine-tuning, adoption support              |
 
 ## 2.2 Implementation Phases
 
@@ -112,30 +113,35 @@
 ## Discovery Workshop (4 hours)
 
 ### Session 1: Business Context (60 min)
+
 - Company overview and growth plans
 - Current customer success challenges
 - Success metrics and KPIs
 - Budget and timeline constraints
 
 ### Session 2: Current State (60 min)
+
 - Existing tools and processes
 - Data sources and quality
 - Team structure and workflows
 - Pain points and gaps
 
 ### Session 3: Future State (60 min)
+
 - Desired outcomes
 - Integration requirements
 - Automation opportunities
 - Reporting needs
 
 ### Session 4: Roadmap Planning (60 min)
+
 - Phase priorities
 - Quick wins identification
 - Resource requirements
 - Timeline agreement
 
 ### Deliverables
+
 - Discovery findings document
 - Recommended solution architecture
 - Implementation timeline
@@ -148,12 +154,14 @@
 ## Technical Requirements Checklist
 
 ### Infrastructure
+
 - [ ] SSO provider (if applicable)
 - [ ] Firewall/network access requirements
 - [ ] Data residency requirements
 - [ ] Security/compliance requirements
 
 ### Integrations
+
 - [ ] CRM system and credentials
 - [ ] Support system and credentials
 - [ ] Communication tools
@@ -161,12 +169,14 @@
 - [ ] API rate limit considerations
 
 ### Data
+
 - [ ] Historical data for import
 - [ ] Data cleanup requirements
 - [ ] Field mapping documentation
 - [ ] Custom field definitions
 
 ### Users
+
 - [ ] User list with roles
 - [ ] Team/Hub structure
 - [ ] Permission requirements
@@ -179,38 +189,38 @@
 
 ## 3.1 Implementation Roles
 
-| Role | Responsibility | Time Commitment |
-|------|----------------|-----------------|
-| **Executive Sponsor** | Sign-off, escalations | 2 hours total |
-| **Project Manager** | Timeline, coordination | 4-6 hours/week |
-| **Technical Lead** | Integrations, config | 8-10 hours/week |
-| **CS Team Lead** | Workflows, adoption | 4-6 hours/week |
-| **IT/Admin** | Security, access | 2-4 hours/week |
-| **End Users (pilot)** | Testing, feedback | 2-4 hours/week |
+| Role                  | Responsibility         | Time Commitment |
+| --------------------- | ---------------------- | --------------- |
+| **Executive Sponsor** | Sign-off, escalations  | 2 hours total   |
+| **Project Manager**   | Timeline, coordination | 4-6 hours/week  |
+| **Technical Lead**    | Integrations, config   | 8-10 hours/week |
+| **CS Team Lead**      | Workflows, adoption    | 4-6 hours/week  |
+| **IT/Admin**          | Security, access       | 2-4 hours/week  |
+| **End Users (pilot)** | Testing, feedback      | 2-4 hours/week  |
 
 ## 3.2 RACI Matrix
 
-| Task | Partner | Customer PM | Customer Tech | Customer CS | IntegrateWise |
-|------|---------|-------------|---------------|-------------|---------------|
-| Project planning | A/R | C | I | I | C |
-| Integration setup | R | I | A | I | C |
-| Data migration | R | I | A | I | C |
-| Workflow config | A/R | C | I | C | C |
-| User training | A/R | C | I | R | C |
-| UAT coordination | R | A | C | R | C |
-| Go-live | R | A | C | C | C |
-| Post-go-live support | R | I | I | A | C |
+| Task                 | Partner | Customer PM | Customer Tech | Customer CS | IntegrateWise |
+| -------------------- | ------- | ----------- | ------------- | ----------- | ------------- |
+| Project planning     | A/R     | C           | I             | I           | C             |
+| Integration setup    | R       | I           | A             | I           | C             |
+| Data migration       | R       | I           | A             | I           | C             |
+| Workflow config      | A/R     | C           | I             | C           | C             |
+| User training        | A/R     | C           | I             | R           | C             |
+| UAT coordination     | R       | A           | C             | R           | C             |
+| Go-live              | R       | A           | C             | C           | C             |
+| Post-go-live support | R       | I           | I             | A           | C             |
 
 **Legend:** R = Responsible, A = Accountable, C = Consulted, I = Informed
 
 ## 3.3 Stakeholder Communication Plan
 
-| Audience | Frequency | Channel | Content |
-|----------|-----------|---------|---------|
-| **Executive Sponsor** | Weekly | Email | Status summary, risks |
-| **Project Team** | 2x/week | Standup | Progress, blockers |
-| **End Users** | As needed | Email/Slack | Updates, training |
-| **IT/Security** | Weekly | Meeting | Technical updates |
+| Audience              | Frequency | Channel     | Content               |
+| --------------------- | --------- | ----------- | --------------------- |
+| **Executive Sponsor** | Weekly    | Email       | Status summary, risks |
+| **Project Team**      | 2x/week   | Standup     | Progress, blockers    |
+| **End Users**         | As needed | Email/Slack | Updates, training     |
+| **IT/Security**       | Weekly    | Meeting     | Technical updates     |
 
 ---
 
@@ -249,6 +259,7 @@
 **Audience:** All affected users
 **Channel:** Email from Executive Sponsor
 **Message:**
+
 - Why we're implementing IntegrateWise
 - What's changing
 - Timeline overview
@@ -259,6 +270,7 @@
 **Audience:** All users
 **Channel:** Team meeting + email
 **Message:**
+
 - Go-live announcement
 - Training schedule
 - Support resources
@@ -269,6 +281,7 @@
 **Audience:** All users
 **Channel:** Email + Slack
 **Message:**
+
 - Tips and tricks
 - Success stories
 - Common questions
@@ -277,23 +290,23 @@
 
 ## 4.3 Resistance Management
 
-| Resistance Type | Symptoms | Mitigation |
-|-----------------|----------|------------|
+| Resistance Type       | Symptoms                 | Mitigation                              |
+| --------------------- | ------------------------ | --------------------------------------- |
 | **Lack of awareness** | "Why are we doing this?" | Executive communication, vision sharing |
-| **Fear of change** | "This is too hard" | Training, support, gradual rollout |
-| **Loss of control** | "My way was better" | Involve in design, show benefits |
-| **Lack of trust** | "This won't work" | Pilot success, testimonials |
-| **Overload** | "Too much at once" | Phased rollout, prioritization |
+| **Fear of change**    | "This is too hard"       | Training, support, gradual rollout      |
+| **Loss of control**   | "My way was better"      | Involve in design, show benefits        |
+| **Lack of trust**     | "This won't work"        | Pilot success, testimonials             |
+| **Overload**          | "Too much at once"       | Phased rollout, prioritization          |
 
 ## 4.4 Training Plan
 
-| Session | Duration | Audience | Content |
-|---------|----------|----------|---------|
-| **Overview** | 1 hour | All users | Platform tour, key concepts |
-| **Daily Workflows** | 2 hours | CS team | Account management, health scores |
-| **Automations** | 2 hours | Power users | Creating and managing automations |
-| **Admin Training** | 3 hours | Admins | Config, integrations, users |
-| **Advanced** | 2 hours | Champions | API, custom workflows |
+| Session             | Duration | Audience    | Content                           |
+| ------------------- | -------- | ----------- | --------------------------------- |
+| **Overview**        | 1 hour   | All users   | Platform tour, key concepts       |
+| **Daily Workflows** | 2 hours  | CS team     | Account management, health scores |
+| **Automations**     | 2 hours  | Power users | Creating and managing automations |
+| **Admin Training**  | 3 hours  | Admins      | Config, integrations, users       |
+| **Advanced**        | 2 hours  | Champions   | API, custom workflows             |
 
 ---
 
@@ -301,12 +314,12 @@
 
 ## 5.1 Rollout Strategies
 
-| Strategy | Best For | Risk | Speed |
-|----------|----------|------|-------|
-| **Big Bang** | Small teams, simple setup | High | Fast |
-| **Pilot → Expand** | Medium orgs, new processes | Medium | Medium |
-| **Phased by Team** | Large orgs, multiple teams | Low | Slow |
-| **Phased by Feature** | Complex implementations | Low | Medium |
+| Strategy              | Best For                   | Risk   | Speed  |
+| --------------------- | -------------------------- | ------ | ------ |
+| **Big Bang**          | Small teams, simple setup  | High   | Fast   |
+| **Pilot → Expand**    | Medium orgs, new processes | Medium | Medium |
+| **Phased by Team**    | Large orgs, multiple teams | Low    | Slow   |
+| **Phased by Feature** | Complex implementations    | Low    | Medium |
 
 ## 5.2 Recommended: Pilot → Expand
 
@@ -334,13 +347,13 @@
 
 ## 5.3 Pilot Selection Criteria
 
-| Criteria | Ideal Pilot Team |
-|----------|------------------|
-| **Size** | 5-10 users |
-| **Attitude** | Open to change, tech-savvy |
-| **Influence** | Respected by peers |
-| **Use Cases** | Representative of broader org |
-| **Availability** | Can commit time for feedback |
+| Criteria         | Ideal Pilot Team              |
+| ---------------- | ----------------------------- |
+| **Size**         | 5-10 users                    |
+| **Attitude**     | Open to change, tech-savvy    |
+| **Influence**    | Respected by peers            |
+| **Use Cases**    | Representative of broader org |
+| **Availability** | Can commit time for feedback  |
 
 ## 5.4 Go-Live Checklist
 
@@ -348,6 +361,7 @@
 ## Go-Live Checklist
 
 ### T-5 Days
+
 - [ ] All integrations tested
 - [ ] User accounts created
 - [ ] Training completed
@@ -355,12 +369,14 @@
 - [ ] Rollback plan documented
 
 ### T-2 Days
+
 - [ ] Final data sync verified
 - [ ] Go/no-go meeting held
 - [ ] Communication sent to users
 - [ ] Support team briefed
 
 ### Go-Live Day
+
 - [ ] Production deployment confirmed
 - [ ] Health checks passing
 - [ ] War room active (first 4 hours)
@@ -368,12 +384,14 @@
 - [ ] First-hour monitoring complete
 
 ### T+1 Day
+
 - [ ] Day 1 metrics reviewed
 - [ ] Issues documented and tracked
 - [ ] User feedback collected
 - [ ] Success stories captured
 
 ### T+7 Days
+
 - [ ] Week 1 adoption metrics
 - [ ] Top issues addressed
 - [ ] Additional training if needed
@@ -388,28 +406,28 @@
 
 ### Integration Issues
 
-| Issue | Symptoms | Resolution |
-|-------|----------|------------|
-| **OAuth expired** | Sync failures, 401 errors | Re-authenticate integration |
-| **Rate limited** | Sporadic sync failures | Reduce sync frequency |
-| **Field mapping** | Missing/wrong data | Review field mappings |
-| **Permission denied** | 403 errors | Check API scopes |
+| Issue                 | Symptoms                  | Resolution                  |
+| --------------------- | ------------------------- | --------------------------- |
+| **OAuth expired**     | Sync failures, 401 errors | Re-authenticate integration |
+| **Rate limited**      | Sporadic sync failures    | Reduce sync frequency       |
+| **Field mapping**     | Missing/wrong data        | Review field mappings       |
+| **Permission denied** | 403 errors                | Check API scopes            |
 
 ### Performance Issues
 
-| Issue | Symptoms | Resolution |
-|-------|----------|------------|
-| **Slow dashboard** | Long load times | Check browser console, clear cache |
-| **Sync delays** | Old data showing | Check sync status, force sync |
+| Issue              | Symptoms               | Resolution                          |
+| ------------------ | ---------------------- | ----------------------------------- |
+| **Slow dashboard** | Long load times        | Check browser console, clear cache  |
+| **Sync delays**    | Old data showing       | Check sync status, force sync       |
 | **Report timeout** | Reports not generating | Reduce date range, simplify filters |
 
 ### User Issues
 
-| Issue | Symptoms | Resolution |
-|-------|----------|------------|
-| **Can't login** | Auth errors | Check SSO config, reset password |
-| **Missing data** | Empty views | Check permissions, filters |
-| **Wrong permissions** | Access denied | Review role assignment |
+| Issue                 | Symptoms      | Resolution                       |
+| --------------------- | ------------- | -------------------------------- |
+| **Can't login**       | Auth errors   | Check SSO config, reset password |
+| **Missing data**      | Empty views   | Check permissions, filters       |
+| **Wrong permissions** | Access denied | Review role assignment           |
 
 ## 6.2 Troubleshooting Flowchart
 
@@ -451,6 +469,7 @@
 ## Information to Collect for Support
 
 ### User Issue
+
 - User email
 - Browser and version
 - Steps to reproduce
@@ -458,12 +477,14 @@
 - Time of occurrence
 
 ### Integration Issue
+
 - Integration type (HubSpot, Slack, etc.)
 - Error message (exact text)
 - Sync log URL
 - Time range affected
 
 ### API Issue
+
 - Request ID (from response headers)
 - Endpoint called
 - Request payload (redact sensitive data)
@@ -477,14 +498,14 @@
 
 ## 7.1 Implementation Success Metrics
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| **On-time delivery** | 90% | Milestones met on schedule |
-| **Budget adherence** | ±10% | Actual vs. planned hours |
-| **User adoption (Day 1)** | 80% | Users logged in |
-| **User adoption (Day 30)** | 90% | Weekly active users |
-| **Data quality** | 95% | Records synced correctly |
-| **Customer satisfaction** | 4.5/5 | Post-implementation survey |
+| Metric                     | Target | Measurement                |
+| -------------------------- | ------ | -------------------------- |
+| **On-time delivery**       | 90%    | Milestones met on schedule |
+| **Budget adherence**       | ±10%   | Actual vs. planned hours   |
+| **User adoption (Day 1)**  | 80%    | Users logged in            |
+| **User adoption (Day 30)** | 90%    | Weekly active users        |
+| **Data quality**           | 95%    | Records synced correctly   |
+| **Customer satisfaction**  | 4.5/5  | Post-implementation survey |
 
 ## 7.2 Adoption Metrics
 
@@ -497,7 +518,7 @@
      ──────              ──────              ──────              ──────
 
      Login Rate          Active Usage        Feature Adoption    Value Realized
-     
+
      Target: 80%         Target: 60%         Target: 50%         Target: 80%
      ████████████        ████████░░░░        █████░░░░░░░        ████████████
      Actual: 85% ✅      Actual: 65% ✅      Actual: 55% ✅      Actual: 82% ✅
@@ -519,13 +540,13 @@
 
 ## 7.3 Value Metrics
 
-| Metric | Baseline | Target | Timeframe |
-|--------|----------|--------|-----------|
-| **Time to identify at-risk accounts** | 5 days | 1 day | 30 days |
-| **Manual data entry** | 10 hrs/week | 2 hrs/week | 60 days |
-| **Health score accuracy** | N/A | 85% | 90 days |
-| **Proactive outreach rate** | 20% | 60% | 90 days |
-| **CSM efficiency** | Baseline | +30% | 90 days |
+| Metric                                | Baseline    | Target     | Timeframe |
+| ------------------------------------- | ----------- | ---------- | --------- |
+| **Time to identify at-risk accounts** | 5 days      | 1 day      | 30 days   |
+| **Manual data entry**                 | 10 hrs/week | 2 hrs/week | 60 days   |
+| **Health score accuracy**             | N/A         | 85%        | 90 days   |
+| **Proactive outreach rate**           | 20%         | 60%        | 90 days   |
+| **CSM efficiency**                    | Baseline    | +30%       | 90 days   |
 
 ## 7.4 Post-Implementation Review
 
@@ -533,35 +554,42 @@
 ## Post-Implementation Review Template
 
 ### Project Summary
+
 - **Customer:** [Name]
 - **Implementation Partner:** [Partner]
 - **Go-Live Date:** [Date]
 - **Project Duration:** [X weeks]
 
 ### Objectives vs. Outcomes
-| Objective | Target | Actual | Status |
-|-----------|--------|--------|--------|
-| [Objective 1] | [Target] | [Actual] | ✅/❌ |
-| [Objective 2] | [Target] | [Actual] | ✅/❌ |
+
+| Objective     | Target   | Actual   | Status |
+| ------------- | -------- | -------- | ------ |
+| [Objective 1] | [Target] | [Actual] | ✅/❌  |
+| [Objective 2] | [Target] | [Actual] | ✅/❌  |
 
 ### What Went Well
+
 - [Item 1]
 - [Item 2]
 
 ### Lessons Learned
+
 - [Lesson 1]
 - [Lesson 2]
 
 ### Recommendations
+
 - [Recommendation 1]
 - [Recommendation 2]
 
 ### Customer Feedback
+
 - CSAT Score: [X/5]
 - NPS: [X]
 - Testimonial: "[Quote]"
 
 ### Next Steps
+
 - [ ] 30-day review scheduled
 - [ ] Advanced features training
 - [ ] Optimization opportunities identified
@@ -573,12 +601,12 @@
 
 ## 8.1 Support Tiers
 
-| Tier | Scope | Response Time | Channel |
-|------|-------|---------------|---------|
-| **Self-service** | Docs, FAQs | Immediate | docs.integratewise.com |
-| **Partner L1** | Basic issues | 4 hours | Partner handles |
-| **IntegrateWise L2** | Complex issues | 8 hours | support@integratewise.com |
-| **IntegrateWise L3** | Critical/bugs | 2 hours | Emergency line |
+| Tier                 | Scope          | Response Time | Channel                   |
+| -------------------- | -------------- | ------------- | ------------------------- |
+| **Self-service**     | Docs, FAQs     | Immediate     | docs.integratewise.com    |
+| **Partner L1**       | Basic issues   | 4 hours       | Partner handles           |
+| **IntegrateWise L2** | Complex issues | 8 hours       | support@integratewise.com |
+| **IntegrateWise L3** | Critical/bugs  | 2 hours       | Emergency line            |
 
 ## 8.2 Escalation Path
 
@@ -607,12 +635,12 @@
 
 ## 8.3 Escalation Criteria
 
-| Severity | Criteria | Response | Resolution |
-|----------|----------|----------|------------|
-| **P1 - Critical** | Production down, data loss | 30 min | 4 hours |
-| **P2 - High** | Major feature broken | 2 hours | 8 hours |
-| **P3 - Medium** | Feature impaired | 8 hours | 48 hours |
-| **P4 - Low** | Minor issue, question | 24 hours | 5 days |
+| Severity          | Criteria                   | Response | Resolution |
+| ----------------- | -------------------------- | -------- | ---------- |
+| **P1 - Critical** | Production down, data loss | 30 min   | 4 hours    |
+| **P2 - High**     | Major feature broken       | 2 hours  | 8 hours    |
+| **P3 - Medium**   | Feature impaired           | 8 hours  | 48 hours   |
+| **P4 - Low**      | Minor issue, question      | 24 hours | 5 days     |
 
 ## 8.4 Escalation Template
 
@@ -620,39 +648,44 @@
 ## Support Escalation Request
 
 ### Issue Summary
+
 - **Customer:** [Name]
 - **Partner:** [Partner]
 - **Severity:** P1 / P2 / P3 / P4
 - **Issue:** [Brief description]
 
 ### Details
+
 - **Affected Users:** [Number/List]
 - **Start Time:** [Timestamp]
 - **Impact:** [Business impact]
 
 ### Troubleshooting Done
+
 1. [Step taken]
 2. [Step taken]
 3. [Step taken]
 
 ### Attachments
+
 - [ ] Screenshots
 - [ ] Error logs
 - [ ] Request IDs
 
 ### Contact
+
 - **Partner Contact:** [Name, email, phone]
 - **Customer Contact:** [Name, email]
 ```
 
 ## 8.5 Emergency Contacts
 
-| Type | Contact | Hours |
-|------|---------|-------|
-| **Partner Support** | partners@integratewise.com | 9am-6pm IST |
-| **Technical Support** | support@integratewise.com | 24/7 |
-| **Emergency Line** | +91-XXX-XXX-XXXX | 24/7 (P1 only) |
-| **Partner Slack** | #integratewise-partners | Business hours |
+| Type                  | Contact                    | Hours          |
+| --------------------- | -------------------------- | -------------- |
+| **Partner Support**   | partners@integratewise.com | 9am-6pm IST    |
+| **Technical Support** | support@integratewise.com  | 24/7           |
+| **Emergency Line**    | +91-XXX-XXX-XXXX           | 24/7 (P1 only) |
+| **Partner Slack**     | #integratewise-partners    | Business hours |
 
 ---
 
@@ -668,44 +701,53 @@
 **Date:** [Date]
 
 ### 1. Project Overview
+
 [Brief description of the implementation]
 
 ### 2. Scope of Work
+
 #### In Scope
+
 - [Item 1]
 - [Item 2]
 
 #### Out of Scope
+
 - [Item 1]
 - [Item 2]
 
 ### 3. Deliverables
-| Deliverable | Description | Due Date |
-|-------------|-------------|----------|
-| [D1] | [Description] | [Date] |
-| [D2] | [Description] | [Date] |
+
+| Deliverable | Description   | Due Date |
+| ----------- | ------------- | -------- |
+| [D1]        | [Description] | [Date]   |
+| [D2]        | [Description] | [Date]   |
 
 ### 4. Timeline
-| Phase | Duration | Start | End |
-|-------|----------|-------|-----|
-| Discovery | 1 week | [Date] | [Date] |
-| Build | 2 weeks | [Date] | [Date] |
-| Test | 1 week | [Date] | [Date] |
-| Deploy | 1 week | [Date] | [Date] |
+
+| Phase     | Duration | Start  | End    |
+| --------- | -------- | ------ | ------ |
+| Discovery | 1 week   | [Date] | [Date] |
+| Build     | 2 weeks  | [Date] | [Date] |
+| Test      | 1 week   | [Date] | [Date] |
+| Deploy    | 1 week   | [Date] | [Date] |
 
 ### 5. Pricing
-| Item | Hours | Rate | Total |
-|------|-------|------|-------|
-| [Item] | [X] | $[Y] | $[Z] |
-| **Total** | | | $[Total] |
+
+| Item      | Hours | Rate | Total    |
+| --------- | ----- | ---- | -------- |
+| [Item]    | [X]   | $[Y] | $[Z]     |
+| **Total** |       |      | $[Total] |
 
 ### 6. Assumptions
+
 - [Assumption 1]
 - [Assumption 2]
 
 ### 7. Acceptance
-Customer: _________________ Date: _______
-Partner: _________________ Date: _______
+
+Customer: ********\_******** Date: **\_\_\_**
+Partner: ********\_******** Date: **\_\_\_**
 ```
 
 ## A.2 Weekly Status Report Template
@@ -718,28 +760,33 @@ Partner: _________________ Date: _______
 **Overall Status:** 🟢 On Track / 🟡 At Risk / 🔴 Off Track
 
 ### Accomplishments This Week
+
 - [Accomplishment 1]
 - [Accomplishment 2]
 
 ### Planned for Next Week
+
 - [Task 1]
 - [Task 2]
 
 ### Risks and Issues
-| Risk/Issue | Impact | Mitigation | Owner |
-|------------|--------|------------|-------|
-| [Risk 1] | High/Med/Low | [Action] | [Name] |
+
+| Risk/Issue | Impact       | Mitigation | Owner  |
+| ---------- | ------------ | ---------- | ------ |
+| [Risk 1]   | High/Med/Low | [Action]   | [Name] |
 
 ### Metrics
-| Metric | Target | Actual |
-|--------|--------|--------|
-| Tasks completed | X | Y |
-| Issues resolved | X | Y |
+
+| Metric          | Target | Actual |
+| --------------- | ------ | ------ |
+| Tasks completed | X      | Y      |
+| Issues resolved | X      | Y      |
 
 ### Action Items
-| Action | Owner | Due Date | Status |
-|--------|-------|----------|--------|
-| [Action 1] | [Name] | [Date] | Open/Done |
+
+| Action     | Owner  | Due Date | Status    |
+| ---------- | ------ | -------- | --------- |
+| [Action 1] | [Name] | [Date]   | Open/Done |
 ```
 
 ---
@@ -752,11 +799,13 @@ Partner: _________________ Date: _______
 ## HubSpot Integration Quick Guide
 
 ### Prerequisites
+
 - HubSpot account (Professional or Enterprise)
 - Admin access to HubSpot
 - IntegrateWise Admin role
 
 ### Setup Steps
+
 1. Navigate to Settings → Integrations → HubSpot
 2. Click "Connect HubSpot"
 3. Log in to HubSpot and authorize
@@ -765,6 +814,7 @@ Partner: _________________ Date: _______
 6. Enable sync and verify
 
 ### Troubleshooting
+
 - **OAuth error:** Re-authenticate
 - **Missing fields:** Check HubSpot permissions
 - **Sync delays:** Check rate limits
@@ -776,11 +826,13 @@ Partner: _________________ Date: _______
 ## Salesforce Integration Quick Guide
 
 ### Prerequisites
+
 - Salesforce account (any edition with API access)
 - Salesforce Admin access
 - IntegrateWise Admin role
 
 ### Setup Steps
+
 1. Navigate to Settings → Integrations → Salesforce
 2. Click "Connect Salesforce"
 3. Select environment (Production/Sandbox)
@@ -790,6 +842,7 @@ Partner: _________________ Date: _______
 7. Enable and test
 
 ### Troubleshooting
+
 - **API limits:** Monitor usage in Salesforce
 - **Custom fields:** Ensure API names match
 - **Permission errors:** Check profile/permission set
@@ -801,11 +854,13 @@ Partner: _________________ Date: _______
 ## Slack Integration Quick Guide
 
 ### Prerequisites
+
 - Slack workspace (any plan)
 - Slack Admin access
 - IntegrateWise Admin role
 
 ### Setup Steps
+
 1. Navigate to Settings → Integrations → Slack
 2. Click "Connect Slack"
 3. Authorize IntegrateWise app
@@ -814,6 +869,7 @@ Partner: _________________ Date: _______
 6. Test notification
 
 ### Troubleshooting
+
 - **Messages not appearing:** Check channel permissions
 - **Bot not responding:** Reinstall app
 - **Wrong channel:** Update default in settings
@@ -825,12 +881,12 @@ Partner: _________________ Date: _______
 
 ## C.1 Default Health Score Weights
 
-| Component | Weight | Data Source |
-|-----------|--------|-------------|
-| **Engagement** | 30% | Product usage, logins |
-| **Support** | 25% | Tickets, CSAT |
-| **Billing** | 25% | Payment status, growth |
-| **Relationship** | 20% | Meetings, NPS |
+| Component        | Weight | Data Source            |
+| ---------------- | ------ | ---------------------- |
+| **Engagement**   | 30%    | Product usage, logins  |
+| **Support**      | 25%    | Tickets, CSAT          |
+| **Billing**      | 25%    | Payment status, growth |
+| **Relationship** | 20%    | Meetings, NPS          |
 
 ## C.2 Custom Health Score Formula
 
@@ -838,21 +894,21 @@ Partner: _________________ Date: _______
 // Example custom health score calculation
 const calculateHealthScore = (account) => {
   const weights = {
-    engagement: 0.30,
+    engagement: 0.3,
     support: 0.25,
     billing: 0.25,
-    relationship: 0.20
+    relationship: 0.2,
   };
 
   const scores = {
     engagement: calculateEngagementScore(account),
     support: calculateSupportScore(account),
     billing: calculateBillingScore(account),
-    relationship: calculateRelationshipScore(account)
+    relationship: calculateRelationshipScore(account),
   };
 
   return Object.keys(weights).reduce((total, key) => {
-    return total + (scores[key] * weights[key]);
+    return total + scores[key] * weights[key];
   }, 0);
 };
 ```
@@ -860,6 +916,6 @@ const calculateHealthScore = (account) => {
 ---
 
 **IntegrateWise Partner & Implementation Playbooks**  
-*Version 1.0 — January 2026*
+_Version 1.0 — January 2026_
 
 For partner inquiries: partners@integratewise.com

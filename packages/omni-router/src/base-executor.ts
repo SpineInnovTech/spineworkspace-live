@@ -18,11 +18,7 @@ export abstract class BaseConnectorExecutor implements ConnectorExecutor {
   /** Validate credentials - can be overridden for custom validation */
   async validateCredentials(credentials: ConnectorCredentials): Promise<boolean> {
     if (credentials.type === "none") return true;
-    return !!(
-      credentials.accessToken ||
-      credentials.apiKey ||
-      credentials.personalAccessToken
-    );
+    return !!(credentials.accessToken || credentials.apiKey || credentials.personalAccessToken);
   }
 
   /** Refresh credentials - can be overridden for OAuth token refresh */
@@ -64,7 +60,7 @@ export abstract class BaseConnectorExecutor implements ConnectorExecutor {
         break;
       case "api_key":
         if (credentials.apiKey && authConfig.apiKey) {
-          headers[authConfig.apiKey.headerName] = 
+          headers[authConfig.apiKey.headerName] =
             `${authConfig.apiKey.prefix || ""}${credentials.apiKey}`;
         }
         break;

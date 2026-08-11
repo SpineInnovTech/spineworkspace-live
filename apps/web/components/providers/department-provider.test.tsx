@@ -192,7 +192,6 @@ function authorizedPayload(selectedProfile = configuredProfile): AuthorizedProje
   };
 }
 
-
 function ContextProbe() {
   const context = useDepartment();
   return (

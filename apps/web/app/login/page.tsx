@@ -1,77 +1,74 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Chrome, LogIn, AlertCircle } from 'lucide-react'
-import Link from 'next/link'
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Chrome, LogIn, AlertCircle } from "lucide-react";
+import Link from "next/link";
 import {
   getOAuthUrl,
   extractAuthFromCallback,
   storeSession,
   getStoredSession,
-} from '@/lib/integratewise'
+} from "@/lib/integratewise";
 
 export default function LoginPage() {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-  const [manualAuth, setManualAuth] = useState(false)
-  const [formData, setFormData] = useState({ token: '', tenantId: '' })
-  const [error, setError] = useState('')
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [manualAuth, setManualAuth] = useState(false);
+  const [formData, setFormData] = useState({ token: "", tenantId: "" });
+  const [error, setError] = useState("");
 
   // Check if already logged in
   useEffect(() => {
-    const session = getStoredSession()
+    const session = getStoredSession();
     if (session) {
-      router.push('/app/work/dashboard')
+      router.push("/app/work/dashboard");
     }
-  }, [router])
+  }, [router]);
 
   // Handle OAuth callback
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search)
-    const token = urlParams.get('token')
-    const tenantId = urlParams.get('tenant_id') || urlParams.get('tenantId')
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get("token");
+    const tenantId = urlParams.get("tenant_id") || urlParams.get("tenantId");
 
     if (token && tenantId) {
-      storeSession({ token, tenantId })
-      router.push('/app/work/dashboard')
+      storeSession({ token, tenantId });
+      router.push("/app/work/dashboard");
     }
-  }, [router])
+  }, [router]);
 
   const handleOAuthLogin = () => {
-    setLoading(true)
-    const oauthUrl = getOAuthUrl(
-      'https://gateway.dev.integratewise.ai',
-      'google'
-    )
-    window.location.href = oauthUrl
-  }
+    setLoading(true);
+    const oauthUrl = getOAuthUrl("https://gateway.dev.integratewise.ai", "google");
+    window.location.href = oauthUrl;
+  };
 
   const handleManualAuth = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
     if (!formData.token || !formData.tenantId) {
-      setError('Please provide both API token and tenant ID')
-      return
+      setError("Please provide both API token and tenant ID");
+      return;
     }
 
     try {
-      setLoading(true)
+      setLoading(true);
       storeSession({
         token: formData.token,
         tenantId: formData.tenantId,
-      })
-      router.push('/app/work/dashboard')
+      });
+      router.push("/app/work/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed')
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 flex items-center justify-center p-6">
@@ -87,23 +84,18 @@ export default function LoginPage() {
           <p className="text-muted-foreground">Sign in to your workspace</p>
         </div>
 
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex items-start gap-3">
-          <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-red-500">{error}</p>
-        </div>
-      )}
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-red-500">{error}</p>
+          </div>
+        )}
 
         {/* OAuth Login */}
         <Card className="p-6 space-y-4">
-          <Button
-            onClick={handleOAuthLogin}
-            disabled={loading}
-            size="lg"
-            className="w-full gap-2"
-          >
+          <Button onClick={handleOAuthLogin} disabled={loading} size="lg" className="w-full gap-2">
             <Chrome className="w-4 h-4" />
-            {loading ? 'Redirecting...' : 'Sign in with Google'}
+            {loading ? "Redirecting..." : "Sign in with Google"}
           </Button>
 
           <div className="relative">
@@ -115,11 +107,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            onClick={() => setManualAuth(!manualAuth)}
-            className="w-full"
-          >
+          <Button variant="outline" onClick={() => setManualAuth(!manualAuth)} className="w-full">
             Use API Token
           </Button>
         </Card>
@@ -134,9 +122,7 @@ export default function LoginPage() {
                   type="password"
                   placeholder="Bearer token from IntegrateWise"
                   value={formData.token}
-                  onChange={(e) =>
-                    setFormData({ ...formData, token: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, token: e.target.value })}
                 />
               </div>
 
@@ -145,15 +131,13 @@ export default function LoginPage() {
                 <Input
                   placeholder="Your workspace tenant ID"
                   value={formData.tenantId}
-                  onChange={(e) =>
-                    setFormData({ ...formData, tenantId: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, tenantId: e.target.value })}
                 />
               </div>
 
               <Button type="submit" disabled={loading} size="lg" className="w-full">
                 <LogIn className="w-4 h-4 mr-2" />
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
           </Card>
@@ -162,7 +146,7 @@ export default function LoginPage() {
         {/* Footer */}
         <div className="text-center text-sm text-muted-foreground space-y-2">
           <p>
-            Don&apos;t have an account?{' '}
+            Don&apos;t have an account?{" "}
             <Link href="/signup" className="text-primary hover:underline">
               Sign up
             </Link>
@@ -175,5 +159,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

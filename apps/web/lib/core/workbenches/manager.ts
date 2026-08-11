@@ -5,7 +5,11 @@
 
 import type { DepartmentWorkbench, WorkbenchView, WorkbenchContext, WorkbenchState } from "./types";
 import { Department } from "./types";
-import { ALL_WORKBENCHES, getWorkbenchForDepartment, getWorkbenchesForRole } from "./configurations";
+import {
+  ALL_WORKBENCHES,
+  getWorkbenchForDepartment,
+  getWorkbenchesForRole,
+} from "./configurations";
 
 export class WorkbenchManager {
   private workbenches: Map<string, DepartmentWorkbench> = new Map();

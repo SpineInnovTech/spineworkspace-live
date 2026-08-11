@@ -2,12 +2,12 @@
  * Login Form Component
  */
 
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useAuthOnboarding } from './AuthOnboardingProvider';
-import { OAuthButtons } from './OAuthButtons';
-import { iwTokens, cssVars } from '../lib/design-tokens';
+import React, { useState } from "react";
+import { useAuthOnboarding } from "./AuthOnboardingProvider";
+import { OAuthButtons } from "./OAuthButtons";
+import { iwTokens, cssVars } from "../lib/design-tokens";
 
 interface LoginFormProps {
   onSuccess: (user: any) => void;
@@ -16,8 +16,8 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
   const { signIn, loading, error, clearError } = useAuthOnboarding();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,16 +30,23 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
   return (
     <div
       style={{
-        maxWidth: '400px',
-        margin: '0 auto',
-        padding: iwTokens.spacing['2xl'],
+        maxWidth: "400px",
+        margin: "0 auto",
+        padding: iwTokens.spacing["2xl"],
         background: cssVars.card,
         border: `1px solid ${cssVars.border}`,
         borderRadius: iwTokens.borderRadius.xl,
       }}
     >
-      <div style={{ textAlign: 'center', marginBottom: iwTokens.spacing['2xl'] }}>
-        <h1 style={{ fontSize: iwTokens.typography.fontSize['2xl'], fontWeight: 600, color: cssVars.foreground, marginBottom: iwTokens.spacing.xs }}>
+      <div style={{ textAlign: "center", marginBottom: iwTokens.spacing["2xl"] }}>
+        <h1
+          style={{
+            fontSize: iwTokens.typography.fontSize["2xl"],
+            fontWeight: 600,
+            color: cssVars.foreground,
+            marginBottom: iwTokens.spacing.xs,
+          }}
+        >
           Welcome back
         </h1>
         <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.base }}>
@@ -47,12 +54,15 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: iwTokens.spacing.md }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: iwTokens.spacing.md }}
+      >
         <div>
           <label
             htmlFor="email"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -68,15 +78,15 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
             onChange={(e) => setEmail(e.target.value)}
             required
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="you@company.com"
           />
@@ -86,7 +96,7 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
           <label
             htmlFor="password"
             style={{
-              display: 'block',
+              display: "block",
               fontSize: iwTokens.typography.fontSize.sm,
               fontWeight: 500,
               color: cssVars.foreground,
@@ -102,21 +112,21 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
             onChange={(e) => setPassword(e.target.value)}
             required
             style={{
-              width: '100%',
+              width: "100%",
               padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,
               borderRadius: iwTokens.borderRadius.md,
               border: `1px solid ${cssVars.border}`,
               background: cssVars.inputBackground,
               color: cssVars.foreground,
               fontSize: iwTokens.typography.fontSize.base,
-              outline: 'none',
-              boxSizing: 'border-box',
+              outline: "none",
+              boxSizing: "border-box",
             }}
             placeholder="••••••••"
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <button
             type="button"
             onClick={() => {}}
@@ -124,9 +134,9 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
               padding: `${iwTokens.spacing.xs} ${iwTokens.spacing.md}`,
               fontSize: iwTokens.typography.fontSize.sm,
               color: cssVars.primary,
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
             }}
           >
             Forgot password?
@@ -141,31 +151,44 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
             borderRadius: iwTokens.borderRadius.md,
             background: cssVars.primary,
             color: cssVars.primaryForeground,
-            border: 'none',
+            border: "none",
             fontSize: iwTokens.typography.fontSize.base,
             fontWeight: 500,
-            cursor: loading ? 'not-allowed' : 'pointer',
+            cursor: loading ? "not-allowed" : "pointer",
             opacity: loading ? 0.7 : 1,
-            transition: 'opacity 150ms ease',
+            transition: "opacity 150ms ease",
           }}
         >
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? "Signing in..." : "Sign In"}
         </button>
       </form>
 
-      <div style={{ marginTop: iwTokens.spacing.lg, paddingTop: iwTokens.spacing.lg, borderTop: `1px solid ${cssVars.border}` }}>
+      <div
+        style={{
+          marginTop: iwTokens.spacing.lg,
+          paddingTop: iwTokens.spacing.lg,
+          borderTop: `1px solid ${cssVars.border}`,
+        }}
+      >
         <OAuthButtons />
       </div>
 
-      <p style={{ marginTop: iwTokens.spacing.lg, textAlign: 'center', color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.sm }}>
-        Don't have an account?{' '}
+      <p
+        style={{
+          marginTop: iwTokens.spacing.lg,
+          textAlign: "center",
+          color: cssVars.mutedForeground,
+          fontSize: iwTokens.typography.fontSize.sm,
+        }}
+      >
+        Don't have an account?{" "}
         <button
           onClick={onSwitchToSignup}
           style={{
             color: cssVars.primary,
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
             fontWeight: 500,
             padding: 0,
           }}

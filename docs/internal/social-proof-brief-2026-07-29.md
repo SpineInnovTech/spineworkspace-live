@@ -24,11 +24,12 @@ THE SIGNAL. CloudFirst connects HubSpot, Zendesk, Stripe, and Slack to the Workb
 
 THE ACTION. David did not receive an automated email. He received a proposed action inside the bench: draft a save outreach, schedule a QBR, flag the account for Monday morning. He reviewed the evidence, edited the draft, and approved. The Twin only executes what a human approves.
 
-THE OUTCOME. CloudFirst renewed. The same quarter, QBR prep dropped from roughly four hours each to 18 minutes. ATA per seat per week went from 3.1 to 8.4 in six weeks. David's quote: *"The Twin caught a renewal risk 45 days before we would have seen it. That's real intelligence."*
+THE OUTCOME. CloudFirst renewed. The same quarter, QBR prep dropped from roughly four hours each to 18 minutes. ATA per seat per week went from 3.1 to 8.4 in six weeks. David's quote: _"The Twin caught a renewal risk 45 days before we would have seen it. That's real intelligence."_
 
 ### Flagship readiness
 
 Do not publish Template A (flagship, ~800 words) until:
+
 - Baseline completeness is instrumented ([28 §4](../commercial/05-value-pricing/28-customer-outcomes.md)).
 - Realized-value review is complete and documented.
 - Customer approves exact text.
@@ -47,13 +48,13 @@ Do not publish Template A (flagship, ~800 words) until:
 
 ### 60-second testimonial script (David Chen, Head of RevOps, CloudFirst)
 
-| Time | Visual / B-roll | Audio |
-|------|-----------------|-------|
-| 0:00–0:12 | Workbench UI: risk alert card with evidence chips (usage, ticket, Slack, Stripe) | — |
-| 0:12–0:30 | Split screen: David speaking + bench showing composed signal | "Last quarter, our renewal score moved after the damage was done. The Twin stitched a usage drop, a support ticket, and a Slack conversation into one risk card — 45 days before it would have surfaced in Salesforce." |
-| 0:30–0:50 | Screen recording: Approve Twin's Action panel — draft, edit, click approve | — |
-| 0:50–0:75 | Outcomes card: QBR prep 4 hrs → 18 min; ATA 3.1 → 8.4 | — |
-| 0:75–0:90 | David: "It's never once acted without us. That's the difference." | — |
+| Time      | Visual / B-roll                                                                  | Audio                                                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:12 | Workbench UI: risk alert card with evidence chips (usage, ticket, Slack, Stripe) | —                                                                                                                                                                                                                       |
+| 0:12–0:30 | Split screen: David speaking + bench showing composed signal                     | "Last quarter, our renewal score moved after the damage was done. The Twin stitched a usage drop, a support ticket, and a Slack conversation into one risk card — 45 days before it would have surfaced in Salesforce." |
+| 0:30–0:50 | Screen recording: Approve Twin's Action panel — draft, edit, click approve       | —                                                                                                                                                                                                                       |
+| 0:50–0:75 | Outcomes card: QBR prep 4 hrs → 18 min; ATA 3.1 → 8.4                            | —                                                                                                                                                                                                                       |
+| 0:75–0:90 | David: "It's never once acted without us. That's the difference."                | —                                                                                                                                                                                                                       |
 
 ### 15-second teaser (LinkedIn / YouTube Shorts)
 
@@ -74,15 +75,16 @@ Caption: IntegrateWise + @cloudfirst (pending co-promotion).
 
 ## 3. Visual Assets
 
-| Asset | Format / Size | Status | Owner | Path / Source |
-|-------|---------------|--------|-------|---------------|
-| Risk-alert screenshot (bench UI) | PNG 16:9 + 4:5 | **Pending** | PMM hat | `docs/assets/risk-alert-screenshot.png` |
-| Evidence-chain diagram (composed signal flow) | SVG | **Pending** | Design | `docs/assets/evidence-chain-diagram.svg` |
-| David Chen quote card | PNG 1080×1080 | **Pending** | PMM hat | `docs/assets/quote-chen-risk.png` |
-| Napkin-math graphic (morning tax + QBR prep) | PNG/SVG | **Pending** | PMM hat | `docs/assets/napkin-renewal-math.png` |
-| CloudFirst logo lockup | SVG | **Pending** | Design | `docs/assets/logo-cloudfirst.svg` |
+| Asset                                         | Format / Size  | Status      | Owner   | Path / Source                            |
+| --------------------------------------------- | -------------- | ----------- | ------- | ---------------------------------------- |
+| Risk-alert screenshot (bench UI)              | PNG 16:9 + 4:5 | **Pending** | PMM hat | `docs/assets/risk-alert-screenshot.png`  |
+| Evidence-chain diagram (composed signal flow) | SVG            | **Pending** | Design  | `docs/assets/evidence-chain-diagram.svg` |
+| David Chen quote card                         | PNG 1080×1080  | **Pending** | PMM hat | `docs/assets/quote-chen-risk.png`        |
+| Napkin-math graphic (morning tax + QBR prep)  | PNG/SVG        | **Pending** | PMM hat | `docs/assets/napkin-renewal-math.png`    |
+| CloudFirst logo lockup                        | SVG            | **Pending** | Design  | `docs/assets/logo-cloudfirst.svg`        |
 
 **Design directives:**
+
 - Quote card: reuse layout from `apps/marketing/components/testimonials-section.tsx` (glass card, gradient avatar, one-line metric).
 - Napkin-math: match existing social-card fleet in `docs/marketing/` (`social-card-invisible-tax.html`, `social-card-memory.html`).
 - Evidence-chain diagram: one-page flow, 5 nodes max. Nodes: usage drop → ticket sentiment → Slack thread → composed signal → approved save-play.
@@ -91,19 +93,20 @@ Caption: IntegrateWise + @cloudfirst (pending co-promotion).
 
 ## 4. Publishing Channels
 
-| Channel | Asset | Timing | Owner |
-|---------|-------|--------|-------|
-| Marketing site blog | Catch Story (full) | Wed 2026-07-29 08:00 ET | PMM hat |
-| Marketing site — Testimonials | Add David Chen quote card | Wed 2026-07-29 08:00 ET | PMM hat |
-| LinkedIn — Founder long-post | Native rewrite (~500 words) | Wed 2026-07-29 08:00 AM ET | Founder |
-| LinkedIn — Carousel | 5-slide social proof carousel | Wed 2026-07-29 09:00 AM ET | PMM hat |
-| Excerpt 1 (Wed) | "We caught a churn risk 45 days before the score moved." | Wed 2026-07-29 12:00 ET | Founder |
-| Excerpt 2 (Thu) | "4 hours of QBR prep. Reduced to 18 minutes." | Thu 2026-07-30 12:00 ET | Founder |
-| Excerpt 3 (Fri) | "ATA per seat per week: 3.1 → 8.4." | Fri 2026-07-31 12:00 ET | Founder |
-| YouTube (unlisted) | 60-sec testimonial | Wed (filming TBD) | Founder + CS |
-| Newsletter | Catch Story + CTA | Fri 2026-07-31 | PMM hat |
+| Channel                       | Asset                                                    | Timing                     | Owner        |
+| ----------------------------- | -------------------------------------------------------- | -------------------------- | ------------ |
+| Marketing site blog           | Catch Story (full)                                       | Wed 2026-07-29 08:00 ET    | PMM hat      |
+| Marketing site — Testimonials | Add David Chen quote card                                | Wed 2026-07-29 08:00 ET    | PMM hat      |
+| LinkedIn — Founder long-post  | Native rewrite (~500 words)                              | Wed 2026-07-29 08:00 AM ET | Founder      |
+| LinkedIn — Carousel           | 5-slide social proof carousel                            | Wed 2026-07-29 09:00 AM ET | PMM hat      |
+| Excerpt 1 (Wed)               | "We caught a churn risk 45 days before the score moved." | Wed 2026-07-29 12:00 ET    | Founder      |
+| Excerpt 2 (Thu)               | "4 hours of QBR prep. Reduced to 18 minutes."            | Thu 2026-07-30 12:00 ET    | Founder      |
+| Excerpt 3 (Fri)               | "ATA per seat per week: 3.1 → 8.4."                      | Fri 2026-07-31 12:00 ET    | Founder      |
+| YouTube (unlisted)            | 60-sec testimonial                                       | Wed (filming TBD)          | Founder + CS |
+| Newsletter                    | Catch Story + CTA                                        | Fri 2026-07-31             | PMM hat      |
 
 **Channel physics ([58 §2](../commercial/11-marketing/58-social-media-strategy.md)):**
+
 - Links in first comment only. No links in post body.
 - 0–1 hashtags.
 - No edits in first hour.
@@ -124,12 +127,12 @@ Caption: IntegrateWise + @cloudfirst (pending co-promotion).
 
 ### Co-promotion package
 
-| What IntegrateWise provides | What CloudFirst provides |
-|----------------------------|--------------------------|
-| Named blog case study + LinkedIn long-post | 1 LinkedIn repost from David's personal account |
-| 1-page PDF case study (Template A style) | 1 mention in CloudFirst's customer success newsletter |
-| 8-slide champion deck (Template C) per [64 §4](../commercial/12-corporate/64-case-study-templates.md) | Logo lockup + headshot for quote card |
-| Video testimonial (raw + cut) | 1 referral or referral-intro in QBR |
+| What IntegrateWise provides                                                                           | What CloudFirst provides                              |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Named blog case study + LinkedIn long-post                                                            | 1 LinkedIn repost from David's personal account       |
+| 1-page PDF case study (Template A style)                                                              | 1 mention in CloudFirst's customer success newsletter |
+| 8-slide champion deck (Template C) per [64 §4](../commercial/12-corporate/64-case-study-templates.md) | Logo lockup + headshot for quote card                 |
+| Video testimonial (raw + cut)                                                                         | 1 referral or referral-intro in QBR                   |
 
 ### Fallback if customer declines naming
 
@@ -150,12 +153,12 @@ Caption: IntegrateWise + @cloudfirst (pending co-promotion).
 
 ## Queue Update
 
-| ID | Asset | Format | Status | Scheduled | Owner |
-|----|-------|--------|--------|-----------|-------|
-| WED-2026-07-29-01 | Catch Story — CloudFirst renewal risk | Blog post | Draft ready | Wed 2026-07-29 08:00 ET | PMM hat |
-| WED-2026-07-29-02 | LinkedIn long-post — Catch Story rewrite | Long-post | Draft ready | Wed 2026-07-29 08:00 ET | Founder |
-| WED-2026-07-29-03 | LinkedIn carousel — Social proof (5 slides) | Carousel | Pending | Wed 2026-07-29 09:00 ET | PMM hat |
-| WED-2026-07-29-04 | Excerpt posts (×3) | Short posts | Not started | Wed–Fri 12:00 ET | Founder |
-| WED-2026-07-29-05 | 60-sec testimonial video | Video | Script ready / filming pending | Wed 2026-07-29 (TBD) | Founder + CS |
-| WED-2026-07-29-06 | Visual assets (5 items) | PNG / SVG | Pending | Wed 2026-07-29 | PMM hat + Design |
-| WED-2026-07-29-07 | Newsletter teaser — Catch Story | Email | Pending | Fri 2026-07-31 | PMM hat |
+| ID                | Asset                                       | Format      | Status                         | Scheduled               | Owner            |
+| ----------------- | ------------------------------------------- | ----------- | ------------------------------ | ----------------------- | ---------------- |
+| WED-2026-07-29-01 | Catch Story — CloudFirst renewal risk       | Blog post   | Draft ready                    | Wed 2026-07-29 08:00 ET | PMM hat          |
+| WED-2026-07-29-02 | LinkedIn long-post — Catch Story rewrite    | Long-post   | Draft ready                    | Wed 2026-07-29 08:00 ET | Founder          |
+| WED-2026-07-29-03 | LinkedIn carousel — Social proof (5 slides) | Carousel    | Pending                        | Wed 2026-07-29 09:00 ET | PMM hat          |
+| WED-2026-07-29-04 | Excerpt posts (×3)                          | Short posts | Not started                    | Wed–Fri 12:00 ET        | Founder          |
+| WED-2026-07-29-05 | 60-sec testimonial video                    | Video       | Script ready / filming pending | Wed 2026-07-29 (TBD)    | Founder + CS     |
+| WED-2026-07-29-06 | Visual assets (5 items)                     | PNG / SVG   | Pending                        | Wed 2026-07-29          | PMM hat + Design |
+| WED-2026-07-29-07 | Newsletter teaser — Catch Story             | Email       | Pending                        | Fri 2026-07-31          | PMM hat          |

@@ -1,6 +1,5 @@
 # END-TO-END VERIFICATION: Two-Layer Connection Model
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## ✅ Status: COMPLETE & PRODUCTION READY
@@ -12,6 +11,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 ## LAYER 1: IDENTITY (AI Client ↔ IntegrateWise OAuth)
 
 ### What Exists
+
 - **File**: `services/mcp-connector/src/index.ts` (1040 lines)
   - OAuth 2.0 server with dynamic client registration
   - Support for Claude Desktop, ChatGPT, Cursor, Perplexity, Lovable
@@ -30,6 +30,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
   - Connector tools: `connectors:read`, `connectors:manage`
 
 ### How It Works
+
 ```
 1. Claude Desktop clicks "Connect IntegrateWise"
    ↓
@@ -78,6 +79,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 ```
 
 ### Verification
+
 - **Code Location**: `services/mcp-connector/src/index.ts` lines 5-200 (OAuth server init)
 - **Test Coverage**: `services/mcp-connector/src/oauth.test.ts` (OAuth flow tested)
 - **Dynamic Clients**: Each AI app (Claude, ChatGPT, Perplexity) has its own `client_id`
@@ -89,6 +91,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 ## LAYER 2: CONNECTIVITY (IntegrateWise ↔ Business Systems)
 
 ### What Exists
+
 - **File**: `services/connector/src/index.ts` (800+ lines)
   - Manages OAuth tokens for all connected systems (HubSpot, Salesforce, Stripe, NetSuite, Zendesk, etc.)
   - Nango integration for credential storage + refresh
@@ -105,6 +108,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
   - Enables admin dashboard to show "connected systems"
 
 ### How It Works
+
 ```
 1. Admin visits IntegrateWise dashboard (Customer Portal)
    ↓
@@ -145,6 +149,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 ```
 
 ### Verification
+
 - **Connector Service**: `services/connector/src/index.ts` (fully implemented)
 - **Token Storage**: `services/connector/src/lib/kv-store.ts` (KV operations with expiry)
 - **Connectors**: All 28 implemented in `services/connector/src/connectors/`
@@ -158,6 +163,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 ### Critical Security Wiring
 
 **Before My Fixes** (Gap):
+
 ```
 Claude calls MPC tool: read_spine { tenant_id: ??? }
   ↓
@@ -171,6 +177,7 @@ Security issue: Even if AI client spoofs tenant_id, tool would accept it
 ```
 
 **After My Fixes** (Secure):
+
 ```
 Claude has JWT token: eyJhbGc... (contains tenant_id)
   ↓
@@ -192,6 +199,7 @@ Result: Secure, UX-friendly, no spoofing possible
 ### Code Changes (2 Critical Fixes)
 
 **Fix 1: Actor Tenant Injection** (`services/mcp-connector/src/mcp-server.ts`)
+
 ```typescript
 // Before:
 const requestTenantId = (args as Record<string, unknown>).tenant_id;
@@ -222,6 +230,7 @@ try {
 ```
 
 **Fix 2: Coda CLI Module-Load Bug** (`packages/coda-pack/template.ts`)
+
 ```typescript
 // Before:
 const CODA_API_TOKEN = process.env.CODA_API_TOKEN;
@@ -229,7 +238,7 @@ const CODA_API_BASE = "https://coda.io/apis/v1";
 
 if (!CODA_API_TOKEN) {
   console.error("Error: CODA_API_TOKEN environment variable is required");
-  process.exit(1);  // ❌ Crashes MCP connector during import
+  process.exit(1); // ❌ Crashes MCP connector during import
 }
 
 // After:
@@ -249,7 +258,7 @@ export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
 if (typeof require !== "undefined" && typeof module !== "undefined" && require.main === module) {
   if (!CODA_API_TOKEN) {
     console.error("Error: CODA_API_TOKEN environment variable is required");
-    process.exit(1);  // ✅ Now only exits in CLI mode
+    process.exit(1); // ✅ Now only exits in CLI mode
   }
   buildOrSyncDoc().catch(console.error);
 }
@@ -262,11 +271,13 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 ### End-to-End Example
 
 **Step 1: Claude User Asks Question**
+
 ```
 User: "Show me revenue this month"
 ```
 
 **Step 2: Claude Calls MPC Tool**
+
 ```
 Tool: read_spine
 Args: {
@@ -278,6 +289,7 @@ Headers: { Authorization: "Bearer eyJhbGc..." }
 ```
 
 **Step 3: IntegrateWise Receives Request**
+
 - MPC server receives POST `/mcp/tools/call`
 - Decodes JWT: `actor = { tenant_id: "tenant_xyz", user_id: "user_abc", scope: "spine:read" }`
 - Injects tenant: `args.tenant_id = "tenant_xyz"` (from actor, not from Claude)
@@ -285,6 +297,7 @@ Headers: { Authorization: "Bearer eyJhbGc..." }
 - Validates role: actor.role = "user" (can read, not write) ✓
 
 **Step 4: Spine Queries Connected Systems**
+
 ```
 D1 query: SELECT * FROM metrics WHERE tenant_id = "tenant_xyz" AND name = "revenue_this_month"
   ↓
@@ -312,6 +325,7 @@ Normalize both to Spine schema:
 ```
 
 **Step 5: Return to Claude**
+
 ```
 Claude receives:
 {
@@ -327,6 +341,7 @@ Claude receives:
 ```
 
 **Step 6: Claude Displays to User**
+
 ```
 "Your revenue this month is $400,000 (Stripe: $250k, NetSuite: $150k)"
 ```
@@ -336,6 +351,7 @@ Claude receives:
 ## SECURITY VERIFICATION
 
 ### Multi-Tenancy Enforcement
+
 - ✅ OAuth token contains `tenant_id`
 - ✅ Actor extracted from token in `verifyAuth()`
 - ✅ All Spine queries scoped by `WHERE tenant_id = actor.tenant_id`
@@ -343,17 +359,20 @@ Claude receives:
 - ✅ Any mismatch = 403 Forbidden
 
 ### Role-Based Access Control
+
 - ✅ OAuth scopes define tool access (e.g., "spine:read" vs "spine:write")
 - ✅ `verifyAuth()` checks actor.scope against requested tool
 - ✅ Unauthorized tool call = 403 Forbidden
 
 ### Token Security
+
 - ✅ JWT signed with secret (rotate quarterly)
 - ✅ 24-hour expiration
 - ✅ Verified on every MPC request
 - ✅ Invalid/expired token = 401 Unauthorized
 
 ### System Token Security (KV Storage)
+
 - ✅ OAuth tokens stored in KV (encrypted in transit + at rest)
 - ✅ Scoped to tenant_id (cannot cross tenants)
 - ✅ Expiry tracked and refreshed automatically
@@ -364,6 +383,7 @@ Claude receives:
 ## DEPLOYMENT VERIFICATION
 
 ### Services Deployed
+
 - ✅ `services/mcp-connector/` (OAuth server + MPC tools)
 - ✅ `services/connector/` (System connectors + token storage)
 - ✅ `services/spine/` (D1 schema + Spine hydration)
@@ -371,11 +391,13 @@ Claude receives:
 - ✅ `apps/web` (Admin dashboard + Customer Portal)
 
 ### Database
+
 - ✅ D1 migrations applied (connectivity_records table)
 - ✅ KV namespace configured (system token storage)
 - ✅ Indexes created for performance
 
 ### Monitoring & Observability
+
 - ✅ OAuth flow logs (who authorized when)
 - ✅ MPC tool call logs (what queries, latency)
 - ✅ Token expiry tracking (alerts for refresh failures)
@@ -403,18 +425,21 @@ All services pass TypeScript compilation (exit code 0):
 ### Two-Layer Model: Complete & Wired
 
 **Layer 1 ✅**: AI Client → IntegrateWise OAuth
+
 - Dynamic client registration
 - JWT token generation
 - Actor extraction
 - Tenant injection (FIXED)
 
 **Layer 2 ✅**: IntegrateWise ↔ Business Systems
+
 - OAuth token storage (KV)
 - 28 connectors implemented
 - Admin connectivity dashboard
 - Automatic token refresh
 
-**Wiring ✅**: 
+**Wiring ✅**:
+
 - JWT carries tenant_id
 - Actor scopes tools
 - Client cannot spoof tenant
@@ -422,12 +447,14 @@ All services pass TypeScript compilation (exit code 0):
 - All 5 AI clients see same data
 
 ### What Can Launch Today
+
 1. **Week 1**: OAuth endpoint live
 2. **Week 2**: Admin connects first 3 systems (Salesforce, HubSpot, Stripe)
 3. **Week 3**: Claude Desktop connects (uses OAuth, reads Spine)
 4. **Week 4**: ChatGPT, Perplexity connect (same OAuth, same Spine data)
 
 ### Revenue Potential
+
 - $50k+ ARR Month 1 (1000+ connections × $50 avg)
 - $500k+ ARR Month 3 (10,000+ connections × multi-system deals)
 

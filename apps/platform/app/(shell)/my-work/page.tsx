@@ -1,24 +1,21 @@
-import { Clock, User, ArrowUpRight } from 'lucide-react'
-import Link from 'next/link'
-import { myWork, type WorkItem } from '@/lib/data'
+import { Clock, User, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { myWork, type WorkItem } from "@/lib/data";
 
 export const metadata = {
-  title: 'My Work — IntegrateWise Platform',
-}
+  title: "My Work — IntegrateWise Platform",
+};
 
-const statusConfig: Record<
-  WorkItem['status'],
-  { label: string; cls: string }
-> = {
-  'in-progress': { label: 'In Progress', cls: 'bg-primary/10 text-primary' },
-  blocked: { label: 'Blocked', cls: 'bg-destructive/10 text-destructive' },
-  review: { label: 'Review', cls: 'bg-success/10 text-success' },
-  done: { label: 'Done', cls: 'bg-muted text-muted-foreground' },
-}
+const statusConfig: Record<WorkItem["status"], { label: string; cls: string }> = {
+  "in-progress": { label: "In Progress", cls: "bg-primary/10 text-primary" },
+  blocked: { label: "Blocked", cls: "bg-destructive/10 text-destructive" },
+  review: { label: "Review", cls: "bg-success/10 text-success" },
+  done: { label: "Done", cls: "bg-muted text-muted-foreground" },
+};
 
 export default function MyWorkPage() {
-  const active = myWork.filter((w) => w.status !== 'done')
-  const done = myWork.filter((w) => w.status === 'done')
+  const active = myWork.filter((w) => w.status !== "done");
+  const done = myWork.filter((w) => w.status === "done");
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
@@ -53,11 +50,11 @@ export default function MyWorkPage() {
         </section>
       )}
     </div>
-  )
+  );
 }
 
 function WorkCard({ item }: { item: WorkItem }) {
-  const cfg = statusConfig[item.status]
+  const cfg = statusConfig[item.status];
   return (
     <li className="group rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-muted-foreground/30">
       <div className="flex items-start justify-between gap-3">
@@ -83,5 +80,5 @@ function WorkCard({ item }: { item: WorkItem }) {
         <span className="text-muted-foreground/60">{item.projection}</span>
       </div>
     </li>
-  )
+  );
 }

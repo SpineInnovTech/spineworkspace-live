@@ -16,20 +16,20 @@ Which rooms are worth the founder's physical presence, what happens in them, and
 
 ## 1. The Portfolio (2026–2027)
 
-| Event | Why | Play |
-| --- | --- | --- |
-| **Dreamforce** (annual) | The MuleSoft/Salesforce ecosystem home turf ([48 P1](../09-gtm/48-partner-strategy.md)); founder alumni credibility; the ICP's CRM universe in one building | No booth. 15–20 pre-booked meetings (ecosystem contacts + open pipeline + design-partner intros); ecosystem-party circuit; one campfire/community talk if secured |
-| **CS-practitioner conferences** (1–2/yr — Gain Grow Retain-adjacent, Pulse-adjacent, or regional CS meetups) | P1/P2 personas concentrated; wound stories on stage everywhere | The talk (§2) if secured; otherwise strategic attendance: 10 pre-booked conversations, teardown-driven hallway presence |
-| **Local/virtual CS & RevOps meetups** (monthly-opportunistic) | Cheap reps for the talk; ICP in listening mode | The 20-minute version of the flagship narrative ([61](61-webinar-strategy.md)) |
-| Industry mega-conferences (SaaStr etc.) | Attend only with ≥ 8 pre-booked meetings; otherwise skip | — |
+| Event                                                                                                        | Why                                                                                                                                                         | Play                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dreamforce** (annual)                                                                                      | The MuleSoft/Salesforce ecosystem home turf ([48 P1](../09-gtm/48-partner-strategy.md)); founder alumni credibility; the ICP's CRM universe in one building | No booth. 15–20 pre-booked meetings (ecosystem contacts + open pipeline + design-partner intros); ecosystem-party circuit; one campfire/community talk if secured |
+| **CS-practitioner conferences** (1–2/yr — Gain Grow Retain-adjacent, Pulse-adjacent, or regional CS meetups) | P1/P2 personas concentrated; wound stories on stage everywhere                                                                                              | The talk (§2) if secured; otherwise strategic attendance: 10 pre-booked conversations, teardown-driven hallway presence                                           |
+| **Local/virtual CS & RevOps meetups** (monthly-opportunistic)                                                | Cheap reps for the talk; ICP in listening mode                                                                                                              | The 20-minute version of the flagship narrative ([61](61-webinar-strategy.md))                                                                                    |
+| Industry mega-conferences (SaaStr etc.)                                                                      | Attend only with ≥ 8 pre-booked meetings; otherwise skip                                                                                                    | —                                                                                                                                                                 |
 
 **The standing rule:** no sponsorships, no booths, no swag pre-Series A. A booth is a $15K way to stand still; the founder walking with a calendar full of pre-booked meetings outperforms it every time at our stage.
 
 ## 2. The Talk (the event asset, one narrative refined all year)
 
-**Title:** *"The Human API: why your best people are your worst integration — and what AI actually changes."*
-**Arc (20 or 40 min builds):** the $8M wound story ([14](../01-foundation/14-founder-story.md)) → the eight-tab teardown with live audience math → why bolted-on AI failed (the Four Enemies, the Quiet Demotion) → the principle stack (shared bench · owned truth · approval between) → one live moment: the approval + receipt, 90 seconds, from the phone if needed. No product tour; the talk sells the *category*, the hallway sells the product.
-**The close:** never "visit our website" — always the question: *"What's your team's version of the eight-tab morning? Come tell me — I collect them."* (It works. They come. The collection becomes essays [56](56-content-strategy.md).)
+**Title:** _"The Human API: why your best people are your worst integration — and what AI actually changes."_
+**Arc (20 or 40 min builds):** the $8M wound story ([14](../01-foundation/14-founder-story.md)) → the eight-tab teardown with live audience math → why bolted-on AI failed (the Four Enemies, the Quiet Demotion) → the principle stack (shared bench · owned truth · approval between) → one live moment: the approval + receipt, 90 seconds, from the phone if needed. No product tour; the talk sells the _category_, the hallway sells the product.
+**The close:** never "visit our website" — always the question: _"What's your team's version of the eight-tab morning? Come tell me — I collect them."_ (It works. They come. The collection becomes essays [56](56-content-strategy.md).)
 
 ## 3. The Event Operating System
 

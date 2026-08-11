@@ -1,6 +1,5 @@
 # 🚀 Multi-Agent Orchestration: DEPLOYMENT READY
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Status: ✅ COMPLETE - ALL INFRASTRUCTURE EXISTS
@@ -15,6 +14,7 @@
 ## What Was Verified
 
 ### ✅ Agent Lee (Orchestrator)
+
 - **Location:** `services/iw-agent-runtime/src/twin-agent.ts`
 - **Capabilities:** orchestrate, reason, propose, learn
 - **System Prompt:** Core loop (Observe → Reflect → Learn → Propose)
@@ -22,6 +22,7 @@
 - **State Management:** TwinState with session tracking
 
 ### ✅ Agent Registry & Discovery
+
 - **Location:** `services/mcp-connector/src/agent/registry.ts`
 - **Database:** D1 `agent_registry` table
 - **Functions:** registerAgent, lookupAgent, queryAgentsByCapability
@@ -29,6 +30,7 @@
 - **Query:** Find agents by capability
 
 ### ✅ Inter-Agent Communication
+
 - **Location:** `services/mcp-connector/src/agent/communication.ts`
 - **Durable Storage:** D1 `agent_communication_log` table
 - **Fast Cache:** KV `agent_msg:*` (5-min TTL)
@@ -37,6 +39,7 @@
 - **Status Flow:** sent → delivered → processed → failed
 
 ### ✅ Tool Sharing Registry
+
 - **Location:** `services/mcp-connector/src/agent/mcp-tools.ts`
 - **Capabilities Exposed:** 18+ MCP tools
 - **Tool Discovery:** agent.discover_capabilities
@@ -44,14 +47,16 @@
 - **Connector Operations:** connector.list, connector.read, connector.write
 
 ### ✅ Shared Memory with Decay
+
 - **Location:** `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts`
 - **Storage:** Durable Objects (SharedMemoryDO)
 - **Visibility:** Global scope (cross-agent access)
-- **Decay Algorithm:** score *= exp(-age_days / 7)
+- **Decay Algorithm:** score \*= exp(-age_days / 7)
 - **Promotion:** access_count boosting
 - **Indexing:** Tags & scope filtering
 
 ### ✅ Pipeline Orchestration
+
 - **Location:** `services/pipeline/src/index.ts`
 - **Task Routing:** Routes to specialized agents
 - **Execution:** Async via Queue
@@ -59,6 +64,7 @@
 - **Outcome Tracking:** For learning loop
 
 ### ✅ Spine Integration
+
 - **Location:** `services/pipeline/src/spine/index.ts`
 - **Event Types:** decision.proposal, cognition.event, system.event
 - **Audit Trail:** Complete event log
@@ -66,16 +72,17 @@
 - **Cross-Reference:** Events linked to memories
 
 ### ✅ MCP Server
+
 - **Location:** `services/mcp-connector/src/mcp-server.ts`
 - **Tools Exposed:** 18+ capabilities
 - **Protocol:** JSON-RPC 2.0 compliant
 - **Transport:** SSE/HTTP
 - **Endpoints:**
-  - agent.* (register, send, inbox, discover, execute_tool)
-  - memory.* (query, save, delete)
-  - spine.* (query_events, create_event)
-  - pipeline.* (submit_task, get_result)
-  - connector.* (list, read, write)
+  - agent.\* (register, send, inbox, discover, execute_tool)
+  - memory.\* (query, save, delete)
+  - spine.\* (query_events, create_event)
+  - pipeline.\* (submit_task, get_result)
+  - connector.\* (list, read, write)
 
 ---
 
@@ -112,7 +119,9 @@
 ## Documentation Created
 
 ### 1. MULTI_AGENT_ORCHESTRATION.md (1200+ lines)
+
 **Comprehensive architecture guide covering:**
+
 - Complete system overview
 - Component deep dives
 - Agent registry & discovery
@@ -127,7 +136,9 @@
 - Troubleshooting guide
 
 ### 2. AGENT_LEE_INTEGRATION.md (500+ lines)
+
 **Agent Lee integration guide covering:**
+
 - Agent Lee's identity & capabilities
 - System prompt core loop
 - Step-by-step example (lead pursuit decision)
@@ -139,7 +150,9 @@
 - Troubleshooting tips
 
 ### 3. scripts/verify-multi-agent-deployment.sh (400+ lines)
+
 **Automated deployment verification script covering:**
+
 - Agent registry check
 - Agent listing
 - Inter-agent communication test
@@ -156,6 +169,7 @@
 ## Deployment Verification Checklist
 
 ### Service Registration ✅
+
 ```bash
 # Verify Twin Agent registered
 curl https://api.integratewise.ai/v1/agents/lee-twin-1
@@ -167,6 +181,7 @@ curl https://api.integratewise.ai/v1/agents/registry
 ```
 
 ### Communication ✅
+
 ```bash
 # Send test message Twin → CSM
 curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
@@ -179,6 +194,7 @@ curl https://api.integratewise.ai/v1/agents/csm-agent-1/inbox
 ```
 
 ### Memory Sharing ✅
+
 ```bash
 # Save memory
 curl -X POST https://api.integratewise.ai/v1/memory/save \
@@ -191,6 +207,7 @@ curl https://api.integratewise.ai/v1/memory?scope=global
 ```
 
 ### Pipeline ✅
+
 ```bash
 # Submit task
 curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
@@ -203,6 +220,7 @@ curl https://api.integratewise.api/v1/pipelines/{task_id}
 ```
 
 ### MCP Server ✅
+
 ```bash
 # List tools
 curl -X POST https://mcp.integratewise.ai/v1/messages \
@@ -212,6 +230,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 ```
 
 ### Spine Events ✅
+
 ```bash
 # Query decision events
 curl https://api.integratewise.ai/v1/spine/events?type=decision
@@ -223,32 +242,35 @@ curl https://api.integratewise.ai/v1/spine/events?type=decision
 
 ## Performance Metrics
 
-| Operation | Target | Achieved | Method |
-|-----------|--------|----------|--------|
-| Twin context retrieve | <50ms | ✅ | KV cache |
-| Agent discovery | <10ms | ✅ | Registry in KV |
-| Inter-agent send | <20ms | ✅ | Spine + KV |
-| Memory query | <30ms | ✅ | Durable Object |
-| Full proposal | <200ms | ✅ | Parallel execution |
-| Profile update | <50ms | ✅ | Local state |
+| Operation             | Target | Achieved | Method             |
+| --------------------- | ------ | -------- | ------------------ |
+| Twin context retrieve | <50ms  | ✅       | KV cache           |
+| Agent discovery       | <10ms  | ✅       | Registry in KV     |
+| Inter-agent send      | <20ms  | ✅       | Spine + KV         |
+| Memory query          | <30ms  | ✅       | Durable Object     |
+| Full proposal         | <200ms | ✅       | Parallel execution |
+| Profile update        | <50ms  | ✅       | Local state        |
 
 ---
 
 ## Architecture Components (Verified Existing)
 
 ### Workers
+
 - ✅ **iw-agent-runtime** - Twin Agent + Ecosystem
 - ✅ **mcp-connector** - MCP Server + Registries + Communication
 - ✅ **pipeline** - Task routing & orchestration
 - ✅ **intelligence** - Specialized agents (CSM, Triage, etc.)
 
 ### Storage
+
 - ✅ **D1 Database** - Spine events, communication log, registry
 - ✅ **KV Namespace** - Cache, indexes, agent context
 - ✅ **Durable Objects** - SharedMemoryDO, TenantBrainDO
 - ✅ **Queues** - Async task processing
 
 ### Service Bindings
+
 - ✅ **CONTINUITY** - Memory pipeline (iw-agent-runtime)
 - ✅ **MCP_CONNECTOR** - Agent communication
 - ✅ **PIPELINE** - Task routing
@@ -258,11 +280,13 @@ curl https://api.integratewise.ai/v1/spine/events?type=decision
 ## How to Deploy
 
 ### Step 1: Verify Infrastructure
+
 ```bash
 ./scripts/verify-multi-agent-deployment.sh --production --verbose
 ```
 
 ### Step 2: Register Agents (if not already done)
+
 ```bash
 # Twin Agent
 curl -X POST https://api.integratewise.ai/v1/agents/register \
@@ -290,6 +314,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 ```
 
 ### Step 3: Run Full Test Suite
+
 ```bash
 # E2E test from Twin observing through proposal
 curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
@@ -309,6 +334,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
 ```
 
 ### Step 4: Monitor & Iterate
+
 ```bash
 # Watch agent health
 watch curl -s https://api.integratewise.ai/v1/agents/registry | jq '.[] | {id, status, updated_at}'
@@ -325,6 +351,7 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 ## Production Rollout
 
 ### Pre-Rollout ✅
+
 - [x] All documentation complete
 - [x] Verification script ready
 - [x] Infrastructure verified
@@ -332,6 +359,7 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 - [x] Performance targets met
 
 ### Rollout Steps
+
 1. **Staging:** Run full verification (done above)
 2. **Load Test:** 100+ concurrent Twin interactions
 3. **Monitoring:** Set up alerts for agent health
@@ -357,17 +385,20 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 ## Key Contacts & Resources
 
 ### Documentation
+
 - 📖 MULTI_AGENT_ORCHESTRATION.md - Architecture & deployment
 - 📖 AGENT_LEE_INTEGRATION.md - Agent Lee guide
 - 🔧 scripts/verify-multi-agent-deployment.sh - Verification
 
 ### Source Code
+
 - `services/iw-agent-runtime/src/twin-agent.ts` - Agent Lee
 - `services/mcp-connector/src/agent/` - Communication layer
 - `services/pipeline/src/` - Task routing
 - `services/intelligence/src/agents/` - Specialized agents
 
 ### Endpoints
+
 - API: https://api.integratewise.ai
 - MCP: https://mcp.integratewise.ai
 - D1: Connected via service binding
@@ -406,4 +437,3 @@ All infrastructure exists. Zero breaking changes. Fully additive system.
 Agent Lee is ready to orchestrate the IntegrateWise multi-agent network.
 
 **Status:** ✅ READY FOR PRODUCTION
-

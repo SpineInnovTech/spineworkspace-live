@@ -15,10 +15,7 @@ export interface EventActor {
   readonly actorType: ActorType;
 }
 
-export interface PlatformEvent<
-  TType extends string = string,
-  TPayload = unknown,
-> {
+export interface PlatformEvent<TType extends string = string, TPayload = unknown> {
   readonly eventId: string;
   readonly eventType: TType;
   readonly eventVersion: number;
@@ -40,13 +37,10 @@ export interface PlatformEvent<
   readonly producer: string;
 }
 
-export function createPlatformEvent<
-  TType extends string,
-  TPayload,
->(
+export function createPlatformEvent<TType extends string, TPayload>(
   overrides: Omit<PlatformEvent<TType, TPayload>, "occurredAt"> & {
     occurredAt?: string;
-  },
+  }
 ): PlatformEvent<TType, TPayload> {
   return {
     occurredAt: new Date().toISOString(),

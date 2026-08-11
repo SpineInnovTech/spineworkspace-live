@@ -1,6 +1,5 @@
 # Universal Connection Pool Architecture
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Core Principle
@@ -16,6 +15,7 @@ OAuth is established once for the tenant. From that point onward, every authoriz
 ## The Real Moat: Tenant-Owned Capability Pool
 
 Today's MCP-centric architecture:
+
 ```
 AI Provider
     ↓
@@ -25,6 +25,7 @@ Tool
 ```
 
 **Continuity Bridge architecture:**
+
 ```
 Consumer (Human, AI Model, Agent, Workflow)
     ↓
@@ -44,6 +45,7 @@ Application (GitHub, Figma, Slack, etc.)
 **The moat is NOT MCP.** MCP is just the transport.
 
 **The moat is the tenant-owned capability pool:**
+
 - Authenticated once
 - Governed once
 - Discovered once
@@ -147,27 +149,27 @@ Application (GitHub, Figma, Slack, etc.)
 
 ```typescript
 const bridge = createContinuityBridgeGateway({
-  tenantId: 'acme-corp',
-  tenantName: 'ACME Corporation',
-})
+  tenantId: "acme-corp",
+  tenantName: "ACME Corporation",
+});
 
 // Authenticate GitHub - OAuth established ONCE
 await bridge.authenticateApplication({
-  applicationId: 'github',
-  applicationName: 'GitHub',
-  oauthProvider: 'github',
-  scopes: ['repo', 'user'],
-  credentialId: 'cred-github-123',
-})
+  applicationId: "github",
+  applicationName: "GitHub",
+  oauthProvider: "github",
+  scopes: ["repo", "user"],
+  credentialId: "cred-github-123",
+});
 
 // Authenticate Slack - OAuth established ONCE
 await bridge.authenticateApplication({
-  applicationId: 'slack',
-  applicationName: 'Slack',
-  oauthProvider: 'oauth2',
-  scopes: ['chat:write', 'channels:read'],
-  credentialId: 'cred-slack-456',
-})
+  applicationId: "slack",
+  applicationName: "Slack",
+  oauthProvider: "oauth2",
+  scopes: ["chat:write", "channels:read"],
+  credentialId: "cred-slack-456",
+});
 
 // Authenticate Figma, Notion, Salesforce, ... (100+ apps)
 ```
@@ -220,6 +222,7 @@ Flow:
 ```
 
 **Key Point:** Claude never directly connects to GitHub. All access flows through:
+
 - Capability Registry (what can I do?)
 - Spine Cache (do we have current data?)
 - MCP Router (if needed, execute via tenant's OAuth session)
@@ -351,20 +354,20 @@ Live data remains in source systems. Accessed on demand through MCP.
 ```typescript
 class ContinuityBridgeGateway {
   // 1. OAuth Session Management
-  authenticateApplication(config)      // Establish auth once
-  revokeApplication(appId)             // Revoke tenant's access
-  getConnectedApplications()            // List all authenticated apps
+  authenticateApplication(config); // Establish auth once
+  revokeApplication(appId); // Revoke tenant's access
+  getConnectedApplications(); // List all authenticated apps
 
   // 2. Capability Management
-  registerCapability(capability)        // Register discovered tool
-  discoverCapabilities(filters)         // Find tools by category
-  getCapabilitySchema(appId, toolId)    // Get tool specification
+  registerCapability(capability); // Register discovered tool
+  discoverCapabilities(filters); // Find tools by category
+  getCapabilitySchema(appId, toolId); // Get tool specification
 
   // 3. Execution
-  executeCapability(request)            // Run tool via tenant's connection
+  executeCapability(request); // Run tool via tenant's connection
 
   // 4. Monitoring
-  getStatus()                           // Gateway health/stats
+  getStatus(); // Gateway health/stats
 }
 ```
 
@@ -372,11 +375,11 @@ class ContinuityBridgeGateway {
 
 ```typescript
 interface CapabilityRegistry {
-  toolRegistry        // Tool definitions (1,000+ capabilities)
-  schemaRegistry      // Input/output schemas
-  endpointRegistry    // How to invoke (MCP server, resource name)
-  routingRegistry     // How requests flow (ADK → Spine → MCP)
-  permissions         // RBAC rules for each consumer
+  toolRegistry; // Tool definitions (1,000+ capabilities)
+  schemaRegistry; // Input/output schemas
+  endpointRegistry; // How to invoke (MCP server, resource name)
+  routingRegistry; // How requests flow (ADK → Spine → MCP)
+  permissions; // RBAC rules for each consumer
 }
 ```
 
@@ -406,6 +409,7 @@ Memory Index:
 ### ADK (AI Development Kit)
 
 Sits between AI providers and the capability pool:
+
 1. Receives tool request from Claude/GPT/etc
 2. Queries Capability Registry for available tools
 3. Consults Spine Cache for current data
@@ -519,98 +523,98 @@ AUDIT_LOG_ENDPOINT=...
 ```typescript
 // ===== SETUP =====
 const bridge = createContinuityBridgeGateway({
-  tenantId: 'acme-corp',
-  tenantName: 'ACME Corporation',
-  bridgeUrl: 'https://bridge.api.com',
-  spineUrl: 'https://spine.api.com',
-  adkUrl: 'https://adk.api.com',
-})
+  tenantId: "acme-corp",
+  tenantName: "ACME Corporation",
+  bridgeUrl: "https://bridge.api.com",
+  spineUrl: "https://spine.api.com",
+  adkUrl: "https://adk.api.com",
+});
 
 // ===== TENANT AUTHENTICATES APPS (Once) =====
 const githubSession = await bridge.authenticateApplication({
-  applicationId: 'github',
-  applicationName: 'GitHub',
-  oauthProvider: 'github',
-  scopes: ['repo'],
-  credentialId: 'github-oauth-token',
-})
+  applicationId: "github",
+  applicationName: "GitHub",
+  oauthProvider: "github",
+  scopes: ["repo"],
+  credentialId: "github-oauth-token",
+});
 
 const slackSession = await bridge.authenticateApplication({
-  applicationId: 'slack',
-  applicationName: 'Slack',
-  oauthProvider: 'oauth2',
-  scopes: ['chat:write'],
-  credentialId: 'slack-oauth-token',
-})
+  applicationId: "slack",
+  applicationName: "Slack",
+  oauthProvider: "oauth2",
+  scopes: ["chat:write"],
+  credentialId: "slack-oauth-token",
+});
 
 // ===== CAPABILITIES REGISTERED (via MCP) =====
 bridge.registerCapability({
-  applicationId: 'github',
-  toolId: 'list_repos',
-  toolName: 'List Repositories',
-  description: 'List all repositories for the authenticated user',
-  category: 'repository',
-  inputSchema: { sort: 'string' },
-  outputSchema: { repositories: 'array' },
-  accessLevel: 'read',
-})
+  applicationId: "github",
+  toolId: "list_repos",
+  toolName: "List Repositories",
+  description: "List all repositories for the authenticated user",
+  category: "repository",
+  inputSchema: { sort: "string" },
+  outputSchema: { repositories: "array" },
+  accessLevel: "read",
+});
 
 bridge.registerCapability({
-  applicationId: 'slack',
-  toolId: 'send_message',
-  toolName: 'Send Message',
-  description: 'Send a message to a Slack channel',
-  category: 'messaging',
-  inputSchema: { channel: 'string', text: 'string' },
-  outputSchema: { messageId: 'string' },
-  accessLevel: 'write',
-})
+  applicationId: "slack",
+  toolId: "send_message",
+  toolName: "Send Message",
+  description: "Send a message to a Slack channel",
+  category: "messaging",
+  inputSchema: { channel: "string", text: "string" },
+  outputSchema: { messageId: "string" },
+  accessLevel: "write",
+});
 
 // ===== AI PROVIDER 1: CLAUDE =====
 const claudeResult = await bridge.executeCapability({
-  consumerId: 'claude-1',
-  consumerType: 'ai_model',
-  applicationId: 'github',
-  toolId: 'list_repos',
-  input: { sort: 'stars' },
-})
+  consumerId: "claude-1",
+  consumerType: "ai_model",
+  applicationId: "github",
+  toolId: "list_repos",
+  input: { sort: "stars" },
+});
 // Result: Claude gets list of repos WITHOUT direct GitHub connection
 
 // ===== AI PROVIDER 2: GPT =====
 const gptResult = await bridge.executeCapability({
-  consumerId: 'gpt-1',
-  consumerType: 'ai_model',
-  applicationId: 'github',
-  toolId: 'list_repos',
-  input: { sort: 'updated' },
-})
+  consumerId: "gpt-1",
+  consumerType: "ai_model",
+  applicationId: "github",
+  toolId: "list_repos",
+  input: { sort: "updated" },
+});
 // Result: GPT uses SAME GitHub connection (no new OAuth!)
 
 // ===== WORKFLOW: AUTOMATED NOTIFICATION =====
 const workflowResult = await bridge.executeCapability({
-  consumerId: 'workflow-slack-notifier',
-  consumerType: 'workflow',
-  applicationId: 'slack',
-  toolId: 'send_message',
+  consumerId: "workflow-slack-notifier",
+  consumerType: "workflow",
+  applicationId: "slack",
+  toolId: "send_message",
   input: {
-    channel: '#engineering',
-    text: 'New deployments available',
+    channel: "#engineering",
+    text: "New deployments available",
   },
-})
+});
 // Result: Workflow sends message via tenant's Slack connection
 
 // ===== HUMAN USER =====
 const userResult = await bridge.executeCapability({
-  consumerId: 'alice@acme.com',
-  consumerType: 'human',
-  applicationId: 'github',
-  toolId: 'list_repos',
-  input: { sort: 'name' },
-})
+  consumerId: "alice@acme.com",
+  consumerType: "human",
+  applicationId: "github",
+  toolId: "list_repos",
+  input: { sort: "name" },
+});
 // Result: Human queries repos via tenant's GitHub connection
 
 // ===== ALL USING SAME CAPABILITY POOL =====
-const status = bridge.getStatus()
+const status = bridge.getStatus();
 // {
 //   connectedApplications: 2,
 //   totalCapabilities: 1000+,
@@ -657,6 +661,7 @@ const status = bridge.getStatus()
 ✓ **No duplicate integrations** when adding new AI providers
 
 **The real moat** is not MCP (the transport) but the **tenant-owned capability pool**:
+
 - Authenticated once
 - Governed once
 - Discovered once
@@ -666,6 +671,6 @@ const status = bridge.getStatus()
 
 ---
 
-*Architecture: Universal Connection Pool (Tenant-Centric)*
-*Moat: Tenant-Owned Capability Pool + Spine Continuity*
-*Pattern: Bridge → Registry → Cache → Canonical Spine → Consumers*
+_Architecture: Universal Connection Pool (Tenant-Centric)_
+_Moat: Tenant-Owned Capability Pool + Spine Continuity_
+_Pattern: Bridge → Registry → Cache → Canonical Spine → Consumers_

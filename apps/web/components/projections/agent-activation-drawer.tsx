@@ -33,7 +33,10 @@ interface AgentActivationDrawerProps {
   domainTitle: string;
   focusedEntityId?: string;
   focusedEntityType?: string;
-  onContextAction?: (actionType: "store_in_spine" | "ask_twin" | "assign_twin" | "approve_action", payload: unknown) => void;
+  onContextAction?: (
+    actionType: "store_in_spine" | "ask_twin" | "assign_twin" | "approve_action",
+    payload: unknown
+  ) => void;
 }
 
 export function AgentActivationDrawer({
@@ -59,7 +62,9 @@ export function AgentActivationDrawer({
   const [selectedEntityId, setSelectedEntityId] = useState<string>(
     focusedEntityId || "focused_entity_default"
   );
-  const [autonomyLevel, setAutonomyLevel] = useState<"silent" | "supervised" | "autonomous">("supervised");
+  const [autonomyLevel, setAutonomyLevel] = useState<"silent" | "supervised" | "autonomous">(
+    "supervised"
+  );
   const [selectedModel, setSelectedModel] = useState<string>("mimo-v2.5-pro");
   const [dryRun, setDryRun] = useState<boolean>(true);
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
@@ -104,7 +109,9 @@ export function AgentActivationDrawer({
     }
   };
 
-  const handleActionClick = (actionType: "store_in_spine" | "ask_twin" | "assign_twin" | "approve_action") => {
+  const handleActionClick = (
+    actionType: "store_in_spine" | "ask_twin" | "assign_twin" | "approve_action"
+  ) => {
     if (onContextAction) {
       onContextAction(actionType, executionResult?.proposal);
     }
@@ -399,7 +406,9 @@ export function AgentActivationDrawer({
                     )}
                   </div>
                   <p className="mt-1 text-xs font-semibold text-foreground">{step.title}</p>
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">{step.details}</p>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {step.details}
+                  </p>
                 </div>
               ))}
             </div>

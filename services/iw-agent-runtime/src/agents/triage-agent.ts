@@ -167,7 +167,8 @@ export class TriageAgent extends Agent<Env, TriageState> {
     // Age out resolved items older than 24h from volatile state
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
     const fresh = this.state.items.filter(
-      (it) => it.status !== "resolved" || new Date(it.resolved_at || it.created_at).getTime() > cutoff
+      (it) =>
+        it.status !== "resolved" || new Date(it.resolved_at || it.created_at).getTime() > cutoff
     );
 
     this.setState({

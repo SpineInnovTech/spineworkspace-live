@@ -359,7 +359,10 @@ export default {
     }
 
     // Marketplace publication: get a single published item by id
-    if (url.pathname.startsWith("/api/v1/workspace/marketplace-items/") && request.method === "GET") {
+    if (
+      url.pathname.startsWith("/api/v1/workspace/marketplace-items/") &&
+      request.method === "GET"
+    ) {
       const id = url.pathname.slice("/api/v1/workspace/marketplace-items/".length);
       return getMarketplaceItemByIdResponse(env, tenantId, id);
     }
@@ -2497,7 +2500,13 @@ async function uninstallMarketplaceItemFromRequest(
       });
     }
 
-    await uninstallMarketplaceItem(env.DB, tenantId, body.itemType, body.sourceId, body.workspaceId);
+    await uninstallMarketplaceItem(
+      env.DB,
+      tenantId,
+      body.itemType,
+      body.sourceId,
+      body.workspaceId
+    );
     return new Response(JSON.stringify({ success: true }), {
       headers: { "Content-Type": "application/json" },
     });
@@ -2527,7 +2536,13 @@ async function getBootstrapDiscovery(
 
     // 2. Marketplace items (connectors, mcp packages, plugins)
     let marketplaceItems: Awaited<ReturnType<typeof getMarketplaceItems>> = [];
-    let marketplaceSummary = { total: 0, installed: 0, active: 0, degraded: 0, byType: { connector: 0, mcp_package: 0, plugin: 0 } };
+    let marketplaceSummary = {
+      total: 0,
+      installed: 0,
+      active: 0,
+      degraded: 0,
+      byType: { connector: 0, mcp_package: 0, plugin: 0 },
+    };
     const groupedMarketplaceItems = {
       connectors: [] as MarketplaceItem[],
       mcps: [] as MarketplaceItem[],
@@ -2583,7 +2598,7 @@ async function getBootstrapDiscovery(
         name: entry.name || entry.id,
         domain: entry.domain || entry.category || "General",
         category: entry.category || "Other",
-        authType: ((entry.authType || "oauth") as "oauth" | "api_key"),
+        authType: (entry.authType || "oauth") as "oauth" | "api_key",
         description: (raw.description as string) || "",
         availability: (isConnected ? "available" : "available") as "available",
         connectionStatus,
@@ -2596,7 +2611,9 @@ async function getBootstrapDiscovery(
       };
     });
 
-    const connectedConnectors = projectedConnectors.filter((c) => c.connectionStatus === "connected");
+    const connectedConnectors = projectedConnectors.filter(
+      (c) => c.connectionStatus === "connected"
+    );
 
     // 4. Capabilities from installed marketplace items (best-effort until kernel is real)
     const capabilities = marketplaceItems
@@ -2618,13 +2635,62 @@ async function getBootstrapDiscovery(
     // 5. Spine network nodes from tenant + connectors + agents
     const spineNetwork = {
       nodes: [
-        { id: `n_tenant_${tenantId}`, type: "tenant" as const, label: tenantId, metadata: {}, status: "active" as const, tenantId },
-        { id: `n_ws_${workspaces[0]}`, type: "workspace" as const, label: workspaces[0], metadata: {}, status: "active" as const, tenantId },
-        { id: "n_ctx", type: "context" as const, label: "Business Context", metadata: {}, status: "active" as const, tenantId },
-        { id: "n_know", type: "knowledge" as const, label: "Knowledge Base", metadata: {}, status: "active" as const, tenantId },
-        { id: "n_mem", type: "memory" as const, label: "Organizational Memory", metadata: {}, status: "active" as const, tenantId },
-        { id: "n_agent_twin", type: "agent" as const, label: "Twin", metadata: {}, status: "active" as const, tenantId },
-        { id: "n_agent_triage", type: "agent" as const, label: "Triage", metadata: {}, status: "active" as const, tenantId },
+        {
+          id: `n_tenant_${tenantId}`,
+          type: "tenant" as const,
+          label: tenantId,
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: `n_ws_${workspaces[0]}`,
+          type: "workspace" as const,
+          label: workspaces[0],
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: "n_ctx",
+          type: "context" as const,
+          label: "Business Context",
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: "n_know",
+          type: "knowledge" as const,
+          label: "Knowledge Base",
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: "n_mem",
+          type: "memory" as const,
+          label: "Organizational Memory",
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: "n_agent_twin",
+          type: "agent" as const,
+          label: "Twin",
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
+        {
+          id: "n_agent_triage",
+          type: "agent" as const,
+          label: "Triage",
+          metadata: {},
+          status: "active" as const,
+          tenantId,
+        },
         ...connectedConnectors.map((c) => ({
           id: `n_tool_${c.connectorId}`,
           type: "tool" as const,
@@ -2635,12 +2701,60 @@ async function getBootstrapDiscovery(
         })),
       ],
       edges: [
-        { id: "e1", source: `n_tenant_${tenantId}`, target: `n_ws_${workspaces[0]}`, type: "contains" as const, label: "owns", metadata: {}, status: "active" as const },
-        { id: "e2", source: `n_ws_${workspaces[0]}`, target: "n_ctx", type: "references" as const, label: "context", metadata: {}, status: "active" as const },
-        { id: "e3", source: `n_ws_${workspaces[0]}`, target: "n_know", type: "references" as const, label: "knowledge", metadata: {}, status: "active" as const },
-        { id: "e4", source: `n_ws_${workspaces[0]}`, target: "n_mem", type: "references" as const, label: "memory", metadata: {}, status: "active" as const },
-        { id: "e5", source: "n_agent_twin", target: "n_ctx", type: "references" as const, label: "reads", metadata: {}, status: "active" as const },
-        { id: "e6", source: "n_agent_triage", target: `n_ws_${workspaces[0]}`, type: "provides" as const, label: "routes", metadata: {}, status: "active" as const },
+        {
+          id: "e1",
+          source: `n_tenant_${tenantId}`,
+          target: `n_ws_${workspaces[0]}`,
+          type: "contains" as const,
+          label: "owns",
+          metadata: {},
+          status: "active" as const,
+        },
+        {
+          id: "e2",
+          source: `n_ws_${workspaces[0]}`,
+          target: "n_ctx",
+          type: "references" as const,
+          label: "context",
+          metadata: {},
+          status: "active" as const,
+        },
+        {
+          id: "e3",
+          source: `n_ws_${workspaces[0]}`,
+          target: "n_know",
+          type: "references" as const,
+          label: "knowledge",
+          metadata: {},
+          status: "active" as const,
+        },
+        {
+          id: "e4",
+          source: `n_ws_${workspaces[0]}`,
+          target: "n_mem",
+          type: "references" as const,
+          label: "memory",
+          metadata: {},
+          status: "active" as const,
+        },
+        {
+          id: "e5",
+          source: "n_agent_twin",
+          target: "n_ctx",
+          type: "references" as const,
+          label: "reads",
+          metadata: {},
+          status: "active" as const,
+        },
+        {
+          id: "e6",
+          source: "n_agent_triage",
+          target: `n_ws_${workspaces[0]}`,
+          type: "provides" as const,
+          label: "routes",
+          metadata: {},
+          status: "active" as const,
+        },
         ...connectedConnectors.map((c) => ({
           id: `e_tool_${c.connectorId}`,
           source: `n_tool_${c.connectorId}`,
@@ -2694,18 +2808,21 @@ async function getBootstrapDiscovery(
         syncRunning: 0,
         projected: projectedConnectors,
       },
-      capabilities: capabilities.length > 0 ? capabilities : [
-        {
-          id: "cap_default",
-          name: "Search Spine",
-          description: "Search across connected sources",
-          mode: "read" as const,
-          availability: "available" as const,
-          requiredPermissions: [],
-          requiredConnections: [],
-          governance: { approvalRequired: false },
-        },
-      ],
+      capabilities:
+        capabilities.length > 0
+          ? capabilities
+          : [
+              {
+                id: "cap_default",
+                name: "Search Spine",
+                description: "Search across connected sources",
+                mode: "read" as const,
+                availability: "available" as const,
+                requiredPermissions: [],
+                requiredConnections: [],
+                governance: { approvalRequired: false },
+              },
+            ],
       spineNetwork,
       agentCommunications: [],
       toolDataShares: [],
@@ -2717,9 +2834,15 @@ async function getBootstrapDiscovery(
       },
       activation: {
         complete: connectedConnectors.length > 0,
-        blockers: connectedConnectors.length > 0
-          ? []
-          : [{ code: "NO_CONNECTORS", message: "Connect your first tool to activate the workspace." }],
+        blockers:
+          connectedConnectors.length > 0
+            ? []
+            : [
+                {
+                  code: "NO_CONNECTORS",
+                  message: "Connect your first tool to activate the workspace.",
+                },
+              ],
       },
       health: {
         gateway: "healthy" as const,
@@ -2728,7 +2851,9 @@ async function getBootstrapDiscovery(
       },
       marketplaceSummary,
       marketplaceByKind: {
-        connectors: marketplaceItems.filter((i) => i.kind === "connector" || i.itemType === "connector"),
+        connectors: marketplaceItems.filter(
+          (i) => i.kind === "connector" || i.itemType === "connector"
+        ),
         mcps: marketplaceItems.filter((i) => i.kind === "mcp" || i.itemType === "mcp_package"),
         plugins: marketplaceItems.filter((i) => i.kind === "plugin"),
         packs: marketplaceItems.filter((i) => i.kind === "pack"),

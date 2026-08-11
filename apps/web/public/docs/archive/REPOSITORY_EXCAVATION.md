@@ -1,6 +1,5 @@
 # IntegrateWise Repository: Complete Excavation Report
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 🔍 System Overview
@@ -8,7 +7,7 @@
 **Repository:** NirmalPrinceJ/integratewise-live  
 **Date:** December 2024  
 **Architecture:** Monorepo (turborepo) with 40+ services and 20+ packages  
-**Runtime:** 100% Cloudflare (Workers, Durable Objects, D1, KV, Queues)  
+**Runtime:** 100% Cloudflare (Workers, Durable Objects, D1, KV, Queues)
 
 ---
 
@@ -89,7 +88,7 @@ Agent Lee is the **personal orchestrator and adaptive mind** for each IntegrateW
 
 ```typescript
 // From line 19-43
-You are the personal IntegrateWise Twin for the user — the adaptive personal mind, 
+You are the personal IntegrateWise Twin for the user — the adaptive personal mind,
 orchestrator, and operator for this user's operational continuity system.
 
 CORE IDENTITY & SELF-REALISATION LOOP (run before every response):
@@ -128,6 +127,7 @@ import { Agent, callable } from "agents";
 ```
 
 Agent Lee is built on the `agents` library with:
+
 - **Capabilities:** orchestrate, reason, propose, learn, coach
 - **Voice Integration:** Cloudflare Workers AI (STT/TTS)
 - **Memory:** Durable Objects + D1 (persistent)
@@ -140,6 +140,7 @@ Agent Lee is built on the `agents` library with:
 ### Location: `services/twin-orchestrator/src/`
 
 **Modules:**
+
 ```
 twin-orchestrator/
 ├── index.ts           # Main orchestration entry point (15KB)
@@ -152,6 +153,7 @@ twin-orchestrator/
 ```
 
 **Key Responsibilities:**
+
 1. Coordinate work across specialized agents
 2. Maintain persistent Twin state
 3. Manage learned profiles
@@ -167,6 +169,7 @@ twin-orchestrator/
 **Purpose:** Framework for building and composing agents
 
 **Components:**
+
 ```typescript
 // agent-registry.ts - Register agents with capabilities
 interface AgentCapability {
@@ -193,6 +196,7 @@ getAgentForTask(task: Task): Agent
 ### Location: `services/iw-agent-runtime/src/ecosystem/`
 
 **Files:**
+
 ```
 ecosystem/
 ├── continuity.ts          # Continuity context assembly
@@ -232,6 +236,7 @@ assembleContinuity(tenantId: string, userId: string): {
 **What:** Per-tenant persistent state machine (Cloudflare Durable Object)
 
 **Stores:**
+
 ```typescript
 {
   tenant_id: string;
@@ -251,6 +256,7 @@ assembleContinuity(tenantId: string, userId: string): {
 ```
 
 **Lifecycle:**
+
 1. Twin detects change
 2. Emits signal via `emitTriageInput`
 3. Signal goes through governance pipeline
@@ -262,9 +268,11 @@ assembleContinuity(tenantId: string, userId: string): {
 ## 🔌 Key Service Integrations
 
 ### MCP Connector
+
 **Location:** `services/mcp-connector/src/`
 
 Exposes Agent Lee's capabilities as MCP tools:
+
 - `agent.orchestrate` - Coordinate multi-agent workflows
 - `agent.reason` - Synthesize decisions
 - `agent.propose` - Generate recommendations
@@ -272,9 +280,11 @@ Exposes Agent Lee's capabilities as MCP tools:
 - `agent.coach` - Explain decisions
 
 ### Pipeline Service
+
 **Location:** `services/pipeline/src/`
 
 Routes work to specialized agents:
+
 1. Task submitted
 2. Registry queries for matching agent
 3. Agent executes
@@ -283,9 +293,11 @@ Routes work to specialized agents:
 6. Twin learns
 
 ### Intelligence Service
+
 **Location:** `services/intelligence/src/`
 
 Specialized agents:
+
 - Lead Scoring Agent
 - Qualification Agent
 - Analytics Agent
@@ -293,9 +305,11 @@ Specialized agents:
 - Forecasting Agent
 
 ### Hermes (Event Streaming)
+
 **Location:** `services/hermes/src/`
 
 Event bus for agent communication:
+
 - Agent discovery events
 - Proposal events
 - Learning signals
@@ -308,11 +322,13 @@ Event bus for agent communication:
 ### What is Spine?
 
 Central event log + database:
+
 ```
 Spine = D1 Database + Event Stream
 ```
 
 **Stores:**
+
 - Events (all agent actions)
 - Decisions (with reasoning)
 - Outcomes (results of decisions)
@@ -320,12 +336,13 @@ Spine = D1 Database + Event Stream
 - Audit trail (immutable history)
 
 **Spine Query Language:**
+
 ```typescript
 // Example from Twin
-const leadData = await spineQuery(db, 'lead', '123');
-const relatedDecisions = await spineQuery(db, 'decision', {
-  entity_id: '123',
-  type: 'qualification'
+const leadData = await spineQuery(db, "lead", "123");
+const relatedDecisions = await spineQuery(db, "decision", {
+  entity_id: "123",
+  type: "qualification",
 });
 ```
 
@@ -393,6 +410,7 @@ User RECEIVES:
 ## 🛠️ Building Blocks
 
 ### 1. Agents Library
+
 ```typescript
 import { Agent, callable } from "agents";
 
@@ -408,47 +426,50 @@ const VoiceTwin = withVoice(Agent);
 ```
 
 ### 2. Cloudflare Platform
+
 ```typescript
 // D1 (Database)
-const db = env.DB;  // SQL database binding
+const db = env.DB; // SQL database binding
 
 // KV (Cache)
-const cache = env.CACHE;  // Key-value store
+const cache = env.CACHE; // Key-value store
 
 // Durable Objects (State)
-const tenantBrain = env.TENANT_BRAIN_DO;  // State machine
+const tenantBrain = env.TENANT_BRAIN_DO; // State machine
 
 // Workers AI
-const ai = new Ai(env.AI);  // LLM + voice models
+const ai = new Ai(env.AI); // LLM + voice models
 
 // Service Bindings
-const mcp = env.MCP_CONNECTOR;  // Other workers
+const mcp = env.MCP_CONNECTOR; // Other workers
 const pipeline = env.PIPELINE;
 const continuity = env.CONTINUITY;
 ```
 
 ### 3. Capability Contract
+
 **Location:** `services/iw-agent-runtime/src/capability-contract.ts`
 
 Defines what Twin can do:
+
 ```typescript
 const CAPABILITY_CONTRACT = {
   orchestrate: {
     input: { task: string, context: object },
-    output: { agent_id: string, result: object }
+    output: { agent_id: string, result: object },
   },
   reason: {
     input: { facts: [], patterns: [] },
-    output: { synthesis: string, confidence: number }
+    output: { synthesis: string, confidence: number },
   },
   propose: {
     input: { synthesis: string },
-    output: { recommendation: string, confidence: number, approval_needed: boolean }
+    output: { recommendation: string, confidence: number, approval_needed: boolean },
   },
   learn: {
     input: { outcome: object },
-    output: { lessons_updated: number, profile_version: number }
-  }
+    output: { lessons_updated: number, profile_version: number },
+  },
 };
 ```
 
@@ -457,18 +478,23 @@ const CAPABILITY_CONTRACT = {
 ## 📦 Key Packages
 
 ### `packages/hermes-spine-memory/`
+
 Spine + Memory system
 
 ### `packages/integratewise-mcp-tool-connector/`
+
 MCP tool integration
 
 ### `packages/types/`
+
 Shared TypeScript interfaces
 
 ### `packages/config/`
+
 Environment configuration
 
 ### `packages/db/`
+
 Database schema + migrations
 
 ---
@@ -521,41 +547,45 @@ Database schema + migrations
 
 ## 📊 Services Summary
 
-| Service | Purpose | Tech |
-|---------|---------|------|
-| **twin-orchestrator** | Agent coordination | CF Worker |
-| **iw-agent-runtime** | Twin Agent runtime | CF Worker + VO |
-| **mcp-connector** | MCP protocol | CF Worker |
-| **pipeline** | Task routing | CF Worker |
-| **intelligence** | Specialized agents | CF Worker |
-| **continuity** | Memory persistence | CF Worker + VO |
-| **connector** | Integration connectors | CF Worker |
-| **gateway** | API gateway | CF Worker |
-| **knowledge** | Knowledge base | CF Worker |
-| **hermes** | Event streaming | CF Worker |
-| **capability-resolver** | Agent capability discovery | CF Worker |
-| **agent-registry** | Agent registration | CF Worker + D1 |
+| Service                 | Purpose                    | Tech           |
+| ----------------------- | -------------------------- | -------------- |
+| **twin-orchestrator**   | Agent coordination         | CF Worker      |
+| **iw-agent-runtime**    | Twin Agent runtime         | CF Worker + VO |
+| **mcp-connector**       | MCP protocol               | CF Worker      |
+| **pipeline**            | Task routing               | CF Worker      |
+| **intelligence**        | Specialized agents         | CF Worker      |
+| **continuity**          | Memory persistence         | CF Worker + VO |
+| **connector**           | Integration connectors     | CF Worker      |
+| **gateway**             | API gateway                | CF Worker      |
+| **knowledge**           | Knowledge base             | CF Worker      |
+| **hermes**              | Event streaming            | CF Worker      |
+| **capability-resolver** | Agent capability discovery | CF Worker      |
+| **agent-registry**      | Agent registration         | CF Worker + D1 |
 
 ---
 
 ## 🎓 Learning Path
 
 ### Level 1: Understanding Twin Architecture (1 hour)
+
 1. Read `twin-agent.ts` (system prompt + core loop)
 2. Review `twin-orchestrator/index.ts` (coordination logic)
 3. Understand `TenantBrainDO` (persistent state)
 
 ### Level 2: Agent Communication (2 hours)
+
 1. Read `packages/adk/` (agent capabilities)
 2. Study `services/mcp-connector/` (MCP protocol)
 3. Understand inter-agent messaging
 
 ### Level 3: Memory & Learning (2 hours)
+
 1. Review `memory-pipeline.ts` (decay algorithm)
 2. Study `continuity/` (context assembly)
 3. Understand learned profile evolution
 
 ### Level 4: Full System (4+ hours)
+
 1. Trace full data flow (user query → Twin response)
 2. Study all 40 services
 3. Understand Cloudflare platform integration
@@ -564,14 +594,14 @@ Database schema + migrations
 
 ## 🔗 Key Files to Review
 
-| File | Purpose | Lines |
-|------|---------|-------|
-| `services/iw-agent-runtime/src/twin-agent.ts` | Twin Agent core | 600+ |
-| `services/twin-orchestrator/src/index.ts` | Orchestration | 400+ |
-| `services/iw-agent-runtime/src/tenant-brain-do.ts` | State management | 300+ |
-| `packages/adk/src/registry.ts` | Agent registry | 200+ |
-| `services/mcp-connector/src/mcp-server.ts` | MCP server | 300+ |
-| `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts` | Memory system | 200+ |
+| File                                                         | Purpose          | Lines |
+| ------------------------------------------------------------ | ---------------- | ----- |
+| `services/iw-agent-runtime/src/twin-agent.ts`                | Twin Agent core  | 600+  |
+| `services/twin-orchestrator/src/index.ts`                    | Orchestration    | 400+  |
+| `services/iw-agent-runtime/src/tenant-brain-do.ts`           | State management | 300+  |
+| `packages/adk/src/registry.ts`                               | Agent registry   | 200+  |
+| `services/mcp-connector/src/mcp-server.ts`                   | MCP server       | 300+  |
+| `services/iw-agent-runtime/src/ecosystem/memory-pipeline.ts` | Memory system    | 200+  |
 
 ---
 
@@ -600,4 +630,3 @@ Database schema + migrations
 ---
 
 **Status:** Full system mapped and documented.
-

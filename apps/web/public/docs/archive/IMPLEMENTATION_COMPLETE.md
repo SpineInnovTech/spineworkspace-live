@@ -1,6 +1,5 @@
 # IntegrateWise Operational Domains: Complete Implementation for Customer Zero
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What Was Built
@@ -12,7 +11,9 @@ A complete operational domain system for Customer Zero (B2B SaaS, GTM-focused) t
 ## Files Created
 
 ### 1. Business Objects (`packages/types/src/business-objects.ts`)
+
 Defines canonical business objects independent of connectors:
+
 - `Opportunity` - deals in pipeline (from Freshsales, enriched by Apollo, Gmail, Zoom, Razorpay)
 - `Account` - company records
 - `Contact` - people records
@@ -20,7 +21,9 @@ Defines canonical business objects independent of connectors:
 - Exported from `packages/types/index.ts`
 
 ### 2. Merge Fields (`packages/types/src/merge-fields.ts`)
+
 Collapse connector-specific fields into canonical merge fields:
+
 - Cross-source identity linking (domain/email normalization)
 - Field role metadata (score, recency, identity, monetary, engagement)
 - Grow-on-connect → hydrate existing records → adjust downstream
@@ -28,7 +31,9 @@ Collapse connector-specific fields into canonical merge fields:
 - Exported from `packages/types/index.ts`
 
 ### 3. Operational Domains (`packages/types/src/operational-domains.ts`)
+
 Functional lenses over shared platform:
+
 - **Sales (WIN)** - find prospects → qualify → meet → close deals
   - Connectors: Freshsales, Apollo, Gmail, Zoom, Razorpay
   - Capabilities: qualify-lead, prepare-meeting-brief, advance-deal, forecast-revenue, detect-stalled-deal
@@ -48,12 +53,16 @@ Functional lenses over shared platform:
 ### 4. Web App Integration
 
 #### Operational Domain Context (`apps/web/lib/operational-domain-context.ts`)
+
 Provides operational domain for current session:
+
 - Declarative mapping: domain → connectors, capabilities, merge fields, business objects
 - Helper functions: `getOperationalDomain()`, `getAllDomains()`
 
 #### Capabilities Engine (`apps/web/lib/capabilities-engine.ts`)
+
 Executes domain capabilities on unified data:
+
 - `qualifyLead()` - ICP scoring based on merged fields (fit_score, engagement_score, seniority, company_size)
   - Inputs: fit_score, engagement_score, seniority, company_size, lead_score
   - Outputs: qualification_score (0-100), action (call/email/skip)
@@ -62,14 +71,18 @@ Executes domain capabilities on unified data:
 - Generic pattern for adding more capabilities
 
 #### Sync Merge Fields (`apps/web/lib/sync-merge-fields.ts`)
+
 Applies merge fields during data sync:
+
 - `applyMergeFieldsToRecord()` - transform raw connector data to unified record
 - `syncFreshsalesDealAsOpportunity()` - Freshsales → Opportunity hydration
 - `syncApolloLeadAsLead()` - Apollo → Lead hydration
 - `enrichRecordWithConnectorData()` - merge signals from multiple sources
 
 #### Updated Leads View (`apps/web/components/views/leads-view.tsx`)
+
 Wires operational domain into UI:
+
 - Loads leads from database
 - **Applies qualify-lead capability** to each lead
 - Sorts by qualification_score (not raw score)
@@ -78,7 +91,9 @@ Wires operational domain into UI:
 - All processing invisible to user—they just see prioritized list
 
 #### Seed Data Route (`apps/web/app/api/seed/leads/route.ts`)
+
 Provides test data for demo:
+
 - 5 test leads with varying fit_score, engagement_score, seniority, company_size
 - POST endpoint to seed the database
 - Shows how different signals combine into qualification score
@@ -110,23 +125,27 @@ Provides test data for demo:
 ## Key Architecture Principles Implemented
 
 ### 1. Business Objects Over Connectors
+
 - Objects exist independent of data source
 - Connectors are just data sources feeding fields
 - Merge fields bridge them
 - Result: ANY connector with right raw fields auto-lights up
 
 ### 2. Field-Role-Driven Signals
+
 - Signals key off role (score, recency, monetary) not connector name
 - qualifyLead reads "fit_score" (a role) not "apollo.fit_score" (connector-specific)
 - Same signal code works for Sales (lead scoring), CS (health scoring), Finance (risk scoring)
 
 ### 3. Invisible Capabilities
+
 - Capabilities consume merged fields
 - Execute in fetch() or sync() background
 - Results surface in UX contextually
 - User sees outcome, not technology
 
 ### 4. Shared Spine, Multiple Lenses
+
 - All 3 domains (Sales, CS, Finance) see same Account, Opportunity, Contact records
 - Each domain selects which connectors, capabilities, merge fields matter
 - Patterns learned in one domain (e.g., deal velocity signals for closing) available to others
@@ -134,6 +153,7 @@ Provides test data for demo:
 ## Testing the System
 
 1. **Seed test data**:
+
    ```bash
    curl -X POST http://localhost:3000/api/seed/leads
    ```

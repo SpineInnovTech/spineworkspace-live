@@ -1,10 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Metadata } from 'next'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Activity',
-  description: 'Personal operational timeline — work history, decisions, and context',
-}
+  title: "Activity",
+  description: "Personal operational timeline — work history, decisions, and context",
+};
 
 export default function ActivityLogPage() {
   return (
@@ -12,8 +12,8 @@ export default function ActivityLogPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight mb-2">Activity</h1>
         <p className="text-muted-foreground">
-          Personal operational timeline. Work history, AI activity, decisions,
-          context switches, and workspace interactions.
+          Personal operational timeline. Work history, AI activity, decisions, context switches, and
+          workspace interactions.
         </p>
       </div>
       <Card>
@@ -32,5 +32,5 @@ export default function ActivityLogPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,6 +1,5 @@
 # GTM Motion: Simple Implementation
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Motion
@@ -10,7 +9,6 @@
 User clicks IntegrateWise in marketplace → Redirects to IntegrateWise OAuth → Authorized → Features available.
 
 That's it. No steps. No complexity.
-
 
 ## Flow Diagram
 
@@ -28,7 +26,6 @@ Redirect back to: https://claude.extension/connected?token=JWT
 Feature surface fully available
 ```
 
-
 ## Implementation (Simple)
 
 ### 1. OAuth Endpoint
@@ -39,17 +36,21 @@ Feature surface fully available
 // GET /oauth
 export async function handleOAuth(request: Request) {
   const url = new URL(request.url);
-  const app = url.searchParams.get('app'); // 'claude', 'chatgpt', 'perplexity'
-  const redirectUri = url.searchParams.get('redirect_uri');
-  
+  const app = url.searchParams.get("app"); // 'claude', 'chatgpt', 'perplexity'
+  const redirectUri = url.searchParams.get("redirect_uri");
+
   // Store state
   const state = crypto.randomUUID();
-  await KV.put(`oauth:${state}`, JSON.stringify({
-    app,
-    redirectUri,
-    createdAt: Date.now()
-  }), { expirationTtl: 600 }); // 10 min expiry
-  
+  await KV.put(
+    `oauth:${state}`,
+    JSON.stringify({
+      app,
+      redirectUri,
+      createdAt: Date.now(),
+    }),
+    { expirationTtl: 600 }
+  ); // 10 min expiry
+
   // Show OAuth form (email + org)
   return showOAuthForm(state, app);
 }
@@ -57,18 +58,18 @@ export async function handleOAuth(request: Request) {
 // POST /oauth/authorize
 export async function handleAuthorize(request: Request) {
   const { state, email, orgName } = await request.json();
-  
+
   // Get stored state
   const stateData = await KV.get(`oauth:${state}`);
-  if (!stateData) throw new Error('Invalid state');
-  
+  if (!stateData) throw new Error("Invalid state");
+
   const { app, redirectUri } = JSON.parse(stateData);
-  
+
   // Create tenant + user + JWT
   const tenant = await createTenant(orgName);
   const user = await createUser(email, tenant.id);
   const token = createJWT({ userId: user.id, tenantId: tenant.id });
-  
+
   // Redirect back to app with token
   return redirect(`${redirectUri}?token=${token}&app=${app}`);
 }
@@ -81,24 +82,18 @@ export async function handleAuthorize(request: Request) {
 ```typescript
 export function useIntegrateWise() {
   const token = getTokenFromURL();
-  
+
   if (!token) {
     return {
       connected: false,
-      features: []
+      features: [],
     };
   }
-  
+
   // Token present = everything available
   return {
     connected: true,
-    features: [
-      'read_spine',
-      'write_decision',
-      'query_memory',
-      'invoke_agent_lee',
-      'create_task'
-    ]
+    features: ["read_spine", "write_decision", "query_memory", "invoke_agent_lee", "create_task"],
   };
 }
 ```
@@ -110,7 +105,7 @@ export function useIntegrateWise() {
 ```typescript
 export function IntegrateWisePanel() {
   const { connected, features } = useIntegrateWise();
-  
+
   if (!connected) {
     return (
       <div>
@@ -120,7 +115,7 @@ export function IntegrateWisePanel() {
       </div>
     );
   }
-  
+
   // Connected = show everything
   return (
     <div>
@@ -157,7 +152,6 @@ Lovable:
 
 All redirect back with JWT. All show full feature surface.
 
-
 ## Key Points
 
 1. **One OAuth endpoint** - All apps use same endpoint
@@ -176,8 +170,6 @@ All redirect back with JWT. All show full feature surface.
 - [ ] First test: manual OAuth flow
 - [ ] Second test: verify all marketplace apps redirect correctly
 
-
 ## Success = Click → OAuth → Features
 
 That's the entire motion. Simple. Repeatable. Scales to infinite marketplace apps.
-

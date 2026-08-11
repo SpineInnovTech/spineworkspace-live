@@ -106,7 +106,9 @@ function contextMatches(input: ContextActionDecisionInput): boolean {
     context.projection.projectionId !== input.expected.projectionId ||
     context.projection.viewId !== input.expected.viewId ||
     (input.expected.returnRoute && context.returnState.route !== input.expected.returnRoute) ||
-    (input.expected.owner?.id && context.returnState.ownerId && context.returnState.ownerId !== input.expected.owner.id)
+    (input.expected.owner?.id &&
+      context.returnState.ownerId &&
+      context.returnState.ownerId !== input.expected.owner.id)
   ) {
     return false;
   }
@@ -185,8 +187,7 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   } else {
     const hasObjective = Boolean(input.objective?.trim());
     const hasCapability = hasAllowedCapabilities(input);
-    assignTwin =
-      bindings.assignTwin && hasObjective && hasCapability ? "available" : "disabled";
+    assignTwin = bindings.assignTwin && hasObjective && hasCapability ? "available" : "disabled";
     if (!bindings.assignTwin)
       reasons.push("Assign Twin disabled: no executable contextual binding is available.");
     if (!hasObjective) reasons.push("Assign Twin disabled: a concrete objective is required.");
@@ -236,21 +237,21 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
     const proposalExpiry = proposal?.expiresAt ? Date.parse(proposal.expiresAt) : Number.NaN;
     const proposalMatches = Boolean(
       permittedContext &&
-        approveControl.proposalId &&
-        proposal?.proposalId === approveControl.proposalId &&
-        proposal.status === "pending" &&
-        Number.isFinite(proposalExpiry) &&
-        Number.isFinite(evaluatedAt) &&
-        proposalExpiry > evaluatedAt &&
-        (!input.expected.owner || proposal.owner.kind === input.expected.owner.kind) &&
-        (!input.expected.owner || proposal.owner.id === input.expected.owner.id) &&
-        (!input.expected.selectionId || proposal.entityId === input.expected.selectionId) &&
-        (!input.expected.selectionType || proposal.entityType === input.expected.selectionType) &&
-        proposal.capabilityId.length > 0 &&
-        input.capabilityIds.includes(proposal.capabilityId) &&
-        (!input.actionId || proposal.actionId === input.actionId) &&
-        proposal.governanceDecision === "approval_required" &&
-        hasAllowedCapabilities({ ...input, capabilityIds: [proposal.capabilityId] })
+      approveControl.proposalId &&
+      proposal?.proposalId === approveControl.proposalId &&
+      proposal.status === "pending" &&
+      Number.isFinite(proposalExpiry) &&
+      Number.isFinite(evaluatedAt) &&
+      proposalExpiry > evaluatedAt &&
+      (!input.expected.owner || proposal.owner.kind === input.expected.owner.kind) &&
+      (!input.expected.owner || proposal.owner.id === input.expected.owner.id) &&
+      (!input.expected.selectionId || proposal.entityId === input.expected.selectionId) &&
+      (!input.expected.selectionType || proposal.entityType === input.expected.selectionType) &&
+      proposal.capabilityId.length > 0 &&
+      input.capabilityIds.includes(proposal.capabilityId) &&
+      (!input.actionId || proposal.actionId === input.actionId) &&
+      proposal.governanceDecision === "approval_required" &&
+      hasAllowedCapabilities({ ...input, capabilityIds: [proposal.capabilityId] })
     );
     if (!proposalMatches) {
       approve = "disabled";
@@ -312,7 +313,9 @@ export function ContextActionSlot({
   if (decision.storeInSpine === "available" && !onStoreInSpine)
     reasons.store.push("Store in Spine disabled: no governed store handler is attached.");
   if (decision.approve === "available" && !onApprove)
-    reasons.approve.push("Approve Twin's Action disabled: no governed approval handler is attached.");
+    reasons.approve.push(
+      "Approve Twin's Action disabled: no governed approval handler is attached."
+    );
   const hasVisibleAction =
     decision.askTwin !== "hidden" ||
     decision.assignTwin !== "hidden" ||

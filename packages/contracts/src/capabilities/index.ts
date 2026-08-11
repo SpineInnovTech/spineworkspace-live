@@ -1,46 +1,46 @@
 /**
  * Capability Contract — Capability Matrix
- * 
+ *
  * Version: 1.0.0
  */
 
 export interface CapabilityContract {
   /** Capability identifier */
   capabilityId: string;
-  
+
   /** Capability schema version */
   capabilityVersion: string;
-  
+
   /** Human-readable name */
   name: string;
-  
+
   /** Description */
   description?: string;
-  
+
   /** Capability category */
   category: CapabilityCategory;
-  
+
   /** Required authority level */
   requiredAuthority: "user" | "manager" | "admin" | "human_approval";
-  
+
   /** Whether governance approval is required */
   governanceRequired: boolean;
-  
+
   /** Input schema (JSON Schema) */
   inputSchema?: Record<string, unknown>;
-  
+
   /** Output schema (JSON Schema) */
   outputSchema?: Record<string, unknown>;
-  
+
   /** Idempotency support */
   idempotent: boolean;
-  
+
   /** Execution mode */
   executionMode: "synchronous" | "asynchronous" | "streaming";
-  
+
   /** Expected duration hint */
   estimatedDurationMs?: number;
-  
+
   /** Supported capabilities this composes */
   composedCapabilities?: string[];
 }

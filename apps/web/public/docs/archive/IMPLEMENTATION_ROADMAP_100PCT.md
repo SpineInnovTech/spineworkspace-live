@@ -1,6 +1,5 @@
 # IntegrateWise: 100% Implementation Roadmap
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** 85% Complete, 58 TODOs identified
@@ -12,27 +11,32 @@
 ## Current State (85% - What's Done)
 
 ### Foundation Layer (100%)
+
 ✓ PLATFORM_THESIS.md (418 lines) - Constitutional document
 ✓ CANONICAL_ARCHITECTURE.md (611 lines) - Backend topology
 ✓ CANONICAL_STATE.md (600 lines) - Implementation reality
 
 ### Phase 1: Dashboard Restoration (100%)
+
 ✓ Projection Engine scaffolding
 ✓ Gateway foundation
 ✓ Service abstractions
 
 ### Phase 2a: Projection Facades (100%)
+
 ✓ IProjectionFacade pattern
 ✓ FacadeRegistry implementation
 ✓ Facade composition model
 
 ### Phase 2b: Service Integration (100%)
+
 ✓ ServiceClientFactory
 ✓ 5 service client abstractions
 ✓ Mock service implementations
 ✓ WorkspaceFacade wired to services
 
 ### Phase 2c: Context Gating (100%)
+
 ✓ ContextGatingEngine (379 lines)
 ✓ Role-based visibility matrix
 ✓ Tier-based feature gates
@@ -41,11 +45,13 @@
 ✓ GatingIntegration in FacadeRegistry
 
 ### Phase 2d: All Projections Registered (100%)
+
 ✓ 11 facade adapters created
 ✓ All projected types routable
 ✓ FacadeRegistry registers 12 projections
 
 ### Phase 2e: Core Facades Wired (80%)
+
 ✓ MorningContextFacade (fully wired)
 ✓ Entity360Facade (fully wired)
 ✓ ExecutiveDashboardFacade (fully wired)
@@ -60,6 +66,7 @@
 ### Phase 2e.2: Complete All Adapters & Gateway Endpoints (12-14 weeks)
 
 #### Tier 1: Critical (Weeks 1-2)
+
 **12 TODOs, 30-35 hours** - Blocks API stability
 
 - Gateway authentication (3)
@@ -80,6 +87,7 @@
 **Impact:** All APIs become functional, auth gates work, projections routable
 
 #### Tier 2: Complete Phase 2e (Weeks 3-10)
+
 **28 TODOs, 70-80 hours** - Completes projection coverage
 
 - 7 remaining adapters (7)
@@ -101,6 +109,7 @@
 **Impact:** Full feature coverage, all facades operational, connectors work
 
 #### Tier 3: Phase 2e Optimizations (Weeks 11-14)
+
 **18 TODOs, 40-50 hours** - Enhancement layer
 
 - Admin analytics (4)
@@ -114,6 +123,7 @@
 **Impact:** Analytics, optimization, compliance, advanced features
 
 ### Phase 3: Governance & LOOP Runtime (Weeks 15-26)
+
 **Major work, ~200+ hours**
 
 - Approval workflow orchestration
@@ -149,6 +159,7 @@ return { workspace_id, tenant_id, ...data, timestamp }
 ```
 
 This pattern repeats for:
+
 - 7 remaining adapters (~140 lines)
 - 31 gateway endpoints (~500 lines)
 - 18 optimization TODOs (~300 lines)
@@ -159,13 +170,13 @@ This pattern repeats for:
 
 ## Timeline & Effort
 
-| Phase | Tier | TODOs | Hours | Weeks | Status |
-|-------|------|-------|-------|-------|--------|
-| **2e.1** | Tier 1 (Critical) | 12 | 30-35 | 1 | ✓ Done (4 adapted) |
-| **2e.2** | Tier 2 (Complete) | 28 | 70-80 | 2-3 | ⏳ Ready |
-| **2e.3** | Tier 3 (Enhance) | 18 | 40-50 | 1-2 | ⏳ Next |
-| **Phase 3** | Governance | — | 200+ | 8-12 | 🔮 Future |
-| **TOTAL** | — | 58 | 340-365 | 12-18 | |
+| Phase       | Tier              | TODOs | Hours   | Weeks | Status             |
+| ----------- | ----------------- | ----- | ------- | ----- | ------------------ |
+| **2e.1**    | Tier 1 (Critical) | 12    | 30-35   | 1     | ✓ Done (4 adapted) |
+| **2e.2**    | Tier 2 (Complete) | 28    | 70-80   | 2-3   | ⏳ Ready           |
+| **2e.3**    | Tier 3 (Enhance)  | 18    | 40-50   | 1-2   | ⏳ Next            |
+| **Phase 3** | Governance        | —     | 200+    | 8-12  | 🔮 Future          |
+| **TOTAL**   | —                 | 58    | 340-365 | 12-18 |                    |
 
 **MVP Launch (Tier 1 only):** 1 week, 30-35 hours
 **Phase 2e Complete:** 5-7 weeks, 140-165 hours
@@ -192,6 +203,7 @@ Every TODO must pass:
 ## Success Criteria
 
 ### Phase 2e Complete (85% → 100%)
+
 - [ ] All 12 Tier 1 TODOs implemented
 - [ ] All 28 Tier 2 TODOs implemented
 - [ ] 31 gateway endpoints operational
@@ -203,6 +215,7 @@ Every TODO must pass:
 - [ ] Production deployment ready
 
 ### Phase 3 Complete
+
 - [ ] LOOP runtime operational
 - [ ] Approval workflows enforced
 - [ ] Evidence tracking complete
@@ -217,6 +230,7 @@ Every TODO must pass:
 ## Deployment Plan
 
 ### Rollout Phase 2e (MVP)
+
 ```
 Week 1: Deploy Tier 1 (auth + core endpoints)
   → APIs become functional
@@ -235,6 +249,7 @@ Week 4: Deploy Tier 3 (optimization)
 ```
 
 ### Rollout Phase 3
+
 ```
 Weeks 5-12: Governance & LOOP
   → Approval workflows
@@ -248,18 +263,21 @@ Weeks 5-12: Governance & LOOP
 ## Technical Debt & Notes
 
 **Minimal:** Architecture is clean and extensible
+
 - Service clients are abstracted (easy to swap implementations)
 - Gating is centralized (easy to add rules)
 - Projections are composable (easy to add new facades)
 - Pattern is repeatable (easy to scale)
 
 **Known Limitations:**
+
 - Mock services return simplified data (real services will be more complex)
 - No distributed tracing yet (Phase 3)
 - No request correlation IDs (Phase 3)
 - Admin UI not started (Phase 3+)
 
 **Performance Considerations:**
+
 - Caching layer needed (Tier 1 TODO)
 - Rate limiting needed (Tier 1 TODO)
 - Query optimization needed (Phase 3)
@@ -306,6 +324,7 @@ docs/
 ## Next Actions
 
 **For MVP (This Sprint):**
+
 1. Pick Tier 1 TODOs (12 items, 30-35 hours)
 2. Wire gateway auth layer
 3. Implement FacadeRegistry initialization
@@ -313,6 +332,7 @@ docs/
 5. Deploy and validate
 
 **For Phase 2e Complete (Next 6 weeks):**
+
 1. Wire remaining 7 adapters
 2. Implement all 21 gateway endpoints
 3. Wire optimization TODOs
@@ -320,6 +340,7 @@ docs/
 5. Production deployment
 
 **For Phase 3 (Weeks 13-26):**
+
 1. Build LOOP runtime
 2. Implement governance orchestration
 3. Evidence tracking system

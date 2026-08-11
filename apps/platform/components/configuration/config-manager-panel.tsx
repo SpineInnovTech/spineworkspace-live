@@ -1,18 +1,18 @@
-'use client'
+"use client";
 
-import { useState, useMemo } from 'react'
-import { getConfig, type UserProfile } from '@/lib/env'
-import { getConnectorLogo } from '@/lib/connector-logos'
+import { useState, useMemo } from "react";
+import { getConfig, type UserProfile } from "@/lib/env";
+import { getConnectorLogo } from "@/lib/connector-logos";
 import {
   filterConnectors,
   groupConnectorsByOrigin,
   canConfigureConnector,
   ConnectorConfigurationManager,
-} from '@/lib/connector-manager'
+} from "@/lib/connector-manager";
 
 interface ConfigManagerPanelProps {
-  userProfile: UserProfile
-  onConnectorSelect?: (connectorId: string) => void
+  userProfile: UserProfile;
+  onConnectorSelect?: (connectorId: string) => void;
 }
 
 /**
@@ -20,8 +20,8 @@ interface ConfigManagerPanelProps {
  * Displays profile-aware and connector-aware configuration options.
  */
 export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigManagerPanelProps) {
-  const config = getConfig()
-  const [configManager] = useState(() => new ConnectorConfigurationManager(userProfile))
+  const config = getConfig();
+  const [configManager] = useState(() => new ConnectorConfigurationManager(userProfile));
 
   // Get available connectors for this profile
   const availableConnectors = useMemo(
@@ -31,23 +31,23 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
         allowedProfiles: [userProfile],
       }),
     [userProfile, config]
-  )
+  );
 
   // Group by origin for display
   const groupedConnectors = useMemo(
     () => groupConnectorsByOrigin(availableConnectors),
     [availableConnectors]
-  )
+  );
 
   // Get profile configuration
-  const profileConfig = config.auth.profiles[userProfile]
-  const userPermissions = profileConfig.permissions
+  const profileConfig = config.auth.profiles[userProfile];
+  const userPermissions = profileConfig.permissions;
 
   const handleConnectorSelect = (connectorId: string) => {
     if (canConfigureConnector(connectorId, userProfile)) {
-      onConnectorSelect?.(connectorId)
+      onConnectorSelect?.(connectorId);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -72,19 +72,19 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
         <h3 className="text-sm font-medium">Available Connectors</h3>
 
         {Object.entries(groupedConnectors).map(([origin, connectors]) => {
-          if (connectors.length === 0) return null
+          if (connectors.length === 0) return null;
 
           return (
             <div key={origin} className="space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {origin.replace(/_/g, ' ')}
+                {origin.replace(/_/g, " ")}
               </div>
 
               <div className="grid gap-2">
-                {connectors.map(connector => {
-                  const isAccessible = canConfigureConnector(connector.id, userProfile)
-                  const isConfigured = configManager.isConfigured(connector.id)
-                  const hasError = !!configManager.getError(connector.id)
+                {connectors.map((connector) => {
+                  const isAccessible = canConfigureConnector(connector.id, userProfile);
+                  const isConfigured = configManager.isConfigured(connector.id);
+                  const hasError = !!configManager.getError(connector.id);
 
                   return (
                     <button
@@ -93,10 +93,10 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
                       disabled={!isAccessible}
                       className={`rounded-lg border p-3 text-left text-xs transition-colors ${
                         isAccessible
-                          ? 'cursor-pointer border-border bg-card hover:bg-secondary'
-                          : 'border-border/50 bg-muted/50 cursor-not-allowed'
-                      } ${isConfigured ? 'border-primary/50 bg-primary/5' : ''} ${
-                        hasError ? 'border-destructive/50 bg-destructive/5' : ''
+                          ? "cursor-pointer border-border bg-card hover:bg-secondary"
+                          : "border-border/50 bg-muted/50 cursor-not-allowed"
+                      } ${isConfigured ? "border-primary/50 bg-primary/5" : ""} ${
+                        hasError ? "border-destructive/50 bg-destructive/5" : ""
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -131,7 +131,7 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
                       </div>
                       {connector.features.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1">
-                          {connector.features.slice(0, 3).map(feature => (
+                          {connector.features.slice(0, 3).map((feature) => (
                             <span
                               key={feature}
                               className="rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
@@ -147,11 +147,11 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
                         </div>
                       )}
                     </button>
-                  )
+                  );
                 })}
               </div>
             </div>
-          )
+          );
         })}
       </div>
 
@@ -161,9 +161,9 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
         <div className="mt-3 space-y-2 text-xs">
           {Object.entries(config.features).map(([feature, enabled]) => (
             <div key={feature} className="flex items-center justify-between">
-              <span className="capitalize text-muted-foreground">{feature.replace(/_/g, ' ')}</span>
-              <span className={enabled ? 'text-primary' : 'text-muted-foreground'}>
-                {enabled ? '✓' : '○'}
+              <span className="capitalize text-muted-foreground">{feature.replace(/_/g, " ")}</span>
+              <span className={enabled ? "text-primary" : "text-muted-foreground"}>
+                {enabled ? "✓" : "○"}
               </span>
             </div>
           ))}
@@ -175,7 +175,7 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
         <h3 className="text-sm font-medium">Accessible Routes</h3>
         <div className="mt-3 space-y-1 text-xs">
           {Object.entries(config.routing.routes).map(([route, routeConfig]) => {
-            const isAccessible = routeConfig.requiresProfile.includes(userProfile)
+            const isAccessible = routeConfig.requiresProfile.includes(userProfile);
             return (
               isAccessible && (
                 <div key={route} className="flex items-center gap-2 text-muted-foreground">
@@ -183,7 +183,7 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
                   <code className="text-xs">{route}</code>
                 </div>
               )
-            )
+            );
           })}
         </div>
       </div>
@@ -201,5 +201,5 @@ export function ConfigManagerPanel({ userProfile, onConnectorSelect }: ConfigMan
         </div>
       )}
     </div>
-  )
+  );
 }

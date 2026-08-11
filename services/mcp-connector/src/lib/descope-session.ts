@@ -77,7 +77,12 @@ async function verifyRs256(token: string, jwk: DescopeJwk): Promise<boolean> {
 
   const data = new TextEncoder().encode(`${header}.${payload}`);
   const sig = base64UrlToBytes(signature);
-  return crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig.buffer as ArrayBuffer, data.buffer as ArrayBuffer);
+  return crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    sig.buffer as ArrayBuffer,
+    data.buffer as ArrayBuffer
+  );
 }
 
 /**

@@ -1,6 +1,5 @@
 # Phase 2a: Projection Facade Layer - COMPLETE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
@@ -40,22 +39,22 @@ WorkspaceProjection {
     metrics: { total_revenue, active_customers, pending_tasks }
     kpis: KPICard[]
   }
-  
+
   execution: {
     tasks: Task[]
     workflows: Workflow[]
   }
-  
+
   intelligence: {
     signals: Signal[]
     insights: Insight[]
     recommendations: Recommendation[]
   }
-  
+
   collaboration: {
     activity: ActivityItem[]
   }
-  
+
   search: {
     enabled: boolean
     placeholder: string
@@ -66,6 +65,7 @@ WorkspaceProjection {
 **Key principle: Semantic sections, not widgets.**
 
 The Workspace projection is organized by **what the user does**, not **how it's displayed**:
+
 - `overview` - See the big picture
 - `execution` - Get things done
 - `intelligence` - Understand what matters
@@ -79,7 +79,7 @@ Central routing for all projection types:
 ```typescript
 FacadeRegistry {
   facades: Map<string, IProjectionFacade>
-  
+
   loadProjection(context) → T
   getAvailableProjections() → string[]
   hasProjection(type) → boolean
@@ -89,6 +89,7 @@ FacadeRegistry {
 ```
 
 The registry is the routing layer that maps:
+
 - `workspace` → WorkspaceFacade
 - `customer-success` → CustomerSuccessFacade (TODO)
 - `executive` → ExecutiveFacade (TODO)
@@ -162,12 +163,14 @@ Frontend                    Gateway                  Facade Layer
 ### 1. Backend Decides, Not Frontend
 
 **Old Way (Widget Coupling):**
+
 - Frontend calls 5+ endpoints
 - Frontend composes response
 - Frontend knows service names
 - Frontend is tightly coupled to backend topology
 
 **New Way (Projection Facades):**
+
 - Frontend makes 1 request: "give me workspace"
 - Backend assembles response
 - Backend hides service topology
@@ -178,17 +181,17 @@ Frontend                    Gateway                  Facade Layer
 The backend knows:
 
 ```typescript
-if (context.device === 'mobile') {
+if (context.device === "mobile") {
   // Return smaller payloads
   // Limit data sets
 }
 
-if (context.role === 'viewer') {
+if (context.role === "viewer") {
   // Hide sensitive metrics
   // Remove edit capabilities
 }
 
-if (context.tier === 'free') {
+if (context.tier === "free") {
   // Remove recommendations
   // Limit search results
 }
@@ -276,33 +279,33 @@ Each product is just another projection. Same backend, different assembly.
 
 ## Files Created
 
-| File | Lines | Purpose |
-|------|-------|---------|
-| `services/projection-engine/src/types.ts` | 117 | Context, request, response types |
-| `services/projection-engine/src/facades/workspace-facade.ts` | 417 | Workspace projection assembly |
-| `services/projection-engine/src/facades/facade-registry.ts` | 98 | Projection routing registry |
-| **Total New** | **632** | **Architectural foundation** |
+| File                                                         | Lines   | Purpose                          |
+| ------------------------------------------------------------ | ------- | -------------------------------- |
+| `services/projection-engine/src/types.ts`                    | 117     | Context, request, response types |
+| `services/projection-engine/src/facades/workspace-facade.ts` | 417     | Workspace projection assembly    |
+| `services/projection-engine/src/facades/facade-registry.ts`  | 98      | Projection routing registry      |
+| **Total New**                                                | **632** | **Architectural foundation**     |
 
 ## Files Updated
 
-| File | Changes |
-|------|---------|
-| `services/gateway/src/router.ts` | Added POST /api/v1/projection endpoint |
-| | Kept legacy GET /api/v1/workspace/dashboard for backward compatibility |
+| File                             | Changes                                                                |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `services/gateway/src/router.ts` | Added POST /api/v1/projection endpoint                                 |
+|                                  | Kept legacy GET /api/v1/workspace/dashboard for backward compatibility |
 
 ---
 
 ## Status: Phase 2a Complete
 
-| Item | Status |
-|------|--------|
-| Projection Context defined | ✅ |
-| Facade pattern implemented | ✅ |
-| Workspace Facade created | ✅ |
-| Facade Registry created | ✅ |
-| Unified endpoint created | ✅ |
-| Backward compatibility maintained | ✅ |
-| Ready for service integration | ✅ |
+| Item                              | Status |
+| --------------------------------- | ------ |
+| Projection Context defined        | ✅     |
+| Facade pattern implemented        | ✅     |
+| Workspace Facade created          | ✅     |
+| Facade Registry created           | ✅     |
+| Unified endpoint created          | ✅     |
+| Backward compatibility maintained | ✅     |
+| Ready for service integration     | ✅     |
 
 ---
 
@@ -337,6 +340,7 @@ Then create additional facades:
 ### Before Phase 2a:
 
 Frontend was tightly coupled to services:
+
 ```
 HomeView → GET /spine (health)
         → GET /signals (insights)
@@ -349,6 +353,7 @@ HomeView → GET /spine (health)
 ### After Phase 2a:
 
 Frontend is loosely coupled to backend:
+
 ```
 HomeView → POST /projection { type: 'workspace' }
         → 1 request
@@ -405,6 +410,7 @@ HomeView → POST /projection { type: 'workspace' }
 ✅ **Backend frozen. Ready to support all frontends.**
 
 The system now has:
+
 - Clear layers (Gateway → Facade → Capability)
 - Service topology hidden from frontend
 - Semantic organization (sections, not widgets)

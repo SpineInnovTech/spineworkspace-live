@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
-import type { ProjectionDestination } from "@/lib/projections"
-import { ProjectionShell } from "@/components/projections/projection-shell"
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import type { ProjectionDestination } from "@/lib/projections";
+import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   Archive,
   Bell,
@@ -19,22 +19,22 @@ import {
   RadioTower,
   Sparkles,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-type NotifKind = "signal" | "approval" | "mention" | "status_change" | "system"
-type NotifPriority = "urgent" | "high" | "normal"
+type NotifKind = "signal" | "approval" | "mention" | "status_change" | "system";
+type NotifPriority = "urgent" | "high" | "normal";
 
 interface Notification {
-  id: string
-  kind: NotifKind
-  title: string
-  body: string
-  source: string
-  timestamp: string
-  read: boolean
-  priority: NotifPriority
-  linkedEntity?: { id: string; name: string; type: string }
-  twinAction?: string
+  id: string;
+  kind: NotifKind;
+  title: string;
+  body: string;
+  source: string;
+  timestamp: string;
+  read: boolean;
+  priority: NotifPriority;
+  linkedEntity?: { id: string; name: string; type: string };
+  twinAction?: string;
 }
 
 const NOTIFICATIONS: Notification[] = [
@@ -66,7 +66,7 @@ const NOTIFICATIONS: Notification[] = [
     id: "N-003",
     kind: "mention",
     title: "Marcus Webb mentioned you in #deal-bravo",
-    body: "\"@nirmal I need pricing guidance before my 2 PM call. CFO is pushing back on the $180k ACV.\"",
+    body: '"@nirmal I need pricing guidance before my 2 PM call. CFO is pushing back on the $180k ACV."',
     source: "Slack · #deal-bravo",
     timestamp: "8:52 AM",
     read: false,
@@ -131,7 +131,7 @@ const NOTIFICATIONS: Notification[] = [
     read: true,
     priority: "normal",
   },
-]
+];
 
 const KIND_META: Record<NotifKind, { icon: React.ElementType; color: string; label: string }> = {
   signal: { icon: RadioTower, color: "text-amber-400", label: "Signal" },
@@ -139,27 +139,28 @@ const KIND_META: Record<NotifKind, { icon: React.ElementType; color: string; lab
   mention: { icon: Bell, color: "text-blue-400", label: "Mention" },
   status_change: { icon: Circle, color: "text-emerald-400", label: "Update" },
   system: { icon: Sparkles, color: "text-muted-foreground", label: "System" },
-}
+};
 
 const PRIORITY_META: Record<NotifPriority, { className: string }> = {
   urgent: { className: "bg-red-500/15 text-red-400 border-red-500/20" },
   high: { className: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
   normal: { className: "bg-muted text-muted-foreground border-border" },
-}
+};
 
 export function NotificationsWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [items, setItems] = useState(NOTIFICATIONS)
-  const [selectedId, setSelectedId] = useState<string | null>(items[0].id)
-  const selected = items.find((n) => n.id === selectedId) ?? null
+  const [items, setItems] = useState(NOTIFICATIONS);
+  const [selectedId, setSelectedId] = useState<string | null>(items[0].id);
+  const selected = items.find((n) => n.id === selectedId) ?? null;
 
-  const markAllRead = () => setItems((prev) => prev.map((n) => ({ ...n, read: true })))
-  const markRead = (id: string) => setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+  const markAllRead = () => setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+  const markRead = (id: string) =>
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   const archive = (id: string) => {
-    setItems((prev) => prev.filter((n) => n.id !== id))
-    setSelectedId(null)
-  }
+    setItems((prev) => prev.filter((n) => n.id !== id));
+    setSelectedId(null);
+  };
 
-  const unreadCount = items.filter((n) => !n.read).length
+  const unreadCount = items.filter((n) => !n.read).length;
 
   return (
     <ProjectionShell
@@ -191,27 +192,32 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
               <Bell className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium">{unreadCount} unread</span>
             </div>
-            <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground" onClick={markAllRead}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-xs text-muted-foreground"
+              onClick={markAllRead}
+            >
               <CheckCheck className="h-3.5 w-3.5" /> Mark all read
             </Button>
           </div>
 
           {items.map((notif) => {
-            const kindMeta = KIND_META[notif.kind]
-            const KindIcon = kindMeta.icon
-            const isSelected = selectedId === notif.id
+            const kindMeta = KIND_META[notif.kind];
+            const KindIcon = kindMeta.icon;
+            const isSelected = selectedId === notif.id;
 
             return (
               <button
                 key={notif.id}
                 onClick={() => {
-                  setSelectedId(isSelected ? null : notif.id)
-                  markRead(notif.id)
+                  setSelectedId(isSelected ? null : notif.id);
+                  markRead(notif.id);
                 }}
                 className={cn(
                   "group flex w-full items-start gap-3 border-b border-border px-5 py-4 text-left transition-colors",
                   isSelected ? "bg-accent" : "hover:bg-muted/40",
-                  !notif.read && "bg-card/80",
+                  !notif.read && "bg-card/80"
                 )}
               >
                 {/* Unread dot + icon */}
@@ -221,7 +227,12 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                   ) : (
                     <span className="h-2 w-2" />
                   )}
-                  <div className={cn("flex h-7 w-7 items-center justify-center rounded-full bg-muted", kindMeta.color)}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 items-center justify-center rounded-full bg-muted",
+                      kindMeta.color
+                    )}
+                  >
                     <KindIcon className="h-3.5 w-3.5" />
                   </div>
                 </div>
@@ -229,16 +240,33 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                 {/* Content */}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className={cn("text-sm", !notif.read ? "font-semibold text-foreground" : "text-foreground/80")}>
+                    <p
+                      className={cn(
+                        "text-sm",
+                        !notif.read ? "font-semibold text-foreground" : "text-foreground/80"
+                      )}
+                    >
                       {notif.title}
                     </p>
-                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">{notif.timestamp}</span>
+                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">
+                      {notif.timestamp}
+                    </span>
                   </div>
-                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{notif.body}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    {notif.body}
+                  </p>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className={cn("text-[10px] font-medium", kindMeta.color)}>{kindMeta.label}</span>
+                    <span className={cn("text-[10px] font-medium", kindMeta.color)}>
+                      {kindMeta.label}
+                    </span>
                     {notif.priority !== "normal" && (
-                      <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", PRIORITY_META[notif.priority].className)}>
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "px-1.5 py-0 text-[10px]",
+                          PRIORITY_META[notif.priority].className
+                        )}
+                      >
                         {notif.priority === "urgent" ? "Urgent" : "High"}
                       </Badge>
                     )}
@@ -253,13 +281,16 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                 {/* Quick archive */}
                 <button
                   className="mt-0.5 hidden flex-shrink-0 rounded p-1 text-muted-foreground hover:bg-muted group-hover:block"
-                  onClick={(e) => { e.stopPropagation(); archive(notif.id) }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    archive(notif.id);
+                  }}
                   aria-label="Archive notification"
                 >
                   <Archive className="h-3.5 w-3.5" />
                 </button>
               </button>
-            )
+            );
           })}
         </div>
 
@@ -280,7 +311,12 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                 >
                   <Archive className="h-3.5 w-3.5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelectedId(null)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setSelectedId(null)}
+                >
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -289,15 +325,22 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
             <div className="flex flex-col gap-4 p-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="text-[10px]">{KIND_META[selected.kind].label}</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    {KIND_META[selected.kind].label}
+                  </Badge>
                   {selected.priority !== "normal" && (
-                    <Badge variant="outline" className={cn("text-[10px]", PRIORITY_META[selected.priority].className)}>
+                    <Badge
+                      variant="outline"
+                      className={cn("text-[10px]", PRIORITY_META[selected.priority].className)}
+                    >
                       {selected.priority === "urgent" ? "Urgent" : "High"}
                     </Badge>
                   )}
                 </div>
                 <h3 className="text-sm font-semibold leading-snug">{selected.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{selected.body}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {selected.body}
+                </p>
               </div>
 
               {selected.twinAction && (
@@ -313,7 +356,9 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                       <Button size="sm" className="flex-1 gap-1.5">
                         <Check className="h-3.5 w-3.5" /> Accept
                       </Button>
-                      <Button size="sm" variant="outline">Dismiss</Button>
+                      <Button size="sm" variant="outline">
+                        Dismiss
+                      </Button>
                     </div>
                   </div>
                 </>
@@ -323,11 +368,17 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                 <>
                   <Separator />
                   <div>
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked entity</p>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      Linked entity
+                    </p>
                     <button className="flex w-full items-center gap-2 rounded-md border border-border bg-muted/20 px-3 py-2 text-sm hover:bg-muted">
                       <Link2 className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="flex-1 truncate font-medium">{selected.linkedEntity.name}</span>
-                      <Badge variant="outline" className="text-[10px]">{selected.linkedEntity.type}</Badge>
+                      <span className="flex-1 truncate font-medium">
+                        {selected.linkedEntity.name}
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        {selected.linkedEntity.type}
+                      </Badge>
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                     </button>
                   </div>
@@ -338,5 +389,5 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
         )}
       </div>
     </ProjectionShell>
-  )
+  );
 }

@@ -57,8 +57,7 @@ export async function GET(req: NextRequest) {
   const format = searchParams.get("format") ?? "manifest";
   const repoRoot = searchParams.get("repoRoot") ?? undefined;
 
-  const profile: "dev" | "customer-zero" =
-    profileParam === "dev" ? "dev" : "customer-zero";
+  const profile: "dev" | "customer-zero" = profileParam === "dev" ? "dev" : "customer-zero";
 
   // ── Build manifest ────────────────────────────────────────────────────────
   const manifest = buildManifest(profile, { repoRoot });

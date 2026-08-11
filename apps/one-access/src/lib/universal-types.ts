@@ -49,12 +49,7 @@ export interface TenantConnection {
   credentialRef: string;
   grantedScopes: string[];
 
-  status:
-    | "connected"
-    | "expired"
-    | "revoked"
-    | "degraded"
-    | "configuration_required";
+  status: "connected" | "expired" | "revoked" | "degraded" | "configuration_required";
 
   authorizedHosts: string[];
 }
@@ -112,21 +107,13 @@ export interface HostAdapter {
 
   authenticate(input: HostAuthenticationInput): Promise<HostPrincipal>;
 
-  discoverHostCapabilities(
-    context: HostContext
-  ): Promise<DiscoveredHostCapability[]>;
+  discoverHostCapabilities(context: HostContext): Promise<DiscoveredHostCapability[]>;
 
-  publishCapabilities(
-    projection: HostCapabilityProjection
-  ): Promise<HostPublicationResult>;
+  publishCapabilities(projection: HostCapabilityProjection): Promise<HostPublicationResult>;
 
-  invokeCapability(
-    request: HostCapabilityInvocation
-  ): Promise<HostCapabilityResult>;
+  invokeCapability(request: HostCapabilityInvocation): Promise<HostCapabilityResult>;
 
-  reportEvents(
-    events: HostEvent[]
-  ): Promise<void>;
+  reportEvents(events: HostEvent[]): Promise<void>;
 }
 
 export interface HostAuthenticationInput {

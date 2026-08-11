@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 /**
  * Platform Service Client Library
@@ -14,14 +14,14 @@
  * Action → UI → API → Service → Storage → Event → Cache → Render
  */
 
-export * from './gateway'
-export * from './tenants'
-export * from './admin'
-export * from './connectors'
-export * from './mcp'
-export * from './capabilities'
-export * from './knowledge'
-export * from './memory'
+export * from "./gateway";
+export * from "./tenants";
+export * from "./admin";
+export * from "./connectors";
+export * from "./mcp";
+export * from "./capabilities";
+export * from "./knowledge";
+export * from "./memory";
 export {
   GovernanceClient,
   governanceClient,
@@ -32,10 +32,10 @@ export {
   type ExecutionControl,
   type Guardrail,
   type ComplianceReport,
-} from './governance'
-export * from './observability'
-export * from './spine'
-export * from './agents'
+} from "./governance";
+export * from "./observability";
+export * from "./spine";
+export * from "./agents";
 
 // Type definitions
-export type { ServiceError, ServiceResponse, PaginatedResponse } from './types'
+export type { ServiceError, ServiceResponse, PaginatedResponse } from "./types";

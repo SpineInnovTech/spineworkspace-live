@@ -1,102 +1,100 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { AlertCircle, TrendingUp, Zap, CheckCircle, Clock } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
+import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, TrendingUp, Zap, CheckCircle, Clock } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 interface Signal {
-  id: string
-  type: 'risk' | 'opportunity' | 'action' | 'insight'
-  title: string
-  description: string
-  entityId?: string
-  entityType?: string
-  confidence?: number
-  timestamp: Date
-  read: boolean
-  proposalId?: string
+  id: string;
+  type: "risk" | "opportunity" | "action" | "insight";
+  title: string;
+  description: string;
+  entityId?: string;
+  entityType?: string;
+  confidence?: number;
+  timestamp: Date;
+  read: boolean;
+  proposalId?: string;
 }
 
 interface TwinSignalFeedProps {
-  entityId?: string
-  entityType?: string
-  maxSignals?: number
+  entityId?: string;
+  entityType?: string;
+  maxSignals?: number;
 }
 
-export function TwinSignalFeed({
-  entityId,
-  entityType,
-  maxSignals = 5,
-}: TwinSignalFeedProps) {
-  const [signals, setSignals] = useState<Signal[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+export function TwinSignalFeed({ entityId, entityType, maxSignals = 5 }: TwinSignalFeedProps) {
+  const [signals, setSignals] = useState<Signal[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     // Simulate fetching signals from Twin
-    setIsLoading(true)
+    setIsLoading(true);
     const timer = setTimeout(() => {
       const mockSignals: Signal[] = [
         {
-          id: '1',
-          type: 'risk',
-          title: 'Account at Risk',
-          description: 'Acme Corp has not engaged in 30 days. NPS dropped 15 points.',
-          entityId: 'acc-001',
-          entityType: 'account',
+          id: "1",
+          type: "risk",
+          title: "Account at Risk",
+          description: "Acme Corp has not engaged in 30 days. NPS dropped 15 points.",
+          entityId: "acc-001",
+          entityType: "account",
           confidence: 0.92,
           timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
           read: false,
-          proposalId: 'prop-001',
+          proposalId: "prop-001",
         },
         {
-          id: '2',
-          type: 'opportunity',
-          title: 'Upsell Opportunity',
-          description: 'Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.',
-          entityId: 'contact-001',
-          entityType: 'contact',
+          id: "2",
+          type: "opportunity",
+          title: "Upsell Opportunity",
+          description:
+            "Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.",
+          entityId: "contact-001",
+          entityType: "contact",
           confidence: 0.78,
           timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
           read: false,
-          proposalId: 'prop-002',
+          proposalId: "prop-002",
         },
         {
-          id: '3',
-          type: 'action',
-          title: 'Schedule Renewal Call',
-          description: 'Renewal date approaching: 45 days remaining for Acme Corp.',
-          entityId: 'acc-001',
-          entityType: 'account',
+          id: "3",
+          type: "action",
+          title: "Schedule Renewal Call",
+          description: "Renewal date approaching: 45 days remaining for Acme Corp.",
+          entityId: "acc-001",
+          entityType: "account",
           confidence: 1.0,
           timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
           read: true,
-          proposalId: 'prop-003',
+          proposalId: "prop-003",
         },
         {
-          id: '4',
-          type: 'insight',
-          title: 'Similar Pattern Detected',
-          description: 'TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.',
-          entityId: 'acc-002',
-          entityType: 'account',
+          id: "4",
+          type: "insight",
+          title: "Similar Pattern Detected",
+          description:
+            "TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.",
+          entityId: "acc-002",
+          entityType: "account",
           confidence: 0.85,
           timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
           read: true,
-          proposalId: 'prop-004',
+          proposalId: "prop-004",
         },
-      ]
+      ];
 
-      setSignals(mockSignals.slice(0, maxSignals))
-      setIsLoading(false)
-    }, 500)
+      setSignals(mockSignals.slice(0, maxSignals));
+      setIsLoading(false);
+    }, 500);
 
-    return () => clearTimeout(timer)
-  }, [entityId, entityType, maxSignals])
+    return () => clearTimeout(timer);
+  }, [entityId, entityType, maxSignals]);
 
-  const unreadCount = signals.filter((s) => !s.read).length
+  const unreadCount = signals.filter((s) => !s.read).length;
 
   if (isLoading) {
     return (
@@ -107,7 +105,7 @@ export function TwinSignalFeed({
           ))}
         </div>
       </Card>
-    )
+    );
   }
 
   return (
@@ -117,17 +115,13 @@ export function TwinSignalFeed({
         <h3 className="font-semibold flex items-center gap-2">
           <Zap className="w-4 h-4 text-yellow-500" />
           Twin Signals
-          {unreadCount > 0 && (
-            <Badge className="bg-primary/20 text-primary">{unreadCount}</Badge>
-          )}
+          {unreadCount > 0 && <Badge className="bg-primary/20 text-primary">{unreadCount}</Badge>}
         </h3>
       </div>
 
       {/* Signal List */}
       {signals.length === 0 ? (
-        <Card className="p-4 text-center text-muted-foreground">
-          No signals at this time
-        </Card>
+        <Card className="p-4 text-center text-muted-foreground">No signals at this time</Card>
       ) : (
         <div className="space-y-2">
           {signals.map((signal) => (
@@ -136,43 +130,43 @@ export function TwinSignalFeed({
         </div>
       )}
     </div>
-  )
+  );
 }
 
 interface SignalCardProps {
-  signal: Signal
+  signal: Signal;
 }
 
 function SignalCard({ signal }: SignalCardProps) {
   const typeConfig = {
     risk: {
       icon: AlertCircle,
-      color: '#EF4444',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/30',
+      color: "#EF4444",
+      bg: "bg-red-500/10",
+      border: "border-red-500/30",
     },
     opportunity: {
       icon: TrendingUp,
-      color: '#10B981',
-      bg: 'bg-green-500/10',
-      border: 'border-green-500/30',
+      color: "#10B981",
+      bg: "bg-green-500/10",
+      border: "border-green-500/30",
     },
     action: {
       icon: CheckCircle,
-      color: '#3B82F6',
-      bg: 'bg-blue-500/10',
-      border: 'border-blue-500/30',
+      color: "#3B82F6",
+      bg: "bg-blue-500/10",
+      border: "border-blue-500/30",
     },
     insight: {
       icon: Clock,
-      color: '#8B5CF6',
-      bg: 'bg-purple-500/10',
-      border: 'border-purple-500/30',
+      color: "#8B5CF6",
+      bg: "bg-purple-500/10",
+      border: "border-purple-500/30",
     },
-  }
+  };
 
-  const config = typeConfig[signal.type]
-  const Icon = config.icon
+  const config = typeConfig[signal.type];
+  const Icon = config.icon;
 
   return (
     <Card
@@ -211,5 +205,5 @@ function SignalCard({ signal }: SignalCardProps) {
         </div>
       </div>
     </Card>
-  )
+  );
 }

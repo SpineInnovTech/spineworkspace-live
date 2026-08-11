@@ -18,10 +18,7 @@ export function SpineThread({
   const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <div
-      className="pointer-events-none absolute inset-0 z-0 hidden md:block"
-      aria-hidden="true"
-    >
+    <div className="pointer-events-none absolute inset-0 z-0 hidden md:block" aria-hidden="true">
       <svg
         className="absolute inset-0 h-full w-full"
         viewBox="0 0 100 100"
@@ -40,12 +37,7 @@ export function SpineThread({
       </svg>
 
       {MARKERS.map((y) => (
-        <Marker
-          key={y}
-          y={y}
-          progress={scrollYProgress}
-          reduced={shouldReduceMotion ?? false}
-        />
+        <Marker key={y} y={y} progress={scrollYProgress} reduced={shouldReduceMotion ?? false} />
       ))}
     </div>
   );

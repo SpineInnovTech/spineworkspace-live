@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
 import {
   Send,
   Paperclip,
@@ -19,13 +19,13 @@ import {
   List,
   ListOrdered,
   Loader2,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
   Drawer,
   DrawerClose,
@@ -35,13 +35,13 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer"
+} from "@/components/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   Form,
   FormControl,
@@ -49,14 +49,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { useEmailSend } from "@/lib/mcp-pool/hooks"
+} from "@/components/ui/form";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useEmailSend } from "@/lib/mcp-pool/hooks";
 
 const emailSchema = z.object({
   to: z.string().min(1, "At least one recipient is required"),
@@ -64,24 +60,24 @@ const emailSchema = z.object({
   bcc: z.string().optional(),
   subject: z.string().min(1, "Subject is required"),
   body: z.string().min(1, "Message body is required"),
-})
+});
 
-type EmailFormValues = z.infer<typeof emailSchema>
+type EmailFormValues = z.infer<typeof emailSchema>;
 
 interface EmailComposerProps {
-  mode?: "compose" | "reply" | "reply-all" | "forward"
+  mode?: "compose" | "reply" | "reply-all" | "forward";
   replyTo?: {
-    messageId: string
-    from: string
-    to: string[]
-    cc?: string[]
-    subject: string
-    body: string
-    timestamp: string
-  }
-  linkedEntityIds?: string[]
-  trigger?: React.ReactNode
-  onSent?: () => void
+    messageId: string;
+    from: string;
+    to: string[];
+    cc?: string[];
+    subject: string;
+    body: string;
+    timestamp: string;
+  };
+  linkedEntityIds?: string[];
+  trigger?: React.ReactNode;
+  onSent?: () => void;
 }
 
 export function EmailComposer({
@@ -91,17 +87,17 @@ export function EmailComposer({
   trigger,
   onSent,
 }: EmailComposerProps) {
-  const [open, setOpen] = useState(false)
-  const [showCc, setShowCc] = useState(false)
-  const [showBcc, setShowBcc] = useState(false)
-  const { send, isLoading } = useEmailSend()
+  const [open, setOpen] = useState(false);
+  const [showCc, setShowCc] = useState(false);
+  const [showBcc, setShowBcc] = useState(false);
+  const { send, isLoading } = useEmailSend();
 
-  const defaultValues = getDefaults(mode, replyTo)
+  const defaultValues = getDefaults(mode, replyTo);
 
   const form = useForm<EmailFormValues>({
     resolver: zodResolver(emailSchema),
     defaultValues,
-  })
+  });
 
   async function onSubmit(values: EmailFormValues) {
     try {
@@ -113,17 +109,17 @@ export function EmailComposer({
         body: values.body,
         replyToMessageId: replyTo?.messageId,
         linkedEntityIds,
-      })
+      });
       toast.success("Email sent", {
         description: `Sent to ${values.to}`,
-      })
-      form.reset()
-      setOpen(false)
-      onSent?.()
+      });
+      form.reset();
+      setOpen(false);
+      onSent?.();
     } catch {
       toast.error("Failed to send email", {
         description: "Please try again or check your connection.",
-      })
+      });
     }
   }
 
@@ -134,7 +130,7 @@ export function EmailComposer({
         ? "Reply All"
         : mode === "forward"
           ? "Forward"
-          : "New Email"
+          : "New Email";
 
   const ModeIcon =
     mode === "reply"
@@ -143,7 +139,7 @@ export function EmailComposer({
         ? ReplyAll
         : mode === "forward"
           ? Forward
-          : Send
+          : Send;
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
@@ -183,11 +179,7 @@ export function EmailComposer({
                       To
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="recipient@example.com"
-                        className="h-8"
-                        {...field}
-                      />
+                      <Input placeholder="recipient@example.com" className="h-8" {...field} />
                     </FormControl>
                     {!showCc && (
                       <Button
@@ -235,8 +227,8 @@ export function EmailComposer({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => {
-                          setShowCc(false)
-                          form.setValue("cc", "")
+                          setShowCc(false);
+                          form.setValue("cc", "");
                         }}
                       >
                         <X className="h-3 w-3" />
@@ -265,8 +257,8 @@ export function EmailComposer({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => {
-                          setShowBcc(false)
-                          form.setValue("bcc", "")
+                          setShowBcc(false);
+                          form.setValue("bcc", "");
                         }}
                       >
                         <X className="h-3 w-3" />
@@ -435,14 +427,11 @@ export function EmailComposer({
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
-  )
+  );
 }
 
-function getDefaults(
-  mode: string,
-  replyTo?: EmailComposerProps["replyTo"]
-): EmailFormValues {
-  if (!replyTo) return { to: "", subject: "", body: "" }
+function getDefaults(mode: string, replyTo?: EmailComposerProps["replyTo"]): EmailFormValues {
+  if (!replyTo) return { to: "", subject: "", body: "" };
 
   switch (mode) {
     case "reply":
@@ -450,21 +439,21 @@ function getDefaults(
         to: replyTo.from,
         subject: `Re: ${replyTo.subject}`,
         body: "",
-      }
+      };
     case "reply-all":
       return {
         to: [replyTo.from, ...replyTo.to].join(", "),
         cc: replyTo.cc?.join(", ") || "",
         subject: `Re: ${replyTo.subject}`,
         body: "",
-      }
+      };
     case "forward":
       return {
         to: "",
         subject: `Fwd: ${replyTo.subject}`,
         body: `\n\n---------- Forwarded message ----------\nFrom: ${replyTo.from}\nDate: ${replyTo.timestamp}\nSubject: ${replyTo.subject}\n\n${replyTo.body}`,
-      }
+      };
     default:
-      return { to: "", subject: "", body: "" }
+      return { to: "", subject: "", body: "" };
   }
 }

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { ReactNode } from 'react';
-import type { ResolvedWorkView } from '@/lib/work/router';
-import { AlertCircle, Zap } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ReactNode } from "react";
+import type { ResolvedWorkView } from "@/lib/work/router";
+import { AlertCircle, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface WorkViewScaffoldProps {
   view: ResolvedWorkView;
@@ -11,15 +11,11 @@ interface WorkViewScaffoldProps {
   impersonatingAs?: string;
 }
 
-export function WorkViewScaffold({
-  view,
-  sections,
-  impersonatingAs,
-}: WorkViewScaffoldProps) {
+export function WorkViewScaffold({ view, sections, impersonatingAs }: WorkViewScaffoldProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Non-production banner */}
-      {view.environmentBadge.variant !== 'default' && (
+      {view.environmentBadge.variant !== "default" && (
         <div className="bg-warning/10 border-b border-warning text-warning px-4 py-3 flex items-center gap-2">
           <AlertCircle className="w-4 h-4" />
           <span className="text-sm font-medium">
@@ -47,14 +43,16 @@ export function WorkViewScaffold({
               <p className="text-muted-foreground mt-1">{view.description}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className={cn(
-                'px-3 py-1 rounded-full text-xs font-medium',
-                view.environmentBadge.variant === 'default'
-                  ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100'
-                  : view.environmentBadge.variant === 'warning'
-                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100'
-                    : 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100'
-              )}>
+              <span
+                className={cn(
+                  "px-3 py-1 rounded-full text-xs font-medium",
+                  view.environmentBadge.variant === "default"
+                    ? "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100"
+                    : view.environmentBadge.variant === "warning"
+                      ? "bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100"
+                      : "bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100"
+                )}
+              >
                 {view.environmentBadge.label}
               </span>
             </div>
@@ -106,7 +104,8 @@ export function WorkViewScaffold({
             <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-foreground mb-2">No sections available</h3>
             <p className="text-muted-foreground">
-              You don&apos;t have access to any sections in this workspace. Check your permissions in Settings.
+              You don&apos;t have access to any sections in this workspace. Check your permissions
+              in Settings.
             </p>
           </div>
         )}

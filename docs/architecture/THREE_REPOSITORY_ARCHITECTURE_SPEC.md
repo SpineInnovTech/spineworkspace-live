@@ -54,14 +54,14 @@ Channel Repository
 
 Advantages:
 
-* One canonical source of truth
-* Independent marketplace releases
-* Independent channel operational state
-* No duplicated Governance or model routing
-* Clear tenant and profile isolation
-* Easier detection of unmapped paths
-* Plugin and MCP runtimes can evolve independently
-* Canonical business behavior remains consistent
+- One canonical source of truth
+- Independent marketplace releases
+- Independent channel operational state
+- No duplicated Governance or model routing
+- Clear tenant and profile isolation
+- Easier detection of unmapped paths
+- Plugin and MCP runtimes can evolve independently
+- Canonical business behavior remains consistent
 
 This is the selected architecture.
 
@@ -69,13 +69,13 @@ This is the selected architecture.
 
 Under this model, Plugin and MCP repositories would each duplicate:
 
-* Canonical entity models
-* Projection Engine
-* Model routing
-* Governance
-* Hermes
-* Institutional memory
-* Connector logic
+- Canonical entity models
+- Projection Engine
+- Model routing
+- Governance
+- Hermes
+- Institutional memory
+- Connector logic
 
 This would create three versions of truth and three execution systems.
 
@@ -85,12 +85,12 @@ Rejected.
 
 A single repository would reduce packaging overhead, but would couple:
 
-* Browser releases
-* Plugin marketplace review
-* MCP publication
-* Host SDK changes
-* Operational schema migrations
-* Channel-specific incidents
+- Browser releases
+- Plugin marketplace review
+- MCP publication
+- Host SDK changes
+- Operational schema migrations
+- Channel-specific incidents
 
 This would prevent channel-level release and security isolation.
 
@@ -162,17 +162,17 @@ IW-Spine-Network MCP
 
 The Monorepo is the only repository allowed to own:
 
-* Canonical business truth
-* Canonical institutional memory
-* Platform identity and tenant authority
-* Models and model providers
-* Canonical platform agents
-* Governance
-* Capability resolution
-* Hermes execution
-* Projection generation
-* Full browser Workbench
-* Public Platform SDK contracts
+- Canonical business truth
+- Canonical institutional memory
+- Platform identity and tenant authority
+- Models and model providers
+- Canonical platform agents
+- Governance
+- Capability resolution
+- Hermes execution
+- Projection generation
+- Full browser Workbench
+- Public Platform SDK contracts
 
 ## 4.2 User-facing applications
 
@@ -255,19 +255,19 @@ DO        Execution coordination and bounded runtime state
 
 The Plugin repository owns the complete Plugin-channel product:
 
-* Plugin marketplace listing
-* Plugin installation
-* Host OAuth handoff
-* Host workspace binding
-* Embedded Plugin UI
-* Plugin skills
-* Plugin templates
-* Host capability discovery
-* Plugin session management
-* Plugin channel agents
-* Plugin agent working memory
-* Plugin operational database
-* Plugin publication and review assets
+- Plugin marketplace listing
+- Plugin installation
+- Host OAuth handoff
+- Host workspace binding
+- Embedded Plugin UI
+- Plugin skills
+- Plugin templates
+- Host capability discovery
+- Plugin session management
+- Plugin channel agents
+- Plugin agent working memory
+- Plugin operational database
+- Plugin publication and review assets
 
 ## 5.2 Plugin operational database
 
@@ -287,19 +287,19 @@ iw-plugin-op-external
 
 The MCP repository owns:
 
-* MCP marketplace listing
-* Remote MCP server
-* MCP transports
-* OAuth and MCP client binding
-* The public IW Spine Tools adapter
-* MCP App UI resources
-* Text and JSON fallback rendering
-* MCP sessions
-* MCP channel agents
-* MCP agent working memory
-* MCP operational database
-* MCP registry publication
-* MCP compatibility testing
+- MCP marketplace listing
+- Remote MCP server
+- MCP transports
+- OAuth and MCP client binding
+- The public IW Spine Tools adapter
+- MCP App UI resources
+- Text and JSON fallback rendering
+- MCP sessions
+- MCP channel agents
+- MCP agent working memory
+- MCP operational database
+- MCP registry publication
+- MCP compatibility testing
 
 ## 6.2 MCP operational database
 
@@ -339,22 +339,22 @@ The public inventory remains exactly 19 semantic tools:
 
 # 7. Cross-Repository Ownership Matrix
 
-| Responsibility           | Monorepo | Plugin repo | MCP repo |
-| --- | --- | --- | --- |
-| Canonical DB | Own | Forbidden | Forbidden |
-| Canonical entity schema | Own | Consume | Consume |
-| Institutional memory | Own | Propose promotion | Propose promotion |
-| Model provider registry | Own | Forbidden | Forbidden |
-| **Model Gateway** | **Own** | **Forbidden** | **Forbidden** |
-| **Omni Router** | **Own** | **Forbidden** | **Forbidden** |
-| Projection Engine | Own | Consume | Consume |
-| Platform SDK | Publish | Consume | Consume |
-| Authentication authority | Own | Handoff and session | Handoff and session |
-| Governance | Own | Submit and display | Submit and display |
-| Hermes | Own | Observe only | Observe only |
-| Channel agents | Shared interfaces | Own Plugin agents | Own MCP agents |
-| Channel agent memory | — | Own | Own |
-| Operational DB | Platform runtime only | Own Plugin DB | Own MCP DB |
+| Responsibility           | Monorepo              | Plugin repo         | MCP repo            |
+| ------------------------ | --------------------- | ------------------- | ------------------- |
+| Canonical DB             | Own                   | Forbidden           | Forbidden           |
+| Canonical entity schema  | Own                   | Consume             | Consume             |
+| Institutional memory     | Own                   | Propose promotion   | Propose promotion   |
+| Model provider registry  | Own                   | Forbidden           | Forbidden           |
+| **Model Gateway**        | **Own**               | **Forbidden**       | **Forbidden**       |
+| **Omni Router**          | **Own**               | **Forbidden**       | **Forbidden**       |
+| Projection Engine        | Own                   | Consume             | Consume             |
+| Platform SDK             | Publish               | Consume             | Consume             |
+| Authentication authority | Own                   | Handoff and session | Handoff and session |
+| Governance               | Own                   | Submit and display  | Submit and display  |
+| Hermes                   | Own                   | Observe only        | Observe only        |
+| Channel agents           | Shared interfaces     | Own Plugin agents   | Own MCP agents      |
+| Channel agent memory     | —                     | Own                 | Own                 |
+| Operational DB           | Platform runtime only | Own Plugin DB       | Own MCP DB          |
 
 ---
 
@@ -395,11 +395,11 @@ Profiles are deployment and isolation contracts, not UI personas.
 
 # 10. Three State Classes
 
-| Class | Authority | Examples |
-| --- | --- | --- |
-| **Client state** | Browser/host | Open tab, draft, filters |
+| Class                       | Authority              | Examples                                       |
+| --------------------------- | ---------------------- | ---------------------------------------------- |
+| **Client state**            | Browser/host           | Open tab, draft, filters                       |
 | **Operational Spine state** | Channel operational DB | Installation, session, tool call, widget state |
-| **Canonical Spine state** | Monorepo | Account, decision, memory, proposal, approval |
+| **Canonical Spine state**   | Monorepo               | Account, decision, memory, proposal, approval  |
 
 ---
 
@@ -433,12 +433,19 @@ CI must fail when:
 # 12. Migration Sequence
 
 ## Phase 1 — Freeze ownership
+
 ## Phase 2 — Publish Platform contracts
+
 ## Phase 3 — Establish central canonical ownership
+
 ## Phase 4 — Create Plugin repository
+
 ## Phase 5 — Create MCP repository
+
 ## Phase 6 — Rebuild Workbench consumers
+
 ## Phase 7 — Close all gaps
+
 ## Phase 8 — External publication
 
 ---

@@ -4,14 +4,14 @@ Last updated: 2026-07-21
 
 ## Tuesday (Today) — Educational Content Day
 
-| Asset | File | Status | Scheduled | Owner |
-|-------|------|--------|-----------|-------|
-| Blog post | `apps/marketing/content/blog/2026-07-21-the-eight-tab-morning-itemized.md` | Draft ready | Tue 2026-07-21 | PMM hat |
-| Blog index entry | `apps/marketing/content/blog/index.ts` | Updated | Tue 2026-07-21 | PMM hat |
-| Carousel | `apps/marketing/content/blog/2026-07-21-morning-tax-carousel.md` | Draft ready | Tue 2026-07-21 | PMM hat |
-| Newsletter teaser | `docs/internal/newsletter-teaser-2026-07-21.md` | Pending | Tue 2026-07-21 | Founder |
-| LinkedIn long-post | `docs/internal/linkedin-long-post-2026-07-21.md` | Pending | Tue 2026-07-21 | Founder |
-| Excerpt posts (×3) | Wed–Fri pending | Not started | Wed–Fri | Founder |
+| Asset              | File                                                                       | Status      | Scheduled      | Owner   |
+| ------------------ | -------------------------------------------------------------------------- | ----------- | -------------- | ------- |
+| Blog post          | `apps/marketing/content/blog/2026-07-21-the-eight-tab-morning-itemized.md` | Draft ready | Tue 2026-07-21 | PMM hat |
+| Blog index entry   | `apps/marketing/content/blog/index.ts`                                     | Updated     | Tue 2026-07-21 | PMM hat |
+| Carousel           | `apps/marketing/content/blog/2026-07-21-morning-tax-carousel.md`           | Draft ready | Tue 2026-07-21 | PMM hat |
+| Newsletter teaser  | `docs/internal/newsletter-teaser-2026-07-21.md`                            | Pending     | Tue 2026-07-21 | Founder |
+| LinkedIn long-post | `docs/internal/linkedin-long-post-2026-07-21.md`                           | Pending     | Tue 2026-07-21 | Founder |
+| Excerpt posts (×3) | Wed–Fri pending                                                            | Not started | Wed–Fri        | Founder |
 
 ## Pending Actions
 
@@ -22,6 +22,6 @@ Last updated: 2026-07-21
 
 ## Next Week
 
-| Theme | Format | Due |
-|-------|--------|-----|
+| Theme                   | Format                      | Due            |
+| ----------------------- | --------------------------- | -------------- |
 | T2 — The Quiet Demotion | Essay + LinkedIn adaptation | Tue 2026-07-28 |

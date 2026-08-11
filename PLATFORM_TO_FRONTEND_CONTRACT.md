@@ -34,6 +34,7 @@ Spine and internal services
 ```
 
 **The frontend must not call:**
+
 - MCP Pool directly
 - Provider Management MCP directly
 - Nango or Descope directly
@@ -117,6 +118,7 @@ interface WorkspaceDiscoveryResponse {
 ```
 
 **This prevents the frontend from hardcoding:**
+
 - Sidebar entries
 - Role-specific pages
 - Tenant IDs
@@ -154,6 +156,7 @@ interface WorkspaceContext {
 **The Platform must derive this from the authenticated session.**
 
 **The browser must never be authoritative for:**
+
 ```
 tenantId
 userId
@@ -199,6 +202,7 @@ interface NavigationSection {
 ```
 
 **Example:**
+
 ```json
 {
   "id": "platform",
@@ -240,15 +244,7 @@ interface ProjectionDescriptor {
   version: string;
   title: string;
 
-  type:
-    | "table"
-    | "cards"
-    | "timeline"
-    | "canvas"
-    | "graph"
-    | "inbox"
-    | "queue"
-    | "detail";
+  type: "table" | "cards" | "timeline" | "canvas" | "graph" | "inbox" | "queue" | "detail";
 
   entityTypes: string[];
 
@@ -267,6 +263,7 @@ interface ProjectionDescriptor {
 ```
 
 **Fetching a view:**
+
 ```http
 GET /api/v1/projections/inbox
 GET /api/v1/projections/approvals
@@ -274,6 +271,7 @@ GET /api/v1/projections/account-success
 ```
 
 **Response:**
+
 ```typescript
 interface ProjectionResponse<T> {
   contractVersion: string;
@@ -326,22 +324,13 @@ interface ConnectorDefinition {
 
   iconUrl?: string;
 
-  authentication:
-    | "oauth2"
-    | "api-key"
-    | "service-account"
-    | "mcp"
-    | "none";
+  authentication: "oauth2" | "api-key" | "service-account" | "mcp" | "none";
 
   supportedEntities: string[];
   supportedCapabilities: string[];
 
   availability: {
-    status:
-      | "available"
-      | "private-alpha"
-      | "beta"
-      | "unavailable";
+    status: "available" | "private-alpha" | "beta" | "unavailable";
     reason?: string;
   };
 }
@@ -367,12 +356,7 @@ interface ConnectionSummary {
   connectionId: string;
   provider: string;
 
-  status:
-    | "pending"
-    | "connected"
-    | "degraded"
-    | "expired"
-    | "revoked";
+  status: "pending" | "connected" | "degraded" | "expired" | "revoked";
 
   health: "healthy" | "degraded" | "unknown";
 
@@ -397,6 +381,7 @@ interface ConnectionSummary {
 ```
 
 **The response must never contain:**
+
 - Access tokens
 - Refresh tokens
 - Client secrets
@@ -415,6 +400,7 @@ POST /api/v1/connectors/vercel/connect
 ```
 
 **Request:**
+
 ```json
 {
   "workspaceId": "ws_customer_zero",
@@ -423,6 +409,7 @@ POST /api/v1/connectors/vercel/connect
 ```
 
 **Response:**
+
 ```json
 {
   "state": "human_consent_required",
@@ -435,6 +422,7 @@ POST /api/v1/connectors/vercel/connect
 The frontend redirects the user.
 
 **It should not:**
+
 - Generate OAuth state
 - Exchange OAuth codes
 - Store credentials
@@ -457,20 +445,9 @@ GET /api/v1/connectors/connections/:id/sync-history
 interface SyncStatus {
   syncJobId?: string;
 
-  state:
-    | "idle"
-    | "queued"
-    | "running"
-    | "completed"
-    | "failed"
-    | "cancelled";
+  state: "idle" | "queued" | "running" | "completed" | "failed" | "cancelled";
 
-  stage?:
-    | "loading"
-    | "normalizing"
-    | "storing"
-    | "projecting"
-    | "reconciling";
+  stage?: "loading" | "normalizing" | "storing" | "projecting" | "reconciling";
 
   progress?: {
     processed: number;
@@ -530,6 +507,7 @@ interface CapabilityDescriptor {
 ```
 
 **This lets the frontend render:**
+
 - Enabled button
 - Disabled button
 - Connect provider
@@ -580,14 +558,7 @@ interface ApprovalItem {
     source: string;
   }[];
 
-  status:
-    | "pending"
-    | "approved"
-    | "rejected"
-    | "expired"
-    | "executing"
-    | "completed"
-    | "failed";
+  status: "pending" | "approved" | "rejected" | "expired" | "executing" | "completed" | "failed";
 
   availableActions: string[];
 }
@@ -596,6 +567,7 @@ interface ApprovalItem {
 **The approval endpoint should return an approval result, not let the frontend call the provider afterward.**
 
 **Correct flow:**
+
 ```
 Frontend approves
 → Governance validates
@@ -620,6 +592,7 @@ GET /api/v1/twin/assignments/:id
 ```
 
 **Ask request:**
+
 ```typescript
 interface AskTwinRequest {
   context: {
@@ -633,6 +606,7 @@ interface AskTwinRequest {
 ```
 
 **Assign request:**
+
 ```typescript
 interface AssignTwinRequest {
   objective: string;
@@ -666,13 +640,7 @@ GET /api/v1/notifications
 interface AttentionItem {
   id: string;
 
-  kind:
-    | "task"
-    | "approval"
-    | "signal"
-    | "notification"
-    | "blocked-work"
-    | "sync-error";
+  kind: "task" | "approval" | "signal" | "notification" | "blocked-work" | "sync-error";
 
   title: string;
   summary?: string;
@@ -737,6 +705,7 @@ interface PlatformResponse<T> {
 **The frontend should never silently replace an error with demo data.**
 
 **Example:**
+
 ```json
 {
   "contractVersion": "2026-07-29.1",
@@ -763,6 +732,7 @@ interface PlatformResponse<T> {
 # 5. Frontend Vocabulary
 
 **The frontend should understand only these core concepts:**
+
 ```
 Entity
 Projection
@@ -773,6 +743,7 @@ Twin
 ```
 
 **Optionally, for operational implementation:**
+
 ```
 Connection
 Approval
@@ -780,6 +751,7 @@ Sync
 ```
 
 **It should not understand internal terms such as:**
+
 ```
 MCP Pool binding
 Cloudflare service binding
@@ -819,6 +791,7 @@ lib/platform/
 ```
 
 **The frontend should use domain-level calls:**
+
 ```typescript
 platform.workspace.discover();
 platform.projections.get("inbox");
@@ -830,6 +803,7 @@ platform.twin.ask(input);
 ```
 
 **Not generic calls like:**
+
 ```typescript
 fetch("/api/platform/some-worker/some-route");
 ```
@@ -840,23 +814,23 @@ fetch("/api/platform/some-worker/some-route");
 
 To make the current Customer Zero frontend real, the immediate minimum is:
 
-| Endpoint | Purpose |
-|----------|---------|
-| `GET /api/v1/workspace/discovery` | Initial frontend contract |
-| `GET /api/v1/connectors/catalog` | Connector Marketplace |
-| `GET /api/v1/connectors/connections` | Connection states |
-| `POST /api/v1/connectors/:provider/connect` | Start authorization |
-| `DELETE /api/v1/connectors/connections/:id` | Disconnect |
-| `POST /api/v1/connectors/connections/:id/sync` | Trigger sync |
-| `GET /api/v1/connectors/connections/:id/sync-status` | Show progress |
-| `GET /api/v1/projections/inbox` | Inbox Workbench |
-| `GET /api/v1/projections/approvals` | Approvals Workbench |
-| `GET /api/v1/capabilities` | Available actions |
-| `POST /api/v1/governance/approvals/:id/approve` | Governed approval |
-| `POST /api/v1/governance/approvals/:id/reject` | Rejection |
-| `POST /api/v1/twin/ask` | Ask Your Twin |
-| `POST /api/v1/twin/assign` | Assign Your Twin |
-| `GET /api/v1/platform/health` | Platform health |
+| Endpoint                                             | Purpose                   |
+| ---------------------------------------------------- | ------------------------- |
+| `GET /api/v1/workspace/discovery`                    | Initial frontend contract |
+| `GET /api/v1/connectors/catalog`                     | Connector Marketplace     |
+| `GET /api/v1/connectors/connections`                 | Connection states         |
+| `POST /api/v1/connectors/:provider/connect`          | Start authorization       |
+| `DELETE /api/v1/connectors/connections/:id`          | Disconnect                |
+| `POST /api/v1/connectors/connections/:id/sync`       | Trigger sync              |
+| `GET /api/v1/connectors/connections/:id/sync-status` | Show progress             |
+| `GET /api/v1/projections/inbox`                      | Inbox Workbench           |
+| `GET /api/v1/projections/approvals`                  | Approvals Workbench       |
+| `GET /api/v1/capabilities`                           | Available actions         |
+| `POST /api/v1/governance/approvals/:id/approve`      | Governed approval         |
+| `POST /api/v1/governance/approvals/:id/reject`       | Rejection                 |
+| `POST /api/v1/twin/ask`                              | Ask Your Twin             |
+| `POST /api/v1/twin/assign`                           | Assign Your Twin          |
+| `GET /api/v1/platform/health`                        | Platform health           |
 
 ---
 
@@ -947,6 +921,7 @@ DELETE /api/v1/marketplace/installations/:installationId
 ```
 
 **Channel-specific callbacks can remain separate:**
+
 ```http
 GET /api/v1/marketplace/vercel/callback
 POST /api/v1/marketplace/vercel/webhooks
@@ -964,13 +939,7 @@ POST /api/v1/marketplace/github/webhooks
 ```typescript
 interface MarketplaceInstallation {
   id: string;
-  channel:
-    | "vercel"
-    | "chatgpt"
-    | "github"
-    | "notion"
-    | "coda"
-    | "mcp-directory";
+  channel: "vercel" | "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
 
   externalInstallationId: string;
   externalAccountId?: string;
@@ -1006,9 +975,11 @@ interface MarketplaceInstallation {
 **This installation record is different from a normal connector connection.**
 
 A connector answers:
+
 > "Can this workspace communicate with Vercel?"
 
 A marketplace installation answers:
+
 > "Which external Vercel installation is bound to which IntegrateWise tenant, workspace, Spine Network, connector, permissions, and lifecycle?"
 
 ---
@@ -1024,15 +995,13 @@ POST /api/v1/marketplace/installations/start
   "channel": "vercel",
   "externalInstallationId": "icfg_123",
   "externalTeamId": "team_456",
-  "requestedScopes": [
-    "projects:read",
-    "deployments:read"
-  ],
+  "requestedScopes": ["projects:read", "deployments:read"],
   "returnUrl": "https://vercel.com/dashboard/integrations"
 }
 ```
 
 **Response:**
+
 ```json
 {
   "installationAttemptId": "mai_123",
@@ -1061,6 +1030,7 @@ POST /api/v1/marketplace/installations/mai_123/workspace
 ```
 
 **The Platform validates:**
+
 - The user belongs to that workspace.
 - The user has installation authority.
 - The workspace belongs to the correct environment.
@@ -1077,6 +1047,7 @@ Marketplace consent and provider OAuth consent are not always the same thing.
 ### Marketplace Consent
 
 The user approves:
+
 - Binding the Vercel installation to the IW workspace
 - Requested project access
 - Data ingestion scope
@@ -1091,6 +1062,7 @@ The user authorizes Vercel, GitHub, Salesforce, or another provider to issue cre
 A marketplace may already provide a usable installation credential. In that case, a second OAuth flow should not be created unnecessarily.
 
 **The Platform should determine:**
+
 ```
 Existing approved connection exists
 → reuse it
@@ -1132,6 +1104,7 @@ POST /api/v1/marketplace/installations/mai_123/activate
 ```
 
 **The user can enter the Workbench while hydration continues, provided the frontend clearly renders:**
+
 ```
 pending
 partial
@@ -1201,6 +1174,7 @@ The Product repo should render these screens:
 **The Platform must supply all authoritative data and transitions.**
 
 **The frontend must not decide:**
+
 - Whether a connection can be reused
 - Which tenant the installation belongs to
 - Whether requested scopes are allowed
@@ -1213,25 +1187,25 @@ The Product repo should render these screens:
 
 ## Alignment Assessment
 
-| Component | Marketplace onboarding alignment |
-|-----------|----------------------------------|
-| One typed Gateway client | **Aligned** |
-| Workspace discovery | **Aligned, but post-installation** |
-| Connector catalog | **Aligned** |
-| Connector connection APIs | **Aligned as a subordinate step** |
-| OAuth initiation | **Aligned, but must be installation-aware** |
-| Sync and hydration APIs | **Aligned** |
-| Projection APIs | **Aligned after activation** |
-| Capability APIs | **Aligned** |
-| Governance APIs | **Aligned** |
-| Marketplace installation state | **Missing** |
-| External installation-to-workspace binding | **Missing** |
-| Workspace selection during install | **Missing** |
-| Scope review and marketplace consent | **Missing** |
-| Connection-reuse decision | **Missing** |
-| Channel callback abstraction | **Missing** |
-| Lifecycle webhooks and uninstall | **Partially present** |
-| Post-install redirect contract | **Missing** |
+| Component                                  | Marketplace onboarding alignment            |
+| ------------------------------------------ | ------------------------------------------- |
+| One typed Gateway client                   | **Aligned**                                 |
+| Workspace discovery                        | **Aligned, but post-installation**          |
+| Connector catalog                          | **Aligned**                                 |
+| Connector connection APIs                  | **Aligned as a subordinate step**           |
+| OAuth initiation                           | **Aligned, but must be installation-aware** |
+| Sync and hydration APIs                    | **Aligned**                                 |
+| Projection APIs                            | **Aligned after activation**                |
+| Capability APIs                            | **Aligned**                                 |
+| Governance APIs                            | **Aligned**                                 |
+| Marketplace installation state             | **Missing**                                 |
+| External installation-to-workspace binding | **Missing**                                 |
+| Workspace selection during install         | **Missing**                                 |
+| Scope review and marketplace consent       | **Missing**                                 |
+| Connection-reuse decision                  | **Missing**                                 |
+| Channel callback abstraction               | **Missing**                                 |
+| Lifecycle webhooks and uninstall           | **Partially present**                       |
+| Post-install redirect contract             | **Missing**                                 |
 
 ---
 
@@ -1240,6 +1214,7 @@ The Product repo should render these screens:
 > **The Platform must expose business and operational contracts; the frontend must never be required to understand the Platform's internal topology.**
 
 **The frontend should receive clear answers to:**
+
 ```
 Who am I?
 Which workspace am I in?

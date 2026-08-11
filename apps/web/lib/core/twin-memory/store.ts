@@ -67,9 +67,7 @@ export class InMemoryMemoryStore implements TwinMemoryStore {
     const entries = Array.from(this.memories.values());
     return entries.filter(
       (e) =>
-        e.entity_type === entityType &&
-        e.entity_id === entityId &&
-        (!scope || e.scope === scope)
+        e.entity_type === entityType && e.entity_id === entityId && (!scope || e.scope === scope)
     );
   }
 
@@ -187,10 +185,7 @@ export class InMemoryAuditLogStore implements AuditLogStore {
   async getAuditTrail(userId: string, startDate: Date, endDate: Date): Promise<AuditLogEntry[]> {
     const entries = Array.from(this.logs.values());
     return entries
-      .filter(
-        (e) =>
-          e.actor === userId && e.timestamp >= startDate && e.timestamp <= endDate
-      )
+      .filter((e) => e.actor === userId && e.timestamp >= startDate && e.timestamp <= endDate)
       .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   }
 
@@ -199,7 +194,8 @@ export class InMemoryAuditLogStore implements AuditLogStore {
     const lowerQuery = query.toLowerCase();
 
     return entries.filter((e) => {
-      const matches = e.action.toLowerCase().includes(lowerQuery) ||
+      const matches =
+        e.action.toLowerCase().includes(lowerQuery) ||
         e.resource_type.toLowerCase().includes(lowerQuery) ||
         e.actor.toLowerCase().includes(lowerQuery);
 
@@ -341,7 +337,9 @@ export class TwinMemoryManager {
     // In production, aggregate from database
     return {
       total_entries: this.context.memories.size,
-      sessions_active: Array.from(this.context.sessions.values()).filter((s) => s.status === "active").length,
+      sessions_active: Array.from(this.context.sessions.values()).filter(
+        (s) => s.status === "active"
+      ).length,
       audit_entries: this.context.auditLogs.size,
       learned_patterns: Object.keys(this.context.learned_patterns).length,
     };

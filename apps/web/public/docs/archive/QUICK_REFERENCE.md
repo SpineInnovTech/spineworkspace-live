@@ -1,9 +1,9 @@
 # IntegrateWise Quick Reference Card
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## One-Liner
+
 **Unified operational platform where one role = one automatically-loaded domain workbench, with intelligent metric/action routing.**
 
 ---
@@ -11,15 +11,15 @@
 ## Core Hooks
 
 ```typescript
-import { useL1Projection } from "@/lib/l1-l2-context"
+import { useL1Projection } from "@/lib/l1-l2-context";
 
-const { 
-  projection,        // L1Projection {metrics, widgets, actions}
-  domain,            // "account-success" | "salesops" | etc
-  defaultView,       // "health-dashboard" | "pipeline" | etc
+const {
+  projection, // L1Projection {metrics, widgets, actions}
+  domain, // "account-success" | "salesops" | etc
+  defaultView, // "health-dashboard" | "pipeline" | etc
   suggestedConnectors, // ["salesforce", "zendesk", "intercom"]
-  workbench_context  // WorkbenchContext {timeRange, filters, etc}
-} = useL1Projection()
+  workbench_context, // WorkbenchContext {timeRange, filters, etc}
+} = useL1Projection();
 ```
 
 ---
@@ -28,17 +28,17 @@ const {
 
 ```typescript
 // Get domain for role
-import { getRoleDomainMapping } from "@/lib/workbench-projections"
-const {domain, defaultView, connectors} = getRoleDomainMapping("cs_manager")
+import { getRoleDomainMapping } from "@/lib/workbench-projections";
+const { domain, defaultView, connectors } = getRoleDomainMapping("cs_manager");
 
 // Get action route
-import { getActionRoute } from "@/lib/l1-domain-wiring"
-const route = getActionRoute("schedule_ebr")
+import { getActionRoute } from "@/lib/l1-domain-wiring";
+const route = getActionRoute("schedule_ebr");
 // → {domain: "account-success", view: "meetings-view"}
 
 // Get action navigation URL
-import { getActionNavigationUrl } from "@/lib/l1-domain-wiring"
-const url = getActionNavigationUrl(quickAction)
+import { getActionNavigationUrl } from "@/lib/l1-domain-wiring";
+const url = getActionNavigationUrl(quickAction);
 // → "/workspace/account-success/meetings-view"
 ```
 
@@ -46,24 +46,24 @@ const url = getActionNavigationUrl(quickAction)
 
 ## 16 Roles & Their Domains
 
-| Role | Domain | View |
-|------|--------|------|
-| `sales_rep` | `salesops` | `pipeline` |
-| `sales_manager` | `salesops` | `team-pipeline` |
-| `cs_specialist` | `account-success` | `accounts` |
-| `cs_manager` | `account-success` | `health-dashboard` |
-| `finance_manager` | `revops` | `cash-flow` |
-| `finance_analyst` | `revops` | `collections` |
-| `support_lead` | `account-success` | `tickets` |
-| `support_agent` | `account-success` | `my-queue` |
-| `marketing_manager` | `personal` | `campaigns` |
-| `marketing_analyst` | `personal` | `lead-sources` |
-| `engineering_lead` | `personal` | `projects` |
-| `engineering_manager` | `personal` | `team-velocity` |
-| `ops_manager` | `integratewise-apac` | `operations` |
-| `ops_analyst` | `revops` | `process-health` |
-| `hr_manager` | `personal` | `team` |
-| `ceo` | `integratewise-apac` | `executive` |
+| Role                  | Domain               | View               |
+| --------------------- | -------------------- | ------------------ |
+| `sales_rep`           | `salesops`           | `pipeline`         |
+| `sales_manager`       | `salesops`           | `team-pipeline`    |
+| `cs_specialist`       | `account-success`    | `accounts`         |
+| `cs_manager`          | `account-success`    | `health-dashboard` |
+| `finance_manager`     | `revops`             | `cash-flow`        |
+| `finance_analyst`     | `revops`             | `collections`      |
+| `support_lead`        | `account-success`    | `tickets`          |
+| `support_agent`       | `account-success`    | `my-queue`         |
+| `marketing_manager`   | `personal`           | `campaigns`        |
+| `marketing_analyst`   | `personal`           | `lead-sources`     |
+| `engineering_lead`    | `personal`           | `projects`         |
+| `engineering_manager` | `personal`           | `team-velocity`    |
+| `ops_manager`         | `integratewise-apac` | `operations`       |
+| `ops_analyst`         | `revops`             | `process-health`   |
+| `hr_manager`          | `personal`           | `team`             |
+| `ceo`                 | `integratewise-apac` | `executive`        |
 
 ---
 
@@ -128,16 +128,16 @@ integratewise-apac    — Admin console & full platform control
 
 ```typescript
 interface L1Projection {
-  workbench: string           // "sales" | "cs" | "finance" | etc
-  user_role: UserRole         // The role that generated this
-  domain: string              // "salesops" | "account-success" | etc
-  layout: string              // "dashboard" | "table" | "kanban"
-  
-  metrics: MetricProjection[] // 4 KPIs
-  widgets: WidgetProjection[] // 3-4 data visualizations
-  quick_actions: QuickActionProjection[] // 3-4 actions
-  filters: FilterProjection[] // Context-aware filters
-  permissions: string[]       // What this role can do
+  workbench: string; // "sales" | "cs" | "finance" | etc
+  user_role: UserRole; // The role that generated this
+  domain: string; // "salesops" | "account-success" | etc
+  layout: string; // "dashboard" | "table" | "kanban"
+
+  metrics: MetricProjection[]; // 4 KPIs
+  widgets: WidgetProjection[]; // 3-4 data visualizations
+  quick_actions: QuickActionProjection[]; // 3-4 actions
+  filters: FilterProjection[]; // Context-aware filters
+  permissions: string[]; // What this role can do
 }
 ```
 
@@ -146,6 +146,7 @@ interface L1Projection {
 ## Role-Based Workbench Example
 
 **As CS Manager:**
+
 ```typescript
 {
   metrics: [
@@ -250,12 +251,12 @@ Navigate to /workspace/{domain}/{view}
 // In a component
 export function QuickActionButton({ action }: { action: QuickActionProjection }) {
   const navigate = useNavigate()
-  
+
   const handleClick = () => {
     const url = getActionNavigationUrl(action)
     if (url) navigate(url)
   }
-  
+
   return <button onClick={handleClick}>{action.label}</button>
 }
 ```
@@ -265,30 +266,35 @@ export function QuickActionButton({ action }: { action: QuickActionProjection })
 ## Adding a New Role
 
 1. Add to `UserRole` type:
+
 ```typescript
-export type UserRole = "..." | "new_role"
+export type UserRole = "..." | "new_role";
 ```
 
 2. Create builder:
+
 ```typescript
 function buildNewRoleWorkbench(): L1Projection { ... }
 ```
 
 3. Add to generator:
+
 ```typescript
 export function generateProjectionForRole(role: UserRole) {
-  switch(role) {
-    case "new_role": return buildNewRoleWorkbench()
+  switch (role) {
+    case "new_role":
+      return buildNewRoleWorkbench();
     // ...
   }
 }
 ```
 
 4. Add domain mapping:
+
 ```typescript
 export const roleDomainMappings: Record<UserRole, RoleDomainMapping> = {
-  new_role: { 
-    domain: "my-domain", 
+  new_role: {
+    domain: "my-domain",
     defaultView: "my-view",
     connectors: [...]
   },
@@ -301,17 +307,19 @@ export const roleDomainMappings: Record<UserRole, RoleDomainMapping> = {
 ## Adding a New Quick Action Route
 
 1. Add to `actionRouteMap`:
+
 ```typescript
 export const actionRouteMap: Record<string, ActionRoute> = {
   my_action: { domain: "salesops", view: "my-view" },
   // ...
-}
+};
 ```
 
 2. Use in component:
+
 ```typescript
-const url = getActionNavigationUrl(action)
-navigate(url)
+const url = getActionNavigationUrl(action);
+navigate(url);
 ```
 
 ---

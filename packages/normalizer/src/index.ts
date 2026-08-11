@@ -235,7 +235,9 @@ async function stageNA5_SpinePublisher(
 
   return {
     id: String(data.id || crypto.randomUUID()),
-    canonical_id: String(data.canonical_id || `${ctx.source}:${ctx.entity_type}:${data.source_id || data.id}`),
+    canonical_id: String(
+      data.canonical_id || `${ctx.source}:${ctx.entity_type}:${data.source_id || data.id}`
+    ),
     entity_type: ctx.entity_type,
     tenant_id: ctx.tenant_id,
     source: ctx.source,

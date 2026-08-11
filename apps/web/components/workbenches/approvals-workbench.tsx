@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { Textarea } from "@/components/ui/textarea"
-import { cn } from "@/lib/utils"
-import type { ProjectionDestination } from "@/lib/projections"
-import { ProjectionShell } from "@/components/projections/projection-shell"
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import type { ProjectionDestination } from "@/lib/projections";
+import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   AlertTriangle,
   ArrowRight,
@@ -26,40 +26,40 @@ import {
   UserCheck,
   X,
   XCircle,
-} from "lucide-react"
+} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type ApprovalStatus = "pending" | "approved" | "rejected" | "delegated" | "expired"
-type ApprovalCategory = "memory" | "budget" | "policy" | "capability" | "deal" | "tier"
-type ApprovalRisk = "low" | "medium" | "high" | "critical"
+type ApprovalStatus = "pending" | "approved" | "rejected" | "delegated" | "expired";
+type ApprovalCategory = "memory" | "budget" | "policy" | "capability" | "deal" | "tier";
+type ApprovalRisk = "low" | "medium" | "high" | "critical";
 
 interface ApprovalItem {
-  id: string
-  category: ApprovalCategory
-  status: ApprovalStatus
-  title: string
-  subtitle: string
-  proposedBy: string
-  proposedByRole: string
-  proposedAt: string
-  expiresIn: string
-  entity: string
-  entityType: string
+  id: string;
+  category: ApprovalCategory;
+  status: ApprovalStatus;
+  title: string;
+  subtitle: string;
+  proposedBy: string;
+  proposedByRole: string;
+  proposedAt: string;
+  expiresIn: string;
+  entity: string;
+  entityType: string;
 
   // The 5-part anatomy
-  what: string
-  why: string
-  evidence: string[]
-  ifApproved: string[]
-  ifRejected: string[]
+  what: string;
+  why: string;
+  evidence: string[];
+  ifApproved: string[];
+  ifRejected: string[];
 
-  risk: ApprovalRisk
-  confidence: number
+  risk: ApprovalRisk;
+  confidence: number;
 
-  linkedEntities: { id: string; name: string; type: string }[]
+  linkedEntities: { id: string; name: string; type: string }[];
 
-  twinReasoning: string
+  twinReasoning: string;
 }
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -70,7 +70,8 @@ const APPROVALS: ApprovalItem[] = [
     category: "memory",
     status: "pending",
     title: "Promote interaction pattern to persistent memory",
-    subtitle: "Twin proposes storing the AE deal-qualification framework as a reusable memory object",
+    subtitle:
+      "Twin proposes storing the AE deal-qualification framework as a reusable memory object",
     proposedBy: "Twin Co-worker",
     proposedByRole: "AI Agent · Spine",
     proposedAt: "28 min ago",
@@ -101,7 +102,8 @@ const APPROVALS: ApprovalItem[] = [
       { id: "DEA-644", name: "Nexus Dynamics", type: "Deal" },
       { id: "DEA-667", name: "Pinnacle Group", type: "Deal" },
     ],
-    twinReasoning: "This pattern was derived from consistent observed behavior across 3 deals with a statistically significant win rate improvement. The risk of encoding this memory is low — it does not override any existing policy and can be revoked at any time. I recommend approval.",
+    twinReasoning:
+      "This pattern was derived from consistent observed behavior across 3 deals with a statistically significant win rate improvement. The risk of encoding this memory is low — it does not override any existing policy and can be revoked at any time. I recommend approval.",
   },
   {
     id: "APR-002",
@@ -140,7 +142,8 @@ const APPROVALS: ApprovalItem[] = [
       { id: "RPT-441", name: "Q4 Marketing Budget", type: "Budget" },
       { id: "RPT-221", name: "SaaStr 2025 Report", type: "Report" },
     ],
-    twinReasoning: "Historical data strongly supports this sponsorship. The CPL is significantly below digital averages and the event has produced closed revenue in prior years. The time constraint (early bird deadline) is real — delaying increases cost by ~$4k. I recommend prompt approval.",
+    twinReasoning:
+      "Historical data strongly supports this sponsorship. The CPL is significantly below digital averages and the event has produced closed revenue in prior years. The time constraint (early bird deadline) is real — delaying increases cost by ~$4k. I recommend prompt approval.",
   },
   {
     id: "APR-003",
@@ -179,7 +182,8 @@ const APPROVALS: ApprovalItem[] = [
       { id: "POL-012", name: "Data Retention Policy v3", type: "Policy" },
       { id: "ACC-441", name: "Acme Corp", type: "Account" },
     ],
-    twinReasoning: "This policy change is low risk, legally reviewed, and directly supports three high-value customer relationships. The cost impact is minimal. I recommend approval.",
+    twinReasoning:
+      "This policy change is low risk, legally reviewed, and directly supports three high-value customer relationships. The cost impact is minimal. I recommend approval.",
   },
   {
     id: "APR-004",
@@ -218,7 +222,8 @@ const APPROVALS: ApprovalItem[] = [
       { id: "CAP-009", name: "Twin Write Permissions", type: "Capability" },
       { id: "AUD-001", name: "Audit Trail", type: "System" },
     ],
-    twinReasoning: "I recognise this request is self-referential — I'm asking for expanded capabilities. I recommend the user review this carefully. The operational benefits are real, but the decision to expand AI autonomy should be made deliberately. Consider approving with a 30-day trial period and weekly review.",
+    twinReasoning:
+      "I recognise this request is self-referential — I'm asking for expanded capabilities. I recommend the user review this carefully. The operational benefits are real, but the decision to expand AI autonomy should be made deliberately. Consider approving with a 30-day trial period and weekly review.",
   },
   {
     id: "APR-005",
@@ -256,9 +261,10 @@ const APPROVALS: ApprovalItem[] = [
       { id: "ACC-517", name: "Meridian Financial", type: "Account" },
       { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
     ],
-    twinReasoning: "This is a clear-cut promotion based on objective criteria. All Tier 1 thresholds are met or will be met within the expansion close. Early tier upgrade strengthens the relationship and increases retention probability by an estimated 22%.",
+    twinReasoning:
+      "This is a clear-cut promotion based on objective criteria. All Tier 1 thresholds are met or will be met within the expansion close. Early tier upgrade strengthens the relationship and increases retention probability by an estimated 22%.",
   },
-]
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -269,22 +275,25 @@ const CATEGORY_META: Record<ApprovalCategory, { label: string; color: string }> 
   capability: { label: "Capability", color: "text-amber-400" },
   deal: { label: "Deal", color: "text-indigo-400" },
   tier: { label: "Tier Change", color: "text-cyan-400" },
-}
+};
 
 const RISK_META: Record<ApprovalRisk, { label: string; className: string }> = {
   low: { label: "Low risk", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
   medium: { label: "Medium risk", className: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
   high: { label: "High risk", className: "bg-orange-500/15 text-orange-400 border-orange-500/20" },
   critical: { label: "Critical", className: "bg-red-500/15 text-red-400 border-red-500/20" },
-}
+};
 
 const STATUS_META: Record<ApprovalStatus, { label: string; className: string }> = {
   pending: { label: "Pending", className: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
-  approved: { label: "Approved", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
+  approved: {
+    label: "Approved",
+    className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
+  },
   rejected: { label: "Rejected", className: "bg-red-500/15 text-red-400 border-red-500/20" },
   delegated: { label: "Delegated", className: "bg-blue-500/15 text-blue-400 border-blue-500/20" },
   expired: { label: "Expired", className: "bg-muted text-muted-foreground border-border" },
-}
+};
 
 // ─── Approval Card ────────────────────────────────────────────────────────────
 
@@ -295,46 +304,55 @@ function ApprovalCard({
   onApprove,
   onReject,
 }: {
-  item: ApprovalItem
-  selected: boolean
-  onSelect: () => void
-  onApprove: (id: string) => void
-  onReject: (id: string) => void
+  item: ApprovalItem;
+  selected: boolean;
+  onSelect: () => void;
+  onApprove: (id: string) => void;
+  onReject: (id: string) => void;
 }) {
-  const catMeta = CATEGORY_META[item.category]
-  const riskMeta = RISK_META[item.risk]
-  const statusMeta = STATUS_META[item.status]
+  const catMeta = CATEGORY_META[item.category];
+  const riskMeta = RISK_META[item.risk];
+  const statusMeta = STATUS_META[item.status];
 
   return (
     <div
       className={cn(
         "rounded-xl border bg-card transition-all",
-        selected ? "border-primary/40 shadow-md shadow-primary/5" : "border-border hover:border-border/80",
+        selected
+          ? "border-primary/40 shadow-md shadow-primary/5"
+          : "border-border hover:border-border/80"
       )}
     >
       {/* Card header */}
-      <button
-        onClick={onSelect}
-        className="flex w-full items-start gap-4 p-5 text-left"
-      >
+      <button onClick={onSelect} className="flex w-full items-start gap-4 p-5 text-left">
         <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-muted">
           <Shield className="h-4.5 w-4.5 text-muted-foreground" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("text-xs font-semibold", catMeta.color)}>{catMeta.label}</span>
-            <Badge variant="outline" className={cn("text-[10px]", statusMeta.className)}>{statusMeta.label}</Badge>
-            <Badge variant="outline" className={cn("text-[10px]", riskMeta.className)}>{riskMeta.label}</Badge>
+            <Badge variant="outline" className={cn("text-[10px]", statusMeta.className)}>
+              {statusMeta.label}
+            </Badge>
+            <Badge variant="outline" className={cn("text-[10px]", riskMeta.className)}>
+              {riskMeta.label}
+            </Badge>
           </div>
-          <h3 className="mt-1.5 text-sm font-semibold leading-snug text-foreground">{item.title}</h3>
+          <h3 className="mt-1.5 text-sm font-semibold leading-snug text-foreground">
+            {item.title}
+          </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">{item.subtitle}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span>Proposed by <span className="font-medium text-foreground">{item.proposedBy}</span></span>
-            <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />{item.proposedAt}
+            <span>
+              Proposed by <span className="font-medium text-foreground">{item.proposedBy}</span>
             </span>
             <span className="flex items-center gap-1">
-              <Timer className="h-3 w-3" />Expires: {item.expiresIn}
+              <Clock className="h-3 w-3" />
+              {item.proposedAt}
+            </span>
+            <span className="flex items-center gap-1">
+              <Timer className="h-3 w-3" />
+              Expires: {item.expiresIn}
             </span>
           </div>
         </div>
@@ -352,19 +370,25 @@ function ApprovalCard({
           <div className="mt-4 grid gap-3">
             {/* What */}
             <div className="rounded-lg bg-muted/40 p-3.5">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">What is proposed</p>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                What is proposed
+              </p>
               <p className="text-sm leading-relaxed text-foreground/90">{item.what}</p>
             </div>
 
             {/* Why */}
             <div className="rounded-lg bg-muted/40 p-3.5">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Why</p>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Why
+              </p>
               <p className="text-sm leading-relaxed text-foreground/90">{item.why}</p>
             </div>
 
             {/* Evidence */}
             <div className="rounded-lg bg-muted/40 p-3.5">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Evidence</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Evidence
+              </p>
               <ul className="flex flex-col gap-1.5">
                 {item.evidence.map((ev, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-foreground/90">
@@ -378,21 +402,27 @@ function ApprovalCard({
             {/* If approved / rejected */}
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-400">If approved</p>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-400">
+                  If approved
+                </p>
                 <ul className="flex flex-col gap-1">
                   {item.ifApproved.map((a, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-xs text-foreground/80">
-                      <Check className="mt-0.5 h-3 w-3 flex-shrink-0 text-emerald-400" />{a}
+                      <Check className="mt-0.5 h-3 w-3 flex-shrink-0 text-emerald-400" />
+                      {a}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-red-400">If rejected</p>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-red-400">
+                  If rejected
+                </p>
                 <ul className="flex flex-col gap-1">
                   {item.ifRejected.map((r, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-xs text-foreground/80">
-                      <X className="mt-0.5 h-3 w-3 flex-shrink-0 text-red-400" />{r}
+                      <X className="mt-0.5 h-3 w-3 flex-shrink-0 text-red-400" />
+                      {r}
                     </li>
                   ))}
                 </ul>
@@ -403,7 +433,9 @@ function ApprovalCard({
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3.5">
               <div className="mb-2 flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Twin reasoning</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">
+                  Twin reasoning
+                </p>
               </div>
               <p className="text-sm leading-relaxed text-foreground/90">{item.twinReasoning}</p>
             </div>
@@ -411,10 +443,15 @@ function ApprovalCard({
             {/* Linked entities */}
             {item.linkedEntities.length > 0 && (
               <div>
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked entities</p>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Linked entities
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {item.linkedEntities.map((ent) => (
-                    <button key={ent.id} className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-1 text-xs hover:bg-muted">
+                    <button
+                      key={ent.id}
+                      className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-1 text-xs hover:bg-muted"
+                    >
                       <Link2 className="h-3 w-3 text-muted-foreground" />
                       <span className="font-medium">{ent.name}</span>
                       <span className="text-muted-foreground">· {ent.type}</span>
@@ -458,15 +495,15 @@ function ApprovalCard({
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // ─── Stats Strip ─────────────────────────────────────────────────────────────
 
 function ApprovalStats({ items }: { items: ApprovalItem[] }) {
-  const pending = items.filter((i) => i.status === "pending").length
-  const approved = items.filter((i) => i.status === "approved").length
-  const rejected = items.filter((i) => i.status === "rejected").length
+  const pending = items.filter((i) => i.status === "pending").length;
+  const approved = items.filter((i) => i.status === "approved").length;
+  const rejected = items.filter((i) => i.status === "rejected").length;
   return (
     <div className="flex items-center gap-4 rounded-xl border border-border bg-card/60 p-4 mb-4">
       <div className="flex items-center gap-2">
@@ -518,33 +555,33 @@ function ApprovalStats({ items }: { items: ApprovalItem[] }) {
         Refresh
       </Button>
     </div>
-  )
+  );
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export function ApprovalsWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [items, setItems] = useState(APPROVALS)
-  const [selectedId, setSelectedId] = useState<string | null>(APPROVALS[0].id)
-  const [filter, setFilter] = useState<ApprovalStatus | "all">("all")
+  const [items, setItems] = useState(APPROVALS);
+  const [selectedId, setSelectedId] = useState<string | null>(APPROVALS[0].id);
+  const [filter, setFilter] = useState<ApprovalStatus | "all">("all");
 
   const handleApprove = (id: string) => {
-    setItems((prev) => prev.map((i) => i.id === id ? { ...i, status: "approved" as const } : i))
-  }
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: "approved" as const } : i)));
+  };
   const handleReject = (id: string) => {
-    setItems((prev) => prev.map((i) => i.id === id ? { ...i, status: "rejected" as const } : i))
-  }
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: "rejected" as const } : i)));
+  };
 
-  const filteredItems = filter === "all" ? items : items.filter((i) => i.status === filter)
+  const filteredItems = filter === "all" ? items : items.filter((i) => i.status === filter);
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
     { key: "pending", label: "Pending" },
     { key: "approved", label: "Approved" },
     { key: "rejected", label: "Rejected" },
-  ]
+  ];
 
-  const selectedItem = items.find((i) => i.id === selectedId)
+  const selectedItem = items.find((i) => i.id === selectedId);
 
   return (
     <ProjectionShell
@@ -556,7 +593,16 @@ export function ApprovalsWorkbench({ destination }: { destination: ProjectionDes
       projectionSwitcher={["table", "feed"]}
       activeProjection="table"
       savedViews={["All", "Pending", "Approved", "Rejected"]}
-      selected={selectedItem ? { id: selectedItem.id, title: selectedItem.title, type: selectedItem.category, subtitle: selectedItem.subtitle } : null}
+      selected={
+        selectedItem
+          ? {
+              id: selectedItem.id,
+              title: selectedItem.title,
+              type: selectedItem.category,
+              subtitle: selectedItem.subtitle,
+            }
+          : null
+      }
     >
       {/* Stats */}
       <ApprovalStats items={items} />
@@ -569,7 +615,9 @@ export function ApprovalsWorkbench({ destination }: { destination: ProjectionDes
             onClick={() => setFilter(f.key)}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              filter === f.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              filter === f.key
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
             {f.label}
@@ -591,5 +639,5 @@ export function ApprovalsWorkbench({ destination }: { destination: ProjectionDes
         ))}
       </div>
     </ProjectionShell>
-  )
+  );
 }

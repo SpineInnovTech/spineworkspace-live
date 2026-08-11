@@ -1,4 +1,5 @@
 # 🏗️ INTEGRATEWISE COMPLETE LAYERED ARCHITECTURE
+
 ## Technical Specification with Agent Integration Points
 
 **Version:** 2.0  
@@ -309,29 +310,29 @@
 
 ### LAYER 5A: 10 GENERAL AGENTS
 
-| # | Agent Name | Trigger | Input Sources | Actions | Output |
-|---|------------|---------|---------------|---------|--------|
-| 1 | **Lead Qualification** | New lead in CRM | HubSpot, Website forms, LinkedIn | Score lead, enrich data, assign to sales | Qualified lead + score + assignment |
-| 2 | **Support Triage** | New ticket | Zendesk, Intercom, Email | Classify priority, route to team, suggest KB | Prioritized ticket + routing |
-| 3 | **Email Classifier** | Incoming email | Gmail, Outlook | Categorize, extract action items, route | Classified email + tasks |
-| 4 | **Social Monitor** | Brand mention | Twitter, LinkedIn, Reddit | Sentiment analysis, alert if negative | Sentiment report + alerts |
-| 5 | **Content Optimizer** | Content published | Blog, Docs, Landing pages | SEO analysis, readability score | Optimization suggestions |
-| 6 | **Customer Health** | Daily/Real-time | CRM, Usage data, Support | Calculate health score | Health score + risk flag |
-| 7 | **Competitive Intel** | Competitor mention | News, Social, Reviews | Track competitor moves | Intel report |
-| 8 | **Billing & Revenue** | Payment event | Stripe, Chargebee | Track MRR, flag failed payments | Revenue metrics + alerts |
-| 9 | **Content Strategy** | Weekly | Analytics, Engagement | Identify content gaps | Content calendar suggestions |
-| 10 | **DevOps Incident** | Error spike | GitHub, Sentry, Logs | Detect issues, notify team | Incident alert + RCA |
+| #   | Agent Name             | Trigger            | Input Sources                    | Actions                                      | Output                              |
+| --- | ---------------------- | ------------------ | -------------------------------- | -------------------------------------------- | ----------------------------------- |
+| 1   | **Lead Qualification** | New lead in CRM    | HubSpot, Website forms, LinkedIn | Score lead, enrich data, assign to sales     | Qualified lead + score + assignment |
+| 2   | **Support Triage**     | New ticket         | Zendesk, Intercom, Email         | Classify priority, route to team, suggest KB | Prioritized ticket + routing        |
+| 3   | **Email Classifier**   | Incoming email     | Gmail, Outlook                   | Categorize, extract action items, route      | Classified email + tasks            |
+| 4   | **Social Monitor**     | Brand mention      | Twitter, LinkedIn, Reddit        | Sentiment analysis, alert if negative        | Sentiment report + alerts           |
+| 5   | **Content Optimizer**  | Content published  | Blog, Docs, Landing pages        | SEO analysis, readability score              | Optimization suggestions            |
+| 6   | **Customer Health**    | Daily/Real-time    | CRM, Usage data, Support         | Calculate health score                       | Health score + risk flag            |
+| 7   | **Competitive Intel**  | Competitor mention | News, Social, Reviews            | Track competitor moves                       | Intel report                        |
+| 8   | **Billing & Revenue**  | Payment event      | Stripe, Chargebee                | Track MRR, flag failed payments              | Revenue metrics + alerts            |
+| 9   | **Content Strategy**   | Weekly             | Analytics, Engagement            | Identify content gaps                        | Content calendar suggestions        |
+| 10  | **DevOps Incident**    | Error spike        | GitHub, Sentry, Logs             | Detect issues, notify team                   | Incident alert + RCA                |
 
 ### LAYER 5B: 6 CS-SPECIFIC AGENTS
 
-| # | Agent Name | Trigger | What It Does | Key Metrics |
-|---|------------|---------|--------------|-------------|
-| 1 | **Onboarding Agent** | New customer signup | Track onboarding progress, send nudges, identify stuck users | Completion %, Time-to-value |
-| 2 | **Adoption Agent** | Daily usage scan | Monitor feature adoption, identify upsell opportunities | Feature usage %, Upsell signals |
-| 3 | **Health Agent** | Continuous | Calculate health scores (GREEN/YELLOW/RED) | Health score, Trend |
-| 4 | **Retention Agent** | Risk signal detected | Predict churn, trigger save campaigns | Churn probability %, MRR at risk |
-| 5 | **Support Agent** | Support ticket | Analyze ticket sentiment, track resolution | NPS, Resolution time |
-| 6 | **CSM Orchestrator** | 3x daily + alerts | Aggregate all agent data, generate briefings | Daily workload, Revenue impact |
+| #   | Agent Name           | Trigger              | What It Does                                                 | Key Metrics                      |
+| --- | -------------------- | -------------------- | ------------------------------------------------------------ | -------------------------------- |
+| 1   | **Onboarding Agent** | New customer signup  | Track onboarding progress, send nudges, identify stuck users | Completion %, Time-to-value      |
+| 2   | **Adoption Agent**   | Daily usage scan     | Monitor feature adoption, identify upsell opportunities      | Feature usage %, Upsell signals  |
+| 3   | **Health Agent**     | Continuous           | Calculate health scores (GREEN/YELLOW/RED)                   | Health score, Trend              |
+| 4   | **Retention Agent**  | Risk signal detected | Predict churn, trigger save campaigns                        | Churn probability %, MRR at risk |
+| 5   | **Support Agent**    | Support ticket       | Analyze ticket sentiment, track resolution                   | NPS, Resolution time             |
+| 6   | **CSM Orchestrator** | 3x daily + alerts    | Aggregate all agent data, generate briefings                 | Daily workload, Revenue impact   |
 
 ---
 
@@ -528,50 +529,53 @@ REAL-TIME ALERTS (Anytime):
 
 ## 💰 INFRASTRUCTURE COSTS
 
-| Component | Service | Cost/Month |
-|-----------|---------|------------|
-| Hosting | Cloudflare Pages | $5 |
-| Database | Supabase PostgreSQL | $25 |
-| Automation | n8n Cloud | $50 |
-| Alerts | Twilio WhatsApp | $0.50 |
-| Data Storage | Airtable | $20 |
-| **TOTAL** | | **$100.50/mo** |
+| Component    | Service             | Cost/Month     |
+| ------------ | ------------------- | -------------- |
+| Hosting      | Cloudflare Pages    | $5             |
+| Database     | Supabase PostgreSQL | $25            |
+| Automation   | n8n Cloud           | $50            |
+| Alerts       | Twilio WhatsApp     | $0.50          |
+| Data Storage | Airtable            | $20            |
+| **TOTAL**    |                     | **$100.50/mo** |
 
 ---
 
 ## 🎯 IMPLEMENTATION STATUS
 
-| Layer | Component | Status | Progress |
-|-------|-----------|--------|----------|
-| Layer 7 | Views/Lenses | ✅ Live | 85% |
-| Layer 6 | Render Engine | 🟡 Basic | 60% |
-| Layer 5 | Agents (General) | 🔴 | 20% (2/10) |
-| Layer 5 | Agents (CS) | 🔴 | 20% (1/6) |
-| Layer 5 | CSM Orchestrator | 🟡 | 50% (design done) |
-| Layer 4 | Brain/Brainstorming | 🔴 | 10% |
-| Layer 3 | AI Loaders Part A | ✅ | 100% (5/5) |
-| Layer 3 | AI Loaders Part B | 🔴 | 0% (0/10) |
-| Layer 2 | Hub (21 Hubs) | ✅ | 90% |
-| Layer 1 | Spine (ATLAS) | ✅ | 85% (10/12) |
-| Layer 0 | Tool Connections | ✅ | 100% |
+| Layer   | Component           | Status   | Progress          |
+| ------- | ------------------- | -------- | ----------------- |
+| Layer 7 | Views/Lenses        | ✅ Live  | 85%               |
+| Layer 6 | Render Engine       | 🟡 Basic | 60%               |
+| Layer 5 | Agents (General)    | 🔴       | 20% (2/10)        |
+| Layer 5 | Agents (CS)         | 🔴       | 20% (1/6)         |
+| Layer 5 | CSM Orchestrator    | 🟡       | 50% (design done) |
+| Layer 4 | Brain/Brainstorming | 🔴       | 10%               |
+| Layer 3 | AI Loaders Part A   | ✅       | 100% (5/5)        |
+| Layer 3 | AI Loaders Part B   | 🔴       | 0% (0/10)         |
+| Layer 2 | Hub (21 Hubs)       | ✅       | 90%               |
+| Layer 1 | Spine (ATLAS)       | ✅       | 85% (10/12)       |
+| Layer 0 | Tool Connections    | ✅       | 100%              |
 
 ---
 
 ## 🚀 NEXT STEPS TO COMPLETE
 
 ### Immediate (Week 1):
+
 1. Deploy Agent 1 (Lead Qualification) in n8n
 2. Deploy Agent 3 (Health Agent) in n8n
 3. Set up WhatsApp alerts via Twilio
 4. Configure CSM Orchestrator daily briefings
 
 ### Short-term (Weeks 2-4):
+
 1. Deploy remaining 8 general agents
 2. Deploy remaining 5 CS agents
 3. Complete AI Loader Part B (5 loaders)
 4. Build Brain Agent for AI chat aggregation
 
 ### Medium-term (Months 2-3):
+
 1. Complete all 10 AI Loader Part B loaders
 2. Add BYOM (Bring Your Own Model) support
 3. Build enterprise admin console
