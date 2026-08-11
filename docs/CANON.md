@@ -10,19 +10,24 @@ This page defines documentation authority and disposition. It does not create a 
 
 | Order | Source | Governs |
 | --- | --- | --- |
-| 1 | [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) | Product/platform boundaries, truth/authority model, runtime sequence, One Auth, Product Package, Workbench, Tool Capability execution and platform backend. |
+| 1 | [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) | Product/platform boundaries, truth/authority model, runtime sequence, One Auth, shared frontend runtime, lifecycle/continuity projections, Tool Capability execution and Platform Backend. |
 | 2 | [`ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) | Host-controlled identity, connector ownership, connector projections and delegated execution. |
-| 3 | [`PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md) | Discovery, Capabilities, Spine Cache, ADK, Orchestrator, Business Context, Loader, Normalizer, MCP Connector and Tool Capability contracts. |
-| 4 | [`EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) | Execution Mode, policy states, dry-run/live execution, proposals, approvals, evidence and reconciliation. |
-| 5 | [`PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md) | Operator/admin navigation, module responsibilities and connector-aware routing constraints. |
-| 6 | [`../operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md) | Development → Customer Zero → Customer Production promotion and evidence gates. |
+| 3 | [`SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) | Common Auth + Connectors + MCP + Platform runtime shared by every frontend, with independent ownership of remaining domain/product UX. |
+| 4 | [`LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md) | Phase/lifecycle/continuity-driven user flow, backend table → Projection Engine → frontend map, phase-aware capabilities and write/rehydration rules. |
+| 5 | [`PRODUCT_PACKAGE_RUNTIME.md`](architecture/PRODUCT_PACKAGE_RUNTIME.md) | Discovery, Capabilities, Spine Cache, ADK, Orchestrator, Business Context, Loader, Normalizer, MCP Connector and Tool Capability contracts. |
+| 6 | [`EXECUTION_MODE_TOOL_CAPABILITIES.md`](architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) | Execution Mode, policy states, dry-run/live execution, proposals, approvals, evidence and reconciliation. |
+| 7 | [`PLATFORM_MANAGEMENT_CONSOLE.md`](architecture/PLATFORM_MANAGEMENT_CONSOLE.md) | Operator/admin navigation, module responsibilities and connector-aware routing constraints. |
+| 8 | [`operations/GO_LIVE_SEQUENCE.md`](operations/GO_LIVE_SEQUENCE.md) | Development → Customer Zero → Customer Production promotion and evidence gates. |
 
 Detailed implementation specifications remain authoritative only for their local contract where they do not conflict with the sources above.
 
 ## Current product truth
 
 - **Ecosystem entry:** One Auth.
-- **Product:** User Workbench, composed by role/subdomain/business context.
+- **Shared frontend contract:** every frontend consumes the same Auth + Connectors + MCP + Platform runtime; the remaining domain/product UX may be independently owned.
+- **User Workbench:** composed by role, subdomain, lifecycle, phase, backend truth and continuity context.
+- **Frontend truth rule:** frontend routes are projections over backend canonical tables/relationships; they do not own page-shaped truth stores.
+- **User flow:** Resume → Orient → Decide → Govern → Execute → Reconcile → Transition → Continue.
 - **Twin:** contextual Workbench capability; never independent truth or execution authority.
 - **Product Package:** Discovery + Capabilities + Spine Cache + ADK + Orchestrator + Business Context + Loader + Normalizer + MCP Connector + Tool Capability.
 - **Platform Backend:** Package Control Plane + Services + AI + Agents + Memory + Pipelines.
@@ -31,7 +36,7 @@ Detailed implementation specifications remain authoritative only for their local
 - **Canonical business truth:** governed Neon/Postgres records written through approved writer/pipeline contracts.
 - **Operational cache/state:** bounded, reconstructable D1/KV state.
 - **Evidence bytes:** object storage where required, with governed metadata and lineage.
-- **Execution:** Tool Capability → Governance → (`allowed` | `approval_required` | `blocked`) → orchestrated execution → audit/evidence → reconciliation.
+- **Execution:** phase-valid Tool Capability → Governance → (`allowed` | `approval_required` | `blocked`) → orchestrated execution → audit/evidence → reconciliation → lifecycle/continuity update.
 - **Environment progression:** Development → Customer Zero → Customer Production with strict tenant/data/credential/runtime isolation.
 
 ## Governance semantics
