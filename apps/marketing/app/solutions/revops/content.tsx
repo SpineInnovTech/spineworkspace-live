@@ -8,8 +8,8 @@ export function RevOpsContent() {
       category="RevOps & Business Operations"
       headline="One source of truth. No more spreadsheet wars."
       subheadline="Pipeline, bookings, billings, and churn — all connected and traceable. Stop reconciling five systems and start operating from one."
-      ctaLabel="See Business Ops →"
-      ctaHref="/business-ops"
+      ctaLabel="See RevOps →"
+      ctaHref="/solutions/revops"
       accentColor="rgba(139,92,246,0.5)"
       beforeAfter={[
         {

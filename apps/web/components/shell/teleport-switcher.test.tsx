@@ -19,7 +19,7 @@ describe("TeleportSwitcher Component", () => {
     const subdomains = TELEPORT_DOMAINS.map((d) => d.subdomain);
     expect(subdomains).toContain("founder");
     expect(subdomains).toContain("sales");
-    expect(subdomains).toContain("cs");
+    expect(subdomains).toContain("customer-success");
     expect(subdomains).toContain("marketing");
     expect(subdomains).toContain("finance");
     expect(subdomains).toContain("operations");

@@ -448,16 +448,16 @@ const sectionHeading = (
 function SolutionLinks() {
   const links = [
     {
-      href: "/account-success",
-      label: "Resolution",
-      desc: "Entity matching & dedup",
+      href: "/solutions/customer-success",
+      label: "Customer Success",
+      desc: "Save accounts, accelerate renewals",
     },
     {
-      href: "/business-ops",
-      label: "Business Ops",
-      desc: "For Operations leaders",
+      href: "/solutions/revops",
+      label: "RevOps",
+      desc: "Pipeline, forecast, handoff",
     },
-    { href: "/personal-ops", label: "Personal Ops", desc: "For individuals" },
+    { href: "/solutions/operations", label: "Operations", desc: "Capacity, SLAs, exceptions" },
   ];
 
   return (

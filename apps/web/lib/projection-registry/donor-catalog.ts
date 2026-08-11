@@ -408,6 +408,77 @@ const itAdmin = catalog(IW.itAdmin, [
   ["data-flow", "Data Flow", "canvas", "Data Flow", "Share2"],
 ] as const);
 
+const customerSuccess = catalog(IW.accountSuccess, [
+  ["dashboard", "Customer Success Overview", "dashboard", "Customer Health", "LayoutDashboard"],
+  ["accounts", "Accounts", "table", "Account", "Building2"],
+  ["health", "Health Scores", "table", "Health Score", "Heart"],
+  ["renewals", "Renewals", "table", "Renewal", "RefreshCw"],
+  ["expansion", "Expansion", "table", "Expansion Opportunity", "TrendingUp"],
+  ["tickets", "Support Tickets", "table", "Ticket", "MessageSquare"],
+  ["feedback", "Feedback", "table", "Feedback", "Star"],
+  ["playbooks", "Playbooks", "table", "Playbook", "BookOpen"],
+] as const);
+
+const operations = catalog(IW.service, [
+  ["dashboard", "Operations Overview", "dashboard", "Operation", "LayoutDashboard"],
+  ["projects", "Projects", "table", "Project", "FolderOpen"],
+  ["utilization", "Utilization", "dashboard", "Utilization", "Users"],
+  ["sla", "SLAs", "table", "SLA", "Clock"],
+  ["exceptions", "Exceptions", "table", "Exception", "AlertTriangle"],
+  ["velocity", "Velocity", "dashboard", "Velocity", "Zap"],
+  ["resources", "Resources", "table", "Resource", "Users"],
+] as const);
+
+const product = catalog(IW.productEngineering, [
+  ["dashboard", "Product Overview", "dashboard", "Product", "LayoutDashboard"],
+  ["roadmap", "Roadmap", "board", "Roadmap Item", "Map"],
+  ["features", "Features", "table", "Feature", "Layers"],
+  ["releases", "Releases", "table", "Release", "Rocket"],
+  ["adoption", "Adoption", "dashboard", "Adoption", "TrendingUp"],
+  ["feedback", "Feedback", "table", "Feedback", "MessageSquare"],
+] as const);
+
+const revops = catalog(IW.bizops, [
+  ["dashboard", "RevOps Overview", "dashboard", "Revenue Operation", "LayoutDashboard"],
+  ["pipeline", "Pipeline", "table", "Deal", "GitBranch"],
+  ["forecast", "Forecast", "dashboard", "Forecast", "TrendingUp"],
+  ["quota", "Quota", "table", "Quota", "Target"],
+  ["handoff", "Handoff", "table", "Handoff", "ArrowRightLeft"],
+  ["health", "Health", "dashboard", "Health", "Activity"],
+] as const);
+
+const people = catalog(IW.bizops, [
+  ["dashboard", "People Overview", "dashboard", "People", "LayoutDashboard"],
+  ["hiring", "Hiring", "table", "Candidate", "UserPlus"],
+  ["onboarding", "Onboarding", "table", "Onboarding", "UserCheck"],
+  ["performance", "Performance", "table", "Performance Review", "Star"],
+  ["engagement", "Engagement", "dashboard", "Engagement", "Heart"],
+] as const);
+
+const projects = catalog(IW.service, [
+  ["dashboard", "Projects Overview", "dashboard", "Project", "LayoutDashboard"],
+  ["projects", "Projects", "table", "Project", "FolderOpen"],
+  ["tasks", "Tasks", "table", "Task", "CheckSquare"],
+  ["timeline", "Timeline", "calendar", "Milestone", "Calendar"],
+  ["resources", "Resources", "table", "Resource", "Users"],
+] as const);
+
+const legal = catalog(IW.bizops, [
+  ["dashboard", "Legal Overview", "dashboard", "Legal", "LayoutDashboard"],
+  ["contracts", "Contracts", "table", "Contract", "FileText"],
+  ["compliance", "Compliance", "table", "Compliance", "Shield"],
+  ["risk", "Risk", "table", "Risk", "AlertTriangle"],
+  ["regulatory", "Regulatory", "table", "Regulation", "BookOpen"],
+] as const);
+
+const executive = catalog(IW.bizops, [
+  ["dashboard", "Executive Overview", "dashboard", "Company Health", "LayoutDashboard"],
+  ["okrs", "OKRs", "table", "OKR", "Target"],
+  ["board", "Board", "table", "Board Package", "Users"],
+  ["strategy", "Strategy", "canvas", "Strategy", "Compass"],
+  ["company-health", "Company Health", "dashboard", "Company Health", "Activity"],
+] as const);
+
 const byPath = (items: ViewManifest[]) => new Map(items.map((item) => [item.path, item]));
 
 const accountMap = byPath(accountSuccess);
@@ -629,15 +700,23 @@ const ops = [
 export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
   founder: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   sales: [IW.salesops, ACCOUNT_APP],
-  marketing: [IW.marketing, REAL_NEXT],
-  finance: [IW.finance, ACCOUNT_APP],
-  engineering: [IW.productEngineering, IW.itAdmin, REAL_NEXT],
+  "customer-success": [IW.accountSuccess, ACCOUNT_APP],
   "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
   "technical-account-success": [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
-  "business-intelligence": [BI_APP, IW.bizops, ACCOUNT_APP],
+  marketing: [IW.marketing, REAL_NEXT],
   campaigns: [IW.marketing, REAL_NEXT],
-  "knowledge-management": [BOOK_APP, IW.bizops, ACCOUNT_APP],
+  finance: [IW.finance, ACCOUNT_APP],
+  operations: [IW.service, ACCOUNT_APP],
+  product: [IW.productEngineering, REAL_NEXT],
+  engineering: [IW.productEngineering, IW.itAdmin, REAL_NEXT],
   support: [IW.service, ACCOUNT_APP],
+  revops: [IW.bizops, ACCOUNT_APP],
+  "business-intelligence": [BI_APP, IW.bizops, ACCOUNT_APP],
+  "knowledge-management": [BOOK_APP, IW.bizops, ACCOUNT_APP],
+  people: [IW.bizops, ACCOUNT_APP],
+  projects: [IW.service, ACCOUNT_APP],
+  legal: [IW.bizops, ACCOUNT_APP],
+  executive: [BI_APP, IW.bizops],
   brandstore: [BRAND_APP],
   "book-of-records": [BOOK_APP],
   ops: [IW.itAdmin, IW.bizops, REAL_NEXT],
@@ -646,15 +725,23 @@ export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
 export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
   founder,
   sales,
-  marketing,
-  finance,
-  engineering,
+  "customer-success": customerSuccess,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
-  "business-intelligence": businessIntelligence,
+  marketing,
   campaigns,
-  "knowledge-management": knowledgeManagement,
+  finance,
+  operations,
+  product,
+  engineering,
   support,
+  revops,
+  "business-intelligence": businessIntelligence,
+  "knowledge-management": knowledgeManagement,
+  people,
+  projects,
+  legal,
+  executive,
   brandstore,
   "book-of-records": bookOfRecords,
   ops,

@@ -5,7 +5,7 @@ import { posts } from "@/content/blog";
 
 export const dynamic = "force-static";
 
-const BASE_URL = "https://integratewise.ai";
+const BASE_URL = "https://www.spineworkspace.com";
 
 const ROOT_ROUTE = "/";
 

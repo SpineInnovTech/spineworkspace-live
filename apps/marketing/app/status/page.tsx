@@ -26,8 +26,8 @@ export default function StatusPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Status", url: "https://integratewise.ai/status" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Status", url: "https://www.spineworkspace.com/status" },
         ]}
       />
       <Header />

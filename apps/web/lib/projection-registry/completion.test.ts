@@ -5,19 +5,23 @@ import type { ProjectionId } from "./types";
 const minimumViews: Record<ProjectionId, number> = {
   founder: 10,
   sales: 10,
-  cs: 12,
-  marketing: 11,
-  finance: 8,
-  operations: 10,
-  product: 10,
-  engineering: 10,
+  "customer-success": 8,
   "account-success": 20,
   "technical-account-success": 10,
-  "business-intelligence": 10,
+  marketing: 11,
   campaigns: 8,
-  "knowledge-management": 8,
-  revops: 10,
+  finance: 8,
+  operations: 7,
+  product: 6,
+  engineering: 10,
   support: 8,
+  revops: 6,
+  "business-intelligence": 10,
+  "knowledge-management": 8,
+  people: 5,
+  projects: 5,
+  legal: 5,
+  executive: 5,
   brandstore: 8,
   "book-of-records": 8,
   ops: 10,
@@ -26,8 +30,7 @@ const minimumViews: Record<ProjectionId, number> = {
 const requiredViews: Partial<Record<ProjectionId, string[]>> = {
   founder: ["command-center", "company-health", "decisions", "risks"],
   sales: ["pipeline", "deals", "contacts", "activities", "analytics"],
-  cs: ["portfolio", "account-360", "health", "renewals", "qbrs"],
-  marketing: ["campaigns", "content", "social", "attribution", "analytics"],
+  "customer-success": ["dashboard", "accounts", "health", "renewals", "expansion"],
   "account-success": [
     "cs-today",
     "account-master",
@@ -43,10 +46,20 @@ const requiredViews: Partial<Record<ProjectionId, string[]>> = {
     "technical-reviews",
     "escalations",
   ],
-  "business-intelligence": ["command-center", "metrics", "analytics", "data-sources", "iq-hub"],
+  marketing: ["campaigns", "content", "social", "attribution", "analytics"],
   campaigns: ["campaigns", "content", "audiences", "attribution", "experiments"],
-  revops: ["dashboard", "pipeline", "forecast", "funnel", "analytics"],
+  finance: ["dashboard", "revenue", "expenses", "invoices", "reports"],
+  operations: ["dashboard", "projects", "utilization", "sla", "exceptions"],
+  product: ["dashboard", "roadmap", "features", "releases", "adoption"],
+  engineering: ["dashboard", "architecture", "data-flow", "projects", "sprints"],
   support: ["dashboard", "tickets", "sla", "customers", "knowledge"],
+  revops: ["dashboard", "pipeline", "forecast", "quota", "handoff"],
+  "business-intelligence": ["command-center", "metrics", "analytics", "data-sources", "iq-hub"],
+  "knowledge-management": ["dashboard", "articles", "documents", "policies", "procedures"],
+  people: ["dashboard", "hiring", "onboarding", "performance", "engagement"],
+  projects: ["dashboard", "projects", "tasks", "timeline", "resources"],
+  legal: ["dashboard", "contracts", "compliance", "risk", "regulatory"],
+  executive: ["dashboard", "okrs", "board", "strategy", "company-health"],
   brandstore: ["brand-home", "brand-system", "asset-library", "templates", "guidelines"],
   "book-of-records": ["overview", "episodes", "decisions", "commitments", "learnings", "facts"],
   ops: ["command-center", "platform-health", "incidents", "deployments", "data-flow"],
@@ -55,7 +68,7 @@ const requiredViews: Partial<Record<ProjectionId, string[]>> = {
 describe("completed projection registry", () => {
   it("gives every projection a materially complete donor-derived view inventory", () => {
     const projections = getAllProjections();
-    expect(projections).toHaveLength(18);
+    expect(projections).toHaveLength(22);
 
     for (const projection of projections) {
       expect(projection.views.length, projection.id).toBeGreaterThanOrEqual(

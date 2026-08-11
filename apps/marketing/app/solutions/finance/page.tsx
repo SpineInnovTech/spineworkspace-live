@@ -23,9 +23,9 @@ export default function FinancePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Solutions", url: "https://integratewise.ai/solutions" },
-          { name: "Finance", url: "https://integratewise.ai/solutions/finance" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
+          { name: "Finance", url: "https://www.spineworkspace.com/solutions/finance" },
         ]}
       />
       <Header />

@@ -19,8 +19,8 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-background">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Privacy Policy", url: "https://integratewise.ai/privacy" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Privacy Policy", url: "https://www.spineworkspace.com/privacy" },
         ]}
       />
       <Header />

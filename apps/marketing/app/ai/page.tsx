@@ -26,8 +26,8 @@ export default function AIPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "The Twin", url: "https://integratewise.ai/ai" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "The Twin", url: "https://www.spineworkspace.com/ai" },
         ]}
       />
       <Header />

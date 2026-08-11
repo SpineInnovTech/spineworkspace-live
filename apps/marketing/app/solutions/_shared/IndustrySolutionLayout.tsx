@@ -52,7 +52,7 @@ export function IndustrySolutionLayout({
   headline,
   subheadline,
   ctaLabel = "Activate IntegrateWise",
-  ctaHref = "https://app.integratewise.ai/app?signup=1",
+  ctaHref = "https://app.spineworkspace.com/app?signup=1",
   problem,
   capabilities,
   governance,
@@ -313,7 +313,7 @@ export function IndustrySolutionLayout({
           </motion.p>
           <motion.div {...fade(0.16)} className="mt-8">
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="https://app.spineworkspace.com/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",

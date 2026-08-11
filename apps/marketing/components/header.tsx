@@ -104,60 +104,25 @@ const navigation: NavItem[] = [
     href: "/solutions",
     groups: [
       {
-        label: "By Function",
+        label: "By Domain",
         items: [
           {
-            name: "Resolution",
-            href: "/account-success",
-            icon: Users,
-            desc: "Entity matching and dedup",
+            name: "Customer Success",
+            href: "/solutions/customer-success",
+            icon: UserCheck,
+            desc: "Save accounts, accelerate renewals",
           },
           {
-            name: "Business Ops",
-            href: "/business-ops",
-            icon: BarChart3,
-            desc: "The live operating picture",
+            name: "RevOps",
+            href: "/solutions/revops",
+            icon: Settings2,
+            desc: "Quota, pipeline, forecasts, health",
           },
           {
-            name: "Personal Ops",
-            href: "/personal-ops",
-            icon: Sparkles,
-            desc: "Your workspace, your context",
-          },
-        ],
-      },
-      {
-        label: "By Industry",
-        items: [
-          {
-            name: "SaaS",
-            href: "/solutions/saas",
-            icon: Cloud,
-            desc: "Renewals, expansion, adoption",
-          },
-          {
-            name: "Services & Agencies",
-            href: "/solutions/services",
-            icon: Wrench,
-            desc: "Projects, utilisation, billing",
-          },
-          {
-            name: "Manufacturing & Trade",
-            href: "/solutions/manufacturing",
-            icon: Package,
-            desc: "Orders, shipments, exceptions",
-          },
-          {
-            name: "Retail & Ecommerce",
-            href: "/solutions/retail",
-            icon: ShoppingCart,
-            desc: "Stock, orders, returns, support",
-          },
-          {
-            name: "Professional Services",
-            href: "/solutions/professional-services",
-            icon: Briefcase,
-            desc: "Engagements, billing, relationships",
+            name: "Operations",
+            href: "/solutions/operations",
+            icon: Settings2,
+            desc: "Capacity, SLAs, exceptions, velocity",
           },
           {
             name: "Finance",
@@ -168,43 +133,37 @@ const navigation: NavItem[] = [
         ],
       },
       {
-        label: "By Role",
+        label: "By Industry",
         items: [
           {
-            name: "Customer Success & TAMs",
-            href: "/solutions/customer-success",
-            icon: UserCheck,
-            desc: "Save accounts, accelerate renewals",
+            name: "SaaS",
+            href: "/industries/saas",
+            icon: Cloud,
+            desc: "Renewals, expansion, adoption",
           },
           {
-            name: "Founders & CXOs",
-            href: "/solutions/founders",
-            icon: Telescope,
-            desc: "Monday brief, board pack, full view",
+            name: "Services & Agencies",
+            href: "/industries/services",
+            icon: Wrench,
+            desc: "Projects, utilisation, billing",
           },
           {
-            name: "Rev / Business Ops",
-            href: "/solutions/revops",
-            icon: Settings2,
-            desc: "Quota, pipeline, forecasts, health",
+            name: "Manufacturing & Trade",
+            href: "/industries/manufacturing",
+            icon: Package,
+            desc: "Orders, shipments, exceptions",
           },
           {
-            name: "Operations Leaders",
-            href: "/solutions/operations",
-            icon: Settings2,
-            desc: "Capacity, SLAs, exceptions, velocity",
+            name: "Retail & Ecommerce",
+            href: "/industries/retail",
+            icon: ShoppingCart,
+            desc: "Stock, orders, returns, support",
           },
           {
-            name: "Finance Leaders",
-            href: "/solutions/finance-leaders",
-            icon: DollarSign,
-            desc: "Cash, ARR, net retention, unit economics",
-          },
-          {
-            name: "Individual Contributors",
-            href: "/solutions/individual",
-            icon: User,
-            desc: "My day, my queue, my knowledge",
+            name: "Professional Services",
+            href: "/industries/professional-services",
+            icon: Briefcase,
+            desc: "Engagements, billing, relationships",
           },
         ],
       },
@@ -553,7 +512,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">Activate IntegrateWise</Link>
+              <Link href="https://app.spineworkspace.com/app?signup=1">Activate IntegrateWise</Link>
             </Button>
           </div>
 
@@ -665,7 +624,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
                   asChild
                 >
                   <Link
-                    href="https://app.integratewise.ai/app?signup=1"
+                    href="https://app.spineworkspace.com/app?signup=1"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Activate IntegrateWise

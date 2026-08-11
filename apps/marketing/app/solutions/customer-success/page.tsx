@@ -21,9 +21,12 @@ export default function CustomerSuccessRolePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Solutions", url: "https://integratewise.ai/solutions" },
-          { name: "Customer Success", url: "https://integratewise.ai/solutions/customer-success" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
+          {
+            name: "Customer Success",
+            url: "https://www.spineworkspace.com/solutions/customer-success",
+          },
         ]}
       />
       <Header />

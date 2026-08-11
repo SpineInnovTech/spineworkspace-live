@@ -23,9 +23,9 @@ export default function OperationsPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Solutions", url: "https://integratewise.ai/solutions" },
-          { name: "Operations", url: "https://integratewise.ai/solutions/operations" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
+          { name: "Operations", url: "https://www.spineworkspace.com/solutions/operations" },
         ]}
       />
       <Header />

@@ -23,11 +23,11 @@ export default function SelfOrganizingWorkspacePage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Product", url: "https://integratewise.ai/product" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Product", url: "https://www.spineworkspace.com/product" },
           {
             name: "The Self-Organizing Workspace",
-            url: "https://integratewise.ai/product/self-organizing-workspace",
+            url: "https://www.spineworkspace.com/product/self-organizing-workspace",
           },
         ]}
       />

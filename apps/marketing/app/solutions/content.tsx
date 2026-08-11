@@ -4,8 +4,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Users,
-  BarChart3,
-  Sparkles,
   Cloud,
   Wrench,
   Package,
@@ -13,32 +11,29 @@ import {
   Briefcase,
   TrendingUp,
   UserCheck,
-  Telescope,
   Settings2,
   Truck,
-  DollarSign,
-  User,
   ArrowRight,
 } from "lucide-react";
 
 const byFunction = [
   {
     icon: Users,
-    name: "Account Success",
-    href: "/account-success",
+    name: "Customer Success",
+    href: "/solutions/customer-success",
     desc: "Know which customers need attention before they tell you. Health, usage, support — one view.",
   },
   {
-    icon: BarChart3,
-    name: "Business Ops",
-    href: "/business-ops",
-    desc: "Stop asking five people for the same number. Revenue, pipeline, cash — always current.",
+    icon: Settings2,
+    name: "RevOps",
+    href: "/solutions/revops",
+    desc: "One source of truth for pipeline, forecast, and handoff — no more spreadsheet wars.",
   },
   {
-    icon: Sparkles,
-    name: "Personal Ops",
-    href: "/personal-ops",
-    desc: "Your meetings, tasks, and threads in one place. The Twin remembers what you discussed.",
+    icon: Truck,
+    name: "Operations",
+    href: "/solutions/operations",
+    desc: "Catch delivery exceptions before the client notices. Utilization and risk in one place.",
   },
 ];
 
@@ -46,31 +41,31 @@ const byIndustry = [
   {
     icon: Cloud,
     name: "SaaS",
-    href: "/solutions/saas",
+    href: "/industries/saas",
     desc: "See who's actually using your product and who's about to churn — before renewal.",
   },
   {
     icon: Wrench,
     name: "Services & Agencies",
-    href: "/solutions/services",
+    href: "/industries/services",
     desc: "Know which projects are bleeding margin before the client review.",
   },
   {
     icon: Package,
     name: "Manufacturing & Trade",
-    href: "/solutions/manufacturing",
+    href: "/industries/manufacturing",
     desc: "Catch shipment delays and payment exceptions before they snowball.",
   },
   {
     icon: ShoppingCart,
     name: "Retail & Ecommerce",
-    href: "/solutions/retail",
+    href: "/industries/retail",
     desc: "Connect inventory, returns, and support so you act on signals, not complaints.",
   },
   {
     icon: Briefcase,
     name: "Professional Services",
-    href: "/solutions/professional-services",
+    href: "/industries/professional-services",
     desc: "Spot unbilled time and scope creep before revenue walks out the door.",
   },
   {
@@ -84,39 +79,21 @@ const byIndustry = [
 const byRole = [
   {
     icon: UserCheck,
-    name: "Customer Success Managers",
+    name: "Customer Success",
     href: "/solutions/customer-success",
     desc: "Walk into every customer call already knowing what changed, what's at risk, and what to say.",
   },
   {
-    icon: Telescope,
-    name: "Founders & CXOs",
-    href: "/solutions/founders",
-    desc: "Your Monday brief and board pack — built from live data, ready in seconds.",
-  },
-  {
-    icon: Settings2,
-    name: "RevOps & Business Ops",
-    href: "/solutions/revops",
-    desc: "One source of truth for pipeline, forecast, and handoff — no more spreadsheet wars.",
-  },
-  {
     icon: Truck,
-    name: "Operations & Delivery",
+    name: "Operations",
     href: "/solutions/operations",
     desc: "Catch delivery exceptions before the client notices. Utilization and risk in one place.",
   },
   {
-    icon: DollarSign,
-    name: "Finance Leaders",
-    href: "/solutions/finance-leaders",
-    desc: "See cash flow connected to customer health. Collections that make sense.",
-  },
-  {
-    icon: User,
-    name: "Individual Professionals",
-    href: "/solutions/individual",
-    desc: "Morning brief, session memory, task queue — your personal command center.",
+    icon: Settings2,
+    name: "RevOps",
+    href: "/solutions/revops",
+    desc: "One source of truth for pipeline, forecast, and handoff — no more spreadsheet wars.",
   },
 ];
 

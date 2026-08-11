@@ -35,7 +35,6 @@
 | **platform-console** | `apps/platform-console` | ⚠️ Shell        | Platform Management Console (needs implementation) |
 | **marketing**        | `apps/marketing`        | ✅ Defined      | Public website and connector catalogue             |
 | **docs**             | `apps/docs`             | ✅ Defined      | Public API, SDK, MCP documentation                 |
-| **portfolio**        | `apps/portfolio`        | ✅ Defined      | Founder/company portfolio                          |
 | **desktop**          | `apps/desktop`          | ✅ Defined      | Native shell (Electron/native)                     |
 | **mobile**           | `apps/mobile`           | ✅ Defined      | Mobile app shell                                   |
 | **web**              | `apps/web`              | ⚠️ Transitional | Mixed routes (scheduled for deprecation)           |

@@ -21,9 +21,9 @@ export default function RevOpsPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Solutions", url: "https://integratewise.ai/solutions" },
-          { name: "RevOps", url: "https://integratewise.ai/solutions/revops" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
+          { name: "RevOps", url: "https://www.spineworkspace.com/solutions/revops" },
         ]}
       />
       <Header />

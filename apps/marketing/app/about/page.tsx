@@ -25,8 +25,8 @@ export default function AboutPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "About", url: "https://integratewise.ai/about" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "About", url: "https://www.spineworkspace.com/about" },
         ]}
       />
       <Header />

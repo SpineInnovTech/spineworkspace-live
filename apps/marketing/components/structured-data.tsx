@@ -22,7 +22,7 @@ export function SoftwareApplicationJsonLd() {
     name: "IntegrateWise",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
-    url: "https://integratewise.ai",
+    url: "https://www.spineworkspace.com",
     description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
     offers: {
       "@type": "Offer",
@@ -77,7 +77,7 @@ export function WebPageJsonLd({
     isPartOf: {
       "@type": "WebSite",
       name: "IntegrateWise",
-      url: "https://integratewise.ai",
+      url: "https://www.spineworkspace.com",
     },
   };
 

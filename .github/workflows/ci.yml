@@ -11,10 +11,7 @@ name: CI — Build & Validate
 #   - @integratewise/marketing is the canonical marketing site for integratewise.ai
 #     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
 #     blocking gate below.
-#   - @integratewise/portfolio (a ported reference Next.js app, not yet wired to any
-#     deploy pipeline) is still excluded from typecheck/lint/build: its build fails on a
-#     framer-motion/motion-dom version mismatch unrelated to app changes elsewhere in the
-#     monorepo; fix or wire up separately.
+#   - @integratewise/portfolio was deprecated and absorbed into apps/platform.
 
 on:
   pull_request:
@@ -63,20 +60,17 @@ jobs:
         # Build remains the hard gate. Remove continue-on-error once debt is cleared.
         continue-on-error: true
         run: |
-          pnpm exec turbo typecheck \
-            --filter='!@integratewise/portfolio'
+          pnpm exec turbo typecheck
 
       - name: Lint (non-blocking signal)
         # Informational only — mirrors typecheck policy above.
         continue-on-error: true
         run: |
-          pnpm exec turbo lint \
-            --filter='!@integratewise/portfolio'
+          pnpm exec turbo lint
 
       - name: Build all
         run: |
-          pnpm exec turbo build \
-            --filter='!@integratewise/portfolio'
+          pnpm exec turbo build
         env:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: placeholder

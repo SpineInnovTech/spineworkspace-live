@@ -26,8 +26,8 @@ export default function SecurityPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Security", url: "https://integratewise.ai/security" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Security", url: "https://www.spineworkspace.com/security" },
         ]}
       />
       <Header />

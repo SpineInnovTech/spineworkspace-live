@@ -19,8 +19,8 @@ export default function TermsPage() {
     <div className="min-h-screen bg-background">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Terms & Conditions", url: "https://integratewise.ai/terms" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Terms & Conditions", url: "https://www.spineworkspace.com/terms" },
         ]}
       />
       <Header />

@@ -26,11 +26,11 @@ export default function TheAdaptiveSpinePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://integratewise.ai" },
-          { name: "Platform", url: "https://integratewise.ai/platform" },
+          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Platform", url: "https://www.spineworkspace.com/platform" },
           {
             name: "The Adaptive Spine",
-            url: "https://integratewise.ai/platform/the-adaptive-spine",
+            url: "https://www.spineworkspace.com/platform/the-adaptive-spine",
           },
         ]}
       />
