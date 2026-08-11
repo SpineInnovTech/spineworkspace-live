@@ -1,11 +1,8 @@
 "use client";
 
-import { Suspense, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
-
-import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
-import { resolveViewComponent } from "@/components/domain-views/registry";
 
 import {
   ContextActionSlot,
@@ -485,25 +482,8 @@ export function DomainViewShell({
     return matchesSearch && matchesStatus;
   });
 
-  const DomainComponent = resolveViewComponent(
-    payload.workbench.projection_id,
-    view.path.split("/").pop() ?? view.path
-  );
-
   const content = (() => {
     if (mode === "view") {
-      if (DomainComponent) {
-        return (
-          <Suspense
-            fallback={
-              <HonestState name="Loading domain view">Loading domain view…</HonestState>
-            }
-          >
-            <DomainComponent />
-          </Suspense>
-        );
-      }
-
       return (
         <div className="space-y-4">
           <section aria-label={`${view.label} records`} className="space-y-3">
@@ -972,7 +952,6 @@ export function DomainViewShell({
   })();
 
   return (
-    <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
     <div className="flex min-h-full">
       <main className="min-w-0 flex-1 space-y-4 p-6">
         <header className="space-y-1">
@@ -1210,6 +1189,5 @@ export function DomainViewShell({
         );
       })()}
     </div>
-    </ProjectionDataProvider>
   );
 }
