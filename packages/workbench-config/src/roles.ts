@@ -6,7 +6,7 @@
  * AI capabilities, and operational features.
  */
 
-import type { RoleConfig, ModuleId } from "./types";
+import type { RoleConfig, ModuleId } from "./types.js";
 
 /**
  * Platform modules shared by all roles.
