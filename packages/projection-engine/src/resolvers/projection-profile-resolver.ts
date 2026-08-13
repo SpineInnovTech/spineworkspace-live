@@ -122,18 +122,9 @@ function permitsView(
 ): boolean {
   const roleRules = view.roleRules ?? manifest.roleRules;
   const departmentRules = view.departmentRules ?? manifest.departmentRules ?? [];
-  const industryRules = view.industryRules ?? manifest.industryRules;
 
   if (!matchesDimension(request.roleIds, roleRules)) return false;
   if (!matchesDimension(request.departmentIds, departmentRules)) return false;
-  if (industryRules.length > 0 && !request.industryId) return false;
-  if (
-    request.industryId &&
-    industryRules.length > 0 &&
-    !matchesDimension([request.industryId], industryRules)
-  ) {
-    return false;
-  }
   if (!includesEvery(authority.permissions, view.requiredPermissions ?? [])) return false;
   if (!includesEvery(authority.entitlements, view.requiredEntitlements ?? [])) return false;
   if (

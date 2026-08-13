@@ -83,6 +83,20 @@ export {
 /** Generated role index and canonical role configurations. */
 export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles.js";
 
+/** Entry hostname grammar — shared between web proxy and Gateway CORS. */
+export {
+  ENTRY_ROOT_DOMAIN,
+  LEGACY_ENTRY_ROOT_DOMAIN,
+  ENTRY_ROOT_DOMAINS,
+  ENTRY_PROJECTION_LABELS,
+  RESERVED_ENTRY_LABELS,
+  normalizeEntryHostname,
+  isValidTenantSlugHint,
+  parseEntryHostname,
+  isProjectionEntryHostname,
+} from "./entry-hosts.js";
+export type { EntryHost, EntryHostKind } from "./entry-hosts.js";
+
 import type { RoleConfig, RoleId } from "./types.js";
 import { roleConfigs } from "./generated/roles.js";
 
