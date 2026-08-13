@@ -1,4 +1,4 @@
-import type { CapabilityRef } from "../types";
+import type { CapabilityRef } from "../types.js";
 
 export const salesCapabilities: CapabilityRef[] = [
   {

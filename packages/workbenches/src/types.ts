@@ -8,7 +8,6 @@ import type {
   ProjectionId,
   ProjectionViewKind,
   ProjectionSourceView,
-  ProjectionSourceBinding,
   ProjectionSourceWorkflow,
 } from "@integratewise/workbench-config";
 

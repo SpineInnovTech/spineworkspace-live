@@ -4,14 +4,51 @@
  * Map of domain subdomains (*.spineworkspace.com) to Workbench projection keys.
  */
 
+export type {
+  DomainManifest,
+  ViewDefinition,
+  EntityDefinition,
+  KPIDefinition,
+  SignalDefinition,
+  CapabilityRef,
+  TwinProfile,
+  WorkflowDefinition,
+  RoleBinding,
+  DomainWorkbenchDefinition,
+  DomainRegistry,
+} from "./types.js";
+
+export { salesWorkbench } from "./sales/index.js";
+export { accountSuccessWorkbench } from "./account-success/index.js";
+export { csWorkbench } from "./cs/index.js";
+export { revopsWorkbench } from "./revops/index.js";
+export { marketingWorkbench } from "./marketing/index.js";
+export { campaignsWorkbench } from "./campaigns/index.js";
+export { financeWorkbench } from "./finance/index.js";
+export { operationsWorkbench } from "./operations/index.js";
+export { founderWorkbench } from "./founder/index.js";
+export { productWorkbench } from "./product/index.js";
+export { engineeringWorkbench } from "./engineering/index.js";
+export { supportWorkbench } from "./support/index.js";
+export { technicalAccountSuccessWorkbench } from "./technical-account-success/index.js";
+export { businessIntelligenceWorkbench } from "./business-intelligence/index.js";
+export { knowledgeManagementWorkbench } from "./knowledge-management/index.js";
+export { brandstoreWorkbench } from "./brandstore/index.js";
+export { bookOfRecordsWorkbench } from "./book-of-records/index.js";
+export { opsWorkbench } from "./ops/index.js";
+
 export const WORKBENCH_DOMAINS = [
   "founder",
   "sales",
   "account-success",
+  "cs",
   "technical-account-success",
   "finance",
+  "revops",
   "ops",
+  "operations",
   "engineering",
+  "product",
   "marketing",
   "business-intelligence",
   "campaigns",
@@ -50,6 +87,12 @@ export const DOMAIN_WORKBENCH_MAP: Record<WorkbenchDomain, DomainWorkbenchSpec> 
     subdomain: "account-success.spineworkspace.com",
     marketingUrl: "https://www.spineworkspace.com/solutions/customer-success",
   },
+  cs: {
+    domain: "cs",
+    title: "Customer Success Workbench",
+    subdomain: "cs.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/customer-success",
+  },
   "technical-account-success": {
     domain: "technical-account-success",
     title: "Technical Account Success Workbench",
@@ -62,16 +105,34 @@ export const DOMAIN_WORKBENCH_MAP: Record<WorkbenchDomain, DomainWorkbenchSpec> 
     subdomain: "finance.spineworkspace.com",
     marketingUrl: "https://www.spineworkspace.com/solutions/revops",
   },
+  revops: {
+    domain: "revops",
+    title: "RevOps Workbench",
+    subdomain: "revops.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/revops",
+  },
   ops: {
     domain: "ops",
     title: "Ops Workbench",
     subdomain: "ops.spineworkspace.com",
     marketingUrl: "https://www.spineworkspace.com/solutions/operations",
   },
+  operations: {
+    domain: "operations",
+    title: "Operations Workbench",
+    subdomain: "operations.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/operations",
+  },
   engineering: {
     domain: "engineering",
     title: "Engineering Workbench",
     subdomain: "engineering.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/product-engineering",
+  },
+  product: {
+    domain: "product",
+    title: "Product Workbench",
+    subdomain: "product.spineworkspace.com",
     marketingUrl: "https://www.spineworkspace.com/solutions/product-engineering",
   },
   marketing: {
