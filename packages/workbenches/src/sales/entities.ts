@@ -1,4 +1,4 @@
-import type { EntityDefinition } from "../types";
+import type { EntityDefinition } from "../types.js";
 
 export const salesEntities: EntityDefinition[] = [
   {

@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types";
-import { salesManifest } from "./manifest";
-import { salesViews } from "./views";
-import { salesEntities } from "./entities";
-import { salesKPIs } from "./kpis";
-import { salesSignals } from "./signals";
-import { salesCapabilities } from "./capabilities";
-import { salesTwins, salesWorkflows, salesRoles } from "./context";
+import type { DomainWorkbenchDefinition } from "../types.js";
+import { salesManifest } from "./manifest.js";
+import { salesViews } from "./views.js";
+import { salesEntities } from "./entities.js";
+import { salesKPIs } from "./kpis.js";
+import { salesSignals } from "./signals.js";
+import { salesCapabilities } from "./capabilities.js";
+import { salesTwins, salesWorkflows, salesRoles } from "./context.js";
 
 export const salesWorkbench: DomainWorkbenchDefinition = {
   manifest: salesManifest,

@@ -1,4 +1,4 @@
-import type { SignalDefinition } from "../types";
+import type { SignalDefinition } from "../types.js";
 
 export const salesSignals: SignalDefinition[] = [
   {

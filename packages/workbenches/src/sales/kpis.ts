@@ -1,4 +1,4 @@
-import type { KPIDefinition } from "../types";
+import type { KPIDefinition } from "../types.js";
 
 export const salesKPIs: KPIDefinition[] = [
   {
