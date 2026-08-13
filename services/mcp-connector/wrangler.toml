@@ -3,9 +3,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
-# The public custom domain is claimed by [env.prod] only. A top-level route here
-# let a routine default-env deploy silently repoint the published MCP endpoint
-# (publication blocker F1). Test binds mcp.test.integratewise.ai in [env.test].
+routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 
 [observability]
 enabled = true
@@ -214,12 +212,10 @@ CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.test.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.test.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
-# Public authorization is enabled in TEST: consent and DCR are now bound
-# server-side to a verified Descope session (see lib/descope-session.ts).
-# Tenant is derived from the verified token, never from client input.
-# Requires DESCOPE_PROJECT_ID secret to be set for this environment.
-MCP_EXTERNAL_OAUTH_ENABLED = "true"
-# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID --env test`
+# Keep public authorization disabled until Clerk organization membership is
+# verified by the Gateway and bound server-side to the consent transaction.
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
+# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID`
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
 CLIENT_ID = "mcp-connector-test"
