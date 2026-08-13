@@ -64,6 +64,8 @@ const baseManifest: ProjectionSourceManifest = {
       description: "Enterprise forecast",
       industryRules: ["enterprise"],
       requiredPermissions: ["work:read"],
+      requiredEntitlements: ["sales-workbench"],
+      requiredCapabilities: ["sales.pipeline.read"],
     },
     {
       id: "finance-review",
@@ -168,7 +170,7 @@ const authority: ProjectionProfileAuthority = {
     "common:read",
     "work:read",
     "context:read",
-    "platform:integrations:read",
+    "platform:read",
     "twin:ask",
     "twin:assign",
     "spine:store:propose",
@@ -278,11 +280,14 @@ describe("ProjectionProfileResolver", () => {
       principalId: "principal-1",
     });
     expect(profile.navigation.common.map((item) => item.id)).toContain("home");
-    expect(profile.navigation.work.map((item) => item.path)).toEqual(["pipeline"]);
+    expect(profile.navigation.work.map((item) => item.path)).toEqual([
+      "pipeline",
+      "enterprise-forecast",
+    ]);
     expect(profile.navigation.platform).toEqual([
       expect.objectContaining({
-        id: "integration-manager",
-        href: "https://platform.spineworkspace.com/integrations",
+        id: "platform",
+        href: "https://platform.spineworkspace.com/",
         owner: "apps/platform",
       }),
     ]);
@@ -318,7 +323,7 @@ describe("ProjectionProfileResolver", () => {
     expect(profile.interactionPolicy.globalSticky).toBe(false);
   });
 
-  it("varies permitted views by role, department, industry, entity, and work context", () => {
+  it("selects Work by role and department while keeping industry as view context", () => {
     const resolver = new ProjectionProfileResolver(source);
 
     expect(
@@ -329,21 +334,23 @@ describe("ProjectionProfileResolver", () => {
         .resolve({ ...request, departmentIds: ["finance"] }, authority)
         .navigation.work.map((v) => v.path)
     ).toEqual(["finance-review"]);
-    expect(
-      resolver
-        .resolve({ ...request, industryId: "enterprise" }, authority)
-        .navigation.work.map((v) => v.path)
-    ).toEqual(["enterprise-forecast"]);
+    const saasProfile = resolver.resolve(request, authority);
+    const enterpriseProfile = resolver.resolve({ ...request, industryId: "enterprise" }, authority);
+    expect(enterpriseProfile.navigation.work.map((v) => v.path)).toEqual(
+      saasProfile.navigation.work.map((v) => v.path)
+    );
+    expect(enterpriseProfile.selectedView?.path).toBe(saasProfile.selectedView?.path);
+    expect(enterpriseProfile.dimensions.industryId).toBe("enterprise");
     expect(
       resolver
         .resolve({ ...request, activeEntityId: "account-1" }, authority)
         .navigation.work.map((v) => v.path)
-    ).toEqual(["pipeline", "account-context"]);
+    ).toEqual(["pipeline", "account-context", "enterprise-forecast"]);
     expect(
       resolver
         .resolve({ ...request, activeWorkId: "deal-1" }, authority)
         .navigation.work.map((v) => v.path)
-    ).toEqual(["pipeline", "deal-room"]);
+    ).toEqual(["pipeline", "deal-room", "enterprise-forecast"]);
   });
 
   it("filters views and bindings by permission, entitlement, and effective capability", () => {
@@ -381,7 +388,10 @@ describe("ProjectionProfileResolver", () => {
 
     expect(profile.status).toBe("invalid_view");
     expect(profile.selectedView).toBeNull();
-    expect(profile.navigation.work.map((view) => view.path)).toEqual(["pipeline"]);
+    expect(profile.navigation.work.map((view) => view.path)).toEqual([
+      "pipeline",
+      "enterprise-forecast",
+    ]);
   });
 
   it("returns unconfigured for unknown hosts or an absent authoritative manifest", () => {

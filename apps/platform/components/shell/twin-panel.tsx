@@ -1,212 +1,393 @@
-"use client";
+'use client'
 
-/**
- * Active Context panel.
- *
- * This file was `TwinPanel` — a permanent Twin destination in the shell, which
- * the Twin Law rules out: "Twin is a capability of the Workbench, not a panel."
- * A persistent Twin presence turns a capability into a second product.
- *
- * What this surface actually is, and what its own header and aria-label already
- * called it, is **Active Context**. Architecture §12.2 keeps the two apart:
- * "Active Context hydration is not Twin activation." Context is always present
- * because the user is always working on something. Twin is not, and appears
- * here only as `twinSignal` — rendered only when there is one, which is the
- * Silence Law holding.
- *
- * Twin is otherwise reached through the four canonical controls below, which is
- * the only sanctioned way in.
- *
- * `ActiveContextPanel` is the name. `TwinPanel` remains exported as a
- * deprecated alias so existing imports keep working; remove it once
- * `components/shell/app-shell.tsx` is updated.
- *
- * REMAINING DEFECT — `activeContext` and `fourButtons` come from `@/lib/data`,
- * which is a static fixture. Everything this panel renders is currently
- * fabricated: entity label, freshness, relationships, evidence sources and
- * timeline. That is stop-ship #11 and the Real-state law. The props below exist
- * so the shell can pass real projection data; the fixture defaults must be
- * deleted once it does. Do not ship this panel to a customer tenant as-is.
- */
+import { useState, useRef, useEffect } from 'react'
+import {
+  Bot,
+  Sparkles,
+  Loader2,
+  MessageSquare,
+  CheckCircle2,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  ThumbsUp,
+  ThumbsDown,
+  RefreshCw,
+} from 'lucide-react'
 
-import { Sparkles, ArrowUpRight, Database, HelpCircle, UserCheck, Zap } from "lucide-react";
-import { activeContext, fourButtons, type OodaAction } from "@/lib/data";
-
-const phaseIcons: Record<OodaAction["phase"], typeof Sparkles> = {
-  Observe: Database,
-  Orient: HelpCircle,
-  Decide: UserCheck,
-  Act: Zap,
-};
-
-const approvalColors: Record<OodaAction["approval"], string> = {
-  none: "bg-success/10 text-success",
-  policy: "bg-primary/10 text-primary",
-  human: "bg-destructive/10 text-destructive",
-};
-
-const freshnessColors = {
-  live: "bg-success",
-  fresh: "bg-primary",
-  stale: "bg-muted-foreground",
-};
-
-export interface ActiveContextPanelProps {
-  /**
-   * Real Active Context from the projection. When omitted the panel falls back
-   * to the static fixture — a development-only path that must not survive to a
-   * customer tenant.
-   */
-  context?: typeof activeContext;
+interface TwinPanelProps {
+  discovery: any
 }
 
-export function ActiveContextPanel({ context }: ActiveContextPanelProps = {}) {
-  const ctx = context ?? activeContext;
+interface TwinMessage {
+  id: string
+  role: 'user' | 'twin' | 'system'
+  content: string
+  timestamp: string
+  kind?: 'observed' | 'proposed' | 'assembled' | 'approved' | 'context'
+  actions?: TwinAction[]
+  confidence?: number
+  evidence?: string[]
+}
+
+interface TwinAction {
+  id: string
+  label: string
+  capability: string
+  approval: 'none' | 'policy' | 'human'
+  risk: 'low' | 'medium' | 'high'
+}
+
+const initialMessages: TwinMessage[] = [
+  {
+    id: 'm1',
+    role: 'twin',
+    content: 'Good morning. Your Spine is healthy and synced. I\'ve assembled context for the Acme Corp renewal — quote signed, billing history current, account notes fresh. The renewal summary draft is ready for your review (awaiting approval).',
+    timestamp: '2m ago',
+    kind: 'assembled',
+    confidence: 0.92,
+    evidence: ['Signed quote (DocuSign)', 'Billing history (Stripe)', 'Account notes (Workbench)'],
+    actions: [
+      { id: 'a1', label: 'Review renewal draft', capability: 'draft.renewal.email', approval: 'human', risk: 'medium' },
+      { id: 'a2', label: 'Update opportunity stage', capability: 'update.opportunity.stage', approval: 'policy', risk: 'low' },
+      { id: 'a3', label: 'Summarize account', capability: 'summarize.account', approval: 'none', risk: 'low' },
+    ],
+  },
+  {
+    id: 'm2',
+    role: 'twin',
+    content: 'Signal detected: New stakeholder (VP Engineering) added to Globex deal in Salesforce. This shifts the buying committee — want me to research their background and suggest a tailored approach?',
+    timestamp: '15m ago',
+    kind: 'proposed',
+    confidence: 0.78,
+    evidence: ['Salesforce opportunity update'],
+    actions: [
+      { id: 'a4', label: 'Research stakeholder', capability: 'research.contact', approval: 'none', risk: 'low' },
+      { id: 'a5', label: 'Draft intro email', capability: 'draft.outreach.email', approval: 'human', risk: 'medium' },
+    ],
+  },
+  {
+    id: 'm3',
+    role: 'system',
+    content: 'Sync complete: Salesforce → Spine (247 records, 3 conflicts resolved). Next sync in 5 minutes.',
+    timestamp: '26m ago',
+    kind: 'observed',
+  },
+]
+
+export function TwinPanel({ discovery }: TwinPanelProps) {
+  const [messages, setMessages] = useState<TwinMessage[]>(initialMessages)
+  const [input, setInput] = useState('')
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [expandedAction, setExpandedAction] = useState<string | null>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!input.trim() || isProcessing) return
+
+    const userMessage: TwinMessage = {
+      id: `m${Date.now()}`,
+      role: 'user',
+      content: input,
+      timestamp: 'now',
+    }
+
+    setMessages(prev => [...prev, userMessage])
+    const userQuery = input
+    setInput('')
+    setIsProcessing(true)
+
+    // Simulate Twin processing
+    setTimeout(() => {
+      const response = generateTwinResponse(userQuery)
+      setMessages(prev => [...prev, response])
+      setIsProcessing(false)
+    }, 1500)
+  }
+
+  // Mock Twin response generator
+  function generateTwinResponse(query: string): TwinMessage {
+    const lower = query.toLowerCase()
+    if (lower.includes('acme') || lower.includes('renewal')) {
+      return {
+        id: `m${Date.now()}`,
+        role: 'twin',
+        content: 'The Acme renewal summary is drafted and ready. Key points: signed quote ($247K ARR), 14 days to renewal date, no open risks. Shall I send for approval?',
+        timestamp: 'now',
+        kind: 'proposed',
+        confidence: 0.89,
+        evidence: ['Signed quote (DocuSign)', 'Billing history (Stripe)'],
+        actions: [
+          { id: `a${Date.now()}`, label: 'Send renewal summary', capability: 'send.renewal.email', approval: 'human', risk: 'medium' },
+        ],
+      }
+    }
+    if (lower.includes('globex') || lower.includes('stakeholder')) {
+      return {
+        id: `m${Date.now()}`,
+        role: 'twin',
+        content: 'Found the new VP Engineering at Globex — Sarah Chen, previously at Databricks. Technical buyer, values integration depth. I can draft a technical deep-dive email or research her public talks.',
+        timestamp: 'now',
+        kind: 'proposed',
+        confidence: 0.82,
+        evidence: ['LinkedIn profile', 'Salesforce contact record'],
+        actions: [
+          { id: `a${Date.now()}`, label: 'Draft technical email', capability: 'draft.technical.email', approval: 'human', risk: 'medium' },
+          { id: `a${Date.now()}`, label: 'Research public talks', capability: 'research.public.content', approval: 'none', risk: 'low' },
+        ],
+      }
+    }
+    return {
+      id: `m${Date.now()}`,
+      role: 'twin',
+      content: `I've noted your question: "${query}". Let me assemble the relevant context from your Spine and get back with a proposal.`,
+      timestamp: 'now',
+      kind: 'assembled',
+      confidence: 0.75,
+      evidence: ['Workbench context', 'Connected tools'],
+    }
+  }
+
+  const handleActionClick = (action: TwinAction) => {
+    if (expandedAction === action.id) {
+      setExpandedAction(null)
+    } else {
+      setExpandedAction(action.id)
+    }
+  }
+
+  const handleApprove = (action: TwinAction) => {
+    // In production, this would call the governance API
+    setMessages(prev => prev.map(m =>
+      m.actions?.some(a => a.id === action.id)
+        ? { ...m, content: `${m.content}\n\n✅ **Approved:** ${action.label} — executing…` }
+        : m
+    ))
+    setExpandedAction(null)
+  }
 
   return (
-    <aside
-      className="hidden w-72 shrink-0 flex-col overflow-y-auto border-l border-border bg-card xl:flex"
-      aria-label="Active Context panel"
-    >
+    <aside className="hidden w-80 shrink-0 flex-col border-l border-border bg-card md:flex">
       {/* Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
+      <div className="flex h-14 items-center justify-between border-b border-border px-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="size-3.5 text-primary" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Active Context
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className={`size-1.5 rounded-full ${freshnessColors[ctx.freshness]}`} aria-hidden />
-          <span className="font-mono text-[10px] text-muted-foreground">{ctx.freshness}</span>
-        </div>
-      </div>
-
-      {/* Entity header */}
-      <div className="border-b border-border px-4 py-3">
-        <p className="text-sm font-semibold text-foreground text-balance">{ctx.entityLabel}</p>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            {ctx.entityType}
-          </span>
-          <span className="text-muted-foreground/40">·</span>
-          <span
-            className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-              ctx.oodaPhase === "Act"
-                ? "bg-destructive/10 text-destructive"
-                : ctx.oodaPhase === "Decide"
-                  ? "bg-primary/10 text-primary"
-                  : "bg-success/10 text-success"
-            }`}
-          >
-            {ctx.oodaPhase}
-          </span>
-        </div>
-      </div>
-
-      {/* Twin surfaces here only when it has something material to say.
-          Silence Law: it prefers silence over low-value commentary, so the
-          absence of this block is the normal state, not an empty one. */}
-      {ctx.twinSignal && (
-        <div className="border-b border-border px-4 py-3">
-          <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 p-2.5">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" />
-            <p className="text-xs leading-relaxed text-foreground">{ctx.twinSignal}</p>
+          <div className="flex size-7 items-center justify-center rounded-md bg-primary/10">
+            <Bot className="size-4 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-medium">Your Twin</p>
+            <p className="font-mono text-[10px] text-muted-foreground">Silent partner • Contextual</p>
           </div>
         </div>
-      )}
-
-      {/* Four Buttons — OODA controls */}
-      <div className="border-b border-border px-4 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          Controls
+        <span className="flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 font-mono text-[10px] text-success">
+          <span className="size-1.5 rounded-full bg-success animate-pulse" aria-hidden />
+          Live
         </span>
-        <div className="mt-2 flex flex-col gap-1.5">
-          {fourButtons.map((btn) => {
-            const Icon = phaseIcons[btn.phase];
-            return (
-              <button
-                key={btn.phase}
-                type="button"
-                className="group flex items-center gap-2.5 rounded-md border border-border bg-background px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-accent"
-              >
-                <Icon className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-foreground">{btn.label}</p>
-                  <p className="font-mono text-[10px] text-muted-foreground">{btn.meaning}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${approvalColors[btn.approval]}`}
-                >
-                  {btn.approval}
-                </span>
-              </button>
-            );
-          })}
+      </div>
+
+      {/* Messages */}
+      <div className="flex flex-1 flex-col overflow-y-auto p-3 space-y-4">
+        {messages.map(message => (
+          <TwinMessageComponent
+            key={message.id}
+            message={message}
+            expandedAction={expandedAction}
+            onActionClick={handleActionClick}
+            onApprove={handleApprove}
+          />
+        ))}
+
+        {isProcessing && (
+          <div className="flex items-start gap-3">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <Loader2 className="size-4 text-primary animate-spin" />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex items-center gap-2 rounded-lg bg-accent/50 px-3 py-2">
+                <Loader2 className="size-4 text-primary animate-spin" />
+                <span className="text-sm text-muted-foreground">Twin is thinking…</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input */}
+      <form onSubmit={handleSubmit} className="border-t border-border p-3">
+        <div className="relative">
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Ask your Twin…"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:ring-1 focus:ring-primary/20 resize-none"
+            rows={2}
+            disabled={isProcessing}
+            aria-label="Ask your Twin"
+          />
+          <button
+            type="submit"
+            disabled={!input.trim() || isProcessing}
+            className="absolute bottom-2 right-2 rounded-md bg-primary/10 p-1.5 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            aria-label="Send"
+          >
+            <Sparkles className="size-4" />
+          </button>
         </div>
-      </div>
-
-      {/* Relationships */}
-      <div className="border-b border-border px-4 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          Related
-        </span>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {ctx.relationships.map((rel) => (
-            <span
-              key={rel.label}
-              className="rounded-full border border-border bg-background px-2 py-0.5 text-xs text-foreground"
-            >
-              {rel.label}
-              <span className="ml-1 text-muted-foreground">·&thinsp;{rel.type}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Evidence */}
-      <div className="border-b border-border px-4 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          Evidence
-        </span>
-        <ul className="mt-2 flex flex-col gap-1">
-          {ctx.evidence.map((ev) => (
-            <li key={ev.id} className="flex items-center gap-2">
-              <span
-                className={`size-1.5 shrink-0 rounded-full ${freshnessColors[ev.freshness]}`}
-                aria-hidden
-              />
-              <span className="min-w-0 flex-1 truncate text-xs text-foreground">{ev.label}</span>
-              <span className="font-mono text-[10px] text-muted-foreground">{ev.source}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Timeline */}
-      <div className="px-4 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          Timeline
-        </span>
-        <ul className="mt-2 flex flex-col gap-1.5">
-          {ctx.timeline.map((tl, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <span className="mt-1 font-mono text-[10px] tabular-nums text-muted-foreground">
-                {tl.at}
-              </span>
-              <span className="text-xs leading-relaxed text-foreground">{tl.event}</span>
-              <ArrowUpRight className="mt-0.5 size-3 shrink-0 text-muted-foreground/40" />
-            </li>
-          ))}
-        </ul>
-      </div>
+        <p className="mt-1.5 font-mono text-[10px] text-muted-foreground text-center">
+          ⌘Enter to send • Twin proposes, you approve
+        </p>
+      </form>
     </aside>
-  );
+  )
 }
 
-/**
- * @deprecated Renamed to `ActiveContextPanel`. This surface is Active Context,
- * not a Twin destination — Twin is a capability of the Workbench, not a panel.
- * Update `components/shell/app-shell.tsx` and remove this alias.
- */
-export const TwinPanel = ActiveContextPanel;
+function TwinMessageComponent({
+  message,
+  expandedAction,
+  onActionClick,
+  onApprove,
+}: {
+  message: TwinMessage
+  expandedAction: string | null
+  onActionClick: (action: TwinAction) => void
+  onApprove: (action: TwinAction) => void
+}) {
+  const iconMap = {
+    observed: { icon: MessageSquare, color: 'text-muted-foreground bg-muted' },
+    proposed: { icon: Sparkles, color: 'text-primary bg-primary/10' },
+    assembled: { icon: CheckCircle2, color: 'text-success bg-success/10' },
+    approved: { icon: CheckCircle2, color: 'text-success bg-success/10' },
+    context: { icon: Bot, color: 'text-primary bg-primary/10' },
+  }
+
+  const { icon: Icon, color } = iconMap[message.kind || 'context']
+
+  return (
+    <div className="flex items-start gap-3">
+      <div className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${color}`}>
+        <Icon className="size-3.5" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-sm capitalize">{message.role}</span>
+            {message.confidence !== undefined && (
+              <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+                {Math.round(message.confidence * 100)}% confidence
+              </span>
+            )}
+          </div>
+          <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{message.timestamp}</span>
+        </div>
+
+        <p className="text-sm text-foreground whitespace-pre-wrap">{message.content}</p>
+
+        {message.evidence && message.evidence.length > 0 && (
+          <details className="group">
+            <summary className="flex items-center gap-1.5 cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+              <ChevronDown className="size-3 transition-transform group-open:rotate-180" />
+              <span>Evidence ({message.evidence.length})</span>
+            </summary>
+            <ul className="mt-1 ml-7 space-y-0.5">
+              {message.evidence.map((e, i) => (
+                <li key={i} className="font-mono text-[10px] text-muted-foreground">
+                  • {e}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {message.actions && message.actions.length > 0 && (
+          <div className="space-y-1.5">
+            {message.actions.map(action => (
+              <TwinActionCard
+                key={action.id}
+                action={action}
+                isExpanded={expandedAction === action.id}
+                onClick={() => onActionClick(action)}
+                onApprove={() => onApprove(action)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TwinActionCard({
+  action,
+  isExpanded,
+  onClick,
+  onApprove,
+}: {
+  action: TwinAction
+  isExpanded: boolean
+  onClick: () => void
+  onApprove: () => void
+}) {
+  const riskColors = {
+    low: 'text-success bg-success/10',
+    medium: 'text-primary bg-primary/10',
+    high: 'text-destructive bg-destructive/10',
+  }
+
+  const approvalLabels = {
+    none: 'Auto',
+    policy: 'Policy',
+    human: 'Human',
+  }
+
+  return (
+    <div className="group rounded-lg border border-border bg-card/50 overflow-hidden">
+      <button
+        onClick={onClick}
+        className="flex w-full items-center justify-between gap-2 p-2.5 text-left hover:bg-accent/40 transition-colors"
+        aria-expanded={isExpanded}
+      >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <span className="text-sm font-medium text-foreground truncate">{action.label}</span>
+          <span className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] ${riskColors[action.risk]}`}>
+            {action.risk}
+          </span>
+          <span className="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground bg-muted">
+            {approvalLabels[action.approval]}
+          </span>
+        </div>
+        <span className="text-muted-foreground">{isExpanded ? '▲' : '▼'}</span>
+      </button>
+
+      {isExpanded && (
+        <div className="border-t border-border p-3 bg-background/50">
+          <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground mb-2">
+            <span>Capability:</span>
+            <code className="px-1.5 py-0.5 rounded bg-border">{action.capability}</code>
+            <span>• Approval:</span>
+            <code className="px-1.5 py-0.5 rounded bg-border">{action.approval}</code>
+          </div>
+          {action.approval === 'human' && (
+            <button
+              onClick={onApprove}
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              <CheckCircle2 className="size-3.5" />
+              Approve & Execute
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

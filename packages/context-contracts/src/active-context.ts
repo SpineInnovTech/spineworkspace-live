@@ -26,6 +26,8 @@ export interface PrincipalContext {
   sessionId: string;
   roles: string[];
   permissions: string[];
+  /** Present only when derived from the trusted One Access/Gateway identity. */
+  workspaceId?: string;
 }
 
 export interface ProjectionContext {
@@ -137,12 +139,21 @@ export interface UncertaintySummary {
   unresolvedLinkCount: number;
 }
 
+export type ContextualReturnOwnerKind = "section" | "record" | "selection" | "signal" | "canvas";
+
+/** Correlation only: this value never grants authority independently of the bundle. */
+export type ContextualReturnOwner = {
+  kind: ContextualReturnOwnerKind;
+  id: string;
+} & Record<string, JsonValue>;
+
 /** Opaque browser navigation state is round-tripped, never inferred from business truth. */
 export interface ReturnState {
   route: string;
   projectionId?: string;
   selectionId?: string;
   scrollOffset?: number;
+  owner?: ContextualReturnOwner;
   [key: string]: JsonValue | undefined;
 }
 

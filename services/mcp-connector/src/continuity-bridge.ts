@@ -947,16 +947,37 @@ function activeContextFact(active: StoredActiveContext): ContinuityFact {
     state: "OBSERVED",
     evidenceRefs: [
       {
-        id: active.eventId,
+        id: active.metadata?.sourceReference || active.eventId,
         type: "EVENT",
-        label: "Active work context",
-        source: "workbench-context-observer",
-        observedAt: active.occurredAt,
+        label: active.metadata?.sourceReference
+          ? "Authorized ChatGPT brainstorming reference"
+          : "Active work context",
+        source: active.metadata?.source || "workbench-context-observer",
+        observedAt: active.metadata?.sourceObservedAt || active.occurredAt,
         freshness: "FRESH",
       },
     ],
     occurredAt: active.occurredAt,
   };
+}
+
+function relatedContextFacts(active: StoredActiveContext): ContinuityFact[] {
+  return (active.metadata?.relatedReferences || []).map((reference) => ({
+    id: reference.id,
+    summary: `${reference.type} related to the active work context`,
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id: reference.referenceUrl,
+        type: "EVENT",
+        label: `Authorized ${reference.type} reference`,
+        source: reference.source,
+        observedAt: reference.observedAt,
+        freshness: "FRESH",
+      },
+    ],
+    occurredAt: reference.observedAt,
+  }));
 }
 
 function safeSignalFact(signal: Record<string, unknown>): ContinuityFact {
@@ -1049,7 +1070,7 @@ export async function dispatchBridgeTool(
       assertActiveReference(active, input);
       return {
         context: activeContextReference(active),
-        facts: [activeContextFact(active)],
+        facts: [activeContextFact(active), ...relatedContextFacts(active)],
         policy: "continuity.minimum-necessary.v1",
       };
     }

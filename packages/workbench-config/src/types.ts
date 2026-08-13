@@ -402,10 +402,13 @@ export interface CommonNavigationItem {
   label: string;
   href: string;
   requiredPermission: string;
+  group: "home" | "my-work" | "communications" | "personal";
+  description: string;
 }
 
-export interface PlatformNavigationItem extends CommonNavigationItem {
+export interface PlatformNavigationItem extends Omit<CommonNavigationItem, "group"> {
   owner: "apps/platform";
+  group: "platform" | "administration";
 }
 
 /**

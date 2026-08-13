@@ -195,21 +195,26 @@ describe("Projection Engine", () => {
     ).rejects.toMatchObject({ code: "PROJECTION_CONTEXT_BUDGET_EXCEEDED" });
   });
 
-  it("deterministically trims optional final Workbench and Twin material to the actual byte budget", async () => {
+  it("trims optional Workbench material against the resolved profile's actual byte floor", async () => {
     const rows = Array.from({ length: 8 }, (_, index) =>
       entityRow(`e${index}`, "account", { public: "x".repeat(500), secret: "denied" })
     );
+    const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
+    const emptyResponse = await new ProjectionEngine(
+      { DB: queryDatabase([]), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    ).compose(adaptiveRequest, authority);
+    const maxContextBytes = bytes(emptyResponse.workbench) + 1_000;
     const engine = new ProjectionEngine(
       { DB: queryDatabase(rows), CANONICAL_SPINE_DB: queryDatabase([]) },
       source
     );
     const response = await engine.compose(adaptiveRequest, {
       ...authority,
-      contextLimits: { ...authority.contextLimits, maxEntities: 8, maxContextBytes: 6_000 },
+      contextLimits: { ...authority.contextLimits, maxEntities: 8, maxContextBytes },
     });
-    const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
-    expect(bytes(response.workbench)).toBeLessThanOrEqual(6_000);
-    expect(bytes(response.workbench.twinContext)).toBeLessThanOrEqual(6_000);
+    expect(bytes(response.workbench)).toBeLessThanOrEqual(maxContextBytes);
+    expect(bytes(response.workbench.twinContext)).toBeLessThanOrEqual(maxContextBytes);
     expect(JSON.stringify(response)).not.toContain("denied");
     const remainingIds = response.workbench.timeline.map((event) => event.entity_id);
     expect(remainingIds.length).toBeLessThan(8);

@@ -423,8 +423,8 @@ export const memoryContinuitySurface: SurfaceBackendContract = {
       commandId: "memory.promote",
       commandVersion: "1.0.0",
       capabilityId: "memory.promote",
-      authority: "user",
-      governanceRequired: false,
+      authority: "human_approval",
+      governanceRequired: true,
     },
     {
       commandId: "continuity.checkpoint",
@@ -680,10 +680,13 @@ export const platformSurfaces = [
   activationHubSurface,
   capabilityManagerSurface,
   mcpPoolSurface,
-  // IW-Spine-Network is imported separately
-  // aiModelsSurface imported from iw-spine-network.ts
-  // Triage is imported separately
-  // ... remaining surfaces
+  aiModelsSurface,
+  knowledgeSurface,
+  memoryContinuitySurface,
+  automationSurface,
+  pipelinesSurface,
+  governanceSurface,
+  observabilitySurface,
 ];
 
 export type { SurfaceBackendContract } from "./types";

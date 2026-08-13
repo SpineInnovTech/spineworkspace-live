@@ -33,6 +33,22 @@ const MetadataSchema = z
     explicitAsk: z.boolean().optional(),
     field: z.string().max(160).optional(),
     evidenceKind: z.string().max(120).optional(),
+    sourceReference: z.string().url().max(1000).optional(),
+    sourceObservedAt: z.string().datetime().optional(),
+    relatedReferences: z
+      .array(
+        z
+          .object({
+            type: z.string().min(1).max(120),
+            id: z.string().min(1).max(240),
+            source: z.string().min(1).max(120),
+            referenceUrl: z.string().url().max(1000),
+            observedAt: z.string().datetime(),
+          })
+          .strict()
+      )
+      .max(20)
+      .optional(),
   })
   .strict();
 
