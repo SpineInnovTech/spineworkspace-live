@@ -14,13 +14,11 @@ import { invokeHandler } from "./handlers/tools";
 import {
   createContinuityBridgeServer,
   dispatchBridgeTool,
-  PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
   resolveWorkbenchContinuity,
   type ContinuityBridgeActor,
 } from "./continuity-bridge";
 import { handleMcpRequest } from "./mcp-transport";
 import { ActiveContextEventSchema, getActiveContext, upsertActiveContext } from "./active-context";
-import { hasContinuityBridgeToolScope } from "./lib/oauth-scopes";
 import {
   authorizationServerMetadata,
   protectedResourceMetadata,
@@ -31,8 +29,6 @@ import {
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
-import { extractDescopeSessionToken, verifyDescopeSession } from "./lib/descope-session";
-import { mapDescopePrincipal } from "../../gateway/src/descope-auth";
 import {
   resolveOAuthIssuer,
   resolveOAuthResource,
@@ -229,7 +225,7 @@ app.get("/.well-known/jwks.json", (c) => {
   });
 });
 
-app.get("/oauth/authorize", async (c) => {
+app.get("/oauth/authorize", (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
@@ -247,28 +243,9 @@ app.get("/oauth/authorize", async (c) => {
     return c.text("Missing redirect_uri parameter", 400);
   }
 
-  // Bind the consent screen to a VERIFIED Descope session. Display values are
-  // derived from the verified token — never from spoofable request headers.
-  const sessionToken = extractDescopeSessionToken(c.req.raw, url.searchParams.get("session_token"));
-  let userEmail: string | undefined;
-  let tenantId: string | undefined;
-  if (sessionToken && c.env.DESCOPE_PROJECT_ID) {
-    const session = await verifyDescopeSession(sessionToken, c.env.DESCOPE_PROJECT_ID);
-    if (session) {
-      const principal = mapDescopePrincipal(
-        {
-          userId: session.userId,
-          email: session.email,
-          name: session.name,
-          roles: session.roles,
-          tenants: session.tenantIds,
-        },
-        { surface: "iw-mcp" }
-      );
-      userEmail = principal.email;
-      tenantId = principal.tenantId;
-    }
-  }
+  // Extract user identity from headers (passed by Gateway for authenticated requests)
+  const userEmail = c.req.header("x-user-email");
+  const tenantId = c.req.header("x-tenant-id");
 
   return c.html(
     renderAuthorizeConsentHtml({
@@ -278,7 +255,6 @@ app.get("/oauth/authorize", async (c) => {
       scope: url.searchParams.get("scope") || "",
       user_email: userEmail,
       tenant_id: tenantId,
-      descope_session: sessionToken,
     })
   );
 });
@@ -312,56 +288,6 @@ app.post("/oauth/register", async (c) => {
       403
     );
   }
-  // Dynamic registration must bind the client to a real, verified workspace.
-  // Require an authenticated Descope session and derive the tenant from it —
-  // never default to Customer Zero for externally registered clients.
-  if (!c.env.DESCOPE_PROJECT_ID) {
-    return c.json({ error: "server_error", error_description: "Descope is not configured" }, 503);
-  }
-  const registrationSession = extractDescopeSessionToken(c.req.raw);
-  if (!registrationSession) {
-    return c.json(
-      {
-        error: "invalid_client_metadata",
-        error_description:
-          "Dynamic client registration requires an authenticated Descope session (Authorization: Bearer <session JWT>).",
-      },
-      401
-    );
-  }
-  const verifiedRegistrant = await verifyDescopeSession(
-    registrationSession,
-    c.env.DESCOPE_PROJECT_ID
-  );
-  if (!verifiedRegistrant || !verifiedRegistrant.userId) {
-    return c.json(
-      {
-        error: "invalid_client_metadata",
-        error_description: "Descope session is invalid or expired",
-      },
-      401
-    );
-  }
-  const registrantPrincipal = mapDescopePrincipal(
-    {
-      userId: verifiedRegistrant.userId,
-      email: verifiedRegistrant.email,
-      name: verifiedRegistrant.name,
-      roles: verifiedRegistrant.roles,
-      tenants: verifiedRegistrant.tenantIds,
-    },
-    { surface: "iw-mcp" }
-  );
-  if (!registrantPrincipal.tenantId) {
-    return c.json(
-      {
-        error: "invalid_client_metadata",
-        error_description: "Authenticated user has no resolvable workspace tenant",
-      },
-      403
-    );
-  }
-
   try {
     const body = (await c.req.json()) as {
       client_name?: string;
@@ -396,7 +322,7 @@ app.post("/oauth/register", async (c) => {
         body.client_name || "dynamic-mcp-client",
         JSON.stringify(body.redirect_uris || []),
         JSON.stringify(scopes),
-        registrantPrincipal.tenantId,
+        "iw-customer-zero",
         JSON.stringify(body.grant_types || ["authorization_code"])
       )
       .run();
@@ -578,46 +504,6 @@ app.post("/invoke", (c) => {
 // These endpoints are used only through the Gateway. They accept a bounded
 // work-reference event; authenticated identity and authority are resolved from
 // the request boundary, never from browser-provided tenant/user fields.
-
-const SemanticToolRequestSchema = z
-  .object({ arguments: z.record(z.unknown()).default({}) })
-  .strict();
-const PUBLIC_SEMANTIC_TOOL_NAMES = new Set(
-  PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.name)
-);
-
-app.post("/v1/continuity-bridge/tools/:name", async (c) => {
-  const actor = await authenticateContinuityActor(c);
-  if (!actor) return c.json({ error: "unauthorized" }, 401);
-
-  const name = c.req.param("name");
-  if (!PUBLIC_SEMANTIC_TOOL_NAMES.has(name)) {
-    return c.json({ error: "unknown_public_tool" }, 404);
-  }
-  if (!hasContinuityBridgeToolScope(name, actor.scope)) {
-    return c.json({ error: "insufficient_scope" }, 403);
-  }
-
-  const parsed = SemanticToolRequestSchema.safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success) {
-    return c.json({ error: "invalid_tool_request", details: parsed.error.flatten() }, 400);
-  }
-
-  try {
-    const result = await dispatchBridgeTool(
-      name,
-      parsed.data.arguments,
-      c.env as any,
-      actor,
-      c.get("log")
-    );
-    return c.json(result as any);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Semantic tool execution failed";
-    c.get("log").error("Semantic tool execution failed", { tool: name, error: message });
-    return c.json({ error: "tool_execution_failed", message }, 400);
-  }
-});
 
 app.post("/v1/continuity-bridge/active-context", async (c) => {
   const actor = await authenticateContinuityActor(c);

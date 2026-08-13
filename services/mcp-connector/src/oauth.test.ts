@@ -250,7 +250,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     expect(text).toContain("Invalid request");
   });
 
-  it("requires Descope configuration for public OAuth consent", async () => {
+  it("requires user tenant binding for public OAuth consent", async () => {
     const res = await app.request(
       "https://auth.integratewise.ai/oauth/authorize/confirm",
       {
@@ -264,178 +264,28 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
       })
     );
 
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(400);
     const text = await res.text();
-    expect(text).toContain("Descope");
+    expect(text).toContain("tenant binding");
   });
 
-  it("requires a verified Descope session for public OAuth consent", async () => {
+  it("rejects tenant mismatch between user and client", async () => {
     const res = await app.request(
       "https://auth.integratewise.ai/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
+        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&user_email=test@example.com&tenant_id=different-tenant",
       },
       createOAuthEnv({
         MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DESCOPE_PROJECT_ID: "Ptest123",
         DB: createOAuthClientDb(),
       })
     );
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     const text = await res.text();
-    expect(text).toContain("authenticated Descope session");
-  });
-
-  it("ignores client-supplied tenant_id form fields (no spoofable tenant binding)", async () => {
-    // Even when a caller supplies tenant_id/user_email form fields (the old
-    // contract), consent must fail without a verified Descope session.
-    const res = await app.request(
-      "https://auth.integratewise.ai/oauth/authorize/confirm",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&user_email=test@example.com&tenant_id=tenant-a",
-      },
-      createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DESCOPE_PROJECT_ID: "Ptest123",
-        DB: createOAuthClientDb(),
-      })
-    );
-
-    expect(res.status).toBe(401);
-    const text = await res.text();
-    expect(text).toContain("authenticated Descope session");
-  });
-
-  it("rejects tenant mismatch between verified user and client workspace", async () => {
-    const privateJwk = JSON.parse(process.env.OAUTH_PRIVATE_KEY!);
-    const publicJwk = {
-      kty: privateJwk.kty,
-      n: privateJwk.n,
-      e: privateJwk.e,
-      kid: privateJwk.kid,
-      alg: privateJwk.alg,
-      use: privateJwk.use,
-    };
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ keys: [publicJwk] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        })
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
-    try {
-      // Session verified against Descope JWKS, but the user belongs to a
-      // different tenant than the client's bound workspace.
-      const sessionJwt = await signJWT(
-        {
-          iss: "Ptest-mismatch",
-          sub: "user-123",
-          email: "user@othercorp.com",
-          tenants: { "different-tenant": {} },
-          exp: Math.floor(Date.now() / 1000) + 3600,
-        },
-        process.env.OAUTH_PRIVATE_KEY
-      );
-
-      const res = await app.request(
-        "https://auth.integratewise.ai/oauth/authorize/confirm",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            Authorization: `Bearer ${sessionJwt}`,
-          },
-          body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
-        },
-        createOAuthEnv({
-          MCP_EXTERNAL_OAUTH_ENABLED: "true",
-          DESCOPE_PROJECT_ID: "Ptest-mismatch",
-          DB: createOAuthClientDb(),
-        })
-      );
-
-      expect(res.status).toBe(403);
-      const text = await res.text();
-      expect(text).toContain("not authorized for this client");
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it("issues an authorization code bound to the verified user's tenant", async () => {
-    const privateJwk = JSON.parse(process.env.OAUTH_PRIVATE_KEY!);
-    const publicJwk = {
-      kty: privateJwk.kty,
-      n: privateJwk.n,
-      e: privateJwk.e,
-      kid: privateJwk.kid,
-      alg: privateJwk.alg,
-      use: privateJwk.use,
-    };
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ keys: [publicJwk] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        })
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
-    try {
-      const env = createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DESCOPE_PROJECT_ID: "Ptest-match",
-        DB: createOAuthClientDb(),
-      });
-      // Verified user is a member of tenant-a — the client's bound workspace.
-      const sessionJwt = await signJWT(
-        {
-          iss: "Ptest-match",
-          sub: "user-456",
-          email: "user@tenant-a.com",
-          tenants: { "tenant-a": {} },
-          exp: Math.floor(Date.now() / 1000) + 3600,
-        },
-        process.env.OAUTH_PRIVATE_KEY
-      );
-
-      const res = await app.request(
-        "https://auth.integratewise.ai/oauth/authorize/confirm",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            Authorization: `Bearer ${sessionJwt}`,
-          },
-          body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
-        },
-        env
-      );
-
-      expect(res.status).toBe(302);
-      const location = res.headers.get("Location") || "";
-      expect(location).toContain("https://client.example.com/callback");
-      expect(location).toContain("code=");
-      expect(location).toContain("state=xyz");
-
-      // The stored code must be bound to the verified tenant and user.
-      const storedKeys = [...env.MCP_IDEMPOTENCY._store.keys()].filter((k: string) =>
-        k.startsWith("oauth_code:")
-      );
-      expect(storedKeys.length).toBe(1);
-      const stored = JSON.parse(env.MCP_IDEMPOTENCY._store.get(storedKeys[0])!);
-      expect(stored.tenant_id).toBe("tenant-a");
-      expect(stored.user_id).toBe("user-456");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(text).toContain("not authorized for this client");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {

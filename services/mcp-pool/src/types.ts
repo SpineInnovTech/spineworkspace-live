@@ -2,24 +2,18 @@
  * MCP Pool — core domain types.
  *
  * Defines the contract every MCP must satisfy to register with the Pool,
- * and the types Hermes uses to discover and invoke capabilities.
+ * and the types Hermes and the authenticated MCP ingress use to discover
+ * and invoke internal capabilities.
  */
 
-// ─── Manifest ────────────────────────────────────────────────────────────────
-
-/** A capability an MCP exposes. */
 export interface CapabilityDeclaration {
-  /** Fully-qualified name (e.g. "provider.connections.list"). */
+  /** Fully-qualified name (for example, "provider.connections.list"). */
   name: string;
-  /** Semver string (e.g. "1.0.0"). */
+  /** Semver string (for example, "1.0.0"). */
   version: string;
-  /** Human-readable description. */
   description?: string;
-  /** Optional JSON Schema for invocation input. */
   inputSchema?: Record<string, unknown>;
-  /** Optional JSON Schema for invocation result. */
   outputSchema?: Record<string, unknown>;
-  /** Capability plane for governance/routing. */
   plane?: "operational" | "cognitive";
   /** If true, capability may be shared across tenants in the same org. */
   crossTenant?: boolean;
@@ -27,28 +21,17 @@ export interface CapabilityDeclaration {
   machineClient?: boolean;
 }
 
-/** Visibility scope for an MCP. */
 export type MCPVisibility = "internal" | "external";
 
-/** An MCP's self-declared identity and surface. */
 export interface MCPServiceManifest {
-  /** Unique service identifier (e.g. "provider-management"). */
   id: string;
-  /** Human-readable name. */
   name: string;
-  /** Semver of this service. */
   version: string;
-  /** Description of purpose and responsibilities. */
   description?: string;
-  /** Capabilities this MCP exposes. */
   capabilities: CapabilityDeclaration[];
-  /** Who can discover this MCP. */
   visibility: MCPVisibility;
-  /** Optional relative path for health checks (default "/health"). */
   healthEndpoint?: string;
 }
-
-// ─── Registry ────────────────────────────────────────────────────────────────
 
 export type PoolEntryStatusKind = "healthy" | "degraded" | "unhealthy" | "unknown";
 
@@ -58,69 +41,66 @@ export interface PoolEntryStatus {
   lastError?: string;
 }
 
-/** A registered MCP in the pool. */
 export interface PoolEntry {
   manifest: MCPServiceManifest;
   /** Cloudflare service binding target name. */
   targetBinding: string;
   status: PoolEntryStatus;
   registeredAt: string;
-  /** Tenant/user scope — empty arrays means global (legacy). */
+  /** Empty arrays mean all authenticated tenants/users. */
   allowedTenants: string[];
   allowedUsers: string[];
 }
 
-// ─── Resolution ──────────────────────────────────────────────────────────────
-
 export interface CapabilityQuery {
-  /** Fully-qualified capability name. */
   capability: string;
-  /** Optional semver constraint (e.g. "^1.0.0", ">=2.0.0"). */
   version?: string;
 }
 
 export interface CapabilityResolution {
-  /** Resolved capability declaration. */
   declaration: CapabilityDeclaration;
-  /** The MCP service that provides this capability. */
   service: MCPServiceManifest;
-  /** The service binding name to invoke. */
   targetBinding: string;
 }
 
-// ─── Invocation ──────────────────────────────────────────────────────────────
-
 export interface InvocationContext {
-  /** Authenticated tenant ID. */
+  /** Authenticated tenant ID, supplied by the trusted ingress. */
   tenantId: string;
-  /** Authenticated user ID. */
+  /** Authenticated user ID, supplied by the trusted ingress. */
   userId: string;
-  /** Correlation ID for tracing. */
   correlationId?: string;
-  /** Arbitrary context passed through the chain. */
+  plane?: "operational" | "cognitive";
+  targetTenantId?: string;
+  isMachineClient?: boolean;
+  /** Additional trusted context propagated through the internal chain. */
   [key: string]: unknown;
 }
 
 export interface InvocationRequest {
-  /** Fully-qualified capability name. */
   capability: string;
-  /** Optional version constraint. */
   version?: string;
-  /** Arguments to pass to the capability handler. */
   args: Record<string, unknown>;
-  /** Execution context. */
   context: InvocationContext;
 }
+
+export type InvocationErrorCode =
+  | "capability_not_found"
+  | "governance_denied"
+  | "binding_unavailable"
+  | "downstream_timeout"
+  | "downstream_error"
+  | "invalid_downstream_response";
 
 export interface InvocationResult {
   status: "success" | "error";
   data?: unknown;
   error?: string;
-  /** Duration in milliseconds. */
+  code?: InvocationErrorCode;
+  /** Resolved internal MCP service ID; never a vendor URL or secret. */
+  targetService?: string;
+  correlationId?: string;
   durationMs: number;
 }
-
-// ─── Health ──────────────────────────────────────────────────────────────────
 
 export interface PoolHealthEntry {
   serviceId: string;
@@ -139,8 +119,6 @@ export interface PoolHealthSummary {
   degraded: number;
   unhealthy: number;
 }
-
-// ─── API response wrappers ───────────────────────────────────────────────────
 
 export interface PoolApiResponse<T = unknown> {
   success: boolean;
