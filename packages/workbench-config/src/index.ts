@@ -43,22 +43,22 @@ export type {
   ResolvedInteractionPolicy,
   ResolvedProjectionProfileStatus,
   ResolvedProjectionProfile,
-} from "./types";
+} from "./types.js";
 
-export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "./hosts";
+export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "./hosts.js";
 
 export {
   COMMON_NAVIGATION,
   PLATFORM_NAVIGATION,
   resolveCommonNavigation,
   resolvePlatformNavigation,
-} from "./navigation";
+} from "./navigation.js";
 
 export {
   MAX_PROJECTION_CONTEXT_LIMITS,
   boundProjectionContextLimits,
   createEmptyProjectionProfile,
-} from "./projection-profile";
+} from "./projection-profile.js";
 
 /**
  * Legacy static role builders and platform module constants.
@@ -78,13 +78,13 @@ export {
   legalConfig,
   personalConfig,
   PLATFORM_MODULES,
-} from "./roles";
+} from "./roles.js";
 
 /** Generated role index and canonical role configurations. */
-export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles";
+export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles.js";
 
-import type { RoleConfig, RoleId } from "./types";
-import { roleConfigs } from "./generated/roles";
+import type { RoleConfig, RoleId } from "./types.js";
+import { roleConfigs } from "./generated/roles.js";
 
 /** Get role config by ID. */
 export function getRoleConfig(roleId: RoleId): RoleConfig {
