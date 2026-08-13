@@ -1,4 +1,4 @@
-import type { ViewDefinition } from "../types";
+import type { ViewDefinition } from "../types.js";
 
 export const salesViews: ViewDefinition[] = [
   {
