@@ -46,7 +46,7 @@ export function proxy(request: NextRequest) {
 
   // Only a root landing is rewritten. Deep links keep the route they asked for.
   if (request.nextUrl.pathname === "/") {
-    const landing = projectionLandingPath(entry.projectionHint);
+    const landing = projectionLandingPath(entry.projectionHint as any);
     if (landing) {
       const target = request.nextUrl.clone();
       target.pathname = landing;

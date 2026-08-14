@@ -20,7 +20,7 @@ import useSWR from "swr";
 
 // ── Generic fetcher ──────────────────────────────────────────────────────────
 
-async function apiFetcher<T>(url: string): Promise<T> {
+export async function apiFetcher<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`API ${res.status}: ${res.statusText}`);
