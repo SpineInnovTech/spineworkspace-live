@@ -36,14 +36,5 @@
     "tsx": "^4.21.0",
     "typescript": "^5",
     "typescript-eslint": "^8.64.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@tailwindcss/oxide",
-      "sharp"
-    ],
-    "ignoredBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }
