@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * BizOps — Business Intelligence / Analytics View

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Founder Ops View — The Founder's Complete Business Cockpit

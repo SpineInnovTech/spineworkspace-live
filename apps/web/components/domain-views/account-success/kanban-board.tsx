@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Kanban Board — Drag-and-drop task board for CSM tasks

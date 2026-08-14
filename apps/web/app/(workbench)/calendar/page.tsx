@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Calendar',
-  description: 'Your calendar with Spine entity linkage',
-}
+  title: "Calendar",
+  description: "Your calendar with Spine entity linkage",
+};
 
 export default function CalendarPage() {
   return (
@@ -27,11 +27,12 @@ export default function CalendarPage() {
             <p>• Pre-meeting Twin briefing generation</p>
             <p>• Time analytics by entity type</p>
             <p className="pt-4 border-t border-border">
-              <strong>Twin extracts:</strong> Event summaries • Participant roles • Preparation materials
+              <strong>Twin extracts:</strong> Event summaries • Participant roles • Preparation
+              materials
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -43,7 +43,9 @@ export const activityTypeConfig: Record<string, { label: string; icon: string }>
   demo: { label: "Demo", icon: "monitor" },
 };
 
-export function calculateWeightedPipeline(deals: Array<{ amount: number; probability: number; stage?: string }>): number {
+export function calculateWeightedPipeline(
+  deals: Array<{ amount: number; probability: number; stage?: string }>
+): number {
   return deals
     .filter((d) => d.stage !== "closed-won" && d.stage !== "closed-lost")
     .reduce((sum, d) => sum + d.amount * ((d.probability ?? 50) / 100), 0);

@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Chat',
-  description: 'Team and direct messaging',
-}
+  title: "Chat",
+  description: "Team and direct messaging",
+};
 
 export default function ChatPage() {
   return (
@@ -33,5 +33,5 @@ export default function ChatPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

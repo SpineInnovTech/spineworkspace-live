@@ -1,106 +1,148 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import useSWR from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Search, Plus, TrendingUp, Calendar, User, Building2, Target, CheckCircle2, Clock } from "lucide-react"
+import useSWR from "swr";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Search,
+  Plus,
+  TrendingUp,
+  Calendar,
+  User,
+  Building2,
+  Target,
+  CheckCircle2,
+  Clock,
+} from "lucide-react";
 
 interface Deal {
-  id: string
-  name: string
-  value: number
-  currency: string
-  stage: string
-  probability: number
-  expected_close_date: string
-  notes: string
+  id: string;
+  name: string;
+  value: number;
+  currency: string;
+  stage: string;
+  probability: number;
+  expected_close_date: string;
+  notes: string;
   lead: {
-    id: string
-    name: string
-    email: string
-    company: string
-    title: string
-  } | null
+    id: string;
+    name: string;
+    email: string;
+    company: string;
+    title: string;
+  } | null;
   product: {
-    id: string
-    name: string
-    tier_name: string
-  } | null
+    id: string;
+    name: string;
+    tier_name: string;
+  } | null;
 }
 
 interface Client {
-  id: string
-  name: string
-  company: string
-  email: string
-  industry: string
-  status: string
-  total_revenue: number
-  health_score: number
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  industry: string;
+  status: string;
+  total_revenue: number;
+  health_score: number;
 }
 
 interface Product {
-  id: string
-  name: string
-  tier_name: string
-  description: string
+  id: string;
+  name: string;
+  tier_name: string;
+  description: string;
 }
 
 const fetchDeals = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("deals")
-    .select(`
+    .select(
+      `
       *,
       lead:leads(id, name, email, company, title)
-    `)
-    .order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
+    `
+    )
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 const fetchClients = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("clients").select("*").order("company")
-  if (error) throw error
-  return data
-}
+  const supabase = createClient();
+  const { data, error } = await supabase.from("clients").select("*").order("company");
+  if (error) throw error;
+  return data;
+};
 
 const fetchProducts = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("products")
     .select("id, name, tier_name, description")
     .eq("is_active", true)
-    .order("tier")
-  if (error) throw error
-  return data
-}
+    .order("tier");
+  if (error) throw error;
+  return data;
+};
 
 const fetchLeads = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("leads")
     .select("id, name, email, company, title")
     .in("status", ["new", "contacted", "qualified"])
-    .order("score", { ascending: false })
-  if (error) throw error
-  return data
-}
+    .order("score", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 const stages = [
-  { id: "discovery", label: "Discovery", color: "bg-slate-500", textColor: "text-slate-700", bgLight: "bg-slate-50" },
-  { id: "qualified", label: "Qualified", color: "bg-blue-500", textColor: "text-blue-700", bgLight: "bg-blue-50" },
-  { id: "proposal", label: "Proposal", color: "bg-amber-500", textColor: "text-amber-700", bgLight: "bg-amber-50" },
+  {
+    id: "discovery",
+    label: "Discovery",
+    color: "bg-slate-500",
+    textColor: "text-slate-700",
+    bgLight: "bg-slate-50",
+  },
+  {
+    id: "qualified",
+    label: "Qualified",
+    color: "bg-blue-500",
+    textColor: "text-blue-700",
+    bgLight: "bg-blue-50",
+  },
+  {
+    id: "proposal",
+    label: "Proposal",
+    color: "bg-amber-500",
+    textColor: "text-amber-700",
+    bgLight: "bg-amber-50",
+  },
   {
     id: "negotiation",
     label: "Negotiation",
@@ -108,30 +150,46 @@ const stages = [
     textColor: "text-orange-700",
     bgLight: "bg-orange-50",
   },
-  { id: "closed_won", label: "Won", color: "bg-green-500", textColor: "text-green-700", bgLight: "bg-green-50" },
-  { id: "closed_lost", label: "Lost", color: "bg-red-500", textColor: "text-red-700", bgLight: "bg-red-50" },
-]
+  {
+    id: "closed_won",
+    label: "Won",
+    color: "bg-green-500",
+    textColor: "text-green-700",
+    bgLight: "bg-green-50",
+  },
+  {
+    id: "closed_lost",
+    label: "Lost",
+    color: "bg-red-500",
+    textColor: "text-red-700",
+    bgLight: "bg-red-50",
+  },
+];
 
 const formatCurrency = (value: number, currency = "INR") => {
-  if (!value) return currency === "INR" ? "₹0" : "$0"
+  if (!value) return currency === "INR" ? "₹0" : "$0";
   if (currency === "INR") {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-    if (value >= 1000) return `₹${(value / 1000).toFixed(0)}K`
-    return `₹${value.toLocaleString()}`
+    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+    if (value >= 1000) return `₹${(value / 1000).toFixed(0)}K`;
+    return `₹${value.toLocaleString()}`;
   }
-  return `$${value.toLocaleString()}`
-}
+  return `$${value.toLocaleString()}`;
+};
 
 export function SalesHubView() {
-  const { data: deals, isLoading: dealsLoading, mutate: mutateDeals } = useSWR("sales-deals", fetchDeals)
-  const { data: clients } = useSWR("sales-clients", fetchClients)
-  const { data: products } = useSWR("sales-products", fetchProducts)
-  const { data: leads } = useSWR("sales-leads", fetchLeads)
+  const {
+    data: deals,
+    isLoading: dealsLoading,
+    mutate: mutateDeals,
+  } = useSWR("sales-deals", fetchDeals);
+  const { data: clients } = useSWR("sales-clients", fetchClients);
+  const { data: products } = useSWR("sales-products", fetchProducts);
+  const { data: leads } = useSWR("sales-leads", fetchLeads);
 
-  const [search, setSearch] = useState("")
-  const [selectedStage, setSelectedStage] = useState<string | null>(null)
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [search, setSearch] = useState("");
+  const [selectedStage, setSelectedStage] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newDeal, setNewDeal] = useState({
     name: "",
     lead_id: "",
@@ -142,16 +200,16 @@ export function SalesHubView() {
     probability: "10",
     expected_close_date: "",
     notes: "",
-  })
+  });
 
   const filteredDeals = deals?.filter((deal: Deal) => {
     const matchesSearch =
       deal.name.toLowerCase().includes(search.toLowerCase()) ||
       deal.lead?.company?.toLowerCase().includes(search.toLowerCase()) ||
-      deal.lead?.name?.toLowerCase().includes(search.toLowerCase())
-    const matchesStage = !selectedStage || deal.stage === selectedStage
-    return matchesSearch && matchesStage
-  })
+      deal.lead?.name?.toLowerCase().includes(search.toLowerCase());
+    const matchesStage = !selectedStage || deal.stage === selectedStage;
+    return matchesSearch && matchesStage;
+  });
 
   // Calculate stats
   const stats = {
@@ -160,18 +218,21 @@ export function SalesHubView() {
         ?.filter((d: Deal) => !d.stage.includes("closed"))
         .reduce((sum: number, d: Deal) => sum + (d.value || 0), 0) || 0,
     wonDeals:
-      deals?.filter((d: Deal) => d.stage === "closed_won").reduce((sum: number, d: Deal) => sum + (d.value || 0), 0) ||
-      0,
+      deals
+        ?.filter((d: Deal) => d.stage === "closed_won")
+        .reduce((sum: number, d: Deal) => sum + (d.value || 0), 0) || 0,
     activeDeals: deals?.filter((d: Deal) => !d.stage.includes("closed")).length || 0,
     wonCount: deals?.filter((d: Deal) => d.stage === "closed_won").length || 0,
     lostCount: deals?.filter((d: Deal) => d.stage === "closed_lost").length || 0,
-  }
+  };
 
   const winRate =
-    stats.wonCount + stats.lostCount > 0 ? Math.round((stats.wonCount / (stats.wonCount + stats.lostCount)) * 100) : 0
+    stats.wonCount + stats.lostCount > 0
+      ? Math.round((stats.wonCount / (stats.wonCount + stats.lostCount)) * 100)
+      : 0;
 
   const handleCreateDeal = async () => {
-    const supabase = createClient()
+    const supabase = createClient();
     const { error } = await supabase.from("deals").insert({
       name: newDeal.name,
       lead_id: newDeal.lead_id || null,
@@ -182,10 +243,10 @@ export function SalesHubView() {
       probability: Number.parseInt(newDeal.probability) || 10,
       expected_close_date: newDeal.expected_close_date || null,
       notes: newDeal.notes,
-    })
+    });
     if (!error) {
-      mutateDeals()
-      setIsCreateOpen(false)
+      mutateDeals();
+      setIsCreateOpen(false);
       setNewDeal({
         name: "",
         lead_id: "",
@@ -196,12 +257,12 @@ export function SalesHubView() {
         probability: "10",
         expected_close_date: "",
         notes: "",
-      })
+      });
     }
-  }
+  };
 
   const updateDealStage = async (dealId: string, newStage: string) => {
-    const supabase = createClient()
+    const supabase = createClient();
     const probability =
       newStage === "closed_won"
         ? 100
@@ -213,7 +274,7 @@ export function SalesHubView() {
               ? 50
               : newStage === "qualified"
                 ? 30
-                : 10
+                : 10;
 
     await supabase
       .from("deals")
@@ -222,9 +283,9 @@ export function SalesHubView() {
         probability,
         actual_close_date: newStage.includes("closed") ? new Date().toISOString() : null,
       })
-      .eq("id", dealId)
-    mutateDeals()
-  }
+      .eq("id", dealId);
+    mutateDeals();
+  };
 
   if (dealsLoading) {
     return (
@@ -237,7 +298,7 @@ export function SalesHubView() {
         </div>
         <Skeleton className="h-96" />
       </div>
-    )
+    );
   }
 
   return (
@@ -272,7 +333,10 @@ export function SalesHubView() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Lead / Contact</Label>
-                  <Select value={newDeal.lead_id} onValueChange={(v) => setNewDeal({ ...newDeal, lead_id: v })}>
+                  <Select
+                    value={newDeal.lead_id}
+                    onValueChange={(v) => setNewDeal({ ...newDeal, lead_id: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select lead" />
                     </SelectTrigger>
@@ -287,7 +351,10 @@ export function SalesHubView() {
                 </div>
                 <div className="space-y-2">
                   <Label>Product / Service</Label>
-                  <Select value={newDeal.product_id} onValueChange={(v) => setNewDeal({ ...newDeal, product_id: v })}>
+                  <Select
+                    value={newDeal.product_id}
+                    onValueChange={(v) => setNewDeal({ ...newDeal, product_id: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select product" />
                     </SelectTrigger>
@@ -314,7 +381,10 @@ export function SalesHubView() {
                 </div>
                 <div className="space-y-2">
                   <Label>Currency</Label>
-                  <Select value={newDeal.currency} onValueChange={(v) => setNewDeal({ ...newDeal, currency: v })}>
+                  <Select
+                    value={newDeal.currency}
+                    onValueChange={(v) => setNewDeal({ ...newDeal, currency: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -339,7 +409,10 @@ export function SalesHubView() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Stage</Label>
-                  <Select value={newDeal.stage} onValueChange={(v) => setNewDeal({ ...newDeal, stage: v })}>
+                  <Select
+                    value={newDeal.stage}
+                    onValueChange={(v) => setNewDeal({ ...newDeal, stage: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -359,7 +432,9 @@ export function SalesHubView() {
                   <Input
                     type="date"
                     value={newDeal.expected_close_date}
-                    onChange={(e) => setNewDeal({ ...newDeal, expected_close_date: e.target.value })}
+                    onChange={(e) =>
+                      setNewDeal({ ...newDeal, expected_close_date: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -396,7 +471,9 @@ export function SalesHubView() {
                 <Target className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalPipeline)}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {formatCurrency(stats.totalPipeline)}
+                </p>
                 <p className="text-sm text-muted-foreground">Pipeline Value</p>
               </div>
             </div>
@@ -409,7 +486,9 @@ export function SalesHubView() {
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.wonDeals)}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {formatCurrency(stats.wonDeals)}
+                </p>
                 <p className="text-sm text-muted-foreground">Won Revenue</p>
               </div>
             </div>
@@ -464,7 +543,7 @@ export function SalesHubView() {
             All ({deals?.length || 0})
           </Button>
           {stages.map((stage) => {
-            const count = deals?.filter((d: Deal) => d.stage === stage.id).length || 0
+            const count = deals?.filter((d: Deal) => d.stage === stage.id).length || 0;
             return (
               <Button
                 key={stage.id}
@@ -476,7 +555,7 @@ export function SalesHubView() {
                 <span className={`h-2 w-2 rounded-full ${stage.color} mr-1.5`} />
                 {stage.label} ({count})
               </Button>
-            )
+            );
           })}
         </div>
       </div>
@@ -484,7 +563,7 @@ export function SalesHubView() {
       {/* Deals List */}
       <div className="space-y-3">
         {filteredDeals?.map((deal: Deal) => {
-          const stage = stages.find((s) => s.id === deal.stage)
+          const stage = stages.find((s) => s.id === deal.stage);
           return (
             <Card key={deal.id} className="border-border/50 hover:shadow-sm transition-shadow">
               <CardContent className="p-4">
@@ -492,7 +571,10 @@ export function SalesHubView() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-semibold text-foreground truncate">{deal.name}</h3>
-                      <Badge variant="outline" className={`text-xs ${stage?.bgLight} ${stage?.textColor} border-0`}>
+                      <Badge
+                        variant="outline"
+                        className={`text-xs ${stage?.bgLight} ${stage?.textColor} border-0`}
+                      >
                         {stage?.label}
                       </Badge>
                     </div>
@@ -521,8 +603,12 @@ export function SalesHubView() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="text-lg font-bold text-foreground">{formatCurrency(deal.value, deal.currency)}</p>
-                      <p className="text-xs text-muted-foreground">{deal.probability}% probability</p>
+                      <p className="text-lg font-bold text-foreground">
+                        {formatCurrency(deal.value, deal.currency)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {deal.probability}% probability
+                      </p>
                     </div>
 
                     {!deal.stage.includes("closed") && (
@@ -546,14 +632,16 @@ export function SalesHubView() {
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
 
         {filteredDeals?.length === 0 && (
           <div className="text-center py-16">
             <Target className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
             <h3 className="font-medium text-foreground mb-1">No deals found</h3>
-            <p className="text-sm text-muted-foreground mb-4">Create your first deal to start tracking sales</p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Create your first deal to start tracking sales
+            </p>
             <Button onClick={() => setIsCreateOpen(true)}>
               <Plus className="h-4 w-4 mr-1.5" />
               New Deal
@@ -562,5 +650,5 @@ export function SalesHubView() {
         )}
       </div>
     </div>
-  )
+  );
 }

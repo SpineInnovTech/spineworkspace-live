@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useState } from "react";
 import { BookOpen, Search, Loader2, FileText, FolderOpen } from "lucide-react";

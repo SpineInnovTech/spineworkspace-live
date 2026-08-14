@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * API Portfolio View — API inventory with performance, SLA, and health metrics.

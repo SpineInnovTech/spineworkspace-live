@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * BizOps — Knowledge Management View

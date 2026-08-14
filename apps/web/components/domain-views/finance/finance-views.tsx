@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Finance Inner Views — Revenue, Expenses, Invoices, Reports, Forecasting, Budget

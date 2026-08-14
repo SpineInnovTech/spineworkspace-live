@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Product Engineering Inner Views — Roadmap, Features, Bugs, Sprints, Tasks, Releases, Analytics, Feedback

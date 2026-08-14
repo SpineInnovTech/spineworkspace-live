@@ -754,6 +754,10 @@ export const PROJECTION_DONORS: Partial<Record<ProjectionId, DonorSource[]>> = {
   ops: [IW.itAdmin, IW.bizops, REAL_NEXT],
   brandstore: [BRAND_APP],
   orgmemory: [BOOK_APP],
+  "business-intelligence": [BI_APP],
+  "book-of-records": [BOOK_APP],
+  campaigns: [IW.marketing, REAL_NEXT],
+  "knowledge-management": [BOOK_APP],
 };
 
 export const DONOR_VIEW_CATALOG: Partial<Record<ProjectionId, ViewManifest[]>> = {
@@ -775,6 +779,10 @@ export const DONOR_VIEW_CATALOG: Partial<Record<ProjectionId, ViewManifest[]>> =
   ops,
   brandstore,
   orgmemory,
+  "business-intelligence": businessIntelligence,
+  "book-of-records": orgmemory,
+  campaigns,
+  "knowledge-management": knowledgeManagement,
 };
 
 export function getDonorViews(id: ProjectionId): ViewManifest[] {

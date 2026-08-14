@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Personal Bookmarks View — Saved links and references

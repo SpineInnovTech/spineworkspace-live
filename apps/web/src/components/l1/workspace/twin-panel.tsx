@@ -120,7 +120,9 @@ export function TwinPanel({
           </div>
           <div>
             <div className="text-sm font-bold">Twin</div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{contextHint}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {contextHint}
+            </div>
           </div>
         </div>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close Twin panel">
@@ -178,7 +180,11 @@ export function TwinPanel({
                 disabled={askLoading || Boolean(askReply)}
               />
               <Button size="icon" onClick={handleAsk} disabled={askLoading || Boolean(askReply)}>
-                {askLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                {askLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
               </Button>
             </div>
           </div>
@@ -233,7 +239,10 @@ export function TwinPanel({
                 className="rounded-lg border border-border bg-card p-3 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <Badge variant={signal.priority === "p1" ? "destructive" : "secondary"} className="text-[10px]">
+                  <Badge
+                    variant={signal.priority === "p1" ? "destructive" : "secondary"}
+                    className="text-[10px]"
+                  >
                     {signal.priority}
                   </Badge>
                   <span className="text-[10px] text-muted-foreground">
@@ -287,7 +296,9 @@ function ModeTab({
     <button
       onClick={onClick}
       className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors ${
-        active ? "text-primary border-b-2 border-primary bg-primary/5" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+        active
+          ? "text-primary border-b-2 border-primary bg-primary/5"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
       }`}
     >
       {icon}

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * SalesOps Inner Views — Pipeline Kanban, Deals, Contacts, Activities, Sequences, Analytics

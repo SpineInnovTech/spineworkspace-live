@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Success Plan Tracker View — Executive success plans with QBR dates.

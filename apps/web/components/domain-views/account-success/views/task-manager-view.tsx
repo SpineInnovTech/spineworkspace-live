@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Task Manager View — Tasks linked to risks, initiatives, and external systems.

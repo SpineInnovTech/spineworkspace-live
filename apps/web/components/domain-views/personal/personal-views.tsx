@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Personal Domain Inner Views — Focus Timer, Knowledge Base, Bookmarks

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * RevOps Inner Views — Pipeline Visibility, Forecasting, Quota, Analytics, Teams

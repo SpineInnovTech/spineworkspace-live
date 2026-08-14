@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Leads Workbench — L1 work surface

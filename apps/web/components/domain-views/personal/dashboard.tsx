@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Personal Dashboard — "Today" view for the individual workspace.

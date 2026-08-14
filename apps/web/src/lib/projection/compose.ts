@@ -77,7 +77,11 @@ function buildFingerprint(input: ComposeInput): string {
   return payload;
 }
 
-export function buildCacheKey(fingerprint: string, entityType: string, layoutVersion: string): string {
+export function buildCacheKey(
+  fingerprint: string,
+  entityType: string,
+  layoutVersion: string
+): string {
   return `proj:${fingerprint}:${entityType}:${layoutVersion}`;
 }
 
@@ -112,7 +116,9 @@ export async function compose(input: ComposeInput): Promise<ComposeOutput> {
   };
 
   // 3. Signal tile when any source is syncing or errored
-  const degraded = input.sources.some((s) => s.sync_status === "syncing" || s.sync_status === "error");
+  const degraded = input.sources.some(
+    (s) => s.sync_status === "syncing" || s.sync_status === "error"
+  );
   const signalTile: ComposeTile | null = degraded
     ? {
         id: `signal_${input.entity_type}`,
@@ -131,10 +137,23 @@ export async function compose(input: ComposeInput): Promise<ComposeOutput> {
   // 4. Composed actions (stable capabilities tied to entity type)
   const composedActions: ComposeAction[] = [
     { id: `view_${input.entity_type}`, capability: "spine.entity.read", label: "View details" },
-    { id: `edit_${input.entity_type}`, capability: "spine.entity.write", label: "Edit", requiresApproval: true },
+    {
+      id: `edit_${input.entity_type}`,
+      capability: "spine.entity.write",
+      label: "Edit",
+      requiresApproval: true,
+    },
     { id: `ask_twin_${input.entity_type}`, capability: "cap_twin_query", label: "Ask Twin" },
-    { id: `assign_twin_${input.entity_type}`, capability: "cap_twin_delegate", label: "Assign Twin" },
-    { id: `check_twin_${input.entity_type}`, capability: "cap_twin_review", label: "Check with Twin" },
+    {
+      id: `assign_twin_${input.entity_type}`,
+      capability: "cap_twin_delegate",
+      label: "Assign Twin",
+    },
+    {
+      id: `check_twin_${input.entity_type}`,
+      capability: "cap_twin_review",
+      label: "Check with Twin",
+    },
   ];
 
   const actionTile: ComposeTile = {

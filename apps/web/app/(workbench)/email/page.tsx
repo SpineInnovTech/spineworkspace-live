@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Email',
-  description: 'Email threads with Spine context',
-}
+  title: "Email",
+  description: "Email threads with Spine context",
+};
 
 export default function EmailPage() {
   return (
@@ -33,5 +33,5 @@ export default function EmailPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

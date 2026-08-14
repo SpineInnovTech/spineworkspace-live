@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Business Context View — Account-level strategic context.

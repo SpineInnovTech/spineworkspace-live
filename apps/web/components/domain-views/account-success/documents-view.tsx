@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Documents View — Grid with file previews, list with metadata

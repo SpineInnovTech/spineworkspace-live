@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useState } from "react";
 import { Users, Search, Loader2, MoreHorizontal, Building2 } from "lucide-react";

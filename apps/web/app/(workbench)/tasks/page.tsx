@@ -1,10 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Metadata } from 'next'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Tasks',
-  description: 'All tasks across all projects, departments, and entities',
-}
+  title: "Tasks",
+  description: "All tasks across all projects, departments, and entities",
+};
 
 export default function TasksPage() {
   return (
@@ -25,11 +25,12 @@ export default function TasksPage() {
             <p>• Full task table, filterable by project, entity, owner, status, due date</p>
             <p>• Linked work items from Engineering (Linear/Jira sync)</p>
             <p className="pt-4 border-t border-border">
-              <strong>Views:</strong> List • Board • Timeline • By project • By entity • My tasks • Team tasks
+              <strong>Views:</strong> List • Board • Timeline • By project • By entity • My tasks •
+              Team tasks
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

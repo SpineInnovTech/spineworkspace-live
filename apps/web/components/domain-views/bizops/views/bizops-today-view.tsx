@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * BizOps — Today view with L2 insights + live entity metrics

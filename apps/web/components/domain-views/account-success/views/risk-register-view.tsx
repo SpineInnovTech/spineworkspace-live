@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Technical Debt & Risk Register View — Risk tracking with impact/probability matrix.

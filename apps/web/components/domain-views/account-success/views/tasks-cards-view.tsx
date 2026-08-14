@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Tasks & Actions View — From Project Task Organizer

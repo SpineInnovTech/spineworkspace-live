@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * What's New — Personal domain changelog view

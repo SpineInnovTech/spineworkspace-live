@@ -1,18 +1,18 @@
-import type { ReactNode } from 'react'
-import { IAAppShell } from '@/components/shell/ia-app-shell'
+import type { ReactNode } from "react";
+import { IAAppShell } from "@/components/shell/ia-app-shell";
 
 interface WorkbenchLayoutProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export const metadata = {
   title: {
-    template: '%s | IntegrateWise Workbench',
-    default: 'IntegrateWise Workbench',
+    template: "%s | IntegrateWise Workbench",
+    default: "IntegrateWise Workbench",
   },
-  description: 'Unified workbench for role-based work, communication, and knowledge',
-}
+  description: "Unified workbench for role-based work, communication, and knowledge",
+};
 
 export default function WorkbenchLayout({ children }: WorkbenchLayoutProps) {
-  return <IAAppShell>{children}</IAAppShell>
+  return <IAAppShell>{children}</IAAppShell>;
 }

@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState, useMemo } from "react"
+import { useState, useMemo } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   TrendingUp,
   CheckCircle,
@@ -34,67 +34,78 @@ import {
   Target,
   Users,
   ArrowRight,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import { useTasks, useCalendarEvents, useEmails, useDriveFiles, useActivities, useMetrics } from "@/lib/hooks/use-data"
-import Link from "next/link"
-import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  useTasks,
+  useCalendarEvents,
+  useEmails,
+  useDriveFiles,
+  useActivities,
+  useMetrics,
+} from "@/lib/hooks/use-data";
+import Link from "next/link";
+import { CognitiveTwinChat } from "@/components/cognitive-twin-chat";
 
 function getFileIcon(type: string) {
   switch (type) {
     case "spreadsheet":
-      return FileSpreadsheet
+      return FileSpreadsheet;
     case "presentation":
-      return Presentation
+      return Presentation;
     case "folder":
-      return FolderOpen
+      return FolderOpen;
     case "image":
-      return ImageIcon
+      return ImageIcon;
     default:
-      return File
+      return File;
   }
 }
 
 function formatDate(dateStr: string | null) {
-  if (!dateStr) return ""
-  const date = new Date(dateStr)
-  const today = new Date()
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
-  if (date.toDateString() === today.toDateString()) return "Today"
-  if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow"
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow";
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function formatTime(dateStr: string) {
-  return new Date(dateStr).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })
+  return new Date(dateStr).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
 function formatRelativeTime(dateStr: string) {
-  const date = new Date(dateStr)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffMins = Math.floor(diffMs / 60000)
-  const diffHours = Math.floor(diffMs / 3600000)
-  const diffDays = Math.floor(diffMs / 86400000)
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 60) return `${diffMins} min ago`
-  if (diffHours < 24) return `${diffHours} hours ago`
-  if (diffDays === 1) return "Yesterday"
-  return `${diffDays} days ago`
+  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  if (diffDays === 1) return "Yesterday";
+  return `${diffDays} days ago`;
 }
 
 export function TodayView() {
-  const { data: tasks, mutate: mutateTasks } = useTasks()
-  const { data: calendarEvents } = useCalendarEvents()
-  const { data: emails } = useEmails("inbox")
-  const { data: driveFiles } = useDriveFiles()
-  const { data: activities } = useActivities(5)
-  const { data: metrics } = useMetrics()
+  const { data: tasks, mutate: mutateTasks } = useTasks();
+  const { data: calendarEvents } = useCalendarEvents();
+  const { data: emails } = useEmails("inbox");
+  const { data: driveFiles } = useDriveFiles();
+  const { data: activities } = useActivities(5);
+  const { data: metrics } = useMetrics();
 
-  const [selectedDate, setSelectedDate] = useState(new Date())
-  const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox");
 
   const kpiCards = useMemo(() => {
     if (!metrics || metrics.length === 0) {
@@ -103,7 +114,7 @@ export function TodayView() {
         { title: "Pipeline", value: "₹45L", icon: TrendingUp },
         { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
         { title: "Tasks", value: "12", icon: CheckSquare },
-      ]
+      ];
     }
     // Calculate from real metrics
     return [
@@ -111,38 +122,38 @@ export function TodayView() {
       { title: "Pipeline", value: "₹45L", icon: TrendingUp },
       { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
       { title: "Tasks", value: String(tasks?.length || 0), icon: CheckSquare },
-    ]
-  }, [metrics, tasks])
+    ];
+  }, [metrics, tasks]);
 
   const todayTasks = useMemo(() => {
-    if (!tasks) return []
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+    if (!tasks) return [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     return tasks.filter((task: any) => {
-      if (!task.due_date) return false
-      const dueDate = new Date(task.due_date)
-      dueDate.setHours(0, 0, 0, 0)
-      return dueDate.getTime() === today.getTime() && task.status !== "completed"
-    })
-  }, [tasks])
+      if (!task.due_date) return false;
+      const dueDate = new Date(task.due_date);
+      dueDate.setHours(0, 0, 0, 0);
+      return dueDate.getTime() === today.getTime() && task.status !== "completed";
+    });
+  }, [tasks]);
 
   const upcomingEvents = useMemo(() => {
-    if (!calendarEvents) return []
-    const now = new Date()
+    if (!calendarEvents) return [];
+    const now = new Date();
     return calendarEvents
       .filter((event: any) => new Date(event.start_time) >= now)
       .sort((a: any, b: any) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
-      .slice(0, 5)
-  }, [calendarEvents])
+      .slice(0, 5);
+  }, [calendarEvents]);
 
   const toggleTaskComplete = async (taskId: string, currentStatus: string) => {
-    const supabase = createClient()
-    const newStatus = currentStatus === "completed" ? "pending" : "completed"
-    const { error } = await supabase.from("tasks").update({ status: newStatus }).eq("id", taskId)
+    const supabase = createClient();
+    const newStatus = currentStatus === "completed" ? "pending" : "completed";
+    const { error } = await supabase.from("tasks").update({ status: newStatus }).eq("id", taskId);
     if (!error) {
-      mutateTasks()
+      mutateTasks();
     }
-  }
+  };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -169,7 +180,7 @@ export function TodayView() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {kpiCards.map((kpi, idx) => {
-          const Icon = kpi.icon
+          const Icon = kpi.icon;
           return (
             <Card key={idx} className="bg-gradient-to-br from-card to-card/95">
               <CardContent className="p-6">
@@ -184,7 +195,7 @@ export function TodayView() {
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -231,7 +242,12 @@ export function TodayView() {
                         onCheckedChange={() => toggleTaskComplete(task.id, task.status)}
                       />
                       <div className="flex-1">
-                        <p className={cn("text-sm font-medium", task.status === "completed" && "line-through text-muted-foreground")}>
+                        <p
+                          className={cn(
+                            "text-sm font-medium",
+                            task.status === "completed" && "line-through text-muted-foreground"
+                          )}
+                        >
                           {task.title}
                         </p>
                         {task.description && (
@@ -239,7 +255,15 @@ export function TodayView() {
                         )}
                       </div>
                       {task.priority && (
-                        <Badge variant={task.priority === "high" ? "destructive" : task.priority === "medium" ? "default" : "secondary"}>
+                        <Badge
+                          variant={
+                            task.priority === "high"
+                              ? "destructive"
+                              : task.priority === "medium"
+                                ? "default"
+                                : "secondary"
+                          }
+                        >
                           {task.priority}
                         </Badge>
                       )}
@@ -327,8 +351,12 @@ export function TodayView() {
                         <FileText className="h-4 w-4" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-medium">{activity.description || activity.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{formatRelativeTime(activity.created_at)}</p>
+                        <p className="text-sm font-medium">
+                          {activity.description || activity.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {formatRelativeTime(activity.created_at)}
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -412,5 +440,5 @@ export function TodayView() {
         </div>
       </div>
     </div>
-  )
+  );
 }

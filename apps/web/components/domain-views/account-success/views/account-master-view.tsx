@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Account Master View — Full account intelligence table with drilldown narrative.

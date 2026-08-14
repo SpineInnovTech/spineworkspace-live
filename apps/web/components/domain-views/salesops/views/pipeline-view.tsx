@@ -1,24 +1,51 @@
-"use client"
+"use client";
 
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Filter, Download, ArrowRight, Target, DollarSign, Users } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Filter, Download, ArrowRight, Target, DollarSign, Users } from "lucide-react";
 
 const stages = [
   { name: "Discovery", amount: "$1.2M", count: 24, color: "border-blue-500" },
   { name: "Qualified", amount: "$3.4M", count: 18, color: "border-indigo-500" },
   { name: "Proposal", amount: "$5.1M", count: 12, color: "border-purple-500" },
   { name: "Negotiation", amount: "$2.8M", count: 5, color: "border-amber-500" },
-  { name: "Closed Won", amount: "$8.5M", count: 42, color: "border-emerald-500" }
-]
+  { name: "Closed Won", amount: "$8.5M", count: 42, color: "border-emerald-500" },
+];
 
 const deals = [
-  { id: "OPP-4091", name: "GlobalRetail - Q4 Expansion", company: "GlobalRetail", amount: "$450,000", stage: "Proposal", owner: "Sarah J.", probability: "60%", closeDate: "Nov 15" },
-  { id: "OPP-4102", name: "TechFlow Enterprise License", company: "TechFlow", amount: "$120,000", stage: "Negotiation", owner: "Alex K.", probability: "90%", closeDate: "Oct 30" },
-  { id: "OPP-4115", name: "Acme Corp - Initial Rollout", company: "Acme Corp", amount: "$85,000", stage: "Qualified", owner: "Mike T.", probability: "40%", closeDate: "Dec 01" }
-]
+  {
+    id: "OPP-4091",
+    name: "GlobalRetail - Q4 Expansion",
+    company: "GlobalRetail",
+    amount: "$450,000",
+    stage: "Proposal",
+    owner: "Sarah J.",
+    probability: "60%",
+    closeDate: "Nov 15",
+  },
+  {
+    id: "OPP-4102",
+    name: "TechFlow Enterprise License",
+    company: "TechFlow",
+    amount: "$120,000",
+    stage: "Negotiation",
+    owner: "Alex K.",
+    probability: "90%",
+    closeDate: "Oct 30",
+  },
+  {
+    id: "OPP-4115",
+    name: "Acme Corp - Initial Rollout",
+    company: "Acme Corp",
+    amount: "$85,000",
+    stage: "Qualified",
+    owner: "Mike T.",
+    probability: "40%",
+    closeDate: "Dec 01",
+  },
+];
 
 export function PipelineView() {
   return (
@@ -31,8 +58,12 @@ export function PipelineView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline"><Filter className="mr-2 h-4 w-4" /> Filters</Button>
-          <Button><Target className="mr-2 h-4 w-4" /> New Opportunity</Button>
+          <Button variant="outline">
+            <Filter className="mr-2 h-4 w-4" /> Filters
+          </Button>
+          <Button>
+            <Target className="mr-2 h-4 w-4" /> New Opportunity
+          </Button>
         </div>
       </div>
 
@@ -70,7 +101,9 @@ export function PipelineView() {
                   <tr key={deal.id} className="hover:bg-muted/50 transition-colors">
                     <td className="px-6 py-4">
                       <div className="font-semibold text-foreground">{deal.name}</div>
-                      <div className="text-xs text-muted-foreground">{deal.company} • {deal.id}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {deal.company} • {deal.id}
+                      </div>
                     </td>
                     <td className="px-6 py-4 font-bold text-foreground">{deal.amount}</td>
                     <td className="px-6 py-4">
@@ -79,7 +112,10 @@ export function PipelineView() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-16 bg-muted rounded-full h-1.5 overflow-hidden">
-                          <div className="bg-primary h-full" style={{width: deal.probability}}></div>
+                          <div
+                            className="bg-primary h-full"
+                            style={{ width: deal.probability }}
+                          ></div>
                         </div>
                         <span className="text-xs font-medium">{deal.probability}</span>
                       </div>
@@ -94,5 +130,5 @@ export function PipelineView() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

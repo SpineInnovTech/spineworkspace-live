@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Operational Fabric — Integration Runtime Console

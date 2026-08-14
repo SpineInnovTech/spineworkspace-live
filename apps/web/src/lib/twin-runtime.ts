@@ -114,7 +114,12 @@ class TwinRuntime {
   }
 
   async stage(request: TwinStageRequest): Promise<void> {
-    request = { ...request, tenantId: this.tenantId, userId: this.userId, sessionId: this.sessionId };
+    request = {
+      ...request,
+      tenantId: this.tenantId,
+      userId: this.userId,
+      sessionId: this.sessionId,
+    };
     try {
       await apiFetch("/api/v1/twin/signal", { method: "POST", body: request }, "TwinSignal");
     } catch {

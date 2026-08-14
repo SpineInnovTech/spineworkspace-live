@@ -17,7 +17,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
           "focus-visible:ring-[var(--iw-primary-500)]",
           "disabled:pointer-events-none disabled:opacity-50",
-          variant === "default" && "bg-[var(--iw-primary-500)] text-white hover:bg-[var(--iw-primary-600)]",
+          variant === "default" &&
+            "bg-[var(--iw-primary-500)] text-white hover:bg-[var(--iw-primary-600)]",
           variant === "outline" &&
             "border border-[var(--iw-gray-200)] bg-white text-[var(--iw-gray-800)] hover:bg-[var(--iw-gray-50)]",
           variant === "ghost" && "text-[var(--iw-gray-700)] hover:bg-[var(--iw-gray-100)]",

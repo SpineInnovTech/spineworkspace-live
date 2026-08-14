@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Accounts View — Grid / List / Kanban by health status

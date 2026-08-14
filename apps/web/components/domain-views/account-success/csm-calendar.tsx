@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Calendar View — Unified calendar aggregating meetings, renewals, milestones, tasks

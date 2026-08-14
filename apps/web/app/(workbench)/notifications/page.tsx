@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Notifications',
-  description: 'System signals and important events',
-}
+  title: "Notifications",
+  description: "System signals and important events",
+};
 
 export default function NotificationsPage() {
   return (
@@ -27,11 +27,12 @@ export default function NotificationsPage() {
             <p>• Data quality issues</p>
             <p>• Deployment and system status</p>
             <p className="pt-4 border-t border-border">
-              <strong>Twin extracts:</strong> Severity • Action required • Context • Resolution suggestions
+              <strong>Twin extracts:</strong> Severity • Action required • Context • Resolution
+              suggestions
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Executive Dashboard (Wired) — Connected to backend via React Query

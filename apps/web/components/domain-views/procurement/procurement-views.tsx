@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Procurement Inner Views — Vendors, Purchase Orders, Contracts, Spend Analysis, Savings

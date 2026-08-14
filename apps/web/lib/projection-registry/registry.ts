@@ -18,6 +18,10 @@ import { support as supportBase } from "./work/support";
 import { ops as opsBase } from "./work/ops";
 import { brandstore as brandstoreBase } from "./work/brandstore";
 import { orgmemory as orgmemoryBase } from "./work/orgmemory";
+import { businessIntelligence as businessIntelligenceBase } from "./work/business-intelligence";
+import { bookOfRecords as bookOfRecordsBase } from "./work/book-of-records";
+import { campaigns as campaignsBase } from "./work/campaigns";
+import { knowledgeManagement as knowledgeManagementBase } from "./work/knowledge-management";
 
 const founderops = completeProjectionManifest(founderopsBase);
 const sales = completeProjectionManifest(salesBase);
@@ -37,12 +41,16 @@ const support = completeProjectionManifest(supportBase);
 const ops = completeProjectionManifest(opsBase);
 const brandstore = completeProjectionManifest(brandstoreBase);
 const orgmemory = completeProjectionManifest(orgmemoryBase);
+const businessIntelligence = completeProjectionManifest(businessIntelligenceBase);
+const bookOfRecords = completeProjectionManifest(bookOfRecordsBase);
+const campaigns = completeProjectionManifest(campaignsBase);
+const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase);
 
-export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifest>> = {
+const CANONICAL_PROJECTIONS: ProjectionManifest[] = [
   founderops,
   sales,
-  "account-success": accountSuccess,
-  "technical-account-success": technicalAccountSuccess,
+  accountSuccess,
+  technicalAccountSuccess,
   businessops,
   finance,
   revops,
@@ -57,6 +65,36 @@ export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifes
   ops,
   brandstore,
   orgmemory,
+];
+
+export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifest>> = {
+  founderops,
+  founder: founderops,
+  sales,
+  "account-success": accountSuccess,
+  cs: accountSuccess,
+  "technical-account-success": technicalAccountSuccess,
+  businessops,
+  operations: businessops,
+  finance,
+  revops,
+  marketing,
+  content,
+  service,
+  productengineering,
+  engineering: productengineering,
+  product: productengineering,
+  personal,
+  humanresources,
+  legal,
+  support,
+  ops,
+  brandstore,
+  orgmemory,
+  "business-intelligence": businessIntelligence,
+  "book-of-records": bookOfRecords,
+  campaigns,
+  "knowledge-management": knowledgeManagement,
 };
 
 export function getProjection(id: ProjectionId): ProjectionManifest {
@@ -76,11 +114,11 @@ export function getViewByPath(projectionId: ProjectionId, viewPath: string): Vie
 }
 
 export function getAllProjectionIds(): ProjectionId[] {
-  return Object.keys(PROJECTION_REGISTRY) as ProjectionId[];
+  return CANONICAL_PROJECTIONS.map((p) => p.id);
 }
 
 export function getAllProjections(): ProjectionManifest[] {
-  return Object.values(PROJECTION_REGISTRY);
+  return CANONICAL_PROJECTIONS;
 }
 
 export { type ProjectionId, type ProjectionManifest, type ViewManifest } from "./types";

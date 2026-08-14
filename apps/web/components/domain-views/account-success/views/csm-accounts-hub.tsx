@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * CSM Accounts Hub — Daily operating view

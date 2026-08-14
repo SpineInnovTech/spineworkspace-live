@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Projects / Initiatives View — List, Kanban, progress tracking

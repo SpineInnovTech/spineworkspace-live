@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Platform Health Metrics View — KPIs, SLAs, operational metrics with thresholds.

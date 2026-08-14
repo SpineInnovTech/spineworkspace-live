@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Value Streams View — Business process value streams with cycle time and value metrics.

@@ -1,9 +1,9 @@
-import { getDataProvider } from '@/lib/data';
-import TenantPicker from '@/components/tenant/tenant-picker';
-import { TenantProvider } from '@/lib/context/tenant-context';
+import { getDataProvider } from "@/lib/data";
+import TenantPicker from "@/components/tenant/tenant-picker";
+import { TenantProvider } from "@/lib/context/tenant-context";
 
 export const metadata = {
-  title: 'Select Workspace — IntegrateWise',
+  title: "Select Workspace — IntegrateWise",
 };
 
 export default async function TenantPickerRoute() {

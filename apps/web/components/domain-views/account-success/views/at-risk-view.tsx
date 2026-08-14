@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * At-Risk Accounts View — Real account data, no mocks
