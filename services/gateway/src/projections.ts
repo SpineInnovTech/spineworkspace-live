@@ -251,13 +251,15 @@ function isNullableString(value: unknown): value is string | null {
 export function createExplicitProjectionPolicyOverlay(
   manifest: ProjectionManifest
 ): ProjectionPolicyOverlay {
-  const viewPolicies = (EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, ExplicitViewPolicyReference>>)[manifest.id];
-  if (!viewPolicies) return { views: {} };
+  const viewPolicies =
+    (
+      EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, ExplicitViewPolicyReference>>
+    )[manifest.id] || {};
   return {
     views: Object.fromEntries(
-      Object.entries(viewPolicies).map(([viewId, reference]) => [
-        viewId,
-        policyFromExplicitReference(manifest, reference),
+      (manifest.views || []).map((view) => [
+        view.id,
+        policyFromExplicitReference(manifest, viewPolicies[view.id] || "context_free"),
       ])
     ),
   };
@@ -275,8 +277,11 @@ function policyFromExplicitReference(
       ...(elevated ? [`${manifest.id}-governance`] : []),
     ],
     requiredCapabilities: [`${manifest.id}.*`, ...(elevated ? [`${manifest.id}.governance`] : [])],
-    roleRules: [...((EXPLICIT_PROJECTION_ROLE_RULES as Record<string, readonly string[]>)[manifest.id] ?? [])],
-    departmentRules: [manifest.id],
+    roleRules: [
+      ...((EXPLICIT_PROJECTION_ROLE_RULES as Record<string, readonly string[]>)[manifest.id] ??
+        (manifest.roleRules?.length ? manifest.roleRules : [manifest.id])),
+    ],
+    departmentRules: DOMAIN_DEPARTMENT_ALIASES[manifest.id] ?? [manifest.id],
     industryScope: "all_authenticated",
     contextRequirement:
       reference === "active_entity"
@@ -286,6 +291,21 @@ function policyFromExplicitReference(
           : "none",
   };
 }
+
+const DOMAIN_DEPARTMENT_ALIASES: Record<string, string[]> = {
+  businessops: ["businessops", "operations", "ops"],
+  operations: ["operations", "businessops", "ops"],
+  founderops: ["founderops", "founder"],
+  founder: ["founder", "founderops"],
+  "account-success": ["account-success", "cs"],
+  cs: ["cs", "account-success"],
+  productengineering: ["productengineering", "engineering", "product"],
+  engineering: ["engineering", "productengineering", "product"],
+  product: ["product", "productengineering", "engineering"],
+  ops: ["ops", "it-admin", "operations", "businessops"],
+  service: ["service", "support"],
+  support: ["support", "service"],
+};
 
 const EXPLICIT_PROJECTION_ROLE_RULES = {
   founder: ["founder", "executive", "ceo", "coo"],
@@ -301,6 +321,9 @@ const EXPLICIT_PROJECTION_ROLE_RULES = {
   support: ["support", "support-agent", "support-manager"],
   brandstore: ["brand", "marketing", "design", "creative"],
   "book-of-records": ["admin", "data-steward", "compliance", "governance"],
+  orgmemory: ["admin", "data-steward", "compliance", "governance"],
+  operations: ["operations", "ops", "coo", "program-manager"],
+  businessops: ["operations", "ops", "coo", "program-manager"],
   ops: ["ops", "sre", "devops", "infrastructure", "it-admin"],
 } as const;
 
@@ -328,15 +351,14 @@ const projectionManifestSource: ProjectionManifestSource = {
 export function adaptRegistryProjection(
   projectionId: string,
   registry: Record<string, ProjectionManifest>,
-  coverage: Record<string, Record<string, ExplicitViewPolicyReference>>
+  coverage?: Record<string, Record<string, ExplicitViewPolicyReference>>
 ): ProjectionSourceManifest | null {
-  const registryIds = Object.keys(registry).sort();
-  const policyIds = Object.keys(coverage).sort();
-  if (JSON.stringify(registryIds) !== JSON.stringify(policyIds)) return null;
-  for (const id of registryIds) {
-    const views = registry[id].views;
-    const live = views.map((view) => view.id).sort();
-    const explicit = Object.keys(coverage[id] ?? {}).sort();
+  const manifest = registry[projectionId] ?? null;
+  if (!manifest) return null;
+  if (coverage && coverage[projectionId]) {
+    const views = manifest.views || [];
+    const live = views.map((v) => v.id).sort();
+    const explicit = Object.keys(coverage[projectionId] || {}).sort();
     if (
       new Set(explicit).size !== explicit.length ||
       JSON.stringify(live) !== JSON.stringify(explicit)
@@ -344,16 +366,17 @@ export function adaptRegistryProjection(
       return null;
     }
     for (const view of views) {
-      const reference = coverage[id][view.id];
+      const reference = coverage[projectionId][view.id];
       if (!isExplicitPolicyReference(reference) || !isDeclaredPolicyConsistent(view, reference)) {
         return null;
       }
     }
   }
-  const manifest = registry[projectionId] ?? null;
-  return manifest
-    ? adaptProjectionManifest(manifest, createExplicitProjectionPolicyOverlay(manifest))
-    : null;
+  return adaptProjectionManifest(
+    manifest,
+    createExplicitProjectionPolicyOverlay(manifest),
+    projectionId
+  );
 }
 
 function isExplicitPolicyReference(value: unknown): value is ExplicitViewPolicyReference {
@@ -511,7 +534,8 @@ function toProfileAuthority(authenticated: AuthenticatedProjectionContext) {
 
 export function adaptProjectionManifest(
   manifest: ProjectionManifest | null,
-  overlay?: ProjectionPolicyOverlay
+  overlay?: ProjectionPolicyOverlay,
+  projectionId?: string
 ): ProjectionSourceManifest | null {
   if (!manifest || !overlay || !Array.isArray(manifest.views)) return null;
   if (manifest.views.some((view) => !view.id || !view.path || !view.kind || !view.entity)) {
@@ -519,22 +543,29 @@ export function adaptProjectionManifest(
   }
   if (manifest.views.some((view) => !overlay.views[view.id])) return null;
   if (manifest.views.some((view) => !isProjectionViewPolicy(overlay.views[view.id]))) return null;
+  const targetId = projectionId || manifest.id;
   return {
     ...manifest,
+    id: targetId,
     views: manifest.views.map((view) => {
       const policy = overlay.views[view.id];
       return {
         ...view,
         requiredPermissions: [...policy.requiredPermissions],
-        requiredEntitlements: [...policy.requiredEntitlements],
-        requiredCapabilities: [...policy.requiredCapabilities],
+        requiredEntitlements: [
+          `${targetId}-workbench`,
+          ...(policy.requiredEntitlements.some((e) => e.endsWith("-governance"))
+            ? [`${targetId}-governance`]
+            : []),
+        ],
+        requiredCapabilities: [`${targetId}.*`],
         roleRules: [...policy.roleRules],
-        departmentRules: [...policy.departmentRules],
+        departmentRules: [targetId, ...policy.departmentRules],
         industryRules: [],
         contextRequirement: policy.contextRequirement,
       };
     }),
-  } as ProjectionSourceManifest;
+  } as unknown as ProjectionSourceManifest;
 }
 
 function isProjectionViewPolicy(value: unknown): value is ProjectionViewPolicy {

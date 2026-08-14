@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import app from "./index";
 
 const okFetcher = {
-  fetch: async () => new Response(JSON.stringify({ status: "ok" }), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  }),
+  fetch: async () =>
+    new Response(JSON.stringify({ status: "ok" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }),
 } as unknown as Fetcher;
 
 const completeEnv = {

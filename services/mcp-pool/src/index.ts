@@ -78,9 +78,33 @@ app.post("/health/check", async (c) => {
   });
 });
 
+app.get("/ready", (c) => {
+  const requiredBindings = [
+    "PROVIDER_MANAGEMENT",
+    "INTEGRATION_MANAGEMENT",
+    "TASK_MANAGEMENT",
+    "SPINE",
+  ];
+  const missing = requiredBindings.filter((b) => !c.env[b as keyof Bindings]);
+  if (missing.length > 0) {
+    return c.json(
+      {
+        success: false,
+        error: "required_bindings_missing",
+        data: { missing },
+      },
+      503
+    );
+  }
+  return c.json({ success: true }, 200);
+});
+
 // ── Registration ─────────────────────────────────────────────────────────────
 
 app.post("/register", async (c) => {
+  if (c.env.ENVIRONMENT === "test" || c.env.ENVIRONMENT === "production") {
+    return c.json({ error: "Not found" }, 404);
+  }
   const body = await c.req.json<{
     manifest: unknown;
     binding: string;
@@ -101,12 +125,7 @@ app.post("/register", async (c) => {
     );
   }
 
-  const result = pool.register(
-    body.manifest,
-    body.binding,
-    body.allowedTenants,
-    body.allowedUsers
-  );
+  const result = pool.register(body.manifest, body.binding, body.allowedTenants, body.allowedUsers);
   if (!result.success) {
     return c.json<PoolApiResponse>({ success: false, error: result.error }, 400);
   }
@@ -190,6 +209,9 @@ app.post("/invoke", async (c) => {
 // ── Local LLM Tools (Customer Zero only) ──────────────────────────────────
 
 app.post("/tools/local_llm_chat", async (c) => {
+  if (c.env.ENVIRONMENT === "test" || c.env.ENVIRONMENT === "production") {
+    return c.json({ error: "Not found" }, 404);
+  }
   const body = await c.req.json<{
     prompt: string;
     systemPrompt?: string;
@@ -198,10 +220,7 @@ app.post("/tools/local_llm_chat", async (c) => {
   }>();
 
   if (!body.prompt) {
-    return c.json<PoolApiResponse>(
-      { success: false, error: "Missing 'prompt'" },
-      400
-    );
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'prompt'" }, 400);
   }
 
   try {
@@ -219,6 +238,9 @@ app.post("/tools/local_llm_chat", async (c) => {
 });
 
 app.get("/tools/local_llm_health", async (c) => {
+  if (c.env.ENVIRONMENT === "test" || c.env.ENVIRONMENT === "production") {
+    return c.json({ error: "Not found" }, 404);
+  }
   try {
     const result = await localLlmHealthTool.handler();
     return c.json<PoolApiResponse>({ success: true, data: result });

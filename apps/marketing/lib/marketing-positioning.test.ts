@@ -1,5 +1,5 @@
+import { test, expect } from "vitest";
 import assert from "node:assert/strict";
-import test from "node:test";
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";
 import { MARKETING_LANDING_HOSTS, PUBLIC_SOLUTIONS } from "./solution-taxonomy";

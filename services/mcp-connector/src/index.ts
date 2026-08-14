@@ -12,11 +12,13 @@ import { structuredLog, getRequestId } from "./lib/logging";
 import { invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
 import {
+  CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
   createContinuityBridgeServer,
   dispatchBridgeTool,
   resolveWorkbenchContinuity,
   type ContinuityBridgeActor,
 } from "./continuity-bridge";
+import { hasContinuityBridgeToolScope } from "./lib/oauth-scopes";
 import { handleMcpRequest } from "./mcp-transport";
 import { ActiveContextEventSchema, getActiveContext, upsertActiveContext } from "./active-context";
 import {
@@ -707,6 +709,32 @@ app.post("/v1/continuity-bridge/actions", async (c) => {
     const message = error instanceof Error ? error.message : "Unable to process canonical control";
     const status = /active work context|approval authority|not found/i.test(message) ? 409 : 400;
     return c.json({ error: "canonical_control_rejected", message }, status);
+  }
+});
+
+app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+
+  const toolName = c.req.param("toolName");
+  const isPublicTool = CONTINUITY_BRIDGE_TOOL_DEFINITIONS.some((t) => t.name === toolName);
+  if (!isPublicTool) {
+    return c.json({ error: "unknown_public_tool" }, 404);
+  }
+
+  if (actor.scope && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
+    return c.json({ error: "insufficient_scope" }, 403);
+  }
+
+  const body = await c.req.json().catch(() => ({ arguments: {} }));
+  const args = body.arguments ?? body;
+
+  try {
+    const result = await dispatchBridgeTool(toolName, args, c.env as any, actor, c.get("log"));
+    return c.json(result, 200);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Tool dispatch error";
+    return c.json({ error: "tool_dispatch_failed", message }, 500);
   }
 });
 

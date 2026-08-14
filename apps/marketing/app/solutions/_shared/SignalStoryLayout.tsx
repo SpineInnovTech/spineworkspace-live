@@ -68,7 +68,10 @@ export function SignalStoryLayout({
 }: SignalStoryProps) {
   return (
     <>
-      <section className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
+      <section
+        className="relative overflow-hidden"
+        style={{ background: "rgb(var(--dark-section))" }}
+      >
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-[10%] top-[15%] h-[600px] w-[700px] rounded-full opacity-[0.07] blur-[140px]"
@@ -156,7 +159,10 @@ export function SignalStoryLayout({
       </section>
 
       {outcomes?.length ? (
-        <section className="border-t border-white/[0.04] py-16" style={{ background: "rgb(var(--dark-section))" }}>
+        <section
+          className="border-t border-white/[0.04] py-16"
+          style={{ background: "rgb(var(--dark-section))" }}
+        >
           <div className="mx-auto max-w-[1100px] px-6">
             <motion.div {...fade(0)} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {outcomes.map((o, i) => (
@@ -250,7 +256,10 @@ export function SignalStoryLayout({
         </div>
       </section>
 
-      <section className="border-t border-white/[0.04] py-16" style={{ background: "rgb(var(--dark-section))" }}>
+      <section
+        className="border-t border-white/[0.04] py-16"
+        style={{ background: "rgb(var(--dark-section))" }}
+      >
         <div className="mx-auto max-w-[900px] px-6">
           <motion.div
             {...fade(0)}
@@ -307,7 +316,10 @@ export function SignalStoryLayout({
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28" style={{ background: "rgb(var(--dark-section))" }}>
+      <section
+        className="relative overflow-hidden py-28"
+        style={{ background: "rgb(var(--dark-section))" }}
+      >
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"

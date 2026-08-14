@@ -1717,5 +1717,10 @@ export function resolveWorkNavigationForRole(
 }
 
 function permits(grants: readonly string[], required: string): boolean {
-  return grants.includes("*") || grants.includes(required);
+  return (
+    grants.includes("*") ||
+    grants.includes(required) ||
+    grants.some((g) => g.startsWith("platform:") && required === "platform:read") ||
+    grants.some((g) => g.startsWith("admin:") && required === "admin:read")
+  );
 }
