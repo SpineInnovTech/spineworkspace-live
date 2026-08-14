@@ -1,7 +1,7 @@
+import { test, expect } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -115,4 +115,3 @@ test("static-host redirects match the typed legacy policy", () => {
     );
   }
 });
-

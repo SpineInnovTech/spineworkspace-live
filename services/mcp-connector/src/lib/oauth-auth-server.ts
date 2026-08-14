@@ -3,7 +3,7 @@
  * Issues RS256 JWTs via the shared gateway JWT helper.
  * Supports: authorization_code, client_credentials, refresh_token grants.
  * Client registry backed by D1 (oauth_clients table).
- * 
+ *
  * User membership binding: Consent is bound to an authenticated Descope principal.
  * When MCP_EXTERNAL_OAUTH_ENABLED=true, user must provide valid Descope token
  * and belong to the workspace requested by the OAuth client.
@@ -113,7 +113,7 @@ export function renderAuthorizeConsentHtml(params: {
   const { client_id, redirect_uri, state, scope, user_email, tenant_id } = params;
   const displayTenant = tenant_id || "unresolved";
   const displayUser = user_email || "unknown";
-  
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -215,7 +215,7 @@ export async function handleAuthorizeConfirm(
         { status: 400 }
       );
     }
-    
+
     // Validate tenant access using centralized membership logic
     try {
       tenant_id = validateUserTenantAccess(client, userTenantId);

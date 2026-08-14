@@ -7,8 +7,6 @@ export const REQUIRED_BINDINGS = [
 
 export type RequiredBindingName = (typeof REQUIRED_BINDINGS)[number];
 
-export function missingRequiredBindings(
-  env: Record<string, unknown>
-): RequiredBindingName[] {
+export function missingRequiredBindings(env: Record<string, unknown>): RequiredBindingName[] {
   return REQUIRED_BINDINGS.filter((binding) => !env[binding]);
 }

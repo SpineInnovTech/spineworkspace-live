@@ -45,12 +45,7 @@ export class Pool {
   ): { success: true; entry: PoolEntry } | { success: false; error: string } {
     try {
       const manifest = validateManifest(rawManifest);
-      const entry = this.registry.register(
-        manifest,
-        targetBinding,
-        allowedTenants,
-        allowedUsers
-      );
+      const entry = this.registry.register(manifest, targetBinding, allowedTenants, allowedUsers);
       return { success: true, entry };
     } catch (err) {
       return {

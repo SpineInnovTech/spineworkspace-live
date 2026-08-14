@@ -24,9 +24,7 @@ function correlationIdFor(request: InvocationRequest): string {
 }
 
 function governanceErrorCode(message: string): InvocationErrorCode {
-  return message.includes("not found in pool")
-    ? "capability_not_found"
-    : "governance_denied";
+  return message.includes("not found in pool") ? "capability_not_found" : "governance_denied";
 }
 
 export class InvocationRouter {
