@@ -1,6 +1,6 @@
 # Twin Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Twin runtime behavior, OODA loop, context binding, memory, learning, and proposal grammar.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

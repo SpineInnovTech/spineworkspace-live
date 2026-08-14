@@ -1,5 +1,7 @@
 # IntegrateWise Commercial OS
 
+> **Current release plan:** [Spine Workspace final go-to-market and release plan](09-gtm/FINAL_GTM_AND_RELEASE_PLAN.md). This evidence-gated plan applies the final company/product framing and is subordinate to the canonical architecture and the [current GTM canon](09-gtm/00-current-gtm-canon.md).
+
 Status: CANONICAL · Single source of commercial truth
 Owner: Founder
 Created: 2026-07-21

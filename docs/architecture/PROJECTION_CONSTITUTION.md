@@ -1,6 +1,6 @@
 # Projection Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Projection engine behavior, composition, layout, caching, refresh, and fallback rules.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20
