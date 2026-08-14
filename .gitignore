@@ -123,3 +123,4 @@ apps/web/src/components/marketing/
 docs/status/
 .tmp/
 .env*
+apps/marketing-sites/
