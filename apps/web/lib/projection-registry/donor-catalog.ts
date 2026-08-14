@@ -735,7 +735,7 @@ const ops = [
   view(REAL_NEXT, ["release-control", "Release Control", "board", "Release", "Rocket"]),
 ];
 
-export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
+export const PROJECTION_DONORS: Partial<Record<ProjectionId, DonorSource[]>> = {
   founderops: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   sales: [IW.salesops, ACCOUNT_APP],
   "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
@@ -756,7 +756,7 @@ export const PROJECTION_DONORS: Record<ProjectionId, DonorSource[]> = {
   orgmemory: [BOOK_APP],
 };
 
-export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
+export const DONOR_VIEW_CATALOG: Partial<Record<ProjectionId, ViewManifest[]>> = {
   founderops,
   sales,
   "account-success": accountSuccess,
@@ -778,9 +778,9 @@ export const DONOR_VIEW_CATALOG: Record<ProjectionId, ViewManifest[]> = {
 };
 
 export function getDonorViews(id: ProjectionId): ViewManifest[] {
-  return DONOR_VIEW_CATALOG[id];
+  return DONOR_VIEW_CATALOG[id] ?? [];
 }
 
 export function getProjectionDonors(id: ProjectionId): DonorSource[] {
-  return PROJECTION_DONORS[id];
+  return PROJECTION_DONORS[id] ?? [];
 }

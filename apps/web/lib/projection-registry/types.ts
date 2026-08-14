@@ -1,22 +1,31 @@
 export type ProjectionId =
   | "founderops"
+  | "founder"
   | "sales"
   | "account-success"
+  | "cs"
   | "technical-account-success"
   | "businessops"
+  | "operations"
   | "finance"
   | "revops"
   | "marketing"
   | "content"
   | "service"
   | "productengineering"
+  | "engineering"
+  | "product"
   | "personal"
   | "humanresources"
   | "legal"
   | "support"
   | "ops"
   | "brandstore"
-  | "orgmemory";
+  | "orgmemory"
+  | "book-of-records"
+  | "business-intelligence"
+  | "campaigns"
+  | "knowledge-management";
 
 export type ViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
 

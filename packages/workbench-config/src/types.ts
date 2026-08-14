@@ -272,8 +272,21 @@ export type ProjectionViewKind = "table" | "board" | "calendar" | "dashboard" | 
 
 export interface SharedHostDefinition {
   hostname: string;
-  surface: "public_marketing" | "one_access" | "platform_control_plane";
-  owner: "apps/marketing" | "apps/auth" | "apps/platform";
+  surface:
+    | "public_marketing"
+    | "one_access"
+    | "platform_control_plane"
+    | "connector_runtime"
+    | "connector_marketplace"
+    | "mcp_pool"
+    | "platform_administration";
+  owner:
+    | "apps/marketing"
+    | "apps/auth"
+    | "apps/platform"
+    | "services/connector"
+    | "services/marketplace-installation"
+    | "services/mcp-pool";
 }
 
 export interface OperationalHostDefinition {
@@ -397,16 +410,25 @@ export interface ProjectionDimensions {
   policySnapshotId: string;
 }
 
+export type NavigationGroupId =
+  | "home"
+  | "my-work"
+  | "communications"
+  | "personal"
+  | "platform"
+  | "administration";
+
 export interface CommonNavigationItem {
   id: string;
   label: string;
   href: string;
   requiredPermission: string;
-  group: "home" | "my-work" | "communications" | "personal";
-  description: string;
+  group?: NavigationGroupId;
+  description?: string;
+  owner?: string;
 }
 
-export interface PlatformNavigationItem extends Omit<CommonNavigationItem, "group"> {
+export interface PlatformNavigationItem extends CommonNavigationItem {
   owner: "apps/platform";
   group: "platform" | "administration";
 }

@@ -12,6 +12,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Integration Manager",
     href: "https://platform.spineworkspace.com/integrations",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:integrations:read",
   },
   {
@@ -19,6 +20,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Configuration Manager",
     href: "https://platform.spineworkspace.com/configuration",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:configuration:read",
   },
   {
@@ -26,6 +28,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Activation Hub",
     href: "https://platform.spineworkspace.com/activation",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:activation:read",
   },
   {
@@ -33,6 +36,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Network Graphs",
     href: "https://platform.spineworkspace.com/network-graphs",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:network-graphs:read",
   },
   {
@@ -40,6 +44,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Governance",
     href: "https://platform.spineworkspace.com/governance",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:governance:read",
   },
   {
@@ -47,6 +52,7 @@ const PLATFORM_ITEMS: PlatformNavigationItem[] = [
     label: "Continuity",
     href: "https://platform.spineworkspace.com/continuity",
     owner: "apps/platform",
+    group: "platform",
     requiredPermission: "platform:continuity:read",
   },
 ];

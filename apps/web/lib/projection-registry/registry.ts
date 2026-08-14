@@ -38,7 +38,7 @@ const ops = completeProjectionManifest(opsBase);
 const brandstore = completeProjectionManifest(brandstoreBase);
 const orgmemory = completeProjectionManifest(orgmemoryBase);
 
-export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
+export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifest>> = {
   founderops,
   sales,
   "account-success": accountSuccess,
@@ -60,7 +60,9 @@ export const PROJECTION_REGISTRY: Record<ProjectionId, ProjectionManifest> = {
 };
 
 export function getProjection(id: ProjectionId): ProjectionManifest {
-  return PROJECTION_REGISTRY[id];
+  const manifest = PROJECTION_REGISTRY[id];
+  if (!manifest) throw new Error(`Unknown projection: ${id}`);
+  return manifest;
 }
 
 export function getProjectionOrNull(id: string): ProjectionManifest | null {
