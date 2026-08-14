@@ -1,7 +1,9 @@
 # Total End-State Contract
 
-**Status:** Normative human explanation backed by
-[`total-end-state-contract.json`](./total-end-state-contract.json).
+**Status:** SUPERSEDED AS ARCHITECTURE AUTHORITY — reference-only enforcement lineage.
+Current authority is [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md)
+v2.2. The JSON below may remain useful to a validator only where it is compatible with
+the canonical authority and amendment.
 
 The JSON contract is the machine-readable enforcement source. This document
 explains its requirements; a later runtime task consumes the JSON contract or

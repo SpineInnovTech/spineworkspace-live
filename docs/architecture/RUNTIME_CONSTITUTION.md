@@ -1,6 +1,6 @@
 # Runtime Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Cloudflare runtime substrate, service primitives, communication hierarchy, and decommissioned infrastructure.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

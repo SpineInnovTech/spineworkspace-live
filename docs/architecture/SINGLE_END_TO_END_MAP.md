@@ -2,8 +2,8 @@
 
 > **Status: SUPERSEDED SYNTHESIS.** The Continuity Bridge product name,
 > Descope authority and any conflicting storage, UI-layer or execution claims
-> below are historical. Current authority starts at
-> [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md).
+> below are historical. Current authority is
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 
 > Synthesized from the canonical repo docs (`CANON`, `CANONICAL_STATE`, `SERVICE_INVENTORY`, `canonical-architecture`, `ecosystem-thesis`, `contract-discovery`, `TOOL_CONNECTION_FLOW`, `ARCHITECTURE_DIAGRAMS`, `GTM_MOTION`, `AI_INTEGRATION`, `DEPLOYMENT_SETUP`, `FOLDER_MONITOR_SETUP`, `PIPELINE_SERVICE_AUDIT`, `README`). Where sources disagree, the conflict is flagged rather than smoothed over — see **§14**.
 

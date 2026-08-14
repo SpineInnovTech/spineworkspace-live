@@ -1,6 +1,6 @@
 # Governance Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Two-gate governance model, approval tokens, risk scoring, audit, and compliance rules.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20
@@ -71,7 +71,6 @@ Gate 2: Post-Proposal
 ## 5a. Cryptographic Approval Semantics (Amendment 14)
 
 Every approval record includes:
-
 - `payload_hash`: SHA-256 of the canonical payload (deterministic serialization)
 - `previous_event_hash`: hash-chain predecessor for tamper detection
 - `signature_algorithm`: algorithm identifier

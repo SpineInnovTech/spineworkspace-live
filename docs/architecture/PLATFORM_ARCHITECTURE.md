@@ -1,5 +1,9 @@
 # IntegrateWise Platform Architecture
 
+> **Status: SUPERSEDED PLATFORM SYNTHESIS.** Retained for provenance. Current authority is
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2; Platform is a
+> control/observation/configuration surface and never a second projection or execution authority.
+
 ## Executive Summary
 
 IntegrateWise is an **operational continuity workspace**. It brings context from the systems a company already uses into a governed, role-aware product experience. The platform does not replace every system of record; it creates a coherent operational layer across them.

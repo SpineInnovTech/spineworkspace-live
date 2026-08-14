@@ -6,10 +6,10 @@
 **Status:** SUPERSEDED — historical product architecture
 **Classification:** Internal + Customer-Facing Specification
 
-**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+**Current authority:** [INTEGRATEWISE_ARCHITECTURE.md](INTEGRATEWISE_ARCHITECTURE.md) v2.2
 
 > This document is retained for lineage. Current authority is
-> `ARCHITECTURE_LOCK.md`, `IMPLEMENTATION_CONTRACT_v1.1.md`,
+> `INTEGRATEWISE_ARCHITECTURE.md` v2.2 and `SPEC_AMENDMENTS_v1.md`,
 > `CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md` and
 > `TWIN_BEHAVIOR.md`. Its D1-truth, layered-surface and older Product claims
 > must not be implemented.

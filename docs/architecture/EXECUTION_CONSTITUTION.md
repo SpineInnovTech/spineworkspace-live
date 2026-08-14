@@ -1,6 +1,6 @@
 # Execution Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Execution lifecycle, plan compilation, adapter dispatch, rollback, side effects, and sync.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20
@@ -103,19 +103,16 @@ interface ExecutionStep {
 ## 8. Service Ownership (Amendment 7 & 8)
 
 **WorkService** owns human operational work:
-
 - Commands: CreateTask, UpdateTask, AssignWork, CompleteWork, ReopenWork, RouteQueueItem
 - Storage: tasks, work_items, assignments, queues, task_dependencies
 - Events: work.created, work.assigned, work.started, work.completed, work.blocked
 
 **ExecutionService** owns machine execution:
-
 - Storage: capability_invocations, provider dispatch attempts, execution status,
   provider acceptance, retry state
 - Does not own: tasks, work_items, assignments (those belong to WorkService)
 
 **CapabilityService** owns capability definitions:
-
 - Storage: capability_registry, capability_grants, capability dependencies, capability schemas
 - Does not own: capability_invocations (those belong to ExecutionService)
 
