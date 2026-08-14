@@ -237,6 +237,22 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
 };
 
+const DOMAIN_ALIASES: Record<string, string> = {
+  sales: "salesops",
+  operations: "bizops",
+  ops: "it-admin",
+  founderops: "bizops",
+  founder: "bizops",
+  cs: "account-success",
+  support: "service",
+  productengineering: "product-engineering",
+  product: "product-engineering",
+  engineering: "product-engineering",
+};
+
 export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
-  return runtimeDomainViewMap[domainId]?.[viewId];
+  const canonicalDomain = DOMAIN_ALIASES[domainId] ?? domainId;
+  return (
+    runtimeDomainViewMap[canonicalDomain]?.[viewId] ?? runtimeDomainViewMap[domainId]?.[viewId]
+  );
 }
