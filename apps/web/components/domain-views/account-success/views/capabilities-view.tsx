@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Platform Capabilities View — Capability maturity assessment with gap analysis.

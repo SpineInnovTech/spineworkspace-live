@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Approvals',
-  description: 'Pending decisions and sign-offs requiring your authority',
-}
+  title: "Approvals",
+  description: "Pending decisions and sign-offs requiring your authority",
+};
 
 export default function ApprovalsPage() {
   return (
@@ -27,11 +27,12 @@ export default function ApprovalsPage() {
             <p>• Historical audit trail</p>
             <p>• Batch approval capabilities</p>
             <p className="pt-4 border-t border-border">
-              <strong>Twin extracts:</strong> Recommendation • Risk factors • Policy compliance • Precedent
+              <strong>Twin extracts:</strong> Recommendation • Risk factors • Policy compliance •
+              Precedent
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

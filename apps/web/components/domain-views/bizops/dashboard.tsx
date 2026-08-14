@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * BizOps Home Dashboard — 14-Module Overview

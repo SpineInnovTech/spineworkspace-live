@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Founder Projects — L2 recommendations for founder/operator

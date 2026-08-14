@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Account Health View — Per-account health scores from real data

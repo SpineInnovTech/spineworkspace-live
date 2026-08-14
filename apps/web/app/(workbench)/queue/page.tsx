@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'My Queue',
-  description: 'Work routed to you by automation and AI assistance',
-}
+  title: "My Queue",
+  description: "Work routed to you by automation and AI assistance",
+};
 
 export default function QueuePage() {
   return (
@@ -32,5 +32,5 @@ export default function QueuePage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

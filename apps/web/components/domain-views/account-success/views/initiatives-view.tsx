@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Initiatives View — Project/initiative tracking with budgets, phases, and outcomes.

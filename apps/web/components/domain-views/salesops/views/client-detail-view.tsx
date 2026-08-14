@@ -1,16 +1,28 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   ArrowLeft,
   Building2,
@@ -34,21 +46,21 @@ import {
   Activity,
   Target,
   IndianRupee,
-} from "lucide-react"
-import Link from "next/link"
+} from "lucide-react";
+import Link from "next/link";
 
 interface ClientDetailViewProps {
-  clientId: string
+  clientId: string;
 }
 
 export function ClientDetailView({ clientId }: ClientDetailViewProps) {
-  const [client, setClient] = useState<any>(null)
-  const [engagements, setEngagements] = useState<any[]>([])
-  const [sessions, setSessions] = useState<any[]>([])
-  const [projects, setProjects] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState("overview")
-  const [showNewSession, setShowNewSession] = useState(false)
+  const [client, setClient] = useState<any>(null);
+  const [engagements, setEngagements] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [showNewSession, setShowNewSession] = useState(false);
   const [newSession, setNewSession] = useState({
     title: "",
     type: "advisory",
@@ -56,16 +68,16 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
     duration_minutes: 60,
     location: "",
     agenda: "",
-  })
+  });
 
-  const supabase = createClient()
+  const supabase = createClient();
 
   useEffect(() => {
-    fetchClientData()
-  }, [clientId])
+    fetchClientData();
+  }, [clientId]);
 
   async function fetchClientData() {
-    setLoading(true)
+    setLoading(true);
 
     const [clientRes, engRes, sessRes, projRes] = await Promise.all([
       supabase.from("clients").select("*").eq("id", clientId).single(),
@@ -84,14 +96,14 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
         .select("*, deployments(*), project_milestones(*)")
         .eq("client_id", clientId)
         .order("created_at", { ascending: false }),
-    ])
+    ]);
 
-    if (clientRes.data) setClient(clientRes.data)
-    if (engRes.data) setEngagements(engRes.data)
-    if (sessRes.data) setSessions(sessRes.data)
-    if (projRes.data) setProjects(projRes.data)
+    if (clientRes.data) setClient(clientRes.data);
+    if (engRes.data) setEngagements(engRes.data);
+    if (sessRes.data) setSessions(sessRes.data);
+    if (projRes.data) setProjects(projRes.data);
 
-    setLoading(false)
+    setLoading(false);
   }
 
   async function createSession() {
@@ -100,25 +112,32 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
       engagement_id: engagements[0]?.id,
       ...newSession,
       status: "scheduled",
-    })
+    });
 
     if (!error) {
-      setShowNewSession(false)
-      setNewSession({ title: "", type: "advisory", scheduled_at: "", duration_minutes: 60, location: "", agenda: "" })
-      fetchClientData()
+      setShowNewSession(false);
+      setNewSession({
+        title: "",
+        type: "advisory",
+        scheduled_at: "",
+        duration_minutes: 60,
+        location: "",
+        agenda: "",
+      });
+      fetchClientData();
     }
   }
 
   async function updateSessionStatus(sessionId: string, status: string) {
-    await supabase.from("sessions").update({ status }).eq("id", sessionId)
-    fetchClientData()
+    await supabase.from("sessions").update({ status }).eq("id", sessionId);
+    fetchClientData();
   }
 
   const formatCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-    return `₹${value.toLocaleString()}`
-  }
+    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+    return `₹${value.toLocaleString()}`;
+  };
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -129,9 +148,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
       in_progress: "bg-teal-500/20 text-teal-400",
       planning: "bg-purple-500/20 text-purple-400",
       pending: "bg-slate-500/20 text-slate-400",
-    }
-    return colors[status] || "bg-slate-500/20 text-slate-400"
-  }
+    };
+    return colors[status] || "bg-slate-500/20 text-slate-400";
+  };
 
   const getTypeIcon = (type: string) => {
     const icons: Record<string, any> = {
@@ -141,9 +160,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
       coaching: Star,
       review: FileText,
       kickoff: Rocket,
-    }
-    return icons[type] || Calendar
-  }
+    };
+    return icons[type] || Calendar;
+  };
 
   if (loading) {
     return (
@@ -156,11 +175,11 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (!client) {
-    return <div className="p-6 text-slate-400">Client not found</div>
+    return <div className="p-6 text-slate-400">Client not found</div>;
   }
 
   return (
@@ -201,7 +220,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
               </div>
               <div>
                 <p className="text-xs text-slate-400">Total Revenue</p>
-                <p className="text-xl font-bold text-white">{formatCurrency(client.total_revenue || 0)}</p>
+                <p className="text-xl font-bold text-white">
+                  {formatCurrency(client.total_revenue || 0)}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -338,7 +359,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                             type="number"
                             value={newSession.duration_minutes}
                             onChange={(e) =>
-                              setNewSession({ ...newSession, duration_minutes: Number.parseInt(e.target.value) })
+                              setNewSession({
+                                ...newSession,
+                                duration_minutes: Number.parseInt(e.target.value),
+                              })
                             }
                             className="bg-slate-900 border-slate-600"
                           />
@@ -349,7 +373,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                         <Input
                           type="datetime-local"
                           value={newSession.scheduled_at}
-                          onChange={(e) => setNewSession({ ...newSession, scheduled_at: e.target.value })}
+                          onChange={(e) =>
+                            setNewSession({ ...newSession, scheduled_at: e.target.value })
+                          }
                           className="bg-slate-900 border-slate-600"
                         />
                       </div>
@@ -357,7 +383,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                         <Label className="text-slate-300">Location / Link</Label>
                         <Input
                           value={newSession.location}
-                          onChange={(e) => setNewSession({ ...newSession, location: e.target.value })}
+                          onChange={(e) =>
+                            setNewSession({ ...newSession, location: e.target.value })
+                          }
                           className="bg-slate-900 border-slate-600"
                           placeholder="https://zoom.us/j/..."
                         />
@@ -371,7 +399,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                           placeholder="Session agenda..."
                         />
                       </div>
-                      <Button onClick={createSession} className="w-full bg-teal-600 hover:bg-teal-700">
+                      <Button
+                        onClick={createSession}
+                        className="w-full bg-teal-600 hover:bg-teal-700"
+                      >
                         Schedule Session
                       </Button>
                     </div>
@@ -383,21 +414,25 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   .filter((s) => s.status === "scheduled")
                   .slice(0, 3)
                   .map((session) => {
-                    const Icon = getTypeIcon(session.type)
+                    const Icon = getTypeIcon(session.type);
                     return (
-                      <div key={session.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50">
+                      <div
+                        key={session.id}
+                        className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50"
+                      >
                         <div className="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center">
                           <Icon className="h-4 w-4 text-teal-400" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-white truncate">{session.title}</p>
                           <p className="text-xs text-slate-400">
-                            {new Date(session.scheduled_at).toLocaleDateString()} · {session.duration_minutes}min
+                            {new Date(session.scheduled_at).toLocaleDateString()} ·{" "}
+                            {session.duration_minutes}min
                           </p>
                         </div>
                         <Badge className={getStatusColor(session.status)}>{session.type}</Badge>
                       </div>
-                    )
+                    );
                   })}
                 {sessions.filter((s) => s.status === "scheduled").length === 0 && (
                   <p className="text-sm text-slate-500 text-center py-4">No upcoming sessions</p>
@@ -416,7 +451,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                 {projects
                   .filter((p) => p.status !== "completed")
                   .map((project) => (
-                    <div key={project.id} className="flex items-center gap-4 p-3 rounded-lg bg-slate-900/50">
+                    <div
+                      key={project.id}
+                      className="flex items-center gap-4 p-3 rounded-lg bg-slate-900/50"
+                    >
                       <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
                         <GitBranch className="h-5 w-5 text-blue-400" />
                       </div>
@@ -432,20 +470,29 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                           <span className="text-teal-400">{project.progress}%</span>
                         </div>
                         <div className="h-2 bg-slate-700 rounded-full">
-                          <div className="h-2 bg-teal-500 rounded-full" style={{ width: `${project.progress}%` }} />
+                          <div
+                            className="h-2 bg-teal-500 rounded-full"
+                            style={{ width: `${project.progress}%` }}
+                          />
                         </div>
                       </div>
                       <Badge className={getStatusColor(project.status)}>{project.status}</Badge>
                       {project.staging_url && (
                         <a href={project.staging_url} target="_blank" rel="noopener noreferrer">
-                          <Button size="sm" variant="ghost" className="text-slate-400 hover:text-white">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-slate-400 hover:text-white"
+                          >
                             <ExternalLink className="h-4 w-4" />
                           </Button>
                         </a>
                       )}
                     </div>
                   ))}
-                {projects.length === 0 && <p className="text-sm text-slate-500 text-center py-4">No active projects</p>}
+                {projects.length === 0 && (
+                  <p className="text-sm text-slate-500 text-center py-4">No active projects</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -466,9 +513,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
 
           <div className="space-y-3">
             {sessions.map((session) => {
-              const Icon = getTypeIcon(session.type)
-              const notes = session.session_notes || []
-              const actionItems = notes.filter((n: any) => n.type === "action_item")
+              const Icon = getTypeIcon(session.type);
+              const notes = session.session_notes || [];
+              const actionItems = notes.filter((n: any) => n.type === "action_item");
 
               return (
                 <Card key={session.id} className="bg-slate-800/50 border-slate-700">
@@ -502,7 +549,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                           )}
                         </div>
 
-                        {session.summary && <p className="text-sm text-slate-300 mb-3">{session.summary}</p>}
+                        {session.summary && (
+                          <p className="text-sm text-slate-300 mb-3">{session.summary}</p>
+                        )}
 
                         {actionItems.length > 0 && (
                           <div className="mt-3 p-3 rounded-lg bg-slate-900/50">
@@ -518,7 +567,11 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                                     <Circle className="h-4 w-4 text-slate-500" />
                                   )}
                                   <span
-                                    className={item.is_completed ? "text-slate-500 line-through" : "text-slate-300"}
+                                    className={
+                                      item.is_completed
+                                        ? "text-slate-500 line-through"
+                                        : "text-slate-300"
+                                    }
                                   >
                                     {item.content}
                                   </span>
@@ -535,7 +588,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
 
                         {session.feedback_text && (
                           <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                            <p className="text-xs font-medium text-amber-400 mb-1">Client Feedback</p>
+                            <p className="text-xs font-medium text-amber-400 mb-1">
+                              Client Feedback
+                            </p>
                             <p className="text-sm text-slate-300">{session.feedback_text}</p>
                           </div>
                         )}
@@ -553,7 +608,11 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                             </Button>
                             {session.location && (
                               <a href={session.location} target="_blank" rel="noopener noreferrer">
-                                <Button size="sm" variant="outline" className="border-slate-600 bg-transparent">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-slate-600 bg-transparent"
+                                >
                                   <Video className="h-4 w-4 mr-1" /> Join
                                 </Button>
                               </a>
@@ -564,7 +623,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                     </div>
                   </CardContent>
                 </Card>
-              )
+              );
             })}
           </div>
         </TabsContent>
@@ -592,14 +651,22 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   <div className="flex items-center gap-2">
                     {project.github_repo && (
                       <a href={project.github_repo} target="_blank" rel="noopener noreferrer">
-                        <Button size="sm" variant="outline" className="border-slate-600 bg-transparent">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-slate-600 bg-transparent"
+                        >
                           <GitBranch className="h-4 w-4 mr-1" /> GitHub
                         </Button>
                       </a>
                     )}
                     {project.staging_url && (
                       <a href={project.staging_url} target="_blank" rel="noopener noreferrer">
-                        <Button size="sm" variant="outline" className="border-slate-600 bg-transparent">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-slate-600 bg-transparent"
+                        >
                           <ExternalLink className="h-4 w-4 mr-1" /> Staging
                         </Button>
                       </a>
@@ -631,17 +698,23 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   </div>
                   <div className="p-3 rounded-lg bg-slate-900/50">
                     <p className="text-xs text-slate-400">Budget Spent</p>
-                    <p className="text-lg font-semibold text-white">{formatCurrency(project.spent)}</p>
+                    <p className="text-lg font-semibold text-white">
+                      {formatCurrency(project.spent)}
+                    </p>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-900/50">
                     <p className="text-xs text-slate-400">Target Date</p>
                     <p className="text-lg font-semibold text-white">
-                      {project.target_date ? new Date(project.target_date).toLocaleDateString() : "-"}
+                      {project.target_date
+                        ? new Date(project.target_date).toLocaleDateString()
+                        : "-"}
                     </p>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-900/50">
                     <p className="text-xs text-slate-400">Tech Stack</p>
-                    <p className="text-sm font-medium text-white truncate">{project.tech_stack?.join(", ")}</p>
+                    <p className="text-sm font-medium text-white truncate">
+                      {project.tech_stack?.join(", ")}
+                    </p>
                   </div>
                 </div>
 
@@ -651,7 +724,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                     <p className="text-sm font-medium text-slate-400 mb-2">Milestones</p>
                     <div className="space-y-2">
                       {project.project_milestones.map((milestone: any) => (
-                        <div key={milestone.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50">
+                        <div
+                          key={milestone.id}
+                          className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50"
+                        >
                           {milestone.status === "completed" ? (
                             <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                           ) : milestone.status === "in_progress" ? (
@@ -665,7 +741,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                               Due: {new Date(milestone.due_date).toLocaleDateString()}
                             </p>
                           </div>
-                          <Badge className={getStatusColor(milestone.status)}>{milestone.status}</Badge>
+                          <Badge className={getStatusColor(milestone.status)}>
+                            {milestone.status}
+                          </Badge>
                         </div>
                       ))}
                     </div>
@@ -678,7 +756,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                     <p className="text-sm font-medium text-slate-400 mb-2">Recent Deployments</p>
                     <div className="space-y-2">
                       {project.deployments.slice(0, 3).map((deploy: any) => (
-                        <div key={deploy.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50">
+                        <div
+                          key={deploy.id}
+                          className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/50"
+                        >
                           <Rocket
                             className={`h-4 w-4 ${deploy.status === "success" ? "text-emerald-400" : "text-red-400"}`}
                           />
@@ -743,7 +824,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="text-lg font-bold text-white">{formatCurrency(engagement.value)}</p>
+                      <p className="text-lg font-bold text-white">
+                        {formatCurrency(engagement.value)}
+                      </p>
                       <p className="text-xs text-slate-400">
                         {engagement.hours_used}/{engagement.hours_allocated} hours
                       </p>
@@ -756,7 +839,9 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   <div className="h-2 bg-slate-700 rounded-full">
                     <div
                       className="h-2 bg-teal-500 rounded-full"
-                      style={{ width: `${(engagement.hours_used / engagement.hours_allocated) * 100}%` }}
+                      style={{
+                        width: `${(engagement.hours_used / engagement.hours_allocated) * 100}%`,
+                      }}
                     />
                   </div>
                 </div>
@@ -766,5 +851,5 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Renewals View — Renewal tracking and pipeline management

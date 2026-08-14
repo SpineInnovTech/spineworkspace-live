@@ -46,9 +46,7 @@ export function WorkspaceShellNew({ children }: WorkspaceShellNewProps) {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center">
             <Bot className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold text-[15px] text-[var(--iw-gray-800)]">
-            L1 Workbench
-          </span>
+          <span className="font-semibold text-[15px] text-[var(--iw-gray-800)]">L1 Workbench</span>
         </div>
       </header>
 

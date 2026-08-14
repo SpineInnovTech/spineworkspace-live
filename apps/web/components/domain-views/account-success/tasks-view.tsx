@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Tasks View — List with grouping (by due date, assignee, account), bulk actions

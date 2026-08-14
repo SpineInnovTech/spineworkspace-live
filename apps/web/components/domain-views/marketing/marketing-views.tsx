@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Marketing Inner Views — Campaigns, Leads, Analytics, Forms, Email, Social, Blog, Website

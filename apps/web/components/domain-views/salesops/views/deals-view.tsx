@@ -1,16 +1,28 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { 
-  Search, Filter, Plus, FileText, CheckCircle2, Clock, AlertCircle, 
-  TrendingUp, Building2, User, Calendar, DollarSign, Activity, GitBranch
-} from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Search,
+  Filter,
+  Plus,
+  FileText,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  TrendingUp,
+  Building2,
+  User,
+  Calendar,
+  DollarSign,
+  Activity,
+  GitBranch,
+} from "lucide-react";
 
 export function DealsView() {
   const { data: proj, loading } = useHydrateProjection<any>("salesops");
@@ -25,11 +37,66 @@ export function DealsView() {
   ];
 
   const deals = [
-    { id: "DL-1042", name: "Enterprise Platform Rollout", company: "Acme Corp", value: "$120,000", stage: "Negotiation", probability: 85, owner: "Sarah J.", closeDate: "2023-11-15", nextAction: "Send revised MSA", health: "healthy" },
-    { id: "DL-1045", name: "Cloud Migration Phase 1", company: "TechFlow", value: "$85,000", stage: "Proposal", probability: 60, owner: "Alex K.", closeDate: "2023-11-20", nextAction: "Technical deep dive", health: "at-risk" },
-    { id: "DL-1048", name: "Global License Expansion", company: "GlobalRetail", value: "$450,000", stage: "Discovery", probability: 25, owner: "Sarah J.", closeDate: "2023-12-10", nextAction: "Identify economic buyer", health: "healthy" },
-    { id: "DL-1051", name: "Security Audit Tooling", company: "FinServe", value: "$45,000", stage: "Closed Won", probability: 100, owner: "Mike T.", closeDate: "2023-10-25", nextAction: "Handover to CS", health: "healthy" },
-    { id: "DL-1055", name: "Data Warehouse Integration", company: "HealthPlus", value: "$65,000", stage: "Qualified", probability: 40, owner: "Alex K.", closeDate: "2023-11-30", nextAction: "Provide reference architecture", health: "stalled" },
+    {
+      id: "DL-1042",
+      name: "Enterprise Platform Rollout",
+      company: "Acme Corp",
+      value: "$120,000",
+      stage: "Negotiation",
+      probability: 85,
+      owner: "Sarah J.",
+      closeDate: "2023-11-15",
+      nextAction: "Send revised MSA",
+      health: "healthy",
+    },
+    {
+      id: "DL-1045",
+      name: "Cloud Migration Phase 1",
+      company: "TechFlow",
+      value: "$85,000",
+      stage: "Proposal",
+      probability: 60,
+      owner: "Alex K.",
+      closeDate: "2023-11-20",
+      nextAction: "Technical deep dive",
+      health: "at-risk",
+    },
+    {
+      id: "DL-1048",
+      name: "Global License Expansion",
+      company: "GlobalRetail",
+      value: "$450,000",
+      stage: "Discovery",
+      probability: 25,
+      owner: "Sarah J.",
+      closeDate: "2023-12-10",
+      nextAction: "Identify economic buyer",
+      health: "healthy",
+    },
+    {
+      id: "DL-1051",
+      name: "Security Audit Tooling",
+      company: "FinServe",
+      value: "$45,000",
+      stage: "Closed Won",
+      probability: 100,
+      owner: "Mike T.",
+      closeDate: "2023-10-25",
+      nextAction: "Handover to CS",
+      health: "healthy",
+    },
+    {
+      id: "DL-1055",
+      name: "Data Warehouse Integration",
+      company: "HealthPlus",
+      value: "$65,000",
+      stage: "Qualified",
+      probability: 40,
+      owner: "Alex K.",
+      closeDate: "2023-11-30",
+      nextAction: "Provide reference architecture",
+      health: "stalled",
+    },
   ];
 
   return (
@@ -44,8 +111,12 @@ export function DealsView() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline"><FileText className="mr-2 h-4 w-4" /> Export CSV</Button>
-            <Button><Plus className="mr-2 h-4 w-4" /> New Deal</Button>
+            <Button variant="outline">
+              <FileText className="mr-2 h-4 w-4" /> Export CSV
+            </Button>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" /> New Deal
+            </Button>
           </div>
         </div>
       </div>
@@ -59,7 +130,9 @@ export function DealsView() {
                 <div className="text-sm font-medium text-muted-foreground">{stat.label}</div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <div className="text-3xl font-bold">{stat.value}</div>
-                  <div className={`text-xs font-medium ${stat.status === 'success' ? 'text-emerald-500' : 'text-amber-500'}`}>
+                  <div
+                    className={`text-xs font-medium ${stat.status === "success" ? "text-emerald-500" : "text-amber-500"}`}
+                  >
                     {stat.trend}
                   </div>
                 </div>
@@ -83,9 +156,16 @@ export function DealsView() {
                   <div className="flex items-center gap-2">
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="Search deals..." className="w-[200px] pl-8 h-9" value={search} onChange={e => setSearch(e.target.value)} />
+                      <Input
+                        placeholder="Search deals..."
+                        className="w-[200px] pl-8 h-9"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
                     </div>
-                    <Button variant="outline" size="icon" className="h-9 w-9"><Filter className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-9 w-9">
+                      <Filter className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               </Tabs>
@@ -102,14 +182,22 @@ export function DealsView() {
                   </tr>
                 </thead>
                 <tbody className="[&_tr]:border-b [&_tr:last-child]:border-0">
-                  {deals.map(deal => (
-                    <tr key={deal.id} className="hover:bg-muted/50 transition-colors group cursor-pointer">
+                  {deals.map((deal) => (
+                    <tr
+                      key={deal.id}
+                      className="hover:bg-muted/50 transition-colors group cursor-pointer"
+                    >
                       <td className="px-6 py-4">
                         <div className="flex items-start gap-3">
-                          <div className={`mt-1 h-2 w-2 rounded-full flex-shrink-0 ${
-                            deal.health === 'healthy' ? 'bg-emerald-500' : 
-                            deal.health === 'at-risk' ? 'bg-amber-500' : 'bg-red-500'
-                          }`} />
+                          <div
+                            className={`mt-1 h-2 w-2 rounded-full flex-shrink-0 ${
+                              deal.health === "healthy"
+                                ? "bg-emerald-500"
+                                : deal.health === "at-risk"
+                                  ? "bg-amber-500"
+                                  : "bg-red-500"
+                            }`}
+                          />
                           <div>
                             <div className="font-semibold text-foreground">{deal.name}</div>
                             <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
@@ -123,12 +211,19 @@ export function DealsView() {
                       <td className="px-6 py-4 font-bold">{deal.value}</td>
                       <td className="px-6 py-4">
                         <div className="space-y-1.5">
-                          <Badge variant="secondary" className="font-normal">{deal.stage}</Badge>
+                          <Badge variant="secondary" className="font-normal">
+                            {deal.stage}
+                          </Badge>
                           <div className="flex items-center gap-2">
                             <div className="h-1.5 w-24 bg-muted rounded-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: `${deal.probability}%` }} />
+                              <div
+                                className="h-full bg-primary"
+                                style={{ width: `${deal.probability}%` }}
+                              />
                             </div>
-                            <span className="text-[10px] text-muted-foreground">{deal.probability}%</span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {deal.probability}%
+                            </span>
                           </div>
                         </div>
                       </td>
@@ -167,15 +262,25 @@ export function DealsView() {
                   <div className="text-xs font-medium text-amber-600 flex items-center gap-1.5">
                     <AlertCircle className="h-3.5 w-3.5" /> Deal at risk
                   </div>
-                  <p className="text-sm"><strong>TechFlow Cloud Migration</strong> has been in Proposal stage for 14 days. Competitor mentions detected in recent email.</p>
-                  <Button size="sm" variant="outline" className="w-full mt-1 text-xs h-8">Review Engagement</Button>
+                  <p className="text-sm">
+                    <strong>TechFlow Cloud Migration</strong> has been in Proposal stage for 14
+                    days. Competitor mentions detected in recent email.
+                  </p>
+                  <Button size="sm" variant="outline" className="w-full mt-1 text-xs h-8">
+                    Review Engagement
+                  </Button>
                 </div>
                 <div className="border-t border-primary/10 pt-4 space-y-2">
                   <div className="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Ready to close
                   </div>
-                  <p className="text-sm"><strong>Acme Corp Enterprise</strong> MSA redlines are approved by Legal. Ready for final signature.</p>
-                  <Button size="sm" className="w-full mt-1 text-xs h-8">Draft Final Contract</Button>
+                  <p className="text-sm">
+                    <strong>Acme Corp Enterprise</strong> MSA redlines are approved by Legal. Ready
+                    for final signature.
+                  </p>
+                  <Button size="sm" className="w-full mt-1 text-xs h-8">
+                    Draft Final Contract
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -190,16 +295,38 @@ export function DealsView() {
               <CardContent className="pt-4 p-0">
                 <div className="divide-y">
                   {[
-                    { deal: "DL-1048", action: "Meeting scheduled: Tech Review", user: "Sarah J.", time: "1h ago" },
-                    { deal: "DL-1055", action: "Stage changed: Qualified → Discovery", user: "Alex K.", time: "3h ago" },
-                    { deal: "DL-1042", action: "Proposal document generated", user: "Twin", time: "5h ago" },
-                    { deal: "DL-1045", action: "Email received from champion", user: "System", time: "1d ago" },
+                    {
+                      deal: "DL-1048",
+                      action: "Meeting scheduled: Tech Review",
+                      user: "Sarah J.",
+                      time: "1h ago",
+                    },
+                    {
+                      deal: "DL-1055",
+                      action: "Stage changed: Qualified → Discovery",
+                      user: "Alex K.",
+                      time: "3h ago",
+                    },
+                    {
+                      deal: "DL-1042",
+                      action: "Proposal document generated",
+                      user: "Twin",
+                      time: "5h ago",
+                    },
+                    {
+                      deal: "DL-1045",
+                      action: "Email received from champion",
+                      user: "System",
+                      time: "1d ago",
+                    },
                   ].map((act, i) => (
                     <div key={i} className="p-4 flex gap-3 text-sm">
                       <div className="mt-0.5 h-2 w-2 rounded-full bg-primary flex-shrink-0" />
                       <div>
                         <p className="font-medium">{act.action}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{act.deal} • by {act.user}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {act.deal} • by {act.user}
+                        </p>
                         <p className="text-[10px] text-muted-foreground mt-1">{act.time}</p>
                       </div>
                     </div>
@@ -211,5 +338,5 @@ export function DealsView() {
         </div>
       </div>
     </div>
-  )
+  );
 }

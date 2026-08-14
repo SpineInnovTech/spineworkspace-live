@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * L2 Intelligence Overlay — Cognitive layer for Account Success

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Contacts View — Grid with contact cards, communication heatmap, sentiment

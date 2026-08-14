@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Service Inner Views — Tickets, Customers, Knowledge, Analytics, CSAT

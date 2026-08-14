@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Customer Success — Today view with L2 insights + HITL action queue

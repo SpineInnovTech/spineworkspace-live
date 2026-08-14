@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Student-Teacher Inner Views — Students, Courses, Assignments, Gradebook

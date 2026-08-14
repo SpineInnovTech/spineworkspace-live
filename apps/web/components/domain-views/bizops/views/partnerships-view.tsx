@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * BizOps — Partnerships & Business Development View

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Company Growth & Operations View

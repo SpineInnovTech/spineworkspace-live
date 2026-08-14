@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   DollarSign,
   TrendingUp,
@@ -15,69 +15,69 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   RefreshCw,
-} from "lucide-react"
+} from "lucide-react";
 
 interface SpendSummary {
-  totalSpend: number
-  totalSpendFormatted: string
-  currency: string
-  mrr: number
-  arr: number
-  activeSubscriptions: number
-  churnRate: number
-  avgRevenuePerAccount: number
-  topSpendCategories: { category: string; amount: number; percent: number }[]
-  insights: any[]
-  period: { start: string; end: string }
+  totalSpend: number;
+  totalSpendFormatted: string;
+  currency: string;
+  mrr: number;
+  arr: number;
+  activeSubscriptions: number;
+  churnRate: number;
+  avgRevenuePerAccount: number;
+  topSpendCategories: { category: string; amount: number; percent: number }[];
+  insights: any[];
+  period: { start: string; end: string };
 }
 
 export function SpendInsightsView() {
-  const [summary, setSummary] = useState<SpendSummary | null>(null)
-  const [trend, setTrend] = useState<{ date: string; mrr: number }[]>([])
-  const [loading, setLoading] = useState(true)
-  const [period, setPeriod] = useState<"month" | "quarter" | "year">("month")
+  const [summary, setSummary] = useState<SpendSummary | null>(null);
+  const [trend, setTrend] = useState<{ date: string; mrr: number }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState<"month" | "quarter" | "year">("month");
 
   useEffect(() => {
-    fetchData()
-  }, [period])
+    fetchData();
+  }, [period]);
 
   const fetchData = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const [summaryRes, trendRes] = await Promise.all([
         fetch(`/api/spend/summary?period=${period}`),
         fetch(`/api/spend/trend?months=12`),
-      ])
+      ]);
 
       if (summaryRes.ok) {
-        const data = await summaryRes.json()
-        setSummary(data)
+        const data = await summaryRes.json();
+        setSummary(data);
       }
 
       if (trendRes.ok) {
-        const data = await trendRes.json()
-        setTrend(data.trend || [])
+        const data = await trendRes.json();
+        setTrend(data.trend || []);
       }
     } catch (err) {
-      console.error("[v0] Failed to fetch spend data:", err)
+      console.error("[v0] Failed to fetch spend data:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount)
-  }
+    }).format(amount);
+  };
 
   if (loading) {
     return (
       <div className="p-6 flex items-center justify-center">
         <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
-    )
+    );
   }
 
   return (
@@ -85,7 +85,9 @@ export function SpendInsightsView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Spend Insights</h1>
-          <p className="text-muted-foreground mt-1">Track your billing, revenue, and spend patterns</p>
+          <p className="text-muted-foreground mt-1">
+            Track your billing, revenue, and spend patterns
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Tabs value={period} onValueChange={(v) => setPeriod(v as any)}>
@@ -185,8 +187,8 @@ export function SpendInsightsView() {
         <CardContent>
           <div className="h-64 flex items-end gap-2">
             {trend.map((item, idx) => {
-              const maxMrr = Math.max(...trend.map((t) => t.mrr), 1)
-              const height = (item.mrr / maxMrr) * 100
+              const maxMrr = Math.max(...trend.map((t) => t.mrr), 1);
+              const height = (item.mrr / maxMrr) * 100;
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2">
                   <div
@@ -194,9 +196,11 @@ export function SpendInsightsView() {
                     style={{ height: `${Math.max(height, 4)}%` }}
                     title={`${item.date}: ${formatCurrency(item.mrr)}`}
                   />
-                  <span className="text-xs text-muted-foreground rotate-45 origin-left">{item.date.split("-")[1]}</span>
+                  <span className="text-xs text-muted-foreground rotate-45 origin-left">
+                    {item.date.split("-")[1]}
+                  </span>
                 </div>
-              )
+              );
             })}
           </div>
         </CardContent>
@@ -241,5 +245,5 @@ export function SpendInsightsView() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

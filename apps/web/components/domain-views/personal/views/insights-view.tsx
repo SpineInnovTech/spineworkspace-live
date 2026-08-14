@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import {
   TrendingUp,
   TrendingDown,
@@ -16,17 +16,17 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-} from "lucide-react"
+} from "lucide-react";
 
 interface Insight {
-  id: string
-  type: "trend" | "risk" | "opportunity" | "metric"
-  title: string
-  description: string
-  value?: string
-  change?: number
-  priority: "high" | "medium" | "low"
-  source: string
+  id: string;
+  type: "trend" | "risk" | "opportunity" | "metric";
+  title: string;
+  description: string;
+  value?: string;
+  change?: number;
+  priority: "high" | "medium" | "low";
+  source: string;
 }
 
 const mockInsights: Insight[] = [
@@ -65,33 +65,36 @@ const mockInsights: Insight[] = [
     priority: "medium",
     source: "Internal",
   },
-]
+];
 
 export function InsightsView() {
-  const [activeTab, setActiveTab] = useState("all")
+  const [activeTab, setActiveTab] = useState("all");
 
   const getIcon = (type: string) => {
     switch (type) {
       case "trend":
-        return <TrendingUp className="h-5 w-5 text-blue-500" />
+        return <TrendingUp className="h-5 w-5 text-blue-500" />;
       case "risk":
-        return <AlertTriangle className="h-5 w-5 text-red-500" />
+        return <AlertTriangle className="h-5 w-5 text-red-500" />;
       case "opportunity":
-        return <Lightbulb className="h-5 w-5 text-yellow-500" />
+        return <Lightbulb className="h-5 w-5 text-yellow-500" />;
       case "metric":
-        return <Activity className="h-5 w-5 text-green-500" />
+        return <Activity className="h-5 w-5 text-green-500" />;
       default:
-        return <Activity className="h-5 w-5" />
+        return <Activity className="h-5 w-5" />;
     }
-  }
+  };
 
-  const filteredInsights = activeTab === "all" ? mockInsights : mockInsights.filter((i) => i.type === activeTab)
+  const filteredInsights =
+    activeTab === "all" ? mockInsights : mockInsights.filter((i) => i.type === activeTab);
 
   return (
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Insights</h1>
-        <p className="text-muted-foreground mt-1">AI-powered insights and signals from your connected data</p>
+        <p className="text-muted-foreground mt-1">
+          AI-powered insights and signals from your connected data
+        </p>
       </div>
 
       {/* KPI Cards */}
@@ -177,7 +180,9 @@ export function InsightsView() {
       <Card>
         <CardHeader>
           <CardTitle>AI Insights Feed</CardTitle>
-          <CardDescription>Automatically generated insights from your connected sources</CardDescription>
+          <CardDescription>
+            Automatically generated insights from your connected sources
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -213,7 +218,9 @@ export function InsightsView() {
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">{insight.description}</p>
                     <div className="flex items-center gap-4 mt-2">
-                      {insight.value && <span className="text-lg font-semibold">{insight.value}</span>}
+                      {insight.value && (
+                        <span className="text-lg font-semibold">{insight.value}</span>
+                      )}
                       {insight.change !== undefined && (
                         <span
                           className={`flex items-center text-sm ${
@@ -229,7 +236,9 @@ export function InsightsView() {
                           {insight.change}%
                         </span>
                       )}
-                      <span className="text-xs text-muted-foreground">Source: {insight.source}</span>
+                      <span className="text-xs text-muted-foreground">
+                        Source: {insight.source}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -239,5 +248,5 @@ export function InsightsView() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

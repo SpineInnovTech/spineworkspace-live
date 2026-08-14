@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * CSM Home Dashboard — Today Summary, Quick Actions, Activity Feed, Hydration

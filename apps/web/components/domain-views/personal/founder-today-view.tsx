@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Founder Today — L2 insights for founder/operator persona

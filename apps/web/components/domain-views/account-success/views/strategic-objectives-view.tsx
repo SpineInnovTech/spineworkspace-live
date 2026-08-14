@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Strategic Objectives View — Objectives linked to capabilities, value streams, initiatives.

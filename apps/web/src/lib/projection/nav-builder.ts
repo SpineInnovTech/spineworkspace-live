@@ -78,7 +78,14 @@ const SYSTEM_MODULE_IDS = new Set([
   "connectors",
 ]);
 
-const INTELLIGENCE_MODULE_IDS = new Set(["ai-chat", "twin", "intelligence", "signals", "insights", "analytics"]);
+const INTELLIGENCE_MODULE_IDS = new Set([
+  "ai-chat",
+  "twin",
+  "intelligence",
+  "signals",
+  "insights",
+  "analytics",
+]);
 
 function categorizeModule(
   mod: ProjectedModule,
@@ -87,7 +94,8 @@ function categorizeModule(
   if (mod.id.includes("personal") || mod.path.startsWith("/personal")) return "personal";
   if (SYSTEM_MODULE_IDS.has(mod.id)) return "system";
   if (INTELLIGENCE_MODULE_IDS.has(mod.id)) return "intelligence";
-  if (mod.entityTypes.some((et) => et.startsWith(userDept)) || mod.id.includes(userDept)) return "primary";
+  if (mod.entityTypes.some((et) => et.startsWith(userDept)) || mod.id.includes(userDept))
+    return "primary";
   return "crossDept";
 }
 
@@ -126,7 +134,10 @@ export interface ModuleGuardContext {
   canAdmin: boolean;
 }
 
-export function buildWorkNavSections(projection: ProjectionResult, opts: BuildNavOptions = {}): NavSection[] {
+export function buildWorkNavSections(
+  projection: ProjectionResult,
+  opts: BuildNavOptions = {}
+): NavSection[] {
   const {
     includeSystem = true,
     includeIntelligence = true,
@@ -171,10 +182,26 @@ export function buildWorkNavSections(projection: ProjectionResult, opts: BuildNa
     }
   }
 
-  if (primary.length > 0) sections.push({ label: SECTION_LABELS.primary, items: primary.map((m) => buildNavItem(m, user.department)) });
-  if (crossDept.length > 0) sections.push({ label: SECTION_LABELS.crossDept, items: crossDept.map((m) => buildNavItem(m, user.department)) });
-  if (intelligence.length > 0) sections.push({ label: SECTION_LABELS.intelligence, items: intelligence.map((m) => buildNavItem(m, user.department)) });
-  if (system.length > 0) sections.push({ label: SECTION_LABELS.system, items: system.map((m) => buildNavItem(m, user.department)) });
+  if (primary.length > 0)
+    sections.push({
+      label: SECTION_LABELS.primary,
+      items: primary.map((m) => buildNavItem(m, user.department)),
+    });
+  if (crossDept.length > 0)
+    sections.push({
+      label: SECTION_LABELS.crossDept,
+      items: crossDept.map((m) => buildNavItem(m, user.department)),
+    });
+  if (intelligence.length > 0)
+    sections.push({
+      label: SECTION_LABELS.intelligence,
+      items: intelligence.map((m) => buildNavItem(m, user.department)),
+    });
+  if (system.length > 0)
+    sections.push({
+      label: SECTION_LABELS.system,
+      items: system.map((m) => buildNavItem(m, user.department)),
+    });
 
   return sections;
 }
@@ -182,10 +209,18 @@ export function buildWorkNavSections(projection: ProjectionResult, opts: BuildNa
 export function buildPersonalNavSections(projection: ProjectionResult): NavSection[] {
   const { modules, user } = projection;
   const personalModules = modules.filter(
-    (m) => m.id.includes("personal") || m.path.startsWith("/personal") || categorizeModule(m, user.department) === "personal"
+    (m) =>
+      m.id.includes("personal") ||
+      m.path.startsWith("/personal") ||
+      categorizeModule(m, user.department) === "personal"
   );
   if (personalModules.length === 0) return [];
-  return [{ label: SECTION_LABELS.personal, items: personalModules.map((m) => buildNavItem(m, user.department)) }];
+  return [
+    {
+      label: SECTION_LABELS.personal,
+      items: personalModules.map((m) => buildNavItem(m, user.department)),
+    },
+  ];
 }
 
 export function buildNavFromProjection(

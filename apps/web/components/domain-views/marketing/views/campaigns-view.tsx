@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import useSWR from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Progress } from "@/components/ui/progress"
+import useSWR from "swr";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import {
   Megaphone,
   Plus,
@@ -23,7 +23,7 @@ import {
   IndianRupee,
   Eye,
   MousePointer,
-} from "lucide-react"
+} from "lucide-react";
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
   email: { label: "Email", icon: Mail, color: "bg-blue-500" },
@@ -34,7 +34,7 @@ const typeConfig: Record<string, { label: string; icon: any; color: string }> = 
   event: { label: "Event", icon: Calendar, color: "bg-pink-500" },
   referral: { label: "Referral", icon: Users, color: "bg-teal-500" },
   cold_outreach: { label: "Outreach", icon: Mail, color: "bg-gray-500" },
-}
+};
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   draft: { label: "Draft", color: "bg-gray-500" },
@@ -43,32 +43,35 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   paused: { label: "Paused", color: "bg-yellow-500" },
   completed: { label: "Completed", color: "bg-primary" },
   archived: { label: "Archived", color: "bg-gray-400" },
-}
+};
 
 const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 function formatValue(value: number) {
-  if (value >= 10000000) return `${(value / 10000000).toFixed(1)}Cr`
-  if (value >= 100000) return `${(value / 100000).toFixed(1)}L`
-  if (value >= 1000) return `${(value / 1000).toFixed(0)}K`
-  return value.toString()
+  if (value >= 10000000) return `${(value / 10000000).toFixed(1)}Cr`;
+  if (value >= 100000) return `${(value / 100000).toFixed(1)}L`;
+  if (value >= 1000) return `${(value / 1000).toFixed(0)}K`;
+  return value.toString();
 }
 
 export function CampaignsView() {
-  const { data: campaigns, isLoading } = useSWR("campaigns", fetcher)
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string | null>("active")
+  const { data: campaigns, isLoading } = useSWR("campaigns", fetcher);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>("active");
 
   const filteredCampaigns = campaigns?.filter((campaign: any) => {
-    const matchesSearch = !search || campaign.name?.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = !statusFilter || campaign.status === statusFilter
-    return matchesSearch && matchesStatus
-  })
+    const matchesSearch = !search || campaign.name?.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = !statusFilter || campaign.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   // Aggregate stats
   const stats = {
@@ -78,12 +81,12 @@ export function CampaignsView() {
     avgConversion: campaigns?.length
       ? (
           campaigns.reduce((sum: number, c: any) => {
-            const rate = c.total_sent > 0 ? (c.total_leads / c.total_sent) * 100 : 0
-            return sum + rate
+            const rate = c.total_sent > 0 ? (c.total_leads / c.total_sent) * 100 : 0;
+            return sum + rate;
           }, 0) / campaigns.length
         ).toFixed(1)
       : 0,
-  }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -211,23 +214,32 @@ export function CampaignsView() {
       ) : (
         <div className="space-y-4">
           {filteredCampaigns?.map((campaign: any) => {
-            const type = typeConfig[campaign.type] || typeConfig.email
-            const status = statusConfig[campaign.status] || statusConfig.draft
-            const TypeIcon = type.icon
+            const type = typeConfig[campaign.type] || typeConfig.email;
+            const status = statusConfig[campaign.status] || statusConfig.draft;
+            const TypeIcon = type.icon;
             const openRate =
-              campaign.total_sent > 0 ? ((campaign.total_opened / campaign.total_sent) * 100).toFixed(1) : 0
+              campaign.total_sent > 0
+                ? ((campaign.total_opened / campaign.total_sent) * 100).toFixed(1)
+                : 0;
             const clickRate =
-              campaign.total_opened > 0 ? ((campaign.total_clicked / campaign.total_opened) * 100).toFixed(1) : 0
+              campaign.total_opened > 0
+                ? ((campaign.total_clicked / campaign.total_opened) * 100).toFixed(1)
+                : 0;
             const conversionRate =
-              campaign.total_sent > 0 ? ((campaign.total_leads / campaign.total_sent) * 100).toFixed(1) : 0
-            const goalProgress = campaign.goal_leads > 0 ? (campaign.total_leads / campaign.goal_leads) * 100 : 0
+              campaign.total_sent > 0
+                ? ((campaign.total_leads / campaign.total_sent) * 100).toFixed(1)
+                : 0;
+            const goalProgress =
+              campaign.goal_leads > 0 ? (campaign.total_leads / campaign.goal_leads) * 100 : 0;
 
             return (
               <Card key={campaign.id} className="bg-card hover:shadow-md transition-shadow">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
-                      <div className={`h-12 w-12 rounded-xl ${type.color}/10 flex items-center justify-center`}>
+                      <div
+                        className={`h-12 w-12 rounded-xl ${type.color}/10 flex items-center justify-center`}
+                      >
                         <TypeIcon className={`h-6 w-6 ${type.color.replace("bg-", "text-")}`} />
                       </div>
                       <div>
@@ -237,7 +249,9 @@ export function CampaignsView() {
                           <Badge variant="outline">{type.label}</Badge>
                         </div>
                         {campaign.description && (
-                          <p className="text-sm text-muted-foreground mt-1 max-w-xl">{campaign.description}</p>
+                          <p className="text-sm text-muted-foreground mt-1 max-w-xl">
+                            {campaign.description}
+                          </p>
                         )}
                         <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           {campaign.start_date && (
@@ -269,7 +283,9 @@ export function CampaignsView() {
                         <Mail className="h-3.5 w-3.5" />
                         <span className="text-xs">Sent</span>
                       </div>
-                      <p className="text-lg font-bold text-foreground">{campaign.total_sent.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-foreground">
+                        {campaign.total_sent.toLocaleString()}
+                      </p>
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
@@ -316,10 +332,10 @@ export function CampaignsView() {
                   )}
                 </CardContent>
               </Card>
-            )
+            );
           })}
         </div>
       )}
     </div>
-  )
+  );
 }

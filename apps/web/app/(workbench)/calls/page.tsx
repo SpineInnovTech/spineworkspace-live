@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Calls',
-  description: 'Call recordings and transcripts',
-}
+  title: "Calls",
+  description: "Call recordings and transcripts",
+};
 
 export default function CallsPage() {
   return (
@@ -33,5 +33,5 @@ export default function CallsPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

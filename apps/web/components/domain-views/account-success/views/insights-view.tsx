@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Generated Insights View — AI-generated CSM insights with recommendations.

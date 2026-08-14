@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Hub Today — Execution layer for today

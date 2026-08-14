@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Stakeholder Outcomes View — Outcome tracking per stakeholder.

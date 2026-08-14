@@ -12,13 +12,9 @@ import "server-only";
  * - Every meaningful mutation records provenance via spine_events.
  */
 
-const GATEWAY_URL =
-  process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.integratewise.ai";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.integratewise.ai";
 
-async function gatewayFetch<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
+async function gatewayFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${GATEWAY_URL}${path}`;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -63,10 +59,7 @@ async function gatewayFetch<T>(
   return payload as T;
 }
 
-function withTenant<T extends object>(
-  params: T,
-  tenantId: string
-): T & { tenant_id: string } {
+function withTenant<T extends object>(params: T, tenantId: string): T & { tenant_id: string } {
   return { ...params, tenant_id: tenantId };
 }
 
@@ -92,27 +85,20 @@ export const spineStore = {
   // ──────────────────────────────────────────────────────────────────────────
 
   async listConnectorRegistry(): Promise<ConnectorRegistryEntry[]> {
-    return gatewayFetch<ConnectorRegistryEntry[]>(
-      "/api/v1/spine/connector_registry"
-    );
+    return gatewayFetch<ConnectorRegistryEntry[]>("/api/v1/spine/connector_registry");
   },
 
   // ──────────────────────────────────────────────────────────────────────────
   // CONNECTIONS
   // ──────────────────────────────────────────────────────────────────────────
 
-  async listConnections(
-    tenantId: string
-  ): Promise<SpineConnection[]> {
+  async listConnections(tenantId: string): Promise<SpineConnection[]> {
     return gatewayFetch<SpineConnection[]>(
       `/api/v1/spine/connections?tenant_id=${encodeURIComponent(tenantId)}`
     );
   },
 
-  async getConnection(
-    tenantId: string,
-    connectionId: string
-  ): Promise<SpineConnection | null> {
+  async getConnection(tenantId: string, connectionId: string): Promise<SpineConnection | null> {
     try {
       return await gatewayFetch<SpineConnection>(
         `/api/v1/spine/connections/${connectionId}?tenant_id=${encodeURIComponent(tenantId)}`
@@ -122,21 +108,14 @@ export const spineStore = {
     }
   },
 
-  async createConnection(
-    tenantId: string,
-    input: CreateConnectionInput
-  ): Promise<SpineConnection> {
+  async createConnection(tenantId: string, input: CreateConnectionInput): Promise<SpineConnection> {
     return gatewayFetch<SpineConnection>("/api/v1/spine/connections", {
       method: "POST",
       body: JSON.stringify(withTenant(input, tenantId)),
     });
   },
 
-  async activateApp(input: {
-    tenantSlug: string;
-    appId: string;
-    actorId?: string;
-  }): Promise<{
+  async activateApp(input: { tenantSlug: string; appId: string; actorId?: string }): Promise<{
     appId: string;
     install: AppInstall;
     onboardingTriggered: boolean;
@@ -183,18 +162,13 @@ export const spineStore = {
   // APP INSTALLS
   // ──────────────────────────────────────────────────────────────────────────
 
-  async listAppInstalls(
-    tenantId: string
-  ): Promise<AppInstall[]> {
+  async listAppInstalls(tenantId: string): Promise<AppInstall[]> {
     return gatewayFetch<AppInstall[]>(
       `/api/v1/marketplace/installations?tenant_id=${encodeURIComponent(tenantId)}`
     );
   },
 
-  async getAppInstall(
-    tenantId: string,
-    installId: string
-  ): Promise<AppInstall | null> {
+  async getAppInstall(tenantId: string, installId: string): Promise<AppInstall | null> {
     try {
       return await gatewayFetch<AppInstall>(
         `/api/v1/marketplace/installations/${installId}?tenant_id=${encodeURIComponent(tenantId)}`

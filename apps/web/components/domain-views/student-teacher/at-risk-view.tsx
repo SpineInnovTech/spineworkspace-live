@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Student / Teacher — At-risk students

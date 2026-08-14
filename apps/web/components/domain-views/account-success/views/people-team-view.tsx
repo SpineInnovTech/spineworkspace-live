@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * People & Team View — CSM team management and workload distribution.

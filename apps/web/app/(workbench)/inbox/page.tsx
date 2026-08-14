@@ -1,10 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Metadata } from 'next'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Inbox',
-  description: 'Unified communication intake - every channel that requires a response or action',
-}
+  title: "Inbox",
+  description: "Unified communication intake - every channel that requires a response or action",
+};
 
 export default function InboxPage() {
   return (
@@ -12,7 +12,8 @@ export default function InboxPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight mb-2">Inbox</h1>
         <p className="text-muted-foreground">
-          Unified communication intake. Not just email — every channel that requires a response or action.
+          Unified communication intake. Not just email — every channel that requires a response or
+          action.
         </p>
       </div>
       <Card>
@@ -28,11 +29,12 @@ export default function InboxPage() {
             <p>• Lifecycle handoffs awaiting acknowledgment</p>
             <p>• Pending approvals</p>
             <p className="pt-4 border-t border-border">
-              <strong>Twin extracts:</strong> Entities • Actions • Sentiment • Urgency • Linked records
+              <strong>Twin extracts:</strong> Entities • Actions • Sentiment • Urgency • Linked
+              records
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

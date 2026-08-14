@@ -1,12 +1,12 @@
-'use client'
+"use client";
 
-import { BookOpen, FileText, Search } from 'lucide-react'
+import { BookOpen, FileText, Search } from "lucide-react";
 
 const items = [
-  { title: 'Operating context', kind: 'Workspace memory', updated: 'Available from Continuity' },
-  { title: 'Connected system notes', kind: 'Integration context', updated: 'Synced through Spine' },
-  { title: 'Decision history', kind: 'Governance record', updated: 'Captured after approval' },
-]
+  { title: "Operating context", kind: "Workspace memory", updated: "Available from Continuity" },
+  { title: "Connected system notes", kind: "Integration context", updated: "Synced through Spine" },
+  { title: "Decision history", kind: "Governance record", updated: "Captured after approval" },
+];
 
 export function KnowledgeHub() {
   return (
@@ -51,5 +51,5 @@ export function KnowledgeHub() {
         </div>
       </div>
     </div>
-  )
+  );
 }

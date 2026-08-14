@@ -1,23 +1,41 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, AreaChart, Area
-} from "recharts"
-import { 
-  Search, Filter, Plus, Target, TrendingUp, AlertTriangle, 
-  ArrowRight, DollarSign, Calendar, Activity, Zap
-} from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
+} from "recharts";
+import {
+  Search,
+  Filter,
+  Plus,
+  Target,
+  TrendingUp,
+  AlertTriangle,
+  ArrowRight,
+  DollarSign,
+  Calendar,
+  Activity,
+  Zap,
+} from "lucide-react";
 
 export function PipelineView() {
   const { data: proj, loading } = useHydrateProjection<any>("revops");
-  
+
   const pipelineMetrics = [
     { label: "Total Pipeline", value: "$18.4M", target: "$20M", health: "warning" },
     { label: "Weighted Forecast", value: "$6.2M", target: "$5.5M", health: "success" },
@@ -34,9 +52,27 @@ export function PipelineView() {
   ];
 
   const atRiskDeals = [
-    { id: "OPP-902", name: "GlobalRetail Expansion", amount: "$850,000", risk: "Stalled > 14 days", owner: "Sarah J." },
-    { id: "OPP-915", name: "TechFlow MSA", amount: "$420,000", risk: "Competitor presence", owner: "Alex K." },
-    { id: "OPP-944", name: "Acme Corp Renew", amount: "$125,000", risk: "Loss of Champion", owner: "Mike T." },
+    {
+      id: "OPP-902",
+      name: "GlobalRetail Expansion",
+      amount: "$850,000",
+      risk: "Stalled > 14 days",
+      owner: "Sarah J.",
+    },
+    {
+      id: "OPP-915",
+      name: "TechFlow MSA",
+      amount: "$420,000",
+      risk: "Competitor presence",
+      owner: "Alex K.",
+    },
+    {
+      id: "OPP-944",
+      name: "Acme Corp Renew",
+      amount: "$125,000",
+      risk: "Loss of Champion",
+      owner: "Mike T.",
+    },
   ];
 
   return (
@@ -49,8 +85,12 @@ export function PipelineView() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline"><Calendar className="mr-2 h-4 w-4" /> Q4 FY24</Button>
-          <Button><Zap className="mr-2 h-4 w-4" /> Run Forecast Model</Button>
+          <Button variant="outline">
+            <Calendar className="mr-2 h-4 w-4" /> Q4 FY24
+          </Button>
+          <Button>
+            <Zap className="mr-2 h-4 w-4" /> Run Forecast Model
+          </Button>
         </div>
       </div>
 
@@ -58,16 +98,23 @@ export function PipelineView() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {pipelineMetrics.map((metric, i) => (
             <Card key={i} className="relative overflow-hidden">
-              <div className={`absolute top-0 left-0 w-1 h-full ${
-                metric.health === 'success' ? 'bg-emerald-500' : 
-                metric.health === 'warning' ? 'bg-amber-500' : 'bg-red-500'
-              }`} />
+              <div
+                className={`absolute top-0 left-0 w-1 h-full ${
+                  metric.health === "success"
+                    ? "bg-emerald-500"
+                    : metric.health === "warning"
+                      ? "bg-amber-500"
+                      : "bg-red-500"
+                }`}
+              />
               <CardContent className="p-6">
                 <div className="text-sm font-medium text-muted-foreground">{metric.label}</div>
                 <div className="text-3xl font-bold mt-2">{metric.value}</div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
                   <span>Target: {metric.target}</span>
-                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-red-500" />}
+                  {metric.health === "critical" && (
+                    <AlertTriangle className="h-3 w-3 text-red-500" />
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -82,12 +129,24 @@ export function PipelineView() {
             <CardContent>
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stageData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
+                  <BarChart
+                    data={stageData}
+                    layout="vertical"
+                    margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                    <XAxis type="number" tickFormatter={(value) => `$${value/1000000}M`} />
+                    <XAxis type="number" tickFormatter={(value) => `$${value / 1000000}M`} />
                     <YAxis dataKey="stage" type="category" axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{fill: 'transparent'}} formatter={(value: number) => `$${(value/1000).toFixed(0)}k`} />
-                    <Bar dataKey="amount" fill="var(--primary)" radius={[0, 4, 4, 0]} barSize={24} />
+                    <Tooltip
+                      cursor={{ fill: "transparent" }}
+                      formatter={(value: number) => `$${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Bar
+                      dataKey="amount"
+                      fill="var(--primary)"
+                      radius={[0, 4, 4, 0]}
+                      barSize={24}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -110,7 +169,10 @@ export function PipelineView() {
                       <div className="font-bold text-sm">{deal.amount}</div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <Badge variant="outline" className="text-red-600 bg-red-50 border-red-200 text-[10px]">
+                      <Badge
+                        variant="outline"
+                        className="text-red-600 bg-red-50 border-red-200 text-[10px]"
+                      >
                         {deal.risk}
                       </Badge>
                       <span className="text-xs text-muted-foreground">{deal.owner}</span>
@@ -119,7 +181,10 @@ export function PipelineView() {
                 ))}
               </div>
               <div className="p-4 border-t border-amber-100">
-                <Button variant="outline" className="w-full text-xs h-8 text-amber-800 border-amber-300 hover:bg-amber-100">
+                <Button
+                  variant="outline"
+                  className="w-full text-xs h-8 text-amber-800 border-amber-300 hover:bg-amber-100"
+                >
                   Review All Risk Factors
                 </Button>
               </div>
@@ -128,5 +193,5 @@ export function PipelineView() {
         </div>
       </div>
     </div>
-  )
+  );
 }

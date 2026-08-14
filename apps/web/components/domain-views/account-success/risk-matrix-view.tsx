@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Risk Matrix View — Visual risk assessment grid

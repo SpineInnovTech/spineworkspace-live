@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * RevOps — Pending review (approval queue)

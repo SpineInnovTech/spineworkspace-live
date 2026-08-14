@@ -71,6 +71,15 @@ export const businessops: ProjectionManifest = {
       entity: "resource",
       description: "Resource allocation and management",
     },
+    {
+      id: "schedule",
+      label: "Schedule",
+      path: "schedule",
+      icon: "Calendar",
+      kind: "calendar",
+      entity: "schedule",
+      description: "Operational milestone and release calendar",
+    },
   ],
   skills: [
     {

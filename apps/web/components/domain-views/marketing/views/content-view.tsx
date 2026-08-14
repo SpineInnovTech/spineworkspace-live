@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import useSWR from "swr"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Skeleton } from "@/components/ui/skeleton"
+import useSWR from "swr";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Search,
   Plus,
@@ -28,14 +28,17 @@ import {
   Link,
   PlaySquare,
   Globe,
-} from "lucide-react"
+} from "lucide-react";
 
 const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("content_library").select("*").order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("content_library")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 const typeIcons: Record<string, any> = {
   article: FileText,
@@ -47,7 +50,7 @@ const typeIcons: Record<string, any> = {
   tool: Calculator,
   checklist: CheckSquare,
   case_study: FileText,
-}
+};
 
 const platformIcons: Record<string, any> = {
   linkedin: Link,
@@ -57,38 +60,38 @@ const platformIcons: Record<string, any> = {
   email: Mail,
   community: Heart,
   internal: FileText,
-}
+};
 
 const statusColors: Record<string, string> = {
   draft: "bg-gray-100 text-gray-700",
   scheduled: "bg-yellow-100 text-yellow-700",
   published: "bg-green-100 text-green-700",
   active: "bg-teal-100 text-teal-700",
-}
+};
 
 export function ContentLibraryView() {
-  const { data: content, isLoading } = useSWR("content_library", fetcher)
-  const [search, setSearch] = useState("")
-  const [typeFilter, setTypeFilter] = useState("all")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const { data: content, isLoading } = useSWR("content_library", fetcher);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
 
-  const types = ["all", "article", "video", "ebook", "guide", "newsletter", "case_study", "tool"]
+  const types = ["all", "article", "video", "ebook", "guide", "newsletter", "case_study", "tool"];
 
   const filteredContent = content?.filter((item: any) => {
     const matchesSearch =
       item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.description?.toLowerCase().includes(search.toLowerCase())
-    const matchesType = typeFilter === "all" || item.type === typeFilter
-    const matchesStatus = statusFilter === "all" || item.status === statusFilter
-    return matchesSearch && matchesType && matchesStatus
-  })
+      item.description?.toLowerCase().includes(search.toLowerCase());
+    const matchesType = typeFilter === "all" || item.type === typeFilter;
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    return matchesSearch && matchesType && matchesStatus;
+  });
 
   const stats = {
     total: content?.length || 0,
     published: content?.filter((c: any) => c.status === "published").length || 0,
     totalViews: content?.reduce((sum: number, c: any) => sum + (c.views || 0), 0) || 0,
     totalShares: content?.reduce((sum: number, c: any) => sum + (c.shares || 0), 0) || 0,
-  }
+  };
 
   if (isLoading) {
     return (
@@ -105,7 +108,7 @@ export function ContentLibraryView() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -157,7 +160,9 @@ export function ContentLibraryView() {
                 <Eye className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{stats.totalViews.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-slate-800">
+                  {stats.totalViews.toLocaleString()}
+                </p>
                 <p className="text-sm text-slate-500">Total Views</p>
               </div>
             </div>
@@ -170,7 +175,9 @@ export function ContentLibraryView() {
                 <Share2 className="h-5 w-5 text-purple-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{stats.totalShares.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-slate-800">
+                  {stats.totalShares.toLocaleString()}
+                </p>
                 <p className="text-sm text-slate-500">Total Shares</p>
               </div>
             </div>
@@ -192,7 +199,11 @@ export function ContentLibraryView() {
         <Tabs value={typeFilter} onValueChange={setTypeFilter}>
           <TabsList className="bg-slate-100">
             {types.map((type) => (
-              <TabsTrigger key={type} value={type} className="capitalize data-[state=active]:bg-white">
+              <TabsTrigger
+                key={type}
+                value={type}
+                className="capitalize data-[state=active]:bg-white"
+              >
                 {type === "all" ? "All" : type.replace("_", " ")}
               </TabsTrigger>
             ))}
@@ -214,18 +225,23 @@ export function ContentLibraryView() {
       {/* Content Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredContent?.map((item: any) => {
-          const TypeIcon = typeIcons[item.type] || FileText
-          const PlatformIcon = platformIcons[item.platform] || Globe
+          const TypeIcon = typeIcons[item.type] || FileText;
+          const PlatformIcon = platformIcons[item.platform] || Globe;
 
           return (
-            <Card key={item.id} className="border-slate-200 hover:border-teal-300 transition-colors group">
+            <Card
+              key={item.id}
+              className="border-slate-200 hover:border-teal-300 transition-colors group"
+            >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
                     <div className="p-2 bg-slate-100 rounded-lg group-hover:bg-teal-100 transition-colors">
                       <TypeIcon className="h-4 w-4 text-slate-600 group-hover:text-teal-600" />
                     </div>
-                    <Badge className={statusColors[item.status] || "bg-gray-100"}>{item.status}</Badge>
+                    <Badge className={statusColors[item.status] || "bg-gray-100"}>
+                      {item.status}
+                    </Badge>
                   </div>
                   <Button variant="ghost" size="icon" className="h-8 w-8">
                     <MoreHorizontal className="h-4 w-4" />
@@ -234,7 +250,9 @@ export function ContentLibraryView() {
                 <CardTitle className="text-base mt-2 line-clamp-2">{item.title}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {item.description && <p className="text-sm text-slate-500 line-clamp-2">{item.description}</p>}
+                {item.description && (
+                  <p className="text-sm text-slate-500 line-clamp-2">{item.description}</p>
+                )}
 
                 <div className="flex items-center gap-4 text-sm text-slate-500">
                   <div className="flex items-center gap-1">
@@ -285,7 +303,7 @@ export function ContentLibraryView() {
                 )}
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -297,5 +315,5 @@ export function ContentLibraryView() {
         </div>
       )}
     </div>
-  )
+  );
 }

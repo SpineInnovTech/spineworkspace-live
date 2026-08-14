@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: 'Meetings',
-  description: 'Meeting recordings, notes, and outcomes',
-}
+  title: "Meetings",
+  description: "Meeting recordings, notes, and outcomes",
+};
 
 export default function MeetingsPage() {
   return (
@@ -27,11 +27,12 @@ export default function MeetingsPage() {
             <p>• Linked to accounts, deals, and projects</p>
             <p>• Searchable discussion history</p>
             <p className="pt-4 border-t border-border">
-              <strong>Twin extracts:</strong> Outcomes • Decisions • Action owners • Follow-ups required
+              <strong>Twin extracts:</strong> Outcomes • Decisions • Action owners • Follow-ups
+              required
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

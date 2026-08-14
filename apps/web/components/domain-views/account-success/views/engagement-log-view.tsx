@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Engagement Log View — Meeting/engagement history with sentiment and action items.
