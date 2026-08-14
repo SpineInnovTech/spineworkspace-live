@@ -2,5 +2,94 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": true
-  }
+  },
+  "redirects": [
+    {
+      "source": "/account-success",
+      "destination": "/solutions/customer-success",
+      "permanent": true
+    },
+    {
+      "source": "/business-ops",
+      "destination": "/solutions/finance",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "customer-success.integratewise.ai" }],
+      "destination": "/solutions/customer-success"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "finance.integratewise.ai" }],
+      "destination": "/solutions/finance"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "product-engineering.integratewise.ai" }],
+      "destination": "/solutions/product-engineering"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "memoryandknowledge.integratewise.ai" }],
+      "destination": "/solutions/memoryandknowledge"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "customer-support.integratewise.ai" }],
+      "destination": "/solutions/customer-support"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "individual.integratewise.ai" }],
+      "destination": "/solutions/individual"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "saas.integratewise.ai" }],
+      "destination": "/solutions/saas"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "services.integratewise.ai" }],
+      "destination": "/solutions/services"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "manufacturing.integratewise.ai" }],
+      "destination": "/solutions/manufacturing"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "retail.integratewise.ai" }],
+      "destination": "/solutions/retail"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "professional-services.integratewise.ai" }],
+      "destination": "/solutions/professional-services"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "founders.integratewise.ai" }],
+      "destination": "/solutions/founders"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "revops.integratewise.ai" }],
+      "destination": "/solutions/revops"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "operations.integratewise.ai" }],
+      "destination": "/solutions/operations"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "finance-leaders.integratewise.ai" }],
+      "destination": "/solutions/finance-leaders"
+    }
+  ]
 }

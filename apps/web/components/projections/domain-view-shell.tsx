@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useState, type ReactNode } from "react";
+import { useRef, useState, type ElementRef, type KeyboardEvent, type ReactNode } from "react";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
 
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
-import { resolveViewComponent } from "@/components/domain-views/registry";
+import { DomainViewAdapter } from "@/components/domain-views/domain-view-adapter";
+import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings";
 
 import {
   ContextActionSlot,
@@ -17,7 +18,6 @@ import {
 } from "@/components/context-actions/context-action-slot";
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
-import { AgentActivationDrawer } from "@/components/projections/agent-activation-drawer";
 
 export type ResolvedDomainView = ResolvedWorkView;
 
@@ -112,6 +112,15 @@ export interface AuthorizedAction {
     options?: string[];
     default?: unknown;
   }>;
+  binding_id?: string;
+  owner?: {
+    kind: ContextActionOwner["kind"];
+    id: string;
+    entity_id: string;
+    entity_type: string;
+  };
+  objective?: string;
+  risk?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -123,7 +132,12 @@ export interface AuthorizedProposal {
   status: "pending" | "approved" | "rejected" | "expired";
   created_by: string;
   created_at: string;
-  expires_at?: string;
+  expires_at: string;
+  owner: Pick<ContextActionOwner, "kind" | "id">;
+  entity_id: string;
+  entity_type: string;
+  capability_id: string;
+  action_id: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -207,12 +221,13 @@ export interface DomainViewShellProps {
   view: ResolvedDomainView;
   authorizedPayload: AuthorizedProjectionPayload | null;
   activeContext: ActiveContextBundle | null;
+  activeContextState?: "available" | "not_requested" | "unavailable" | "malformed";
   interactions?: DomainViewInteractions;
   errorMessage?: string;
   now?: Date;
 }
 
-type RuntimeMode = "view" | "canvas" | "execution" | "agents";
+type RuntimeMode = "view" | "canvas" | "execution";
 
 function HonestState({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -262,7 +277,9 @@ function actionForEntity(
   payload: AuthorizedProjectionPayload,
   entityId: string
 ): AuthorizedAction | undefined {
-  return payload.workbench.actions.find((action) => action.metadata?.entityId === entityId);
+  return payload.workbench.actions.find(
+    (action) => action.owner?.entity_id === entityId && action.owner.id === entityId
+  );
 }
 
 function objectiveFromAction(action: AuthorizedAction | undefined): string | undefined {
@@ -338,16 +355,34 @@ function decisionForOwner(
     contextBundle: activeContext,
     expected: {
       tenantId: payload.workbench.tenant_id,
+      principalId: profile.dimensions.principalId,
       projectionId: profile.projectionId ?? "",
       viewId: profile.selectedView?.id ?? "",
-      ...(owner.kind === "record" ? { selectionId: owner.id } : {}),
+      selectionId: owner.kind === "record" ? owner.id : activeContext?.selection.entityId,
+      selectionType:
+        owner.kind === "record" ? options.entity?.entity_type : activeContext?.selection.entityType,
+      returnRoute: `/${profile.selectedView?.path ?? ""}`,
       owner,
     },
-    objective: objectiveFromAction(options.action),
+    objective: options.action?.objective ?? objectiveFromAction(options.action),
     capabilityIds: options.action ? [options.action.capability_id] : [],
+    actionId: options.action?.id,
     candidate: options.candidate,
     proposal: options.proposal
-      ? { proposalId: options.proposal.id, status: options.proposal.status }
+      ? {
+          proposalId: options.proposal.id,
+          status: options.proposal.status,
+          expiresAt: options.proposal.expires_at,
+          owner: options.proposal.owner,
+          entityId: options.proposal.entity_id,
+          entityType: options.proposal.entity_type,
+          capabilityId: options.proposal.capability_id,
+          actionId: options.proposal.action_id,
+          governanceDecision:
+            payload.workbench.governance.find(
+              (decision) => decision.capability_id === options.proposal?.capability_id
+            )?.decision ?? "denied",
+        }
       : undefined,
     bindings: {
       askTwin: true,
@@ -365,6 +400,7 @@ export function DomainViewShell({
   view,
   authorizedPayload,
   activeContext,
+  activeContextState = activeContext ? "available" : "not_requested",
   interactions,
   errorMessage,
   now = new Date(),
@@ -376,6 +412,7 @@ export function DomainViewShell({
     (ContextualTwinInvocation & { intent: "assign"; action?: AuthorizedAction }) | null
   >(null);
   const [twinInvoker, setTwinInvoker] = useState<FocusableActionInvoker | null>(null);
+  const tabRefs = useRef<Array<ElementRef<"button"> | null>>([]);
 
   if (status === "loading") {
     return (
@@ -406,15 +443,37 @@ export function DomainViewShell({
 
   const payload = authorizedPayload;
   const profile = payload.workbench.profile;
+  const runtimeBinding = getDonorRuntimeBinding(profile.projectionId ?? "", view.id);
+  if (
+    !runtimeBinding ||
+    runtimeBinding.host !== profile.dimensions.hostname ||
+    runtimeBinding.viewKind !== view.kind ||
+    runtimeBinding.viewEntity !== view.entity
+  ) {
+    return (
+      <HonestState name="Authorized donor adapter unavailable">
+        This authorized view has no exact reviewed runtime adapter.
+      </HonestState>
+    );
+  }
   const entities = entitiesForView(payload, view);
   const selected = entities.find((candidate) => candidate.id === selectedId) ?? null;
   const proposal = proposalForAuthority(profile, payload);
-  const partial = payload.metadata.cache_misses.length > 0;
-  const readAt = Date.parse(payload.metadata.spine_read_at);
-  const stale = !Number.isFinite(readAt) || now.getTime() - readAt > 60 * 60 * 1000;
+  const partial = payload.metadata.cache_misses.length > 0 || activeContextState !== "available";
+  const sourceReads = [
+    payload.metadata.spine_read_at,
+    payload.metadata.knowledge_read_at,
+    payload.metadata.signals_read_at,
+  ];
+  const staleSources = sourceReads.filter((timestamp) => {
+    const readAt = Date.parse(timestamp);
+    return !Number.isFinite(readAt) || now.getTime() - readAt > 60 * 60 * 1000;
+  });
+  const stale = staleSources.length > 0 || activeContext?.freshness.status === "stale";
   const degraded =
     payload.workbench.readiness.overall_state === "off" ||
     payload.workbench.readiness.overall_state === "adding" ||
+    payload.workbench.readiness.overall_state === "seeded" ||
     payload.workbench.capabilities.some((capability) =>
       ["degraded", "unavailable"].includes(capability.status)
     );
@@ -457,53 +516,12 @@ export function DomainViewShell({
     void Promise.resolve().then(() => invoker?.focus());
   };
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  // Tool Capabilities Workbench execution state
   const [activeCapabilityId, setActiveCapabilityId] = useState<string | null>(null);
-  const [isExecutingCapability, setIsExecutingCapability] = useState(false);
   const [capabilityPrompt, setCapabilityPrompt] = useState("");
   const [capabilityTargetEntity, setCapabilityTargetEntity] = useState("");
-  const [capabilityDryRun, setCapabilityDryRun] = useState(false);
-  const [capabilityResult, setCapabilityResult] = useState<{
-    capabilityId: string;
-    status: "completed" | "approval_required" | "failed";
-    summary: string;
-    outputJson: Record<string, unknown>;
-    timestamp: string;
-  } | null>(null);
-
-  const filteredEntities = entities.filter((record) => {
-    const matchesSearch =
-      !searchQuery.trim() ||
-      record.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      record.id.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" ||
-      (record.status && record.status.toLowerCase().includes(statusFilter.toLowerCase()));
-    return matchesSearch && matchesStatus;
-  });
-
-  const DomainComponent = resolveViewComponent(
-    payload.workbench.projection_id,
-    view.path.split("/").pop() ?? view.path
-  );
 
   const content = (() => {
     if (mode === "view") {
-      if (DomainComponent) {
-        return (
-          <Suspense
-            fallback={
-              <HonestState name="Loading domain view">Loading domain view…</HonestState>
-            }
-          >
-            <DomainComponent />
-          </Suspense>
-        );
-      }
-
       return (
         <div className="space-y-4">
           <section aria-label={`${view.label} records`} className="space-y-3">
@@ -518,87 +536,16 @@ export function DomainViewShell({
                 No authorized records were returned for this view.
               </HonestState>
             ) : (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-lg border bg-card p-3">
-                    <p className="text-xs text-muted-foreground">
-                      Total {view.entity || "Records"}
-                    </p>
-                    <p className="text-2xl font-bold">{entities.length}</p>
-                  </div>
-                  <div className="rounded-lg border bg-card p-3">
-                    <p className="text-xs text-muted-foreground">Active Signals</p>
-                    <p className="text-2xl font-bold text-amber-500">
-                      {payload.workbench.signals.length}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border bg-card p-3">
-                    <p className="text-xs text-muted-foreground">Pending Proposals</p>
-                    <p className="text-2xl font-bold text-blue-500">
-                      {payload.workbench.twinContext.recent_proposals.length}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border bg-card p-3">
-                    <p className="text-xs text-muted-foreground">Readiness State</p>
-                    <p className="text-2xl font-bold capitalize text-green-500">
-                      {payload.workbench.readiness.overall_state}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder={`Search ${view.label}...`}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="rounded-md border bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                    />
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="rounded-md border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                    >
-                      <option value="all">All Statuses</option>
-                      <option value="active">Active</option>
-                      <option value="healthy">Healthy</option>
-                      <option value="review">Review</option>
-                      <option value="at risk">At Risk</option>
-                      <option value="needs attention">Needs Attention</option>
-                    </select>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    Showing {filteredEntities.length} of {entities.length} items
-                  </span>
-                </div>
-
-                <ul className="divide-y rounded-lg border">
-                  {filteredEntities.map((record) => (
-                    <li key={record.id}>
-                      <button
-                        type="button"
-                        className="w-full p-3 text-left hover:bg-muted transition-colors flex items-center justify-between"
-                        aria-label={`Select ${record.name}`}
-                        aria-pressed={selectedId === record.id}
-                        onClick={() => setSelectedId(record.id)}
-                      >
-                        <div className="min-w-0">
-                          <span className="font-medium">{record.name}</span>
-                          <span className="ml-2 text-xs text-muted-foreground font-mono">
-                            {record.id}
-                          </span>
-                        </div>
-                        {record.status && (
-                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-                            {record.status}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <DomainViewAdapter
+                binding={runtimeBinding}
+                viewLabel={view.label}
+                entities={entities}
+                signals={payload.workbench.signals}
+                provenance={payload.metadata}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                now={now}
+              />
             )}
           </section>
 
@@ -842,7 +789,6 @@ export function DomainViewShell({
                       const governance = payload.workbench.governance.find(
                         (decision) => decision.capability_id === capability.id
                       );
-                      const isAllowed = !governance || governance.decision === "allowed";
                       return (
                         <article
                           key={capability.id}
@@ -864,17 +810,21 @@ export function DomainViewShell({
                             </div>
                             <button
                               type="button"
-                              className="text-xs font-medium text-primary hover:underline"
+                              disabled={
+                                !payload.workbench.actions.some(
+                                  (action) => action.capability_id === capability.id
+                                )
+                              }
+                              className="text-xs font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
                               onClick={() => {
                                 setActiveCapabilityId(capability.id);
                                 setCapabilityPrompt(
                                   `Execute ${capability.name} on ${selected?.name || view.label}`
                                 );
                                 setCapabilityTargetEntity(selected?.id || entities[0]?.id || "");
-                                setCapabilityResult(null);
                               }}
                             >
-                              Configure & Run →
+                              Inspect governed action →
                             </button>
                           </div>
                         </article>
@@ -890,25 +840,25 @@ export function DomainViewShell({
                     Pending Proposals (Human-in-the-Loop)
                   </h3>
                   {payload.workbench.twinContext.recent_proposals.map((currentProposal) => {
-                    const propAny = currentProposal as unknown as {
-                      action_id?: string;
-                      capability_id?: string;
-                      entity_id?: string;
-                      owner?: { kind: ContextActionOwner["kind"]; id: string };
-                    };
                     const action = payload.workbench.actions.find(
                       (candidate) =>
-                        candidate.id === propAny.action_id ||
-                        (propAny.capability_id &&
-                          candidate.capability_id === propAny.capability_id) ||
-                        (propAny.entity_id && candidate.metadata?.entityId === propAny.entity_id)
+                        candidate.id === currentProposal.action_id &&
+                        candidate.capability_id === currentProposal.capability_id &&
+                        candidate.owner?.kind === currentProposal.owner.kind &&
+                        candidate.owner.id === currentProposal.owner.id &&
+                        candidate.owner.entity_id === currentProposal.entity_id &&
+                        candidate.owner.entity_type === currentProposal.entity_type
                     );
                     const entity = Object.values(payload.workbench.entities)
                       .flat()
-                      .find((e) => e.id === propAny.entity_id);
+                      .find(
+                        (candidate) =>
+                          candidate.id === currentProposal.entity_id &&
+                          candidate.entity_type === currentProposal.entity_type
+                      );
                     const owner: ContextActionOwner = {
-                      kind: propAny.owner?.kind ?? "record",
-                      id: propAny.owner?.id ?? propAny.entity_id ?? currentProposal.id,
+                      kind: currentProposal.owner.kind,
+                      id: currentProposal.owner.id,
                       label: entity?.name ?? currentProposal.title,
                     };
                     return (
@@ -951,265 +901,220 @@ export function DomainViewShell({
         </div>
       );
     }
-    if (mode === "agents") {
-      return (
-        <AgentActivationDrawer
-          domain={view.path.split("/")[0] || "general"}
-          domainTitle={view.label}
-          focusedEntityId={selectedId ?? undefined}
-          focusedEntityType={view.entity}
-          onContextAction={(actionType) => {
-            if (actionType === "store_in_spine") {
-              interactions?.onStoreInSpine?.(sectionOwner);
-            } else if (actionType === "approve_action" && proposal) {
-              interactions?.onApproveProposal?.(proposal.id, sectionOwner);
-            }
-          }}
-        />
-      );
-    }
     return null;
   })();
 
   return (
     <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
-    <div className="flex min-h-full">
-      <main className="min-w-0 flex-1 space-y-4 p-6">
-        <header className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-                  The Self-Organizing Workspace
-                </span>
-                <span className="text-[10px] text-muted-foreground">•</span>
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  {profile.projectionId
-                    ? `${profile.projectionId}.spineworkspace.com`
-                    : "Adaptive Spine"}
-                </span>
+      <div className="flex min-h-full">
+        <main className="min-w-0 flex-1 space-y-4 p-6">
+          <header className="space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
+                    The Self-Organizing Workspace
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">•</span>
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    {profile.projectionId
+                      ? `${profile.projectionId}.spineworkspace.com`
+                      : "Adaptive Spine"}
+                  </span>
+                </div>
+                <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
               </div>
-              <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
+              <div className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground shadow-xs">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-medium text-foreground">Adaptive Spine</span>
+                <span className="text-border">|</span>
+                <span>One Auth</span>
+                <span className="text-border">|</span>
+                <span>Capability Fabric</span>
+                <span className="text-border">|</span>
+                <span>Loop Continuity</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-medium text-foreground">Adaptive Spine</span>
-              <span className="text-border">|</span>
-              <span>One Auth</span>
-              <span className="text-border">|</span>
-              <span>Capability Fabric</span>
-              <span className="text-border">|</span>
-              <span>Loop Continuity</span>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
-        </header>
+            <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
+          </header>
 
-        <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">
-          {(["view", "canvas", "execution", "agents"] as const).map((candidate) => (
-            <button
-              key={candidate}
-              id={`${view.id}-${candidate}-tab`}
-              type="button"
-              role="tab"
-              aria-selected={mode === candidate}
-              aria-controls={`${view.id}-${candidate}-panel`}
-              className={`px-3 py-2 text-sm font-medium transition-colors ${
-                mode === candidate
-                  ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-              onClick={() => setMode(candidate)}
-            >
-              {candidate === "agents"
-                ? "Agent Activation & Fleet"
-                : candidate.charAt(0).toUpperCase() + candidate.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        {partial && (
-          <HonestState name="Partial projection">
-            Some authorized sources were unavailable: {payload.metadata.cache_misses.join(", ")}.
-          </HonestState>
-        )}
-        {stale && (
-          <HonestState name="Stale projection">
-            The latest authorized Spine read is stale: {payload.metadata.spine_read_at}.
-          </HonestState>
-        )}
-        {degraded && (
-          <HonestState name="Degraded projection">
-            Projection readiness is {payload.workbench.readiness.overall_state}.
-          </HonestState>
-        )}
-
-        <section
-          id={`${view.id}-${mode}-panel`}
-          role="tabpanel"
-          aria-labelledby={`${view.id}-${mode}-tab`}
-        >
-          {content}
-        </section>
-      </main>
-      {twinInvocation && <ProjectionTwinPane invocation={twinInvocation} onClose={closeTwin} />}
-      {assignedInvocation && (
-        <aside
-          role="dialog"
-          aria-modal="false"
-          aria-label={`Twin assignment for ${assignedInvocation.owner.label}`}
-          className="w-full border-l bg-card p-4 lg:w-96"
-        >
-          <div className="flex items-start justify-between gap-4 border-b pb-3">
-            <div>
-              <p className="font-semibold">Twin assignment</p>
-              <p className="text-sm text-muted-foreground">{assignedInvocation.owner.label}</p>
-            </div>
-            <button
-              type="button"
-              className="text-xs text-muted-foreground"
-              onClick={() => setAssignedInvocation(null)}
-            >
-              Close
-            </button>
+          <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">
+            {(["view", "canvas", "execution"] as const).map((candidate, index, tabs) => (
+              <button
+                key={candidate}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                id={`${view.id}-${candidate}-tab`}
+                type="button"
+                role="tab"
+                aria-selected={mode === candidate}
+                aria-controls={`${view.id}-${candidate}-panel`}
+                tabIndex={mode === candidate ? 0 : -1}
+                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  mode === candidate
+                    ? "border-b-2 border-primary text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                onClick={() => setMode(candidate)}
+                onKeyDown={(event: KeyboardEvent<ElementRef<"button">>) => {
+                  const targetIndex =
+                    event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? tabs.length - 1
+                        : event.key === "ArrowRight"
+                          ? (index + 1) % tabs.length
+                          : event.key === "ArrowLeft"
+                            ? (index - 1 + tabs.length) % tabs.length
+                            : null;
+                  if (targetIndex === null) return;
+                  event.preventDefault();
+                  setMode(tabs[targetIndex]);
+                  tabRefs.current[targetIndex]?.focus();
+                }}
+              >
+                {candidate.charAt(0).toUpperCase() + candidate.slice(1)}
+              </button>
+            ))}
           </div>
-          <div className="py-4 text-sm">
-            <p className="font-medium">
-              {(assignedInvocation.action?.metadata?.objective as string) ??
-                assignedInvocation.action?.description ??
-                "Prepare the governed follow-up"}
-            </p>
-          </div>
-        </aside>
-      )}
-      {(() => {
-        const activeCapability = payload.workbench.capabilities.find(
-          (c) => c.id === activeCapabilityId
-        );
-        if (!activeCapability) return null;
-        return (
+
+          {partial && (
+            <HonestState name="Partial projection">
+              Some authorized sources or active context were unavailable:
+              {payload.metadata.cache_misses.length
+                ? ` ${payload.metadata.cache_misses.join(", ")}`
+                : ` context ${activeContextState}`}
+              .
+            </HonestState>
+          )}
+          {stale && (
+            <HonestState name="Stale projection">
+              One or more authorized reads are stale: {staleSources.join(", ") || "active context"}.
+            </HonestState>
+          )}
+          {degraded && (
+            <HonestState name="Degraded projection">
+              Projection readiness is {payload.workbench.readiness.overall_state}.
+            </HonestState>
+          )}
+
+          <section
+            id={`${view.id}-${mode}-panel`}
+            role="tabpanel"
+            aria-labelledby={`${view.id}-${mode}-tab`}
+          >
+            {content}
+          </section>
+        </main>
+        {twinInvocation && <ProjectionTwinPane invocation={twinInvocation} onClose={closeTwin} />}
+        {assignedInvocation && (
           <aside
             role="dialog"
             aria-modal="false"
-            aria-label={`Tool Capability: ${activeCapability.name}`}
-            className="w-full border-l bg-card p-4 lg:w-96 space-y-4 overflow-y-auto"
+            aria-label={`Twin assignment for ${assignedInvocation.owner.label}`}
+            className="w-full border-l bg-card p-4 lg:w-96"
           >
-            <div className="flex items-start justify-between border-b pb-3">
+            <div className="flex items-start justify-between gap-4 border-b pb-3">
               <div>
-                <p className="font-semibold text-base">{activeCapability.name}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider font-mono">
-                  {activeCapability.category || "Tool Capability"}
-                </p>
+                <p className="font-semibold">Twin assignment</p>
+                <p className="text-sm text-muted-foreground">{assignedInvocation.owner.label}</p>
               </div>
               <button
                 type="button"
-                className="text-xs text-muted-foreground hover:text-foreground"
-                onClick={() => setActiveCapabilityId(null)}
+                className="text-xs text-muted-foreground"
+                onClick={() => setAssignedInvocation(null)}
               >
                 Close
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">{activeCapability.description}</p>
-
-            <div className="space-y-3 pt-1">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">
-                  Target Entity Context
-                </label>
-                <select
-                  className="w-full mt-1 rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                  value={capabilityTargetEntity}
-                  onChange={(e) => setCapabilityTargetEntity(e.target.value)}
-                >
-                  <option value="">Global View Scope ({view.label})</option>
-                  {entities.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name} ({e.id})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">
-                  Execution Instructions
-                </label>
-                <textarea
-                  rows={3}
-                  className="w-full mt-1 rounded-md border bg-background p-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="Enter parameters or instructions for tool invocation..."
-                  value={capabilityPrompt}
-                  onChange={(e) => setCapabilityPrompt(e.target.value)}
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="dryRunToggle"
-                  checked={capabilityDryRun}
-                  onChange={(e) => setCapabilityDryRun(e.target.checked)}
-                  className="rounded border"
-                />
-                <label htmlFor="dryRunToggle" className="text-xs text-muted-foreground">
-                  Dry Run (Simulated execution)
-                </label>
-              </div>
-
-              <button
-                type="button"
-                disabled={isExecutingCapability}
-                onClick={() => {
-                  setIsExecutingCapability(true);
-                  setTimeout(() => {
-                    setIsExecutingCapability(false);
-                    const gov = payload.workbench.governance.find(
-                      (d) => d.capability_id === activeCapability.id
-                    );
-                    const isGated = gov?.decision === "approval_required";
-                    setCapabilityResult({
-                      capabilityId: activeCapability.id,
-                      status: isGated ? "approval_required" : "completed",
-                      summary: isGated
-                        ? `Execution proposal generated for ${activeCapability.name}. Requires human governance sign-off.`
-                        : `Successfully executed ${activeCapability.name} for ${capabilityTargetEntity || view.label}.`,
-                      outputJson: {
-                        capability_id: activeCapability.id,
-                        executed_at: new Date().toISOString(),
-                        target_entity: capabilityTargetEntity || "global",
-                        dry_run: capabilityDryRun,
-                        governance_policy: gov?.decision ?? "allowed",
-                        confidence: 0.98,
-                        execution_mode: "governed",
-                      },
-                      timestamp: new Date().toLocaleTimeString(),
-                    });
-                  }, 400);
-                }}
-                className="w-full rounded-md bg-primary py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-              >
-                {isExecutingCapability ? "Executing Tool..." : `Run ${activeCapability.name}`}
-              </button>
+            <div className="py-4 text-sm">
+              <p className="font-medium">
+                {(assignedInvocation.action?.metadata?.objective as string) ??
+                  assignedInvocation.action?.description ??
+                  "Prepare the governed follow-up"}
+              </p>
             </div>
-
-            {capabilityResult && (
-              <div className="rounded-lg border bg-muted/40 p-3 space-y-2 mt-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">Execution Output</span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {capabilityResult.timestamp}
-                  </span>
-                </div>
-                <p className="text-xs text-foreground">{capabilityResult.summary}</p>
-                <pre className="rounded bg-background p-2 text-[10px] font-mono overflow-x-auto max-h-32 text-muted-foreground border">
-                  {JSON.stringify(capabilityResult.outputJson, null, 2)}
-                </pre>
-              </div>
-            )}
           </aside>
-        );
-      })()}
-    </div>
+        )}
+        {(() => {
+          const activeCapability = payload.workbench.capabilities.find(
+            (c) => c.id === activeCapabilityId
+          );
+          if (!activeCapability) return null;
+          return (
+            <aside
+              role="dialog"
+              aria-modal="false"
+              aria-label={`Tool Capability: ${activeCapability.name}`}
+              className="w-full border-l bg-card p-4 lg:w-96 space-y-4 overflow-y-auto"
+            >
+              <div className="flex items-start justify-between border-b pb-3">
+                <div>
+                  <p className="font-semibold text-base">{activeCapability.name}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider font-mono">
+                    {activeCapability.category || "Tool Capability"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => setActiveCapabilityId(null)}
+                >
+                  Close
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">{activeCapability.description}</p>
+
+              <div className="space-y-3 pt-1">
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Target Entity Context
+                  </label>
+                  <select
+                    className="w-full mt-1 rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    value={capabilityTargetEntity}
+                    onChange={(e) => setCapabilityTargetEntity(e.target.value)}
+                  >
+                    <option value="">Global View Scope ({view.label})</option>
+                    {entities.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.name} ({e.id})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Execution Instructions
+                  </label>
+                  <textarea
+                    rows={3}
+                    className="w-full mt-1 rounded-md border bg-background p-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    placeholder="Enter parameters or instructions for tool invocation..."
+                    value={capabilityPrompt}
+                    onChange={(e) => setCapabilityPrompt(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="capability-execution-reason"
+                  className="w-full rounded-md bg-primary py-2 text-xs font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Execute {activeCapability.name}
+                </button>
+                <p id="capability-execution-reason" className="text-xs text-muted-foreground">
+                  Execution is disabled until the Gateway supplies an authority-bound proposal,
+                  approval artifact, and execution handler for this exact action and context.
+                </p>
+              </div>
+            </aside>
+          );
+        })()}
+      </div>
     </ProjectionDataProvider>
   );
 }

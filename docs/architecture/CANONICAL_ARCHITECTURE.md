@@ -1,6 +1,6 @@
 # IntegrateWise — Complete Canonical Architecture & Product Doctrine
 
-**Status**: SUPERSEDED — historical synthesis. Current authority is INTEGRATEWISE_ARCHITECTURE.md v2.1
+**Status**: SUPERSEDED — historical synthesis. Current authority is [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 **Date**: July 12–14, 2026
 **Source**: 159-prompt architectural conversation
 

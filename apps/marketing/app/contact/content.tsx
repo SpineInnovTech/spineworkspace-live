@@ -18,34 +18,33 @@ const contactFAQs = [
   {
     question: "How long does setup take?",
     answer:
-      "Most teams connect their first apps and see Entity 360 within a day. Full workspace setup with all integrations typically takes 1–2 weeks with our guided onboarding.",
+      "Early-access teams start with a guided scope for their first approved connection and Workbench use case. Timing depends on the systems, permissions, and data readiness involved.",
   },
   {
     question: "Do I need an engineering team?",
     answer:
-      "No. Every integration uses one-time OAuth setup. No code, no data migration, no engineering resources required.",
+      "Not necessarily. We begin with the available connection path and the minimum permissions needed for the use case. Your team may need to involve an administrator when a system requires it.",
   },
   {
     question: "Can I try it before committing?",
     answer:
-      "Yes. We run a guided POC where you connect your real apps and see your real data — including the Workspace, Cognitive Layer, and the Twin working with your actual context.",
+      "Yes. Early access is guided around a real workflow, approved connections, and the evidence your team needs to evaluate the Workbench.",
   },
   {
     question: "What if I need a connector you don't have?",
     answer:
-      "We build custom connectors. Our Spine architecture supports REST API, GraphQL, webhooks, and direct database connections. Request a connector and we'll scope it.",
+      "Tell us which system and workflow matter. We will assess the available connector or MCP path and agree the right scope before making a commitment.",
   },
   {
     question: "How does billing work?",
     answer:
-      "Monthly or annual billing. No hidden costs. You can upgrade or downgrade anytime. Implementation services are billed separately as one-time packages.",
+      "Early-access commercial terms are scoped with each team. Contact us to discuss the right evaluation and rollout path.",
   },
   {
     question: "Is my data secure?",
     answer: (
       <span>
-        Yes. AES-256 encryption at rest, TLS 1.3 in transit, SOC 2 aligned practices, full audit
-        trails, and non-bypassable human approval on every AI action. Learn more on our{" "}
+        The product is designed around least-privilege connections, governed actions, and an audit trail. Your evaluation scope includes the controls and deployment evidence relevant to your environment. Learn more on our{" "}
         <Link
           href="/security"
           className="text-primary underline underline-offset-2 hover:text-primary/80"
@@ -98,8 +97,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Whether you want to activate IntegrateWise, have a question, or want to explore how
-            IntegrateWise fits your apps — we&apos;re here.
+            Explore a real use case, the right connection path, and how IntegrateWise fits your existing apps.
           </motion.p>
         </div>
       </section>
@@ -110,11 +108,11 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             {[
               {
                 icon: MessageSquare,
-                title: "Activate IntegrateWise",
-                desc: "Sign up free and connect your tools in minutes — no sales call required.",
-                cta: "Activate IntegrateWise",
-                href: "https://app.spineworkspace.com/app?signup=1",
-                external: true,
+                title: "Request early access",
+                desc: "Start with a focused Workbench use case and the systems your team already relies on.",
+                cta: "Talk to us",
+                href: "#contact-form",
+                external: false,
               },
               {
                 icon: Mail,

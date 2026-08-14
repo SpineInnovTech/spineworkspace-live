@@ -29,6 +29,7 @@ export function ProjectionRouteRuntime({ result }: { result: ProjectionRouteResu
       view={result.view}
       authorizedPayload={result.payload}
       activeContext={result.activeContext}
+      activeContextState={result.activeContextState}
     />
   );
 }

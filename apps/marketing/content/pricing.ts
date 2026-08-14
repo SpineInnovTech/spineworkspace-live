@@ -61,9 +61,9 @@ export const PRICING_PLANS: PricingPlanSummary[] = [
 
 export const PRICING_PAGE_CONTENT = {
   seo: {
-    title: "Pricing | IntegrateWise",
+    title: "Pricing | Spine Workspace",
     description:
-      "Explore IntegrateWise pricing for self-organizing, governed human–AI work across operational domains.",
+      "Explore Spine Workspace pricing for self-organizing, governed human–AI work across operational domains.",
   },
   hero: {
     eyebrow: "Pricing",
@@ -82,7 +82,7 @@ export const PRICING_PAGE_CONTENT = {
     },
   },
   comparisonNotes: [
-    "All plans include the IntegrateWise workspace, contextual AI assistance, and governed operational workflows.",
+    "All plans include the Spine Workspace workspace, contextual AI assistance, and governed operational workflows.",
     "Solution pages highlight the recommended plan for each domain.",
     "Enterprise plans support broader governance, higher integration depth, and custom rollout requirements.",
   ],

@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { useHasMounted } from "@/hooks/use-has-mounted";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 const TOOLS = [
   { name: "Salesforce", logo: "/logos/salesforce.svg" },
@@ -131,12 +132,7 @@ function DataPulse({
 export function HeroSection() {
   const mounted = useHasMounted();
   const prefersReducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<"chaos" | "reveal">("chaos");
-
-  useEffect(() => {
-    const timer = setTimeout(() => setPhase("reveal"), prefersReducedMotion ? 0 : 1800);
-    return () => clearTimeout(timer);
-  }, [prefersReducedMotion]);
+  const [phase, setPhase] = useState<"chaos" | "reveal">("reveal");
 
   useEffect(() => {
     if (phase === "reveal") {
@@ -158,7 +154,7 @@ export function HeroSection() {
   if (!mounted) {
     return (
       <section
-        className="relative w-full min-h-screen overflow-hidden"
+        className="relative flex min-h-[720px] w-full items-center overflow-hidden"
         style={{ background: "#05070A" }}
       />
     );
@@ -168,7 +164,7 @@ export function HeroSection() {
 
   return (
     <section
-      className={`relative w-full min-h-screen overflow-hidden ${phase === "chaos" ? "cursor-pointer" : ""}`}
+      className={`relative flex min-h-[720px] w-full items-center overflow-hidden ${phase === "chaos" ? "cursor-pointer" : ""}`}
       style={{ background: "#05070A" }}
       onClick={handleSkip}
     >
@@ -185,7 +181,7 @@ export function HeroSection() {
       </div>
 
       <div className="absolute inset-0 flex items-center justify-center z-[5] pointer-events-none">
-        <div className="relative" style={{ width: "800px", height: "800px" }}>
+        <div className="relative hidden opacity-40 lg:block" style={{ width: "680px", height: "680px" }}>
           {RING_CONFIG.map((ring, ringIdx) => (
             <motion.div
               key={ringIdx}
@@ -270,7 +266,7 @@ export function HeroSection() {
         transition={{ duration: 1, delay: isReveal ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] }}
         style={{ pointerEvents: isReveal ? "auto" : "none" }}
       >
-        <div className="mx-auto max-w-4xl text-center px-6 py-20">
+        <div className="mx-auto w-full max-w-3xl px-6 py-24 text-center sm:py-28">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={isReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -280,12 +276,12 @@ export function HeroSection() {
           >
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-[13px] font-medium tracking-wide text-white/60">
-              The Self-Organizing Workspace · Human + AI Collaboration
+              {MARKETING_POSITIONING.category}
             </span>
           </motion.div>
 
-          <h1 className="text-[44px] sm:text-[60px] lg:text-[76px] font-semibold leading-[1.0] tracking-[-0.04em] text-white">
-            {["The", "Self-Organizing", "Workspace"].map((word, i) => (
+          <h1 className="text-[38px] sm:text-[60px] lg:text-[76px] font-semibold leading-[1.05] tracking-[-0.04em] text-white">
+            {["Your", "connected", "workbench"].map((word, i) => (
               <motion.span
                 key={i}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -302,7 +298,7 @@ export function HeroSection() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {["for", "Human", "&", "AI"].map((word, i) => (
+            {["for", "people", "and", "AI"].map((word, i) => (
               <motion.span
                 key={`h-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -319,7 +315,7 @@ export function HeroSection() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {["Collaborative", "Work."].map((word, i) => (
+            {["that", "keeps", "you", "in", "control."].map((word, i) => (
               <motion.span
                 key={`g-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -343,9 +339,7 @@ export function HeroSection() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: isReveal ? 1.2 : 0 }}
             className="mx-auto mt-8 max-w-2xl text-[17px] sm:text-[19px] font-medium leading-[1.6] tracking-[-0.01em] text-white/50"
           >
-            Built over the Adaptive Spine — empowered by One Auth Connectivity, Capability Fabric,
-            and Continuity Platform via Loop. One canonical truth, zero re-connections, governed
-            execution.
+            {MARKETING_POSITIONING.summary}
           </motion.p>
 
           <motion.div
@@ -363,7 +357,7 @@ export function HeroSection() {
               }}
               asChild
             >
-              <Link href="https://app.spineworkspace.com/app?signup=1">Activate IntegrateWise</Link>
+              <Link href={MARKETING_POSITIONING.access.href}>{MARKETING_POSITIONING.access.label}</Link>
             </Button>
             <Button
               size="lg"

@@ -7,7 +7,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Founder Ops",
     shortDescription: "Executive Portfolio, Strategy & Org Health",
     seo: {
-      title: "Founder Ops | IntegrateWise",
+      title: "Founder Ops | Spine Workspace",
       description:
         "Executive portfolio, strategy alignment, and org health in one governed operational workspace.",
     },
@@ -110,7 +110,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Sales",
     shortDescription: "Revenue Pipeline, Deal Velocity",
     seo: {
-      title: "Sales | IntegrateWise",
+      title: "Sales | Spine Workspace",
       description:
         "Accelerate revenue pipeline and deal velocity with governed human–AI collaboration grounded in live operational context.",
     },
@@ -195,7 +195,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     },
     faqs: [
       {
-        question: "Does IntegrateWise replace our CRM?",
+        question: "Does Spine Workspace replace our CRM?",
         answer:
           "No. It works across your existing systems and provides a governed operational layer for context and action.",
       },
@@ -213,7 +213,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Account Success",
     shortDescription: "Whitespace Mapping & Tier Utilization",
     seo: {
-      title: "Account Success | IntegrateWise",
+      title: "Account Success | Spine Workspace",
       description:
         "Grow and retain accounts with whitespace mapping, tier utilization insight, and governed AI-assisted account operations.",
     },
@@ -300,7 +300,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
       {
         question: "Can this connect commercial and customer data?",
         answer:
-          "Yes. IntegrateWise is designed to unify context across systems while keeping truth and execution governed.",
+          "Yes. Spine Workspace is designed to unify context across systems while keeping truth and execution governed.",
       },
       {
         question: "Is whitespace mapping manual?",
@@ -316,7 +316,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Technical Account Success",
     shortDescription: "API Quotas, Webhook Latency",
     seo: {
-      title: "Technical Account Success | IntegrateWise",
+      title: "Technical Account Success | Spine Workspace",
       description:
         "Monitor API quotas, webhook latency, and technical account health in one governed workspace.",
     },
@@ -416,7 +416,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Business Ops",
     shortDescription: "Delivery, Utilization, SLAs",
     seo: {
-      title: "Business Ops | IntegrateWise",
+      title: "Business Ops | Spine Workspace",
       description:
         "Run delivery, utilization, and SLA-sensitive operations from one governed workspace.",
     },
@@ -515,7 +515,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Finance",
     shortDescription: "ARR Waterfall, ASC 606",
     seo: {
-      title: "Finance | IntegrateWise",
+      title: "Finance | Spine Workspace",
       description:
         "Bring ARR waterfall, revenue recognition context, and governed finance operations into one workspace.",
     },
@@ -602,7 +602,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
       {
         question: "Does this replace accounting software?",
         answer:
-          "No. IntegrateWise connects operational and finance context without replacing systems of record.",
+          "No. Spine Workspace connects operational and finance context without replacing systems of record.",
       },
       {
         question: "Is it useful for audit preparation?",
@@ -618,7 +618,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "RevOps",
     shortDescription: "Pipeline, Forecast, Quota",
     seo: {
-      title: "RevOps | IntegrateWise",
+      title: "RevOps | Spine Workspace",
       description:
         "Align pipeline, forecast, and quota operations with one governed revenue workspace.",
     },
@@ -702,7 +702,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
       {
         question: "Can RevOps use this without rebuilding the CRM?",
         answer:
-          "Yes. IntegrateWise is designed to project governed operational context over the systems you already use.",
+          "Yes. Spine Workspace is designed to project governed operational context over the systems you already use.",
       },
       {
         question: "Can it support quota and forecast workflows together?",
@@ -717,7 +717,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Marketing",
     shortDescription: "Multi-Touch Attribution",
     seo: {
-      title: "Marketing | IntegrateWise",
+      title: "Marketing | Spine Workspace",
       description:
         "Connect campaigns, attribution, and funnel context in one governed marketing workspace.",
     },
@@ -819,7 +819,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Content",
     shortDescription: "Content Creation, Publishing",
     seo: {
-      title: "Content | IntegrateWise",
+      title: "Content | Spine Workspace",
       description:
         "Plan, create, review, and publish content in one organized workspace with governed AI assistance.",
     },
@@ -920,7 +920,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Service",
     shortDescription: "Customer Service & Support",
     seo: {
-      title: "Service | IntegrateWise",
+      title: "Service | Spine Workspace",
       description:
         "Coordinate customer service and support with one contextual workspace for faster, governed response.",
     },
@@ -1019,7 +1019,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Product & Engineering",
     shortDescription: "DORA Metrics, Roadmap, Features",
     seo: {
-      title: "Product & Engineering | IntegrateWise",
+      title: "Product & Engineering | Spine Workspace",
       description:
         "Connect DORA metrics, roadmap context, features, and delivery signals for product and engineering teams.",
     },
@@ -1119,7 +1119,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Personal Workspace",
     shortDescription: "Tasks, Notes, Calendar",
     seo: {
-      title: "Personal Workspace | IntegrateWise",
+      title: "Personal Workspace | Spine Workspace",
       description:
         "Bring tasks, notes, and calendar context into one personal workspace connected to team operations.",
     },
@@ -1218,7 +1218,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Human Resources",
     shortDescription: "Employees, Payroll, Benefits",
     seo: {
-      title: "Human Resources | IntegrateWise",
+      title: "Human Resources | Spine Workspace",
       description:
         "Coordinate employee, payroll, and benefits operations from one governed HR workspace.",
     },
@@ -1303,7 +1303,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
       {
         question: "Can AI see all HR data automatically?",
         answer:
-          "No. IntegrateWise is designed around permission-aware, bounded context rather than unrestricted data exposure.",
+          "No. Spine Workspace is designed around permission-aware, bounded context rather than unrestricted data exposure.",
       },
       {
         question: "Is this useful for benefits and payroll workflows?",
@@ -1319,7 +1319,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Legal",
     shortDescription: "Contracts, Compliance",
     seo: {
-      title: "Legal | IntegrateWise",
+      title: "Legal | Spine Workspace",
       description:
         "Organize contracts, compliance workflows, and governed legal operations in one contextual workspace.",
     },
@@ -1418,7 +1418,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Support",
     shortDescription: "Ticket Triage, SLA",
     seo: {
-      title: "Support | IntegrateWise",
+      title: "Support | Spine Workspace",
       description:
         "Improve ticket triage, SLA visibility, and support coordination with one contextual workspace.",
     },
@@ -1513,7 +1513,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Ops",
     shortDescription: "Compute, Egress, Rightsizing",
     seo: {
-      title: "Ops | IntegrateWise",
+      title: "Ops | Spine Workspace",
       description:
         "Coordinate compute, egress, and rightsizing operations from one governed infrastructure workspace.",
     },
@@ -1618,7 +1618,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Brand Store",
     shortDescription: "Brand Asset Compliance",
     seo: {
-      title: "Brand Store | IntegrateWise",
+      title: "Brand Store | Spine Workspace",
       description:
         "Organize brand assets, compliance, and approval workflows in one governed brand workspace.",
     },
@@ -1716,7 +1716,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
     domainLabel: "Org Memory",
     shortDescription: "Continuity Records & Knowledge",
     seo: {
-      title: "Org Memory | IntegrateWise",
+      title: "Org Memory | Spine Workspace",
       description:
         "Turn continuity records, decisions, and knowledge into a governed organizational memory layer teams and AI can use.",
     },
@@ -1807,7 +1807,7 @@ export const SOLUTIONS: SolutionPageContent[] = [
       {
         question: "Can AI use organizational memory safely?",
         answer:
-          "Yes. IntegrateWise is built to distinguish durable shared context from drafts, proposals, and unapproved interpretation.",
+          "Yes. Spine Workspace is built to distinguish durable shared context from drafts, proposals, and unapproved interpretation.",
       },
     ],
   },

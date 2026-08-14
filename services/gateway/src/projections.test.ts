@@ -417,19 +417,19 @@ describe("trusted projection authority boundary", () => {
 
   it("uses explicit restrictive policy references for dashboard, record, execution, and governance views", () => {
     const sales = createExplicitProjectionPolicyOverlay(getProjection("sales"));
-    const operations = createExplicitProjectionPolicyOverlay(getProjection("operations"));
-    const campaigns = createExplicitProjectionPolicyOverlay(getProjection("campaigns"));
+    const orgmemory = createExplicitProjectionPolicyOverlay(getProjection("orgmemory"));
+    const brandstore = createExplicitProjectionPolicyOverlay(getProjection("brandstore"));
     expect(sales.views.dashboard.contextRequirement).toBe("none");
     expect(sales.views["client-detail"].contextRequirement).toBe("active_entity");
-    expect(campaigns.views["campaign-builder"].contextRequirement).toBe("active_work");
-    expect(operations.views.governance.requiredPermissions).toContain("platform:governance:read");
+    expect(brandstore.views["design-system"].contextRequirement).toBe("active_work");
+    expect(orgmemory.views.governance.requiredPermissions).toContain("platform:governance:read");
   });
 
   it.each([
     ["context-free dashboard", "sales", "dashboard", "active_entity"],
     ["entity detail", "sales", "client-detail", "context_free"],
-    ["execution canvas", "campaigns", "campaign-builder", "context_free"],
-    ["governance surface", "operations", "governance", "context_free"],
+    ["execution canvas", "brandstore", "design-system", "context_free"],
+    ["governance surface", "orgmemory", "governance", "context_free"],
     ["malformed", "sales", "pipeline", "wildcard"],
   ] as const)(
     "rejects a semantically inconsistent %s policy reference",

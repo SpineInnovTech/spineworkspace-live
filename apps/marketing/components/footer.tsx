@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Linkedin, Twitter, Mail, ArrowRight } from "lucide-react";
+import { Linkedin, Twitter, Mail } from "lucide-react";
 import { SpineLogo } from "@/components/spine-logo";
+import { getSolutionsByGroup } from "@/lib/solution-taxonomy";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 const footerColumns: {
   heading: string;
@@ -21,22 +23,16 @@ const footerColumns: {
   {
     heading: "Product",
     links: [
-      { name: "The Workspace", href: "/product/the-adaptive-workspace" },
-      { name: "Cognitive Layer", href: "/product/how-it-works" },
-      { name: "The Twin", href: "/ai" },
-      { name: "Approval Gate", href: "/product/approval-gate-twin" },
+      { name: "IntegrateWise Workbench", href: "/spine-workspace" },
+      { name: "How the Workbench works", href: "/product/how-it-works" },
+      { name: "Silent Twin", href: "/ai" },
+      { name: "Twin approvals", href: "/product/approval-gate-twin" },
       { name: "Pricing", href: "/pricing" },
     ],
   },
   {
     heading: "Solutions",
-    links: [
-      { name: "Customer Success", href: "/solutions/customer-success" },
-      { name: "RevOps", href: "/solutions/revops" },
-      { name: "Operations", href: "/solutions/operations" },
-      { name: "Finance", href: "/solutions/finance" },
-      { name: "Industries", href: "/solutions" },
-    ],
+    links: getSolutionsByGroup("function").map(({ name, href }) => ({ name, href })),
   },
   {
     heading: "Company",
@@ -68,8 +64,7 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-5 max-w-[280px] text-[14px] font-medium leading-[1.7] text-white/40">
-                A Knowledge Workspace empowered by AI and the Spine. Your tools connected. Your data
-                unified. You decide what happens.
+                {MARKETING_POSITIONING.summary}
               </p>
 
               <div className="mt-6 flex items-center gap-3">

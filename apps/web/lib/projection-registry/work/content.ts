@@ -62,7 +62,7 @@ export const content: ProjectionManifest = {
   ],
   contextAssembly: [],
   aiModels: [],
-  capabilityRefs: [],
-  roleRules: [],
+  capabilityRefs: ["content.*"],
+  roleRules: ["content", "writer", "editor", "marketing"],
   industryRules: [],
 };

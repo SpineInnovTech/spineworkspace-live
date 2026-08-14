@@ -1,24 +1,22 @@
 import { describe, expect, it } from "vitest";
 
+import { decideContextActions } from "@/components/context-actions/context-action-slot";
 import { loadProjectionRoute } from "./projection-route-loader";
-import {
-  routeProjectionRequest,
-  type AuthenticatedProjectionContext,
-} from "../../../services/gateway/src/projections";
+import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
 
 function authority(tenantId: string): AuthenticatedProjectionContext {
   return {
     tenantId,
     workspaceId: `workspace-${tenantId}`,
     principalId: `principal-${tenantId}`,
-    hostname: "sales.spineworkspace.com",
-    roleIds: ["sales"],
-    departmentIds: ["sales"],
+    hostname: "support.spineworkspace.com",
+    roleIds: ["support-agent"],
+    departmentIds: ["support"],
     industryId: null,
     policySnapshotId: `policy-${tenantId}`,
     permissions: ["common:read", "work:read", "context:read", "twin:ask"],
-    entitlements: ["sales-workbench"],
-    effectiveCapabilities: ["sales.*", "twin.ask"],
+    entitlements: ["support-workbench"],
+    effectiveCapabilities: ["support.*", "twin.ask"],
     fieldPolicy: { allowedFieldIds: ["*"], deniedFieldIds: [] },
     contextLimits: {
       maxEntities: 10,
@@ -36,34 +34,187 @@ function authority(tenantId: string): AuthenticatedProjectionContext {
   };
 }
 
-function emptyDatabase() {
+function configuredProfile(
+  authenticated: AuthenticatedProjectionContext,
+  activeEntityId: string | null = null
+) {
   return {
-    prepare() {
-      return {
-        bind() {
-          return {
-            all: async () => ({ results: [] }),
-            first: async () => null,
-          };
+    status: "configured",
+    projectionId: "support",
+    dimensions: {
+      tenantId: authenticated.tenantId,
+      workspaceId: authenticated.workspaceId,
+      principalId: authenticated.principalId,
+      hostname: authenticated.hostname,
+      roleIds: authenticated.roleIds,
+      departmentIds: authenticated.departmentIds,
+      industryId: null,
+      activeEntityId,
+      activeWorkId: null,
+      policySnapshotId: authenticated.policySnapshotId,
+    },
+    navigation: {
+      common: [],
+      work: [
+        {
+          id: "tickets",
+          label: "Tickets",
+          path: "tickets",
+          kind: "table",
+          entity: "ticket",
+          description: "Tickets",
         },
-      };
+      ],
+      platform: [],
+    },
+    selectedView: {
+      id: "tickets",
+      label: "Tickets",
+      path: "tickets",
+      kind: "table",
+      entity: "ticket",
+      description: "Tickets",
+    },
+    fieldVisibility: [],
+    contextLimits: authenticated.contextLimits,
+    capabilities: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    pipelines: [],
+    interactionPolicy: {
+      placement: "contextual",
+      globalSticky: false,
+      twinState: "silent",
+      controls: [
+        {
+          id: "ask-twin",
+          label: "Ask your Twin",
+          visible: true,
+          enabled: true,
+        },
+      ],
     },
   };
 }
 
-const gatewayEnv = {
-  DB: emptyDatabase(),
-  CANONICAL_SPINE_DB: emptyDatabase(),
-} as never;
+function composedPayload(
+  authenticated: AuthenticatedProjectionContext,
+  profile: ReturnType<typeof configuredProfile>
+) {
+  const stamp = "2026-08-09T08:00:00.000Z";
+  const provenance = {
+    spine_read_at: stamp,
+    knowledge_read_at: stamp,
+    signals_read_at: stamp,
+    composed_at: stamp,
+    projection_version: "1",
+    source_tenants: [authenticated.tenantId],
+    entity_counts: {},
+    signal_counts: {},
+    knowledge_topics: 0,
+    compose_duration_ms: 1,
+    cache_hits: [],
+    cache_misses: [],
+  };
+  const knowledge = {
+    topic_summaries: [],
+    learnings: [],
+    recent_conversations: [],
+    embeddings_available: false,
+  };
+  return {
+    workbench: {
+      workspace_id: authenticated.workspaceId,
+      tenant_id: authenticated.tenantId,
+      projection_id: "support",
+      department: "support",
+      domain: "SERVICE",
+      profile,
+      entities: {},
+      relationships: [],
+      timeline: [],
+      memory: [],
+      knowledge,
+      signals: [],
+      capabilities: [],
+      governance: [],
+      actions: [],
+      twinContext: {
+        department: "support",
+        domain: "SERVICE",
+        entities: [],
+        relationships: [],
+        signals: [],
+        memory: [],
+        knowledge,
+        recent_proposals: [],
+        active_capabilities: [],
+        governance_summary: [],
+      },
+      readiness: {
+        department: "support",
+        overall_score: 0,
+        overall_state: "off",
+        buckets: [],
+        calculated_at: stamp,
+      },
+      provenance,
+      composed_at: stamp,
+      composed_by: "projection-engine",
+      projection_version: "1",
+    },
+    metadata: provenance,
+  };
+}
+
+function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: string) {
+  const stamp = "2026-08-09T08:00:00.000Z";
+  return {
+    contextId: "context-ticket-1",
+    tenantId: authenticated.tenantId,
+    principal: {
+      principalId: authenticated.principalId,
+      sessionId: "session-1",
+      roles: authenticated.roleIds,
+      permissions: authenticated.permissions,
+    },
+    projection: {
+      projectionId: "support",
+      viewId: "tickets",
+      requestedScopes: ["entity", "evidence", "capabilities"],
+      relationshipTraversal: { requested: 1, applied: 1, maximum: 2 },
+    },
+    selection: { entityId, entityType: "ticket", fields: {} },
+    entityContext: {},
+    entity360: null,
+    formation: {},
+    knowledge: { items: [], completeness: "none", missingSources: [] },
+    memory: { session: [], user: [], work: [], entity: [], organization: [] },
+    evidence: { items: [], aiOutputs: [] },
+    capabilities: [],
+    policy: {},
+    freshness: { status: "recent", sources: [] },
+    uncertainty: { items: [], unresolvedLinkCount: 0 },
+    returnState: {
+      route: "/tickets",
+      projectionId: "support",
+      selectionId: entityId,
+      ownerId: entityId,
+    },
+    expiresAt: "2026-08-09T09:00:00.000Z",
+    composedAt: stamp,
+  };
+}
 
 describe("server projection route loader", () => {
-  it("forwards only session headers and rejects a same-view compose payload from another authority", async () => {
+  it("uses only the configured Gateway origin and rejects a same-view compose payload from another authority", async () => {
     const profileAuthority = authority("tenant-a");
     const composeAuthority = authority("tenant-b");
     const requests: Array<{ url: string; headers: Headers }> = [];
 
     const result = await loadProjectionRoute({
-      viewPath: "deals",
+      viewPath: "tickets",
       requestHeaders: new Headers({
         authorization: "Bearer session-token",
         cookie: "session=trusted",
@@ -74,12 +225,15 @@ describe("server projection route loader", () => {
         "x-forwarded-proto": "https",
         "x-tenant-id": "tenant-attacker",
       }),
+      gatewayOrigin: "https://gateway.integratewise.ai",
       fetcher: async (input, init) => {
         const url = String(input);
         const headers = new Headers(init?.headers);
         requests.push({ url, headers });
         const authenticated = url.includes("/compose/") ? composeAuthority : profileAuthority;
-        return routeProjectionRequest(new Request(url, { headers }), gatewayEnv, authenticated);
+        const profile = configuredProfile(authenticated);
+        if (!url.includes("/compose/")) return Response.json({ profile });
+        return Response.json(composedPayload(authenticated, profile));
       },
     });
 
@@ -88,15 +242,107 @@ describe("server projection route loader", () => {
       message: "The composed projection does not match the resolved server authority.",
     });
     expect(requests.map((request) => request.url)).toEqual([
-      "https://sales.spineworkspace.com/api/v1/projections/profile?view=deals",
-      "https://sales.spineworkspace.com/api/v1/projections/compose/sales?view=deals",
+      "https://gateway.integratewise.ai/api/v1/projections/profile?view=tickets",
+      "https://gateway.integratewise.ai/api/v1/projections/compose/support?view=tickets",
     ]);
     for (const request of requests) {
       expect(request.headers.get("authorization")).toBe("Bearer session-token");
       expect(request.headers.get("cookie")).toBe("session=trusted");
-      expect(request.headers.get("origin")).toBe("https://sales.spineworkspace.com");
+      expect(request.headers.has("origin")).toBe(false);
       expect(request.headers.get("x-correlation-id")).toBe("correlation-1");
       expect(request.headers.has("x-tenant-id")).toBe(false);
     }
+  });
+
+  it("round-trips the trusted selected owner through Gateway context and enables its contextual Twin action", async () => {
+    const authenticated = authority("tenant-a");
+    const selectedEntityId = "ticket-1";
+    const profile = configuredProfile(authenticated, selectedEntityId);
+    let contextRequestBody: unknown;
+
+    const result = await loadProjectionRoute({
+      viewPath: "tickets",
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      gatewayOrigin: "https://gateway.integratewise.ai",
+      fetcher: async (input, init) => {
+        const url = String(input);
+        if (url.includes("/projections/profile")) return Response.json({ profile });
+        if (url.includes("/projections/compose/")) {
+          return Response.json(composedPayload(authenticated, profile));
+        }
+        contextRequestBody = JSON.parse(String(init?.body));
+        return Response.json(contextBundle(authenticated, selectedEntityId));
+      },
+    });
+
+    expect(contextRequestBody).toMatchObject({
+      selection: { entityId: selectedEntityId, entityType: "ticket" },
+      returnState: {
+        route: "/tickets",
+        projectionId: "support",
+        selectionId: selectedEntityId,
+        ownerId: selectedEntityId,
+      },
+    });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected a ready projection route");
+    expect(result.activeContextState).toBe("available");
+    expect(result.activeContext?.returnState.ownerId).toBe(selectedEntityId);
+
+    const decision = decideContextActions({
+      controls: result.profile.interactionPolicy.controls,
+      contextBundle: result.activeContext,
+      expected: {
+        tenantId: authenticated.tenantId,
+        principalId: authenticated.principalId,
+        projectionId: "support",
+        viewId: "tickets",
+        selectionId: selectedEntityId,
+        selectionType: "ticket",
+        returnRoute: "/tickets",
+        owner: { kind: "record", id: selectedEntityId },
+      },
+      capabilityIds: [],
+      bindings: { askTwin: true },
+      now: "2026-08-09T08:30:00.000Z",
+    });
+    expect(decision.askTwin).toBe("available");
+  });
+
+  it("fails closed without a configured Gateway and never derives a credential target from Host", async () => {
+    let called = false;
+    const result = await loadProjectionRoute({
+      viewPath: "deals",
+      requestHeaders: new Headers({
+        authorization: "Bearer secret",
+        cookie: "session=secret",
+        host: "attacker.vercel.app",
+      }),
+      gatewayOrigin: "",
+      fetcher: async () => {
+        called = true;
+        return new Response();
+      },
+    });
+
+    expect(called).toBe(false);
+    expect(result).toEqual({
+      status: "error",
+      message: "The server Gateway target is not configured.",
+    });
+  });
+
+  it("reports an upstream route 404 as a Gateway outage rather than a missing Work view", async () => {
+    const result = await loadProjectionRoute({
+      viewPath: "deals",
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      gatewayOrigin: "https://gateway.integratewise.ai",
+      fetcher: async () => new Response("not deployed", { status: 404 }),
+    });
+
+    expect(result).toEqual({
+      status: "error",
+      message: "The server projection profile Gateway route is unavailable.",
+    });
   });
 });

@@ -28,37 +28,33 @@ export type ProjectionRouteResult =
 export interface ProjectionRouteLoaderInput {
   viewPath: string;
   requestHeaders: Headers;
+  gatewayOrigin?: string;
   fetcher?: typeof fetch;
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
 
-function trustedRequestOrigin(incoming: Headers): string | null {
-  const host = incoming.get("host")?.trim().toLowerCase();
-  const protocol = incoming.get("x-forwarded-proto")?.trim().toLowerCase() ?? "https";
-  if (!host || !["http", "https"].includes(protocol) || /[,/\\@]/.test(host)) return null;
-  const hostname = host.replace(/:\d+$/, "");
-  const permitted =
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname.endsWith(".spineworkspace.com") ||
-    hostname.endsWith(".integratewise.ai") ||
-    hostname.endsWith(".vercel.app");
-  if (!permitted) return null;
-  const trusted = `${protocol}://${host}`;
-  const suppliedOrigin = incoming.get("origin");
-  if (suppliedOrigin) {
-    try {
-      if (new URL(suppliedOrigin).origin !== trusted) return null;
-    } catch {
+function configuredGatewayOrigin(explicit?: string): string | null {
+  const configured =
+    explicit ??
+    process.env.IW_GATEWAY_URL ??
+    process.env.GATEWAY_URL ??
+    process.env.NEXT_PUBLIC_IW_API_URL ??
+    "";
+  try {
+    const url = new URL(configured);
+    if (url.username || url.password || url.search || url.hash) return null;
+    if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
       return null;
     }
+    return url.origin;
+  } catch {
+    return null;
   }
-  return trusted;
 }
 
-function gatewayHeaders(incoming: Headers, trustedOrigin: string): Headers {
-  const forwarded = new Headers({ origin: trustedOrigin });
+function gatewayHeaders(incoming: Headers): Headers {
+  const forwarded = new Headers();
   for (const name of forwardedSessionHeaders) {
     const value = incoming.get(name);
     if (value) forwarded.set(name, value);
@@ -125,8 +121,11 @@ function statusResult(response: Response, subject: string): ProjectionRouteResul
   if (response.status === 401 || response.status === 403) {
     return { status: "forbidden", message: `The ${subject} is not permitted.` };
   }
-  if (response.status === 400 || response.status === 404) {
-    return { status: "not_found", message: `The ${subject} was not found.` };
+  if (response.status === 404) {
+    return { status: "error", message: `The ${subject} Gateway route is unavailable.` };
+  }
+  if (response.status === 400) {
+    return { status: "error", message: `The ${subject} request was rejected.` };
   }
   if (!response.ok) return { status: "error", message: `The ${subject} is unavailable.` };
   return null;
@@ -135,13 +134,14 @@ function statusResult(response: Response, subject: string): ProjectionRouteResul
 export async function loadProjectionRoute({
   viewPath,
   requestHeaders,
+  gatewayOrigin,
   fetcher = fetch,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
-  const requestOrigin = trustedRequestOrigin(requestHeaders);
+  const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
-    return { status: "forbidden", message: "The server request origin is not trusted." };
+    return { status: "error", message: "The server Gateway target is not configured." };
   }
-  const headers = gatewayHeaders(requestHeaders, requestOrigin);
+  const headers = gatewayHeaders(requestHeaders);
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   profileUrl.searchParams.set("view", viewPath);
 
@@ -217,6 +217,9 @@ export async function loadProjectionRoute({
             route: `/${view.path}`,
             projectionId: profile.projectionId,
             selectionId: profile.dimensions.activeEntityId,
+            // The selected entity is the contextual owner. It comes from the
+            // authenticated Gateway profile, never from browser route state.
+            ownerId: profile.dimensions.activeEntityId,
           },
         }),
       });
