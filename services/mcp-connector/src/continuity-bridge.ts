@@ -66,13 +66,24 @@ type ContinuityMemory = {
 };
 
 type MemoryAssembly = {
+  role?: string | null;
   scopes?: Record<string, ContinuityMemory[]>;
+  twinContext?: Record<string, unknown>;
+  businessContext?: Record<string, unknown>;
   generatedAt?: string;
 };
 
 type ToolShape = Tool & {
   outputSchema?: NonNullable<Tool["outputSchema"]>;
 };
+
+function titleForTool(name: string): string {
+  return name
+    .split(/[._]/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
 
 function defineTool(options: {
   name: string;
@@ -92,7 +103,7 @@ function defineTool(options: {
       required,
       additionalProperties: false,
     },
-    annotations,
+    annotations: { title: titleForTool(name), ...annotations },
     outputSchema,
   } as ToolShape;
 }
@@ -115,12 +126,14 @@ const GOVERNED_WRITE = {
 export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "get_my_continuity",
-    description: "Get the governed continuity relevant to the authenticated actor's work.",
+    description:
+      "Get the governed continuity and permitted business context relevant to the authenticated actor's work.",
     annotations: READ_ONLY,
     outputSchema: {
       type: "object",
       properties: {
         active_context: { type: "object" },
+        business_context: { type: "object" },
         continuity: { type: "object" },
         authority: { type: "object" },
       },
@@ -252,7 +265,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "ask_twin",
     description:
-      "Open an explicit, context-inheriting Twin inquiry. This does not grant execution authority.",
+      "Open an explicit Twin inquiry that inherits permitted work and business context. This does not grant execution authority.",
     properties: { question: { type: "string" } },
     required: ["question"],
     annotations: READ_WRITE,
@@ -262,6 +275,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         question: { type: "string" },
         active_context: { type: "object" },
+        business_context: { type: "object" },
         message: { type: "string" },
       },
       additionalProperties: false,
@@ -270,7 +284,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "assign_twin",
     description:
-      "Request a reviewable preparation artifact; Twin never executes the assignment directly.",
+      "Request a reviewable preparation artifact grounded in permitted work and business context; Twin never executes the assignment directly.",
     properties: { objective: { type: "string" } },
     required: ["objective"],
     annotations: READ_WRITE,
@@ -280,6 +294,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         objective: { type: "string" },
         active_context: { type: "object" },
+        business_context: { type: "object" },
         message: { type: "string" },
       },
       additionalProperties: false,
@@ -384,6 +399,408 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     outputSchema: {
       type: "object",
       properties: { status: { type: "string" }, result: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+];
+
+/**
+ * Provider-specific operations remain inside the capability fabric. Public
+ * clients express semantic intent through the 19 Spine tools and never select
+ * a provider operation directly.
+ */
+export const INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS: Tool[] = [
+  defineTool({
+    name: "crm.read",
+    description: "Read CRM data (HubSpot, Salesforce, Pipedrive, Zoho, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        data: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+        timestamp: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "crm.write",
+    description: "Write/create CRM records (HubSpot, Salesforce, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["data"],
+    properties: {
+      data: { type: "object" },
+      entity_type: { type: "string", enum: ["contact", "deal", "company", "deal", "task"] },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        record_id: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "email.read",
+    description: "Read emails and threads (Gmail, Outlook, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        emails: { type: "array", items: { type: "object" } },
+        threads: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "email.send",
+    description: "Send emails (Gmail, Outlook, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["to", "subject", "body"],
+    properties: {
+      to: { type: "array", items: { type: "string" } },
+      cc: { type: "array", items: { type: "string" } },
+      bcc: { type: "array", items: { type: "string" } },
+      subject: { type: "string" },
+      body: { type: "string" },
+      html: { type: "boolean", default: false },
+      attachments: { type: "array", items: { type: "string" } },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        message_id: { type: "string" },
+        status: { type: "string" },
+        sent_at: { type: "string", format: "date-time" },
+        thread_id: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "calendar.read",
+    description: "Read calendar events and schedules (Google Calendar, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        events: { type: "array", items: { type: "object" } },
+        calendars: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "calendar.write",
+    description: "Create/update calendar events (Google Calendar, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title", "start", "end"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      start: { type: "string", format: "date-time" },
+      end: { type: "string", format: "date-time" },
+      location: { type: "string" },
+      attendees: { type: "array", items: { type: "object" } },
+      recurrence: { type: "string" },
+      reminders: { type: "array", items: { type: "object" } },
+      conference_data: { type: "object" },
+      visibility: { type: "string", enum: ["private", "public", "default"] },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        html_link: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "project.read",
+    description: "Read project data (Jira, Asana, Monday.com, ClickUp, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        projects: { type: "array", items: { type: "object" } },
+        tasks: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "project.write",
+    description: "Create/update projects and tasks (Jira, Asana, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: { type: "string", enum: ["todo", "in_progress", "done", "blocked", "review"] },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      assignee: { type: "string" },
+      due_date: { type: "string", format: "date-time" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "document.read",
+    description: "Read documents and files (Google Drive, Notion, Dropbox, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        documents: { type: "array", items: { type: "object" } },
+        folders: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "document.write",
+    description: "Create/upload documents (Google Drive, Notion, Dropbox, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      content: { type: "string" },
+      description: { type: "string" },
+      file_type: { type: "string" },
+      folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        url: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        version: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "task.read",
+    description: "Read tasks and todo items (Todoist, Trello, Asana, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        tasks: { type: "array", items: { type: "object" } },
+        projects: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "task.write",
+    description: "Create/update tasks and todo items (Todoist, Trello, Asana, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: {
+        type: "string",
+        enum: ["todo", "in_progress", "completed", "blocked", "cancelled"],
+      },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      due_date: { type: "string", format: "date-time" },
+      assignee: { type: "string" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      dependencies: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        due_date: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "file.read",
+    description: "Read files and attachments (Google Drive, Dropbox, OneDrive, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        files: { type: "array", items: { type: "object" } },
+        content: { type: "string" },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "file.write",
+    description: "Upload/create files (Google Drive, Dropbox, OneDrive, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["name"],
+    properties: {
+      name: { type: "string" },
+      content: { type: "string" },
+      content_type: { type: "string" },
+      parent_folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      encoding: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        url: { type: "string" },
+        size: { type: "number" },
+        content_type: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "contact.read",
+    description: "Read contacts and people data (HubSpot, Salesforce, Gmail, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        contacts: { type: "array", items: { type: "object" } },
+        companies: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "contact.write",
+    description: "Create/update contacts (HubSpot, Salesforce, Gmail, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["first_name"],
+    properties: {
+      first_name: { type: "string" },
+      last_name: { type: "string" },
+      email: { type: "string", format: "email" },
+      phone: { type: "string" },
+      company: { type: "string" },
+      title: { type: "string" },
+      department: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      source: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        first_name: { type: "string" },
+        last_name: { type: "string" },
+        email: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "deal.read",
+    description: "Read deals and opportunities (HubSpot, Salesforce, Pipedrive, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        deals: { type: "array", items: { type: "object" } },
+        companies: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "deal.write",
+    description: "Create/update deals and opportunities (HubSpot, Salesforce, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["amount"],
+    properties: {
+      amount: { type: "number" },
+      stage: {
+        type: "string",
+        enum: [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation",
+          "closed_won",
+          "closed_lost",
+          "on_hold",
+        ],
+      },
+      close_date: { type: "string", format: "date" },
+      contact_id: { type: "string" },
+      company_id: { type: "string" },
+      description: { type: "string" },
+      probability: { type: "number", minimum: 0, maximum: 100 },
+      source: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        amount: { type: "number" },
+        stage: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
       additionalProperties: false,
     },
   }),
@@ -502,6 +919,7 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS = PUBLIC_CONTINUITY_BRIDGE_TOOL_
 
 export const ALL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS = [
   ...PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+  ...INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS,
   ...INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
 ];
 

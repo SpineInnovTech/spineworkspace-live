@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 211 24% 98%;
+    --foreground: 211 34% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 211 34% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 211 34% 9%;
+    --primary: 223 67% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 22% 95%;
+    --secondary-foreground: 211 18% 18%;
+    --muted: 211 22% 95%;
+    --muted-foreground: 211 10% 39%;
+    --accent: 220 80% 95%;
+    --accent-foreground: 223 59% 41%;
+    --destructive: 357 68% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 211 11% 90%;
+    --input: 211 11% 90%;
+    --ring: 223 67% 54%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 211 34% 9%;
+    --foreground: 0 0% 98%;
+    --card: 211 34% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 211 34% 9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 223 67% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 22% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 211 22% 15%;
+    --muted-foreground: 211 10% 65%;
+    --accent: 220 40% 18%;
+    --accent-foreground: 220 80% 90%;
+    --destructive: 357 68% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 211 22% 15%;
+    --input: 211 22% 15%;
+    --ring: 223 67% 54%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+  .animation-delay-4000 {
+    animation-delay: 4s;
+  }
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
