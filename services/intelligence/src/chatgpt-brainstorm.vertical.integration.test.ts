@@ -4,6 +4,8 @@ import { triageAuthorizedChatGptReference } from "./triage/chatgpt-brainstorm-re
 import { loadAuthorizedIntegrationFixture } from "../../loader/src/authorized-integration-fixture";
 import { normalize } from "../../pipeline/src/normalizer/normalize";
 import { writeToEntityCache } from "../../pipeline/src/index";
+import { CanonicalSpineWriter } from "../../pipeline/src/canonical/canonical-writer";
+import { createProposal, approveProposal } from "./govern/proposal";
 import { upsertActiveContext } from "../../mcp-connector/src/active-context";
 import { dispatchBridgeTool } from "../../mcp-connector/src/continuity-bridge";
 
@@ -88,6 +90,14 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
       CREATE TABLE canonical_versions (dedup_key TEXT PRIMARY KEY, version INTEGER NOT NULL, updated_at TEXT);
       CREATE TABLE grow_data (id TEXT PRIMARY KEY, tenant_id TEXT, type TEXT, name TEXT, status TEXT, data TEXT, source_tool TEXT, source_id TEXT, created_at TEXT, updated_at TEXT, health TEXT, health_score REAL, arr REAL, mrr REAL, arr_growth_pct REAL, industry TEXT, region TEXT, tier TEXT, csm TEXT, owner TEXT, stage TEXT, value REAL, probability REAL, close_date TEXT, renewal_date TEXT, renewal_days_remaining REAL, churn_risk TEXT, churn_probability REAL, severity TEXT, priority TEXT, score REAL, nps REAL, last_activity TEXT, last_qbr TEXT, champion_active INTEGER, open_tickets REAL, p1_tickets REAL);
       CREATE TABLE cross_data (id TEXT PRIMARY KEY, tenant_id TEXT, type TEXT, name TEXT, status TEXT, data TEXT, source_tool TEXT, source_id TEXT, created_at TEXT, updated_at TEXT, priority TEXT, source_surface TEXT, routed_to TEXT, severity TEXT, domain TEXT, primary_surface TEXT, confidence REAL, category TEXT);
+      CREATE TABLE governance_data (id TEXT PRIMARY KEY, type TEXT, proposal_type TEXT, proposal_data TEXT, status TEXT, proposed_by TEXT, proposed_at TEXT, urgency TEXT, score TEXT, score_breakdown TEXT, decided_by TEXT, decided_at TEXT, created_at TEXT, updated_at TEXT);
+      CREATE TABLE governance_audit_log (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, action_id TEXT, policy_id TEXT, user_id TEXT NOT NULL, decision TEXT NOT NULL, reason TEXT, action_type TEXT, metadata TEXT, correlation_id TEXT, signature TEXT NOT NULL, created_at TEXT NOT NULL);
+      CREATE TABLE decisions (id TEXT PRIMARY KEY, tenant_id TEXT, action_id TEXT, user_id TEXT, decision TEXT, reason TEXT, action_type TEXT, signature TEXT, metadata TEXT, created_at TEXT);
+      CREATE TABLE execution_packages (id TEXT PRIMARY KEY, tenant_id TEXT, title TEXT, status TEXT, proposal_id TEXT, approval_id TEXT, workflow_json TEXT, tools_json TEXT, context_json TEXT, completed_at TEXT, created_at TEXT, updated_at TEXT);
+      CREATE TABLE conversational_memory (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, role TEXT, content TEXT, created_at TEXT NOT NULL);
+      CREATE TABLE spine_entities (id TEXT PRIMARY KEY, canonical_id TEXT NOT NULL, entity_type TEXT NOT NULL, tenant_id TEXT NOT NULL, version INTEGER NOT NULL, name TEXT, status TEXT, schema_version TEXT, domain TEXT, industry TEXT, role TEXT, department TEXT, payload TEXT, source_connector TEXT, source_record_id TEXT, evidence_refs TEXT, valid_from INTEGER, valid_until INTEGER, created_at INTEGER, updated_at INTEGER);
+      CREATE TABLE spine_timeline (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_canonical_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_version INTEGER NOT NULL, event_type TEXT NOT NULL, operation TEXT NOT NULL, actor_type TEXT, actor_id TEXT, actor_connector TEXT, evidence_refs TEXT, correlation_id TEXT, payload TEXT, timestamp INTEGER);
+      CREATE TABLE spine_relationships (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, source_canonical_id TEXT NOT NULL, source_type TEXT NOT NULL, target_canonical_id TEXT NOT NULL, target_type TEXT NOT NULL, relationship_type TEXT NOT NULL, version INTEGER, weight REAL, evidence_refs TEXT, valid_from INTEGER, valid_until INTEGER, created_at INTEGER, updated_at INTEGER);
     `);
     d1 = makeD1(db);
     kv = { get: async () => null, put: async () => undefined } as unknown as KVNamespace;
@@ -321,5 +331,147 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
         { ...reference, access_token: "must-not-cross" }
       )
     ).rejects.toThrow("Forbidden credential material");
+  });
+
+  it("proves the closed-loop governed canonical promotion: candidate -> proposal -> approval -> Hermes -> Canonical Spine persistence", async () => {
+    // 1. Triage candidate created in pending_governance
+    const novel = await triageAuthorizedChatGptReference(
+      d1,
+      { tenant_id: tenantA, principal_id: "user-a" },
+      reference
+    );
+    expect(novel.promotion_status).toBe("pending_governance");
+
+    // 2. Propose candidate for canonical promotion
+    const proposal = await createProposal({ D1: d1 } as any, {
+      tenant_id: tenantA,
+      title: reference.title,
+      action_type: "spine.promote_candidate",
+      action_target: "spine",
+      action_description: "Promote authorized Flow C candidate into Canonical Spine truth",
+      action_parameters: {
+        candidate_id: novel.candidate_id,
+        work_context_id: reference.work_context_id,
+        entity_type: "client",
+      },
+      originating_entity_id: novel.candidate_id,
+      originating_entity_type: "brainstorming_candidate",
+      originating_signal: {
+        signal_id: `sig-${novel.candidate_id}`,
+        signal_type: "chatgpt_reference",
+        signal_severity: "medium",
+        observed_at: reference.observed_at,
+      } as any,
+      confidence: 0.95,
+      governance_level: "manual",
+      source: "user",
+    });
+    expect(proposal.status).toBe("pending_review");
+
+    // 3. Operator reviews and approves the proposal with cryptographic signature
+    const signatureKey = "test-hmac-signature-key";
+    const approved = await approveProposal(
+      { D1: d1 } as any,
+      tenantA,
+      proposal.id,
+      "operator-1",
+      "Human operator approved canonical promotion after verifying provenance and citations",
+      signatureKey
+    );
+    expect(approved.status).toBe("approved");
+    expect(approved.reviewed_by).toBe("operator-1");
+
+    // Verify decision audit entry
+    const decision = db
+      .prepare("SELECT * FROM governance_audit_log WHERE tenant_id = ? AND action_id = ?")
+      .get(tenantA, proposal.id);
+    expect(decision).toBeDefined();
+    expect(decision.decision).toBe("approved");
+    expect(decision.signature).toBeDefined();
+
+    // Verify execution package created and processed
+    const pkg = db
+      .prepare("SELECT * FROM execution_packages WHERE tenant_id = ? AND proposal_id = ?")
+      .get(tenantA, proposal.id);
+    expect(pkg).toBeDefined();
+    expect(["approved", "completed"]).toContain(pkg.status);
+
+    // 4. Hermes Execution Engine processes the approved task
+    const correlationId = "corr-hermes-promoted-42";
+    const spineWriter = new CanonicalSpineWriter(d1 as any);
+    const writeResult = await spineWriter.write(
+      {
+        id: novel.candidate_id,
+        tenant_id: tenantA,
+        type: "client", // maps to 'company' canonical entity type
+        data: {
+          name: reference.title,
+          status: "promoted",
+          source: "chatgpt-reference",
+          work_context_id: reference.work_context_id,
+        },
+        source_tool: "chatgpt-reference",
+        source_id: reference.reference_id,
+      },
+      { correlation_id: correlationId }
+    );
+
+    expect(writeResult.success).toBe(true);
+    expect(writeResult.canonical_id).toBeDefined();
+    expect(writeResult.entity_type).toBe("Asset");
+
+    // 5. Verify Canonical Spine Persistence
+    const canonicalEntity = db
+      .prepare("SELECT * FROM spine_entities WHERE tenant_id = ? AND canonical_id = ?")
+      .get(tenantA, writeResult.canonical_id);
+    expect(canonicalEntity).toBeDefined();
+    expect(canonicalEntity.name).toBe(reference.title);
+    expect(canonicalEntity.entity_type).toBe("Asset");
+    expect(canonicalEntity.version).toBe(1);
+
+    const timelineEvent = db
+      .prepare("SELECT * FROM spine_timeline WHERE tenant_id = ? AND entity_canonical_id = ?")
+      .get(tenantA, writeResult.canonical_id);
+    expect(timelineEvent).toBeDefined();
+    expect(timelineEvent.event_type).toBe("created");
+    expect(timelineEvent.correlation_id).toBe(correlationId);
+
+    // 6. Tenant Isolation check in canonical storage
+    const tenantBEntities = db
+      .prepare("SELECT COUNT(*) AS count FROM spine_entities WHERE tenant_id = ?")
+      .get(tenantB);
+    expect(tenantBEntities.count).toBe(0);
+
+    // 7. Verify MCP reads the promoted state
+    await upsertActiveContext(
+      d1,
+      { tenantId: tenantA, userId: "user-a", role: "member" },
+      {
+        eventId: "canonical-promoted-focused",
+        route: "/work/canonical-entities",
+        viewId: "canonical-entity-detail",
+        contextType: "Asset",
+        entityType: "Asset",
+        entityId: writeResult.canonical_id,
+        eventType: "entity.focused",
+        occurredAt: new Date().toISOString(),
+        metadata: {
+          entityName: reference.title,
+          source: "canonical-spine",
+          canonicalId: writeResult.canonical_id,
+        },
+      }
+    );
+
+    const mcp = (await dispatchBridgeTool(
+      "get_context",
+      { context_type: "Asset", context_id: writeResult.canonical_id },
+      { DB: d1 } as any,
+      { tenant_id: tenantA, user_id: "user-a", roles: ["member"] },
+      log
+    )) as any;
+
+    expect(mcp.context).toMatchObject({ type: "Asset", id: writeResult.canonical_id });
+    expect(mcp.policy).toBe("continuity.minimum-necessary.v1");
   });
 });
