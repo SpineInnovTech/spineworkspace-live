@@ -7,7 +7,7 @@
  * Entity type: "workflow" (bizops.workflow schema)
  */
 import { useState, useMemo } from "react";
-// import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
+// import { GovernedErrorPanel } from "@/components/errors/governed-error-panel";
 import {
   GitBranch,
   Plus,

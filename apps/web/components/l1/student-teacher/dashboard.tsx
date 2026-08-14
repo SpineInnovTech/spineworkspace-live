@@ -17,7 +17,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { ReadinessBar } from "@/components/spine/readiness-bar";
 
 export function StudentTeacherDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("student_teacher");

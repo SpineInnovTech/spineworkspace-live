@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Settings, HelpCircle, ArrowLeft, Database } from "lucide-react";
-import { useSpine } from "@/components/l2/spine/spine-client";
+import { useSpine } from "@/components/spine/spine-client";
 import type { DomainConfig } from "./domain-types";
 
 export interface NavItem {

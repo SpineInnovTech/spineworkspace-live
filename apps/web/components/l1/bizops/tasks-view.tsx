@@ -5,7 +5,7 @@
  * Entity type: "task" (cs.task schema)
  */
 import { useState, useMemo } from "react";
-import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
+import { GovernedErrorPanel } from "@/components/errors/governed-error-panel";
 import {
   CheckSquare,
   Plus,

@@ -17,9 +17,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useSpine } from "@/components/l2/spine/spine-client";
+import { useSpine } from "@/components/spine/spine-client";
 import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
-import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { ReadinessBar } from "@/components/spine/readiness-bar";
 
 export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } = {}) {
   const spine = useSpine();
