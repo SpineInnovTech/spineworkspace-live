@@ -22,7 +22,6 @@ import { MAX_PROJECTION_CONTEXT_LIMITS } from "@integratewise/workbench-config";
 import {
   HOST_TO_PROJECTION,
   PROJECTION_REGISTRY,
-  getProjectionOrNull,
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
@@ -289,18 +288,14 @@ function policyFromExplicitReference(
 const EXPLICIT_PROJECTION_ROLE_RULES = {
   founder: ["founder", "executive", "ceo", "coo"],
   sales: ["sales", "ae", "sdr", "sales-manager", "vp-sales"],
-  cs: ["cs", "csm", "cs-manager", "vp-cs"],
   marketing: ["marketing", "content", "demand-gen", "vp-marketing", "cmo"],
   finance: ["finance", "controller", "cfo", "accounting"],
-  operations: ["operations", "ops-manager", "project-manager", "coo"],
-  product: ["product", "pm", "vp-product", "cpo"],
   engineering: ["engineering", "developer", "sre", "vp-engineering", "cto"],
   "account-success": ["account-success", "csm", "strategic-csm", "cs-manager", "vp-cs"],
   "technical-account-success": ["technical-account-success", "tam", "solutions-engineer"],
   "business-intelligence": ["bi", "data-analyst", "data-engineer"],
   campaigns: ["campaigns", "demand-gen", "marketing"],
   "knowledge-management": ["knowledge-management", "technical-writer", "documentation"],
-  revops: ["revops", "sales-ops", "revenue-ops"],
   support: ["support", "support-agent", "support-manager"],
   brandstore: ["brand", "marketing", "design", "creative"],
   "book-of-records": ["admin", "data-steward", "compliance", "governance"],

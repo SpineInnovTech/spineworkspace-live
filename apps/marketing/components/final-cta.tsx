@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export function FinalCTA() {
   return (
@@ -23,7 +24,7 @@ export function FinalCTA() {
           className="relative mx-auto max-w-2xl text-center"
         >
           <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.2] text-white sm:text-[48px] lg:text-[52px]">
-            Grow your <span className="text-primary">Spine.</span>
+            See your work with <span className="text-primary">context.</span>
           </h2>
           <div className="mt-10 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
             <Button
@@ -36,7 +37,7 @@ export function FinalCTA() {
               }}
               asChild
             >
-              <Link href="https://app.spineworkspace.com/app?signup=1">Activate IntegrateWise</Link>
+              <Link href={MARKETING_POSITIONING.access.href}>{MARKETING_POSITIONING.access.label}</Link>
             </Button>
           </div>
         </motion.div>

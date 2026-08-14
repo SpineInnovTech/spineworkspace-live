@@ -40,7 +40,7 @@ export function SpineSection() {
             </span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
-            The Adaptive Spine is the canonical context layer for the workspace. It is not a single database: it coordinates canonical records, temporal history, projections, cache, and memory across the systems that keep work moving.
+            Vendor-neutral data backbone. Ingest via OneAuth, execute through the Capability Fabric, and retain context across the Continuity Loop.
           </p>
         </motion.div>
 
@@ -62,18 +62,9 @@ export function SpineSection() {
           className="mx-auto mt-16 grid max-w-4xl gap-8 sm:grid-cols-3"
         >
           {[
-            {
-              title: "One Auth Ingestion",
-              desc: "One connection per host. Instant discovery. Zero N×M re-connections.",
-            },
-            {
-              title: "Adaptive Canonical Truth",
-              desc: "Entities deduplicate, conflicts resolve, temporal history stays intact.",
-            },
-            {
-              title: "Governed Loop Execution",
-              desc: "55+ MCP capabilities execute via Loop only upon human approval.",
-            },
+            { title: "OneAuth Ingestion", desc: "One connection per host. Instant discovery. Zero N×M re-connections." },
+            { title: "Adaptive Canonical Truth", desc: "Entities deduplicate, conflicts resolve, temporal history stays intact." },
+            { title: "Governed execution", desc: "MCP-connected capabilities prepare and execute work only through explicit human approval." },
           ].map((item, i) => (
             <motion.div
               key={i}

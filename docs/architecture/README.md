@@ -1,16 +1,15 @@
 # IntegrateWise Architecture and Product Documentation
 
 **Status:** Pointer index
-**Updated:** 2026-08-13
+**Updated:** 2026-08-11
 
 ## Authority
 
-> ### → [**INTEGRATEWISE_ARCHITECTURE.md — single end-to-end canonical authority**](INTEGRATEWISE_ARCHITECTURE.md)
+> ### → [**INTEGRATEWISE_ARCHITECTURE.md — canonical authority**](INTEGRATEWISE_ARCHITECTURE.md)
 >
-> This is the primary product-and-platform architecture authority, including its
-> reader map, laws, target system, verified implementation, drift register and open
-> decisions. If another architecture, visual, pointer, or retained specification
-> conflicts with it, this document wins, subject to its recorded specification amendments.
+> This is the primary architecture authority. If another architecture, visual,
+> pointer, or retained specification conflicts with it, this document wins,
+> subject to its recorded specification amendments.
 
 > ### → [**SPEC_AMENDMENTS_v1.md — canonical amendment**](SPEC_AMENDMENTS_v1.md)
 >
@@ -36,6 +35,17 @@ the document above:
 9. [Runtime Substrate and Surface Contract](RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
 10. [Codebase Excavation](CODEBASE_EXCAVATION.md) — the drift baseline
 11. [Host-Aware Continuity Runtime Spec](HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md)
+
+The [Canonical Ecosystem Coverage Companion](CANONICAL_ECOSYSTEM_COVERAGE_COMPANION.md)
+is the current repository-wide implementation map. It accounts for application, domain,
+package, Worker, configuration, deployment, migration, marketplace, control-surface, and
+documentation boundaries; separates configured wiring from runtime proof; and carries the
+dependency-ordered remediation ledger. It is an implementation companion, not an additional
+architecture authority.
+
+The [Product Statement Reconciliation (2026-08-13)](PRODUCT_STATEMENT_RECONCILIATION_2026-08-13.md)
+records the current product narration against this authority. It is a source-input and
+decision record, not an additional architecture authority.
 
 ## Microfrontends (three invokable surfaces)
 

@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import React from "react";
 import { ArrowRight, Shield, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { ConnectedTools } from "@/components/connected-tools";
 
 export interface BeforeAfterItem {
   before: string;
@@ -54,8 +56,8 @@ export function SignalStoryLayout({
   headline,
   subheadline,
   accentColor = "rgba(45,212,191,0.5)",
-  ctaLabel = "Activate IntegrateWise",
-  ctaHref = "https://app.spineworkspace.com/app?signup=1",
+  ctaLabel = MARKETING_POSITIONING.access.label,
+  ctaHref = MARKETING_POSITIONING.access.href,
   beforeAfter,
   signals,
   capabilities,
@@ -66,10 +68,7 @@ export function SignalStoryLayout({
 }: SignalStoryProps) {
   return (
     <>
-      <section
-        className="relative overflow-hidden"
-        style={{ background: "rgb(var(--dark-section))" }}
-      >
+      <section className="relative overflow-hidden" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-[10%] top-[15%] h-[600px] w-[700px] rounded-full opacity-[0.07] blur-[140px]"
@@ -157,10 +156,7 @@ export function SignalStoryLayout({
       </section>
 
       {outcomes?.length ? (
-        <section
-          className="border-t border-white/[0.04] py-16"
-          style={{ background: "rgb(var(--dark-section))" }}
-        >
+        <section className="border-t border-white/[0.04] py-16" style={{ background: "rgb(var(--dark-section))" }}>
           <div className="mx-auto max-w-[1100px] px-6">
             <motion.div {...fade(0)} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {outcomes.map((o, i) => (
@@ -254,10 +250,7 @@ export function SignalStoryLayout({
         </div>
       </section>
 
-      <section
-        className="border-t border-white/[0.04] py-16"
-        style={{ background: "rgb(var(--dark-section))" }}
-      >
+      <section className="border-t border-white/[0.04] py-16" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="mx-auto max-w-[900px] px-6">
           <motion.div
             {...fade(0)}
@@ -292,17 +285,7 @@ export function SignalStoryLayout({
               <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
                 Connects with
               </p>
-              <div className="flex flex-wrap gap-2">
-                {connectors.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded-lg border border-white/[0.06] px-3 py-1.5 text-[13px] font-semibold text-white/45"
-                    style={{ background: "rgba(255,255,255,0.02)" }}
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
+              <ConnectedTools tools={connectors} />
             </div>
             <div className="flex-1 min-w-[260px]">
               <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
@@ -324,10 +307,7 @@ export function SignalStoryLayout({
         </div>
       </section>
 
-      <section
-        className="relative overflow-hidden py-28"
-        style={{ background: "rgb(var(--dark-section))" }}
-      >
+      <section className="relative overflow-hidden py-28" style={{ background: "rgb(var(--dark-section))" }}>
         <div className="pointer-events-none absolute inset-0">
           <div
             className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
@@ -349,7 +329,7 @@ export function SignalStoryLayout({
           </motion.p>
           <motion.div {...fade(0.16)} className="mt-8">
             <Link
-              href="https://app.spineworkspace.com/app?signup=1"
+              href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
               style={{
                 background: "var(--gradient-primary)",

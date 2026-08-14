@@ -6,7 +6,7 @@
 
 > The configuration/projection doctrine remains useful, but D1 provisioning and
 > deployment claims in this file do not override Neon truth and D1/KV bounds in
-> `IMPLEMENTATION_CONTRACT_v1.1.md`.
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 
 ---
 

@@ -62,7 +62,7 @@ export const humanresources: ProjectionManifest = {
   ],
   contextAssembly: [],
   aiModels: [],
-  capabilityRefs: [],
-  roleRules: [],
+  capabilityRefs: ["hr.*"],
+  roleRules: ["humanresources", "hr", "recruiter", "people-ops", "hr-manager"],
   industryRules: [],
 };
