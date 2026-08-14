@@ -1051,6 +1051,28 @@ function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
   );
 }
 
+function resolveBusinessContext(
+  assembly: MemoryAssembly | null,
+  active: ActiveContextRecord | null
+): Record<string, unknown> {
+  const current_work = active?.entityId
+    ? {
+        type: active.entityType || active.contextType || "account",
+        id: active.entityId,
+        route: active.route,
+        view_id: active.viewId,
+      }
+    : null;
+
+  return {
+    ...(assembly?.businessContext ?? {}),
+    ...(assembly?.role ? { role: assembly.role } : {}),
+    ...(assembly?.twinContext?.department ? { department: assembly.twinContext.department } : {}),
+    ...(assembly?.twinContext?.industry ? { industry: assembly.twinContext.industry } : {}),
+    current_work,
+  };
+}
+
 function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
   switch (event.eventType) {
     case "view.opened":
@@ -1257,7 +1279,7 @@ export async function resolveWorkbenchContinuity(
       activeWork: activeContext.workId
         ? { id: activeContext.workId, state: activeContext.metadata?.workState }
         : undefined,
-      businessContext: assembly?.businessContext ?? {},
+      businessContext: resolveBusinessContext(assembly, activeContext),
       canonicalState: {
         contextType: activeContext.contextType,
         entityType: activeContext.entityType,
@@ -1474,9 +1496,11 @@ export async function dispatchBridgeTool(
       const active = env.DB
         ? await getActiveContext(env.DB, { tenantId: actor.tenant_id, userId: actor.user_id })
         : null;
+      const assembly = await loadMemoryAssembly(env, actor);
       return {
         active_context: active,
-        continuity: await loadMemoryAssembly(env, actor),
+        business_context: resolveBusinessContext(assembly, active),
+        continuity: assembly,
         authority: { tenant_id: actor.tenant_id, user_id: actor.user_id, role: primaryRole(actor) },
       };
     }
@@ -1561,20 +1585,25 @@ export async function dispatchBridgeTool(
     case "ask_twin": {
       const input = AskSchema.parse(rawArgs);
       const active = await activeContextOrThrow(env, actor);
+      const assembly = await loadMemoryAssembly(env, actor);
       return {
         status: "requires_interactive_twin",
         question: input.question,
         active_context: active,
+        business_context: resolveBusinessContext(assembly, active),
         message:
           "The request is grounded and ready for the authenticated Twin surface; this Bridge does not mint a second execution identity.",
       };
     }
     case "assign_twin": {
       const input = AssignSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      const assembly = await loadMemoryAssembly(env, actor);
       return {
         status: "preparation_requested",
         objective: input.objective,
-        active_context: await activeContextOrThrow(env, actor),
+        active_context: active,
+        business_context: resolveBusinessContext(assembly, active),
         message: "Assignment may produce prepared work for review; it cannot execute directly.",
       };
     }
