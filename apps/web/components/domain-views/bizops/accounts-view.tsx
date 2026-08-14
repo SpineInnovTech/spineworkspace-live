@@ -21,7 +21,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useWorkspaceEntities } from "@/lib/hooks/use-workspace-entities";
-// import { ProvenanceBadge } from "@/components/l2/spine/readiness-bar";
+// import { ProvenanceBadge } from "@/components/spine/readiness-bar";
 
 interface Account {
   id: string;

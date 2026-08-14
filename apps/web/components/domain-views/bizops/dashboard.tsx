@@ -50,7 +50,7 @@ import {
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/lib/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
-// import { useSpine } from "@/components/l2/spine/spine-client";
+// import { useSpine } from "@/components/spine/spine-client";
 import { useAuth } from "@/lib/hooks/use-stub";
 import { useL2Recommendations, useL2Decide } from "@/lib/hooks/use-stub";
 // import { PendingApprovalsCard } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";

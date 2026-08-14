@@ -37,8 +37,8 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { useSpineProjection } from "@/components/l2/spine/spine-client";
-import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { useSpineProjection } from "@/components/spine/spine-client";
+import { ReadinessBar } from "@/components/spine/readiness-bar";
 import {
   healthColor,
   getHealthLabel,

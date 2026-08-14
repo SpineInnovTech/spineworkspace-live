@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-// import { useSpine } from "@/components/l2/spine/spine-client";
+// import { useSpine } from "@/components/spine/spine-client";
 
 interface SettingToggle {
   id: string;

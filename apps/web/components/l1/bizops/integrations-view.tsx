@@ -57,7 +57,7 @@ import {
   useSpineReadiness,
   useConnectedEcosystem,
   type ConnectedEcosystemIntegration,
-} from "@/components/l2/spine/spine-client";
+} from "@/components/spine/spine-client";
 import {
   WEB_CONNECTOR_CATALOG,
   WEB_ACCELERATOR_CATALOG,

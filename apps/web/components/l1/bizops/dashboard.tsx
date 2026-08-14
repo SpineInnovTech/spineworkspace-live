@@ -47,8 +47,8 @@ import {
 } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
-import { useSpine } from "@/components/l2/spine/spine-client";
+import { ReadinessBar } from "@/components/spine/readiness-bar";
+import { useSpine } from "@/components/spine/spine-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
 import { PendingApprovalsCard } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";

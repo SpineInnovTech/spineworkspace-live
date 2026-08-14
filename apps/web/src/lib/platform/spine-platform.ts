@@ -16,7 +16,7 @@ import type {
   Intelligence,
   EntityType,
 } from "./types";
-import { fetchEntities, fetchSpineMetadata } from "@/components/l2/spine/spine-client";
+import { fetchEntities, fetchSpineMetadata } from "@/components/spine/spine-client";
 
 function toPlatformState(status?: string): PlatformEntitiesResult["state"] {
   if (!status) return "awaiting-data";
