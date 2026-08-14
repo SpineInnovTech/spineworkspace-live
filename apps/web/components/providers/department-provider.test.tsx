@@ -34,7 +34,14 @@ const configuredProfile = {
   },
   navigation: {
     common: [
-      { id: "server-home", label: "Server Home", href: "/home", requiredPermission: "common:read" },
+      {
+        id: "server-home",
+        label: "Server Home",
+        href: "/home",
+        requiredPermission: "common:read",
+        group: "home" as const,
+        description: "Server-owned home",
+      },
     ],
     work: [
       {
@@ -53,6 +60,8 @@ const configuredProfile = {
         href: "https://platform.spineworkspace.com/governance",
         requiredPermission: "platform:governance:read",
         owner: "apps/platform" as const,
+        group: "platform" as const,
+        description: "Server-owned governance",
       },
     ],
   },
@@ -249,6 +258,53 @@ describe("server-resolved department profile", () => {
     expect(await screen.findByText("Server Home")).toBeTruthy();
     expect(screen.getByText("Server Pipeline")).toBeTruthy();
     expect(screen.getByText("Server Governance")).toBeTruthy();
+  });
+
+  it("groups the stable common navigation without using industry as a sidebar axis", async () => {
+    const groupedProfile = {
+      ...configuredProfile,
+      navigation: {
+        ...configuredProfile.navigation,
+        common: [
+          ...configuredProfile.navigation.common,
+          {
+            id: "server-inbox",
+            label: "Server Inbox",
+            href: "/inbox",
+            requiredPermission: "common:read",
+            group: "my-work" as const,
+            description: "Server-owned inbox",
+          },
+          {
+            id: "server-email",
+            label: "Server Email",
+            href: "/communications/email",
+            requiredPermission: "common:read",
+            group: "communications" as const,
+            description: "Server-owned email",
+          },
+          {
+            id: "server-notes",
+            label: "Server Notes",
+            href: "/personal/notes",
+            requiredPermission: "common:read",
+            group: "personal" as const,
+            description: "Server-owned notes",
+          },
+        ],
+      },
+    };
+
+    render(
+      <DepartmentProvider departmentSlug="sales" profileClient={profileClient(groupedProfile)}>
+        <IASidebar />
+      </DepartmentProvider>
+    );
+
+    expect(await screen.findByRole("heading", { name: "My Work" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Communications" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Personal" })).toBeTruthy();
+    expect(screen.queryByText("Industry")).toBeNull();
   });
 
   it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {

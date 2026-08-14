@@ -6,11 +6,11 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "home",
     path: "/",
     seo: {
-      title: "IntegrateWise | The Self-Organizing Workspace for Human–AI Work",
+      title: "Spine Workspace | The Self-Organizing Workspace for Human–AI Work",
       description:
-        "IntegrateWise is the self-organizing workspace where humans and AI work from the same governed operational context.",
+        "Spine Workspace is the self-organizing workspace where humans and AI work from the same governed operational context.",
       keywords: [
-        "IntegrateWise",
+        "Spine Workspace",
         "governed AI",
         "operational workspace",
         "human AI collaboration",
@@ -18,7 +18,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
       ],
     },
     hero: {
-      eyebrow: "IntegrateWise",
+      eyebrow: "Spine Workspace",
       title: "The self-organizing workspace for human–AI collaborative work",
       subtitle:
         "Connect your ecosystem once, organize work around live operational context, and move from recommendation to governed action without losing control.",
@@ -36,11 +36,11 @@ export const STATIC_PAGES: StaticPageContent[] = [
       {
         id: "problem",
         title: "Most organizations are still making people the integration layer",
-        body: "Work is split across systems, context decays between handoffs, and AI can help with language without truly participating in governed operational work. IntegrateWise creates the continuity layer between your systems and your AI.",
+        body: "Work is split across systems, context decays between handoffs, and AI can help with language without truly participating in governed operational work. Spine Workspace creates the continuity layer between your systems and your AI.",
       },
       {
         id: "how-it-works",
-        title: "How IntegrateWise works",
+        title: "How Spine Workspace works",
         features: [
           {
             title: "One Access",
@@ -82,7 +82,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
       {
         id: "domains",
         title: "Solutions for every operational domain",
-        body: "IntegrateWise supports revenue, customer, product, operational, knowledge, and leadership workflows through domain-specific projections rendered in one shared product.",
+        body: "Spine Workspace supports revenue, customer, product, operational, knowledge, and leadership workflows through domain-specific projections rendered in one shared product.",
         ctas: [
           { label: "View all solutions", href: "/solutions" },
           { label: "See pricing", href: "/pricing", variant: "secondary" },
@@ -95,15 +95,15 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "platform",
     path: "/platform",
     seo: {
-      title: "Platform | IntegrateWise",
+      title: "Platform | Spine Workspace",
       description:
-        "Explore the IntegrateWise platform: One Access, Adaptive Spine, Capability Fabric, Continuity Platform, and governed execution.",
+        "Explore the Spine Workspace platform: One Access, Adaptive Spine, Capability Fabric, Continuity Platform, and governed execution.",
     },
     hero: {
       eyebrow: "Platform",
       title: "A governed operational platform for real human–AI work",
       subtitle:
-        "IntegrateWise combines continuity, canonical context, capability routing, and approved execution into one operational system.",
+        "Spine Workspace combines continuity, canonical context, capability routing, and approved execution into one operational system.",
       primaryCta: { label: "Book a demo", href: "/book-demo" },
       secondaryCta: { label: "Explore solutions", href: "/solutions", variant: "secondary" },
     },
@@ -133,7 +133,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
               "Preserve and transfer relevant context across systems, time, people, and AI agents.",
           },
           {
-            title: "IntegrateWise Loop",
+            title: "Spine Workspace Loop",
             description:
               "Observe → Orient → Decide → Govern → Act → Reconcile → Learn → Reorganize.",
           },
@@ -142,7 +142,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
       {
         id: "trust",
         title: "Why governance matters",
-        body: "IntegrateWise is designed for environments where it is not enough for AI to be useful. It must also be bounded, explainable, permission-aware, and operationally trustworthy.",
+        body: "Spine Workspace is designed for environments where it is not enough for AI to be useful. It must also be bounded, explainable, permission-aware, and operationally trustworthy.",
       },
     ],
   },
@@ -170,8 +170,8 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "login",
     path: "/login",
     seo: {
-      title: "Login | IntegrateWise",
-      description: "Log in to your IntegrateWise workspace.",
+      title: "Login | Spine Workspace",
+      description: "Log in to your Spine Workspace workspace.",
     },
     hero: {
       eyebrow: "Login",
@@ -186,12 +186,12 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "signup",
     path: "/signup",
     seo: {
-      title: "Sign up | IntegrateWise",
-      description: "Start your IntegrateWise workspace.",
+      title: "Sign up | Spine Workspace",
+      description: "Start your Spine Workspace workspace.",
     },
     hero: {
       eyebrow: "Sign up",
-      title: "Start your IntegrateWise workspace",
+      title: "Start your Spine Workspace workspace",
       subtitle:
         "Connect your ecosystem once, organize work by domain, and bring governed human–AI collaboration into daily operations.",
       primaryCta: { label: "Create account", href: "/signup" },
@@ -215,15 +215,15 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "solutions",
     path: "/solutions",
     seo: {
-      title: "Solutions | IntegrateWise",
+      title: "Solutions | Spine Workspace",
       description:
-        "Explore IntegrateWise solutions across revenue, service, operations, product, finance, knowledge, and more.",
+        "Explore Spine Workspace solutions across revenue, service, operations, product, finance, knowledge, and more.",
     },
     hero: {
       eyebrow: "Solutions",
       title: "Solutions for every operational domain",
       subtitle:
-        "From founder visibility and revenue workflows to product execution, support, and organizational memory, IntegrateWise brings governed human–AI work into the functions that run the business.",
+        "From founder visibility and revenue workflows to product execution, support, and organizational memory, Spine Workspace brings governed human–AI work into the functions that run the business.",
       primaryCta: { label: "See pricing", href: "/pricing" },
       secondaryCta: { label: "Book a demo", href: "/book-demo", variant: "secondary" },
     },
@@ -233,15 +233,15 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "about",
     path: "/about",
     seo: {
-      title: "About | IntegrateWise",
+      title: "About | Spine Workspace",
       description:
-        "Learn about IntegrateWise and the mission to create a self-organizing workspace for governed human–AI collaboration.",
+        "Learn about Spine Workspace and the mission to create a self-organizing workspace for governed human–AI collaboration.",
     },
     hero: {
       eyebrow: "About",
       title: "Built for the future of governed human–AI work",
       subtitle:
-        "IntegrateWise exists to help organizations connect context, preserve continuity, and use AI where trust and control still matter.",
+        "Spine Workspace exists to help organizations connect context, preserve continuity, and use AI where trust and control still matter.",
       primaryCta: { label: "Explore platform", href: "/platform" },
       secondaryCta: { label: "Contact us", href: "/contact", variant: "secondary" },
     },
@@ -251,12 +251,12 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "contact",
     path: "/contact",
     seo: {
-      title: "Contact | IntegrateWise",
-      description: "Contact the IntegrateWise team.",
+      title: "Contact | Spine Workspace",
+      description: "Contact the Spine Workspace team.",
     },
     hero: {
       eyebrow: "Contact",
-      title: "Talk to the IntegrateWise team",
+      title: "Talk to the Spine Workspace team",
       subtitle:
         "Whether you are evaluating a rollout, exploring a domain solution, or planning a governed AI operating model, we would love to help.",
       primaryCta: { label: "Book a demo", href: "/book-demo" },
@@ -268,12 +268,12 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "book-demo",
     path: "/book-demo",
     seo: {
-      title: "Book a Demo | IntegrateWise",
-      description: "Book a demo to see IntegrateWise in action.",
+      title: "Book a Demo | Spine Workspace",
+      description: "Book a demo to see Spine Workspace in action.",
     },
     hero: {
       eyebrow: "Demo",
-      title: "See IntegrateWise in action",
+      title: "See Spine Workspace in action",
       subtitle:
         "Book a walkthrough tailored to your operational domain, governance needs, and rollout goals.",
       primaryCta: { label: "Request demo", href: "/book-demo" },
@@ -285,14 +285,15 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "security",
     path: "/security",
     seo: {
-      title: "Security | IntegrateWise",
-      description: "Learn how IntegrateWise approaches security, governance, and trust boundaries.",
+      title: "Security | Spine Workspace",
+      description:
+        "Learn how Spine Workspace approaches security, governance, and trust boundaries.",
     },
     hero: {
       eyebrow: "Security",
       title: "Governance, trust, and controlled execution are built in",
       subtitle:
-        "IntegrateWise is designed to keep credentials bounded, context governed, and consequential actions auditable and reconciled.",
+        "Spine Workspace is designed to keep credentials bounded, context governed, and consequential actions auditable and reconciled.",
       primaryCta: { label: "Contact us", href: "/contact" },
       secondaryCta: { label: "Explore platform", href: "/platform", variant: "secondary" },
     },
@@ -302,15 +303,15 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "integrations",
     path: "/integrations",
     seo: {
-      title: "Integrations | IntegrateWise",
+      title: "Integrations | Spine Workspace",
       description:
-        "Explore how IntegrateWise connects operational systems and capabilities into one governed workspace.",
+        "Explore how Spine Workspace connects operational systems and capabilities into one governed workspace.",
     },
     hero: {
       eyebrow: "Integrations",
       title: "Bring your ecosystem into one governed workspace",
       subtitle:
-        "IntegrateWise is built to connect across business systems, preserve canonical context, and route capabilities through trusted operational paths.",
+        "Spine Workspace is built to connect across business systems, preserve canonical context, and route capabilities through trusted operational paths.",
       primaryCta: { label: "Book a demo", href: "/book-demo" },
       secondaryCta: { label: "Contact sales", href: "/contact", variant: "secondary" },
     },
@@ -320,12 +321,12 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "docs",
     path: "/docs",
     seo: {
-      title: "Docs | IntegrateWise",
-      description: "Developer and product documentation for IntegrateWise.",
+      title: "Docs | Spine Workspace",
+      description: "Developer and product documentation for Spine Workspace.",
     },
     hero: {
       eyebrow: "Docs",
-      title: "Documentation for teams building with IntegrateWise",
+      title: "Documentation for teams building with Spine Workspace",
       subtitle:
         "Explore platform concepts, integration models, operational workflows, and developer-facing guidance.",
       primaryCta: { label: "Contact us", href: "/contact" },

@@ -2,6 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 const inter = localFont({
   src: "./fonts/inter-latin-variable.woff2",
@@ -11,31 +12,28 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.spineworkspace.com"),
+  metadataBase: new URL("https://integratewise.ai"),
   alternates: {
     canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
   },
-  title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-  description:
-    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+  title: "IntegrateWise Workbench — Connected, governed work",
+  description: MARKETING_POSITIONING.summary,
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-    description:
-      "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    title: "IntegrateWise Workbench — Connected, governed work",
+    description: MARKETING_POSITIONING.summary,
     siteName: "IntegrateWise",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "IntegrateWise — The Self-Organizing Workspace for Human & AI Collaborative Work",
-    description:
-      "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    title: "IntegrateWise Workbench — Connected, governed work",
+    description: MARKETING_POSITIONING.summary,
     images: ["/og.png"],
   },
 };
@@ -55,8 +53,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "IntegrateWise",
-              url: "https://www.spineworkspace.com",
-              logo: "https://www.spineworkspace.com/icon.svg",
+              url: "https://integratewise.ai",
+              logo: "https://integratewise.ai/icon.svg",
               sameAs: [],
               contactPoint: [
                 {

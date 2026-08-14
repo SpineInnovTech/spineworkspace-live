@@ -2,9 +2,8 @@
 
 > **Status: SUPERSEDED ARCHITECTURE LINEAGE.** D1-as-canonical, direct primitive
 > coupling and any conflicts in this file must not be implemented. Current
-> authority is [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md),
-> [`IMPLEMENTATION_CONTRACT_v1.1.md`](./IMPLEMENTATION_CONTRACT_v1.1.md) and
-> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](./TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md).
+> authority is [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2,
+> subject to [`SPEC_AMENDMENTS_v1.md`](SPEC_AMENDMENTS_v1.md).
 
 Original status: CURRENT
 Scope: IntegrateWise runtime boundaries, communication hierarchy, capability/execution/sync separation

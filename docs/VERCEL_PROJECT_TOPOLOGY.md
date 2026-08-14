@@ -58,6 +58,24 @@ Route all traffic to the **marketing** project:
 integratewise.ai → integratewise-live-marketing
 ```
 
+### Marketing landing subdomains
+
+Public solution landing hosts also route to the **marketing** project. The
+project's host-conditional rewrites render the matching solution at the host
+root, without turning the host into an authenticated Workbench projection.
+
+```text
+customer-success.integratewise.ai → /solutions/customer-success
+finance.integratewise.ai          → /solutions/finance
+product-engineering.integratewise.ai → /solutions/product-engineering
+…                                 → matching public solution page
+```
+
+Add every hostname listed in `apps/marketing/lib/solution-taxonomy.ts` to the
+marketing Vercel project and configure its DNS record before release. Do not
+add `brandstore`, `book-of-records`, or `orgmemory`: those are internal-only
+operational concepts, not public marketing pages.
+
 ### App Subdomain: `app.integratewise.ai`
 
 Route to the **web** project:

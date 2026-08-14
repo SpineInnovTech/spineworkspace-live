@@ -18,6 +18,7 @@
     "src/think/**/*.test.ts",
     "src/act/**/*.test.ts",
     "src/govern/**/*.test.ts",
+    "src/chatgpt-brainstorm.vertical.integration.test.ts",
     "../agents/src/**/*.test.ts"
   ]
 }

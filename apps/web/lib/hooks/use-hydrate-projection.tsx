@@ -13,6 +13,19 @@ const ProjectionDataContext = createContext<ProjectionDataContextValue>({
   projectionId: null,
 });
 
+const IRREGULAR_ENTITY_PLURALS: Readonly<Record<string, string>> = {
+  activity: "activities",
+  category: "categories",
+  company: "companies",
+  opportunity: "opportunities",
+  policy: "policies",
+};
+
+export function projectionEntityPlural(entityType: string): string {
+  const key = entityType.toLowerCase().replace(/[^a-z0-9]/g, "_");
+  return IRREGULAR_ENTITY_PLURALS[key] ?? (key.endsWith("s") ? key : `${key}s`);
+}
+
 export function ProjectionDataProvider({
   payload,
   projectionId,
@@ -44,7 +57,7 @@ export function useHydrateProjection<T = Record<string, unknown>>(
   for (const [entityType, records] of Object.entries(entities)) {
     const key = entityType.toLowerCase().replace(/[^a-z0-9]/g, "_");
     flat[key] = records;
-    const plural = key.endsWith("s") ? key : `${key}s`;
+    const plural = projectionEntityPlural(entityType);
     if (!(plural in flat)) flat[plural] = records;
   }
 

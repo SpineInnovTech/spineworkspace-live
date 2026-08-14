@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, type ElementRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { ContextualTwinInvocation } from "@/components/context-actions/context-action-slot";
 
@@ -13,15 +14,28 @@ function MissingValue() {
 }
 
 export function EntityContextPanel({ invocation, onClose }: EntityContextPanelProps) {
+  const dialogRef = useRef<ElementRef<"aside">>(null);
   const { contextBundle } = invocation;
   const evidence = contextBundle?.evidence.items ?? [];
   const uncertainty = contextBundle?.uncertainty.items ?? [];
 
+  useEffect(() => {
+    dialogRef.current?.focus();
+  }, []);
+
   return (
     <aside
+      ref={dialogRef}
       role="dialog"
       aria-modal="false"
       aria-label={`Twin context for ${invocation.owner.label}`}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       className="w-full border-l bg-card p-4 lg:w-96"
     >
       <div className="flex items-start justify-between gap-4 border-b pb-3">

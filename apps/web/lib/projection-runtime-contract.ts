@@ -308,6 +308,12 @@ function isAction(value: unknown): boolean {
     isString(item.label) &&
     isBoolean(item.required) &&
     (item.options === undefined || isStringArray(item.options));
+  const owner = (item: unknown) =>
+    isRecord(item) &&
+    ["section", "record", "selection", "signal", "canvas"].includes(item.kind as string) &&
+    isString(item.id) &&
+    isString(item.entity_id) &&
+    isString(item.entity_type);
   return (
     isString(value.id) &&
     isString(value.capability_id) &&
@@ -315,6 +321,10 @@ function isAction(value: unknown): boolean {
     isString(value.description) &&
     ["button", "menu", "inline", "bulk"].includes(value.type as string) &&
     isBoolean(value.requires_approval) &&
+    isString(value.binding_id) &&
+    owner(value.owner) &&
+    isString(value.objective) &&
+    isString(value.risk) &&
     (value.parameters === undefined ||
       (Array.isArray(value.parameters) && value.parameters.every(parameter))) &&
     (value.metadata === undefined || isRecord(value.metadata))
@@ -328,6 +338,10 @@ function isProposal(value: unknown): boolean {
     ["approve", "reject", "modify"].includes(action.type as string) &&
     isString(action.label) &&
     (action.payload === undefined || isRecord(action.payload));
+  const owner = (item: unknown) =>
+    isRecord(item) &&
+    ["section", "record", "selection", "signal", "canvas"].includes(item.kind as string) &&
+    isString(item.id);
   return (
     isString(value.id) &&
     isString(value.type) &&
@@ -336,7 +350,12 @@ function isProposal(value: unknown): boolean {
     ["pending", "approved", "rejected", "expired"].includes(value.status as string) &&
     isString(value.created_by) &&
     isString(value.created_at) &&
-    isOptionalString(value.expires_at) &&
+    isString(value.expires_at) &&
+    owner(value.owner) &&
+    isString(value.entity_id) &&
+    isString(value.entity_type) &&
+    isString(value.capability_id) &&
+    isString(value.action_id) &&
     (value.metadata === undefined || isRecord(value.metadata)) &&
     (value.actions === undefined ||
       (Array.isArray(value.actions) && value.actions.every(proposalAction)))
@@ -507,6 +526,7 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     isString(value.returnState.route) &&
     isOptionalString(value.returnState.projectionId) &&
     isOptionalString(value.returnState.selectionId) &&
+    isString(value.returnState.ownerId) &&
     isString(value.expiresAt);
   return valid ? (value as unknown as ActiveContextBundle) : null;
 }

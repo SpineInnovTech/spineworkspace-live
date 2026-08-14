@@ -1,6 +1,6 @@
 # Canonical Entity Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Stable entity shapes, relationships, state machines, and field contracts for the Adaptive Spine.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

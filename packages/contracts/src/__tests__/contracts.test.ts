@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { allSurfaces, ProjectionIds, NavIds, Routes, spineAccessPlaneSurface } from "../index";
+import {
+  allSurfaces,
+  ProjectionIds,
+  NavIds,
+  Routes,
+  spineAccessPlaneSurface,
+  platformSurfaces,
+  memoryContinuitySurface,
+} from "../index";
 
 describe("@integratewise/contracts", () => {
   describe("surfaces", () => {
@@ -21,6 +29,34 @@ describe("@integratewise/contracts", () => {
     it("should include Spine Access Plane", () => {
       expect(spineAccessPlaneSurface).toBeDefined();
       expect(spineAccessPlaneSurface.projectionId).toBe("platform.spine-access-plane");
+    });
+
+    it("should export every declared Platform control surface", () => {
+      expect(platformSurfaces.map((surface) => surface.navId)).toEqual([
+        "integration-manager",
+        "connector-marketplace",
+        "activation-hub",
+        "capability-manager",
+        "mcp-pool",
+        "ai-models",
+        "knowledge",
+        "memory-continuity",
+        "automation",
+        "pipelines",
+        "governance",
+        "observability",
+      ]);
+    });
+
+    it("requires governance and human approval for durable memory promotion", () => {
+      const promotion = memoryContinuitySurface.commands.find(
+        (command) => command.commandId === "memory.promote"
+      );
+
+      expect(promotion).toMatchObject({
+        authority: "human_approval",
+        governanceRequired: true,
+      });
     });
 
     it("all surfaces should have contractVersion", () => {

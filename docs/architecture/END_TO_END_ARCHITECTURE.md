@@ -2,10 +2,9 @@
 
 > **Status: SUPERSEDED SYSTEMS-VIEW SNAPSHOT.** Its D1-as-canonical,
 > per-domain-partition and older Twin/runtime claims are retained only for
-> architecture genealogy. Use [`ARCHITECTURE_LOCK.md`](./ARCHITECTURE_LOCK.md)
-> and
-> [`TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md`](./TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
-> for current truth.
+> architecture genealogy. Use
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2 for
+> current product-and-platform truth.
 
 ## Systems View × User View
 

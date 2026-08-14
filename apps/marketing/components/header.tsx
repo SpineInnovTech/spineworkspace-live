@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, type ComponentType } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SpineLogo } from "@/components/spine-logo";
@@ -12,7 +12,6 @@ import {
   BarChart3,
   Sparkles,
   Plug,
-  Brain,
   ShieldCheck,
   Building2,
   Mail,
@@ -29,21 +28,23 @@ import {
   DollarSign,
   User,
   BookOpen,
-  GitMerge,
   HelpCircle,
   Database,
   Cpu,
   GitBranch,
-  Eye,
   Globe,
   Server,
+  Code2,
+  Headphones,
 } from "lucide-react";
 import { motion, useScroll, useSpring } from "framer-motion";
+import { SOLUTION_GROUPS, getSolutionsByGroup, type SolutionIcon } from "@/lib/solution-taxonomy";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 type NavItemChild = {
   name: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string }>;
   desc?: string;
 };
 
@@ -58,6 +59,37 @@ type NavItem = {
   items?: NavItemChild[];
   groups?: NavGroup[];
 };
+
+const solutionIcons: Record<SolutionIcon, ComponentType<{ className?: string }>> = {
+  users: Users,
+  chart: BarChart3,
+  sparkles: Sparkles,
+  cloud: Cloud,
+  wrench: Wrench,
+  package: Package,
+  "shopping-cart": ShoppingCart,
+  briefcase: Briefcase,
+  "trending-up": TrendingUp,
+  "user-check": UserCheck,
+  telescope: Telescope,
+  settings: Settings2,
+  truck: Truck,
+  dollar: DollarSign,
+  user: User,
+  code: Code2,
+  "book-open": BookOpen,
+  headphones: Headphones,
+};
+
+const solutionNavigationGroups: NavGroup[] = SOLUTION_GROUPS.map(({ id, label }) => ({
+  label,
+  items: getSolutionsByGroup(id).map((solution) => ({
+    name: solution.name,
+    href: solution.href,
+    icon: solutionIcons[solution.icon],
+    desc: solution.description,
+  })),
+}));
 
 const navigation: NavItem[] = [
   {
@@ -86,13 +118,13 @@ const navigation: NavItem[] = [
         desc: "Connected context, governed action",
       },
       {
-        name: "The Adaptive Workspace",
-        href: "/product/the-adaptive-workspace",
+        name: "How the Workbench works",
+        href: "/product/how-it-works",
         icon: Cpu,
       },
       { name: "How it Works", href: "/product/how-it-works", icon: TrendingUp },
       {
-        name: "Approval Gate & Twin",
+        name: "Silent Twin & approvals",
         href: "/product/approval-gate-twin",
         icon: UserCheck,
       },
@@ -102,72 +134,7 @@ const navigation: NavItem[] = [
   {
     label: "Solutions",
     href: "/solutions",
-    groups: [
-      {
-        label: "By Domain",
-        items: [
-          {
-            name: "Customer Success",
-            href: "/solutions/customer-success",
-            icon: UserCheck,
-            desc: "Save accounts, accelerate renewals",
-          },
-          {
-            name: "RevOps",
-            href: "/solutions/revops",
-            icon: Settings2,
-            desc: "Quota, pipeline, forecasts, health",
-          },
-          {
-            name: "Operations",
-            href: "/solutions/operations",
-            icon: Settings2,
-            desc: "Capacity, SLAs, exceptions, velocity",
-          },
-          {
-            name: "Finance",
-            href: "/solutions/finance",
-            icon: TrendingUp,
-            desc: "Revenue, risk, collections, cash",
-          },
-        ],
-      },
-      {
-        label: "By Industry",
-        items: [
-          {
-            name: "SaaS",
-            href: "/industries/saas",
-            icon: Cloud,
-            desc: "Renewals, expansion, adoption",
-          },
-          {
-            name: "Services & Agencies",
-            href: "/industries/services",
-            icon: Wrench,
-            desc: "Projects, utilisation, billing",
-          },
-          {
-            name: "Manufacturing & Trade",
-            href: "/industries/manufacturing",
-            icon: Package,
-            desc: "Orders, shipments, exceptions",
-          },
-          {
-            name: "Retail & Ecommerce",
-            href: "/industries/retail",
-            icon: ShoppingCart,
-            desc: "Stock, orders, returns, support",
-          },
-          {
-            name: "Professional Services",
-            href: "/industries/professional-services",
-            icon: Briefcase,
-            desc: "Engagements, billing, relationships",
-          },
-        ],
-      },
-    ],
+    groups: solutionNavigationGroups,
   },
   { label: "Pricing", href: "/pricing" },
   {
@@ -490,7 +457,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
             </span>
           </Link>
 
-          <div className="hidden items-center gap-0.5 lg:flex">
+          <div className="hidden items-center gap-0.5 xl:flex">
             {navigation.map((nav) => (
               <NavTrigger
                 key={nav.label}
@@ -502,7 +469,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
             ))}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2 xl:flex">
             <Button
               className="h-[38px] rounded-xl px-4 text-[14px] font-semibold tracking-[-0.02em] text-white"
               style={{
@@ -512,14 +479,14 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
               }}
               asChild
             >
-              <Link href="https://app.spineworkspace.com/app?signup=1">Activate IntegrateWise</Link>
+              <Link href={MARKETING_POSITIONING.access.href}>{MARKETING_POSITIONING.access.label}</Link>
             </Button>
           </div>
 
           <button
             ref={menuButtonRef}
             type="button"
-            className="rounded-md p-1.5 lg:hidden text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/50"
+            className="rounded-md p-1.5 xl:hidden text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/50"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -536,7 +503,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="max-h-[82vh] overflow-y-auto border-t border-white/[0.06] lg:hidden"
+            className="max-h-[82vh] overflow-y-auto border-t border-white/[0.06] xl:hidden"
             style={{ background: "rgba(5, 7, 10, 0.95)", backdropFilter: "blur(20px)" }}
             role="dialog"
             aria-modal="true"
@@ -624,10 +591,10 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
                   asChild
                 >
                   <Link
-                    href="https://app.spineworkspace.com/app?signup=1"
+                    href={MARKETING_POSITIONING.access.href}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Activate IntegrateWise
+                    {MARKETING_POSITIONING.access.label}
                   </Link>
                 </Button>
               </div>

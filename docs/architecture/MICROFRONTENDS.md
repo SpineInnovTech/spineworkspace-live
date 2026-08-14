@@ -2,7 +2,8 @@
 
 **Status:** Implementation reference
 **Date:** 2026-08-02
-**Authority:** [INTEGRATEWISE_ARCHITECTURE.md](INTEGRATEWISE_ARCHITECTURE.md), [final-architecture.html](../../final-architecture.html)
+**Authority:** [INTEGRATEWISE_ARCHITECTURE.md](INTEGRATEWISE_ARCHITECTURE.md)
+**Visual companion:** [final-architecture.html](../final-architecture.html)
 
 ---
 

@@ -1,6 +1,6 @@
 # Adaptive Workbench Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Exact view-level operational wiring — departments, roles, views, connectors, KPIs, Twin OODA, Twin KPIs, capabilities.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

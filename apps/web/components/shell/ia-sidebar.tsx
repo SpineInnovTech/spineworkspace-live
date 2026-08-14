@@ -6,6 +6,13 @@ import { Grid, Home, Settings } from "lucide-react";
 import { useDepartment } from "@/components/providers/department-provider";
 import { cn } from "@/lib/utils";
 
+const commonGroups = [
+  { id: "home", label: null },
+  { id: "my-work", label: "My Work" },
+  { id: "communications", label: "Communications" },
+  { id: "personal", label: "Personal" },
+] as const;
+
 interface IASidebarProps {
   compact?: boolean;
   className?: string;
@@ -67,22 +74,28 @@ export function IASidebar({ compact = false, className }: IASidebarProps) {
           )
         ) : (
           <nav className="space-y-4">
-            <section aria-label="Common" className="space-y-1">
-              {!compact && (
-                <h2 className="px-3 text-xs font-semibold uppercase text-muted-foreground">
-                  Common
-                </h2>
-              )}
-              {profile.navigation.common.map((item) => (
-                <ProfileLink
-                  key={item.id}
-                  href={item.href}
-                  label={item.label}
-                  active={pathname === item.href}
-                  compact={compact}
-                />
-              ))}
-            </section>
+            {commonGroups.map((group) => {
+              const items = profile.navigation.common.filter((item) => item.group === group.id);
+              if (items.length === 0) return null;
+              return (
+                <section key={group.id} aria-label={group.label ?? "Home"} className="space-y-1">
+                  {!compact && group.label && (
+                    <h2 className="px-3 text-xs font-semibold uppercase text-muted-foreground">
+                      {group.label}
+                    </h2>
+                  )}
+                  {items.map((item) => (
+                    <ProfileLink
+                      key={item.id}
+                      href={item.href}
+                      label={item.label}
+                      active={pathname === item.href}
+                      compact={compact}
+                    />
+                  ))}
+                </section>
+              );
+            })}
             <section aria-label="Work" className="space-y-1 border-t pt-3">
               {!compact && (
                 <h2 className="px-3 text-xs font-semibold uppercase text-muted-foreground">Work</h2>
@@ -97,12 +110,7 @@ export function IASidebar({ compact = false, className }: IASidebarProps) {
                 />
               ))}
             </section>
-            <section aria-label="Platform" className="space-y-1 border-t pt-3">
-              {!compact && (
-                <h2 className="px-3 text-xs font-semibold uppercase text-muted-foreground">
-                  Platform
-                </h2>
-              )}
+            <section aria-label="Shared services" className="space-y-1 border-t pt-3">
               {profile.navigation.platform.map((item) => (
                 <ProfileLink
                   key={item.id}
