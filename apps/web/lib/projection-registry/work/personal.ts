@@ -62,7 +62,7 @@ export const personal: ProjectionManifest = {
   ],
   contextAssembly: [],
   aiModels: [],
-  capabilityRefs: [],
-  roleRules: [],
+  capabilityRefs: ["personal.*"],
+  roleRules: ["personal", "member", "individual", "employee"],
   industryRules: [],
 };

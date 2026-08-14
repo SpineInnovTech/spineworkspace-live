@@ -62,7 +62,7 @@ export const service: ProjectionManifest = {
   ],
   contextAssembly: [],
   aiModels: [],
-  capabilityRefs: [],
-  roleRules: [],
+  capabilityRefs: ["service.*"],
+  roleRules: ["service", "support", "agent", "service-manager"],
   industryRules: [],
 };

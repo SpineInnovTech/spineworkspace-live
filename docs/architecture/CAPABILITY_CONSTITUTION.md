@@ -1,6 +1,6 @@
 # Capability Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Canonical capability contracts, adapter resolution, execution behavior, and fallback policy.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

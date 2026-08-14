@@ -1,4 +1,10 @@
-One Auth, User Workbench and Platform Backend: Reference Architecture and Productisation Report
+# One Auth, User Workbench and Platform Backend: Reference Architecture and Productisation Report
+
+> **Status: SUPERSEDED REFERENCE / SOURCE PROVENANCE.** Retained as input lineage. Its useful
+> identity, delegation and connector-projection material has been adapted into
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2. Conflicting host-trust,
+> naming, unrestricted-discovery or product-boundary claims must not be implemented.
+
 Executive summary
 The supplied model is best productised as a host-governed integration and intelligence ecosystem in which the host remains the authority for identity, connector ownership and external-system credentials, while the product ecosystem adds reusable projections, normalised business context, orchestration, tools and AI-assisted workflows.
 

@@ -417,6 +417,36 @@ describe("DomainViewShell", () => {
     expect(screen.getByText("approval required", { exact: false })).toBeTruthy();
   });
 
+  it("fails closed for an authorized but unreviewed donor view", () => {
+    const dashboard: ResolvedWorkView = {
+      id: "dashboard",
+      label: "Sales dashboard",
+      path: "dashboard",
+      kind: "dashboard",
+      entity: "pipeline_metric",
+      description: "Not yet accepted",
+    };
+    const dashboardProfile = profile({
+      selectedView: dashboard,
+      navigation: { common: [], work: [dashboard], platform: [] },
+    });
+    render(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="dashboard"
+        view={dashboard}
+        authorizedPayload={payload({ profile: dashboardProfile, entities: {} })}
+        activeContext={null}
+        now={now}
+      />
+    );
+
+    expect(
+      screen.getByRole("status", { name: "Authorized donor adapter unavailable" })
+    ).toBeTruthy();
+    expect(screen.queryByText("Acme renewal")).toBeNull();
+  });
+
   it("owns actions only in section and selected-record slots, never in a global group", async () => {
     const user = userEvent.setup();
     renderReady();
@@ -444,6 +474,7 @@ describe("DomainViewShell", () => {
 
     const panel = screen.getByRole("dialog", { name: "Twin context for Acme renewal" });
     expect(panel).toBeTruthy();
+    expect(panel.ownerDocument.activeElement).toBe(panel);
     expect(within(panel).getByText("salesforce:opp-1")).toBeTruthy();
     expect(within(panel).getByText("recent")).toBeTruthy();
     expect(within(panel).getByText("Owner has not been resolved.")).toBeTruthy();
@@ -453,9 +484,42 @@ describe("DomainViewShell", () => {
     expect(within(panel).getByText("pending")).toBeTruthy();
     expect(within(panel).queryByText("Q3 operating plan")).toBeNull();
 
-    await user.click(within(panel).getByRole("button", { name: "Close Twin context" }));
+    await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Twin context for Acme renewal" })).toBeNull();
     expect(invoker.ownerDocument.activeElement).toBe(invoker);
+  });
+
+  it("supports roving tab focus with arrows, Home, and End", async () => {
+    const user = userEvent.setup();
+    renderReady();
+
+    const viewTab = screen.getByRole("tab", { name: "View" });
+    viewTab.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Canvas" }).getAttribute("aria-selected")).toBe("true");
+    await user.keyboard("{End}");
+    expect(screen.getByRole("tab", { name: "Execution" }).getAttribute("aria-selected")).toBe(
+      "true"
+    );
+    await user.keyboard("{Home}");
+    expect(screen.getByRole("tab", { name: "View" }).getAttribute("aria-selected")).toBe("true");
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: "Execution" }).getAttribute("aria-selected")).toBe(
+      "true"
+    );
+  });
+
+  it("never exposes mock agent or fabricated execution controls", async () => {
+    const user = userEvent.setup();
+    renderReady();
+
+    expect(screen.queryByRole("tab", { name: /agent activation/i })).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Execution" }));
+    await user.click(screen.getByRole("button", { name: "Inspect governed action →" }));
+    expect(
+      screen.getByRole("button", { name: "Execute Prepare follow-up" }).hasAttribute("disabled")
+    ).toBe(true);
+    expect(screen.queryByText(/successfully executed/i)).toBeNull();
   });
 
   it("keeps mutation controls disabled until explicit owner-bound handlers are supplied", async () => {
@@ -569,6 +633,18 @@ describe("DomainViewShell", () => {
         requestedViewPath="pipeline"
         view={view}
         authorizedPayload={payload({ readinessState: "adding" })}
+        activeContext={activeContext()}
+        now={now}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Degraded projection" })).toBeTruthy();
+
+    rerender(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="pipeline"
+        view={view}
+        authorizedPayload={payload({ readinessState: "seeded" })}
         activeContext={activeContext()}
         now={now}
       />

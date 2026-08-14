@@ -1,9 +1,14 @@
 # Platform Component ↔ Service ↔ Agent Map
 
-> Canonical wire map for the IntegrateWise control plane and workbench surfaces.
+> **Status:** Superseded implementation snapshot. Do not use as architecture authority.
+> The grounded replacement is
+> [`PLATFORM_CONTROL_SURFACE_MAPPING.md`](PLATFORM_CONTROL_SURFACE_MAPPING.md), subordinate to
+> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md).
+>
+> Historical wire map for the IntegrateWise control plane and workbench surfaces.
 > UI surfaces live in `apps/platform`. Reusable microfrontend components live in `packages/platform-mfe`.
 > Canonical backend services live in `services/`. Runtime agents live in `services/iw-agent-runtime`.
-> This map is the source of truth for which UI surface talks to which service and agent.
+> Route, API, service, and agent statements below are retained as dated lineage and may be planned rather than implemented.
 
 ---
 

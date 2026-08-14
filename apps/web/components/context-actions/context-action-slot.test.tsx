@@ -336,6 +336,21 @@ describe("ContextActionDecision", () => {
   });
 
   it.each([
+    ["missing return owner", { ownerId: undefined }],
+    ["missing return selection", { selectionId: undefined }],
+  ])("rejects context with %s instead of treating absence as a match", (_label, change) => {
+    const current = activeContext();
+    const decision = decideContextActions(
+      decisionInput({
+        contextBundle: activeContext({ returnState: { ...current.returnState, ...change } }),
+      })
+    );
+
+    expect(decision.askTwin).toBe("disabled");
+    expect(decision.approve).toBe("disabled");
+  });
+
+  it.each([
     ["expired", { expiresAt: "2026-08-09T07:59:59.000Z" }],
     ["owner", { owner: { kind: "record" as const, id: "opportunity-other" } }],
     ["entity", { entityId: "opportunity-other" }],

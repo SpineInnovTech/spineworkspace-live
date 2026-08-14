@@ -1,7 +1,7 @@
 # IntegrateWise Complete Flow Architecture
 
 **Date:** 2026-07-31
-**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
+**Status:** SUPERSEDED — absorbed into [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2. Historical reference only.
 **Supersedes:** Previous ad-hoc routing and binding decisions
 
 ---

@@ -1,6 +1,6 @@
 # Connector Constitution
 
-Status: CANONICAL
+Status: SUPERSEDED / ABSORBED — historical subsystem constitution. Current authority: [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
 Scope: Provider adapter contracts, auth, sync, health, mapping, fallback, and lifecycle.
 Canonical Owner: IntegrateWise Platform
 Last Verified: 2026-07-20

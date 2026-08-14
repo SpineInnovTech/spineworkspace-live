@@ -418,7 +418,7 @@ const steps: StickyScrollStep[] = [
     label: "Personal Ops",
     title: "Contextual AI collaboration for every professional.",
     description:
-      "Start each day with context compiled across One Auth hosts. Session summaries, unified tasks, and delegated actions under your authority.",
+      "Start each day with context compiled across OneAuth hosts. Session summaries, unified tasks, and delegated actions under your authority.",
     visual: <PersonalOpsVisual />,
   },
 ];
@@ -450,14 +450,14 @@ function SolutionLinks() {
     {
       href: "/solutions/customer-success",
       label: "Customer Success",
-      desc: "Save accounts, accelerate renewals",
+      desc: "Account health & renewals",
     },
     {
-      href: "/solutions/revops",
-      label: "RevOps",
-      desc: "Pipeline, forecast, handoff",
+      href: "/solutions/finance",
+      label: "Finance & Business Ops",
+      desc: "Revenue, risk & cash",
     },
-    { href: "/solutions/operations", label: "Operations", desc: "Capacity, SLAs, exceptions" },
+    { href: "/solutions/individual", label: "Individual", desc: "Priorities & context" },
   ];
 
   return (
