@@ -40,7 +40,7 @@ const shared = {
   sampleNames: ["Primary item", "Secondary item", "Review item", "Follow-up item"],
 };
 
-export const PROJECTION_SHELL_PROFILES: Record<ProjectionId, ProjectionShellProfile> = {
+export const PROJECTION_SHELL_PROFILES: Partial<Record<ProjectionId, ProjectionShellProfile>> = {
   founder: {
     primaryObject: "initiative",
     primaryObjects: "initiatives",

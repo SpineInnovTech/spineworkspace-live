@@ -18,6 +18,10 @@ import {
 } from "@/components/context-actions/context-action-slot";
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
+import {
+  InteractiveCanvasSurface,
+  type CanvasNode,
+} from "@/components/canvas/interactive-canvas-surface";
 
 export type ResolvedDomainView = ResolvedWorkView;
 
@@ -612,125 +616,190 @@ export function DomainViewShell({
     }
 
     if (mode === "canvas") {
+      const generatedNodes: CanvasNode[] = [];
+      const currentX = 60;
+      const currentY = 80;
+
+      entities.slice(0, 4).forEach((entity, idx) => {
+        generatedNodes.push({
+          id: `entity-${entity.id}`,
+          type: "entity",
+          title: entity.name,
+          description: `Entity type: ${entity.entity_type}. Status: ${entity.status || "active"}`,
+          x: currentX,
+          y: currentY + idx * 120,
+          status: "active",
+          tags: [entity.entity_type, view.path],
+        });
+      });
+
+      payload.workbench.signals.slice(0, 3).forEach((signal, idx) => {
+        generatedNodes.push({
+          id: `signal-${signal.id}`,
+          type: "insight",
+          title: signal.title,
+          description: signal.description,
+          x: currentX + 380,
+          y: currentY + idx * 140,
+          status: signal.severity === "critical" ? "at-risk" : "active",
+          tags: [signal.severity, "signal"],
+          connections: entities[0] ? [`entity-${entities[0].id}`] : undefined,
+        });
+      });
+
+      payload.workbench.twinContext.recent_proposals.slice(0, 2).forEach((prop, idx) => {
+        generatedNodes.push({
+          id: `proposal-${prop.id}`,
+          type: "task",
+          title: prop.title,
+          description: `Capability: ${prop.capability_id}. Proposed mutation ready for sign-off.`,
+          x: currentX + 760,
+          y: currentY + idx * 140,
+          status: "draft",
+          tags: ["governed", "proposal"],
+          proposalsCount: 1,
+        });
+      });
+
       return (
-        <div className="space-y-4">
-          {payload.workbench.signals.length === 0 &&
-          payload.workbench.relationships.length === 0 &&
-          payload.workbench.timeline.length === 0 ? (
-            <HonestState name="Empty canvas">
-              No authorized canvas blocks were returned.
-            </HonestState>
-          ) : (
-            <>
-              {payload.workbench.signals.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Signal Intelligence & Attention
-                  </h3>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {payload.workbench.signals.map((signal) => {
-                      const owner: ContextActionOwner = {
-                        kind: "signal",
-                        id: signal.id,
-                        label: signal.title,
-                      };
-                      const entityAction = actionForEntity(payload, signal.entity_id);
-                      return (
-                        <article
-                          key={signal.id}
-                          className="space-y-2 rounded-lg border bg-card p-4 shadow-xs"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <h2 className="font-medium text-sm">{signal.title}</h2>
-                            <span className="rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                              {signal.severity}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">{signal.description}</p>
-                          <ContextActionSlot
-                            owner={owner}
-                            decision={decisionForOwner(
-                              profile,
-                              payload,
-                              activeContext,
-                              owner,
-                              now,
-                              interactions,
-                              {
-                                action: entityAction,
-                              }
-                            )}
-                            invocation={invocationForOwner(owner, activeContext, {
-                              action: entityAction,
-                              signal,
-                            })}
-                            onInvokeTwin={openTwin}
-                            onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
-                            onApprove={(proposalId, o) =>
-                              interactions?.onApproveProposal?.(proposalId, o)
-                            }
-                          />
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+        <div className="space-y-6">
+          <InteractiveCanvasSurface
+            initialNodes={generatedNodes.length > 0 ? generatedNodes : undefined}
+            domain={profile.projectionId || "workbench"}
+            title={`${view.label} Operational Canvas`}
+            onStoreInSpine={(node) =>
+              interactions?.onStoreInSpine?.({
+                kind: "canvas",
+                id: node.id,
+                label: node.title,
+              })
+            }
+            onAskTwin={(node, _prompt) =>
+              openTwin("ask", {
+                owner: { kind: "canvas", id: node.id, label: node.title },
+                contextBundle: activeContext,
+              })
+            }
+            onAssignTwin={(node, _objective) =>
+              openTwin("assign", {
+                owner: { kind: "canvas", id: node.id, label: node.title },
+                contextBundle: activeContext,
+              })
+            }
+            onApproveAction={(node) =>
+              interactions?.onApproveProposal?.(node.id, {
+                kind: "canvas",
+                id: node.id,
+                label: node.title,
+              })
+            }
+          />
 
-              {payload.workbench.relationships.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Cross-Entity Topology
-                  </h3>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {payload.workbench.relationships.map((relationship) => (
-                      <p
-                        key={`${relationship.source_entity_id}-${relationship.relationship_type}-${relationship.target_entity_id}`}
-                        className="rounded-lg border bg-card p-3 text-xs flex items-center justify-between"
-                      >
-                        <span className="font-mono text-foreground">
-                          {relationship.source_entity_id}
+          {payload.workbench.signals.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Signal Intelligence & Attention
+              </h3>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {payload.workbench.signals.map((signal) => {
+                  const owner: ContextActionOwner = {
+                    kind: "signal",
+                    id: signal.id,
+                    label: signal.title,
+                  };
+                  const entityAction = actionForEntity(payload, signal.entity_id);
+                  return (
+                    <article
+                      key={signal.id}
+                      className="space-y-2 rounded-lg border bg-card p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="font-medium text-sm">{signal.title}</h2>
+                        <span className="rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                          {signal.severity}
                         </span>
-                        <span className="rounded bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-                          {relationship.relationship_type}
-                        </span>
-                        <span className="font-mono text-foreground">
-                          {relationship.target_entity_id}
-                        </span>
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{signal.description}</p>
+                      <ContextActionSlot
+                        owner={owner}
+                        decision={decisionForOwner(
+                          profile,
+                          payload,
+                          activeContext,
+                          owner,
+                          now,
+                          interactions,
+                          {
+                            action: entityAction,
+                          }
+                        )}
+                        invocation={invocationForOwner(owner, activeContext, {
+                          action: entityAction,
+                          signal,
+                        })}
+                        onInvokeTwin={openTwin}
+                        onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
+                        onApprove={(proposalId, o) =>
+                          interactions?.onApproveProposal?.(proposalId, o)
+                        }
+                      />
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-              {payload.workbench.timeline.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Business Episode Timeline
-                  </h3>
-                  <div className="space-y-2">
-                    {payload.workbench.timeline.map((event) => (
-                      <article
-                        key={event.id}
-                        className="rounded-lg border bg-card p-3 flex items-start justify-between gap-3"
-                      >
-                        <div>
-                          <h2 className="font-medium text-sm">{event.title}</h2>
-                          {event.description && (
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              {event.description}
-                            </p>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
-                          {event.timestamp}
-                        </span>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
+          {payload.workbench.relationships.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Cross-Entity Topology
+              </h3>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {payload.workbench.relationships.map((relationship) => (
+                  <p
+                    key={`${relationship.source_entity_id}-${relationship.relationship_type}-${relationship.target_entity_id}`}
+                    className="rounded-lg border bg-card p-3 text-xs flex items-center justify-between"
+                  >
+                    <span className="font-mono text-foreground">
+                      {relationship.source_entity_id}
+                    </span>
+                    <span className="rounded bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+                      {relationship.relationship_type}
+                    </span>
+                    <span className="font-mono text-foreground">
+                      {relationship.target_entity_id}
+                    </span>
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {payload.workbench.timeline.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Business Episode Timeline
+              </h3>
+              <div className="space-y-2">
+                {payload.workbench.timeline.map((event) => (
+                  <article
+                    key={event.id}
+                    className="rounded-lg border bg-card p-3 flex items-start justify-between gap-3"
+                  >
+                    <div>
+                      <h2 className="font-medium text-sm">{event.title}</h2>
+                      {event.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5">{event.description}</p>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                      {event.timestamp}
+                    </span>
+                  </article>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       );
