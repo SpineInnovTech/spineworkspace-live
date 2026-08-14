@@ -434,10 +434,11 @@ describe("trusted projection authority boundary", () => {
   ] as const)(
     "rejects a semantically inconsistent %s policy reference",
     (_label, projectionId, viewId, reference) => {
+      const policyMap = EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, string>>;
       const inconsistent = {
         ...EXPLICIT_VIEW_POLICY_REFERENCES,
         [projectionId]: {
-          ...EXPLICIT_VIEW_POLICY_REFERENCES[projectionId],
+          ...policyMap[projectionId],
           [viewId]: reference,
         },
       };

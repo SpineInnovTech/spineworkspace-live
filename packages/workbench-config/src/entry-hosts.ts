@@ -8,7 +8,7 @@
  * through this module so the two surfaces cannot drift apart.
  */
 
-import type { ProjectionId } from "./types";
+import type { ProjectionId } from "./types.js";
 
 /** Primary product root domain. */
 export const ENTRY_ROOT_DOMAIN = "integratewise.ai";

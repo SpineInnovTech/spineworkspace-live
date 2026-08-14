@@ -1257,6 +1257,7 @@ export async function resolveWorkbenchContinuity(
       activeWork: activeContext.workId
         ? { id: activeContext.workId, state: activeContext.metadata?.workState }
         : undefined,
+      businessContext: assembly?.businessContext ?? {},
       canonicalState: {
         contextType: activeContext.contextType,
         entityType: activeContext.entityType,

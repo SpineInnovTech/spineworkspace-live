@@ -251,9 +251,11 @@ function isNullableString(value: unknown): value is string | null {
 export function createExplicitProjectionPolicyOverlay(
   manifest: ProjectionManifest
 ): ProjectionPolicyOverlay {
+  const viewPolicies = (EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, ExplicitViewPolicyReference>>)[manifest.id];
+  if (!viewPolicies) return { views: {} };
   return {
     views: Object.fromEntries(
-      Object.entries(EXPLICIT_VIEW_POLICY_REFERENCES[manifest.id]).map(([viewId, reference]) => [
+      Object.entries(viewPolicies).map(([viewId, reference]) => [
         viewId,
         policyFromExplicitReference(manifest, reference),
       ])
@@ -273,7 +275,7 @@ function policyFromExplicitReference(
       ...(elevated ? [`${manifest.id}-governance`] : []),
     ],
     requiredCapabilities: [`${manifest.id}.*`, ...(elevated ? [`${manifest.id}.governance`] : [])],
-    roleRules: [...EXPLICIT_PROJECTION_ROLE_RULES[manifest.id]],
+    roleRules: [...((EXPLICIT_PROJECTION_ROLE_RULES as Record<string, readonly string[]>)[manifest.id] ?? [])],
     departmentRules: [manifest.id],
     industryScope: "all_authenticated",
     contextRequirement:

@@ -22,7 +22,7 @@
     "@integratewise/workbenches": "workspace:*",
     "@integratewise/context": "workspace:*",
     "@integratewise/capability": "workspace:*",
-    "@integratewise/intelligence": "workspace:*",
+    "@integratewise/intelligence-contracts": "workspace:*",
     "@ai-sdk/anthropic": "^4.0.16",
     "@ai-sdk/google": "^4.0.19",
     "@ai-sdk/openai": "^4.0.16",
