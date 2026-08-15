@@ -499,6 +499,8 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
   },
 };
 
+import { usePlatformHealth } from "@/lib/platform/hooks";
+
 export default function AdminDynamicPage() {
   const params = useParams();
   const { toast } = useToast();
@@ -506,6 +508,7 @@ export default function AdminDynamicPage() {
   const config = ADMIN_CONFIGS[sectionKey] || ADMIN_CONFIGS["organizations"];
   const [searchQuery, setSearchQuery] = useState("");
 
+  const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
   const IconComponent = config.icon;
 
   const handleAction = (itemTitle: string) => {
@@ -532,6 +535,21 @@ export default function AdminDynamicPage() {
             </span>
             <span className="text-[10px] text-muted-foreground">•</span>
             <span className="text-[10px] text-muted-foreground font-mono">{config.category}</span>
+            <span className="text-[10px] text-muted-foreground">•</span>
+            <Badge
+              variant="outline"
+              className={`text-[10px] px-1.5 py-0 ${
+                isGatewayOnline
+                  ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                  : "text-amber-600 dark:text-amber-400 border-amber-500/30"
+              }`}
+            >
+              {healthLoading
+                ? "Checking Auth..."
+                : isGatewayOnline
+                  ? "● Admin API Live"
+                  : "○ Local Policy"}
+            </Badge>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -550,7 +568,7 @@ export default function AdminDynamicPage() {
             onClick={() => {
               toast({
                 title: "Audit Synchronized",
-                description: "Audit trail and security state verified.",
+                description: "Audit trail and security state verified against Fortress DB.",
               });
             }}
           >

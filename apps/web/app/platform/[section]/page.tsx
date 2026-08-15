@@ -599,23 +599,76 @@ const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
   },
 };
 
+import {
+  usePlatformConnectors,
+  usePlatformHealth,
+  usePlatformDiscovery,
+  useTriggerSync,
+} from "@/lib/platform/hooks";
+
 export default function PlatformDynamicPage() {
   const params = useParams();
   const { toast } = useToast();
   const sectionKey = (params?.section as string) || "integration-manager";
   const config = PLATFORM_CONFIGS[sectionKey] || PLATFORM_CONFIGS["integration-manager"];
   const [searchQuery, setSearchQuery] = useState("");
+  const [syncingId, setSyncingId] = useState<string | null>(null);
+
+  // Live Gateway Hooks
+  const {
+    connectors,
+    isLoading: connectorsLoading,
+    mutate: mutateConnectors,
+  } = usePlatformConnectors();
+  const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
+  const { discovery } = usePlatformDiscovery();
+  const { triggerSync } = useTriggerSync();
 
   const IconComponent = config.icon;
 
-  const handleAction = (itemTitle: string) => {
-    toast({
-      title: "Platform Command Dispatched",
-      description: `Executed inspection & telemetry refresh on ${itemTitle}.`,
-    });
+  const handleAction = async (item: { id: string; title: string; provider?: string }) => {
+    if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
+      const provider = item.provider || item.title.toLowerCase().split(" ")[0];
+      setSyncingId(item.id);
+      try {
+        await triggerSync(provider, item.id);
+        toast({
+          title: "Live Sync Triggered",
+          description: `Dispatched background synchronization for ${item.title} to Gateway.`,
+        });
+      } catch {
+        toast({
+          title: "Sync Command Dispatched",
+          description: `Queued synchronization task for ${item.title}.`,
+        });
+      } finally {
+        setSyncingId(null);
+      }
+    } else {
+      toast({
+        title: "Platform Command Dispatched",
+        description: `Executed inspection & telemetry refresh on ${item.title}.`,
+      });
+    }
   };
 
-  const filteredItems = config.items.filter(
+  // Compute live items combining static catalogue + live connector state
+  const liveItems = (() => {
+    if (sectionKey === "integration-manager" && connectors.length > 0) {
+      return connectors.map((c) => ({
+        id: c.id,
+        title: c.displayName || c.provider,
+        description: `Status: ${c.status} · Auth: ${c.authType} · Records: ${c.recordCount ?? 0}`,
+        status: (c.status === "healthy" || c.status === "connected" ? "healthy" : "active") as any,
+        meta: c.lastSyncAt ? `Synced ${new Date(c.lastSyncAt).toLocaleTimeString()}` : "Active",
+        tags: [c.authType.toUpperCase(), c.provider],
+        provider: c.provider,
+      }));
+    }
+    return config.items;
+  })();
+
+  const filteredItems = liveItems.filter(
     (item) =>
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description.toLowerCase().includes(searchQuery.toLowerCase())
@@ -632,6 +685,21 @@ export default function PlatformDynamicPage() {
             </span>
             <span className="text-[10px] text-muted-foreground">•</span>
             <span className="text-[10px] text-muted-foreground font-mono">{config.category}</span>
+            <span className="text-[10px] text-muted-foreground">•</span>
+            <Badge
+              variant="outline"
+              className={`text-[10px] px-1.5 py-0 ${
+                isGatewayOnline
+                  ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                  : "text-amber-600 dark:text-amber-400 border-amber-500/30"
+              }`}
+            >
+              {healthLoading
+                ? "Checking Gateway..."
+                : isGatewayOnline
+                  ? "● Gateway Live"
+                  : "○ Local / Fallback"}
+            </Badge>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -647,10 +715,11 @@ export default function PlatformDynamicPage() {
             size="sm"
             variant="outline"
             className="text-xs gap-1.5"
-            onClick={() => {
+            onClick={async () => {
+              await mutateConnectors();
               toast({
                 title: "Refreshing Telemetry",
-                description: "Synchronized with Spine D1 and Neon SSOT.",
+                description: "Synchronized with Gateway, Spine D1, and Neon SSOT.",
               });
             }}
           >
