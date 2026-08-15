@@ -102,6 +102,8 @@ const DEFAULT_NODES: CanvasNode[] = [
   },
 ];
 
+import { useCanvasStream, type CanvasStreamEvent } from "@/hooks/use-canvas-stream";
+
 export function InteractiveCanvasSurface({
   initialNodes = DEFAULT_NODES,
   domain = "workbench",
@@ -126,6 +128,24 @@ export function InteractiveCanvasSurface({
   const [newNodeDesc, setNewNodeDesc] = useState("");
   const [activeInlineAction, setActiveInlineAction] = useState<"ask" | "assign" | null>(null);
   const [inlineInput, setInlineInput] = useState("");
+
+  const handleStreamEvent = useCallback((event: CanvasStreamEvent) => {
+    if (event.type === "signal" && event.data?.nodeId) {
+      setNodes((prev) =>
+        prev.map((n) =>
+          n.id === event.data.nodeId ? { ...n, status: event.data.status || "at-risk" } : n
+        )
+      );
+    } else if (event.type === "proposal" && event.data?.nodeId) {
+      setNodes((prev) =>
+        prev.map((n) =>
+          n.id === event.data.nodeId ? { ...n, proposalsCount: (n.proposalsCount || 0) + 1 } : n
+        )
+      );
+    }
+  }, []);
+
+  const { isConnected: isStreamConnected, lastPing } = useCanvasStream(domain, handleStreamEvent);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const startPanRef = useRef({ x: 0, y: 0 });
@@ -250,8 +270,13 @@ export function InteractiveCanvasSurface({
           <div>
             <h2 className="text-sm font-semibold text-foreground">{title}</h2>
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Spine Graph Live</span>
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  isStreamConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                )}
+              />
+              <span>{isStreamConnected ? "Live SSE Stream" : "Connecting..."}</span>
               <span>•</span>
               <span className="font-mono">{nodes.length} Nodes</span>
             </div>
