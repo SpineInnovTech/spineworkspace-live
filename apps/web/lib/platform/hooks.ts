@@ -247,3 +247,60 @@ export function usePlatformHealth() {
     isLoading,
   };
 }
+
+// ── usePlatformDiscovery ──────────────────────────────────────────────────────
+
+export function usePlatformDiscovery() {
+  const { data, isLoading, error, mutate } = useSWR(
+    "platform/discovery",
+    async () => {
+      try {
+        const res = await fetch("/api/platform/v1/platform/discovery");
+        if (!res.ok) throw new Error("Discovery unavailable");
+        return await res.json();
+      } catch {
+        return null;
+      }
+    },
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 60 * 1000,
+      fallbackData: null,
+    }
+  );
+
+  return {
+    discovery: data?.data ?? data,
+    isLoading,
+    error,
+    mutate,
+  };
+}
+
+// ── usePlatformCatalog ────────────────────────────────────────────────────────
+
+export function usePlatformCatalog() {
+  const { data, isLoading, error } = useSWR(
+    "platform/catalog",
+    async () => {
+      try {
+        const res = await fetch("/api/platform/v1/platform/catalog");
+        if (!res.ok) throw new Error("Catalog unavailable");
+        return await res.json();
+      } catch {
+        return null;
+      }
+    },
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 120 * 1000,
+      fallbackData: null,
+    }
+  );
+
+  return {
+    catalog: data?.data ?? data,
+    isLoading,
+    error,
+  };
+}
