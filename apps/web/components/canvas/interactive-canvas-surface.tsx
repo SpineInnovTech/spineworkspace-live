@@ -147,6 +147,104 @@ export function InteractiveCanvasSurface({
 
   const { isConnected: isStreamConnected, lastPing } = useCanvasStream(domain, handleStreamEvent);
 
+  // Default Four-Button Handlers calling /api/twin
+  const defaultStoreInSpine = async (node: CanvasNode) => {
+    if (onStoreInSpine) {
+      onStoreInSpine(node);
+      return;
+    }
+    try {
+      await fetch("/api/twin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "store",
+          entity: { id: node.id, title: node.title, description: node.description, domain },
+        }),
+      });
+      setNodes((prev) => prev.map((n) => (n.id === node.id ? { ...n, status: "active" } : n)));
+    } catch (e) {
+      console.error("Store in Spine failed:", e);
+    }
+  };
+
+  const defaultAskTwin = async (node: CanvasNode, prompt?: string) => {
+    if (onAskTwin) {
+      onAskTwin(node, prompt);
+      return;
+    }
+    try {
+      const res = await fetch("/api/twin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ask",
+          prompt: prompt || `Analyze ${node.title}`,
+          context: { nodeId: node.id, title: node.title, domain },
+        }),
+      });
+      const data = await res.json();
+      if (data.response) {
+        setNodes((prev) =>
+          prev.map((n) =>
+            n.id === node.id
+              ? { ...n, description: `${node.description}\n\n[Twin Insight]: ${data.response}` }
+              : n
+          )
+        );
+      }
+    } catch (e) {
+      console.error("Ask Twin failed:", e);
+    }
+  };
+
+  const defaultAssignTwin = async (node: CanvasNode, objective?: string) => {
+    if (onAssignTwin) {
+      onAssignTwin(node, objective);
+      return;
+    }
+    try {
+      await fetch("/api/twin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assign",
+          prompt: objective || `Execute objective for ${node.title}`,
+          context: { nodeId: node.id, title: node.title, domain },
+        }),
+      });
+      setNodes((prev) =>
+        prev.map((n) =>
+          n.id === node.id ? { ...n, proposalsCount: (n.proposalsCount || 0) + 1 } : n
+        )
+      );
+    } catch (e) {
+      console.error("Assign Twin failed:", e);
+    }
+  };
+
+  const defaultApproveAction = async (node: CanvasNode) => {
+    if (onApproveAction) {
+      onApproveAction(node);
+      return;
+    }
+    try {
+      await fetch("/api/twin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "approve",
+          proposal: { nodeId: node.id, title: node.title },
+        }),
+      });
+      setNodes((prev) =>
+        prev.map((n) => (n.id === node.id ? { ...n, proposalsCount: 0, status: "completed" } : n))
+      );
+    } catch (e) {
+      console.error("Approve Action failed:", e);
+    }
+  };
+
   const canvasRef = useRef<HTMLDivElement>(null);
   const startPanRef = useRef({ x: 0, y: 0 });
 
@@ -452,7 +550,8 @@ export function InteractiveCanvasSurface({
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onStoreInSpine?.(node);
+                      if (onStoreInSpine) onStoreInSpine(node);
+                      else defaultStoreInSpine(node);
                     }}
                   >
                     <Database className="h-3 w-3 text-purple-500" />
@@ -494,7 +593,8 @@ export function InteractiveCanvasSurface({
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-emerald-500/10 disabled:opacity-40 disabled:hover:bg-muted/50 transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onApproveAction?.(node);
+                      if (onApproveAction) onApproveAction(node);
+                      else defaultApproveAction(node);
                     }}
                   >
                     <ShieldCheck className="h-3 w-3 text-emerald-500" />
@@ -534,8 +634,13 @@ export function InteractiveCanvasSurface({
                 onChange={(e) => setInlineInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && inlineInput.trim()) {
-                    if (activeInlineAction === "ask") onAskTwin?.(selectedNode, inlineInput);
-                    else onAssignTwin?.(selectedNode, inlineInput);
+                    if (activeInlineAction === "ask") {
+                      if (onAskTwin) onAskTwin(selectedNode, inlineInput);
+                      else defaultAskTwin(selectedNode, inlineInput);
+                    } else {
+                      if (onAssignTwin) onAssignTwin(selectedNode, inlineInput);
+                      else defaultAssignTwin(selectedNode, inlineInput);
+                    }
                     setInlineInput("");
                     setActiveInlineAction(null);
                   }
@@ -546,8 +651,13 @@ export function InteractiveCanvasSurface({
                 className="h-8 text-xs gap-1"
                 onClick={() => {
                   if (inlineInput.trim()) {
-                    if (activeInlineAction === "ask") onAskTwin?.(selectedNode, inlineInput);
-                    else onAssignTwin?.(selectedNode, inlineInput);
+                    if (activeInlineAction === "ask") {
+                      if (onAskTwin) onAskTwin(selectedNode, inlineInput);
+                      else defaultAskTwin(selectedNode, inlineInput);
+                    } else {
+                      if (onAssignTwin) onAssignTwin(selectedNode, inlineInput);
+                      else defaultAssignTwin(selectedNode, inlineInput);
+                    }
                     setInlineInput("");
                     setActiveInlineAction(null);
                   }
