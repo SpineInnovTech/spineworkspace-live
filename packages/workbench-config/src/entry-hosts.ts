@@ -26,23 +26,31 @@ export const ENTRY_ROOT_DOMAINS = [ENTRY_ROOT_DOMAIN, LEGACY_ENTRY_ROOT_DOMAIN] 
  */
 export const ENTRY_PROJECTION_LABELS = [
   "founder",
+  "founderops",
   "sales",
   "cs",
   "marketing",
+  "content",
   "finance",
+  "revops",
   "operations",
+  "ops",
+  "businessops",
   "product",
   "engineering",
+  "productengineering",
   "account-success",
   "technical-account-success",
   "business-intelligence",
   "campaigns",
   "knowledge-management",
-  "revops",
   "support",
+  "service",
+  "personal",
+  "humanresources",
+  "legal",
   "brandstore",
   "book-of-records",
-  "ops",
 ] as const;
 
 const projectionLabels: ReadonlySet<string> = new Set(ENTRY_PROJECTION_LABELS);
@@ -65,6 +73,12 @@ export const RESERVED_ENTRY_LABELS = [
   "admin",
   "connector",
   "marketplace",
+  "onboarding",
+  "activation",
+  "orgmemory",
+  "portfolio",
+  "changelog",
+  "blog",
 ] as const;
 
 const reservedLabels: ReadonlySet<string> = new Set(RESERVED_ENTRY_LABELS);

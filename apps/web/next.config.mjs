@@ -6,6 +6,7 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  transpilePackages: ["@integratewise/workbench-config", "@integratewise/workbenches"],
   images: {
     unoptimized: true,
   },
