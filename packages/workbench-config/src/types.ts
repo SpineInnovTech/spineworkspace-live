@@ -53,6 +53,24 @@ export type ModuleId =
   | "settings"
   | "profile";
 
+// ─── Connector Category ───────────────────────────────────────────────────────
+
+/** The 13 canonical connector categories. */
+export type ConnectorCategory =
+  | "crm"
+  | "support"
+  | "billing"
+  | "marketing"
+  | "analytics"
+  | "communication"
+  | "productivity"
+  | "project"
+  | "engineering"
+  | "hr"
+  | "finance"
+  | "security"
+  | "custom";
+
 // ─── Connected System ─────────────────────────────────────────────────────────
 
 /** External systems that feed data into the Spine. */
@@ -164,13 +182,25 @@ export type OperationalFeature =
   | "risks"
   | "campaign-planning"
   | "roi-analysis"
+  | "process-mapping"
+  | "workflow-automation"
+  | "code-reviews"
+  | "ci-cd-insights"
+  | "recruiting-pipeline"
+  | "onboarding-workflows"
+  | "general-ledger"
+  | "invoicing"
+  | "budgeting"
+  | "contract-management"
+  | "compliance-tracking"
+  | "daily-focus"
+  | "habit-tracking"
   | "cross-functional-coordination"
   | "deployments"
   | "change-management"
   | "reviews"
   | "onboarding"
   | "compliance"
-  | "budgeting"
   | "close-process"
   | "personal-productivity";
 
@@ -237,8 +267,10 @@ export interface RoleConfig {
   description: string;
   /** Departmental modules for this role. */
   modules: ModuleId[];
-  /** External systems connected for this role. */
-  connectedSystems: ConnectedSystem[];
+  /** Required generic connector categories for this role projection. */
+  connectorCategories: readonly ConnectorCategory[];
+  /** Optional reference systems (examples) for this role. */
+  connectedSystems?: ConnectedSystem[];
   /** AI capabilities available to this role. */
   aiCapabilities: AiCapability[];
   /** Operational features for this role. */
@@ -255,8 +287,6 @@ export interface RoleConfig {
   personas?: readonly string[];
   /** Primary work entity for this role. */
   primaryEntity?: string;
-  /** Connector categories connected for this role. */
-  connectorCategories?: readonly string[];
   /** Source workbook file for this role specification. */
   workbookFile?: string;
   /** Projection view IDs generated for this role. */

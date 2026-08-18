@@ -216,3 +216,21 @@ export function useSpineTimeline(
 
   return { timeline, isLoading, error, mutate };
 }
+
+/**
+ * Hook to fetch related entities
+ */
+export function useSpineRelated(entityId: string | null) {
+  const { client } = useAuthSession();
+
+  const {
+    data: related = [],
+    isLoading,
+    error,
+    mutate,
+  } = useSWR(client && entityId ? [`spine:related:${entityId}`] : null, async () => [], {
+    revalidateOnFocus: false,
+  });
+
+  return { related, isLoading, error, mutate };
+}

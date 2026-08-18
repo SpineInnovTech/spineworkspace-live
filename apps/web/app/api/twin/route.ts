@@ -8,7 +8,7 @@
  *   - action: "assign"  (Assign your Twin - Bounded Task Planning)
  *   - action: "approve" (Approve Twin's Action - Governed Execution)
  *   - action: "analyze" (Legacy alias for ask)
- *   - action: "execute" (Legacy alias for approve)
+ *   - action: "execute" (Fail closed - proposals execute through Governed Runtime)
  *   - action: "signals" (Get Active Signals)
  */
 
@@ -24,40 +24,41 @@ async function getTwinContext(): Promise<{
   department: string;
   role: string;
 }> {
-  const tenantId = await getTenantId();
+  const profile = await gatewayFetch<{
+    tenant?: { id?: string };
+    user?: {
+      id?: string;
+      department?: string;
+      role?: string;
+    };
+  }>("/api/v1/auth/me", { method: "GET" });
 
-  try {
-    const profile = await gatewayFetch<{
-      user?: {
-        id: string;
-        department?: string;
-        role?: string;
-      };
-    }>("/api/v1/auth/me", { method: "GET" });
-
-    if (profile.user) {
-      return {
-        tenantId,
-        userId: profile.user.id,
-        department: profile.user.department || "BIZOPS",
-        role: profile.user.role || "viewer",
-      };
-    }
-  } catch {
-    // Fall back to safe dev defaults if auth is offline
+  if (
+    !profile ||
+    !profile.tenant?.id ||
+    !profile.user?.id ||
+    !profile.user?.department ||
+    !profile.user?.role
+  ) {
+    const err = new Error("Missing required projection dimension from One Access");
+    (err as any).status = 502;
+    throw err;
   }
 
   return {
-    tenantId,
-    userId: "dev-user",
-    department: "BIZOPS",
-    role: "viewer",
+    tenantId: profile.tenant.id,
+    userId: profile.user.id,
+    department: profile.user.department,
+    role: profile.user.role,
   };
 }
 
 interface TwinRequestBody {
   action?: "store" | "ask" | "assign" | "approve" | "analyze" | "execute" | "signals";
   prompt?: string;
+  query?: string;
+  account_id?: string;
+  entity_id?: string;
   context?: Record<string, unknown>;
   proposal?: Record<string, unknown>;
   entity?: Record<string, unknown>;
@@ -65,7 +66,24 @@ interface TwinRequestBody {
 
 export async function POST(request: Request) {
   try {
-    const { action, prompt, context, proposal, entity } = (await request.json()) as TwinRequestBody;
+    const body = (await request.json()) as TwinRequestBody;
+    const { action, context, proposal, entity } = body;
+    const prompt = body.prompt || body.query;
+    const accountId =
+      body.account_id || (entity?.id as string) || ((entity as any)?.account_id as string);
+    const entityId = body.entity_id || (entity?.id as string);
+
+    // Fail closed on direct browser proposal execution
+    if (action === "execute") {
+      return NextResponse.json(
+        {
+          error: "governed_twin_execution_unavailable",
+          state: "unavailable",
+        },
+        { status: 503 }
+      );
+    }
+
     const twinContext = await getTwinContext();
 
     // 1. STORE IN SPINE (Observe -> Store)
@@ -79,11 +97,7 @@ export async function POST(request: Request) {
           department: twinContext.department,
           timestamp: new Date().toISOString(),
         },
-      }).catch(() => ({
-        stored: true,
-        entityId: (entity as any)?.id || `ent-${Date.now()}`,
-        status: "persisted",
-      }));
+      });
 
       return NextResponse.json({
         success: true,
@@ -103,19 +117,18 @@ export async function POST(request: Request) {
         method: "POST",
         body: {
           query: prompt,
+          ...(entity ? { entity } : {}),
+          ...(accountId ? { account_id: accountId } : {}),
+          ...(entityId ? { entity_id: entityId } : {}),
           context: {
-            ...context,
+            ...(context || {}),
             tenantId: twinContext.tenantId,
             userId: twinContext.userId,
             department: twinContext.department,
             role: twinContext.role,
           },
         },
-      }).catch(() => ({
-        response: `Twin analysis completed for context: ${prompt || "Workspace query"}. Operational state verified against Spine SSOT.`,
-        confidence: 0.94,
-        citations: ["Spine SSOT", "D1 Cache", "Neon Fortress"],
-      }));
+      });
 
       return NextResponse.json({
         success: true,
@@ -123,7 +136,7 @@ export async function POST(request: Request) {
         response: result.response || (result as any).message,
         confidence: result.confidence ?? 0.9,
         citations: result.citations ?? [],
-        proposal: result.proposal,
+        proposal: (result as any).proposal,
       });
     }
 
@@ -138,26 +151,12 @@ export async function POST(request: Request) {
         body: {
           objective: prompt,
           context: {
-            ...context,
             tenantId: twinContext.tenantId,
             userId: twinContext.userId,
             department: twinContext.department,
           },
         },
-      }).catch(() => ({
-        planId: `plan-${Date.now()}`,
-        tasks: [
-          { id: "t-1", title: "Retrieve Spine Context & Records", status: "completed" },
-          { id: "t-2", title: "Synthesize Multi-Source Signals", status: "completed" },
-          { id: "t-3", title: "Prepare Governed Action Package", status: "ready" },
-        ],
-        proposal: {
-          id: `prop-${Date.now()}`,
-          title: `Action Plan: ${prompt || "Automated Operational Workflow"}`,
-          summary: "Awaiting human 1-click cryptographic approval to execute.",
-          confidence: 0.96,
-        },
-      }));
+      });
 
       return NextResponse.json({
         success: true,
@@ -166,8 +165,8 @@ export async function POST(request: Request) {
       });
     }
 
-    // 4. APPROVE ACTION / EXECUTE (Act -> Mutate & Reconcile)
-    if (action === "approve" || action === "execute") {
+    // 4. APPROVE ACTION (Act -> Mutate & Reconcile)
+    if (action === "approve") {
       const result = await gatewayFetch("/api/v1/cognitive/twin/execute", {
         method: "POST",
         body: {
@@ -176,15 +175,7 @@ export async function POST(request: Request) {
           userId: twinContext.userId,
           approvedAt: new Date().toISOString(),
         },
-      }).catch(() => ({
-        executionId: `exec-${Date.now()}`,
-        status: "dispatched",
-        receipt: {
-          signedAt: new Date().toISOString(),
-          signer: twinContext.userId,
-          hashChain: "sha256:verified_fortress_receipt",
-        },
-      }));
+      });
 
       return NextResponse.json({
         success: true,
@@ -202,14 +193,7 @@ export async function POST(request: Request) {
           userId: twinContext.userId,
           department: twinContext.department,
         },
-      }).catch(() => [
-        {
-          id: "sig-1",
-          type: "health",
-          message: "All connectors operating nominally",
-          severity: "info",
-        },
-      ]);
+      });
 
       return NextResponse.json({
         success: true,
@@ -218,8 +202,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
-  } catch (error) {
-    console.error("[Twin API] Error:", error);
+  } catch (error: any) {
+    if (error?.status === 502) {
+      return NextResponse.json({ error: "missing_projection_dimension" }, { status: 502 });
+    }
 
     if (error instanceof GatewayError) {
       return NextResponse.json(

@@ -74,16 +74,90 @@ export function IdentityStep({
 
 // ============ Step 2: Role ============
 const ROLES: Array<{ id: Role; name: string; description: string; icon: string }> = [
-  { id: "founder", name: "Founder", description: "Company overview & strategy", icon: "👑" },
-  { id: "sales-rep", name: "Sales Rep", description: "Accounts & opportunities", icon: "📈" },
-  { id: "sales-manager", name: "Sales Manager", description: "Pipeline & team", icon: "📊" },
-  { id: "cs-manager", name: "CS Manager", description: "Customer portfolio", icon: "👥" },
-  { id: "marketing", name: "Marketing", description: "Campaigns & content", icon: "📢" },
-  { id: "finance", name: "Finance", description: "Revenue & planning", icon: "💰" },
-  { id: "operations", name: "Operations", description: "Tasks & workflows", icon: "⚙️" },
-  { id: "product", name: "Product", description: "Roadmap & features", icon: "💡" },
-  { id: "engineering", name: "Engineering", description: "Integrations & tools", icon: "🔧" },
-  { id: "admin", name: "Administrator", description: "System management", icon: "🛡️" },
+  {
+    id: "founder",
+    name: "Founder / CEO",
+    description: "Company overview, strategy, & portfolio health",
+    icon: "👑",
+  },
+  {
+    id: "sales-rep",
+    name: "Sales Rep / AE",
+    description: "Personal pipeline, accounts, & deal velocity",
+    icon: "📈",
+  },
+  {
+    id: "sales-manager",
+    name: "Sales Manager / VP",
+    description: "Team pipeline, forecasting, & deal coaching",
+    icon: "📊",
+  },
+  {
+    id: "revops",
+    name: "Revenue Operations",
+    description: "Full funnel attribution & multi-system pipeline",
+    icon: "⚡",
+  },
+  {
+    id: "cs-manager",
+    name: "Customer Success / CSM",
+    description: "Customer portfolio, health scores, & renewals",
+    icon: "👥",
+  },
+  {
+    id: "support",
+    name: "Customer Support Lead",
+    description: "Ticket queues, SLA tracking, & incident response",
+    icon: "🎧",
+  },
+  {
+    id: "marketing",
+    name: "Marketing & Growth",
+    description: "Campaigns, content studio, & lead attribution",
+    icon: "📢",
+  },
+  {
+    id: "finance",
+    name: "Finance & Accounting",
+    description: "MRR / ARR, invoices, & cash flow forecasts",
+    icon: "💰",
+  },
+  {
+    id: "operations",
+    name: "Business Operations",
+    description: "Cross-functional processes, workflows, & KPIs",
+    icon: "⚙️",
+  },
+  {
+    id: "product",
+    name: "Product Management",
+    description: "Roadmap, feature backlog, & launch telemetry",
+    icon: "💡",
+  },
+  {
+    id: "engineering",
+    name: "Engineering / DevOps",
+    description: "Repositories, services, & deployment velocity",
+    icon: "🔧",
+  },
+  {
+    id: "hr",
+    name: "People / HR",
+    description: "Team roster, hiring, & employee enablement",
+    icon: "🤝",
+  },
+  {
+    id: "legal",
+    name: "Legal & Compliance",
+    description: "Contract review, governance gates, & policies",
+    icon: "⚖️",
+  },
+  {
+    id: "admin",
+    name: "Workspace Administrator",
+    description: "Platform security, tenant schemas, & MCP mesh",
+    icon: "🛡️",
+  },
 ];
 
 interface RoleStepProps {
@@ -134,14 +208,18 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
 
 // ============ Step 3: Department ============
 const DEPARTMENTS: Array<{ id: Department; name: string }> = [
-  { id: "engineering", name: "Engineering" },
-  { id: "sales", name: "Sales" },
-  { id: "marketing", name: "Marketing" },
-  { id: "operations", name: "Operations" },
-  { id: "finance", name: "Finance" },
+  { id: "leadership", name: "Executive & Leadership" },
+  { id: "sales", name: "Sales & Commercial" },
+  { id: "revops", name: "Revenue Operations" },
   { id: "cs", name: "Customer Success" },
+  { id: "support", name: "Customer Support" },
+  { id: "marketing", name: "Marketing & Growth" },
+  { id: "finance", name: "Finance & Accounting" },
+  { id: "operations", name: "Business Operations" },
   { id: "product", name: "Product" },
-  { id: "leadership", name: "Leadership" },
+  { id: "engineering", name: "Engineering & IT" },
+  { id: "hr", name: "People & HR" },
+  { id: "legal", name: "Legal & Compliance" },
 ];
 
 interface DepartmentStepProps {

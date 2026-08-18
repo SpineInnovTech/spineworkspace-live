@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
-import { PageHeader } from '@integratewise/one-access-ui'
-import { ConnectorShell } from './connector-shell'
+import type { ReactNode } from "react";
+import { PageHeader } from "@integratewise/one-access-ui";
+import { ConnectorShell } from "./connector-shell";
 
 export function ConnectorSubpage({
   active,
@@ -9,27 +9,21 @@ export function ConnectorSubpage({
   actions,
   children,
 }: {
-  active: string
-  title: string
-  description?: string
-  actions?: ReactNode
-  children: ReactNode
+  active: string;
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
 }) {
   return (
     <ConnectorShell active={active}>
       <PageHeader title={title} description={description} actions={actions} />
       <div className="space-y-6 px-4 py-6 lg:px-6">{children}</div>
     </ConnectorShell>
-  )
+  );
 }
 
-export function DataTable({
-  columns,
-  rows,
-}: {
-  columns: string[]
-  rows: ReactNode[][]
-}) {
+export function DataTable({ columns, rows }: { columns: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[720px] text-left text-sm">
@@ -58,5 +52,5 @@ export function DataTable({
         </tbody>
       </table>
     </div>
-  )
+  );
 }

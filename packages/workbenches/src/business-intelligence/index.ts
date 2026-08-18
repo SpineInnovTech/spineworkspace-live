@@ -5,7 +5,11 @@ import { businessIntelligenceEntities } from "./entities.js";
 import { businessIntelligenceKPIs } from "./kpis.js";
 import { businessIntelligenceSignals } from "./signals.js";
 import { businessIntelligenceCapabilities } from "./capabilities.js";
-import { businessIntelligenceTwins, businessIntelligenceWorkflows, businessIntelligenceRoles } from "./context.js";
+import {
+  businessIntelligenceTwins,
+  businessIntelligenceWorkflows,
+  businessIntelligenceRoles,
+} from "./context.js";
 
 export const businessIntelligenceWorkbench: DomainWorkbenchDefinition = {
   manifest: businessIntelligenceManifest,
@@ -19,4 +23,14 @@ export const businessIntelligenceWorkbench: DomainWorkbenchDefinition = {
   workflows: businessIntelligenceWorkflows,
 };
 
-export { businessIntelligenceManifest, businessIntelligenceViews, businessIntelligenceEntities, businessIntelligenceKPIs, businessIntelligenceSignals, businessIntelligenceCapabilities, businessIntelligenceTwins, businessIntelligenceWorkflows, businessIntelligenceRoles };
+export {
+  businessIntelligenceManifest,
+  businessIntelligenceViews,
+  businessIntelligenceEntities,
+  businessIntelligenceKPIs,
+  businessIntelligenceSignals,
+  businessIntelligenceCapabilities,
+  businessIntelligenceTwins,
+  businessIntelligenceWorkflows,
+  businessIntelligenceRoles,
+};

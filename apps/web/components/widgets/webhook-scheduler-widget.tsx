@@ -96,8 +96,8 @@ export function WebhookSchedulerWidget() {
         body: JSON.stringify({ channel: "both" }),
       });
 
-      const data = await response.json();
-      if (data.success) {
+      const data = (await response.json()) as any;
+      if (data?.success) {
         fetchHistory();
       }
     } catch (error) {

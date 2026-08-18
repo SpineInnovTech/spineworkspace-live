@@ -44,11 +44,10 @@ export interface ExpectedDonorRuntimeBinding {
 }
 
 /**
- * This is an explicit acceptance list, not a projection-manifest expansion.
- * Other Sales views remain visible in the registry but fail closed until a
- * donor-semantic adapter receives its own reviewed migration commit.
+ * Explicit acceptance lists for reviewed views.
  */
 export const REVIEWED_SALES_VIEW_IDS = ["pipeline"] as const;
+export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -57,7 +56,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewId: "pipeline",
     viewKind: "board",
     viewEntity: "opportunity",
-    entityKinds: ["opportunity"],
+    entityKinds: ["opportunity", "deal"],
     donor: {
       repository: "integratewise/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
@@ -74,6 +73,33 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["sales.pipeline.board", "sales.pipeline.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "sales.pipeline.authorized-kanban",
+  },
+] as const;
+
+export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "tickets",
+    viewKind: "table",
+    viewEntity: "ticket",
+    entityKinds: ["ticket"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/service-views.tsx",
+      sourceExport: "TicketsTable",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor service tickets into an evidence-aware support table over authorized Spine tickets only.",
+    receivingAdapter: "support.tickets",
+    readQuery: "projection.support.tickets",
+    governedCommands: ["support.ticket.propose-update"],
+    capabilityIds: ["support.tickets.read", "support.ticket.update.propose"],
+    canvasBlockIds: ["support.tickets.table", "support.tickets.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.tickets.authorized-table",
   },
 ] as const;
 
@@ -169,14 +195,27 @@ const reviewedSalesViews = REVIEWED_SALES_VIEW_IDS.map((viewId) => {
   };
 });
 
-const SALES_BINDING_MAP = compileDonorRuntimeBindings(
-  SALES_DONOR_RUNTIME_BINDINGS,
-  reviewedSalesViews
+const supportManifest = getProjection("support");
+const reviewedSupportViews = REVIEWED_SUPPORT_VIEW_IDS.map((viewId) => {
+  const view = supportManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view) throw new Error(`Reviewed Support view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "support" as const,
+    viewId,
+    host: `${supportManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
+const BINDING_MAP = compileDonorRuntimeBindings(
+  [...SALES_DONOR_RUNTIME_BINDINGS, ...SUPPORT_DONOR_RUNTIME_BINDINGS],
+  [...reviewedSalesViews, ...reviewedSupportViews]
 );
 
 export function getDonorRuntimeBinding(
   projectionId: string,
   viewId: string
 ): DonorRuntimeBinding | null {
-  return SALES_BINDING_MAP.get(`${projectionId}/${viewId}`) ?? null;
+  return BINDING_MAP.get(`${projectionId}/${viewId}`) ?? null;
 }

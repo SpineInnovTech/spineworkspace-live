@@ -181,7 +181,10 @@ export function HeroSection() {
       </div>
 
       <div className="absolute inset-0 flex items-center justify-center z-[5] pointer-events-none">
-        <div className="relative hidden opacity-40 lg:block" style={{ width: "680px", height: "680px" }}>
+        <div
+          className="relative hidden opacity-40 lg:block"
+          style={{ width: "680px", height: "680px" }}
+        >
           {RING_CONFIG.map((ring, ringIdx) => (
             <motion.div
               key={ringIdx}
@@ -357,7 +360,9 @@ export function HeroSection() {
               }}
               asChild
             >
-              <Link href={MARKETING_POSITIONING.access.href}>{MARKETING_POSITIONING.access.label}</Link>
+              <Link href={MARKETING_POSITIONING.access.href}>
+                {MARKETING_POSITIONING.access.label}
+              </Link>
             </Button>
             <Button
               size="lg"

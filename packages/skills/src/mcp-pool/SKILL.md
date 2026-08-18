@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: mcp
 ---
 
@@ -92,12 +92,12 @@ Every capability resolve checks 4 layers:
 
 ## Customer Zero vs External
 
-| Aspect | Customer Zero | External Devs |
-|--------|--------------|---------------|
-| MCP Pool access | Full (all 4 MCPs) | None |
-| Spine MCP | Yes (25 caps) | No |
-| Local LLM tools | Yes | No |
-| MCP Connector | Full 19 tools + internal | 19 public tools only |
+| Aspect          | Customer Zero            | External Devs        |
+| --------------- | ------------------------ | -------------------- |
+| MCP Pool access | Full (all 4 MCPs)        | None                 |
+| Spine MCP       | Yes (25 caps)            | No                   |
+| Local LLM tools | Yes                      | No                   |
+| MCP Connector   | Full 19 tools + internal | 19 public tools only |
 
 ## Registration
 

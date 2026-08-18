@@ -22,14 +22,14 @@ Purpose: Define the shared tenant schema, twelve departmental extensions, projec
 
 The Spine is **not** a single database. It is a 6-layer fabric where each layer owns a specific class of operational truth:
 
-| Layer | Store | What it owns | Access pattern |
-|---|---|---|---|
-| **L1** | PostgreSQL / Neon / D1 | Structured operational truth — entities, relationships, tasks, approvals, signals, departmental tables | SQL queries via Projection Platform |
-| **L2** | Redis / KV | Hot state — projection caches, SLA countdowns, queue positions, session context, pulse KPIs | Key-value lookups, sub-100ms |
-| **L3** | R2 / Object Storage | Attachments — documents, recordings, exports, images, diagnostic logs | Signed URLs, streaming |
-| **L4** | Conversational Store | Ingested channels — email threads, chat transcripts, call recordings, portal submissions | Append-only, Pipeline-processed |
-| **L5** | Vectorize / pgvector | Semantic embeddings — ticket similarity, knowledge retrieval, signal pattern detection, account profiles | Vector search, RRF scoring |
-| **L6** | Durable Objects | Agent memory — session state, user preferences, workspace context, org patterns, continuity | Per-keyed hot state, snapshot to D1 |
+| Layer  | Store                  | What it owns                                                                                             | Access pattern                      |
+| ------ | ---------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **L1** | PostgreSQL / Neon / D1 | Structured operational truth — entities, relationships, tasks, approvals, signals, departmental tables   | SQL queries via Projection Platform |
+| **L2** | Redis / KV             | Hot state — projection caches, SLA countdowns, queue positions, session context, pulse KPIs              | Key-value lookups, sub-100ms        |
+| **L3** | R2 / Object Storage    | Attachments — documents, recordings, exports, images, diagnostic logs                                    | Signed URLs, streaming              |
+| **L4** | Conversational Store   | Ingested channels — email threads, chat transcripts, call recordings, portal submissions                 | Append-only, Pipeline-processed     |
+| **L5** | Vectorize / pgvector   | Semantic embeddings — ticket similarity, knowledge retrieval, signal pattern detection, account profiles | Vector search, RRF scoring          |
+| **L6** | Durable Objects        | Agent memory — session state, user preferences, workspace context, org patterns, continuity              | Per-keyed hot state, snapshot to D1 |
 
 **Rule:** No department reads directly from any store. All reads go through the Projection Platform API, which orchestrates across all 6 layers and returns a single projected shape.
 
@@ -459,7 +459,7 @@ Projection response envelope:
   "tenant": {},
   "workspace": {},
   "role": {},
-  "continuity": {"score": 0, "lastSyncAt": null},
+  "continuity": { "score": 0, "lastSyncAt": null },
   "pulse": [],
   "records": [],
   "signals": [],

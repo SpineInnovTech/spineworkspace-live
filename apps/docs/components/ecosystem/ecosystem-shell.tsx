@@ -3,9 +3,10 @@
 import React from "react";
 
 export function EcosystemShell({
-  _section,
+  section: _section,
   children,
 }: {
+  section?: string;
   _section?: string;
   children: React.ReactNode;
 }) {

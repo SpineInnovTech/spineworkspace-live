@@ -16,6 +16,8 @@ import {
   Sparkles,
   Workflow,
   X,
+  Bot,
+  User,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -167,48 +169,55 @@ export function RealGovernanceView() {
             <CardContent>
               <DataTable
                 caption="Audit trail"
-                headers={["Time", "Actor", "Target", "Action", "Status", "Approver"]}
+                columns={[
+                  { key: "time", label: "Time" },
+                  { key: "actor", label: "Actor" },
+                  { key: "target", label: "Target" },
+                  { key: "action", label: "Action" },
+                  { key: "status", label: "Status" },
+                  { key: "approver", label: "Approver" },
+                ]}
                 rows={[
-                  [
-                    "10 mins ago",
-                    "Dev Patel (Human)",
-                    "Tenant #4092 Integration",
-                    "API Config Patch (Write)",
-                    "Approved",
-                    "Self",
-                  ],
-                  [
-                    "1 hour ago",
-                    "Acme Corp Twin",
-                    "Acme Corp Mitigation Plan",
-                    "Document Creation",
-                    "Approved",
-                    "Priya Sharma",
-                  ],
-                  [
-                    "3 hours ago",
-                    "Salesforce Connector",
-                    "Account Success Sync",
-                    "Continuous Data Stream",
-                    "Approved",
-                    "Dev Patel",
-                  ],
-                  [
-                    "Yesterday",
-                    "Priya Sharma (Twin)",
-                    "Knowledge Base",
-                    "Memory Promotion",
-                    "Approved",
-                    "Governance Council",
-                  ],
-                  [
-                    "2 days ago",
-                    "Triage Agent",
-                    "Fortress Spine DB",
-                    "Direct Mutation Attempt",
-                    "Blocked",
-                    "System (Policy)",
-                  ],
+                  {
+                    time: "10 mins ago",
+                    actor: "Dev Patel (Human)",
+                    target: "Tenant #4092 Integration",
+                    action: "API Config Patch (Write)",
+                    status: "Approved",
+                    approver: "Self",
+                  },
+                  {
+                    time: "1 hour ago",
+                    actor: "Acme Corp Twin",
+                    target: "Acme Corp Mitigation Plan",
+                    action: "Document Creation",
+                    status: "Approved",
+                    approver: "Priya Sharma",
+                  },
+                  {
+                    time: "3 hours ago",
+                    actor: "Salesforce Connector",
+                    target: "Account Success Sync",
+                    action: "Continuous Data Stream",
+                    status: "Approved",
+                    approver: "Dev Patel",
+                  },
+                  {
+                    time: "Yesterday",
+                    actor: "Priya Sharma (Twin)",
+                    target: "Knowledge Base",
+                    action: "Memory Promotion",
+                    status: "Approved",
+                    approver: "Governance Council",
+                  },
+                  {
+                    time: "2 days ago",
+                    actor: "Triage Agent",
+                    target: "Fortress Spine DB",
+                    action: "Direct Mutation Attempt",
+                    status: "Blocked",
+                    approver: "System (Policy)",
+                  },
                 ]}
               />
             </CardContent>

@@ -26,21 +26,20 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV
@@ -172,21 +171,20 @@ port = 8794
 name = "pipeline-test"
 routes = [{ pattern = "pipeline.test.integratewise.ai", custom_domain = true }]
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -195,46 +193,46 @@ LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 
 [[env.test.queues.consumers]]
-queue = "pipeline-process"
+queue = "pipeline-process-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
 [[env.test.queues.consumers]]
-queue = "accelerator-trigger"
+queue = "accelerator-trigger-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
 [[env.test.queues.consumers]]
-queue = "memory-promote"
+queue = "memory-promote-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
 [[env.test.queues.producers]]
-queue = "pipeline-process"
+queue = "pipeline-process-test"
 binding = "PIPELINE_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "knowledge-ingest"
+queue = "knowledge-ingest-test"
 binding = "KNOWLEDGE_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "accelerator-trigger"
+queue = "accelerator-trigger-test"
 binding = "ACCELERATOR_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "intelligence-events"
+queue = "intelligence-events-test"
 binding = "INTELLIGENCE_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "ops-dlq"
+queue = "ops-dlq-test"
 binding = "DLQ_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "signals"
+queue = "signals-test"
 binding = "SIGNAL_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "memory-promote"
+queue = "memory-promote-test"
 binding = "MEMORY_PROMOTE"
 
 [[env.test.services]]
@@ -259,30 +257,30 @@ service = "intelligence-test"
 
 [[env.test.d1_databases]]
 binding = "CACHE_DB"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 # --- Canonical Spine D1 (test) ---
 [[env.test.d1_databases]]
 binding = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine"
-database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
+database_name = "integratewise-canonical-spine-test"
+database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
 
 [[env.test.kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "18f20cce477a4e92a6be398074d21449"
 
 [[env.test.kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
+id = "aca2d53875ab42e9a355c703d67cb3db"
 
 [[env.test.kv_namespaces]]
 binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
+id = "544e126e70624b8087a5dc7b7491d3b0"
 
 [[env.test.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "18f20cce477a4e92a6be398074d21449"
 
 # [[env.test.ai_search_namespaces]]
 # binding = "AI_SEARCH"
@@ -297,21 +295,20 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 name = "pipeline-prod"
 routes = [{ pattern = "pipeline.integratewise.ai", custom_domain = true }]
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# Neon PostgreSQL (canonical Spine database) - serverless driver compatible
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

@@ -4,6 +4,7 @@ import type React from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
 import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -284,3 +285,5 @@ export function ProductsView() {
     </div>
   );
 }
+
+export const FeaturesView = ProductsView;

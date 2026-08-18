@@ -104,7 +104,7 @@ export class CodaConnector {
         throw new Error(`Coda API error: ${response.status} ${response.statusText}`);
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as any;
       return data.items || [];
     } catch (error) {
       console.error("[Coda] Failed to list docs:", error);
@@ -129,7 +129,7 @@ export class CodaConnector {
         throw new Error(`Failed to fetch doc ${docId}: ${docResponse.statusText}`);
       }
 
-      const docData = await docResponse.json();
+      const docData = (await docResponse.json()) as any;
 
       // Fetch tables within the document
       const tablesResponse = await fetch(`${this.baseUrl}/docs/${docId}/tables`, {
@@ -141,7 +141,7 @@ export class CodaConnector {
 
       const tables: CodaTable[] = [];
       if (tablesResponse.ok) {
-        const tablesData = await tablesResponse.json();
+        const tablesData = (await tablesResponse.json()) as any;
         for (const table of tablesData.items || []) {
           const tableContent = await this.fetchTableContent(docId, table.id);
           tables.push(tableContent);
@@ -176,7 +176,7 @@ export class CodaConnector {
         throw new Error(`Failed to fetch table ${tableId}: ${response.statusText}`);
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as any;
       const tableMetadata = await fetch(`${this.baseUrl}/docs/${docId}/tables/${tableId}`, {
         headers: {
           Authorization: `Bearer ${this.apiToken}`,
@@ -184,7 +184,7 @@ export class CodaConnector {
         },
       });
 
-      const metaData = await tableMetadata.json();
+      const metaData = (await tableMetadata.json()) as any;
 
       return {
         id: tableId,
@@ -218,7 +218,7 @@ export class CodaConnector {
         throw new Error(`Search failed: ${response.statusText}`);
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as any;
       return data.items || [];
     } catch (error) {
       console.error("[Coda] Search failed:", error);

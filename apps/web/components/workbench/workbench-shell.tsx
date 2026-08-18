@@ -40,7 +40,8 @@ const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
 };
 
 interface WorkbenchShellProps {
-  title: string;
+  title?: string;
+  role?: string;
   department?: string;
   children: ReactNode;
   onStoreInSpine?: () => void;
@@ -52,6 +53,7 @@ interface WorkbenchShellProps {
 
 export function WorkbenchShell({
   title,
+  role,
   department,
   children,
   onStoreInSpine,
@@ -61,6 +63,8 @@ export function WorkbenchShell({
   isLoading = false,
 }: WorkbenchShellProps) {
   const [showTwinSignals, setShowTwinSignals] = useState(false);
+  const displayTitle =
+    title || (role ? `${role.charAt(0).toUpperCase() + role.slice(1)} Workbench` : "Workbench");
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -69,7 +73,7 @@ export function WorkbenchShell({
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold">{title}</h1>
+              <h1 className="text-2xl font-bold">{displayTitle}</h1>
               {department && (
                 <p className="text-sm text-muted-foreground mt-1">{department} Workbench</p>
               )}

@@ -7,5 +7,6 @@ export const revopsManifest: DomainManifest = {
   icon: "target",
   color: { hex: "#8B5CF6", cssVar: "--iw-revops" },
   canonicalDepartmentKey: "REVOPS",
-  description: "Pipeline visibility, forecasting, quota management, territory planning, and commission tracking.",
+  description:
+    "Pipeline visibility, forecasting, quota management, territory planning, and commission tracking.",
 };

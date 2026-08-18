@@ -434,7 +434,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         id: "adm-1",
         title: "Edge Cache Purge & Re-hydrate",
         description: "Force purge D1 and KV partitions across all global POPs and re-fetch SSOT.",
-        status: "ready",
+        status: "healthy",
         meta: "Manual Trigger",
         tags: ["Cache"],
       },
@@ -443,7 +443,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "Tenant Snapshot & Export",
         description:
           "Generate encrypted backup of all tenant entities, relationships, and audit logs.",
-        status: "ready",
+        status: "healthy",
         meta: "Encrypted Tarball",
         tags: ["Backup"],
       },

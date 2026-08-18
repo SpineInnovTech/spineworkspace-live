@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

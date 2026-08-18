@@ -14,7 +14,7 @@ export function CustomersView() {
     );
   }
 
-  const customers = data?.items || [];
+  const customers = Array.isArray(data) ? data : (data as any)?.items || [];
   const filtered = customers.filter(
     (c: any) => !search || c.name?.toLowerCase().includes(search.toLowerCase())
   );

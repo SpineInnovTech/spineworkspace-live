@@ -9,7 +9,12 @@ export const knowledgeManagementEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "title", type: "string", label: "Title" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["draft","review","published","archived"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["draft", "review", "published", "archived"],
+      },
       { id: "category", type: "string", label: "Category" },
       { id: "lastUpdated", type: "date", label: "Last Updated" },
     ],

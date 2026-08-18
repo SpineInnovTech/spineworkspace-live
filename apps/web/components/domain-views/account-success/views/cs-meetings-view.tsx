@@ -1,9 +1,1 @@
-import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-export function CSMeetingsView() {
-  return (
-    <div className="p-6">
-      <h2>CSMeetingsView</h2>
-      <p>Working placeholder.</p>
-    </div>
-  );
-}
+export * from "@/components/l1/account-success/views/cs-meetings-view";

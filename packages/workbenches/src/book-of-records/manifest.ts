@@ -8,5 +8,6 @@ export const bookOfRecordsManifest: DomainManifest = {
   color: { hex: "#64748B", cssVar: "--iw-book-of-records" },
   canonicalDepartmentKey: "BOOK_OF_RECORDS",
   internal: true,
-  description: "Organizational memory, decision records, audit trail, entity lineage, and compliance reconciliation.",
+  description:
+    "Organizational memory, decision records, audit trail, entity lineage, and compliance reconciliation.",
 };

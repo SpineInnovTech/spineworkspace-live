@@ -33,32 +33,37 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
     });
   }
 
-  if (path === "/signup" && request.method === "POST") {
-    return handleSignup(request, env);
-  }
-  if (path === "/login" && request.method === "POST") {
-    return handleLogin(request, env);
-  }
-  if (path === "/me" && request.method === "GET") {
-    return handleMe(request, env);
-  }
-  if (path === "/update" && request.method === "PATCH") {
-    return handleUpdate(request, env);
-  }
-  if ((path === "/reset-password" || path === "/reset-password/") && request.method === "POST") {
-    return handleResetPassword(request, env);
-  }
+  try {
+    if (path === "/signup" && request.method === "POST") {
+      return await handleSignup(request, env);
+    }
+    if (path === "/login" && request.method === "POST") {
+      return await handleLogin(request, env);
+    }
+    if (path === "/me" && request.method === "GET") {
+      return await handleMe(request, env);
+    }
+    if (path === "/update" && request.method === "PATCH") {
+      return await handleUpdate(request, env);
+    }
+    if ((path === "/reset-password" || path === "/reset-password/") && request.method === "POST") {
+      return await handleResetPassword(request, env);
+    }
 
-  // Social OAuth (Google / GitHub) — browser navigations, public.
-  const oauthMatch = path.match(/^\/oauth\/(google|github)\/(start|callback)$/);
-  if (oauthMatch && request.method === "GET") {
-    const provider = oauthMatch[1] as "google" | "github";
-    return oauthMatch[2] === "start"
-      ? handleOAuthStart(request, env, provider)
-      : handleOAuthCallback(request, env, provider);
-  }
+    // Social OAuth (Google / GitHub) — browser navigations, public.
+    const oauthMatch = path.match(/^\/oauth\/(google|github)\/(start|callback)$/);
+    if (oauthMatch && request.method === "GET") {
+      const provider = oauthMatch[1] as "google" | "github";
+      return oauthMatch[2] === "start"
+        ? await handleOAuthStart(request, env, provider)
+        : await handleOAuthCallback(request, env, provider);
+    }
 
-  return json({ error: "Unknown auth endpoint" }, 404);
+    return json({ error: "Unknown auth endpoint" }, 404);
+  } catch (err: any) {
+    console.error("[routeAuthRequest Error]:", err);
+    return json({ error: err?.message || String(err), stack: err?.stack }, 500);
+  }
 }
 
 // ============================================================================

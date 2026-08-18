@@ -17,7 +17,7 @@ export function EntityDetail({ entity }: EntityDetailProps) {
   const { timeline, isLoading: timelineLoading } = useSpineTimeline(entity.type, entity.id);
   const { related, isLoading: relatedLoading } = useSpineRelated(entity.id);
 
-  const data = entity.data as Record<string, unknown>;
+  const data = (entity.data || {}) as Record<string, any>;
 
   return (
     <div className="space-y-4">

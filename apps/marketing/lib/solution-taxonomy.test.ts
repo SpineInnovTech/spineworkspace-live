@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

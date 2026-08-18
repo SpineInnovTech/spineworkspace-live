@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: core
 ---
 
@@ -59,22 +59,22 @@ Adaptive Spine
 
 ```typescript
 interface SharedWorkbench {
-  workspace_id: string
-  tenant_id: string
-  department: string
-  domain: string
-  entities: Map<string, SpineEntity[]>
-  relationships: RelationshipEdge[]
-  timeline: TimelineEvent[]
-  memory: MemoryEntry[]
-  knowledge: KnowledgeEntry[]
-  signals: Signal[]
-  capabilities: Capability[]
-  governance: GovernanceSummary
-  actions: AvailableAction[]
-  twinContext: TwinContext
-  readiness: ReadinessScore
-  provenance: ProvenanceRecord[]
+  workspace_id: string;
+  tenant_id: string;
+  department: string;
+  domain: string;
+  entities: Map<string, SpineEntity[]>;
+  relationships: RelationshipEdge[];
+  timeline: TimelineEvent[];
+  memory: MemoryEntry[];
+  knowledge: KnowledgeEntry[];
+  signals: Signal[];
+  capabilities: Capability[];
+  governance: GovernanceSummary;
+  actions: AvailableAction[];
+  twinContext: TwinContext;
+  readiness: ReadinessScore;
+  provenance: ProvenanceRecord[];
 }
 ```
 
@@ -82,18 +82,18 @@ interface SharedWorkbench {
 
 Each department sees different entity types:
 
-| Department | Entity Types |
-|------------|-------------|
-| CUSTOMER_SUCCESS | account, person, engagement, task, signal, document, event |
-| SALES | account, person, deal, task, signal, event, document |
-| REVOPS | account, deal, person, signal, event, document, task |
-| MARKETING | account, person, campaign, signal, event, document, task |
-| PRODUCT_ENGINEERING | project, task, person, incident, signal, document, event |
-| FINANCE | account, invoice, person, signal, document, event, task |
-| SERVICE | account, person, ticket, signal, event, document, task |
-| PROCUREMENT | vendor, contract, person, signal, document, event, task |
-| BIZOPS | account, person, project, task, signal, document, event |
-| PERSONAL | person, task, document, event, note, signal, engagement |
+| Department          | Entity Types                                               |
+| ------------------- | ---------------------------------------------------------- |
+| CUSTOMER_SUCCESS    | account, person, engagement, task, signal, document, event |
+| SALES               | account, person, deal, task, signal, event, document       |
+| REVOPS              | account, deal, person, signal, event, document, task       |
+| MARKETING           | account, person, campaign, signal, event, document, task   |
+| PRODUCT_ENGINEERING | project, task, person, incident, signal, document, event   |
+| FINANCE             | account, invoice, person, signal, document, event, task    |
+| SERVICE             | account, person, ticket, signal, event, document, task     |
+| PROCUREMENT         | vendor, contract, person, signal, document, event, task    |
+| BIZOPS              | account, person, project, task, signal, document, event    |
+| PERSONAL            | person, task, document, event, note, signal, engagement    |
 
 ## Surface Contracts
 
@@ -101,35 +101,35 @@ Each surface declares:
 
 ```typescript
 interface SurfaceBackendContract {
-  navId: string
-  route: string
-  projectionId: string
-  primaryEntityType: string
-  primaryTable: string
-  supportingTables: string[]
-  readMode: "entity" | "collection" | "projection" | "timeline" | "graph" | "aggregate"
-  commands: SurfaceCommand[]
-  runtime: { queue?, publishEvents?, consumeEvents?, stream? }
-  scope: { tenant?, workspace?, user?, role?, department? }
+  navId: string;
+  route: string;
+  projectionId: string;
+  primaryEntityType: string;
+  primaryTable: string;
+  supportingTables: string[];
+  readMode: "entity" | "collection" | "projection" | "timeline" | "graph" | "aggregate";
+  commands: SurfaceCommand[];
+  runtime: { queue?; publishEvents?; consumeEvents?; stream? };
+  scope: { tenant?; workspace?; user?; role?; department? };
 }
 ```
 
 ## Platform Surfaces (12)
 
-| Surface | Projection ID |
-|---------|--------------|
-| Integration Manager | platform.integrations |
+| Surface               | Projection ID                  |
+| --------------------- | ------------------------------ |
+| Integration Manager   | platform.integrations          |
 | Connector Marketplace | platform.connector-marketplace |
-| Activation Hub | platform.activation |
-| Capability Manager | platform.capabilities |
-| MCP Pool | platform.mcp-pool |
-| AI Models | platform.ai-models |
-| Knowledge | platform.knowledge |
-| Memory & Continuity | platform.memory-continuity |
-| Automation | platform.automation |
-| Pipelines | platform.pipelines |
-| Governance | platform.governance |
-| Observability | platform.observability |
+| Activation Hub        | platform.activation            |
+| Capability Manager    | platform.capabilities          |
+| MCP Pool              | platform.mcp-pool              |
+| AI Models             | platform.ai-models             |
+| Knowledge             | platform.knowledge             |
+| Memory & Continuity   | platform.memory-continuity     |
+| Automation            | platform.automation            |
+| Pipelines             | platform.pipelines             |
+| Governance            | platform.governance            |
+| Observability         | platform.observability         |
 
 ## Admin Surfaces (9)
 

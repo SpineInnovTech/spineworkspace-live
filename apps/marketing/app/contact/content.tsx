@@ -44,7 +44,9 @@ const contactFAQs = [
     question: "Is my data secure?",
     answer: (
       <span>
-        The product is designed around least-privilege connections, governed actions, and an audit trail. Your evaluation scope includes the controls and deployment evidence relevant to your environment. Learn more on our{" "}
+        The product is designed around least-privilege connections, governed actions, and an audit
+        trail. Your evaluation scope includes the controls and deployment evidence relevant to your
+        environment. Learn more on our{" "}
         <Link
           href="/security"
           className="text-primary underline underline-offset-2 hover:text-primary/80"
@@ -97,7 +99,8 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Explore a real use case, the right connection path, and how IntegrateWise fits your existing apps.
+            Explore a real use case, the right connection path, and how IntegrateWise fits your
+            existing apps.
           </motion.p>
         </div>
       </section>

@@ -26,7 +26,7 @@ export const csRoles: RoleBinding[] = [
   {
     roleId: "csm",
     label: "Customer Success Manager",
-    permissions: ["cs.portfolio.review","cs.engagement.log"],
-    defaultViews: ["dashboard","portfolio","renewals","engagement-log"],
+    permissions: ["cs.portfolio.review", "cs.engagement.log"],
+    defaultViews: ["dashboard", "portfolio", "renewals", "engagement-log"],
   },
 ];

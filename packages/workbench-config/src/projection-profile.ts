@@ -3,7 +3,7 @@ import type {
   ProjectionDimensions,
   ResolvedProjectionProfile,
   ResolvedProjectionProfileStatus,
-} from "./types.js";
+} from "./types";
 
 export const MAX_PROJECTION_CONTEXT_LIMITS: Readonly<ProjectionContextLimits> = {
   maxEntities: 100,

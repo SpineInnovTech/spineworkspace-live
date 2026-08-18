@@ -343,8 +343,13 @@ export default {
     }
 
     // Route to sub-service based on URL path
-    // Act routes: /act/*
-    if (url.pathname === "/act" || url.pathname.startsWith("/act/")) {
+    // Act routes: /act/* and /execute/*
+    if (
+      url.pathname === "/act" ||
+      url.pathname.startsWith("/act/") ||
+      url.pathname === "/execute" ||
+      url.pathname.startsWith("/execute/")
+    ) {
       return actApp.fetch(request, runtimeEnv as any, ctx);
     }
 
@@ -1770,8 +1775,19 @@ async function handleMorningBriefTrigger(env: Env): Promise<void> {
       `[Intelligence MorningBrief] Provider: ${brief.provider}, Model: ${brief.model}, Cached: ${brief.cached}`
     );
 
-    // TODO: Store brief in D1 or send to Knowledge service
-    // For now: log it
+    // Store brief in D1 events table
+    if (env.D1) {
+      try {
+        await env.D1.prepare(
+          `INSERT INTO events (id, tenant_id, entity_type, event_type, title, description, timestamp)
+           VALUES (?, 'default', 'morning_brief', 'generated', 'Daily Briefing', ?, datetime('now'))`
+        )
+          .bind(crypto.randomUUID(), brief.content)
+          .run();
+      } catch (dbErr: any) {
+        console.warn("[Intelligence MorningBrief] D1 insert skipped:", dbErr.message);
+      }
+    }
   } catch (err: any) {
     console.error("[Intelligence MorningBrief] Failed:", err.message);
   }
@@ -1781,9 +1797,6 @@ async function handleSignalSweep(env: Env): Promise<void> {
   console.log("[Intelligence SignalSweep] Starting 6-hour signal analysis sweep");
 
   try {
-    // TODO: Wire to SignalWorkflow when ready
-    // For now: query unprocessed signals from D1 and process
-
     const unprocessedSignals = await env.D1.prepare(
       "SELECT * FROM signals WHERE processed = 0 AND created_at > datetime('now', '-6 hours') LIMIT 100"
     ).all();
@@ -1792,8 +1805,21 @@ async function handleSignalSweep(env: Env): Promise<void> {
       `[Intelligence SignalSweep] Found ${unprocessedSignals.results.length} unprocessed signals`
     );
 
-    // TODO: Process signals via SignalWorkflow
-    console.log("[Intelligence SignalSweep] TODO: Wire to SignalWorkflow for processing");
+    if (env.TRIAGE_WORKFLOW && unprocessedSignals.results.length > 0) {
+      for (const signal of unprocessedSignals.results) {
+        try {
+          await env.TRIAGE_WORKFLOW.create({
+            id: `triage-${signal.id}-${Date.now()}`,
+            params: { signal },
+          });
+        } catch (wfErr: any) {
+          console.warn(
+            "[Intelligence SignalSweep] Triage workflow dispatch failed:",
+            wfErr.message
+          );
+        }
+      }
+    }
   } catch (err: any) {
     console.error("[Intelligence SignalSweep] Failed:", err.message);
   }

@@ -401,7 +401,8 @@ export default {
 async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<Response> {
   const id = env.HITL_GATE.idFromName("global");
   const stub = env.HITL_GATE.get(id);
-  const proxiedUrl = `http://hitl${suffix}`;
+  const reqUrl = new URL(request.url);
+  const proxiedUrl = `http://hitl${suffix}${reqUrl.search}`;
   const proxied = new Request(proxiedUrl, {
     method: request.method,
     headers: request.headers,

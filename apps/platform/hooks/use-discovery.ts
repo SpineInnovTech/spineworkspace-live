@@ -1,48 +1,48 @@
-'use client'
+"use client";
 
-import { useState, useEffect, useCallback } from 'react'
-import type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+import { useState, useEffect, useCallback } from "react";
+import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
 
 interface UseDiscoveryResult {
-  data: WorkspaceDiscoveryProjection | null
-  isLoading: boolean
-  error: Error | null
-  refetch: () => Promise<void>
+  data: WorkspaceDiscoveryProjection | null;
+  isLoading: boolean;
+  error: Error | null;
+  refetch: () => Promise<void>;
 }
 
 export function useDiscovery(): UseDiscoveryResult {
-  const [data, setData] = useState<WorkspaceDiscoveryProjection | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
+  const [data, setData] = useState<WorkspaceDiscoveryProjection | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
   const fetchDiscovery = useCallback(async () => {
     try {
-      setIsLoading(true)
-      const response = await fetch('/api/v1/workspace/discovery', {
+      setIsLoading(true);
+      const response = await fetch("/api/v1/workspace/discovery", {
         headers: {
-          'Accept': 'application/json',
+          Accept: "application/json",
         },
-        credentials: 'include',
-      })
-      
+        credentials: "include",
+      });
+
       if (!response.ok) {
-        throw new Error(`Discovery failed: ${response.status}`)
+        throw new Error(`Discovery failed: ${response.status}`);
       }
-      
-      const result = await response.json()
-      setData(result)
-      setError(null)
+
+      const result = await response.json();
+      setData(result);
+      setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err : new Error('Unknown error'))
-      setData(null)
+      setError(err instanceof Error ? err : new Error("Unknown error"));
+      setData(null);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchDiscovery()
-  }, [fetchDiscovery])
+    fetchDiscovery();
+  }, [fetchDiscovery]);
 
-  return { data, isLoading, error, refetch: fetchDiscovery }
+  return { data, isLoading, error, refetch: fetchDiscovery };
 }

@@ -6,7 +6,7 @@
  * AI capabilities, and operational features.
  */
 
-import type { RoleConfig, ModuleId } from "./types.js";
+import type { RoleConfig, ModuleId } from "./types";
 
 /**
  * Platform modules shared by all roles.
@@ -57,6 +57,17 @@ export const founderConfig: RoleConfig = {
     "admin",
     "settings",
     "profile",
+  ],
+  connectorCategories: [
+    "crm",
+    "billing",
+    "finance",
+    "communication",
+    "productivity",
+    "project",
+    "engineering",
+    "analytics",
+    "support",
   ],
   connectedSystems: [
     "salesforce",
@@ -118,6 +129,7 @@ export const customerSuccessConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["crm", "support", "communication", "productivity", "analytics"],
   connectedSystems: [
     "salesforce",
     "hubspot",
@@ -166,6 +178,7 @@ export const salesConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["crm", "communication", "productivity", "billing"],
   connectedSystems: [
     "salesforce",
     "hubspot",
@@ -211,6 +224,7 @@ export const supportConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["support", "communication", "productivity", "project"],
   connectedSystems: ["zendesk", "freshdesk", "jira", "slack", "intercom", "confluence"],
   aiCapabilities: ["case-summaries", "auto-classification", "suggested-resolution"],
   operationalFeatures: ["sla-tracking", "escalations", "incident-response"],
@@ -247,6 +261,7 @@ export const projectManagementConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["project", "engineering", "communication", "productivity"],
   connectedSystems: [
     "jira",
     "linear",
@@ -284,6 +299,7 @@ export const marketingConfig: RoleConfig = {
   shortLabel: "Marketing",
   description: "Campaigns, Leads, Content, Analytics.",
   modules: ["home", "analytics", "contacts", "docs", "calendar", ...PLATFORM_MODULES],
+  connectorCategories: ["marketing", "analytics", "communication", "productivity"],
   connectedSystems: [
     "hubspot",
     "google-analytics",
@@ -334,6 +350,7 @@ export const businessOperationsConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["crm", "project", "communication", "productivity", "finance", "hr"],
   connectedSystems: [
     "salesforce",
     "hubspot",
@@ -381,6 +398,7 @@ export const technologyConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
+  connectorCategories: ["engineering", "project", "communication", "productivity"],
   connectedSystems: [
     "github",
     "gitlab",
@@ -418,6 +436,7 @@ export const humanResourcesConfig: RoleConfig = {
   shortLabel: "HR",
   description: "Employees, Hiring, Performance.",
   modules: ["home", "team", "tasks", "docs", "meetings", "analytics", ...PLATFORM_MODULES],
+  connectorCategories: ["hr", "communication", "productivity"],
   connectedSystems: [
     "workday",
     "bamboohr",
@@ -454,6 +473,7 @@ export const financeConfig: RoleConfig = {
   shortLabel: "Finance",
   description: "Revenue, Expenses, Billing, Forecasting.",
   modules: ["home", "accounts", "docs", "analytics", ...PLATFORM_MODULES],
+  connectorCategories: ["finance", "billing", "productivity", "crm"],
   connectedSystems: [
     "netsuite",
     "quickbooks",
@@ -487,6 +507,7 @@ export const legalConfig: RoleConfig = {
   shortLabel: "Legal",
   description: "Contracts, Policies, Compliance.",
   modules: ["home", "docs", "tasks", "analytics", ...PLATFORM_MODULES],
+  connectorCategories: ["security", "productivity", "communication"],
   connectedSystems: ["docusign", "ironclad", "google-drive", "notion", "confluence"],
   aiCapabilities: ["contract-intelligence", "clause-review"],
   operationalFeatures: ["approvals", "compliance"],
@@ -511,6 +532,7 @@ export const personalConfig: RoleConfig = {
   shortLabel: "Personal",
   description: "Tasks, Calendar, Notes, Goals.",
   modules: ["tasks", "calendar", "notes", "knowledge-space", ...PLATFORM_MODULES],
+  connectorCategories: ["productivity", "communication"],
   connectedSystems: [
     "gmail",
     "google-calendar",

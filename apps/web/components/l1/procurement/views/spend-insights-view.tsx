@@ -50,12 +50,12 @@ export function SpendInsightsView() {
       ]);
 
       if (summaryRes.ok) {
-        const data = await summaryRes.json();
+        const data = (await summaryRes.json()) as SpendSummary;
         setSummary(data);
       }
 
       if (trendRes.ok) {
-        const data = await trendRes.json();
+        const data = (await trendRes.json()) as { trend?: { date: string; mrr: number }[] };
         setTrend(data.trend || []);
       }
     } catch (err) {

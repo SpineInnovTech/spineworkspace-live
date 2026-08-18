@@ -20,30 +20,30 @@ One Spine. One schema. Every role, department, and industry is a **projection** 
 
 ## Spine as Multi-Store Fabric
 
-| Layer | Store | Purpose |
-|---|---|---|
-| **L1** | PostgreSQL / D1 | Structured operational truth. The SSOT anchor. |
-| **L2** | Redis / KV | Hot state. Sub-100ms. Working memory. Not truth. |
-| **L3** | R2 / Object Storage | Blobs linked by reference. Never queried directly. |
-| **L4** | Conversational Store | Raw channel events. Classify → Extract → Promote. |
-| **L5** | Vectorize / pgvector | Semantic intelligence. Hybrid cosine + BM25 + RRF. |
-| **L6** | Agent Memory (Durable Objects) | Durable per-scope state. HITL-gated writes. |
+| Layer  | Store                          | Purpose                                            |
+| ------ | ------------------------------ | -------------------------------------------------- |
+| **L1** | PostgreSQL / D1                | Structured operational truth. The SSOT anchor.     |
+| **L2** | Redis / KV                     | Hot state. Sub-100ms. Working memory. Not truth.   |
+| **L3** | R2 / Object Storage            | Blobs linked by reference. Never queried directly. |
+| **L4** | Conversational Store           | Raw channel events. Classify → Extract → Promote.  |
+| **L5** | Vectorize / pgvector           | Semantic intelligence. Hybrid cosine + BM25 + RRF. |
+| **L6** | Agent Memory (Durable Objects) | Durable per-scope state. HITL-gated writes.        |
 
 ---
 
 ## Shared Tenant Spine Domains
 
-| Domain | Core Tables | Owned By |
-|---|---|---|
-| **Identity Spine** | tenants, users, teams, roles, permissions, policies | Platform Admin |
-| **Entity Spine** | customers, contacts, accounts, projects, products, assets, vendors, employees | All roles (scoped) |
-| **Work Spine** | tasks, work_items, queues, approvals, assignments, escalations, slas | All roles (scoped) |
-| **Communication Spine** | email_threads, calendar_events, meetings, chat_threads, calls | All roles (scoped) |
-| **Knowledge Spine** | documents, notes, knowledge_base, brainstorm_sessions, learning_artifacts | All roles (scoped) |
-| **Memory Spine** | user_memory, work_memory, org_memory, conversation_memory, agent_memory | Platform (HITL-gated) |
-| **Capability Spine** | connectors, mcp_tools, apis, ai_models, automations, pipelines | Integration Manager |
-| **Governance Spine** | approval_records, audit_log, security_events, compliance_records, policies | Platform Admin |
-| **Platform Spine** | billing_records, deployments, api_keys, observability_events, admin_actions | Platform Admin |
+| Domain                  | Core Tables                                                                   | Owned By              |
+| ----------------------- | ----------------------------------------------------------------------------- | --------------------- |
+| **Identity Spine**      | tenants, users, teams, roles, permissions, policies                           | Platform Admin        |
+| **Entity Spine**        | customers, contacts, accounts, projects, products, assets, vendors, employees | All roles (scoped)    |
+| **Work Spine**          | tasks, work_items, queues, approvals, assignments, escalations, slas          | All roles (scoped)    |
+| **Communication Spine** | email_threads, calendar_events, meetings, chat_threads, calls                 | All roles (scoped)    |
+| **Knowledge Spine**     | documents, notes, knowledge_base, brainstorm_sessions, learning_artifacts     | All roles (scoped)    |
+| **Memory Spine**        | user_memory, work_memory, org_memory, conversation_memory, agent_memory       | Platform (HITL-gated) |
+| **Capability Spine**    | connectors, mcp_tools, apis, ai_models, automations, pipelines                | Integration Manager   |
+| **Governance Spine**    | approval_records, audit_log, security_events, compliance_records, policies    | Platform Admin        |
+| **Platform Spine**      | billing_records, deployments, api_keys, observability_events, admin_actions   | Platform Admin        |
 
 ---
 
@@ -51,20 +51,20 @@ One Spine. One schema. Every role, department, and industry is a **projection** 
 
 Each department is a governed projection over the shared Spine. See individual schema files for complete table definitions, 6-layer maps, KV patterns, R2 paths, conversational store documents, vector collections, agent memory scopes, workbench zone maps, and write paths.
 
-| Department | Spine Domains Used | Schema File |
-|---|---|---|
-| Account Success | Entity + Work + Communication + Knowledge + Memory | `docs/spine/account-success.md` |
-| Sales | Entity + Work + Communication + Knowledge | `docs/spine/sales.md` |
-| Marketing | Entity + Communication + Knowledge + Work | `docs/spine/marketing.md` |
-| Revenue Operations | Entity + Work + Governance | `docs/spine/revops.md` |
-| Finance | Entity + Work + Governance + Platform | `docs/spine/finance.md` |
-| Operations / Business Ops | Work + Entity + Governance | `docs/spine/operations.md` |
-| Product & Engineering | Work + Capability + Knowledge + Governance | `docs/spine/product-engineering.md` |
-| Support & Service | Entity + Work + Communication + Knowledge | `docs/spine/support.md` |
-| IT & Security | Identity + Entity + Work + Governance | `docs/spine/it-security.md` |
-| HR & People Ops | Identity + Entity + Work + Knowledge | `docs/spine/hr-people.md` |
-| Legal & Compliance | Entity + Work + Governance + Knowledge | `docs/spine/legal-compliance.md` |
-| Founder / Executive Ops | All domains (read-only aggregate) | `docs/spine/founder-executive.md` |
+| Department                | Spine Domains Used                                 | Schema File                         |
+| ------------------------- | -------------------------------------------------- | ----------------------------------- |
+| Account Success           | Entity + Work + Communication + Knowledge + Memory | `docs/spine/account-success.md`     |
+| Sales                     | Entity + Work + Communication + Knowledge          | `docs/spine/sales.md`               |
+| Marketing                 | Entity + Communication + Knowledge + Work          | `docs/spine/marketing.md`           |
+| Revenue Operations        | Entity + Work + Governance                         | `docs/spine/revops.md`              |
+| Finance                   | Entity + Work + Governance + Platform              | `docs/spine/finance.md`             |
+| Operations / Business Ops | Work + Entity + Governance                         | `docs/spine/operations.md`          |
+| Product & Engineering     | Work + Capability + Knowledge + Governance         | `docs/spine/product-engineering.md` |
+| Support & Service         | Entity + Work + Communication + Knowledge          | `docs/spine/support.md`             |
+| IT & Security             | Identity + Entity + Work + Governance              | `docs/spine/it-security.md`         |
+| HR & People Ops           | Identity + Entity + Work + Knowledge               | `docs/spine/hr-people.md`           |
+| Legal & Compliance        | Entity + Work + Governance + Knowledge             | `docs/spine/legal-compliance.md`    |
+| Founder / Executive Ops   | All domains (read-only aggregate)                  | `docs/spine/founder-executive.md`   |
 
 ---
 
@@ -72,19 +72,20 @@ Each department is a governed projection over the shared Spine. See individual s
 
 The mandatory Base Spine remains stable across industries; governed industry extensions are additive.
 
-| Industry | Entity Extensions | Signal Extensions |
-|---|---|---|
-| SaaS | subscription, mrr, churn_risk, expansion_signal | usage_drop, renewal_risk, expansion_ready |
-| Aerospace Manufacturing | program, satellite, subsystem, assembly_step, test_result | milestone_slip, quality_hold, supplier_delay |
-| Healthcare | patient, provider, appointment, claim, compliance_record | missed_appointment, billing_error, compliance_flag |
-| Professional Services | engagement, deliverable, timesheet, invoice, retainer | scope_creep, budget_overrun, delivery_risk |
-| Logistics | shipment, route, carrier, warehouse, manifest | delay_risk, customs_hold, capacity_alert |
+| Industry                | Entity Extensions                                         | Signal Extensions                                  |
+| ----------------------- | --------------------------------------------------------- | -------------------------------------------------- |
+| SaaS                    | subscription, mrr, churn_risk, expansion_signal           | usage_drop, renewal_risk, expansion_ready          |
+| Aerospace Manufacturing | program, satellite, subsystem, assembly_step, test_result | milestone_slip, quality_hold, supplier_delay       |
+| Healthcare              | patient, provider, appointment, claim, compliance_record  | missed_appointment, billing_error, compliance_flag |
+| Professional Services   | engagement, deliverable, timesheet, invoice, retainer     | scope_creep, budget_overrun, delivery_risk         |
+| Logistics               | shipment, route, carrier, warehouse, manifest             | delay_risk, customs_hold, capacity_alert           |
 
 ---
 
 ## Write Paths
 
 ### Channel Event (any source)
+
 ```
 -> Conversational Store (append)
 -> 8-Stage Pipeline: Ingest -> Parse -> Classify -> Extract -> Enrich -> Route -> Govern -> Promote
@@ -95,6 +96,7 @@ The mandatory Base Spine remains stable across industries; governed industry ext
 ```
 
 ### User Action (workbench)
+
 ```
 -> Governance check
 -> Projection Platform API write
@@ -104,6 +106,7 @@ The mandatory Base Spine remains stable across industries; governed industry ext
 ```
 
 ### Twin Proposal (AI-generated)
+
 ```
 -> Governance Platform: create pending approval record
 -> Workbench: render approval card to user
@@ -126,6 +129,7 @@ The mandatory Base Spine remains stable across industries; governed industry ext
 ## Canonical Implementation Companion
 
 See `docs/SPINE_SCHEMA_V1_ALL_DEPARTMENTS.md` for:
+
 - Shared record envelope
 - Twelve department projections with complete table definitions
 - Platform projections

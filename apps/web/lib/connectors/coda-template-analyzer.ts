@@ -461,4 +461,5 @@ class CodaTemplateAnalyzer {
   }
 }
 
-export { CodaTemplateAnalyzer, TemplateAnalysis };
+export { CodaTemplateAnalyzer };
+export type { TemplateAnalysis };

@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { Header } from '@/components/header';
-import { Sidebar } from '@/components/sidebar';
+import { Header } from "@/components/header";
+import { Sidebar } from "@/components/sidebar";
 
 interface SystemMetric {
   label: string;
   value: string;
-  status: 'excellent' | 'good' | 'fair' | 'poor' | 'critical';
+  status: "excellent" | "good" | "fair" | "poor" | "critical";
 }
 
 interface Alert {
   id: string;
-  severity: 'critical' | 'warning' | 'info';
+  severity: "critical" | "warning" | "info";
   title: string;
   message: string;
   timestamp: string;
@@ -26,87 +26,117 @@ interface RecentChange {
 }
 
 const SYSTEM_METRICS: SystemMetric[] = [
-  { label: 'API Availability', value: '99.98%', status: 'excellent' },
-  { label: 'Connector Health', value: '2,847 / 2,851', status: 'good' },
-  { label: 'Queue Backlog', value: '1.2s', status: 'fair' },
-  { label: 'Error Rate', value: '0.02%', status: 'excellent' },
-  { label: 'MCP Pool Utilization', value: '67%', status: 'good' },
-  { label: 'Database Performance', value: 'P95: 45ms', status: 'excellent' },
+  { label: "API Availability", value: "99.98%", status: "excellent" },
+  { label: "Connector Health", value: "2,847 / 2,851", status: "good" },
+  { label: "Queue Backlog", value: "1.2s", status: "fair" },
+  { label: "Error Rate", value: "0.02%", status: "excellent" },
+  { label: "MCP Pool Utilization", value: "67%", status: "good" },
+  { label: "Database Performance", value: "P95: 45ms", status: "excellent" },
 ];
 
 const ALERTS: Alert[] = [
   {
-    id: '1',
-    severity: 'critical',
-    title: 'Stripe connector degradation',
-    message: 'Connection health below threshold for 8 minutes',
-    timestamp: '2 minutes ago',
+    id: "1",
+    severity: "critical",
+    title: "Stripe connector degradation",
+    message: "Connection health below threshold for 8 minutes",
+    timestamp: "2 minutes ago",
   },
   {
-    id: '2',
-    severity: 'warning',
-    title: 'High memory usage detected',
-    message: 'MCP pool memory usage at 85%',
-    timestamp: '15 minutes ago',
+    id: "2",
+    severity: "warning",
+    title: "High memory usage detected",
+    message: "MCP pool memory usage at 85%",
+    timestamp: "15 minutes ago",
   },
   {
-    id: '3',
-    severity: 'info',
-    title: 'Scheduled maintenance completed',
-    message: 'Infrastructure update deployed successfully',
-    timestamp: '1 hour ago',
+    id: "3",
+    severity: "info",
+    title: "Scheduled maintenance completed",
+    message: "Infrastructure update deployed successfully",
+    timestamp: "1 hour ago",
   },
 ];
 
 const RECENT_CHANGES: RecentChange[] = [
   {
-    id: '1',
-    type: 'deployment',
-    title: 'Released v2.1.3 to Production',
-    user: 'platform-bot',
-    timestamp: '2 hours ago',
+    id: "1",
+    type: "deployment",
+    title: "Released v2.1.3 to Production",
+    user: "platform-bot",
+    timestamp: "2 hours ago",
   },
   {
-    id: '2',
-    type: 'policy',
-    title: 'Updated rate limiting policy',
-    user: 'ops-team',
-    timestamp: '4 hours ago',
+    id: "2",
+    type: "policy",
+    title: "Updated rate limiting policy",
+    user: "ops-team",
+    timestamp: "4 hours ago",
   },
   {
-    id: '3',
-    type: 'connector',
-    title: 'Activated Salesforce v2 adapter',
-    user: 'connector-admin',
-    timestamp: '6 hours ago',
+    id: "3",
+    type: "connector",
+    title: "Activated Salesforce v2 adapter",
+    user: "connector-admin",
+    timestamp: "6 hours ago",
   },
 ];
 
-function StatusBadge({ status }: { status: 'excellent' | 'good' | 'fair' | 'poor' | 'critical' }) {
+function StatusBadge({ status }: { status: "excellent" | "good" | "fair" | "poor" | "critical" }) {
   const statusConfig = {
-    excellent: { bg: 'bg-[var(--iw-status-success)]/10', text: 'text-[var(--iw-status-success)]', label: 'Excellent' },
-    good: { bg: 'bg-[#84cc16]/10', text: 'text-[#84cc16]', label: 'Good' },
-    fair: { bg: 'bg-[var(--iw-status-warning)]/10', text: 'text-[var(--iw-status-warning)]', label: 'Fair' },
-    poor: { bg: 'bg-[#f97316]/10', text: 'text-[#f97316]', label: 'Poor' },
-    critical: { bg: 'bg-[var(--iw-status-danger)]/10', text: 'text-[var(--iw-status-danger)]', label: 'Critical' },
+    excellent: {
+      bg: "bg-[var(--iw-status-success)]/10",
+      text: "text-[var(--iw-status-success)]",
+      label: "Excellent",
+    },
+    good: { bg: "bg-[#84cc16]/10", text: "text-[#84cc16]", label: "Good" },
+    fair: {
+      bg: "bg-[var(--iw-status-warning)]/10",
+      text: "text-[var(--iw-status-warning)]",
+      label: "Fair",
+    },
+    poor: { bg: "bg-[#f97316]/10", text: "text-[#f97316]", label: "Poor" },
+    critical: {
+      bg: "bg-[var(--iw-status-danger)]/10",
+      text: "text-[var(--iw-status-danger)]",
+      label: "Critical",
+    },
   };
   const config = statusConfig[status];
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${status === 'excellent' ? 'bg-[var(--iw-status-success)]' : status === 'good' ? 'bg-[#84cc16]' : status === 'fair' ? 'bg-[var(--iw-status-warning)]' : status === 'poor' ? 'bg-[#f97316]' : 'bg-[var(--iw-status-danger)]'}`} />
+    <span
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}
+    >
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${status === "excellent" ? "bg-[var(--iw-status-success)]" : status === "good" ? "bg-[#84cc16]" : status === "fair" ? "bg-[var(--iw-status-warning)]" : status === "poor" ? "bg-[#f97316]" : "bg-[var(--iw-status-danger)]"}`}
+      />
       {config.label}
     </span>
   );
 }
 
-function SeverityBadge({ severity }: { severity: 'critical' | 'warning' | 'info' }) {
+function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info" }) {
   const config = {
-    critical: { bg: 'bg-[var(--iw-status-danger)]/10', text: 'text-[var(--iw-status-danger)]', label: '🚨' },
-    warning: { bg: 'bg-[var(--iw-status-warning)]/10', text: 'text-[var(--iw-status-warning)]', label: '⚠️' },
-    info: { bg: 'bg-[var(--iw-status-info)]/10', text: 'text-[var(--iw-status-info)]', label: 'ℹ️' },
+    critical: {
+      bg: "bg-[var(--iw-status-danger)]/10",
+      text: "text-[var(--iw-status-danger)]",
+      label: "🚨",
+    },
+    warning: {
+      bg: "bg-[var(--iw-status-warning)]/10",
+      text: "text-[var(--iw-status-warning)]",
+      label: "⚠️",
+    },
+    info: {
+      bg: "bg-[var(--iw-status-info)]/10",
+      text: "text-[var(--iw-status-info)]",
+      label: "ℹ️",
+    },
   };
   const c = config[severity];
-  return <span className={`${c.bg} ${c.text} px-2 py-1 rounded text-xs font-semibold`}>{c.label}</span>;
+  return (
+    <span className={`${c.bg} ${c.text} px-2 py-1 rounded text-xs font-semibold`}>{c.label}</span>
+  );
 }
 
 export default function PlatformConsolePage() {
@@ -120,9 +150,15 @@ export default function PlatformConsolePage() {
             {/* Page Header */}
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">Platform Operations</p>
-                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">Platform Overview</h1>
-                <p className="text-[var(--iw-text-muted)] mt-2">Real-time operational status and key metrics</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
+                  Platform Operations
+                </p>
+                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">
+                  Platform Overview
+                </h1>
+                <p className="text-[var(--iw-text-muted)] mt-2">
+                  Real-time operational status and key metrics
+                </p>
               </div>
               <button className="px-4 py-2 bg-[var(--iw-primary)] text-white rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
                 Refresh
@@ -139,7 +175,9 @@ export default function PlatformConsolePage() {
                       <span className="text-sm text-[var(--iw-text-muted)]">{metric.label}</span>
                       <StatusBadge status={metric.status} />
                     </div>
-                    <div className="text-2xl font-bold text-[var(--iw-text-strong)]">{metric.value}</div>
+                    <div className="text-2xl font-bold text-[var(--iw-text-strong)]">
+                      {metric.value}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -162,10 +200,16 @@ export default function PlatformConsolePage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-semibold text-[var(--iw-text-strong)]">{alert.title}</h3>
-                          <p className="text-sm text-[var(--iw-text-muted)] mt-1">{alert.message}</p>
+                          <h3 className="font-semibold text-[var(--iw-text-strong)]">
+                            {alert.title}
+                          </h3>
+                          <p className="text-sm text-[var(--iw-text-muted)] mt-1">
+                            {alert.message}
+                          </p>
                         </div>
-                        <span className="text-xs text-[var(--iw-text-faint)] whitespace-nowrap">{alert.timestamp}</span>
+                        <span className="text-xs text-[var(--iw-text-faint)] whitespace-nowrap">
+                          {alert.timestamp}
+                        </span>
                       </div>
                     </div>
                     <button className="flex-shrink-0 px-3 py-1 text-xs border border-[var(--iw-border-subtle)] rounded hover:bg-[var(--iw-surface-subtle)] transition-colors">
@@ -189,14 +233,22 @@ export default function PlatformConsolePage() {
                   <div key={change.id} className="card flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-1">
                       <span className="text-lg">
-                        {change.type === 'deployment' ? '📦' : change.type === 'policy' ? '📋' : '🔗'}
+                        {change.type === "deployment"
+                          ? "📦"
+                          : change.type === "policy"
+                            ? "📋"
+                            : "🔗"}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-[var(--iw-text-strong)]">{change.title}</h3>
+                        <h3 className="font-semibold text-[var(--iw-text-strong)]">
+                          {change.title}
+                        </h3>
                         <p className="text-xs text-[var(--iw-text-muted)]">{change.user}</p>
                       </div>
                     </div>
-                    <span className="text-xs text-[var(--iw-text-faint)] ml-4 whitespace-nowrap">{change.timestamp}</span>
+                    <span className="text-xs text-[var(--iw-text-faint)] ml-4 whitespace-nowrap">
+                      {change.timestamp}
+                    </span>
                   </div>
                 ))}
               </div>

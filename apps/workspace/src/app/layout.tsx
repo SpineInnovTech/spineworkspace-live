@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "IntegrateWise Workspace",
-  description: "Customer-facing continuity workspace for operational work, knowledge and governed AI.",
+  description:
+    "Customer-facing continuity workspace for operational work, knowledge and governed AI.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

@@ -201,7 +201,10 @@ export function DealsView() {
             <span>Close Date</span>
           </div>
           {filtered.map((d: any) => {
-            const cfg = dealStageConfig[d.stage] || {};
+            const cfg = ((dealStageConfig as Record<string, any>)[d.stage] || {}) as {
+              color?: string;
+              label?: string;
+            };
             return (
               <div
                 key={d.id}
@@ -656,7 +659,10 @@ export function SalesAnalyticsView() {
 
 /* ─── Deal Drawer ─── */
 function DealDrawer({ deal, onClose }: { deal: any; onClose: () => void }) {
-  const cfg = dealStageConfig[deal.stage] || {};
+  const cfg = ((dealStageConfig as Record<string, any>)[deal.stage] || {}) as {
+    color?: string;
+    label?: string;
+  };
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />

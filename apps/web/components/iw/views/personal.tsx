@@ -687,12 +687,27 @@ function MyFilesView() {
       />
       <DataTable
         caption="Recent Files"
-        headers={["Name", "Size", "Last Modified", "Type"]}
+        columns={[
+          { key: "name", label: "Name" },
+          { key: "size", label: "Size" },
+          { key: "modified", label: "Last Modified" },
+          { key: "type", label: "Type" },
+        ]}
         rows={[
-          ["Q3_Planning_Draft.docx", "2.4 MB", "2 hours ago", "Document"],
-          ["Competitor_Analysis.xlsx", "1.1 MB", "Yesterday", "Spreadsheet"],
-          ["Architecture_Diagram.png", "4.5 MB", "Jul 12", "Image"],
-          ["Client_Feedback_Raw.csv", "800 KB", "Jul 10", "Data"],
+          {
+            name: "Q3_Planning_Draft.docx",
+            size: "2.4 MB",
+            modified: "2 hours ago",
+            type: "Document",
+          },
+          {
+            name: "Competitor_Analysis.xlsx",
+            size: "1.1 MB",
+            modified: "Yesterday",
+            type: "Spreadsheet",
+          },
+          { name: "Architecture_Diagram.png", size: "4.5 MB", modified: "Jul 12", type: "Image" },
+          { name: "Client_Feedback_Raw.csv", size: "800 KB", modified: "Jul 10", type: "Data" },
         ]}
       />
     </>

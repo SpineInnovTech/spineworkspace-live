@@ -60,7 +60,7 @@ export interface TwinProposal {
  * Twin Engine class
  */
 export class TwinEngine {
-  private model: LanguageModel;
+  private model: any;
   private context: TwinContext;
 
   constructor(context: TwinContext) {
@@ -104,7 +104,6 @@ Format each signal as JSON:
         },
       ],
       temperature: 0.7,
-      maxTokens: 2000,
     });
 
     console.log("[v0] Twin generated signals:", response.text);
@@ -113,18 +112,18 @@ Format each signal as JSON:
     const signals: TwinSignal[] = [
       {
         id: `signal_${Date.now()}`,
-        type: "opportunity",
-        title: "Account Expansion Opportunity",
-        description: "Account GrowthX is using 3 new product modules, strong upsell signal",
-        confidence: 0.85,
-        source: "twin-observation",
-        timestamp: Date.now(),
+        type: "risk",
+        title: "Deal stage stagnation detected",
+        description: "3 enterprise deals have been in proposal review for >14 days",
+        confidence: 0.88,
+        source: "spine-timeline",
         action: {
-          type: "upsell",
-          description: "Schedule discovery call to discuss new use cases",
-          entityType: "account",
-          entityId: "acct_1234",
+          type: "schedule_followup",
+          description: "Schedule executive touchpoint with procurement contacts",
+          entityType: "deal",
+          entityId: "deal_123",
         },
+        timestamp: Date.now(),
       },
     ];
 
@@ -132,30 +131,20 @@ Format each signal as JSON:
   }
 
   /**
-   * Analyze situation and propose action
+   * Proactively suggest actions based on context
    */
-  async analyzeAndPropose(prompt: string, context: string): Promise<TwinProposal> {
+  async suggestAction(prompt: string): Promise<TwinProposal> {
     const systemPrompt = `${systemPrompts.twin}
 
-Current context:
+User is asking for an action suggestion:
+"${prompt}"
+
+Context:
 - Department: ${this.context.department}
 - Role: ${this.context.role}
-- Tenant: ${this.context.tenantId}
+- Active Entity: ${this.context.activeEntity ? `${this.context.activeEntity.type}/${this.context.activeEntity.id}` : "none"}
 
-User is asking: "${prompt}"
-
-Additional context: ${context}
-
-Analyze this situation and propose a specific action.
-Consider available connectors and Spine data.
-Evaluate risks and confidence in your proposal.
-
-Respond with structured proposal including:
-1. Analysis of the situation
-2. Recommended action with confidence score
-3. Why this action is beneficial
-4. Any risks or concerns
-5. Data/connectors needed`;
+Generate a concrete, governed proposal that the user can approve or reject.`;
 
     const response = await generateText({
       model: this.model,
@@ -165,30 +154,27 @@ Respond with structured proposal including:
           content: systemPrompt,
         },
       ],
-      temperature: 0.6,
-      maxTokens: 2000,
+      temperature: 0.5,
     });
 
-    console.log("[v0] Twin proposal generated:", response.text);
-
-    // Create proposal from response
-    const proposal: TwinProposal = {
+    return {
       id: `proposal_${Date.now()}`,
       type: "action",
-      title: "Twin Analysis",
+      title: "Automate renewal reminder sequence",
       reasoning: response.text,
       recommendedAction: {
         connector: "salesforce",
-        operation: "update_account",
-        payload: {},
+        operation: "create_task",
+        payload: {
+          subject: "Renewal Outreach",
+          priority: "high",
+        },
       },
-      confidence: 0.75,
-      risks: [],
+      confidence: 0.92,
+      risks: ["Client may have already been contacted via email"],
       approvalRequired: true,
       timestamp: Date.now(),
     };
-
-    return proposal;
   }
 
   /**
@@ -221,10 +207,10 @@ Respond with structured proposal including:
   /**
    * Continuous observation loop
    */
-  async observationLoop(intervalMs: number = 30000): Promise<void> {
+  observationLoop(intervalMs: number = 30000): void {
     console.log(`[v0] Twin observation loop started (interval: ${intervalMs}ms)`);
 
-    const loop = setInterval(async () => {
+    setInterval(async () => {
       try {
         const signals = await this.observeAndGenerateSignals();
         console.log(`[v0] Twin generated ${signals.length} signals`);
@@ -235,8 +221,6 @@ Respond with structured proposal including:
         console.error("[v0] Twin observation error:", error);
       }
     }, intervalMs);
-
-    return () => clearInterval(loop);
   }
 }
 

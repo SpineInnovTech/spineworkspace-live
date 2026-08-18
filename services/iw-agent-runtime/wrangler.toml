@@ -101,20 +101,72 @@ name = "iw-agent-runtime-test"
 ENVIRONMENT = "test"
 LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
-DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+JWT_SECRET = "iw-customer-zero-edge-secret-2026-integratewise"
 
 [[env.test.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache-test"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "18f20cce477a4e92a6be398074d21449"
 
 [[env.test.r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-test"
+bucket_name = "integratewise-files-staging"
+
+[env.test.ai]
+binding = "AI"
+
+[[env.test.durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
 
 # ─── Production environment ────────────────────────────────────────────────
 [env.prod]

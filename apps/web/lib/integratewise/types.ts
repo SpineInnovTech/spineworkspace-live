@@ -84,7 +84,7 @@ export interface Readiness {
   buckets: ReadinessBucket[];
 }
 
-export interface SharedWorkbench {
+export interface LegacyClientWorkbench {
   workspace_id: string;
   tenant_id: string;
   department: Department;

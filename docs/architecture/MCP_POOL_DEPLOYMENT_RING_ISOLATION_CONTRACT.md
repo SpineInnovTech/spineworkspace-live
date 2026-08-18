@@ -86,13 +86,13 @@ Rules:
 
 The following dimensions must not be collapsed:
 
-| Dimension | Examples | Authority |
-| --- | --- | --- |
-| Deployment ring | development, customer_zero, customer_production | deployment configuration |
-| Audience profile | Customer Zero, external customer | Gateway identity and membership |
-| Entry channel | Plugin, MCP, browser Workbench, operator administration | installation and host binding |
-| Tenant | `iw-customer-zero` or dynamic customer tenant | authenticated Gateway resolution |
-| Capability profile | plan, role, connector state, installation state, governance policy | ADK + Operational Spine state |
+| Dimension          | Examples                                                           | Authority                        |
+| ------------------ | ------------------------------------------------------------------ | -------------------------------- |
+| Deployment ring    | development, customer_zero, customer_production                    | deployment configuration         |
+| Audience profile   | Customer Zero, external customer                                   | Gateway identity and membership  |
+| Entry channel      | Plugin, MCP, browser Workbench, operator administration            | installation and host binding    |
+| Tenant             | `iw-customer-zero` or dynamic customer tenant                      | authenticated Gateway resolution |
+| Capability profile | plan, role, connector state, installation state, governance policy | ADK + Operational Spine state    |
 
 A client-provided header or tool argument cannot select a deployment ring, audience profile, tenant, or operator mode.
 
@@ -181,17 +181,17 @@ No Cloudflare service binding may cross from one ring to another.
 
 ## 7. Capability behavior by ring
 
-| Concern | Development | Customer Zero | Customer Production |
-| --- | --- | --- | --- |
-| Public semantic tools | contract-compatible; diagnostics separate | exact 19 | exact 19 |
-| Internal capability discovery | developer/operator only | RBAC operator only | never exposed |
-| Connectors | preview/test credentials | IntegrateWise-owned production connections | customer-authorized connections |
-| Writes | test ring only | governed production writes | governed tenant-scoped writes |
-| Approval | required for production-parity tests | mandatory | mandatory |
-| Memory promotion | isolated test lifecycle | isolated C0 lifecycle | tenant-scoped prod lifecycle |
-| Marketplace installation | test installations | private/staged C0 installations | public customer installations |
-| Logs and audit | isolated non-prod | isolated production-internal | tenant-scoped production |
-| Model policy | development policy | C0 production policy | tenant entitlement policy |
+| Concern                       | Development                               | Customer Zero                              | Customer Production             |
+| ----------------------------- | ----------------------------------------- | ------------------------------------------ | ------------------------------- |
+| Public semantic tools         | contract-compatible; diagnostics separate | exact 19                                   | exact 19                        |
+| Internal capability discovery | developer/operator only                   | RBAC operator only                         | never exposed                   |
+| Connectors                    | preview/test credentials                  | IntegrateWise-owned production connections | customer-authorized connections |
+| Writes                        | test ring only                            | governed production writes                 | governed tenant-scoped writes   |
+| Approval                      | required for production-parity tests      | mandatory                                  | mandatory                       |
+| Memory promotion              | isolated test lifecycle                   | isolated C0 lifecycle                      | tenant-scoped prod lifecycle    |
+| Marketplace installation      | test installations                        | private/staged C0 installations            | public customer installations   |
+| Logs and audit                | isolated non-prod                         | isolated production-internal               | tenant-scoped production        |
+| Model policy                  | development policy                        | C0 production policy                       | tenant entitlement policy       |
 
 Development may simulate failures or bypass external billing only through explicit test fixtures. It must not weaken the governance contract used by the production rings.
 

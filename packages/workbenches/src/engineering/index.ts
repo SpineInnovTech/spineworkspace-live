@@ -19,4 +19,14 @@ export const engineeringWorkbench: DomainWorkbenchDefinition = {
   workflows: engineeringWorkflows,
 };
 
-export { engineeringManifest, engineeringViews, engineeringEntities, engineeringKPIs, engineeringSignals, engineeringCapabilities, engineeringTwins, engineeringWorkflows, engineeringRoles };
+export {
+  engineeringManifest,
+  engineeringViews,
+  engineeringEntities,
+  engineeringKPIs,
+  engineeringSignals,
+  engineeringCapabilities,
+  engineeringTwins,
+  engineeringWorkflows,
+  engineeringRoles,
+};

@@ -8,11 +8,7 @@ export const salesTwins: TwinProfile[] = [
       "Pipeline risk scoring, MEDDPICC validation, ghosting alerts, and closing action plans.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: [
-      "sales.deal-risk.analyze",
-      "sales.pitch.personalize",
-      "sales.forecast.generate",
-    ],
+    skills: ["sales.deal-risk.analyze", "sales.pitch.personalize", "sales.forecast.generate"],
   },
   {
     id: "sdr-pipeline-twin",
@@ -21,10 +17,7 @@ export const salesTwins: TwinProfile[] = [
       "Lead qualification scoring, outbound sequence optimization, and meeting-ready handoff.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: [
-      "sales.sequence.enroll",
-      "sales.pitch.personalize",
-    ],
+    skills: ["sales.sequence.enroll", "sales.pitch.personalize"],
   },
 ];
 
@@ -86,11 +79,7 @@ export const salesRoles: RoleBinding[] = [
   {
     roleId: "sdr",
     label: "Sales Development Rep",
-    permissions: [
-      "sales.contact.create",
-      "sales.activity.log",
-      "sales.sequence.enroll",
-    ],
+    permissions: ["sales.contact.create", "sales.activity.log", "sales.sequence.enroll"],
     defaultViews: ["leads", "sequences", "activities"],
   },
   {

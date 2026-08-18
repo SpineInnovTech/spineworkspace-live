@@ -12,10 +12,7 @@ export const Slot = forwardRef<HTMLElement, SlotProps>(({ children, ...props }, 
     ...props,
     ...(children as React.ReactElement<any>).props,
     ref,
-    className: [
-      props.className,
-      (children as React.ReactElement<any>).props.className,
-    ]
+    className: [props.className, (children as React.ReactElement<any>).props.className]
       .filter(Boolean)
       .join(" "),
   });

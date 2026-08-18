@@ -409,8 +409,7 @@ describe("DomainViewShell", () => {
     expect(screen.queryByText(/shell preview/i)).toBeNull();
     expect(screen.queryByText("Server Permitted Skill")).toBeNull();
 
-    await user.click(screen.getByRole("tab", { name: "Canvas" }));
-    expect(screen.getByText("Renewal requires review")).toBeTruthy();
+    expect(screen.getAllByText("Renewal requires review").length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole("tab", { name: "Execution" }));
     expect(screen.getByText("Prepare follow-up")).toBeTruthy();

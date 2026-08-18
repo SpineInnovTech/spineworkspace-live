@@ -19,4 +19,14 @@ export const founderWorkbench: DomainWorkbenchDefinition = {
   workflows: founderWorkflows,
 };
 
-export { founderManifest, founderViews, founderEntities, founderKPIs, founderSignals, founderCapabilities, founderTwins, founderWorkflows, founderRoles };
+export {
+  founderManifest,
+  founderViews,
+  founderEntities,
+  founderKPIs,
+  founderSignals,
+  founderCapabilities,
+  founderTwins,
+  founderWorkflows,
+  founderRoles,
+};

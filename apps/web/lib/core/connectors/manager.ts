@@ -3,14 +3,7 @@
  * Manages MCP connectors and tool-to-tool execution
  */
 
-import type {
-  Connector,
-  MCPTool,
-  ToolCall,
-  ConnectorMapping,
-  ConnectorStatus,
-  ConnectorType,
-} from "./types";
+import type { Connector, MCPTool, ToolCall, ConnectorMapping, ConnectorType } from "./types";
 import { ConnectorStatus } from "./types";
 
 export class ConnectorManager {

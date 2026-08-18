@@ -18,6 +18,7 @@ import { z } from "zod";
 
 export const AuditEventSchema = z.object({
   id: z.string().uuid(),
+  tenantId: z.string().optional(),
   timestamp: z.date(),
   actor: z.object({
     userId: z.string(),
@@ -63,6 +64,8 @@ export type AuditEvent = z.infer<typeof AuditEventSchema>;
 export class AuditLogger {
   private events: AuditEvent[] = [];
 
+  constructor(private db?: D1Database) {}
+
   async log(event: Omit<AuditEvent, "id" | "timestamp">): Promise<AuditEvent> {
     const auditEvent: AuditEvent = {
       ...event,
@@ -72,8 +75,29 @@ export class AuditLogger {
 
     this.events.push(auditEvent);
 
-    // TODO: Persist to D1 audit_log table
-    // TODO: Send to compliance system (e.g., Datadog, Splunk)
+    if (this.db) {
+      try {
+        await this.db
+          .prepare(
+            `INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata, created_at)
+             VALUES (?, ?, ?, 'user', ?, ?, ?, ?, ?)`
+          )
+          .bind(
+            auditEvent.id,
+            auditEvent.tenantId || (auditEvent.details as any)?.tenantId || "default",
+            auditEvent.actor.userId,
+            auditEvent.action,
+            auditEvent.resource.type,
+            auditEvent.resource.id,
+            JSON.stringify(auditEvent.details || {}),
+            auditEvent.timestamp.toISOString()
+          )
+          .run();
+      } catch (err) {
+        console.warn("[governance] Failed to write audit log to D1:", err);
+      }
+    }
+
     console.log("[governance] Audit event logged:", auditEvent.action);
 
     return auditEvent;

@@ -36,7 +36,6 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     sequences: "active_work",
     forecast: "context_free",
     opportunities: "context_free",
-    playbooks: "active_work",
     analytics: "context_free",
     "sales-hub": "context_free",
     clients: "active_entity",
@@ -162,6 +161,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     velocity: "context_free",
     resources: "context_free",
     schedule: "context_free",
+    initiatives: "active_work",
   },
   businessops: {
     dashboard: "context_free",
@@ -172,6 +172,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     velocity: "context_free",
     resources: "context_free",
     schedule: "context_free",
+    initiatives: "active_work",
   },
   "business-intelligence": {
     dashboard: "context_free",

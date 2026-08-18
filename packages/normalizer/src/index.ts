@@ -189,7 +189,7 @@ async function stageNA3_LineageManager(
   ctx: NormalizerContext
 ): Promise<Record<string, unknown>> {
   // Create lineage metadata
-  const lineage = data.lineage || [];
+  const lineage = Array.isArray(data.lineage) ? data.lineage : [];
   lineage.push({
     source: ctx.source,
     source_id: data.source_id || data.id,
@@ -208,7 +208,7 @@ async function stageNA4_RelationBinder(
   ctx: NormalizerContext
 ): Promise<Record<string, unknown>> {
   // Map relationships based on entity type
-  const relationships = data.relationships || [];
+  const relationships = Array.isArray(data.relationships) ? data.relationships : [];
 
   // Example: If this is a contact, relate to account
   if (ctx.entity_type === "contact" && data.account_id) {

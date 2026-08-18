@@ -1,150 +1,150 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
+import { useState } from "react";
+import Link from "next/link";
 
 const s = {
   container: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '2rem',
+    minHeight: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "2rem",
   },
   card: {
     maxWidth: 420,
-    width: '100%',
-    background: '#fff',
+    width: "100%",
+    background: "#fff",
     borderRadius: 12,
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    padding: '3rem 2rem',
+    boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+    padding: "3rem 2rem",
   },
   logo: {
-    fontSize: '1.5rem',
+    fontSize: "1.5rem",
     fontWeight: 700,
-    textAlign: 'center' as const,
-    marginBottom: '0.5rem',
+    textAlign: "center" as const,
+    marginBottom: "0.5rem",
   },
   subtitle: {
-    color: '#64748b',
-    fontSize: '0.875rem',
-    textAlign: 'center' as const,
-    marginBottom: '2rem',
+    color: "#64748b",
+    fontSize: "0.875rem",
+    textAlign: "center" as const,
+    marginBottom: "2rem",
   },
   label: {
-    display: 'block',
-    fontSize: '0.875rem',
+    display: "block",
+    fontSize: "0.875rem",
     fontWeight: 500,
-    marginBottom: '0.375rem',
-    color: '#374151',
+    marginBottom: "0.375rem",
+    color: "#374151",
   },
   input: {
-    width: '100%',
-    padding: '0.625rem 0.75rem',
+    width: "100%",
+    padding: "0.625rem 0.75rem",
     borderRadius: 8,
-    border: '1px solid #e2e8f0',
-    fontSize: '0.875rem',
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-    marginBottom: '1rem',
+    border: "1px solid #e2e8f0",
+    fontSize: "0.875rem",
+    outline: "none",
+    boxSizing: "border-box" as const,
+    marginBottom: "1rem",
   },
   button: {
-    width: '100%',
-    padding: '0.75rem 1rem',
+    width: "100%",
+    padding: "0.75rem 1rem",
     borderRadius: 8,
-    border: 'none',
-    background: '#2563eb',
-    color: '#fff',
-    fontSize: '0.875rem',
+    border: "none",
+    background: "#2563eb",
+    color: "#fff",
+    fontSize: "0.875rem",
     fontWeight: 600,
-    cursor: 'pointer',
-    marginTop: '0.5rem',
+    cursor: "pointer",
+    marginTop: "0.5rem",
   },
   divider: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1rem',
-    margin: '1.5rem 0',
-    color: '#94a3b8',
-    fontSize: '0.75rem',
+    display: "flex",
+    alignItems: "center",
+    gap: "1rem",
+    margin: "1.5rem 0",
+    color: "#94a3b8",
+    fontSize: "0.75rem",
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    background: '#e2e8f0',
+    background: "#e2e8f0",
   },
   socialButton: {
-    width: '100%',
-    padding: '0.625rem 1rem',
+    width: "100%",
+    padding: "0.625rem 1rem",
     borderRadius: 8,
-    border: '1px solid #e2e8f0',
-    background: '#fff',
-    fontSize: '0.875rem',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '0.5rem',
-    marginBottom: '0.5rem',
+    border: "1px solid #e2e8f0",
+    background: "#fff",
+    fontSize: "0.875rem",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "0.5rem",
+    marginBottom: "0.5rem",
   },
   footer: {
-    textAlign: 'center' as const,
-    marginTop: '1.5rem',
-    fontSize: '0.875rem',
-    color: '#64748b',
+    textAlign: "center" as const,
+    marginTop: "1.5rem",
+    fontSize: "0.875rem",
+    color: "#64748b",
   },
   link: {
-    color: '#2563eb',
-    textDecoration: 'none',
+    color: "#2563eb",
+    textDecoration: "none",
     fontWeight: 500,
   },
   error: {
-    background: '#fef2f2',
-    color: '#dc2626',
-    padding: '0.75rem',
+    background: "#fef2f2",
+    color: "#dc2626",
+    padding: "0.75rem",
     borderRadius: 8,
-    fontSize: '0.875rem',
-    marginBottom: '1rem',
+    fontSize: "0.875rem",
+    marginBottom: "1rem",
   },
-}
+};
 
 export default function SignInPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
-      const res = await fetch('/api/v1/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, action: 'sign-in' }),
-      })
+      const res = await fetch("/api/v1/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, action: "sign-in" }),
+      });
 
       if (!res.ok) {
-        const data = await res.json()
-        setError(data.message || 'Sign in failed')
-        return
+        const data = await res.json();
+        setError(data.message || "Sign in failed");
+        return;
       }
 
-      const data = await res.json()
+      const data = await res.json();
       // Store token and redirect
       if (data.token) {
-        localStorage.setItem('iw_api_token', data.token)
-        localStorage.setItem('iw_tenant_id', data.tenantId || '')
-        window.location.href = data.redirectTo || '/work'
+        localStorage.setItem("iw_api_token", data.token);
+        localStorage.setItem("iw_tenant_id", data.tenantId || "");
+        window.location.href = data.redirectTo || "/work";
       }
     } catch {
-      setError('Network error. Please try again.')
+      setError("Network error. Please try again.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div style={s.container}>
@@ -176,7 +176,7 @@ export default function SignInPage() {
           />
 
           <button type="submit" style={s.button} disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
@@ -186,18 +186,26 @@ export default function SignInPage() {
           <div style={s.dividerLine} />
         </div>
 
-        <button style={s.socialButton} onClick={() => window.location.href = '/api/v1/auth?provider=google'}>
+        <button
+          style={s.socialButton}
+          onClick={() => (window.location.href = "/api/v1/auth?provider=google")}
+        >
           Google
         </button>
-        <button style={s.socialButton} onClick={() => window.location.href = '/api/v1/auth?provider=github'}>
+        <button
+          style={s.socialButton}
+          onClick={() => (window.location.href = "/api/v1/auth?provider=github")}
+        >
           GitHub
         </button>
 
         <p style={s.footer}>
-          Don&apos;t have an account?{' '}
-          <Link href="/sign-up" style={s.link}>Sign up</Link>
+          Don&apos;t have an account?{" "}
+          <Link href="/sign-up" style={s.link}>
+            Sign up
+          </Link>
         </p>
       </div>
     </div>
-  )
+  );
 }

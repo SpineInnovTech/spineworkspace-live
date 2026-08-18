@@ -68,7 +68,7 @@ function verifySignature(
   return false;
 }
 
-function getEventType(provider: Provider, payload: Record<string, unknown>): string {
+function getEventType(provider: Provider, payload: any): string {
   switch (provider) {
     case "razorpay":
       return (payload.event as string) || "unknown";
@@ -91,10 +91,10 @@ function getEventType(provider: Provider, payload: Record<string, unknown>): str
   }
 }
 
-function getEventId(provider: Provider, payload: Record<string, unknown>): string | null {
+function getEventId(provider: Provider, payload: any): string | null {
   switch (provider) {
     case "razorpay":
-      return ((payload.payload as Record<string, unknown>)?.payment?.entity?.id as string) || null;
+      return ((payload.payload as any)?.payment?.entity?.id as string) || null;
     case "github":
       return (payload.delivery as string) || null;
     case "hubspot":

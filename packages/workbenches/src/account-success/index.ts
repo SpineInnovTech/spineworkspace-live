@@ -19,4 +19,14 @@ export const accountSuccessWorkbench: DomainWorkbenchDefinition = {
   workflows: accountSuccessWorkflows,
 };
 
-export { accountSuccessManifest, accountSuccessViews, accountSuccessEntities, accountSuccessKPIs, accountSuccessSignals, accountSuccessCapabilities, accountSuccessTwins, accountSuccessWorkflows, accountSuccessRoles };
+export {
+  accountSuccessManifest,
+  accountSuccessViews,
+  accountSuccessEntities,
+  accountSuccessKPIs,
+  accountSuccessSignals,
+  accountSuccessCapabilities,
+  accountSuccessTwins,
+  accountSuccessWorkflows,
+  accountSuccessRoles,
+};

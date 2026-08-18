@@ -1,77 +1,87 @@
 # Hierarchical Agent Orchestration & Twin Stewardship Doctrine
 
-## 1. Core Principle: Single Face to the User, Swarm in the Engine Room
+## 1. The Master Doctrine
 
-In IntegrateWise, the human user has **ONE relationship: their Twin**.
+> **One Workspace. One Spine. One shared Agent Home. One Twin. Many invisible capabilities.**
 
-Specialized agents exist exclusively as **headless internal workers** inside the Single Unified Agent Home. Under no circumstances does a specialized worker interrupt, ping, message, or report directly to the human user.
+> **Users work with their business. Twin carries continuity. Agents operate backstage. The system surfaces outcomes, evidence, decisions and required human attention—not agent machinery.**
 
+---
+
+## 2. Refined Architectural Boundaries
+
+```text
+Spine      = operational truth (canonical entities, graph topology, live projections)
+Knowledge  = evidence / semantic structures (grounded manuals, playbooks, SLAs)
+Memory     = governed continuity (episodic, semantic, operational)
+Agent Home = runtime / working state (shared engine room, A2A bus, sub-workers)
+Fortress   = verifiable audit history (append-oriented, tamper-evident execution ledger)
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           THE HUMAN OPERATOR                                │
-│                     (Carefree & Noise-Free Execution)                       │
-│                                                                             │
-│   • Interacts exclusively with "My Twin"                                    │
-│   • 4 Universal Actions: [Store] [Ask] [Assign] [Approve]                   │
-│   • Zero prompt engineering, zero model tuning, zero agent management       │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ 1:1 Governed Channel
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       THE TWIN (Chief of Staff & Steward)                   │
-│                                                                             │
-│   • Holds user's full operational context, active entity, role, and memory  │
-│   • Translates user intent into structured internal task graphs             │
-│   • Conducts, reviews, and synthesizes specialized worker outputs           │
-│   • Packages mutations into cryptographically signed human proposals        │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ Internal Orchestration Bus (A2A)
-         ┌─────────────────────────────┼─────────────────────────────┐
-         ▼                             ▼                             ▼
-┌──────────────────┐          ┌──────────────────┐          ┌──────────────────┐
-│   TRIAGE AGENT   │          │   SCHEMA AGENT   │          │  COWORKER AGENT  │
-│                  │          │                  │          │                  │
-│ Ingests signals, │          │ Normalizes CRM,  │          │ Deep domain task │
-│ emails, tickets, │          │ billing & ERP    │          │ execution (CS,   │
-│ & alerts 24/7.   │          │ schemas into     │          │ Sales, Finance). │
-│ Reports to Twin. │          │ Spine SSOT.      │          │ Reports to Twin. │
-└──────────────────┘          └──────────────────┘          └──────────────────┘
-         │                             │                             │
-         └─────────────────────────────┼─────────────────────────────┘
-                                       │
-         ┌─────────────────────────────┴─────────────────────────────┐
-         ▼                                                           ▼
-┌──────────────────┐                                        ┌──────────────────┐
-│  ADAPTIVE TUNER  │                                        │ HERMES EXECUTOR  │
-│                  │                                        │                  │
-│ Auto-routes      │                                        │ Executes tool    │
-│ models by cost,  │                                        │ mutations after  │
-│ latency & score. │                                        │ human approval.  │
-│ Reports to Twin. │                                        │ Reports to Twin. │
-└──────────────────┘                                        └──────────────────┘
+
+> **Fortress**: Append-oriented, tamper-evident, retention-governed audit and execution ledger supporting governance, traceability, signed proposals, incident reconstruction, and compliance controls.
+> _(Fortress is an audit and evidence plane adjacent to the operational architecture, not a direct operational partition of Spine)._
+
+---
+
+## 3. Core Principle: Single Face to the User, Invisible Capabilities Backstage
+
+In IntegrateWise, the human user has **ONE user-facing relationship: their Twin**.
+
+**Twin is the sole user-facing orchestrator.**
+
+Specialist agents operate inside the **shared Agent Home** and may be orchestrated by Twin, workflows, events, or runtime policy. Their outputs surface to users through Twin or the appropriate SpineWorkspace projection—**not as competing agents**.
+
+_Why this design wins_: A reconciliation agent, sync agent, schema agent, monitoring agent, or scheduled automation does not require Twin to sit synchronously in every internal execution path. **One Twin externally does not require one centralized execution bottleneck internally.**
+
+```text
+ONE SPINEWORKSPACE
+        │
+        ▼
+ONE SHARED AGENT HOME
+        │
+        ▼
+      TWIN
+single continuity-bearing,
+user-facing orchestrator
+        │
+        ├── specialists (Triage, Schema-AI, Coworker)
+        ├── skills & playbooks
+        ├── workflows & state machines
+        ├── models (dynamic cost/latency routing)
+        ├── tools / MCP connector pool
+        ├── jobs & normalizers
+        ├── schedules & crons
+        └── runtime workers
+
+            invisible (engine room)
+
+USER
+ │
+ ▼
+Work → Awareness → Decide → Act → Continue
 ```
 
 ---
 
-## 2. The Specialized Worker Fleet (Internal Engine Room)
+## 4. The Specialized Worker Fleet (Internal Engine Room)
 
-| Specialized Agent       | Role & Responsibility                                                                                                                 | Interaction Invariant                                                                   |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
-| **Triage Agent**        | Continuously scans webhooks, emails, tickets, telemetry, and anomalies. Categorizes severity and domain.                              | **Reports ONLY to Twin.** Never sends unsolicited notifications to the user.            |
-| **Schema Agent**        | Ingests unstructured and multi-source data (Salesforce, Stripe, Jira, Zendesk) and normalizes it into canonical Spine schemas.        | **Reports ONLY to Twin.** Never prompts user for schema reconciliation.                 |
-| **Coworker Agent**      | Performs complex, domain-specific background reasoning (churn analysis, expansion models, reconciliation).                            | **Reports ONLY to Twin.** Submits structured draft proposals to the Twin for synthesis. |
-| **Adaptive Auto-Tuner** | Monitors tool invocation latency, token cost, and accuracy; dynamically switches model routing (Claude / GPT / Groq / Gemini).        | **Reports ONLY to Twin.** Optimizes execution invisible to the user.                    |
-| **Hermes Executor**     | Dispatches authenticated API mutations and tool actions against external SaaS endpoints once human cryptographic sign-off is granted. | **Reports ONLY to Twin.** Logs execution proofs to Fortress DB.                         |
+| Specialized Capability  | Role & Responsibility                                                                                                                 | Orchestration & Surfacing Rule                                                                                  |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| **Triage Agent**        | Continuously scans webhooks, emails, tickets, telemetry, and anomalies. Categorizes severity and domain.                              | Triggered by event ingress. Surfaces classified insights to Twin / Workbenches. Never pings users directly.     |
+| **Schema Agent**        | Ingests unstructured and multi-source data (Salesforce, Stripe, Jira, Zendesk) and normalizes it into canonical Spine schemas.        | Triggered by data pipelines & sync events. Reconciles schemas backstage; never prompts user for mapping chores. |
+| **Coworker Agent**      | Performs complex, domain-specific background reasoning (churn analysis, expansion models, reconciliation).                            | Orchestrated by Twin or domain workflows. Submits structured drafts for Twin synthesis or projection rendering. |
+| **Adaptive Auto-Tuner** | Monitors tool invocation latency, token cost, and accuracy; dynamically switches model routing (Claude / GPT / Groq / Gemini).        | Autonomous runtime policy. Optimizes model selection invisibly backstage.                                       |
+| **Hermes Executor**     | Dispatches authenticated API mutations and tool actions against external SaaS endpoints once human cryptographic sign-off is granted. | Triggered upon HITL proposal approval. Logs execution proofs directly to Fortress Ledger.                       |
 
 ---
 
-## 3. The 4 Golden Rules of Twin Stewardship
+## 5. The 4 Golden Rules of Twin Stewardship & User Experience
 
-1. **Sole-Writer & Sole-Presenter Authority**:
-   - The Twin is the only entity permitted to generate responses, insights, or proposal cards in the user's workbench.
-2. **Context Preservation**:
-   - Internal agents operate statelessly or within bounded execution sandboxes. The Twin preserves episodic and semantic context across all tasks.
-3. **No Direct Inter-Agent Chaos**:
-   - Internal workers do not form arbitrary chaotic networks. All delegation and synthesis flows through the Twin's central DAG orchestrator.
-4. **Governed Human Sign-Off**:
-   - If an internal worker determines that a write mutation is needed, it submits the draft to the Twin. The Twin signs and presents a 1-click Proposal Card to the user.
+1. **Sole User-Facing Presenter**:
+   - The Twin is the only agent that speaks to, summarizes for, or generates interactive proposals for the human user.
+2. **Context & Continuity Stewardship**:
+   - While specialist agents execute bounded tasks statelessly or within ephemeral scratchpads, the Twin preserves cross-session continuity, role awareness, and working context.
+3. **Decoupled Internal Execution**:
+   - Internal workers run asynchronously, triggered by events, crons, or workflow DAGs without blocking the Twin or polluting the user's focus.
+4. **Governed Human Sign-Off (HITL Gate)**:
+   - When any backstage worker determines a write mutation or sensitive external action is needed, the action is encapsulated into a cryptographically verifiable Proposal Card presented through the Twin or domain projection for 1-click human approval.

@@ -60,6 +60,8 @@ interface SpineMcpEnv {
   VECTORIZE: VectorizeIndex;
   CACHE: KVNamespace;
   MCP_SERVICE_SECRET: string; // Shared secret between Gateway↔MCP (CF Secrets Store)
+  AI?: any;
+  PIPELINE?: Fetcher;
 }
 
 interface SpineMcpActor {
@@ -478,16 +480,23 @@ async function dispatchSpineTool(
 
 // ─── Embedding Helper ────────────────────────────────────────────────────────
 
-async function generateEmbedding(_env: SpineMcpEnv, text: string): Promise<number[]> {
-  // Use Cloudflare AI for embeddings (bge-base-en-v1.5 produces 768-dim,
-  // but we're using 1536-dim Vectorize index — so use text-embedding-ada-002 compatible)
-  // For now, generate a placeholder that can be replaced with real embedding call
-  // TODO: Wire to Workers AI or OpenAI embedding endpoint
+async function generateEmbedding(env: SpineMcpEnv, text: string): Promise<number[]> {
+  if (env.AI) {
+    try {
+      const res: any = await env.AI.run("@cf/baai/bge-base-en-v1.5", {
+        text: [text],
+      });
+      if (res?.data?.[0]) return res.data[0];
+    } catch {
+      /* fallback to deterministic hash */
+    }
+  }
+
   const encoder = new TextEncoder();
   const data = encoder.encode(text);
   const hash = await crypto.subtle.digest("SHA-256", data);
 
-  // Expand to 1536 dimensions (placeholder — replace with real embedding)
+  // Expand to 1536 dimensions
   const embedding = new Array(1536).fill(0);
   const view = new Float32Array(hash);
   for (let i = 0; i < 1536; i++) {

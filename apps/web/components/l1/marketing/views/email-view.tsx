@@ -19,6 +19,7 @@ import {
   BarChart3,
   Clock,
   Users,
+  Target,
 } from "lucide-react";
 
 const emailMetrics = [

@@ -4,10 +4,11 @@ export const engineeringTwins: TwinProfile[] = [
   {
     id: "engineering-twin",
     label: "Engineering Twin",
-    description: "Sprint planning, code review assistance, incident triage, and architecture recommendations.",
+    description:
+      "Sprint planning, code review assistance, incident triage, and architecture recommendations.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: ["eng.code.review","eng.architecture.analyze"],
+    skills: ["eng.code.review", "eng.architecture.analyze"],
   },
 ];
 
@@ -34,13 +35,18 @@ export const engineeringRoles: RoleBinding[] = [
   {
     roleId: "engineer",
     label: "Engineer",
-    permissions: ["eng.task.create","eng.code.review"],
-    defaultViews: ["dashboard","sprints","tasks","bugs","code-reviews"],
+    permissions: ["eng.task.create", "eng.code.review"],
+    defaultViews: ["dashboard", "sprints", "tasks", "bugs", "code-reviews"],
   },
   {
     roleId: "eng-manager",
     label: "Engineering Manager",
-    permissions: ["eng.task.create","eng.incident.manage","eng.code.review","eng.architecture.analyze"],
-    defaultViews: ["dashboard","sprints","deployments","incidents","analytics"],
+    permissions: [
+      "eng.task.create",
+      "eng.incident.manage",
+      "eng.code.review",
+      "eng.architecture.analyze",
+    ],
+    defaultViews: ["dashboard", "sprints", "deployments", "incidents", "analytics"],
   },
 ];

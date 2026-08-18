@@ -16,7 +16,7 @@
  * connector-catalog-web.ts. Accelerators and MCP servers are surfaced too.
  */
 import { useState, useMemo, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Plus,
@@ -254,7 +254,7 @@ export function IntegrationHub() {
           icon={Database}
           label="Spine Objects"
           value={formatNumber(spineMetadata.data?.totalEntities || 0)}
-          sub={`${Object.keys(spineMetadata.data?.entityCounts || {}).length} types`}
+          sub={`${Object.keys((spineMetadata.data as any)?.entityCounts || {}).length} types`}
           color="text-emerald-600"
           bgColor="bg-emerald-500/10"
         />
@@ -271,7 +271,7 @@ export function IntegrationHub() {
         <SpineMetricCard
           icon={GitBranch}
           label="Relationships"
-          value={formatNumber(spineMetadata.data?.totalRelationships || 0)}
+          value={formatNumber((spineMetadata.data as any)?.totalRelationships || 0)}
           sub="Entity links"
           color="text-purple-600"
           bgColor="bg-purple-500/10"

@@ -19,4 +19,14 @@ export const operationsWorkbench: DomainWorkbenchDefinition = {
   workflows: operationsWorkflows,
 };
 
-export { operationsManifest, operationsViews, operationsEntities, operationsKPIs, operationsSignals, operationsCapabilities, operationsTwins, operationsWorkflows, operationsRoles };
+export {
+  operationsManifest,
+  operationsViews,
+  operationsEntities,
+  operationsKPIs,
+  operationsSignals,
+  operationsCapabilities,
+  operationsTwins,
+  operationsWorkflows,
+  operationsRoles,
+};

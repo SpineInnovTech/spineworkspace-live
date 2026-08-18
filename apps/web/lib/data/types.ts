@@ -9,17 +9,25 @@ export type Department =
   | "finance"
   | "cs"
   | "product"
+  | "revops"
+  | "support"
+  | "hr"
+  | "legal"
   | "leadership";
 export type Role =
   | "founder"
   | "sales-rep"
   | "sales-manager"
+  | "revops"
   | "cs-manager"
+  | "support"
   | "marketing"
   | "finance"
   | "operations"
   | "product"
   | "engineering"
+  | "hr"
+  | "legal"
   | "admin";
 export type CapabilityType = "connector" | "plugin" | "mcp" | "agent" | "ai" | "native";
 export type Environment =

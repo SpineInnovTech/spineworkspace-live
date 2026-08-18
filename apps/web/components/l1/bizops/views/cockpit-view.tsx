@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import Link from "next/link";
 import useSWR from "swr";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

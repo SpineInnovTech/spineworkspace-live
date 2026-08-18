@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,22 @@ import { CustomerZeroBanner } from "@/components/customer-zero-banner";
 import { AlertCircle, Briefcase, CheckCircle2, Clock, Database, Users, Zap } from "lucide-react";
 
 export function CommandCenterView() {
+  const [activeAction, setActiveAction] = useState<string | null>(null);
+
+  const handleAction = async (actionType: "store" | "ask" | "assign" | "approve") => {
+    setActiveAction(actionType);
+    try {
+      await fetch("/api/twin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: actionType }),
+      });
+    } catch (e) {
+      console.error(`[CommandCenter] Action ${actionType} error:`, e);
+    } finally {
+      setTimeout(() => setActiveAction(null), 1200);
+    }
+  };
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Part 1: L1 Global Composed Workbench Shell (Sticky Top) */}
@@ -165,34 +182,34 @@ export function CommandCenterView() {
           <Button
             size="lg"
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 flex items-center gap-2"
-            onClick={() => setStoreOpen(true)}
+            onClick={() => handleAction("store")}
           >
             <Database className="w-5 h-5" />
-            Store in Spine
+            {activeAction === "store" ? "Stored!" : "Store in Spine"}
           </Button>
           <Button
             size="lg"
             className="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold px-8 flex items-center gap-2"
-            onClick={() => setAskOpen(true)}
+            onClick={() => handleAction("ask")}
           >
             <Zap className="w-5 h-5" />
-            Ask Your Twin
+            {activeAction === "ask" ? "Asking..." : "Ask Your Twin"}
           </Button>
           <Button
             size="lg"
             className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 flex items-center gap-2"
-            onClick={() => setAssignOpen(true)}
+            onClick={() => handleAction("assign")}
           >
             <Users className="w-5 h-5" />
-            Assign Your Twin
+            {activeAction === "assign" ? "Assigned!" : "Assign Your Twin"}
           </Button>
           <Button
             size="lg"
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-8 flex items-center gap-2"
-            onClick={() => setApproveOpen(true)}
+            onClick={() => handleAction("approve")}
           >
             <CheckCircle2 className="w-5 h-5" />
-            Approve Action
+            {activeAction === "approve" ? "Approved!" : "Approve Action"}
           </Button>
         </div>
       </div>

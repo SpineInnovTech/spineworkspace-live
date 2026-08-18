@@ -8,6 +8,7 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { ConnectedTools } from "@/components/connected-tools";
 
 export interface BeforeAfterItem {
+  label?: string;
   before: string;
   after: string;
 }
@@ -23,18 +24,20 @@ export interface CapabilityItem {
 }
 
 export interface WorkflowTransformProps {
-  category: string;
+  role?: string;
+  category?: string;
   headline: string;
   subheadline: string;
   accentColor?: string;
   ctaLabel?: string;
   ctaHref?: string;
   beforeAfter: BeforeAfterItem[];
-  workflow: WorkflowStep[];
-  capabilities: CapabilityItem[];
-  governance: string;
-  connectors: string[];
-  metrics: string[];
+  workflow?: WorkflowStep[];
+  workflowSteps?: WorkflowStep[];
+  capabilities?: CapabilityItem[];
+  governance?: string;
+  connectors?: string[];
+  metrics?: string[];
   outcomes?: { stat: string; label: string }[];
 }
 
@@ -52,7 +55,8 @@ const heroFade = (delay = 0) => ({
 });
 
 export function WorkflowTransformLayout({
-  category,
+  role,
+  category = role || "Workflows",
   headline,
   subheadline,
   accentColor = "rgba(139,92,246,0.5)",
@@ -60,11 +64,12 @@ export function WorkflowTransformLayout({
   ctaHref = MARKETING_POSITIONING.access.href,
   beforeAfter,
   workflow,
-  capabilities,
-  governance,
-  connectors,
-  metrics,
-  outcomes,
+  workflowSteps = workflow || [],
+  capabilities = [],
+  governance = "All actions require human approval by default. Full audit trail recorded for compliance.",
+  connectors = [],
+  metrics = [],
+  outcomes = [],
 }: WorkflowTransformProps) {
   return (
     <>
@@ -217,7 +222,7 @@ export function WorkflowTransformLayout({
             </h2>
           </motion.div>
           <div className="space-y-0">
-            {workflow.map((step, i) => (
+            {workflowSteps.map((step, i) => (
               <React.Fragment key={i}>
                 <motion.div
                   {...fade(i * 0.1)}
@@ -241,7 +246,7 @@ export function WorkflowTransformLayout({
                     </div>
                   </div>
                 </motion.div>
-                {i < workflow.length - 1 && (
+                {i < workflowSteps.length - 1 && (
                   <div className="flex justify-center py-2">
                     <ArrowDown className="h-4 w-4 text-primary/30" />
                   </div>

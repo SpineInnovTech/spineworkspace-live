@@ -9,7 +9,12 @@ export const campaignsEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "name", type: "string", label: "Name" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["draft","active","paused","completed"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["draft", "active", "paused", "completed"],
+      },
       { id: "channel", type: "string", label: "Channel" },
       { id: "budget", type: "currency", label: "Budget" },
     ],

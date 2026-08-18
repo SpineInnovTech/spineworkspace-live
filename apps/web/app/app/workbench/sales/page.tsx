@@ -120,25 +120,28 @@ export default function SalesWorkbenchPage() {
                   </Button>
                 </div>
               ) : (
-                deals.slice(0, 5).map((deal) => (
-                  <div
-                    key={deal.id}
-                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition"
-                  >
-                    <div>
-                      <p className="font-medium">{deal.data?.name || "Untitled Deal"}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {deal.data?.stage || "Unknown Stage"}
-                      </p>
+                deals.slice(0, 5).map((deal) => {
+                  const data = (deal.data || {}) as Record<string, any>;
+                  return (
+                    <div
+                      key={deal.id}
+                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition"
+                    >
+                      <div>
+                        <p className="font-medium">{data.name || "Untitled Deal"}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {data.stage || "Unknown Stage"}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">${data.value || 0}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {data.probability || 0}% chance
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold">${deal.data?.value || 0}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {deal.data?.probability || 0}% chance
-                      </p>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </Card>
@@ -159,22 +162,25 @@ export default function SalesWorkbenchPage() {
               {opportunities.length === 0 ? (
                 <p className="text-center py-8 text-muted-foreground">No opportunities in Spine</p>
               ) : (
-                opportunities.slice(0, 10).map((opp) => (
-                  <div
-                    key={opp.id}
-                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50"
-                  >
-                    <div className="flex-1">
-                      <p className="font-medium">{opp.data?.name || "Untitled"}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {opp.data?.account_id || "No Account"}
-                      </p>
+                opportunities.slice(0, 10).map((opp) => {
+                  const data = (opp.data || {}) as Record<string, any>;
+                  return (
+                    <div
+                      key={opp.id}
+                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50"
+                    >
+                      <div className="flex-1">
+                        <p className="font-medium">{data.name || "Untitled"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {data.account_id || "No Account"}
+                        </p>
+                      </div>
+                      <Button size="sm" variant="ghost">
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
                     </div>
-                    <Button size="sm" variant="ghost">
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </Card>
@@ -195,34 +201,37 @@ export default function SalesWorkbenchPage() {
               {tasks.length === 0 ? (
                 <p className="text-center py-8 text-muted-foreground">No tasks assigned</p>
               ) : (
-                tasks.slice(0, 10).map((task) => (
-                  <div
-                    key={task.id}
-                    className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50"
-                  >
-                    <input type="checkbox" className="w-4 h-4 rounded" />
-                    <div className="flex-1">
-                      <p className="font-medium">{task.data?.title || "Untitled Task"}</p>
-                      <p className="text-xs text-muted-foreground">
-                        Due:{" "}
-                        {task.data?.due_date
-                          ? new Date(task.data.due_date as string).toLocaleDateString()
-                          : "No date"}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-xs px-2 py-1 rounded ${
-                        task.data?.priority === "high"
-                          ? "bg-red-100 text-red-700"
-                          : task.data?.priority === "medium"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
-                      }`}
+                tasks.slice(0, 10).map((task) => {
+                  const data = (task.data || {}) as Record<string, any>;
+                  return (
+                    <div
+                      key={task.id}
+                      className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50"
                     >
-                      {task.data?.priority || "medium"}
-                    </span>
-                  </div>
-                ))
+                      <input type="checkbox" className="w-4 h-4 rounded" />
+                      <div className="flex-1">
+                        <p className="font-medium">{data.title || "Untitled Task"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Due:{" "}
+                          {data.due_date
+                            ? new Date(data.due_date as string).toLocaleDateString()
+                            : "No date"}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-xs px-2 py-1 rounded ${
+                          data.priority === "high"
+                            ? "bg-red-100 text-red-700"
+                            : data.priority === "medium"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-green-100 text-green-700"
+                        }`}
+                      >
+                        {data.priority || "medium"}
+                      </span>
+                    </div>
+                  );
+                })
               )}
             </div>
           </Card>

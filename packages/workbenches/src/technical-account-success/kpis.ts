@@ -21,7 +21,8 @@ export const technicalAccountSuccessKPIs: KPIDefinition[] = [
     id: "implementation-velocity",
     label: "Implementation Velocity",
     unit: "count",
-    source: "count(implementation) WHERE implementation.phase = deploy AND period = current_quarter",
+    source:
+      "count(implementation) WHERE implementation.phase = deploy AND period = current_quarter",
     trendDirection: "up_is_good",
   },
 ];

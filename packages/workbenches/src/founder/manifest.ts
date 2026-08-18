@@ -7,5 +7,6 @@ export const founderManifest: DomainManifest = {
   icon: "crown",
   color: { hex: "#D97706", cssVar: "--iw-founder" },
   canonicalDepartmentKey: "FOUNDER",
-  description: "Executive cockpit, strategic planning, investor relations, team performance, and company-wide insights.",
+  description:
+    "Executive cockpit, strategic planning, investor relations, team performance, and company-wide insights.",
 };

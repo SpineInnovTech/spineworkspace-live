@@ -1,13 +1,16 @@
 /**
- * Minimal Spine Worker — Connector Registry via D1
- * Focuses on the connector_registry endpoint for Connector Tray
- * Uses D1 (Cloudflare) which works at runtime
+ * Spine Service — Hybrid Cloudflare Worker & Neon Serverless Postgres
+ *
+ * Handles canonical spine persistence, workbench discovery, activities,
+ * entity queries, knowledge, memories, and connector registry.
  */
 
 import { Hono } from "hono";
+import { mountNeonWorkbenchRoutes } from "./neon-workbench";
 
 interface Bindings {
-  DB: D1Database;
+  DB?: D1Database;
+  DATABASE_URL?: string;
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -77,70 +80,8 @@ app.get("/api/v1/spine/connector_registry", async (c) => {
   }
 });
 
-// Workbench endpoint (stub)
-app.get("/api/v1/spine/workbench", async (c) => {
-  return c.json({
-    version: "workbench-projection.v1",
-    tenantId: c.req.header("x-tenant-id") || "test",
-    overview: null,
-    workbenches: [],
-    activities: [],
-    signals: [],
-    knowledge: [],
-    memories: [],
-    provenance: {
-      spine: "Cloudflare D1",
-      readAt: new Date().toISOString(),
-      authority: "gateway-authenticated",
-    },
-  });
-});
-
-// Activities endpoint (stub)
-app.get("/api/v1/spine/activities", async (c) => {
-  return c.json({ data: [] });
-});
-
-// Entities endpoint (stub)
-app.get("/api/v1/spine/entities", async (c) => {
-  return c.json({ data: [] });
-});
-
-// Knowledge endpoint (stub)
-app.get("/api/v1/spine/knowledge", async (c) => {
-  return c.json({ data: [] });
-});
-
-// Memories endpoint (stub)
-app.get("/api/v1/spine/memories", async (c) => {
-  return c.json({ data: [] });
-});
-
-// Discovery endpoint (stub)
-app.get("/api/v1/spine/discovery", async (c) => {
-  return c.json({
-    contractVersion: "2026-07-29.1",
-    traceId: `spine-discovery-${Date.now()}`,
-    generatedAt: new Date().toISOString(),
-    state: "pending",
-    principal: { userId: "system", displayName: "system", roles: [], permissions: [] },
-    workspace: {
-      tenantId: "test",
-      workspaceId: "test",
-      spineNetworkId: "test",
-      name: "Test",
-      environment: "development",
-    },
-    navigation: [],
-    connectors: { available: 0, connected: 0, degraded: 0, syncRunning: 0 },
-    capabilities: [],
-    approvals: { pending: 0, urgent: 0 },
-    continuity: { freshness: "never", contextAvailable: false },
-    activation: { complete: false, blockers: [] },
-    health: { gateway: "unavailable", spine: "unavailable", integrations: "unavailable" },
-    marketplaceInstallations: [],
-  });
-});
+// Register canonical Neon Postgres routes for discovery, activities, entities, knowledge, memories, workbench
+mountNeonWorkbenchRoutes(app as any);
 
 export default {
   fetch(req: Request, env: Bindings) {

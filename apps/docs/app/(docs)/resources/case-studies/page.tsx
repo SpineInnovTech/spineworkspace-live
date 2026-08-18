@@ -75,15 +75,22 @@ export default async function CaseStudiesPage() {
                       <div className="flex flex-col justify-center rounded-lg border-2 border-primary/20 bg-primary/5 p-8">
                         <h3 className="font-semibold">Results</h3>
                         <div className="mt-6 space-y-4">
-                          {study.results.map((result) => (
-                            <div key={result.metric} className="flex items-start gap-3">
-                              <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                              <div>
-                                <p className="text-lg font-medium">{result.value}</p>
-                                <p className="text-sm text-muted-foreground">{result.metric}</p>
+                          {study.results.map((result, idx) => {
+                            const metric = typeof result === "string" ? result : result.metric;
+                            const value = typeof result === "string" ? null : result.value;
+                            return (
+                              <div
+                                key={typeof result === "string" ? idx : result.metric}
+                                className="flex items-start gap-3"
+                              >
+                                <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                                <div>
+                                  {value && <p className="text-lg font-medium">{value}</p>}
+                                  <p className="text-sm text-muted-foreground">{metric}</p>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

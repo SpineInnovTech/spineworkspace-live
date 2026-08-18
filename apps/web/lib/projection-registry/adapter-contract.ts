@@ -1,4 +1,4 @@
-export const DONOR_RUNTIME_ADAPTER_IDS = ["sales.pipeline"] as const;
+export const DONOR_RUNTIME_ADAPTER_IDS = ["sales.pipeline", "support.tickets"] as const;
 
 export type DonorRuntimeAdapterId = (typeof DONOR_RUNTIME_ADAPTER_IDS)[number];
 

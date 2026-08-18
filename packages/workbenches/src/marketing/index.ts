@@ -19,4 +19,14 @@ export const marketingWorkbench: DomainWorkbenchDefinition = {
   workflows: marketingWorkflows,
 };
 
-export { marketingManifest, marketingViews, marketingEntities, marketingKPIs, marketingSignals, marketingCapabilities, marketingTwins, marketingWorkflows, marketingRoles };
+export {
+  marketingManifest,
+  marketingViews,
+  marketingEntities,
+  marketingKPIs,
+  marketingSignals,
+  marketingCapabilities,
+  marketingTwins,
+  marketingWorkflows,
+  marketingRoles,
+};

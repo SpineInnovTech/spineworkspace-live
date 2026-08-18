@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Badge, Button, LifecycleBadge, Panel } from '@integratewise/one-access-ui';
-import { ConnectorSubpage } from '../../components/subpage';
-import { PUBLICATIONS, type Publication } from '../../lib/fixtures';
+import { useState } from "react";
+import { Badge, Button, LifecycleBadge, Panel } from "@integratewise/one-access-ui";
+import { ConnectorSubpage } from "../../components/subpage";
+import { PUBLICATIONS, type Publication } from "../../lib/fixtures";
 
-const nextAction: Partial<Record<Publication['status'], string>> = {
-  draft: 'Submit for review',
-  'in-review': 'Approve',
-  approved: 'Publish',
-  rejected: 'Resubmit',
+const nextAction: Partial<Record<Publication["status"], string>> = {
+  draft: "Submit for review",
+  "in-review": "Approve",
+  approved: "Publish",
+  rejected: "Resubmit",
 };
 
 export default function PublicationsPage() {
@@ -19,12 +19,12 @@ export default function PublicationsPage() {
     setPublications((prev) =>
       prev.map((p) => {
         if (p.id !== id) return p;
-        if (p.status === 'rejected') return { ...p, status: 'in-review' as const };
-        const order: Publication['status'][] = ['draft', 'in-review', 'approved', 'published'];
+        if (p.status === "rejected") return { ...p, status: "in-review" as const };
+        const order: Publication["status"][] = ["draft", "in-review", "approved", "published"];
         const idx = order.indexOf(p.status);
         if (idx >= 0 && idx < order.length - 1) return { ...p, status: order[idx + 1] };
         return p;
-      }),
+      })
     );
   };
 

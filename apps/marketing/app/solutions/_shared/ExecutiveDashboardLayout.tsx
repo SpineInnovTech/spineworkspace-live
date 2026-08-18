@@ -26,11 +26,11 @@ export interface ExecutiveDashboardProps {
   ctaLabel?: string;
   ctaHref?: string;
   beforeAfter: BeforeAfterItem[];
-  dashboardCards: DashboardCard[];
-  deepDives: { title: string; desc: string }[];
-  governance: string;
-  connectors: string[];
-  metrics: string[];
+  dashboardCards?: DashboardCard[];
+  deepDives?: { title: string; desc: string }[];
+  governance?: string;
+  connectors?: string[];
+  metrics?: string[];
   outcomes?: { stat: string; label: string }[];
 }
 
@@ -55,12 +55,12 @@ export function ExecutiveDashboardLayout({
   ctaLabel = MARKETING_POSITIONING.access.label,
   ctaHref = MARKETING_POSITIONING.access.href,
   beforeAfter,
-  dashboardCards,
-  deepDives,
-  governance,
-  connectors,
-  metrics,
-  outcomes,
+  dashboardCards = [],
+  deepDives = [],
+  governance = "All actions require human approval by default. Full audit trail recorded for compliance.",
+  connectors = [],
+  metrics = [],
+  outcomes = [],
 }: ExecutiveDashboardProps) {
   return (
     <>

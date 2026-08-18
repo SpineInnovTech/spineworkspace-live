@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -212,3 +213,5 @@ export function ServicesView() {
     </div>
   );
 }
+
+export const TicketsView = ServicesView;

@@ -14,7 +14,7 @@ export function KnowledgeView() {
     );
   }
 
-  const articles = data?.items || [];
+  const articles = Array.isArray(data) ? data : (data as any)?.items || [];
   const filtered = articles.filter(
     (a: any) => !search || a.title?.toLowerCase().includes(search.toLowerCase())
   );

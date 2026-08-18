@@ -7,5 +7,6 @@ export const financeManifest: DomainManifest = {
   icon: "banknote",
   color: { hex: "#059669", cssVar: "--iw-finance" },
   canonicalDepartmentKey: "FINANCE",
-  description: "Revenue tracking, expense management, invoicing, budgets, forecasting, and compliance.",
+  description:
+    "Revenue tracking, expense management, invoicing, budgets, forecasting, and compliance.",
 };

@@ -2,7 +2,7 @@ import type {
   ProjectionManifestSource,
   SharedHostDefinition,
   WorkbenchHostResolution,
-} from "./types.js";
+} from "./types";
 
 export const SHARED_HOSTS = [
   {

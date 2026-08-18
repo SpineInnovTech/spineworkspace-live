@@ -9,8 +9,13 @@ export const businessIntelligenceEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "name", type: "string", label: "Report Name" },
-      { id: "type", type: "enum", label: "Type", enumValues: ["dashboard","scheduled","ad-hoc"] },
-      { id: "status", type: "enum", label: "Status", enumValues: ["draft","published","archived"] },
+      { id: "type", type: "enum", label: "Type", enumValues: ["dashboard", "scheduled", "ad-hoc"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["draft", "published", "archived"],
+      },
       { id: "lastRun", type: "date", label: "Last Run" },
     ],
   },

@@ -7,5 +7,6 @@ export const technicalAccountSuccessManifest: DomainManifest = {
   icon: "wrench",
   color: { hex: "#6D28D9", cssVar: "--iw-technical-account-success" },
   canonicalDepartmentKey: "TECHNICAL_ACCOUNT_SUCCESS",
-  description: "Technical health monitoring, implementation management, architecture reviews, and API portfolio tracking.",
+  description:
+    "Technical health monitoring, implementation management, architecture reviews, and API portfolio tracking.",
 };

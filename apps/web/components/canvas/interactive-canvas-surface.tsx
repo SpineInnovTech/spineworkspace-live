@@ -183,7 +183,7 @@ export function InteractiveCanvasSurface({
           context: { nodeId: node.id, title: node.title, domain },
         }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as any;
       if (data.response) {
         setNodes((prev) =>
           prev.map((n) =>

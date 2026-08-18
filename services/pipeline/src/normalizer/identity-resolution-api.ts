@@ -153,36 +153,7 @@ identity.post("/v1/identity/candidates/:id/merge", async (c) => {
   const secondarySource = isPrimaryA ? candidate.source_b : candidate.source_a;
   const secondaryExternalId = isPrimaryA ? candidate.external_id_b : candidate.external_id_a;
 
-  // Record the merge in Supabase for audit (legacy; D1 merge_candidates is primary)
-  try {
-    if (c.env.FORTRESS_DATABASE_URL && c.env.FORTRESS_DATABASE_AUTH_TOKEN) {
-      await fetch(`${c.env.FORTRESS_DATABASE_URL}/rest/v1/entity_merges`, {
-        method: "POST",
-        headers: {
-          apikey: c.env.FORTRESS_DATABASE_AUTH_TOKEN,
-          Authorization: `Bearer ${c.env.FORTRESS_DATABASE_AUTH_TOKEN}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          tenant_id: tenantId,
-          entity_type: candidate.entity_type,
-          primary_source: body.primary_source,
-          primary_external_id: body.primary_external_id,
-          secondary_source: secondarySource,
-          secondary_external_id: secondaryExternalId,
-          merge_strategy: body.merge_strategy || "keep_primary",
-          confidence: candidate.confidence,
-          merged_by: userId,
-          merged_at: new Date().toISOString(),
-        }),
-      });
-    } else {
-      console.warn("[Identity] Supabase merge audit skipped (no keys — using D1 merge_candidates)");
-    }
-  } catch (err) {
-    console.warn("[Identity] Failed to record merge in Supabase:", err);
-  }
+  // Audit log is persisted natively in D1 merge_candidates table
 
   // Update candidate status
   await db

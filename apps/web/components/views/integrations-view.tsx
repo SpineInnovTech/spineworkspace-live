@@ -182,8 +182,8 @@ export function IntegrationsView() {
   }, [searchParams, mutateConnectors]);
 
   const getConnectorStatus = (providerId: string) => {
-    if (!connectors) return null;
-    return connectors.find((c: any) => c.provider === providerId);
+    if (!Array.isArray(connectors)) return null;
+    return (connectors as any[]).find((c: any) => c.provider === providerId);
   };
 
   const handleConnect = (provider: string) => {

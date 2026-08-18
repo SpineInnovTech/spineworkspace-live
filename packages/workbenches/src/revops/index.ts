@@ -19,4 +19,14 @@ export const revopsWorkbench: DomainWorkbenchDefinition = {
   workflows: revopsWorkflows,
 };
 
-export { revopsManifest, revopsViews, revopsEntities, revopsKPIs, revopsSignals, revopsCapabilities, revopsTwins, revopsWorkflows, revopsRoles };
+export {
+  revopsManifest,
+  revopsViews,
+  revopsEntities,
+  revopsKPIs,
+  revopsSignals,
+  revopsCapabilities,
+  revopsTwins,
+  revopsWorkflows,
+  revopsRoles,
+};

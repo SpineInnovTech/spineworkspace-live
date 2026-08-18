@@ -14,7 +14,7 @@ import {
   Code,
   ArrowRight,
 } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   getAccountName,
   formatNumber,
@@ -30,7 +30,8 @@ const typeColors: Record<string, string> = {
 };
 
 export function ApiPortfolioView() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = router.push;
   const {
     data: apiPortfolioData,
     isLoading,

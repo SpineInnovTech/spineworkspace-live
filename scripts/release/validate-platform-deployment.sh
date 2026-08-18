@@ -8,6 +8,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 ENVIRONMENT="test"
+CANONICAL_PROFILE="customer-zero"
 SERVICE="core"
 
 usage() {
@@ -15,9 +16,15 @@ usage() {
 Usage: scripts/release/validate-platform-deployment.sh [options]
 
 Options:
-  --environment <dev|test|prod>  Deployment surface to validate (default: test)
-  --service <core|name>          Core release profile or one core service (default: core)
-  --help                         Show this help
+  --environment <dev|customer-zero|external>  Deployment profile to validate (default: customer-zero)
+                                              Aliases: test -> customer-zero, prod -> external
+  --service <core|name>                      Core release profile or one core service (default: core)
+  --help                                     Show this help
+
+The 3 Canonical Platform Profiles:
+  1. dev           - Local sandbox / development
+  2. customer-zero - IntegrateWise internal dogfooding (test environment)
+  3. external      - Production multi-tenant enterprise surface (prod environment)
 
 The core profile is ordered so that the Gateway is deployed last:
 pipeline, connector, mcp-connector, connector-sync, knowledge, continuity,
@@ -51,9 +58,20 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$ENVIRONMENT" in
-  dev|test|prod) ;;
+  dev|development|local)
+    ENVIRONMENT="dev"
+    CANONICAL_PROFILE="dev"
+    ;;
+  test|customer-zero|customer_zero|cz)
+    ENVIRONMENT="test"
+    CANONICAL_PROFILE="customer-zero"
+    ;;
+  prod|production|external|external-users|external_users)
+    ENVIRONMENT="prod"
+    CANONICAL_PROFILE="external"
+    ;;
   *)
-    echo "Environment must be one of: dev, test, prod." >&2
+    echo "Environment must be one of: dev (local), customer-zero (test), external (prod)." >&2
     exit 2
     ;;
 esac
@@ -69,6 +87,8 @@ CORE_SERVICES=(
   knowledge
   continuity
   intelligence
+  iw-agent-runtime
+  hermes
   workflow
   gateway
 )
@@ -117,7 +137,7 @@ environment_worker_name() {
 }
 
 failed=0
-echo "Validating IntegrateWise ${ENVIRONMENT} release surface"
+echo "Validating IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 echo
 
 for service in "${TARGET_SERVICES[@]}"; do
@@ -192,7 +212,7 @@ section_route_patterns() {
     $0 == header { in_section = 1; next }
     in_section && /^\[/ { exit }
     in_section && /custom_domain[[:space:]]*=[[:space:]]*true/ { print }
-  ' "$config" | grep -o 'pattern[[:space:]]*=[[:space:]]*"[^"]*"' | sed 's/.*"\(.*\)"/\1/'
+  ' "$config" | { grep -o 'pattern[[:space:]]*=[[:space:]]*"[^"]*"' || true; } | sed 's/.*"\(.*\)"/\1/'
 }
 
 for service in "${TARGET_SERVICES[@]}"; do
@@ -222,8 +242,14 @@ done
 # binding ID must differ.
 env_binding_targets() {
   local config="$1" environment="$2"
-  awk -v env_re="^\\[+env\\.${environment}\\." '
-    /^\[/ { in_section = ($0 ~ env_re) ? 1 : 0; next }
+  awk -v env="$environment" '
+    /^\[/ {
+      target1 = "[env." env "."
+      target2 = "[[env." env "."
+      target3 = "[env." env "]"
+      in_section = (index($0, target1) == 1 || index($0, target2) == 1 || index($0, target3) == 1) ? 1 : 0
+      next
+    }
     in_section && ($1 == "database_id" || $1 == "id" || $1 == "bucket_name" || \
                    $1 == "queue" || $1 == "service") {
       gsub(/"/, "", $3); print $1 "=" $3
@@ -255,7 +281,8 @@ for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   [[ -f "$config" ]] || continue
 
-  if placeholders="$(rg -n '^\s*(database_id|id)\s*=\s*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config")"; then
+  placeholders="$(rg -n '^\s*(database_id|id)\s*=\s*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config" || true)"
+  if [[ -n "$placeholders" ]]; then
     echo "FAIL  ${service}: placeholder or empty binding ID:"
     echo "$placeholders" | sed 's/^/        /'
     failed=1

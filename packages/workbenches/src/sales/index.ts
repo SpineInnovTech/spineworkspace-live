@@ -19,4 +19,14 @@ export const salesWorkbench: DomainWorkbenchDefinition = {
   workflows: salesWorkflows,
 };
 
-export { salesManifest, salesViews, salesEntities, salesKPIs, salesSignals, salesCapabilities, salesTwins, salesWorkflows, salesRoles };
+export {
+  salesManifest,
+  salesViews,
+  salesEntities,
+  salesKPIs,
+  salesSignals,
+  salesCapabilities,
+  salesTwins,
+  salesWorkflows,
+  salesRoles,
+};

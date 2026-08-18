@@ -24,16 +24,16 @@ separate end-user products.
 
 ## Confirmed product decisions
 
-| Decision | Product consequence | Canonical basis |
-| --- | --- | --- |
-| One connected Workbench replaces tool-juggling for daily work. | Public product language leads with a single operational surface, not a suite of departmental apps. | Architecture §§2.4, 11, 16 |
-| A tenant has one connected Spine. | Role, department, and task change projections; they do not create databases or separate products. | §§2.4, 9, 11 |
-| Flow D precedes every observation. | Identity, tenant, policy, connection binding, and grants resolve before A/B/C ingestion. | §9 |
-| Flow A/B/C classify input authority. | Structured observations, evidence/unstructured material, and model interpretations have distinct promotion paths. Flow C is candidate material, never automatic truth. | §9 |
-| Loader and Normalizer reduce source-specific material into governed, useful context. | The Workbench and Twin consume projections and bounded context, never raw provider tables as product truth. | §§7–9 |
-| The Twin is contextual and proactive only within a Workbench task. | It prepares grounded context and proposals; it is not a generic public chatbot and cannot act on its own. | §§2.5, 12 |
-| Connected-tool actions return to their source through governed capability execution. | No provider mutation without a capability, policy/approval, Hermes coordination, outcome capture, re-ingestion, and reconciliation. | §10 |
-| MCP/Plugin distribution connects hosts to the same governed runtime. | Marketplace listings and MCP Pool are activation/distribution channels, not parallel workspaces or authority bypasses. | §16 |
+| Decision                                                                             | Product consequence                                                                                                                                                    | Canonical basis            |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| One connected Workbench replaces tool-juggling for daily work.                       | Public product language leads with a single operational surface, not a suite of departmental apps.                                                                     | Architecture §§2.4, 11, 16 |
+| A tenant has one connected Spine.                                                    | Role, department, and task change projections; they do not create databases or separate products.                                                                      | §§2.4, 9, 11               |
+| Flow D precedes every observation.                                                   | Identity, tenant, policy, connection binding, and grants resolve before A/B/C ingestion.                                                                               | §9                         |
+| Flow A/B/C classify input authority.                                                 | Structured observations, evidence/unstructured material, and model interpretations have distinct promotion paths. Flow C is candidate material, never automatic truth. | §9                         |
+| Loader and Normalizer reduce source-specific material into governed, useful context. | The Workbench and Twin consume projections and bounded context, never raw provider tables as product truth.                                                            | §§7–9                      |
+| The Twin is contextual and proactive only within a Workbench task.                   | It prepares grounded context and proposals; it is not a generic public chatbot and cannot act on its own.                                                              | §§2.5, 12                  |
+| Connected-tool actions return to their source through governed capability execution. | No provider mutation without a capability, policy/approval, Hermes coordination, outcome capture, re-ingestion, and reconciliation.                                    | §10                        |
+| MCP/Plugin distribution connects hosts to the same governed runtime.                 | Marketplace listings and MCP Pool are activation/distribution channels, not parallel workspaces or authority bypasses.                                                 | §16                        |
 
 ## The experience to build and market
 

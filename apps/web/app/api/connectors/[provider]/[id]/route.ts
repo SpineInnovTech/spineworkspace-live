@@ -48,7 +48,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   try {
     const tenantId = await getTenantId();
     const { id } = await params;
-    const body = await request.json();
+    const body = (await request.json()) as any;
 
     if (!mockConnectors[tenantId]) {
       mockConnectors[tenantId] = [];

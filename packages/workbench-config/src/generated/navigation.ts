@@ -14,7 +14,7 @@ import type {
   CommonNavigationItem,
   PlatformNavigationItem,
   WorkbenchNavigationGroup,
-} from "../types.js";
+} from "../types";
 
 /** Shared across every configured operational hostname. */
 export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
@@ -1701,7 +1701,7 @@ export function resolveWorkbenchNavigationGroups(
 ): WorkbenchNavigationGroup[] {
   return WORKBENCH_NAVIGATION_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => permits(permissions, item.requiredPermission)),
+    items: group.items.filter((item: any) => permits(permissions, item.requiredPermission)),
   })).filter((group) => group.items.length > 0);
 }
 

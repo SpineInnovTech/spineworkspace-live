@@ -427,6 +427,7 @@ const businessops = catalog(IW.service, [
   ["exceptions", "Exceptions", "table", "Exception", "AlertTriangle"],
   ["velocity", "Velocity", "dashboard", "Velocity", "Zap"],
   ["resources", "Resources", "table", "Resource", "Users"],
+  ["initiatives", "Strategic Initiatives", "board", "Initiative", "Target"],
 ] as const);
 
 const productengineering = catalog(IW.productEngineering, [
@@ -454,6 +455,8 @@ const revops = catalog(IW.bizops, [
   ["quota", "Quota", "table", "Quota", "Target"],
   ["handoff", "Handoff", "table", "Handoff", "ArrowRightLeft"],
   ["health", "Health", "dashboard", "Health", "Activity"],
+  ["attribution", "Revenue Attribution", "dashboard", "Attribution", "LineChart"],
+  ["territories", "Territories", "table", "Territory", "Map"],
 ] as const);
 
 const people = catalog(IW.bizops, [
@@ -462,6 +465,9 @@ const people = catalog(IW.bizops, [
   ["onboarding", "Onboarding", "table", "Onboarding", "UserCheck"],
   ["performance", "Performance", "table", "Performance Review", "Star"],
   ["engagement", "Engagement", "dashboard", "Engagement", "Heart"],
+  ["payroll", "Payroll & Compensation", "table", "Payroll", "DollarSign"],
+  ["compliance", "HR Compliance", "table", "Compliance Policy", "Shield"],
+  ["training", "Learning & Development", "table", "Course", "BookOpen"],
 ] as const);
 
 const projects = catalog(IW.service, [
@@ -470,6 +476,9 @@ const projects = catalog(IW.service, [
   ["tasks", "Tasks", "table", "Task", "CheckSquare"],
   ["timeline", "Timeline", "calendar", "Milestone", "Calendar"],
   ["resources", "Resources", "table", "Resource", "Users"],
+  ["budget", "Project Budget", "dashboard", "Budget", "DollarSign"],
+  ["risks", "Project Risks", "table", "Risk", "AlertTriangle"],
+  ["milestones", "Milestones", "board", "Milestone", "Target"],
 ] as const);
 
 const legal = catalog(IW.bizops, [
@@ -478,6 +487,9 @@ const legal = catalog(IW.bizops, [
   ["compliance", "Compliance", "table", "Compliance", "Shield"],
   ["risk", "Risk", "table", "Risk", "AlertTriangle"],
   ["regulatory", "Regulatory", "table", "Regulation", "BookOpen"],
+  ["ip-portfolio", "IP & Patents", "table", "Patent", "Layers"],
+  ["disputes", "Disputes & Litigation", "board", "Dispute", "AlertCircle"],
+  ["audits", "Legal Audits", "table", "Audit Record", "CheckSquare"],
 ] as const);
 
 const executive = catalog(IW.bizops, [
@@ -659,6 +671,10 @@ const content = catalog(IW.marketing, [
   ["articles", "Articles", "table", "Article", "FileText"],
   ["calendar", "Content Calendar", "calendar", "Content Event", "Calendar"],
   ["analytics", "Content Analytics", "dashboard", "Content Metric", "BarChart3"],
+  ["drafts", "Drafts & Revisions", "table", "Draft", "FileText"],
+  ["assets", "Media Assets", "table", "Media Asset", "Image"],
+  ["distribution", "Distribution Channels", "table", "Channel", "Send"],
+  ["approvals", "Editorial Approvals", "board", "Content Approval", "CheckCircle"],
 ] as const);
 
 const service = catalog(IW.service, [
@@ -667,6 +683,9 @@ const service = catalog(IW.service, [
   ["customers", "Customers", "table", "Customer", "Users"],
   ["knowledge", "Knowledge", "table", "Knowledge Article", "Library"],
   ["csat", "CSAT", "dashboard", "Satisfaction Metric", "Heart"],
+  ["sla", "SLA Performance", "table", "SLA Policy", "Clock"],
+  ["escalations", "Escalations", "board", "Escalation", "AlertTriangle"],
+  ["agents", "Agent Performance", "table", "Agent Metric", "Users"],
 ] as const);
 
 const personal = catalog(IW.bizops, [
@@ -674,6 +693,10 @@ const personal = catalog(IW.bizops, [
   ["tasks", "Tasks", "board", "Task", "CheckSquare"],
   ["notes", "Notes", "canvas", "Note", "StickyNote"],
   ["calendar", "Calendar", "calendar", "Event", "Calendar"],
+  ["focus", "Focus Sessions", "dashboard", "Focus Session", "Clock"],
+  ["goals", "Personal Goals", "table", "Personal Goal", "Target"],
+  ["bookmarks", "Saved Resources", "table", "Resource", "Bookmark"],
+  ["journal", "Daily Journal", "feed", "Journal Entry", "BookOpen"],
 ] as const);
 
 const humanresources = catalog(IW.bizops, [
@@ -681,6 +704,10 @@ const humanresources = catalog(IW.bizops, [
   ["employees", "Employees", "table", "Employee", "Users"],
   ["positions", "Open Positions", "board", "Position", "Briefcase"],
   ["benefits", "Benefits", "table", "Benefit", "Heart"],
+  ["onboarding", "Onboarding Workflows", "table", "Onboarding Plan", "UserCheck"],
+  ["performance", "Performance Reviews", "table", "Review", "Star"],
+  ["payroll", "Payroll & Compensation", "table", "Payroll", "DollarSign"],
+  ["compliance", "HR Compliance", "table", "Compliance Policy", "Shield"],
 ] as const);
 
 const brandstore = [

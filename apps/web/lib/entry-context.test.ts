@@ -9,7 +9,7 @@ describe("parseEntryHostname", () => {
 
   it("resolves a department without granting authority", () => {
     expect(parseEntryHostname("sales.integratewise.ai")).toMatchObject({
-      kind: "department",
+      kind: "projection",
       projectionHint: "sales",
       tenantSlugHint: null,
     });
@@ -17,7 +17,7 @@ describe("parseEntryHostname", () => {
 
   it("supports tenant-department landing hints", () => {
     expect(parseEntryHostname("acme--sales.integratewise.ai")).toMatchObject({
-      kind: "tenant-department",
+      kind: "tenant-projection",
       projectionHint: "sales",
       tenantSlugHint: "acme",
     });

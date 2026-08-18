@@ -19,76 +19,85 @@
  */
 
 export const SKILLS = {
-  'spine-schema': {
-    id: 'spine-schema',
-    version: '1.0.0',
-    pack: 'core',
-    description: 'Governed read/write access to Spine schema, memory, and entity truth',
+  "spine-schema": {
+    id: "spine-schema",
+    version: "1.0.0",
+    pack: "core",
+    description: "Governed read/write access to Spine schema, memory, and entity truth",
   },
-  'ooda': {
-    id: 'ooda',
-    version: '1.0.0',
-    pack: 'core',
-    description: 'Four-Button action grammar — Observe, Orient, Decide, Act',
+  ooda: {
+    id: "ooda",
+    version: "1.0.0",
+    pack: "core",
+    description: "Four-Button action grammar — Observe, Orient, Decide, Act",
   },
-  'mcp-pool': {
-    id: 'mcp-pool',
-    version: '1.0.0',
-    pack: 'mcp',
-    description: 'Internal capability registry and routing between MCP services',
+  "mcp-pool": {
+    id: "mcp-pool",
+    version: "1.0.0",
+    pack: "mcp",
+    description: "Internal capability registry and routing between MCP services",
   },
-  'one-auth': {
-    id: 'one-auth',
-    version: '1.0.0',
-    pack: 'auth',
-    description: 'Single ecosystem entry — host-controlled identity and connector authorization',
+  "one-auth": {
+    id: "one-auth",
+    version: "1.0.0",
+    pack: "auth",
+    description: "Single ecosystem entry — host-controlled identity and connector authorization",
   },
-  'host-connectors': {
-    id: 'host-connectors',
-    version: '1.0.0',
-    pack: 'auth',
-    description: 'Connector projections from host — once connected, available everywhere',
+  "host-connectors": {
+    id: "host-connectors",
+    version: "1.0.0",
+    pack: "auth",
+    description: "Connector projections from host — once connected, available everywhere",
   },
-  'projection-surface': {
-    id: 'projection-surface',
-    version: '1.0.0',
-    pack: 'core',
-    description: 'How surfaces are projected from Spine truth — SharedWorkbench is the sole output',
+  "projection-surface": {
+    id: "projection-surface",
+    version: "1.0.0",
+    pack: "core",
+    description: "How surfaces are projected from Spine truth — SharedWorkbench is the sole output",
   },
-  'jsonb-canvas': {
-    id: 'jsonb-canvas',
-    version: '1.0.0',
-    pack: 'canvas',
-    description: 'Canvas rendering of JSONB-defined block vocabulary',
+  "jsonb-canvas": {
+    id: "jsonb-canvas",
+    version: "1.0.0",
+    pack: "canvas",
+    description: "Canvas rendering of JSONB-defined block vocabulary",
   },
-  'agent-roles': {
-    id: 'agent-roles',
-    version: '1.0.0',
-    pack: 'core',
-    description: 'Well-defined roles and responsibilities for all IntegrateWise agents',
+  "agent-roles": {
+    id: "agent-roles",
+    version: "1.0.0",
+    pack: "core",
+    description: "Well-defined roles and responsibilities for all IntegrateWise agents",
   },
 } as const;
 
 export const PACKS = {
   core: {
-    name: '@integratewise/skill-pack-core',
-    skills: ['spine-schema', 'ooda', 'projection-surface', 'agent-roles'],
+    name: "@integratewise/skill-pack-core",
+    skills: ["spine-schema", "ooda", "projection-surface", "agent-roles"],
   },
   auth: {
-    name: '@integratewise/skill-pack-auth',
-    skills: ['one-auth', 'host-connectors'],
+    name: "@integratewise/skill-pack-auth",
+    skills: ["one-auth", "host-connectors"],
   },
   mcp: {
-    name: '@integratewise/skill-pack-mcp',
-    skills: ['mcp-pool'],
+    name: "@integratewise/skill-pack-mcp",
+    skills: ["mcp-pool"],
   },
   canvas: {
-    name: '@integratewise/skill-pack-canvas',
-    skills: ['jsonb-canvas', 'projection-surface'],
+    name: "@integratewise/skill-pack-canvas",
+    skills: ["jsonb-canvas", "projection-surface"],
   },
   full: {
-    name: '@integratewise/skill-pack-full',
-    skills: ['spine-schema', 'ooda', 'mcp-pool', 'one-auth', 'host-connectors', 'projection-surface', 'jsonb-canvas', 'agent-roles'],
+    name: "@integratewise/skill-pack-full",
+    skills: [
+      "spine-schema",
+      "ooda",
+      "mcp-pool",
+      "one-auth",
+      "host-connectors",
+      "projection-surface",
+      "jsonb-canvas",
+      "agent-roles",
+    ],
   },
 } as const;
 
@@ -108,7 +117,7 @@ export function getPackSkills(packId: PackId): SkillId[] {
 }
 
 export function getSkillPacks(skillId: SkillId): PackId[] {
-  return (Object.entries(PACKS) as [PackId, typeof PACKS[PackId]][])
+  return (Object.entries(PACKS) as [PackId, (typeof PACKS)[PackId]][])
     .filter(([, pack]) => pack.skills.includes(skillId))
     .map(([id]) => id);
 }

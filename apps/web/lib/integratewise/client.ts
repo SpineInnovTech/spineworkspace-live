@@ -4,7 +4,7 @@
  */
 
 import type {
-  SharedWorkbench,
+  LegacyClientWorkbench,
   Department,
   Connector,
   IntegrationConnection,
@@ -23,7 +23,7 @@ export class IntegrateWiseClient {
   private userId?: string;
 
   constructor(config: { baseUrl?: string; token: string; tenantId: string; userId?: string }) {
-    this.baseUrl = config.baseUrl || "https://gateway.dev.integratewise.ai";
+    this.baseUrl = config.baseUrl || process.env.NEXT_PUBLIC_GATEWAY_URL || "http://localhost:8787";
     this.token = config.token;
     this.tenantId = config.tenantId;
     this.userId = config.userId;
@@ -32,24 +32,24 @@ export class IntegrateWiseClient {
   private async request<T = any>(method: string, path: string, body?: any): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const headers: Record<string, string> = {
-      Authorization: `Bearer ${this.token}`,
-      "x-tenant-id": this.tenantId,
       "Content-Type": "application/json",
+      Authorization: `Bearer ${this.token}`,
+      "X-Tenant-ID": this.tenantId,
     };
 
     if (this.userId) {
-      headers["x-user-id"] = this.userId;
+      headers["X-User-ID"] = this.userId;
     }
 
     const response = await fetch(url, {
       method,
       headers,
-      ...(body && { body: JSON.stringify(body) }),
+      body: body ? JSON.stringify(body) : undefined,
     });
 
     if (!response.ok) {
-      const errorData = (await response.json().catch(() => ({}))) as any;
-      throw new Error(errorData.error || errorData.message || `API Error: ${response.status}`);
+      const error = await response.json().catch(() => ({}));
+      throw new Error((error as any).message || `HTTP ${response.status}: ${response.statusText}`);
     }
 
     return response.json();
@@ -64,6 +64,10 @@ export class IntegrateWiseClient {
     return this.request<T>("POST", path, body);
   }
 
+  async put<T = any>(path: string, body?: any): Promise<T> {
+    return this.request<T>("PUT", path, body);
+  }
+
   async patch<T = any>(path: string, body?: any): Promise<T> {
     return this.request<T>("PATCH", path, body);
   }
@@ -73,7 +77,7 @@ export class IntegrateWiseClient {
   }
 
   // Workspace & Projection
-  async getWorkbench(department: Department): Promise<SharedWorkbench> {
+  async getWorkbench(department: Department): Promise<LegacyClientWorkbench> {
     return this.request("GET", `/api/v1/workspace/projection/${department}`);
   }
 

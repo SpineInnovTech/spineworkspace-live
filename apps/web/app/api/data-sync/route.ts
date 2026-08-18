@@ -4,7 +4,7 @@ import { createServerClient } from "@/lib/supabase/server";
 // Manual data sync trigger for Google Sheets, Analytics, etc.
 export async function POST(request: NextRequest) {
   try {
-    const { source } = await request.json();
+    const { source } = (await request.json()) as any;
     const supabase = await createServerClient();
 
     const syncResult = {

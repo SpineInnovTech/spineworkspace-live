@@ -394,7 +394,7 @@ export function ExecutiveDashboardWired() {
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Confidence</p>
                 <p className="font-semibold text-iw-forest-bright">
-                  {formatPercent(primaryAccount.renewalConfidence)}
+                  {formatPercent(Number(primaryAccount.renewalConfidence || 0))}
                 </p>
               </div>
             </>
@@ -429,7 +429,7 @@ export function ExecutiveDashboardWired() {
               {isLoading ? (
                 <Skeleton className="h-2 w-full" />
               ) : (
-                <Progress value={primaryAccount?.renewalConfidence || 0} className="h-2" />
+                <Progress value={Number(primaryAccount?.renewalConfidence || 0)} className="h-2" />
               )}
               <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
                 <span>

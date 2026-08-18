@@ -452,7 +452,7 @@ export function DomainViewShell({
     !runtimeBinding ||
     runtimeBinding.host !== profile.dimensions.hostname ||
     runtimeBinding.viewKind !== view.kind ||
-    runtimeBinding.viewEntity !== view.entity
+    (runtimeBinding.viewEntity !== view.entity && !runtimeBinding.entityKinds.includes(view.entity))
   ) {
     return (
       <HonestState name="Authorized donor adapter unavailable">
@@ -675,16 +675,24 @@ export function DomainViewShell({
               })
             }
             onAskTwin={(node, _prompt) =>
-              openTwin("ask", {
-                owner: { kind: "canvas", id: node.id, label: node.title },
-                contextBundle: activeContext,
-              })
+              openTwin(
+                "ask",
+                {
+                  owner: { kind: "canvas", id: node.id, label: node.title },
+                  contextBundle: activeContext,
+                },
+                { focus: () => {} }
+              )
             }
             onAssignTwin={(node, _objective) =>
-              openTwin("assign", {
-                owner: { kind: "canvas", id: node.id, label: node.title },
-                contextBundle: activeContext,
-              })
+              openTwin(
+                "assign",
+                {
+                  owner: { kind: "canvas", id: node.id, label: node.title },
+                  contextBundle: activeContext,
+                },
+                { focus: () => {} }
+              )
             }
             onApproveAction={(node) =>
               interactions?.onApproveProposal?.(node.id, {

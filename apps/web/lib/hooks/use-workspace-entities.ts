@@ -3,36 +3,40 @@
 import useSWR from "swr";
 import { apiFetcher, spineEntitiesKey, type SpineEntitiesResponse } from "./use-data";
 
-/**
- * Compatibility hook for donor views that use useWorkspaceEntitiesBatch.
- * Maps to the existing /api/spine/entities endpoint.
- *
- * ARCHITECTURAL NOTE: This is a migration shim. Donor views were written against
- * a different hook API. This adapter lets them work with the Gateway/Spine path
- * without rewriting every view immediately.
- */
-
 export interface WorkspaceEntitiesBatch {
-  [entityType: string]: unknown[];
+  [entityType: string]: any[];
 }
 
 export interface UseWorkspaceEntitiesBatchResult {
   data: WorkspaceEntitiesBatch;
   isLoading: boolean;
   error: unknown;
+  refetch: () => void;
 }
 
-/**
- * Fetch multiple entity types in a single call.
- * Maps to /api/spine/entities?type=<type> for each type.
- */
+export function useWorkspaceEntities<T = any>(
+  entityType: string,
+  _filter?: any
+): { data: T[]; isLoading: boolean; error: unknown; refetch: () => void } {
+  const key = spineEntitiesKey({ type: entityType, limit: 100 });
+  const { data, isLoading, error, mutate } = useSWR<SpineEntitiesResponse>(key, apiFetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 30000,
+  });
+
+  return {
+    data: (data?.data || []) as T[],
+    isLoading,
+    error,
+    refetch: () => mutate(),
+  };
+}
+
 export function useWorkspaceEntitiesBatch(
-  entityTypes: string[],
-  filter?: Record<string, string>
+  entityTypes: readonly string[] | string[],
+  _filter?: Record<string, string> | any
 ): UseWorkspaceEntitiesBatchResult {
-  // For now, fetch each type separately and combine
-  // Future optimization: batch endpoint
-  const results = entityTypes.map((type) => {
+  const results = (entityTypes as string[]).map((type) => {
     const key = spineEntitiesKey({ type, limit: 100 });
     return useSWR<SpineEntitiesResponse>(key, apiFetcher, {
       revalidateOnFocus: false,
@@ -48,5 +52,12 @@ export function useWorkspaceEntitiesBatch(
     data[type] = results[i]?.data?.data || [];
   });
 
-  return { data, isLoading, error };
+  return {
+    data,
+    isLoading,
+    error,
+    refetch: () => {
+      results.forEach((r) => r.mutate());
+    },
+  };
 }

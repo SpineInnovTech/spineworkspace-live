@@ -4,12 +4,7 @@
  * Declarative contracts that describe what each domain looks like.
  * These are data definitions, not React components.
  */
-import type {
-  ProjectionId,
-  ProjectionViewKind,
-  ProjectionSourceView,
-  ProjectionSourceWorkflow,
-} from "@integratewise/workbench-config";
+import type { ProjectionId, ProjectionViewKind } from "@integratewise/workbench-config";
 
 export type { ProjectionId, ProjectionViewKind };
 
@@ -29,10 +24,24 @@ export interface DomainManifest {
   description: string;
 }
 
-export interface ViewDefinition extends ProjectionSourceView {
+export interface ViewDefinition {
+  id: string;
+  label: string;
+  path: string;
+  kind: ProjectionViewKind;
+  entity: string;
+  description: string;
   componentRef: string;
   componentExport: string;
   importPath: string;
+  fields?: any[];
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
+  requiredCapabilities?: string[];
+  roleRules?: string[];
+  departmentRules?: string[];
+  industryRules?: string[];
+  contextRequirement?: any;
 }
 
 export interface EntityDefinition {
@@ -102,7 +111,15 @@ export interface TwinProfile {
   skills: string[];
 }
 
-export interface WorkflowDefinition extends ProjectionSourceWorkflow {
+export interface WorkflowDefinition {
+  id: string;
+  label: string;
+  description: string;
+  trigger: "manual" | "signal" | "schedule" | "event";
+  capabilityRef?: string;
+  executableBindingRef?: string;
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
   governancePolicy: "allowed" | "approval_required";
 }
 

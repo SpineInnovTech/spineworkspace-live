@@ -19,4 +19,14 @@ export const supportWorkbench: DomainWorkbenchDefinition = {
   workflows: supportWorkflows,
 };
 
-export { supportManifest, supportViews, supportEntities, supportKPIs, supportSignals, supportCapabilities, supportTwins, supportWorkflows, supportRoles };
+export {
+  supportManifest,
+  supportViews,
+  supportEntities,
+  supportKPIs,
+  supportSignals,
+  supportCapabilities,
+  supportTwins,
+  supportWorkflows,
+  supportRoles,
+};

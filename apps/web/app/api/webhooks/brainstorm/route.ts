@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 // Webhook endpoint for receiving brainstorming data from webhooks.integratewise.online
 export async function POST(request: Request) {
   try {
-    const payload = await request.json();
+    const payload = (await request.json()) as any;
     const supabase = await createClient();
 
     // Extract brainstorming data

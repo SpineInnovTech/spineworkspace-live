@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from "react";
 import {
   Search,
   Bell,
@@ -11,36 +11,36 @@ import {
   Bot,
   Sparkles,
   LayoutDashboard,
-} from 'lucide-react'
-import type { WorkspaceDiscoveryProjection } from '@integratewise/projection-contracts'
+} from "lucide-react";
+import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
 
 interface TopbarProps {
-  discovery: WorkspaceDiscoveryProjection | null
-  onMenuClick: () => void
-  onTwinClick: () => void
-  scrolled: boolean
+  discovery: WorkspaceDiscoveryProjection | null;
+  onMenuClick: () => void;
+  onTwinClick: () => void;
+  scrolled: boolean;
 }
 
 export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: TopbarProps) {
-  const [commandOpen, setCommandOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const userMenuRef = useRef<HTMLDivElement>(null)
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setUserMenuOpen(false)
+        setUserMenuOpen(false);
       }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <header
       className={`fixed top-0 right-0 left-0 z-30 h-14 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 transition-shadow duration-200 ${
-        scrolled ? 'shadow-sm' : ''
+        scrolled ? "shadow-sm" : ""
       }`}
     >
       <div className="flex h-full items-center gap-3 px-4 md:px-6">
@@ -62,13 +62,23 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
           >
             <Search className="size-4 shrink-0" />
             <span>Search commands, entities, work…</span>
-            <kbd className="hidden px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-200 border border-neutral-300 md:inline-flex">⌘K</kbd>
+            <kbd className="hidden px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-200 border border-neutral-300 md:inline-flex">
+              ⌘K
+            </kbd>
           </button>
           {commandOpen && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center pt-20" onClick={() => setCommandOpen(false)}>
-              <div className="w-full max-w-xl rounded-lg border border-neutral-300 bg-white p-4 shadow-lg" onClick={e => e.stopPropagation()}>
+            <div
+              className="fixed inset-0 z-50 flex items-start justify-center pt-20"
+              onClick={() => setCommandOpen(false)}
+            >
+              <div
+                className="w-full max-w-xl rounded-lg border border-neutral-300 bg-white p-4 shadow-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="mb-4">
-                  <label htmlFor="command-search" className="sr-only">Command search</label>
+                  <label htmlFor="command-search" className="sr-only">
+                    Command search
+                  </label>
                   <input
                     id="command-search"
                     type="text"
@@ -79,24 +89,41 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
                 </div>
                 <div className="space-y-1 max-h-60 overflow-y-auto">
                   {[
-                    { label: 'Go to Home', shortcut: 'G H', action: '/platform' },
-                    { label: 'Open Inbox', shortcut: 'G I', action: '/platform/inbox' },
-                    { label: 'View Approvals', shortcut: 'G A', action: '/platform/governance' },
-                    { label: 'Integration Manager', shortcut: 'G M', action: '/platform/integration-manager' },
-                    { label: 'Connector Marketplace', shortcut: 'G C', action: '/platform/connector-marketplace' },
-                    { label: 'Capability Manager', shortcut: 'G P', action: '/platform/capability-manager' },
-                    { label: 'Pipelines', shortcut: 'G L', action: '/platform/pipelines' },
-                    { label: 'Knowledge', shortcut: 'G K', action: '/platform/knowledge' },
-                    { label: 'Automation', shortcut: 'G U', action: '/platform/automation' },
-                    { label: 'Observability', shortcut: 'G O', action: '/platform/observability' },
-                  ].map(cmd => (
+                    { label: "Go to Home", shortcut: "G H", action: "/platform" },
+                    { label: "Open Inbox", shortcut: "G I", action: "/platform/inbox" },
+                    { label: "View Approvals", shortcut: "G A", action: "/platform/governance" },
+                    {
+                      label: "Integration Manager",
+                      shortcut: "G M",
+                      action: "/platform/integration-manager",
+                    },
+                    {
+                      label: "Connector Marketplace",
+                      shortcut: "G C",
+                      action: "/platform/connector-marketplace",
+                    },
+                    {
+                      label: "Capability Manager",
+                      shortcut: "G P",
+                      action: "/platform/capability-manager",
+                    },
+                    { label: "Pipelines", shortcut: "G L", action: "/platform/pipelines" },
+                    { label: "Knowledge", shortcut: "G K", action: "/platform/knowledge" },
+                    { label: "Automation", shortcut: "G U", action: "/platform/automation" },
+                    { label: "Observability", shortcut: "G O", action: "/platform/observability" },
+                  ].map((cmd) => (
                     <button
                       key={cmd.label}
-                      onClick={() => { setCommandOpen(false); window.location.href = cmd.action }}
+                      onClick={() => {
+                        setCommandOpen(false);
+                        window.location.href = cmd.action;
+                      }}
                       className="flex w-full items-center justify-between px-3 py-2 rounded-md text-sm hover:bg-neutral-100 transition-colors"
                     >
                       <span>{cmd.label}</span>
-                      <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-100 border border-neutral-200">{cmd.shortcut}</kbd>
+                      <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-100 border border-neutral-200">
+                        {cmd.shortcut}
+                      </kbd>
                     </button>
                   ))}
                 </div>
@@ -109,17 +136,22 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
         <div className="flex items-center gap-1.5">
           {/* Theme toggle */}
           <button
-            onClick={() => setTheme(t => t === 'light' ? 'dark' : 'light')}
+            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
             className="flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 transition-colors"
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? <Moon className="size-4.5" /> : <Sun className="size-4.5" />}
+            {theme === "light" ? <Moon className="size-4.5" /> : <Sun className="size-4.5" />}
           </button>
 
           {/* Notifications */}
-          <button className="relative flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 transition-colors" aria-label="Notifications">
+          <button
+            className="relative flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 transition-colors"
+            aria-label="Notifications"
+          >
             <Bell className="size-4.5" />
-            <span className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-red-600 text-[10px] font-medium text-white flex items-center justify-center">3</span>
+            <span className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-red-600 text-[10px] font-medium text-white flex items-center justify-center">
+              3
+            </span>
           </button>
 
           {/* Twin toggle */}
@@ -146,8 +178,10 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
             {userMenuOpen && (
               <div className="absolute right-0 mt-1.5 w-56 rounded-md border border-neutral-300 bg-white py-1.5 shadow-lg animate-in fade-in-0 zoom-in-95">
                 <div className="px-3 py-2 border-b border-neutral-200">
-                  <p className="text-sm font-medium text-neutral-900">{discovery?.userId || 'Operator'}</p>
-                  <p className="text-xs text-neutral-500">{discovery?.role || 'Operator'}</p>
+                  <p className="text-sm font-medium text-neutral-900">
+                    {discovery?.userId || "Operator"}
+                  </p>
+                  <p className="text-xs text-neutral-500">{discovery?.role || "Operator"}</p>
                 </div>
                 <button className="flex w-full items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100">
                   <LayoutDashboard className="size-4" />
@@ -172,5 +206,5 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
         </div>
       </div>
     </header>
-  )
+  );
 }

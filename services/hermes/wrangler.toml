@@ -17,19 +17,19 @@ head_sampling_rate = 0.1
 # Service bindings — execution layer talks to the mesh
 [[services]]
 binding = "SPINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "continuity"
 
 [[services]]
 binding = "WORKFLOW"
-service = "integratewise-bff"
+service = "workflow"
 
 # Durable Objects — execution state machine
 [durable_objects]
@@ -59,11 +59,53 @@ binding = "OUTCOMES_QUEUE"
 [[queues.consumers]]
 queue = "execution-outcomes"
 
-# n8n configuration (Hostinger VPS — see docs/n8n-integration.md)
-# N8N_BASE_URL is a secret binding; set via: wrangler secret put N8N_BASE_URL
 [vars]
 N8N_API_VERSION = "v1"
 N8N_FALLBACK_MODE = "durable_object"
+
+# ─── Customer-Zero Test Environment ──────────────────────────────────────────
+[env.test]
+name = "integratewise-hermes-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+N8N_API_VERSION = "v1"
+N8N_FALLBACK_MODE = "durable_object"
+ENVIRONMENT = "test"
+
+[env.test.durable_objects]
+bindings = [
+  { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
+  { name = "STREAM_HUB", class_name = "StreamHubDO" }
+]
+
+[[env.test.services]]
+binding = "SPINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "WORKFLOW"
+service = "workflow-test"
+
+[[env.test.kv_namespaces]]
+binding = "EXECUTION_META"
+id = "86bba61e74da40f3973c395b39f8e0f0"
+
+[[env.test.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "4a54bcf8dbf04afaaa49a860e7fa8908"
+
+[[env.test.queues.producers]]
+queue = "ops-dlq-test"
+binding = "OUTCOMES_QUEUE"
 
 [env.staging]
 name = "integratewise-hermes-staging"

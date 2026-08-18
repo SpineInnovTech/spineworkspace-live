@@ -7,6 +7,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 ENVIRONMENT="test"
+CANONICAL_PROFILE="customer-zero"
 SERVICE="core"
 DRY_RUN=false
 CONFIRM_PRODUCTION=false
@@ -17,12 +18,18 @@ usage() {
 Usage: scripts/release/deploy-platform.sh [options]
 
 Options:
-  --environment <test|prod>  Target deployment surface (default: test)
-  --service <core|name>      Core release profile or one core service (default: core)
-  --dry-run                  Build and validate with Wrangler without publishing
-  --confirm-production       Required for a non-dry production deployment
-  --allow-wrangler-warnings  Publish despite Wrangler configuration warnings
-  --help                     Show this help
+  --environment <customer-zero|external>  Target deployment profile (default: customer-zero)
+                                          Aliases: test -> customer-zero, prod -> external
+  --service <core|name>                   Core release profile or one core service (default: core)
+  --dry-run                               Build and validate with Wrangler without publishing
+  --confirm-production                    Required for a non-dry production deployment
+  --allow-wrangler-warnings               Publish despite Wrangler configuration warnings
+  --help                                  Show this help
+
+The 3 Canonical Platform Profiles:
+  1. dev           - Local sandbox / development (`pnpm dev` / `wrangler dev`)
+  2. customer-zero - IntegrateWise internal dogfooding (test environment)
+  3. external      - Production multi-tenant enterprise surface (prod environment)
 
 Local development is run with `pnpm dev` or `wrangler dev`; it is not a
 remote deployment target. Production deployments also require a Cloudflare
@@ -68,26 +75,37 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$ENVIRONMENT" in
-  test|prod) ;;
+  test|customer-zero|customer_zero|cz)
+    ENVIRONMENT="test"
+    CANONICAL_PROFILE="customer-zero"
+    ;;
+  prod|production|external|external-users|external_users)
+    ENVIRONMENT="prod"
+    CANONICAL_PROFILE="external"
+    ;;
+  dev|development|local)
+    echo "Local development is run with 'pnpm dev' or 'wrangler dev'; it is not a remote deploy target." >&2
+    exit 2
+    ;;
   *)
-    echo "Deployments target only test or prod. Use local development for dev." >&2
+    echo "Deployments target customer-zero (test) or external (prod)." >&2
     exit 2
     ;;
 esac
 
 if [[ "$ENVIRONMENT" == "prod" && "$DRY_RUN" != true ]]; then
   if [[ "$CONFIRM_PRODUCTION" != true ]]; then
-    echo "Production deployment requires --confirm-production." >&2
+    echo "External production deployment requires --confirm-production." >&2
     exit 2
   fi
 
   if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
-    echo "Production deployment requires CLOUDFLARE_API_TOKEN." >&2
+    echo "External production deployment requires CLOUDFLARE_API_TOKEN." >&2
     exit 1
   fi
 
   if [[ "${CI:-false}" != "true" && "${GITHUB_ACTIONS:-false}" != "true" && "${ALLOW_LOCAL_PROD_DEPLOY:-false}" != "true" ]]; then
-    echo "Local production deployment is blocked. Use CI or set ALLOW_LOCAL_PROD_DEPLOY=true after explicit approval." >&2
+    echo "Local external production deployment is blocked. Use CI or set ALLOW_LOCAL_PROD_DEPLOY=true after explicit approval." >&2
     exit 1
   fi
 fi
@@ -104,6 +122,8 @@ CORE_SERVICES=(
   knowledge
   continuity
   intelligence
+  iw-agent-runtime
+  hermes
   workflow
   gateway
 )
@@ -134,7 +154,7 @@ run_dry_run() {
 }
 
 echo
-echo "Preflighting IntegrateWise ${ENVIRONMENT} release surface"
+echo "Preflighting IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 warning_count=0
 for service in "${TARGET_SERVICES[@]}"; do
   echo "DRY   ${service}"
@@ -171,7 +191,7 @@ if [[ "$warning_count" -gt 0 ]]; then
   echo "Warning override accepted; publishing despite ${warning_count} Wrangler configuration warning set(s)." >&2
 fi
 
-echo "Deploying IntegrateWise ${ENVIRONMENT} release surface"
+echo "Deploying IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   echo "DEPLOY ${service}"

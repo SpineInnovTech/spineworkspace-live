@@ -424,6 +424,83 @@ const ROLE_DEFINITIONS: Record<
       },
     ],
   },
+  revops: {
+    title: "Revenue Operations",
+    description: "Revenue architecture and pipeline operations",
+    sections: [
+      {
+        id: "pipeline",
+        label: "Pipeline",
+        icon: "Workflow",
+        description: "Team sales pipeline overview",
+        requiredPermissions: ["view:reports"],
+        component: "PipelineSection",
+      },
+      {
+        id: "forecast",
+        label: "Forecast",
+        icon: "TrendingUp",
+        description: "Revenue forecast and projections",
+        component: "ForecastSection",
+      },
+      {
+        id: "revenue",
+        label: "Revenue Analytics",
+        icon: "BarChart3",
+        description: "Revenue analytics and metrics",
+        component: "RevenueSection",
+      },
+    ],
+  },
+  support: {
+    title: "Customer Support",
+    description: "Ticket resolution and service operations",
+    sections: [
+      {
+        id: "queues",
+        label: "Queues",
+        icon: "ListTodo",
+        description: "Support ticket queues",
+        requiredPermissions: ["view:dashboard"],
+        component: "QueuesSection",
+      },
+      {
+        id: "tasks",
+        label: "Tasks",
+        icon: "CheckSquare",
+        description: "Customer action items",
+        component: "TasksSection",
+      },
+    ],
+  },
+  hr: {
+    title: "People & Talent",
+    description: "Team growth, onboarding, and workforce policies",
+    sections: [
+      {
+        id: "company-overview",
+        label: "Organization",
+        icon: "Building2",
+        description: "Company teams and headcounts",
+        requiredPermissions: ["view:dashboard"],
+        component: "CompanyOverviewSection",
+      },
+    ],
+  },
+  legal: {
+    title: "Legal & Compliance",
+    description: "Contract reviews, approvals, and compliance",
+    sections: [
+      {
+        id: "approvals",
+        label: "Approvals",
+        icon: "CheckCircle",
+        description: "Contract sign-offs and approvals",
+        requiredPermissions: ["view:dashboard"],
+        component: "ApprovalsSection",
+      },
+    ],
+  },
   admin: {
     title: "Administration",
     description: "System management and configuration",

@@ -35,6 +35,30 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
+  "support.tickets": ({ entities, selectedId, onSelect }) => (
+    <div className="space-y-2">
+      {entities.map((entity) => (
+        <div
+          key={entity.id}
+          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+            selectedId === entity.id
+              ? "border-primary bg-primary/5"
+              : "border-border hover:bg-muted/50"
+          }`}
+          onClick={() => onSelect(entity.id)}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">{entity.name}</span>
+            {entity.status && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {entity.status}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 export function DomainViewAdapter(props: DomainViewAdapterProps) {

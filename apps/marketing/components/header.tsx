@@ -479,7 +479,9 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
               }}
               asChild
             >
-              <Link href={MARKETING_POSITIONING.access.href}>{MARKETING_POSITIONING.access.label}</Link>
+              <Link href={MARKETING_POSITIONING.access.href}>
+                {MARKETING_POSITIONING.access.label}
+              </Link>
             </Button>
           </div>
 

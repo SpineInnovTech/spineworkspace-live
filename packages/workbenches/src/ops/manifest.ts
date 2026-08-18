@@ -7,5 +7,6 @@ export const opsManifest: DomainManifest = {
   icon: "server",
   color: { hex: "#475569", cssVar: "--iw-ops" },
   canonicalDepartmentKey: "OPS",
-  description: "IT systems management, incident response, security, device management, and infrastructure operations.",
+  description:
+    "IT systems management, incident response, security, device management, and infrastructure operations.",
 };

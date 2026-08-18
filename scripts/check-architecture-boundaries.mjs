@@ -109,12 +109,7 @@ check("R3", "Only Projection Engine exports SharedWorkbench", () => {
       const rel = relative(ROOT, file);
       if (rel.includes("projection-engine")) return; // skip projection-engine itself
       const content = readFileSync(file, "utf-8");
-      if (
-        content.includes("SharedWorkbench") &&
-        (content.includes("export interface SharedWorkbench") ||
-          content.includes("export type SharedWorkbench") ||
-          content.includes("export class SharedWorkbench"))
-      ) {
+      if (/\bexport\s+(interface|type|class)\s+SharedWorkbench\b/.test(content)) {
         violations.push(`${rel}: defines or exports SharedWorkbench`);
       }
     });
