@@ -7,5 +7,6 @@ export const productManifest: DomainManifest = {
   icon: "layers",
   color: { hex: "#0EA5E9", cssVar: "--iw-product" },
   canonicalDepartmentKey: "PRODUCT",
-  description: "Product roadmap, feature management, user feedback, releases, and product analytics.",
+  description:
+    "Product roadmap, feature management, user feedback, releases, and product analytics.",
 };

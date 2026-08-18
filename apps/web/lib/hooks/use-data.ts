@@ -204,15 +204,22 @@ export function useInteractions(source?: string, limit = 50) {
   };
 }
 
+export interface SearchResults {
+  documents?: any[];
+  tasks?: any[];
+  metrics?: any[];
+  results?: any[];
+}
+
 // Search — uses the existing /api/search endpoint
 export function useSearch(query: string) {
-  const { data, error, isLoading, mutate } = useSWR<{ results?: unknown[] } | unknown[]>(
+  const { data, error, isLoading, mutate } = useSWR<SearchResults | any>(
     query ? `/api/search?q=${encodeURIComponent(query)}` : null,
     apiFetcher,
     { revalidateOnFocus: false, dedupingInterval: 10000 }
   );
   return {
-    data: Array.isArray(data) ? data : data?.results || [],
+    data: (data || { documents: [], tasks: [], metrics: [], results: [] }) as SearchResults,
     error,
     isLoading,
     mutate,

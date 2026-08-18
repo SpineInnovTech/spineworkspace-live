@@ -4,7 +4,8 @@ export const opsTwins: TwinProfile[] = [
   {
     id: "ops-it-twin",
     label: "IT Ops Twin",
-    description: "System diagnosis, incident triage, security analysis, and infrastructure recommendations.",
+    description:
+      "System diagnosis, incident triage, security analysis, and infrastructure recommendations.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
     skills: ["ops.system.diagnose"],
@@ -42,13 +43,23 @@ export const opsRoles: RoleBinding[] = [
   {
     roleId: "it-admin",
     label: "IT Administrator",
-    permissions: ["ops.incident.manage","ops.access.provision","ops.system.diagnose","ops.runbook.execute"],
-    defaultViews: ["dashboard","systems","incidents","security","devices","access"],
+    permissions: [
+      "ops.incident.manage",
+      "ops.access.provision",
+      "ops.system.diagnose",
+      "ops.runbook.execute",
+    ],
+    defaultViews: ["dashboard", "systems", "incidents", "security", "devices", "access"],
   },
   {
     roleId: "it-manager",
     label: "IT Manager",
-    permissions: ["ops.incident.manage","ops.access.provision","ops.system.diagnose","ops.runbook.execute"],
-    defaultViews: ["dashboard","systems","incidents","security","analytics","audits"],
+    permissions: [
+      "ops.incident.manage",
+      "ops.access.provision",
+      "ops.system.diagnose",
+      "ops.runbook.execute",
+    ],
+    defaultViews: ["dashboard", "systems", "incidents", "security", "analytics", "audits"],
   },
 ];

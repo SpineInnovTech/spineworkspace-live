@@ -5,7 +5,7 @@ import { createServerClient } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createServerClient();
-    const body = await request.json();
+    const body = (await request.json()) as any;
 
     const {
       event_type, // pageview, form_submit, conversion

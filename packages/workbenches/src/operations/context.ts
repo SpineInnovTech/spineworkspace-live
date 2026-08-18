@@ -4,7 +4,8 @@ export const operationsTwins: TwinProfile[] = [
   {
     id: "ops-twin",
     label: "Operations Twin",
-    description: "Process optimization, workflow analysis, and operational efficiency recommendations.",
+    description:
+      "Process optimization, workflow analysis, and operational efficiency recommendations.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
     skills: ["ops.process.optimize"],
@@ -26,7 +27,7 @@ export const operationsRoles: RoleBinding[] = [
   {
     roleId: "ops-manager",
     label: "Operations Manager",
-    permissions: ["ops.workflow.create","ops.process.optimize"],
-    defaultViews: ["dashboard","command-center","workflows","processes","analytics"],
+    permissions: ["ops.workflow.create", "ops.process.optimize"],
+    defaultViews: ["dashboard", "command-center", "workflows", "processes", "analytics"],
   },
 ];

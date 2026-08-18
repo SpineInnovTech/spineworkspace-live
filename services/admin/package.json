@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

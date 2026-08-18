@@ -6,21 +6,21 @@
  * does not own these connectors.
  */
 
-import { Suspense } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Suspense } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   getVercelMarketplaceConnectors,
   getFeaturedMarketplaceConnectors,
   type ProjectedConnector,
-} from '@/lib/vercel-marketplace-projection'
-import Link from 'next/link'
-import { ExternalLink, CheckCircle2 } from 'lucide-react'
+} from "@/lib/vercel-marketplace-projection";
+import Link from "next/link";
+import { ExternalLink, CheckCircle2 } from "lucide-react";
 
 interface MarketplaceGridProps {
-  featured?: boolean
-  category?: string
-  limit?: number
+  featured?: boolean;
+  category?: string;
+  limit?: number;
 }
 
 async function MarketplaceGridContent({
@@ -28,18 +28,18 @@ async function MarketplaceGridContent({
   category,
   limit = 12,
 }: MarketplaceGridProps) {
-  let connectors: ProjectedConnector[] = []
+  let connectors: ProjectedConnector[] = [];
 
   if (featured) {
-    connectors = await getFeaturedMarketplaceConnectors()
+    connectors = await getFeaturedMarketplaceConnectors();
   } else if (category) {
-    connectors = await getVercelMarketplaceConnectors()
-    connectors = connectors.filter((c) => c.category === category)
+    connectors = await getVercelMarketplaceConnectors();
+    connectors = connectors.filter((c) => c.category === category);
   } else {
-    connectors = await getVercelMarketplaceConnectors()
+    connectors = await getVercelMarketplaceConnectors();
   }
 
-  connectors = connectors.slice(0, limit)
+  connectors = connectors.slice(0, limit);
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -47,7 +47,7 @@ async function MarketplaceGridContent({
         <ConnectorCard key={connector.id} connector={connector} />
       ))}
     </div>
-  )
+  );
 }
 
 function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
@@ -88,15 +88,12 @@ function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
           {connector.category}
         </Badge>
         {connector.pricing && (
-          <Badge
-            variant="outline"
-            className="text-xs"
-          >
-            {connector.pricing === 'free'
-              ? 'Free'
-              : connector.pricing === 'paid'
-                ? 'Paid'
-                : 'Freemium'}
+          <Badge variant="outline" className="text-xs">
+            {connector.pricing === "free"
+              ? "Free"
+              : connector.pricing === "paid"
+                ? "Paid"
+                : "Freemium"}
           </Badge>
         )}
       </div>
@@ -114,12 +111,7 @@ function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
       {/* Actions */}
       <div className="flex gap-2">
         {connector.externalUrl && (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="flex-1"
-          >
+          <Button asChild variant="outline" size="sm" className="flex-1">
             <Link href={connector.externalUrl} target="_blank">
               <ExternalLink className="h-3 w-3 mr-1" />
               Visit
@@ -127,12 +119,7 @@ function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
           </Button>
         )}
         {connector.docUrl && (
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="flex-1"
-          >
+          <Button asChild variant="ghost" size="sm" className="flex-1">
             <Link href={connector.docUrl} target="_blank">
               Docs
             </Link>
@@ -140,7 +127,7 @@ function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
         )}
       </div>
     </div>
-  )
+  );
 }
 
 /**
@@ -151,17 +138,14 @@ export function VercelMarketplaceGrid(props: MarketplaceGridProps) {
     <Suspense fallback={<MarketplaceGridSkeleton count={props.limit || 12} />}>
       <MarketplaceGridContent {...props} />
     </Suspense>
-  )
+  );
 }
 
 function MarketplaceGridSkeleton({ count = 12 }: { count?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-lg border border-border/50 bg-card p-4 animate-pulse"
-        >
+        <div key={i} className="rounded-lg border border-border/50 bg-card p-4 animate-pulse">
           <div className="h-10 w-10 rounded bg-muted mb-3" />
           <div className="h-4 w-3/4 bg-muted rounded mb-2" />
           <div className="h-3 w-full bg-muted rounded mb-3" />
@@ -169,5 +153,5 @@ function MarketplaceGridSkeleton({ count = 12 }: { count?: number }) {
         </div>
       ))}
     </div>
-  )
+  );
 }

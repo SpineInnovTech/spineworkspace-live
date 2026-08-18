@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: auth
 ---
 
@@ -29,13 +29,13 @@ Reference this skill when:
 
 ## Entry Points
 
-| Route | Purpose |
-|-------|---------|
-| `/api/v1/auth` | Session resolution + login initiation |
-| `/api/v1/connectors` | Universal connection catalog |
-| `/api/v1/capabilities` | Effective access with risk/approval |
-| `/api/v1/marketplace/connectors` | Installable connector catalog |
-| `/api/v1/spine` | Universal semantic model |
+| Route                            | Purpose                               |
+| -------------------------------- | ------------------------------------- |
+| `/api/v1/auth`                   | Session resolution + login initiation |
+| `/api/v1/connectors`             | Universal connection catalog          |
+| `/api/v1/capabilities`           | Effective access with risk/approval   |
+| `/api/v1/marketplace/connectors` | Installable connector catalog         |
+| `/api/v1/spine`                  | Universal semantic model              |
 
 ## Host-Controlled Authentication
 
@@ -71,10 +71,10 @@ x-capabilities: entity360.*, tasks.*
 
 ## Two Independent Entry Paths
 
-| Path | Entry | Auth | Users |
-|------|-------|------|-------|
-| One Auth | apps/one-access/ | Descope session + Clerk | Internal workspace users |
-| MCP Auth | services/mcp-connector/ | OAuth 2.0 (RS256 JWT) | External AI clients |
+| Path     | Entry                   | Auth                    | Users                    |
+| -------- | ----------------------- | ----------------------- | ------------------------ |
+| One Auth | apps/one-access/        | Descope session + Clerk | Internal workspace users |
+| MCP Auth | services/mcp-connector/ | OAuth 2.0 (RS256 JWT)   | External AI clients      |
 
 Both share the same connector ecosystem. A user may:
 

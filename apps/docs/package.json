@@ -13,6 +13,7 @@
     "@integratewise/ui": "workspace:*",
     "@integratewise/sdk": "workspace:*",
     "@integratewise/types": "workspace:*",
+    "lucide-react": "^0.487.0",
     "next": "15.2.4",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",

@@ -7,5 +7,6 @@ export const supportManifest: DomainManifest = {
   icon: "headphones",
   color: { hex: "#F97316", cssVar: "--iw-support" },
   canonicalDepartmentKey: "SUPPORT",
-  description: "Ticket management, customer communication, knowledge base, SLA tracking, and satisfaction monitoring.",
+  description:
+    "Ticket management, customer communication, knowledge base, SLA tracking, and satisfaction monitoring.",
 };

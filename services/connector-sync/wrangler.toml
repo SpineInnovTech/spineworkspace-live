@@ -59,12 +59,12 @@ FULL_SYNC_DELAY_HOURS = "36"
 
 [[env.test.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector-test"
+service = "connector-test"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
 name = "connector-sync-prod"

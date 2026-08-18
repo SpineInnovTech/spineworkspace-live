@@ -4,7 +4,7 @@ import { createServerClient } from "@/lib/supabase/server";
 // Asana webhook handler - sync tasks from Asana to tasks table
 export async function POST(request: NextRequest) {
   try {
-    const payload = await request.json();
+    const payload = (await request.json().catch(() => ({}))) as any;
     const supabase = await createServerClient();
 
     // Asana webhook handshake

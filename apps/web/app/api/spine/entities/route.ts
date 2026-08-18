@@ -99,46 +99,12 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * POST /api/spine/entities
- * Create a new entity in the Spine via Gateway
- */
-interface CreateEntityBody {
-  type?: string;
-  name?: string;
-  data?: Record<string, unknown>;
-}
-
-export async function POST(request: NextRequest) {
-  try {
-    const body = (await request.json()) as CreateEntityBody;
-    const { type, name, data: entityData } = body;
-
-    if (!type || !name) {
-      return NextResponse.json({ error: "Missing required fields: type, name" }, { status: 400 });
-    }
-
-    // TODO: Route through the governed pipeline (AGENTS.md §12).
-    // Currently /api/v1/workspace/spine-entities has no Gateway handler.
-    // This posts to the spine stub endpoint so the BFF at least reaches a
-    // real route instead of 404ing. Once the pipeline write path is wired,
-    // this should emit write intent through /api/v1/pipeline/entities POST.
-    const result = await gatewayFetch("/api/v1/spine/entities", {
-      method: "POST",
-      body: { type, name, data: entityData || {} },
-    });
-
-    return NextResponse.json(result, { status: 201 });
-  } catch (error) {
-    console.error("Error creating entity via Gateway:", error);
-
-    if (error instanceof GatewayError) {
-      return NextResponse.json(
-        { error: `Gateway error: ${error.status}` },
-        { status: error.status }
-      );
-    }
-
-    return NextResponse.json({ error: "Failed to create entity" }, { status: 500 });
-  }
+export async function POST(_request: NextRequest) {
+  return NextResponse.json(
+    {
+      error: "governed_spine_write_unavailable",
+      state: "unavailable",
+    },
+    { status: 503 }
+  );
 }

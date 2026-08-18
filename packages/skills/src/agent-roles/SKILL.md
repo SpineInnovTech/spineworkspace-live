@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: core
 ---
 
@@ -48,11 +48,13 @@ Role-Based Agents (planned, silent by default)
 **File:** `services/iw-agent-runtime/src/twin-agent.ts`
 
 ### Role
+
 The sole user-facing agent. A persistent cognitive orchestrator that maintains
 continuity around the user, surfaces what needs attention, and coordinates
 with other agents and tools.
 
 ### Responsibilities
+
 - Assemble daily brief (priorities, blockers, decisions needed)
 - Maintain working context across sessions
 - Surface continuity threads that were interrupted
@@ -63,11 +65,13 @@ with other agents and tools.
 - Learn user patterns and preferences
 
 ### Skills
+
 - `spine-schema` — read Spine entities, propose memory writes
 - `ooda` — Four Button action grammar
 - `projection-surface` — understand SharedWorkbench composition
 
 ### MCP Dependencies
+
 ```
 Read: kb.search, memory.search_org, book.get_episodes, book.get_episode,
       book.search_by_entity, spine.entity.get, spine.entity.list,
@@ -77,6 +81,7 @@ Blocked: memory.promote_without_approval
 ```
 
 ### Silence Model
+
 - Silent by default
 - Surfaces via Four Buttons (user-initiated)
 - Appears inline when user clicks a task/entity/signal
@@ -84,6 +89,7 @@ Blocked: memory.promote_without_approval
 - Activation gate: min 3 memories before answering
 
 ### Governance
+
 - Never acts without approval
 - Proposals go through scoring pipeline (5 dimensions)
 - Approval token required for execution
@@ -96,10 +102,12 @@ Blocked: memory.promote_without_approval
 **File:** `services/iw-agent-runtime/src/agents/triage-agent.ts`
 
 ### Role
+
 The cognitive boundary for all incoming data payloads. Classifies, scores,
 and routes signals to the appropriate governed write path.
 
 ### Responsibilities
+
 - Classify inbound signals (risk, opportunity, anomaly, milestone, system)
 - Score governance level (auto_approve, manual, restricted)
 - Route to: memory, proposal, signal, or governance queue
@@ -108,20 +116,24 @@ and routes signals to the appropriate governed write path.
 - Never auto-approve critical or restricted actions
 
 ### Skills
+
 - `spine-schema` — understand entity types and relationships
 
 ### MCP Dependencies
+
 ```
 Read: spine.entity.get, spine.entity.list, signal.list
 Internal: governance.proposals.create, governance.proposals.score
 ```
 
 ### Silence Model
+
 - Completely silent — never surfaces to user
 - Operates only in pipeline (between signal ingestion and governance)
 - Processes events from `signals` queue
 
 ### Governance
+
 - Scoring pipeline: Evidence Quality (0.30), Category Fit (0.20), Novelty (0.20),
   Specificity (0.15), Entity Linkage (0.15)
 - Score >= 0.85 → auto_approved
@@ -137,10 +149,12 @@ Internal: governance.proposals.create, governance.proposals.score
 **File:** `services/iw-agent-runtime/src/agents/schema-agent.ts`
 
 ### Role
+
 Owns tenant schema registrations, diffs, and mapping suggestions.
 Manages the canonical field vocabulary and connector schema normalization.
 
 ### Responsibilities
+
 - Register new connector schemas
 - Diff schemas across versions
 - Suggest field mappings (provider-specific → canonical)
@@ -149,20 +163,24 @@ Manages the canonical field vocabulary and connector schema normalization.
 - Flag breaking changes
 
 ### Skills
+
 - `spine-schema` — field semantics, canonical mappings
 
 ### MCP Dependencies
+
 ```
 Read: schemas.list, schemas.latest, schemas.entityTypes, schemas.diff
 Write: schemas.register, schemas.normalize
 ```
 
 ### Silence Model
+
 - Completely silent — infrastructure agent
 - Runs on connector installation/update events
 - Outputs schema registrations and mapping suggestions
 
 ### Governance
+
 - Schema changes trigger compatibility analysis
 - Inferred fields explicitly marked
 - Sensitive fields classified before mapping
@@ -175,10 +193,12 @@ Write: schemas.register, schemas.normalize
 **File:** `services/iw-agent-runtime/src/agents/discovery-agent.ts`
 
 ### Role
+
 Scans the marketplace and MCP registry for available capabilities.
 Identifies what the tenant can connect to and what tools become available.
 
 ### Responsibilities
+
 - Scan marketplace every 15 minutes
 - Record discovered capabilities in D1
 - Generate suggestions for uninstalled capabilities
@@ -186,21 +206,25 @@ Identifies what the tenant can connect to and what tools become available.
 - Monitor capability health and deprecation
 
 ### Skills
+
 - `host-connectors` — connector projection model
 - `mcp-pool` — internal capability registry
 
 ### MCP Dependencies
+
 ```
 Read: discovery.list, discovery.get
 Internal: marketplace.items.list, capabilities.list
 ```
 
 ### Silence Model
+
 - Completely silent — infrastructure agent
 - Runs on 15-minute schedule (Durable Object alarm)
 - Outputs capability suggestions (not proactive notifications)
 
 ### Governance
+
 - Discovery results tenant-scoped
 - Recommendations include compatibility and access status
 - Does not fabricate connectors or operations
@@ -213,10 +237,12 @@ Internal: marketplace.items.list, capabilities.list
 **File:** `services/iw-agent-runtime/src/agents/coworker-agent.ts`
 
 ### Role
+
 Multi-agent collaboration surface. Coordinates between agents, manages
 collaboration threads, and produces coordination summaries.
 
 ### Responsibilities
+
 - Manage multi-agent collaboration threads
 - Coordinate between Twin and specialized agents
 - Summarize collaboration outcomes
@@ -224,9 +250,11 @@ collaboration threads, and produces coordination summaries.
 - Surface collaboration context to Twin
 
 ### Skills
+
 - `spine-schema` — read/write collaboration state
 
 ### MCP Dependencies
+
 ```
 Read: collaboration.get, collaboration.list
 Write: collaboration.create, collaboration.update
@@ -234,11 +262,13 @@ Internal: agent.invoke, agent.coordinate
 ```
 
 ### Silence Model
+
 - Silent — surfaces only when Twin requests coordination
 - Never initiates user-facing communication
 - Operates within agent-to-agent coordination layer
 
 ### Governance
+
 - Collaboration threads tracked in DO SQLite
 - Summaries require Twin approval before surfacing
 - Cannot execute actions — coordination only
@@ -250,10 +280,12 @@ Internal: agent.invoke, agent.coordinate
 **File:** `services/iw-agent-runtime/src/agents/adaptive-autotuner-agent.ts`
 
 ### Role
+
 Collects Twin feedback and outcome signals, recommends adjustments to
 the Twin's learned profile, prompt, and model configuration.
 
 ### Responsibilities
+
 - Collect outcome signals from Twin actions
 - Analyze success/failure patterns
 - Recommend profile adjustments (focus_priorities, communication_style, risk_tolerance)
@@ -261,19 +293,23 @@ the Twin's learned profile, prompt, and model configuration.
 - Version profile changes for rollback
 
 ### Skills
+
 - None (operates on internal state only)
 
 ### MCP Dependencies
+
 ```
 Internal: twin.profile.read, twin.profile.update, twin.outcomes.read
 ```
 
 ### Silence Model
+
 - Completely silent — learning agent
 - Runs on daily reflection schedule
 - Outputs profile recommendations (applied by Twin's dailyReflection)
 
 ### Governance
+
 - Profile changes versioned (can rollback)
 - Recommendations require Twin approval
 - Cannot modify governance policies
@@ -284,6 +320,7 @@ Internal: twin.profile.read, twin.profile.update, twin.outcomes.read
 ## 7. Role-Based Agents (Planned)
 
 All role-based agents follow the same pattern:
+
 - Silent by default
 - Scoped to role's domain, skills, and MCP tools
 - Surface contextually when there is material value
@@ -295,118 +332,118 @@ All role-based agents follow the same pattern:
 **Domain:** Cross-functional executive view
 **Skills:** `spine-schema`, `projection-surface`, `ooda`
 **MCP:** `entity360.*`, `connections.*`, `sync.*`, `tasks.*`, `analytics.*`,
-       `knowledge.*`, `pipeline.*`, `signals.*`, `projects.*`, `calendar.*`,
-       `docs.*`, `meetings.*`, `admin.*`, `billing.*`, `connectors.*`,
-       `webhooks.*`, `schemas.*`
+`knowledge.*`, `pipeline.*`, `signals.*`, `projects.*`, `calendar.*`,
+`docs.*`, `meetings.*`, `admin.*`, `billing.*`, `connectors.*`,
+`webhooks.*`, `schemas.*`
 **Cognitive:** executive-twin, cross-domain-intelligence, predictive-insights
 **Behavior:** Assembles executive brief, surfaces cross-department risks,
-            proposes strategic actions
+proposes strategic actions
 
 ### Customer Success Agent
 
 **Domain:** Account health, renewals, handoffs
 **Skills:** `spine-schema`, `host-connectors`
 **MCP:** `entity360.account`, `entity360.contact`, `entity360.subscription`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
-       `calendar.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
+`calendar.*`
 **Cognitive:** risk-prediction, next-best-action, meeting-intelligence
 **Behavior:** Monitors account health scores, flags renewal risks,
-            proposes recovery actions
+proposes recovery actions
 
 ### Sales Agent
 
 **Domain:** Pipeline, deals, outreach
 **Skills:** `spine-schema`, `host-connectors`
 **MCP:** `entity360.account`, `entity360.contact`, `entity360.deal`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
-       `calendar.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
+`calendar.*`
 **Cognitive:** deal-intelligence, forecasting, opportunity-scoring
 **Behavior:** Tracks pipeline movement, surfaces stalled deals,
-            proposes next actions
+proposes next actions
 
 ### Support Agent
 
 **Domain:** Tickets, escalations, resolution
 **Skills:** `spine-schema`
 **MCP:** `entity360.account`, `entity360.contact`, `entity360.ticket`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
-       `calendar.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
+`calendar.*`
 **Cognitive:** case-summaries, auto-classification, suggested-resolution
 **Behavior:** Triages incoming tickets, suggests resolution paths,
-            escalates when needed
+escalates when needed
 
 ### Finance Agent
 
 **Domain:** Invoices, budgets, variance
 **Skills:** `spine-schema`
 **MCP:** `entity360.account`, `entity360.invoice`, `entity360.subscription`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
-       `calendar.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
+`calendar.*`
 **Cognitive:** financial-intelligence, variance-analysis
 **Behavior:** Monitors invoice status, flags overdue payments,
-            proposes collection actions
+proposes collection actions
 
 ### Marketing Agent
 
 **Domain:** Campaigns, attribution, content
 **Skills:** `spine-schema`, `host-connectors`
 **MCP:** `entity360.campaign`, `entity360.contact`, `entity360.account`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
-       `calendar.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`,
+`calendar.*`
 **Cognitive:** campaign-intelligence, attribution, content-assistant
 **Behavior:** Tracks campaign performance, suggests optimization,
-            attributes conversions
+attributes conversions
 
 ### Engineering Agent
 
 **Domain:** Sprints, incidents, technical debt
 **Skills:** `spine-schema`
 **MCP:** `entity360.project`, `entity360.task`, `entity360.incident`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`
 **Cognitive:** sprint-analysis, code-intelligence, architecture-advisor
 **Behavior:** Tracks sprint progress, flags blockers,
-            suggests technical debt reduction
+suggests technical debt reduction
 
 ### HR Agent
 
 **Domain:** Talent, hiring, employee lifecycle
 **Skills:** `spine-schema`
 **MCP:** `entity360.employee`, `entity360.contact`, `entity360.task`,
-       `connections.*`, `tasks.*`, `analytics.*`, `knowledge.*`
+`connections.*`, `tasks.*`, `analytics.*`, `knowledge.*`
 **Cognitive:** talent-intelligence, hiring-assistant
 **Behavior:** Tracks hiring pipeline, suggests candidate actions,
-            monitors employee engagement
+monitors employee engagement
 
 ### Legal Agent
 
 **Domain:** Contracts, compliance, risk
 **Skills:** `spine-schema`
 **MCP:** `entity360.contract`, `entity360.account`,
-       `connections.*`, `tasks.*`, `analytics.*`, `knowledge.*`
+`connections.*`, `tasks.*`, `analytics.*`, `knowledge.*`
 **Cognitive:** contract-intelligence, clause-review
 **Behavior:** Reviews contract terms, flags compliance risks,
-            suggests clause modifications
+suggests clause modifications
 
 ### Operations Agent
 
 **Domain:** Processes, SLAs, efficiency
 **Skills:** `spine-schema`, `projection-surface`
 **MCP:** `entity360.process`, `entity360.task`, `entity360.account`,
-       `connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`
+`connections.*`, `sync.*`, `tasks.*`, `analytics.*`, `knowledge.*`
 **Cognitive:** operational-twin, process-mining
 **Behavior:** Monitors SLA compliance, identifies bottlenecks,
-            proposes process improvements
+proposes process improvements
 
 ### Personal Agent
 
 **Domain:** Individual productivity, daily briefing
 **Skills:** `spine-schema`, `ooda`
 **MCP:** `entity360.person`, `entity360.task`, `entity360.document`,
-       `entity360.note`, `entity360.signal`, `entity360.engagement`,
-       `connections.*`, `tasks.*`, `calendar.*`
+`entity360.note`, `entity360.signal`, `entity360.engagement`,
+`connections.*`, `tasks.*`, `calendar.*`
 **Cognitive:** personal-twin, daily-briefing
 **Behavior:** Assembles personal daily brief, surfaces priorities,
-            manages personal notes and tasks
+manages personal notes and tasks
 
 ---
 
@@ -416,26 +453,26 @@ Every agent declares:
 
 ```typescript
 interface AgentConfig {
-  id: string
-  type: "twin" | "triage" | "schema" | "discovery" | "coworker" | "autotuner" | "role-based"
-  role?: RoleId // for role-based agents
-  skills: string[] // skill IDs
+  id: string;
+  type: "twin" | "triage" | "schema" | "discovery" | "coworker" | "autotuner" | "role-based";
+  role?: RoleId; // for role-based agents
+  skills: string[]; // skill IDs
   mcpDependencies: {
-    read: string[] // read-only tools
-    propose: string[] // governed write tools
-    blocked: string[] // explicitly forbidden
-  }
-  cognitiveCapabilities: string[] // AI reasoning modes
+    read: string[]; // read-only tools
+    propose: string[]; // governed write tools
+    blocked: string[]; // explicitly forbidden
+  };
+  cognitiveCapabilities: string[]; // AI reasoning modes
   governance: {
-    approvalRequired: boolean
-    riskClassification: "low" | "medium" | "high" | "critical"
-    evidenceRequired: boolean
-  }
+    approvalRequired: boolean;
+    riskClassification: "low" | "medium" | "high" | "critical";
+    evidenceRequired: boolean;
+  };
   silence: {
-    defaultSilent: boolean
-    surfaceOn: "material_value" | "user_click" | "schedule" | "never"
-    closeOn: "navigate_away" | "task_complete" | "never"
-  }
+    defaultSilent: boolean;
+    surfaceOn: "material_value" | "user_click" | "schedule" | "never";
+    closeOn: "navigate_away" | "task_complete" | "never";
+  };
 }
 ```
 

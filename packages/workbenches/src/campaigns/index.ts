@@ -19,4 +19,14 @@ export const campaignsWorkbench: DomainWorkbenchDefinition = {
   workflows: campaignsWorkflows,
 };
 
-export { campaignsManifest, campaignsViews, campaignsEntities, campaignsKPIs, campaignsSignals, campaignsCapabilities, campaignsTwins, campaignsWorkflows, campaignsRoles };
+export {
+  campaignsManifest,
+  campaignsViews,
+  campaignsEntities,
+  campaignsKPIs,
+  campaignsSignals,
+  campaignsCapabilities,
+  campaignsTwins,
+  campaignsWorkflows,
+  campaignsRoles,
+};

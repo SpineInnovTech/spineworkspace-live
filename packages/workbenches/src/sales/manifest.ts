@@ -7,6 +7,5 @@ export const salesManifest: DomainManifest = {
   icon: "briefcase",
   color: { hex: "#3B82F6", cssVar: "--iw-sales" },
   canonicalDepartmentKey: "SALES",
-  description:
-    "Pipeline management, deal execution, lead qualification, and rep performance.",
+  description: "Pipeline management, deal execution, lead qualification, and rep performance.",
 };

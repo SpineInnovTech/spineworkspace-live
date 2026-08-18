@@ -80,15 +80,13 @@ function RoleSwitcher() {
   const { role, allRoles, dispatch } = useWorkspace();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="outline" className="gap-2">
-            <Bot className="size-4 text-primary" aria-hidden="true" />
-            <span className="max-w-40 truncate">{role}</span>
-            <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
-          </Button>
-        }
-      />
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="gap-2">
+          <Bot className="size-4 text-primary" aria-hidden="true" />
+          <span className="max-w-40 truncate">{role}</span>
+          <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-96 w-64 overflow-y-auto">
         <DropdownMenuLabel>Switch role projection</DropdownMenuLabel>
         <DropdownMenuSeparator />

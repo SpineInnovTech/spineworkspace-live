@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: core
 ---
 
@@ -104,14 +104,14 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 Each sectional view defines how Twin behaves:
 
-| View | Twin Context |
-|------|-------------|
-| Home | Assembles daily brief, surfaces priorities |
-| My Work | Shows task context, proposes next actions |
-| Inbox | Extracts action items, drafts replies |
-| Approvals | Explains proposal evidence, confidence |
-| Entity 360 | Full entity context, relationship graph |
-| Department Workbench | Role-specific insights, KPIs |
+| View                 | Twin Context                               |
+| -------------------- | ------------------------------------------ |
+| Home                 | Assembles daily brief, surfaces priorities |
+| My Work              | Shows task context, proposes next actions  |
+| Inbox                | Extracts action items, drafts replies      |
+| Approvals            | Explains proposal evidence, confidence     |
+| Entity 360           | Full entity context, relationship graph    |
+| Department Workbench | Role-specific insights, KPIs               |
 
 ## Workbench Integration
 

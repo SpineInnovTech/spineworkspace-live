@@ -4,10 +4,11 @@ export const accountSuccessTwins: TwinProfile[] = [
   {
     id: "account-success-twin",
     label: "Account Success Twin",
-    description: "Health scoring, renewal risk analysis, engagement recommendations, and QBR preparation.",
+    description:
+      "Health scoring, renewal risk analysis, engagement recommendations, and QBR preparation.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: ["cs.account.review","cs.risk.assess","cs.health.analyze"],
+    skills: ["cs.account.review", "cs.risk.assess", "cs.health.analyze"],
   },
 ];
 
@@ -42,13 +43,28 @@ export const accountSuccessRoles: RoleBinding[] = [
   {
     roleId: "csm",
     label: "Customer Success Manager",
-    permissions: ["cs.account.review","cs.renewal.manage","cs.success-plan.create","cs.engagement.log","cs.risk.assess","cs.health.analyze"],
-    defaultViews: ["dashboard","accounts","renewals","success-plans","engagement-log"],
+    permissions: [
+      "cs.account.review",
+      "cs.renewal.manage",
+      "cs.success-plan.create",
+      "cs.engagement.log",
+      "cs.risk.assess",
+      "cs.health.analyze",
+    ],
+    defaultViews: ["dashboard", "accounts", "renewals", "success-plans", "engagement-log"],
   },
   {
     roleId: "cs-leader",
     label: "CS Leader",
-    permissions: ["cs.account.review","cs.renewal.manage","cs.success-plan.create","cs.engagement.log","cs.risk.assess","cs.health.analyze","cs.escalation.create"],
-    defaultViews: ["dashboard","at-risk","renewals","insights","company-growth"],
+    permissions: [
+      "cs.account.review",
+      "cs.renewal.manage",
+      "cs.success-plan.create",
+      "cs.engagement.log",
+      "cs.risk.assess",
+      "cs.health.analyze",
+      "cs.escalation.create",
+    ],
+    defaultViews: ["dashboard", "at-risk", "renewals", "insights", "company-growth"],
   },
 ];

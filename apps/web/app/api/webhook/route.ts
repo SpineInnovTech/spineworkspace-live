@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const payload = await request.json();
+    const payload = (await request.json().catch(() => ({}))) as any;
     const { searchParams } = new URL(request.url);
     const source = searchParams.get("source") || "webhook";
 

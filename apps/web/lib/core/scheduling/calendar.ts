@@ -120,7 +120,7 @@ export class OperatingCalendarEngine {
           schedule_id: content.id,
           schedule_type: "content_publish",
           scheduled_time: scheduledTime,
-          status: content.default_status === "draft" ? "pending" : "scheduled",
+          status: "pending",
           created_at: new Date(),
           data: content,
         });

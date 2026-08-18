@@ -3,7 +3,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
-routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
+routes = [{ pattern = "mcp.dev.integratewise.ai", custom_domain = true }]
 
 [observability]
 enabled = true
@@ -12,34 +12,30 @@ enabled = true
 invocation_logs = true
 head_sampling_rate = 1
 
-# Secrets from Cloudflare Secrets Store
-[[secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
-[[secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# [[secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
-[[secrets_store_secrets]]
-binding = "MCP_CONNECTOR_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "IW_MCP_AUTH"
+# [[secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
 
-[[secrets_store_secrets]]
-binding = "OAUTH_PRIVATE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_PRIVATE_KEY"
+# [[secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
 
-# Descope management key — authorization authority for outbound connections.
-# Stored in the Secret Store entry "DescopeprojectId" (misnamed; holds the
-# management key). Descope SDK types must remain adapter-local.
-[[secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+# [[secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
 
 [vars]
 ENVIRONMENT = "development"
@@ -66,20 +62,20 @@ MCP_EXTERNAL_OAUTH_ENABLED = "false"
 
 
 
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [[queues.producers]]
 queue = "knowledge-ingest"
@@ -129,62 +125,62 @@ name = "mcp-connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 routes = [{ pattern = "mcp.test.integratewise.ai", custom_domain = true }]
 
-[[env.test.secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "MCP_CONNECTOR_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "IW_MCP_AUTH"
+# [[env.test.secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
 
-[[env.test.secrets_store_secrets]]
-binding = "OAUTH_PRIVATE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_PRIVATE_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+# [[env.test.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[env.test.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "16510bf2287a45d8b24163ddafd3d302"
+id = "9327acdfcf59458d83204252fea05bd5"
 
 [[env.test.queues.producers]]
-queue = "knowledge-ingest"
+queue = "knowledge-ingest-test"
 binding = "KNOWLEDGE_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "pipeline-process"
+queue = "pipeline-process-test"
 binding = "PIPELINE_QUEUE"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -225,45 +221,45 @@ name = "mcp-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 
-[[env.prod.secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "MCP_CONNECTOR_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "IW_MCP_AUTH"
+# [[env.prod.secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
 
-[[env.prod.secrets_store_secrets]]
-binding = "OAUTH_PRIVATE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_PRIVATE_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+# [[env.prod.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[env.prod.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [[env.prod.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"

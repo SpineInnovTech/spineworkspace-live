@@ -8,14 +8,16 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { ConnectedTools } from "@/components/connected-tools";
 
 export interface BeforeAfterItem {
+  label?: string;
   before: string;
   after: string;
 }
 
 export interface TimelineSlot {
   time: string;
-  title: string;
-  desc: string;
+  title?: string;
+  desc?: string;
+  action?: string;
 }
 
 export interface DayInLifeProps {
@@ -27,10 +29,10 @@ export interface DayInLifeProps {
   ctaHref?: string;
   beforeAfter: BeforeAfterItem[];
   timeline: TimelineSlot[];
-  capabilities: { title: string; desc: string }[];
-  governance: string;
-  connectors: string[];
-  metrics: string[];
+  capabilities?: { title: string; desc: string }[];
+  governance?: string;
+  connectors?: string[];
+  metrics?: string[];
   outcomes?: { stat: string; label: string }[];
 }
 
@@ -51,16 +53,16 @@ export function DayInLifeLayout({
   role,
   headline,
   subheadline,
-  accentColor = "rgba(59,130,246,0.5)",
+  accentColor = "rgba(16,185,129,0.5)",
   ctaLabel = MARKETING_POSITIONING.access.label,
   ctaHref = MARKETING_POSITIONING.access.href,
   beforeAfter,
   timeline,
-  capabilities,
-  governance,
-  connectors,
-  metrics,
-  outcomes,
+  capabilities = [],
+  governance = "All actions require human approval by default. Full audit trail recorded for compliance.",
+  connectors = [],
+  metrics = [],
+  outcomes = [],
 }: DayInLifeProps) {
   return (
     <>
@@ -227,10 +229,10 @@ export function DayInLifeLayout({
                     style={{ background: "rgba(255,255,255,0.02)" }}
                   >
                     <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-white">
-                      {slot.title}
+                      {slot.title || slot.time}
                     </h3>
                     <p className="mt-1 text-[14px] font-medium leading-[1.6] text-white/40">
-                      {slot.desc}
+                      {slot.desc || slot.action}
                     </p>
                   </div>
                 </motion.div>

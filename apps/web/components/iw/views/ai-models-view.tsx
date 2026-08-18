@@ -184,12 +184,42 @@ export function RealAiModelsView() {
             <CardContent>
               <DataTable
                 caption="Usage by Model"
-                headers={["Model Tier", "Prompt Tokens", "Completion Tokens", "Requests", "Cost"]}
+                columns={[
+                  { key: "tier", label: "Model Tier" },
+                  { key: "promptTokens", label: "Prompt Tokens" },
+                  { key: "completionTokens", label: "Completion Tokens" },
+                  { key: "requests", label: "Requests" },
+                  { key: "cost", label: "Cost" },
+                ]}
                 rows={[
-                  ["Reasoning • Frontier", "24.1M", "6.8M", "14,203", "$412.50"],
-                  ["General • Fast", "180.5M", "31.5M", "142,801", "$186.20"],
-                  ["Embeddings • Semantic", "890.1M", "-", "284,110", "$74.10"],
-                  ["Vision • Analysis", "4.2M", "0.8M", "1,402", "$38.40"],
+                  {
+                    tier: "Reasoning • Frontier",
+                    promptTokens: "24.1M",
+                    completionTokens: "6.8M",
+                    requests: "14,203",
+                    cost: "$412.50",
+                  },
+                  {
+                    tier: "General • Fast",
+                    promptTokens: "180.5M",
+                    completionTokens: "31.5M",
+                    requests: "142,801",
+                    cost: "$186.20",
+                  },
+                  {
+                    tier: "Embeddings • Semantic",
+                    promptTokens: "890.1M",
+                    completionTokens: "-",
+                    requests: "284,110",
+                    cost: "$74.10",
+                  },
+                  {
+                    tier: "Vision • Analysis",
+                    promptTokens: "4.2M",
+                    completionTokens: "0.8M",
+                    requests: "1,402",
+                    cost: "$38.40",
+                  },
                 ]}
               />
             </CardContent>

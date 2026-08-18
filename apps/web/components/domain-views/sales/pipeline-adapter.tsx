@@ -312,7 +312,9 @@ function ContinuityRail({
 export function SalesPipelineAdapter(props: SalesPipelineAdapterProps) {
   const [mode, setMode] = useState<PipelineMode>("board");
   const opportunities = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "opportunity"
+    (entity) =>
+      entity.entity_type.toLowerCase() === "opportunity" ||
+      entity.entity_type.toLowerCase() === "deal"
   );
   if (props.entities.length === 0)
     return (

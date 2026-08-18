@@ -1053,7 +1053,7 @@ function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
 
 function resolveBusinessContext(
   assembly: MemoryAssembly | null,
-  active: ActiveContextRecord | null
+  active: StoredActiveContext | null
 ): Record<string, unknown> {
   const current_work = active?.entityId
     ? {

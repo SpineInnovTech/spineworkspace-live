@@ -159,15 +159,39 @@ app.post("/iq/sessions/search", async (c) => {
   const { query, top_k, include_memories } = parsed.data;
 
   try {
-    // Call Knowledge service (Placeholder/Simulation for now)
-    const knowledgeUrl = c.env.KNOWLEDGE_SERVICE_URL || "http://localhost:8787";
-    // In a real scenario, this would call the vector index
-    void knowledgeUrl;
+    let results: any[] = [];
+    if (c.env.DB) {
+      try {
+        const queryTerm = `%${query}%`;
+        const { results: rows } = await c.env.DB.prepare(
+          `SELECT id, title, description, summary, topic, created_at, status
+           FROM brainstorm_sessions
+           WHERE tenant_id = ? AND (title LIKE ? OR description LIKE ? OR topic LIKE ?)
+           ORDER BY created_at DESC
+           LIMIT ?`
+        )
+          .bind(tenantId, queryTerm, queryTerm, queryTerm, top_k || 10)
+          .all();
+
+        if (rows && rows.length > 0) {
+          results = rows.map((r: any) => ({
+            id: r.id,
+            title: r.title || r.topic || "Session",
+            snippet: r.summary || r.description || "",
+            type: "brainstorm_session",
+            created_at: r.created_at,
+            score: 0.9,
+          }));
+        }
+      } catch {
+        /* fallback if brainstorm_sessions is empty/not present */
+      }
+    }
 
     return c.json({
       success: true,
       data: {
-        results: [], // TODO: return results from Vectorize/AI Search
+        results,
         query,
         top_k,
         include_memories,

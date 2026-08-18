@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 // Execute AI-generated insights (create tasks, blog posts, etc.)
 export async function POST(request: Request) {
   try {
-    const { insight_id } = await request.json();
+    const { insight_id } = (await request.json()) as any;
 
     if (!insight_id) {
       return NextResponse.json({ error: "insight_id is required" }, { status: 400 });

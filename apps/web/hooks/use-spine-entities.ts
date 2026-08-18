@@ -1,9 +1,6 @@
 "use client";
 
-export function useSpineEntities<T = Record<string, unknown>>(
-  _entityType: string,
-  _options?: Record<string, unknown>
-) {
+export function useSpineEntities<T = any>(_entityType: string, _options?: Record<string, unknown>) {
   return {
     data: [] as T[],
     isLoading: false,
@@ -12,8 +9,8 @@ export function useSpineEntities<T = Record<string, unknown>>(
   };
 }
 
-export function useSpineEntitiesBatch<T = Record<string, unknown>>(
-  entityTypes: string[],
+export function useSpineEntitiesBatch<T = any>(
+  entityTypes: readonly string[] | string[],
   _options?: Record<string, unknown>
 ) {
   const data = Object.fromEntries(entityTypes.map((type) => [type, []])) as Record<string, T[]>;
@@ -25,7 +22,7 @@ export function useSpineEntitiesBatch<T = Record<string, unknown>>(
   };
 }
 
-export function useSpineEntityCounts(entityTypes: string[]) {
+export function useSpineEntityCounts(entityTypes: readonly string[] | string[]) {
   return {
     counts: Object.fromEntries(entityTypes.map((type) => [type, 0])) as Record<string, number>,
     isLoading: false,

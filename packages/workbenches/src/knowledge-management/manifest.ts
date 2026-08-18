@@ -8,5 +8,6 @@ export const knowledgeManagementManifest: DomainManifest = {
   color: { hex: "#0D9488", cssVar: "--iw-knowledge-management" },
   canonicalDepartmentKey: "KNOWLEDGE_MANAGEMENT",
   internal: true,
-  description: "Knowledge base, document management, taxonomy governance, and organizational learning.",
+  description:
+    "Knowledge base, document management, taxonomy governance, and organizational learning.",
 };

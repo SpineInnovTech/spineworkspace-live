@@ -11,6 +11,7 @@ export type {
   RoleId,
   ModuleId,
   ConnectedSystem,
+  ConnectorCategory,
   AiCapability,
   OperationalFeature,
   McpCapability,
@@ -43,22 +44,22 @@ export type {
   ResolvedInteractionPolicy,
   ResolvedProjectionProfileStatus,
   ResolvedProjectionProfile,
-} from "./types.js";
+} from "./types";
 
-export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "./hosts.js";
+export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "./hosts";
 
 export {
   COMMON_NAVIGATION,
   PLATFORM_NAVIGATION,
   resolveCommonNavigation,
   resolvePlatformNavigation,
-} from "./navigation.js";
+} from "./navigation";
 
 export {
   MAX_PROJECTION_CONTEXT_LIMITS,
   boundProjectionContextLimits,
   createEmptyProjectionProfile,
-} from "./projection-profile.js";
+} from "./projection-profile";
 
 /**
  * Legacy static role builders and platform module constants.
@@ -78,10 +79,10 @@ export {
   legalConfig,
   personalConfig,
   PLATFORM_MODULES,
-} from "./roles.js";
+} from "./roles";
 
 /** Generated role index and canonical role configurations. */
-export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles.js";
+export { ROLE_INDEX, roleConfigs, generatedRoleIds } from "./generated/roles";
 
 /** Entry hostname grammar — shared between web proxy and Gateway CORS. */
 export {
@@ -94,15 +95,15 @@ export {
   isValidTenantSlugHint,
   parseEntryHostname,
   isProjectionEntryHostname,
-} from "./entry-hosts.js";
-export type { EntryHost, EntryHostKind } from "./entry-hosts.js";
+} from "./entry-hosts";
+export type { EntryHost, EntryHostKind } from "./entry-hosts";
 
-import type { RoleConfig, RoleId } from "./types.js";
-import { roleConfigs } from "./generated/roles.js";
+import type { RoleConfig, RoleId } from "./types";
+import { roleConfigs } from "./generated/roles";
 
 /** Get role config by ID. */
 export function getRoleConfig(roleId: RoleId): RoleConfig {
-  return roleConfigs[roleId];
+  return roleConfigs[roleId] as unknown as RoleConfig;
 }
 
 /** Get all role IDs. */
@@ -125,5 +126,5 @@ export function getRoleForContext(ctx: string): RoleConfig | undefined {
     CTX_LEGAL: "legal",
   };
   const roleId = ctxMap[ctx];
-  return roleId ? roleConfigs[roleId] : undefined;
+  return roleId ? (roleConfigs[roleId] as unknown as RoleConfig) : undefined;
 }

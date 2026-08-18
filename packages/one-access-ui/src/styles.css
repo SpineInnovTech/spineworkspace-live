@@ -1,38 +1,5 @@
-@import "tailwindcss";
+/* One Access Design Tokens & Global Styles */
 
-@theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  --color-background: var(--oa-background);
-  --color-foreground: var(--oa-foreground);
-  --color-card: var(--oa-card);
-  --color-card-foreground: var(--oa-card-foreground);
-  --color-popover: var(--oa-popover);
-  --color-popover-foreground: var(--oa-popover-foreground);
-  --color-primary: var(--oa-primary);
-  --color-primary-foreground: var(--oa-primary-foreground);
-  --color-secondary: var(--oa-secondary);
-  --color-secondary-foreground: var(--oa-secondary-foreground);
-  --color-muted: var(--oa-muted);
-  --color-muted-foreground: var(--oa-muted-foreground);
-  --color-accent: var(--oa-accent);
-  --color-accent-foreground: var(--oa-accent-foreground);
-  --color-destructive: var(--oa-destructive);
-  --color-destructive-foreground: var(--oa-destructive-foreground);
-  --color-success: var(--oa-success);
-  --color-warning: var(--oa-warning);
-  --color-info: var(--oa-info);
-  --color-border: var(--oa-border);
-  --color-input: var(--oa-input);
-  --color-ring: var(--oa-ring);
-
-  --radius-sm: calc(var(--oa-radius) - 2px);
-  --radius-md: var(--oa-radius);
-  --radius-lg: calc(var(--oa-radius) + 4px);
-}
-
-/* Paper (light) — default */
 :root {
   --oa-background: #f7f6f3;
   --oa-foreground: #1c1c1a;
@@ -57,6 +24,27 @@
   --oa-input: #ddd9d0;
   --oa-ring: #1f6f43;
   --oa-radius: 0.5rem;
+
+  --background: var(--oa-background);
+  --foreground: var(--oa-foreground);
+  --card: var(--oa-card);
+  --card-foreground: var(--oa-card-foreground);
+  --popover: var(--oa-popover);
+  --popover-foreground: var(--oa-popover-foreground);
+  --primary: var(--oa-primary);
+  --primary-foreground: var(--oa-primary-foreground);
+  --secondary: var(--oa-secondary);
+  --secondary-foreground: var(--oa-secondary-foreground);
+  --muted: var(--oa-muted);
+  --muted-foreground: var(--oa-muted-foreground);
+  --accent: var(--oa-accent);
+  --accent-foreground: var(--oa-accent-foreground);
+  --destructive: var(--oa-destructive);
+  --destructive-foreground: var(--oa-destructive-foreground);
+  --border: var(--oa-border);
+  --input: var(--oa-input);
+  --ring: var(--oa-ring);
+  --radius: var(--oa-radius);
 }
 
 /* Forest ink (dark) */
@@ -88,7 +76,7 @@
 body {
   background: var(--oa-background);
   color: var(--oa-foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -105,7 +93,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--oa-ring);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--oa-radius) - 2px);
 }
 
 /* Reduced motion */

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -288,7 +289,7 @@ export function ProjectsView() {
                               onClick={(e) => e.stopPropagation()}
                             >
                               <Button size="icon" variant="ghost" className="h-8 w-8">
-                                <Github className="h-4 w-4" />
+                                <GitBranch className="h-4 w-4" />
                               </Button>
                             </a>
                           )}

@@ -3,6 +3,10 @@ export interface ChatParams {
   session_id?: string;
   agent_id?: string;
   use_knowledge?: boolean;
+  entity_id?: string;
+  accountId?: string;
+  account_id?: string;
+  entity?: { id?: string; name?: string; type?: string };
   history?: Array<{ role: string; content: string }>;
 }
 

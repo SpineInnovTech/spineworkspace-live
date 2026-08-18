@@ -7,9 +7,7 @@
 import type {
   CapabilityDefinition,
   CapabilityInvocation,
-  CapabilityState,
   CapabilityStep,
-  HandlerType,
 } from "../capability-registry/types";
 import { CapabilityState, HandlerType } from "../capability-registry/types";
 import type { AssembledContext } from "../capability-context/context-builder";

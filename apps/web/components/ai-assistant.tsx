@@ -50,7 +50,7 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
         body: JSON.stringify({ message: userMessage }),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as any;
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: data.response || "I couldn't process that request." },

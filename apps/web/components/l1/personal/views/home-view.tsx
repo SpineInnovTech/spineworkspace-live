@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,7 +105,8 @@ export function HomeView() {
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox");
 
   const kpiCards = useMemo(() => {
-    if (!metrics || metrics.length === 0) {
+    const metricsList = Array.isArray(metrics) ? (metrics as any[]) : [];
+    if (metricsList.length === 0) {
       return [
         { title: "MRR", value: "₹26L", icon: TrendingUp },
         { title: "Pipeline", value: "₹45L", icon: TrendingUp },
@@ -114,7 +116,7 @@ export function HomeView() {
     }
 
     const getMetricValue = (name: string) => {
-      const metric = metrics.find((m: any) => m.metric_name === name);
+      const metric = metricsList.find((m: any) => m.metric_name === name);
       if (!metric) return "—";
       const value = Number(metric.metric_value);
       if (metric.metric_unit === "currency") {

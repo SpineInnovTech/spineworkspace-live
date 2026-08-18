@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 // Manual trigger endpoint for testing
 export async function POST(request: Request) {
   try {
-    const { channel = "both" } = await request.json();
+    const body = (await request.json().catch(() => ({}))) as any;
+    const channel = body?.channel || "both";
 
     const slackUrl = process.env.SLACK_WEBHOOK_URL;
     const discordUrl = process.env.DISCORD_WEBHOOK_URL;

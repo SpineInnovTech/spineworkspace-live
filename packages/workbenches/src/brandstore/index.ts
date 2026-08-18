@@ -19,4 +19,14 @@ export const brandstoreWorkbench: DomainWorkbenchDefinition = {
   workflows: brandstoreWorkflows,
 };
 
-export { brandstoreManifest, brandstoreViews, brandstoreEntities, brandstoreKPIs, brandstoreSignals, brandstoreCapabilities, brandstoreTwins, brandstoreWorkflows, brandstoreRoles };
+export {
+  brandstoreManifest,
+  brandstoreViews,
+  brandstoreEntities,
+  brandstoreKPIs,
+  brandstoreSignals,
+  brandstoreCapabilities,
+  brandstoreTwins,
+  brandstoreWorkflows,
+  brandstoreRoles,
+};

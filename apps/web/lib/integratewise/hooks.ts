@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import type {
-  SharedWorkbench,
+  LegacyClientWorkbench,
   Department,
   Connector,
   IntegrationConnection,
@@ -41,7 +41,7 @@ export function useAuthSession() {
  * Hook: Get workbench for a department
  */
 export function useWorkbench(session: AuthSession | null, department: Department) {
-  const [workbench, setWorkbench] = useState<SharedWorkbench | null>(null);
+  const [workbench, setWorkbench] = useState<LegacyClientWorkbench | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

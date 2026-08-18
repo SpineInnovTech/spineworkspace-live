@@ -1,6 +1,6 @@
 import { banner, valueToTS } from "../generator.js";
 import type { RoleIndexEntry, ViewRegistryEntry } from "../types.js";
-import type { RoleConfig, RoleId } from "@integratewise/workbench-config";
+import type { RoleConfig, RoleId, ConnectorCategory } from "@integratewise/workbench-config";
 
 interface WritableRoleConfig extends RoleConfig {
   projectionViewIds: string[];
@@ -44,6 +44,7 @@ export function generateRolesArtifact(
     personas: entry.personas,
     primaryEntity: entry.primaryEntity,
     workbookFile: entry.workbookFile,
+    connectorCategories: (entry.connectorCategories || []) as ConnectorCategory[],
     projectionViewIds: viewsByRole[entry.roleKey] ?? [],
   }));
 

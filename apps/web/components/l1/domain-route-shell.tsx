@@ -182,7 +182,6 @@ const iconMap: Record<string, React.ReactNode> = {
   courses: <BookOpen className="w-4 h-4" />,
   assignments: <ClipboardList className="w-4 h-4" />,
   gradebook: <FileText className="w-4 h-4" />,
-  "at-risk": <AlertTriangle className="w-4 h-4" />,
 };
 
 export function DomainRouteShell({ domainId, viewId }: { domainId: string; viewId: string }) {

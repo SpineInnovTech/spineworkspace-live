@@ -6,7 +6,7 @@ import { z } from "zod";
 // AI Analysis endpoint for brainstorming sessions
 export async function POST(request: Request) {
   try {
-    const { session_id } = await request.json();
+    const { session_id } = (await request.json()) as any;
 
     if (!session_id) {
       return NextResponse.json({ error: "session_id is required" }, { status: 400 });

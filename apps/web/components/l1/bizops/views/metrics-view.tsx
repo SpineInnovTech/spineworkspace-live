@@ -1,5 +1,6 @@
 "use client";
 import useSWR from "swr";
+import { createClient } from "@/lib/supabase/client";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

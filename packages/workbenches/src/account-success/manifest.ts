@@ -7,5 +7,6 @@ export const accountSuccessManifest: DomainManifest = {
   icon: "heart-handshake",
   color: { hex: "#10B981", cssVar: "--iw-account-success" },
   canonicalDepartmentKey: "ACCOUNT_SUCCESS",
-  description: "Customer health monitoring, renewal management, success planning, and stakeholder engagement.",
+  description:
+    "Customer health monitoring, renewal management, success planning, and stakeholder engagement.",
 };

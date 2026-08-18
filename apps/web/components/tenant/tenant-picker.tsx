@@ -7,9 +7,15 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function TenantPicker() {
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface TenantPickerProps {
+  initialTenants?: Tenant[];
+}
+
+export default function TenantPicker({ initialTenants }: TenantPickerProps = {}) {
+  const [tenants, setTenants] = useState<Tenant[]>(
+    initialTenants ? initialTenants.filter((t) => t.status === "active") : []
+  );
+  const [isLoading, setIsLoading] = useState(!initialTenants);
 
   useEffect(() => {
     const loadTenants = async () => {

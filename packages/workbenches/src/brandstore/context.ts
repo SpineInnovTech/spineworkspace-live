@@ -11,14 +11,13 @@ export const brandstoreTwins: TwinProfile[] = [
   },
 ];
 
-export const brandstoreWorkflows: WorkflowDefinition[] = [
-];
+export const brandstoreWorkflows: WorkflowDefinition[] = [];
 
 export const brandstoreRoles: RoleBinding[] = [
   {
     roleId: "brand-manager",
     label: "Brand Manager",
-    permissions: ["brand.asset.upload","brand.compliance.check"],
-    defaultViews: ["dashboard","assets","guidelines","templates"],
+    permissions: ["brand.asset.upload", "brand.compliance.check"],
+    defaultViews: ["dashboard", "assets", "guidelines", "templates"],
   },
 ];

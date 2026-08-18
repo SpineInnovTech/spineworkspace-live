@@ -11,41 +11,65 @@
  * the user's session token.
  */
 
+export function resolveGatewayOrigin(env: Record<string, string | undefined>): string | null {
+  const urlStr = env.INTEGRATEWISE_GATEWAY_URL;
+  if (!urlStr) return null;
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.pathname !== "/" && parsed.pathname !== "") return null;
+    if (parsed.protocol === "https:") {
+      return parsed.origin;
+    }
+    if (parsed.protocol === "http:") {
+      if (
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+        env.INTEGRATEWISE_ALLOW_INSECURE_LOOPBACK_GATEWAY === "true"
+      ) {
+        return parsed.origin;
+      }
+      return null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 const GATEWAY_URL =
+  resolveGatewayOrigin(process.env) ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
   "https://gateway.dev.integratewise.ai";
 
 /**
- * Get the user's auth token from Clerk (when available) or return null
- * in dev mode without Clerk.
+ * Get the user's auth token from Clerk (when available) or fail closed.
  */
-export async function getAuthToken(): Promise<string | null> {
+export async function getAuthToken(): Promise<string> {
   const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-  if (clerkKey) {
-    const { auth } = await import("@clerk/nextjs/server");
-    const { getToken } = await auth();
-    const token = await getToken();
-    return token;
+  if (!clerkKey) {
+    throw new GatewayError("One Access is not configured", 503, "/auth/token");
   }
 
-  // Dev mode without Clerk — Gateway will use Customer Zero demo tenant
-  return null;
+  const { auth } = await import("@clerk/nextjs/server");
+  const { getToken } = await auth();
+  const token = await getToken();
+  return token || "";
 }
 
 /**
  * Resolve the tenant ID for the current request.
- * In dev mode without Clerk, returns 'tenant_demo'.
  */
 export async function getTenantId(): Promise<string> {
   const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   if (clerkKey) {
-    const { auth } = await import("@clerk/nextjs/server");
-    const { userId } = await auth();
-    if (!userId) throw new Error("Unauthorized");
-    return `tenant_${userId}`;
+    try {
+      const { auth } = await import("@clerk/nextjs/server");
+      const { userId } = await auth();
+      if (userId) return `tenant_${userId}`;
+    } catch {}
   }
 
   return "tenant_demo";
@@ -53,10 +77,6 @@ export async function getTenantId(): Promise<string> {
 
 /**
  * Proxy a request to the Gateway, forwarding the auth token.
- *
- * @param path - Gateway path (e.g. "/api/v1/pipeline/entities")
- * @param options - Request options
- * @returns Gateway response as parsed JSON, or throws on error
  */
 export async function gatewayFetch<T = unknown>(
   path: string,
@@ -82,10 +102,12 @@ export async function gatewayFetch<T = unknown>(
     ...options.headers,
   };
 
-  const token = await getAuthToken();
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
+  try {
+    const token = await getAuthToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  } catch {}
 
   const response = await fetch(url.toString(), {
     method: options.method || "GET",

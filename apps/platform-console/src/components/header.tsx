@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 interface HeaderProps {
   organization?: string;
@@ -8,15 +8,19 @@ interface HeaderProps {
   environment?: string;
 }
 
-export function Header({ organization = 'Acme Corp', workspace = 'Production', environment = 'Production' }: HeaderProps) {
+export function Header({
+  organization = "Acme Corp",
+  workspace = "Production",
+  environment = "Production",
+}: HeaderProps) {
   const [showConsoleMenu, setShowConsoleMenu] = useState(false);
 
   const consoles = [
-    { name: 'Workspace', icon: '📊', current: false },
-    { name: 'Workbench', icon: '🛠️', current: false },
-    { name: 'Management Console', icon: '⚙️', current: true },
-    { name: 'Developer Console', icon: '👨‍💻', current: false },
-    { name: 'Network Console', icon: '🌐', current: false },
+    { name: "Workspace", icon: "📊", current: false },
+    { name: "Workbench", icon: "🛠️", current: false },
+    { name: "Management Console", icon: "⚙️", current: true },
+    { name: "Developer Console", icon: "👨‍💻", current: false },
+    { name: "Network Console", icon: "🌐", current: false },
   ];
 
   return (
@@ -41,8 +45,8 @@ export function Header({ organization = 'Acme Corp', workspace = 'Production', e
                     key={console.name}
                     className={`w-full text-left px-4 py-2 text-sm transition-colors ${
                       console.current
-                        ? 'bg-[var(--iw-primary)]/10 text-[var(--iw-primary)] font-semibold'
-                        : 'text-[var(--iw-text-default)] hover:bg-[var(--iw-surface-subtle)]'
+                        ? "bg-[var(--iw-primary)]/10 text-[var(--iw-primary)] font-semibold"
+                        : "text-[var(--iw-text-default)] hover:bg-[var(--iw-surface-subtle)]"
                     }`}
                   >
                     <span className="mr-2">{console.icon}</span>
@@ -85,24 +89,40 @@ export function Header({ organization = 'Acme Corp', workspace = 'Production', e
           </button>
 
           {/* Approvals */}
-          <button className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors relative" title="Approvals">
+          <button
+            className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors relative"
+            title="Approvals"
+          >
             <span className="text-lg">✅</span>
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--iw-status-warning)] text-white text-xs rounded-full flex items-center justify-center font-bold">3</span>
+            <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--iw-status-warning)] text-white text-xs rounded-full flex items-center justify-center font-bold">
+              3
+            </span>
           </button>
 
           {/* Alerts */}
-          <button className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors relative" title="Alerts">
+          <button
+            className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors relative"
+            title="Alerts"
+          >
             <span className="text-lg">🔔</span>
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--iw-status-danger)] text-white text-xs rounded-full flex items-center justify-center font-bold">1</span>
+            <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--iw-status-danger)] text-white text-xs rounded-full flex items-center justify-center font-bold">
+              1
+            </span>
           </button>
 
           {/* Help */}
-          <button className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors" title="Help">
+          <button
+            className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors"
+            title="Help"
+          >
             <span className="text-lg">❓</span>
           </button>
 
           {/* User Menu */}
-          <button className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors" title="User Menu">
+          <button
+            className="p-2 hover:bg-[var(--iw-surface-subtle)] rounded-lg transition-colors"
+            title="User Menu"
+          >
             <span className="text-lg">👤</span>
           </button>
         </div>

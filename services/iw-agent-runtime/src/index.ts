@@ -274,16 +274,23 @@ app.post("/v1/twin/:userId/chat", async (c) => {
         send({ type: "status", message: "Connecting to Twin..." });
         send({ type: "status", message: "Retrieving context..." });
 
+        const targetEntityId = params.entity_id || params.account_id || params.entity?.id;
         const result: any = await twin.chat({
           message: params.message,
           session_id: params.session_id,
           use_knowledge: params.use_knowledge,
+          entity_id: targetEntityId,
+          account_id: targetEntityId,
+          entity: params.entity,
         });
 
         if (result.hasContext) {
           send({
             type: "context",
-            entity: { name: params.entity_id || "Customer Zero", type: "Account" },
+            entity: {
+              name: params.entity?.name || targetEntityId || "Customer Zero",
+              type: params.entity?.type || "Account",
+            },
           });
         }
 

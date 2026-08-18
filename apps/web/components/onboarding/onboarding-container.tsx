@@ -78,12 +78,44 @@ export function OnboardingContainer({
     }
   };
 
+  function getDomainRouteForRole(role: Role | null): string {
+    switch (role) {
+      case "founder":
+        return "/founder";
+      case "sales-rep":
+      case "sales-manager":
+        return "/sales";
+      case "revops":
+        return "/revops";
+      case "cs-manager":
+      case "support":
+        return "/customer-success";
+      case "marketing":
+        return "/marketing";
+      case "finance":
+        return "/finance";
+      case "operations":
+        return "/operations";
+      case "product":
+        return "/products";
+      case "engineering":
+        return "/engineering";
+      case "admin":
+        return "/admin";
+      case "hr":
+      case "legal":
+      default:
+        return "/workspace";
+    }
+  }
+
   const handleContinue = async () => {
     if (currentStep === 5) {
       // Final submission - persist UserProfile
       setIsSubmitting(true);
       try {
         const provider = getDataProvider();
+        const targetDomain = getDomainRouteForRole(role);
 
         // Create or update user profile
         const existingProfile = await provider.profiles.get(userId);
@@ -116,11 +148,11 @@ export function OnboardingContainer({
           action: "onboarding_completed",
           entity: "user_profile",
           entityId: userId,
-          metadata: { role, department, industry },
+          metadata: { role, department, industry, primaryDomain: targetDomain },
         });
 
-        // Redirect to work view
-        router.push("/work");
+        // Redirect directly to the role's primary domain projection
+        router.push(targetDomain);
       } catch (error) {
         console.error("[v0] Onboarding submission error:", error);
         setIsSubmitting(false);

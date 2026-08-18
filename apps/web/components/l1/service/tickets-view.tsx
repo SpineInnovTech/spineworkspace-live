@@ -40,7 +40,7 @@ export function TicketsView() {
     );
   }
 
-  const tickets = data?.items || [];
+  const tickets = Array.isArray(data) ? data : (data as any)?.items || [];
   const filtered = tickets.filter((t: any) => {
     if (search && !t.subject?.toLowerCase().includes(search.toLowerCase())) return false;
     if (statusFilter !== "all" && t.status !== statusFilter) return false;

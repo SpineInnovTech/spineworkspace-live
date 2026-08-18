@@ -14,4 +14,4 @@ export {
   resolvePlatformNavigation,
   resolveWorkbenchNavigationGroups,
   resolveWorkNavigationForRole,
-} from "./generated/navigation.js";
+} from "./generated/navigation";

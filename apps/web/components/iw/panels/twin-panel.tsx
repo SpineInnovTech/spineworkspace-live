@@ -17,6 +17,7 @@ import {
   Workflow,
   X,
   Zap,
+  ShieldAlert,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

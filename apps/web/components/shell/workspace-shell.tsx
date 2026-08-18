@@ -444,22 +444,20 @@ function WorkspaceShellContent() {
 
         <SidebarFooter>
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <SidebarMenuButton size="lg" className="w-full">
-                  <Avatar className="size-7">
-                    <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex min-w-0 flex-1 flex-col text-left">
-                    <span className="truncate text-sm font-medium leading-none">{displayName}</span>
-                    <span className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {displayEmail}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
-                </SidebarMenuButton>
-              }
-            />
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuButton size="lg" className="w-full">
+                <Avatar className="size-7">
+                  <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-1 flex-col text-left">
+                  <span className="truncate text-sm font-medium leading-none">{displayName}</span>
+                  <span className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {displayEmail}
+                  </span>
+                </div>
+                <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
+              </SidebarMenuButton>
+            </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -529,30 +527,30 @@ function WorkspaceShellContent() {
             </div>
             <Separator orientation="vertical" className="hidden h-4 md:block" />
             <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant={twinOpen ? "secondary" : "ghost"}
-                    size="sm"
-                    className="h-8 gap-1.5"
-                    onClick={() => setTwinOpen((open) => !open)}
-                    aria-expanded={twinOpen}
-                    aria-label="Toggle Twin Co-worker"
-                  >
-                    <BrainCog className="size-4 text-primary" aria-hidden="true" />
-                    <span className="hidden text-xs font-medium sm:inline">Twin</span>
-                    {!twinOpen && twinIndicatorCount > 0 ? (
-                      <Badge
-                        variant="secondary"
-                        className="ml-0.5 border-primary/30 bg-primary/15 px-1.5 py-0 text-[10px] text-primary"
-                      >
-                        {twinIndicatorCount}
-                      </Badge>
-                    ) : null}
-                  </Button>
-                }
-              />
-              <TooltipContent>{twinOpen ? "Close Twin" : "Open Twin Co-worker"}</TooltipContent>
+              <TooltipTrigger asChild>
+                <Button
+                  variant={twinOpen ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-8 gap-1.5"
+                  onClick={() => setTwinOpen((open) => !open)}
+                  aria-expanded={twinOpen}
+                  aria-label="Toggle Twin Co-worker"
+                >
+                  <BrainCog className="size-4 text-primary" aria-hidden="true" />
+                  <span className="hidden text-xs font-medium sm:inline">Twin</span>
+                  {!twinOpen && twinIndicatorCount > 0 ? (
+                    <Badge
+                      variant="secondary"
+                      className="ml-0.5 border-primary/30 bg-primary/15 px-1.5 py-0 text-[10px] text-primary"
+                    >
+                      {twinIndicatorCount}
+                    </Badge>
+                  ) : null}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="end">
+                {twinOpen ? "Close Twin" : "Open Twin Co-worker"}
+              </TooltipContent>
             </Tooltip>
           </div>
         </header>

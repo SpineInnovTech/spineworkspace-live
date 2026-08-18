@@ -219,15 +219,18 @@ export function BizOpsTodayView() {
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Operations Overview</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {metricsData.map(({ icon: Icon, value, label, color }) => (
-            <Card key={label}>
-              <CardContent className="p-4 text-center">
-                <Icon className={`w-8 h-8 ${color} mx-auto mb-2`} />
-                <div className="text-2xl font-bold text-gray-900">{value}</div>
-                <div className="text-sm text-gray-600">{label}</div>
-              </CardContent>
-            </Card>
-          ))}
+          {metricsData.map(({ icon: Icon, value, label, color }: any) => {
+            const IconComp = Icon as any;
+            return (
+              <Card key={label}>
+                <CardContent className="p-4 text-center">
+                  <IconComp className={`w-8 h-8 ${color} mx-auto mb-2`} />
+                  <div className="text-2xl font-bold text-gray-900">{value}</div>
+                  <div className="text-sm text-gray-600">{label}</div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
 

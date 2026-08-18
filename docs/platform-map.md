@@ -30,12 +30,12 @@
 
 ## Frontend Layer
 
-| App | Surface | Responsibility | Vercel Project | Custom Domain | Status |
-| --- | --- | --- | --- | --- | --- |
-| `apps/web` | Main Workbench + Tenant Routing | Primary user workbench, subdomain-based tenant routing, role-aware views | `integratewise-web` | `app.spineworkspace.com` | deployed, verified |
-| `apps/platform` | Platform Console | Platform Control Board, Integration Manager, Governance, Continuity | `integratewise-platform` | `platform.spineworkspace.com` | deployed, verified |
-| `apps/one-access` | Auth Experience | Login, signup, onboarding, host detection | `integratewise-one-access` | `auth.spineworkspace.com` | deployed, verified |
-| `apps/marketing` | Public Website | Public marketing site | `integratewise-marketing` | `www.spineworkspace.com` | deployed, DNS pending |
+| App               | Surface                         | Responsibility                                                           | Vercel Project             | Custom Domain                 | Status                |
+| ----------------- | ------------------------------- | ------------------------------------------------------------------------ | -------------------------- | ----------------------------- | --------------------- |
+| `apps/web`        | Main Workbench + Tenant Routing | Primary user workbench, subdomain-based tenant routing, role-aware views | `integratewise-web`        | `app.spineworkspace.com`      | deployed, verified    |
+| `apps/platform`   | Platform Console                | Platform Control Board, Integration Manager, Governance, Continuity      | `integratewise-platform`   | `platform.spineworkspace.com` | deployed, verified    |
+| `apps/one-access` | Auth Experience                 | Login, signup, onboarding, host detection                                | `integratewise-one-access` | `auth.spineworkspace.com`     | deployed, verified    |
+| `apps/marketing`  | Public Website                  | Public marketing site                                                    | `integratewise-marketing`  | `www.spineworkspace.com`      | deployed, DNS pending |
 
 Notes:
 
@@ -50,36 +50,36 @@ v0 uses **subdomain-based routing** rather than path-based routing. Each fronten
 
 ### Domain Tiers
 
-| Domain | Purpose | Services |
-|---|---|---|
-| `spineworkspace.com` | **Production** — all workers, MCP, frontends | Gateway, all services, all apps |
-| `integratewise.online` | **Development** — workers, MCP, spine | Gateway, services, dev apps |
-| `integratewise.ai` / `integratewise.co` | **Customer Zero** — workers, MCP, spine | Gateway, services, customer-zero apps |
+| Domain                                  | Purpose                                      | Services                              |
+| --------------------------------------- | -------------------------------------------- | ------------------------------------- |
+| `spineworkspace.com`                    | **Production** — all workers, MCP, frontends | Gateway, all services, all apps       |
+| `integratewise.online`                  | **Development** — workers, MCP, spine        | Gateway, services, dev apps           |
+| `integratewise.ai` / `integratewise.co` | **Customer Zero** — workers, MCP, spine      | Gateway, services, customer-zero apps |
 
 ### Production Subdomains (`spineworkspace.com`)
 
-| Subdomain | App / Surface | Project | Backend origin |
-|---|---|---|---|
-| `www.spineworkspace.com` | Public website | `integratewise-marketing` | `NEXT_PUBLIC_API_BASE_URL` (Cloudflare Gateway) |
-| `app.spineworkspace.com` | Main Workbench | `integratewise-web` | Cloudflare Gateway |
-| `platform.spineworkspace.com` | Platform Console | `integratewise-platform` | Cloudflare Gateway |
-| `auth.spineworkspace.com` | Auth / onboarding | `integratewise-one-access` | Cloudflare Gateway |
-| `{tenant}.spineworkspace.com` | Tenant workspace | `integratewise-web` | Cloudflare Gateway |
-| `gateway.spineworkspace.com` | API Gateway | Cloudflare Worker | Direct |
+| Subdomain                     | App / Surface     | Project                    | Backend origin                                  |
+| ----------------------------- | ----------------- | -------------------------- | ----------------------------------------------- |
+| `www.spineworkspace.com`      | Public website    | `integratewise-marketing`  | `NEXT_PUBLIC_API_BASE_URL` (Cloudflare Gateway) |
+| `app.spineworkspace.com`      | Main Workbench    | `integratewise-web`        | Cloudflare Gateway                              |
+| `platform.spineworkspace.com` | Platform Console  | `integratewise-platform`   | Cloudflare Gateway                              |
+| `auth.spineworkspace.com`     | Auth / onboarding | `integratewise-one-access` | Cloudflare Gateway                              |
+| `{tenant}.spineworkspace.com` | Tenant workspace  | `integratewise-web`        | Cloudflare Gateway                              |
+| `gateway.spineworkspace.com`  | API Gateway       | Cloudflare Worker          | Direct                                          |
 
 ### Customer Zero Subdomains (`integratewise.ai`)
 
-| Subdomain | App / Surface |
-|---|---|
-| `app.integratewise.ai` | Main Workbench |
-| `gateway.integratewise.ai` | API Gateway |
+| Subdomain                  | App / Surface       |
+| -------------------------- | ------------------- |
+| `app.integratewise.ai`     | Main Workbench      |
+| `gateway.integratewise.ai` | API Gateway         |
 | `preview.integratewise.ai` | Preview deployments |
 
 ### Development Subdomains (`integratewise.online`)
 
-| Subdomain | App / Surface |
-|---|---|
-| `app.integratewise.online` | Main Workbench (dev) |
+| Subdomain                       | App / Surface          |
+| ------------------------------- | ---------------------- |
+| `app.integratewise.online`      | Main Workbench (dev)   |
 | `platform.integratewise.online` | Platform Console (dev) |
 
 Path-based rewrites in the repository root `vercel.json` are **not** used for v0. The root `vercel.json` Services manifest is archived until backend services are moved onto Vercel (not planned for v0).
@@ -423,13 +423,13 @@ AI Gateway
 
 Canvas views (workspace pages) are stored as **JSONB in D1/PostgreSQL**, not localStorage.
 
-| Store | What it holds | Location |
-|---|---|---|
+| Store                     | What it holds                                          | Location                             |
+| ------------------------- | ------------------------------------------------------ | ------------------------------------ |
 | `workspace_page` entities | Canvas component state, layout, data bindings, actions | D1 `entity_spine.attributes` (JSONB) |
-| `tenant_view_registry` | View contracts, fetch plans, field projections | D1 `tenant_view_registry` (JSONB) |
-| `tenant_view_links` | Cross-view navigation contracts | D1 `tenant_view_links` (JSONB) |
-| `memory_entries` | Agent/operational memory | D1 `memory_entries` (JSONB) |
-| `context_fetch_runs` | Fetch traces, SQL traces, cache traces | D1 `context_fetch_runs` (JSONB) |
+| `tenant_view_registry`    | View contracts, fetch plans, field projections         | D1 `tenant_view_registry` (JSONB)    |
+| `tenant_view_links`       | Cross-view navigation contracts                        | D1 `tenant_view_links` (JSONB)       |
+| `memory_entries`          | Agent/operational memory                               | D1 `memory_entries` (JSONB)          |
+| `context_fetch_runs`      | Fetch traces, SQL traces, cache traces                 | D1 `context_fetch_runs` (JSONB)      |
 
 The canvas view JSONB structure:
 
@@ -442,7 +442,10 @@ The canvas view JSONB structure:
       "id": "c1",
       "type": "kanban",
       "label": "Pipeline",
-      "x": 0, "y": 2, "width": 8, "height": 6,
+      "x": 0,
+      "y": 2,
+      "width": 8,
+      "height": 6,
       "dataSource": { "type": "spine", "sourceId": "sales.opportunities" },
       "actions": [{ "id": "advance", "label": "Advance", "capability": "deal.advance" }],
       "config": { "groupBy": "stage" }
@@ -592,15 +595,15 @@ Spine / Storage (D1, R2, KV, Vectorize)
 
 ## Deployment Boundaries
 
-| Plane | Ownership | Deploy Target | DB Infrastructure |
-|---|---|---|---|
-| Frontend experience | `apps/web`, `apps/platform`, `apps/one-access`, `apps/marketing` | Vercel (one project per app) | **None** — reads via Projection API only |
-| Gateway | `services/gateway` | Cloudflare Worker | D1 (Operational Spine cache) |
-| Core services | `services/*` | Cloudflare Workers | D1 + KV + R2 + Vectorize + Durable Objects |
-| Operational truth | `services/spine` + D1 | Cloudflare D1 | D1 (cache), reads from Neon via sync pipeline |
-| Control plane | Tenant/provider/catalog data | Neon | PostgreSQL (Canonical DB — Fortress) |
-| Files / evidence | Knowledge, loader outputs | Cloudflare R2 | R2 object storage |
-| Model routing | AI calls | Cloudflare AI Gateway + Workers AI | AI Gateway routing |
+| Plane               | Ownership                                                        | Deploy Target                      | DB Infrastructure                             |
+| ------------------- | ---------------------------------------------------------------- | ---------------------------------- | --------------------------------------------- |
+| Frontend experience | `apps/web`, `apps/platform`, `apps/one-access`, `apps/marketing` | Vercel (one project per app)       | **None** — reads via Projection API only      |
+| Gateway             | `services/gateway`                                               | Cloudflare Worker                  | D1 (Operational Spine cache)                  |
+| Core services       | `services/*`                                                     | Cloudflare Workers                 | D1 + KV + R2 + Vectorize + Durable Objects    |
+| Operational truth   | `services/spine` + D1                                            | Cloudflare D1                      | D1 (cache), reads from Neon via sync pipeline |
+| Control plane       | Tenant/provider/catalog data                                     | Neon                               | PostgreSQL (Canonical DB — Fortress)          |
+| Files / evidence    | Knowledge, loader outputs                                        | Cloudflare R2                      | R2 object storage                             |
+| Model routing       | AI calls                                                         | Cloudflare AI Gateway + Workers AI | AI Gateway routing                            |
 
 **The rule:** Vercel frontend NEVER touches a database directly. All reads go through the Gateway → Projection Platform → Operational Spine (D1/KV). All writes go through the Promotion Queue → Canonical DB (Neon).
 

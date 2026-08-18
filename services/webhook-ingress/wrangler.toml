@@ -48,7 +48,7 @@ ENVIRONMENT = "test"
 
 [[env.test.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "a39351b73d014883a638b1eccd1faf11"
 
 [[env.test.queues.producers]]
 queue = "pipeline-process-test"

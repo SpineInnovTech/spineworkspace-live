@@ -133,6 +133,26 @@ export interface SpineEntity {
   created_at: string;
   updated_at: string;
   provenance?: EntityProvenance;
+
+  // Canonical KPI & Business Context dimensions (§11.1a)
+  target_value?: number;
+  current_value?: number;
+  unit?: string;
+  measured_at?: string;
+  value?: number;
+  probability?: number;
+  stage?: string;
+  target_date?: string;
+  amount?: number;
+  currency?: string;
+  financial_status?: string;
+  effective_date?: string;
+  health_score?: number;
+  annual_value?: number;
+  score?: number;
+  severity?: string;
+  sla_due_at?: string;
+  progress_pct?: number;
 }
 
 export interface EntityProvenance {

@@ -22,6 +22,7 @@ export interface RoleOption {
   role: string;
   label: string;
   description: string;
+  suggestedCategories: string[];
   suggestedConnectors: string[];
   defaultDomain: string;
   defaultView: string;
@@ -30,7 +31,22 @@ export interface RoleOption {
 export interface ConnectorOption {
   id: string;
   name: string;
-  category: "crm" | "enrichment" | "accounting" | "communications" | "analytics";
+  category:
+    | "crm"
+    | "support"
+    | "billing"
+    | "finance"
+    | "marketing"
+    | "analytics"
+    | "communication"
+    | "productivity"
+    | "project"
+    | "engineering"
+    | "hr"
+    | "security"
+    | "enrichment"
+    | "accounting"
+    | "communications";
   description: string;
   icon: string;
   tier: "free" | "starter" | "pro" | "enterprise";
@@ -115,14 +131,15 @@ export async function getOrCreateUser(
 
 /**
  * Get available roles for onboarding
- * Returns role options with suggested connectors per role
+ * Used to populate Step 1 of onboarding wizard
  */
-export async function getAvailableRoles(): Promise<RoleOption[]> {
+export async function getRoleOptions(): Promise<RoleOption[]> {
   return [
     {
       role: "sales_rep",
       label: "Sales Representative",
       description: "Manage your personal pipeline, leads, and deals",
+      suggestedCategories: ["crm", "communication", "productivity"],
       suggestedConnectors: ["salesforce", "apollo", "gmail", "linkedin"],
       defaultDomain: "salesops",
       defaultView: "pipeline",
@@ -131,6 +148,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "sales_manager",
       label: "Sales Manager",
       description: "Oversee team performance, forecasts, and coaching",
+      suggestedCategories: ["crm", "communication", "productivity", "billing"],
       suggestedConnectors: ["salesforce", "gmail", "slack", "zoom"],
       defaultDomain: "salesops",
       defaultView: "team-pipeline",
@@ -139,6 +157,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "cs_manager",
       label: "CS Manager",
       description: "Track account health, renewal calendar, and NRR",
+      suggestedCategories: ["crm", "support", "communication"],
       suggestedConnectors: ["salesforce", "zendesk", "intercom", "slack"],
       defaultDomain: "account-success",
       defaultView: "health-dashboard",
@@ -147,6 +166,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "cs_specialist",
       label: "CS Specialist",
       description: "Manage customer accounts and success plans",
+      suggestedCategories: ["crm", "support", "communication"],
       suggestedConnectors: ["salesforce", "zendesk", "intercom"],
       defaultDomain: "account-success",
       defaultView: "accounts",
@@ -155,6 +175,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "finance_manager",
       label: "Finance Manager",
       description: "Monitor cash flow, MRR, and financial forecasts",
+      suggestedCategories: ["finance", "billing", "crm"],
       suggestedConnectors: ["quickbooks", "stripe", "razorpay", "salesforce"],
       defaultDomain: "revops",
       defaultView: "cash-flow",
@@ -163,6 +184,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "support_lead",
       label: "Support Lead",
       description: "Manage ticket queue and team performance",
+      suggestedCategories: ["support", "communication", "project"],
       suggestedConnectors: ["zendesk", "slack", "salesforce"],
       defaultDomain: "account-success",
       defaultView: "tickets",
@@ -171,6 +193,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "engineering_lead",
       label: "Engineering Lead",
       description: "Track project velocity and deployments",
+      suggestedCategories: ["engineering", "project", "communication"],
       suggestedConnectors: ["github", "jira", "slack"],
       defaultDomain: "personal",
       defaultView: "projects",
@@ -179,6 +202,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "marketing_manager",
       label: "Marketing Manager",
       description: "Monitor campaigns and lead sources",
+      suggestedCategories: ["marketing", "analytics", "communication"],
       suggestedConnectors: ["hubspot", "google-analytics", "linkedin-ads"],
       defaultDomain: "personal",
       defaultView: "campaigns",
@@ -187,6 +211,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "ops_manager",
       label: "Operations Manager",
       description: "System health and process monitoring",
+      suggestedCategories: ["project", "communication", "productivity"],
       suggestedConnectors: ["slack", "jira", "google-workspace"],
       defaultDomain: "integratewise-apac",
       defaultView: "operations",
@@ -195,6 +220,7 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       role: "ceo",
       label: "CEO / Executive",
       description: "Complete visibility across organization",
+      suggestedCategories: ["crm", "billing", "finance", "communication"],
       suggestedConnectors: ["salesforce", "stripe", "quickbooks", "slack"],
       defaultDomain: "integratewise-apac",
       defaultView: "executive",
@@ -407,11 +433,11 @@ export async function getOnboardingWizardConfig(
   step: number,
   selectedRole?: string
 ): Promise<OnboardingWizardConfig> {
-  const roles = await getAvailableRoles();
+  const roles = await getRoleOptions();
   const connectors = await getAvailableConnectors("starter");
 
   const suggestedConnectorsForRole = selectedRole
-    ? roles.find((r) => r.role === selectedRole)?.suggestedConnectors || []
+    ? roles.find((r: RoleOption) => r.role === selectedRole)?.suggestedConnectors || []
     : [];
 
   return {

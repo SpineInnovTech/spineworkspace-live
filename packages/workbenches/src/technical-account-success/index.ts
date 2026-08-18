@@ -5,7 +5,11 @@ import { technicalAccountSuccessEntities } from "./entities.js";
 import { technicalAccountSuccessKPIs } from "./kpis.js";
 import { technicalAccountSuccessSignals } from "./signals.js";
 import { technicalAccountSuccessCapabilities } from "./capabilities.js";
-import { technicalAccountSuccessTwins, technicalAccountSuccessWorkflows, technicalAccountSuccessRoles } from "./context.js";
+import {
+  technicalAccountSuccessTwins,
+  technicalAccountSuccessWorkflows,
+  technicalAccountSuccessRoles,
+} from "./context.js";
 
 export const technicalAccountSuccessWorkbench: DomainWorkbenchDefinition = {
   manifest: technicalAccountSuccessManifest,
@@ -19,4 +23,14 @@ export const technicalAccountSuccessWorkbench: DomainWorkbenchDefinition = {
   workflows: technicalAccountSuccessWorkflows,
 };
 
-export { technicalAccountSuccessManifest, technicalAccountSuccessViews, technicalAccountSuccessEntities, technicalAccountSuccessKPIs, technicalAccountSuccessSignals, technicalAccountSuccessCapabilities, technicalAccountSuccessTwins, technicalAccountSuccessWorkflows, technicalAccountSuccessRoles };
+export {
+  technicalAccountSuccessManifest,
+  technicalAccountSuccessViews,
+  technicalAccountSuccessEntities,
+  technicalAccountSuccessKPIs,
+  technicalAccountSuccessSignals,
+  technicalAccountSuccessCapabilities,
+  technicalAccountSuccessTwins,
+  technicalAccountSuccessWorkflows,
+  technicalAccountSuccessRoles,
+};

@@ -4,7 +4,8 @@ export const revopsTwins: TwinProfile[] = [
   {
     id: "revops-twin",
     label: "RevOps Twin",
-    description: "Pipeline analytics, forecast modeling, territory optimization, and quota planning.",
+    description:
+      "Pipeline analytics, forecast modeling, territory optimization, and quota planning.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
     skills: ["revops.forecast.generate"],
@@ -35,12 +36,17 @@ export const revopsRoles: RoleBinding[] = [
     roleId: "revops-analyst",
     label: "RevOps Analyst",
     permissions: ["revops.forecast.generate"],
-    defaultViews: ["dashboard","pipeline","forecast","metrics","analytics"],
+    defaultViews: ["dashboard", "pipeline", "forecast", "metrics", "analytics"],
   },
   {
     roleId: "revops-manager",
     label: "RevOps Manager",
-    permissions: ["revops.forecast.generate","revops.territory.assign","revops.quota.set","revops.commission.calculate"],
-    defaultViews: ["dashboard","pipeline","forecast","territories","quota","commissions"],
+    permissions: [
+      "revops.forecast.generate",
+      "revops.territory.assign",
+      "revops.quota.set",
+      "revops.commission.calculate",
+    ],
+    defaultViews: ["dashboard", "pipeline", "forecast", "territories", "quota", "commissions"],
   },
 ];

@@ -18,6 +18,8 @@ export interface ContinuityQuery {
   role?: string; // department/role used to filter role-scoped memory
   scopes?: ContinuityScope[];
   limit?: number;
+  entityId?: string;
+  accountId?: string;
 }
 
 export interface ContinuityMemory {
@@ -41,6 +43,8 @@ export interface ContinuityBundle {
   twinContext?: Record<string, unknown>;
   /** Governed tenant dimensions that qualify how work should be interpreted. */
   businessContext: Record<string, unknown>;
+  /** Entity/account-scoped business context qualifying per-account interpretation (§11.1a). */
+  entityBusinessContext?: Record<string, unknown>;
   /** Per-identity Twin activation thresholds (from twin_context). */
   activationThresholds?: { minMemories: number; minSignals: number; requireCreamy: boolean };
 }
@@ -102,6 +106,58 @@ function mapOrgRow(r: Record<string, unknown>): ContinuityMemory {
     updatedAt: String(r.updated_at ?? r.created_at ?? ""),
     lineageRef: r.lineage_ref ? String(r.lineage_ref) : null,
   };
+}
+
+async function resolveEntityBusinessContext(
+  db: D1Database,
+  tenantId: string,
+  entityId: string
+): Promise<Record<string, unknown> | undefined> {
+  try {
+    const row = await db
+      .prepare(
+        `SELECT id, entity_type, name, metadata, updated_at
+           FROM spine_entities
+          WHERE tenant_id = ? AND (id = ? OR source_id = ?)
+          LIMIT 1`
+      )
+      .bind(tenantId, entityId, entityId)
+      .first<Record<string, unknown>>();
+
+    if (!row) return undefined;
+
+    const metadata = safeParse<Record<string, unknown>>(row.metadata, {});
+    const entityBiz = recordValue(
+      metadata.business_context || metadata.businessContext || metadata
+    );
+
+    const marketPosition = nonEmptyString(entityBiz.market_position || metadata.market_position);
+    const cloudStrategy = nonEmptyString(entityBiz.cloud_strategy || metadata.cloud_strategy);
+    const itComplexityScore = entityBiz.it_complexity_score ?? metadata.it_complexity_score ?? null;
+    const legacySystemCount = entityBiz.legacy_system_count ?? metadata.legacy_system_count ?? null;
+    const techMaturity = nonEmptyString(entityBiz.tech_maturity || metadata.tech_maturity);
+    const businessModel = nonEmptyString(entityBiz.business_model || metadata.business_model);
+    const growthStage = nonEmptyString(entityBiz.growth_stage || metadata.growth_stage);
+    const tier = nonEmptyString(entityBiz.tier || metadata.tier);
+
+    return {
+      entity_id: String(row.id),
+      entity_name: String(row.name || ""),
+      entity_type: String(row.entity_type || ""),
+      ...(marketPosition ? { market_position: marketPosition } : {}),
+      ...(cloudStrategy ? { cloud_strategy: cloudStrategy } : {}),
+      ...(itComplexityScore !== null ? { it_complexity_score: itComplexityScore } : {}),
+      ...(legacySystemCount !== null ? { legacy_system_count: legacySystemCount } : {}),
+      ...(techMaturity ? { tech_maturity: techMaturity } : {}),
+      ...(businessModel ? { business_model: businessModel } : {}),
+      ...(growthStage ? { growth_stage: growthStage } : {}),
+      ...(tier ? { tier } : {}),
+      ...entityBiz,
+    };
+  } catch (err) {
+    console.warn("[continuity-assembler] Failed to resolve entity business context:", err);
+    return undefined;
+  }
 }
 
 /**
@@ -217,6 +273,12 @@ export async function assembleContinuity(
   };
   const totalMemories = counts.org + counts.team + counts.role + counts.personal;
 
+  const targetEntityId = q.entityId || q.accountId;
+  let entityBusinessContext: Record<string, unknown> | undefined;
+  if (targetEntityId) {
+    entityBusinessContext = await resolveEntityBusinessContext(db, q.tenantId, targetEntityId);
+  }
+
   return {
     tenantId: q.tenantId,
     role,
@@ -226,6 +288,7 @@ export async function assembleContinuity(
     generatedAt: new Date().toISOString(),
     twinContext,
     businessContext,
+    ...(entityBusinessContext ? { entityBusinessContext } : {}),
     activationThresholds,
   };
 }

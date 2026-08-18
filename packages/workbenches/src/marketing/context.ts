@@ -4,10 +4,15 @@ export const marketingTwins: TwinProfile[] = [
   {
     id: "marketing-twin",
     label: "Marketing Twin",
-    description: "Campaign optimization, content recommendations, audience segmentation, and attribution analysis.",
+    description:
+      "Campaign optimization, content recommendations, audience segmentation, and attribution analysis.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: ["marketing.content.generate","marketing.audience.segment","marketing.attribution.analyze"],
+    skills: [
+      "marketing.content.generate",
+      "marketing.audience.segment",
+      "marketing.attribution.analyze",
+    ],
   },
 ];
 
@@ -34,13 +39,19 @@ export const marketingRoles: RoleBinding[] = [
   {
     roleId: "marketing-manager",
     label: "Marketing Manager",
-    permissions: ["marketing.campaign.create","marketing.content.generate","marketing.audience.segment","marketing.email.send","marketing.attribution.analyze"],
-    defaultViews: ["dashboard","campaigns","leads","analytics","attribution"],
+    permissions: [
+      "marketing.campaign.create",
+      "marketing.content.generate",
+      "marketing.audience.segment",
+      "marketing.email.send",
+      "marketing.attribution.analyze",
+    ],
+    defaultViews: ["dashboard", "campaigns", "leads", "analytics", "attribution"],
   },
   {
     roleId: "content-marketer",
     label: "Content Marketer",
     permissions: ["marketing.content.generate"],
-    defaultViews: ["dashboard","content","blog","seo"],
+    defaultViews: ["dashboard", "content", "blog", "seo"],
   },
 ];

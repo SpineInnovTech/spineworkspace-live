@@ -209,14 +209,14 @@ reports, skills, agents, workflows, documents, canvases, and pipelines.
 
 Unified communication layer.
 
-| Section       | Purpose                                                    |
-| ------------- | ---------------------------------------------------------- |
+| Section       | Purpose                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Activity Feed | Operational timeline combining CRM, emails, meetings, chats, deployments, customer interactions, agent activity, workflow execution, connector events, and platform events into one chronological Spine timeline. |
-| Email         | Multi-provider inbox with AI summaries, draft generation, smart replies, CRM linking, entity linking, Twin memory, knowledge retrieval, and workflow initiation. |
-| Calendar      | Multi-provider scheduling with AI scheduling, meeting preparation, agenda generation, follow-up generation, linked entities, and linked workflows. |
-| Meetings      | Meeting operating system: preparation, briefing, live assistance, recording, transcript, action extraction, decisions, follow-ups, memory promotion, and workflow creation. |
-| Chat          | Unified conversation across Slack, Teams, Discord, internal chat, MCP messaging, and AI conversations with context retrieval, entity linking, workspace memory, and suggested actions. |
-| Calls         | Voice communication with call preparation, live notes, transcript, CRM linking, entity extraction, tasks, decisions, follow-ups, and memory updates. |
+| Email         | Multi-provider inbox with AI summaries, draft generation, smart replies, CRM linking, entity linking, Twin memory, knowledge retrieval, and workflow initiation.                                                  |
+| Calendar      | Multi-provider scheduling with AI scheduling, meeting preparation, agenda generation, follow-up generation, linked entities, and linked workflows.                                                                |
+| Meetings      | Meeting operating system: preparation, briefing, live assistance, recording, transcript, action extraction, decisions, follow-ups, memory promotion, and workflow creation.                                       |
+| Chat          | Unified conversation across Slack, Teams, Discord, internal chat, MCP messaging, and AI conversations with context retrieval, entity linking, workspace memory, and suggested actions.                            |
+| Calls         | Voice communication with call preparation, live notes, transcript, CRM linking, entity extraction, tasks, decisions, follow-ups, and memory updates.                                                              |
 
 ### Documents
 
@@ -228,11 +228,11 @@ awareness, AI understanding, and knowledge promotion.
 
 Personal knowledge and thinking space.
 
-| Section        | Purpose                                                   |
-| -------------- | --------------------------------------------------------- |
-| Notes          | Personal operational memory with quick capture, linked entities, AI organization, tags, knowledge promotion, Twin context, and search. |
+| Section        | Purpose                                                                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Notes          | Personal operational memory with quick capture, linked entities, AI organization, tags, knowledge promotion, Twin context, and search.                                                                       |
 | Knowledge Base | Workspace knowledge graph: canonical knowledge, policies, documentation, procedures, product knowledge, customer knowledge, organizational knowledge, semantic search, RAG context, and source traceability. |
-| Brainstorming  | Collaborative ideation: whiteboards, structured thinking, AI ideation, Twin collaboration, decision capture, research, concept evolution, and memory promotion. |
+| Brainstorming  | Collaborative ideation: whiteboards, structured thinking, AI ideation, Twin collaboration, decision capture, research, concept evolution, and memory promotion.                                              |
 
 ### Activity
 
@@ -367,12 +367,12 @@ connector status, pipeline status, workflow execution, and user experience.
 Workspace administration layer. Permission-aware — exposes only the
 administrative capabilities the current user is authorized to manage.
 
-| Section       | Scope                                              |
-| ------------- | -------------------------------------------------- |
-| Organizations | Workspace and tenant management                    |
-| Users         | Members, invitations, sessions                     |
-| Roles         | Role definitions and assignments                   |
-| Permissions   | Resource-level access control                      |
+| Section       | Scope                                               |
+| ------------- | --------------------------------------------------- |
+| Organizations | Workspace and tenant management                     |
+| Users         | Members, invitations, sessions                      |
+| Roles         | Role definitions and assignments                    |
+| Permissions   | Resource-level access control                       |
 | Audit         | Immutable audit trail and compliance records        |
 | Billing       | Plans, usage, invoices, payment methods             |
 | Deployments   | Release management and deployment history           |

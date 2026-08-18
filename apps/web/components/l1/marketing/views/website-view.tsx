@@ -4,6 +4,7 @@ import type React from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -102,7 +103,7 @@ export function WebsiteManagerView() {
   const [isAddPageOpen, setIsAddPageOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
-  const supabase = useMemo(() => createBrowserClient(), []);
+  const supabase = useMemo(() => createClient(), []);
 
   const filteredPages = useMemo(() => {
     if (!searchQuery) return pages;

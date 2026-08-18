@@ -7,5 +7,6 @@ export const operationsManifest: DomainManifest = {
   icon: "settings",
   color: { hex: "#6366F1", cssVar: "--iw-operations" },
   canonicalDepartmentKey: "OPERATIONS",
-  description: "Business operations, workflow management, process optimization, and cross-functional coordination.",
+  description:
+    "Business operations, workflow management, process optimization, and cross-functional coordination.",
 };

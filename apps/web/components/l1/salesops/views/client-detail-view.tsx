@@ -48,6 +48,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 interface ClientDetailViewProps {
   clientId: string;

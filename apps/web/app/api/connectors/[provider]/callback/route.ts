@@ -104,7 +104,7 @@ export async function GET(
       });
     }
 
-    const tokenData = await tokenResponse.json();
+    const tokenData = (await tokenResponse.json()) as any;
 
     if (!tokenResponse.ok || tokenData.error) {
       console.error(`OAuth token error for ${provider}:`, tokenData);
@@ -137,7 +137,7 @@ export async function GET(
       const userRes = await fetch("https://api.github.com/user", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      const userData = await userRes.json();
+      const userData = (await userRes.json()) as any;
       providerUserId = userData.id?.toString();
       workspaceName = userData.login;
     } else if (provider === "google") {
@@ -150,7 +150,7 @@ export async function GET(
       const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      const userData = await userRes.json();
+      const userData = (await userRes.json()) as any;
       providerUserId = userData.id;
       workspaceName = userData.email;
     } else {

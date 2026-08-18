@@ -580,8 +580,18 @@ app.get("/v1/continuity/assemble", async (c) => {
     ? (scopesParam.split(",").map((s) => s.trim()) as ContinuityScope[])
     : undefined;
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
+  const entityId = c.req.query("entity_id") || undefined;
+  const accountId = c.req.query("account_id") || undefined;
 
-  const bundle = await assembleContinuity(c.env.DB, { tenantId, userId, role, scopes, limit });
+  const bundle = await assembleContinuity(c.env.DB, {
+    tenantId,
+    userId,
+    role,
+    scopes,
+    limit,
+    entityId,
+    accountId,
+  });
   return c.json(bundle);
 });
 

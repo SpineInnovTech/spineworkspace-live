@@ -19,6 +19,11 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
   onEventRef.current = onEvent;
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof EventSource === "undefined") {
+      setStatus("disconnected");
+      return;
+    }
+
     const url = `/api/canvas/stream?domain=${encodeURIComponent(domain || "general")}`;
     const es = new EventSource(url);
     eventSourceRef.current = es;

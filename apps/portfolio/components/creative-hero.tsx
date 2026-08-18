@@ -97,6 +97,7 @@ export function CreativeHero() {
       }
 
       draw() {
+        if (!ctx) return;
         ctx.fillStyle = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
@@ -110,6 +111,7 @@ export function CreativeHero() {
     const gridSize = 30;
 
     function init() {
+      if (!canvas) return;
       particlesArray.length = 0;
 
       const canvasWidth = canvas.width / devicePixelRatio;

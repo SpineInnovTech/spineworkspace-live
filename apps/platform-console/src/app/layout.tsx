@@ -11,7 +11,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className="dark">
       <head>
-        <style dangerouslySetInnerHTML={{__html: `
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
           :root {
             --iw-ink: #0c0c0c;
             --iw-ink-muted: #5a5550;
@@ -83,7 +85,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             --iw-primary: var(--iw-forest-bright);
             --iw-primary-hover: var(--iw-forest-mid);
           }
-        `}} />
+        `,
+          }}
+        />
       </head>
       <body className="dark m-0 bg-[var(--iw-surface-canvas)] text-[var(--iw-text-default)] font-sans">
         {children}

@@ -21,7 +21,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@integratewise/types": ["../../packages/types/src/index.ts"],
+      "@integratewise/types/*": ["../../packages/types/src/*"]
     }
   },
   "include": [

@@ -4,10 +4,11 @@ export const supportTwins: TwinProfile[] = [
   {
     id: "support-twin",
     label: "Support Twin",
-    description: "Response drafting, ticket categorization, knowledge base recommendations, and escalation analysis.",
+    description:
+      "Response drafting, ticket categorization, knowledge base recommendations, and escalation analysis.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: ["support.response.draft","support.knowledge.search"],
+    skills: ["support.response.draft", "support.knowledge.search"],
   },
 ];
 
@@ -34,13 +35,24 @@ export const supportRoles: RoleBinding[] = [
   {
     roleId: "support-agent",
     label: "Support Agent",
-    permissions: ["support.ticket.create","support.ticket.respond","support.response.draft","support.knowledge.search"],
-    defaultViews: ["dashboard","tickets","knowledge","satisfaction"],
+    permissions: [
+      "support.ticket.create",
+      "support.ticket.respond",
+      "support.response.draft",
+      "support.knowledge.search",
+    ],
+    defaultViews: ["dashboard", "tickets", "knowledge", "satisfaction"],
   },
   {
     roleId: "support-lead",
     label: "Support Lead",
-    permissions: ["support.ticket.create","support.ticket.respond","support.ticket.escalate","support.response.draft","support.knowledge.search"],
-    defaultViews: ["dashboard","tickets","escalations","sla","analytics"],
+    permissions: [
+      "support.ticket.create",
+      "support.ticket.respond",
+      "support.ticket.escalate",
+      "support.response.draft",
+      "support.knowledge.search",
+    ],
+    defaultViews: ["dashboard", "tickets", "escalations", "sla", "analytics"],
   },
 ];

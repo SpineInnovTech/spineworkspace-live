@@ -7,7 +7,7 @@ export const productTwins: TwinProfile[] = [
     description: "Roadmap prioritization, feedback analysis, and feature impact assessment.",
     model: "mimo-v2.5-pro",
     autonomy: "supervised",
-    skills: ["product.roadmap.plan","product.feedback.analyze"],
+    skills: ["product.roadmap.plan", "product.feedback.analyze"],
   },
 ];
 
@@ -26,7 +26,7 @@ export const productRoles: RoleBinding[] = [
   {
     roleId: "product-manager",
     label: "Product Manager",
-    permissions: ["product.roadmap.plan","product.feature.create","product.feedback.analyze"],
-    defaultViews: ["dashboard","roadmap","features","feedback","analytics"],
+    permissions: ["product.roadmap.plan", "product.feature.create", "product.feedback.analyze"],
+    defaultViews: ["dashboard", "roadmap", "features", "feedback", "analytics"],
   },
 ];

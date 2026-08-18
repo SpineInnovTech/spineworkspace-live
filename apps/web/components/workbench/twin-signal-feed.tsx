@@ -23,10 +23,16 @@ interface Signal {
 interface TwinSignalFeedProps {
   entityId?: string;
   entityType?: string;
+  departmentId?: string;
   maxSignals?: number;
 }
 
-export function TwinSignalFeed({ entityId, entityType, maxSignals = 5 }: TwinSignalFeedProps) {
+export function TwinSignalFeed({
+  entityId,
+  entityType,
+  departmentId,
+  maxSignals = 5,
+}: TwinSignalFeedProps) {
   const [signals, setSignals] = useState<Signal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

@@ -1028,8 +1028,8 @@ export async function fetchTypedSpineRowsFromD1(
 
   const matchingTypes = getMatchingTypesForQuery(entityType);
   const typePlaceholders = matchingTypes.map(() => "?").join(", ");
-  let baseQuery = `FROM ${tableName} WHERE type IN (${typePlaceholders}) AND tenant_id = ?`;
-  const params: any[] = [...matchingTypes, tenantId];
+  let baseQuery = `FROM ${tableName} WHERE LOWER(type) IN (${typePlaceholders}) AND tenant_id = ?`;
+  const params: any[] = [...matchingTypes.map((t) => t.toLowerCase()), tenantId];
 
   const knownCols = getKnownColumnsForDomain(domain);
 
@@ -1887,7 +1887,9 @@ export default {
     // Legacy spine-v2 kept only for read compat if needed.
     const isSpineWrite =
       (url.pathname === "/api/write" && request.method === "POST") ||
-      (url.pathname.startsWith("/v1/spine/") && request.method === "POST");
+      (url.pathname.startsWith("/v1/spine/") && request.method === "POST") ||
+      (url.pathname.startsWith("/api/v1/pipeline/v1/spine/") && request.method === "POST") ||
+      (url.pathname.startsWith("/api/v1/pipeline/spine/") && request.method === "POST");
 
     if (isSpineWrite) {
       let body: any = null;

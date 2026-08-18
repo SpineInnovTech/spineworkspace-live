@@ -2,12 +2,7 @@
   "name": "@integratewise/skill-pack-core",
   "version": "1.0.0",
   "description": "Core skills for IntegrateWise agents — Spine Schema, OODA, Projection Surface, Agent Roles",
-  "skills": [
-    "spine-schema",
-    "ooda",
-    "projection-surface",
-    "agent-roles"
-  ],
+  "skills": ["spine-schema", "ooda", "projection-surface", "agent-roles"],
   "dependencies": {
     "spine-schema": "^1.0.0",
     "ooda": "^1.0.0",

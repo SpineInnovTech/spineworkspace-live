@@ -9,7 +9,12 @@ export const operationsEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "name", type: "string", label: "Workflow Name" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["active","paused","draft","archived"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["active", "paused", "draft", "archived"],
+      },
       { id: "trigger", type: "string", label: "Trigger" },
       { id: "runs", type: "number", label: "Total Runs" },
     ],
@@ -22,7 +27,12 @@ export const operationsEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "name", type: "string", label: "Process Name" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["operational","degraded","down"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["operational", "degraded", "down"],
+      },
       { id: "owner", type: "reference", label: "Owner" },
     ],
   },

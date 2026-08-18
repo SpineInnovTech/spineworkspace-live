@@ -17,6 +17,8 @@ type Bindings = {
   ZENDESK_SUBDOMAIN?: string;
   ZENDESK_EMAIL?: string;
   ZENDESK_API_TOKEN?: string;
+  CLOUDFLARE_API_TOKEN?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
 };
 
 type Variables = {
@@ -1027,11 +1029,37 @@ app.get("/v1/workers/:workerName", async (c) => {
  */
 app.post("/v1/workers/:workerName/deploy", async (c) => {
   const workerName = c.req.param("workerName");
-  const body = await c.req.json();
+  const body = await c.req.json().catch(() => ({}));
   const { environment = "dev" } = body;
 
-  // TODO: Trigger wrangler deploy via CF API
-  // This would require CLOUDFLARE_API_TOKEN in env
+  const token = c.env.CLOUDFLARE_API_TOKEN;
+  const accountId = c.env.CLOUDFLARE_ACCOUNT_ID;
+
+  if (token && accountId) {
+    try {
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${workerName}/deployments`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ environment }),
+        }
+      );
+      if (cfRes.ok) {
+        const cfData: any = await cfRes.json();
+        return c.json({
+          success: true,
+          message: `Deployment triggered for ${workerName} (${environment}) via Cloudflare API`,
+          deployment: cfData.result,
+        });
+      }
+    } catch (err: any) {
+      console.warn(`[admin] Cloudflare API deploy error for ${workerName}:`, err.message);
+    }
+  }
 
   return c.json({
     success: true,
@@ -1046,8 +1074,35 @@ app.post("/v1/workers/:workerName/deploy", async (c) => {
  */
 app.post("/v1/workers/:workerName/rollback", async (c) => {
   const workerName = c.req.param("workerName");
+  const body = await c.req.json().catch(() => ({}));
+  const { version_id } = body;
 
-  // TODO: Rollback via CF API
+  const token = c.env.CLOUDFLARE_API_TOKEN;
+  const accountId = c.env.CLOUDFLARE_ACCOUNT_ID;
+
+  if (token && accountId && version_id) {
+    try {
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${workerName}/deployments`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ version_id }),
+        }
+      );
+      if (cfRes.ok) {
+        return c.json({
+          success: true,
+          message: `Rolled back ${workerName} to version ${version_id} via Cloudflare API`,
+        });
+      }
+    } catch (err: any) {
+      console.warn(`[admin] Cloudflare API rollback error for ${workerName}:`, err.message);
+    }
+  }
 
   return c.json({
     success: true,

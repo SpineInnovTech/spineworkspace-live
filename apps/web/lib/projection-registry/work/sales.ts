@@ -99,15 +99,6 @@ export const sales: ProjectionManifest = {
       description: "Active and potential opportunities",
     },
     {
-      id: "playbooks",
-      label: "Playbooks",
-      path: "playbooks",
-      icon: "BookOpen",
-      kind: "canvas",
-      entity: "playbook",
-      description: "Sales methodologies and templates",
-    },
-    {
       id: "analytics",
       label: "Analytics",
       path: "analytics",

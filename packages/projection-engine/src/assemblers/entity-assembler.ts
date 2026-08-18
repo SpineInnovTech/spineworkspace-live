@@ -24,10 +24,74 @@ export class EntityAssembler {
     const entityTypes = this.getEntityTypesForDepartment(department);
     const limit = options.entity_limit || 100;
 
-    // For now, read from D1 spine_entities table
-    // TODO: When Pipeline service is ready, read via service binding
+    // Primary read path: Service binding to Pipeline worker for policy-normalized entities
+    if (this.env.PIPELINE) {
+      try {
+        const typesParam = entityTypes.join(",");
+        const res = await this.env.PIPELINE.fetch(
+          `http://internal/v1/spine/entities?type=${encodeURIComponent(typesParam)}&limit=${limit}`,
+          {
+            headers: {
+              "x-tenant-id": tenant_id,
+              "cf-worker": "projection-engine",
+            },
+          }
+        );
+        if (res.ok) {
+          const body: any = await res.json();
+          const list = Array.isArray(body) ? body : body.entities || body.data || [];
+          if (list.length > 0) {
+            return list.map((item: any) => {
+              const meta =
+                typeof item.metadata === "string" ? JSON.parse(item.metadata) : item.metadata || {};
+              return {
+                id: item.id,
+                entity_type: item.entity_type || item.type,
+                name: item.name,
+                status: item.status,
+                metadata: meta,
+                source_tool: item.source_tool || item.source,
+                source_id: item.source_id,
+                tenant_id: item.tenant_id || tenant_id,
+                created_at: item.created_at,
+                updated_at: item.updated_at,
+                provenance: item.provenance || (meta?.provenance ?? null),
+                // Canonical KPI & Business Context dimensions (§11.1a)
+                target_value: item.target_value ?? meta.target_value,
+                current_value: item.current_value ?? meta.current_value,
+                unit: item.unit ?? meta.unit,
+                measured_at: item.measured_at ?? meta.measured_at,
+                value: item.value ?? meta.value,
+                probability: item.probability ?? meta.probability,
+                stage: item.stage ?? meta.stage,
+                target_date: item.target_date ?? meta.target_date,
+                amount: item.amount ?? meta.amount,
+                currency: item.currency ?? meta.currency,
+                financial_status: item.financial_status ?? meta.financial_status,
+                effective_date: item.effective_date ?? meta.effective_date,
+                health_score: item.health_score ?? meta.health_score,
+                annual_value: item.annual_value ?? meta.annual_value,
+                score: item.score ?? meta.score,
+                severity: item.severity ?? meta.severity,
+                sla_due_at: item.sla_due_at ?? meta.sla_due_at,
+                progress_pct: item.progress_pct ?? meta.progress_pct,
+              };
+            });
+          }
+        }
+      } catch (pipelineErr) {
+        console.warn(
+          "[EntityAssembler] Pipeline binding fetch failed, falling back to D1:",
+          pipelineErr
+        );
+      }
+    }
+
+    // Secondary read path: Direct D1 spine_entities query fallback
     if (!this.env.DB) {
-      console.warn("[EntityAssembler] D1 binding not available");
+      console.warn(
+        "[EntityAssembler] Neither Pipeline service binding nor D1 DB binding is available"
+      );
       return [];
     }
 
@@ -44,25 +108,50 @@ export class EntityAssembler {
       `;
 
       const results = await this.env.DB.prepare(query)
-        .bind(tenant_id, ...entityTypes, options.entity_limit || 100)
+        .bind(tenant_id, ...entityTypes, limit)
         .all();
 
-      return (results.results || []).map((row: any) => ({
-        id: row.id,
-        entity_type: row.entity_type,
-        name: row.name,
-        status: row.status,
-        metadata: row.metadata ? JSON.parse(row.metadata) : {},
-        source_tool: row.source_tool,
-        source_id: row.source_id,
-        tenant_id: row.tenant_id,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        // Provenance (from metadata or separate table)
-        provenance: row.metadata ? JSON.parse(row.metadata).provenance : null,
-      }));
+      return (results.results || []).map((row: any) => {
+        const meta = row.metadata
+          ? typeof row.metadata === "string"
+            ? JSON.parse(row.metadata)
+            : row.metadata
+          : {};
+        return {
+          id: row.id,
+          entity_type: row.entity_type,
+          name: row.name,
+          status: row.status,
+          metadata: meta,
+          source_tool: row.source_tool,
+          source_id: row.source_id,
+          tenant_id: row.tenant_id,
+          created_at: row.created_at,
+          updated_at: row.updated_at,
+          provenance: meta.provenance || null,
+          // Canonical KPI & Business Context dimensions (§11.1a)
+          target_value: meta.target_value,
+          current_value: meta.current_value,
+          unit: meta.unit,
+          measured_at: meta.measured_at,
+          value: meta.value,
+          probability: meta.probability,
+          stage: meta.stage,
+          target_date: meta.target_date,
+          amount: meta.amount,
+          currency: meta.currency,
+          financial_status: meta.financial_status,
+          effective_date: meta.effective_date,
+          health_score: meta.health_score,
+          annual_value: meta.annual_value,
+          score: meta.score,
+          severity: meta.severity,
+          sla_due_at: meta.sla_due_at,
+          progress_pct: meta.progress_pct,
+        };
+      });
     } catch (error) {
-      console.error("[EntityAssembler] Failed to assemble entities:", error);
+      console.error("[EntityAssembler] Failed to assemble entities from D1:", error);
       return [];
     }
   }

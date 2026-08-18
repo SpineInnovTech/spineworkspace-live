@@ -29,7 +29,7 @@ vars = { ENVIRONMENT = "test" }
 
 [[env.test.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "to-be-created-schema-ai-test-kv"
+id = "18f20cce477a4e92a6be398074d21449"
 
 [[env.test.d1_databases]]
 binding = "SCHEMA_DB"

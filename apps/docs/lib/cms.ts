@@ -13,19 +13,27 @@ export interface BlogPost {
   slug: string;
   title: string;
   summary: string;
+  excerpt?: string;
   content: string;
   publishedAt: string;
   author: { name: string; avatar?: string };
   coverImage?: string;
+  coverImagePublicId?: string;
+  category?: string;
+  readTime?: string;
   tags: string[];
 }
 
 export interface CaseStudy {
   id: string;
+  slug?: string;
   title: string;
   company: string;
   summary: string;
-  results: string[];
+  excerpt?: string;
+  industry?: string;
+  logoPublicId?: string;
+  results: Array<string | { metric: string; value: string }>;
   publishedAt: string;
 }
 

@@ -8,7 +8,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: core
 ---
 
@@ -33,45 +33,45 @@ Reference this skill when:
 
 The Spine has 16 irreducible concepts:
 
-| Concept | Prefix | Description |
-|---------|--------|-------------|
-| Organization | `org_` | Legal entity owning the tenant |
-| Workspace | `wsp_` | Bounded context inside Organization |
-| Person | `usr_` | First-class human |
-| Team | `team_` | Durable grouping of Persons |
-| Process | `proc_` | Repeatable set of capabilities |
-| Project | `prj_` | Temporary initiative with timeline |
-| Objective | `obj_` | Measurable goal |
-| Outcome | `out_` | Evidence-verified result |
-| Asset | `ast_` | Durable resource |
-| Knowledge | `knw_` | Curated institutional memory |
-| Decision | `dec_` | Governance-approved choice |
-| Policy | `pol_` | Declarative rule |
-| Capability | `cap_` | Declarable action on the fabric |
-| Signal | `sig_` | Derived delta with score |
-| Memory | `mem_` | Captured observation with lifecycle |
-| Conversation | `conv_` | Twin-User dialog |
+| Concept      | Prefix  | Description                         |
+| ------------ | ------- | ----------------------------------- |
+| Organization | `org_`  | Legal entity owning the tenant      |
+| Workspace    | `wsp_`  | Bounded context inside Organization |
+| Person       | `usr_`  | First-class human                   |
+| Team         | `team_` | Durable grouping of Persons         |
+| Process      | `proc_` | Repeatable set of capabilities      |
+| Project      | `prj_`  | Temporary initiative with timeline  |
+| Objective    | `obj_`  | Measurable goal                     |
+| Outcome      | `out_`  | Evidence-verified result            |
+| Asset        | `ast_`  | Durable resource                    |
+| Knowledge    | `knw_`  | Curated institutional memory        |
+| Decision     | `dec_`  | Governance-approved choice          |
+| Policy       | `pol_`  | Declarative rule                    |
+| Capability   | `cap_`  | Declarable action on the fabric     |
+| Signal       | `sig_`  | Derived delta with score            |
+| Memory       | `mem_`  | Captured observation with lifecycle |
+| Conversation | `conv_` | Twin-User dialog                    |
 
 ### Memory Scopes
 
-| Scope | Primary Store | Write Policy | Lifecycle |
-|-------|--------------|--------------|-----------|
-| session | Durable Object | runtime_only | session |
-| user | DO + D1 index | user_direct (no approval) | until_user_clears |
-| work | DO + D1 index | admin_approves | workspace_retention |
-| entity | D1 + R2 + Vectorize | pipeline_or_twin_proposal | subject_lifecycle |
-| org | D1 + R2 + Vectorize | senior_admin_approves | permanent_until_hitl_removal |
+| Scope   | Primary Store       | Write Policy              | Lifecycle                    |
+| ------- | ------------------- | ------------------------- | ---------------------------- |
+| session | Durable Object      | runtime_only              | session                      |
+| user    | DO + D1 index       | user_direct (no approval) | until_user_clears            |
+| work    | DO + D1 index       | admin_approves            | workspace_retention          |
+| entity  | D1 + R2 + Vectorize | pipeline_or_twin_proposal | subject_lifecycle            |
+| org     | D1 + R2 + Vectorize | senior_admin_approves     | permanent_until_hitl_removal |
 
 ### Memory Kinds
 
-| Kind | Description | Example |
-|------|-------------|---------|
-| working | Current task context | "Reviewing ACME expansion opp" |
-| episodic | Past events with timestamps | "Last renewal required legal escalation" |
-| semantic | Learned facts | "ACME prefers quarterly billing" |
-| procedural | How-to knowledge | "Escalation path: CSM → VP → Legal" |
-| preference | User/org preferences | "User prefers Slack over email" |
-| continuity | Cross-session threads | "Deal stalled at proposal stage" |
+| Kind       | Description                 | Example                                  |
+| ---------- | --------------------------- | ---------------------------------------- |
+| working    | Current task context        | "Reviewing ACME expansion opp"           |
+| episodic   | Past events with timestamps | "Last renewal required legal escalation" |
+| semantic   | Learned facts               | "ACME prefers quarterly billing"         |
+| procedural | How-to knowledge            | "Escalation path: CSM → VP → Legal"      |
+| preference | User/org preferences        | "User prefers Slack over email"          |
+| continuity | Cross-session threads       | "Deal stalled at proposal stage"         |
 
 ## Read Operations
 
@@ -161,6 +161,7 @@ Write Rule: continuity_pipeline_writes
 ```
 
 Scoring pipeline (5 dimensions):
+
 1. Evidence Quality (0.30)
 2. Category Fit (0.20)
 3. Novelty (0.20)

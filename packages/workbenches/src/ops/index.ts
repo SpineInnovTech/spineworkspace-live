@@ -19,4 +19,14 @@ export const opsWorkbench: DomainWorkbenchDefinition = {
   workflows: opsWorkflows,
 };
 
-export { opsManifest, opsViews, opsEntities, opsKPIs, opsSignals, opsCapabilities, opsTwins, opsWorkflows, opsRoles };
+export {
+  opsManifest,
+  opsViews,
+  opsEntities,
+  opsKPIs,
+  opsSignals,
+  opsCapabilities,
+  opsTwins,
+  opsWorkflows,
+  opsRoles,
+};

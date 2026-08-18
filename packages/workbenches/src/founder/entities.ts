@@ -9,8 +9,18 @@ export const founderEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "title", type: "string", label: "Decision" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["proposed","decided","implemented","revisited"] },
-      { id: "impact", type: "enum", label: "Impact", enumValues: ["low","medium","high","critical"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["proposed", "decided", "implemented", "revisited"],
+      },
+      {
+        id: "impact",
+        type: "enum",
+        label: "Impact",
+        enumValues: ["low", "medium", "high", "critical"],
+      },
       { id: "date", type: "date", label: "Date" },
     ],
   },
@@ -22,7 +32,12 @@ export const founderEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "name", type: "string", label: "Initiative" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["planned","in-progress","completed","cancelled"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["planned", "in-progress", "completed", "cancelled"],
+      },
       { id: "owner", type: "reference", label: "Owner" },
     ],
   },

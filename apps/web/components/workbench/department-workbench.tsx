@@ -45,7 +45,11 @@ export function DepartmentWorkbench({ departmentId, onOODAAction }: DepartmentWo
     return entityQueries
       .flatMap((q) => (q.entities || []).map((e) => ({ ...e, category: q.entityType })))
       .filter(
-        (e) => !searchQuery || e.data.name?.toLowerCase().includes(searchQuery.toLowerCase())
+        (e: any) =>
+          !searchQuery ||
+          String(e.data?.name || e.data?.title || "")
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())
       );
   }, [entityQueries, searchQuery]);
 

@@ -26,7 +26,7 @@ export function DocViewer() {
   async function loadDocIndex() {
     try {
       const response = await fetch("/api/docs/index");
-      const data = await response.json();
+      const data = (await response.json()) as any;
       setDocs(data.files || []);
     } catch (error) {
       console.error("Failed to load docs:", error);
@@ -38,7 +38,7 @@ export function DocViewer() {
   async function openDoc(path: string) {
     try {
       const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`);
-      const data = await response.json();
+      const data = (await response.json()) as any;
       setDocContent(data.content);
       setSelectedDoc(path);
     } catch (error) {

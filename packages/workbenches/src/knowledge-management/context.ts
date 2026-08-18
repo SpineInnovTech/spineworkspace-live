@@ -11,14 +11,13 @@ export const knowledgeManagementTwins: TwinProfile[] = [
   },
 ];
 
-export const knowledgeManagementWorkflows: WorkflowDefinition[] = [
-];
+export const knowledgeManagementWorkflows: WorkflowDefinition[] = [];
 
 export const knowledgeManagementRoles: RoleBinding[] = [
   {
     roleId: "knowledge-manager",
     label: "Knowledge Manager",
-    permissions: ["km.article.create","km.content.suggest"],
-    defaultViews: ["dashboard","knowledge-base","documents","analytics"],
+    permissions: ["km.article.create", "km.content.suggest"],
+    defaultViews: ["dashboard", "knowledge-base", "documents", "analytics"],
   },
 ];

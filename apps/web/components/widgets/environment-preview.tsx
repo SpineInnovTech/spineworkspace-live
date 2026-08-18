@@ -65,7 +65,7 @@ export default function EnvironmentPreview() {
     try {
       const res = await fetch("/api/env/health");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = (await res.json()) as HealthStatus;
       setHealth(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch health");

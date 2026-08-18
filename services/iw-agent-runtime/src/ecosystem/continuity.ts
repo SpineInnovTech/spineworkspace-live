@@ -29,19 +29,22 @@ export interface ContinuityBundle {
   generatedAt: string;
   twinContext?: Record<string, unknown>;
   businessContext: Record<string, unknown>;
+  entityBusinessContext?: Record<string, unknown>;
   activationThresholds?: { minMemories: number; minSignals: number; requireCreamy: boolean };
 }
 
 export async function assembleContinuity(
   env: Env,
   tenantId: string,
-  opts?: { userId?: string; role?: string; limit?: number }
+  opts?: { userId?: string; role?: string; limit?: number; entityId?: string; accountId?: string }
 ): Promise<ContinuityBundle | null> {
   if (!env.CONTINUITY) return null;
   const qs = new URLSearchParams();
   if (opts?.userId) qs.set("user_id", opts.userId);
   if (opts?.role) qs.set("role", opts.role);
   if (opts?.limit) qs.set("limit", String(opts.limit));
+  if (opts?.entityId) qs.set("entity_id", opts.entityId);
+  if (opts?.accountId) qs.set("account_id", opts.accountId);
 
   try {
     const res = await env.CONTINUITY.fetch(
@@ -73,7 +76,7 @@ export function continuityContext(bundle: ContinuityBundle | null): string {
     .sort(([left], [right]) => left.localeCompare(right));
 
   if (businessContext.length) {
-    lines.push("Business context (governed dimensions):");
+    lines.push("Tenant Business Context (governed dimensions):");
     for (const [key, value] of businessContext.slice(0, 24)) {
       const rendered = Array.isArray(value)
         ? value.map(String).join(", ")
@@ -82,6 +85,29 @@ export function continuityContext(bundle: ContinuityBundle | null): string {
           : String(value);
       lines.push(`- ${key}: ${rendered.slice(0, 1_000)}`);
     }
+  }
+
+  if (bundle.entityBusinessContext) {
+    if (lines.length) lines.push("");
+    const eb = bundle.entityBusinessContext;
+    lines.push(
+      `Entity Business Context (§11.1a Interpretive Lens for ${eb.entity_name || eb.entity_id || "Account"}):`
+    );
+    if (eb.market_position) lines.push(`- Market Position: ${eb.market_position}`);
+    if (eb.cloud_strategy) lines.push(`- Cloud Strategy: ${eb.cloud_strategy}`);
+    if (eb.it_complexity_score !== undefined && eb.it_complexity_score !== null) {
+      lines.push(`- IT Complexity Score: ${eb.it_complexity_score}/10`);
+    }
+    if (eb.legacy_system_count !== undefined && eb.legacy_system_count !== null) {
+      lines.push(`- Legacy System Count: ${eb.legacy_system_count}`);
+    }
+    if (eb.tech_maturity) lines.push(`- Technical Maturity: ${eb.tech_maturity}`);
+    if (eb.business_model) lines.push(`- Business Model: ${eb.business_model}`);
+    if (eb.growth_stage) lines.push(`- Growth Stage: ${eb.growth_stage}`);
+    if (eb.tier) lines.push(`- Tier: ${eb.tier}`);
+    lines.push(
+      `- Interpretive Law (§11.1a): Do NOT evaluate raw health/renewal signals identically across accounts. Same metrics imply opposite actions: high maturity/cloud-native accounts with low health indicate configuration bottlenecks and expansion needs, whereas low maturity/legacy on-premise accounts indicate adoption overload and hands-on operational coaching.`
+    );
   }
 
   if (bundle.totalMemories === 0) return lines.join("\n");

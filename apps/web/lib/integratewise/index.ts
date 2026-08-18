@@ -17,7 +17,7 @@ export {
 // Types
 export type {
   SpineEntity,
-  SharedWorkbench,
+  LegacyClientWorkbench,
   Department,
   Connector,
   IntegrationConnection,

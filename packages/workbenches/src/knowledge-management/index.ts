@@ -5,7 +5,11 @@ import { knowledgeManagementEntities } from "./entities.js";
 import { knowledgeManagementKPIs } from "./kpis.js";
 import { knowledgeManagementSignals } from "./signals.js";
 import { knowledgeManagementCapabilities } from "./capabilities.js";
-import { knowledgeManagementTwins, knowledgeManagementWorkflows, knowledgeManagementRoles } from "./context.js";
+import {
+  knowledgeManagementTwins,
+  knowledgeManagementWorkflows,
+  knowledgeManagementRoles,
+} from "./context.js";
 
 export const knowledgeManagementWorkbench: DomainWorkbenchDefinition = {
   manifest: knowledgeManagementManifest,
@@ -19,4 +23,14 @@ export const knowledgeManagementWorkbench: DomainWorkbenchDefinition = {
   workflows: knowledgeManagementWorkflows,
 };
 
-export { knowledgeManagementManifest, knowledgeManagementViews, knowledgeManagementEntities, knowledgeManagementKPIs, knowledgeManagementSignals, knowledgeManagementCapabilities, knowledgeManagementTwins, knowledgeManagementWorkflows, knowledgeManagementRoles };
+export {
+  knowledgeManagementManifest,
+  knowledgeManagementViews,
+  knowledgeManagementEntities,
+  knowledgeManagementKPIs,
+  knowledgeManagementSignals,
+  knowledgeManagementCapabilities,
+  knowledgeManagementTwins,
+  knowledgeManagementWorkflows,
+  knowledgeManagementRoles,
+};

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { content, source, title, sourceUrl, metadata } = await request.json();
+    const { content, source, title, sourceUrl, metadata } = (await request.json()) as any;
 
     if (!content || !source) {
       return NextResponse.json({ error: "Content and source are required" }, { status: 400 });

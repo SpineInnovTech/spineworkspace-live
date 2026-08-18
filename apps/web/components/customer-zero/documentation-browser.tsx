@@ -27,7 +27,7 @@ export function DocumentationBrowser() {
   async function loadDocIndex() {
     try {
       const response = await fetch("/api/docs/index");
-      const data = await response.json();
+      const data = (await response.json()) as any;
       const files = data.files || [];
       // Sort by name and filter markdown files
       setDocs(
@@ -47,7 +47,7 @@ export function DocumentationBrowser() {
     setContentLoading(true);
     try {
       const response = await fetch(`/api/docs/read?path=${encodeURIComponent(path)}`);
-      const data = await response.json();
+      const data = (await response.json()) as any;
       setDocContent(data.content || "");
       setSelectedDoc(path);
     } catch (error) {

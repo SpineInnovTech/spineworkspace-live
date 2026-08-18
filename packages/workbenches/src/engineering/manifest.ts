@@ -7,5 +7,6 @@ export const engineeringManifest: DomainManifest = {
   icon: "code-2",
   color: { hex: "#14B8A6", cssVar: "--iw-engineering" },
   canonicalDepartmentKey: "ENGINEERING",
-  description: "Sprint management, bug tracking, code reviews, deployments, architecture, and incident response.",
+  description:
+    "Sprint management, bug tracking, code reviews, deployments, architecture, and incident response.",
 };

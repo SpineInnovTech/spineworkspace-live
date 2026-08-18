@@ -177,7 +177,12 @@ export class TwinAgent extends Agent<Env, TwinState> {
     // 1. Continuity-first grounding + activation gate (R8 / R12).
     //    The Twin reads governed Continuity as its primary source and only
     //    activates when continuity exists — it never answers blind.
-    const continuity = await assembleContinuity(this.env, tenantId, { userId });
+    const targetEntityId = params.entity_id || params.account_id || params.entity?.id;
+    const continuity = await assembleContinuity(this.env, tenantId, {
+      userId,
+      entityId: targetEntityId,
+      accountId: targetEntityId,
+    });
     const activation = evaluateActivation(
       { totalMemories: continuity?.totalMemories ?? 0 },
       continuity?.activationThresholds

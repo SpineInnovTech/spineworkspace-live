@@ -1,5 +1,6 @@
 export interface HITLEnv {
   ACT?: Fetcher;
+  FILES?: R2Bucket;
 }
 
 type HitlRecord = {
@@ -65,10 +66,13 @@ export class HITLGate {
         // KT NOTE: Must include approval_token when calling Act (Rule 5)
         const approvalToken = pending.approval_token || crypto.randomUUID();
         const executePayload = {
-          action: pending.recommended_action,
+          action: pending.recommended_action || "spine_mutation",
+          action_id: signal_id,
+          action_proposal_id: signal_id,
           signal_id,
           spine_id: pending.spine_id,
           workspace_id: pending.workspace_id,
+          tenant_id: String(pending.workspace_id || pending.tenant_id || "default"),
           analysis: pending,
           approval_token: approvalToken, // Required by KT Note
         };
@@ -104,23 +108,59 @@ export class HITLGate {
           });
         }
 
-        await this.state.storage.put(`hitl:${signal_id}`, {
+        const record: HitlRecord = {
           ...pending,
           status: "approved",
           resolved_by: user_id,
           resolved_at: Date.now(),
-        } satisfies HitlRecord);
+        };
+        await this.state.storage.put(`hitl:${signal_id}`, record);
+
+        if (this.env.FILES) {
+          try {
+            const auditKey = `audit/proposals/${(pending.tenant_id as string) || "default"}/${signal_id}-${Date.now()}.json`;
+            await this.env.FILES.put(auditKey, JSON.stringify(record, null, 2), {
+              customMetadata: {
+                tenant_id: (pending.tenant_id as string) || "",
+                signal_id,
+                status: "approved",
+                resolved_by: user_id || "",
+              },
+            });
+          } catch (r2Err) {
+            console.warn("[HITLGate] Failed to replicate approved audit record to R2:", r2Err);
+          }
+        }
+
         return new Response(JSON.stringify({ status: "executed" }), {
           headers: { "Content-Type": "application/json" },
         });
       }
 
-      await this.state.storage.put(`hitl:${signal_id}`, {
+      const rejectedRecord: HitlRecord = {
         ...pending,
         status: "rejected",
         resolved_by: user_id,
         resolved_at: Date.now(),
-      } satisfies HitlRecord);
+      };
+      await this.state.storage.put(`hitl:${signal_id}`, rejectedRecord);
+
+      if (this.env.FILES) {
+        try {
+          const auditKey = `audit/proposals/${(pending.tenant_id as string) || "default"}/${signal_id}-${Date.now()}.json`;
+          await this.env.FILES.put(auditKey, JSON.stringify(rejectedRecord, null, 2), {
+            customMetadata: {
+              tenant_id: (pending.tenant_id as string) || "",
+              signal_id,
+              status: "rejected",
+              resolved_by: user_id || "",
+            },
+          });
+        } catch (r2Err) {
+          console.warn("[HITLGate] Failed to replicate rejected audit record to R2:", r2Err);
+        }
+      }
+
       return new Response(JSON.stringify({ status: "rejected" }), {
         headers: { "Content-Type": "application/json" },
       });

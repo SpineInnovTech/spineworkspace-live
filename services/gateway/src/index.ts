@@ -500,7 +500,11 @@ function routeRequest(
     default: {
       const fetcher = env[target] as Fetcher;
       const serviceName = TARGET_TO_SERVICE[target] || String(target);
-      return resilientFetch(serviceName, fetcher, request, tenantId);
+      const reqHeaders = new Headers(request.headers);
+      reqHeaders.set("cf-worker", "gateway");
+      if (tenantId) reqHeaders.set("x-tenant-id", tenantId);
+      const forwardReq = new Request(request, { headers: reqHeaders });
+      return resilientFetch(serviceName, fetcher, forwardReq, tenantId);
     }
   }
 }
@@ -606,7 +610,10 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
 
   // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
   if (rewrittenPath.startsWith("/api/v1/cognitive/twin/")) {
-    const action = rewrittenPath.slice("/api/v1/cognitive/twin/".length);
+    let action = rewrittenPath.slice("/api/v1/cognitive/twin/".length);
+    if (action.startsWith(`${userId}/`)) {
+      action = action.slice(userId.length + 1);
+    }
     rewrittenPath = `/v1/twin/${userId}/${action}`;
   } else if (rewrittenPath === "/api/v1/cognitive/twin") {
     rewrittenPath = `/v1/twin/${userId}`;
@@ -2541,23 +2548,37 @@ const handler = {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const response = await handler.fetch(request, env, ctx);
+    try {
+      const response = await handler.fetch(request, env, ctx);
 
-    // SECURITY FIX (L3): Inject standard security headers
-    // HSTS (HTTP Strict Transport Security) to force HTTPS
-    const secureResponse = new Response(response.body, response);
-    secureResponse.headers.set(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains; preload"
-    );
-    // X-Content-Type-Options: nosniff to prevent MIME type sniffing
-    secureResponse.headers.set("X-Content-Type-Options", "nosniff");
-    // X-Frame-Options: DENY to prevent clickjacking
-    secureResponse.headers.set("X-Frame-Options", "DENY");
-    // X-XSS-Protection: 1; mode=block
-    secureResponse.headers.set("X-XSS-Protection", "1; mode=block");
+      // SECURITY FIX (L3): Inject standard security headers
+      const secureResponse = new Response(response.body, response);
+      secureResponse.headers.set(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains; preload"
+      );
+      secureResponse.headers.set("X-Content-Type-Options", "nosniff");
+      secureResponse.headers.set("X-Frame-Options", "DENY");
+      secureResponse.headers.set("X-XSS-Protection", "1; mode=block");
 
-    return secureResponse;
+      return secureResponse;
+    } catch (err: any) {
+      console.error("[Gateway Fatal Fetch Error]:", err);
+      return new Response(
+        JSON.stringify({
+          error: "Gateway Internal Error",
+          message: err?.message || String(err),
+          stack: err?.stack,
+        }),
+        {
+          status: 500,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        }
+      );
+    }
   },
 };
 

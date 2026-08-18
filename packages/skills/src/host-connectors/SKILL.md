@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: integratewise
-  version: '1.0.0'
+  version: "1.0.0"
   pack: auth
 ---
 
@@ -92,7 +92,7 @@ Host types: `vercel | integratewise | custom | enterprise`
 
 ```typescript
 // Fetch from all active hosts
-const connectors = await fetchAllProjectedConnectors()
+const connectors = await fetchAllProjectedConnectors();
 // Aggregates: Vercel Marketplace + IW Platform + Enterprise Connectors
 ```
 

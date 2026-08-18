@@ -16,13 +16,18 @@ async function verifyDiscordSignature(
 
     const key = await crypto.subtle.importKey(
       "raw",
-      publicKeyBuffer,
-      { name: "Ed25519", namedCurve: "Ed25519" },
+      publicKeyBuffer as any,
+      { name: "Ed25519", namedCurve: "Ed25519" } as any,
       false,
       ["verify"]
     );
 
-    return await crypto.subtle.verify("Ed25519", key, signatureBuffer, message);
+    return await crypto.subtle.verify(
+      "Ed25519" as any,
+      key,
+      signatureBuffer as any,
+      message as any
+    );
   } catch {
     return false;
   }

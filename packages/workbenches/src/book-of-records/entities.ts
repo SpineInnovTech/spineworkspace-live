@@ -9,7 +9,12 @@ export const bookOfRecordsEntities: EntityDefinition[] = [
     statusField: "status",
     fields: [
       { id: "title", type: "string", label: "Title" },
-      { id: "status", type: "enum", label: "Status", enumValues: ["proposed","accepted","superseded","deprecated"] },
+      {
+        id: "status",
+        type: "enum",
+        label: "Status",
+        enumValues: ["proposed", "accepted", "superseded", "deprecated"],
+      },
       { id: "date", type: "date", label: "Date" },
       { id: "impact", type: "string", label: "Impact" },
     ],

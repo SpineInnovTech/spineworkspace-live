@@ -59,7 +59,7 @@ export function TemplateAnalysisDashboard() {
       const response = await fetch("/api/integrations/coda/templates/analysis?include=all");
       if (!response.ok) throw new Error("Failed to fetch analysis");
 
-      const data = await response.json();
+      const data = (await response.json()) as any;
       setAnalysis(data);
       if (data.domains.length > 0) {
         setSelectedDomain(data.domains[0].domain);

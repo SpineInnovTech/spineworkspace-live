@@ -5,7 +5,6 @@ import {
   STRIPPED_ENTRY_HEADERS,
   TENANT_SLUG_HINT_HEADER,
   parseEntryHostname,
-  projectionLandingPath,
 } from "./lib/entry-context";
 
 /**
@@ -25,7 +24,6 @@ export function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = "/404-workspace";
     target.search = "";
-    target.searchParams.set("reason", "invalid-host");
     return NextResponse.rewrite(target);
   }
 
@@ -39,19 +37,10 @@ export function proxy(request: NextRequest) {
   // Strip caller-supplied values so a client cannot forge a hostname-derived hint.
   for (const header of STRIPPED_ENTRY_HEADERS) requestHeaders.delete(header);
 
+  requestHeaders.set("x-projection-id", entry.projectionHint);
   requestHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
   if (entry.tenantSlugHint) {
     requestHeaders.set(TENANT_SLUG_HINT_HEADER, entry.tenantSlugHint);
-  }
-
-  // Only a root landing is rewritten. Deep links keep the route they asked for.
-  if (request.nextUrl.pathname === "/") {
-    const landing = projectionLandingPath(entry.projectionHint as any);
-    if (landing) {
-      const target = request.nextUrl.clone();
-      target.pathname = landing;
-      return NextResponse.rewrite(target, { request: { headers: requestHeaders } });
-    }
   }
 
   return NextResponse.next({ request: { headers: requestHeaders } });

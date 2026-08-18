@@ -68,7 +68,7 @@ export async function getTenantConnectors(
       throw new Error(`Failed to fetch connectors: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     const connectors = data.connectors || [];
 
     return setCache(tenantId, connectors);
@@ -95,7 +95,7 @@ export async function getTenantConnector(
 
     if (!response.ok) return null;
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     return data.connector || null;
   } catch (error) {
     console.error("[v0] Failed to fetch connector:", error);
@@ -124,7 +124,7 @@ export async function createTenantConnector(
       throw new Error(`Failed to create connector: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     invalidateCache(tenantId);
     return data.connector || null;
   } catch (error) {
@@ -155,7 +155,7 @@ export async function updateTenantConnector(
       throw new Error(`Failed to update connector: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     invalidateCache(tenantId);
     return data.connector || null;
   } catch (error) {
@@ -207,7 +207,7 @@ export async function getConnectorWebhooks(
 
     if (!response.ok) return [];
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     return data.webhooks || [];
   } catch (error) {
     console.error("[v0] Failed to fetch webhooks:", error);
@@ -231,7 +231,7 @@ export async function getConnectorSync(
 
     if (!response.ok) return null;
 
-    const data = await response.json();
+    const data = (await response.json()) as any;
     return data.sync || null;
   } catch (error) {
     console.error("[v0] Failed to fetch sync:", error);

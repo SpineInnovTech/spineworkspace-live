@@ -86,8 +86,8 @@ interface EntityCardProps {
 }
 
 function EntityCard({ entity, isSelected, onSelect, type }: EntityCardProps) {
-  const data = entity.data as Record<string, unknown>;
-  const name = data.name || data.title || entity.id;
+  const data = (entity.data || {}) as Record<string, any>;
+  const name = String(data.name || data.title || entity.id);
   const color = typeColors[type as keyof typeof typeColors] || "#6B7280";
   const icon = typeIcons[type as keyof typeof typeIcons] || "📦";
 

@@ -35,37 +35,30 @@ head_sampling_rate = 0.1
 # NANGO_BASE_URL = "http://localhost:3003"  # for dev only
 # Set in .dev.vars for local wrangler dev.
 
-# Core connector paths use D1 (DECISION 22). Nango is for auth brokering only.
-[[secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
 # [[secrets_store_secrets]]
-# binding = "NANGO_WEBHOOK_SECRET"
+# binding = "FORTRESS_DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "NANGO_WEBHOOK_SECRET"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-# Legacy Supabase (only for sub-loader compatibility during migration — guard all paths).
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
-[[secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# [[secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
 
 
@@ -183,23 +176,23 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.test.d1_databases]]
 binding = "EDGE_DB"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "16510bf2287a45d8b24163ddafd3d302"
+id = "9327acdfcf59458d83204252fea05bd5"
 
 [[env.test.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "a39351b73d014883a638b1eccd1faf11"
 
 [[env.test.queues.producers]]
-queue = "pipeline-process"
+queue = "pipeline-process-test"
 binding = "PIPELINE_QUEUE"
 
 [[env.test.queues.producers]]
-queue = "knowledge-ingest"
+queue = "knowledge-ingest-test"
 binding = "KNOWLEDGE_QUEUE"
 
 [[env.test.r2_buckets]]
@@ -227,40 +220,35 @@ service = "integratewise-loader-staging"
 binding = "STORE"
 service = "integratewise-store-staging"
 
-[[env.test.secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
 # [[env.test.secrets_store_secrets]]
-# binding = "NANGO_WEBHOOK_SECRET"
+# binding = "FORTRESS_DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "NANGO_WEBHOOK_SECRET"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[env.test.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.test.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [env.prod]
 name = "connector-prod"
@@ -303,40 +291,40 @@ bucket_name = "integratewise-files-prod"
 # binding = "CONNECTOR_SYNC"
 # service = "connector-sync-prod"
 
-[[env.prod.secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "NANGO_WEBHOOK_SECRET"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "NANGO_WEBHOOK_SECRET"
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
 
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
-[[env.prod.secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [dev]
 inspector_port = 9245

@@ -105,26 +105,27 @@ function contextMatches(input: ContextActionDecisionInput): boolean {
     (input.expected.principalId && context.principal.principalId !== input.expected.principalId) ||
     context.projection.projectionId !== input.expected.projectionId ||
     context.projection.viewId !== input.expected.viewId ||
-    (input.expected.returnRoute && context.returnState.route !== input.expected.returnRoute) ||
-    (input.expected.owner?.id &&
-      context.returnState.ownerId &&
-      context.returnState.ownerId !== input.expected.owner.id)
+    (input.expected.returnRoute && context.returnState.route !== input.expected.returnRoute)
   ) {
     return false;
   }
-  if (input.expected.selectionId && context.selection.entityId !== input.expected.selectionId) {
-    return false;
+  if (input.expected.owner?.id) {
+    const returnOwnerId = context.returnState.owner?.id ?? (context.returnState as any).ownerId;
+    if (returnOwnerId !== input.expected.owner.id) {
+      return false;
+    }
+  }
+  if (input.expected.selectionId) {
+    if (context.selection.entityId !== input.expected.selectionId) {
+      return false;
+    }
+    if (context.returnState.selectionId !== input.expected.selectionId) {
+      return false;
+    }
   }
   if (
     input.expected.selectionType &&
     context.selection.entityType !== input.expected.selectionType
-  ) {
-    return false;
-  }
-  if (
-    input.expected.selectionId &&
-    context.returnState.selectionId &&
-    context.returnState.selectionId !== input.expected.selectionId
   ) {
     return false;
   }

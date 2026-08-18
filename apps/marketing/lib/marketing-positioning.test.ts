@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";

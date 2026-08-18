@@ -25,9 +25,6 @@ export * from "./twin-memory";
 // Department Workbenches
 export * from "./workbenches";
 
-// Connector & MCP Integration
-export * from "./connectors";
-
 // Operational Templates
 export * from "./templates";
 
@@ -37,7 +34,6 @@ export * from "./lifecycle";
 // Re-export for convenience
 export { CapabilityEngine } from "./capability-engine/engine";
 export { ContextBuilder } from "./capability-context/context-builder";
-export { CapabilityRegistryImpl } from "./capability-registry/registry";
 export { CapabilityFabricExecutor } from "./capability-fabric/executor";
 export { OperatingCalendarEngine, createDefaultOperatingCalendar } from "./scheduling";
 export { TwinMemoryManager } from "./twin-memory";

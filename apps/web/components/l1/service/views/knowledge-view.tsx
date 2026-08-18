@@ -74,6 +74,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDocuments } from "@/lib/hooks/use-data";
+import { createClient } from "@/lib/supabase/client";
 import { mutate } from "swr";
 
 interface KnowledgeViewProps {
@@ -89,14 +90,16 @@ const categories = [
   { id: "digital-it", name: "Digital Presence & IT", icon: Monitor },
   { id: "finance", name: "Finance & Billing", icon: DollarSign },
   { id: "innovation", name: "Innovation & R&D", icon: FlaskConical },
-  { id: "investor-relations", name: "Investor Relations", icon: TrendingUp },
-  { id: "marketing", name: "Marketing & Brand", icon: Megaphone },
-  { id: "metrics", name: "Metrics & Dashboard", icon: BarChart3 },
-  { id: "misc-ops", name: "Misc & General Ops", icon: FolderKanban },
-  { id: "saas-tech", name: "SaaS & Tech", icon: Database },
-  { id: "sales", name: "Sales & Growth", icon: Target },
-  { id: "startup-launch", name: "Startup Launch", icon: Sparkles },
-  { id: "team-culture", name: "Team & Culture", icon: Users },
+  { id: "all", name: "All Documents", icon: FileText },
+  { id: "marketing", name: "Marketing", icon: Megaphone },
+  { id: "campaigns", name: "Campaigns", icon: Rocket },
+  { id: "social-media", name: "Social Media", icon: Linkedin },
+  { id: "branding", name: "Branding", icon: Award },
+  { id: "customer-success", name: "Customer Success", icon: Target },
+  { id: "consulting", name: "Consulting", icon: Briefcase },
+  { id: "templates", name: "Templates", icon: Package },
+  { id: "finance", name: "Finance", icon: DollarSign },
+  { id: "training-enablement", name: "Training & Enablement", icon: BookOpen },
   { id: "automations", name: "Automations", icon: Workflow },
   { id: "github-internal", name: "GitHub & Internal", icon: GitBranch },
   { id: "product-docs", name: "Product Docs & Runbooks", icon: FileText },
@@ -110,7 +113,7 @@ const iconOptions = [
   { value: "DollarSign", label: "Finance", icon: DollarSign },
   { value: "Award", label: "Award", icon: Award },
   { value: "Megaphone", label: "Marketing", icon: Megaphone },
-  { value: "Linkedin", label: "LinkedIn", icon: LinkedinIcon },
+  { value: "Linkedin", label: "LinkedIn", icon: Linkedin },
   { value: "Rocket", label: "Rocket", icon: Rocket },
   { value: "Workflow", label: "Workflow", icon: Workflow },
   { value: "Briefcase", label: "Business", icon: Briefcase },

@@ -8,7 +8,7 @@
  * through this module so the two surfaces cannot drift apart.
  */
 
-import type { ProjectionId } from "./types.js";
+import type { ProjectionId } from "./types";
 
 /** Primary product root domain. */
 export const ENTRY_ROOT_DOMAIN = "integratewise.ai";
@@ -62,6 +62,9 @@ export const RESERVED_ENTRY_LABELS = [
   "dev",
   "gateway",
   "mcp",
+  "admin",
+  "connector",
+  "marketplace",
 ] as const;
 
 const reservedLabels: ReadonlySet<string> = new Set(RESERVED_ENTRY_LABELS);

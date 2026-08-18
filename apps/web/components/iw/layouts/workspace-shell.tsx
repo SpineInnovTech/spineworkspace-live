@@ -444,84 +444,69 @@ function WorkspaceShellContent() {
 
         <SidebarFooter>
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <SidebarMenuButton size="lg" className="w-full">
-                  <Avatar className="size-7">
-                    <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex min-w-0 flex-1 flex-col text-left">
-                    <span className="truncate text-sm font-medium leading-none">{displayName}</span>
-                    <span className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {displayEmail}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
-                </SidebarMenuButton>
-              }
-            />
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuButton size="lg" className="w-full">
+                <Avatar className="size-7">
+                  <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-1 flex-col text-left">
+                  <span className="truncate text-sm font-medium leading-none">{displayName}</span>
+                  <span className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {displayEmail}
+                  </span>
+                </div>
+                <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
+              </SidebarMenuButton>
+            </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <UserRound aria-hidden="true" />
-                  Profile
+                <DropdownMenuItem
+                  onClick={() => router.push("/profile")}
+                  className="cursor-pointer"
+                >
+                  <UserRound className="mr-2 size-4" aria-hidden="true" />
+                  <span>Profile</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings aria-hidden="true" />
-                  Preferences
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={signOut}>
-                  <LogOut aria-hidden="true" />
-                  Sign out
+                <DropdownMenuItem onClick={() => router.push("/admin")} className="cursor-pointer">
+                  <Settings className="mr-2 size-4" aria-hidden="true" />
+                  <span>Settings & Admin</span>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => signOut?.()}
+                className="cursor-pointer text-destructive focus:text-destructive"
+              >
+                <LogOut className="mr-2 size-4" aria-hidden="true" />
+                <span>Log out</span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="flex min-h-0 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
-          <SidebarTrigger />
-          <Separator orientation="vertical" className="h-4" />
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
-            <span className="text-muted-foreground">{activeSectionLabel ?? "Workspace"}</span>
-            <span className="text-muted-foreground">/</span>
-            <span className="font-medium">{activeItemLabel}</span>
-          </nav>
-          <div className="hidden items-center gap-2 md:flex">
-            <Badge variant="outline" className="font-mono text-[10px]">
-              {currentProjectionId}
-            </Badge>
-            <Badge
-              variant="outline"
-              className={
-                activeProjectionStatus === "ready"
-                  ? "border-primary/40 text-primary"
-                  : activeProjectionStatus === "stale"
-                    ? "border-chart-2/50 text-chart-2"
-                    : activeProjectionStatus === "error"
-                      ? "border-destructive/50 text-destructive"
-                      : "border-border text-muted-foreground"
-              }
-            >
-              {activeProjectionStatus}
-            </Badge>
-            {activeProjectionCursor ? (
-              <Badge variant="secondary" className="font-mono text-[10px]">
-                seq {activeProjectionCursor.lastSequence}
-              </Badge>
-            ) : null}
+      <SidebarInset className="flex flex-col">
+        {/* Top Navbar */}
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <span className="text-sm font-semibold tracking-tight text-foreground">
+              {activeItemLabel}
+            </span>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+
+          <div className="flex items-center gap-2">
+            {/* Quick search input */}
             <div className="relative hidden md:block">
               <Search
-                className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
+                type="search"
                 placeholder="Search views, pages, and entities..."
                 className="h-8 w-56 pl-8"
                 aria-label="Search workspace"
@@ -529,29 +514,27 @@ function WorkspaceShellContent() {
             </div>
             <Separator orientation="vertical" className="hidden h-4 md:block" />
             <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant={twinOpen ? "secondary" : "ghost"}
-                    size="sm"
-                    className="h-8 gap-1.5"
-                    onClick={() => setTwinOpen((open) => !open)}
-                    aria-expanded={twinOpen}
-                    aria-label="Toggle Twin Co-worker"
-                  >
-                    <BrainCog className="size-4 text-primary" aria-hidden="true" />
-                    <span className="hidden text-xs font-medium sm:inline">Twin</span>
-                    {!twinOpen && twinIndicatorCount > 0 ? (
-                      <Badge
-                        variant="secondary"
-                        className="ml-0.5 border-primary/30 bg-primary/15 px-1.5 py-0 text-[10px] text-primary"
-                      >
-                        {twinIndicatorCount}
-                      </Badge>
-                    ) : null}
-                  </Button>
-                }
-              />
+              <TooltipTrigger asChild>
+                <Button
+                  variant={twinOpen ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-8 gap-1.5"
+                  onClick={() => setTwinOpen((open) => !open)}
+                  aria-expanded={twinOpen}
+                  aria-label="Toggle Twin Co-worker"
+                >
+                  <BrainCog className="size-4 text-primary" aria-hidden="true" />
+                  <span className="hidden text-xs font-medium sm:inline">Twin</span>
+                  {!twinOpen && twinIndicatorCount > 0 ? (
+                    <Badge
+                      variant="secondary"
+                      className="ml-0.5 border-primary/30 bg-primary/15 px-1.5 py-0 text-[10px] text-primary"
+                    >
+                      {twinIndicatorCount}
+                    </Badge>
+                  ) : null}
+                </Button>
+              </TooltipTrigger>
               <TooltipContent>{twinOpen ? "Close Twin" : "Open Twin Co-worker"}</TooltipContent>
             </Tooltip>
           </div>

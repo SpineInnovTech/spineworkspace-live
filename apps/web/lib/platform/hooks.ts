@@ -251,7 +251,7 @@ export function usePlatformHealth() {
 // ── usePlatformDiscovery ──────────────────────────────────────────────────────
 
 export function usePlatformDiscovery() {
-  const { data, isLoading, error, mutate } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR<any>(
     "platform/discovery",
     async () => {
       try {
@@ -280,7 +280,7 @@ export function usePlatformDiscovery() {
 // ── usePlatformCatalog ────────────────────────────────────────────────────────
 
 export function usePlatformCatalog() {
-  const { data, isLoading, error } = useSWR(
+  const { data, isLoading, error } = useSWR<any>(
     "platform/catalog",
     async () => {
       try {

@@ -109,8 +109,8 @@ Format as JSON: { "summary": "...", "recommendations": ["...", "...", "..."], "a
       });
 
       if (response.ok) {
-        const data = await response.json();
-        const content = data.content[0].text;
+        const data = (await response.json()) as any;
+        const content = data.content?.[0]?.text || "";
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           return JSON.parse(jsonMatch[0]);
@@ -134,8 +134,8 @@ Format as JSON: { "summary": "...", "recommendations": ["...", "...", "..."], "a
       });
 
       if (response.ok) {
-        const data = await response.json();
-        const content = data.choices[0].message.content;
+        const data = (await response.json()) as any;
+        const content = data.choices?.[0]?.message?.content || "";
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           return JSON.parse(jsonMatch[0]);

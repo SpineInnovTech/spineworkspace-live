@@ -8,5 +8,6 @@ export const businessIntelligenceManifest: DomainManifest = {
   color: { hex: "#7C3AED", cssVar: "--iw-business-intelligence" },
   canonicalDepartmentKey: "BUSINESS_INTELLIGENCE",
   internal: true,
-  description: "Cross-functional reporting, data source management, visualization, and data quality monitoring.",
+  description:
+    "Cross-functional reporting, data source management, visualization, and data quality monitoring.",
 };

@@ -805,7 +805,7 @@ export default function PlatformDynamicPage() {
                   size="sm"
                   variant="ghost"
                   className="h-7 text-xs text-primary hover:underline px-2"
-                  onClick={() => handleAction(item.title)}
+                  onClick={() => handleAction(item)}
                 >
                   Manage →
                 </Button>

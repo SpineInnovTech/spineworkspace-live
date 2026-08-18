@@ -19,4 +19,14 @@ export const bookOfRecordsWorkbench: DomainWorkbenchDefinition = {
   workflows: bookOfRecordsWorkflows,
 };
 
-export { bookOfRecordsManifest, bookOfRecordsViews, bookOfRecordsEntities, bookOfRecordsKPIs, bookOfRecordsSignals, bookOfRecordsCapabilities, bookOfRecordsTwins, bookOfRecordsWorkflows, bookOfRecordsRoles };
+export {
+  bookOfRecordsManifest,
+  bookOfRecordsViews,
+  bookOfRecordsEntities,
+  bookOfRecordsKPIs,
+  bookOfRecordsSignals,
+  bookOfRecordsCapabilities,
+  bookOfRecordsTwins,
+  bookOfRecordsWorkflows,
+  bookOfRecordsRoles,
+};

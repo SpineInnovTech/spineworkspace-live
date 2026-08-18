@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const { message, context } = await request.json();
+    const { message, context } = (await request.json().catch(() => ({}))) as any;
 
     if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });

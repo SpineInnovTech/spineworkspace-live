@@ -3,7 +3,7 @@
 //
 // Source version: v2.0
 
-import type { RoleConfig, RoleId } from "../types.js";
+import type { RoleConfig, RoleId } from "../types";
 import {
   founderConfig,
   customerSuccessConfig,
@@ -17,7 +17,7 @@ import {
   financeConfig,
   legalConfig,
   personalConfig,
-} from "../roles.js";
+} from "../roles";
 
 const DEFAULT_ROLE_CONFIGS: Record<RoleId, RoleConfig | undefined> = {
   founder: founderConfig,

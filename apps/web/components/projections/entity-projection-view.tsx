@@ -14,6 +14,9 @@ import {
   type ProjectionRecord,
 } from "@/components/projections/projection-surfaces";
 import { CanvasSurface } from "@/components/projections/canvas-surface";
+import { useLiveProjection } from "@/hooks/use-live-projection";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 // ─── Specialized workbenches (lazy-loaded) ──────────────────────────────────
 
@@ -77,8 +80,6 @@ const TasksWorkbench = dynamic(
 );
 
 // ─── Registry: slug → specialized workbench component ──────────────────────
-// Each specialized workbench is a full-featured operational surface that
-// replaces the generic projection surfaces for that entity type.
 
 type WorkbenchComponent = React.ComponentType<{ destination: ProjectionDestination }>;
 
@@ -94,81 +95,6 @@ const SPECIALIZED_VIEWS: Record<string, WorkbenchComponent> = {
   notifications: NotificationsWorkbench,
   tasks: TasksWorkbench,
 };
-
-// ─── Generic surface records ─────────────────────────────────────────────────
-
-const RECORDS: ProjectionRecord[] = [
-  {
-    id: "IW-104",
-    title: "Resolve enterprise onboarding blocker",
-    type: "work_item",
-    status: "Blocked",
-    owner: "Maya Chen",
-    updated: "12m ago",
-    stage: "Triage",
-    metric: "6",
-  },
-  {
-    id: "IW-108",
-    title: "Approve Q3 customer expansion plan",
-    type: "decision",
-    status: "Review",
-    owner: "Nirmal Prince",
-    updated: "34m ago",
-    stage: "Decision",
-    metric: "82%",
-  },
-  {
-    id: "IW-113",
-    title: "Launch capability activation playbook",
-    type: "initiative",
-    status: "Active",
-    owner: "Arun Rivera",
-    updated: "1h ago",
-    stage: "Execution",
-    metric: "14",
-  },
-  {
-    id: "IW-117",
-    title: "Map renewal risks to account plans",
-    type: "risk",
-    status: "Planned",
-    owner: "Jordan Lee",
-    updated: "2h ago",
-    stage: "Planning",
-    metric: "$420k",
-  },
-  {
-    id: "IW-121",
-    title: "Publish operational source-of-truth policy",
-    type: "document",
-    status: "Done",
-    owner: "Sofia Patel",
-    updated: "Yesterday",
-    stage: "Complete",
-    metric: "98%",
-  },
-  {
-    id: "IW-126",
-    title: "Review pipeline confidence signals",
-    type: "signal",
-    status: "Active",
-    owner: "Maya Chen",
-    updated: "Yesterday",
-    stage: "Analysis",
-    metric: "73%",
-  },
-  {
-    id: "IW-131",
-    title: "Align team capacity with commitments",
-    type: "initiative",
-    status: "Review",
-    owner: "Nirmal Prince",
-    updated: "Mon",
-    stage: "Decision",
-    metric: "9",
-  },
-];
 
 const CANVAS_PAGES = [
   { id: "goals", title: "Company Goals & KPIs", icon: "target" as const },
@@ -187,19 +113,20 @@ export function EntityProjectionView({ destination }: { destination: ProjectionD
   const [projection, setProjection] = useState<ProjectionKind>(destination.projection);
   const [selected, setSelected] = useState<SelectedEntity | null>(null);
 
-  const selectRecord = (record: ProjectionRecord) => setSelected(toSelected(record));
-
   // Derive slug from href: "/projections/inbox" → "inbox"
-  const slug = destination.href.split("/").pop() ?? "";
+  const slug = destination.href.split("/").pop() ?? destination.entity ?? "overview";
   const SpecializedWorkbench = SPECIALIZED_VIEWS[slug];
 
+  // Fetch live projection records directly from the Gateway / Spine mesh
+  const { records, isLoading, error, refresh } = useLiveProjection(slug);
+
+  const selectRecord = (record: ProjectionRecord) => setSelected(toSelected(record));
+
   // If a specialized workbench exists for this slug, render it directly.
-  // It owns its own layout, Twin pane, and all CRUD actions.
   if (SpecializedWorkbench) {
     return <SpecializedWorkbench destination={destination} />;
   }
 
-  // Generic fallback: projection surfaces with standard shell
   return (
     <ProjectionShell
       breadcrumb={["Workspace", destination.entity.replaceAll("_", " "), destination.label]}
@@ -215,30 +142,56 @@ export function EntityProjectionView({ destination }: { destination: ProjectionD
       onProjectionChange={setProjection}
       selected={selected}
     >
-      {projection === "table" && (
-        <TableSurface records={RECORDS} selected={selected} onSelect={selectRecord} />
+      {error && (
+        <div className="mx-6 my-4 p-4 rounded-lg border border-destructive/20 bg-destructive/5 text-destructive flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium">Spine Projection Disconnected</p>
+              <p className="text-xs text-muted-foreground">{error.message}</p>
+            </div>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => refresh()} className="gap-2">
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </Button>
+        </div>
       )}
-      {projection === "board" && (
-        <BoardSurface records={RECORDS} selected={selected} onSelect={selectRecord} />
-      )}
-      {projection === "calendar" && (
-        <CalendarSurface records={RECORDS} selected={selected} onSelect={selectRecord} />
-      )}
-      {projection === "dashboard" && (
-        <DashboardSurface records={RECORDS} selected={selected} onSelect={selectRecord} />
-      )}
-      {projection === "feed" && (
-        <FeedSurface records={RECORDS} selected={selected} onSelect={selectRecord} />
-      )}
-      {projection === "canvas" && (
-        <CanvasSurface
-          pageTitle={destination.label === "Knowledge Base" ? "Company Wiki" : destination.label}
-          breadcrumbs={["Company", destination.label]}
-          intro="Welcome to the company workspace. This canvas brings together the pages, teams, goals, policies, and live operational records you need—without asking you to search for context."
-          subpages={CANVAS_PAGES}
-          selected={selected}
-          onSelect={setSelected}
-        />
+
+      {isLoading && records.length === 0 ? (
+        <div className="p-8 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+          <RefreshCw className="w-6 h-6 animate-spin text-primary" />
+          <p className="text-sm">Connecting to live Spine projection stream...</p>
+        </div>
+      ) : (
+        <>
+          {projection === "table" && (
+            <TableSurface records={records} selected={selected} onSelect={selectRecord} />
+          )}
+          {projection === "board" && (
+            <BoardSurface records={records} selected={selected} onSelect={selectRecord} />
+          )}
+          {projection === "calendar" && (
+            <CalendarSurface records={records} selected={selected} onSelect={selectRecord} />
+          )}
+          {projection === "dashboard" && (
+            <DashboardSurface records={records} selected={selected} onSelect={selectRecord} />
+          )}
+          {projection === "feed" && (
+            <FeedSurface records={records} selected={selected} onSelect={selectRecord} />
+          )}
+          {projection === "canvas" && (
+            <CanvasSurface
+              pageTitle={
+                destination.label === "Knowledge Base" ? "Company Wiki" : destination.label
+              }
+              breadcrumbs={["Company", destination.label]}
+              intro="Welcome to the company workspace. This canvas brings together the pages, teams, goals, policies, and live operational records you need—without asking you to search for context."
+              subpages={CANVAS_PAGES}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          )}
+        </>
       )}
     </ProjectionShell>
   );
