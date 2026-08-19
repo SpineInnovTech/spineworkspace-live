@@ -3,13 +3,25 @@
 **Status:** Grounded implementation companion — subordinate to
 [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) and
 [`SPEC_AMENDMENTS_v1.md`](SPEC_AMENDMENTS_v1.md)  
-**Verified against checkout:** 2026-08-13  
+**Verified against checkout:** 2026-08-20  
 **Purpose:** Account for every repository component and turn the canonical architecture into
 an explicit connection, ownership, deployment, storage, and remediation program.
 
 This companion does not create new product concepts or override the architecture. It answers
 the implementation question that the architecture alone cannot answer: **why does each thing
 in this repository exist, what owns it, what is it connected to, and what must happen to it?**
+
+## Current state summary (2026-08-20)
+
+| Category                   | Count                                         | Status                                                                                                     |
+| -------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Apps                       | 12 directories (11 manifests + mcp-servers)   | 9 material surfaces; 3 empty/untracked aliases                                                             |
+| Services                   | 31 directories (~30 Worker manifests)         | 9 core release; 12 bound/outside-release; 11 orphaned                                                      |
+| Packages                   | 48 directories (47 manifests + domain-shells) | ~57 logical units when nested counted                                                                      |
+| Core release Workers       | 9                                             | pipeline, connector, mcp-connector, connector-sync, knowledge, continuity, intelligence, workflow, gateway |
+| Stop-ship gaps             | 5                                             | Identity drift, connect-once drift, canonical writer placeholder, Hermes orphaned, reconciliation unproven |
+| Vertical integration proof | 1                                             | Three-flow A/B/C deterministic local proof (§16)                                                           |
+| Open decisions             | 10                                            | D11 identity, D12 isolation, D13 Twin/ADK, plus 7 more (§14)                                               |
 
 ## 1. Evidence and status rules
 
