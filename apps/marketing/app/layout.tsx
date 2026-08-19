@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./spine-theme.css";
 
 export const metadata: Metadata = {
   title: "Spine Workspace — The self-organizing workspace",
