@@ -1,41 +1,37 @@
-import type React from "react";
-import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
-
-const inter = localFont({
-  src: "./fonts/inter-latin-variable.woff2",
-  weight: "100 900",
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://integratewise.ai"),
-  alternates: {
-    canonical: "/",
-    types: { "application/rss+xml": "/rss.xml" },
-  },
-  title: "IntegrateWise Workbench — Connected, governed work",
-  description: MARKETING_POSITIONING.summary,
+  title: "Spine Workspace — The self-organizing workspace",
+  description:
+    "Spine Workspace is the center product of IntegrateWise: a self-organizing workspace where every role finds context, capability, and its next action.",
+  generator: "IntegrateWise",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: "/icon.svg",
+    icon: [
+      {
+        url: "/icon-light-32x32.png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/icon-dark-32x32.png",
+        media: "(prefers-color-scheme: dark)",
+      },
+      {
+        url: "/icon.svg",
+        type: "image/svg+xml",
+      },
+    ],
+    apple: "/apple-icon.png",
   },
-  openGraph: {
-    title: "IntegrateWise Workbench — Connected, governed work",
-    description: MARKETING_POSITIONING.summary,
-    siteName: "IntegrateWise",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "IntegrateWise Workbench — Connected, governed work",
-    description: MARKETING_POSITIONING.summary,
-    images: ["/og.png"],
-  },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "white" },
+    { media: "(prefers-color-scheme: dark)", color: "black" },
+  ],
 };
 
 export default function RootLayout({
@@ -44,34 +40,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "IntegrateWise",
-              url: "https://integratewise.ai",
-              logo: "https://integratewise.ai/icon.svg",
-              sameAs: [],
-              contactPoint: [
-                {
-                  "@type": "ContactPoint",
-                  email: "connect@integratewise.ai",
-                  contactType: "sales",
-                },
-              ],
-            }),
-          }}
-        />
-      </head>
-      <body className={`${inter.className} antialiased`} suppressHydrationWarning>
-        <a href="#main" className="skip-link">
-          Skip to main content
-        </a>
+    <html lang="en">
+      <body className="antialiased">
         {children}
+        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );
