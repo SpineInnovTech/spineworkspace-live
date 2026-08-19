@@ -119,12 +119,12 @@ const defaultShowcases: ShowcaseItem[] = [
   },
   {
     tag: "Capability Fabric & Loop",
-    title: "Governed execution via the OODA Loop.",
+    title: "Governed execution via the 12-Step Continuity Loop.",
     description:
-      "55+ registered MCP capabilities and the Silent Twin observe, orient, decide, and act — with strict human approval gates before execution.",
+      "55+ registered MCP capabilities and Twin observe, orient, decide, and act — with strict human approval gates before execution.",
     features: [
       "55+ MCP tool capabilities in shared pool",
-      "Continuous OODA Loop with persistent memory",
+      "Continuous 12-Step Loop with persistent memory",
       "Human authorization required for every action",
     ],
     visual: "intelligence",

@@ -6,15 +6,15 @@ import { SalesContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Sales Teams | SpineWorkspace",
+  title: "Sales & Revenue Pipeline | Spine Workspace by IntegrateWise",
   description:
-    "Close faster with full context. See every deal signal, every risk, every next step — without chasing updates.",
+    "A sales workspace that never loses context between stages. Live pipeline risk signals, Account 360, and approval-gated outreach.",
   alternates: { canonical: "/solutions/sales" },
   openGraph: {
-    title: "Sales Teams | SpineWorkspace",
+    title: "Sales & Revenue Pipeline | Spine Workspace",
     description:
-      "Close faster with full context. See every deal signal, every risk, every next step — without chasing updates.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "SpineWorkspace" }],
+      "A sales workspace that never loses context between stages. Close faster with full context over the Adaptive Spine.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Spine Workspace" }],
   },
 };
 
@@ -23,9 +23,9 @@ export default function SalesPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://spineworkspace.ai" },
-          { name: "Solutions", url: "https://spineworkspace.ai/solutions" },
-          { name: "Sales", url: "https://spineworkspace.ai/solutions/sales" },
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Solutions", url: "https://integratewise.ai/solutions" },
+          { name: "Sales", url: "https://integratewise.ai/solutions/sales" },
         ]}
       />
       <Header />

@@ -284,7 +284,7 @@ export function HeroSection() {
           </motion.div>
 
           <h1 className="text-[38px] sm:text-[60px] lg:text-[76px] font-semibold leading-[1.05] tracking-[-0.04em] text-white">
-            {["Your", "connected", "workbench"].map((word, i) => (
+            {["The", "workspace", "that"].map((word, i) => (
               <motion.span
                 key={i}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -301,7 +301,7 @@ export function HeroSection() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {["for", "people", "and", "AI"].map((word, i) => (
+            {["organizes", "itself"].map((word, i) => (
               <motion.span
                 key={`h-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
@@ -318,7 +318,7 @@ export function HeroSection() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {["that", "keeps", "you", "in", "control."].map((word, i) => (
+            {["around", "your", "work."].map((word, i) => (
               <motion.span
                 key={`g-${i}`}
                 initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}

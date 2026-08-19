@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
   },
-  title: "IntegrateWise Workbench — Connected, governed work",
+  title: "IntegrateWise — The Operational Continuity Platform | Spine Workspace",
   description: MARKETING_POSITIONING.summary,
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "IntegrateWise Workbench — Connected, governed work",
+    title: "IntegrateWise — The Operational Continuity Platform | Spine Workspace",
     description: MARKETING_POSITIONING.summary,
     siteName: "IntegrateWise",
     type: "website",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IntegrateWise Workbench — Connected, governed work",
+    title: "IntegrateWise — The Operational Continuity Platform | Spine Workspace",
     description: MARKETING_POSITIONING.summary,
     images: ["/og.png"],
   },

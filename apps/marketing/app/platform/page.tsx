@@ -12,14 +12,14 @@ import { PlatformStickyScroll } from "./sticky-sections";
 import { BreadcrumbJsonLd, SoftwareApplicationJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Platform — The Adaptive Spine | IntegrateWise",
+  title: "Platform — Operational Continuity Platform | IntegrateWise",
   description:
-    "The Self-Organizing Workspace Platform. Human and AI collaborative work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    "IntegrateWise is the Operational Continuity Platform—one governed spine connecting context, execution, and evidence across your entire operational lifecycle.",
   alternates: { canonical: "/platform" },
   openGraph: {
-    title: "Platform — The Adaptive Spine | IntegrateWise",
+    title: "Platform — Operational Continuity Platform | IntegrateWise",
     description:
-      "The Self-Organizing Workspace Platform. Human and AI collaborative work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+      "One spine. Every operation. Governed. IntegrateWise unifies context, AI reasoning, and governed execution.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 };
@@ -30,8 +30,8 @@ export default function PlatformPage() {
       <SoftwareApplicationJsonLd />
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://www.spineworkspace.com" },
-          { name: "Platform", url: "https://www.spineworkspace.com/platform" },
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Platform", url: "https://integratewise.ai/platform" },
         ]}
       />
       <Header />
@@ -40,9 +40,9 @@ export default function PlatformPage() {
         <StatsBar />
         <PlatformStickyScroll />
         <BentoShowcase
-          tag="The Workspace"
+          tag="The Adaptive Workbench"
           heading="See it all. Act on what matters."
-          subheading="The Workspace shows your accounts. The Cognitive Layer surfaces what you'd miss."
+          subheading="The Adaptive Workbench projects your work. Twin and Governed Actions surface evidence and enforce policy."
         />
         <ComparisonSection />
         <TestimonialsSection />

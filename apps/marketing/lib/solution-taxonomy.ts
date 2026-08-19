@@ -52,6 +52,15 @@ export interface MarketingLandingHost {
  */
 export const PUBLIC_SOLUTIONS = [
   {
+    id: "sales",
+    name: "Sales & Revenue Pipeline",
+    href: "/solutions/sales",
+    description: "Pipeline context, deal risk matrix, Account 360, and approval-gated outreach.",
+    icon: "trending-up",
+    group: "function",
+    workspaceAssociations: ["sales"],
+  },
+  {
     id: "customer-success",
     name: "Customer Success & TAMs",
     href: "/solutions/customer-success",
@@ -59,6 +68,26 @@ export const PUBLIC_SOLUTIONS = [
     icon: "user-check",
     group: "function",
     workspaceAssociations: ["account-success", "tam", "cs"],
+  },
+  {
+    id: "technical-account-success",
+    name: "Technical Account Success",
+    href: "/solutions/technical-account-success",
+    description:
+      "Cross-system incident timelines, system health, blocker queues, and governed escalation paths.",
+    icon: "wrench",
+    group: "function",
+    workspaceAssociations: ["technical-account-success"],
+  },
+  {
+    id: "marketing",
+    name: "Marketing & Campaign Ops",
+    href: "/solutions/marketing",
+    description:
+      "Campaign orchestration, revenue-connected attribution, and governed content publishing.",
+    icon: "sparkles",
+    group: "function",
+    workspaceAssociations: ["marketing", "campaigns"],
   },
   {
     id: "finance",
@@ -212,7 +241,14 @@ export const LEGACY_MARKETING_REDIRECTS = {
  * `brandstore`, `book-of-records`, and `orgmemory` remain internal-only.
  */
 export const MARKETING_LANDING_HOSTS = [
+  { hostname: "sales.integratewise.ai", destination: "/solutions/sales" },
+  { hostname: "marketing.integratewise.ai", destination: "/solutions/marketing" },
+  { hostname: "cs.integratewise.ai", destination: "/solutions/customer-success" },
   { hostname: "customer-success.integratewise.ai", destination: "/solutions/customer-success" },
+  {
+    hostname: "technical-account-success.integratewise.ai",
+    destination: "/solutions/technical-account-success",
+  },
   { hostname: "finance.integratewise.ai", destination: "/solutions/finance" },
   {
     hostname: "product-engineering.integratewise.ai",

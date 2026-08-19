@@ -6,13 +6,15 @@ import { CustomerSuccessRoleContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Customer Success & Account Managers | IntegrateWise",
-  description: "Save at-risk accounts. Accelerate renewals. Surface expansion signals.",
+  title: "Customer Success & TAM | Spine Workspace by IntegrateWise",
+  description:
+    "Proactive retention. Not reactive firefighting. Account health signals, renewal matrix, Twin-assembled QBRs, and governed escalation queues.",
   alternates: { canonical: "/solutions/customer-success" },
   openGraph: {
-    title: "Customer Success & Account Managers | IntegrateWise",
-    description: "Save at-risk accounts. Accelerate renewals. Surface expansion signals.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
+    title: "Customer Success & TAM | Spine Workspace",
+    description:
+      "Every account's health, usage, risk, and renewal timeline assembled in one success workspace over the Adaptive Spine.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Spine Workspace" }],
   },
 };
 

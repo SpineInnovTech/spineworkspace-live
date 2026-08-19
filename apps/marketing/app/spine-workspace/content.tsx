@@ -240,7 +240,7 @@ function ContinuityDiagram() {
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-white/35">
             <Bot className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
-            Silent Twin, surfaced only with material value
+            Twin, contextual intelligence surfaced with evidence
           </div>
         </div>
       </div>
@@ -264,15 +264,15 @@ export function SpineWorkspaceContent() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/50">
                 <Sparkles className="h-3.5 w-3.5 text-[#628BEA]" aria-hidden="true" />
-                IntegrateWise Workbench · Early access
+                Spine Workspace · Early access
               </div>
               <h1 className="mt-7 max-w-[700px] text-[48px] font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[64px] lg:text-[68px]">
-                One workbench. Every context. You approve what changes.
+                The workspace that organizes itself around your work.
               </h1>
               <p className="mt-7 max-w-[620px] text-[17px] font-medium leading-[1.65] tracking-[-0.015em] text-white/50 sm:text-[18px]">
-                One Auth resolves your identity once per host. The Spine discovers permitted tools,
-                preserves their work context, and projects what your role needs. The Silent Twin
-                prepares work. Governance controls execution.
+                One Auth resolves your identity once per host. The Adaptive Spine discovers
+                permitted tools, preserves their work context, and projects what your role needs.
+                The Twin prepares work. Governance controls execution.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link

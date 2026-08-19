@@ -65,48 +65,60 @@ function ApprovalMockup() {
 function FlowDiagram() {
   const steps = [
     {
-      label: "AI Detects",
-      icon: "🧠",
+      label: "1. Requested",
+      icon: "🎯",
       color: "rgba(139,92,246,0.15)",
       borderColor: "rgba(139,92,246,0.25)",
     },
     {
-      label: "Suggestion",
-      icon: "💡",
+      label: "2. Evaluated (Rule R5)",
+      icon: "⚖️",
       color: "rgba(251,191,36,0.15)",
       borderColor: "rgba(251,191,36,0.25)",
     },
     {
-      label: "Human Reviews",
+      label: "3. Approved",
       icon: "👤",
       color: "rgba(52,211,153,0.15)",
       borderColor: "rgba(52,211,153,0.25)",
     },
     {
-      label: "Execution",
+      label: "4. Executed",
       icon: "⚡",
       color: "rgba(52,211,153,0.15)",
       borderColor: "rgba(52,211,153,0.25)",
+    },
+    {
+      label: "5. Reconciled",
+      icon: "🔄",
+      color: "rgba(59,130,246,0.15)",
+      borderColor: "rgba(59,130,246,0.25)",
+    },
+    {
+      label: "6. Audited",
+      icon: "🛡️",
+      color: "rgba(16,185,129,0.15)",
+      borderColor: "rgba(16,185,129,0.25)",
     },
   ];
 
   return (
     <motion.div
       variants={fadeUp}
-      className="flex items-center justify-center gap-2 md:gap-4 flex-wrap"
+      className="flex items-center justify-center gap-2 md:gap-3 flex-wrap"
     >
       {steps.map((step, i) => (
-        <div key={step.label} className="flex items-center gap-2 md:gap-4">
+        <div key={step.label} className="flex items-center gap-2 md:gap-3">
           <div
-            className="flex items-center gap-2 rounded-xl px-4 py-3 border"
+            className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 border"
             style={{ background: step.color, borderColor: step.borderColor }}
           >
-            <span className="text-lg">{step.icon}</span>
-            <span className="text-[12px] font-semibold text-white/60 whitespace-nowrap">
+            <span className="text-base">{step.icon}</span>
+            <span className="text-[12px] font-semibold text-white/70 whitespace-nowrap">
               {step.label}
             </span>
           </div>
-          {i < steps.length - 1 && <span className="text-white/15 text-lg">→</span>}
+          {i < steps.length - 1 && <span className="text-white/20 text-sm">→</span>}
         </div>
       ))}
     </motion.div>
@@ -136,16 +148,17 @@ export function TrustSection() {
             variant="outline"
             className="mb-6 rounded-full border-amber-400/20 bg-amber-400/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-400/70 backdrop-blur-sm"
           >
-            Trust & Governance
+            Governed Actions & Approvals
           </Badge>
           <h2 className="section-heading text-white">
-            AI that{" "}
+            AI that acts.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-300">
-              cannot act without you.
+              But never goes rogue.
             </span>
           </h2>
-          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/35">
-            Every insight comes with evidence. Every action waits for your approval.
+          <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/45">
+            Twin reasons over compiled context and prepares next steps. Governance enforces
+            authority. Nothing consequential executes without verified policy and human approval.
           </p>
         </motion.div>
 

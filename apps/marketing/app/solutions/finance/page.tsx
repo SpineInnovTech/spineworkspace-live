@@ -5,15 +5,15 @@ import { FinanceContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "Finance — Revenue, Risk, Cash Clarity | IntegrateWise",
+  title: "Finance & Commercial Ops | Spine Workspace by IntegrateWise",
   description:
-    "ARR waterfall, ASC 606 compliance, bank reconciliation — the financial picture that finance leaders actually need to run the business.",
+    "Compliance embedded in every transaction flow. Burn rate, runway, invoicing, and revenue recognition governed, reconciled, and audit-ready by design.",
   alternates: { canonical: "/solutions/finance" },
   openGraph: {
-    title: "Finance — Revenue, Risk, Cash Clarity | IntegrateWise",
+    title: "Finance & Commercial Ops | Spine Workspace",
     description:
-      "ARR waterfall, ASC 606 compliance, bank reconciliation — the financial picture that finance leaders actually need to run the business.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise Finance" }],
+      "Real-time burn, runway, invoice reconciliation, and risk-classified approvals over the Adaptive Spine.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Spine Workspace Finance" }],
   },
 };
 
@@ -22,9 +22,9 @@ export default function FinancePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://www.spineworkspace.com" },
-          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
-          { name: "Finance", url: "https://www.spineworkspace.com/solutions/finance" },
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Solutions", url: "https://integratewise.ai/solutions" },
+          { name: "Finance", url: "https://integratewise.ai/solutions/finance" },
         ]}
       />
       <Header />

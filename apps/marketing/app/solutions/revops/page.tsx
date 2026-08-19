@@ -5,15 +5,15 @@ import { RevOpsContent } from "./content";
 import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
-  title: "RevOps — Pipeline, Forecast, Quota Clarity | IntegrateWise",
+  title: "RevOps & GTM Alignment | Spine Workspace by IntegrateWise",
   description:
-    "Revenue pipeline, forecast accuracy, quota attainment, and sales-to-CS handoff — the revenue operations picture that RevOps leaders need.",
+    "One source of truth for the entire revenue engine. Quota attainment, pipeline health, forecast accuracy, and cross-functional alignment in real time.",
   alternates: { canonical: "/solutions/revops" },
   openGraph: {
-    title: "RevOps — Pipeline, Forecast, Quota Clarity | IntegrateWise",
+    title: "RevOps & GTM Alignment | Spine Workspace",
     description:
-      "Revenue pipeline, forecast accuracy, quota attainment, and sales-to-CS handoff — the revenue operations picture that RevOps leaders need.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise RevOps" }],
+      "Unified revenue context, forecast reconciliation, and cross-functional operating rhythm over the Adaptive Spine.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Spine Workspace RevOps" }],
   },
 };
 
@@ -22,9 +22,9 @@ export default function RevOpsPage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://www.spineworkspace.com" },
-          { name: "Solutions", url: "https://www.spineworkspace.com/solutions" },
-          { name: "RevOps", url: "https://www.spineworkspace.com/solutions/revops" },
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Solutions", url: "https://integratewise.ai/solutions" },
+          { name: "RevOps", url: "https://integratewise.ai/solutions/revops" },
         ]}
       />
       <Header />

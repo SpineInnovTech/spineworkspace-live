@@ -5,15 +5,15 @@ import { Header } from "@/components/header";
 import { SpineWorkspaceContent } from "./content";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Workbench — The Self-Organizing Workspace",
+  title: "Spine Workspace — The Self-Organizing Workspace by IntegrateWise",
   description:
-    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
+    "The Self-Organizing Workspace that assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now.",
   alternates: { canonical: "/spine-workspace" },
   openGraph: {
-    title: "IntegrateWise Workbench — The Self-Organizing Workspace",
+    title: "Spine Workspace — The Self-Organizing Workspace",
     description:
-      "Human and AI collaborative work over the Adaptive Spine, empowered by One Auth Connectivity, Capability Fabric, and Continuity Platform via Loop.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise Workbench" }],
+      "One spine. Every operation. Governed. Human and AI collaborative work over the Adaptive Spine.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Spine Workspace" }],
   },
 };
 
@@ -22,10 +22,10 @@ export default function SpineWorkspacePage() {
     <div className="min-h-screen bg-dark-section">
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://www.spineworkspace.com" },
+          { name: "Home", url: "https://integratewise.ai" },
           {
-            name: "IntegrateWise Workbench",
-            url: "https://www.spineworkspace.com/spine-workspace",
+            name: "Spine Workspace",
+            url: "https://spineworkspace.com",
           },
         ]}
       />

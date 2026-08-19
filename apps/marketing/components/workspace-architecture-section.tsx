@@ -3,31 +3,31 @@ import { ArrowRight, BrainCircuit, Cable, CircleUserRound, Database, Layers3 } f
 const layers = [
   {
     icon: CircleUserRound,
-    label: "Entry",
-    title: "One Auth",
+    label: "Ingress & Fabric",
+    title: "OneAuth & Capability Fabric",
     description:
-      "Host-controlled authentication is the entry to the ecosystem. Connect a host once; the connected capabilities become projections in the host.",
+      "One connection per host with zero credential exposure. Connectors and MCP tool servers meet your data where it lives without rip-and-replace.",
   },
   {
-    icon: Cable,
-    label: "Product package",
-    title: "Discovery → capability",
+    icon: Database,
+    label: "Substrate",
+    title: "Adaptive Spine",
     description:
-      "Discovery, Spine cache, business context, loader, normalizer, MCP Connector, and tool capability turn connected systems into usable product surface.",
+      "The canonical operational graph unifying entity truth, temporal timelines, cross-system signals, and institutional memory.",
   },
   {
     icon: Layers3,
-    label: "Product",
-    title: "User Workbench",
+    label: "UI Surface",
+    title: "Adaptive Workbench",
     description:
-      "A human-facing workspace that projects the right context, actions, and approvals around the work that matters now.",
+      "Multi-view projections (Table, Kanban, Timeline, Canvas, Executive Dashboard) assembled dynamically around role, entity, and intent.",
   },
   {
     icon: BrainCircuit,
-    label: "Platform backend",
-    title: "Services + intelligence",
+    label: "Intelligence & Safety",
+    title: "Twin & Governed Actions",
     description:
-      "Packages, services, AI, agents, memory, and pipelines organize the workspace without making the AI the authority.",
+      "Contextual AI co-worker that analyzes root causes, drafts deliverables, and prepares actions gated by Rule R5 policy evaluation and human sign-off.",
   },
 ];
 
