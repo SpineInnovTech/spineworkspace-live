@@ -10,7 +10,7 @@ import type { LegacyProjectionRequest, SpineEntity, Signal } from "../types";
  * - brain_decisions (recorded decisions)
  */
 export class KnowledgeEnricher {
-  constructor(private env: any) {}
+  constructor(private env: any = {}) {}
 
   async enrich(
     entities: any[],
