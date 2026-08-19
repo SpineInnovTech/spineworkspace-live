@@ -1,11 +1,14 @@
 /** Canonical public language for the marketing application. */
 export const MARKETING_POSITIONING = {
-  productName: "IntegrateWise Workbench",
-  category: "The self-organizing workspace for connected, governed work.",
+  companyName: "IntegrateWise",
+  productName: "Spine Workspace",
+  category: "The Self-Organizing Workspace",
+  platformCategory: "Operational Continuity Platform",
+  tagline: "One spine. Every operation. Governed.",
   summary:
-    "Connect approved tools, organize work around governed context, and keep people in control of every action.",
+    "Spine Workspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
   access: {
-    href: "/contact",
-    label: "Request early access",
+    href: "https://activation.spineworkspace.com",
+    label: "Start Workspace Free",
   },
 } as const;
