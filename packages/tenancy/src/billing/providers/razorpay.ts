@@ -50,7 +50,6 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
       name: data.name,
       email: data.email,
       contact: data.phone,
-      notes: data.metadata,
     });
 
     return this.mapToBillingCustomer(response);
@@ -85,7 +84,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
       total_count: 120, // Example: 10 years
       customer_id: customerId,
       notes: { source: "integratewise" },
-    });
+    } as any);
 
     return this.mapToUnifiedSubscription(response);
   }
@@ -220,7 +219,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
 
     // Interval calculation
     let interval = 1;
-    let period = "monthly";
+    let period: "monthly" | "yearly" | "daily" | "weekly" = "monthly";
 
     if (plan.interval === "quarterly") {
       interval = 3;
@@ -240,7 +239,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
         description: "Created via IntegrateWise",
       },
       notes: plan.metadata,
-    });
+    } as any);
 
     return {
       id: response.id,
@@ -260,7 +259,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
       id: response.id,
       provider_id: this.config.providerId,
       name: response.item.name,
-      amount: response.item.amount / 100,
+      amount: (response.item.amount as number) / 100,
       currency: response.item.currency,
       interval: response.period === "yearly" ? "yearly" : "monthly", // simplified
       active: response.item.active,
@@ -287,12 +286,12 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
       customer_id: params.customerId,
       total_count: 120, // 10 years default
       notes: { source: "checkout" },
-    });
+    } as any);
 
     return {
       id: sub.id,
       url: sub.short_url,
-      customer_id: sub.customer_id,
+      customer_id: sub.customer_id ?? undefined,
       subscription_id: sub.id,
       status: "open",
     };

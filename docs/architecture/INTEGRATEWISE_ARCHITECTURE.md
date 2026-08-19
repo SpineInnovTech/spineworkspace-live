@@ -1715,26 +1715,11 @@ const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB
 The `DATABASE_URL` secret is bound in `wrangler.toml` for all environments (dev/test/prod).
 Neon migration `044_canonical_spine_neon_port.sql` creates the canonical tables.
 
-Its binding, `services/pipeline/wrangler.toml:118–120`:
-
-```toml
-[[d1_databases]]
-binding      = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine"
-database_id  = "YOUR_D1_DATABASE_ID_HERE"   # unreplaced scaffold placeholder
-```
-
-The database ID was never replaced. The binding never resolves. The guard is permanently
-false, and **every canonical write is silently skipped.** The surrounding `try/catch` logs
-to `console.warn`, so even a resolving binding would fail quietly. Three lines later:
-
-```ts
-// For writes, D1 is authoritative. Return success.
-return json({ success: true, written: entities.length, via: "d1-primary" });
-```
-
-Entities written only to the D1 _entity cache_ (`integratewise-spine-cache`) are reported as
-written. **A cache write is being returned as canonical persistence.**
+The D1 binding `CANONICAL_SPINE_DB` is provisioned (real UUID: `1dfe12bc-27be-4c5c-976e-8da691f5dde4`)
+and serves as the **edge cache** for fast reads. It is NOT the canonical store. The Neon
+`DATABASE_URL` is the canonical SSOT. The `CanonicalSpineWriter` constructor enforces this:
+Neon SQL is required (first arg), D1 is optional (second arg). If Neon is not provided,
+the R8 boundary guard rejects the write.
 
 Four implementations claim Spine authority; the two that matter are not the two anyone
 expected:
