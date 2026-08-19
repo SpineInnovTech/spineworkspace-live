@@ -1,127 +1,98 @@
-# IntegrateWise Architecture and Product Documentation
+# IntegrateWise & Spine Workspace — Architecture Documentation Index
 
-**Status:** Pointer index
-**Updated:** 2026-08-11
+**Status:** Canonical Authority Index  
+**Version:** v3.0.0-Canonical  
+**Authority Hierarchy:** [`SYSTEM_ARCHITECTURE_CANONICAL.md`](SYSTEM_ARCHITECTURE_CANONICAL.md) → [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) → Subsystem Constitutions
 
-## Authority
+---
 
-> ### → [**INTEGRATEWISE_ARCHITECTURE.md — canonical authority**](INTEGRATEWISE_ARCHITECTURE.md)
->
-> This is the primary architecture authority. If another architecture, visual,
-> pointer, or retained specification conflicts with it, this document wins,
-> subject to its recorded specification amendments.
+## 1. Master Canonical Authorities
 
-> ### → [**SPEC_AMENDMENTS_v1.md — canonical amendment**](SPEC_AMENDMENTS_v1.md)
->
-> Required implementation corrections. These amendments supersede conflicting
-> statements in the primary architecture and earlier architecture documents.
+These documents define the definitive architecture, category positioning, information hierarchy, and execution models across the entire platform.
 
-> ### → [**Final Architecture — visual companion**](../final-architecture.html)
->
-> Informative visual companion. It does not create independent architecture
-> authority and must be updated from the canonical Markdown when the two differ.
+| Document                                                                                       | Focus & Authority Scope                                                                                                                                |
+| :--------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**`SYSTEM_ARCHITECTURE_CANONICAL.md`**](SYSTEM_ARCHITECTURE_CANONICAL.md)                     | **Primary Platform Authority (v3.0.0)** — Complete 6-Layer Stack, 12-Step Loop, Single Context Law, 18 Projections, Governance & Ingress Architecture. |
+| [**`INTEGRATEWISE_ARCHITECTURE.md`**](INTEGRATEWISE_ARCHITECTURE.md)                           | **Core Subsystem Specification** — Technical architecture, Adaptive Spine substrate, Capability Fabric, Hermes router, and Provider reconciliation.    |
+| [**`SPINEWORKSPACE_INFORMATION_ARCHITECTURE.md`**](SPINEWORKSPACE_INFORMATION_ARCHITECTURE.md) | **Workspace Information Architecture** — User experience, navigation hierarchies, domain lenses, and projection routing.                               |
+| [**`SPEC_AMENDMENTS_v1.md`**](SPEC_AMENDMENTS_v1.md)                                           | **Architectural Amendments** — Superseding corrections, naming unification, and legacy terminology deprecations.                                       |
+| [**`CANONICAL_PLATFORM_ARCHITECTURE.md`**](CANONICAL_PLATFORM_ARCHITECTURE.md)                 | **Platform Architecture Deep-Dive** — Multi-tenant isolation, Fortress storage, and context compilation.                                               |
 
-Eleven specifications remain authoritative for their own implementation detail, subordinate to
-the document above:
+---
 
-1. [Tenant Spine: Fortress, Operational Cache and Flow Model](TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
-2. [Canonical Spine Schema Foundation](CANONICAL_SPINE_SCHEMA_FOUNDATION.md)
-3. [Spine Entity Table Schema](SPINE_ENTITY_TABLE_SCHEMA.md)
-4. [Tenant Lifecycle Schema Register](TENANT_LIFECYCLE_SCHEMA_REGISTER.md)
-5. [App Category / Entity Domain Classification](APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md)
-6. [Workbench Role Capability Map](WORKBENCH_ROLE_CAPABILITY_MAP.md)
-7. [IW-Spine-Network Plugin and MCP Marketplace Contract](IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)
-8. [Frontend Platform API and Discovery Spec](FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)
-9. [Runtime Substrate and Surface Contract](RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)
-10. [Codebase Excavation](CODEBASE_EXCAVATION.md) — the drift baseline
-11. [Host-Aware Continuity Runtime Spec](HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md)
+## 2. Constitutions & Execution Governance
 
-The [Canonical Ecosystem Coverage Companion](CANONICAL_ECOSYSTEM_COVERAGE_COMPANION.md)
-is the current repository-wide implementation map. It accounts for application, domain,
-package, Worker, configuration, deployment, migration, marketplace, control-surface, and
-documentation boundaries; separates configured wiring from runtime proof; and carries the
-dependency-ordered remediation ledger. It is an implementation companion, not an additional
-architecture authority.
+Fundamental invariant laws governing intelligence, actions, security, and runtime execution.
 
-The [Deployment Prerequisites](DEPLOYMENT_PREREQUISITES.md)
-defines the mandatory infrastructure, contract, and proof gates that must exist
-before any deployment event. It is a release prerequisite, subordinate to the
-canonical architecture.
+| Document                                                                   | Focus Area                                                                                                              |
+| :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| [**`GOVERNED_EXECUTION_RUNTIME.md`**](GOVERNED_EXECUTION_RUNTIME.md)       | Closed-loop execution runtime, non-repudiation, provider receipt verification, and mutation lifecycles.                 |
+| [**`GOVERNANCE_CONSTITUTION.md`**](GOVERNANCE_CONSTITUTION.md)             | 3-tier risk classification, Rule R5 (_Confidence never grants authority_), and Human-in-the-Loop (HITL) approval gates. |
+| [**`TWIN_CONSTITUTION.md`**](TWIN_CONSTITUTION.md)                         | Cognitive co-worker behavior, OODA reasoning loop, signal sweep, and context grounding invariants.                      |
+| [**`TWIN_BEHAVIOR.md`**](TWIN_BEHAVIOR.md)                                 | Proactive assistance protocols, proposal synthesis, and noise-reduction heuristics.                                     |
+| [**`CAPABILITY_CONSTITUTION.md`**](CAPABILITY_CONSTITUTION.md)             | Capability Fabric invariants, tool invocation safety, and provider-agnostic capability abstraction.                     |
+| [**`CAPABILITY_FABRIC.md`**](CAPABILITY_FABRIC.md)                         | Dynamic capability registration, discovery, routing, and permission-aware resolution.                                   |
+| [**`CONNECTOR_CONSTITUTION.md`**](CONNECTOR_CONSTITUTION.md)               | Bi-directional connector contracts, sync modes (Webhook, Connector, Pipeline, Workflow).                                |
+| [**`PROJECTION_CONSTITUTION.md`**](PROJECTION_CONSTITUTION.md)             | Domain projection lenses, multi-view switchers (Table, Board, Calendar, Canvas), and Single Surface Law.                |
+| [**`RUNTIME_CONSTITUTION.md`**](RUNTIME_CONSTITUTION.md)                   | Platform execution constraints, session lifecycles, and tenant boundary preservation.                                   |
+| [**`CANONICAL_ENTITY_CONSTITUTION.md`**](CANONICAL_ENTITY_CONSTITUTION.md) | Canonical entity schemas, relationships, provenance, and lifecycle states.                                              |
 
-The [System-Gap Execution Roadmap](SYSTEM_GAP_EXECUTION_ROADMAP.md)
-defines the workstreams for closing identified gaps before deployment. It is
-a release prerequisite, subordinate to the canonical architecture and the
-deployment prerequisites.
+---
 
-The [Product Statement Reconciliation (2026-08-13)](PRODUCT_STATEMENT_RECONCILIATION_2026-08-13.md)
-records the current product narration against this authority. It is a source-input and
-decision record, not an additional architecture authority.
+## 3. Data Models, Schemas & SQL Contracts
 
-## Microfrontends (three invokable surfaces)
+The authoritative data contracts defining the Adaptive Spine and storage layers.
 
-Three host-neutral, composable microfrontends — other surfaces invoke them:
+| Document                                                                           | Schema Scope                                                                                             |
+| :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| [**`CANONICAL_SPINE_SCHEMA.sql`**](CANONICAL_SPINE_SCHEMA.sql)                     | Comprehensive PostgreSQL / Neon DDL for entities, relationships, timeline events, signals, and evidence. |
+| [**`CANONICAL_SPINE_SCHEMA_FOUNDATION.md`**](CANONICAL_SPINE_SCHEMA_FOUNDATION.md) | Schema design principles, relational topology, foreign key constraints, and indexing strategy.           |
+| [**`CONTROL_PLANE_SCHEMA_AMENDMENTS.sql`**](CONTROL_PLANE_SCHEMA_AMENDMENTS.sql)   | Control plane schemas for tenant management, connector installations, and audit logging.                 |
+| [**`TENANT_D1_OPERATIONAL_SCHEMA.sql`**](TENANT_D1_OPERATIONAL_SCHEMA.sql)         | Cloudflare D1 / KV operational cache schema for high-throughput edge reads.                              |
+| [**`SPINE_ENTITY_TABLE_SCHEMA.md`**](SPINE_ENTITY_TABLE_SCHEMA.md)                 | Granular attribute dictionaries for accounts, opportunities, tickets, and tasks.                         |
+| [**`TENANT_LIFECYCLE_SCHEMA_REGISTER.md`**](TENANT_LIFECYCLE_SCHEMA_REGISTER.md)   | Provisioning, hydration, active, and decommissioning state transitions.                                  |
+| [**`ENTITY360_V2_MODEL.md`**](ENTITY360_V2_MODEL.md)                               | Multi-source entity consolidation contract and 360-degree context view specification.                    |
 
-| #   | Package                              | Role                                                                       | Status        |
-| --- | ------------------------------------ | -------------------------------------------------------------------------- | ------------- |
-| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
-| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                                           | ✅ Scaffolded |
-| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features                               | ✅ Scaffolded |
+---
 
-Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
+## 4. Ingress, Identity, MCP & Connector Mesh
 
-Everything else in this directory is absorbed, superseded or lineage. See
-[Appendix L](INTEGRATEWISE_ARCHITECTURE.md#appendix-l--document-disposition) for the
-disposition of all 94 files.
+Identity federation, Model Context Protocol (MCP) tooling, and external system connectivity.
 
-Files in `source/`, files explicitly marked Historical/Superseded and older
-versioned architecture documents are lineage, not current authority.
+| Document                                                                                                                 | Subsystem Scope                                                                         |
+| :----------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| [**`ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.md`**](ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.md)     | OneAuth session gateway, OAuth token broker, and zero-client-credential security model. |
+| [**`ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`**](ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md)                                 | Host-aware session grants and projection hint propagation.                              |
+| [**`MCP_POOL_OPERATIONAL_SPINE_FABRIC_CONTRACT.md`**](MCP_POOL_OPERATIONAL_SPINE_FABRIC_CONTRACT.md)                     | Model Context Protocol tool pooling, discovery, and runtime invocation contracts.       |
+| [**`MCP_POOL_DEPLOYMENT_RING_ISOLATION_CONTRACT.md`**](MCP_POOL_DEPLOYMENT_RING_ISOLATION_CONTRACT.md)                   | Multi-environment ring isolation (Ring 0 Core, Ring 1 Internal, Ring 2 Marketplace).    |
+| [**`MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md`**](MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md)                                   | MCP server lifecycle management across dev, staging, and prod environments.             |
+| [**`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`**](IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) | Third-party plugin SDK, manifest schemas, and capability verification.                  |
+| [**`CONNECTOR_RUNTIME_PROOF.md`**](CONNECTOR_RUNTIME_PROOF.md)                                                           | Provider connector execution verification and rate-limit handling.                      |
 
-## Current platform statement
+---
 
-```text
-Flow D tenant/authority binding
-→ Flow A structured data / Flow B evidence / Flow C cognitive candidates
-→ Operational Spine
-→ promotion record + required authority
-→ Governed Spine Writer
-→ Neon Fortress
-→ search/projection rehydration
-→ one RBAC Workbench + contextual Silent Twin
-→ Governance → Hermes → provider → reconciled outcome
-```
+## 5. Deployment, Microfrontends & Repository Governance
 
-Neon is canonical truth. D1/KV are bounded operational state. Aging never
-creates promotion authority. Department, role and industry are projection
-dimensions, not database partitions.
+Infrastructure boundaries, deployment prerequisites, and repository hygiene.
 
-## Messaging kit
+| Document                                                                                     | Focus Scope                                                                                |
+| :------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| [**`DEPLOYMENT_PREREQUISITES.md`**](DEPLOYMENT_PREREQUISITES.md)                             | Mandatory pre-flight verification gates prior to staging and production deployment.        |
+| [**`CANONICAL_ECOSYSTEM_COVERAGE_COMPANION.md`**](CANONICAL_ECOSYSTEM_COVERAGE_COMPANION.md) | Complete implementation map across apps, packages, workers, and services.                  |
+| [**`application-boundaries.md`**](application-boundaries.md)                                 | Service boundary definitions between web, marketing, gateway, and background runtimes.     |
+| [**`HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md`**](HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md)         | Edge proxy routing, subdomain rewrites, and tenant hint handling.                          |
+| [**`MICROFRONTENDS.md`**](MICROFRONTENDS.md)                                                 | Composable microfrontend contracts (`@integratewise/auth-connectors-mfe`, `platform-mfe`). |
+| [**`CANONICAL_REPO_TOPOLOGY.md`**](CANONICAL_REPO_TOPOLOGY.md)                               | Monorepo structure, package boundaries, and dependency graphs.                             |
+| [**`REPOSITORY_BOUNDARY_AUDIT.md`**](REPOSITORY_BOUNDARY_AUDIT.md)                           | Clean boundary enforcement between product UI, marketing, and core library code.           |
 
-**Your work, ready for you. The hard lifting, handled. You stay in control.**
+---
 
-IntegrateWise helps people stop spending their day hunting for information, reconstructing context, checking every tool, and starting routine work from zero. It connects the tools they already use and prepares the work before they arrive.
+## 6. Historical Lineage & Archival Records
 
-### Start here
+_The following documents are preserved for architectural lineage, decision history, and evolution context. When statements in these documents conflict with the Master Canonical Authorities, the Canonical Authorities take precedence._
 
-- [Daily-Work Product Narrative](PRODUCT_NARRATIVE.md) — the customer-facing story, daily job cycle, and product behavior.
-- [Stakeholder Pitch](STAKEHOLDER_PITCH.md) — a concise product and sales narrative.
-- [Messaging Guide](../marketing/MESSAGING_GUIDE.md) — website, sales, and demo language that stays grounded in buyer pain.
-- [Platform Architecture](PLATFORM_ARCHITECTURE.md) — internal implementation reference; not customer-facing messaging.
-
-### The customer promise
-
-The product should feel like this: the user opens IntegrateWise, sees what changed, understands what needs attention, picks up where they left off, and starts with the information and draft work already assembled.
-
-AI reads, connects, remembers, notices, organizes, drafts, and tracks. It does not send, change, decide, or run work on its own. The user remains in control.
-
-### Audience guide
-
-| Audience             | Lead with                                                          | Avoid leading with                                  |
-| -------------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
-| Daily users          | Less hunting, less context rebuilding, better preparation          | Architecture, memory systems, governance, AI models |
-| Buyers               | Reclaim productive time and reduce follow-up risk                  | Platform domains and provider choices               |
-| Technical evaluators | Connected sources, grounded context, user approval, safe execution | Marketing claims without product proof              |
-| Engineering          | Platform contracts and architecture laws                           | Buyer-facing positioning                            |
-
-### Source basis
-
-The buyer-facing documents are grounded in the supplied user, sales, and lifecycle writeups. They intentionally avoid unverified market sizing, revenue, traction, security certification, or customer-outcome claims.
+- [`integratewise-architecture-v2.0.md`](integratewise-architecture-v2.0.md), [`INTEGRATEWISE_ARCHITECTURE_v2.2.md`](INTEGRATEWISE_ARCHITECTURE_v2.2.md) — Earlier generation architectural syntheses.
+- [`locked-v1.md`](locked-v1.md), [`locked-v1.0.1.md`](locked-v1.0.1.md) — Version 1.0 specifications.
+- [`CONSOLIDATION_HANDOFF_LEDGER_2026-08-13.md`](CONSOLIDATION_HANDOFF_LEDGER_2026-08-13.md), [`DONOR_MIGRATION_REGISTER.md`](DONOR_MIGRATION_REGISTER.md) — Codebase migration ledgers.
+- [`CUSTOMER_ZERO_CONSTITUTION.md`](CUSTOMER_ZERO_CONSTITUTION.md), [`CUSTOMER_ZERO_DAILY_OPERATING_MANUAL.md`](CUSTOMER_ZERO_DAILY_OPERATING_MANUAL.md) — Customer Zero testbed operational guides.
+- [`source/`](source/), [`packaged/`](packaged/) — Extracted archive assets and raw notes.
