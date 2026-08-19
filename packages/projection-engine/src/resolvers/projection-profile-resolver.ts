@@ -253,8 +253,8 @@ function matchGrant(grant: string, required: string): boolean {
   return false;
 }
 
-function normalizeViewPath(path: string): string {
-  return path.trim().replace(/^\/+|\/+$/g, "");
+function normalizeViewPath(path?: string | null): string {
+  return (path ?? "").trim().replace(/^\/+|\/+$/g, "");
 }
 
 function toResolvedView(view: ProjectionSourceView): ResolvedWorkView {

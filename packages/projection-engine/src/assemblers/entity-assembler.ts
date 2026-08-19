@@ -17,7 +17,7 @@ import type { LegacyProjectionRequest, SpineEntity } from "../types";
  * 5. External HTTP (browser/SaaS boundary only)
  */
 export class EntityAssembler {
-  constructor(private env: any) {}
+  constructor(private env: any = {}) {}
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
     const { tenant_id, department, include = {}, options = {} } = request;
@@ -25,7 +25,7 @@ export class EntityAssembler {
     const limit = options.entity_limit || 100;
 
     // Primary read path: Service binding to Pipeline worker for policy-normalized entities
-    if (this.env.PIPELINE) {
+    if (this.env?.PIPELINE) {
       try {
         const typesParam = entityTypes.join(",");
         const res = await this.env.PIPELINE.fetch(

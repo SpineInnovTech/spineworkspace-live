@@ -1,5 +1,5 @@
 export class CapabilityResolver {
-  constructor(private env: any) {}
+  constructor(private env: any = {}) {}
 
   async resolve(request: LegacyProjectionRequest): Promise<Capability[]> {
     const tenantId = request.tenant_id;
