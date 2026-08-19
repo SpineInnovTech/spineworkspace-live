@@ -3146,6 +3146,265 @@ database. The Spine is the contract and the Workbench is the rendering.**
 
 ---
 
+## Part VII — Book-of-Record Baseline (2026-08-06)
+
+This section governs the implementation baseline for IntegrateWise. It unifies product
+doctrine, runtime boundaries, storage authority, service ownership, execution contracts,
+reconciliation, security, deployment, go-live sequencing, stop-ship rules, and acceptance
+criteria.
+
+### 7.1 What IntegrateWise Is
+
+IntegrateWise is a self-organizing operational Workbench. It gives every user one place
+to understand, decide, communicate, approve, and complete their work while the connected
+ecosystem coordinates continuously underneath.
+
+**Core promise:** One Workbench where the human and AI work together, while the connected
+ecosystem operates underneath.
+
+**Governing doctrine:** Truth you own. AI you rent. Approval in between. Verification
+before completion.
+
+### 7.2 Product Boundary Model
+
+IntegrateWise has four explicit architectural boundaries:
+
+- **Entry** — One Auth, MCP Auth, Marketplace discovery, Installation/launch handoffs,
+  Consent/permission requests, Host bridges, Workspace activation. Entry does not own
+  operational truth, projections, memory, orchestration, governance, or execution.
+
+- **Product** — The Workbench. Owns personal work surfaces, communications, department
+  projections, Twin interaction, AI coworker presentation, inline actions, approvals,
+  evidence review, intent capture, operational status display. Does not own credentials,
+  connector execution, canonical state, backend orchestration, policy evaluation, provider
+  verification, reconciliation.
+
+- **Platform** — Server-side operating system underneath the Workbench. Owns Gateway,
+  Identity/tenancy, Connector authority, Discovery, Business context, Projection, Spine,
+  Knowledge, Memory, Continuity, Capability Fabric, ADK, Orchestration, Governance,
+  Execution, Reconciliation, Evidence, Search, Notification, Audit, Observability, Security.
+
+- **Flows** — Activation, Hydration/sync, Work, Cognitive proposal, Approval, Execution,
+  Reconciliation, Memory promotion, Projection refresh.
+
+### 7.3 Storage Authority
+
+**Dual-tier storage topology:**
+
+- **Neon/PostgreSQL** — Tenant registry, organization lifecycle, subscriptions,
+  entitlements, deployment manifests, catalog management, platform policies, schema
+  versions, usage rollups, tenant runtime routing metadata, provisioning state.
+- **D1 (per-tenant)** — Live operational state: workspaces, users, roles, permissions,
+  entities, external identities, relationships, versions, events, tasks, proposals,
+  approvals, signals, communications, knowledge metadata, memory, continuity, connections,
+  capability grants, execution state, projection manifests, evidence references, audit
+  events, sync state, reconciliation state, transactional outbox, idempotency state.
+
+**Tenant isolation:** One-tenant-to-one-D1-database topology. Every durable D1 record
+carries `tenant_id` for defense in depth, export portability, migration safety, and
+forensic traceability.
+
+### 7.4 Platform Runtime Services
+
+Core services behind the Gateway:
+
+| Service                | Owns                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| IdentityService        | Users, memberships, roles, permissions, session validation   |
+| TenantService          | Tenant lifecycle, provisioning, subscriptions, entitlements  |
+| MarketplaceService     | Connector/plugin/MCP catalog, versions, publication          |
+| IntegrationService     | Tenant connections, OAuth lifecycle, health, sync cursors    |
+| DiscoveryService       | Signal discovery, schema discovery, dead-letter routing      |
+| BusinessContextService | Effective user context, communication/calendar context       |
+| ProjectionService      | Projection manifests, views, execution, invalidation         |
+| SpineService           | Canonical entities, external identity mapping, relationships |
+| WorkService            | Tasks, work items, assignments, queues, dependencies         |
+| CapabilityService      | Capability definitions, versions, grants, invocation auth    |
+| GovernanceService      | Proposals, approvals, policies, human decision records       |
+| ExecutionService       | Capability invocations, provider dispatch, retries, failures |
+| ReconciliationService  | Expected/observed state, verification, compensation          |
+| MemoryService          | Memory entries, scopes, promotion, consolidation, retention  |
+| ContinuityService      | Agent sessions, continuity ledger, checkpoints               |
+| EvidenceService        | Evidence snapshots, R2 artifacts, integrity, signatures      |
+| SearchService          | Tenant-scoped search across D1/Vectorize/AI Search           |
+| NotificationService    | Notification delivery, user preferences                      |
+| AuditService           | Immutable audit events, usage telemetry, cold archive        |
+| ObservabilityService   | Logs, traces, metrics instrumentation                        |
+
+**No service reads another service's database tables directly.**
+
+### 7.5 Command and Event Contracts
+
+**Governed Command Envelope** — Every mutation enters through one governed command envelope:
+
+```typescript
+interface PlatformCommand<TPayload> {
+  commandId: string;
+  commandType: string;
+  tenantId: string;
+  workspaceId?: string;
+  actor: { actorId: string; actorType: "user" | "agent" | "system" | "mcp_client" };
+  target?: { entityId?: string; entityType?: string };
+  payload: TPayload;
+  origin: { channel: "workbench" | "connector" | "mcp" | "workflow" | "agent" };
+  evidenceRefs: string[];
+  confidence?: number;
+  requestedAt: string;
+  idempotencyKey: string;
+}
+```
+
+**Platform Event Envelope** — Every asynchronous event uses a common envelope:
+
+```typescript
+interface PlatformEvent<TPayload> {
+  eventId: string;
+  eventType: string;
+  eventVersion: number;
+  tenantId: string;
+  workspaceId?: string;
+  aggregateType?: string;
+  aggregateId?: string;
+  causationId?: string;
+  correlationId: string;
+  commandId?: string;
+  actor?: { actorId: string; actorType: "user" | "agent" | "system" | "mcp_client" };
+  payload: TPayload;
+  occurredAt: string;
+  producer: string;
+}
+```
+
+**Transactional Outbox** — Domain mutation and event publication write atomically to:
+Domain record + evidence/source link + local audit event + `event_outbox`. The outbox
+publisher sends events to Cloudflare Queues.
+
+### 7.6 Projection Contract
+
+The Workbench never reads raw D1 tables. Every read goes through ProjectionService.
+
+**Formula:** Role + Department + Industry + Connected capabilities + Active context
+
+- Permissions + Governance policy = Projected Workbench.
+
+**Freshness states:**
+
+- `CURRENT` — Fresh projection succeeded
+- `STALE` — Cached projection returned under policy (unsafe actions disabled)
+- `FAILED` — No permitted projection available
+
+### 7.7 Twin and AI Coworker Model
+
+The Twin is a persistent, user-aligned continuity layer. It is proactive but governed.
+
+**Twin may:** Prepare daily brief, surface tasks, detect pending responses, retrieve
+context, organize work, explain changes, draft outputs, identify risks/opportunities,
+coordinate coworkers, propose actions, prepare evidence.
+
+**Twin may not:** Approve its own proposal, alter operational truth, execute without
+policy, conceal origin/evidence, claim completion before reconciliation.
+
+### 7.8 Execution and Reconciliation
+
+**Canonical flow:** Intent → Business Context → Capability resolution → Governance
+evaluation → Human approval → Execution dispatch → Provider acceptance → Reconciliation
+→ Verified operational state → D1 Spine update → Evidence + Audit + Memory proposal →
+Projection refresh.
+
+**Reconciliation states:** pending → observing → partially_verified → verified →
+failed → compensation_required → compensated → compensation_failed.
+
+**Invariant:** Provider acceptance is not completion. `compensated` is never presented
+as normal completion.
+
+### 7.9 Runtime Infrastructure
+
+| Technology          | Use                                    |
+| ------------------- | -------------------------------------- |
+| D1                  | Tenant operational Spine               |
+| KV                  | Session metadata, routing, rate limits |
+| R2                  | Documents, attachments, evidence       |
+| Vectorize/AI Search | Derived semantic retrieval             |
+| Durable Objects     | Live session coordination, presence    |
+| Queues              | Ingestion, execution, retry            |
+| Workflows           | Provisioning, migrations, approvals    |
+| Workers AI          | Edge inference                         |
+| AI Gateway          | Model routing, usage, cost controls    |
+
+### 7.10 Security and Zero Trust
+
+- Never trust hostname as authority
+- Never trust frontend-supplied tenant identity
+- Never trust frontend-supplied role or policy
+- Never trust projection hints as grants
+- Never trust provider acceptance as success
+- Never trust AI output as truth
+- Always derive authority server-side
+
+### 7.11 Go-Live Sequence
+
+1. **Contract Freeze** — Schemas, command/event envelopes, Projection DTOs, service
+   ownership, MCP v1 tools, tenant routing frozen
+2. **Runtime Provisioning** — Neon registry, tenant Worker, per-tenant D1, migrations
+3. **Core Vertical Loop** — One complete path: Connector event → normalization → D1
+   Spine → projection → Twin proposal → approval → execution → reconciliation → evidence
+4. **Product Wiring** — Frontend projections, tenant resolution, Workbench tasks/approvals,
+   Twin context, live refresh, stale-state indicators
+5. **Marketplace and Onboarding** — Connector catalog, activation, host-projected discovery,
+   onboarding bootstrap, first-use hydration, MCP v1 tools
+6. **Security and Reliability** — Idempotency, transactional outbox, immutable audit,
+   evidence signatures, tenant-scoped search, fleet monitoring, Customer Zero isolation
+7. **Release Verification** — All 16 verification points from §7.12
+
+### 7.12 Stop-Ship Rules
+
+Do not release if any of the following is true:
+
+1. The Product reads D1, Neon, or provider SDKs directly
+2. Tenant authority is accepted from the frontend
+3. A tenant runtime can access another tenant's D1
+4. A connector must be reconnected for each surface
+5. Twin can approve its own proposal
+6. AI output enters operational truth without governance
+7. Execution bypasses the governed command path
+8. Provider acceptance is displayed as completion
+9. Reconciliation history is overwritten
+10. Evidence can fail while the mutation succeeds
+11. Audit events can be silently dropped
+12. Cached projections appear current without freshness metadata
+13. MCP exposes internal engine operations
+14. Search can retrieve another tenant's context
+15. Mock data replaces a failed live projection without disclosure
+16. Customer Zero state is accessible from external tenant runtime
+17. Idempotent retries can create duplicate external actions
+18. Compensation is presented as successful completion
+
+### 7.13 Acceptance Criteria
+
+The baseline is operationally complete when:
+
+- One Auth can create a tenant and provision its runtime
+- Gateway dispatches to the correct tenant Worker
+- Every tenant Worker has its own bound D1
+- Workbench opens before full historical hydration
+- Connector Marketplace supports native, wrapped, and host-projected connectors
+- A connector connected once is reusable across authorized surfaces
+- Workbench reads use ProjectionService only
+- Every mutation uses the governed command envelope
+- Every event includes correlation and causation metadata
+- Every durable mutation writes an outbox record atomically
+- AI proposals preserve origin, confidence, and evidence
+- Human approval is cryptographically attributable
+- Execution and reconciliation remain separate stages
+- UI marks work complete only after verification
+- Memory improves continuity without replacing operational truth
+- MCP clients receive only semantic, tenant-scoped capabilities
+- Search is tenant-scoped
+- Audit and evidence are immutable and verifiable
+- Customer Zero and external tenants remain isolated
+
+---
+
 ## Specification amendments (2026-08-06)
 
 [`SPEC_AMENDMENTS_v1.md`](SPEC_AMENDMENTS_v1.md) contains 15 required implementation
@@ -3175,13 +3434,13 @@ and [`CONTROL_PLANE_SCHEMA_AMENDMENTS.sql`](CONTROL_PLANE_SCHEMA_AMENDMENTS.sql)
 
 ## Consolidation record
 
-| Before                                  | After                                                 |
-| --------------------------------------- | ----------------------------------------------------- |
-| 94 documents, 265,000 words             | 1 document + 10 retained specifications + 1 amendment |
-| 16 declared canonical                   | 1 canonical + 1 amendment                             |
-| 6 files with "canonical" in the name    | 0                                                     |
-| Conflicts resolved by precedence chains | Conflicts resolved in place; evolutions recorded      |
-| Drift discoverable only by excavation   | Drift register, dated, in Part III                    |
+| Before                                  | After                                               |
+| --------------------------------------- | --------------------------------------------------- |
+| 94 documents, 265,000 words             | 1 document + 10 retained specs + 1 amendment + BOR  |
+| 16 declared canonical                   | 1 canonical + 1 amendment + Book-of-Record baseline |
+| 6 files with "canonical" in the name    | 0                                                   |
+| Conflicts resolved by precedence chains | Conflicts resolved in place; evolutions recorded    |
+| Drift discoverable only by excavation   | Drift register, dated, in Part III                  |
 
 **Guiding principle.** Success is not more code or more documents. It is better thinking,
 coherent architecture, less complexity, and a product customers genuinely adopt. If a change

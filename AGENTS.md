@@ -17,7 +17,8 @@ Authority hierarchy:
 
 ```
 1. docs/architecture/INTEGRATEWISE_ARCHITECTURE.md
-   = architecture SSOT (includes consolidated Master Reference in Part V)
+   = architecture SSOT (Parts I-VII, includes consolidated Master Reference
+     in Part V and Book-of-Record Baseline in Part VII)
 
 2. AGENTS.md
    = repository execution rules derived from the architecture SSOT
@@ -44,6 +45,41 @@ that captures the essential structure from the Master Index:
 
 The full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
 supporting document for implementation specifics.
+
+### Consolidated Canon
+
+The architecture document contains a Consolidated Canon (Part VI) that
+defines the unified architecture:
+
+- Canonical hierarchy (One Auth → Adaptive Spine → Projection Engine → Workbench → Twin → Capability Fabric → Governance → Execution → Verify → Reconcile → Spine)
+- Canonical runtime loop (Discover/Install → Continue)
+- Adaptive Workbench (compiled, not constructed; Auto-Tuner inside projection loop)
+- Front-end consolidation (stable shell with contextual Twin)
+- Twin definition (Context Assembly + Retrieval + Memory + Reasoning + Research + Explanation + Preparation + Proposal + Coordination + Monitoring)
+- Capability Fabric + MCP Marketplace (execution path resolution, not product layer)
+- Final product model (one platform, not a stack of products)
+
+**The invariant:** Every UI surface is a projection over the Spine; no surface owns its own database. The Spine is the contract and the Workbench is the rendering.
+
+### Book-of-Record Baseline
+
+The architecture document contains a Book-of-Record Baseline (Part VII) that
+governs the implementation baseline:
+
+- Product Boundary Model (Entry, Product, Platform, Flows)
+- Storage Authority (Neon control-plane + D1 operational Spine per tenant)
+- 20 Platform Runtime Services (ownership contracts)
+- Governed Command Envelope (`PlatformCommand`)
+- Platform Event Envelope (`PlatformEvent`)
+- Transactional Outbox pattern
+- Projection Contract (formula, freshness states)
+- Twin and AI Coworker Model (may/may not)
+- Execution and Reconciliation (states, transitions, invariants)
+- Runtime Infrastructure (D1, KV, R2, Vectorize, DO, Queues, Workflows)
+- Security and Zero Trust (never trust/always derive)
+- Go-Live Sequence (7 phases)
+- Stop-Ship Rules (18 rules)
+- Acceptance Criteria
 
 ### Consolidated Canon
 
