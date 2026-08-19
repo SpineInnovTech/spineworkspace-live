@@ -125,6 +125,15 @@ app.post("/internal/nango/disconnect", async (c) => {
         )
         .bind(now, tenantId, integration_id)
         .run();
+      // Revoke the capability-fabric connection so resolution stops binding it.
+      await db
+        .prepare(
+          `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
+            WHERE tenant_id = ? AND provider = ?`
+        )
+        .bind(now, tenantId, integration_id)
+        .run();
+
       // Prune from the tenant_spine_config.connected_connectors projection array.
       const row = await db
         .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`)

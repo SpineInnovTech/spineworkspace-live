@@ -6,7 +6,9 @@
     "moduleResolution": "bundler",
     "outDir": "./dist",
     "rootDir": "../../",
-    "types": ["@cloudflare/workers-types"],
+    "types": [
+      "@cloudflare/workers-types"
+    ],
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "skipLibCheck": true
@@ -23,7 +25,12 @@
     "../../packages/coda-pack/templates.ts",
     "../../packages/coda-pack/infisical.ts",
     "../gateway/src/lib/jwt.ts",
-    "../gateway/src/descope-auth.ts"
+    "../gateway/src/descope-auth.ts",
+    "test/**/*.ts"
   ],
-  "exclude": ["**/*.test.ts", "node_modules", "dist"]
+  "exclude": [
+    "**/*.test.ts",
+    "node_modules",
+    "dist"
+  ]
 }
