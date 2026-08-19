@@ -48,6 +48,11 @@ defines the mandatory infrastructure, contract, and proof gates that must exist
 before any deployment event. It is a release prerequisite, subordinate to the
 canonical architecture.
 
+The [System-Gap Execution Roadmap](SYSTEM_GAP_EXECUTION_ROADMAP.md)
+defines the workstreams for closing identified gaps before deployment. It is
+a release prerequisite, subordinate to the canonical architecture and the
+deployment prerequisites.
+
 The [Product Statement Reconciliation (2026-08-13)](PRODUCT_STATEMENT_RECONCILIATION_2026-08-13.md)
 records the current product narration against this authority. It is a source-input and
 decision record, not an additional architecture authority.
