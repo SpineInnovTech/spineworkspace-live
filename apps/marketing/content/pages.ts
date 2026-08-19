@@ -6,66 +6,72 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "home",
     path: "/",
     seo: {
-      title: "Spine Workspace | The Self-Organizing Workspace for Human–AI Work",
+      title: "Spine Workspace | The Self-Organizing Workspace by IntegrateWise",
       description:
-        "Spine Workspace is the self-organizing workspace where humans and AI work from the same governed operational context.",
+        "Spine Workspace assembles the exact context, data, and governed actions you need based on your role and what is happening right now.",
       keywords: [
         "Spine Workspace",
+        "Self-Organizing Workspace",
         "governed AI",
-        "operational workspace",
-        "human AI collaboration",
-        "continuity platform",
+        "operational continuity",
+        "Adaptive Spine",
+        "IntegrateWise",
       ],
     },
     hero: {
-      eyebrow: "Spine Workspace",
-      title: "The self-organizing workspace for human–AI collaborative work",
+      eyebrow: "The Self-Organizing Workspace",
+      title: "The workspace that organizes itself around your work.",
       subtitle:
-        "Connect your ecosystem once, organize work around live operational context, and move from recommendation to governed action without losing control.",
+        "Spine Workspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
       primaryCta: {
-        label: "Explore solutions",
-        href: "/solutions",
+        label: "Start Workspace Free",
+        href: "https://activation.spineworkspace.com",
       },
       secondaryCta: {
-        label: "Book a demo",
-        href: "/book-demo",
+        label: "Explore solutions",
+        href: "/solutions",
         variant: "secondary",
       },
     },
     sections: [
       {
         id: "problem",
-        title: "Most organizations are still making people the integration layer",
-        body: "Work is split across systems, context decays between handoffs, and AI can help with language without truly participating in governed operational work. Spine Workspace creates the continuity layer between your systems and your AI.",
+        title: "Enterprise operations shouldn't fragment across 40 tools",
+        body: "Work is split across disconnected SaaS tabs, context decays at every boundary, and AI tools multiply risk when ungoverned. Spine Workspace creates the governed continuity layer across your entire operational lifecycle.",
       },
       {
         id: "how-it-works",
         title: "How Spine Workspace works",
         features: [
           {
-            title: "One Access",
+            title: "1. Connect",
             description:
-              "Connect the tenant ecosystem once and establish the foundation for governed visibility and action.",
+              "Link your approved systems once without migration or rip-and-replace. All credentials remain server-side.",
           },
           {
-            title: "Adaptive Spine",
+            title: "2. Assemble",
             description:
-              "Normalize operational entities, relationships, evidence, freshness, and provenance into a canonical context layer.",
+              "The Adaptive Spine builds canonical operational truth, connecting relationships, timeline events, and evidence.",
           },
           {
-            title: "Capability Fabric",
+            title: "3. Project",
             description:
-              "Expose the right capabilities through governed routes instead of scattering logic across disconnected tools.",
+              "Your workspace compiles around your role, your active entity, and your current intent, updating dynamically as work evolves.",
           },
           {
-            title: "Continuity Platform",
+            title: "4. Reason & Propose",
             description:
-              "Preserve relevant context across time, people, systems, and AI interactions.",
+              "Twin analyzes the compiled context, synthesizes cross-system evidence, drafts briefs, and proposes next actions.",
           },
           {
-            title: "Governed execution",
+            title: "5. Governed Execution",
             description:
-              "Move from proposal to approval to action to reconciliation with clear auditability and operational trust.",
+              "Every action moves through explicit risk classification, policy gates, and human approvals before external execution.",
+          },
+          {
+            title: "6. Reconcile & Continue",
+            description:
+              "Outcomes are verified against provider reality, preserving durable organizational memory and continuous context.",
           },
         ],
       },
@@ -74,7 +80,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
         title: "Why it feels self-organizing",
         bullets: [
           "The workspace adapts around role, department, domain, work, policy, and capabilities",
-          "AI works from bounded operational context instead of generic prompt memory",
+          "Twin works from bounded operational context instead of generic prompt memory",
           "Consequential actions stay evidence-backed, permission-aware, and auditable",
           "Operational truth remains honest about freshness, coverage, and uncertainty",
         ],
@@ -82,7 +88,7 @@ export const STATIC_PAGES: StaticPageContent[] = [
       {
         id: "domains",
         title: "Solutions for every operational domain",
-        body: "Spine Workspace supports revenue, customer, product, operational, knowledge, and leadership workflows through domain-specific projections rendered in one shared product.",
+        body: "Spine Workspace supports revenue, customer, technical, operational, and leadership workflows through domain-specific projections rendered in one shared product.",
         ctas: [
           { label: "View all solutions", href: "/solutions" },
           { label: "See pricing", href: "/pricing", variant: "secondary" },
@@ -95,16 +101,16 @@ export const STATIC_PAGES: StaticPageContent[] = [
     slug: "platform",
     path: "/platform",
     seo: {
-      title: "Platform | Spine Workspace",
+      title: "Operational Continuity Platform | IntegrateWise",
       description:
-        "Explore the Spine Workspace platform: One Access, Adaptive Spine, Capability Fabric, Continuity Platform, and governed execution.",
+        "Explore the IntegrateWise platform: Adaptive Spine, Capability Fabric, Governed Execution, and the 12-Step Continuity Loop.",
     },
     hero: {
-      eyebrow: "Platform",
-      title: "A governed operational platform for real human–AI work",
+      eyebrow: "The Operational Continuity Platform",
+      title: "Enterprise operations shouldn't fragment across 40 tools.",
       subtitle:
-        "Spine Workspace combines continuity, canonical context, capability routing, and approved execution into one operational system.",
-      primaryCta: { label: "Book a demo", href: "/book-demo" },
+        "IntegrateWise is the Operational Continuity Platform—one governed spine connecting context, execution, and evidence across your entire operational lifecycle.",
+      primaryCta: { label: "Explore Spine Workspace", href: "https://spineworkspace.com" },
       secondaryCta: { label: "Explore solutions", href: "/solutions", variant: "secondary" },
     },
     sections: [
@@ -113,36 +119,36 @@ export const STATIC_PAGES: StaticPageContent[] = [
         title: "Platform pillars",
         features: [
           {
-            title: "One Access",
-            description:
-              "Connect the tenant ecosystem once and establish authoritative operational context.",
-          },
-          {
             title: "Adaptive Spine",
             description:
-              "Model canonical entities, evidence, relationships, freshness, and provenance.",
+              "The governed continuity substrate connecting operational truth, knowledge, evidence, memory, and entity relationships.",
           },
           {
             title: "Capability Fabric",
             description:
-              "Normalize what actions are possible and route them through governed execution paths.",
+              "Normalizes what actions are possible across systems and routes them through governed execution paths.",
           },
           {
-            title: "Continuity Platform",
+            title: "Context Compiler",
             description:
-              "Preserve and transfer relevant context across systems, time, people, and AI agents.",
+              "Compiles unified active context bundles shared simultaneously by Views, Canvas, Twin, and Capabilities.",
           },
           {
-            title: "Spine Workspace Loop",
+            title: "Governance Policy Engine",
             description:
-              "Observe → Orient → Decide → Govern → Act → Reconcile → Learn → Reorganize.",
+              "Evaluates risk classification, authority, and human approval gates before executing any consequential mutation.",
+          },
+          {
+            title: "The 12-Step Continuity Loop",
+            description:
+              "Observe → Normalize → Resolve → Persist → Compile Context → Project → Reason → Propose → Govern → Execute → Reconcile → Continue.",
           },
         ],
       },
       {
         id: "trust",
-        title: "Why governance matters",
-        body: "Spine Workspace is designed for environments where it is not enough for AI to be useful. It must also be bounded, explainable, permission-aware, and operationally trustworthy.",
+        title: "Trust is architectural",
+        body: "IntegrateWise is engineered for environments where it is not enough for AI to be helpful. It must also be bounded, explainable, permission-aware, and operationally trustworthy.",
       },
     ],
   },
