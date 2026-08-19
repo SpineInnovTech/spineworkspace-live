@@ -45,6 +45,21 @@ that captures the essential structure from the Master Index:
 The full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
 supporting document for implementation specifics.
 
+### Consolidated Canon
+
+The architecture document contains a Consolidated Canon (Part VI) that
+defines the unified architecture:
+
+- Canonical hierarchy (One Auth → Adaptive Spine → Projection Engine → Workbench → Twin → Capability Fabric → Governance → Execution → Verify → Reconcile → Spine)
+- Canonical runtime loop (Discover/Install → Continue)
+- Adaptive Workbench (compiled, not constructed; Auto-Tuner inside projection loop)
+- Front-end consolidation (stable shell with contextual Twin)
+- Twin definition (Context Assembly + Retrieval + Memory + Reasoning + Research + Explanation + Preparation + Proposal + Coordination + Monitoring)
+- Capability Fabric + MCP Marketplace (execution path resolution, not product layer)
+- Final product model (one platform, not a stack of products)
+
+**The invariant:** Every UI surface is a projection over the Spine; no surface owns its own database. The Spine is the contract and the Workbench is the rendering.
+
 ## Final Implementation Status
 
 **Wiring Model**: Verified and mapped onto existing monorepo structure — no new top-level apps created.

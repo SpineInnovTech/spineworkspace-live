@@ -2810,6 +2810,340 @@ Twin behavior:
 - Proposes the first three actions for the day
 - Flags anything that degraded overnight
 
+# Part VI — Consolidated Canon
+
+This part consolidates the complete architecture into a single canonical
+reference. It supersedes all prior conflicting statements and represents
+the unified architecture as of this document.
+
+## 44. Canonical hierarchy
+
+```
+INTEGRATEWISE
+│
+├── ONE AUTH / IDENTITY
+│
+├── SPINE NETWORK / MARKETPLACE ENTRY
+│
+├── WORKSPACE ACTIVATION RUNTIME
+│
+├── CONNECTOR + INGESTION FABRIC
+│
+├── ADAPTIVE SPINE
+│   ├── Entity
+│   ├── Relationship
+│   ├── Timeline / Events
+│   ├── Operational State
+│   ├── Knowledge
+│   ├── Memory / Continuity
+│   ├── Context
+│   ├── Signals
+│   ├── Governance
+│   ├── Capability
+│   └── Projection
+│
+├── PROJECTION ENGINE
+│
+├── ADAPTIVE WORKBENCH
+│
+├── CONTEXTUAL TWIN
+│
+├── CAPABILITY FABRIC
+│
+├── GOVERNANCE
+│
+├── ORCHESTRATION / EXECUTION
+│
+└── VERIFY → RECONCILE → SPINE
+```
+
+## 45. Canonical runtime loop
+
+```
+Discover / Install
+      ↓
+One Auth
+      ↓
+Identify User + Organization + Tenant
+      ↓
+Connect Initial Systems
+      ↓
+Discover Connector / MCP / Tool Capabilities
+      ↓
+Ingest
+      ↓
+Load
+      ↓
+Aggregate by Tenant
+      ↓
+Normalize / Triage
+      ↓
+Promotion / Governance
+      ↓
+Adaptive Spine
+      ↓
+Projection Engine
+      ↓
+Adaptive Workbench
+      ↓
+User Works
+      ↓
+Twin Observes + Orients
+      ↓
+Ask / Assign
+      ↓
+Twin Researches / Prepares / Proposes
+      ↓
+Capability Resolver
+      ↓
+Governance / Authority Check
+      ↓
+Orchestrate + Execute
+      ↓
+Acknowledge
+      ↓
+Re-ingest Outcome
+      ↓
+Verify
+      ↓
+Reconcile
+      ↓
+Promote / Update Spine
+      ↓
+Re-project
+      ↓
+Rehydrate Workbench
+      ↓
+Continue
+```
+
+## 46. Adaptive Workbench — compiled, not constructed
+
+The Workbench is compiled rather than manually constructed:
+
+```
+Base Workbench
++ Identity
++ Role / Responsibility
++ Department
++ Industry
++ Permissions
++ Tenant Policy
++ Connected Systems
++ Available Spine Data
++ Available Capabilities
++ Current Lifecycle
++ Active Context
++ User Preferences
++ Observed Work Behaviour
++ Need Queue
+= Effective Workbench Projection
+```
+
+### Auto-Tuner
+
+The Auto-Tuner belongs **inside this projection loop**, not beside it as
+another platform service:
+
+```
+Activity
+    ↓
+Need Detection
+    ↓
+Need Queue
+    ↓
+Auto-Tuner
+    ↓
+Projection Tuning Proposal
+    ↓
+Policy / Governance
+    ↓
+Projection Engine
+    ↓
+Workbench Manifest vN+1
+    ↓
+Rehydrate
+    ↓
+Observe Outcome
+```
+
+It may reorder, filter, group, create lenses, change information density,
+surface capabilities and prioritize queues. It **does not mutate canonical
+Spine structure, permissions, policy or consequential execution rules**.
+
+## 47. Front-end consolidation — stable shell
+
+The stable shell:
+
+```
+INTEGRATEWISE
+│
+├── Home
+├── My Work
+├── Inbox
+├── Tasks
+├── My Queue
+├── Approvals
+├── Notifications
+│
+├── Work
+│    └── Adaptive domain / lifecycle projection
+│
+├── Knowledge / Context
+│
+└── Platform / Administration
+```
+
+The Twin appears contextually inside these surfaces. Clicking a task gives
+the Twin that task, related entities, timeline, signals, memory, policy and
+capabilities. Clicking an approval gives it the proposal, evidence,
+authority boundary and expected write-back. Clicking an entity gives it
+Entity 360 + relationships + memory + timeline.
+
+The older standalone pages (Home, Ask, Memory Timeline, Entity 360,
+Continuity, Governance, Connections) become a **capability/surface
+vocabulary**, not the primary application navigation.
+
+## 48. Twin — consolidated definition
+
+```
+TWIN
+=
+Context Assembly
++ Retrieval
++ Memory
++ Reasoning
++ Research
++ Explanation
++ Preparation
++ Proposal
++ Coordination
++ Monitoring
+```
+
+It follows the user's work instead of requiring the user to continually
+enter a chatbot.
+
+### Interaction grammar
+
+```
+OBSERVE  → Store / ingest into Spine
+ORIENT   → Ask Your Twin
+DECIDE   → Assign Your Twin
+ACT      → Approve Twin Action
+```
+
+### Authority boundaries
+
+```
+Twin ≠ authority
+Twin ≠ source of truth
+Twin ≠ direct UI composer
+Twin ≠ unrestricted executor
+
+Spine       = truth
+Projection  = presentation
+Twin        = intelligence
+Capability  = ability
+Governance  = authority
+Runtime     = execution
+```
+
+## 49. Capability Fabric + MCP Marketplace
+
+MCP is not another product layer. The marketplace exposes the
+IntegrateWise/Spine Network into external ecosystems:
+
+```
+Claude / ChatGPT / Gemini / Cursor / VS Code / Enterprise Agent / Other MCP Host
+       │
+       ▼
+IW Spine Network / MCP
+       │
+       ▼
+Identity + Tenant
+       │
+       ▼
+Capability Discovery
+       │
+       ▼
+Capability Resolver
+       │
+       ├── Native API
+       ├── MCP Tool
+       ├── Connector
+       ├── Agent
+       ├── Workflow
+       ├── Memory Fetch
+       ├── Local Runtime
+       └── Tool → Tool
+```
+
+The Workbench doesn't need to understand _how_ an operation executes. It
+requests a capability. The resolver determines the execution path;
+governance determines whether it may run.
+
+## 50. Final product model — one platform
+
+```
+                    INTEGRATEWISE
+         Governed AI Operating System for Work
+                         │
+                 ┌───────┴───────┐
+                 │               │
+             ONE AUTH       SPINE NETWORK
+                 │               │
+                 └───────┬───────┘
+                         ↓
+                  ADAPTIVE SPINE
+                  canonical truth
+                         │
+            ┌────────────┼────────────┐
+            ↓            ↓            ↓
+        Knowledge      Memory      Capabilities
+            │            │            │
+            └────────────┼────────────┘
+                         ↓
+                  PROJECTION ENGINE
+                         ↓
+                 ADAPTIVE WORKBENCH
+                         ↕
+                 CONTEXTUAL TWIN
+                         │
+                         ↓
+                 CAPABILITY FABRIC
+                         │
+                         ↓
+                    GOVERNANCE
+                         │
+                         ↓
+                ORCHESTRATION
+                         │
+                         ↓
+                     EXECUTE
+                         │
+                         ↓
+              VERIFY + RECONCILE
+                         │
+                         └────────→ SPINE
+                                      │
+                                      ↓
+                                  REPROJECT
+```
+
+### The architectural statement
+
+> Other work platforms give the user tools for constructing a workspace.
+> IntegrateWise discovers the work, establishes the operating model in the
+> Spine, compiles the Workbench, gives the Twin the resulting context,
+> resolves available capabilities, governs execution, learns from the
+> outcome, and continuously recompiles the environment around the work.
+
+### The invariant
+
+**Every UI surface is a projection over the Spine; no surface owns its own
+database. The Spine is the contract and the Workbench is the rendering.**
+
 ---
 
 ## Specification amendments (2026-08-06)
