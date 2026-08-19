@@ -1,6 +1,7 @@
 # IntegrateWise — Architecture
 
-**Status:** CANONICAL · Single architecture document
+**Status:** CANONICAL · Architecture source of truth
+**Authority hierarchy:** This doc > AGENTS.md > package-level docs > code + tests
 **Version:** 2.1 (consolidates Architecture Lock v1.1, its derived contracts, and the Host-Aware Continuity Runtime Spec)
 **Date:** 2026-07-31 · v2.1 host-aware runtime correction
 **Supersedes:** every other document in `docs/architecture/`. See [Appendix L](#appendix-l--document-disposition).
@@ -9,9 +10,14 @@
 
 ## How to read this document
 
-This is the only architecture document. If something contradicts it, this wins — including
-`AGENTS.md`, `CLAUDE.md`, and any file in `docs/architecture/` not listed as _Retained_ in
-Appendix K.
+This document is the canonical architecture source of truth for IntegrateWise
+and Spine Workspace.
+
+Other repository documents may describe implementation, operational procedures,
+or scoped development rules, but must not redefine canonical architecture.
+
+If something contradicts it, this wins — including `AGENTS.md`, `CLAUDE.md`,
+and any file in `docs/architecture/` not listed as _Retained_ in Appendix K.
 
 Three parts, read in order or entered at any heading:
 
