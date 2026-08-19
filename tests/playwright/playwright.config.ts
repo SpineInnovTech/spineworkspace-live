@@ -15,9 +15,9 @@ export default defineConfig({
     { name: "ui", testMatch: /.*\.ui\.ts/, use: { browserName: "chromium" } },
   ],
   webServer: {
-    command: "pnpm --filter @integratewise/web start",
+    command: "pnpm --filter @integratewise/web dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
-    timeout: 60 * 1000,
+    timeout: 120 * 1000,
   },
 });
