@@ -85,15 +85,7 @@ export async function buildAuthority(
     },
     actor: humanActor,
     context: { correlationId: crypto.randomUUID(), origin: "workbench" },
-    expectedEffects: [
-      {
-        kind: "email_message",
-        operation: "send",
-        targetType: "gmail_message",
-        description: "Send the follow-up email.",
-        assertions: { status: "SENT" },
-      },
-    ],
+    expectedEffects: [{ description: "Send the follow-up email.", assertions: { status: "SENT" } }],
   });
   if (!isHealthy(prepared)) throw new Error("prepare failed");
 

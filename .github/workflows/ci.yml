@@ -5,9 +5,13 @@ name: CI — Build & Validate
 #   - Unit tests run as a NON-BLOCKING signal: there is known pre-existing test-harness
 #     debt (workers pool not configured, CODA_API_TOKEN at import, Node-22 fetch `duplex`,
 #     legacy Supabase-era assertions). Tracked in docs/operations/TEST_STRATEGY.md.
-#   - Deprecated services (act, normalizer, think, govern, store, loader, agents) and
+#   - Deprecated services (act, normalizer, think, store, loader, agents) and
 #     integration-tests (need deployed infra) are excluded here and run in
 #     live-verification.yml.
+#   - The governed execution chain (capability fabric, govern, hermes, pipeline
+#     promotion, connector, projection engine, public MCP) is a BLOCKING gate in
+#     the `governed-chain` job below, along with the architecture boundaries.
+#     Those are the platform's safety invariants, not a health signal.
 #   - @integratewise/marketing is the canonical marketing site for integratewise.ai
 #     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
 #     blocking gate below.
@@ -113,7 +117,43 @@ jobs:
             --filter='!@integratewise/act' \
             --filter='!integratewise-normalizer-service' \
             --filter='!@integratewise/think' \
-            --filter='!@integratewise/govern' \
             --filter='!integratewise-store-service' \
             --filter='!integratewise-loader-service' \
             --filter='!@integratewise/integration-tests'
+
+  governed-chain:
+    name: Governed execution chain + architecture boundaries (hard gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Intent → Capability → Tool Capability → Connection → Governance →
+      # Approval → Hermes → Provider → Reconciliation → Promotion → Spine.
+      # A regression here means an action could execute without authority, so
+      # this gate blocks rather than reporting.
+      - name: Architecture boundaries
+        run: pnpm run check:architecture
+
+      - name: Governed execution chain tests
+        run: pnpm run test:governed-chain
+
+      - name: Governed chain summary
+        if: always()
+        run: |
+          echo "## Governed execution chain" >> $GITHUB_STEP_SUMMARY
+          echo "- **Architecture boundaries:** strict (hard gate)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Chain tests:** capability · govern · hermes · pipeline · connector · projection-engine · mcp-connector" >> $GITHUB_STEP_SUMMARY

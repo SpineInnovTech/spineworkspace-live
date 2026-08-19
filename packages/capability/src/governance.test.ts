@@ -62,9 +62,6 @@ describe("governance decision engine", () => {
       context: executionContext,
       expectedEffects: [
         {
-          kind: "account_record",
-          operation: "read",
-          targetType: "salesforce_account",
           targetId: "acc_1",
           description: "Read the account record.",
         },
@@ -160,9 +157,6 @@ describe("governance decision engine", () => {
       context: executionContext,
       expectedEffects: [
         {
-          kind: "refund",
-          operation: "create",
-          targetType: "stripe_refund",
           description: "Issue the refund.",
         },
       ],

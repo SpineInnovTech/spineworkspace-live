@@ -104,6 +104,12 @@ service = "continuity"
 binding = "PIPELINE"
 service = "pipeline"
 
+# The public MCP facade decides nothing: prepare_action, approve_action and
+# get_available_actions all resolve through the Governance decision engine.
+[[services]]
+binding = "GOVERN"
+service = "integratewise-govern-worker"
+
 [[services]]
 binding = "INTELLIGENCE"
 service = "intelligence"
@@ -193,6 +199,10 @@ service = "continuity-test"
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
+
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
 
 [[env.test.services]]
 binding = "INTELLIGENCE"
@@ -289,6 +299,12 @@ service = "continuity-prod"
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
+
+# NOTE: services/govern/wrangler.toml has no [env.prod] section yet, so there is
+# no isolated `govern-prod` Worker to bind here. Provision it (with its own D1,
+# SERVICE_SECRET and APPROVAL_SIGNING_SECRET) before enabling governed actions
+# in prod; binding the shared `integratewise-govern-worker` here would put prod
+# on test's governance database.
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"

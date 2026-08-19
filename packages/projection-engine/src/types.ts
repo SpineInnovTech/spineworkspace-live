@@ -91,7 +91,7 @@ export interface SharedWorkbench {
 
   // Capability Layer
   capabilities: Capability[];
-  governance: GovernanceDecision[];
+  governance: GovernanceStateProjection[];
   actions: AvailableAction[];
 
   // Twin Context
@@ -289,17 +289,15 @@ export interface Capability {
 
 // ─── Governance ──────────────────────────────────────────────────────────────
 //
-// Governance decisions are evaluated by the Projection Engine for composition
-// and enforced by the Capability Fabric for execution.
+// The Projection Engine projects governance *state* so the Workbench can show
+// which actions are open and which need approval. It does not decide anything:
+// the binding decision is made by the Governance service against an immutable
+// execution plan, and this projection reuses that canonical vocabulary rather
+// than defining one of its own.
 
-export interface GovernanceDecision {
-  capability_id: string;
-  decision: "allowed" | "approval_required" | "denied" | "escalated";
-  reason: string;
-  approver?: string;
-  expires_at?: string;
-  conditions?: string[];
-}
+import type { GovernanceStateProjection } from "./evaluators/governance-evaluator";
+
+export type { GovernanceStateProjection };
 
 // ─── Available Actions ───────────────────────────────────────────────────────
 //
@@ -341,7 +339,7 @@ export interface TwinContext {
   knowledge: KnowledgeContext;
   recent_proposals: Proposal[];
   active_capabilities: Capability[];
-  governance_summary: GovernanceDecision[];
+  governance_summary: GovernanceStateProjection[];
 }
 
 // ─── Proposals ───────────────────────────────────────────────────────────────

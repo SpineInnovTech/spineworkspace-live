@@ -29,7 +29,7 @@ import {
   policySnapshot,
   type ActorContext,
   type D1Like,
-  type Effect,
+  type ExpectedEffectDraft,
   type EvidenceReference,
   type ExecutionContext,
   type PolicySnapshot,
@@ -98,10 +98,12 @@ function fabricFor(db: D1Like): CapabilityFabric {
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
-const EffectSchema = z.object({
-  kind: z.string().min(1).max(120),
-  operation: z.enum(["create", "update", "delete", "send", "transition", "read"]),
-  targetType: z.string().min(1).max(120),
+/**
+ * Callers describe the effect they expect; they do not name it. The effect's
+ * kind, operation and target type are stamped from the resolved tool
+ * capability, so a plan cannot claim an effect the capability does not produce.
+ */
+const ExpectedEffectSchema = z.object({
   targetId: z.string().max(240).optional(),
   description: z.string().min(1).max(2_000),
   assertions: z.record(z.unknown()).optional(),
@@ -128,7 +130,7 @@ const PrepareSchema = z.object({
   input: z.record(z.unknown()).default({}),
   connection_id: z.string().max(240).optional(),
   preferred_provider: z.string().max(120).optional(),
-  expected_effects: z.array(EffectSchema).min(1).max(25),
+  expected_effects: z.array(ExpectedEffectSchema).min(1).max(25),
   evidence: z.array(EvidenceSchema).max(50).default([]),
   correlation_id: z.string().max(120).optional(),
   origin: z.enum(["workbench", "twin", "mcp", "automation"]).default("workbench"),
@@ -242,7 +244,7 @@ app.post("/v1/capability/prepare", async (c) => {
     },
     actor,
     context,
-    expectedEffects: body.expected_effects as readonly Effect[],
+    expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
     evidenceContext: body.evidence as readonly EvidenceReference[],
     idempotencyKey: body.idempotency_key,
   });
@@ -343,6 +345,25 @@ app.post("/v1/approvals", async (c) => {
     }
     throw error;
   }
+});
+
+// ── Actor-facing plan read ──────────────────────────────────────────────────
+// A reviewer must be able to see exactly what they are approving.
+
+app.get("/v1/capability/plans/:planId", async (c) => {
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const store = new D1AuthorityStore(c.env.DB);
+  const plan = await store.getExecutionPlan(actor.tenantId, c.req.param("planId"));
+  if (!plan) return c.json({ found: false, plan: null }, 404);
+
+  if (plan.workspaceId !== actor.workspaceId) {
+    return c.json({ found: false, plan: null }, 404);
+  }
+
+  return c.json({ found: true, plan });
 });
 
 // ── Authority records (trusted service binding only) ────────────────────────

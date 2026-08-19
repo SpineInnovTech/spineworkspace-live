@@ -8,6 +8,7 @@
 
 import type {
   ActorContext,
+  EffectOperation,
   ExecutionContext,
   ResolvedCapability,
   Reversibility,
@@ -15,7 +16,7 @@ import type {
 } from "./contracts";
 import { contentHash } from "./canonical-json";
 
-export type EffectOperation = "create" | "update" | "delete" | "send" | "transition" | "read";
+export type { EffectOperation };
 
 /** What the plan claims will change in provider reality. Reconciliation checks these. */
 export interface Effect {
@@ -24,6 +25,17 @@ export interface Effect {
   readonly targetType: string;
   readonly targetId?: string;
   readonly description: string;
+  readonly assertions?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * What a caller supplies. The effect's identity (kind, operation, target type)
+ * is stamped from the resolved tool capability rather than accepted from the
+ * caller, so a plan cannot claim an effect the capability does not produce.
+ */
+export interface ExpectedEffectDraft {
+  readonly description: string;
+  readonly targetId?: string;
   readonly assertions?: Readonly<Record<string, unknown>>;
 }
 
@@ -75,7 +87,7 @@ export interface CreateExecutionPlanInput {
   readonly actor: ActorContext;
   readonly context: ExecutionContext;
   readonly normalizedInput: Readonly<Record<string, unknown>>;
-  readonly expectedEffects: readonly Effect[];
+  readonly expectedEffects: readonly ExpectedEffectDraft[];
   readonly evidenceContext?: readonly EvidenceReference[];
   readonly idempotencyKey?: string;
   readonly planId?: string;
@@ -100,7 +112,7 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
     toolCapabilityId: resolved.toolCapability.id,
     connectionId: resolved.connectionId,
     normalizedInput: input.normalizedInput,
-    expectedEffects: input.expectedEffects,
+    expectedEffects: input.expectedEffects.map((draft) => stampEffect(draft, resolved)),
     evidenceContext: input.evidenceContext ?? [],
     riskClass: resolved.toolCapability.riskClass,
     reversibility: resolved.toolCapability.reversibility,
@@ -124,6 +136,19 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
 export async function verifyPlanIntegrity(plan: ExecutionPlan): Promise<boolean> {
   const { id: _id, planHash, ...body } = plan;
   return (await contentHash(body)) === planHash;
+}
+
+/** Stamp a caller's draft with the tool capability's effect signature. */
+function stampEffect(draft: ExpectedEffectDraft, resolved: ResolvedCapability): Effect {
+  const signature = resolved.toolCapability.effectSignature;
+  return {
+    kind: signature.kind,
+    operation: signature.operation,
+    targetType: signature.targetType,
+    targetId: draft.targetId,
+    description: draft.description,
+    assertions: draft.assertions,
+  };
 }
 
 export function deepFreeze<T>(value: T): T {

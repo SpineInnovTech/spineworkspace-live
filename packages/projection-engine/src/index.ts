@@ -46,7 +46,7 @@ export type {
 
   // Capabilities & Governance
   Capability,
-  GovernanceDecision,
+  GovernanceStateProjection,
   AvailableAction,
   ActionParameter,
 
