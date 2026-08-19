@@ -2296,6 +2296,522 @@ or its canonical amendments.
 
 ---
 
+# Part IV — Consolidated Reference
+
+This part consolidates the architecture into12 canonical sections. It is the
+primary reference for implementation, documentation, onboarding, and product
+messaging. Earlier parts remain as design history and detailed specification.
+
+## 23. Product definition
+
+**IntegrateWise is an Adaptive Operational Workspace built on an Adaptive Spine
+that provides Organizational Continuity through a Shared Workbench, a contextual
+Twin, and governed capability execution.**
+
+Earlier descriptions (AI Workspace, Productivity Platform, Department Workspace)
+are product descriptions, not the architecture.
+
+## 24. Platform flow
+
+The complete platform is always described in one direction:
+
+```
+Marketplace / Plugin
+        │
+        ▼
+Workspace Activation
+        │
+        ▼
+Configuration Manager
+        │
+        ▼
+Integration Manager
+        │
+        ▼
+Activation Bridge
+        │
+        ▼
+Loader Runtime
+        │
+        ▼
+Normalizer + Triage
+        │
+        ▼
+Adaptive Spine
+        │
+        ▼
+Projection Engine
+        │
+        ▼
+Adaptive User Workbench
+        │
+        ▼
+Twin
+        │
+        ▼
+Capability Fabric
+        │
+        ▼
+Governance
+        │
+        ▼
+Hermes
+        │
+        ▼
+Execution
+        │
+        ▼
+Sync
+        │
+        ▼
+Continuity Pipeline
+        │
+        ▼
+Adaptive Spine
+```
+
+## 25. User onboarding
+
+The onboarding flow is lifecycle-first, not role-first:
+
+```
+Marketplace Install
+        ↓
+Identity
+        ↓
+Organization
+        ↓
+OAuth
+        ↓
+Connect one or two tools
+        ↓
+One-click Loader
+        ↓
+Adaptive Spine
+        ↓
+Projection Engine
+        ↓
+Adaptive Workbench
+```
+
+Then the user continues connecting:
+
+```
+Slack, GitHub, Notion, Google, HubSpot, Salesforce, Jira, ...
+```
+
+Every connector expands the same organization rather than creating another
+workspace.
+
+## 26. Adaptive Spine
+
+The Base Spine is mandatory. Everything else expands it:
+
+```
+Base Spine
+  + Industry
+  + Department
+  + Role
+  + Connector
+  + Tenant
+  + Context
+  = Effective Spine
+```
+
+Nothing replaces the Base Spine. Everything is additive.
+
+## 27. Projection Engine
+
+The Projection Engine is the architectural boundary that prevents UI coupling:
+
+```
+Adaptive Spine
+        ↓
+Projection Engine
+        ↓
+Workbench
+        ↓
+Twin
+```
+
+Not:
+
+```
+Workbench → Database
+Gateway → Workbench
+```
+
+## 28. User Workbench
+
+The Workbench is:
+
+- Not a dashboard
+- Not CRUD
+- Not a CRM
+- Not a document editor
+
+It is the operational hub of every department. It composes fields, entities,
+memories, capabilities, and views from every connected system.
+
+## 29. Twin
+
+The Twin is not another chatbot. It continuously observes:
+
+- Current work
+- Selected records
+- Organization context
+- Historical continuity
+- Permissions
+- Available capabilities
+
+and performs the heavy operational work.
+
+## 30. OODA
+
+The four-button interaction model is canonical:
+
+```
+Observe → Store in Spine
+Orient  → Ask Your Twin
+Decide  → Assign Your Twin
+Act     → Approve Twin Action
+```
+
+The Twin never owns "Act." The human always authorizes execution.
+
+## 31. Capability Fabric
+
+Execution paths include:
+
+- Tool → Tool
+- Memory Fetch
+- MCP
+- Agent → Agent
+- Local execution
+- API execution
+
+The Workbench composes the work. Capability Fabric resolves execution.
+Governance authorizes it. Hermes orchestrates it.
+
+## 32. Runtime substrate
+
+State planes are separated and must never be merged:
+
+| Plane          | Purpose                  |
+| -------------- | ------------------------ |
+| Adaptive Spine | Operational Truth        |
+| Twin Memory    | AI Continuity            |
+| Session Logs   | Conversation History     |
+| Audit Logs     | Execution Accountability |
+| Knowledge      | Semantic Retrieval       |
+| Blobs          | Files                    |
+| Cache          | Acceleration             |
+| Sync           | Convergence              |
+| Config         | Tenant Runtime           |
+| Ephemeral      | Temporary Runtime        |
+
+## 33. Runtime guarantees
+
+The operational guarantees required for production:
+
+```
+Ingress
+    ↓
+Validation
+    ↓
+Event Bus
+    ↓
+Queues
+    ↓
+Capability
+    ↓
+Governance
+    ↓
+Hermes
+    ↓
+Execution
+    ↓
+Outcome
+    ↓
+Verification
+    ↓
+Reconciliation
+    ↓
+Promotion
+    ↓
+Spine
+```
+
+Supporting guarantees (mandatory platform primitives):
+
+- Idempotency
+- Retries
+- Dead-letter queues
+- Traceability
+- Structured logging
+- Observability
+- Replay
+
+## 34. Customer Zero — lifecycle-first operating model
+
+Departments become participants in lifecycle execution rather than the primary
+organizing principle:
+
+```
+Lifecycle
+    ↓
+Event
+    ↓
+State
+    ↓
+SOP
+    ↓
+Capability
+    ↓
+Approval
+    ↓
+Execution
+    ↓
+Evidence
+    ↓
+Memory
+    ↓
+Next Lifecycle
+```
+
+## 35. Consolidated layer responsibility
+
+| Layer                      | Responsibility                       |
+| -------------------------- | ------------------------------------ |
+| Workspace Activation       | Tenant and identity onboarding       |
+| Configuration Manager      | Runtime configuration                |
+| Integration Manager        | Connectors, OAuth, discovery         |
+| Activation Bridge          | Compile active workspace context     |
+| Loader + Normalizer        | Canonical ingestion                  |
+| Adaptive Spine             | Operational source of truth          |
+| Projection Engine          | Compose workbench projections        |
+| Adaptive Workbench         | Human operating surface              |
+| Twin                       | Contextual reasoning and preparation |
+| Capability Fabric          | Execution path resolution            |
+| Governance                 | Authorization and policy             |
+| Hermes                     | Orchestration                        |
+| Sync + Continuity Pipeline | Reconciliation and persistence       |
+
+# Part V — Master Reference
+
+This part consolidates the Master Index into the canonical architecture. The
+full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
+supporting document; this section captures the essential structure.
+
+## 36. Product definition (Master Index)
+
+**IntegrateWise is a self-organizing Workbench for the AI era — one screen
+where the user and AI work together while the connected ecosystem runs
+underneath.**
+
+Core doctrine:
+
+- One Workbench for the user
+- One Spine underneath
+- Truth you own. AI you rent. Approval in between.
+
+The Twin is proactive, not passive: it organizes context, surfaces the actual
+todos, proposes actions, and coordinates with tools and agents while the user
+stays in control.
+
+## 37. Core vocabulary
+
+| Term               | Meaning                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Spine              | The unified SSOT. Not a single database — a collection of purpose-fit data stores.     |
+| Digital Memory     | User-facing name for the Spine.                                                        |
+| Twin               | AI reasoning layer. Rented cognition operating on owned truth.                         |
+| Workbench          | The operational UI surface. Interactive, not a dashboard.                              |
+| Continuity Debt    | Accumulated cost of context lost every time a tool changes or a person leaves.         |
+| LOOP               | THINK → ACT → GOVERN → REPEAT → ADJUST. The compounding intelligence cycle.            |
+| HITL               | Human-in-the-loop. AI proposes, humans decide. Architectural invariant, not a setting. |
+| Capability Network | The Spine as shared connectivity — connect once, accessible everywhere.                |
+| MCP Pool           | Capability registry split by operational plane vs cognitive plane.                     |
+| Customer Zero      | IntegrateWise running IntegrateWise on itself. The founder's own workbench.            |
+
+## 38. Workbench Doctrine
+
+The IntegrateWise UI is not a dashboard. It is an operational workbench — a
+single, interactive surface where the user does real work without juggling
+tabs, tools, or context switches.
+
+- A dashboard is passive. It shows you data.
+- A workbench is active. You act on data directly — add a task, update a
+  pipeline, approve a request, respond to an email — all without leaving
+  the surface.
+
+## 39. Five-Zone Shell
+
+Every department uses the same structural shell. What changes is the data,
+the KPIs, the entity types, and the capabilities. The layout never changes.
+
+**Zone 1 — Department Header:** Name, icon, Continuity Score, last sync
+timestamp. Two global filters (time range + owner) that cascade to
+everything below.
+
+**Zone 2 — Pulse Bar:** Four KPI cards per department, live from the
+Gateway projection. Clicking a card filters Zone 3 to that subset.
+
+| Department       | KPI 1            | KPI 2                | KPI 3            | KPI 4             |
+| ---------------- | ---------------- | -------------------- | ---------------- | ----------------- |
+| Sales            | Pipeline Value   | Open Deals           | Win Rate         | Overdue Tasks     |
+| Customer Success | Accounts at Risk | Renewals             | Avg Health       | Open Tickets      |
+| Finance          | ARR              | Outstanding Invoices | Burn Rate        | Overdue Payments  |
+| Operations       | Active Projects  | Blockers             | SLA Compliance   | Pending Approvals |
+| Marketing        | Active Campaigns | MQLs                 | Conversion Rate  | Content Published |
+| Engineering      | Open PRs         | Bugs                 | Deploy Frequency | Incidents         |
+
+**Zone 3 — Main Work Surface:** Three view modes: Table (default), Board
+(Kanban), Calendar. In table mode every row has inline capability buttons
+— Call, Email, Task — on hover.
+
+**Zone 4 — OODA Action Bar:** Fixed at the bottom. Always visible. Never
+scrolls away.
+
+| Button             | Action                                                      |
+| ------------------ | ----------------------------------------------------------- |
+| Observe            | Slides up — write to Spine (fact, decision, risk, learning) |
+| Orient             | Focuses the Twin panel with current context                 |
+| Decide (n pending) | Approval queue — inline approve/reject                      |
+| Act                | Capability picker — search + recent capabilities            |
+
+**Zone 5 — Twin Panel:** 300px right rail. Always present. Never hidden.
+
+- Top: Live signals feed — risk (ember), opportunity (gold), action (forest green)
+- Middle: Pending proposals with inline approve / reject
+- Below: Quick prompt chips (3 contextual suggestions)
+- Bottom: Ask Twin input
+
+## 40. Sidebar Architecture
+
+The sidebar answers three progressively broader questions:
+
+1. **What do I need to work on?** Tasks, inbox, approvals, communications
+2. **Where am I working?** Customer Zero, AI Workspace, Account Success, Sales, Operations
+3. **How is the platform configured?** Integrations, MCP Pool, Governance, Settings
+
+### Navigation layers
+
+**Personal (80–90% of time):** Home · Inbox · Tasks · My Queue · Approvals · Notifications · Recent Work · Favorites
+
+**Communications:** Activity Feed · Email · Calendar · Meetings · Chat · Calls · Documents Shared
+
+**Workspaces (12 Departmental Views):**
+
+| #   | Workspace           |
+| --- | ------------------- |
+| 0   | Customer Zero       |
+| 1   | Account Success     |
+| 2   | Sales               |
+| 3   | Business Operations |
+| 4   | Revenue Operations  |
+| 5   | Finance             |
+| 6   | Administration      |
+| 7   | Engineering         |
+| 8   | Product Development |
+| 9   | Service             |
+| 10  | Customer Support    |
+| 11  | AI Workspace        |
+| 12  | Knowledge           |
+
+**Platform:** Integration Manager · Connector Marketplace · Activation Manager · Capability Manager · MCP Pool · AI Models · Knowledge · Memory · Automation · Pipelines · Governance · Observability
+
+**Administration:** Organizations · Users · Roles · Permissions · Audit · Billing · Deployments · API Keys · Security
+
+**Personal (bottom):** Profile · Preferences · Personalization · Connected Accounts · Notifications · Appearance · Keyboard Shortcuts · Help · Feedback · Settings
+
+## 41. Platform UI Design System
+
+One layout grammar. Twelve operational surfaces.
+
+### Design Doctrine
+
+The Platform UI is not a collection of dashboards. It is a Platform Control
+Plane — a consistent operational grammar where page content changes but
+structural layout never does.
+
+Primary workspace: Paper & Forest system (warm paper background, forest
+green accents). The dark sidebar remains.
+
+### Shared Page Anatomy
+
+Every Platform page has:
+
+1. Context header — title, description, status badge, primary action(s)
+2. Operational status summary — KPI strip (compact, not marketing cards)
+3. Primary management surface — table, card grid, or guided flow
+4. Inspector / Twin rail — collapsible right panel, context-aware
+5. Activity and audit timeline — bottom panel, always present
+
+### Platform Pages
+
+| Page                  | Purpose                                    |
+| --------------------- | ------------------------------------------ |
+| Integration Manager   | Connection operations console              |
+| Connector Marketplace | App marketplace for discovery              |
+| Activation Hub        | Onboarding and setup flows                 |
+| Capability Manager    | Capability registry and resolution         |
+| MCP Pool              | MCP tool registry and routing              |
+| AI Models             | Model configuration and routing            |
+| Knowledge             | Document and evidence management           |
+| Memory & Continuity   | Durable memory and continuity management   |
+| Automation            | Workflow and automation management         |
+| Pipelines             | Data pipeline management                   |
+| Governance            | Policy, authority, and approval management |
+| Observability         | Logs, traces, metrics, audit               |
+
+## 42. Design System Tokens
+
+| Token         | Value            | Use                        |
+| ------------- | ---------------- | -------------------------- |
+| Background    | #F4F0E8          | Warm white paper           |
+| Sidebar       | #0C0C0C          | Canvas black               |
+| Active accent | #2D5A3D          | Forest green               |
+| Signals/gold  | #B8943F          | Opportunity, warning       |
+| Risk/urgent   | #E8693A          | Ember                      |
+| Heading font  | DM Serif Display | Page and section titles    |
+| Body font     | Instrument Sans  | UI, labels, body           |
+| Number font   | IBM Plex Mono    | All numbers and timestamps |
+
+## 43. Workbench IA & Spine Projection Map
+
+Every navigation item is a surface. Every surface is a projection over the
+Spine. No surface owns its own database.
+
+### Standard surface template
+
+For each surface:
+
+- What it is — one sentence
+- User question — what this surface helps the user answer
+- Spine domains — Work, Communication, Knowledge, Memory, Governance, Capability, Platform, or Identity
+- Source tables — canonical tables and connector-derived records
+- Twin behavior — when it appears and what it can propose
+- Actions — what the user can do from the surface
+- Missing schema — only if a needed table does not exist yet
+- Projection output — entities, KPIs, signals, capabilities, memory refs
+
+### Home surface
+
+The user's operational command centre. Not a dashboard — a living brief
+assembled by the Twin every session.
+
+Spine domains: Work Spine + Communication Spine + Signal Spine + Memory Spine
+
+Twin behavior:
+
+- Assembles the daily brief: priorities, blockers, decisions needed
+- Surfaces continuity threads that were interrupted since last session
+- Proposes the first three actions for the day
+- Flags anything that degraded overnight
+
+---
+
 ## Specification amendments (2026-08-06)
 
 [`SPEC_AMENDMENTS_v1.md`](SPEC_AMENDMENTS_v1.md) contains 15 required implementation
