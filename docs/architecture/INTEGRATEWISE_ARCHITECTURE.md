@@ -1968,6 +1968,68 @@ the living system.
 **When this document is wrong.** Change it here. Do not write a second document. The reason
 this consolidation exists is that the alternative was tried ninety-four times.
 
+## 23. Implementation inventory (2026-08-20)
+
+### 23.1 Apps — 16 product surfaces
+
+| Category                 | Apps                                                                    | Purpose                                                                  |
+| ------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Primary product UX       | `web`, `workspace`, `platform`, `platform-console`, `desktop`, `mobile` | Core authenticated workspace, platform administration, device clients    |
+| Identity and connection  | `auth`, `activation`, `connector`, `one-access`, `one-access-console`   | Authentication, onboarding, OAuth, identity management                   |
+| Distribution and content | `marketing`, `marketing-sites`, `portfolio`, `docs`, `mcp-servers`      | Public web, product marketing, internal ops, documentation, MCP boundary |
+
+**Ownership requirement:** Apps own presentation and workflow entry points. They must not
+own canonical business state or provider credentials.
+
+### 23.2 Packages — 60+ reusable modules
+
+| Package group            | Examples                                                                                                                           | Role                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Core platform            | `core`, `kernel`, `bootstrap`, `config`, `types`, `sdk`, `api`                                                                     | Runtime primitives and developer foundations                                       |
+| Context and Spine        | `context`, `context-contracts`, `spine-entities`, `spine-network`, `spine-schema`, `spine-schema-generator`, `hermes-spine-memory` | Canonical context, entity modeling, schema, relationships, memory                  |
+| Integration              | `connectors`, `connector-contracts`, `connector-utils`, `adapters`, `provider-base`, `webhooks`, `host-platform-connector`         | Provider abstractions, connector behavior, webhooks, host integration              |
+| Execution and governance | `capability`, `orchestrator`, `adk`, `omni-router`, `rbac`, `tenancy`, `gateway-sdk`                                               | Governed actions, workflow routing, agent development, authority, tenant isolation |
+| Intelligence             | `intelligence`, `model-gateway`, `normalizer`, `loader`, `skills`, `analytics`                                                     | AI access, ingestion, normalization, insight generation                            |
+| Projections and UI       | `projection-engine`, `projection-contracts`, `workbenches`, `workbench-config`, `ui`, `design-system`, `one-access-ui`             | Contextual product views, reusable interface primitives                            |
+| Contracts and validation | `contracts`, `connector-contracts`, `context-contracts`, `integration-tests`                                                       | Stable cross-layer interfaces, integration quality controls                        |
+
+**Dependency direction (enforced):**
+
+```
+apps → packages → core
+services → packages → core
+```
+
+**Prohibited:**
+
+- packages → services (packages must not depend on runtime services)
+- UI → direct provider access (UI must go through ProjectionService)
+
+### 23.3 Services — 40+ backend components
+
+| Service group         | Examples                                                                                                           | Role                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Core control plane    | `gateway`, `core-engine`, `tenants`, `admin`, `store`, `telemetry`, `billing`, `continuity`                        | Request routing, tenant lifecycle, administration, observability               |
+| Context and Spine     | `context`, `context-fetch`, `spine`, `projection`, `signals`, `knowledge`, `schema-ai`                             | Context assembly, Spine operations, projection, knowledge retrieval            |
+| Integration lifecycle | `connector`, `connector-sync`, `webhook-ingress`, `loader`, `normalizer`, `pipeline`, `provider-management-mcp`    | Connection management, ingestion, normalization, pipeline processing           |
+| Governed execution    | `capability`, `govern`, `hermes`, `workflow`, `task-management`, `twin-orchestrator`                               | Capability invocation, governance evaluation, orchestration, Twin coordination |
+| AI and agents         | `intelligence`, `iw-agent-runtime`, `agent-registry`, `ai-provider-mcp`, `huggingface-inference`, `mcp-pool`       | AI model access, agent runtime, MCP tool management                            |
+| MCP ecosystem         | `mcp-connector`, `integration-management-mcp`, `provider-management-mcp`, `vercel-mcp`, `marketplace-installation` | MCP protocol integration, marketplace operations                               |
+
+**Service ownership requirement:** No service reads another service's database tables
+directly. Communication occurs through typed service contracts, governed commands,
+immutable events, service bindings, queues, and Workflows.
+
+### 23.4 Golden path — the canonical integration flow
+
+```
+Connect Provider → Ingest → Normalize → Promote to Spine →
+Render Workbench → Execute Governed Capability → Reconcile Outcome
+```
+
+This is the single integration path that must work end-to-end before any secondary
+surface is considered complete.
+
 ---
 
 # Appendices
