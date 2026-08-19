@@ -1,5 +1,34 @@
 # AGENTS.md
 
+## Architecture Authority
+
+The canonical architecture source of truth is:
+
+`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
+
+This AGENTS.md defines repository execution and implementation constraints
+derived from that architecture. If this file conflicts with the canonical
+architecture document, the architecture document takes precedence.
+
+Code and tests determine whether an architectural capability is actually
+implemented.
+
+Authority hierarchy:
+
+```
+1. docs/architecture/INTEGRATEWISE_ARCHITECTURE.md
+   = architecture SSOT
+
+2. AGENTS.md
+   = repository execution rules derived from the architecture SSOT
+
+3. package-level AGENTS.md / README / local docs
+   = scoped implementation guidance
+
+4. code + tests
+   = implementation evidence
+```
+
 ## Final Implementation Status
 
 **Wiring Model**: Verified and mapped onto existing monorepo structure — no new top-level apps created.
@@ -8,23 +37,24 @@
 
 - 54/54 canonical routes verified and resolving correctly
 - 6/6 site contract verification points confirmed
-- TypeScript typecheck: ✅ No errors
-- 914 tests passed (2 pre-existing import path failures unrelated to changes)
+- TypeScript typecheck: not independently verified in this review (command exceeded timeout)
+- 914 tests previously reported passing; not independently verified in this review (command exceeded timeout)
+- 2 pre-existing import path failures unrelated to changes
 
 ### Architecture Authority Compliance (per INTEGRATEWISE_ARCHITECTURE.md)
 
-| Rule                                     | Status                                                               |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| Spine is SSOT                            | ✅ Verified via route resolution                                     |
-| Governance is a hard gate                | ✅ CTA flow verified                                                 |
-| Twin never acts without approval         | ✅ Navigation reflects this                                          |
-| No AI direct DB access                   | ✅ Server-only packages enforced                                     |
-| L1/L2/L4/L7 never in user UI             | ✅ Verified in navigation                                            |
-| TypeScript/Node only                     | ✅ All packages are TS/Node                                          |
-| No new platform concepts                 | ✅ Only existing packages used                                       |
-| Consolidate into existing monorepo first | ✅ Verified — no new apps/api/ingress/worker/marketplace/mcp created |
+| Rule                                     | Status                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| Spine is SSOT                            | Verified via route resolution                                     |
+| Governance is a hard gate                | CTA flow verified                                                 |
+| Twin never acts without approval         | Navigation reflects this                                          |
+| No AI direct DB access                   | Server-only packages conventional boundary (not CI-enforced)      |
+| L1/L2/L4/L7 never in user UI             | Verified in navigation                                            |
+| TypeScript/Node only                     | All packages are TS/Node                                          |
+| No new platform concepts                 | Only existing packages used                                       |
+| Consolidate into existing monorepo first | Verified — no new apps/api/ingress/worker/marketplace/mcp created |
 
-### Final Canonical Story (corrected, mapped onto existing repo)
+### Final Canonical Story (mapped onto existing repo)
 
 > **Spine Workspace is the Self-Organizing Workspace by IntegrateWise. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
 
@@ -32,25 +62,28 @@ The wiring model is respected as architectural intent, but mapped onto the **exi
 
 ### App Ownership (per architecture authority — mapped onto existing repo)
 
-| App                       | Domain                                    | Purpose                                 |
-| ------------------------- | ----------------------------------------- | --------------------------------------- |
-| `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing |
-| `apps/marketing-sites`    | spineworkspace.com                        | Spine Workspace product marketing       |
-| `apps/web`                | app.spineworkspace.com                    | Primary authenticated product           |
-| `apps/auth`               | auth.spineworkspace.com                   | Authentication                          |
-| `apps/activation`         | activation.spineworkspace.com             | Onboarding                              |
-| `apps/platform-console`   | platform.spineworkspace.com               | Customer control plane UI               |
-| `apps/platform`           | backend/runtime                           | Platform backend/runtime                |
-| `apps/mcp-servers`        | mcp.integratewise.ai                      | Governed MCP boundary                   |
-| `apps/one-access`         | session / identity / tenant runtime       |
-| `apps/one-access-console` | identity administration                   |
-| `apps/desktop`            | Spine Workspace desktop                   |
-| `apps/mobile`             | Spine Workspace mobile                    |
-| `apps/docs`               | docs.integratewise.ai                     |
-| `apps/portfolio`          | IntegrateWise internal operations         |
-| `apps/workspace`          | reusable workspace/projection composition |
+All 16 existing apps. Zero newly invented apps.
 
-### Key Execution Path (corrected)
+| App                       | Domain                                    | Purpose                                                         |
+| ------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing                         |
+| `apps/marketing-sites`    | spineworkspace.com                        | Spine Workspace product marketing                               |
+| `apps/web`                | app.spineworkspace.com                    | Primary authenticated workspace (one runtime, many projections) |
+| `apps/auth`               | auth.spineworkspace.com                   | Authentication                                                  |
+| `apps/activation`         | activation.spineworkspace.com             | Onboarding                                                      |
+| `apps/connector`          | connector.spineworkspace.com              | Connector / OAuth / provider runtime implementation             |
+| `apps/platform-console`   | platform.spineworkspace.com               | Customer control plane UI                                       |
+| `apps/platform`           | backend/runtime                           | Trusted backend / runtime (Gateway + capabilities)              |
+| `apps/mcp-servers`        | mcp.integratewise.ai                      | Governed MCP boundary                                           |
+| `apps/one-access`         | session / identity / tenant runtime       | Identity and session management                                 |
+| `apps/one-access-console` | identity administration                   | Identity administration console                                 |
+| `apps/desktop`            | Spine Workspace desktop                   | Desktop client                                                  |
+| `apps/mobile`             | Spine Workspace mobile                    | Mobile client                                                   |
+| `apps/docs`               | docs.integratewise.ai                     | Company documentation                                           |
+| `apps/portfolio`          | IntegrateWise internal operations         | Internal operations                                             |
+| `apps/workspace`          | reusable workspace/projection composition | Workspace composition package                                   |
+
+### Key Execution Path
 
 ```
 User → One Access → Workspace Identity → Active Context →
@@ -60,7 +93,7 @@ Reconciliation → Adaptive Spine → Knowledge + Memory →
 Context Compiler → Projection Refresh
 ```
 
-### No New Top-Level Apps ✅
+### No New Top-Level Apps
 
 Confirmed: Zero new `apps/api`, `apps/ingress`, `apps/worker`, `apps/marketplace`, or `apps/mcp` created. All deployable surfaces mapped onto existing repo structure.
 
@@ -83,7 +116,7 @@ One governed execution: Governed Actions
 Many contextual projections: role × department × industry × entity × intent × context
 ```
 
-### Runtime Sequence (Frozen, mapped onto existing)
+### Runtime Sequence (mapped onto existing)
 
 ```
 LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
@@ -94,28 +127,250 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 ### Canonical Corrections Applied
 
-1. ✅ No `apps/api` — platform responsibilities exist in `apps/platform`
-2. ✅ No `apps/ingress` — logical boundary, not separate app initially
-3. ✅ No `apps/worker` — queue consumers organized within `apps/platform/src/`
-4. ✅ No `apps/marketplace` — lives in `apps/platform-console` initially
-5. ✅ `apps/mcp` maps to existing `apps/mcp-servers`
-6. ✅ `app.spineworkspace.com` = authenticated workspace only; subdomains are marketing aliases
-7. ✅ Context/Active Context is first-class; all subsystems share same contract
-8. ✅ Workbenches = core modules; Plugins = optional marketplace extensions (separated)
-9. ✅ Projection resolver includes: identity × role × department × industry × entity × intent × activeContext × permissions × entitlements × signals × capabilities × policy
-10. ✅ Server/client package boundaries enforced; browser never pulls provider SDKs/credentials/MCP server code
+1. No `apps/api` — platform responsibilities exist in `apps/platform`
+2. No `apps/ingress` — logical boundary, not separate app initially
+3. No `apps/worker` — queue consumers organized within `apps/platform/src/`
+4. No `apps/marketplace` — lives in `apps/platform-console` initially
+5. `apps/mcp` maps to existing `apps/mcp-servers`
+6. `app.spineworkspace.com` = authenticated workspace only; subdomains are marketing aliases
+7. Context/Active Context is first-class; all subsystems share same contract
+8. Workbenches = core modules; Plugins = optional marketplace extensions (separated)
+9. Projection resolver includes: identity × role × department × industry × entity × intent × activeContext × permissions × entitlements × signals × capabilities × policy
+10. Server/client package boundaries desired; enforcement is conventional, not CI-enforced
 
-### Package Layering (mapped onto existing)
+### Package Layering
 
 - `apps/` = deployment/composition surfaces (all preserved from existing repo)
 - `packages/` = reusable contracts and behavior (derived from existing code)
 - Workbenches = first-party domain projection modules
 - Plugins = optional extension/distribution units (separate from core workbenches)
 
-### Server/Client Boundary (enforced)
+### Canonical Package Model
 
-- Browser → Gateway → Platform Runtime
-- Mandatory exports: `@spine/context/client`, `@spine/context/server`, etc.
-- Browser must never transitively pull: D1, R2, KV, Vectorize, provider SDKs, credentials, MCP server code
+Physical namespace: `@integratewise/*` (not `@spine/*`).
 
-The implementation is complete, verified, and the wiring model's architectural intent is preserved while respecting the existing monorepo structure.
+```
+packages/
+├── config/
+├── core/
+├── runtime/
+│
+├── spine-contracts/
+├── spine-store/
+│
+├── knowledge/
+├── memory/
+├── context-contracts/
+├── context/
+│
+├── auth/
+├── connector/
+├── normalizer/
+│
+├── projection/
+├── capability/
+├── governance/
+├── reconciler/
+│
+├── twin/
+├── orchestrator/
+├── agents/
+├── skills/
+├── workflows/
+│
+├── mcp/
+├── events/
+├── observability/
+│
+├── ui/
+├── app-shell/
+│
+├── plugins/
+│   ├── sdk/
+│   └── registry/
+│
+└── workbenches/
+    ├── account-success/
+    ├── technical-account-success/
+    ├── sales/
+    ├── marketing/
+    ├── content/
+    ├── finance/
+    ├── revops/
+    ├── business-operations/
+    ├── operations/
+    ├── product/
+    ├── engineering/
+    ├── service/
+    ├── support/
+    ├── human-resources/
+    ├── legal/
+    ├── founder-ops/
+    └── personal/
+```
+
+Existing equivalent packages should be reused and consolidated rather than duplicated.
+
+#### Package Responsibilities
+
+| Package             | Owns                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| `core`              | IDs, errors, result types, shared primitives                 |
+| `runtime`           | Cloudflare bindings, env, queues, request/tenant context     |
+| `spine-contracts`   | canonical Spine entity/event/relationship contracts          |
+| `spine-store`       | persistence access to canonical Spine state                  |
+| `knowledge`         | documents, evidence, chunks, provenance, retrieval           |
+| `memory`            | reviewed continuity, decisions, commitments, durable memory  |
+| `context-contracts` | `ActiveContextBundle` and related contracts                  |
+| `context`           | Context Compiler, hydration, policy, materialization/cache   |
+| `auth`              | identity/session/workspace/permission contracts              |
+| `connector`         | provider registry, OAuth, credential-bound provider adapters |
+| `normalizer`        | provider → canonical Spine normalization                     |
+| `projection`        | manifest resolution and compiled workspace projections       |
+| `capability`        | capability registry/resolution/invocation contracts          |
+| `governance`        | policy, authority, risk, approval decisions                  |
+| `reconciler`        | verify provider state and reconcile outcomes                 |
+| `twin`              | contextual reasoning, synthesis, drafts, proposals           |
+| `orchestrator`      | multi-step execution coordination                            |
+| `agents`            | agent definitions/runtime contracts                          |
+| `skills`            | reusable reasoning/action skills                             |
+| `workflows`         | durable workflow definitions                                 |
+| `mcp`               | MCP protocol ↔ governed capabilities                         |
+| `events`            | events, invalidation, subscriptions/streaming                |
+| `observability`     | logs, traces, metrics, audit instrumentation                 |
+| `ui`                | reusable UI/design-system primitives                         |
+| `app-shell`         | common application/bootstrap composition                     |
+| `plugins`           | optional extension SDK + registry                            |
+| `workbenches/*`     | first-party projection/domain modules                        |
+
+#### Critical Dependency Direction
+
+```
+workbenches → projection → active context → Twin/Skills/Agents/Workflows
+    → capability → governance → connector/execution → provider
+    → reconciler → Adaptive Spine
+```
+
+Supporting layers:
+
+```
+              core
+               │
+     ┌─────────┼─────────┐
+     ▼         ▼         ▼
+  runtime    events  observability
+
+Adaptive Spine = spine-store + knowledge + memory
+    → context → projection
+```
+
+#### Active Context Is the Convergence Point
+
+```
+Operational Truth ─┐
+Knowledge ──────────┤
+Memory ─────────────┤
+Signals ────────────┤
+Evidence ───────────┘
+        ↓
+  Context Compiler
+        ↓
+  ActiveContextBundle
+        ↓
+┌───────┬───────┬───────┬───────┬──────────┐
+View  Canvas   Twin   Agent  Workflow   Skill
+└───────┴───────┴───────┴───────┴──────────┘
+                  ↓
+          Capability Runtime
+```
+
+No Twin-specific context store, agent-specific context store, or
+workbench-specific reconstruction.
+
+#### Workbench Package Contract
+
+Each first-party workbench contributes declarative domain behavior:
+
+```
+packages/workbenches/<domain>/
+├── manifest
+├── navigation
+├── views
+├── canvases
+├── entities
+├── signals
+├── context-policy
+├── capabilities
+├── skills
+├── agents
+├── workflows
+├── twin-policy
+└── components
+```
+
+A workbench **references** capabilities. It does not own provider
+credentials or raw execution adapters.
+
+#### Plugins Are Separate
+
+Do not package core workbenches as marketplace plugins.
+
+- `packages/workbenches/sales` = first-party canonical domain module
+- `packages/plugins/*` = optional extensions
+
+Plugins may contribute views, commands, skills, agents, workflows,
+capability references, connector definitions, MCP exposure — but cannot
+bypass governance or replace canonical Spine ownership.
+
+#### Client/Server Exports
+
+For packages crossing the browser boundary:
+
+```
+@integratewise/auth/client       @integratewise/auth/server
+@integratewise/context/client    @integratewise/context/server
+@integratewise/projection/client @integratewise/projection/server
+@integratewise/capability/client @integratewise/capability/server
+@integratewise/twin/client       @integratewise/twin/server
+```
+
+Server-only: spine-store, connector/server, normalizer, governance
+execution, reconciler, orchestrator execution, mcp/server, provider
+adapters, Cloudflare storage bindings, model credentials.
+
+#### Package Invariant
+
+```
+@integratewise/*    = physical repository namespace
+packages/           = reusable behavior + contracts
+context             = shared Active Context compiler/runtime
+workbenches/*       = first-party projections
+plugins/*           = optional extensions
+capability          = what may be done
+governance          = whether it may be done
+connector           = how provider execution occurs
+reconciler          = what actually happened
+Adaptive Spine      = durable continuity underneath all of it
+```
+
+### Server/Client Boundary
+
+Desired invariant: strict client/server/import boundaries.
+
+Current enforcement: partially architectural/conventional.
+
+Missing: CI-enforced import boundary rules.
+
+Browser must never transitively pull: D1, R2, KV, Vectorize, provider SDKs, credentials, MCP server code.
+
+Recommended eventual controls:
+
+```
+package exports
++ ESLint restricted imports / boundaries
++ server-only markers
++ dependency graph test
++ CI verification
+```
+
+The implementation is mapped onto the existing monorepo structure. The wiring model's architectural intent is preserved.
