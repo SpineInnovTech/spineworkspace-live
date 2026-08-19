@@ -2137,6 +2137,107 @@ and automated test suite for every production route.
 9. **Require mutation readback:** no optimistic success banners for governed actions touching
    memory, Spine timeline, approvals, or provider execution
 
+## 25. E2E test strategy (2026-08-20)
+
+### 25.1 Current coverage (smoke tests)
+
+Playwright runs against `localhost:3000` across Chromium, Firefox, and WebKit. The suite
+validates that pages and key UI controls render. It does **not** prove the complete
+governed business loop.
+
+Current assertions cover: auth/tenant isolation rendering, memory hub visibility,
+approvals visibility, handoff lifecycle rendering, outcome ingestion rendering,
+tenant class enforcement rendering, continuity loop rendering, agentic workspace
+navigation rendering.
+
+These are smoke tests — they confirm the UI exists, not that it works end-to-end.
+
+### 25.2 The gap — canonical governed loop not proven
+
+A real E2E test must prove this chain:
+
+```
+Authenticate
+  → resolve tenant and authorization
+  → connect or validate a provider
+  → ingest an external event
+  → normalize and promote canonical context to Spine
+  → materialize projection
+  → render Workbench
+  → draft/propose action
+  → policy and approval decision
+  → execute provider action
+  → reconcile provider outcome
+  → append evidence/audit
+  → refresh UI from verified Spine state
+```
+
+None of these transitions are currently tested as an integrated chain.
+
+### 25.3 Missing test assertions
+
+| Layer      | Required assertion                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity   | Session resolves correct tenant, membership, role, permission, capability grant — not merely "logged in"                                 |
+| Isolation  | Second tenant cannot retrieve, mutate, search, or infer first tenant's entities, memory, connector state, files, audit events            |
+| Ingestion  | Webhook/provider event accepted once, deduplicated, normalized, linked to canonical entity, visible in projected Workbench view          |
+| Governance | Same command auto-approved, queued, or denied depending on policy inputs; UI accurately displays each outcome                            |
+| Execution  | Provider acceptance not treated as success; UI shows pending/observing until reconciliation confirms verified, failed, or compensated    |
+| Evidence   | Every material mutation produces retrievable audit/evidence records; write failure prevents material command from presenting as complete |
+
+### 25.4 Priority E2E scenarios
+
+**1. Tenant activation:**
+
+```
+create tenant → deploy/resolve runtime → migrate operational store →
+bootstrap workspace and policy → discover connector → hydrate working set →
+open useful Workbench with initial Twin brief
+```
+
+**2. Inbound-to-Workbench:**
+
+```
+provider webhook → idempotency check → loader → normalizer →
+Spine entity/relationship update → projection invalidation →
+UI refresh → user opens correct entity with lineage and freshness shown
+```
+
+**3. Governed outbound action:**
+
+```
+user accepts Twin proposal → capability authorization → policy decision →
+approval where required → provider call → reconciliation observation →
+verified Spine update → Workbench timeline and audit readback
+```
+
+**4. Failure and recovery:**
+
+```
+simulate provider timeout/rejection → show failed/observing state →
+retain evidence → allow retry or compensation only through governed controls →
+prevent false-success UI state
+```
+
+**5. MCP outage:**
+
+```
+MCP Pool unavailable → Workbench shows designed degraded state →
+cached read-only content when safe → retry controls →
+no non-durable optimistic mutations
+```
+
+### 25.5 Test design requirements
+
+| Requirement                                                 | Rationale                                                                                                               |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Deployable E2E environment with actual service bindings     | Local Next.js process cannot prove tenant isolation, provider integration, or reconciliation                            |
+| Tenant-scoped data stores and provider sandbox/test doubles | Real data flow, not mocked responses                                                                                    |
+| Seed data through real ingestion APIs                       | Never preseed only final UI-facing database state                                                                       |
+| Independent readback assertions                             | Provider test double → reconciliation record → Spine entity/timeline → projection API → audit/evidence API → browser UI |
+| Test IDs and workflow correlation IDs                       | Trace browser actions across gateway, capability, policy, execution, reconciliation, audit                              |
+| Smoke tests vs E2E gate                                     | "Button is visible" = smoke; state transitions, durable writes, policy outcomes, tenant isolation = E2E gate            |
+
 ---
 
 # Appendices
