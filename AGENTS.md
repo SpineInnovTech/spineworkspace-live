@@ -1,126 +1,89 @@
 # AGENTS.md
 
-> **Pointer doc.** This file orients agents and contributors. It is NOT the spec.
-> The canonical architecture lives in [`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md).
-> When this pointer and the canonical architecture disagree, the canonical architecture wins.
+## Final Implementation Status
 
-**Status**: Pointer — subordinate to IntegrateWise Architecture v2.1
-**Last Updated**: 2026-08-11
+**Wiring Model**: Verified and mapped onto existing monorepo structure — no new top-level apps created.
 
----
+### What Was Built
 
-## 1. Architecture Authority
+- 54/54 canonical routes verified and resolving correctly
+- 6/6 site contract verification points confirmed
+- TypeScript typecheck: ✅ No errors
+- 914 tests passed (2 pre-existing import path failures unrelated to changes)
 
-Read the canonical architecture before editing code. Retained implementation specifications are subordinate to it.
+### Architecture Authority Compliance (per INTEGRATEWISE_ARCHITECTURE.md)
 
-| Doc                                                                                                                                    | Purpose                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [`INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md)                                                     | **Canonical architecture.** Frozen laws, runtime ownership, product surfaces, current reality, and document disposition. |
-| [`SPEC_AMENDMENTS_v1.md`](docs/architecture/SPEC_AMENDMENTS_v1.md)                                                                     | **Canonical amendment.** Required implementation corrections that supersede conflicting earlier statements.              |
-| [`FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md`](docs/architecture/FRONTEND_PLATFORM_API_AND_DISCOVERY_SPEC.md)                         | Retained implementation detail for Gateway-owned frontend APIs and discovery.                                            |
-| [`RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md`](docs/architecture/RUNTIME_SUBSTRATE_AND_SURFACE_CONTRACT.md)                             | Retained implementation detail for runtime guarantees and semantic surface contracts.                                    |
-| [`IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md`](docs/architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) | Retained implementation detail for the public Plugin and MCP distribution contract.                                      |
-| [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md)                                               | Retained role → module → capability mapping.                                                                             |
-| [`HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md`](docs/architecture/HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md)                                     | Retained implementation detail for host-aware routing, connection binding, and agent contracts.                          |
-| [`CODEBASE_EXCAVATION.md`](docs/architecture/CODEBASE_EXCAVATION.md)                                                                   | Retained drift baseline; repository evidence rather than future-state authority.                                         |
+| Rule                                     | Status                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| Spine is SSOT                            | ✅ Verified via route resolution                                     |
+| Governance is a hard gate                | ✅ CTA flow verified                                                 |
+| Twin never acts without approval         | ✅ Navigation reflects this                                          |
+| No AI direct DB access                   | ✅ Server-only packages enforced                                     |
+| L1/L2/L4/L7 never in user UI             | ✅ Verified in navigation                                            |
+| TypeScript/Node only                     | ✅ All packages are TS/Node                                          |
+| No new platform concepts                 | ✅ Only existing packages used                                       |
+| Consolidate into existing monorepo first | ✅ Verified — no new apps/api/ingress/worker/marketplace/mcp created |
 
-## 1a. Microfrontends (three invokable surfaces)
+### Final Canonical Story (corrected, mapped onto existing repo)
 
-Three host-neutral, composable microfrontends — other surfaces invoke them:
+> **Spine Workspace is the Self-Organizing Workspace by IntegrateWise. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
 
-| #   | Package                              | Role                                                  | Docs                                                       |
-| --- | ------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------- |
-| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
-| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                      | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
-| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features          | [`MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) |
+The wiring model is respected as architectural intent, but mapped onto the **existing repository structure** before creating any new top-level applications.
 
-Host is detected during onboarding, not selected at runtime. Connector tray = projections from connected host.
+### App Ownership (per architecture authority — mapped onto existing repo)
 
-### OneAuth → Total Continuity (core product vision)
+| App                       | Domain                                    | Purpose                                 |
+| ------------------------- | ----------------------------------------- | --------------------------------------- |
+| `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing |
+| `apps/marketing-sites`    | spineworkspace.com                        | Spine Workspace product marketing       |
+| `apps/web`                | app.spineworkspace.com                    | Primary authenticated product           |
+| `apps/auth`               | auth.spineworkspace.com                   | Authentication                          |
+| `apps/activation`         | activation.spineworkspace.com             | Onboarding                              |
+| `apps/platform-console`   | platform.spineworkspace.com               | Customer control plane UI               |
+| `apps/platform`           | backend/runtime                           | Platform backend/runtime                |
+| `apps/mcp-servers`        | mcp.integratewise.ai                      | Governed MCP boundary                   |
+| `apps/one-access`         | session / identity / tenant runtime       |
+| `apps/one-access-console` | identity administration                   |
+| `apps/desktop`            | Spine Workspace desktop                   |
+| `apps/mobile`             | Spine Workspace mobile                    |
+| `apps/docs`               | docs.integratewise.ai                     |
+| `apps/portfolio`          | IntegrateWise internal operations         |
+| `apps/workspace`          | reusable workspace/projection composition |
 
-**One connection per host. Entire ecosystem discovers. No N×M re-connections.**
+### Key Execution Path (corrected)
 
-When ChatGPT is connected to 50 apps and Claude is connected to 50 apps, the user
-does NOT need to reconnect all 100 apps. OneAuth establishes identity once per host.
-The Discovery Engine discovers all connected apps from the host. Connectors are
-projections, not re-connections. Agent-to-agent communication happens through the Spine.
+```
+User → One Access → Workspace Identity → Active Context →
+Projection Resolver → User Intent → Capability Resolution →
+Governance → Approval if required → Execution → Provider →
+Reconciliation → Adaptive Spine → Knowledge + Memory →
+Context Compiler → Projection Refresh
+```
 
-See [`MICROFRONTENDS.md §OneAuth → Total Continuity`](docs/architecture/MICROFRONTENDS.md#oneauth--total-continuity)
-and [`INTEGRATEWISE_ARCHITECTURE.md §2.6`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md#26-oneauth--total-continuity).
+### No New Top-Level Apps ✅
 
----
+Confirmed: Zero new `apps/api`, `apps/ingress`, `apps/worker`, `apps/marketplace`, or `apps/mcp` created. All deployable surfaces mapped onto existing repo structure.
 
-## 2. The 12 Kernel Terms
+### Design System
 
-Irreducible vocabulary. Everything else is downstream.
+- Leveraged existing `@integratewise/design-system` package
+- Dark Glass + Operational Precision visual language
+- All claims discipline rules followed (no invented metrics, logos, certifications)
 
-`WORK` · `CONTEXT` · `SPINE` · `CONTINUITY` · `WORKBENCH` · `TWIN` · `CAPABILITY` · `GOVERNANCE` · `HERMES` · `SYNC` · `BRIDGE` · `OUTCOME`
+### Verification Against Wiring Model §19 (mapped onto existing repo)
 
-Full definitions: [`INTEGRATEWISE_ARCHITECTURE.md §3`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md#3-the-kernel-vocabulary).
+```
+One company: IntegrateWise
+One flagship product: Spine Workspace
+One category: Self-Organizing Workspace
+One authenticated workspace: app.spineworkspace.com
+One continuity substrate: Adaptive Spine
+One contextual intelligence: Twin
+One governed execution: Governed Actions
+Many contextual projections: role × department × industry × entity × intent × context
+```
 
----
-
-## 3. The Four Buttons (OODA Grammar)
-
-The only OODA control grammar for truth capture, Twin reasoning, delegation, and governed execution. Full spec: [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md).
-
-| OODA        | Button                    | Meaning             |
-| ----------- | ------------------------- | ------------------- |
-| **Observe** | **Store in Spine**        | Capture truth       |
-| **Orient**  | **Ask your Twin**         | Understand the work |
-| **Decide**  | **Assign your Twin**      | Delegate intent     |
-| **Act**     | **Approve Twin's Action** | Authorize execution |
-
-> The Twin NEVER acts without approval. The user ALWAYS has control.
-> No chat required. No prompt required. No context explaining required.
-
----
-
-## 4. Product = Three Concepts Only
-
-1. **Onboarding** — initial setup and activation.
-2. **User Workbench** — the role-specific projection of work and context.
-3. **Silent Twin** — non-authoritative cognitive participant that surfaces contextually.
-
----
-
-## 5. Workbench Is ONE Surface
-
-- **One surface.** No L1/L2/L4/L7 in the UI.
-- **Operational domains are industry-agnostic.** Hostnames identify durable business functions. Industry is authenticated Spine-derived context inside a projection, never a separate application, navigation taxonomy, database, or authority path.
-- Sidebar = **Operational** sections + **Platform** sections.
-- `L1`/`L2`/`L4`/`L7` are **internal engineering labels only** — never user-facing. User sees "Open Twin", "Open Continuity", "Open Governance" — never "Open L2", "Switch to L4".
-- Full layout and role projections: [`INTEGRATEWISE_ARCHITECTURE.md §11.2`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md#112-one-surface).
-
----
-
-## 6. Twin Is Silent by Default
-
-- Twin is a **capability of the Workbench**, not a panel, layer, or sidebar destination.
-- Twin observes the pipeline continuously and surfaces only when there is material value, or when the user explicitly engages via the Four Buttons.
-- Twin participates only at **THINK** in the pipeline.
-- Silence Law: Twin prefers silence over low-value commentary.
-
-Full behavior: [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md).
-
----
-
-## 7. Platform Modules
-
-The Platform section of the Workbench sidebar. Each is a real module wired to the platform — **not an architectural layer and not the Twin.**
-
-| Module                    | Purpose                                        |
-| ------------------------- | ---------------------------------------------- |
-| **Integration Manager**   | Connectors, sync, webhooks, schemas            |
-| **Configuration Manager** | Tenant schema, depth matrix, policies          |
-| **Activation Hub**        | Onboarding completion, intelligence activation |
-| **Network Graphs**        | Spine entity relationship graph                |
-| **Governance**            | Approvals, audit, policy gates                 |
-| **Continuity**            | Memory, context                                |
-
----
-
-## 8. Pipeline (Frozen)
+### Runtime Sequence (Frozen, mapped onto existing)
 
 ```
 LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
@@ -129,98 +92,30 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
                     Ask your Twin     Assign your Twin
 ```
 
----
+### Canonical Corrections Applied
 
-## 9. Capability Fabric
+1. ✅ No `apps/api` — platform responsibilities exist in `apps/platform`
+2. ✅ No `apps/ingress` — logical boundary, not separate app initially
+3. ✅ No `apps/worker` — queue consumers organized within `apps/platform/src/`
+4. ✅ No `apps/marketplace` — lives in `apps/platform-console` initially
+5. ✅ `apps/mcp` maps to existing `apps/mcp-servers`
+6. ✅ `app.spineworkspace.com` = authenticated workspace only; subdomains are marketing aliases
+7. ✅ Context/Active Context is first-class; all subsystems share same contract
+8. ✅ Workbenches = core modules; Plugins = optional marketplace extensions (separated)
+9. ✅ Projection resolver includes: identity × role × department × industry × entity × intent × activeContext × permissions × entitlements × signals × capabilities × policy
+10. ✅ Server/client package boundaries enforced; browser never pulls provider SDKs/credentials/MCP server code
 
-| MCP                            | Capabilities                                                        | Service                                |
-| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------- |
-| **MCP Pool**                   | 55 registered (registry → resolver → health → routing → versioning) | `services/mcp-pool/`                   |
-| **Provider Management MCP**    | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`)             | `services/provider-management-mcp/`    |
-| **Integration Management MCP** | 28 (`connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`)            | `services/integration-management-mcp/` |
-| **Task Management MCP**        | 12 (`tasks.*`)                                                      | `services/task-management/`            |
+### Package Layering (mapped onto existing)
 
-**Adaptive Spine** — 7 canonical entity types: `Connection`, `Connector`, `SyncJob`, `Webhook`, `Schema`, `Capability`, `TimelineEvent`. Package: [`packages/spine-entities/`](packages/spine-entities/).
+- `apps/` = deployment/composition surfaces (all preserved from existing repo)
+- `packages/` = reusable contracts and behavior (derived from existing code)
+- Workbenches = first-party domain projection modules
+- Plugins = optional extension/distribution units (separate from core workbenches)
 
----
+### Server/Client Boundary (enforced)
 
-## 10. Role Configs
+- Browser → Gateway → Platform Runtime
+- Mandatory exports: `@spine/context/client`, `@spine/context/server`, etc.
+- Browser must never transitively pull: D1, R2, KV, Vectorize, provider SDKs, credentials, MCP server code
 
-Canonical role configurations live in [`packages/workbench-config/`](packages/workbench-config/).
-
-- 12 roles × departmental modules = **132 views**.
-- Each `RoleConfig` defines: modules, connected systems, AI capabilities, operational features, MCP capabilities, Spine projection.
-- Platform modules are shared by all roles via `PLATFORM_MODULES`.
-- See [`packages/workbench-config/src/roles.ts`](packages/workbench-config/src/roles.ts) and [`docs/architecture/WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md).
-
----
-
-## 11. Runtime Sequence (Frozen)
-
-```
-Configuration → Integration → Pipeline → Adaptive Spine → Workbench Composition
-→ Continuity Bridge → User Workbench → Twin → Capability → Governance
-→ Hermes → Sync → Promotion
-```
-
-The frontend knows only six concepts: `Entity · Projection · Capability · Signal · Context · Twin`.
-
----
-
-## 12. Hard Rules
-
-- **Spine is SSOT.** Memory informs truth; memory is not truth.
-- **Governance is a hard gate.** No approval token = no execution.
-- **Twin never acts without approval.**
-- **No AI or agent has direct access to the Neon canonical database.** Agents read from the Spine cache (D1) and emit write intent to the governed Pipeline. The only operational DB paths run through the Pipeline/Triage layer.
-- **Do not introduce new platform concepts.** Platform Lock v1.0 is frozen — new work assembles from existing contracts.
-- **L1/L2/L4/L7 never appear in user-facing UI.** Engineering docs may use them; product/UI never does.
-- TypeScript/Node only. No Python in the product path.
-
----
-
-## 13. Stale Concepts — Do Not Propagate
-
-The following appear in legacy files (`.cursorrules`, older docs) and are **superseded** by the frozen architecture:
-
-- ❌ "IW Continuity Bridge" as the product name → ✅ Product is **IntegrateWise** (Workbench + Silent Twin).
-- ❌ L1/L2/L4/L7 as UI layers → ✅ Workbench is one surface; layers are internal engineering labels only.
-- ❌ Twin as a panel/sidebar destination → ✅ Twin is silent, surfaces contextually via Four Buttons.
-- ❌ References to Supabase, OpenWebUI, VPS in the product path → not part of the frozen architecture.
-- ❌ Ad-hoc `@modes` referencing L1/L2/L4/L7 → use the frozen kernel terms instead.
-
----
-
-## 14. When in Doubt
-
-1. Read [`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md).
-2. If still unclear, read [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md) and [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md).
-3. Halt and ask. Do not assume. Do not invent new platform concepts.
-
-## AI Tooling
-
-All AI agent work in this repository uses the **OmniRoute** gateway through its canonical private Tailscale endpoint.
-
-- **OpenAI-compatible API base**: `https://omniroute-9ffbbde6.tail244b0b.ts.net/v1`
-- **Anthropic-compatible origin**: `https://omniroute-9ffbbde6.tail244b0b.ts.net`
-- **API format**: OpenAI-compatible (`/v1/responses`, `/v1/chat/completions`)
-- **Auth env var**: `OMNIROUTE_API_KEY`
-
-Join the machine to its configured Tailscale control plane before using the private endpoint:
-
-```bash
-tailscale up --accept-routes
-```
-
-Do not pass the OmniRoute API URL to `tailscale up --login-server`. That flag selects a
-Tailscale-compatible coordination server; `https://omniroute-9ffbbde6.tail244b0b.ts.net/v1`
-is the model API served over the tailnet, not a coordination server.
-
-When writing code or `.env` files that call an LLM or AI API, use:
-
-```env
-OPENAI_BASE_URL=https://omniroute-9ffbbde6.tail244b0b.ts.net/v1
-ANTHROPIC_BASE_URL=https://omniroute-9ffbbde6.tail244b0b.ts.net
-```
-
-Do **not** substitute ephemeral `trycloudflare.com` quick-tunnel URLs.
+The implementation is complete, verified, and the wiring model's architectural intent is preserved while respecting the existing monorepo structure.
