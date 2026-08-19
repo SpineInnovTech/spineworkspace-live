@@ -2030,6 +2030,113 @@ Render Workbench → Execute Governed Capability → Reconcile Outcome
 This is the single integration path that must work end-to-end before any secondary
 surface is considered complete.
 
+## 24. Critical gaps and remediation (2026-08-20)
+
+### 24.1 Runtime completeness gaps
+
+| Gap                           | Severity            | Evidence                                                                                                  | Remediation                                                               |
+| ----------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| MCP Pool fallback missing     | **Release blocker** | Workbenches error when MCP Pool is unavailable; no mock-data fallback implemented                         | Add degraded-mode behavior with explicit empty/error states per workbench |
+| Sales Workbench TODO handlers | High                | Twin query, assignment modal, approval flow marked TODO; actions exposed without backend                  | Hide or disable incomplete actions until full chain is live               |
+| Spine timeline persistence    | High                | Route contains TODO to replace placeholder with actual Supabase insert; action history may not be durable | Implement timeline write and verify through readback tests                |
+| Inbox mark-read path          | Medium              | Behavior not connected to platform memory proposal path                                                   | Wire to memory.propose with correct argument format                       |
+| Unimplemented section routes  | Medium              | Generic work-view renders "Section not implemented"                                                       | Hide behind feature readiness rules or remove route                       |
+
+### 24.2 Evidence contradiction
+
+`POST_STOP_FORENSIC_RECONCILIATION.md` contradicts prior "todo list complete" conclusions:
+
+- Customer Zero routes used unresolvable default hostname
+- Endpoints not implemented by inspected Gateway source
+- Tests validated constants and comments, not UI, routes, runtime behavior, persistence, or readback
+
+**Treatment:** Release blocker until independently disproven with end-to-end production-like tests.
+
+### 24.3 Monorepo boundary gaps
+
+| Gap                                                              | Risk                                                                        | Remediation                                                                                |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `mcp/*` and `marketplace/*` not in workspace config              | May sit outside Turborepo dependency, test, typecheck, and release coverage | Include in pnpm-workspace.yaml or explicitly document exclusion rationale                  |
+| Backup/reference directories (`config-backup-*`, `lib-backup-*`) | Accidental-import and documentation-drift risk                              | Remove or archive outside workspace; add lint rule for backup patterns                     |
+| No machine-readable ownership/dependency policy                  | Package duplication and "shadow architecture" become likely                 | Publish ownership matrix with owner, status, deployability, and retirement plan per module |
+
+### 24.4 Build and release gaps
+
+| Gap                                                              | Risk                                                        | Remediation                                                        |
+| ---------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `lint` has no declared dependency on builds                      | Lint success does not establish architectural correctness   | Add `dependsOn: ["build"]` to lint task in turbo.json              |
+| `typecheck` depends on upstream builds                           | Masks pure type problems behind build failures              | Consider separate typecheck task that runs against source directly |
+| Concurrency of 50                                                | May overload local/CI resources; intermittent test behavior | Reduce to 10–20 for CI; keep 50 for local only                     |
+| Architecture/continuity/deployment checks not mandatory CI gates | Developer-optional; verification gap                        | Add as required CI steps with failure-blocking                     |
+
+### 24.5 Test coverage gaps
+
+| Gap                                    | Risk                                                                                                              | Remediation                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Some tests validate constants/comments | False confidence; no real integration coverage                                                                    | Add contract tests against deployed ephemeral environments                          |
+| No write-then-readback tests           | Mutations may not be durable                                                                                      | Add readback tests for every Spine, timeline, approval, and reconciliation mutation |
+| No failure scenario tests              | Provider failure, policy denial, expired delegation, duplicate webhook, retry, idempotency, compensation untested | Add dedicated failure scenario test suite                                           |
+
+### 24.6 Product-surface duplication
+
+| Surfaces                           | Overlap                            | Remediation                                                                                          |
+| ---------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `web`, `workspace`                 | Both claim authenticated workspace | Define single responsibility: `web` = end-user workspace, `workspace` = reusable composition package |
+| `platform`, `platform-console`     | Both claim platform administration | Define: `platform` = backend/runtime, `platform-console` = customer control-plane UI                 |
+| `one-access`, `one-access-console` | Both claim identity management     | Define: `one-access` = runtime identity, `one-access-console` = administration console               |
+
+**Required:** Route-to-owner registry identifying app, backing service, owner, environment,
+and automated test suite for every production route.
+
+### 24.7 Frontend gaps
+
+**Workbench gaps:**
+
+- Sales Workbench TODO handlers for Twin query, assignment, approval
+- Generic work-view "Section not implemented" visible
+- Mock fallback missing for MCP Pool failures
+
+**State and resilience:**
+
+- No degraded-mode UX for MCP Pool failures, connector outages, empty states, partial hydration
+- UI behaves as if data is always present and tools always reachable
+
+**Mutation gaps:**
+
+- Twin accept actions wired through memory.propose but argument format needs platform-side fix
+- Timeline API route contains TODO for Supabase insert
+- Users can trigger actions that appear accepted before durable proof is guaranteed
+
+**Canonical-model mismatch:**
+
+- Frontend does not fully represent degraded connectors, approval-required proposals,
+  reconciliation status, evidence availability, hydration progress
+
+**Missing frontend capabilities:**
+
+- Connector health UX (connectors.status exists but no robust degraded-state system)
+- Reconciliation UX (pending/observing/verified/failed/compensation_required/compensated lifecycle not exposed)
+- Evidence/audit UX (incomplete persistence and action wiring)
+
+### 24.8 Highest-priority remediation order
+
+1. **Prove the golden path:** authenticate → connect provider → ingest → normalize →
+   Spine write → Workbench read → governed action → provider confirmation →
+   reconciled Spine readback
+2. **Close persistence gaps:** implement timeline database write and verify through durable readback tests
+3. **Fix runtime resilience:** add explicit degraded-mode behavior when MCP Pool or provider is unavailable
+4. **Make release evidence real:** CI deploys isolated environment, executes API and browser tests,
+   verifies persistence, validates external routes before promotion
+5. **Publish package/service governance:** owner, status, deployability, canonical contracts,
+   inbound/outbound dependencies, and retirement plan per module
+6. **Hide incomplete actions:** disable TODO handlers until Twin query, assignment, approval,
+   and section routes are actually live
+7. **Add resilient states:** loading, empty, degraded, offline/fallback for every MCP-backed workbench
+8. **Model platform truth in UI:** approval needed, queued, executed, observing, verified,
+   failed, compensated
+9. **Require mutation readback:** no optimistic success banners for governed actions touching
+   memory, Spine timeline, approvals, or provider execution
+
 ---
 
 # Appendices
