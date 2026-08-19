@@ -17,7 +17,7 @@ Authority hierarchy:
 
 ```
 1. docs/architecture/INTEGRATEWISE_ARCHITECTURE.md
-   = architecture SSOT
+   = architecture SSOT (includes consolidated Master Reference in Part V)
 
 2. AGENTS.md
    = repository execution rules derived from the architecture SSOT
@@ -28,6 +28,22 @@ Authority hierarchy:
 4. code + tests
    = implementation evidence
 ```
+
+### Master Reference
+
+The architecture document contains a consolidated Master Reference (Part V)
+that captures the essential structure from the Master Index:
+
+- Product definition
+- Core vocabulary
+- Workbench Doctrine
+- Five-Zone Shell
+- Sidebar Architecture
+- Platform UI Design System
+- Workbench IA & Spine Projection Map
+
+The full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
+supporting document for implementation specifics.
 
 ## Final Implementation Status
 
