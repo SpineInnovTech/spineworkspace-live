@@ -2,8 +2,8 @@
 
 **Status:** CANONICAL · Architecture source of truth
 **Authority hierarchy:** This doc > AGENTS.md > package-level docs > code + tests
-**Version:** 2.1 (consolidates Architecture Lock v1.1, its derived contracts, and the Host-Aware Continuity Runtime Spec)
-**Date:** 2026-07-31 · v2.1 host-aware runtime correction
+**Version:** 2.2 (v1.1 Book-of-Record reconciliation)
+**Date:** 2026-08-06 · v1.1 implementation freeze reconciliation
 **Supersedes:** every other document in `docs/architecture/`. See [Appendix L](#appendix-l--document-disposition).
 
 ---
@@ -3171,12 +3171,23 @@ database. The Spine is the contract and the Workbench is the rendering.**
 
 ---
 
-## Part VII — Book-of-Record Baseline (2026-08-06)
+## Part VII — Book-of-Record Baseline (v1.1, 2026-08-06)
 
 This section governs the implementation baseline for IntegrateWise. It unifies product
 doctrine, runtime boundaries, storage authority, service ownership, execution contracts,
 reconciliation, security, deployment, go-live sequencing, stop-ship rules, and acceptance
 criteria.
+
+**v1.1 delta** (reconciled from v1.0 + August 10 implementation freeze):
+
+1. Formalize `ProjectionService → ProjectionEngine → SharedWorkbench`
+2. Human + Twin as sibling consumers of composed operational context
+3. Absorb visible Cognitive Layer functions into Twin
+4. Spine Network as external AI/tool ecosystem abstraction
+5. OmniRouter inside Capability/Execution Fabric
+6. Auto-Tuner → Projection proposal → Projection Engine feedback loop
+7. Preserve all v1.0 invariants (storage, isolation, command/event, outbox,
+   reconciliation, evidence, security, stop-ship)
 
 ### 7.1 What IntegrateWise Is
 
@@ -3189,6 +3200,8 @@ ecosystem operates underneath.
 
 **Governing doctrine:** Truth you own. AI you rent. Approval in between. Verification
 before completion.
+
+**Architectural invariant:** The Workbench is one. The Spine is one. The Projection is many.
 
 ### 7.2 Product Boundary Model
 
@@ -3211,6 +3224,32 @@ IntegrateWise has four explicit architectural boundaries:
 
 - **Flows** — Activation, Hydration/sync, Work, Cognitive proposal, Approval, Execution,
   Reconciliation, Memory promotion, Projection refresh.
+
+**Spine Network** is the umbrella abstraction for the external AI/tool ecosystem:
+
+```
+ChatGPT / Claude / Gemini / Cursor / Enterprise Agents
+     │        │        │       │             │
+     └────────┴────────┴───────┴─────────────┘
+                         │
+                 One Auth / MCP Auth
+                         │
+                  Tenant Resolution
+                         │
+                  Spine Network
+                         │
+          ┌──────────────┼──────────────┐
+          │              │              │
+      Resources       Context       Capabilities
+          │              │              │
+          └──────────────┼──────────────┘
+                         ↓
+               Governed Platform Runtime
+```
+
+After first activation, another AI host does **not** create another operational
+environment. It resolves the same tenant and receives governed access to the
+existing Spine/connection/capability environment.
 
 ### 7.3 Storage Authority
 
@@ -3308,15 +3347,89 @@ publisher sends events to Cloudflare Queues.
 
 The Workbench never reads raw D1 tables. Every read goes through ProjectionService.
 
-**Formula:** Role + Department + Industry + Connected capabilities + Active context
+**Canonical composition chain:**
+
+```
+ProjectionService          (platform service boundary)
+    │
+    └── Projection Engine  (canonical composition engine)
+            │
+            ├── EntityAssembler
+            ├── RelationshipResolver
+            ├── KnowledgeEnricher
+            ├── SignalEnricher
+            ├── CapabilityResolver
+            ├── GovernanceEvaluator
+            └── ReadinessCalculator
+                    │
+                    ▼
+              SharedWorkbench v1    (frozen composed contract)
+```
+
+**Projection formula:** Role + Department + Industry + Connected capabilities + Active context
 
 - Permissions + Governance policy = Projected Workbench.
+
+**Human + Twin are sibling consumers:**
+
+```
+                    SharedWorkbench
+                          │
+                ┌─────────┴─────────┐
+                │                   │
+             HUMAN                 TWIN
+                │                   │
+             Work             Observe
+             Decide           Orient
+                              Remember
+                              Understand
+                              Evaluate
+                              Recommend
+                              Prepare
+                              Propose
+                │                   │
+                └─────────┬─────────┘
+                          ↓
+                  Capability Fabric
+                          ↓
+                     Governance
+```
 
 **Freshness states:**
 
 - `CURRENT` — Fresh projection succeeded
 - `STALE` — Cached projection returned under policy (unsafe actions disabled)
 - `FAILED` — No permitted projection available
+
+### 7.6a Auto-Tuner
+
+The Auto-Tuner enters the projection loop as a feedback mechanism. It does **not**
+compose the Workbench (that violates the frozen Projection Engine boundary). It
+changes inputs/configuration to composition:
+
+```
+Workbench Activity
+        ↓
+Observation
+        ↓
+Need Detection
+        ↓
+Need Queue
+        ↓
+Auto-Tuner
+        ↓
+Projection Adjustment Proposal
+        ↓
+Policy / Governance
+        ↓
+Projection Engine
+        ↓
+SharedWorkbench vN+1
+        ↓
+Workbench Rehydration
+        ↓
+Measure Outcome
+```
 
 ### 7.7 Twin and AI Coworker Model
 
@@ -3329,12 +3442,53 @@ coordinate coworkers, propose actions, prepare evidence.
 **Twin may not:** Approve its own proposal, alter operational truth, execute without
 policy, conceal origin/evidence, claim completion before reconciliation.
 
+**Do not create a separate visible Cognitive Layer.** The cognitive capabilities are
+Twin capabilities. Their backend services remain independently owned, but the user
+interaction surface is unified through Twin.
+
+AI coworkers operate through Business Context, ADK, Capability Service, Orchestrator,
+Governance, Execution, Reconciliation, Memory, and Evidence.
+
+AI-generated material retains origin, model or agent identity, confidence, evidence,
+approval history, and timestamps.
+
+Approval changes authority, not origin.
+
 ### 7.8 Execution and Reconciliation
 
 **Canonical flow:** Intent → Business Context → Capability resolution → Governance
 evaluation → Human approval → Execution dispatch → Provider acceptance → Reconciliation
 → Verified operational state → D1 Spine update → Evidence + Audit + Memory proposal →
 Projection refresh.
+
+**Capability Fabric v1.1:**
+
+```
+Capability Registry
+      ↓
+Capability Discovery
+      ↓
+Capability Resolver
+      ↓
+ADK / Planning
+      ↓
+Governance
+      ↓
+OmniRouter
+ ├── provider routing
+ ├── connector/tool routing
+ ├── credential refresh
+ ├── tenant-safe caching
+ ├── rate limiting
+ └── concurrency control
+      ↓
+ExecutionService
+      ↓
+Provider
+```
+
+OmniRouter is the execution-routing engine inside the Capability/Execution boundary,
+not a separate architectural layer.
 
 **Reconciliation states:** pending → observing → partially_verified → verified →
 failed → compensation_required → compensated → compensation_failed.
