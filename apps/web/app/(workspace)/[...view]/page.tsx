@@ -7,6 +7,8 @@ import {
   type ProjectionRouteResult,
 } from "@/lib/projection-route-loader";
 
+import { HomeIAView } from "@/components/views/home-ia-view";
+
 interface WorkViewPageProps {
   params: Promise<{ view: string[] }>;
   requestHeaders?: Headers;
@@ -19,9 +21,14 @@ export default async function WorkViewPage({
   loadRoute = loadProjectionRoute,
 }: WorkViewPageProps) {
   const route = await params;
+  const viewPath = route.view.join("/");
+  if (viewPath === "home") {
+    return <HomeIAView />;
+  }
+
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
   const result = await loadRoute({
-    viewPath: route.view.join("/"),
+    viewPath,
     requestHeaders: incomingHeaders,
   });
 
