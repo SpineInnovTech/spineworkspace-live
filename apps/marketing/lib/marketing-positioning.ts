@@ -2,15 +2,15 @@
 export const MARKETING_POSITIONING = {
   companyName: "IntegrateWise",
   productName: "Spine Workspace",
-  category: "The Self-Organizing Workspace for Connected, Governed Work",
+  category: "The Self-Organizing Workspace",
   platformCategory: "Operational Continuity Platform",
   tagline: "One spine. Every operation. Governed.",
   coreDoctrine: "Reasoning can be rented. Continuity must be owned.",
   summary:
-    "Connect approved tools into one Adaptive Spine of operational truth, then compile a tailored workspace around each role's active context. Twin prepares your next move with evidence, and governance ensures no consequential action executes without authority.",
+    "Spine Workspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
   access: {
-    href: "/contact",
-    label: "Request early access",
+    href: "https://activation.spineworkspace.com",
+    label: "Start Workspace Free",
   },
   cta: {
     primary: {
@@ -26,7 +26,7 @@ export const MARKETING_POSITIONING = {
       label: "See Guided Demo",
     },
     activation: {
-      href: "/contact",
+      href: "https://activation.spineworkspace.com",
       label: "Start Activation",
     },
   },
