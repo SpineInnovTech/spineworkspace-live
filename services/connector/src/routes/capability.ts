@@ -40,6 +40,39 @@ const DispatchSchema = z
   })
   .strict();
 
+/**
+ * Connection registration.
+ *
+ * A connector definition is not a connection: one definition serves many
+ * tenant-scoped connections. This records the non-secret binding state that
+ * capability resolution and Governance need. Credentials are never accepted
+ * here and never stored here.
+ */
+const RegisterConnectionSchema = z
+  .object({
+    connection_id: z.string().min(1).max(240),
+    workspace_id: z.string().min(1).max(240),
+    connector_id: z.string().min(1).max(240),
+    connection_type: z.string().min(1).max(120),
+    provider: z.string().min(1).max(120),
+    granted_scopes: z.array(z.string().max(400)).max(100).default([]),
+    status: z
+      .enum(["healthy", "degraded", "expired", "revoked", "unavailable"])
+      .default("unavailable"),
+    owner_actor_id: z.string().max(240).optional(),
+  })
+  .strict();
+
+const RevokeConnectionSchema = z
+  .object({
+    connection_id: z.string().max(240).optional(),
+    provider: z.string().max(120).optional(),
+  })
+  .strict()
+  .refine((value) => Boolean(value.connection_id || value.provider), {
+    message: "connection_id or provider is required",
+  });
+
 const ObserveSchema = z
   .object({
     tool_capability_id: z.string().min(1).max(200),
@@ -125,6 +158,99 @@ function bindingProblem(
   }
   return null;
 }
+
+app.post("/internal/capability/connections", async (c) => {
+  if (unauthorized(c.env, c.req.raw.headers)) return c.json({ error: "forbidden" }, 403);
+
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.EDGE_DB) return c.json({ error: "connection_store_unavailable" }, 503);
+
+  const parsed = RegisterConnectionSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return c.json({ error: "invalid_connection", details: parsed.error.flatten() }, 400);
+  }
+  const body = parsed.data;
+
+  // A connection is only useful if some registered tool capability can bind to
+  // it. Recording one that nothing can use would be a silent dead end.
+  const bindable = registry
+    .listTools()
+    .some(
+      (tool) => tool.provider === body.provider && tool.connectionType === body.connection_type
+    );
+  if (!bindable) {
+    return c.json(
+      {
+        error: "no_bindable_tool_capability",
+        message: `No registered tool capability binds provider "${body.provider}" over connection type "${body.connection_type}"`,
+      },
+      409
+    );
+  }
+
+  const now = new Date().toISOString();
+  await c.env.EDGE_DB.prepare(
+    `INSERT INTO tenant_connections
+       (id, tenant_id, workspace_id, connector_id, connection_type, provider,
+        granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       workspace_id = excluded.workspace_id,
+       connector_id = excluded.connector_id,
+       connection_type = excluded.connection_type,
+       provider = excluded.provider,
+       granted_scopes = excluded.granted_scopes,
+       status = excluded.status,
+       owner_actor_id = excluded.owner_actor_id,
+       last_checked_at = excluded.last_checked_at,
+       updated_at = excluded.updated_at`
+  )
+    .bind(
+      body.connection_id,
+      tenantId,
+      body.workspace_id,
+      body.connector_id,
+      body.connection_type,
+      body.provider,
+      JSON.stringify(body.granted_scopes),
+      body.status,
+      body.owner_actor_id ?? null,
+      now,
+      now,
+      now
+    )
+    .run();
+
+  return c.json({ registered: true, connection_id: body.connection_id, status: body.status }, 201);
+});
+
+app.post("/internal/capability/connections/revoke", async (c) => {
+  if (unauthorized(c.env, c.req.raw.headers)) return c.json({ error: "forbidden" }, 403);
+
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.EDGE_DB) return c.json({ error: "connection_store_unavailable" }, 503);
+
+  const parsed = RevokeConnectionSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return c.json({ error: "invalid_revocation", details: parsed.error.flatten() }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const statement = parsed.data.connection_id
+    ? c.env.EDGE_DB.prepare(
+        `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
+          WHERE tenant_id = ? AND id = ?`
+      ).bind(now, tenantId, parsed.data.connection_id)
+    : c.env.EDGE_DB.prepare(
+        `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
+          WHERE tenant_id = ? AND provider = ?`
+      ).bind(now, tenantId, parsed.data.provider);
+
+  await statement.run();
+  return c.json({ revoked: true });
+});
 
 app.post("/internal/capability/dispatch", async (c) => {
   if (unauthorized(c.env, c.req.raw.headers)) return c.json({ error: "forbidden" }, 403);
