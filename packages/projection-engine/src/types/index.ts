@@ -1,3 +1,5 @@
+import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+
 /**
  * Projection Engine — Canonical Types
  *
@@ -120,8 +122,15 @@ export interface Capability {
   enabled: boolean;
 }
 
-export interface GovernanceDecision {
-  action: "allowed" | "approval_required" | "blocked" | "escalated" | "logged";
+/**
+ * Projected governance state for one capability on the Workbench surface.
+ *
+ * `action` reuses the canonical Governance vocabulary. This is a projection for
+ * display, never an authorization — execution still requires a Governance
+ * decision issued against an immutable execution plan.
+ */
+export interface GovernanceStateProjection {
+  action: GovernanceDecisionOutcome;
   reason: string;
   required_approvers?: string[];
   policy_reference: string;
@@ -158,7 +167,7 @@ export interface SharedWorkbench {
 
   // Capabilities & governance
   capabilities: Capability[];
-  governance: GovernanceDecision[];
+  governance: GovernanceStateProjection[];
 
   // Metadata
   composed_at: string;
@@ -273,7 +282,10 @@ export interface CapabilityResolver {
 }
 
 export interface GovernanceEvaluator {
-  evaluate(capabilities: Capability[], request: ProjectionRequest): Promise<GovernanceDecision[]>;
+  evaluate(
+    capabilities: Capability[],
+    request: ProjectionRequest
+  ): Promise<GovernanceStateProjection[]>;
 }
 
 export interface ReadinessCalculator {

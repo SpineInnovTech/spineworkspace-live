@@ -101,11 +101,11 @@ function isAuthorizedCapability(value: unknown): boolean {
   );
 }
 
-function isAuthorizedGovernanceDecision(value: unknown): boolean {
+function isGovernanceStateProjection(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return (
     isString(value.capability_id) &&
-    ["allowed", "approval_required", "denied", "escalated"].includes(value.decision as string) &&
+    ["allowed", "approval_required", "blocked"].includes(value.decision as string) &&
     isString(value.reason) &&
     isOptionalString(value.approver) &&
     isOptionalString(value.expires_at)
@@ -239,7 +239,7 @@ export function parseAuthorizedProjectionPayload(
   const capabilitiesValid =
     Array.isArray(wb.capabilities) && wb.capabilities.every(isAuthorizedCapability);
   const governanceValid =
-    Array.isArray(wb.governance) && wb.governance.every(isAuthorizedGovernanceDecision);
+    Array.isArray(wb.governance) && wb.governance.every(isGovernanceStateProjection);
   const actionsValid = Array.isArray(wb.actions) && wb.actions.every(isAuthorizedAction);
   const twinContextValid = isAuthorizedTwinContext(wb.twinContext);
   const readinessValid = isReadinessAssessment(wb.readiness);

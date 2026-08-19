@@ -119,6 +119,8 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
   return auth
     ? {
         tenant_id: auth.tenant_id,
+        // Resolved at the trust boundary, never asserted by the browser.
+        workspace_id: c.req.header("x-workspace-id") || undefined,
         user_id: auth.user_id,
         roles: auth.roles,
         scope: auth.scope,

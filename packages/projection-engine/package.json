@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@integratewise/types": "workspace:*",
-    "@integratewise/workbench-config": "workspace:*"
+    "@integratewise/workbench-config": "workspace:*",
+    "@integratewise/capability": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.3.3",

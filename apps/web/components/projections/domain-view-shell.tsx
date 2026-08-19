@@ -1,5 +1,6 @@
 "use client";
 
+import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 import { useRef, useState, type ElementRef, type KeyboardEvent, type ReactNode } from "react";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
@@ -92,9 +93,14 @@ export interface AuthorizedCapability {
   metadata?: Record<string, unknown>;
 }
 
-export interface AuthorizedGovernanceDecision {
+/**
+ * Projected governance state for one capability, in the canonical Governance
+ * vocabulary. It tells the surface what to show; it is never an authorization.
+ * Acting still requires a Governance decision on an immutable execution plan.
+ */
+export interface GovernanceStateProjection {
   capability_id: string;
-  decision: "allowed" | "approval_required" | "denied" | "escalated";
+  decision: GovernanceDecisionOutcome;
   reason: string;
   approver?: string;
   expires_at?: string;
@@ -182,7 +188,7 @@ export interface AuthorizedProjectionPayload {
     knowledge: AuthorizedKnowledgeContext;
     signals: AuthorizedSignal[];
     capabilities: AuthorizedCapability[];
-    governance: AuthorizedGovernanceDecision[];
+    governance: GovernanceStateProjection[];
     actions: AuthorizedAction[];
     twinContext: {
       department: string;
@@ -194,7 +200,7 @@ export interface AuthorizedProjectionPayload {
       knowledge: AuthorizedKnowledgeContext;
       recent_proposals: AuthorizedProposal[];
       active_capabilities: AuthorizedCapability[];
-      governance_summary: AuthorizedGovernanceDecision[];
+      governance_summary: GovernanceStateProjection[];
     };
     readiness: {
       department: string;
@@ -385,7 +391,7 @@ function decisionForOwner(
           governanceDecision:
             payload.workbench.governance.find(
               (decision) => decision.capability_id === options.proposal?.capability_id
-            )?.decision ?? "denied",
+            )?.decision ?? "blocked",
         }
       : undefined,
     bindings: {

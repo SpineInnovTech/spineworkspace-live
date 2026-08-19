@@ -1,3 +1,12 @@
+# Governance owns the authority records (execution plans, decisions, approval
+# replay and idempotency), so its D1 binding must be isolated per environment.
+#
+# ACTION REQUIRED before governed actions run in prod: this file has no
+# [env.prod] section, and the default env below points at the TEST database.
+# Provision a `govern-prod` Worker with its own D1, then set the secrets
+# SERVICE_SECRET and APPROVAL_SIGNING_SECRET per environment with
+# `wrangler secret put`. Without APPROVAL_SIGNING_SECRET the service refuses to
+# issue approvals rather than issuing unsigned ones.
 name = "integratewise-govern-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"

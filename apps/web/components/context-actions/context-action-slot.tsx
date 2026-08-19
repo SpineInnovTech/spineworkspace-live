@@ -1,5 +1,6 @@
 "use client";
 
+import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { InteractionControl } from "@integratewise/workbench-config";
 
@@ -41,7 +42,8 @@ export interface ContextActionProposal {
   entityType?: string;
   capabilityId: string;
   actionId: string;
-  governanceDecision: "allowed" | "approval_required" | "denied" | "escalated";
+  /** Canonical Governance vocabulary. A projection, not an authorization. */
+  governanceDecision: GovernanceDecisionOutcome;
 }
 
 export interface ContextActionBindings {
