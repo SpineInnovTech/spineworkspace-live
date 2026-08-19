@@ -24,7 +24,7 @@ import type {
 import { workbenchSurfaceForEntity } from "@integratewise/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
-import { proposalApprove, semanticSearch, signalList } from "./handlers/spine-tools";
+import { semanticSearch, signalList } from "./handlers/spine-tools";
 import {
   filterContinuityBridgeToolsByScope,
   hasContinuityBridgeToolScope,
@@ -37,6 +37,14 @@ import {
   type StoredActiveContext,
 } from "./active-context";
 import {
+  GovernanceRejectedError,
+  approveGovernedAction,
+  getGovernedPlan,
+  listGovernedCapabilities,
+  prepareGovernedAction,
+  type GovernanceActor,
+} from "./governance-client";
+import {
   ContextBoundaryRequestSchema,
   createContextBoundary,
   hasProjectableContextScope,
@@ -48,6 +56,8 @@ import {
 
 export interface ContinuityBridgeActor {
   tenant_id: string;
+  /** Resolved at the trust boundary. Governed actions require it. */
+  workspace_id?: string;
   user_id: string;
   roles: string[];
   scope?: string;
@@ -938,11 +948,19 @@ const KnowledgeSchema = z
 const AskSchema = z.object({ question: z.string().min(1).max(4_000) }).strict();
 const AssignSchema = z.object({ objective: z.string().min(1).max(4_000) }).strict();
 const PrepareActionSchema = z
-  .object({ capability_id: z.string().min(1), intent: z.string().min(1).max(4_000) })
+  .object({
+    capability_id: z.string().min(1),
+    intent: z.string().min(1).max(4_000),
+    input: z.record(z.unknown()).default({}),
+  })
   .strict();
 const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
 const ApproveSchema = z
-  .object({ execution_plan_ref: z.string().min(1), review_notes: z.string().max(2_000).optional() })
+  .object({
+    execution_plan_ref: z.string().min(1),
+    governance_decision_ref: z.string().min(1),
+    review_notes: z.string().max(2_000).optional(),
+  })
   .strict();
 const StoreSchema = z
   .object({
@@ -975,6 +993,32 @@ function makeId(prefix: string): string {
 
 function primaryRole(actor: ContinuityBridgeActor): string {
   return actor.roles[0] || "Member";
+}
+
+/**
+ * Governance needs a fully resolved actor. Rather than invent a workspace when
+ * the trust boundary did not supply one, governed action tools refuse.
+ */
+function governanceActor(actor: ContinuityBridgeActor): GovernanceActor {
+  if (!actor.workspace_id) {
+    throw new Error(
+      "No workspace is resolved for the authenticated actor; a governed action cannot be prepared"
+    );
+  }
+  return {
+    tenantId: actor.tenant_id,
+    workspaceId: actor.workspace_id,
+    actorId: actor.user_id,
+    actorType: "human",
+    roles: actor.roles,
+  };
+}
+
+function governanceFailure(error: unknown): never {
+  if (error instanceof GovernanceRejectedError) {
+    throw new Error(error.message);
+  }
+  throw error instanceof Error ? error : new Error("Governance call failed");
 }
 
 function canApprove(actor: ContinuityBridgeActor): boolean {
@@ -1612,40 +1656,83 @@ export async function dispatchBridgeTool(
         prepared_work: [],
         message: "Prepared work is supplied by the authenticated Twin runtime when available.",
       };
-    case "get_available_actions":
-      return {
-        available_actions: [
-          { id: "store_in_spine", requires_approval: true },
-          { id: "project_context", requires_approval: false },
-          { id: "relay_state", requires_approval: true },
-          { id: "delegate_action", requires_approval: true },
-        ],
-      };
+    case "get_available_actions": {
+      // The surface comes from Governance, which knows the tenant's
+      // connections and policy. Nothing here is hard-coded.
+      const surface = (await listGovernedCapabilities(env.GOVERN, governanceActor(actor)).catch(
+        governanceFailure
+      )) as { capabilities?: unknown[] };
+      return { available_actions: surface.capabilities ?? [] };
+    }
     case "prepare_action": {
       const input = PrepareActionSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+
+      const prepared = (await prepareGovernedAction(env.GOVERN, governanceActor(actor), {
+        capabilityId: input.capability_id,
+        input: input.input,
+        expectedEffects: [{ description: input.intent }],
+        evidence: [
+          {
+            id: active.eventId,
+            kind: "projection",
+            capturedAt: active.updatedAt,
+            summary: `Active work context: ${active.contextId}`,
+          },
+        ],
+        origin: "mcp",
+        workId: active.workId,
+        entityId: active.entityId,
+        entityType: active.entityType,
+      }).catch(governanceFailure)) as {
+        execution_plan?: { id?: string };
+        governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
+        provenance?: Record<string, unknown>;
+      };
+
       return {
-        status: "governance_required",
+        status: prepared.governance_decision?.decision ?? "unknown",
         capability_id: input.capability_id,
         intent: input.intent,
+        execution_plan_ref: prepared.execution_plan?.id,
+        governance_decision_ref: prepared.governance_decision?.id,
+        reason_codes: prepared.governance_decision?.reasonCodes ?? [],
+        provenance: prepared.provenance,
         message:
-          "A capability-specific planner must produce an immutable action plan before review or approval.",
+          prepared.governance_decision?.decision === "approval_required"
+            ? "An immutable execution plan is ready for human review. It has not been executed."
+            : "Governance evaluated the plan. It has not been executed.",
       };
     }
-    case "get_action_plan":
-      return getActionPlan(env, actor, PlanSchema.parse(rawArgs).execution_plan_ref);
+    case "get_action_plan": {
+      const ref = PlanSchema.parse(rawArgs).execution_plan_ref;
+      if (env.GOVERN) {
+        return getGovernedPlan(env.GOVERN, governanceActor(actor), ref).catch(governanceFailure);
+      }
+      return getActionPlan(env, actor, ref);
+    }
     case "approve_action": {
       const input = ApproveSchema.parse(rawArgs);
       if (!canApprove(actor))
         throw new Error("The authenticated actor does not have approval authority");
-      return proposalApprove(
-        {
-          tenant_id: actor.tenant_id,
-          proposal_id: input.execution_plan_ref,
-          review_notes: input.review_notes,
+
+      // Approval issues a single-use token bound to this plan's content hash.
+      // It does not execute: Hermes still verifies the whole authority chain.
+      const approval = (await approveGovernedAction(env.GOVERN, governanceActor(actor), {
+        governanceDecisionId: input.governance_decision_ref,
+        executionPlanId: input.execution_plan_ref,
+        reviewNotes: input.review_notes,
+      }).catch(governanceFailure)) as Record<string, unknown>;
+
+      return {
+        status: "approved",
+        result: {
+          execution_plan_ref: approval.execution_plan_id,
+          governance_decision_ref: approval.governance_decision_id,
+          approved_by: approval.approved_by,
+          expires_at: approval.expires_at,
         },
-        env,
-        log
-      );
+      };
     }
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);

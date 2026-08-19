@@ -18,7 +18,7 @@ import type {
 } from "./contracts";
 import type { ConnectionLookup } from "./registry";
 import { CapabilityRegistry, FabricCapabilityResolver } from "./registry";
-import type { Effect, EvidenceReference, ExecutionPlan } from "./execution-plan";
+import type { EvidenceReference, ExecutionPlan, ExpectedEffectDraft } from "./execution-plan";
 import { createExecutionPlan } from "./execution-plan";
 import type { GovernanceDecision, PolicySnapshot } from "./governance";
 import { evaluate } from "./governance";
@@ -39,7 +39,7 @@ export interface PrepareActionInput {
   readonly intent: CapabilityIntent;
   readonly actor: ActorContext;
   readonly context: ExecutionContext;
-  readonly expectedEffects: readonly Effect[];
+  readonly expectedEffects: readonly ExpectedEffectDraft[];
   readonly evidenceContext?: readonly EvidenceReference[];
   readonly idempotencyKey?: string;
   readonly now?: Date;

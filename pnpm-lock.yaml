@@ -1866,6 +1866,9 @@ importers:
 
   packages/projection-engine:
     dependencies:
+      '@integratewise/capability':
+        specifier: workspace:*
+        version: link:../capability
       '@integratewise/types':
         specifier: workspace:*
         version: link:../types
@@ -2210,6 +2213,9 @@ importers:
       '@integratewise/accelerators':
         specifier: workspace:*
         version: link:../../packages/accelerators
+      '@integratewise/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
       '@integratewise/lib':
         specifier: workspace:*
         version: link:../../packages/lib

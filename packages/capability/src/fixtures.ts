@@ -5,7 +5,7 @@
  */
 
 import type { ActorContext, Connection, ExecutionContext } from "./contracts";
-import type { Effect } from "./execution-plan";
+import type { ExpectedEffectDraft } from "./execution-plan";
 
 export const TENANT = "ten_acme";
 export const OTHER_TENANT = "ten_globex";
@@ -78,11 +78,8 @@ export const executionContext: ExecutionContext = Object.freeze({
   entityType: "account",
 });
 
-export const emailSendEffects: readonly Effect[] = Object.freeze([
+export const emailSendEffects: readonly ExpectedEffectDraft[] = Object.freeze([
   {
-    kind: "email_message",
-    operation: "send",
-    targetType: "gmail_message",
     description: "Send the follow-up email to the customer contact.",
     assertions: Object.freeze({ status: "SENT" }),
   },

@@ -113,9 +113,6 @@ describe("approval token lifecycle", () => {
       context: executionContext,
       expectedEffects: [
         {
-          kind: "account_record",
-          operation: "read",
-          targetType: "salesforce_account",
           description: "Read the account.",
         },
       ],

@@ -26,6 +26,21 @@ export interface JSONSchema {
   readonly maximum?: number;
 }
 
+export type EffectOperation = "create" | "update" | "delete" | "send" | "transition" | "read";
+
+/**
+ * What one invocation of a tool capability changes in provider reality.
+ *
+ * The execution plan stamps its expected effects from this signature and the
+ * connector reports observed effects from the same signature, so reconciliation
+ * compares like with like instead of two independently invented shapes.
+ */
+export interface EffectSignature {
+  readonly kind: string;
+  readonly operation: EffectOperation;
+  readonly targetType: string;
+}
+
 export type RiskClass = "read" | "low" | "medium" | "high" | "critical";
 export type Reversibility = "reversible" | "compensatable" | "irreversible";
 
@@ -75,6 +90,8 @@ export interface ToolCapability {
 
   readonly riskClass: RiskClass;
   readonly reversibility: Reversibility;
+
+  readonly effectSignature: EffectSignature;
 
   readonly scopes: readonly string[];
   readonly enabled: boolean;

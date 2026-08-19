@@ -15,6 +15,7 @@
  */
 
 import internalRoutes from "./routes/internal";
+import capabilityRoutes from "./routes/capability";
 
 export interface Env {
   [key: string]: unknown;
@@ -32,6 +33,7 @@ export interface Env {
   MCP?: Fetcher;
   STORE?: Fetcher;
   ENVIRONMENT?: string;
+  SERVICE_SECRET?: string;
   MCP_CONNECTOR_API_KEY?: string;
   NANGO_SECRET_KEY?: string;
   NANGO_WEBHOOK_SECRET?: string;
@@ -77,6 +79,12 @@ export default {
       return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    // Governed provider capability surface. Hermes reaches the provider only
+    // through here, and only with a tool capability id the registry knows.
+    if (pathname.startsWith("/internal/capability/")) {
+      return capabilityRoutes.fetch(request, env as any, ctx);
     }
 
     if (pathname.startsWith("/internal/")) {
@@ -152,6 +160,21 @@ export default {
       (pathname === "/api/v1/connector/execute" || mcpPath === "/execute") &&
       request.method === "POST"
     ) {
+      // Legacy free-form provider execution. It names a tool and an operation
+      // directly, so it bypasses capability resolution and Governance. It is
+      // restricted to trusted service callers pending migration to
+      // /internal/capability/dispatch, and is unreachable from the public edge.
+      if (!env.SERVICE_SECRET || request.headers.get("x-service-secret") !== env.SERVICE_SECRET) {
+        return new Response(
+          JSON.stringify({
+            error: "ungoverned_execution_surface",
+            message:
+              "Direct provider execution is not available. Resolve a capability, obtain a governance decision, and execute through Hermes.",
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
       try {
         const body = (await request.json()) as {
           tool: string;

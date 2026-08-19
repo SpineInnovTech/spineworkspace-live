@@ -412,20 +412,27 @@ export class ProjectionEngine {
     return counts;
   }
 
+  /**
+   * The contextual capability surface.
+   *
+   * An action that needs approval is shown, marked as needing approval —
+   * hiding it would leave the user guessing. A blocked action is not offered.
+   */
   private deriveAvailableActions(capabilities: any[], governance: any[]): AvailableAction[] {
     const actions: AvailableAction[] = [];
     for (const cap of capabilities) {
       const gov = governance.find((g) => g.capability_id === cap.id);
-      if (cap.status === "active" && gov?.decision === "allowed") {
-        actions.push({
-          id: `action_${cap.id}`,
-          capability_id: cap.id,
-          label: cap.name,
-          description: cap.description,
-          type: "button",
-          requires_approval: false,
-        });
-      }
+      if (cap.status !== "active") continue;
+      if (!gov || gov.decision === "blocked") continue;
+
+      actions.push({
+        id: `action_${cap.id}`,
+        capability_id: cap.id,
+        label: cap.name,
+        description: cap.description,
+        type: "button",
+        requires_approval: gov.decision === "approval_required",
+      });
     }
     return actions;
   }
