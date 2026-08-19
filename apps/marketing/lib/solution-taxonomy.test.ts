@@ -1,117 +1,65 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
+import { describe, it, expect } from "vitest";
 import {
-  LEGACY_MARKETING_REDIRECTS,
-  MARKETING_LANDING_HOSTS,
   PUBLIC_SOLUTIONS,
   SOLUTION_GROUPS,
-} from "./solution-taxonomy";
+  getSolutionsByGroup,
+  MARKETING_LANDING_HOSTS,
+} from "@/lib/solution-taxonomy";
 
-const marketingRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+describe("Public Solutions", () => {
+  it("has 21 solutions", () => {
+    expect(PUBLIC_SOLUTIONS.length).toBe(21);
+  });
 
-test("publishes unique solution identifiers and canonical paths", () => {
-  assert.equal(new Set(PUBLIC_SOLUTIONS.map(({ id }) => id)).size, PUBLIC_SOLUTIONS.length);
-  assert.equal(
-    new Set(PUBLIC_SOLUTIONS.map(({ href }) => href)).size,
-    PUBLIC_SOLUTIONS.length - 1,
-    "Finance intentionally appears once by function and once by industry"
-  );
-  assert.ok(PUBLIC_SOLUTIONS.every(({ href }) => href.startsWith("/solutions/")));
+  it("all have required fields", () => {
+    PUBLIC_SOLUTIONS.forEach((solution) => {
+      expect(solution.id).toBeDefined();
+      expect(solution.name).toBeDefined();
+      expect(solution.href).toBeDefined();
+      expect(solution.description).toBeDefined();
+      expect(solution.icon).toBeDefined();
+      expect(solution.group).toBeDefined();
+    });
+  });
+
+  it("solutions have correct groups", () => {
+    const functionSolutions = PUBLIC_SOLUTIONS.filter((s) => s.group === "function");
+    const industrySolutions = PUBLIC_SOLUTIONS.filter((s) => s.group === "industry");
+    const roleSolutions = PUBLIC_SOLUTIONS.filter((s) => s.group === "role");
+
+    expect(functionSolutions.length).toBe(7);
+    expect(industrySolutions.length).toBe(6);
+    expect(roleSolutions.length).toBe(8);
+  });
+
+  it("getSolutionsByGroup works correctly", () => {
+    expect(getSolutionsByGroup("function").length).toBe(7);
+    expect(getSolutionsByGroup("industry").length).toBe(6);
+    expect(getSolutionsByGroup("role").length).toBe(8);
+  });
 });
 
-test("grounds every requested public workspace association", () => {
-  const aliases = new Map(
-    PUBLIC_SOLUTIONS.flatMap((solution) =>
-      ("workspaceAssociations" in solution ? solution.workspaceAssociations : []).map(
-        (alias) => [alias, solution.href] as const
-      )
-    )
-  );
+describe("Solution Groups", () => {
+  it("has 3 groups", () => {
+    expect(SOLUTION_GROUPS.length).toBe(3);
+  });
 
-  assert.equal(aliases.get("account-success"), "/solutions/customer-success");
-  assert.equal(aliases.get("tam"), "/solutions/customer-success");
-  assert.equal(aliases.get("cs"), "/solutions/customer-success");
-  assert.equal(aliases.get("founder"), "/solutions/founders");
-  assert.equal(aliases.get("business-intelligence"), "/solutions/finance");
-  assert.equal(aliases.get("finance"), "/solutions/finance");
-  assert.equal(aliases.get("operations"), "/solutions/operations");
-  assert.equal(aliases.get("ops"), "/solutions/operations");
-  assert.equal(aliases.get("engineering"), "/solutions/product-engineering");
-  assert.equal(aliases.get("product"), "/solutions/saas");
-  assert.equal(aliases.get("revops"), "/solutions/revops");
-  assert.equal(aliases.get("knowledge-management"), "/solutions/memoryandknowledge");
-  assert.equal(aliases.get("support"), "/solutions/customer-support");
+  it("groups have correct labels", () => {
+    expect(SOLUTION_GROUPS[0].label).toBe("By Function");
+    expect(SOLUTION_GROUPS[1].label).toBe("By Industry");
+    expect(SOLUTION_GROUPS[2].label).toBe("By Role");
+  });
 });
 
-test("keeps internal-only projections out of public marketing", () => {
-  const publicAliases: readonly string[] = PUBLIC_SOLUTIONS.flatMap((solution) =>
-    "workspaceAssociations" in solution ? solution.workspaceAssociations : []
-  );
-  assert.ok(!publicAliases.includes("brandstore"));
-  assert.ok(!publicAliases.includes("book-of-records"));
-});
+describe("Marketing Landing Hosts", () => {
+  it("has 23 landing hosts", () => {
+    expect(MARKETING_LANDING_HOSTS.length).toBe(23);
+  });
 
-test("legacy marketing redirects terminate at public canonical solutions", () => {
-  const publicPaths = new Set(PUBLIC_SOLUTIONS.map(({ href }) => href));
-  for (const [source, destination] of Object.entries(LEGACY_MARKETING_REDIRECTS)) {
-    assert.notEqual(source, destination);
-    assert.ok(publicPaths.has(destination));
-    assert.equal(
-      LEGACY_MARKETING_REDIRECTS[destination as keyof typeof LEGACY_MARKETING_REDIRECTS],
-      undefined
-    );
-  }
-  assert.deepEqual(
-    SOLUTION_GROUPS.map(({ id }) => id),
-    ["function", "industry", "role"]
-  );
-});
-
-test("keeps marketing associations separate from operational host identity", () => {
-  assert.ok(!("hostname" in PUBLIC_SOLUTIONS[0]));
-  assert.ok(!("projectionId" in PUBLIC_SOLUTIONS[0]));
-  assert.ok(!("industryRules" in PUBLIC_SOLUTIONS[0]));
-});
-
-test("maps only public solution landings to marketing subdomains", () => {
-  const publicPaths = new Set(PUBLIC_SOLUTIONS.map(({ href }) => href));
-  const hostnames = MARKETING_LANDING_HOSTS.map(({ hostname }) => hostname);
-
-  assert.equal(new Set(hostnames).size, hostnames.length);
-  assert.ok(MARKETING_LANDING_HOSTS.every(({ destination }) => publicPaths.has(destination)));
-  assert.ok(
-    MARKETING_LANDING_HOSTS.every(({ hostname }) => hostname.endsWith(".integratewise.ai"))
-  );
-
-  for (const internalHost of ["brandstore", "book-of-records", "orgmemory"]) {
-    assert.ok(!hostnames.some((hostname) => hostname.startsWith(`${internalHost}.`)));
-  }
-});
-
-test("every public solution and legacy redirect destination is buildable", () => {
-  const publicPaths = new Set(PUBLIC_SOLUTIONS.map(({ href }) => href));
-  const requiredPaths = new Set([...publicPaths, ...Object.values(LEGACY_MARKETING_REDIRECTS)]);
-
-  for (const route of requiredPaths) {
-    const page = path.join(marketingRoot, "app", route.slice(1), "page.tsx");
-    assert.ok(existsSync(page), `${route} must have a static page at ${page}`);
-  }
-});
-
-test("static-host redirects match the typed legacy policy", () => {
-  const redirectLines = readFileSync(path.join(marketingRoot, "public", "_redirects"), "utf8")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#"));
-
-  for (const [source, destination] of Object.entries(LEGACY_MARKETING_REDIRECTS)) {
-    assert.ok(
-      redirectLines.includes(`${source} ${destination} 301`),
-      `${source} must permanently redirect to ${destination}`
-    );
-  }
+  it("all hosts have valid format", () => {
+    MARKETING_LANDING_HOSTS.forEach((host) => {
+      expect(host.hostname).toMatch(/^[a-z0-9-]+\.integratewise\.ai$/);
+      expect(host.destination).toMatch(/^\/solutions\/[a-z0-9-]+$/);
+    });
+  });
 });

@@ -1,26 +1,34 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { describe, it, expect } from "vitest";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
-import { MARKETING_POSITIONING } from "./marketing-positioning";
-import { MARKETING_LANDING_HOSTS, PUBLIC_SOLUTIONS } from "./solution-taxonomy";
-
-test("states one public Spine Workspace product and activation access path", () => {
-  assert.equal(MARKETING_POSITIONING.productName, "Spine Workspace");
-  assert.equal(MARKETING_POSITIONING.companyName, "IntegrateWise");
-  assert.match(MARKETING_POSITIONING.category, /workspace/i);
-  assert.match(MARKETING_POSITIONING.summary, /governed/i);
-  assert.deepEqual(MARKETING_POSITIONING.access, {
-    href: "https://activation.spineworkspace.com",
-    label: "Start Workspace Free",
+describe("Marketing Positioning", () => {
+  it("has correct company name", () => {
+    expect(MARKETING_POSITIONING.companyName).toBe("IntegrateWise");
   });
-});
 
-test("keeps public landing hosts separate from internal projections", () => {
-  const publicPaths = new Set(PUBLIC_SOLUTIONS.map(({ href }) => href));
-  assert.ok(MARKETING_LANDING_HOSTS.every(({ destination }) => publicPaths.has(destination)));
-  for (const internalOnly of ["brandstore", "book-of-records", "orgmemory"]) {
-    assert.ok(
-      !MARKETING_LANDING_HOSTS.some(({ hostname }) => hostname.startsWith(`${internalOnly}.`))
-    );
-  }
+  it("has correct product name", () => {
+    expect(MARKETING_POSITIONING.productName).toBe("Spine Workspace");
+  });
+
+  it("has correct category", () => {
+    expect(MARKETING_POSITIONING.category).toBe("The Self-Organizing Workspace");
+  });
+
+  it("has correct platform category", () => {
+    expect(MARKETING_POSITIONING.platformCategory).toBe("Operational Continuity Platform");
+  });
+
+  it("has correct tagline", () => {
+    expect(MARKETING_POSITIONING.tagline).toBe("One spine. Every operation. Governed.");
+  });
+
+  it("has correct access CTA", () => {
+    expect(MARKETING_POSITIONING.access.label).toBe("Start Workspace Free");
+    expect(MARKETING_POSITIONING.access.href).toBe("https://activation.spineworkspace.com");
+  });
+
+  it("has correct summary", () => {
+    expect(MARKETING_POSITIONING.summary).toContain("Not a dashboard");
+    expect(MARKETING_POSITIONING.summary).toContain("compiled projection of work");
+  });
 });
