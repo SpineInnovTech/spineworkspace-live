@@ -63,17 +63,20 @@ defines the unified architecture:
 
 ### Book-of-Record Baseline
 
-The architecture document contains a Book-of-Record Baseline (Part VII) that
+The architecture document contains a Book-of-Record Baseline (Part VII, v1.1) that
 governs the implementation baseline:
 
 - Product Boundary Model (Entry, Product, Platform, Flows)
+- Spine Network (umbrella for external AI/tool ecosystem)
 - Storage Authority (Neon control-plane + D1 operational Spine per tenant)
 - 20 Platform Runtime Services (ownership contracts)
 - Governed Command Envelope (`PlatformCommand`)
 - Platform Event Envelope (`PlatformEvent`)
 - Transactional Outbox pattern
-- Projection Contract (formula, freshness states)
-- Twin and AI Coworker Model (may/may not)
+- Projection Contract (ProjectionService → ProjectionEngine → SharedWorkbench)
+- Auto-Tuner feedback loop (projection adjustment, not composition)
+- Twin and AI Coworker Model (Human + Twin as sibling consumers)
+- Capability Fabric v1.1 (OmniRouter inside execution boundary)
 - Execution and Reconciliation (states, transitions, invariants)
 - Runtime Infrastructure (D1, KV, R2, Vectorize, DO, Queues, Workflows)
 - Security and Zero Trust (never trust/always derive)
