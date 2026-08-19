@@ -19,14 +19,27 @@ or scoped development rules, but must not redefine canonical architecture.
 If something contradicts it, this wins — including `AGENTS.md`, `CLAUDE.md`,
 and any file in `docs/architecture/` not listed as _Retained_ in Appendix K.
 
-Three parts, read in order or entered at any heading:
+Seven parts, read in order or entered at any heading:
 
-| Part                | Answers                                                     | Changes                                                        |
-| ------------------- | ----------------------------------------------------------- | -------------------------------------------------------------- |
-| **I — Foundations** | Why the system is shaped this way                           | Rarely. A change here is a major version.                      |
-| **II — The System** | What each part owns and where the boundaries are            | Slowly. Implementations improve; responsibilities do not move. |
-| **III — Reality**   | What is actually built, what has drifted, what is undecided | Continuously. Dated evidence, not aspiration.                  |
-| **Appendices**      | Exact tables, routes, bindings, contracts                   | With the code.                                                 |
+| Part                        | Answers                                                     | Changes                                                        |
+| --------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------- |
+| **I — Foundations**         | Why the system is shaped this way                           | Rarely. A change here is a major version.                      |
+| **II — The System**         | What each part owns and where the boundaries are            | Slowly. Implementations improve; responsibilities do not move. |
+| **III — Reality**           | What is actually built, what has drifted, what is undecided | Continuously. Dated evidence, not aspiration.                  |
+| **IV — Consolidated Ref**   | Earlier consolidation (superseded by V–VII)                 | Historical. Do not edit — see Part V, VI, VII instead.         |
+| **V — Master Reference**    | Product definition, vocabulary, Workbench doctrine, UI      | Slowly. Design-level consolidation.                            |
+| **VI — Consolidated Canon** | Canonical hierarchy, runtime loop, final product model      | Rarely. Architectural invariants.                              |
+| **VII — Book-of-Record**    | Implementation baseline, service contracts, go-live gates   | With each release phase.                                       |
+| **Appendices**              | Exact tables, routes, bindings, contracts                   | With the code.                                                 |
+
+**Recommended reading path:**
+
+1. **New to IntegrateWise?** Start with Part I (§1–§17) for design rationale,
+   then Part VI (§44–§50) for the canonical architecture.
+2. **Implementing a feature?** Start with Part VII for implementation contracts,
+   then Part II (§18–§22) for component specifications.
+3. **Understanding drift?** Check Part III for current reality vs. design.
+4. **Historical context?** Part IV preserves the earlier consolidation.
 
 **A note on what this document is for.** IntegrateWise accumulated 94 architecture
 documents totalling 265,000 words. Sixteen were declared canonical. Six had "canonical" in
@@ -2296,9 +2309,14 @@ or its canonical amendments.
 
 ---
 
-# Part IV — Consolidated Reference
+# Part IV — Consolidated Reference (historical, superseded)
 
-This part consolidates the architecture into12 canonical sections. It is the
+> **Note:** This part was an earlier consolidation. It is now superseded by
+> Parts V (Master Reference), VI (Consolidated Canon), and VII (Book-of-Record
+> Baseline). The content below is retained for historical continuity. Do not
+> edit — make changes in Parts V–VII instead.
+
+This part consolidates the architecture into 12 canonical sections. It is the
 primary reference for implementation, documentation, onboarding, and product
 messaging. Earlier parts remain as design history and detailed specification.
 
@@ -2605,9 +2623,11 @@ supporting document; this section captures the essential structure.
 
 ## 36. Product definition (Master Index)
 
-**IntegrateWise is a self-organizing Workbench for the AI era — one screen
-where the user and AI work together while the connected ecosystem runs
-underneath.**
+**IntegrateWise is a self-organizing operational Workbench.**
+
+It gives every user one place to understand, decide, communicate, approve,
+and complete their work while the connected ecosystem coordinates continuously
+underneath.
 
 Core doctrine:
 
@@ -2857,6 +2877,8 @@ INTEGRATEWISE
 └── VERIFY → RECONCILE → SPINE
 ```
 
+The Workbench is one. The Spine is one. The Projection is many.
+
 ## 45. Canonical runtime loop
 
 ```
@@ -3088,48 +3110,51 @@ governance determines whether it may run.
 ```
                     INTEGRATEWISE
          Governed AI Operating System for Work
-                         │
-                 ┌───────┴───────┐
-                 │               │
-             ONE AUTH       SPINE NETWORK
-                 │               │
-                 └───────┬───────┘
-                         ↓
-                  ADAPTIVE SPINE
-                  canonical truth
-                         │
-            ┌────────────┼────────────┐
-            ↓            ↓            ↓
-        Knowledge      Memory      Capabilities
-            │            │            │
-            └────────────┼────────────┘
-                         ↓
-                  PROJECTION ENGINE
-                         ↓
-                 ADAPTIVE WORKBENCH
-                         ↕
-                 CONTEXTUAL TWIN
-                         │
-                         ↓
-                 CAPABILITY FABRIC
-                         │
-                         ↓
-                    GOVERNANCE
-                         │
-                         ↓
-                ORCHESTRATION
-                         │
-                         ↓
-                     EXECUTE
-                         │
-                         ↓
-              VERIFY + RECONCILE
-                         │
-                         └────────→ SPINE
-                                      │
-                                      ↓
-                                  REPROJECT
+                          │
+                  ┌───────┴───────┐
+                  │               │
+              ONE AUTH       SPINE NETWORK
+                  │               │
+                  └───────┬───────┘
+                          ↓
+                   ADAPTIVE SPINE
+                   canonical truth
+                          │
+             ┌────────────┼────────────┐
+             ↓            ↓            ↓
+         Knowledge      Memory      Capabilities
+             │            │            │
+             └────────────┼────────────┘
+                          ↓
+                   PROJECTION ENGINE
+                          ↓
+                  ADAPTIVE WORKBENCH
+                          ↕
+                  CONTEXTUAL TWIN
+                          │
+                          ↓
+                  CAPABILITY FABRIC
+                          │
+                          ↓
+                     GOVERNANCE
+                          │
+                          ↓
+                 ORCHESTRATION
+                          │
+                          ↓
+                      EXECUTE
+                          │
+                          ↓
+               VERIFY + RECONCILE
+                          │
+                          └────────→ SPINE
+                                       │
+                                       ↓
+                                   REPROJECT
 ```
+
+The Product Boundary Model (Entry, Product, Platform, Flows) is specified in
+Part VII §7.2.
 
 ### The architectural statement
 
