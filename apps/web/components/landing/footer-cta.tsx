@@ -38,13 +38,13 @@ export function FooterCTA() {
                   className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                   asChild
                 >
-                  <Link href="/sign-up">
+                  <Link href="/home">
                     Activate Workspace
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <Link href="/sign-in">Sign In</Link>
+                  <Link href="/login">Sign In</Link>
                 </Button>
               </div>
             </div>
@@ -89,7 +89,7 @@ export function FooterCTA() {
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10"
             asChild
           >
-            <Link href="/sign-up">Activate Workspace</Link>
+            <Link href="/home">Activate Workspace</Link>
           </Button>
           <p className="text-xs text-muted-foreground pt-2">
             IntegrateWise — where work arrives organized and AI works in context.
@@ -102,26 +102,29 @@ export function FooterCTA() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <span className="text-sm font-semibold text-foreground">IntegrateWise</span>
           <div className="flex flex-wrap justify-center gap-6 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground transition-colors">
+            <Link href="/home" className="hover:text-foreground transition-colors">
               Product
             </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
+            <Link href="/#how-it-works" className="hover:text-foreground transition-colors">
               How It Works
             </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Spine Network
+            <Link href="/workbenches" className="hover:text-foreground transition-colors">
+              Workbenches
             </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
+            <Link href="/customer-success" className="hover:text-foreground transition-colors">
               Solutions
             </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
+            <Link href="/integrations" className="hover:text-foreground transition-colors">
               Integrations
             </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Security
+            <Link href="/platform" className="hover:text-foreground transition-colors">
+              Platform
+            </Link>
+            <Link href="/pricing" className="hover:text-foreground transition-colors">
+              Pricing
             </Link>
           </div>
-          <span className="text-xs text-muted-foreground">© 2025 IntegrateWise</span>
+          <span className="text-xs text-muted-foreground">© 2026 IntegrateWise</span>
         </div>
       </div>
     </footer>

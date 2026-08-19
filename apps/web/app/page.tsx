@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
-  { label: "Product", href: "#" },
-  { label: "How It Works", href: "#" },
-  { label: "Spine Network", href: "#" },
-  { label: "Solutions", href: "#" },
-  { label: "Integrations", href: "#" },
-  { label: "Security", href: "#" },
-  { label: "Resources", href: "#" },
+  { label: "Product", href: "/home" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Workbenches", href: "/workbenches" },
+  { label: "Solutions", href: "/customer-success" },
+  { label: "Integrations", href: "/integrations" },
+  { label: "Platform", href: "/platform" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 export default function Home() {
@@ -46,14 +46,14 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/sign-in">Sign In</Link>
+              <Link href="/login">Sign In</Link>
             </Button>
             <Button
               size="sm"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               asChild
             >
-              <Link href="/sign-up">Activate Workspace</Link>
+              <Link href="/home">Activate Workspace</Link>
             </Button>
           </div>
         </div>
