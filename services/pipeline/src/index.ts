@@ -1963,8 +1963,9 @@ export default {
         for (const rec of normalizedRecords) {
           await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
 
-          if (env.CANONICAL_SPINE_DB) {
-            const result = await new CanonicalSpineWriter(env.CANONICAL_SPINE_DB).write(
+          if (env.DATABASE_URL) {
+            const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+            const result = await new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB).write(
               rec as any,
               {
                 correlation_id: body?.correlation_id,

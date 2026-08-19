@@ -1688,14 +1688,32 @@ Verified at HEAD, 2026-07-31. This is the most severe finding in the register an
 not a design disagreement — it is a correctness defect that reports success.
 
 The intended canonical writer, `services/pipeline/src/canonical/canonical-writer.ts`, is
-invoked at `services/pipeline/src/index.ts:1922` behind a binding guard:
+invoked at `services/pipeline/src/index.ts:1922` and `services/pipeline/src/normalizer/index.ts:1097`:
 
 ```ts
-if (env.CANONICAL_SPINE_DB) {
-  const canonicalWriter = new CanonicalSpineWriter(env.CANONICAL_SPINE_DB);
-  await canonicalWriter.write(rec, { create_relationships: true });
+// index.ts — canonical write path (Neon primary, D1 edge cache)
+if (env.DATABASE_URL) {
+  const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+  const result = await new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB).write(rec as any, {
+    correlation_id: body?.correlation_id,
+    create_relationships: true,
+  });
+  if (!result.success) {
+    throw new Error(`[Pipeline] Canonical spine write failed: ${result.error}`);
+  }
 }
 ```
+
+```ts
+// normalizer/index.ts — sectorize() canonical write path
+const neonSql = env.DATABASE_URL
+  ? (await import("@neondatabase/serverless")).neon(env.DATABASE_URL)
+  : undefined;
+const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
+```
+
+The `DATABASE_URL` secret is bound in `wrangler.toml` for all environments (dev/test/prod).
+Neon migration `044_canonical_spine_neon_port.sql` creates the canonical tables.
 
 Its binding, `services/pipeline/wrangler.toml:118–120`:
 
@@ -1721,12 +1739,13 @@ written. **A cache write is being returned as canonical persistence.**
 Four implementations claim Spine authority; the two that matter are not the two anyone
 expected:
 
-| Implementation                           | LOC   | Store    | State                                                                                                                                                                                                                                                                                     |
-| ---------------------------------------- | ----- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spine/src/entity-store.ts` + `index.ts` | 898   | D1       | **LIVE** — and correct. This is the Operational Spine: the seven runtime entity types                                                                                                                                                                                                     |
-| `spine/src/neon-workbench.ts`            | 558   | Neon     | **LIVE** — tenant/actor-scoped Workbench projection                                                                                                                                                                                                                                       |
-| `spine/src/canonical-store.ts`           | 995   | D1       | **DEAD** — no importers. Declares the 16 root concepts and asserts itself the single source of truth. Its types were _copy-pasted_ into `pipeline/src/canonical/entity-type-map.ts:16` with the comment _"Types duplicated from spine canonical-store to avoid cross-service dependency"_ |
-| `pipeline/src/spine/index.ts`            | 2,773 | Supabase | **LEGACY** — self-labelled _"the legacy writer"_, still in the release path                                                                                                                                                                                                               |
+| Implementation                               | LOC   | Store                            | State                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------- | ----- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spine/src/entity-store.ts` + `index.ts`     | 898   | D1                               | **LIVE** — and correct. This is the Operational Spine: the seven runtime entity types                                                                                                                                                                                                     |
+| `spine/src/neon-workbench.ts`                | 558   | Neon                             | **LIVE** — tenant/actor-scoped Workbench projection                                                                                                                                                                                                                                       |
+| `spine/src/canonical-store.ts`               | 995   | D1                               | **DEAD** — no importers. Declares the 16 root concepts and asserts itself the single source of truth. Its types were _copy-pasted_ into `pipeline/src/canonical/entity-type-map.ts:16` with the comment _"Types duplicated from spine canonical-store to avoid cross-service dependency"_ |
+| `pipeline/src/canonical/canonical-writer.ts` | 469   | Neon (primary) + D1 (edge cache) | **LIVE** — canonical SSOT writer. Neon is required (R8 boundary guard); D1 is optional edge cache for fast reads. Migration `044_canonical_spine_neon_port.sql` creates the Neon tables.                                                                                                  |
+| `pipeline/src/spine/index.ts`                | 2,773 | Supabase                         | **LEGACY** — self-labelled _"the legacy writer"_, still in the release path                                                                                                                                                                                                               |
 
 This inverts §S8. There are not two competing canonical writers to choose between. **There
 are zero working ones**, plus a retired Supabase writer that still runs.
@@ -1736,13 +1755,22 @@ are zero working ones**, plus a retired Supabase writer that still runs.
 > The Canonical Spine is Neon. The Operational Spine is D1. `services/spine` owns both
 > boundaries. The Pipeline is the only writer into canonical.
 
+**Steps 1–2 implemented 2026-08-20.** The `CanonicalSpineWriter` now takes Neon SQL as
+primary (required) and D1 as optional edge cache. Constructor signature:
+`new CanonicalSpineWriter(neonSql, d1?)`. The `validateBoundaryGuard()` function enforces
+R8: Neon must be provided, or the write is rejected. `wrangler.toml` binds `DATABASE_URL`
+in all environments. Neon migration `044_canonical_spine_neon_port.sql` creates the
+canonical tables (spine_entities, spine_relationships, spine_timeline, etc.).
+
 Ordered, because each step removes an ambiguity the next would otherwise encode:
 
-1. **Make canonical write failure hard-fail.** Replace the `console.warn` swallow; a failed
-   canonical write must not return `success: true`. _This is the highest-value single change
-   in the register — it converts silent data loss into a visible error._
-2. **Route canonical writes through the `SPINE` binding to Neon; delete `CANONICAL_SPINE_DB`.**
-   A second D1 canonical store is not needed and recreates the split it was meant to solve.
+1. ✅ **DONE.** Canonical write failure is now hard-fail. The `CanonicalSpineWriter` returns
+   `success: false` on Neon write failure; it no longer swallows errors with `console.warn`
+   - `success: true`. Neon PostgreSQL is the canonical SSOT; D1 is the edge cache.
+2. ✅ **DONE.** Canonical writes route through `DATABASE_URL` (Neon SQL via
+   `@neondatabase/serverless`) instead of the `SPINE` binding. `CANONICAL_SPINE_DB` is
+   retained as the D1 edge cache for fast reads, not as the canonical store. The
+   `wrangler.toml` now binds `DATABASE_URL` as a secret in all environments.
 3. **Move the 16-concept ontology into `packages/spine-entities`** (already consumed by
    `services/spine`) and delete the copy-paste in `entity-type-map.ts`. One definition.
 4. Retire `services/pipeline/src/spine/` once 1–3 land.

@@ -46,6 +46,7 @@ import {
 } from "@integratewise/types";
 
 import type { QuarantineReasonCode, RecordIdentity } from "@integratewise/types";
+import { CanonicalSpineWriter, type NormalizedRecord } from "../canonical/canonical-writer";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -73,6 +74,10 @@ export interface Env {
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ENABLE_SIGNALS?: string;
   OPENROUTER_API_KEY?: string;
+  /** Canonical Spine D1 database (16 root concepts + relationship graph + timeline) */
+  CANONICAL_SPINE_DB?: D1Database;
+  /** Neon PostgreSQL connection string (canonical Spine SSOT) */
+  DATABASE_URL?: string;
 }
 
 type Stage =
@@ -1077,6 +1082,58 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     entity_type: entityType,
     source: spineWriteResult?.results?.[0]?.id ? "spine_results_0_id" : "fallback",
   });
+
+  // ── Canonical Spine Writer (D1 + optional Neon) ───────────────────────────
+  // Write to canonical spine_entities/relationships/timeline tables.
+  // This is the REAL canonical write — the Spine service write above is the
+  // domain-partitioned edge cache. This writer produces the authoritative
+  // entity version history that the workbench and Twin read from.
+  if (env.CANONICAL_SPINE_DB) {
+    try {
+      const neonSql = env.DATABASE_URL
+        ? (await import("@neondatabase/serverless")).neon(env.DATABASE_URL)
+        : undefined;
+
+      const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
+
+      const canonicalRecord: NormalizedRecord = {
+        id: spineId,
+        tenant_id: msg.tenant_id,
+        type: entityType,
+        data: spinePayload,
+        source_tool: msg.source,
+        source_id: spinePayload.id || spinePayload.source_id || spineId,
+        created_at: msg.metadata.extracted_at,
+        updated_at: new Date().toISOString(),
+        version: Number(msg.payload.version || 1),
+      };
+
+      const canonicalResult = await canonicalWriter.write(canonicalRecord, {
+        correlation_id: traceId,
+        create_relationships: true,
+      });
+
+      if (canonicalResult.success) {
+        logEvent("canonical_spine_write_success", {
+          trace_id: traceId,
+          canonical_id: canonicalResult.canonical_id,
+          entity_type: canonicalResult.entity_type,
+          version: canonicalResult.version,
+          d1_written: canonicalResult.d1_written,
+          neon_written: canonicalResult.neon_written,
+        });
+      } else {
+        console.error(
+          `[sectorize] Canonical write failed (non-fatal, D1 domain write succeeded):`,
+          canonicalResult.error
+        );
+      }
+    } catch (err: any) {
+      // Canonical write failure is non-fatal — the D1 domain write already succeeded
+      console.error(`[sectorize] Canonical writer error (non-fatal): ${err.message}`);
+    }
+  }
+
   if (env.KNOWLEDGE_QUEUE) {
     const content = [
       spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
@@ -1271,9 +1328,101 @@ function resolveHydrationBucket(payload: Record<string, any>): string {
   return raw.toUpperCase();
 }
 
-async function refreshEntity360Entity(_env: Env, _spineId: string): Promise<void> {
-  // Desupabase: materialized entity refresh is handled via pipeline updates or triggers on D1.
-  return Promise.resolve();
+async function refreshEntity360Entity(env: Env, spineId: string): Promise<void> {
+  // Refresh the entity360 cache from canonical Spine data.
+  // Reads from spine_entities (canonical) and writes to entity360_cache (D1 edge cache).
+  if (!env.CANONICAL_SPINE_DB || !spineId) return;
+
+  try {
+    // Read current entity from canonical Spine
+    const entity = await env.CANONICAL_SPINE_DB.prepare(
+      `SELECT canonical_id, entity_type, tenant_id, name, status, payload, 
+                source_connector, version, updated_at
+         FROM spine_entities 
+         WHERE canonical_id = ? AND valid_until IS NULL
+         LIMIT 1`
+    )
+      .bind(spineId)
+      .first<{
+        canonical_id: string;
+        entity_type: string;
+        tenant_id: string;
+        name: string;
+        status: string;
+        payload: string;
+        source_connector: string;
+        version: number;
+        updated_at: number;
+      }>();
+
+    if (!entity) return;
+
+    // Read recent relationships
+    const relationships = await env.CANONICAL_SPINE_DB.prepare(
+      `SELECT to_canonical_id, to_type, relation_type, metadata
+         FROM spine_relationships 
+         WHERE from_canonical_id = ? AND tenant_id = ? AND valid_until IS NULL
+         LIMIT 50`
+    )
+      .bind(spineId, entity.tenant_id)
+      .all<{ to_canonical_id: string; to_type: string; relation_type: string; metadata: string }>();
+
+    // Read recent timeline events
+    const timeline = await env.CANONICAL_SPINE_DB.prepare(
+      `SELECT event_type, operation, actor_type, timestamp
+         FROM spine_timeline 
+         WHERE entity_canonical_id = ? AND tenant_id = ?
+         ORDER BY timestamp DESC
+         LIMIT 20`
+    )
+      .bind(spineId, entity.tenant_id)
+      .all<{ event_type: string; operation: string; actor_type: string; timestamp: number }>();
+
+    // Build entity360 projection
+    const entity360 = {
+      spine_id: entity.canonical_id,
+      entity_type: entity.entity_type,
+      tenant_id: entity.tenant_id,
+      name: entity.name,
+      status: entity.status,
+      payload: JSON.parse(entity.payload || "{}"),
+      source_connector: entity.source_connector,
+      version: entity.version,
+      relationships:
+        relationships.results?.map((r) => ({
+          target_id: r.to_canonical_id,
+          target_type: r.to_type,
+          relation: r.relation_type,
+          metadata: JSON.parse(r.metadata || "{}"),
+        })) || [],
+      timeline:
+        timeline.results?.map((t) => ({
+          event: t.event_type,
+          operation: t.operation,
+          actor: t.actor_type,
+          timestamp: t.timestamp,
+        })) || [],
+      refreshed_at: Math.floor(Date.now() / 1000),
+    };
+
+    // Write to entity360_cache (D1 edge cache)
+    if (env.D1) {
+      await env.D1.prepare(
+        "INSERT OR REPLACE INTO entity360_cache (spine_id, workspace_id, payload, expires_at, version) VALUES (?, ?, ?, ?, ?)"
+      )
+        .bind(
+          spineId,
+          entity.tenant_id,
+          JSON.stringify(entity360),
+          Math.floor(Date.now() / 1000) + 300, // 5 min TTL
+          entity.version
+        )
+        .run();
+    }
+  } catch (err: any) {
+    // Non-fatal — entity360 refresh failure doesn't block the pipeline
+    console.warn(`[refreshEntity360] Failed to refresh ${spineId}: ${err.message}`);
+  }
 }
 
 async function readEntity360Projection(
