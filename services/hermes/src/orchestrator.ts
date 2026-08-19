@@ -127,12 +127,16 @@ async function executeNode(
       case "spine.read":
         output = await callSpine("GET", "/api/entities", node.parameters, env);
         break;
+      // `spine.write` and `http.request` are deliberately absent.
+      //
+      // A canonical Spine write from an orchestration node bypasses Pipeline
+      // promotion; an arbitrary HTTP node bypasses capability resolution and
+      // Governance entirely. Both go through POST /execute with an authorized
+      // execution command instead — arbitrary HTTP only via the registered
+      // `internal.http.request` tool capability, under the same contract.
       case "spine.write":
-        output = await callSpine("POST", "/api/entities", node.parameters, env);
-        break;
       case "http.request":
-        output = await callHttp(node.parameters);
-        break;
+        throw ungovernedNodeError(node.type);
       case "transform":
         output = applyTransform(node.parameters);
         break;
@@ -214,19 +218,11 @@ async function callSpine(
   return res.json();
 }
 
-async function callHttp(params: Record<string, unknown>): Promise<unknown> {
-  const url = String(params.url || "");
-  const method = String(params.method || "GET");
-  const body = params.body ? JSON.stringify(params.body) : undefined;
-
-  const res = await fetch(url, {
-    method,
-    headers: (params.headers as Record<string, string>) || {},
-    body,
-  });
-
-  if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
-  return res.json().catch(() => res.text());
+function ungovernedNodeError(nodeType: string): Error {
+  return new Error(
+    `Orchestration node type "${nodeType}" is not permitted: mutations must be executed ` +
+      "through an authorized execution command (capability → connection → governance → approval)."
+  );
 }
 
 function applyTransform(params: Record<string, unknown> | undefined): unknown {

@@ -1,126 +1,119 @@
 /**
- * ExecutionEngineDO — Stateful Task Execution Durable Object
+ * ExecutionEngineDO — governed execution lifecycle state.
  *
- * Handles long-running / stateful task execution with persistence.
- * Used by the executor when backend = "durable_object".
+ * This Durable Object records where a governed execution has reached. It does
+ * not execute anything: it holds no capability binding, no connection and no
+ * governance decision, so it has no authority to dispatch. Execution happens
+ * only through POST /execute with an authorized execution command.
+ *
+ * The lifecycle it tracks is the reconciliation lifecycle, so a caller reading
+ * this state can never mistake "dispatched" for "done".
  */
 
-import type { ExecutionTask, ExecutionOutcome, ExecutionStatus } from "./types";
+import type { ExecutionLifecycleState } from "@integratewise/capability";
+import { isPresentableAsComplete } from "@integratewise/capability";
 
-interface EngineEnv {
-  SPINE?: Fetcher;
-  KNOWLEDGE?: Fetcher;
-  CONTINUITY?: Fetcher;
+interface ExecutionRecord {
+  executionId: string;
+  tenantId: string;
+  executionPlanId: string;
+  governanceDecisionId: string;
+  state: ExecutionLifecycleState;
+  reconciliationId?: string;
+  updatedAt: string;
+  history: { state: ExecutionLifecycleState; at: string }[];
 }
 
-interface TaskState {
-  task: ExecutionTask;
-  status: ExecutionStatus;
-  outcome?: ExecutionOutcome;
-  startedAt: string;
-  finishedAt?: string;
-}
+const LIFECYCLE_STATES: readonly ExecutionLifecycleState[] = [
+  "dispatched",
+  "provider_acknowledged",
+  "reconciling",
+  "reconciled",
+  "partially_reconciled",
+  "reconciliation_failed",
+  "promoted",
+];
 
 export class ExecutionEngineDO {
-  private state: DurableObjectState;
-  private env: EngineEnv;
-
-  constructor(state: DurableObjectState, env: EngineEnv) {
-    this.state = state;
-    this.env = env;
-  }
+  constructor(
+    private readonly state: DurableObjectState,
+    _env: unknown
+  ) {}
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
 
-    // POST /execute — start a task
+    if (request.method === "POST" && parts[0] === "state") {
+      return this.recordState(request);
+    }
+
+    if (request.method === "GET" && parts[0] === "state" && parts[1]) {
+      const record = await this.state.storage.get<ExecutionRecord>(`execution:${parts[1]}`);
+      if (!record) return json({ error: "execution_not_found" }, 404);
+      return json({
+        ...record,
+        complete: isPresentableAsComplete(record.state),
+      });
+    }
+
+    // Execution is not available here. It requires an authorized execution
+    // command verified against Governance, which this object cannot do.
     if (request.method === "POST" && parts[0] === "execute") {
-      const body = (await request.json()) as { task: ExecutionTask };
-      const result = await this.runTask(body.task);
-      return new Response(JSON.stringify(result), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return json(
+        {
+          error: "execution_not_permitted_here",
+          message:
+            "Execution requires an authorized execution command verified against Governance. Use POST /execute on the Hermes worker.",
+        },
+        403
+      );
     }
 
-    // GET /status/:taskId — get task status
-    if (request.method === "GET" && parts[0] === "status" && parts[1]) {
-      const taskState = await this.state.storage.get<TaskState>(`task:${parts[1]}`);
-      if (!taskState) {
-        return new Response(JSON.stringify({ error: "Task not found" }), {
-          status: 404,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify(taskState), {
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    return new Response("Not found", { status: 404 });
+    return json({ error: "not_found" }, 404);
   }
 
-  private async runTask(task: ExecutionTask): Promise<ExecutionOutcome> {
-    const startedAt = new Date().toISOString();
-    const taskState: TaskState = {
-      task,
-      status: "running",
-      startedAt,
+  private async recordState(request: Request): Promise<Response> {
+    const body = (await request.json().catch(() => ({}))) as Partial<ExecutionRecord>;
+
+    if (
+      !body.executionId ||
+      !body.tenantId ||
+      !body.executionPlanId ||
+      !body.governanceDecisionId ||
+      !body.state ||
+      !LIFECYCLE_STATES.includes(body.state)
+    ) {
+      return json({ error: "invalid_execution_state" }, 400);
+    }
+
+    const key = `execution:${body.executionId}`;
+    const existing = await this.state.storage.get<ExecutionRecord>(key);
+    const at = new Date().toISOString();
+
+    if (existing && existing.tenantId !== body.tenantId) {
+      return json({ error: "tenant_mismatch" }, 403);
+    }
+
+    const record: ExecutionRecord = {
+      executionId: body.executionId,
+      tenantId: body.tenantId,
+      executionPlanId: body.executionPlanId,
+      governanceDecisionId: body.governanceDecisionId,
+      state: body.state,
+      reconciliationId: body.reconciliationId ?? existing?.reconciliationId,
+      updatedAt: at,
+      history: [...(existing?.history ?? []), { state: body.state, at }],
     };
 
-    await this.state.storage.put(`task:${task.taskId}`, taskState);
-
-    try {
-      // Execute via direct/DO-backed path; state is kept in Durable Object storage.
-      if (!this.env.SPINE) {
-        throw new Error("SPINE service binding not available");
-      }
-
-      const res = await this.env.SPINE.fetch(
-        new Request("https://spine/internal/actions/execute", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": task.tenantId,
-          },
-          body: JSON.stringify({
-            action_id: task.actionId,
-            action_type: task.payload.actionType,
-            target_tool: task.payload.targetTool,
-            payload: task.payload.params,
-            approval_token: task.payload.approvalToken,
-          }),
-        })
-      );
-
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        throw new Error(`Spine execution returned ${res.status}: ${body}`);
-      }
-
-      const data = await res.json();
-      const outcome: ExecutionOutcome = {
-        success: true,
-        data,
-      };
-
-      taskState.status = "completed";
-      taskState.outcome = outcome;
-      taskState.finishedAt = new Date().toISOString();
-      await this.state.storage.put(`task:${task.taskId}`, taskState);
-
-      return outcome;
-    } catch (err: any) {
-      const outcome: ExecutionOutcome = {
-        success: false,
-      };
-
-      taskState.status = "failed";
-      taskState.outcome = outcome;
-      taskState.finishedAt = new Date().toISOString();
-      await this.state.storage.put(`task:${task.taskId}`, taskState);
-
-      return outcome;
-    }
+    await this.state.storage.put(key, record);
+    return json({ ...record, complete: isPresentableAsComplete(record.state) });
   }
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
