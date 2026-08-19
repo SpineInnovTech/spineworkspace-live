@@ -10,9 +10,12 @@
   },
   "scripts": {
     "build": "tsc --build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "typescript": "^5.4.0"
+    "@cloudflare/workers-types": "^4.20260317.1",
+    "typescript": "^5.4.0",
+    "vitest": "^2.1.0"
   }
 }

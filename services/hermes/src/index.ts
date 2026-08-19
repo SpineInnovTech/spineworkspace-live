@@ -1,26 +1,44 @@
 /**
- * Hermes — Orchestration Intelligence Worker
+ * Hermes — governed execution worker.
  *
- * Entrypoint for the execution layer:
- * - POST /execute       → Execute approved action
- * - GET  /stream/:taskId → SSE stream of execution status
- * - GET  /health        → Health check
- * - POST /orchestrate   → Orchestrate workflow
+ * Hermes Law: Hermes executes already-authorized execution commands. It is not
+ * a general arbitrary-HTTP escape hatch around Governance, and it never writes
+ * canonical Spine truth — reconciled outcomes are promoted through the Pipeline.
  *
- * Architecture:
- *   Approval → Hermes receives task → Orchestrates (Workflow/DO) →
- *   Executes → Writes outcome to Spine → Updates continuity →
- *   Surfaces result to user (SSE)
+ * POST /execute accepts one thing: an AuthorizedExecutionCommand. Before any
+ * provider is contacted, Hermes verifies against Governance:
+ *   tenant, workspace and actor match · execution plan immutability ·
+ *   governance decision validity and expiry · capability, tool-capability and
+ *   connection match · the approval token when one is required ·
+ *   replay and idempotency state.
+ * Any failure means no execution.
  */
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
-import { executeTask, buildTask } from "./executor";
+
+import {
+  AuthorityError,
+  ProviderAdapterRegistry,
+  executeGoverned,
+  isPresentableAsComplete,
+  projectionInvalidationKeys,
+  type AuthorizedExecutionCommand,
+  type GovernedExecutionResult,
+} from "@integratewise/capability";
+
+import {
+  GovernApprovalReplayStore,
+  GovernAuthorityStore,
+  GovernIdempotencyStore,
+  GovernUnavailableError,
+} from "./authority";
+import { ConnectorCapabilityAdapter } from "./connector-adapter";
 import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
-import { createSSEResponse, emitStatus, emitOutcome, StreamHubDO } from "./stream";
+import { createSSEResponse, StreamHubDO } from "./stream";
 import { ExecutionEngineDO } from "./execution-engine";
-import type { ExecutionPayload, OrchestrationRequest } from "./types";
+import type { OrchestrationRequest } from "./types";
 
 export { StreamHubDO, ExecutionEngineDO };
 
@@ -29,155 +47,357 @@ export { StreamHubDO, ExecutionEngineDO };
 // ============================================================================
 
 interface Env {
+  GOVERN?: Fetcher;
+  CONNECTOR?: Fetcher;
+  PIPELINE?: Fetcher;
   SPINE?: Fetcher;
   KNOWLEDGE?: Fetcher;
   WORKFLOW?: Fetcher;
-  OUTCOMES_QUEUE?: Queue;
+  CONTINUITY?: Fetcher;
+  PROJECTION_CACHE?: KVNamespace;
   EXECUTION_META?: KVNamespace;
   RATE_LIMIT?: KVNamespace;
   STREAM_HUB: DurableObjectNamespace;
+  SERVICE_SECRET?: string;
+  APPROVAL_SIGNING_SECRET?: string;
   N8N_BASE_URL?: string;
   N8N_API_KEY?: string;
 }
 
-// ============================================================================
-// App Setup
-// ============================================================================
-
-const app = new Hono<{ Bindings: Env; Variables: { requestId: string; tenantId?: string } }>();
+const app = new Hono<{ Bindings: Env; Variables: { requestId: string } }>();
 app.use("*", cors());
 
-// Middleware: correlation ID + tenant extraction + rate limit
 app.use("*", async (c, next) => {
-  const requestId = c.req.header("x-request-id") || crypto.randomUUID();
-  const tenantId = c.req.header("x-tenant-id");
-  c.res.headers.set("x-correlation-id", requestId);
+  const requestId =
+    c.req.header("x-correlation-id") || c.req.header("x-request-id") || crypto.randomUUID();
   c.set("requestId", requestId);
-  if (tenantId) c.set("tenantId", tenantId);
   await next();
+  c.res.headers.set("x-correlation-id", requestId);
 });
 
 // ============================================================================
-// Root — Service Info
+// Service info & health
 // ============================================================================
 
-app.get("/", async (c) => {
-  return c.json({
+app.get("/", (c) =>
+  c.json({
     service: "hermes",
-    version: "1.0.0",
-    description: "Orchestration Intelligence Worker — Execution Layer",
+    version: "2.0.0",
+    description: "Governed execution worker — executes authorized execution commands only",
     endpoints: [
       { method: "GET", path: "/health", description: "Health check" },
-      { method: "POST", path: "/execute", description: "Execute approved action" },
-      { method: "GET", path: "/stream/:taskId", description: "SSE stream of execution status" },
-      { method: "POST", path: "/orchestrate", description: "Orchestrate workflow" },
-      { method: "POST", path: "/workflows", description: "Deploy n8n workflow" },
       {
-        method: "PATCH",
-        path: "/workflows/:id/active",
-        description: "Toggle workflow active state",
+        method: "POST",
+        path: "/execute",
+        description: "Execute an authorized execution command issued by Governance",
       },
-      { method: "GET", path: "/tasks/:taskId", description: "Lookup task by ID" },
+      { method: "GET", path: "/stream/:executionId", description: "SSE execution status stream" },
+      { method: "POST", path: "/orchestrate", description: "Orchestrate a workflow" },
+      { method: "GET", path: "/executions/:executionId", description: "Look up an execution" },
     ],
     timestamp: new Date().toISOString(),
-  });
-});
+  })
+);
 
-// ============================================================================
-// Health Check
-app.get("/health", async (c) => {
+app.get("/health", (c) => {
+  const missing = [
+    !c.env.GOVERN && "GOVERN",
+    !c.env.CONNECTOR && "CONNECTOR",
+    !c.env.SERVICE_SECRET && "SERVICE_SECRET",
+    !c.env.APPROVAL_SIGNING_SECRET && "APPROVAL_SIGNING_SECRET",
+  ].filter((entry): entry is string => typeof entry === "string");
+
+  // Hermes cannot verify authority without Governance, so it reports the truth
+  // rather than an unconditional "ok".
   return c.json({
-    status: "ok",
     service: "hermes",
-    version: "1.0.0",
-    backends: ["durable_object", "direct", "queued"].filter(Boolean),
+    version: "2.0.0",
+    status: missing.length === 0 ? "healthy" : "degraded",
+    missing_bindings: missing,
     timestamp: new Date().toISOString(),
   });
 });
 
 // ============================================================================
-// POST /execute — Execute Approved Action
+// POST /execute — authorized execution commands only
 // ============================================================================
 
-const ExecuteSchema = z.object({
-  action_id: z.string().min(1),
-  action_type: z.string().min(1),
-  target_tool: z.string().optional(),
-  entity_type: z.string().optional(),
-  entity_id: z.string().optional(),
-  params: z.record(z.unknown()).default({}),
-  approval_token: z.string().min(1),
-  priority: z.enum(["low", "medium", "high", "critical"]).optional().default("medium"),
-  timeout_ms: z.number().int().min(1000).max(300000).optional(),
-});
+const AuthorizedExecutionCommandSchema = z
+  .object({
+    execution_plan_id: z.string().min(1).max(240),
+    tenant_id: z.string().min(1).max(240),
+    workspace_id: z.string().min(1).max(240),
+    actor_id: z.string().min(1).max(240),
+    governance_decision_id: z.string().min(1).max(240),
+    approval_token: z.string().min(1).max(8_192).optional(),
+    capability_id: z.string().min(1).max(160),
+    tool_capability_id: z.string().min(1).max(200),
+    connection_id: z.string().min(1).max(240),
+    idempotency_key: z.string().min(1).max(240),
+    normalized_input: z.record(z.unknown()),
+  })
+  .strict();
 
 app.post("/execute", async (c) => {
-  const requestId = c.get("requestId") as string;
-  const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
+  const requestId = c.get("requestId");
 
-  if (!tenantId) {
-    return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.GOVERN || !c.env.SERVICE_SECRET || !c.env.APPROVAL_SIGNING_SECRET) {
+    // No authority source means no authority. Refusing is the only safe answer.
+    return c.json(
+      {
+        state: "failed",
+        error: {
+          code: "governance_unavailable",
+          message: "Hermes cannot verify execution authority and will not execute",
+          retryable: true,
+        },
+        correlation_id: requestId,
+      },
+      503
+    );
+  }
+  if (!c.env.CONNECTOR) {
+    return c.json(
+      {
+        state: "failed",
+        error: {
+          code: "connector_unavailable",
+          message: "No connector binding is available to reach the provider",
+          retryable: true,
+        },
+        correlation_id: requestId,
+      },
+      503
+    );
   }
 
-  const body = await c.req.json().catch(() => ({}));
-  const parsed = ExecuteSchema.safeParse(body);
+  const parsed = AuthorizedExecutionCommandSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
-    return c.json({ error: "Invalid execute payload", details: parsed.error.flatten() }, 400);
+    return c.json(
+      {
+        state: "failed",
+        error: {
+          code: "invalid_authorized_command",
+          message:
+            "POST /execute accepts only an authorized execution command issued by Governance",
+          retryable: false,
+          detail: parsed.error.flatten(),
+        },
+        correlation_id: requestId,
+      },
+      400
+    );
   }
 
-  const payload: ExecutionPayload = {
-    actionType: parsed.data.action_type,
-    targetTool: parsed.data.target_tool,
-    entityType: parsed.data.entity_type,
-    entityId: parsed.data.entity_id,
-    params: parsed.data.params,
+  const headerTenant = c.req.header("x-tenant-id");
+  if (headerTenant && headerTenant !== parsed.data.tenant_id) {
+    return c.json(
+      {
+        state: "failed",
+        error: {
+          code: "tenant_mismatch",
+          message: "Request tenant header does not match the command tenant",
+          retryable: false,
+        },
+        correlation_id: requestId,
+      },
+      403
+    );
+  }
+
+  const command: AuthorizedExecutionCommand = {
+    executionPlanId: parsed.data.execution_plan_id,
+    tenantId: parsed.data.tenant_id,
+    workspaceId: parsed.data.workspace_id,
+    actorId: parsed.data.actor_id,
+    governanceDecisionId: parsed.data.governance_decision_id,
     approvalToken: parsed.data.approval_token,
-    priority: parsed.data.priority,
-    timeoutMs: parsed.data.timeout_ms,
+    capabilityId: parsed.data.capability_id,
+    toolCapabilityId: parsed.data.tool_capability_id,
+    connectionId: parsed.data.connection_id,
+    idempotencyKey: parsed.data.idempotency_key,
+    normalizedInput: parsed.data.normalized_input,
   };
 
-  const task = buildTask(parsed.data.action_id, tenantId, userId, payload, requestId);
+  const store = new GovernAuthorityStore(c.env.GOVERN, c.env.SERVICE_SECRET);
+  const adapters = new ProviderAdapterRegistry();
+  adapters.register(
+    new ConnectorCapabilityAdapter(command.toolCapabilityId, c.env.CONNECTOR, c.env.SERVICE_SECRET)
+  );
 
-  // Emit initial status to any connected SSE clients
-  c.executionCtx.waitUntil(emitStatus(task, c.env));
+  let result: GovernedExecutionResult;
+  try {
+    result = await executeGoverned({
+      command,
+      store,
+      replayStore: new GovernApprovalReplayStore(c.env.GOVERN, c.env.SERVICE_SECRET),
+      idempotencyStore: new GovernIdempotencyStore(c.env.GOVERN, c.env.SERVICE_SECRET),
+      approvalSecret: c.env.APPROVAL_SIGNING_SECRET,
+      adapters,
+    });
+  } catch (error) {
+    if (error instanceof AuthorityError) {
+      return c.json(
+        {
+          state: "failed",
+          error: {
+            code: error.code,
+            message: error.message,
+            retryable: false,
+            detail: error.detail,
+          },
+          correlation_id: requestId,
+        },
+        authorityStatus(error)
+      );
+    }
+    if (error instanceof GovernUnavailableError) {
+      return c.json(
+        {
+          state: "failed",
+          error: { code: "governance_unavailable", message: error.message, retryable: true },
+          correlation_id: requestId,
+        },
+        503
+      );
+    }
+    throw error;
+  }
 
-  // Execute (async if queued, sync otherwise)
-  const outcome = await executeTask(task, c.env, c.executionCtx);
+  // Record the reconciliation as evidence, then hand the outcome to the
+  // Pipeline. Hermes performs no canonical Spine write of its own.
+  c.executionCtx.waitUntil(store.recordReconciliation(result.reconciliation));
+  c.executionCtx.waitUntil(promoteOutcome(result, c.env));
+  c.executionCtx.waitUntil(cacheExecution(result, c.env));
 
-  // Emit final outcome
-  c.executionCtx.waitUntil(emitOutcome(task, c.env));
+  const state = runtimeStateFor(result);
 
-  return c.json({
-    success: outcome.success,
-    data: {
-      task_id: task.taskId,
-      action_id: task.actionId,
-      status: task.status,
-      backend: task.backend,
-      outcome: task.outcome,
-      error: task.error,
-      lineage: task.lineage,
+  return c.json(
+    {
+      state,
+      execution_id: result.executionId,
+      execution_plan_id: result.plan.id,
+      governance_decision_id: result.decision.id,
+      reconciliation: {
+        id: result.reconciliation.id,
+        state: result.reconciliation.state,
+        matches: result.reconciliation.matches,
+        unexpected_effects: result.reconciliation.unexpectedEffects,
+      },
+      // An execution is never reported complete before provider reality is
+      // reconciled against the plan's expected effects.
+      complete: result.complete,
+      promotable: result.promotion.promotable,
+      provider_error: result.dispatch.error,
+      evidence_chain: result.promotion.chain,
+      correlation_id: requestId,
     },
-    correlation_id: requestId,
+    state === "failed" ? 502 : 200
+  );
+});
+
+function authorityStatus(error: AuthorityError): 400 | 403 | 404 | 409 {
+  switch (error.code) {
+    case "plan_not_found":
+    case "decision_not_found":
+      return 404;
+    case "decision_blocked":
+    case "approval_token_required":
+    case "approval_token_rejected":
+      return 403;
+    case "duplicate_execution":
+      return 409;
+    default:
+      return 400;
+  }
+}
+
+function runtimeStateFor(result: GovernedExecutionResult): "healthy" | "partial" | "failed" {
+  if (isPresentableAsComplete(result.reconciliation.state)) return "healthy";
+  if (result.reconciliation.state === "partially_reconciled") return "partial";
+  return "failed";
+}
+
+/** Promotion Law: the reconciled outcome goes to the Pipeline, not to Spine. */
+async function promoteOutcome(result: GovernedExecutionResult, env: Env): Promise<void> {
+  if (!env.PIPELINE) return;
+  if (!result.promotion.promotable) return;
+
+  await env.PIPELINE.fetch(
+    new Request("https://pipeline/v1/promotion/execution-outcome", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-tenant-id": result.plan.tenantId,
+        "x-correlation-id": result.plan.correlationId,
+        ...(env.SERVICE_SECRET ? { "x-service-secret": env.SERVICE_SECRET } : {}),
+      },
+      body: JSON.stringify({
+        envelope: result.promotion,
+        projection_invalidation_keys: projectionInvalidationKeys(result.promotion),
+      }),
+    })
+  ).catch(() => {
+    // Promotion is retried by the Pipeline's own queue. Swallowing here does
+    // not change what the caller was told: the response already reports the
+    // reconciliation state, not a promoted state.
+  });
+}
+
+async function cacheExecution(result: GovernedExecutionResult, env: Env): Promise<void> {
+  if (!env.EXECUTION_META) return;
+  await env.EXECUTION_META.put(
+    `execution:${result.plan.tenantId}:${result.executionId}`,
+    JSON.stringify({
+      execution_id: result.executionId,
+      execution_plan_id: result.plan.id,
+      governance_decision_id: result.decision.id,
+      reconciliation_state: result.reconciliation.state,
+      complete: result.complete,
+      cached_at: new Date().toISOString(),
+    }),
+    { expirationTtl: 86_400 }
+  );
+}
+
+// ============================================================================
+// GET /executions/:executionId — cached execution status
+// ============================================================================
+
+app.get("/executions/:executionId", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.EXECUTION_META) {
+    return c.json({ state: "degraded", reason: "execution_cache_unavailable" }, 503);
+  }
+
+  const raw = await c.env.EXECUTION_META.get(`execution:${tenantId}:${c.req.param("executionId")}`);
+  if (!raw) return c.json({ error: "execution_not_found" }, 404);
+
+  const cached = JSON.parse(raw) as { cached_at: string };
+  // Cache reads always disclose their provenance; KV is never canonical truth.
+  return c.json({
+    state: "stale",
+    source: "hot_cache",
+    store: "kv",
+    cached_at: cached.cached_at,
+    canonical_available: Boolean(c.env.GOVERN),
+    data: cached,
   });
 });
 
 // ============================================================================
-// GET /stream/:taskId — SSE Stream of Execution Status
+// GET /stream/:executionId — SSE execution status
 // ============================================================================
 
-app.get("/stream/:taskId", async (c) => {
-  const taskId = c.req.param("taskId");
-  if (!taskId) {
-    return c.json({ error: "taskId required" }, 400);
-  }
-
-  return createSSEResponse(taskId, c.env);
+app.get("/stream/:executionId", async (c) => {
+  const executionId = c.req.param("executionId");
+  if (!executionId) return c.json({ error: "executionId required" }, 400);
+  return createSSEResponse(executionId, c.env);
 });
 
 // ============================================================================
-// POST /orchestrate — Orchestrate Workflow
+// POST /orchestrate — workflow orchestration
 // ============================================================================
 
 const OrchestrateSchema = z.object({
@@ -192,13 +412,7 @@ const OrchestrateSchema = z.object({
       position: z.tuple([z.number(), z.number()]).optional(),
     })
   ),
-  edges: z.array(
-    z.object({
-      from: z.string(),
-      to: z.string(),
-      condition: z.string().optional(),
-    })
-  ),
+  edges: z.array(z.object({ from: z.string(), to: z.string(), condition: z.string().optional() })),
   trigger: z.object({
     type: z.enum(["webhook", "schedule", "manual", "approval"]),
     payload: z.record(z.unknown()).optional(),
@@ -207,15 +421,11 @@ const OrchestrateSchema = z.object({
 });
 
 app.post("/orchestrate", async (c) => {
-  const requestId = c.get("requestId") as string;
+  const requestId = c.get("requestId");
   const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  if (!tenantId) {
-    return c.json({ error: "x-tenant-id required" }, 400);
-  }
-
-  const body = await c.req.json().catch(() => ({}));
-  const parsed = OrchestrateSchema.safeParse(body);
+  const parsed = OrchestrateSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
     return c.json({ error: "Invalid orchestration payload", details: parsed.error.flatten() }, 400);
   }
@@ -246,111 +456,40 @@ app.post("/orchestrate", async (c) => {
 });
 
 // ============================================================================
-// Workflow Management (n8n bridge)
+// Workflow management (n8n bridge)
 // ============================================================================
 
 app.post("/workflows", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const { workflow } = body as {
-    workflow: { id: string; name: string; active: boolean; nodes: unknown[]; connections: unknown };
+    workflow?: {
+      id: string;
+      name: string;
+      active: boolean;
+      nodes: unknown[];
+      connections: unknown;
+    };
   };
+  if (!workflow) return c.json({ error: "workflow required" }, 400);
 
-  if (!workflow) {
-    return c.json({ error: "workflow required" }, 400);
-  }
-
-  const result = await deployWorkflow(workflow as any, c.env);
+  const result = await deployWorkflow(workflow as never, c.env);
   return c.json({ success: true, data: result });
 });
 
 app.patch("/workflows/:id/active", async (c) => {
   const workflowId = c.req.param("id");
-  const body = await c.req.json().catch(() => ({}));
-  const { active } = body as { active?: boolean };
+  const body = (await c.req.json().catch(() => ({}))) as { active?: boolean };
+  if (body.active === undefined) return c.json({ error: "active boolean required" }, 400);
 
-  if (active === undefined) {
-    return c.json({ error: "active boolean required" }, 400);
-  }
-
-  const ok = await setWorkflowActive(workflowId, active, c.env);
-  return c.json({ success: ok, data: { workflowId, active } });
+  const ok = await setWorkflowActive(workflowId, body.active, c.env);
+  return c.json({ success: ok, data: { workflowId, active: body.active } });
 });
-
-// ============================================================================
-// Task Lookup
-// ============================================================================
-
-app.get("/tasks/:taskId", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  const taskId = c.req.param("taskId");
-
-  if (!tenantId || !c.env.EXECUTION_META) {
-    return c.json({ error: "Not available" }, 404);
-  }
-
-  const raw = await c.env.EXECUTION_META.get(`task:${tenantId}:${taskId}`);
-  if (!raw) {
-    return c.json({ error: "Task not found" }, 404);
-  }
-
-  return c.json({ success: true, data: JSON.parse(raw) });
-});
-
-// ============================================================================
-// 404 Handler
-// ============================================================================
 
 app.notFound((c) =>
   c.json(
-    {
-      error: "Not found",
-      message: `No route matches ${c.req.path}`,
-      code: "ROUTE_NOT_FOUND",
-    },
+    { error: "Not found", message: `No route matches ${c.req.path}`, code: "ROUTE_NOT_FOUND" },
     404
   )
 );
 
-// ============================================================================
-// Default Export (Cloudflare Worker)
-// ============================================================================
-
-export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return app.fetch(request, env, ctx);
-  },
-
-  async queue(batch: MessageBatch<unknown>, env: Env, ctx: ExecutionContext): Promise<void> {
-    for (const message of batch.messages) {
-      const body = message.body as Record<string, unknown>;
-
-      if (body.type === "execute_task") {
-        const {
-          task_id,
-          tenant_id,
-          payload,
-          approval_token: _approval_token,
-        } = body as {
-          task_id: string;
-          tenant_id: string;
-          payload: ExecutionPayload;
-          approval_token: string;
-        };
-
-        const { executeTask, buildTask } = await import("./executor");
-        const { emitStatus, emitOutcome } = await import("./stream");
-
-        const task = buildTask(task_id, tenant_id, "system", payload);
-        ctx.waitUntil(emitStatus(task, env));
-
-        await executeTask(task, env, ctx);
-
-        ctx.waitUntil(emitOutcome(task, env));
-      }
-    }
-  },
-};
-
-// ============================================================================
-// Helpers
-// ============================================================================
+export default app;

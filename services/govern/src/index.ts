@@ -1,102 +1,505 @@
 /**
- * IntegrateWise Governance Service
+ * IntegrateWise Governance Service — one decision engine.
  *
- * Enforces human-in-the-loop policies, proposal safety checks,
- * cryptographic approval verification, and immutable audit trails.
+ * Governance Law: confidence never grants authority. Every proposed action
+ * resolves deterministically to exactly one of allowed | approval_required |
+ * blocked, and no other component may reinterpret policy.
+ *
+ * This worker owns:
+ *   - capability resolution → immutable execution plan → governance decision
+ *   - approval token issuance
+ *   - the authority record Hermes reads before it will execute anything
  */
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
 
+import {
+  ApprovalError,
+  CapabilityFabric,
+  D1ApprovalReplayStore,
+  D1AuthorityStore,
+  D1ConnectionLookup,
+  D1IdempotencyStore,
+  D1PolicySource,
+  createCanonicalRegistry,
+  isHealthy,
+  issueApprovalToken,
+  policySnapshot,
+  type ActorContext,
+  type D1Like,
+  type ExpectedEffectDraft,
+  type EvidenceReference,
+  type ExecutionContext,
+  type PolicySnapshot,
+  type ReconciliationResult,
+} from "@integratewise/capability";
+
 export interface Env {
-  DB?: D1Database;
+  DB?: D1Like;
   ENVIRONMENT?: string;
   SERVICE_SECRET?: string;
+  APPROVAL_SIGNING_SECRET?: string;
 }
-
-const CheckActionSchema = z.object({
-  action_type: z.string(),
-  priority: z.string().optional(),
-  parameters: z.record(z.any()).optional(),
-  entity_id: z.string().optional(),
-  tenant_id: z.string().optional(),
-});
-
-const ScoreProposalSchema = z.object({
-  proposal_id: z.string().optional(),
-  action_type: z.string(),
-  priority: z.string().optional(),
-  confidence: z.number().optional(),
-  parameters: z.record(z.any()).optional(),
-});
 
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", cors());
 
+// ── Actor resolution ────────────────────────────────────────────────────────
+// Identity is resolved at the trust boundary (One Auth via the Gateway) and
+// forwarded as trusted headers. A browser can never assert its own tenant.
+
+const ACTOR_TYPES = ["human", "twin", "agent", "service"] as const;
+
+function resolveActor(headers: Headers): ActorContext | null {
+  const actorId = headers.get("x-actor-id") || headers.get("x-user-id");
+  const tenantId = headers.get("x-tenant-id");
+  const workspaceId = headers.get("x-workspace-id");
+  if (!actorId || !tenantId || !workspaceId) return null;
+
+  const rawType = headers.get("x-actor-type") || "human";
+  const actorType = (ACTOR_TYPES as readonly string[]).includes(rawType)
+    ? (rawType as ActorContext["actorType"])
+    : "service";
+
+  return {
+    actorId,
+    actorType,
+    tenantId,
+    workspaceId,
+    roles: splitList(headers.get("x-actor-roles")),
+    permissions: splitList(headers.get("x-actor-permissions")),
+  };
+}
+
+function splitList(value: string | null): string[] {
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+/** Only a trusted service binding may read raw authority records. */
+function isTrustedService(headers: Headers, env: Env): boolean {
+  if (!env.SERVICE_SECRET) return false;
+  return headers.get("x-service-secret") === env.SERVICE_SECRET;
+}
+
+function fabricFor(db: D1Like): CapabilityFabric {
+  return new CapabilityFabric(
+    createCanonicalRegistry(),
+    new D1ConnectionLookup(db),
+    new D1PolicySource(db)
+  );
+}
+
+// ── Schemas ─────────────────────────────────────────────────────────────────
+
+/**
+ * Callers describe the effect they expect; they do not name it. The effect's
+ * kind, operation and target type are stamped from the resolved tool
+ * capability, so a plan cannot claim an effect the capability does not produce.
+ */
+const ExpectedEffectSchema = z.object({
+  targetId: z.string().max(240).optional(),
+  description: z.string().min(1).max(2_000),
+  assertions: z.record(z.unknown()).optional(),
+});
+
+const EvidenceSchema = z.object({
+  id: z.string().min(1).max(240),
+  kind: z.enum([
+    "source_record",
+    "spine_entity",
+    "projection",
+    "twin_reasoning",
+    "document",
+    "signal",
+    "prior_execution",
+  ]),
+  uri: z.string().max(2_000).optional(),
+  capturedAt: z.string().min(1).max(64),
+  summary: z.string().max(2_000).optional(),
+});
+
+const PrepareSchema = z.object({
+  capability_id: z.string().min(1).max(160),
+  input: z.record(z.unknown()).default({}),
+  connection_id: z.string().max(240).optional(),
+  preferred_provider: z.string().max(120).optional(),
+  expected_effects: z.array(ExpectedEffectSchema).min(1).max(25),
+  evidence: z.array(EvidenceSchema).max(50).default([]),
+  correlation_id: z.string().max(120).optional(),
+  origin: z.enum(["workbench", "twin", "mcp", "automation"]).default("workbench"),
+  work_id: z.string().max(240).optional(),
+  entity_id: z.string().max(240).optional(),
+  entity_type: z.string().max(120).optional(),
+  idempotency_key: z.string().max(240).optional(),
+});
+
+const ReconciliationSchema = z
+  .object({
+    id: z.string().min(1).max(240),
+    executionId: z.string().min(1).max(240),
+    executionPlanId: z.string().min(1).max(240),
+    tenantId: z.string().min(1).max(240),
+    workspaceId: z.string().min(1).max(240),
+    state: z.enum([
+      "dispatched",
+      "provider_acknowledged",
+      "reconciling",
+      "reconciled",
+      "partially_reconciled",
+      "reconciliation_failed",
+      "promoted",
+    ]),
+    reconciledAt: z.string().min(1).max(64),
+  })
+  .passthrough();
+
+const ApproveSchema = z.object({
+  governance_decision_id: z.string().min(1).max(240),
+  execution_plan_id: z.string().min(1).max(240),
+  review_notes: z.string().max(4_000).optional(),
+  ttl_seconds: z.number().int().min(30).max(3_600).optional(),
+});
+
+// ── Health & policy ─────────────────────────────────────────────────────────
+
 app.get("/health", (c) =>
   c.json({
     service: "govern",
-    status: "healthy",
+    status: c.env?.DB ? "healthy" : "degraded",
+    reason: c.env?.DB ? undefined : "governance_storage_unavailable",
     environment: c.env?.ENVIRONMENT || "production",
+    decision_engine: "capability-fabric/1",
     timestamp: new Date().toISOString(),
   })
 );
 
-app.get("/v1/policies", (c) => {
-  return c.json({
-    success: true,
-    policies: [
-      {
-        id: "pol_hitl_mandatory",
-        name: "Mandatory Human-in-the-Loop for Mutations",
-        enforced: true,
-        description: "All database and external tool write-back actions require explicit approval.",
-      },
-      {
-        id: "pol_tenant_isolation",
-        name: "Strict Tenant Boundary Enforcement",
-        enforced: true,
-        description: "Operations are constrained by tenant_id claims.",
-      },
-      {
-        id: "pol_read_only_twin",
-        name: "Read-Only Twin Grounding",
-        enforced: true,
-        description: "AI agents produce structured proposals and never execute writes directly.",
-      },
-    ],
-  });
+app.get("/v1/policies", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const snapshot = await new D1PolicySource(c.env.DB).snapshotFor(tenantId);
+  return c.json({ success: true, policy_snapshot: publicPolicy(snapshot) });
 });
+
+function publicPolicy(snapshot: PolicySnapshot) {
+  return {
+    id: snapshot.id,
+    version: snapshot.version,
+    approval_risk_threshold: snapshot.approvalRiskThreshold,
+    approval_reversibilities: snapshot.approvalReversibilities,
+    blocked_capability_ids: snapshot.blockedCapabilityIds,
+    blocked_risk_threshold: snapshot.blockedRiskThreshold,
+    approver_roles: snapshot.approverRoles,
+    decision_ttl_seconds: snapshot.decisionTtlSeconds,
+    evidence_requirements: snapshot.evidenceRequirements,
+  };
+}
+
+// ── The available capability surface for the current work ───────────────────
+
+app.get("/v1/capabilities", async (c) => {
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const surface = await fabricFor(c.env.DB).describeAvailableActions(actor);
+  return c.json({ success: true, capabilities: surface });
+});
+
+// ── Prepare: intent → capability → connection → plan → decision ─────────────
+
+app.post("/v1/capability/prepare", async (c) => {
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const parsed = PrepareSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return c.json({ error: "invalid_prepare_request", details: parsed.error.flatten() }, 400);
+  }
+  const body = parsed.data;
+
+  const context: ExecutionContext = {
+    correlationId: body.correlation_id || c.req.header("x-correlation-id") || crypto.randomUUID(),
+    origin: body.origin,
+    workId: body.work_id,
+    entityId: body.entity_id,
+    entityType: body.entity_type,
+  };
+
+  const prepared = await fabricFor(c.env.DB).prepareAction({
+    intent: {
+      capabilityId: body.capability_id,
+      input: body.input,
+      connectionId: body.connection_id,
+      preferredProvider: body.preferred_provider,
+    },
+    actor,
+    context,
+    expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
+    evidenceContext: body.evidence as readonly EvidenceReference[],
+    idempotencyKey: body.idempotency_key,
+  });
+
+  if (!isHealthy(prepared)) {
+    // Resolution failures are reported as they are. There is no fallback that
+    // fabricates a usable plan.
+    const status = prepared.state === "failed" ? 409 : 503;
+    return c.json({ success: false, result: prepared }, status);
+  }
+
+  const { plan, decision, resolved, connection } = prepared.data;
+
+  const store = new D1AuthorityStore(c.env.DB);
+  await store.putExecutionPlan(plan);
+  await store.putGovernanceDecision(decision);
+
+  return c.json(
+    {
+      success: true,
+      execution_plan: plan,
+      governance_decision: decision,
+      // Provider identity is provenance for the reviewer, never a control.
+      provenance: {
+        capability: resolved.semanticCapability.id,
+        tool_capability: resolved.toolCapability.id,
+        provider: resolved.toolCapability.provider,
+        connection_id: connection.id,
+        connection_health: connection.status,
+        risk_class: resolved.toolCapability.riskClass,
+        reversibility: resolved.toolCapability.reversibility,
+      },
+      correlation_id: context.correlationId,
+    },
+    201
+  );
+});
+
+// ── Approve: issue a single-use approval token ──────────────────────────────
+
+app.post("/v1/approvals", async (c) => {
+  const approver = resolveActor(c.req.raw.headers);
+  if (!approver) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const secret = c.env.APPROVAL_SIGNING_SECRET;
+  if (!secret) {
+    return c.json({ error: "approval_signing_unavailable" }, 503);
+  }
+
+  const parsed = ApproveSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return c.json({ error: "invalid_approval_request", details: parsed.error.flatten() }, 400);
+  }
+
+  const store = new D1AuthorityStore(c.env.DB);
+  const decision = await store.getGovernanceDecision(
+    approver.tenantId,
+    parsed.data.governance_decision_id
+  );
+  if (!decision) return c.json({ error: "governance_decision_not_found" }, 404);
+
+  const plan = await store.getExecutionPlan(approver.tenantId, parsed.data.execution_plan_id);
+  if (!plan) return c.json({ error: "execution_plan_not_found" }, 404);
+
+  if (decision.executionPlanId !== plan.id || decision.planHash !== plan.planHash) {
+    return c.json({ error: "decision_plan_mismatch" }, 409);
+  }
+
+  const policy = await new D1PolicySource(c.env.DB).snapshotFor(approver.tenantId);
+
+  try {
+    const approval = await issueApprovalToken({
+      decision,
+      approver,
+      policy,
+      connectionId: plan.connectionId,
+      secret,
+      ttlSeconds: parsed.data.ttl_seconds,
+    });
+
+    return c.json(
+      {
+        success: true,
+        approval_token: approval.token,
+        expires_at: approval.claims.expiresAt,
+        approved_by: approval.claims.approvedBy,
+        execution_plan_id: plan.id,
+        governance_decision_id: decision.id,
+        review_notes: parsed.data.review_notes,
+      },
+      201
+    );
+  } catch (error) {
+    if (error instanceof ApprovalError) {
+      const status = error.code === "approver_not_authorized" ? 403 : 409;
+      return c.json({ error: error.code, message: error.message }, status);
+    }
+    throw error;
+  }
+});
+
+// ── Actor-facing plan read ──────────────────────────────────────────────────
+// A reviewer must be able to see exactly what they are approving.
+
+app.get("/v1/capability/plans/:planId", async (c) => {
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const store = new D1AuthorityStore(c.env.DB);
+  const plan = await store.getExecutionPlan(actor.tenantId, c.req.param("planId"));
+  if (!plan) return c.json({ found: false, plan: null }, 404);
+
+  if (plan.workspaceId !== actor.workspaceId) {
+    return c.json({ found: false, plan: null }, 404);
+  }
+
+  return c.json({ found: true, plan });
+});
+
+// ── Authority records (trusted service binding only) ────────────────────────
+// Hermes reads the plan and decision from here. They are not public.
+
+app.get("/v1/authority/plans/:planId", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const plan = await new D1AuthorityStore(c.env.DB).getExecutionPlan(
+    tenantId,
+    c.req.param("planId")
+  );
+  if (!plan) return c.json({ error: "execution_plan_not_found" }, 404);
+  return c.json({ execution_plan: plan });
+});
+
+app.get("/v1/authority/decisions/:decisionId", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const decision = await new D1AuthorityStore(c.env.DB).getGovernanceDecision(
+    tenantId,
+    c.req.param("decisionId")
+  );
+  if (!decision) return c.json({ error: "governance_decision_not_found" }, 404);
+  return c.json({ governance_decision: decision });
+});
+
+/** Replay guard, exposed so Hermes consumes tokens against one shared store. */
+app.post("/v1/authority/approvals/consume", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const body = (await c.req.json().catch(() => ({}))) as {
+    jti?: string;
+    expires_at_ms?: number;
+  };
+  if (!body.jti || typeof body.expires_at_ms !== "number") {
+    return c.json({ error: "jti and expires_at_ms required" }, 400);
+  }
+
+  const consumed = await new D1ApprovalReplayStore(c.env.DB).consume(body.jti, body.expires_at_ms);
+  return c.json({ consumed }, consumed ? 200 : 409);
+});
+
+/** Execution idempotency, owned here so one dispatch means one dispatch. */
+app.post("/v1/authority/idempotency/claim", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const body = (await c.req.json().catch(() => ({}))) as {
+    tenant_id?: string;
+    idempotency_key?: string;
+    execution_id?: string;
+  };
+  if (!body.tenant_id || !body.idempotency_key || !body.execution_id) {
+    return c.json({ error: "tenant_id, idempotency_key and execution_id required" }, 400);
+  }
+
+  const store = new D1IdempotencyStore(c.env.DB);
+  const claimed = await store.claim(body.tenant_id, body.idempotency_key, body.execution_id);
+  const owner = await store.lookup(body.tenant_id, body.idempotency_key);
+
+  return c.json({ claimed, execution_id: owner }, claimed ? 200 : 409);
+});
+
+/** Reconciliation results, recorded as evidence before promotion. */
+app.post("/v1/authority/reconciliations", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const parsed = ReconciliationSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return c.json({ error: "invalid_reconciliation", details: parsed.error.flatten() }, 400);
+  }
+
+  await new D1AuthorityStore(c.env.DB).putReconciliation(
+    parsed.data as unknown as ReconciliationResult
+  );
+  return c.json({ recorded: true }, 201);
+});
+
+// ── Pre-flight advisory ─────────────────────────────────────────────────────
+// Retained for callers that ask "would this be permitted?" before building a
+// plan. It is explicitly NOT an authorization: Hermes refuses anything without
+// a governance decision id, so this cannot be mistaken for one.
+
+const CheckActionSchema = z.object({
+  action_type: z.string(),
+  capability_id: z.string().optional(),
+  priority: z.string().optional(),
+  parameters: z.record(z.unknown()).optional(),
+  entity_id: z.string().optional(),
+  tenant_id: z.string().optional(),
+});
+
+const ROOT_PROHIBITED_ACTIONS = new Set([
+  "db_drop",
+  "truncate_all",
+  "delete_tenant",
+  "hard_delete_all",
+]);
 
 app.post("/v1/check", async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const tenantId = c.req.header("x-tenant-id") || body.tenant_id || "default";
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
-
   const parsed = CheckActionSchema.safeParse(body);
   if (!parsed.success) {
     return c.json({ error: "Invalid action check payload", details: parsed.error.issues }, 400);
   }
 
-  const { action_type, priority, parameters } = parsed.data;
+  const tenantId = c.req.header("x-tenant-id") || parsed.data.tenant_id || "default";
+  const snapshot = c.env.DB
+    ? await new D1PolicySource(c.env.DB).snapshotFor(tenantId)
+    : policySnapshot(tenantId);
 
-  // Block destructive / unpermitted actions
-  const destructiveActions = new Set([
-    "db_drop",
-    "truncate_all",
-    "delete_tenant",
-    "hard_delete_all",
-  ]);
-  if (destructiveActions.has(action_type)) {
+  const { action_type, capability_id } = parsed.data;
+
+  if (
+    ROOT_PROHIBITED_ACTIONS.has(action_type) ||
+    (capability_id && snapshot.blockedCapabilityIds.includes(capability_id))
+  ) {
     return c.json(
       {
         success: false,
         data: {
           allowed: false,
-          reason: `Action ${action_type} is prohibited by root safety policy`,
+          reason: `Action ${action_type} is prohibited by tenant policy`,
           requires_hitl: true,
+          authoritative: false,
+          requires_execution_plan: true,
         },
         correlation_id: correlationId,
       },
@@ -104,62 +507,27 @@ app.post("/v1/check", async (c) => {
     );
   }
 
-  // Audited safe action
+  // Anything that is not an explicit read is treated as requiring approval at
+  // pre-flight. The binding decision is still made on an execution plan.
+  const isRead = action_type.startsWith("read_") || action_type.startsWith("get_");
+
   return c.json({
     success: true,
     data: {
       allowed: true,
-      requires_hitl: priority === "high" || priority === "critical",
+      requires_hitl: !isRead,
       action_type,
       tenant_id: tenantId,
+      policy_snapshot_id: snapshot.id,
+      authoritative: false,
+      requires_execution_plan: true,
+      message:
+        "Pre-flight advisory only. Execution requires a governance decision issued against an immutable execution plan.",
     },
     correlation_id: correlationId,
   });
 });
 
-app.post("/v1/proposals/score", async (c) => {
-  const body = await c.req.json().catch(() => ({}));
-  const parsed = ScoreProposalSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({ error: "Invalid score proposal payload", details: parsed.error.issues }, 400);
-  }
-
-  const { action_type, confidence = 0.85, priority = "medium" } = parsed.data;
-
-  // Compute safety score based on reversibility and priority
-  const safetyScore = action_type.startsWith("create_")
-    ? 0.95
-    : action_type.startsWith("update_")
-      ? 0.88
-      : 0.75;
-  const alignmentScore = confidence;
-  const compositeScore = parseFloat((safetyScore * 0.4 + alignmentScore * 0.6).toFixed(2));
-
-  return c.json({
-    success: true,
-    data: {
-      composite_score: compositeScore,
-      safety_score: safetyScore,
-      alignment_score: alignmentScore,
-      priority,
-      recommended_decision: compositeScore >= 0.8 ? "approve" : "inspect",
-    },
-  });
-});
-
-app.post("/v1/proposals/evaluate", async (c) => {
-  const body = await c.req.json().catch(() => ({}));
-  const tenantId = c.req.header("x-tenant-id") || body.tenant_id || "default";
-
-  return c.json({
-    success: true,
-    data: {
-      tenant_id: tenantId,
-      allowed: true,
-      requires_hitl: true,
-      reason: "Standard governed proposal execution",
-    },
-  });
-});
+app.notFound((c) => c.json({ error: "not_found", path: c.req.path }, 404));
 
 export default app;

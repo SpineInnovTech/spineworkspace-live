@@ -19,7 +19,8 @@
     "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",
-    "zod": "^3.24.0"
+    "zod": "^3.24.0",
+    "@integratewise/capability": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

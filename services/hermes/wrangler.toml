@@ -14,7 +14,22 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# Service bindings — execution layer talks to the mesh
+# Service bindings — execution layer talks to the mesh.
+# GOVERN is the authority source: Hermes verifies every execution against it.
+[[services]]
+binding = "GOVERN"
+service = "integratewise-govern-worker"
+
+# CONNECTOR owns provider credentials and protocols. Hermes never sees a credential.
+[[services]]
+binding = "CONNECTOR"
+service = "connector"
+
+# PIPELINE receives reconciled outcomes for canonical promotion.
+[[services]]
+binding = "PIPELINE"
+service = "pipeline"
+
 [[services]]
 binding = "SPINE"
 service = "pipeline"
@@ -62,6 +77,9 @@ queue = "execution-outcomes"
 [vars]
 N8N_API_VERSION = "v1"
 N8N_FALLBACK_MODE = "durable_object"
+# SERVICE_SECRET and APPROVAL_SIGNING_SECRET are Wrangler secrets, never vars.
+# Set them with `wrangler secret put` per environment; without both, /execute
+# refuses to run rather than executing unverified.
 
 # ─── Customer-Zero Test Environment ──────────────────────────────────────────
 [env.test]
@@ -78,6 +96,18 @@ bindings = [
   { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
   { name = "STREAM_HUB", class_name = "StreamHubDO" }
 ]
+
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
 
 [[env.test.services]]
 binding = "SPINE"

@@ -23,6 +23,11 @@ import spineWorker, {
 import { CanonicalSpineWriter } from "./canonical/canonical-writer";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
+import {
+  promoteExecutionOutcome,
+  type PromotionEnv,
+  type PromotionEnvelopeInput,
+} from "./promotion/execution-outcome";
 
 export interface Env {
   // Legacy Supabase credentials — optional per desupabase mapping:
@@ -1515,6 +1520,45 @@ export default {
         status: 401,
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    // ── EXECUTION OUTCOME PROMOTION (Hermes → Pipeline → Spine) ──
+    // The only path by which a governed provider execution becomes canonical
+    // truth. Refuses anything that did not reconcile.
+    if (url.pathname === "/v1/promotion/execution-outcome" && request.method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as {
+        envelope?: PromotionEnvelopeInput;
+        projection_invalidation_keys?: string[];
+      };
+
+      if (!body.envelope) {
+        return json({ error: "envelope required" }, { status: 400 });
+      }
+
+      const result = await promoteExecutionOutcome(
+        body.envelope,
+        body.projection_invalidation_keys ?? [],
+        env as PromotionEnv
+      );
+
+      if (result.status === "refused") {
+        return json(
+          { promoted: false, reason: result.reason, detail: result.detail },
+          { status: result.reason === "pipeline_queue_unavailable" ? 503 : 409 }
+        );
+      }
+
+      return json(
+        {
+          promoted: false,
+          queued: true,
+          promotion_id: result.promotionId,
+          projections_invalidated: result.invalidated,
+          message:
+            "Outcome accepted for canonical promotion. It becomes canonical Spine truth once the promotion completes.",
+        },
+        { status: 202 }
+      );
     }
 
     // ── BULK MEMORY INDEX (one-shot or scheduled) ──
