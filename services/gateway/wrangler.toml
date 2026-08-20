@@ -535,9 +535,12 @@ service = "iw-agent-runtime-prod"
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
-[[env.prod.services]]
-binding = "HUB_CONTROLLER"
-service = "hub-controller-api-prod"
+# HUB_CONTROLLER intentionally omitted in prod.
+# `hub-controller-api-prod` has no source in this repo and does not exist in the
+# account (only `hub-controller-api` and `-test` are deployed, built elsewhere).
+# Binding it blocked every `wrangler deploy --env prod`. The `/api` catch-all now
+# returns an explicit 503 in prod via the missing-fetcher guard in src/index.ts.
+# Restore this block once a prod Hub Controller is deployed and sourced.
 
 [[env.prod.services]]
 binding = "ADMIN"
@@ -622,7 +625,8 @@ id = "8f61d841d2574061ac1d547187d72a58"
 
 [[env.prod.kv_namespaces]]
 binding = "SESSIONS"
-id = "508ba759f7a44ca8aaaf8502d603077b"
+# SESSIONS_PROD — isolated from dev's SESSIONS (508ba759…), which prod was sharing.
+id = "d7e2ef84b47143a2956fc5ea29dd984a"
 
 [[env.prod.kv_namespaces]]
 binding = "CONNECTOR_STATUS"

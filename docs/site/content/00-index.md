@@ -1,25 +1,28 @@
-# IntegrateWise Developer & Partner Docs
+# Welcome to IntegrateWise
 
-Welcome to the IntegrateWise developer and partner documentation.
+## The Self-Organizing Workspace
 
-This site is for engineers, integration partners, and technical stakeholders who need to understand the platform well enough to build on it, integrate with it, and operate it reliably.
+IntegrateWise builds the Spine Workspace — a continuous work environment that brings together context from all the systems a team already uses into one seamless flow.
 
-Not for end-user marketing.
+## What You'll Find Here
 
-## Where to start
+- **[Getting Started](01-getting-started.md)** — Set up your first workspace and context
+- **[Quickstart](02-quickstart.md)** — Quick tour of the core concepts
+- **[Platform Overview](10-architecture-overview.md)** — The big picture of Spine Workspace architecture
+- **[Runtime Topology](11-runtime-topology.md)** — How the 18-layer chain works
+- **[Integration Manager](20-integration-manager.md)** — Connecting and normalizing external systems
+- **[Connectors](21-connectors.md)** — Provider registry, OAuth, credential-bound adapters
+- **[Capability Fabric](22-capability-fabric.md)** — Capability resolution and invocation
+- **[Adaptive Spine](30-adaptive-spine.md)** — The durable continuity substrate
+- **[Governance & Approval](31-governance.md)** — The `allowed | approval_required | blocked` gate
+- **[Hermes & Execution](32-hermes-execution.md)** — The execution engine and RuntimeResult<T>
+- **[Configuration Manager](33-configuration.md)** — Active Context Bundle and projection resolution
+- **[Deployment](41-deployment.md)** — Cloudflare Workers deployment and profiles
+- **[Observability](42-observability.md)** — Logs, traces, metrics, audit instrumentation
+- **[Troubleshooting](50-troubleshooting.md)** — Common issues and resolutions
+- **[Glossary](51-glossary.md)** — Key terms and vocabulary
+- **[Roadmap](52-roadmap.md)** — Future direction and planned features
 
-- New to the platform? Start with [Getting Started](01-getting-started.md).
-- Ready to build? Jump to [Quickstart](02-quickstart.md).
-- Need architecture context first? Read [Platform Overview](10-architecture-overview.md) and [Runtime Topology](11-runtime-topology.md).
-- Integrating externally? Read [Integration Manager](20-integration-manager.md), [Connectors](21-connectors.md), and [Capability Fabric](22-capability-fabric.md).
-- Operating in production? Read [Deployment](41-deployment.md), [Observability](42-observability.md), and [Troubleshooting](50-troubleshooting.md).
+## Quick Navigation
 
-## Canonical source of truth
-
-The source of truth for IntegrateWise product and platform behavior is:
-
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
-- `docs/architecture/PRODUCT_ARCHITECTURE.md`
-- `IntegrateWise_Canonical_Product_and_Platform_Spec_v1.0_CLEAN.md`
-
-When this documentation contradicts those canonical sources, the canonical sources win.
+{{{nav}}}

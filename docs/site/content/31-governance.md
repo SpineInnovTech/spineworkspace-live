@@ -1,111 +1,143 @@
-# Governance & Approval
+# Governance & Approval: The Hard Gate
 
-Governance is the hard boundary between proposal and execution. IntegrateWise does not allow consequential actions to bypass governance.
+## Overview
 
-For the canonical governance model, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`, `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md`, and `docs/platform-specs/09-governance-engine.md`.
+Governance is the **hard gate** between capability resolution and Hermes execution (layers 11-12 of the 18-layer chain). It is the single most important boundary in the Spine Workspace — nothing executes without passing through it.
 
-## Two gates
+## Governance States
 
-Governance uses two phases:
+Three mutually exclusive states govern every possible action:
 
-### Pre-Proposal Gate
+| State | Code | Meaning | Hermes Action |
+|---|---|---|---|
+| **allowed** | `G:allowed` | The action is permitted, no further approval needed | Hermes executes directly; `RuntimeResult<T>` produced |
+| **approval_required** | `G:approval_required` | A human must review and approve before execution | Hermes holds the action; Twin proposal presented to human |
+| **blocked** | `G:blocked` | The action violates policy, risk threshold, or compliance boundary | Execution prevented; error reason shown to user |
 
-Evaluates:
+## Governance Evaluation
 
-- authority
-- scope
-- policy
+When a governed action is requested, the governance engine evaluates **all** of the following:
 
-Possible results:
+### 1. Policy Compliance
 
-- ALLOW_PROCEED
-- REQUIRE_PRE_APPROVAL
-- DENY
+- Does the action violate any explicit policy rule?
+- Are there conflicting policies that need resolution?
+- Policy engine referenced in `packages/govern/`
 
-A 0.99 confidence proposal with missing authority is still DENY.
+### 2. Risk Threshold
 
-### Post-Proposal Gate
+- Does the action exceed the tenant's risk boundary?
+- Risk scores are computed and compared against configured thresholds
+- Configurable per-tenant (see `packages/govern/policy.yaml`)
 
-Evaluates:
+### 3. Tenant Isolation
 
-- risk
-- evidence
-- confidence
-- approval requirement
+- Does the action respect tenant boundaries?
+- Cross-tenant operations are blocked unless explicitly permitted
+- D1 per-tenant Spine isolation enforced (§29)
 
-Possible results:
+### 4. Credential Scope
 
-- AWAITING_HUMAN_APPROVAL
-- HUMAN_APPROVED
-- DENY
+- Does the action require credentials beyond the user's scope?
+- Server-only packages conventional boundary (§24 Rule #1)
+- No AI direct DB access (never trust, always derive)
 
-Confidence never grants authority. High confidence does not remove approval requirements for consequential actions automatically.
+### 5. Approval Chain
 
-## Approval Center
+- Who needs to approve? (role-based: manager, owner, admin, etc.)
+- What is the approval workflow? (Twin proposal → human review → Hermes execution or rejection)
+- Timeout handling: what happens if approval isn't responded to within the window?
+- Escalation path: who gets notified if the approver is unavailable?
 
-The Approval Center is the user-facing governance surface. Every proposed consequential action must flow through it.
+## Governance Decision Flow
 
-Approval records include:
+```text
+User Intent → Capability Resolution → Governance Evaluation
+                                              │
+                                              ├─► ALL checks pass?
+                                              │   │
+                                              │   ├─► Governance: allowed
+                                              │   │    │
+                                              │    │    └─► Hermes executes directly
+                                              │   │
+                                              │   └─► ANY check fails?
+                                              │        │
+                                              │        └─► Governance: blocked
+                                              │             │
+                                              │             └─► Error reason shown
+                                              │
+                                              └─► Some checks need human review?
+                                                   │
+                                                   ├─► Governance: approval_required
+                                                        │
+                                                        ├─► Twin proposes to human
+                                                        │    │
+                                                        │    └─► Human approves/rejects
+                                                        │         │
+                                                        │         ├─► Approved → Hermes executes
+                                                        │         │
+                                                        │         └─► Rejected → Hermes blocks; reason shown
+                                                        │
+                                                        └─► Timeout → Governance: blocked (expired)
+```
 
-- proposed action
-- business purpose
-- initiating actor
-- affected contexts and systems
-- exact fields or operations
-- evidence
-- execution-plan version
-- risk classification
-- approval policy
-- expected outcome
-- rollback or recovery availability
+## Approval Workflow
 
-Available decisions:
+### When `approval_required`:
 
-- Approve
-- Reject
-- Request Changes
-- Edit and Approve when policy permits it
-- Delegate Approval
-- Cancel
+1. **Twin proposes** — The Twin drafts a proposal with:
+   - Action description
+   - Reasoning (cites evidence from Active Context Bundle)
+   - Expected outcomes
+   - Risk assessment
+   - Source provenance
 
-## ExecutionPlan contract
+2. **Human reviews** — Via workspace UI or console:
+   - Sees the proposal with all details
+   - Can accept or reject
+   - Can add conditions or modifications
+   - Has a time window to respond
 
-The user never approves an AI message. The user approves an ExecutionPlan.
+3. **Outcome**:
+   - **Approved**: Governance state changes to `allowed`; Hermes executes the action
+   - **Rejected**: Governance state remains `blocked`; error shown to user with reason
+   - **Timeout**: Governance state changes to `blocked` (expired); user notified
 
-ExecutionPlan contains:
+### When `allowed`:
 
-- plan identity and tenant scope
-- proposal lineage
-- immutable plan version
-- summary and impact summary
-- step dependencies and compensation steps
-- affected entities and systems
-- authority and evidence references
-- execution mode and sync mode
-- rollback strategy
+1. Governance evaluation completes without needing human input
+2. Hermes receives the action and executes directly
+3. `RuntimeResult<T>` produced with SourceProvenance encoded
+4. Reconciliation flows; projection refreshes
 
-After approval, the Workbench shows execution progress, provider responses, partial completion states, failure and retry states, sync results, and final outcome.
+### When `blocked`:
 
-## Governing rules
+1. At least one governance check failed
+2. Specific reason shown to user (policy violation, risk exceeded, isolation breach, etc.)
+3. No proposal presented to human (blocked means blocked — no override)
+4. User can: modify the request, seek admin assistance, or understand why blocked
 
-- Approval Center is the only surface that can mint an approval token.
-- No handoff package can be generated without approval lineage.
-- Twin does not auto-execute.
-- Governance rules are compiled configurations. They cannot be modified by model outputs or agent workflows.
+## Governance Policy Configuration
 
-## Audit expectations
+Governance policies are configured in `packages/govern/policy.yaml` and can override:
 
-Every consequential action must log:
+| Policy Aspect | Configurable |
+|---|---|
+| Risk thresholds | Per-tenant, per-capability |
+| Approval chains | By role, by capability, by tenant |
+| Blocked reasons | Specific error messages per violation type |
+| Allowed defaults | Per-capability baseline |
+| Override conditions | Emergency escalation, time-limited exceptions |
 
-- actor
-- authority scope
-- policy validation result
-- affected context
-- exact provider operations
-- execution-plan version
-- approval record
-- provider outcome
-- sync result
-- tamper-proof audit event
+## Key Files
 
-This is not optional in production integrations.
+- `packages/govern/` — Governance policy (`allowed | approval_required | blocked`)
+- `packages/govern/policy.yaml` — Policy configuration
+- `packages/govern/src/` — Governance engine implementation
+- `stop-ship-rules.yaml` — 24 stop-ship rules (governance is rule #2, #4, #14, #16)
+- `canonical_runtime_chain.yaml` — Governance at layer 11
+- `flow_contracts.yaml` — Cognitive Proposal and Approval flow
+- `scripts/release/validate-platform-deployment.sh` — Validates governance configuration
+- `services/hermes/wrangler.toml` — Hermes execution with governance integration
+- `R-01 through R-30 gap register` — Governance completeness gaps
+- `G-12 through G-30 gap register` — Documentation gaps (includes mkdocs site)

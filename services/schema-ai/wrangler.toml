@@ -21,7 +21,7 @@ database_id = "to-be-created-schema-ai-dev"
 
 [[env.dev.vectorize]]
 binding = "SCHEMA_INDEX"
-index_id = "to-be-created-schema-ai-dev-vectorize"
+index_name = "to-be-created-schema-ai-dev-vectorize"  # INDEX DOES NOT EXIST — see note below
 
 [env.test]
 name = "integratewise-schema-ai-test"
@@ -38,7 +38,7 @@ database_id = "to-be-created-schema-ai-test"
 
 [[env.test.vectorize]]
 binding = "SCHEMA_INDEX"
-index_id = "to-be-created-schema-ai-test-vectorize"
+index_name = "to-be-created-schema-ai-test-vectorize"  # INDEX DOES NOT EXIST — see note below
 
 [env.prod]
 name = "integratewise-schema-ai-prod"
@@ -55,4 +55,4 @@ database_id = "to-be-created-schema-ai-prod"
 
 [[env.prod.vectorize]]
 binding = "SCHEMA_INDEX"
-index_id = "to-be-created-schema-ai-prod-vectorize"
+index_name = "to-be-created-schema-ai-prod-vectorize"  # INDEX DOES NOT EXIST — see note below
