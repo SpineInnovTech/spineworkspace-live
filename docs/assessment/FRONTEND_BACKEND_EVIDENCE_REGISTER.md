@@ -17,9 +17,10 @@
 | Canonical storage authority is decided | Current repository material conflicts between operational D1 and Neon/Postgres descriptions. | Unresolved | Which store is canonical for each class of business state. | Approved ADR, schema, migration, and runtime proof. |
 | Gateway route dispatch is ordered and centralized | `services/gateway/src/index.ts` contains the first-match `ROUTES` array; `/api` is final. | Source verified | Deployed binding targets or end-to-end route availability. | Environment route probes with Gateway trace IDs. |
 | Browser uses a BFF helper | `apps/web/lib/gateway/proxy.ts` is used by current API handlers. | Source verified | That every browser route avoids direct Gateway access, or that tenant context is forwarded by the helper. | Global import scan plus Gateway auth/tenant integration test. |
-| Spine route binding targets the intended Worker | Gateway names `integratewise-spine-test/prod`; Spine config names `integratewise-live-test/prod`. | Drift/blocker | Any `/api/v1/spine` runtime success/failure. | Account-level Worker-name verification and config alignment. |
+| Spine route binding reaches the intended implementation | Gateway targets `integratewise-spine-prod`; current Spine config produces `integratewise-live-prod`; same-day operator inventory reportedly found both. Git history shows this repository produced the former name before commit `41e1fee25`. | Drift/blocker | Which revision is deployed under either name, canonical ownership, or `/api/v1/spine` runtime success. | Compare deployment versions/content lineage and routes before any rename; then run an authenticated trace. |
 | Web Pages release produces a deployable BFF artifact | Workflow deploys `apps/web/out`; current Next config lacks static-export configuration while route handlers exist. | Drift/blocker | Successful Pages hosting of BFF routes. | Build artifact check and a deployment-model decision/test. |
 | `src/app` governance/marketplace routes serve | Both `apps/web/app` and `apps/web/src/app` exist. | Indeterminate | Route reachability from source presence. | Build manifest/e2e route tests after resolving the root. |
+| Production Gateway is deployed and its bindings resolve | A later authenticated operator query returned `10007` for `gateway-prod`; Workers inventory reportedly succeeded. | Verified absent at query time / release blocker | Historical nonexistence, later account state, or runtime binding behavior. | Approved deployment plus binding metadata and authenticated route traces; see Production Ring Readiness Record. |
 
 ## Evidence discipline
 
@@ -32,3 +33,7 @@ Use [Frontend ↔ Backend Functional Test Cases](FRONTEND_BACKEND_FUNCTIONAL_TES
 ## Documentation recovery plan
 
 The broader documentation inventory and sequenced recovery plan are in [Documentation Recovery & Consolidation Plan](DOCUMENTATION_RECOVERY_AND_CONSOLIDATION_PLAN.md). It explicitly protects user-owned deletions and treats archive content as a source candidate, not active authority.
+
+## Production ring readiness
+
+The committed source state, later uncommitted binding repairs, earlier credential failure, later authenticated Workers inventory, remaining resource-permission gaps, and required verification sequence are recorded in [Production Ring Readiness Record](PRODUCTION_RING_READINESS_RECORD.md).

@@ -36,7 +36,6 @@ async function connectClient() {
   const server = createSpineMcpServer({
     gatewayUrl: "https://gateway.example.test",
     apiKey: "access-token",
-    tenantId: "tenant-123",
   });
   const client = new Client({ name: "spine-network-test", version: "1.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -107,7 +106,7 @@ describe("IW-Spine-Network public entry contract", () => {
           `https://gateway.example.test/api/v1/spine-network/tools/${tool.name}`
         );
         expect(request.headers.get("authorization")).toBe("Bearer access-token");
-        expect(request.headers.get("x-tenant-id")).toBe("tenant-123");
+        expect(request.headers.get("x-tenant-id")).toBeNull();
         expect(await request.json()).toEqual({ arguments: tool.args });
       }
     } finally {
