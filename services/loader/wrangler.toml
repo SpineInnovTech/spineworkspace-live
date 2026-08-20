@@ -90,9 +90,93 @@ crons = ["*/5 * * * *"]
 name = "integratewise-loader-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+# `production` is a legacy alias retained for existing tooling. The canonical
+# surface is `prod` (CLAUDE.md deployment rules); deploy with `--env prod`.
 [env.production]
 name = "integratewise-loader"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+# ═══════════════════════════════════════════════
+# PROD — required by the gateway-prod LOADER binding
+# Deploy: wrangler deploy -c services/loader/wrangler.toml --env prod
+# ═══════════════════════════════════════════════
+[env.prod]
+name = "integratewise-loader-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+
+# secrets_store_secrets is NOT inherited by named environments — every binding the
+# top level declares must be repeated here or the Worker loses it at runtime.
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
+
+[[env.prod.services]]
+binding = "MCP"
+service = "mcp-connector-prod"
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+# Isolated prod idempotency cache (MCP_IDEMPOTENCY_PROD), provisioned separately
+# from dev's MCP_IDEMPOTENCY (16510bf2…) so a dev replay cannot suppress a prod write.
+[[env.prod.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "d574990e64674732b8b8de7117f8951c"
+
+# NOT ISOLATED FROM DEV — see the telemetry prod block for why. Prod D1 split is
+# blocked on API token D1 permissions.
+[[env.prod.d1_databases]]
+binding = "EDGE_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[env.prod.triggers]
+crons = ["*/5 * * * *"]
 
 [dev]
 inspector_port = 9251

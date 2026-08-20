@@ -127,7 +127,11 @@ export interface Env {
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   FOLDER_WATCHER?: Fetcher;
 
-  HUB_CONTROLLER: Fetcher;
+  /**
+   * Legacy `/api` catch-all. Not built by this repo and not deployed to prod;
+   * optional so an environment can omit the binding and fall through to 503.
+   */
+  HUB_CONTROLLER?: Fetcher;
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
@@ -498,8 +502,23 @@ function routeRequest(
     case "AGENT_RUNTIME":
       return routeAgentRuntimeRequest(request, env);
     default: {
-      const fetcher = env[target] as Fetcher;
+      const fetcher = env[target] as Fetcher | undefined;
       const serviceName = TARGET_TO_SERVICE[target] || String(target);
+      // An environment may legitimately omit a binding (see HUB_CONTROLLER in prod).
+      // Fail with an explicit 503 rather than calling .fetch() on undefined, which
+      // resilientFetch would surface as an opaque retry-exhausted error.
+      if (!fetcher) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: "Service unavailable",
+              service: serviceName,
+              reason: "binding_not_configured",
+            }),
+            { status: 503, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
       const reqHeaders = new Headers(request.headers);
       reqHeaders.set("cf-worker", "gateway");
       if (tenantId) reqHeaders.set("x-tenant-id", tenantId);

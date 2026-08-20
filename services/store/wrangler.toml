@@ -24,9 +24,37 @@ bucket_name = "integratewise-files-prod"
 name = "integratewise-store-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+# `production` is a legacy alias retained for existing tooling. The canonical
+# surface is `prod` (CLAUDE.md deployment rules); deploy with `--env prod`.
 [env.production]
 name = "integratewise-store"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+# ═══════════════════════════════════════════════
+# PROD — required by the gateway-prod STORE binding
+# Deploy: wrangler deploy -c services/store/wrangler.toml --env prod
+# ═══════════════════════════════════════════════
+[env.prod]
+name = "integratewise-store-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# Isolated from staging, which uses integratewise-files-staging.
+[[env.prod.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
 
 [dev]
 inspector_port = 9256

@@ -1,66 +1,108 @@
-# Capability Fabric
+# Capability Fabric: What May Be Done vs Whether It May Be Done
 
-The Capability Fabric translates available provider capabilities and platform features into actionable, governed, context-aware operations inside the Workbench.
+## Overview
 
-For the canonical contract, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/architecture/CAPABILITY_FABRIC.md`.
+The Capability Fabric is the contract layer that sits between what a user *could* do (capability) and what they *are allowed* to do (governance). It sits at layers 10-11 of the 18-layer chain.
 
-## Purpose
+## Capability vs Governance
 
-The Capability Fabric answers one question: what can be done, for this context, by this user, under this policy, using currently available connections?
+| Concept | Question | Responsible Layer |
+|---|---|---|
+| **Capability** | "What may be done?" | Layer 10 — Capability Resolution |
+| **Governance** | "Whether it may be done?" | Layer 11 — The hard gate |
 
-It does not decide whether work should happen. It defines what is possible.
+## Capability Fabric Structure
 
-## Capability resolution
+### 1. Capability Registry
 
-Capability resolution depends on:
+Each capability is registered with:
 
-- active context type and entity relationships
-- user role and authority scope
-- organization policy
-- provider health and capability availability
-- required fields and current provider state
-- tenant feature policy
+| Field | Description |
+|---|---|
+| `name` | Human-readable capability name (e.g., "create_campaign", "send_email", "view_analytics") |
+| `description` | What the capability does |
+| `input_schema` | JSON Schema for required inputs |
+| `output_schema` | JSON Schema for produced outputs |
+| `associated_provider` | Which connector/provider implements this |
+| ` governance_rule` | Which governance policy applies |
+| `approval_required` | Boolean — does this need human approval? |
+| `tenant_scoped` | Whether capability is tenant-bound |
 
-When a required provider becomes unavailable, the Capability Fabric must disable related actions in the Workbench and explain why. Hidden capabilities are worse than disabled capabilities with explanations.
+### 2. Capability Resolution
 
-## Unified capability abstraction
+When a user intends an action, the capability resolver:
 
-The fabric converts diverse provider capabilities into standard platform intents. A CRM record update, an email send, a ticket transition, and an internal workflow trigger may all surface as unified platform actions after capability resolution.
+1. Maps the user's intent to a capability name
+2. Checks: is this capability registered?
+3. Checks: is the user/entity entitled to this capability?
+4. Checks: does the associated provider exist and are credentials valid?
+5. Returns: capability reference (not the provider credentials themselves)
 
-This is intentional. It keeps the Workbench coherent across providers without hiding provider-specific behavior entirely. Technical adapter details remain hidden unless deep troubleshooting requires them.
+### 3. Governance Gate
 
-## Execution lifecycle
+After capability resolution, the governance evaluation:
 
-When a user initiates a capability:
+| Governance State | Action |
+|---|---|
+| **allowed** | Hermes executes directly; no approval needed |
+| **approval_required** | Hermes holds the action; human must approve via console or Twin proposal |
+| **blocked** | Execution prevented; policy violation or risk threshold exceeded; reason shown |
 
-1. Capability Fabric resolves the applicable capabibility contract.
-2. Pre-Proposal Governance evaluates authority, scope, and policy.
-3. Plan Builder converts intent into an ExecutionPlan when needed.
-4. Post-Proposal Governance evaluates risk, evidence, confidence, and approval requirement.
-5. The Workbench previews the governed plan.
-6. The user approves when required.
-7. Hermes dispatches execution through the resolved runtime adapter.
-8. Sync reconciles the result.
-9. Promotion evaluates whether the result becomes canonical Spine truth.
+### 4. Capability → Provider Flow
 
-## Partner expectations
+```text
+User Intent
+    │
+    ▼
+Capability Resolution (Layer 10)
+    │
+    ├─→ Capability registered? YES → continue
+    │     │
+    │     └─→ User entitled? YES → continue
+    │           │
+    │           └─→ Provider credentials valid? YES → governance gate
+    │                 │
+    │                 └─→ Governance: allowed/approval_required/blocked
+    │                       │
+    │                       └─→ Hermes Execution (Layer 12)
+    │                             │
+    │                             └─→ Provider API Call (Layer 13)
+    │                                   │
+    │                                   └─→ Reconciliation (Layer 14)
+    │                                       │
+    │                                       └─→ Promotion → Spine (Layers 15-18)
+    │
+    └─→ NO or NOT entitled → Error: capability not available
+```
 
-Partners extending IntegrateWise capabilities should:
+## Key Capabilities (examples)
 
-- expose capability metadata, not just endpoints.
-- declare supported inputs, outputs, authority requirements, and evidence requirements.
-- define risk and governance policy for each capability shape.
-- support idempotency and retry without duplicating provider writes.
-- cleanly fail when context or authority is insufficient.
+| Capability | Governance | Approval Needed |
+|---|---|---|
+| `view_dashboard` | allowed | No |
+| `create_campaign` | approval_required | Yes (marketing lead) |
+| `send_email` | approval_required | Yes (for external recipients) |
+| `view_analytics` | allowed | No |
+| `export_data` | blocked | N/A (PII export restricted) |
+| `modify_tenant_config` | approval_required | Yes (tenant admin) |
+| `create_workspace` | approval_required | Yes (workspace owner) |
 
-Do not provide raw provider endpoints as one generic action surface. The Capability Fabric exists because generic surfaces are dangerous and confusing to operators.
+## Entitlement Check
 
-## Observability
+Before capability resolution completes, the system checks:
 
-Capability Fabric activity should be observable in:
+- **Entitlements**: What has the user/tenant paid for / licensed?
+- **Policy**: What does the governance policy say about this capability?
+- **Risk Threshold**: Does this action exceed the tenant's risk boundary?
+- **Data Residency**: Does this violate data residency requirements?
 
-- capability availability and health indicators
-- proposal creation and approval outcomes
-- execution plan states
-- sync and promotion outcomes
-- audit events that preserve actor, evidence, authority, and execution lineage
+If any check fails, the governance state becomes `blocked` with a specific reason.
+
+## Key Files
+
+- `packages/capability/` — Capability registry and resolution
+- `packages/capability/src/customer-zero.test.ts` — 6-test vertical slice suite
+- `packages/govern/` — Governance policy (`allowed | approval_required | blocked`)
+- `services/hermes/wrangler.toml` — Hermes execution engine config
+- `scripts/release/validate-platform-deployment.sh` — Validates deployment against capability governance
+- `canonical_runtime_chain.yaml` — Shows capability at layer 10, governance at layer 11

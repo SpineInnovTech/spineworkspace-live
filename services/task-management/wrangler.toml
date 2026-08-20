@@ -23,8 +23,13 @@ service = "integratewise-mcp-pool"
 binding = "DLQ"
 queue = "ops-dlq"
 
+# `binding` is not a valid field on a queue consumer (producers take it, consumers
+# don't) — Wrangler warns and ignores it. The producer block above supplies DLQ.
+#
+# NOTE: dead_letter_queue is the same queue this consumer reads, so a message that
+# exhausts its retries is re-delivered to itself and can loop indefinitely. Point it
+# at a distinct queue (e.g. ops-dlq-parked) before this consumer runs in prod.
 [[queues.consumers]]
-binding = "DLQ"
 queue = "ops-dlq"
 max_batch_size = 10
 max_retries = 3

@@ -1,81 +1,88 @@
-# Runtime Topology
+# Runtime Topology: The 18-Layer Chain
 
-This page summarizes the runtime identities that matter for developers, partners, and operators.
+## Overview
 
-For canonical state, also review:
+The Spine Workspace execution flows through 18 layers, from external ecosystem to rehydrated workbench. Each layer depends on the one below it, and the Adaptive Spine (layer 18) provides durable continuity underneath all layers.
 
-- `docs/CANONICAL_STATE.md`
-- `docs/ops/RUNTIME_TOPOLOGY.md`
-- `docs/internal/operations/API_REFERENCE.md`
-- `docs/migrations/DE_SUPABASE_MIGRATION.md`
+## Layer-by-Layer
 
-## Current cloud-native runtime
+### Layers 1-3: External Ecosystem → Normalization
 
-IntegrateWise is 100% Cloudflare product plane for production runtime.
+| Layer | Component | Responsibility |
+|---|---|---|
+| 1 | **External Ecosystem** | APIs, SaaS platforms, connector definitions (65+ connectors); external data sources |
+| 2 | **Connector / OAuth** | Provider registry, OAuth 2.0 flow, credential-bound provider adapters; consented connection binding |
+| 3 | **Normalization** | Provider → canonical Spine transformation; Flow A→spine_entities Neon, Flow B→KNOWLEDGE_QUEUE, Flow C→_graph+_lineage via canonical IDs; R12 boundary rule enforcement |
 
-Primary bindings:
+### Layers 4-6: Spine Store → Memory
 
-- D1 for structured state and metadata.
-- KV for hot projections, cache acceleration, and reconstructable state.
-- R2 for large immutable or versioned artifacts, evidence objects, and raw payloads.
-- Vectorize for semantic retrieval vectors.
-- Durable Objects for per-tenant runtime coordination and Twin session state.
-- AI Gateway as the policy-bound inference runtime surface.
+| Layer | Component | Responsibility |
+|---|---|---|
+| 4 | **Spine Store** | Per-tenant D1 operational Spine; Neon control-plane manages tenant; D1 is not disposable cache — authoritative state plane per §29 |
+| 5 | **Knowledge** | Documents, evidence, chunks, provenance, retrieval; SQL migrations in `docs/internal/sql-migrations/`; memory_knowledge.sql, memory_evidence.sql |
+| 6 | **Memory** | Reviewed continuity, decisions, commitments, durable memory; SQL migrations: memory_*.sql; promotion gate after execution |
 
-Supabase references remain only during migration. Do not add new Supabase logic, RLS talk, or dual-writes.
+### Layers 7-8: Signals → Context
 
-## Core runtime services
+| Layer | Component | Responsibility |
+|---|---|---|
+| 7 | **Signals** | Real-time data from connected systems; signal model SQL; signal engine rules; adaptive spine 12 domains |
+| 8 | **Context Compiler** | Active Context Bundle materialization; operational truth + knowledge + memory + signals + evidence; policy, materialization, cache |
 
-The platform runtime is organized around bounded service responsibilities rather than OODA microservice boundaries.
+### Layers 9-10: Resolution
 
-Tier overview:
+| Layer | Component | Responsibility |
+|---|---|---|
+| 9 | **Projection Resolver** | Identity × role × department × industry × entity × intent × active context × permissions × entitlements × signals × capabilities × policy; manifest resolution and compiled workspace projections |
+| 10 | **Capability Resolution** | Capability registry/resolution/invocation contracts; what may be done vs governance (whether it may be done); customer-zero test suite: 6-test vertical slice |
 
-- Gateway: entry, auth, request routing, projection facade, and public API surface.
-- Pipeline: ingestion, normalization, Spine hydration, delta sync, and state continuity.
-- Connector: connection lifecycle, OAuth, transport adapters, webhook ingress, and capability health.
-- Intelligence: signal generation, trigger policy, Twin orchestration support, and proposal shaping.
-- Knowledge: chunking, embedding, semantic search, topic sync, and ingest routing.
-- Governance: pre/post proposal gates, approval workflows, policy enforcement, and audit.
-- Twin runtime: runtime-bound Twin session coordination.
+### Layers 11-12: Governance → Execution
 
-## Data substrate rules
+| Layer | Component | Responsibility |
+|---|---|---|
+| 11 | **Governance** | Hard gate: `allowed | approval_required | blocked`; policy compliance, risk threshold, tenant isolation boundaries, credential scope, data residency requirements, approval chain requirements |
+| 12 | **Hermes** | Execution engine; `RuntimeResult<T>`; SourceProvenance encoded; two-gate execution (pre-authorized `allowed` vs human `approval_required`); RuntimeResult with provenance encoding |
 
-These rules are hard:
+### Layers 13-14: Provider → Reconcile
 
-- D1 owns structured state and metadata for current runtime.
-- KV owns reconstructable hot projections and caches.
-- R2 owns bytes, raw artifacts, large payloads, and evidence objects.
-- Vectorize owns semantic retrieval vectors, not source truth.
-- Embeddings are versioned derived representations and may always be rebuilt from source truth.
-- Product logic talks to stable repository contracts, not directly to D1, KV, R2, or Vectorize.
-- No product plane depends on a provider primitive.
+| Layer | Component | Responsibility |
+|---|---|---|
+| 13 | **Provider** | Actual external API call; connector adapters; provider-management-mcp; normalizer |
+| 14 | **Reconciliation** | Verify provider state; reconcile outcomes; source provenance; evidence chain; R-01 through R-30 gap register |
 
-## Developer-facing boundaries
+### Layers 15-18: Refresh → Continuity
 
-When building against IntegrateWise:
+| Layer | Component | Responsibility |
+|---|---|---|
+| 15 | **Promotion** | Lessons → memory; evidence → Spine; durable continuity update; G-13 on D1→Neon migration completeness |
+| 16 | **Projection Refresh** | Recompile workspace view; invalidation keys: `CURRENT/STALE/FAILED`; projection contract (ProjectionService → ProjectionEngine → SharedWorkbench) |
+| 17 | **Workbench Render** | Present compiled projection to user; 12 workbenches × 21 subdomains; views, canvases, entities, signals, context-policy, capabilities, skills, agents, workflows, twin-policy, components |
+| 18 | **Adaptive Spine** | Durable continuity underneath all layers; per-tenant D1; never confers logical ownership; physical residency never confers logical ownership (§29) |
 
-- Use the gateway routes in `docs/internal/operations/API_REFERENCE.md` as the stable integration surface.
-- Do not assume direct database access from custom code.
-- Do not assume local filesystem or container-local persistence for production runtime.
-- Assume multi-tenant isolation at the query layer.
-- Assume secrets are resolved just-in-time and not exposed to config or logs.
+## Flow Interactions
 
-## Partner integration expectations
+### Flow A: Normalization → Spine Entities
+- Provider data → normalized → spine_entities in D1
+- Canonical IDs propagate through all lower layers
 
-Partners should plan around async, governed, observable integration behavior.
+### Flow B: Normalization → Knowledge Queue
+- Provider data → KNOWLEDGE_QUEUE
+- Ingestion → normalization → Pipeline → Spine → Workbench projection
 
-Expect:
+### Flow C: Normalization → Graph + Lineage
+- Provider data → _graph + _lineage via canonical IDs
+- Full evidence chain tracking
 
-- webhook ingress under strict signature verification.
-- capability availability changes surfaced through registry health.
-- pay-as-you-go rate and token limits enforced at adapter or registry layer.
-- failover behavior determined by configuration, not runtime guesswork.
-- incident evidence packaged in audit events, approval records, proposal history, and outcome events.
+### Flow D: Work → Reconciliation → Promotion
+- Core loop execution → outcome reconciliation → lessons promote to memory
+- Projection refreshes for next cycle
 
-## Deployment orientation
+## Key Files
 
-IntegrateWise isolates compute capabilities from deployment environments. Core engines are packaged as immutable runtime units. Deployment manifests determine whether capabilities live in a unified container profile or mapped isolated instances.
-
-Edge routing handles light read tasks and context projection updates. State isolation is enforced by tenant keys.
-
-For deployment and rollback behavior, see `docs/site/content/41-deployment.md` and `docs/internal/operations/DEPLOYMENT_RUNBOOK.md`.
+- `canonical_runtime_chain.yaml` — 18-layer chain definition (layers 1–18)
+- `flow_contracts.yaml` — 9 named flows (Activation, Hydration/Sync, Work, Cognitive Proposal, Approval, Execution, Reconciliation, Memory Promotion, Projector Refresh)
+- `scripts/release/validate-platform-deployment.sh` — Platform Lock v1.0 validation
+- `scripts/release/deploy-platform.sh` — Canonical core release deployer
+- `packages/runtime/` — Cloudflare bindings, env, request/tenant context
+- `packages/core/` — IDs, errors, result types, shared primitives
+- `docs/internal/sql-migrations/` — Comprehensive SQL migration files (flow-a, d1, governance, etc.)
