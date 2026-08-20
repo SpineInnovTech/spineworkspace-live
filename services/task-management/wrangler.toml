@@ -7,7 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "TASK_DB"
 database_name = "integratewise-tasks"
-database_id = ""
+database_id = "0ac67684-b7eb-4f28-b0a8-60771b909d03"
 
 # Service bindings for capability invocation + MCP pool fallback
 # Removed: a TASK_MANAGEMENT binding pointing at this same Worker. It was declared in
@@ -48,7 +48,7 @@ vars = { ENVIRONMENT = "development" }
 [[env.dev.d1_databases]]
 binding = "TASK_DB"
 database_name = "integratewise-tasks-dev"
-database_id = ""
+database_id = "50b9f78a-40d8-4e21-a816-ab7aa24fa0d5"
 
 [[env.dev.services]]
 binding = "MCP_POOL"
@@ -79,7 +79,7 @@ vars = { ENVIRONMENT = "test" }
 [[env.test.d1_databases]]
 binding = "TASK_DB"
 database_name = "integratewise-tasks-test"
-database_id = ""
+database_id = "8f3f758a-8090-48d9-83ce-b62bc0693a13"
 
 [[env.test.services]]
 binding = "MCP_POOL"
@@ -111,7 +111,7 @@ vars = { ENVIRONMENT = "production" }
 [[env.prod.d1_databases]]
 binding = "TASK_DB"
 database_name = "integratewise-tasks-prod"
-database_id = ""
+database_id = "0a5458df-db48-44d5-b878-bdfe916991ce"
 
 # Not inherited from the top level.
 [[env.prod.services]]

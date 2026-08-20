@@ -20,6 +20,30 @@ secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
+# ═══════════════════════════════════════════════
+# TEST — isolated from prod (integratewise-files-staging)
+# ═══════════════════════════════════════════════
+[env.test]
+name = "integratewise-store-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+[[env.test.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-staging"
+
 [env.staging]
 name = "integratewise-store-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
