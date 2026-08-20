@@ -1,53 +1,112 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Github, Sparkles } from "lucide-react";
+import { X, Menu, ArrowRight } from "lucide-react";
 
-export default function Navbar() {
+const navLinks = [
+  { label: "Documentation", href: "/docs" },
+  { label: "API", href: "/resources/api" },
+  { label: "Changelog", href: "/resources/changelog" },
+  { label: "Blog", href: "/resources/blog" },
+  { label: "Case Studies", href: "/resources/case-studies" },
+  { label: "Community", href: "/resources/community" },
+];
+
+export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2 font-bold text-foreground">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground font-mono text-xs">
-              IW
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0b0a09]/80 backdrop-blur-md border-b border-[rgba(255,248,235,0.06)]">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="w-8 h-8 rounded bg-gradient-to-br from-[#d4a574] via-[#b8834a] to-[#8b6239] flex items-center justify-center shadow-[0_2px_12px_rgba(212,165,116,0.25)] group-hover:shadow-[0_2px_16px_rgba(212,165,116,0.4)] transition-shadow">
+            <span className="font-bold text-black text-sm">S</span>
+          </div>
+          <div>
+            <span className="font-semibold tracking-tight text-[#f5efe6] text-sm">
+              Spine Docs
             </span>
-            <span>IntegrateWise Docs</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-muted-foreground">
-            <Link href="/docs" className="hover:text-foreground transition-colors">
-              Documentation
+          </div>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              className="px-3 py-1.5 text-sm text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+              href={link.href}
+            >
+              {link.label}
             </Link>
-            <Link href="/resources/api" className="hover:text-foreground transition-colors">
-              API Reference
-            </Link>
-            <Link href="/resources/changelog" className="hover:text-foreground transition-colors">
-              Changelog
-            </Link>
-            <Link href="/resources/community" className="hover:text-foreground transition-colors">
-              Community
-            </Link>
-          </nav>
+          ))}
         </div>
-        <div className="flex items-center gap-3">
+
+        {/* CTA Buttons */}
+        <div className="hidden md:flex items-center gap-3">
           <Link
             href="https://github.com/integratewise"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="text-sm text-[#a89f91] hover:text-[#f5efe6] transition-colors"
           >
-            <Github className="size-3.5" />
             GitHub
           </Link>
           <Link
             href="https://spineworkspace.com"
-            className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2 px-4 rounded transition-colors"
           >
-            <Sparkles className="size-3.5" />
-            Launch App
+            Launch App <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden p-2 text-[#a89f91] hover:text-[#f5efe6]"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
-    </header>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-[#0b0a09] border-b border-[rgba(255,248,235,0.06)]">
+          <div className="px-6 py-4 space-y-3">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                className="block py-2 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="pt-3 border-t border-[rgba(255,248,235,0.06)] space-y-3">
+              <Link
+                href="https://github.com/integratewise"
+                target="_blank"
+                rel="noreferrer"
+                className="block py-2 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+                onClick={() => setMenuOpen(false)}
+              >
+                GitHub
+              </Link>
+              <Link
+                href="https://spineworkspace.com"
+                className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2.5 px-5 rounded w-full justify-center"
+                onClick={() => setMenuOpen(false)}
+              >
+                Launch App <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </nav>
   );
 }

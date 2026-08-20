@@ -72,78 +72,7 @@ export function SpineSelfOrganizingLanding() {
   const currentLens = roleProjections[activeRole];
 
   return (
-    <div className="spine-root">
-      {/* ===== HEADER ===== */}
-      <header className="sticky top-0 z-50 bg-[#0b0a09]/90 backdrop-blur-md border-b border-[rgba(255,248,235,0.06)]">
-        <div className="spine-container h-[68px] flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-gradient-to-br from-[#d4a574] via-[#b8834a] to-[#8b6239] flex items-center justify-center shadow-[0_2px_12px_rgba(212,165,116,0.25)]">
-              <span className="font-bold text-black text-sm">S</span>
-            </div>
-            <div>
-              <span className="font-bold tracking-tight text-[#f5efe6] text-base">
-                Spine Workspace
-              </span>
-              <span className="text-xs text-[#a89f91] ml-2 hidden sm:inline">by IntegrateWise</span>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1 text-sm">
-            <a
-              href="#how-it-works"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              How It Works
-            </a>
-            <a
-              href="#self-organizing"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              Projections
-            </a>
-            <Link
-              href="/solutions"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              Solutions
-            </Link>
-            <Link
-              href="/platform"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              Platform
-            </Link>
-            <Link
-              href="/security"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              Trust
-            </Link>
-            <Link
-              href="/pricing"
-              className="px-3 py-1.5 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
-              Pricing
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="https://auth.spineworkspace.com"
-              className="spine-btn spine-btn-secondary !text-xs !py-2 !px-4"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="https://activation.spineworkspace.com"
-              className="spine-btn spine-btn-primary !text-xs !py-2 !px-4"
-            >
-              Start Workspace
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="spine-root pt-16">
       {/* ===== HERO SECTION ===== */}
       <section className="spine-section pt-16 md:pt-24 pb-16">
         <div className="spine-container text-center max-w-4xl mx-auto">

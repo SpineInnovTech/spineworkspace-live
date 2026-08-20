@@ -2,12 +2,32 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./spine-theme.css";
+import { Navigation } from "@/components/navigation";
 
 export const metadata: Metadata = {
-  title: "Spine Workspace — The self-organizing workspace",
+  title: "Spine Workspace — The Self-Organizing Workspace | IntegrateWise",
   description:
-    "Spine Workspace is the center product of IntegrateWise: a self-organizing workspace where every role finds context, capability, and its next action.",
+    "Spine Workspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now.",
   generator: "IntegrateWise",
+  keywords: [
+    "workspace",
+    "productivity",
+    "AI",
+    "business operations",
+    "customer success",
+    "revenue operations",
+  ],
+  openGraph: {
+    title: "Spine Workspace — The Self-Organizing Workspace",
+    description:
+      "The workspace that organizes itself around your work. Not a dashboard. A compiled projection of work.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Spine Workspace",
+    description: "The self-organizing workspace for modern teams",
+  },
   icons: {
     icon: [
       {
@@ -28,11 +48,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0b0a09",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -41,8 +60,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="en" className="dark">
+      <body className="antialiased min-h-screen bg-background text-foreground">
+        <Navigation />
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>

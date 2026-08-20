@@ -1,127 +1,94 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { X, Menu, ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { useMobile } from "@/hooks/use-mobile";
+const navLinks = [
+  { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Experience", href: "#experience" },
+  { label: "About", href: "#about" },
+  { label: "Contact", href: "#contact" },
+];
 
 export function FloatingNav() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const isMobile = useMobile();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 100) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const navItems = [
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Experience", href: "#experience" },
-    { name: "Contact", href: "#contact" },
-  ];
-
-  const handleNavClick = () => {
-    if (isMobile) {
-      setIsOpen(false);
-    }
-  };
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <>
-      <motion.div
-        className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-        initial={{ y: -100 }}
-        animate={{ y: isVisible ? 0 : -100 }}
-        transition={{ duration: 0.3 }}
-      >
-        <div className="relative px-4 py-3 rounded-full bg-zinc-800/80 backdrop-blur-md border border-zinc-700/50 shadow-lg">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur opacity-50"></div>
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0b0a09]/80 backdrop-blur-md border-b border-[rgba(255,248,235,0.06)]">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="w-8 h-8 rounded bg-gradient-to-br from-[#d4a574] via-[#b8834a] to-[#8b6239] flex items-center justify-center shadow-[0_2px_12px_rgba(212,165,116,0.25)] group-hover:shadow-[0_2px_16px_rgba(212,165,116,0.4)] transition-shadow">
+            <span className="font-bold text-black text-sm">S</span>
+          </div>
+          <div>
+            <span className="font-semibold tracking-tight text-[#f5efe6] text-sm">
+              Spine Portfolio
+            </span>
+          </div>
+        </Link>
 
-          {isMobile ? (
-            <div className="relative flex items-center justify-between">
-              <Link href="/" className="font-bold text-lg">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
-                  Shine
-                </span>
-                <span className="text-white">KKA</span>
-              </Link>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-zinc-400 hover:text-white hover:bg-zinc-700/50"
-                onClick={() => setIsOpen(!isOpen)}
-              >
-                {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
-            </div>
-          ) : (
-            <div className="relative flex items-center gap-1">
-              <Link href="/" className="font-bold text-lg mr-4">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
-                  Shine
-                </span>
-                <span className="text-white">KKA</span>
-              </Link>
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className="px-3 py-1 text-sm font-medium text-zinc-400 hover:text-white transition-colors"
-                  onClick={handleNavClick}
-                >
-                  {item.name}
-                </Link>
-              ))}
-              <Button
-                size="sm"
-                className="ml-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-pink-500 hover:to-purple-500 border-0"
-              >
-                Resume
-              </Button>
-            </div>
-          )}
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              className="px-3 py-1.5 text-sm text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+              href={link.href}
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
-      </motion.div>
 
-      {/* Mobile menu */}
-      {isMobile && (
-        <motion.div
-          className={`fixed inset-0 z-40 bg-black/90 backdrop-blur-md ${isOpen ? "block" : "hidden"}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isOpen ? 1 : 0 }}
-          transition={{ duration: 0.3 }}
+        {/* CTA Buttons */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            href="#contact"
+            className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2 px-4 rounded transition-colors"
+          >
+            Get in Touch <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden p-2 text-[#a89f91] hover:text-[#f5efe6]"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
         >
-          <div className="flex flex-col items-center justify-center h-full">
-            {navItems.map((item) => (
+          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-[#0b0a09] border-b border-[rgba(255,248,235,0.06)]">
+          <div className="px-6 py-4 space-y-3">
+            {navLinks.map((link) => (
               <Link
-                key={item.name}
-                href={item.href}
-                className="px-8 py-4 text-2xl font-medium text-white hover:text-purple-400 transition-colors"
-                onClick={handleNavClick}
+                key={link.label}
+                className="block py-2 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
               >
-                {item.name}
+                {link.label}
               </Link>
             ))}
-            <Button className="mt-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-pink-500 hover:to-purple-500 border-0">
-              Resume
-            </Button>
+            <div className="pt-3 border-t border-[rgba(255,248,235,0.06)]">
+              <Link
+                href="#contact"
+                className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2.5 px-5 rounded w-full justify-center"
+                onClick={() => setMenuOpen(false)}
+              >
+                Get in Touch <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
-        </motion.div>
+        </div>
       )}
-    </>
+    </nav>
   );
 }

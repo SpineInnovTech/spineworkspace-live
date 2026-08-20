@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { X, Menu } from "lucide-react";
+import { X, Menu, ArrowRight } from "lucide-react";
 
 const navLinks = [
   { label: "Platform", href: "/platform" },
@@ -13,45 +13,30 @@ const navLinks = [
   { label: "Pricing", href: "/pricing" },
 ];
 
-const ctaLinks = [
-  { label: "Sign In", href: "/auth" },
-  { label: "Explore Spine Workspace", href: "https://activation.spineworkspace.com" },
-];
-
 export function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="navbar border-b bg-black/80 backdrop-blur-sm">
-      <div className="navbar-container max-w-7xl mx-auto px-6 py-4">
-        <Link className="navbar-logo font-semibold tracking-wider text-white" href="/">
-          INTEGRATEWISE
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0b0a09]/80 backdrop-blur-md border-b border-[rgba(255,248,235,0.06)]">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="w-8 h-8 rounded bg-gradient-to-br from-[#d4a574] via-[#b8834a] to-[#8b6239] flex items-center justify-center shadow-[0_2px_12px_rgba(212,165,116,0.25)] group-hover:shadow-[0_2px_16px_rgba(212,165,116,0.4)] transition-shadow">
+            <span className="font-bold text-black text-sm">S</span>
+          </div>
+          <div>
+            <span className="font-semibold tracking-tight text-[#f5efe6] text-sm">
+              Spine Workspace
+            </span>
+          </div>
         </Link>
 
-        <button
-          className="navbar-burger bg-white/10 rounded-md p-2 hover:bg-white/15 transition-colors"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-controls="navbar-links"
-          aria-expanded={menuOpen}
-        >
-          <Menu className="h-6 w-6" />
-        </button>
-
-        <div
-          id="navbar-links"
-          className={[
-            "navbar-menu",
-            "hidden",
-            "md:block",
-            menuOpen ? "flex" : "hidden",
-            "items-center",
-            "gap-8",
-          ].join(" ")}
-        >
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
               key={link.label}
-              className="navbar-link text-white hover:text-primary/60 transition-colors"
+              className="px-3 py-1.5 text-sm text-[#a89f91] hover:text-[#f5efe6] transition-colors"
               href={link.href}
             >
               {link.label}
@@ -59,24 +44,65 @@ export function Navigation() {
           ))}
         </div>
 
-        <div
-          id="navbar-links"
-          className={[
-            "navbar-menu",
-            "hidden",
-            "md:block",
-            menuOpen ? "flex" : "hidden",
-            "items-center",
-            "gap-8",
-          ].join(" ")}
-        >
-          {ctaLinks.map((link) => (
-            <Link key={link.label} className="navbar-cta font-medium text-primary" href={link.href}>
-              {link.label}
-            </Link>
-          ))}
+        {/* CTA Buttons */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            href="/auth"
+            className="text-sm text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+          >
+            Sign In
+          </Link>
+          <Link
+            href="https://activation.spineworkspace.com"
+            className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2 px-4 rounded transition-colors"
+          >
+            Start Workspace <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden p-2 text-[#a89f91] hover:text-[#f5efe6]"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-[#0b0a09] border-b border-[rgba(255,248,235,0.06)]">
+          <div className="px-6 py-4 space-y-3">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                className="block py-2 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="pt-3 border-t border-[rgba(255,248,235,0.06)] space-y-3">
+              <Link
+                href="/auth"
+                className="block py-2 text-[#a89f91] hover:text-[#f5efe6] transition-colors"
+                onClick={() => setMenuOpen(false)}
+              >
+                Sign In
+              </Link>
+              <Link
+                href="https://activation.spineworkspace.com"
+                className="inline-flex items-center gap-2 bg-[#d4a574] hover:bg-[#e5b88a] text-black text-sm font-semibold py-2.5 px-5 rounded w-full justify-center"
+                onClick={() => setMenuOpen(false)}
+              >
+                Start Workspace <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }
