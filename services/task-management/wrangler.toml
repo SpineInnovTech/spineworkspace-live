@@ -10,9 +10,9 @@ database_name = "integratewise-tasks"
 database_id = ""
 
 # Service bindings for capability invocation + MCP pool fallback
-[[services]]
-binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+# Removed: a TASK_MANAGEMENT binding pointing at this same Worker. It was declared in
+# the Env type (src/scheduler-do.ts) but never invoked, and a self-binding cannot
+# resolve on a first deploy because the target does not exist yet.
 
 [[services]]
 binding = "MCP_POOL"
@@ -105,22 +105,33 @@ script_name = "integratewise-task-management-test"
 [env.prod]
 vars = { ENVIRONMENT = "production" }
 
+# BLOCKED: database_id is empty, so a real (non-dry-run) deploy of this environment
+# will fail. integratewise-tasks-prod has not been provisioned, and the API token in
+# use lacks D1 permissions, so it could not be created or looked up here. Provision
+# the database and paste its UUID before deploying task-management to prod.
 [[env.prod.d1_databases]]
 binding = "TASK_DB"
 database_name = "integratewise-tasks-prod"
 database_id = ""
 
+# Not inherited from the top level.
+[[env.prod.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-prod"
+
 [[env.prod.queues.producers]]
 binding = "DLQ"
 queue = "ops-dlq-prod"
 
+# `binding` is not valid on a queue consumer — the producer above supplies DLQ.
+# dead_letter_queue now points at a distinct parking queue: previously it named the
+# same queue this consumer reads, so an exhausted message was redelivered to itself.
 [[env.prod.queues.consumers]]
-binding = "DLQ"
 queue = "ops-dlq-prod"
 max_batch_size = 10
 max_retries = 3
 retry_delay = 60
-dead_letter_queue = "ops-dlq-prod"
+dead_letter_queue = "ops-dlq-prod-parked"
 
 [[env.prod.durable_objects.bindings]]
 name = "SCHEDULER"

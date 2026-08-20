@@ -192,16 +192,16 @@ The target does not require moving existing files immediately. It is the classif
 
 These should be created or resolved first, in order:
 
-1. `docs/assessment/DOCUMENTATION_MANIFEST.json` — generated inventory, no authority claim.
-2. `docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md` — selected archive/hash and authority decision.
+1. `docs/assessment/DOCUMENTATION_MANIFEST.json` — **CREATED v1.1:** path, type, size, SHA-256, lifecycle, and authority-review fields; no authority claim.
+2. `docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md` — **CREATED:** candidate hashes and restoration blockers recorded.
 3. `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md` — restore only after item 2 approval.
-4. `docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md` — all architecture/archive sources marked KEEP/MOVE/SPLIT/MERGE/DELETE/ADAPT.
+4. `docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md` — **STARTED:** priority sources and artifact classes classified; expand to every tracked/archived document.
 5. `docs/schema/SCHEMA_AND_MIGRATION_REGISTRY.md` — engine/lineage/execution registry.
-6. `docs/adr/009-canonical-storage-authority.md` — D1/Neon decision with data-class matrix.
+6. `docs/adr/009-canonical-storage-authority.md` — **CREATED AS PROPOSED:** D1/Neon options and data-class decision matrix; decision remains open.
 7. `docs/site/content/41-deployment.md` — rebuild or remove only with live evidence.
 8. `docs/site/content/42-observability.md` — rebuild or remove only with live evidence.
 9. `docs/site/content/50-troubleshooting.md`, `51-glossary.md`, `52-roadmap.md` — restore/rewrite/remove to eliminate broken navigation.
-10. `docs/assessment/DOCUMENTATION_GOVERNANCE_CHECKLIST.md` — CI/PR standard for the consolidated tree.
+10. `docs/assessment/DOCUMENTATION_GOVERNANCE_CHECKLIST.md` — **CREATED AS PROPOSED:** CI/PR standard for the consolidated tree.
 
 ## 9. Explicit non-actions until approved
 
@@ -214,3 +214,7 @@ These should be created or resolved first, in order:
 ## 10. Current decision needed
 
 Approve **Wave 0 plus Wave 1 source comparison** as read-only work, and choose whether `Archive 3.zip` is the candidate source pack to compare for restoring the missing v2.2 canonical architecture. No file restoration will occur until that decision is recorded.
+
+## Package handoff
+
+The complete planning, implementation, production-evidence, and source-recovery deliverables are grouped in [Frontend ↔ Backend Documentation Package](FRONTEND_BACKEND_DOCUMENTATION_PACKAGE.md).

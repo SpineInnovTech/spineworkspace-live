@@ -102,11 +102,12 @@ Failures require correlation by command ID, idempotency key, event/trace ID, and
 
 | Finding | Local evidence | Impact | Required resolution |
 | --- | --- | --- | --- |
-| Gateway `SPINE` test/prod bindings name `integratewise-spine-test` / `integratewise-spine-prod`; the Spine worker config names environments `integratewise-live-test` / `integratewise-live-prod`. | `services/gateway/wrangler.toml`; `services/spine/wrangler.toml`. | `/api/v1/spine` may target a worker not built by this repository. | Verify Cloudflare deployed worker names; align config and add a release-time binding test. |
+| Gateway prod targets `integratewise-spine-prod`; current Spine source produces `integratewise-live-prod`; same-day inventory reportedly found both deployed. Git commit `41e1fee25` renamed the in-repo Spine family and materially rewrote its source without updating Gateway. | Source history plus supplied operator inventory. | Target existence is no longer the main question; deployed-code lineage and canonical route ownership are unresolved. | Compare deployed versions/content lineage and routes before any rename or rebind, then add a release-time `/api/v1/spine` trace. |
 | Spine dev and test both use `integratewise-spine-staging`. | `services/spine/wrangler.toml`. | Dev writes can affect test reads. | Provision/isolate a test database and prove IDs differ. |
 | Pages workflow deploys `apps/web/out`; config does not declare static export and the app has route handlers. | `.github/workflows/deploy-cloudflare.yml`; `apps/web/next.config.mjs`; App Router inventory. | Published artifact may be absent/stale or incompatible with server BFF behavior. | Decide SSR-compatible deployment or explicit static export boundary; test the produced artifact before release. |
 | Gateway service bindings may name Workers not built locally or only base-name deployment targets. | Supplied source-derived inventory; deployment configuration needs account verification. | Runtime route failures can emerge only after deployment. | Audit every binding against environment-specific Worker deployment and account state. |
 | Gateway dev service bindings are largely commented. | `services/gateway/wrangler.toml`. | Local gateway route testing beyond internal handlers may fail. | State the intended local strategy and provide a test binding/profile. |
+| Spine is absent from the guarded core release list, manual Worker workflow, changed-service detector, and single-Worker deployment wrapper; cleanup protection names only the base alias. | Release and cleanup scripts/workflows. | Neither production Spine alias has an owned, evidence-gated lifecycle, and destructive cleanup selection could be unsafe. | Add Spine release ownership, source-to-target validation, explicit cleanup protection, version capture, rollback, and an approved retirement gate. |
 
 ## 7. Security and architecture drift
 
@@ -117,6 +118,7 @@ Failures require correlation by command ID, idempotency key, event/trace ID, and
 | P1 | `apps/web/src/app` duplicates the live router root. | Internal/control routes can appear present in source yet never serve. | Choose one App Router root, migrate consciously, add route-manifest test, then remove dead tree. |
 | P1 | Canonical architecture file declared by `AGENTS.md` is missing. | No document can safely supersede its authority. | Restore/locate source and reconcile mapping/ADRs. |
 | P1 | D1/Neon canonical-authority language conflicts across materials. | Data ownership and reconciliation claims remain ambiguous. | Approve an executable storage-authority ADR with schema/migration/runtime evidence. |
+| P0 release blocker | Workers inventory was refreshed in a same-day operator session, but `gateway-prod` was absent and D1/Vectorize access remains unavailable. | The later query returned `10007`; the permission gap is resource-specific. This Codex runtime still returns `9109`, so it cannot independently refresh the account. | Retain the successful inventory, establish reproducible scoped read access, close D1/Vectorize and Signals gates, and deploy only after approval. |
 
 ## 8. Release evidence gate
 
@@ -135,3 +137,4 @@ No end-to-end user flow is “wired” until the release evidence includes:
 - [Frontend ↔ Backend Mapping](FRONTEND_BACKEND_MAPPING.md)
 - [Workbench Projection & Command Contract](../api/WORKBENCH_PROJECTION_AND_COMMAND_CONTRACT.md)
 - [Frontend/Backend Evidence Register](../assessment/FRONTEND_BACKEND_EVIDENCE_REGISTER.md)
+- [Production Ring Readiness Record](../assessment/PRODUCTION_RING_READINESS_RECORD.md)

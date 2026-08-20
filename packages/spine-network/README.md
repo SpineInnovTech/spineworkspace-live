@@ -47,7 +47,6 @@ npx iw-spine-network
 # With environment variables
 export IW_GATEWAY_URL=https://gateway.integratewise.ai
 export IW_API_KEY=your-api-key
-export IW_TENANT_ID=your-tenant-id
 
 iw-spine-network
 
@@ -132,9 +131,10 @@ Customer Zero tenant.
 
 ## Security
 
-- Marketplace requests use OAuth and Gateway tenant resolution. API keys are
-  reserved for explicitly supported CLI/service use.
-- Tenant isolation enforced at Gateway level
+- Marketplace requests use OAuth and Gateway tenant/workspace resolution.
+  API keys are reserved for explicitly supported CLI/service use.
+- The CLI never accepts or forwards a caller-selected tenant identifier. Tenant
+  isolation is derived and enforced by the Gateway from the validated credential.
 - Read-only by default — actions require governance review
 - No direct database access — everything through the Spine
 

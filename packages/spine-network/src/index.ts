@@ -22,10 +22,11 @@ import { z } from "zod";
 const ConfigSchema = z.object({
   /** Gateway base URL — all Spine operations route through here */
   gatewayUrl: z.string().default("https://gateway.integratewise.ai"),
-  /** API key for authenticated requests */
+  /**
+   * Bearer credential for an explicitly supported CLI or service connection.
+   * The Gateway derives the actor, tenant and workspace from this credential.
+   */
   apiKey: z.string().optional(),
-  /** Tenant ID for multi-tenant isolation */
-  tenantId: z.string().optional(),
 });
 
 type Config = z.infer<typeof ConfigSchema>;
@@ -45,9 +46,6 @@ async function gatewayFetch(
 
   if (config.apiKey) {
     headers["Authorization"] = `Bearer ${config.apiKey}`;
-  }
-  if (config.tenantId) {
-    headers["X-Tenant-ID"] = config.tenantId;
   }
 
   const response = await fetch(url, {

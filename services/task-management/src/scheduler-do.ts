@@ -26,7 +26,8 @@ interface Bindings {
   TASK_QUEUE: Queue;
   DLQ: Queue;
   MCP_POOL: Fetcher;
-  TASK_MANAGEMENT: Fetcher;
+  /** No longer bound — the self-binding it described was unused and undeployable. */
+  TASK_MANAGEMENT?: Fetcher;
   ENVIRONMENT: string;
 }
 
