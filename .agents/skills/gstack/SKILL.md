@@ -14,8 +14,8 @@ GStack transforms AI assistants from generic autocompletes into a virtual high-c
         │              │              │             │             │
         ▼              ▼              ▼             ▼             ▼
    [ 1. THINK ]  [ 2. PLAN ]    [ 3. BUILD ]  [ 4. REVIEW ] [ 5. TEST ] ──▶ [ 6. SHIP ] ──▶ [ 7. REFLECT ]
-    /office-hours /ceo-review    /build        /review       /qa              /ship          /reflect
-                  /eng-review                  /sec-audit    /browser-test
+  /office-hours /plan-ceo-review /build      /review      /qa               /ship          /reflect
+                /plan-eng-review              /security-audit
 ```
 
 ---
@@ -59,7 +59,7 @@ GStack transforms AI assistants from generic autocompletes into a virtual high-c
   - **Code Quality**: Check for dead code, duplicate abstractions, and performance bottlenecks.
   - **Security Audit**: Verify tenant isolation (`tenant_id`), authentication token propagation, PII sanitization, and SAIF compliance.
 
-### 5. Test (`/qa` & `/browser-test`)
+### 5. Test (`/qa`)
 
 - **Role**: QA Lead & Visual Experience Designer
 - **Objective**: Browser-first verification and automated test suite validation.
