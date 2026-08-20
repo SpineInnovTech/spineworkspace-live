@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/host-platform-connector",
   "version": "0.1.0",
+  "private": true,
   "description": "Host platform connector for cascade discovery - connects to ChatGPT, Claude, etc. to discover their connected tools",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

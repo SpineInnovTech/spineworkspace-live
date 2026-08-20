@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/auth-connectors-mfe",
   "version": "1.0.0",
+  "private": true,
   "description": "Reusable microfrontend: Auth + Connectors — separate invokable surface",
   "type": "module",
   "main": "./dist/index.js",

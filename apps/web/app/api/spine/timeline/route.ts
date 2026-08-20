@@ -1,12 +1,24 @@
 /**
- * ⚠ SERVES FIXTURES, NOT SPINE DATA.
+ * Entity timeline — reads Spine activities through the Gateway.
  *
- * This route returns a hardcoded array and never calls the Gateway. A projection
- * that renders fixture data as current state is a stop-ship condition in the
- * release gates — do not treat any response from this route as canonical, and
- * replace it with a gatewayFetch read before relying on it in a product surface.
+ * Was a hardcoded fixture array with no Gateway call; rendering that as current
+ * state is a stop-ship condition in the release gates.
  */
 import { NextRequest, NextResponse } from "next/server";
+
+import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
+
+interface SpineActivity {
+  id: string;
+  type: string;
+  title: string;
+  description?: string;
+  status: string;
+  relatedCanonicalId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  [key: string]: unknown;
+}
 
 /**
  * GET /api/spine/timeline
@@ -24,112 +36,19 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const entityId = searchParams.get("entityId");
-    const type = searchParams.get("type");
-    const limit = Math.min(parseInt(searchParams.get("limit") || "50"), 500);
-    const offset = parseInt(searchParams.get("offset") || "0");
+    const status = searchParams.get("status");
+    const limit = Math.min(parseInt(searchParams.get("limit") || "50", 10) || 50, 500);
+    const offset = parseInt(searchParams.get("offset") || "0", 10) || 0;
 
-    // Mock timeline events (in production, these come from Spine)
-    const mockTimeline = [
-      {
-        id: "timeline-001",
-        timestamp: new Date(Date.now() - 5 * 60000).toISOString(),
-        entityId: "acc-001",
-        entityType: "account",
-        action: "ENTITY_CREATED",
-        title: "Account created",
-        description: 'New account "Acme Corporation" created',
-        source: "api",
-        sourceId: "user-001",
-        metadata: {
-          entityName: "Acme Corporation",
-          changes: { status: "active" },
-        },
-      },
-      {
-        id: "timeline-002",
-        timestamp: new Date(Date.now() - 15 * 60000).toISOString(),
-        entityId: "contact-001",
-        entityType: "contact",
-        action: "ENTITY_UPDATED",
-        title: "Contact updated",
-        description: 'Contact "Jane Smith" information updated',
-        source: "api",
-        sourceId: "user-002",
-        metadata: {
-          entityName: "Jane Smith",
-          changes: { role: "CTO", email: "jane@acme.com" },
-        },
-      },
-      {
-        id: "timeline-003",
-        timestamp: new Date(Date.now() - 25 * 60000).toISOString(),
-        entityId: "deal-001",
-        entityType: "deal",
-        action: "ENTITY_CREATED",
-        title: "Deal created",
-        description: 'New deal "Acme Enterprise License" created',
-        source: "twin",
-        sourceId: "agent-lead-qualifier",
-        metadata: {
-          entityName: "Acme Enterprise License",
-          value: 250000,
-          confidence: 0.85,
-        },
-      },
-      {
-        id: "timeline-004",
-        timestamp: new Date(Date.now() - 35 * 60000).toISOString(),
-        entityId: "deal-001",
-        entityType: "deal",
-        action: "APPROVAL_GRANTED",
-        title: "Approval completed",
-        description: "Deal proposal approved by governance",
-        source: "governance",
-        sourceId: "user-001",
-        metadata: {
-          approvalLevel: "manager",
-          reason: "Within authority limits",
-        },
-      },
-      {
-        id: "timeline-005",
-        timestamp: new Date(Date.now() - 45 * 60000).toISOString(),
-        entityId: "github-deploy-001",
-        entityType: "deployment",
-        action: "DEPLOYMENT_STARTED",
-        title: "GitHub deployment",
-        description: "Production deployment initiated",
-        source: "capability",
-        sourceId: "cap-github-deploy",
-        metadata: {
-          repo: "integratewise-core",
-          branch: "main",
-          commit: "abc123def",
-        },
-      },
-      {
-        id: "timeline-006",
-        timestamp: new Date(Date.now() - 55 * 60000).toISOString(),
-        entityId: "ticket-001",
-        entityType: "ticket",
-        action: "ENTITY_CREATED",
-        title: "Support ticket routed",
-        description: "Customer support case assigned to team",
-        source: "connector",
-        sourceId: "zendesk-connector",
-        metadata: {
-          priority: "high",
-          assignee: "support-team-1",
-        },
-      },
-    ];
+    // Real read: Spine activities are Neon-backed and tenant-scoped server-side.
+    // The Gateway injects the verified tenant; this route never asserts one.
+    const upstream = await gatewayFetch<{ data?: SpineActivity[] }>("/api/v1/spine/activities", {
+      method: "GET",
+      query: { limit: limit + offset, ...(status ? { status } : {}) },
+    });
 
-    const filtered = entityId
-      ? mockTimeline.filter((e) => e.entityId === entityId)
-      : type
-        ? mockTimeline.filter((e) => e.action === type)
-        : mockTimeline;
-
+    const all = upstream.data ?? [];
+    const filtered = entityId ? all.filter((a) => a.relatedCanonicalId === entityId) : all;
     const paginated = filtered.slice(offset, offset + limit);
 
     return NextResponse.json({
@@ -140,15 +59,14 @@ export async function GET(request: NextRequest) {
       hasMore: offset + limit < filtered.length,
     });
   } catch (error) {
-    console.error("Error fetching timeline:", error);
-    return NextResponse.json({ error: "Failed to fetch timeline" }, { status: 500 });
+    if (error instanceof GatewayError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error("[spine/timeline]", error);
+    return NextResponse.json({ error: "Failed to fetch timeline" }, { status: 502 });
   }
 }
 
-/**
- * POST /api/spine/timeline
- * Create a new timeline entry (mutation event)
- */
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as any;

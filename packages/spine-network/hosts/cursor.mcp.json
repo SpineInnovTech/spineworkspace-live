@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "iw-spine-network": {
+      "command": "npx",
+      "args": ["-y", "iw-spine-network@1.1.0"],
+      "env": {
+        "IW_GATEWAY_URL": "https://gateway.integratewise.ai",
+        "IW_API_KEY": "${IW_API_KEY}"
+      }
+    }
+  }
+}

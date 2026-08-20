@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/rbac",
   "version": "1.0.0",
+  "private": true,
   "description": "Role-Based Access Control engine for IntegrateWise",
   "main": "src/index.ts",
   "types": "src/index.ts",

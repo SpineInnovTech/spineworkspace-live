@@ -8,7 +8,6 @@ import {
   Menu,
   Sun,
   Moon,
-  Bot,
   Sparkles,
   LayoutDashboard,
 } from "lucide-react";
@@ -17,11 +16,10 @@ import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-con
 interface TopbarProps {
   discovery: WorkspaceDiscoveryProjection | null;
   onMenuClick: () => void;
-  onTwinClick: () => void;
   scrolled: boolean;
 }
 
-export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: TopbarProps) {
+export function Topbar({ discovery, onMenuClick, scrolled }: TopbarProps) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -154,15 +152,6 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
             </span>
           </button>
 
-          {/* Twin toggle */}
-          <button
-            onClick={onTwinClick}
-            className="flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-forest-600 transition-colors"
-            aria-label="Open Twin panel"
-          >
-            <Bot className="size-4.5" />
-          </button>
-
           {/* User menu */}
           <div className="relative" ref={userMenuRef}>
             <button
@@ -186,10 +175,6 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
                 <button className="flex w-full items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100">
                   <LayoutDashboard className="size-4" />
                   Workbench
-                </button>
-                <button className="flex w-full items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100">
-                  <Bot className="size-4" />
-                  Ask Twin
                 </button>
                 <hr className="my-1.5 border-neutral-200" />
                 <button className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-neutral-100">
