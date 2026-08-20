@@ -237,16 +237,21 @@ export function useSpineTimeline(
   entityId: string | null,
   limit: number = 50
 ) {
-  const { client } = useAuthSession();
-
+  // Reads through the same-origin BFF route, which now proxies real Spine
+  // activities under the verified session.
   const {
     data: timeline = [],
     isLoading,
     error,
     mutate,
   } = useSWR(
-    client && entityType && entityId ? [`spine:timeline:${entityType}:${entityId}`] : null,
-    () => getTimeline(client!, entityId!, limit),
+    entityId ? `/api/spine/timeline?entityId=${encodeURIComponent(entityId)}&limit=${limit}` : null,
+    async (url: string): Promise<SpineTimelineEvent[]> => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to load timeline (${res.status})`);
+      const body = (await res.json()) as { data?: SpineTimelineEvent[] };
+      return body.data ?? [];
+    },
     { revalidateOnFocus: false }
   );
 

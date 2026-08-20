@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   Clock,
   BarChart2,
-  Bot,
   TableProperties,
   LayoutGrid,
 } from "lucide-react";
@@ -218,45 +217,6 @@ function CardGrid({
   );
 }
 
-function TwinPanelBlock({ entityTitle }: { entityTitle: string }) {
-  return (
-    <div className="rounded-lg border border-border bg-muted/20 overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/30">
-        <Bot className="w-3.5 h-3.5 text-primary" />
-        <span className="text-xs font-medium text-foreground">Twin · {entityTitle}</span>
-        <span className="ml-auto text-[10px] text-muted-foreground">
-          proposal_only · agent memory
-        </span>
-      </div>
-      <div className="p-3 space-y-2.5">
-        <div className="flex gap-2 justify-start">
-          <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Bot className="w-3 h-3 text-primary" />
-          </div>
-          <div className="text-xs bg-muted/60 border border-border/60 rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Based on the current context for <span className="font-medium">{entityTitle}</span>, I
-            can see 3 open tasks, 1 pending approval, and 2 recent signals. What would you like to
-            investigate?
-          </div>
-        </div>
-        <div className="flex gap-2 justify-end">
-          <div className="text-xs bg-primary text-primary-foreground rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Summarize the risks and prepare a brief.
-          </div>
-        </div>
-        <div className="flex gap-2 justify-start">
-          <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Bot className="w-3 h-3 text-primary" />
-          </div>
-          <div className="text-xs bg-muted/60 border border-border/60 rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Brief ready. Queued in proposals for your approval before it leaves the workspace.
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── Main canvas ───────────────────────────────────────────────────────────────
 
 const SOURCE_APPS = [
@@ -411,10 +371,6 @@ export function CanvasSurface({
           </tbody>
         </table>
       </div>
-
-      {/* Twin panel block */}
-      <SectionHeading icon={<Bot className="h-4 w-4" />}>Twin Panel</SectionHeading>
-      <TwinPanelBlock entityTitle={pageTitle} />
 
       {/* Linked subpages */}
       <SectionHeading icon={<FileText className="h-4 w-4" />}>Pages</SectionHeading>

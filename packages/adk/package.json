@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/adk",
   "version": "1.0.0",
+  "private": true,
   "description": "Agentic Development Kit — Capability-first routing, agent registry, spine cache",
   "main": "src/index.ts",
   "types": "src/index.ts",

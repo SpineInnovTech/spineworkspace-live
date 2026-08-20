@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "iw-spine-network": {
+      "type": "http",
+      "url": "https://mcp.integratewise.ai/mcp"
+    }
+  }
+}

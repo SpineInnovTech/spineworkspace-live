@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/orchestrator",
   "version": "0.1.0",
+  "private": true,
   "description": "IntegrateWise Orchestrator — execution engine for capabilities, agents, and connectors",
   "type": "module",
   "main": "src/index.ts",

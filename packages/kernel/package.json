@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/kernel",
   "version": "0.1.0",
+  "private": true,
   "description": "IntegrateWise Kernel — unified connector for MCP, Spine, ADK, Orchestrator, Discovery, Tools, and Agents",
   "type": "module",
   "main": "src/index.ts",

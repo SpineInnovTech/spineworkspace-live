@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/loader",
   "version": "0.1.0",
+  "private": true,
   "description": "IntegrateWise Loader — data ingestion kernel for all data flows",
   "type": "module",
   "main": "src/index.ts",

@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/normalizer",
   "version": "0.1.0",
+  "private": true,
   "description": "IntegrateWise Normalizer — 6-stage data normalization kernel for LLM-readable output",
   "type": "module",
   "main": "src/index.ts",
