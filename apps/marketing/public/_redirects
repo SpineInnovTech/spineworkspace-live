@@ -1,7 +1,0 @@
-# App-owned surfaces live on app.integratewise.ai (ported from firebase.json)
-/docs https://app.integratewise.ai/docs 301
-/changelog https://app.integratewise.ai/changelog 301
-
-# Superseded public marketing entry points
-/account-success /solutions/customer-success 301
-/business-ops /solutions/finance 301

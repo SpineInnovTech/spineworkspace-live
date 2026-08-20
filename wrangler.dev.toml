@@ -27,17 +27,6 @@ binding = "D1_DEV"
 database_id = "${D1_DATABASE_ID_DEV}"
 database_name = "dev_db"
 
-# Durable Objects (Dev)
-[[durable_objects.bindings]]
-name = "MCP_POOL_DEV"
-class_name = "MCPPoolDev"
-script_name = "integratewise-dev"
-
-[[durable_objects.bindings]]
-name = "CONNECTOR_STATE_DEV"
-class_name = "ConnectorStateDev"
-script_name = "integratewise-dev"
-
 # Environment Variables (Dev)
 [env.dev.vars]
 DEPLOYMENT_PROFILE = "dev"

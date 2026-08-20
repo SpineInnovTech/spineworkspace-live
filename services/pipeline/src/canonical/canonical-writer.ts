@@ -5,12 +5,25 @@
  * This is the bridge between the pipeline's normalized records
  * and the canonical Spine ontology.
  *
+ * CRITICAL BOUNDARY RULE (R8):
+ *   The Pipeline writes canonical entities to NEON PostgreSQL, not D1.
+ *   D1 (integratewise-canonical-spine) is the edge cache, NOT the canonical store.
+ *   Neon PostgreSQL is the single source of truth for spine_entities,
+ *   spine_relationships, and spine_timeline.
+ *
  * Write path:
- *   NormalizedRecord → entity type mapping → canonical entity → spine_entities table
+ *   NormalizedRecord → entity type mapping → canonical entity → Neon spine_entities
  *                                                        ↓
- *                                              spine_relationships (auto-created edges)
+ *                                              Neon spine_relationships (auto-created edges)
  *                                                        ↓
- *                                              spine_timeline (append-only audit)
+ *                                              Neon spine_timeline (append-only audit)
+ *                                                        ↓
+ *                                              D1 edge cache (best-effort, for fast reads)
+ *
+ * Storage:
+ *   - PRIMARY:   Neon PostgreSQL (canonical SSOT) — always written
+ *   - SECONDARY: D1 edge cache (fast reads) — best-effort, non-fatal on failure
+ *   - NEVER:     D1 as canonical store — this is the drift we're guarding against
  */
 
 import {
@@ -22,7 +35,7 @@ import {
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-interface NormalizedRecord {
+export interface NormalizedRecord {
   id: string;
   tenant_id: string;
   type: string;
@@ -34,12 +47,15 @@ interface NormalizedRecord {
   version?: number;
 }
 
-interface CanonicalWriteResult {
+export interface CanonicalWriteResult {
   success: boolean;
   canonical_id: string;
   entity_type: string;
   version: number;
   relationships_created: number;
+  neon_written: boolean;
+  d1_written: boolean;
+  outbox_id?: string;
   error?: string;
 }
 
@@ -63,13 +79,72 @@ interface D1Meta {
   rows_written?: number;
 }
 
+/** Neon SQL tagged template function (from @neondatabase/serverless) */
+type NeonSqlFunction = (
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+) => PromiseLike<Record<string, unknown>[]>;
+
+// ─── Boundary Guard ─────────────────────────────────────────────────────────
+
+/**
+ * R8 BOUNDARY GUARD: Canonical writes MUST go to Neon, not D1.
+ *
+ * This guard validates that:
+ * 1. A Neon SQL function is provided (required for canonical writes)
+ * 2. D1 is only used for edge cache, never as the canonical store
+ *
+ * If you're reading this because a test failed, it means someone tried to
+ * write canonical entities to D1. That's the drift this guard prevents.
+ *
+ * See: docs/architecture/INTEGRATEWISE_ARCHITECTURE.md §7.4 (R8)
+ */
+export function validateBoundaryGuard(
+  neonSql: NeonSqlFunction | undefined,
+  d1: D1Database | undefined
+): { valid: boolean; error?: string } {
+  if (!neonSql) {
+    return {
+      valid: false,
+      error:
+        "[CanonicalSpineWriter] R8 VIOLATION: Neon SQL function is required. " +
+        "Canonical entities MUST be written to Neon PostgreSQL, not D1. " +
+        "Provide DATABASE_URL to enable canonical writes.",
+    };
+  }
+  // D1 is allowed as edge cache, but warn if it's the ONLY store
+  if (d1 && !neonSql) {
+    return {
+      valid: false,
+      error:
+        "[CanonicalSpineWriter] R8 VIOLATION: Only D1 provided, no Neon. " +
+        "This would make D1 the canonical store, which violates R8. " +
+        "Neon PostgreSQL must be the canonical SSOT.",
+    };
+  }
+  return { valid: true };
+}
+
 // ─── Canonical Spine Writer ─────────────────────────────────────────────────
 
 export class CanonicalSpineWriter {
-  private db: D1Database;
+  private neonSql: NeonSqlFunction;
+  private d1?: D1Database;
 
-  constructor(db: D1Database) {
-    this.db = db;
+  /**
+   * @param neonSql Neon SQL function (REQUIRED — canonical SSOT)
+   * @param d1 Optional D1 database for edge cache writes (best-effort)
+   *
+   * R8: neonSql is required. If you're passing only D1, you're violating
+   * the boundary rule. Canonical entities live in Neon, not D1.
+   */
+  constructor(neonSql: NeonSqlFunction, d1?: D1Database) {
+    const boundary = validateBoundaryGuard(neonSql, d1);
+    if (!boundary.valid) {
+      throw new Error(boundary.error!);
+    }
+    this.neonSql = neonSql;
+    this.d1 = d1;
   }
 
   /**
@@ -77,18 +152,21 @@ export class CanonicalSpineWriter {
    *
    * 1. Maps domain type → canonical type
    * 2. Generates stable canonical_id
-   * 3. Creates/updates entity in spine_entities
-   * 4. Creates default relationships
-   * 5. Records timeline event
+   * 3. Creates/updates entity in Neon spine_entities (canonical SSOT)
+   * 4. Creates default relationships in Neon
+   * 5. Records timeline event in Neon
+   * 6. Best-effort writes to D1 edge cache for fast reads
    */
   async write(
     record: NormalizedRecord,
     options: {
       correlation_id?: string;
       create_relationships?: boolean;
+      /** Skip D1 edge cache write (e.g., when D1 is unavailable) */
+      skipD1?: boolean;
     } = {}
   ): Promise<CanonicalWriteResult> {
-    const { correlation_id, create_relationships = true } = options;
+    const { correlation_id, create_relationships = true, skipD1 = false } = options;
 
     try {
       const data = typeof record.data === "string" ? JSON.parse(record.data) : record.data;
@@ -107,106 +185,225 @@ export class CanonicalSpineWriter {
       // 3. Extract canonical fields
       const fields = extractCanonicalFields(record.type, data);
 
-      // 4. Check if entity already exists
-      const existing = await this.db
-        .prepare(
-          `SELECT id, version FROM spine_entities 
-           WHERE canonical_id = ? AND tenant_id = ? AND valid_until IS NULL`
-        )
-        .bind(canonical_id, record.tenant_id)
-        .first();
+      const id = crypto.randomUUID();
+      const now = Math.floor(Date.now() / 1000);
+      let neon_written = false;
+      let d1_written = false;
+      let outbox_id: string | undefined;
+
+      // ── NEON WRITE (canonical SSOT — ALWAYS attempted) ───────────────────
+      // This is the authoritative write. D1 is secondary.
+
+      // Check if entity already exists in Neon
+      const existingRows = await this.neonSql`
+        SELECT id, version FROM spine_entities
+        WHERE canonical_id = ${canonical_id}
+          AND tenant_id = ${record.tenant_id}
+          AND valid_until IS NULL
+        LIMIT 1
+      `;
+
+      const existing = existingRows?.[0] as { id: string; version: number } | undefined;
 
       let version: number;
       let operation: "insert" | "update";
 
       if (existing) {
-        // Update: invalidate old version, insert new
         operation = "update";
         version = ((existing.version as number) ?? 0) + 1;
-        const now = Math.floor(Date.now() / 1000);
 
-        await this.db
-          .prepare(
-            `UPDATE spine_entities SET valid_until = ?, updated_at = ?
-             WHERE id = ?`
-          )
-          .bind(now, now, existing.id)
-          .run();
+        // Invalidate old version in Neon
+        await this.neonSql`
+          UPDATE spine_entities
+          SET valid_until = ${now}, updated_at = ${now}
+          WHERE id = ${existing.id}
+        `;
       } else {
-        // Insert new
         operation = "insert";
         version = 1;
       }
 
-      const id = crypto.randomUUID();
-      const now = Math.floor(Date.now() / 1000);
+      // Write entity to Neon
+      await this.neonSql`
+        INSERT INTO spine_entities (
+          id, canonical_id, entity_type, tenant_id, version,
+          name, status, schema_version,
+          domain, industry, role, department,
+          payload, source_connector, source_record_id, evidence_refs,
+          valid_from, valid_until, created_at, updated_at
+        ) VALUES (
+          ${id}, ${canonical_id}, ${canonical_type}, ${record.tenant_id}, ${version},
+          ${fields.name ?? data.name ?? null}, ${fields.status ?? data.status ?? "active"}, ${"1"},
+          ${fields.domain ?? data.domain ?? null}, ${fields.industry ?? data.industry ?? null},
+          ${fields.role ?? data.role ?? null}, ${fields.department ?? data.department ?? null},
+          ${JSON.stringify(data)}, ${record.source_tool ?? null}, ${record.source_id ?? null},
+          ${JSON.stringify([])}, ${now}, ${null}, ${now}, ${now}
+        )
+        ON CONFLICT (id) DO UPDATE SET
+          version = EXCLUDED.version,
+          name = EXCLUDED.name,
+          status = EXCLUDED.status,
+          payload = EXCLUDED.payload,
+          updated_at = EXCLUDED.updated_at
+      `;
 
-      await this.db
-        .prepare(
-          `INSERT INTO spine_entities (
-            id, canonical_id, entity_type, tenant_id, version,
-            name, status, schema_version,
-            domain, industry, role, department,
-            payload, source_connector, source_record_id, evidence_refs,
-            valid_from, valid_until, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      // Write timeline to Neon
+      await this.neonSql`
+        INSERT INTO spine_timeline (
+          id, tenant_id, entity_canonical_id, entity_type, entity_version,
+          event_type, operation, actor_type, actor_id, actor_connector,
+          evidence_refs, correlation_id, payload, timestamp
+        ) VALUES (
+          ${crypto.randomUUID()}, ${record.tenant_id}, ${canonical_id}, ${canonical_type},
+          ${version}, ${operation === "insert" ? "created" : "updated"},
+          ${operation === "insert" ? "insert" : "append"}, ${"pipeline"}, ${record.id},
+          ${record.source_tool ?? null}, ${JSON.stringify([])},
+          ${correlation_id ?? null}, ${JSON.stringify({ source_record: record, mapped_type: record.type })},
+          ${now}
         )
-        .bind(
-          id,
-          canonical_id,
-          canonical_type,
-          record.tenant_id,
-          version,
-          fields.name ?? data.name ?? null,
-          fields.status ?? data.status ?? "active",
-          "1",
-          fields.domain ?? data.domain ?? null,
-          fields.industry ?? data.industry ?? null,
-          fields.role ?? data.role ?? null,
-          fields.department ?? data.department ?? null,
-          JSON.stringify(data),
-          record.source_tool ?? null,
-          record.source_id ?? null,
-          JSON.stringify([]),
-          now,
-          null,
-          now,
-          now
-        )
-        .run();
+      `;
 
-      // 5. Record timeline event
-      await this.db
-        .prepare(
-          `INSERT INTO spine_timeline (
-            id, tenant_id, entity_canonical_id, entity_type, entity_version,
-            event_type, operation, actor_type, actor_id, actor_connector,
-            evidence_refs, correlation_id, payload, timestamp
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-        .bind(
-          crypto.randomUUID(),
-          record.tenant_id,
-          canonical_id,
-          canonical_type,
-          version,
-          operation === "insert" ? "created" : "updated",
-          operation === "insert" ? "insert" : "append",
-          "pipeline",
-          record.id,
-          record.source_tool ?? null,
-          JSON.stringify([]),
-          correlation_id ?? null,
-          JSON.stringify({ source_record: record, mapped_type: record.type }),
-          now
-        )
-        .run();
+      neon_written = true;
 
-      // 6. Create default relationships
+      // ── D1 EDGE CACHE (best-effort, non-fatal) ──────────────────────────
+      // D1 is the edge cache for fast reads. Failure here is non-fatal.
+      if (this.d1 && !skipD1) {
+        try {
+          // Check if entity exists in D1
+          const d1Existing = await this.d1
+            .prepare(
+              `SELECT id, version FROM spine_entities
+               WHERE canonical_id = ? AND tenant_id = ? AND valid_until IS NULL`
+            )
+            .bind(canonical_id, record.tenant_id)
+            .first();
+
+          if (d1Existing) {
+            await this.d1
+              .prepare(`UPDATE spine_entities SET valid_until = ?, updated_at = ? WHERE id = ?`)
+              .bind(now, now, d1Existing.id)
+              .run();
+          }
+
+          await this.d1
+            .prepare(
+              `INSERT INTO spine_entities (
+                id, canonical_id, entity_type, tenant_id, version,
+                name, status, schema_version,
+                domain, industry, role, department,
+                payload, source_connector, source_record_id, evidence_refs,
+                valid_from, valid_until, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              id,
+              canonical_id,
+              canonical_type,
+              record.tenant_id,
+              version,
+              fields.name ?? data.name ?? null,
+              fields.status ?? data.status ?? "active",
+              "1",
+              fields.domain ?? data.domain ?? null,
+              fields.industry ?? data.industry ?? null,
+              fields.role ?? data.role ?? null,
+              fields.department ?? data.department ?? null,
+              JSON.stringify(data),
+              record.source_tool ?? null,
+              record.source_id ?? null,
+              JSON.stringify([]),
+              now,
+              null,
+              now,
+              now
+            )
+            .run();
+
+          await this.d1
+            .prepare(
+              `INSERT INTO spine_timeline (
+                id, tenant_id, entity_canonical_id, entity_type, entity_version,
+                event_type, operation, actor_type, actor_id, actor_connector,
+                evidence_refs, correlation_id, payload, timestamp
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              crypto.randomUUID(),
+              record.tenant_id,
+              canonical_id,
+              canonical_type,
+              version,
+              operation === "insert" ? "created" : "updated",
+              operation === "insert" ? "insert" : "append",
+              "pipeline",
+              record.id,
+              record.source_tool ?? null,
+              JSON.stringify([]),
+              correlation_id ?? null,
+              JSON.stringify({ source_record: record, mapped_type: record.type }),
+              now
+            )
+            .run();
+
+          d1_written = true;
+        } catch (d1Err: any) {
+          // D1 failure is non-fatal — Neon is the canonical store
+          console.warn(
+            `[CanonicalSpineWriter] D1 edge cache write failed (non-fatal, Neon succeeded): ${d1Err.message}`
+          );
+        }
+      }
+
+      // ── Outbox staging (for downstream consumers) ────────────────────────
+      outbox_id = crypto.randomUUID();
+      try {
+        if (this.d1) {
+          await this.d1
+            .prepare(
+              `INSERT INTO operational_promotion_staging (
+                id, tenant_id, entity_canonical_id, entity_type, entity_version,
+                operation, source_connector, source_record_id,
+                payload, status, created_at, applied_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              outbox_id,
+              record.tenant_id,
+              canonical_id,
+              canonical_type,
+              version,
+              operation,
+              record.source_tool ?? null,
+              record.source_id ?? null,
+              JSON.stringify(data),
+              "applied",
+              now,
+              now
+            )
+            .run();
+        }
+      } catch {
+        outbox_id = undefined;
+      }
+
+      // ── Create default relationships ─────────────────────────────────────
       let relationships_created = 0;
       if (create_relationships && mapping?.default_relationships) {
-        for (const _ of mapping.default_relationships) {
-          relationships_created++;
+        for (const rel of mapping.default_relationships) {
+          try {
+            await this.createRelationship(
+              canonical_id,
+              canonical_type,
+              canonical_id,
+              rel.target_type_pattern,
+              rel.relation_type,
+              record.tenant_id,
+              { auto_created: true, pattern: rel.target_type_pattern }
+            );
+            relationships_created++;
+          } catch {
+            // Relationship creation failure is non-fatal
+          }
         }
       }
 
@@ -216,6 +413,9 @@ export class CanonicalSpineWriter {
         entity_type: canonical_type,
         version,
         relationships_created,
+        neon_written,
+        d1_written,
+        outbox_id,
       };
     } catch (err: any) {
       return {
@@ -224,6 +424,8 @@ export class CanonicalSpineWriter {
         entity_type: "",
         version: 0,
         relationships_created: 0,
+        neon_written: false,
+        d1_written: false,
         error: err.message,
       };
     }
@@ -240,12 +442,10 @@ export class CanonicalSpineWriter {
     } = {}
   ): Promise<CanonicalWriteResult[]> {
     const results: CanonicalWriteResult[] = [];
-
     for (const record of records) {
       const result = await this.write(record, options);
       results.push(result);
     }
-
     return results;
   }
 
@@ -264,28 +464,48 @@ export class CanonicalSpineWriter {
     try {
       const now = Math.floor(Date.now() / 1000);
 
-      await this.db
-        .prepare(
-          `INSERT INTO spine_relationships (
-            id, tenant_id, from_canonical_id, from_type,
-            to_canonical_id, to_type, relation_type, metadata,
-            valid_from, valid_until, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      // Write relationship to Neon (canonical)
+      await this.neonSql`
+        INSERT INTO spine_relationships (
+          id, tenant_id, from_canonical_id, from_type,
+          to_canonical_id, to_type, relation_type, metadata,
+          valid_from, valid_until, created_at
+        ) VALUES (
+          ${crypto.randomUUID()}, ${tenant_id}, ${from_canonical_id}, ${from_type},
+          ${to_canonical_id}, ${to_type}, ${relation_type}, ${JSON.stringify(metadata ?? {})},
+          ${now}, ${null}, ${now}
         )
-        .bind(
-          crypto.randomUUID(),
-          tenant_id,
-          from_canonical_id,
-          from_type,
-          to_canonical_id,
-          to_type,
-          relation_type,
-          JSON.stringify(metadata ?? {}),
-          now,
-          null,
-          now
-        )
-        .run();
+      `;
+
+      // Best-effort: write to D1 edge cache
+      if (this.d1) {
+        try {
+          await this.d1
+            .prepare(
+              `INSERT INTO spine_relationships (
+                id, tenant_id, from_canonical_id, from_type,
+                to_canonical_id, to_type, relation_type, metadata,
+                valid_from, valid_until, created_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              crypto.randomUUID(),
+              tenant_id,
+              from_canonical_id,
+              from_type,
+              to_canonical_id,
+              to_type,
+              relation_type,
+              JSON.stringify(metadata ?? {}),
+              now,
+              null,
+              now
+            )
+            .run();
+        } catch {
+          // D1 failure is non-fatal
+        }
+      }
 
       return true;
     } catch (err: any) {

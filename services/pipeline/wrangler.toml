@@ -36,10 +36,10 @@ head_sampling_rate = 0.1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# [[secrets_store_secrets]]
-# binding = "DATABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DATABASE_URL"
+[[secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV
@@ -181,10 +181,10 @@ routes = [{ pattern = "pipeline.test.integratewise.ai", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# [[env.test.secrets_store_secrets]]
-# binding = "DATABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DATABASE_URL"
+[[env.test.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -305,10 +305,10 @@ routes = [{ pattern = "pipeline.integratewise.ai", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "DATABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DATABASE_URL"
+[[env.prod.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

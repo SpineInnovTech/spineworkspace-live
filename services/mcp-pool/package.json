@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --inspector-port=0",
+    "dev": "wrangler dev --config wrangler.toml --inspector-port=0",
     "deploy": "wrangler deploy",
+    "deploy:dev": "wrangler deploy --config wrangler.toml --env dev",
+    "register:dev": "node scripts/register-dev-tools.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

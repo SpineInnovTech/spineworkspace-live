@@ -32,7 +32,7 @@ export interface PublicSolution {
 }
 
 /**
- * A public, marketing-only hostname that renders a solution landing page.
+ * Public, marketing-only hostname that renders a solution landing page.
  *
  * These aliases are intentionally separate from `spineworkspace.com`:
  * operational hosts are resolved by the authenticated Workbench, while these
@@ -199,6 +199,12 @@ export const SOLUTION_GROUPS = [
   { id: "role", label: "By Role" },
 ] as const satisfies readonly { id: SolutionGroupId; label: string }[];
 
+/**
+ * Legacy marketing redirects. These map old/alternate paths to canonical solutions.
+ *
+ * Do not add operational projection identities here. In particular,
+ * `brandstore`, `book-of-records`, and `orgmemory` remain internal-only.
+ */
 export const LEGACY_MARKETING_REDIRECTS = {
   "/account-success": "/solutions/customer-success",
   "/business-ops": "/solutions/finance",
@@ -235,8 +241,20 @@ export const MARKETING_LANDING_HOSTS = [
   { hostname: "finance-leaders.integratewise.ai", destination: "/solutions/finance-leaders" },
 ] as const satisfies readonly MarketingLandingHost[];
 
+/**
+ * Public sitemap exclusions — keys that should not appear in the public XML sitemap.
+ *
+ * These are legacy paths that redirect internally and should be excluded
+ * from search engine indexing.
+ */
 export const PUBLIC_SITEMAP_EXCLUSIONS = new Set<string>(Object.keys(LEGACY_MARKETING_REDIRECTS));
 
+/**
+ * Retrieve solutions filtered by group.
+ *
+ * @param group - The solution group to filter by ("function", "industry", "role")
+ * @returns Array of PublicSolution objects matching the group
+ */
 export function getSolutionsByGroup(group: SolutionGroupId): PublicSolution[] {
   return PUBLIC_SOLUTIONS.filter((solution) => solution.group === group);
 }

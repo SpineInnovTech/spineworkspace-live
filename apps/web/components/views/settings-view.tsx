@@ -96,7 +96,7 @@ export function SettingsView() {
   const { propose } = useMemoryPropose();
 
   const profileForm = useForm<ProfileValues>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(profileSchema as any),
     defaultValues: {
       name: "Admin User",
       email: "admin@integratewise.com",
@@ -108,7 +108,7 @@ export function SettingsView() {
   });
 
   const governanceForm = useForm<GovernanceValues>({
-    resolver: zodResolver(governanceSchema),
+    resolver: zodResolver(governanceSchema as any),
     defaultValues: {
       autoApproveThreshold: 85,
       hitlThreshold: 60,
