@@ -1233,3 +1233,83 @@
     padding-bottom: var(--space-xl);
   }
 }
+
+/* ===== ADDITIONS FOR THE REACT COMPOSITION =====
+   The source design carried these as inline styles. They are declared here so
+   the component tree stays free of style objects and the whole surface remains
+   one auditable stylesheet. */
+
+.iw-continuity [id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space-md));
+}
+
+.iw-continuity .sd-node.is-lead {
+  min-width: 200px;
+  padding: 14px 28px;
+  font-size: 14px;
+}
+.iw-continuity .sd-node.is-lead-wide {
+  min-width: 260px;
+}
+.iw-continuity .sd-node-sub {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.iw-continuity .arch-flow.is-narrow {
+  max-width: 500px;
+  margin: 0 auto var(--space-3xl);
+}
+
+.iw-continuity .footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-xs);
+}
+.iw-continuity .footer-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.iw-continuity .footer-wordmark {
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--forest-dark);
+}
+
+.iw-continuity .form-note {
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-md);
+  border: 1px solid var(--border-forest);
+  background: var(--status-success-bg);
+  color: var(--forest-dark);
+}
+.iw-continuity .form-note.is-error {
+  border-color: rgba(154, 74, 74, 0.2);
+  background: rgba(154, 74, 74, 0.06);
+  color: var(--status-danger);
+}
+.iw-continuity .btn-block {
+  width: 100%;
+}
+.iw-continuity .btn[aria-disabled="true"],
+.iw-continuity .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.iw-continuity .footer-legal {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
