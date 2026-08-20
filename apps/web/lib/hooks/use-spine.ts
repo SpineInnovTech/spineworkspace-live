@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * Spine read/write hooks.
+ *
+ * MIGRATION STATE — two auth models live in this file:
+ *
+ *  - useSpineEntities / useSpineRelated read through same-origin BFF routes under
+ *    the verified Clerk session. These are the hooks with live Workbench consumers.
+ *
+ *  - The remaining hooks still take a client from useAuthSession(), which reads a
+ *    bearer token and tenant id from localStorage. The Gateway only validates Clerk
+ *    tokens (services/gateway/src/index.ts), so those calls return 401 today. Their
+ *    only consumers are the legacy /app/* pages reachable from /login. They are left
+ *    in place rather than half-migrated; retiring that cluster is a separate change.
+ *
+ * Do not add a new consumer of a useAuthSession-backed hook.
+ */
+
 import { useCallback, useState } from "react";
 import useSWR from "swr";
 import { useAuthSession } from "@/lib/integratewise";
@@ -46,12 +63,31 @@ export function useSpineEntities(
   entityType: string | null,
   options: { limit?: number; offset?: number } = {}
 ) {
-  const { client } = useAuthSession();
   const { limit = 50, offset = 0 } = options;
 
+  // Reads through the same-origin BFF route, which resolves tenant and actor from
+  // the verified Clerk session server-side. Previously this went browser-direct to
+  // the Gateway with a token and tenant read from localStorage — the Gateway
+  // rejects non-Clerk tokens, so every call returned 401.
   const { data, isLoading, error, mutate } = useSWR(
-    client && entityType ? [`spine:entities:${entityType}:${offset}:${limit}`] : null,
-    () => getEntities(client!, entityType!, { limit, offset }),
+    entityType ? `/api/spine/entities?type=${encodeURIComponent(entityType)}&limit=${limit}&offset=${offset}` : null,
+    async (url: string): Promise<SpineEntityListResponse> => {
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Failed to load entities (${res.status})`);
+      }
+      const body = (await res.json()) as {
+        entities?: SpineEntity[];
+        total?: number;
+        creamy?: boolean;
+      };
+      const entities = body.entities ?? [];
+      return {
+        entities,
+        total: body.total ?? entities.length,
+        hasMore: body.creamy ?? (body.total ?? 0) > offset + entities.length,
+      } as SpineEntityListResponse;
+    },
     { revalidateOnFocus: false }
   );
 
@@ -221,14 +257,14 @@ export function useSpineTimeline(
  * Hook to fetch related entities
  */
 export function useSpineRelated(entityId: string | null) {
-  const { client } = useAuthSession();
-
+  // Unimplemented: this has always resolved to an empty list. Kept so consumers
+  // keep their shape; wire it to a BFF route when related-entity reads exist.
   const {
     data: related = [],
     isLoading,
     error,
     mutate,
-  } = useSWR(client && entityId ? [`spine:related:${entityId}`] : null, async () => [], {
+  } = useSWR(entityId ? [`spine:related:${entityId}`] : null, async () => [], {
     revalidateOnFocus: false,
   });
 

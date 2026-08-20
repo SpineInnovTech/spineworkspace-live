@@ -1,4 +1,12 @@
 /**
+ * ⚠ SERVES FIXTURES, NOT SPINE DATA.
+ *
+ * This route returns a hardcoded array and never calls the Gateway. A projection
+ * that renders fixture data as current state is a stop-ship condition in the
+ * release gates — do not treat any response from this route as canonical, and
+ * replace it with a gatewayFetch read before relying on it in a product surface.
+ */
+/**
  * Individual Connector Routes
  *
  * GET /api/connectors/[id] - Get a specific connector
