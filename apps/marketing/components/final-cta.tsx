@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export function FinalCTA() {
   return (
@@ -26,11 +28,9 @@ export function FinalCTA() {
                 border: "2px solid rgba(248,248,250,0.12)",
                 boxShadow: "var(--shadow-button)",
               }}
-              asChild
+              render={<Link href={MARKETING_POSITIONING.access.href} />}
             >
-              <Link href={MARKETING_POSITIONING.access.href}>
-                {MARKETING_POSITIONING.access.label}
-              </Link>
+              {MARKETING_POSITIONING.access.label}
             </Button>
           </div>
         </motion.div>
