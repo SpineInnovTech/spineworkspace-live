@@ -99,7 +99,7 @@ type NeonSqlFunction = (
  *
  * See: docs/architecture/INTEGRATEWISE_ARCHITECTURE.md §7.4 (R8)
  */
-function validateBoundaryGuard(
+export function validateBoundaryGuard(
   neonSql: NeonSqlFunction | undefined,
   d1: D1Database | undefined
 ): { valid: boolean; error?: string } {
@@ -113,7 +113,7 @@ function validateBoundaryGuard(
     };
   }
   // D1 is allowed as edge cache, but warn if it's the ONLY store
-  if (!neonSql && d1) {
+  if (d1 && !neonSql) {
     return {
       valid: false,
       error:
@@ -139,6 +139,10 @@ export class CanonicalSpineWriter {
    * the boundary rule. Canonical entities live in Neon, not D1.
    */
   constructor(neonSql: NeonSqlFunction, d1?: D1Database) {
+    const boundary = validateBoundaryGuard(neonSql, d1);
+    if (!boundary.valid) {
+      throw new Error(boundary.error!);
+    }
     this.neonSql = neonSql;
     this.d1 = d1;
   }

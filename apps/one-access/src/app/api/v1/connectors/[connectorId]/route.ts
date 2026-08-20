@@ -1,18 +1,13 @@
 /**
- * Universal Connector Detail API
+ * One Access Connector Detail API
  *
- * GET /api/v1/connectors/[connectorId] - Get connection detail
+ * Redirect to console for full connector detail.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { MOCK_CONNECTIONS } from "../_data";
 
-export async function GET(_request: NextRequest, { params }: { params: { connectorId: string } }) {
-  const connection = MOCK_CONNECTIONS.find((c) => c.id === params.connectorId);
-
-  if (!connection) {
-    return NextResponse.json({ error: "Connection not found" }, { status: 404 });
-  }
-
-  return NextResponse.json({ connection });
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  url.pathname = "/connectors/:connectorId";
+  return NextResponse.redirect(url);
 }

@@ -12,5 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <SpineSelfOrganizingLanding />;
+  return (
+    <>
+      <SpineSelfOrganizingLanding />
+      <ContinuityHome />
+    </>
+  );
 }

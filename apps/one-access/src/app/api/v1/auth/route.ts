@@ -1,46 +1,53 @@
 /**
- * Universal Auth API
+ * One Access Auth API
  *
- * Universal identity, tenant, consent, delegation, and client authorization.
- * Used by every host platform.
+ * Client-facing identity endpoints: session, sign-in, sign-up.
+ * Admin routes (capabilities, connections, discovery, marketplace, etc.)
+ * are under one-access-console.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getProjectConfig } from "@integratewise/contracts";
 
-// GET /api/v1/auth/session - Get current session
+/**
+ * GET /api/v1/auth/session - Get current session
+ */
 export async function GET(request: NextRequest) {
   const tenantId = request.headers.get("x-tenant-id") || "integratewise-dev";
-  const projectConfig = getProjectConfig(tenantId);
+  const userId = request.headers.get("x-user-id");
 
   return NextResponse.json({
     tenant_id: tenantId,
-    session: {
-      user_id: request.headers.get("x-user-id"),
-      host_id: request.headers.get("x-host-id"),
-      scopes: request.headers.get("x-scopes")?.split(",") || [],
-      capabilities: request.headers.get("x-capabilities")?.split(",") || [],
-    },
-    project_config: projectConfig
-      ? {
-          tenant_id: projectConfig.tenant_id,
-          profile: projectConfig.profile,
-          mcp_pool: projectConfig.mcp_pool,
-        }
-      : null,
+    user_id: userId,
+    authenticated: !!userId,
   });
 }
 
-// POST /api/v1/auth/login - Initiate login flow
+/**
+ * POST /api/v1/auth/sign-in - Client sign in
+ */
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { host_id, redirect_uri, scopes } = body;
+  const body = await request.json().catch(() => ({}));
+  const { email, password, action } = body;
 
-  // In production: redirect to Descope Inbound App authorization endpoint
-  // with PKCE, exact redirect URI validation, and consent flow
+  // Simplified: in production this would validate credentials
+  // and return a session token. Here we return a mock response.
+  if (action === "sign-in" && email && password) {
+    return NextResponse.json({
+      tenant_id: "integratewise-dev",
+      user_id: "user_123",
+      token: "mock_jwt_token",
+      redirectTo: "/work",
+    });
+  }
 
-  return NextResponse.json({
-    auth_url: `https://auth.integratewise.ai/oauth/authorize?client_id=${host_id}&redirect_uri=${encodeURIComponent(redirect_uri)}&scope=${scopes?.join(" ")}&response_type=code&state=${crypto.randomUUID()}`,
-    state: crypto.randomUUID(),
-  });
+  if (action === "sign-up" && email) {
+    return NextResponse.json({
+      tenant_id: "integratewise-dev",
+      user_id: "user_new",
+      token: "mock_jwt_token",
+      redirectTo: "/onboarding",
+    });
+  }
+
+  return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 }

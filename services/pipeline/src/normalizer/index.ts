@@ -1083,16 +1083,13 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     source: spineWriteResult?.results?.[0]?.id ? "spine_results_0_id" : "fallback",
   });
 
-  // ── Canonical Spine Writer (D1 + optional Neon) ───────────────────────────
+  // ── Canonical Spine Writer (Neon primary, D1 secondary edge cache) ────────
   // Write to canonical spine_entities/relationships/timeline tables.
-  // This is the REAL canonical write — the Spine service write above is the
-  // domain-partitioned edge cache. This writer produces the authoritative
-  // entity version history that the workbench and Twin read from.
-  if (env.CANONICAL_SPINE_DB) {
+  // Neon PostgreSQL is the single source of truth (canonical SSOT).
+  // D1 is the best-effort edge cache for fast reads — written but never fatal.
+  if (env.DATABASE_URL) {
     try {
-      const neonSql = env.DATABASE_URL
-        ? (await import("@neondatabase/serverless")).neon(env.DATABASE_URL)
-        : undefined;
+      const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
 
       const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
 
