@@ -86,6 +86,81 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 [triggers]
 crons = ["*/5 * * * *"]
 
+# ═══════════════════════════════════════════════
+# TEST — isolated D1, KV and queue
+# ═══════════════════════════════════════════════
+[env.test]
+name = "integratewise-loader-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
+
+[[env.test.services]]
+binding = "MCP"
+service = "mcp-connector-test"
+
+[[env.test.queues.producers]]
+queue = "pipeline-process-test"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "9327acdfcf59458d83204252fea05bd5"
+
+[[env.test.d1_databases]]
+binding = "EDGE_DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[env.test.triggers]
+crons = ["*/5 * * * *"]
+
 [env.staging]
 name = "integratewise-loader-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -168,8 +243,10 @@ binding = "PIPELINE_QUEUE"
 binding = "MCP_IDEMPOTENCY"
 id = "d574990e64674732b8b8de7117f8951c"
 
-# NOT ISOLATED FROM DEV — see the telemetry prod block for why. Prod D1 split is
-# blocked on API token D1 permissions.
+# NOT ISOLATED FROM DEV. integratewise-spine-cache is shared by ~14 Workers across
+# dev and prod. An isolated integratewise-spine-prod database exists (08d9f306) but
+# moving one service alone would split prod's data, so this is a migration decision,
+# not a config edit.
 [[env.prod.d1_databases]]
 binding = "EDGE_DB"
 database_name = "integratewise-spine-cache"

@@ -30,7 +30,11 @@ database_name = "integratewise-spine-staging"
 database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.prod]
-name = "integratewise-live-prod"
+# Renamed back from "integratewise-live-prod". Evidence: the live
+# integratewise-spine-prod Worker binds D1 08d9f306 (the same database this config
+# declares) and is what gateway-prod's SPINE binding targets; integratewise-live-prod
+# was deployed once on 2026-08-01 with no bindings at all and nothing routes to it.
+name = "integratewise-spine-prod"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]

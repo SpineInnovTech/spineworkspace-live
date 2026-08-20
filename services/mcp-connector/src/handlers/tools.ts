@@ -1438,7 +1438,8 @@ export function checkPermission(toolName: string, userRoles: string[]): boolean 
     | undefined;
 
   // Tool not in legacy TOOL_DEFINITIONS — allow if user has Member or Admin role
-  // (Spine tools, signal tools, proposal tools are defined in mcp-server.ts MCP_TOOL_DEFINITIONS)
+  // (Public Spine/signal/proposal tools live in continuity-bridge.ts as
+  // PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS — the frozen 19-tool contract.)
   if (!tool) {
     return (
       userRoles.includes("Member") || userRoles.includes("Admin") || userRoles.includes("TriageBot")

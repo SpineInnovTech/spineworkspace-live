@@ -12,16 +12,16 @@ vars = { ENVIRONMENT = "development" }
 
 [[env.dev.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "to-be-created-schema-ai-dev-kv"
+id = "1faab1aa2df84c14b15432f92e410a12"
 
 [[env.dev.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai-dev"
-database_id = "to-be-created-schema-ai-dev"
+database_id = "dabae65d-10b9-488d-a81f-0b2a37a634bc"
 
 [[env.dev.vectorize]]
 binding = "SCHEMA_INDEX"
-index_name = "to-be-created-schema-ai-dev-vectorize"  # INDEX DOES NOT EXIST — see note below
+index_name = "integratewise-schema-ai-dev"
 
 [env.test]
 name = "integratewise-schema-ai-test"
@@ -34,11 +34,11 @@ id = "18f20cce477a4e92a6be398074d21449"
 [[env.test.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai-test"
-database_id = "to-be-created-schema-ai-test"
+database_id = "cf651556-96bb-4860-aeee-621a1fc9ff22"
 
 [[env.test.vectorize]]
 binding = "SCHEMA_INDEX"
-index_name = "to-be-created-schema-ai-test-vectorize"  # INDEX DOES NOT EXIST — see note below
+index_name = "integratewise-schema-ai-test"
 
 [env.prod]
 name = "integratewise-schema-ai-prod"
@@ -46,13 +46,13 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "to-be-created-schema-ai-prod-kv"
+id = "752cfca883ae4aa6b78cdfd9b3ee0550"
 
 [[env.prod.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "integratewise-schema-ai-prod"
-database_id = "to-be-created-schema-ai-prod"
+database_id = "a278dba3-ce24-4c8f-a164-1a0e58ce251b"
 
 [[env.prod.vectorize]]
 binding = "SCHEMA_INDEX"
-index_name = "to-be-created-schema-ai-prod-vectorize"  # INDEX DOES NOT EXIST — see note below
+index_name = "integratewise-schema-ai-prod"
