@@ -90,7 +90,6 @@ binding = "DLQ"
 queue = "ops-dlq-test"
 
 [[env.test.queues.consumers]]
-binding = "DLQ"
 queue = "ops-dlq-test"
 max_batch_size = 10
 max_retries = 3

@@ -32,6 +32,29 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 pattern = "watcher.test.integratewise.ai"
 custom_domain = true
 
+# ── Not inherited from the top level by named environments. ──
+[env.test.durable_objects]
+bindings = [
+  { name = "FOLDER_WATCHER_DO", class_name = "FolderWatcherDO" }
+]
+
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["FolderWatcherDO"]
+
+[[env.test.queues.producers]]
+queue = "pipeline-process-test"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.d1_databases]]
+binding = "SPINE_CACHE_DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[[env.test.vectorize]]
+binding = "AI_SEARCH"
+index_name = "integratewise-knowledge"
+
 [env.prod]
 name = "folder-watcher-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"

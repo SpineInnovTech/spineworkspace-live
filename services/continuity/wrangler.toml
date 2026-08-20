@@ -78,6 +78,17 @@ queue = "continuity-triage-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
+# ── Not inherited from the top level by named environments. ──
+[env.test.vars]
+DEFAULT_TTL_DAYS = "7"
+MAX_EVENTS_PER_SESSION = "1000"
+CHECKPOINT_INTERVAL = "50"
+
+# integratewise-files-staging — isolated from the prod bucket.
+[[env.test.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-staging"
+
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
 # Deploy: wrangler deploy --env=prod
