@@ -13,7 +13,7 @@
     }
   },
   "bin": {
-    "iw-spine-network": "./dist/cli.js"
+    "iw-spine-network": "dist/cli.js"
   },
   "files": [
     "dist",

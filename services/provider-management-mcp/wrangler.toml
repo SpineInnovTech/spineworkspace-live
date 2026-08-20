@@ -19,6 +19,12 @@ vars = { ENVIRONMENT = "development" }
 [env.test]
 vars = { ENVIRONMENT = "test" }
 
+# Not inherited from the top level by named environments.
+[[env.test.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
+
 # Prod environment — deploys as integratewise-provider-management-mcp-prod
 # (wrangler defaults an environment's name to "<top-level name>-<env>").
 [env.prod]

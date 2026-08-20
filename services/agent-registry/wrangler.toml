@@ -32,6 +32,11 @@ binding = "DB"
 database_name = "integratewise-spine-cache-test"
 database_id = "to-be-created-agent-registry-test"
 
+# Not inherited from the top level by named environments.
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
 [env.prod]
 name = "integratewise-agent-registry-prod"
 
