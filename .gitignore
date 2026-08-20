@@ -81,7 +81,14 @@ docs/archive/
 .iw/secrets.json
 
 # AI Runtime State — NEVER commit
-.claude/
+# `.claude/*` rather than `.claude/` so git still descends and the shared,
+# reviewable configuration below can be committed. Runtime state and personal
+# overrides stay ignored.
+.claude/*
+!.claude/settings.json
+!.claude/commands/
+!.claude/skills/
+.claude/settings.local.json
 .cursor/
 .kimi/
 .kiro/
