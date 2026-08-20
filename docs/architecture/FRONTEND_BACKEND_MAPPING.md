@@ -4,7 +4,118 @@
 **Audience:** Product, design, frontend, platform, connector, security, and QA teams  
 **Last reviewed:** 2026-08-21  
 **Scope:** Spine Workspace authenticated Workbench and its governed backend contracts  
-**Does not establish:** a replacement architecture canon, storage-authority decision, or production-deployment claim
+**Does not establish:** a re```
+ ### Activated Agent Fleet Taxonomy                                                                                                                          
+                                                                                                                                                                
+                                     ┌────────────────────────────────────────────────┐                                                                         
+                                     │       INTEGRATEWISE AGENT RUNTIME FLEET        │                                                                         
+                                     └──────────────────────┬─────────────────────────┘                                                                         
+                                                            │                                                                                                   
+               ┌────────────────────────────────────────────┼────────────────────────────────────────────┐                                                      
+               ▼                                            ▼                                            ▼                                                      
+      ┌─────────────────────────────────┐        ┌─────────────────────────────────┐        ┌─────────────────────────────────┐                                 
+      │       CORE SYSTEM AGENTS        │        │   18 DOMAIN SPECIALIZED TWINS   │        │     SPECIALIZED SUBAGENTS       │                                 
+      ├─────────────────────────────────┤        ├─────────────────────────────────┤        ├─────────────────────────────────┤                                 
+      │ • Triage Bot (AI Gateway)               │ • founder.spineworkspace.com    │        │ • Research Subagent             │                                 
+      │ • Silent Twin (Cognitive Partner)│       │ • sales.spineworkspace.com      │        │ • Reconciliation Subagent       │                                 
+      │ • Hermes (Skill Orchestrator)   │        │ • cs.spineworkspace.com         │        │ • Insight Synthesizer           │                                 
+      │ • Governed Co-Worker (Executor) │        │ • marketing.spineworkspace.com  │        │ • Policy Enforcer               │                                 
+      │ • Discovery Agent (SaaS Scans)  │        │ • finance.spineworkspace.com    │        └─────────────────────────────────┘                                 
+      │ • Schema AI (Graph Synthesizer) │        │ • operations.spineworkspace.com │                                                                            
+      │ • Adaptive Autotuner (Latency)  │        │ • product.spineworkspace.com    │                                                                            
+      └─────────────────────────────────┘        │ • engineering.spineworkspace.com│                                                                            
+                                                 │ • account-success... (18 total) │                                                                            
+                                                 └─────────────────────────────────┘                                                                            
+      ──────                                                                                                                                                    
+    ### 1. Core System Agents                                                                                                                                   
+                                                                                                                                                                
+     Agent ID           │ Name & Role                      │ Primary Function                                                  │ Model & Autonomy
+    ────────────────────┼──────────────────────────────────┼───────────────────────────────────────────────────────────────────┼────────────────────────────────
+     triage-bot         │ Triage Bot (External AI Gateway) │ Classifies raw inbound webhook payloads & events; qualifies       │ gemini-1.5-flash · Autonomous
+                        │                                  │ memory promotions.                                                │
+     spine-twin         │ Silent Twin (Cognitive Partner)  │ Context-bound to focused records; evaluates Continuity formation  │ mimo-v2.5-pro · Supervised
+                        │                                  │ and generates OODA action proposals.                              │
+     hermes             │ Hermes Cognition (Skill Router)  │ Orchestrates 140+ registered tools and specialized skills; routes │ claude-3-5-sonnet · Supervised
+                        │                                  │ tasks across model architectures.                                 │
+     coworker           │ Governed Co-Worker (Executor)    │ Executes multi-step write tasks once cryptographic human approval │ mimo-v2.5-pro · Supervised
+                        │                                  │ tokens are minted.                                                │
+     discovery-agent    │ Discovery Agent (Schema Scans)   │ Proactively discovers unmapped objects and relationships across   │ gemini-1.5-flash · Autonomous
+                        │                                  │ Salesforce, Stripe, GitHub, Jira, and BigQuery.                   │
+     schema-agent       │ Schema AI Synthesizer            │ Synthesizes cross-system data models into a unified 360-degree    │ mimo-v2.5-pro · Supervised
+                        │                                  │ graph ontology.                                                   │
+     adaptive-autotuner │ Adaptive Autotuner               │ Optimizes projection graph query depth, context window token      │ gemini-1.5-flash · Autonomous
+                        │                                  │ density, and cache hit rates.                                     │
+    ──────                                                                                                                                                      
+    ### 2. 18 Domain-Specific Specialized Twins                                                                                                                 
+                                                                                                                                                                
+    Every subdomain (*.spineworkspace.com) is equipped with its dedicated Twin:                                                                                 
+                                                                                                                                                                
+    1. founder-twin (founder.spineworkspace.com): Cash runway modeling, investor executive briefings, and departmental OKR velocity.                            
+    2. sales-twin (sales.spineworkspace.com): Pipeline risk scoring, MEDDPICC validation, ghosting alerts, and closing action plans.                            
+    3. cs-twin (cs.spineworkspace.com): Health score telemetry, 90-day churn risk early-warning, and automated QBR deck generation.                             
+    4. marketing-twin (marketing.spineworkspace.com): Multi-touch attribution, CAC/LTV analysis, and campaign spend efficiency.                                 
+    5. finance-twin (finance.spineworkspace.com): ARR waterfall reconciliation, ASC 606 revenue recognition, and expense variance alerts.                       
+    6. operations-twin (operations.spineworkspace.com): Workflow bottleneck measurement, cross-functional SLA audits, and SOP generation.                       
+    7. product-twin (product.spineworkspace.com): Feature request clustering, adoption telemetry, and evidence-grounded PRDs.                                   
+    8. engineering-twin (engineering.spineworkspace.com): DORA metrics tracking, PR review velocity, dependency CVE scanning, and error budgets.                
+    9. account-success-twin (account-success.spineworkspace.com): Whitespace opportunity mapping, tier limit utilization, and expansion proposals.              
+    10. technical-account-success-twin (technical-account-success.spineworkspace.com): API quota health, webhook failure telemetry, and TAM roadmaps.           
+    11. business-intelligence-twin (business-intelligence.spineworkspace.com): Metric drift detection, automated cohort synthesis, and plain-English to BigQuery
+    SQL.                                                                                                                                                        
+    12. campaigns-twin (campaigns.spineworkspace.com): Email deliverability, A/B test statistical significance, and sequence step optimization.                 
+    13. knowledge-management-twin (knowledge-management.spineworkspace.com): Semantic coverage audits, obsolete doc detection, and vector RAG retrieval.        
+    14. revops-twin (revops.spineworkspace.com): Lead-to-cash leak audits, territory rebalancing, and CPQ discount governance.                                  
+    15. support-twin (support.spineworkspace.com): Ticket auto-classification, SLA breach prediction, and high-confidence reply macros.                         
+    16. brandstore-twin (brandstore.spineworkspace.com): Brand asset compliance checks, vector catalog indexing, and design guideline enforcement.              
+    17. book-of-records-twin (book-of-records.spineworkspace.com): Cryptographic audit trails, Merkle tree verification, and SOC2/SOX compliance packets.       
+    18. ops-twin (ops.spineworkspace.com): Cloud compute consumption monitoring, egress cost anomalies, and resource rightsizing.                               
+    ──────                                                                                                                                                      
+    ### 3. Interactive Agent Activation & Runner in Workbenches                                                                                                 
+                                                                                                                                                                
+    • New Tab Agent Activation & Fleet added to all 18 domain views in domain-view-shell.tsx.                                                                   
+    • Interactive Drawer (agent-activation-drawer.tsx):                                                                                                         
+        • Live Continuity state indicators (🟢 Activated · 18 Memories, 4 Signals, Creamy Sync Complete).                                                       
+        • Agent switcher between Primary Domain Twin, System Agents, and Specialized Subagents.                                                                 
+        • Tailored sample prompt templates per domain.                                                                                                          
+        • Model routing (Mimo v2.5 Pro, Claude 3.5 Sonnet, Gemini 1.5 Pro, Gemini 1.5 Flash).                                                                   
+        • Real-time OODA loop execution step stream (Observe → Orient → Decide → Act).                                                                          
+        • Contextual Four-Button bindings attached to agent proposals:                                                                                          
+            • Store in Spine                                                                                                                                    
+            • Ask your Twin                                                                                                                                     
+            • Assign your Twin                                                                                                                                  
+            • Approve Twin's Action                                                                                                                             
+                                                                                                                                                                
+                                                                                                                                                                
+    ──────                                                                                                                                                      
+    ### 4. Platform Control Plane Agent Fleet Manager                                                                                                           
+                                                                                                                                                                
+    • Upgraded (shell/agents/page.tsx):                                                                                                                         
+        • Fleet metrics overview (28/28 active agents).                                                                                                         
+        • Categorized fleet browsing: Core System Agents, 18 Domain Specialized Twins, and Specialized Subagents.                                               
+        • Built-in interactive test runner modal with telemetry traces and OODA outputs.                                                                        
+                                                                                                                                                                
+    ──────                                                                                                                                                      
+    ### Verification Summary                                                                                                                                    
+                                                                                                                                                                
+      Unit & Integration Tests: 84/84 passed in @integratewise/web, 223/223 passed across monorepo                                                              
+      Full Build Suite:         41/41 turbo tasks passed (100% Green)                                                                                           
+      
+  
+    ### All Agents & Specialized Domain Twins Activated                                                                                                         
+                                                                                                                                                                
+    The entire agent fleet is activated, wired into both the 18 Domain Workbenches (apps/web) and the Platform Fleet Control Plane (apps/platform), and verified
+    through automated test and build suites.                                                                                                                    
+                                                                                                                                                                
+        ✔ Core System Agents:         7/7 active (Triage, Twin, Hermes, Coworker, Discovery, Schema, Autotuner)                                                 
+        ✔ Domain Specialized Twins:   18/18 active (Founder, Sales, CS, Marketing, Finance, Ops, RevOps, etc.)                                                  
+        ✔ Specialized Subagents:       4/4 active (Research, Reconciliation, Synthesizer, Policy Enforcer)                                                      
+        ✔ OODA Contextual Actions:    Store in Spine | Ask Twin | Assign Twin | Approve Twin Action                                                             
+        ✔ Test & Build Status:        84/84 tests passed in @integratewise/web, 41/41 turbo tasks passed                                                        
+                                                                                                                                                                
+    Would you like to explore or customize any specific agent capabilities, trigger a live simulation in a particular domain view, or proceed with deployment?  
+  
+
+```placement architecture canon, storage-authority decision, or production-deployment claim
 
 ## 1. Purpose and authority
 

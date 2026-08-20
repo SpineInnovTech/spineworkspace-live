@@ -1,7 +1,7 @@
 {
   "name": "iw-spine-network",
-  "version": "1.0.0",
-  "description": "Public IW-Spine-Network entry package for the 19 governed IntegrateWise semantic tools",
+  "version": "1.1.0",
+  "description": "Host-neutral IW-Spine-Network MCP distribution for 19 governed IntegrateWise semantic tools",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -17,6 +17,8 @@
   },
   "files": [
     "dist",
+    "hosts",
+    "distribution-manifest.json",
     "README.md"
   ],
   "scripts": {
@@ -24,7 +26,8 @@
     "dev": "tsup src/index.ts src/cli.ts --format esm --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "pack:check": "pnpm run build && npm pack --dry-run --ignore-scripts --cache /private/tmp/iw-spine-network-npm-cache",
+    "distribution:check": "node ../../scripts/validate-iw-spine-network-distribution.mjs",
+    "pack:check": "pnpm run build && pnpm run distribution:check && npm pack --dry-run --ignore-scripts --cache /private/tmp/iw-spine-network-npm-cache",
     "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run pack:check"
   },
   "dependencies": {
@@ -48,9 +51,13 @@
     "ai",
     "connectors",
     "marketplace",
-    "vercel",
+    "openai",
     "chatgpt",
-    "claude"
+    "claude",
+    "gemini",
+    "cursor",
+    "windsurf",
+    "vscode"
   ],
   "author": "IntegrateWise",
   "license": "UNLICENSED"
