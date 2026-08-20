@@ -16,8 +16,11 @@ import { ReplayEngine } from "./replay";
 
 export interface Env {
   SIGNALS_DB: D1Database;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   SIGNAL_QUEUE: Queue<SignalMessage>;
-  SIGNALS_ANALYTICS: AnalyticsEngine;
+  // Analytics Engine binding — type varies by wrangler version
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  SIGNALS_ANALYTICS: any;
 }
 
 export interface SignalMessage {
@@ -34,7 +37,7 @@ export interface SignalMessage {
   timestamp: number;
 }
 
-const router = Router<{ Bindings: Env }>();
+const router = Router<Request & { params: Record<string, string> }>();
 const handler = new SignalHandler();
 
 // POST /signals — Emit a new signal
@@ -164,7 +167,8 @@ router.get("/signals/list", async (request, env) => {
   try {
     const url = new URL(request.url);
     const tenantId = url.searchParams.get("tenant_id");
-    const signalType = url.searchParams.get("signal_type");
+    const signalTypeRaw = url.searchParams.get("signal_type");
+    const signalType = signalTypeRaw ?? undefined;
     const limit = parseInt(url.searchParams.get("limit") || "100");
     const offset = parseInt(url.searchParams.get("offset") || "0");
 
@@ -198,13 +202,11 @@ router.get("/health", () => {
 
 // Queue handler for processing subscriptions
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+  async fetch(request: Request, env: Env, _ctx: ExecutionContext) {
     return router.handle(request, env);
   },
 
-  async queue(batch: MessageBatch<SignalMessage>, env: Env, ctx: ExecutionContext) {
-    const store = new SignalStore(env.SIGNALS_DB);
-
+  async queue(batch: MessageBatch<SignalMessage>, env: Env, _ctx: ExecutionContext) {
     for (const message of batch.messages) {
       try {
         await handler.processSignal(message.body, env);

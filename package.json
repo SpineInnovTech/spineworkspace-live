@@ -22,6 +22,9 @@
     "verify:total-end-state": "node --test scripts/verify-total-end-state-contract.test.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
     "check:architecture": "node scripts/check-architecture-boundaries.mjs --strict",
+    "audit:workspace": "node scripts/audit-workspace-standards.mjs",
+    "check:workspace": "node scripts/audit-workspace-standards.mjs --strict",
+    "test:workspace-audit": "node --test scripts/audit-workspace-standards.test.mjs",
     "test:governed-chain": "pnpm exec turbo test --filter=@integratewise/capability --filter=@integratewise/govern --filter=@integratewise/hermes --filter=@integratewise/pipeline --filter=@integratewise/connector --filter=@integratewise/projection-engine --filter=@integratewise/mcp-connector",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
@@ -77,27 +80,6 @@
     "yaml": "^2.9.0"
   },
   "packageManager": "pnpm@10.4.1",
-  "pnpm": {
-    "overrides": {
-      "esbuild": "0.25.0",
-      "esbuild@<=0.24.2": ">=0.25.0",
-      "cookie@<0.7.0": ">=0.7.0",
-      "electron@<35.7.5": ">=35.7.5",
-      "glob@>=10.2.0 <10.5.0": ">=10.5.0",
-      "undici@<6.23.0": ">=6.23.0",
-      "undici@>=6.0.0 <6.24.0": ">=6.24.0",
-      "undici@<6.24.0": ">=6.24.0",
-      "tar@<7.5.7": ">=7.5.7",
-      "tar@<=7.5.2": ">=7.5.3",
-      "tar@<7.5.8": ">=7.5.8",
-      "tar@<=7.5.9": ">=7.5.10",
-      "tar@<=7.5.10": ">=7.5.11",
-      "tar@<=7.5.3": ">=7.5.4",
-      "@tootallnate/once@<3.0.1": ">=3.0.1",
-      "@types/react": "^18.3.0",
-      "@types/react-dom": "^18.3.0"
-    }
-  },
   "dependencies": {
     "ai": "^7.0.47",
     "nanoid": "^5.0.0"

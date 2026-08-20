@@ -1,6 +1,7 @@
 export * from "./types";
 export * from "./registry";
 export * from "./sync-registry";
+export * from "./dependency-resolver";
 export * from "./packs/saas-vertical";
 export * from "./packs/csm-role";
 export * from "./packs/exec-role";
