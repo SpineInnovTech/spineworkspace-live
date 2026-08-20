@@ -32,16 +32,31 @@ binding = "DB"
 database_name = "integratewise-spine-cache-test"
 database_id = "to-be-created-agent-registry-test"
 
+# Not inherited from the top level by named environments.
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
 [env.prod]
 name = "integratewise-agent-registry-prod"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
 
+# Not inherited from the top level. Without it the prod Worker cannot reach pipeline.
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+# Was database_name "integratewise-spine-cache-prod" / database_id
+# "to-be-created-agent-registry-prod" — neither existed, so this service could not
+# deploy to any environment. Repointed at the same D1 the rest of the prod ring uses
+# so it is deployable now. Dev and test still carry to-be-created placeholders and
+# are still undeployable; fixing those needs D1 create permission on the API token.
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-prod"
-database_id = "to-be-created-agent-registry-prod"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [dev]
 port = 8805

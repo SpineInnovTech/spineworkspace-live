@@ -1,67 +1,104 @@
-# Connectors
+# Connectors: Provider Registry & OAuth
 
-Connectors are the transport surface between IntegrateWise and external systems. This page covers the models, boundaries, and operational expectations that matter for integration work.
+## Overview
 
-For canonical detail, see `docs/platform-specs/08-connector-framework.md` and `docs/platform-specs/24-integration-manager.md`.
+Connectors are the bridge between external SaaS platforms and the Spine Workspace's canonical Spine. Each connector encapsulates: authentication, API interaction, normalization to canonical forms, and credential management.
 
-## Connector types
+## Connector Types
 
-The platform distinguishes these transport surfaces:
+### Supported Connectors (65+)
 
-- API Connectors for REST, GraphQL, and gRPC integration.
-- MCP Connectors for tool/resource/server protocols.
-- AI Connectors for LLM, embedding, and reranking providers.
-- API Wrappers for non-standard or legacy endpoints that need normalization.
+| Category | Example Connectors |
+|---|---|
+| **CRM** | Salesforce, HubSpot, Pipeday, Copper |
+| **Support** | Zendesk, Intercom, Freshdesk, ServiceNow |
+| **Finance** | Stripe, QuickBooks, Xero, PayPal, Amex |
+| **HR** | BambooHR, Workday, Gusto, ADP |
+| **Product Management** | Jira, Asana, Trello, Monday.com |
+| **Communication** | Slack, Microsoft Teams, Gmail, Outlook |
+| **Data Warehouses** | Snowflake, BigQuery, Redshift, Postgres |
+| **Analytics** | Mixpanel, Amplitude, Google Analytics |
+| **Identity** | Okta, Auth0, Google Workspace, Microsoft Entra |
+| **File Storage** | S3, Google Drive, Dropbox, OneDrive |
 
-They are not interchangeable. They do not share one generic integration contract.
+## Connector Definition
 
-## API Connector boundaries
+Each connector defines:
 
-API Connectors manage pagination, rate-limiting headers, authentication challenges, retry behavior, schema exposure, and delta detection. They ingest data via Creamy, Delta, or Streaming Load modes.
+### 1. Authentication
+- OAuth 2.0 flow (authorization code with PKCE)
+- API key rotation
+- Service-to-service JWT tokens
+- Credential scope: tenant-bound, consented, revocable
 
-Egress behavior is governed. API Connectors cannot execute autonomous mutations. They must receive a validated, signed ExecutionPlan from the governance and planning chain.
+### 2. API Interaction
+- Endpoint URLs (production/customer-zero/external-users)
+- Request/response mapping
+- Error handling and retry logic
+- Rate limiting and pacing
 
-## MCP boundaries
+### 3. Normalization Map
+- Provider fields → canonical Spine fields
+- Type mapping (string → date, number → currency, person → user reference)
+- Formula expressions where needed
+- `packages/normalizer/` contains the normalization logic
 
-MCP Connectors expose tools, resources, prompts, and server capabilities to governed runtime consumers. The Twin sees capabilities, but invocation is intercepted and routed through Governance before execution in an isolated context.
+### 4. Credential Requirements
+- Required scopes for each API endpoint
+- Token refresh strategy
+- Secret storage location (Cloudflare Secrets Store)
+- Rotation policy
 
-Do not bypass the interception boundary for convenience. Governance failure on an MCP invocation must result in denial, not degraded execution.
+## Connector Lifecycle
 
-## AI Connector boundaries
+### 1. Registration
+- New connector proposal → architecture review (Stop-Ship Rule #8)
+- Connector definition written in TypeScript
+- OAuth config drafted
+- Governance approval required (approval_required gate)
 
-AI Connectors normalize model vendors into one internal interface. The platform does not bind product behavior to provider-specific message formats.
+### 2. Deployment
+- `wrangler.toml` config per connector (or shared config)
+- Credentials stored in Cloudflare Secrets Store
+- D1 schema migrations for connector tables
+- Testing in customer-zero environment first
 
-Expect:
+### 3. Monitoring
+- Connection health checks
+- OAuth token expiration monitoring
+- Error rate monitoring
+- Credential rotation reminders
 
-- unified request and response typing.
-- token and cost constraints defined in CompiledTenantConfig.
-- deterministic failover to configured fallback providers.
-- explicit operational warning dispatch on model degradation.
+### 4. Decommission
+- Graceful traffic shift
+- Credential revocation
+- Spine entity cleanup
+- Migration path documentation
 
-## API Wrapper boundaries
+## Connector → Spine Flow
 
-API Wrappers translate non-canonical external APIs into schema-compliant platform capabilities. They declare inputs, outputs, authority needs, evidence requirements, execution mode, risk, and governance policy.
+```text
+External System
+    │
+    ▼
+OAuth Authentication
+    │
+    ▼
+API Calls → Normalization
+    │
+    ▼
+Canonical Spine Entities (D1)
+    │
+    ▼
+Projection Refresh (Workbench)
+```
 
-Wrappers should inject idempotency when the downstream system lacks it. They should strip internal metadata from outbound payloads and normalize inbound payloads to canonical fields before they enter core logic.
+## Key Files
 
-## Contract requirements
-
-Every connector surface must define:
-
-- identity and authentication lifecycle
-- supported objects, fields, and events
-- read and write capability surface
-- webhook or streaming contract if applicable
-- error model and retry semantics
-- degradation behavior on partial failure
-- evidence requirements for write attempts
-
-## Failure behavior
-
-Connector failures should be isolatable. A failing provider must not leak memory, crash runtime containers, corrupt tenant state, or bypass tenant isolation.
-
-Breakers should trip based on rolling error rates or explicit health failures. Recovery should prefer cached safe reads, degraded capability disclosure, and graceful fallback over hard failures.
-
-## Testing and verification
-
-External partners should test against sandbox or preview environments before touching production tenants. Production integration requires tenant policy alignment, approval workflows, and audit event review.
+- `wrangler.customer-zero.toml` — Customer Zero env routes
+- `wrangler.external-users.toml` — External users env config
+- `packages/connector/src/` — Connector definitions and OAuth
+- `packages/normalizer/src/` — Normalization maps and formulas
+- `docs/internal/sql-migrations/` — Connector DB schemas (flow-a, d1)
+- `flow_contracts.yaml` — Flow A/B/C definitions
+- `services/*/wrangler.toml` — Individual service configs (52 total)

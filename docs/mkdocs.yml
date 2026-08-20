@@ -43,6 +43,7 @@ nav:
   - Architecture:
       - Platform Overview: site/content/10-architecture-overview.md
       - Runtime Topology: site/content/11-runtime-topology.md
+      - Frontend ↔ Backend Mapping: site/content/12-frontend-backend-mapping.md
   - Integration:
       - Integration Manager: site/content/20-integration-manager.md
       - Connectors: site/content/21-connectors.md

@@ -1,57 +1,56 @@
-# Integration Manager
+# Integration Manager: Connecting External Systems
 
-The Integration Manager governs external connection lifecycles, authenticates boundary nodes, and manages the ConnectionProviderRegistry.
+## Purpose
 
-For the canonical platform contract, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/24-integration-manager.md`.
+The Integration Manager is the gateway through which external systems connect to the Spine Workspace. It orchestrates the full onboarding cycle: discovery → credential provisioning → normalization → Spine store insertion → projection refresh.
 
-## Role
+## Core Responsibilities
 
-The Integration Manager is responsible for every external connection event that crosses the boundary between IntegrateWise and outside systems. It does not manage internal storage, cache, identity, observability, or billing providers.
+### 1. Connector Registry
+- Maintains a catalog of 65+ connector definitions
+- Each connector specifies: provider name, OAuth flow, credential requirements, normalization map, API endpoints
+- Connector metadata stored in `packages/connector/`
+- New connectors must pass governance review before registration
 
-## What it governs
+### 2. OAuth & Credential Provisioning
+- OAuth 2.0 authorization code flow with PKCE
+- Credentials never transitively reach the browser (server-only packages conventional boundary)
+- Credential scopes are tenant-bound and consented
+- Secret storage: Cloudflare Secrets Store (`SERVICE_SECRET`, `APPROVAL_SIGNING_SECRET`)
 
-- OAuth handshakes and token refresh flows.
-- Webhook registration, signature verification, tenant correlation, and event normalization.
-- MCP server discovery, tool schema exposure, and invocation governance.
-- Connection health and lifecycle state transitions.
-- Breaker behavior for unhealthy transports.
+### 3. Normalization Pipeline
+- **Flow A**: Provider → spine_entities Neon (canonical entity IDs)
+- **Flow B**: Provider → KNOWLEDGE_QUEUE → Pipeline → Spine → Workbench projection
+- **Flow C**: Provider → _graph + _lineage via canonical IDs
+- Normalizer resides in `packages/normalizer/`
+- `services/pipeline/src/normalizer/index.ts` contains the canonical writer (D1 target per §29, R12 boundary)
 
-## What it does not do
+### 4. Spine Store Insertion
+- Per-tenant D1 database (Neon control-plane)
+- Canonical Spine entities inserted with tenant isolation
+- Boundary rule R-12: D1→Neon migration with `validateBoundaryGuard()`
+- Source provenance encoded on all inserts
 
-- It does not approve actions.
-- It does not compile ExecutionPlans.
-- It does not execute customer workflows in external environments.
-- It does not write canonical truth to the Spine directly.
+### 5. Projection Refresh
+- After normalization + Spine insertion, projection resolver recompiles
+- Active Context Bundle materializes from: operational truth + knowledge + memory + signals + evidence
+- Projection invalidation keys: `CURRENT/STALE/FAILED`
+- Adaptive Spine preserves continuity across refresh
 
-## Integration paths
+## Connection Binding contract (per §31)
 
-The platform preserves four distinct paths:
+Every connection binding must be:
+- **Tenant-bound**: scoped to the requesting tenant
+- **Consented**: user has explicitly authorized the connection
+- **Scoped**: credentials limited to necessary permissions (least privilege)
+- **Revocable**: any user can revoke at any time
+- **Never contains**: credentials/session cookies/unrestricted grants
 
-- REST/GraphQL for synchronous outbound reads and governed mutations.
-- Webhooks for asynchronous inbound events.
-- MCP for dynamic tool and resource capabilities.
-- Database/queue for high-throughput native ingress when explicitly supported.
+## Key Files
 
-Each path has its own contract, failure model, retry behavior, and auth lifecycle.
-
-## Authentication lifecycle
-
-Connections are established, refreshed, and retired through bound adapters. The platform does not store raw long-lived provider secrets in user-facing tenant configuration. Secrets are resolved just-in-time and injected at the edge of network transmission.
-
-If a downstream token rotates, the system should invalidate active connections, re-authenticate silently when policy permits, and surface connection issues through provider health indicators when it cannot.
-
-## Health and degradation
-
-Provider health is evaluated across latency, error rate, and saturation. When a transport reports repeated failures or exceeds configured thresholds, the registry shifts that transport to degraded state and applies fallback or breaker behavior.
-
-Workbench users see explicit warnings when actions are unavailable or limited due to provider degradation. Technical adapter details remain hidden unless troubleshooting requires disclosure.
-
-## Partner considerations
-
-Partners integrating with IntegrateWise should treat connection state as governed metadata, not as a freeform property store. Connection changes may trigger capability availability changes, capability render updates in the Workbench, and cache invalidation. Build for that.
-
-Outbound writes to external systems must not be assumed to succeed immediately. Expect governed approval, execution-plan pipeline states, async execution, and outcome reconciliation before provider changes are treated as canonical.
-
-## Extension and onboarding
-
-New transports are introduced through defined extension interfaces. Do not add new transports by modifying runtime path logic ad hoc. Use the explicit registration and strategy extension points exposed by the Integration Manager surface.
+- `packages/connector/` — Connector registry and OAuth flow
+- `packages/normalizer/` — Provider → canonical Spine normalization
+- `services/pipeline/src/normalizer/index.ts` — CanonicalSpineWriter; D1 target per §29
+- `scripts/release/validate-platform-deployment.sh` — Validates deployment policy
+- `flow_contracts.yaml` — Flow A/B/C definitions
+- `packages/govern/` — Governance policy and approval flow

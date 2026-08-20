@@ -1,121 +1,142 @@
-# Configuration Manager
+# Configuration Manager: Active Context Bundle & Projection Resolution
 
-The Configuration Manager compiles how the platform behaves for a specific deployment, tenant, workspace, role, and policy context.
+## Overview
 
-For canonical behavior, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/` configuration-related specs.
+The Configuration Manager operates at layer 8 of the 18-layer chain. Its two core functions are:
 
-## Purpose
+1. **Active Context Bundle materialization** — Assembling the operational truth from all available sources
+2. **Projection resolution** — Compiling the right workspace projection for the current user/context
 
-The Configuration Manager answers: how should this tenant operate right now?
+## Active Context Bundle
 
-It does not own secrets. Secrets are resolved by the Secrets Provider and injected at adapter edges.
+The Active Context Bundle is the single convergence point where all operational truth comes together (§24 Canonical Canon). It is materialized at layer 8 and feeds:
 
-## Effective configuration precedence
+- Projection Resolver (layer 9)
+- Twin Context Assembly (within Twin)
+- Governance evaluation (layer 11)
+- All downstream projections and projections
 
-Runtime configuration is compiled from these layers:
+### Composition of the Active Context Bundle
 
-1. Platform Default
-2. Deployment Profile
-3. Environment Profile
-4. Tenant Configuration
-5. Tenant Policy
-6. Runtime Feature Policy
+| Component | Source | Description |
+|---|---|---|
+| **Operational Truth** | D1 per-tenant Spine (layer 4) | Current state of all things; canonical IDs; tenant-bound |
+| **Knowledge** | Documents, evidence, chunks, provenance (layer 5) | Documents with provenance; SQL in `docs/internal/sql-migrations/`; memory_knowledge.sql, memory_evidence.sql |
+| **Memory** | Reviewed continuity, decisions, commitments (layer 6) | Reviewed continuity SQL: memory_*.sql; promotion gate after execution |
+| **Signals** | Real-time data from connected systems (layer 7) | Signal model SQL; signal engine rules; adaptive spine 12 domains; real-time signals from connectors |
+| **Evidence** | Audit trail, decision records, agent decisions | Evidence chain; audit events; AgentDecisionRecord; R-04: evidence creation blocks but audit delivery async via outbox |
 
-Not every layer can override every field. Platform-only fields include:
-
-- mandatory audit
-- governance bypass prevention
-- tenant isolation
-- encryption floor
-- platform safety policy
-
-These cannot be weakened by tenant configuration.
-
-## CompiledTenantConfig
-
-The compiled output includes tenant identity, state bindings, Workbench composition rules, feature policy, memory policy, retention policy, AI runtime and provider policy, observability, notifications, capabilities, governance references, and approval policy.
-
-Recompilation is triggered by authorized changes to configuration, deployment profile, tenant policy, provider bindings, feature policy, or schema/version migration.
-
-## Version pinning
-
-Compiled configurations are assigned monotonic version identifiers when used for execution decisions. ExecutionPlans pin the exact config version they were generated under. Mid-flight configuration updates do not change active execution paths.
-
-Historical configurations are retained for audit and rollback within retention policy windows.
-
-## Runtime materialization boundary
-
-A configuration declaration is not an active runtime. Configuration defines what
-is permitted; it does not itself make a provider, component, or route usable.
+### Active Context Bundle → Downstream Flow
 
 ```text
-Configuration Manager
-  → CompiledTenantConfig
-  → Wiring Resolver
-  → ResolvedRuntimeBindings
-  → Activation Manager
-  → ActivatedRuntimeManifest
-  → Routing Manager
-  → InvocationRoute
+Active Context Bundle
+    │
+    ▼
+├─→ Projection Resolver (layer 9)
+│   │   identity × role × dept × industry × entity × intent × context
+│   │
+│─→ Twin Context Assembly
+│   │   Context Retrieval + Memory + Reasoning + Research + Explanation + Preparation + Proposal + Coordination + Monitoring
+│   │
+│─→ Governance Evaluation (layer 11)
+│   │   Policy compliance, risk threshold, tenant isolation, credential scope
+│   │
+│─→ Capability Resolution (layer 10)
+│    │   Map intent → capability → entitlement check
+│    │
+│─→ Projection Refresh (layer 16)
+     │   Recompile workspace view
 ```
 
-The responsibilities are intentionally non-overlapping:
+### Materialization Policy
 
-- **Configuration Manager** defines policy, bindings, preferences, fallbacks,
-  and the versioned set of possibilities.
-- **Wiring Resolver** turns that configuration into concrete binding references.
-- **Activation Manager** verifies and materializes those bindings: contract
-  compatibility, health, resource readiness, connection state, and capability
-  registration.
-- **Routing Manager** selects only from the activated manifest for a particular
-  invocation. It cannot invent a provider or a component binding.
+- **Frequency**: On every LOAD cycle; on-demand when signals change; forced refresh after any ACT phase completion
+- **Freshness**: `CURRENT/STALE/FAILED` invalidation keys (projection contract §32.4)
+- **Stale detection**: If no signal update within configured TTL → marked STALE → re-materialize
+- **Failure handling**: If materialization fails → marked FAILED → fallback to last known GOOD bundle; alert via observability
 
-Hermes receives an authorized plan with an already activated route. It
-coordinates execution; it never discovers infrastructure. An activation failure
-therefore removes or degrades a route rather than silently changing the
-architecture at execution time.
+## Projection Resolution
 
-### Current Workbench runtime implementation
+The Projection Resolver (layer 9) takes the Active Context Bundle and resolves the workspace projection based on:
 
-The connected-action path implements this boundary in Gateway today:
+| Resolution Factor | Description |
+|---|---|
+| **Identity** | Who the user is (authenticated via One Auth) |
+| **Role** | Function: sales, engineering, support, finance, hr, legal, product, operations, marketing, customer-success, technical-account-success, founder-ops |
+| **Department** | Team division within the role |
+| **Industry** | Vertical: technology, finance, healthcare, education, government, retail, manufacturing, media, telecommunications, energy |
+| **Entity** | The customer/company being worked with |
+| **Intent** | What the user is trying to accomplish |
+| **Active Context** | Current state of knowledge, signals, evidence |
+| **Permissions** | What the user is allowed to do (governance gate) |
+| **Entitlements** | What the user/tenant has paid for / licensed |
+| **Signals** | Real-time data from connected systems |
+| **Capabilities** | Available tools/integrations |
+| **Policy** | Governance rules that filter and shape output |
 
-1. `tenant_spine_config.connected_connectors` is the current persisted tenant
-   configuration input. It can only narrow the explicit deployment bootstrap
-   profile; it cannot introduce a provider, adapter, endpoint, or capability.
-2. The Wiring Resolver compiles that allow-list into known capability bindings.
-3. Activation matches only `active` or `connected` records from
-   `tenant_integrations`, producing an immutable manifest for the request.
-4. Routing selects a capability only from that manifest. A plan pins its
-   manifest version and Gateway verifies the same activated route again at
-   approval time.
+### Projection Resolution Output
 
-The shared-D1 migration `sql-migrations/d1/012_workbench_runtime_wiring.sql`
-provides the configuration, connection, focused-Spine, and active-work-context
-tables required by this path. The next platform increment is a persistent full
-`CompiledTenantConfig` service and durable provider-health activation registry;
-the current adapter intentionally keeps those responsibilities out of Hermes
-and the browser.
+A compiled workspace projection includes:
 
-## Swappable provider architecture
+- **Navigation**: Menus, sections, accessible features
+- **Views**: Page layouts, canvas configurations
+- **Entities**: Relevant data entities for the current context
+- **Signals**: Real-time metrics and status indicators
+- **Capabilities**: Available actions/tools the user can invoke
+- **Twin context**: Pre-assembled context for the Twin to reason over
+- **Governance state**: `allowed | approval_required | blocked` banner
 
-This is not optional. Product code must not import provider SDKs directly. Deployment configuration selects implementations; application architecture does not.
+### Projection Invalidatation
 
-This rule matters for partners and developers because extension points are contract-based, not SDK-based. Build against contracts. Do not vendor-lock custom adapters to product code paths.
+Invalidation keys ensure projections stay fresh:
 
-## Extension behavior
+| Key | Meaning | Action |
+|---|---|---|
+| `CURRENT` | Projection is up-to-date | No action needed |
+| `STALE` | Projection outdated (signal TTl exceeded) | Re-materialize Active Context Bundle; re-resolve projection |
+| `FAILED` | Materialization failed | Fallback to last known good; alert observability; manual re-trigger |
 
-External configurations and custom integrations should respect tenant policy boundaries. Extension modules should not assume they can override platform safety, governance, audit, isolation, or retention settings.
+Invalidation is triggered by:
+- Signal updates (new data from connectors)
+- Tenant config changes
+- Governance state changes
+- Memory promotions (lessons → Spine)
+- Explicit refresh commands
 
-Partners doing custom deployment profiles must preserve platform-only immutability guarantees.
+## Configuration Manager → Projection Engine Flow
 
-## Operational considerations
+```text
+Configuration Manager (layer 8)
+    │
+    ▼
+Active Context Bundle (materialized from 5 sources)
+    │
+    ├─► Projection Resolver (layer 9)
+    │    │
+    │    └─► Compiled workspace projection
+    │         │
+    │         ├─ Navigation
+    │         ├─ Views
+    │         ├─ Entities
+    │         ├─ Signals
+    │         ├─ Capabilities
+    │         └─ Governance state
+    │
+    └─► Twin Context Assembly
+         │
+         └─→ Pre-assembled context for Twin reasoning
+```
 
-Changes to effective configuration can:
+## Key Files
 
-- alter capability availability
-- change provider fallback behavior
-- modify memory or retention rules
-- affect feature exposure
-- invalidate cached runtime state
-
-Treat configuration changes as potentially breaking compatibility with in-flight operations.
+- `packages/context/` — Active Context Bundle compiler/runtime
+- `packages/context/src/` — Context compilation, hydration, policy, materialization/cache
+- `packages/projection-engine/` — Manifest resolution and compiled workspace projections
+- `canonical_runtime_chain.yaml` — Projection resolver at layer 9
+- `flow_contracts.yaml` — Hydration/Sync flow
+- `R-01 through R-30 gap register` — Context compiler gaps
+- `G-12 through G-30 gap register` — Documentation gaps (includes mkdocs site content)
+- `scripts/release/validate-platform-deployment.sh` — Validates configuration deployment
+- `packages/runtime/` — Request/tenant context binding
+- `packages/core/` — IDs, errors, result types shared across packages
+- `services/pipeline/src/canonical/canonical-writer.ts` — CanonicalSpineWriter; D1 target per §29
