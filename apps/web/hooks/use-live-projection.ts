@@ -1,7 +1,41 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { gatewayClient, type SpineEntity, type LiveProjectionResponse } from "@/lib/gateway-client";
+/** Spine entity as returned by the projection BFF route. */
+export interface SpineEntity {
+  id: string;
+  type: string;
+  title: string;
+  name?: string;
+  status: string;
+  stage?: string;
+  owner?: string;
+  metric?: string;
+  updatedAt: string;
+  signals?: { id: string; type: string; severity: string; summary: string }[];
+}
+
+export interface LiveProjectionResponse {
+  projectionId: string;
+  title: string;
+  entities: SpineEntity[];
+  metrics: { label: string; value: string; detail?: string }[];
+  activeSignals: number;
+  pendingProposals: number;
+  lastSyncedAt: string;
+}
+
+async function bff<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText);
+    throw new Error(`Request failed (${res.status}): ${text || res.statusText}`);
+  }
+  return res.json() as Promise<T>;
+}
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 
 export interface UseLiveProjectionState {
@@ -23,7 +57,7 @@ export function useLiveProjection(slug: string): UseLiveProjectionState {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await gatewayClient.getProjection(slug);
+      const res = await bff<LiveProjectionResponse>(`/api/projections/${encodeURIComponent(slug)}`);
       setData(res);
     } catch (err: unknown) {
       setError(err instanceof Error ? err : new Error("Failed to load live projection"));
@@ -42,7 +76,10 @@ export function useLiveProjection(slug: string): UseLiveProjectionState {
   const approveProposal = useCallback(
     async (proposalId: string): Promise<boolean> => {
       try {
-        await gatewayClient.approveProposal(proposalId);
+        await bff(`/api/proposals/${encodeURIComponent(proposalId)}/approve`, {
+          method: "POST",
+          body: JSON.stringify({ rationale: "Approved via Workbench" }),
+        });
         await fetchProjection();
         return true;
       } catch (err) {
@@ -56,7 +93,10 @@ export function useLiveProjection(slug: string): UseLiveProjectionState {
   const rejectProposal = useCallback(
     async (proposalId: string, rationale: string): Promise<boolean> => {
       try {
-        await gatewayClient.rejectProposal(proposalId, rationale);
+        await bff(`/api/proposals/${encodeURIComponent(proposalId)}/reject`, {
+          method: "POST",
+          body: JSON.stringify({ rationale }),
+        });
         await fetchProjection();
         return true;
       } catch (err) {

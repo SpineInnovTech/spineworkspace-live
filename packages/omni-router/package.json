@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/omni-router",
   "version": "0.1.0",
+  "private": true,
   "description": "Provider-agnostic tool execution layer — routes any agent call to the correct connector",
   "type": "module",
   "main": "src/index.ts",

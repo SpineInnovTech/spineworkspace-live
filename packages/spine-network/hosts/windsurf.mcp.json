@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "iw-spine-network": {
+      "serverUrl": "https://mcp.integratewise.ai/mcp"
+    }
+  }
+}

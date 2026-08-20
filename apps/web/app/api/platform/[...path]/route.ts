@@ -1,111 +1,75 @@
 /**
- * Platform API Proxy
- * Forwards requests to IntegrateWise Gateway with auth headers
+ * Platform API proxy.
+ *
+ * Forwards `/api/platform/*` to the Gateway under the caller's *verified* session.
+ *
+ * Authority rules (AGENTS.md §12):
+ *  - Tenant is never read from a request header. A browser cannot name its own
+ *    tenant; the Gateway derives it from the verified token.
+ *  - There is no fallback service token and no default tenant. An unauthenticated
+ *    request fails closed with 401 rather than borrowing an ambient identity.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 
-const GATEWAY_URL =
-  process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_GATEWAY_URL ||
-  "https://gateway.dev.integratewise.ai";
+import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
 
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
-const DEFAULT_TOKEN = process.env.GATEWAY_SERVICE_TOKEN || "Bearer iw_dev_token";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function GET(
+/** Headers a caller must not be able to set on a Gateway-bound request. */
+const FORBIDDEN_FORWARD_HEADERS = ["x-tenant-id", "x-user-id", "x-actor-id", "authorization"];
+
+function buildPath(segments: string[] | undefined, search: string): string {
+  const pathname = "/" + (segments ?? []).join("/");
+  return search ? `${pathname}${search}` : pathname;
+}
+
+async function proxy(
   request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
-) {
+  params: Promise<{ path: string[] }>,
+  method: Method
+): Promise<NextResponse> {
+  const { path } = await params;
+
+  // Reject rather than silently strip: a caller sending these is either probing
+  // or relying on behaviour that no longer exists.
+  for (const header of FORBIDDEN_FORWARD_HEADERS) {
+    if (request.headers.has(header)) {
+      return NextResponse.json(
+        { error: "Client-supplied identity headers are not accepted", header },
+        { status: 400 }
+      );
+    }
+  }
+
+  const body: Record<string, unknown> | undefined =
+    method === "GET" || method === "DELETE"
+      ? undefined
+      : ((await request.json().catch(() => ({}))) as Record<string, unknown>);
+
   try {
-    const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
-
-    const url = new URL(pathname, GATEWAY_URL);
-    url.search = request.nextUrl.search;
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
+    const data = await gatewayFetch(buildPath(path, request.nextUrl.search), {
+      method,
+      ...(body === undefined ? {} : { body }),
     });
-
-    const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
+    return NextResponse.json(data);
   } catch (error) {
-    console.error("[Platform Proxy GET] Error:", error);
-    return NextResponse.json({ error: "Platform request failed" }, { status: 500 });
+    if (error instanceof GatewayError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error("[platform-proxy]", method, error);
+    return NextResponse.json({ error: "Platform request failed" }, { status: 502 });
   }
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
-) {
-  try {
-    const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
-
-    const url = new URL(pathname, GATEWAY_URL);
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
-    const body = await request.json().catch(() => ({}));
-
-    const response = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
-  } catch (error) {
-    console.error("[Platform Proxy POST] Error:", error);
-    return NextResponse.json({ error: "Platform request failed" }, { status: 500 });
-  }
+export async function GET(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxy(request, ctx.params, "GET");
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
-) {
-  try {
-    const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
+export async function POST(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxy(request, ctx.params, "POST");
+}
 
-    const url = new URL(pathname, GATEWAY_URL);
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
-    const response = await fetch(url.toString(), {
-      method: "DELETE",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
-    });
-
-    const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
-  } catch (error) {
-    console.error("[Platform Proxy DELETE] Error:", error);
-    return NextResponse.json({ error: "Platform request failed" }, { status: 500 });
-  }
+export async function DELETE(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxy(request, ctx.params, "DELETE");
 }

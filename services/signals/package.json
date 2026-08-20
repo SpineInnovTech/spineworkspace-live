@@ -1,7 +1,7 @@
 {
   "name": "@integratewise/signals",
   "version": "1.0.0",
-  "description": "Signal event bus with observe() + replay() pattern — standalone replayable service",
+  "description": "Signal event bus with observe() + replay() pattern \u2014 standalone replayable service",
   "main": "src/index.ts",
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*"
+    "@integratewise/types": "workspace:*",
+    "itty-router": "^5.0.22"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

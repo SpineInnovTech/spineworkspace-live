@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/coda-pack",
   "version": "1.0.0",
+  "private": true,
   "description": "IntegrateWise Coda Pack — Control Surface for managing IW operations",
   "main": "pack.ts",
   "scripts": {

@@ -2,15 +2,16 @@
 
 **"IntegrateWise Workbench runs on IW-Spine-Network."**
 
-Connect any AI tool to the full IntegrateWise ecosystem through the Spine Network.
+Connect supported AI hosts to the governed IntegrateWise ecosystem through one
+canonical Spine Network MCP boundary.
 
 ## What This Is
 
-This package implements the **IW-Spine-Network** public distribution boundary.
-It exposes the Spine through MCP and supports the two marketplace artifacts:
+This package implements the **IW-Spine-Network** public, host-neutral
+distribution boundary. It exposes the Spine through MCP and supports two forms:
 
-- **IW-Spine-Network Plugin** — MCP-backed app, focused embedded UI resources,
-  workflow skills and optional templates for compatible AI hosts;
+- **IW-Spine-Network host adapters** — a channel-native plugin or configuration
+  for OpenAI, Claude, Gemini, VS Code, Windsurf, Cursor, and compatible hosts;
 - **IW-Spine-Network MCP** — remote MCP server, optional focused MCP App UI,
   text/JSON fallback and browser Workbench launch.
 
@@ -20,7 +21,7 @@ It exposes the Spine through MCP and supports the two marketplace artifacts:
 - **IW Spine Tools** — the public MCP technical interface
 - **Continuity** — Workbench module/outcome
 
-AI tools like Cursor, Windsurf, Claude and ChatGPT can connect to query
+AI tools like Cursor, Windsurf, Claude, Gemini, VS Code and ChatGPT can connect to query
 permitted Spine data, receive grounded context and prepare governed actions.
 
 The Plugin's embedded UI is sandboxed by the host. It does not inspect the
@@ -54,14 +55,36 @@ iw-spine-network
 iw-spine-network --gateway-url https://gateway.integratewise.ai --api-key YOUR_KEY
 ```
 
-### In your MCP config (e.g., Cursor, Windsurf)
+### Remote MCP (preferred)
+
+Hosts with Streamable HTTP and OAuth support connect to the canonical resource:
+
+```json
+{
+  "mcpServers": {
+    "iw-spine-network": {
+      "type": "http",
+      "url": "https://mcp.integratewise.ai/mcp"
+    }
+  }
+}
+```
+
+One-Auth derives the user, tenant, workspace, consent and scopes from the
+validated OAuth grant. Do not add tenant headers or tenant environment values.
+
+### Local stdio fallback
+
+Use the npm command only for hosts that cannot connect to the remote OAuth MCP
+resource. Replace the API-key placeholder through the host's secret facility;
+never commit a real key.
 
 ```json
 {
   "mcpServers": {
     "iw-spine-network": {
       "command": "npx",
-      "args": ["-y", "iw-spine-network"],
+      "args": ["-y", "iw-spine-network@1.1.0"],
       "env": {
         "IW_GATEWAY_URL": "https://gateway.integratewise.ai",
         "IW_API_KEY": "your-api-key"
@@ -70,6 +93,22 @@ iw-spine-network --gateway-url https://gateway.integratewise.ai --api-key YOUR_K
   }
 }
 ```
+
+Ready-to-copy host adapters ship in [`hosts/`](./hosts). They are examples, not
+separate MCP implementations:
+
+| Host | Shipped adapter | Connection |
+| --- | --- | --- |
+| OpenAI ChatGPT/Codex | `plugins/iw-spine-network` in the repository | Remote MCP + OAuth |
+| Claude Code | `hosts/claude-code.mcp.json` | Remote MCP + OAuth |
+| Gemini CLI | `hosts/gemini-cli.settings.json` | Remote MCP + OAuth |
+| VS Code | `hosts/vscode.mcp.json` | Remote MCP + OAuth |
+| Windsurf | `hosts/windsurf.mcp.json` | Remote MCP + OAuth |
+| Cursor | `hosts/cursor.mcp.json` | npm stdio fallback |
+| Other MCP hosts | `hosts/generic-remote.mcp.json` or `hosts/generic-stdio.mcp.json` | Capability-dependent |
+
+The host remains responsible for its own configuration location and OAuth UX.
+These adapters do not bundle One-Auth, connectors, the MCP Pool, or Spine schema.
 
 ## Available Tools
 
@@ -101,7 +140,7 @@ without MCP App UI support receive meaningful text/JSON.
 ## Architecture
 
 ```
-AI Tool (Cursor/Windsurf/Claude)
+AI Host (OpenAI/Claude/Gemini/VS Code/Windsurf/Cursor)
   │
   ▼
 IW-Spine-Network (this package)
@@ -120,14 +159,15 @@ Gateway (gateway.integratewise.ai)
 This package supplies artifacts for:
 
 - npm as `iw-spine-network`
-- Plugin marketplaces/directories as **IW-Spine-Network Plugin**
+- Host marketplaces/directories as their thin **IW-Spine-Network** adapter
 - MCP marketplaces/registries as **IW-Spine-Network MCP**
 - Vercel and provider marketplaces as their channel-native
   **IW-Spine-Network** package when required
 
-Plugin installation resolves or creates an isolated customer tenant and applies
-the Customer Zero-proven reference activation profile. It never shares the
-Customer Zero tenant.
+Installation starts a connection flow; it does not create authority on its own.
+One-Auth and the Gateway resolve an isolated customer tenant/workspace from the
+validated identity, membership, consent and server-side activation state. The
+adapter never shares Customer Zero or chooses a tenant.
 
 ## Security
 

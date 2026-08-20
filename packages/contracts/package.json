@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/contracts",
   "version": "1.0.0",
+  "private": true,
   "description": "Frozen integration contracts for IntegrateWise platform",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

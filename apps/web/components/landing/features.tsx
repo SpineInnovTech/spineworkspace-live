@@ -72,7 +72,7 @@ const BLOCK_TABS: { key: BlockType; label: string; icon: React.ElementType }[] =
   { key: "kpi", label: "KPI Strip", icon: TrendingUp },
   { key: "table", label: "Table", icon: TableProperties },
   { key: "chart", label: "Chart", icon: BarChart2 },
-  { key: "twin", label: "Twin Panel", icon: Bot },
+  { key: "twin", label: "Ask Twin", icon: Bot },
 ];
 
 // Bar chart data
@@ -283,7 +283,7 @@ function ChartBlock() {
   );
 }
 
-function TwinPanelBlock() {
+function TwinInlineBlock() {
   const messages = [
     { role: "user", text: "What is the risk on the Acme renewal?" },
     {
@@ -467,7 +467,7 @@ export function Features() {
               {activeBlock === "kpi" && <KpiBlock />}
               {activeBlock === "table" && <TableBlock />}
               {activeBlock === "chart" && <ChartBlock />}
-              {activeBlock === "twin" && <TwinPanelBlock />}
+              {activeBlock === "twin" && <TwinInlineBlock />}
             </div>
           </div>
         </div>

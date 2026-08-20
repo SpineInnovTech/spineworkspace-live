@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/platform-mfe",
   "version": "1.0.0",
+  "private": true,
   "description": "Reusable microfrontend: Platform — All features surface",
   "type": "module",
   "main": "./dist/index.js",

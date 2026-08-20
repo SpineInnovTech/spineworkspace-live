@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/core",
   "version": "1.0.0",
+  "private": true,
   "description": "IntegrateWise Capability Fabric - Runtime execution layer for organizational capabilities",
   "main": "index.ts",
   "types": "index.ts",

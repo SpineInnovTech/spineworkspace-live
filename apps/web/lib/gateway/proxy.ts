@@ -102,12 +102,14 @@ export async function gatewayFetch<T = unknown>(
     ...options.headers,
   };
 
-  try {
-    const token = await getAuthToken();
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-  } catch {}
+  // Do not swallow this. getAuthToken() throws when One Access is unconfigured;
+  // an empty catch here sent the request with no Authorization header at all, so a
+  // misconfigured environment surfaced as a wall of opaque 401s from the Gateway
+  // instead of one honest 503.
+  const token = await getAuthToken();
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
 
   const response = await fetch(url.toString(), {
     method: options.method || "GET",

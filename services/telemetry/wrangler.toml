@@ -9,6 +9,21 @@ binding = "LOGS_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
+# ═══════════════════════════════════════════════
+# TEST — isolated D1
+# ═══════════════════════════════════════════════
+[env.test]
+name = "integratewise-telemetry-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
 [env.staging]
 name = "integratewise-telemetry-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -30,10 +45,10 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 ENVIRONMENT = "prod"
 
 # NOT ISOLATED FROM DEV. integratewise-spine-cache is the same D1 the base (dev)
-# config binds, and the same one gateway-prod and 14 other Workers use. Splitting
-# it needs a new prod D1, which the current API token cannot create (D1 read/write
-# permission missing). Tracked as the prod D1 isolation follow-up; test is already
-# isolated on integratewise-spine-test, so the architecture lock's test/prod rule holds.
+# config binds and that ~14 Workers share. An isolated integratewise-spine-prod
+# database exists (08d9f306); adopting it is a data migration across the whole prod
+# ring, not a per-service edit. Test is already isolated on integratewise-spine-test,
+# so the architecture lock's test/prod rule holds today.
 [[env.prod.d1_databases]]
 binding = "LOGS_DB"
 database_name = "integratewise-spine-cache"
