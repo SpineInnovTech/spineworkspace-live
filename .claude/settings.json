@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm test:*)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(pnpm format:check:*)",
+      "Bash(pnpm check:architecture:*)",
+      "Bash(pnpm check:deployment-policy:*)",
+      "Bash(pnpm verify:continuity:*)",
+      "Bash(pnpm verify:total-end-state:*)",
+      "Bash(pnpm test:governed-chain:*)",
+      "Bash(node scripts/check-architecture-boundaries.mjs:*)",
+      "Bash(npx tsc --noEmit:*)",
+      "Bash(npx vitest run:*)",
+      "Bash(npx playwright test --list:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.dev.vars)",
+      "Read(./.secrets)",
+      "Read(./.secrets-new)",
+      "Read(./.iw/secrets.json)",
+      "Read(./.infisical.json)"
+    ]
+  }
+}

@@ -100,3 +100,21 @@ Think (/office-hours) ➔ Plan (/plan-ceo-review, /plan-eng-review) ➔ Build (/
 5. **Test (`/qa`)**: Browser-first verification and 100% automated test suite passing (`pnpm test`).
 6. **Ship (`/ship`)**: Full monorepo build verification (`pnpm build`) and clean deployment gating.
 7. **Reflect (`/reflect`)**: Post-ship synthesis and memory promotion to Fortress Spine.
+
+### Where the lifecycle lives
+
+Skill bodies are shared across agent tools and live in `.agents/skills/`. The GStack stages are
+`.agents/skills/gstack/<stage>/SKILL.md`.
+
+Claude Code reads `.claude/`:
+
+- `.claude/commands/*.md` — the nine slash commands above, one file per command.
+- `.claude/skills/*` — links into `.agents/skills/`, so there is one source of truth and no drift.
+- `.claude/settings.json` — shared permissions: verification commands are pre-approved, secret files
+  are denied. Deploy, release, and publish commands are deliberately not pre-approved.
+
+Personal overrides belong in `.claude/settings.local.json`, which stays untracked.
+
+`deploy-to-vercel`, `vercel-cli-with-tokens`, and `vercel-optimize` exist in `.agents/skills/` but are
+not wired into `.claude/skills/`: this repository deploys to Cloudflare Workers, and those skills
+would contradict the deployment rules above.
