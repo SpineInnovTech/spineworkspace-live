@@ -316,6 +316,182 @@ const PRE_WIRED: PreWiredRegistration[] = [
     allowedTenants: ["iw-customer-zero"], // Customer Zero only
     allowedUsers: [],
   },
+  // ── Continuity Bridge — canonical 20-tool surface ──
+  // Locked by decision D-2026-06-06-008 (figma.* purged; 20 tools live).
+  // Authority: docs/ip/tech/CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md §4.
+  // All three groups are served by the continuity worker (CONTINUITY binding);
+  // in environments without that binding the entries are skipped by registerPreWired.
+  // ── MEMORY MCP (7) ──
+  {
+    bindingName: "CONTINUITY",
+    manifest: {
+      id: "memory-mcp",
+      name: "Memory MCP",
+      version: "1.0.0",
+      description: "Governed organization, conversational, and personal memory",
+      visibility: "internal",
+      healthEndpoint: "/health",
+      capabilities: [
+        {
+          name: "memory.search_org",
+          version: "1.0.0",
+          description: "Search organization memory",
+          machineClient: true,
+        },
+        {
+          name: "memory.read_org",
+          version: "1.0.0",
+          description: "Read organization memory",
+          machineClient: true,
+        },
+        {
+          name: "memory.propose",
+          version: "1.0.0",
+          description: "Propose a memory for governed promotion",
+          machineClient: true,
+        },
+        {
+          name: "memory.read_conversational",
+          version: "1.0.0",
+          description: "Read conversational memory",
+          machineClient: true,
+        },
+        {
+          name: "memory.write_conversational",
+          version: "1.0.0",
+          description: "Write conversational memory",
+          machineClient: true,
+        },
+        {
+          name: "memory.read_personal",
+          version: "1.0.0",
+          description: "Read personal memory",
+          machineClient: true,
+        },
+        {
+          name: "memory.list_decisions",
+          version: "1.0.0",
+          description: "List governed decisions held in memory",
+          machineClient: true,
+        },
+      ],
+    },
+    plane: "cognitive",
+    allowedTenants: [],
+    allowedUsers: [],
+  },
+  // ── SESSION MCP (3) ──
+  {
+    bindingName: "CONTINUITY",
+    manifest: {
+      id: "session-mcp",
+      name: "Session MCP",
+      version: "1.0.0",
+      description: "Session context, summaries, and recents",
+      visibility: "internal",
+      healthEndpoint: "/health",
+      capabilities: [
+        {
+          name: "session.get_context",
+          version: "1.0.0",
+          description: "Get the current session context",
+          machineClient: true,
+        },
+        {
+          name: "session.summarize",
+          version: "1.0.0",
+          description: "Summarize a session",
+          machineClient: true,
+        },
+        {
+          name: "session.list_recent",
+          version: "1.0.0",
+          description: "List recent sessions",
+          machineClient: true,
+        },
+      ],
+    },
+    plane: "cognitive",
+    allowedTenants: [],
+    allowedUsers: [],
+  },
+  // ── TOOL MCP (10) ──
+  {
+    bindingName: "CONTINUITY",
+    manifest: {
+      id: "tool-mcp",
+      name: "Tool MCP",
+      version: "1.0.0",
+      description: "Spine entity, relationship, signal, proposal, and knowledge tools",
+      visibility: "internal",
+      healthEndpoint: "/health",
+      capabilities: [
+        {
+          name: "spine.entity.get",
+          version: "1.0.0",
+          description: "Fetch a single canonical Spine entity by type and ID",
+          machineClient: true,
+        },
+        {
+          name: "spine.entity.search",
+          version: "1.0.0",
+          description: "Full-text search across canonical Spine entities",
+          machineClient: true,
+        },
+        {
+          name: "spine.relationship.list",
+          version: "1.0.0",
+          description: "List governed relationships for an entity",
+          machineClient: true,
+        },
+        {
+          name: "signal.list",
+          version: "1.0.0",
+          description: "List relevant signals for an entity or workspace",
+          machineClient: true,
+        },
+        {
+          name: "signal.get",
+          version: "1.0.0",
+          description: "Get a signal by ID",
+          machineClient: true,
+        },
+        {
+          name: "proposal.create",
+          version: "1.0.0",
+          description: "Create a governed proposal",
+          machineClient: true,
+        },
+        {
+          name: "proposal.status",
+          version: "1.0.0",
+          description: "Get the status of a governed proposal",
+          machineClient: true,
+        },
+        {
+          name: "book.list",
+          version: "1.0.0",
+          description: "List books in the governed library",
+          machineClient: true,
+        },
+        {
+          name: "kb.search",
+          version: "1.0.0",
+          description: "Search the governed knowledge base",
+          machineClient: true,
+        },
+        {
+          name: "playbook.handoff",
+          version: "1.0.0",
+          description: "Execute a governed playbook handoff",
+          machineClient: true,
+        },
+      ],
+    },
+    plane: "operational",
+    allowedTenants: [],
+    allowedUsers: [],
+  },
 ];
 
 /**

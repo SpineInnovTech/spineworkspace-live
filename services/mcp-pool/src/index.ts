@@ -27,6 +27,8 @@ export interface Bindings {
   INTEGRATION_MANAGEMENT?: Fetcher;
   TASK_MANAGEMENT?: Fetcher;
   SPINE?: Fetcher;
+  /** Continuity Bridge worker (canonical 20-tool surface, D-2026-06-06-008). */
+  CONTINUITY?: Fetcher;
   /** Env vars. */
   ENVIRONMENT?: string;
   /** Allow additional bindings to be resolved dynamically. */
