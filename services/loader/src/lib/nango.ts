@@ -116,6 +116,22 @@ export async function getConnectionToken(
   integrationId: string,
   connectionId: string
 ): Promise<string> {
+  const details = await getConnectionDetails(env, integrationId, connectionId);
+  if (!details.credentials?.access_token) {
+    throw new Error(`[Nango] No access_token in connection ${integrationId}/${connectionId}`);
+  }
+  return details.credentials.access_token;
+}
+
+/**
+ * Get full connection details including granted_scopes.
+ * Use this when you need scopes for capability-fabric registration.
+ */
+export async function getConnectionDetails(
+  env: NangoEnv,
+  integrationId: string,
+  connectionId: string
+): Promise<NangoConnection & { granted_scopes?: string[] }> {
   const res = await fetch(
     `${getNangoBaseUrl(env)}/connection/${connectionId}?provider_config_key=${integrationId}`,
     {
@@ -132,13 +148,7 @@ export async function getConnectionToken(
     );
   }
 
-  const data = (await res.json()) as NangoConnection;
-
-  if (!data.credentials?.access_token) {
-    throw new Error(`[Nango] No access_token in connection ${integrationId}/${connectionId}`);
-  }
-
-  return data.credentials.access_token;
+  return (await res.json()) as NangoConnection & { granted_scopes?: string[] };
 }
 
 // ─── Delete Connection ────────────────────────────────────────────────────────

@@ -1,12 +1,12 @@
 # Governance owns the authority records (execution plans, decisions, approval
 # replay and idempotency), so its D1 binding must be isolated per environment.
 #
-# ACTION REQUIRED before governed actions run in prod: this file has no
-# [env.prod] section, and the default env below points at the TEST database.
-# Provision a `govern-prod` Worker with its own D1, then set the secrets
-# SERVICE_SECRET and APPROVAL_SIGNING_SECRET per environment with
-# `wrangler secret put`. Without APPROVAL_SIGNING_SECRET the service refuses to
-# issue approvals rather than issuing unsigned ones.
+# [env.prod] section added: governed-prod Worker with its own D1 database.
+# Secrets SERVICE_SECRET and APPROVAL_SIGNING_SECRET must be provisioned
+# via `wrangler secret put` in the Cloudflare Secrets Store for the prod
+# environment before governed actions can run in production.
+# Without APPROVAL_SIGNING_SECRET the service refuses to issue approvals
+# rather than issuing unsigned ones.
 name = "integratewise-govern-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
@@ -27,3 +27,20 @@ name = "govern-test"
 binding = "DB"
 database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[[env.prod]]
+name = "govern-prod"
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-prod"
+database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
+
+[env.prod.secrets_store_secrets]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
+
+[env.prod.secrets_store_secrets]
+binding = "APPROVAL_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "APPROVAL_SIGNING_SECRET"

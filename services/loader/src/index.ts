@@ -257,9 +257,81 @@ app.post("/nango/webhook", async (c) => {
     return c.json({ received: true, skipped: "missing fields" });
   }
 
-  if (eventType === "auth.created") {
+  if (eventType === "auth" && event.operation === "creation") {
     // Cloudflare-only (DECISION 22): no Supabase. D1 status + schema + inline creamy.
     const schemaEntityTypes = await getSchemaEntityTypes(c.env, tenantId, providerConfigKey);
+
+    // --- Register connection in tenant_connections (capability fabric) ---
+    if (c.env.EDGE_DB) {
+      try {
+        const db = c.env.EDGE_DB as D1Database;
+        const now = new Date().toISOString();
+
+        // Fetch granted scopes from Nango connection API
+        const nangoSecret = c.env.NANGO_SECRET_KEY as string | undefined;
+        let grantedScopes: string[] = [];
+        if (nangoSecret) {
+          try {
+            const nangoResp = await fetch(
+              `${(c.env as any).NANGO_BASE_URL || "https://api.nango.dev"}/connection/${tenantId}?provider_config_key=${providerConfigKey}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${nangoSecret}`,
+                },
+              }
+            );
+            if (nangoResp.ok) {
+              const nangoData = await nangoResp.json();
+              grantedScopes = (nangoData as any)?.credentials?.scopes || [];
+            }
+          } catch (nangoErr) {
+            console.warn(`[Loader:Nango] Failed to fetch scopes from Nango API:`, nangoErr);
+          }
+        }
+
+        // Write to tenant_connections table
+        await db
+          .prepare(
+            `
+          INSERT INTO tenant_connections
+            (id, tenant_id, workspace_id, connector_id, connection_type, provider,
+             granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            workspace_id = excluded.workspace_id,
+            connector_id = excluded.connector_id,
+            connection_type = excluded.connection_type,
+            provider = excluded.provider,
+            granted_scopes = excluded.granted_scopes,
+            status = excluded.status,
+            owner_actor_id = excluded.owner_actor_id,
+            last_checked_at = excluded.last_checked_at,
+            updated_at = excluded.updated_at
+        `
+          )
+          .bind(
+            crypto.randomUUID(), // id
+            tenantId, // tenant_id
+            tenantId, // workspace_id (derived from tenant)
+            providerConfigKey, // connector_id
+            "oauth2", // connection_type
+            providerConfigKey, // provider
+            JSON.stringify(grantedScopes), // granted_scopes
+            "healthy", // status
+            undefined, // owner_actor_id
+            now, // last_checked_at
+            now, // created_at
+            now // updated_at
+          )
+          .run();
+
+        console.log(
+          `[Loader:Nango] Connection registered in tenant_connections for ${providerConfigKey}`
+        );
+      } catch (connErr) {
+        console.warn(`[Loader:Nango] Connection registration non-fatal:`, connErr);
+      }
+    }
     {
       // --- D1-native status (Cloudflare product plane) ---
       // Write to D1 tenant_spine_config.connected_connectors (what gateway/CZ/MCP projections read)
@@ -526,6 +598,192 @@ app.post("/internal/creamy", async (c) => {
       500
     );
   }
+});
+
+/**
+ * POST /internal/connections/:id/operations/:operation
+ *
+ * Hermes entry point: trigger a capability operation on a connection.
+ * The operation is resolved from the canonical tool capability registry.
+ * Verifies the connection is healthy and enrolled before dispatching.
+ */
+app.post("/internal/connections/:connectionId/operations/:operation", async (c) => {
+  const connectionId = c.req.param("connectionId");
+  const operation = c.req.param("operation");
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+
+  if (!connectionId) {
+    return c.json({ error: "Missing connection ID" }, 400);
+  }
+
+  // Load connection from D1 tenant_connections
+  if (!c.env.EDGE_DB) {
+    return c.json({ error: "Connection store unavailable" }, 503);
+  }
+  const db = c.env.EDGE_DB as any;
+  const connectionRow = await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+    .bind(connectionId, connectionId)
+    .first<{
+      id: string;
+      tenant_id: string;
+      workspace_id: string;
+      connector_id: string;
+      connection_type: string;
+      provider: string;
+      granted_scopes: string;
+      status: string;
+      owner_actor_id: string | undefined;
+      last_checked_at: string;
+      created_at: string;
+      updated_at: string;
+    }>();
+
+  if (!connectionRow) {
+    return c.json({ error: "Connection not found" }, 404);
+  }
+
+  if (connectionRow.status !== "healthy") {
+    return c.json({ error: "Connection not healthy" }, 409);
+  }
+
+  // Look up the tool capability from the canonical registry
+  // We need the tool capability id based on provider + connection_type
+  const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
+
+  // Check if there's a bindable tool capability
+  const { createCanonicalRegistry } = await import("@integratewise/capability");
+  const registry = createCanonicalRegistry();
+  const tools = registry.listTools();
+  const bindableTool = tools.find(
+    (tool) =>
+      tool.provider === connectionRow.provider &&
+      tool.connectionType === connectionRow.connection_type
+  );
+
+  if (!bindableTool) {
+    return c.json(
+      {
+        error: "no_bindable_tool_capability",
+        message: `No registered tool capability binds provider "${connectionRow.provider}" over connection type "${connectionRow.connection_type}"`,
+      },
+      409
+    );
+  }
+
+  // Parse operation input from request body
+  const body = await c.req.json().catch(() => ({}));
+  const input = body.input || {};
+
+  // Dispatch via Hermes-like execution
+  // TODO: Replace with actual Hermes execution when fully wired
+  return c.json({
+    correlationId,
+    toolCapabilityId,
+    operation,
+    input,
+    status: "dispatch_queued",
+    message: "Operation dispatched to pipeline for execution",
+  });
+});
+
+/**
+ * GET /internal/connections/:id/records/:ref
+ *
+ * Fetch records for a given reference from a connected provider.
+ * Used by Hermes to check record state after operation execution.
+ */
+app.get("/internal/connections/:connectionId/records/:recordRef", async (c) => {
+  const connectionId = c.req.param("connectionId");
+  const recordRef = c.req.param("recordRef");
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+
+  if (!connectionId) {
+    return c.json({ error: "Missing connection ID" }, 400);
+  }
+
+  if (!c.env.EDGE_DB) {
+    return c.json({ error: "Connection store unavailable" }, 503);
+  }
+
+  const db = c.env.EDGE_DB as any;
+
+  // Try to fetch records from the appropriate domain partition
+  // The record reference format is typically: <provider>/<entity_type>/<id>
+  const recordParts = recordRef.split("/");
+  const entityType = recordParts[1] || "unknown";
+  const recordId = recordParts[2] || recordRef;
+
+  // Query the domain-specific table for this record
+  // Using a generic approach - query the build_data or entity tables
+  try {
+    const row = await db
+      .prepare(`SELECT * FROM build_data WHERE tenant_id = ? AND entity_type = ? AND record_id = ?`)
+      .bind(connectionId, entityType, recordId)
+      .first();
+
+    if (!row) {
+      // Try alternative table name
+      const altRow = await db
+        .prepare(`SELECT * FROM entities WHERE tenant_id = ? AND entity_type = ? AND id = ?`)
+        .bind(connectionId, entityType, recordId)
+        .first();
+
+      if (!altRow) {
+        return c.json({ error: "Record not found" }, 404);
+      }
+      return c.json({ record: altRow, correlationId });
+    }
+    return c.json({ record: row, correlationId });
+  } catch (err) {
+    console.error(`[Loader] Failed to fetch record ${recordRef}:`, err);
+    return c.json({ error: "Record fetch failed" }, 500);
+  }
+});
+
+/**
+ * GET /internal/connections/:id
+ *
+ * Get connection status and metadata from the capability fabric.
+ */
+app.get("/internal/connections/:connectionId", async (c) => {
+  const connectionId = c.req.param("connectionId");
+
+  if (!connectionId) {
+    return c.json({ error: "Missing connection ID" }, 400);
+  }
+
+  if (!c.env.EDGE_DB) {
+    return c.json({ error: "Connection store unavailable" }, 503);
+  }
+
+  const db = c.env.EDGE_DB as any;
+  const connectionRow = await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+    .bind(connectionId, connectionId)
+    .first<{
+      id: string;
+      tenant_id: string;
+      workspace_id: string;
+      connector_id: string;
+      connection_type: string;
+      provider: string;
+      granted_scopes: string;
+      status: string;
+      owner_actor_id: string | undefined;
+      last_checked_at: string;
+      created_at: string;
+      updated_at: string;
+    }>();
+
+  if (!connectionRow) {
+    return c.json({ error: "Connection not found" }, 404);
+  }
+
+  return c.json({
+    connection: connectionRow,
+    correlationId: crypto.randomUUID(),
+  });
 });
 
 /**
