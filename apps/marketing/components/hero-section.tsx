@@ -1,7 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
-import { motion, useVariant } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useHasMounted } from "@/hooks/use-has-mounted";
@@ -31,44 +30,6 @@ export function HeroSection() {
             }}
           />
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.008)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.008)_1px,transparent_1px)] bg-[size:80px_80px] pointer-events-none [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_10%,transparent_100%)]" />
-          <div
-            className="relative w-16 h-16 rounded-2xl flex items-center justify-center"
-            style={{
-              background: "linear-gradient(135deg, rgba(27,167,132,0.2), rgba(52,211,153,0.1))",
-              border: "1px solid rgba(27,167,132,0.3)",
-              boxShadow: "0 0 40px rgba(27,167,132,0.2), inset 0 0 20px rgba(27,167,132,0.1)",
-            }}
-          >
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <path
-                d="M14 3L14 25"
-                stroke="rgba(52,211,153,0.8)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M7 8L14 3L21 8"
-                stroke="rgba(52,211,153,0.8)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="14" cy="14" r="3" fill="rgba(52,211,153,0.9)" />
-              <path
-                d="M5 14H9"
-                stroke="rgba(52,211,153,0.5)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M19 14H23"
-                stroke="rgba(52,211,153,0.5)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-
           <SpineCore />
 
           {!prefersReducedMotion &&
@@ -80,12 +41,13 @@ export function HeroSection() {
 
       <motion.div
         className="absolute inset-0 z-20 flex items-center justify-center"
-        transition={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
         transition={{ duration: 1, delay: mounted ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] }}
         style={{ pointerEvents: mounted ? "auto" : "none" }}
       >
         <div className="mx-auto w-full max-w-3xl px-6 py-24 text-center sm:py-28">
-          <div className="inline-flex items-center justify-center rounded-full px-5 py-2 border border-white/008 bg-white/003 backdrop-blur-sm">
+          <div className="inline-flex items-center justify-center rounded-full px-5 py-2 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-[13px] font-medium tracking-wide text-white/60">
               {MARKETING_POSITIONING.category}
@@ -167,22 +129,18 @@ export function HeroSection() {
                 background: "var(--gradient-primary)",
                 border: "2px solid rgba(52,211,153,0.2)",
               }}
-              asChild
+              render={<Link href={MARKETING_POSITIONING.access.href} />}
             >
-              <Link href={MARKETING_POSITIONING.access.href}>
-                {MARKETING_POSITIONING.access.label}
-              </Link>
+              {MARKETING_POSITIONING.access.label}
             </Button>
             <Button
               size="lg"
               variant="outline"
               className="h-[52px] rounded-full border-white/10 bg-transparent px-8 text-[15px] font-semibold text-white/60 hover:border-white/25 hover:bg-white/[0.04] hover:text-white group"
-              asChild
+              render={<Link href="#how" />}
             >
-              <Link href="#how">
-                See How It Works
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              See How It Works
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Button>
           </motion.div>
         </div>

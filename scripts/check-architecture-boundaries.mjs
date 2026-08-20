@@ -19,6 +19,8 @@
  * 11. Connector credentials never reach a client bundle
  * 12. No production path fabricates a successful result from a failure
  * 13. Only the Capability Fabric defines the governance decision outcome
+ * 14. One Access is the only auth surface
+ * 15. Provider OAuth initiation never lives in an app
  */
 
 import { readFileSync, readdirSync, statSync } from "fs";
@@ -382,6 +384,81 @@ check("R12", "Only the Capability Fabric defines the governance decision outcome
       }
     });
   }
+  return violations;
+});
+
+// ─── Shared surfaces ────────────────────────────────────────────────────────
+// Auth and the connector runtime are common to every app. `SHARED_HOSTS` in
+// packages/workbench-config already declares this; R13 and R14 stop apps from
+// quietly growing their own.
+//
+// Both lists are ratchets: entries record surfaces that predate the rule and
+// may only be removed. Adding an entry re-opens the boundary and is a change
+// that needs its own justification.
+
+const KNOWN_AUTH_SURFACES = new Set([
+  // apps/web carries two competing stacks — Clerk and Supabase.
+  // apps/auth is the only app that may own one; every other entry here is debt.
+  "apps/web/app/auth/login/page.tsx",
+  "apps/web/app/auth/sign-up/page.tsx",
+  "apps/web/app/auth/sign-up-success/page.tsx",
+  "apps/web/app/sign-in/page.tsx",
+  "apps/web/app/sign-in/[[...sign-in]]/page.tsx",
+  "apps/web/app/sign-up/page.tsx",
+  "apps/web/app/sign-up/[[...sign-up]]/page.tsx",
+  // apps/web also hand-rolls a third and fourth: a credential form backed by
+  // lib/auth-context, and a page that redirects to a hardcoded gateway host
+  // and accepts a pasted API token.
+  "apps/web/components/core/auth/login-page.tsx",
+  "apps/web/app/login/page.tsx",
+  // apps/one-access hand-rolls a fifth.
+  "apps/one-access/src/app/sign-in/page.tsx",
+  "apps/one-access/src/app/sign-up/page.tsx",
+  "apps/one-access/src/app/api/v1/auth/route.ts",
+  // apps/platform issues its own sessions.
+  "apps/platform/app/api/v1/auth/session/route.ts",
+]);
+
+const KNOWN_APP_OAUTH_INITIATORS = new Set([
+  "apps/web/app/api/connectors/[provider]/connect/route.ts",
+  "apps/web/app/api/connectors/[provider]/callback/route.ts",
+]);
+
+// Rule 13: auth is a shared surface. apps/auth owns it; no other app may
+// present a sign-in/sign-up screen or mint its own session.
+check("R13", "One Access is the only auth surface", () => {
+  const violations = [];
+  const authPath = /(^|\/)(sign-in|sign-up|sign-up-success|login)(\/|$)|\/auth\/(login|sign-up)|\/api\/v[0-9]+\/auth(\/|$)/;
+  // Importing an auth SDK is consuming the shared surface (ClerkProvider, auth()).
+  // Only credential submission and rendered sign-in/sign-up surfaces implement one.
+  const authImpl = /supabase\.auth\.signIn|supabase\.auth\.signUp|signInWithPassword|signUpWithPassword|<SignIn\b|<SignUp\b|ClerkSignIn/;
+  scan(join(ROOT, "apps"), /\.(ts|tsx)$/, (file) => {
+    const rel = relative(ROOT, file).split("\\").join("/");
+    if (rel.startsWith("apps/auth/")) return;
+    if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+    if (KNOWN_AUTH_SURFACES.has(rel)) return;
+    const isSurface = authPath.test(rel) || authImpl.test(readFileSync(file, "utf-8"));
+    if (isSurface) {
+      violations.push(`${rel}: implements auth outside apps/auth — federate to auth.spineworkspace.com`);
+    }
+  });
+  return violations;
+});
+
+// Rule 14: the connector runtime is a shared surface. Provider OAuth is
+// initiated by services/connector so it stays permission-checked and auditable;
+// an app that builds its own authorize URL bypasses that.
+check("R14", "Provider OAuth initiation never lives in an app", () => {
+  const violations = [];
+  const authorize = /oauth2?\/authorize|accounts\.google\.com\/o\/oauth2|slack\.com\/oauth|api\.notion\.com\/v1\/oauth/;
+  scan(join(ROOT, "apps"), /\.(ts|tsx)$/, (file) => {
+    const rel = relative(ROOT, file).split("\\").join("/");
+    if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+    if (KNOWN_APP_OAUTH_INITIATORS.has(rel)) return;
+    if (authorize.test(readFileSync(file, "utf-8"))) {
+      violations.push(`${rel}: initiates provider OAuth in an app — route it through services/connector`);
+    }
+  });
   return violations;
 });
 
