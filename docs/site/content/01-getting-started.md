@@ -1,51 +1,62 @@
-# Getting Started
-
-This guide is for developers and technical partners who want to understand IntegrateWise as an integration and extension target, not just as an end-user product.
+# Getting Started with Spine Workspace
 
 ## Prerequisites
 
-- A workspace tenant and user account with access to at least one domain.
-- Access to the systems you intend to connect.
-- Developer access to review API behaviors, webhook behaviors, and capability availability.
+- Cloudflare account with Workers access
+- IntegrateWise authentication (One Auth)
+- Tenant D1 database configured (Neon control-plane)
 
-Recommended reading before integration work:
+## First-Time Setup
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
-- `docs/architecture/PRODUCT_ARCHITECTURE.md`
-- `docs/internal/operations/API_REFERENCE.md`
+### 1. Authenticate
 
-## What IntegrateWise is
+```bash
+# Log in through the auth surface
+# Your session is managed by @integratewise/one-access
+```
 
-IntegrateWise is a governed operational continuity platform. At the product layer, it gives users a connected Workbench and a persistent Twin. At the platform layer, it normalizes operational context, reasons across connected systems, and executes approved actions with full traceability.
+### 2. Provision Your Tenant
 
-For partners and integrators, the most important concept is the **four-path integration model**:
+```bash
+# D1 database is provisioned per-tenant via Neon control-plane
+# Each tenant gets isolated operational Spine in D1
+```
 
-- API Connector
-- MCP Connector
-- AI Connector
-- API Wrapper
+### 3. Create Your First Context
 
-Each path has a distinct contract, auth lifecycle, capability surface, and governance boundary. Do not collapse them into one generic “integration connector” model.
+```bash
+# The Active Context Bundle materializes from:
+# - Operational truth (current state)
+# - Knowledge (documents, evidence, chunks)
+# - Memory (reviewed continuity, decisions)
+# - Signals (real-time data from connected systems)
+```
 
-## What this docs site covers
+### 4. Your First Projection
 
-- Platform and runtime architecture.
-- Integration setup and capability wiring.
-- Governance, execution, observability, and incident behavior.
-- Operational runbooks and troubleshooting.
+```bash
+# Projections resolve based on:
+# - Identity (who you are)
+# - Role (your function)
+# - Department (your team)
+# - Industry (your vertical)
+# - Entity (the customer you're working with)
+# - Intent (what you're trying to accomplish)
+# - Active context (current knowledge state)
+# - Permissions (what you're allowed to do)
+# - Entitlements (what you've licensed)
+```
 
-This site does not cover end-user marketing positioning, pitch decks, or selling language. For that, see `docs/marketing/` and `docs/public/` only if you need context, but treat them as Tier B material under `docs/CANON.md`.
+### 5. Make Your First Governed Action
 
-## How to use this site
+```bash
+# Every action flows through:
+# intent → capability → governance → approval → Hermes → provider → reconciliation → spine → projection refresh
+# Governance gate: allowed | approval_required | blocked
+```
 
-Start from the conceptual docs, then move to implementation and operations:
+## Next Steps
 
-1. Platform Overview
-2. Runtime Topology
-3. Integration Manager
-4. Connectors
-5. Capability Fabric
-6. Core Concepts
-7. Operations and Runbooks
-
-If you are integrating externally, pay special attention to governance, approval tokens, execution plans, and outcome ingestion. Those are the external contract boundaries.
+- Explore the [Quickstart](02-quickstart.md) for a faster tour
+- Dive into [Architecture Overview](10-architecture-overview.md) for the deep picture
+- Check [Deployment](41-deployment.md) if you're setting up a new environment

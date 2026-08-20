@@ -21,12 +21,9 @@ async function main() {
 
   const apiKey = args.find((_, i, a) => a[i - 1] === "--api-key") || process.env.IW_API_KEY;
 
-  const tenantId = args.find((_, i, a) => a[i - 1] === "--tenant-id") || process.env.IW_TENANT_ID;
-
   const server = createSpineMcpServer({
     gatewayUrl,
     apiKey,
-    tenantId,
   });
 
   const transport = new StdioServerTransport();

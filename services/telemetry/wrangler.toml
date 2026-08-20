@@ -18,6 +18,27 @@ binding = "LOGS_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
+# ═══════════════════════════════════════════════
+# PROD — required by the gateway-prod TELEMETRY binding
+# Deploy: wrangler deploy -c services/telemetry/wrangler.toml --env prod
+# ═══════════════════════════════════════════════
+[env.prod]
+name = "integratewise-telemetry-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+
+# NOT ISOLATED FROM DEV. integratewise-spine-cache is the same D1 the base (dev)
+# config binds, and the same one gateway-prod and 14 other Workers use. Splitting
+# it needs a new prod D1, which the current API token cannot create (D1 read/write
+# permission missing). Tracked as the prod D1 isolation follow-up; test is already
+# isolated on integratewise-spine-test, so the architecture lock's test/prod rule holds.
+[[env.prod.d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
 [dev]
 port = 8809
 inspector_port = 9269

@@ -66,6 +66,29 @@ binding = "DB"
 database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
+# ── Not inherited from the top level by named environments. ──
+[[env.test.queues.consumers]]
+queue = "connector-sync-test"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.test.queues.producers]]
+queue = "connector-sync-test"
+binding = "SYNC_QUEUE"
+
+# test-CONNECTOR_STATUS_test — isolated from dev/prod.
+[[env.test.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "a39351b73d014883a638b1eccd1faf11"
+
+[[env.test.durable_objects.bindings]]
+name = "SYNC_SCHEDULER"
+class_name = "SyncSchedulerDO"
+
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSchedulerDO"]
+
 [env.prod]
 name = "connector-sync-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -74,14 +97,46 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 ENVIRONMENT = "prod"
 FULL_SYNC_DELAY_HOURS = "36"
 
+# Was "integratewise-connector-prod", which does not exist in the account. The
+# connector service deploys its prod Worker as "connector-prod" (services/connector
+# /wrangler.toml [env.prod]). The old value would have failed the prod deploy.
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector-prod"
+service = "connector-prod"
 
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# ── Bindings below are NOT inherited from the top level by named environments. ──
+# Without them this Worker deploys to prod with no queue, no status cache, and no
+# scheduler Durable Object — it would come up and fail at runtime.
+
+# Isolated prod queue, provisioned separately from dev's "connector-sync" so a dev
+# sync cannot consume a prod message.
+[[env.prod.queues.consumers]]
+queue = "connector-sync-prod"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.producers]]
+queue = "connector-sync-prod"
+binding = "SYNC_QUEUE"
+
+# CACHE_PROD namespace. Dev binds the same id at the top level; splitting dev off
+# is tracked with the wider dev/prod resource separation.
+[[env.prod.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.prod.durable_objects.bindings]]
+name = "SYNC_SCHEDULER"
+class_name = "SyncSchedulerDO"
+
+[[env.prod.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSchedulerDO"]
 
 [dev]
 inspector_port = 9244

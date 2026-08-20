@@ -13,7 +13,7 @@
     }
   },
   "bin": {
-    "iw-spine-network": "./dist/cli.js"
+    "iw-spine-network": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -23,7 +23,9 @@
     "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean",
     "dev": "tsup src/index.ts src/cli.ts --format esm --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "pack:check": "pnpm run build && npm pack --dry-run --ignore-scripts --cache /private/tmp/iw-spine-network-npm-cache",
+    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run pack:check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",

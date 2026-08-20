@@ -85,6 +85,7 @@ route = { pattern = "twin.test.integratewise.ai", custom_domain = true }
 [env.test.vars]
 ENVIRONMENT = "test"
 LOG_LEVEL = "info"
+OBSERVE_INTERVAL_MINUTES = "5"
 
 [[env.test.services]]
 binding = "MCP_CONNECTOR"
@@ -124,6 +125,11 @@ index_name = "integratewise-knowledge"
 [env.test.ai]
 binding = "AI"
 
+# Not inherited from the top level. test-CACHE_test — isolated from dev/prod.
+[[env.test.kv_namespaces]]
+binding = "CACHE"
+id = "18f20cce477a4e92a6be398074d21449"
+
 # Workers AI binding for embeddings
 [ai]
 binding = "AI"
@@ -136,6 +142,7 @@ route = { pattern = "twin.integratewise.ai", custom_domain = true }
 [env.prod.vars]
 ENVIRONMENT = "prod"
 LOG_LEVEL = "warn"
+OBSERVE_INTERVAL_MINUTES = "5"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
@@ -174,6 +181,18 @@ index_name = "integratewise-knowledge"
 # Workers AI binding for embeddings
 [env.prod.ai]
 binding = "AI"
+
+# ── Not inherited from the top level by named environments. ──
+# Without the trigger block the prod Twin never runs its observe → reason → propose
+# loop; without CACHE it has no working store.
+[env.prod.triggers]
+crons = ["*/5 * * * *"]
+
+# Isolated prod cache (TWIN_CACHE_PROD), provisioned separately from the shared dev
+# CACHE namespace (18aa20df…) that iw-agent-runtime also binds.
+[[env.prod.kv_namespaces]]
+binding = "CACHE"
+id = "fba57bcb776c4a2fb97ca2dcad9aab1a"
 
 
 [dev]

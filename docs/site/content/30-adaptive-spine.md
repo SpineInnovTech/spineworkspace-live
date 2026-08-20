@@ -1,83 +1,104 @@
-# Adaptive Spine
+# Adaptive Spine: The Durable Continuity Substrate
 
-The Adaptive Spine is the canonical operational continuity network of IntegrateWise. It is not a dashboard, not an ESB, and not a simple database table collection.
+## Philosophy
 
-For the canonical data model, see `docs/architecture/SPINE_MODEL.md`, `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`, and `docs/architecture/PROJECTION_MODEL.md`.
+The Adaptive Spine is the **durability substrate** underneath all projections in the Spine Workspace. It is the contract that preserves operational continuity across sessions, projects, team changes, and even system migrations.
 
-## What the Spine is
+The Spine is **not** a cache. It is the authoritative state plane. Physical residency never confers logical ownership (§29 Book of Record).
 
-The Spine unifies operational objects across connected systems into governed, normalized continuity state. It resolves entities, maintains relationships, tracks meaningful change, and serves read projections to the Workbench and Twin.
+## Core Properties
 
-The Spine does not pass transient messages between applications. It is not middleware. It is the persistent, versioned representation of operational reality for a tenant.
+### 1. Single Source of Truth
 
-## What the Spine is not
+- The Spine is the canonical Spine; no UI surface owns its own database
+- Every projection is a **projection over** the Spine, not a separate store
+- Zero-trust: never trust, always derive (§24 Stop-Ship Rule #1)
+- All surfaces derive their state from the Spine; none independently persist
 
-- The Spine is not an ESB.
-- The Spine is not an agent runtime.
-- The Spine is not a chat log.
-- The Spine is not a cache-only copy of connected systems.
-- No model owns canonical truth.
-- No agent writes directly to the Spine.
+### 2. Per-Tenant Isolation
 
-## State substrate
+| Property | Description |
+|---|---|
+| **D1 database** | Per-tenant operational Spine; Neon control-plane manages tenant |
+| **Isolation** | Tenant A's data is logically separated from Tenant B's |
+| **Never shared** | No cross-tenant data leakage (R-01 through R-30 gap register) |
+| **Control plane** | Neon manages tenant provisioning; D1 holds operational state |
 
-The Spine is backed by separable substrate layers optimized for access patterns:
+### 3. Migration-Ready
 
-- D1 owns structured state and metadata.
-- KV owns hot projections and acceleration state.
-- R2 owns bytes, artifacts, evidence, and raw payloads.
-- Vectorize owns semantic retrieval vectors derived from source truth.
-- Durable Objects own runtime coordination state, not canonical truth.
+- R12 boundary rule: D1→Neon migration with `validateBoundaryGuard()`
+- Canonical writer targets correct per §29 Book of Record
+- Completeness and binding still proving (G-13 open)
+- No surface owns its own DB — migration affects all projections uniformly
 
-Product logic should talk to stable repository contracts. No product plane should depend on provider primitives.
+### 4. Continuity Across the Runtime Loop
 
-## Entity and relationship model
+The Spine preserves continuity through every phase of the runtime loop:
 
-Operational entities such as accounts, contacts, opportunities, projects, tickets, vendors, and invoices are represented as Spine contexts. Relationships are first-class. Entity resolution, deduplication, and identity normalization are spine responsibilities.
+```text
+LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
+        ↑                 ↑
+    Store in Spine    Approve Twin's Action
+   Ask your Twin     Assign your Twin
+```
 
-Context360 is a projection over Spine state. Raw provider tables are not surfaced directly to users.
+- **STORE**: Operational truth, knowledge, memory, and signals all persist to Spine
+- **THINK**: Twin reasons over the Active Context Bundle from Spine
+- **ACT**: Governed action flows through; Spine state updates via reconciliation
+- **REPEAT**: Projection refresh; Spine continuity maintained across cycles
 
-## Context continuity
+### 4. Evidence vs Audit
 
-Continuity is created through three load modes:
+- **Evidence creation**: Blocks during governance; async delivery via outbox (§31 R-04)
+- **Audit delivery**: Decoupled from evidence; written to audit plane after the fact
+- **Evidence ≠ audit**: Evidence blocks; audit delivers asynchronously
 
-- Creamy Load builds initial operational foundation from connected systems.
-- Delta Load absorbs recurring changes.
-- Streaming Load ingests real-time events.
+## Spine → Projection Flow
 
-Not every event becomes canonical truth. The platform filters, normalizes, synthesizes, governs, and promotes approved operational state into the Spine.
+```text
+Spine (D1 per-tenant)
+    │
+    ▼
+Context Compiler (Active Context Bundle)
+    │
+    ├─ Operational truth
+    │   │
+    │   └─ Current state of all things
+    │
+    ├─ Knowledge
+    │   │
+    │   └─ Documents, evidence, chunks, provenance
+    │
+    ├─ Memory
+    │   │
+    │   └─ Reviewed continuity, decisions, commitments
+    │
+    ├─ Signals
+    │   │
+    │   └─ Real-time data from connected systems
+    │
+    └─ Evidence
+        │
+        └─ Audit trail, decision records, agent decisions
+              │
+              └─→ AuditEvent (platform event envelope)
+                    │
+                    └─→ AgentDecisionRecord
+                          │
+                          └─→ Projection Resolver (feeds identity × role × dept × industry × entity × intent × context)
+```
 
-## Read path
+## Key Files
 
-The Workbench reads projections assembled from Spine state. Progressive loading is used to preserve responsiveness:
-
-- identity and header first
-- key operational state next
-- current work and primary relationships
-- recent timeline
-- knowledge and files
-- AI-generated interpretation asynchronously
-
-AI enrichment never blocks core operational content.
-
-## Write and promotion path
-
-Changes may originate from providers, users, Twin proposals, or execution outcomes. None become canonical automatically.
-
-Promotion depends on:
-
-- provider confirmation when applicable
-- policy alignment
-- data integrity validation
-- approval lineage when the change originated from a governed proposal
-
-Only promotion creates canonical Spine truth.
-
-## Partner assumptions
-
-Partners should assume:
-
-- connected-system state is a source, not canonical truth.
-- cached projections may lag behind canonical state and will show freshness metadata.
-- direct writes to Spine storage are prohibited outside governed pathways.
-- entity identifiers and relationships may change through promotion and reconciliation.
+- `packages/runtime/` — Cloudflare bindings, env, request/tenant context
+- `packages/core/` — IDs, errors, result types, shared primitives
+- `docs/internal/sql-migrations/d1/` — D1 migration SQL (0001_unified_schema.sql through 006_universal_ssot_v11_8.sql)
+- `docs/internal/sql-migrations/flow-a/` — Flow A spine integration SQL
+- `CANONICAL_SPINE_SCHEMA.sql` — Canonical spine schema (108K, docs/architecture/)
+- `TENANT_D1_OPERATIONAL_SCHEMA.sql` — Per-tenant D1 operational schema (docs/architecture/)
+- `CONTROL_PLANE_SCHEMA_AMENDMENTS.sql` — Control plane amendments (docs/architecture/)
+- `scripts/release/validate-platform-deployment.sh` — Validates D1/Neon boundary
+- `spine-schema-canonical.md` — Book of Record v1.0 (now superseded by Manual v1.1)
+- `IntegrateWise_Canonical_Product_and_Platform_Spec_v1.0_CLEAN.md` — v1.0 spec (superseded)
+- `Spine Workspace — Canonical Product & Runtime Manual.md` — **Manual v1.1** (single authoritative doc)
+- `scripts/release/deploy-platform.sh` — Deployment with Spine continuity checks

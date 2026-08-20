@@ -1,63 +1,60 @@
-# Quickstart
+# Quickstart: Spine Workspace in 5 Minutes
 
-This quickstart is a compressed integration orientation for developers and partners who need to move fast without skipping the platform’s hard boundaries.
+## Objective
 
-## 1. Read the integration contract
+Get a minimal Spine Workspace running with one projection and one governed action.
 
-Start with the integration boundary docs:
+## Steps
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
-- `docs/platform-specs/24-integration-manager.md`
-- `docs/internal/operations/API_REFERENCE.md`
+### Step 1: Authenticate
 
-## 2. Understand the four paths
+```bash
+# Use @integratewise/one-access for session/identity management
+# The workspace is always authenticated-first
+```
 
-Use the right path for the job:
+### Step 2: Provision Context
 
-- REST/GraphQL for structured system reads and governed mutations.
-- Webhooks for async inbound events.
-- MCP for dynamic tool and resource exposure with governance interception.
-- Database/queue for high-throughput ingress when applicable.
+```bash
+# A minimal Active Context Bundle requires:
+# - One operational truth entry in D1
+# - One knowledge document (evidence)
+# - One signal from a connected system
+# - One memory commitment (reviewed)
+```
 
-Do not bypass these boundaries with ad hoc transport choices.
+### Step 3: Resolve a Projection
 
-## 3. Understand the execution contract
+```bash
+# Projection resolves identity × role × dept × industry × entity × intent × context
+# The default projection for a new user maps to: role=sales, industry=technology, entity=prospect
+```
 
-External integrations do not execute actions directly inside IntegrateWise. The canonical flow is:
+### Step 4: Try a Governed Action
 
-1. Twin proposes work.
-2. Approval Center governs and issues an approval token.
-3. Handoff layer packages an approved ExecutionPlan.
-4. Customer environment executes.
-5. Customer environment posts outcomes back to IntegrateWise.
+```bash
+# Flow: intent → capability → governance → approval → Hermes → provider → reconciliation → spine → projection refresh
+# Start with "allowed" governance (no approval needed)
+# Progress to "approval_required" for actions needing human sign-off
+```
 
-If you need outbound execution from IntegrateWise infrastructure, confirm whether Customer Zero execution is active for the target tenant. For most external tenants, execution is handed off, not centralized.
+### Step 5: Refresh the Projection
 
-## 4. Review the canonical acceptance criteria
+```bash
+# After any action, the projection refreshes automatically
+# The Adaptive Spine preserves continuity across the refresh
+```
 
-A proposed integration or extension is canonical only if it preserves:
+## What You've Achieved
 
-- Workbench-first composition.
-- Four distinct connection paths.
-- Separation of Activation Bridge and Continuity Bridge.
-- Two-gate Governance.
-- ExecutionPlan as the approval target.
-- Promotion as the only path to canonical Spine truth.
-- Swappable provider architecture with no direct SDK leakage from product code.
+- Authenticated workspace running
+- Minimal context assembled via Active Context Bundle
+- One projection rendered for your role/industry/entity
+- One governed action executed through the full chain
+- Projection refreshed with new state
 
-## 5. Use the right surfaces
+## Continue Exploring
 
-| Task                           | Surface                          |
-| ------------------------------ | -------------------------------- |
-| Connect a provider             | Integration Manager              |
-| Inspect available capabilities | Capability Fabric                |
-| Trigger Twin reasoning         | Ask Your Twin / Assign Your Twin |
-| Execute approved action        | Approve Twin's Action            |
-| Receive execution outcomes     | Outcome Ingestion API            |
-
-## 6. Operational guardrails
-
-- Never bypass approval for consequential actions.
-- Never write secrets, tokens, IPs, or credentials into code, comments, docs, or logs.
-- Never treat cached projections as canonical truth.
-- Always review provider health and sync state before assuming upstream state is current.
+- [Getting Started](01-getting-started.md) for deeper setup
+- [Architecture Overview](10-architecture-overview.md) for the full picture
+- [Integration Manager](20-integration-manager.md) for connecting your systems

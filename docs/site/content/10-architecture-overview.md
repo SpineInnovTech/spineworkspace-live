@@ -1,99 +1,137 @@
-# Architecture Overview
+# Platform Overview: Spine Workspace Architecture
 
-This page gives developers and partners a compact but practical view of IntegrateWise platform architecture. It is not a marketing summary. It is oriented around integration points, ownership boundaries, runtime behavior, and operational expectations.
+## The Canonical Hierarchy
 
-For the complete canonical platform specification, see:
-
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
-- `docs/architecture/PRODUCT_ARCHITECTURE.md`
-- `docs/architecture/WORKBENCH_DOCTRINE.md`
-- `docs/architecture/SPINE_MODEL.md`
-
-## High-level architecture
-
-IntegrateWise has three major responsibilities:
-
-- Assemble permitted operational context across connected systems.
-- Provide a governed execution and continuity loop.
-- Present role-aware Workbench surfaces without leaking raw provider complexity to users.
-
-The platform achieves this through a contract-driven runtime stack with strict separation between internal state, provider adapters, AI connectors, governance, execution, and presentation.
-
-## Key invariants
-
-These are non-negotiable platform rules:
-
-- Adaptive Spine owns canonical operational truth.
-- No model owns canonical truth.
-- No agent writes directly to the Spine.
-- Product code never imports provider SDKs directly.
-- No external provider owns an architectural boundary.
-- Twin proposes; the user approves; Hermes coordinates execution when authorized.
-- Execution and synchronization are independent modes.
-- Confidence never grants authority.
-- Every consequential action is logged with actor, authority, evidence, execution-plan version, approval record, provider outcome, sync result, and a tamper-proof audit event.
-
-## Integration-facing architecture
-
-For developers and partners, the most practical architectural rule is the swappable provider resolution pipeline:
-
-```text
-Plane -> Contract -> Configuration Binding -> Provider Registry -> Adapter -> Provider
+```
+One Auth → Adaptive Spine → Projection Engine → Workbench → Twin →
+Capability Fabric → Governance → Execution → Verify → Reconcile → Spine
 ```
 
-This means you do not integrate against a hardcoded provider interface. You integrate against a contract. The Configuration Manager resolves the concrete adapter. The Provider Registry manages lifecycle, health, and failover. The adapter owns authentication, serialization, retries, and vendor error mapping.
+## Core Concepts
 
-## Connectivity surface
+### 1. One Auth
+- Single authentication surface
+- All authorization flows through unified permission layer
+- No surface owns its own auth
 
-The platform preserves four distinct connectivity paths:
+### 2. Adaptive Spine
+- **Durable continuity substrate** underneath all projections
+- The Spine is the contract; no UI surface owns its own database
+- Per-tenant D1 operational Spine; Neon controls tenant
+- Never disposable cache — authoritative state plane
 
-- REST/GraphQL
-- Webhooks
-- MCP
-- Database/queue
+### 3. Projection Engine
+- Resolves projections based on: identity × role × department × industry × entity × intent × active context × permissions × entitlements × signals × capabilities × policy
+- Many contextual projections (role × department × industry × entity × intent × context)
+- Projection invalidation keys: `CURRENT/STALE/FAILED` states
 
-These four paths are first-class and non-interchangeable. Each path has its own contract, auth model, capability registry, and boundary conditions.
+### 4. Workbench
+- Core, first-party domain projection modules
+- 12 role workbences × 21 subdomains = 252 first-party projections max
+- Each contributes declarative domain behavior via `packages/workbenches/<domain>/`
+- Plugins = optional extensions (separate from core workbenches)
 
-## Data continuity architecture
+### 5. Twin
+- Contextual intelligence: Context Assembly + Retrieval + Memory + Reasoning + Research + Explanation + Preparation + Proposal + Coordination + Monitoring
+- Never acts without approval — prepares, humans approve
+- Context Bundle: operational truth + knowledge + memory + signals + evidence
 
-Operational continuity flows through three load modes:
+### 6. Capability Fabric
+- Capability registry/resolution/invocation contracts
+- What may be done, versus Governance (whether it may be done)
+- Capability → Connector/Provider → Execution → Reconciliation
 
-- Creamy Load: deep initial hydration.
-- Delta Load: recurring time-window change absorption.
-- Streaming Load: real-time event ingestion.
+### 7. Governance
+- **Hard gate** between capability resolution and Hermes execution
+- Three mutually exclusive states: `allowed | approval_required | blocked`
+- Evaluates: policy compliance, risk threshold, tenant isolation, credential scope, data residency, approval chain
 
-All three paths feed into the Adaptive Spine. Spine truth is promoted, not assumed. Provider success is not automatically canonical truth. Sync reconciles state. Promotion decides whether resolved state becomes canonical.
+### 8. Hermes
+- Execution engine; produces `RuntimeResult<T>`
+- Carries SourceProvenance on all derived results
+- Two-gate execution: pre-authorized `allowed` vs human `approval_required`
 
-## Execution architecture
+### 9. Four Flows
 
-Execution follows a governed contract chain:
+| Flow | Description |
+|---|---|
+| **Activation** | Onboarding: bringing new users, entities, and contexts into the Spine |
+| **Hydration/Sync** | Keeping projections fresh: rehydrating from Spine, syncing signal updates |
+| **Work** | Core loop: intent → capability → governance → Hermes → provider → outcome |
+| **Cognitive Proposal** | Twin proposes; human approves; outcome flows back through reconciliation |
 
-- Pre-Proposal Governance evaluates authority, scope, and policy.
-- Plan Builder compiles an immutable ExecutionPlan.
-- Post-Proposal Governance evaluates risk, evidence, confidence, and approval requirement.
-- The user approves when required.
-- Hermes coordinates execution through runtime adapters.
-- Sync reconciles provider state.
-- Outcome and promotion evaluate whether resulting state becomes canonical.
+### 10. 18-Layer Chain
 
-For external customers, the handoff layer replaces native execution. Execution happens in the customer environment, and outcomes are ingested back into IntegrateWise.
+| Layer | Description |
+|---|---|
+| 1 | External Ecosystem (APIs, SaaS, connectors) |
+| 2 | Connector / OAuth / Provider Runtime |
+| 3 | Normalization (provider → canonical Spine) |
+| 4 | Spine Store (D1 per-tenant, Neon control-plane) |
+| 5 | Knowledge (documents, evidence, chunks, provenance) |
+| 6 | Memory (reviewed continuity, decisions, commitments) |
+| 7 | Signals (real-time data from connected systems) |
+| 8 | Context Compiler (Active Context Bundle materialization) |
+| 9 | Projection Resolver (identity × role × dept × industry × entity × intent × context) |
+| 10 | Capability Resolution (what may be done) |
+| 11 | Governance (allowed/approval_required/blocked) |
+| 12 | Hermes (execution engine; RuntimeResult<T>) |
+| 13 | Provider (actual external API call) |
+| 14 | Reconciliation (verify provider state; reconcile outcomes) |
+| 15 | Promotion (lessons → memory; evidence → Spine) |
+| 16 | Projection Refresh (recompile workspace view) |
+| 17 | Workbench Render (present to user) |
+| 18 | Adaptive Spine (durable continuity underneath all layers) |
 
-## Security and tenant boundaries
+### 11. Stop-Ship Rules (24 rules)
 
-Multi-tenant isolation is enforced at the Provider Fabric layer. Tenant-specific workloads should assume:
+Key rules (see full list in documentation):
+1. No AI direct DB access (server-only packages conventional boundary)
+2. Spine is the single source of truth (no surface owns its own DB)
+3. Governance is a hard gate (never bypass)
+4. Twin never acts without approval
+5. L1/L2/L4/L7 never in user UI
+6. All credentials/server-side secrets never transitively reach browser
+7. TypeScript strict mode on all packages
+8. No new platform concepts without architecture review
+9. Consolidate into existing monorepo first (no new top-level apps)
+10. Client/server import boundaries desired
+11. D1 operational Spine per-tenant; Neon controls tenant
+12. R12 boundary rule: D1→Neon migration with validateBoundaryGuard()
+13. Evidence creation blocks but audit delivery async via outbox
+14. Two-gate execution: pre-authorized `allowed` vs human `approval_required`
+15. Policy-preauthorized flow respects `allowed`; human overrides to `approval_required`
+16. No "Allow/Approve/Deny" in marketing surfaces (vocab: `allowed | approval_required | blocked`)
+17. 12 role workbenches × 21 subdomains = 252 max projections
+18. 9 named flows with promotion gate
+19. 18-layer chain must resolve without broken links
+20. MCP tools must map to governed capabilities (not direct provider calls)
+21. Projection invalidation keys must include `CURRENT/STALE/FAILED` states
+22. Source provenance must be encoded on all derived results
+23. 7-phase go-live sequence must complete before production
+24. Zero-trust: never trust, always derive
 
-- tenant-scoped execution contexts.
-- workspace-scoped queries and permissions.
-- secrets resolved just-in-time and never persisted in configuration.
-- provider credential rotation without customer-visible downtime.
+### 12. 7-Phase Go-Live Sequence
 
-## Observability expectations
+| Phase | Description |
+|---|---|
+| 1 | Discover: map the ecosystem, inventory all systems, define the Spine contract |
+| 2 | Install: set up the Adaptive Spine, configure auth, provision tenants |
+| 3 | Onboard: bring the first team/contexts into the workspace |
+| 4 | Activate: enable the first projections, activate the Twin |
+| 5 | Execute: first governed actions flow through the complete chain |
+| 6 | Reconcile: outcomes reconcile; lessons promote to memory |
+| 7 | Continue: the runtime loop is established; ongoing discovery/continue |
 
-Operators and partners should expect:
+## Key Files
 
-- correlation IDs at the edge.
-- structured audit events for every consequential action.
-- provider health and degradation states exposed through registry telemetry.
-- execution tracking by approval token, proposal, plan version, and outcome event.
-
-These are not optional for production integrations.
+- `AGENTS.md` — Deploy config + architecture authority (Manual v1.1 supersedes architecture SSOT)
+- `Spine Workspace — Canonical Product & Runtime Manual.md` — Manual v1.1 (20 Aug 2026); single authoritative doc
+- `wrangler.toml` — Root Cloudflare config
+- `services/hermes/wrangler.toml` — Hermes prod profile
+- `services/govern/wrangler.toml` — Governance
+- `scripts/release/deploy-platform.sh` — Canonical core release deployer
+- `scripts/release/validate-platform-deployment.sh` — Platform Lock v1.0 validation
+- `packages/workbenches/` — 12 role workbenches
+- `packages/core/` — IDs, errors, result types, shared primitives
+- `packages/runtime/` — Cloudflare bindings, env, request/tenant context

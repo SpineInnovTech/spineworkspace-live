@@ -174,12 +174,16 @@ name = "iw-agent-runtime-prod"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
 
+# database_name was "integratewise-spine-cache-prod", which does not exist — the id
+# below is integratewise-spine-cache. Wrangler resolves by id, so this was cosmetic,
+# but the mismatch made the prod store look isolated when it is not.
 [[env.prod.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache-prod"
+database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.kv_namespaces]]
@@ -189,6 +193,76 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 [[env.prod.r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
+
+# ── Not inherited from the top level by named environments. ──
+# Without the blocks below the prod Worker deploys with none of its seven agent
+# Durable Objects, no sibling service bindings, and no Workers AI binding — i.e. the
+# agent runtime would start with no agents.
+
+[env.prod.ai]
+binding = "AI"
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+[[env.prod.migrations]]
+tag = "v1"
+new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
+
+[[env.prod.migrations]]
+tag = "v2"
+new_sqlite_classes = [
+  "DiscoveryAgent",
+  "SchemaAgent",
+  "TriageAgent",
+  "CoworkerAgent",
+  "AdaptiveAutotunerAgent",
+]
 
 [dev]
 port = 8808
