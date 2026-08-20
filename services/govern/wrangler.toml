@@ -28,19 +28,19 @@ binding = "DB"
 database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
-[[env.prod]]
+[env.prod]
 name = "govern-prod"
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-prod"
 database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
 
-[env.prod.secrets_store_secrets]
+[[env.prod.secrets_store_secrets]]
 binding = "SERVICE_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SERVICE_SECRET"
 
-[env.prod.secrets_store_secrets]
+[[env.prod.secrets_store_secrets]]
 binding = "APPROVAL_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "APPROVAL_SIGNING_SECRET"
