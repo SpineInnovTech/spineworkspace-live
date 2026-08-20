@@ -1,5 +1,5 @@
 {
-  "name": "iw-spine-network",
+  "name": "@integratewise/spine-network",
   "version": "1.1.0",
   "description": "Host-neutral IW-Spine-Network MCP distribution for 19 governed IntegrateWise semantic tools",
   "type": "module",
@@ -60,5 +60,6 @@
     "vscode"
   ],
   "author": "IntegrateWise",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "private": true
 }

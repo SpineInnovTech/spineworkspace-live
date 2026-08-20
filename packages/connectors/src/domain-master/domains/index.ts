@@ -9,4 +9,5 @@ export { ProductivityMasterConnector } from "./productivity";
 export { EngineeringMasterConnector } from "./engineering";
 export { ComplianceMasterConnector } from "./compliance";
 export { CommerceMasterConnector } from "./commerce";
+export { DataMasterConnector } from "./data";
 export { AIMasterConnector } from "./ai";

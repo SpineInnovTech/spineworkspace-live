@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-webhooks",
+  "name": "@integratewise/webhooks",
   "version": "1.0.0",
   "private": true,
   "description": "IntegrateWise Webhook Ingress - Cloudflare Worker",
@@ -28,5 +28,8 @@
   },
   "devDependencies": {
     "typescript": "^5.0.0"
+  },
+  "exports": {
+    ".": "./src/worker.ts"
   }
 }

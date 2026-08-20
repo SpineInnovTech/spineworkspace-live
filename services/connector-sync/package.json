@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-hubspot-sync",
+  "name": "@integratewise/connector-sync",
   "version": "1.0.0",
   "description": "HubSpot CRM data sync service for IntegrateWise",
   "main": "src/index.ts",
@@ -24,5 +24,7 @@
     "typescript": "^5.3.0",
     "vitest": "^1.0.0",
     "wrangler": "4.76.0"
-  }
+  },
+  "private": true,
+  "type": "module"
 }

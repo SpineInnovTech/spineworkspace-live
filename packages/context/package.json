@@ -12,6 +12,10 @@
     "build": "tsc --build",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@integratewise/context-contracts": "workspace:*",
+    "@integratewise/adaptive-spine": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "^5.4.0"
   }

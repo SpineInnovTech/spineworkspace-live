@@ -43,6 +43,8 @@ export interface ConnectorCatalogEntry<T = unknown> {
   domain: string;
   category: string;
   authType: AuthType;
+  /** Connector-specific configuration keys required before instantiation. */
+  requiredFields?: string[];
   /** Connector class; config shape is connector-specific (SalesforceConfig, HubSpotConfig, etc.). */
   class: new (config: any) => T;
   /** Optional: which departments this connector serves */
