@@ -36,7 +36,6 @@ done
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cache_dir="$repo_dir/.npm-cache"
 packages=(
-  "packages/spine-schema"
   "packages/sdk"
 )
 

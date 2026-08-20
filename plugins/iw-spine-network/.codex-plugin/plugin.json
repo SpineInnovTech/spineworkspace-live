@@ -1,0 +1,33 @@
+{
+  "name": "iw-spine-network",
+  "version": "1.0.0",
+  "description": "Governed workspace context and approval-gated actions through IntegrateWise Spine Network.",
+  "author": {
+    "name": "IntegrateWise",
+    "email": "support@integratewise.ai",
+    "url": "https://integratewise.ai"
+  },
+  "homepage": "https://integratewise.ai",
+  "repository": "https://github.com/integratewise/integratewise-live",
+  "license": "UNLICENSED",
+  "keywords": ["integratewise", "spine", "workspace", "governance", "mcp"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "IW-Spine-Network",
+    "shortDescription": "Governed context and approval-gated work from Spine Workspace.",
+    "longDescription": "Connect ChatGPT or Codex to IntegrateWise Spine Network for scoped operational context, Twin-prepared work, and governed actions. One-Auth protects identity, membership, consent, and tenant scope; managed connectors and the Spine schema remain private.",
+    "developerName": "IntegrateWise",
+    "category": "Productivity",
+    "capabilities": ["MCP", "Context", "Governed Actions"],
+    "websiteURL": "https://integratewise.ai",
+    "privacyPolicyURL": "https://integratewise.ai/privacy",
+    "termsOfServiceURL": "https://integratewise.ai/terms",
+    "defaultPrompt": [
+      "Show my governed work context from Spine.",
+      "Prepare an action and show me its approval plan.",
+      "Ask my Twin to prepare the next work item."
+    ],
+    "brandColor": "#0E7490"
+  },
+  "mcpServers": "./.mcp.json"
+}

@@ -1,122 +1,44 @@
 #!/usr/bin/env bash
-# Package iw-spine-network connector for marketplace distribution
-# Creates distribution bundles for ChatGPT, Claude, Notion, MCP, JS SDK, Python SDK
+# Assemble the host-neutral IW-Spine-Network release without publishing it.
 
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DIST_DIR="$ROOT_DIR/dist/iw-spine-network"
-VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PACKAGE_DIR="$REPO_ROOT/packages/spine-network"
+PLUGIN_DIR="$REPO_ROOT/plugins/iw-spine-network"
+OUTPUT_ROOT="$REPO_ROOT/releases"
+VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync('$PACKAGE_DIR/package.json', 'utf8')).version")"
 TIMESTAMP="$(date -u +%Y%m%d-%H%M%S)"
 RELEASE_NAME="iw-spine-network-v${VERSION}-${TIMESTAMP}"
-OUTPUT_DIR="$ROOT_DIR/releases"
+RELEASE_DIR="$OUTPUT_ROOT/$RELEASE_NAME"
 
-mkdir -p "$OUTPUT_DIR"
+echo "Validating IW-Spine-Network ${VERSION}..."
+pnpm --dir "$PACKAGE_DIR" run typecheck
+pnpm --dir "$PACKAGE_DIR" run test
+pnpm --dir "$PACKAGE_DIR" run distribution:check
+node "$REPO_ROOT/scripts/validate-openai-plugin-readiness.mjs"
 
-echo "📦 Packaging iw-spine-network v${VERSION}..."
-echo "   Source: $DIST_DIR"
-echo "   Output: $OUTPUT_DIR/$RELEASE_NAME"
+mkdir -p "$RELEASE_DIR/npm" "$RELEASE_DIR/openai-plugin" "$RELEASE_DIR/host-adapters"
 
-# Create release directory
-RELEASE_DIR="$OUTPUT_DIR/$RELEASE_NAME"
-mkdir -p "$RELEASE_DIR"
+echo "Packing the public npm distribution..."
+npm pack "$PACKAGE_DIR" \
+  --pack-destination "$RELEASE_DIR/npm" \
+  --ignore-scripts \
+  --cache /private/tmp/iw-spine-network-npm-cache
 
-# Copy all distribution artifacts
-cp -r "$DIST_DIR"/* "$RELEASE_DIR/"
+echo "Copying host adapters and release evidence..."
+cp "$PACKAGE_DIR/distribution-manifest.json" "$RELEASE_DIR/distribution-manifest.json"
+cp "$PACKAGE_DIR"/hosts/*.json "$RELEASE_DIR/host-adapters/"
+cp -R "$PLUGIN_DIR"/. "$RELEASE_DIR/openai-plugin/"
+cp "$REPO_ROOT/services/mcp-connector/server.json" "$RELEASE_DIR/server.json"
+cp "$REPO_ROOT/docs/deployment/IW_SPINE_NETWORK_MULTI_HOST_DISTRIBUTION.md" "$RELEASE_DIR/RELEASE_GATES.md"
 
-# Create manifest
-cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
-{
-  "connector_id": "iw-spine-network",
-  "name": "IntegrateWise Spine Network",
-  "version": "$VERSION",
-  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "distribution": {
-    "chatgpt-plugin": {
-      "path": "chatgpt-plugin",
-      "files": ["ai-plugin.json", "openapi.json"],
-      "install_url": "https://chat.openai.com/gpts/store/integratewise"
-    },
-    "claude-connector": {
-      "path": "claude-connector",
-      "files": ["claude-manifest.json"],
-      "install_url": "https://claude.ai/integrations/integratewise"
-    },
-    "notion-integration": {
-      "path": "notion-integration",
-      "files": ["notion-manifest.json"],
-      "install_url": "https://www.notion.so/integrations/integratewise"
-    },
-    "mcp-server": {
-      "path": "mcp-server",
-      "files": ["mcp-manifest.json"],
-      "endpoint": "https://mcp.integratewise.ai/mcp/v1"
-    },
-    "js-sdk": {
-      "path": "js-sdk",
-      "files": ["package.json", "src/index.ts"],
-      "npm_package": "@integratewise/spine-sdk",
-      "install": "npm install @integratewise/spine-sdk"
-    },
-    "python-sdk": {
-      "path": "python-sdk",
-      "files": ["pyproject.toml", "integratewise_spine/"],
-      "pypi_package": "integratewise-spine-sdk",
-      "install": "pip install integratewise-spine-sdk"
-    }
-  },
-  "authentication": {
-    "method": "oauth2",
-    "authorization_url": "https://auth.integratewise.ai/oauth/authorize",
-    "token_url": "https://auth.integratewise.ai/oauth/token",
-    "scopes": [
-      "spine:read",
-      "spine:write",
-      "memory:read",
-      "memory:write",
-      "actions:propose",
-      "actions:execute",
-      "connectors:list",
-      "workspace:resolve"
-    ]
-  },
-  "endpoints": {
-    "api_base": "https://api.integratewise.ai",
-    "mcp_endpoint": "https://mcp.integratewise.ai/mcp/v1",
-    "ai_gateway": "https://gateway.integratewise.ai",
-    "docs": "https://docs.integratewise.ai/sdk"
-  }
-}
-EOF
+(
+  cd "$OUTPUT_ROOT"
+  tar -czf "${RELEASE_NAME}.tar.gz" "$RELEASE_NAME"
+  shasum -a 256 "${RELEASE_NAME}.tar.gz" > "${RELEASE_NAME}.tar.gz.sha256"
+)
 
-# Create distribution archives
-echo "📦 Creating distribution archives..."
-
-# Full release archive
-cd "$OUTPUT_DIR"
-tar -czf "${RELEASE_NAME}.tar.gz" "$RELEASE_NAME"
-shasum -a 256 "${RELEASE_NAME}.tar.gz" > "${RELEASE_NAME}.tar.gz.sha256"
-
-# Individual platform packages
-for platform in chatgpt-plugin claude-connector notion-integration mcp-server js-sdk python-sdk; do
-    if [ -d "$RELEASE_DIR/$platform" ]; then
-        tar -czf "${RELEASE_NAME}-${platform}.tar.gz" -C "$RELEASE_DIR" "$platform"
-        shasum -a 256 "${RELEASE_NAME}-${platform}.tar.gz" > "${RELEASE_NAME}-${platform}.tar.gz.sha256"
-    fi
-done
-
-echo ""
-echo "✅ Packaging complete!"
-echo ""
-echo "📁 Release artifacts in $OUTPUT_DIR:"
-ls -la "$OUTPUT_DIR"/${RELEASE_NAME}*
-echo ""
-echo "🚀 Next steps:"
-echo "1. Upload ChatGPT plugin: $RELEASE_DIR/chatgpt-plugin/ai-plugin.json"
-echo "2. Submit Claude connector: $RELEASE_DIR/claude-connector/claude-manifest.json"
-echo "3. Submit Notion integration: $RELEASE_DIR/notion-integration/notion-manifest.json"
-echo "4. Deploy MCP server: $RELEASE_DIR/mcp-server/mcp-manifest.json"
-echo "5. Publish JS SDK: cd $RELEASE_DIR/js-sdk && npm publish"
-echo "6. Publish Python SDK: cd $RELEASE_DIR/python-sdk && pip wheel . && twine upload dist/*"
-echo ""
-echo "📋 MANIFEST.json created at: $RELEASE_DIR/MANIFEST.json"
+echo "Release candidate assembled: $RELEASE_DIR"
+echo "Archive: $OUTPUT_ROOT/${RELEASE_NAME}.tar.gz"
+echo "No npm publish, deployment, OAuth activation, or marketplace submission was performed."

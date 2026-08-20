@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/auth-onboarding-mfe",
   "version": "1.0.0",
+  "private": true,
   "description": "Reusable microfrontend: Login / Signup / Onboarding — separate invokable surface",
   "type": "module",
   "main": "./dist/index.js",

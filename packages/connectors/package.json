@@ -1,6 +1,7 @@
 {
   "name": "@integratewise/connectors",
   "version": "1.0.0",
+  "private": true,
   "description": "IntegrateWise connectors for accounting, compliance, and business systems",
   "main": "src/index.ts",
   "types": "src/index.ts",

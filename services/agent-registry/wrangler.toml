@@ -18,8 +18,8 @@ ENVIRONMENT = "development"
 
 [[env.dev.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-dev"
-database_id = "to-be-created-agent-registry-dev"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.test]
 name = "integratewise-agent-registry-test"
@@ -29,8 +29,8 @@ ENVIRONMENT = "test"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-test"
-database_id = "to-be-created-agent-registry-test"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 # Not inherited from the top level by named environments.
 [[env.test.services]]
@@ -51,8 +51,8 @@ service = "pipeline-prod"
 # Was database_name "integratewise-spine-cache-prod" / database_id
 # "to-be-created-agent-registry-prod" — neither existed, so this service could not
 # deploy to any environment. Repointed at the same D1 the rest of the prod ring uses
-# so it is deployable now. Dev and test still carry to-be-created placeholders and
-# are still undeployable; fixing those needs D1 create permission on the API token.
+# so it is deployable now. Dev and test have since been repointed at the real shared
+# cache and test databases; no to-be-created placeholders remain.
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
