@@ -389,6 +389,8 @@ const solutions: Record<
     description:
       "Every account's health, usage, risk, and renewal timeline assembled in one success workspace.",
     points: ["Account health signals", "Twin-assembled QBRs", "Governed escalation queues"],
+    integrations: "Salesforce · HubSpot · Zendesk · Gainsight · Gmail · Slack · Notion",
+    metrics: "Earlier risk signals · Twin-assembled QBRs · Governed escalation paths",
   },
   "technical-account-success": {
     name: "Technical Account Success",
