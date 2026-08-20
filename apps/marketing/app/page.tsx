@@ -1,22 +1,21 @@
-import { Header } from "@/components/header-client";
-import { HeroSection } from "@/components/hero-section";
-import { SpineSection } from "@/components/spine-section-client";
-import { SolutionSection } from "@/components/solution-section-client";
-import { HomeSections, HomeBottomSections } from "@/components/home-sections-client";
-import { Footer } from "@/components/footer";
+import { Metadata } from "next";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { SpineSelfOrganizingLanding } from "@/components/spine-self-organizing-landing";
+
+export const metadata: Metadata = {
+  title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category} | ${MARKETING_POSITIONING.companyName}`,
+  description: MARKETING_POSITIONING.summary,
+  openGraph: {
+    title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category}`,
+    description: MARKETING_POSITIONING.summary,
+  },
+};
 
 export default function Home() {
   return (
-    <div className="min-h-screen" style={{ background: "rgb(var(--dark-section))" }}>
-      <Header initiallyHidden />
-      <main id="main">
-        <HeroSection />
-        <HomeSections />
-        <SpineSection />
-        <SolutionSection />
-        <HomeBottomSections />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <SpineSelfOrganizingLanding />
+      <ContinuityHome />
+    </>
   );
 }

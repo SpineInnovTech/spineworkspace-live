@@ -28,11 +28,49 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // All other subdomains are owned by the operational Workbench.
-  // Redirect them to the unified app surface so the marketing app never
-  // presents departmental UI as separate layers.
-  const redirectUrl = new URL(url.pathname + url.search, "https://app.spineworkspace.com");
-  return NextResponse.redirect(redirectUrl);
+  // Solution Subdomain Landing Pages mapping
+  const solutionSubdomainMap: Record<string, string> = {
+    sales: "/solutions/sales",
+    marketing: "/solutions/marketing",
+    cs: "/solutions/customer-success",
+    "customer-success": "/solutions/customer-success",
+    "technical-account-success": "/solutions/technical-account-success",
+    finance: "/solutions/finance",
+    revops: "/solutions/revops",
+    founder: "/solutions/founders",
+    support: "/solutions/customer-support",
+    engineering: "/solutions/engineering",
+    operations: "/solutions/operations",
+  };
+
+  if (subdomain in solutionSubdomainMap) {
+    const targetPath = solutionSubdomainMap[subdomain];
+    // If the path is root (/), rewrite to the solution landing page
+    if (url.pathname === "/" || url.pathname === "") {
+      url.pathname = targetPath;
+      return NextResponse.rewrite(url);
+    }
+    return NextResponse.next();
+  }
+
+  // Activation and Auth subdomains redirect to their dedicated hosts
+  if (subdomain === "activation") {
+    return NextResponse.redirect(
+      new URL("https://activation.spineworkspace.com" + url.pathname + url.search)
+    );
+  }
+  if (subdomain === "auth") {
+    return NextResponse.redirect(
+      new URL("https://auth.spineworkspace.com" + url.pathname + url.search)
+    );
+  }
+  if (subdomain === "app") {
+    return NextResponse.redirect(
+      new URL("https://app.spineworkspace.com" + url.pathname + url.search)
+    );
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {

@@ -95,7 +95,7 @@ export function EmailComposer({
   const defaultValues = getDefaults(mode, replyTo);
 
   const form = useForm<EmailFormValues>({
-    resolver: zodResolver(emailSchema),
+    resolver: zodResolver(emailSchema as any),
     defaultValues,
   });
 

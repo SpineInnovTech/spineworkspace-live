@@ -477,7 +477,31 @@ export function visibleProjectionGroups(viewer: ProjectionViewer = CURRENT_VIEWE
 }
 
 export function projectionBySlug(slug: string) {
-  return PROJECTION_GROUPS.flatMap((group) => group.items).find(
-    (item) => item.href === `/projections/${slug}`
+  const allItems = PROJECTION_GROUPS.flatMap((group) => group.items);
+  // 1. Direct href match
+  const directMatch = allItems.find(
+    (item) => item.href === `/projections/${slug}` || item.href === `/${slug}`
   );
+  if (directMatch) return directMatch;
+
+  // 2. Suffix or prefix match (e.g. "sales" matching "/projections/work/sales")
+  const nestedMatch = allItems.find(
+    (item) =>
+      item.href.endsWith(`/${slug}`) ||
+      item.href === `/projections/work/${slug}` ||
+      item.href === `/projections/personal/${slug}`
+  );
+  if (nestedMatch) return nestedMatch;
+
+  // 3. Dynamic generic shell for any valid canonical projection domain
+  const title = slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+  return shell(slug, title, LayoutDashboard, "entity", "dashboard", "work:read", {
+    description: `${title} operational projection workspace`,
+    capabilityRef: `${slug}.*`,
+    syncModes: ["connector", "pipeline"],
+  });
 }

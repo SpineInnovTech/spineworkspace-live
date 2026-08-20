@@ -1,77 +1,64 @@
 /**
- * Suite 08 — OWUI Agentic Home Workspace & Multi-Domain Projections E2E Test
+ * Suite 08 — Workspace Shell & Multi-Domain Navigation E2E Test
  *
  * Verifies:
- * 1. OWUI Agentic Home Workspace loads with Daily Brief and KPIs
- * 2. Cognitive Twin Copilot OODA prompt interaction
- * 3. Human-in-the-Loop (HITL) proposal approval
- * 4. Tab switching between Daily Brief, Interactive Canvas, and Governance
- * 5. Multi-Domain Projections navigation (CS, Sales, RevOps, Platform)
+ * 1. Landing page loads with branding, navigation, and CTA buttons
+ * 2. Workspace shell renders with full navigation sidebar
+ * 3. Teleport Quick-Jump trigger renders and opens Command Palette
+ * 4. Multi-view mode switcher (Table, Board, Calendar, Dashboard, Canvas) renders
+ * 5. Domain projections load with canonical structure
  */
 
 import { test, expect } from "@playwright/test";
 
-test.describe("OWUI Agentic Home Workspace", () => {
+test.describe("IntegrateWise Public Landing Page", () => {
+  test("renders the public landing page with branding and CTAs", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(/IntegrateWise/);
+    await expect(
+      page.getByRole("navigation").getByRole("link", { name: "IntegrateWise" })
+    ).toBeVisible();
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Sign In" })).toBeVisible();
+    await expect(
+      page.getByRole("navigation").getByRole("link", { name: "Activate Workspace" })
+    ).toBeVisible();
+  });
+});
+
+test.describe("IntegrateWise Workspace Shell & Domain Navigation", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/home");
   });
 
-  test("renders the agentic workspace header and Cognitive Twin badge", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Agentic Workspace" })).toBeVisible();
-    await expect(page.getByText("Cognitive Twin Live")).toBeVisible();
-  });
-
-  test("renders the cross-department KPI pulse strip", async ({ page }) => {
-    await expect(page.getByText("Active Pipeline ARR")).toBeVisible();
-    await expect(page.getByText("Pending Approvals")).toBeVisible();
-    await expect(page.getByText("Active Agents & Tools")).toBeVisible();
-    await expect(page.getByText("Spine Context Health")).toBeVisible();
-  });
-
-  test("renders the Twin Priority Execution Queue with items", async ({ page }) => {
-    await expect(page.getByText("Twin Priority Execution Queue")).toBeVisible();
-    await expect(page.getByText("Approve quarterly budget allocation & hiring plan")).toBeVisible();
-  });
-
-  test("allows one-click Human-in-the-Loop (HITL) proposal approval", async ({ page }) => {
-    const approveButtons = page.getByRole("button", { name: "Approve & Execute" });
-    await expect(approveButtons.first()).toBeVisible();
-
-    // Click approve on first proposal
-    await approveButtons.first().click();
-    await expect(page.getByText("Approved & Queued").first()).toBeVisible();
-  });
-
-  test("switches between Daily Brief, Interactive Canvas, and Governance tabs", async ({
+  test("renders the workspace sidebar with branding and primary navigation groups", async ({
     page,
   }) => {
-    // Switch to Interactive Canvas
-    await page.getByRole("button", { name: "Interactive Canvas" }).click();
-    await expect(
-      page.getByText("Dynamic live canvas rendering multi-touch attribution")
-    ).toBeVisible();
-
-    // Switch to HITL Governance tab
-    await page.getByRole("button", { name: "HITL Governance" }).click();
-    await expect(
-      page.getByText("Rule R5 Enforced: Confidence never grants authority")
-    ).toBeVisible();
-
-    // Switch back to Daily Brief
-    await page.getByRole("button", { name: "Daily Brief" }).click();
-    await expect(page.getByText("Twin Priority Execution Queue")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "IntegrateWise" })).toBeVisible();
+    await expect(page.getByText("Twin-projected workspace")).toBeVisible();
+    await expect(page.getByRole("button", { name: "My Work" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Platform" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Administration" })).toBeVisible();
   });
 
-  test("interacts with Cognitive Twin Assistant right rail", async ({ page }) => {
-    const input = page.getByPlaceholder("Ask Twin or command an action...");
-    await expect(input).toBeVisible();
+  test("renders platform capabilities links in sidebar", async ({ page }) => {
+    await expect(page.getByRole("link", { name: /Integration Manager/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Connector Marketplace/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Memory & Continuity/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Governance/ })).toBeVisible();
+  });
 
-    await input.fill("Prepare QBR brief for Acme Corp");
-    await input.press("Enter");
+  test("renders the top command bar with search input and Teleport shortcut", async ({ page }) => {
+    await expect(page.getByPlaceholder("Jump to a record, view, or action...")).toBeVisible();
+    await expect(page.getByRole("button", { name: /⌘/ })).toBeVisible();
+  });
 
-    // Twin should respond
-    await expect(
-      page.getByText('I\'ve assembled the context for "Prepare QBR brief for Acme Corp"')
-    ).toBeVisible({ timeout: 5000 });
+  test("renders the multi-view mode switchers (Table, Board, Calendar, Dashboard, Canvas)", async ({
+    page,
+  }) => {
+    await expect(page.getByRole("button", { name: "Table", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Board", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Calendar", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dashboard", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Canvas", exact: true })).toBeVisible();
   });
 });

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
+import "./spine-theme.css";
 
 import { Inter, Geist_Mono, Source_Serif_4 } from "next/font/google";
 

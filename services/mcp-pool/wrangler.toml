@@ -31,7 +31,10 @@ service = "integratewise-provider-management-mcp"
 
 [[env.dev.services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+# Base "integratewise-task-management" is not deployed in this account; the
+# customer-zero test profile (integratewise-task-management-test) is the
+# canonical non-prod target per services/task-management/wrangler.toml.
+service = "integratewise-task-management-test"
 
 [[env.dev.services]]
 binding = "INTEGRATION_MANAGEMENT"
@@ -40,6 +43,12 @@ service = "integratewise-integration-management-mcp-prod"
 [[env.dev.services]]
 binding = "SPINE"
 service = "integratewise-spine"
+
+# Continuity Bridge — canonical 20-tool surface (memory.*, session.*, TOOL group).
+# Locked by decision D-2026-06-06-008; see docs/ip/tech/CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md §4.
+[[env.dev.services]]
+binding = "CONTINUITY"
+service = "continuity"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }

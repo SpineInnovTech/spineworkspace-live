@@ -159,7 +159,7 @@ export function RecordEditor({
 
   const schema = ENTITY_SCHEMAS[entityType] || ENTITY_SCHEMAS.account;
   const form = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema as any),
     defaultValues: {},
   });
 

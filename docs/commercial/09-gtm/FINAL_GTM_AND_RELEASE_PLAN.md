@@ -3,8 +3,10 @@
 **Status:** Final product framing and evidence-gated release plan  
 **Company:** IntegrateWise  
 **Product:** Spine Workspace  
-**Updated:** 2026-08-13  
+**Updated:** 2026-08-20  
 **Authority:** Commercial and release plan, subordinate to the [canonical architecture](../../architecture/INTEGRATEWISE_ARCHITECTURE.md) and its [architecture index](../../architecture/README.md)
+
+> **Prerequisite:** The [Deployment Prerequisites](../../architecture/DEPLOYMENT_PREREQUISITES.md) defines the mandatory infrastructure, contract, and proof gates that must exist before any deployment event. This GTM plan cannot be executed until those prerequisites are satisfied.
 
 This plan turns the final product framing into an executable release sequence. It distinguishes contracts and repository implementations from capabilities proven in a deployed tenant. It does not replace architecture doctrine or the [current GTM canon](00-current-gtm-canon.md).
 
