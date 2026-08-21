@@ -14,7 +14,7 @@
     "package:linux": "electron-builder --linux"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
+    "@integratewise/gateway-sdk": "0.1.0",
     "electron-store": "^8.1.0"
   },
   "devDependencies": {
