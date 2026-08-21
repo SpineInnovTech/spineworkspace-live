@@ -1,6 +1,12 @@
 import * as fs from "fs";
 import * as path from "path";
 import { fetchInfisicalSecrets, pushInfisicalSecret } from "../packages/coda-pack/infisical";
+import {
+  MANAGED_KEYS,
+  findManagedKey,
+  generateKeyValue,
+  fingerprint,
+} from "./managed-keys";
 
 const SECRETS_DIR = path.join(__dirname, "..", ".iw");
 const SECRETS_FILE = path.join(SECRETS_DIR, "secrets.json");
@@ -104,6 +110,11 @@ Usage:
   npx tsx scripts/manage-secrets.ts pull                 Pull all raw secrets from Infisical vault to .iw/secrets.json
   npx tsx scripts/manage-secrets.ts push                 Push all local .iw/secrets.json secrets to Infisical vault
   npx tsx scripts/manage-secrets.ts delete <key>         Delete a secret locally
+
+Platform key provisioning (generates values; never prints them):
+  npx tsx scripts/manage-secrets.ts provision            Create every missing managed key in this environment
+  npx tsx scripts/manage-secrets.ts generate <key>       Create one managed key (refuses to overwrite)
+  npx tsx scripts/manage-secrets.ts generate <key> --rotate   Replace an existing managed key
 `);
     process.exit(0);
   }
@@ -212,6 +223,115 @@ Usage:
       console.log(
         `\n🎉 Push completed: ${successCount}/${localKeys.length} secrets successfully uploaded.`
       );
+      break;
+    }
+    case "generate":
+    case "provision": {
+      if (!isInfisicalConfigured()) {
+        console.error(
+          "❌ Infisical is not configured. Managed keys must be stored in the vault, not\n" +
+            "   only on this machine. Set INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET and\n" +
+            "   INFISICAL_PROJECT_ID, then re-run."
+        );
+        process.exit(1);
+      }
+
+      const infisicalEnv = getInfisicalEnv();
+      const rotate = args.includes("--rotate");
+
+      let targets = MANAGED_KEYS;
+      if (command === "generate") {
+        const requested = args[1];
+        if (!requested) {
+          console.error(
+            `❌ Key name required. Managed keys: ${MANAGED_KEYS.map((k) => k.name).join(", ")}`
+          );
+          process.exit(1);
+        }
+        const key = findManagedKey(requested);
+        if (!key) {
+          console.error(
+            `❌ "${requested.toUpperCase()}" is not a managed platform key.\n` +
+              `   Managed keys: ${MANAGED_KEYS.map((k) => k.name).join(", ")}\n` +
+              `   Use \`set\` for provider credentials and other externally issued secrets.`
+          );
+          process.exit(1);
+        }
+        targets = [key];
+      }
+
+      console.log(`🔐 Provisioning managed keys in Infisical environment "${infisicalEnv.INFISICAL_ENV}".`);
+
+      let remote: Record<string, string> = {};
+      try {
+        remote = await fetchInfisicalSecrets(infisicalEnv);
+      } catch (e) {
+        console.error(
+          "❌ Could not read the vault, so existing keys cannot be checked. Refusing to\n" +
+            "   generate and risk overwriting a live key:",
+          e instanceof Error ? e.message : String(e)
+        );
+        process.exit(1);
+      }
+
+      let created = 0;
+      let rotated = 0;
+      let kept = 0;
+
+      for (const key of targets) {
+        const exists = remote[key.name] !== undefined;
+
+        if (exists && !rotate) {
+          console.log(`  • ${key.name}: already present — left untouched`);
+          kept++;
+          continue;
+        }
+
+        const value = generateKeyValue(key);
+        try {
+          await pushInfisicalSecret(key.name, value, infisicalEnv);
+        } catch (e) {
+          console.error(
+            `  ❌ ${key.name}: vault write failed —`,
+            e instanceof Error ? e.message : String(e)
+          );
+          process.exitCode = 1;
+          continue;
+        }
+
+        // Mirror locally so `wrangler secret put` and local dev can read it.
+        secrets[key.name] = value;
+        saveSecrets(secrets);
+
+        if (exists) {
+          console.log(`  ↻ ${key.name}: rotated → ${fingerprint(value)}`);
+          rotated++;
+        } else {
+          console.log(`  ✅ ${key.name}: created → ${fingerprint(value)}`);
+          created++;
+        }
+      }
+
+      console.log(`\n${created} created, ${rotated} rotated, ${kept} already present.`);
+
+      if (created + rotated > 0) {
+        const changed = targets.filter((k) => secrets[k.name] !== undefined);
+        console.log("\nBind these into the Workers that consume them:");
+        for (const key of changed) {
+          for (const worker of key.boundBy) {
+            console.log(
+              `  (cd ${worker} && npx wrangler secret put ${key.name} --env <test|prod>)`
+            );
+          }
+        }
+        if (rotated > 0) {
+          console.log(
+            "\n⚠️  Rotating SIGNATURE_KEY invalidates verification of audit entries signed\n" +
+              "    with the previous key. Retain the old value until those entries are\n" +
+              "    re-verified or aged out."
+          );
+        }
+      }
       break;
     }
     case "list": {
