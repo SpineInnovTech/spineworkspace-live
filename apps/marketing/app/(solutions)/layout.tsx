@@ -13,7 +13,7 @@ import { resolveSiteConfig, resolveSolutionId } from "../../lib/hostname";
 export async function generateMetadata({ params }: { params: Promise<any> }): Promise<Metadata> {
   const hostname = "spineworkspace.com"; // Default for solutions
   const siteConfig = getSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return {
       title: "Solutions - Spine Workspace",
@@ -23,15 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<any> }): Pr
 
   return generateSeoMetadata(hostname, "/solutions", {
     title: "Solutions - Spine Workspace",
-    description: "Pre-configured workbenches tailored for specific roles, functions, and industries.",
+    description:
+      "Pre-configured workbenches tailored for specific roles, functions, and industries.",
   });
 }
 
-export default function SolutionsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function SolutionsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#100f0d] text-[#f5efe6]">
       <MarketingHeader siteKind="solution" />

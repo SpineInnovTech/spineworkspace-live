@@ -1,3 +1,17 @@
+/**
+ * Domain intelligence signal manifests.
+ *
+ * ⚠ THE SIGNALS IN THIS PACK DO NOT COMPUTE.
+ *
+ * Each `logic` field previously named a file and symbol in packages/connectors
+ * (`CustomerHealth`, `ChurnPrediction`, `RevenueForecaster`, `PipelineVelocity`,
+ * `SupportHealth`, `MarketingAttribution`). None of those symbols exist anywhere
+ * in the repository. Because `logic` is a string, nothing type-checked it and the
+ * manifests read as wired.
+ *
+ * They are marked UNIMPLEMENTED rather than repointed, because there is nothing
+ * to point at. A signal that cannot evaluate must not present as active.
+ */
 import { AcceleratorManifest } from "../types";
 
 export const CustomerHealthScore: AcceleratorManifest = {
@@ -15,7 +29,8 @@ export const CustomerHealthScore: AcceleratorManifest = {
       description: "0-100 score indicating overall account health.",
       source: "computed",
       trigger: "schedule",
-      logic: "packages/connectors/src/accelerators/index.ts (CustomerHealth)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for CustomerHealth. This signal does not evaluate.",
     },
   ],
 };
@@ -34,7 +49,8 @@ export const ChurnPrediction: AcceleratorManifest = {
       description: "Likelihood of churn in next 90 days (0-1).",
       source: "computed",
       trigger: "schedule",
-      logic: "packages/connectors/src/accelerators/index.ts (ChurnPrediction)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for ChurnPrediction. This signal does not evaluate.",
     },
   ],
 };
@@ -53,7 +69,8 @@ export const RevenueForecaster: AcceleratorManifest = {
       description: "Projected revenue for next quarter.",
       source: "computed",
       trigger: "schedule",
-      logic: "packages/connectors/src/accelerators/index.ts (RevenueForecaster)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for RevenueForecaster. This signal does not evaluate.",
     },
   ],
 };
@@ -73,7 +90,8 @@ export const PipelineVelocity: AcceleratorManifest = {
       description: "Average days to close.",
       source: "computed",
       trigger: "schedule",
-      logic: "packages/connectors/src/accelerators/index.ts (PipelineVelocity)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for PipelineVelocity. This signal does not evaluate.",
     },
   ],
 };
@@ -93,7 +111,8 @@ export const SupportHealth: AcceleratorManifest = {
       description: "Volume of tickets normalized by ARR.",
       source: "computed",
       trigger: "event",
-      logic: "packages/connectors/src/accelerators/support-marketing.ts (SupportHealth)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for SupportHealth. This signal does not evaluate.",
     },
   ],
 };
@@ -112,7 +131,8 @@ export const MarketingAttribution: AcceleratorManifest = {
       description: "Source of initial contact.",
       source: "computed",
       trigger: "schedule",
-      logic: "packages/connectors/src/accelerators/support-marketing.ts (MarketingAttribution)",
+      logic:
+        "UNIMPLEMENTED: no computation exists for MarketingAttribution. This signal does not evaluate.",
     },
   ],
 };

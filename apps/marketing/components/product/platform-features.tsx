@@ -46,7 +46,10 @@ export function PlatformFeatures() {
   ];
 
   return (
-    <section id="features" className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]">
+    <section
+      id="features"
+      className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Headline */}
         <div className="text-center mb-16">
@@ -69,7 +72,10 @@ export function PlatformFeatures() {
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-[color:var(--color)]/10 flex items-center justify-center">
-                    <Icon className="w-6 h-6 text-[color:var(--color)]" style={{ color: feature.color }} />
+                    <Icon
+                      className="w-6 h-6 text-[color:var(--color)]"
+                      style={{ color: feature.color }}
+                    />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-[#f5efe6] mb-3">{feature.title}</h3>

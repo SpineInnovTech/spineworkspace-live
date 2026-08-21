@@ -1,6 +1,6 @@
 /**
  * Navigation configuration for all marketing sites.
- * 
+ *
  * This file defines the navigation structure for different site types.
  * Navigation is context-aware based on the current site.
  */
@@ -316,7 +316,7 @@ export function getNavigationConfig(kind: SiteKind): NavigationConfig {
  */
 export function getSolutionNavigationConfig(solutionId: string): NavigationConfig {
   const baseConfig = getNavigationConfig("solution");
-  
+
   return {
     ...baseConfig,
     mainLinks: [

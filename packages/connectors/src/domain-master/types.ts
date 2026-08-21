@@ -58,6 +58,7 @@ export type DomainId =
   | "engineering"
   | "compliance"
   | "commerce"
+  | "data"
   | "ai";
 
 /**

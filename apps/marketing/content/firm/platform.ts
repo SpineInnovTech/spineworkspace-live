@@ -1,6 +1,6 @@
 /**
  * Firm site platform page content.
- * 
+ *
  * This file contains all content for the IntegrateWise platform page.
  */
 
@@ -119,8 +119,7 @@ export const platformArchitecture = {
     },
     {
       name: "Context Layer",
-      description:
-        "Intelligent context assembly that understands relationships between your data.",
+      description: "Intelligent context assembly that understands relationships between your data.",
       icon: "network",
       features: [
         "Entity resolution",
@@ -169,14 +168,8 @@ export const platformCapabilities = {
     {
       icon: "extensions",
       title: "Extensible Architecture",
-      description:
-        "Build custom extensions, integrations, and workflows on top of our platform.",
-      features: [
-        "Plugin architecture",
-        "Custom workflows",
-        "API access",
-        "Webhook support",
-      ],
+      description: "Build custom extensions, integrations, and workflows on top of our platform.",
+      features: ["Plugin architecture", "Custom workflows", "API access", "Webhook support"],
     },
     {
       icon: "ai",
@@ -205,8 +198,7 @@ export const platformCapabilities = {
     {
       icon: "collaboration",
       title: "Collaboration Features",
-      description:
-        "Work together with your team in real-time, with full context and visibility.",
+      description: "Work together with your team in real-time, with full context and visibility.",
       features: [
         "Real-time collaboration",
         "Shared workspaces",
@@ -229,14 +221,8 @@ export const platformCapabilities = {
     {
       icon: "mobile",
       title: "Mobile Access",
-      description:
-        "Access your workbench from anywhere, on any device.",
-      features: [
-        "Responsive design",
-        "Mobile apps",
-        "Offline support",
-        "Push notifications",
-      ],
+      description: "Access your workbench from anywhere, on any device.",
+      features: ["Responsive design", "Mobile apps", "Offline support", "Push notifications"],
     },
   ],
 };
@@ -315,48 +301,42 @@ export const platformDevelopers = {
     {
       icon: "code",
       title: "Developer Documentation",
-      description:
-        "Comprehensive documentation for building integrations and extensions.",
+      description: "Comprehensive documentation for building integrations and extensions.",
       href: "/docs",
       external: true,
     },
     {
       icon: "api",
       title: "REST API",
-      description:
-        "Full-featured REST API for programmatic access to our platform.",
+      description: "Full-featured REST API for programmatic access to our platform.",
       href: "/docs/api",
       external: true,
     },
     {
       icon: "sdk",
       title: "SDKs",
-      description:
-        "Official SDKs for popular programming languages and frameworks.",
+      description: "Official SDKs for popular programming languages and frameworks.",
       href: "/docs/sdks",
       external: true,
     },
     {
       icon: "cli",
       title: "CLI Tools",
-      description:
-        "Command-line tools for managing your workspace and integrations.",
+      description: "Command-line tools for managing your workspace and integrations.",
       href: "/docs/cli",
       external: true,
     },
     {
       icon: "plugins",
       title: "Plugin Development",
-      description:
-        "Build and publish custom plugins to extend our platform's functionality.",
+      description: "Build and publish custom plugins to extend our platform's functionality.",
       href: "/docs/plugins",
       external: true,
     },
     {
       icon: "webhooks",
       title: "Webhooks",
-      description:
-        "Receive real-time notifications for events in your workspace.",
+      description: "Receive real-time notifications for events in your workspace.",
       href: "/docs/webhooks",
       external: true,
     },
@@ -373,8 +353,7 @@ export const platformDevelopers = {
  */
 export const platformSecurity = {
   headline: "Enterprise-Grade Security",
-  subheadline:
-    "Your data is safe, secure, and always under your control.",
+  subheadline: "Your data is safe, secure, and always under your control.",
   principles: [
     {
       icon: "lock",

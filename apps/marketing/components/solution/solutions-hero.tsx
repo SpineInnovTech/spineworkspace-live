@@ -21,8 +21,8 @@ export function SolutionsHero() {
 
         {/* Subheadline */}
         <p className="mt-6 text-xl text-[#a89f91] max-w-2xl mx-auto leading-relaxed">
-          Sales, Customer Success, Finance, Engineering, Operations - each role
-          gets the information they need from all connected tools, in one place.
+          Sales, Customer Success, Finance, Engineering, Operations - each role gets the information
+          they need from all connected tools, in one place.
         </p>
 
         {/* CTA */}

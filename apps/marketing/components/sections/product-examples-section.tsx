@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, User, Briefcase, DollarSign, MessageSquare, Calendar, FileText } from "lucide-react";
+import {
+  ArrowRight,
+  User,
+  Briefcase,
+  DollarSign,
+  MessageSquare,
+  Calendar,
+  FileText,
+} from "lucide-react";
 
 export function ProductExamplesSection() {
   const [activeExample, setActiveExample] = useState("customer");
@@ -118,15 +126,10 @@ export function ProductExamplesSection() {
                 BEFORE: THE OLD WAY
               </span>
             </div>
-            <h3 className="text-xl font-bold text-[#f5efe6] mb-4">
-              {currentExample.role}
-            </h3>
+            <h3 className="text-xl font-bold text-[#f5efe6] mb-4">{currentExample.role}</h3>
             <div className="space-y-3">
               {currentExample.before.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-3 text-[#a89f91] text-sm"
-                >
+                <div key={index} className="flex items-center gap-3 text-[#a89f91] text-sm">
                   <span className="text-[#c47070] font-mono text-xs">{index + 1}.</span>
                   <span>{item}</span>
                 </div>
@@ -142,15 +145,10 @@ export function ProductExamplesSection() {
                 AFTER: WITH SPINE WORKSPACE
               </span>
             </div>
-            <h3 className="text-xl font-bold text-[#f5efe6] mb-4">
-              {currentExample.role}
-            </h3>
+            <h3 className="text-xl font-bold text-[#f5efe6] mb-4">{currentExample.role}</h3>
             <div className="space-y-3">
               {currentExample.after.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-3 text-[#a89f91] text-sm"
-                >
+                <div key={index} className="flex items-center gap-3 text-[#a89f91] text-sm">
                   <span className="text-[#7a9e8b] font-mono text-xs">{index + 1}.</span>
                   <span>{item}</span>
                 </div>

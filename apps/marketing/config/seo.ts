@@ -1,6 +1,6 @@
 /**
  * SEO configuration for marketing site.
- * 
+ *
  * This file centralizes all SEO metadata used across the marketing application.
  */
 
@@ -90,13 +90,7 @@ export const firmSeoConfig: SiteSeoConfig = {
     titleTemplate: "%s | IntegrateWise",
     defaultDescription:
       "IntegrateWise builds the self-organizing workspace. One workbench for all your work, with all your connected tools feeding into it.",
-    defaultKeywords: [
-      "workspace",
-      "productivity",
-      "workbench",
-      "integration",
-      "self-organizing",
-    ],
+    defaultKeywords: ["workspace", "productivity", "workbench", "integration", "self-organizing"],
     defaultAuthor: "IntegrateWise",
     openGraph: {
       type: "website",
@@ -140,8 +134,7 @@ export const firmSeoConfig: SiteSeoConfig = {
     },
     "/pricing": {
       title: "Simple, Transparent Pricing",
-      description:
-        "Start free, scale as you grow. Simple pricing with no hidden fees.",
+      description: "Start free, scale as you grow. Simple pricing with no hidden fees.",
     },
     "/company": {
       title: "About IntegrateWise",
@@ -150,13 +143,11 @@ export const firmSeoConfig: SiteSeoConfig = {
     },
     "/blog": {
       title: "IntegrateWise Blog",
-      description:
-        "Insights, updates, and perspectives on the future of work and productivity.",
+      description: "Insights, updates, and perspectives on the future of work and productivity.",
     },
     "/changelog": {
       title: "Product Changelog",
-      description:
-        "Stay up-to-date with the latest features, improvements, and fixes.",
+      description: "Stay up-to-date with the latest features, improvements, and fixes.",
     },
     "/status": {
       title: "System Status",
@@ -234,13 +225,11 @@ export const productSeoConfig: SiteSeoConfig = {
     },
     "/integrations": {
       title: "Integrations - Connect All Your Tools",
-      description:
-        "Connect all your existing tools and systems. No migration required.",
+      description: "Connect all your existing tools and systems. No migration required.",
     },
     "/marketplace": {
       title: "Marketplace - Extend Your Workspace",
-      description:
-        "Browse and install plugins, connectors, and integrations from our marketplace.",
+      description: "Browse and install plugins, connectors, and integrations from our marketplace.",
     },
     "/solutions": {
       title: "Solutions - Workbenches for Every Role",
@@ -254,13 +243,11 @@ export const productSeoConfig: SiteSeoConfig = {
     },
     "/blog": {
       title: "Spine Workspace Blog",
-      description:
-        "Insights, updates, and perspectives on the future of work and productivity.",
+      description: "Insights, updates, and perspectives on the future of work and productivity.",
     },
     "/changelog": {
       title: "Product Changelog",
-      description:
-        "Stay up-to-date with the latest features, improvements, and fixes.",
+      description: "Stay up-to-date with the latest features, improvements, and fixes.",
     },
   },
 };
@@ -329,10 +316,7 @@ export function getBaseSeoConfig(site: SiteConfig): BaseSeoConfig {
 /**
  * Get page-specific SEO config.
  */
-export function getPageSeoConfig(
-  site: SiteConfig,
-  path: string
-): PageSeoConfig | undefined {
+export function getPageSeoConfig(site: SiteConfig, path: string): PageSeoConfig | undefined {
   return getSeoConfig(site).pages[path];
 }
 

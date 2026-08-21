@@ -50,6 +50,7 @@ nav:
       - Capability Fabric: site/content/22-capability-fabric.md
   - Core Concepts:
       - Adaptive Spine: site/content/30-adaptive-spine.md
+      - 14A Adaptive Algorithm: site/content/14a-adaptive-algorithm.md
       - Governance & Approval: site/content/31-governance.md
       - Hermes & Execution: site/content/32-hermes-execution.md
       - Configuration Manager: site/content/33-configuration.md

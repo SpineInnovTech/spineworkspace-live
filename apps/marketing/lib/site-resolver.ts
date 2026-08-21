@@ -1,6 +1,6 @@
 /**
  * Site resolver for marketing application.
- * 
+ *
  * This file provides the core logic for resolving requests to the appropriate
  * site configuration, route group, and content based on the hostname.
  */
@@ -8,10 +8,23 @@
 import { getSiteConfig, getAllSites, type SiteConfig, type SiteKind } from "../config/sites";
 import { getSolution, getAllSolutions, type SolutionConfig } from "../config/solutions";
 import { getNavigationConfig, type NavigationConfig } from "../config/navigation";
-import { getSeoConfig, getBaseSeoConfig, type BaseSeoConfig, type PageSeoConfig } from "../config/seo";
+import {
+  getSeoConfig,
+  getBaseSeoConfig,
+  type BaseSeoConfig,
+  type PageSeoConfig,
+} from "../config/seo";
 import { getDomainConfig, getCanonicalUrl, type DomainConfig } from "../config/domains";
 import { getRedirectForPath, type RedirectConfig } from "../config/redirects";
-import { normalizeHostname, resolveSiteConfig, resolveSiteKind, resolveSolutionId, isMarketingHostname, type HostnameInfo, parseHostname } from "./hostname";
+import {
+  normalizeHostname,
+  resolveSiteConfig,
+  resolveSiteKind,
+  resolveSolutionId,
+  isMarketingHostname,
+  type HostnameInfo,
+  parseHostname,
+} from "./hostname";
 
 /**
  * Resolved site context for a request.
@@ -49,9 +62,12 @@ export interface ResolvedSiteContext {
  * Resolve the site context for a request.
  * This is the main entry point for hostname-based routing.
  */
-export function resolveSiteContext(hostname: string, path: string = "/"): ResolvedSiteContext | null {
+export function resolveSiteContext(
+  hostname: string,
+  path: string = "/"
+): ResolvedSiteContext | null {
   const hostnameInfo = parseHostname(hostname);
-  
+
   // If not a marketing site, return null
   if (!hostnameInfo.isMarketingSite) {
     return null;
@@ -61,7 +77,7 @@ export function resolveSiteContext(hostname: string, path: string = "/"): Resolv
   const kind = site.kind;
   const solutionId = hostnameInfo.solutionId;
   const solution = solutionId ? getSolution(solutionId) : undefined;
-  
+
   // Determine route group based on site kind
   let routeGroup = "";
   switch (kind) {
@@ -80,10 +96,8 @@ export function resolveSiteContext(hostname: string, path: string = "/"): Resolv
   const redirect = getRedirectForPath(path, hostname);
 
   // Get configurations
-  const navigation = solutionId 
-    ? getNavigationConfig("solution")
-    : getNavigationConfig(kind);
-  
+  const navigation = solutionId ? getNavigationConfig("solution") : getNavigationConfig(kind);
+
   const seo = getBaseSeoConfig(site);
   const domain = getDomainConfig(site);
 
@@ -110,7 +124,7 @@ export function resolveSiteContext(hostname: string, path: string = "/"): Resolv
  */
 export function resolveRouteGroup(hostname: string): string {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     // Default to product site for unknown hostnames
     return "(spineworkspace)";
@@ -134,7 +148,7 @@ export function resolveRouteGroup(hostname: string): string {
  */
 export function resolveEffectivePath(hostname: string, path: string): string {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   // If it's a solution site and the path is root, rewrite to the solution page
   if (siteConfig?.kind === "solution" && (path === "/" || path === "")) {
     return `/solutions/${siteConfig.solution}`;
@@ -159,7 +173,7 @@ export function resolveEffectivePath(hostname: string, path: string): string {
  */
 export function getCanonicalRequestUrl(hostname: string, path: string): string {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return new URL(path, `https://${hostname}`).toString();
   }
@@ -172,7 +186,7 @@ export function getCanonicalRequestUrl(hostname: string, path: string): string {
  */
 export function getCurrentNavigation(hostname: string): NavigationConfig {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return getNavigationConfig("product");
   }
@@ -187,19 +201,16 @@ export function getCurrentNavigation(hostname: string): NavigationConfig {
 /**
  * Get the SEO configuration for the current page.
  */
-export function getCurrentSeoConfig(
-  hostname: string,
-  path: string
-): BaseSeoConfig & PageSeoConfig {
+export function getCurrentSeoConfig(hostname: string, path: string): BaseSeoConfig & PageSeoConfig {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return getBaseSeoConfig({ host: hostname, kind: "product" });
   }
 
   const seoConfig = getSeoConfig(siteConfig);
   const pageConfig = seoConfig.pages[path] || seoConfig.pages["/*"] || {};
-  
+
   return {
     ...seoConfig.base,
     ...pageConfig,
@@ -211,7 +222,7 @@ export function getCurrentSeoConfig(
  */
 export function getSitesByKind(): Record<SiteKind, SiteConfig[]> {
   const sites = getAllSites();
-  
+
   return {
     firm: sites.filter((s) => s.kind === "firm"),
     product: sites.filter((s) => s.kind === "product"),
@@ -224,7 +235,7 @@ export function getSitesByKind(): Record<SiteKind, SiteConfig[]> {
  */
 export function getSolutionSites(): Array<SiteConfig & { solution: SolutionConfig }> {
   const sites = getAllSites().filter((s) => s.kind === "solution");
-  
+
   return sites.map((site) => {
     const solution = getSolution(site.solution!);
     return { ...site, solution: solution! };
@@ -237,27 +248,31 @@ export function getSolutionSites(): Array<SiteConfig & { solution: SolutionConfi
 export function isRouteGroupPath(routeGroup: string, path: string): boolean {
   switch (routeGroup) {
     case "(integratewise)":
-      return path.startsWith("/platform") || 
-             path.startsWith("/security") || 
-             path.startsWith("/pricing") ||
-             path.startsWith("/company") ||
-             path.startsWith("/blog") ||
-             path.startsWith("/changelog") ||
-             path.startsWith("/status") ||
-             path === "/";
-    
+      return (
+        path.startsWith("/platform") ||
+        path.startsWith("/security") ||
+        path.startsWith("/pricing") ||
+        path.startsWith("/company") ||
+        path.startsWith("/blog") ||
+        path.startsWith("/changelog") ||
+        path.startsWith("/status") ||
+        path === "/"
+      );
+
     case "(spineworkspace)":
-      return path.startsWith("/how-it-works") || 
-             path.startsWith("/twin") || 
-             path.startsWith("/governance") ||
-             path.startsWith("/integrations") ||
-             path.startsWith("/marketplace") ||
-             path.startsWith("/solutions") ||
-             path === "/";
-    
+      return (
+        path.startsWith("/how-it-works") ||
+        path.startsWith("/twin") ||
+        path.startsWith("/governance") ||
+        path.startsWith("/integrations") ||
+        path.startsWith("/marketplace") ||
+        path.startsWith("/solutions") ||
+        path === "/"
+      );
+
     case "(solutions)":
       return path.startsWith("/solutions/");
-    
+
     default:
       return false;
   }

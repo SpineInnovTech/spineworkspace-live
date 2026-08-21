@@ -6,8 +6,7 @@ Read [`AGENTS.md`](AGENTS.md) before changing product or platform code.
 
 **The canonical architecture is restored and active.**
 [`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md)
-carries the *Spine Workspace — Canonical Product & Runtime Manual* v1.1 (20 August
-2026) at the path `AGENTS.md` declares. It takes precedence over the rules below.
+carries the _Spine Workspace — Canonical Product & Runtime Manual_ v1.1 (20 August 2026) at the path `AGENTS.md` declares. It takes precedence over the rules below.
 
 - [`docs/adr/009-canonical-storage-authority.md`](docs/adr/009-canonical-storage-authority.md) — the storage authority decision that unblocked restoration, Accepted 2026-08-21.
 - [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — how the document was recovered, and the source hash it was restored from.

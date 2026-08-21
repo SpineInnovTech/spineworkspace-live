@@ -12,7 +12,7 @@ import { MarketingFooter } from "../../components/shell/marketing-footer";
 export async function generateMetadata({ params }: { params: Promise<any> }): Promise<Metadata> {
   const hostname = "spineworkspace.com";
   const siteConfig = getSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return {
       title: "Spine Workspace - One Workbench for All Your Work",
@@ -22,15 +22,12 @@ export async function generateMetadata({ params }: { params: Promise<any> }): Pr
 
   return generateSeoMetadata(hostname, "/", {
     title: "Spine Workspace - One Workbench for All Your Work",
-    description: "Your tools have the data. You still have to juggle them all day. Spine Workspace brings everything together.",
+    description:
+      "Your tools have the data. You still have to juggle them all day. Spine Workspace brings everything together.",
   });
 }
 
-export default function ProductLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ProductLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#100f0d] text-[#f5efe6]">
       <MarketingHeader siteKind="product" />

@@ -13,7 +13,8 @@
     "./services/api": "./services/api.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^18.3.1",

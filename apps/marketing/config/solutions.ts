@@ -1,6 +1,6 @@
 /**
  * Solutions configuration for marketing site.
- * 
+ *
  * This file centralizes all solution metadata used across the marketing application.
  * It serves as a single source of truth for solution definitions.
  */
@@ -118,7 +118,8 @@ export const solutions: Record<string, SolutionConfig> = {
         {
           icon: "search",
           title: "Fragmented Account View",
-          description: "Customer data is scattered across CRM, support, billing, and usage systems.",
+          description:
+            "Customer data is scattered across CRM, support, billing, and usage systems.",
         },
         {
           icon: "clock",
@@ -174,7 +175,7 @@ export const solutions: Record<string, SolutionConfig> = {
     },
   },
 
-  "finance": {
+  finance: {
     id: "finance",
     name: "Finance & Business Ops",
     description: "Revenue, risk, collections, and operating context in one traceable view.",
@@ -203,7 +204,8 @@ export const solutions: Record<string, SolutionConfig> = {
   "product-engineering": {
     id: "product-engineering",
     name: "Product & Engineering",
-    description: "Roadmap, delivery, customer evidence, and engineering risk without status hunting.",
+    description:
+      "Roadmap, delivery, customer evidence, and engineering risk without status hunting.",
     longDescription:
       "Product and Engineering teams need visibility into roadmaps, delivery status, customer feedback, and technical risk. Spine Workspace provides a unified view without the need to hunt for status across multiple systems.",
     category: "function",
@@ -230,7 +232,8 @@ export const solutions: Record<string, SolutionConfig> = {
   "memory-and-knowledge": {
     id: "memory-and-knowledge",
     name: "Memory & Knowledge",
-    description: "Grounded organizational context with provenance, freshness, and governed promotion.",
+    description:
+      "Grounded organizational context with provenance, freshness, and governed promotion.",
     longDescription:
       "Organizational knowledge is often fragmented across documents, conversations, and databases. Spine Workspace provides grounded context with clear provenance, ensuring information is fresh and properly governed.",
     category: "function",
@@ -257,7 +260,8 @@ export const solutions: Record<string, SolutionConfig> = {
   "customer-support": {
     id: "customer-support",
     name: "Customer Support",
-    description: "Cases, customer context, known issues, and approved resolution workflows together.",
+    description:
+      "Cases, customer context, known issues, and approved resolution workflows together.",
     longDescription:
       "Support teams need quick access to cases, customer history, known issues, and resolution workflows. Spine Workspace brings all support context together in one workbench.",
     category: "function",
@@ -281,7 +285,7 @@ export const solutions: Record<string, SolutionConfig> = {
     },
   },
 
-  "individual": {
+  individual: {
     id: "individual",
     name: "Individual Professionals",
     description: "A focused view of priorities, meetings, commitments, and relevant context.",
@@ -303,12 +307,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Individuals.",
-      subheadline:
-        "A focused view of priorities, meetings, commitments, and relevant context.",
+      subheadline: "A focused view of priorities, meetings, commitments, and relevant context.",
     },
   },
 
-  "saas": {
+  saas: {
     id: "saas",
     name: "SaaS",
     description: "Renewals, expansion, adoption, and customer risk connected across systems.",
@@ -330,12 +333,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for SaaS.",
-      subheadline:
-        "Renewals, expansion, adoption, and customer risk connected across systems.",
+      subheadline: "Renewals, expansion, adoption, and customer risk connected across systems.",
     },
   },
 
-  "services": {
+  services: {
     id: "services",
     name: "Services & Agencies",
     description: "Projects, utilization, delivery, and billing connected in one operating picture.",
@@ -362,7 +364,7 @@ export const solutions: Record<string, SolutionConfig> = {
     },
   },
 
-  "manufacturing": {
+  manufacturing: {
     id: "manufacturing",
     name: "Manufacturing & Trade",
     description: "Orders, shipments, exceptions, and customer commitments connected end to end.",
@@ -384,12 +386,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Manufacturing & Trade.",
-      subheadline:
-        "Orders, shipments, exceptions, and customer commitments connected end to end.",
+      subheadline: "Orders, shipments, exceptions, and customer commitments connected end to end.",
     },
   },
 
-  "retail": {
+  retail: {
     id: "retail",
     name: "Retail & Ecommerce",
     description: "Inventory, orders, returns, and support signals in one governed workspace.",
@@ -411,8 +412,7 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Retail & Ecommerce.",
-      subheadline:
-        "Inventory, orders, returns, and support signals in one governed workspace.",
+      subheadline: "Inventory, orders, returns, and support signals in one governed workspace.",
     },
   },
 
@@ -438,12 +438,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Professional Services.",
-      subheadline:
-        "Engagements, scope, relationships, time, and billing with shared context.",
+      subheadline: "Engagements, scope, relationships, time, and billing with shared context.",
     },
   },
 
-  "founders": {
+  founders: {
     id: "founders",
     name: "Founders & CXOs",
     description: "A grounded operating brief for priorities, risk, decisions, and outcomes.",
@@ -465,12 +464,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Founders & CXOs.",
-      subheadline:
-        "A grounded operating brief for priorities, risk, decisions, and outcomes.",
+      subheadline: "A grounded operating brief for priorities, risk, decisions, and outcomes.",
     },
   },
 
-  "revops": {
+  revops: {
     id: "revops",
     name: "Revenue Operations",
     description: "Pipeline, forecast, handoffs, and data quality with source-level traceability.",
@@ -492,12 +490,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Revenue Operations.",
-      subheadline:
-        "Pipeline, forecast, handoffs, and data quality with source-level traceability.",
+      subheadline: "Pipeline, forecast, handoffs, and data quality with source-level traceability.",
     },
   },
 
-  "operations": {
+  operations: {
     id: "operations",
     name: "Operations & Delivery",
     description: "Capacity, delivery, exceptions, and service risk before they become escalations.",
@@ -546,12 +543,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Finance Leaders.",
-      subheadline:
-        "Cash, revenue exposure, collections, and audit context ready for decisions.",
+      subheadline: "Cash, revenue exposure, collections, and audit context ready for decisions.",
     },
   },
 
-  "sales": {
+  sales: {
     id: "sales",
     name: "Sales",
     description: "Pipeline, deals, customer context, and next best actions assembled for you.",
@@ -573,12 +569,11 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Sales.",
-      subheadline:
-        "Pipeline, deals, customer context, and next best actions assembled for you.",
+      subheadline: "Pipeline, deals, customer context, and next best actions assembled for you.",
     },
   },
 
-  "marketing": {
+  marketing: {
     id: "marketing",
     name: "Marketing",
     description: "Campaigns, leads, attribution, and ROI with traceable source data.",
@@ -600,15 +595,15 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Marketing.",
-      subheadline:
-        "Campaigns, leads, attribution, and ROI with traceable source data.",
+      subheadline: "Campaigns, leads, attribution, and ROI with traceable source data.",
     },
   },
 
   "technical-account-success": {
     id: "technical-account-success",
     name: "Technical Account Success",
-    description: "Technical health, adoption, integration, and escalation prevention for strategic accounts.",
+    description:
+      "Technical health, adoption, integration, and escalation prevention for strategic accounts.",
     longDescription:
       "Technical Account Success teams need visibility into technical health, adoption metrics, integration status, and escalation prevention for strategic accounts. Spine Workspace provides a unified technical view.",
     category: "function",
@@ -654,8 +649,7 @@ export const solutions: Record<string, SolutionConfig> = {
     },
     hero: {
       headline: "One workbench for Finance Industry.",
-      subheadline:
-        "Revenue, risk, collections, and cash with traceable source context.",
+      subheadline: "Revenue, risk, collections, and cash with traceable source context.",
     },
   },
 };
@@ -703,9 +697,7 @@ export function getRelatedSolutions(solutionId: string, limit: number = 4): Solu
   if (!solution) return [];
 
   const relatedIds = solution.relatedSolutionIds || [];
-  const related = relatedIds
-    .map((id) => solutions[id])
-    .filter(Boolean) as SolutionConfig[];
+  const related = relatedIds.map((id) => solutions[id]).filter(Boolean) as SolutionConfig[];
 
   // If no explicit related solutions, find by category
   if (related.length === 0) {
@@ -722,13 +714,13 @@ export function getRelatedSolutions(solutionId: string, limit: number = 4): Solu
  */
 export function getSolutionByHostname(hostname: string): SolutionConfig | undefined {
   const normalizedHost = hostname.toLowerCase().replace(/^www\./, "");
-  
+
   for (const solution of Object.values(solutions)) {
     if (solution.hostname?.toLowerCase() === normalizedHost) {
       return solution;
     }
   }
-  
+
   return undefined;
 }
 

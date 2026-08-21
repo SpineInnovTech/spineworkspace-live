@@ -33,7 +33,7 @@ export function SolutionSection() {
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-16 h-8 rounded-full bg-[#d4a574] flex items-center justify-center shadow-[0_4px_24px_rgba(212,165,116,0.3)]">
                 <span className="text-black text-xs font-bold">ONE</span>
               </div>
-              
+
               {/* Workbench Content */}
               <div className="pt-6">
                 <div className="space-y-4">
@@ -92,24 +92,26 @@ export function SolutionSection() {
               Everything you need is in one place. Open one workbench instead of ten applications.
             </p>
           </div>
-          
+
           <div className="p-6 rounded-xl bg-[rgba(255,248,235,0.02)] border border-[rgba(255,248,235,0.06)] hover:bg-[rgba(255,248,235,0.04)] transition-colors">
             <div className="w-10 h-10 rounded-lg bg-[#d4a574]/10 flex items-center justify-center mb-4">
               <Sparkles className="w-5 h-5 text-[#d4a574]" />
             </div>
             <h3 className="text-lg font-bold text-[#f5efe6] mb-2">Context assembled for you</h3>
             <p className="text-[#a89f91] text-sm leading-relaxed">
-              The workbench already has the full picture. No more detective work to understand what&apos;s happening.
+              The workbench already has the full picture. No more detective work to understand
+              what&apos;s happening.
             </p>
           </div>
-          
+
           <div className="p-6 rounded-xl bg-[rgba(255,248,235,0.02)] border border-[rgba(255,248,235,0.06)] hover:bg-[rgba(255,248,235,0.04)] transition-colors">
             <div className="w-10 h-10 rounded-lg bg-[#8ec7e8]/10 flex items-center justify-center mb-4">
               <Sparkles className="w-5 h-5 text-[#8ec7e8]" />
             </div>
             <h3 className="text-lg font-bold text-[#f5efe6] mb-2">Work from one surface</h3>
             <p className="text-[#a89f91] text-sm leading-relaxed">
-              Reply to emails, update records, take actions - all from the workbench. No more jumping between tools.
+              Reply to emails, update records, take actions - all from the workbench. No more
+              jumping between tools.
             </p>
           </div>
         </div>

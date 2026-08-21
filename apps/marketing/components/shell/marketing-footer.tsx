@@ -1,6 +1,6 @@
 /**
  * Marketing Footer Component
- * 
+ *
  * This component provides the footer for all marketing sites.
  * It adapts its content based on the site kind (firm, product, solution).
  */
@@ -21,37 +21,40 @@ export function MarketingFooter({ siteKind, solutionId }: MarketingFooterProps) 
     : getNavigationConfig(siteKind);
 
   // Get appropriate footer links based on site kind
-  const footerLinks = siteKind === "firm" ? firmFooterLinks : {
-    product: [
-      { label: "How It Works", href: "/how-it-works" },
-      { label: "Twin", href: "/twin" },
-      { label: "Governance", href: "/governance" },
-      { label: "Integrations", href: "/integrations" },
-      { label: "Marketplace", href: "/marketplace" },
-      { label: "Pricing", href: "/pricing" },
-    ],
-    resources: [
-      { label: "Blog", href: "/blog" },
-      { label: "Changelog", href: "/changelog" },
-      { label: "Documentation", href: "/docs", external: true },
-    ],
-    company: [
-      { label: "About", href: "/company" },
-      { label: "Careers", href: "/company/careers" },
-      { label: "Contact", href: "/company/contact" },
-    ],
-    legal: [
-      { label: "Privacy Policy", href: "/legal/privacy" },
-      { label: "Terms of Service", href: "/legal/terms" },
-      { label: "Cookie Policy", href: "/legal/cookies" },
-      { label: "Security", href: "/security" },
-    ],
-    support: [
-      { label: "Help Center", href: "https://help.spineworkspace.com", external: true },
-      { label: "Community", href: "https://community.spineworkspace.com", external: true },
-      { label: "Status", href: "/status" },
-    ],
-  };
+  const footerLinks =
+    siteKind === "firm"
+      ? firmFooterLinks
+      : {
+          product: [
+            { label: "How It Works", href: "/how-it-works" },
+            { label: "Twin", href: "/twin" },
+            { label: "Governance", href: "/governance" },
+            { label: "Integrations", href: "/integrations" },
+            { label: "Marketplace", href: "/marketplace" },
+            { label: "Pricing", href: "/pricing" },
+          ],
+          resources: [
+            { label: "Blog", href: "/blog" },
+            { label: "Changelog", href: "/changelog" },
+            { label: "Documentation", href: "/docs", external: true },
+          ],
+          company: [
+            { label: "About", href: "/company" },
+            { label: "Careers", href: "/company/careers" },
+            { label: "Contact", href: "/company/contact" },
+          ],
+          legal: [
+            { label: "Privacy Policy", href: "/legal/privacy" },
+            { label: "Terms of Service", href: "/legal/terms" },
+            { label: "Cookie Policy", href: "/legal/cookies" },
+            { label: "Security", href: "/security" },
+          ],
+          support: [
+            { label: "Help Center", href: "https://help.spineworkspace.com", external: true },
+            { label: "Community", href: "https://community.spineworkspace.com", external: true },
+            { label: "Status", href: "/status" },
+          ],
+        };
 
   // Determine brand assets path
   const brandPath = siteKind === "firm" ? "/brand/integratewise" : "/brand/spineworkspace";
@@ -181,7 +184,7 @@ export function MarketingFooter({ siteKind, solutionId }: MarketingFooterProps) 
                 </li>
               ))}
             </ul>
-            
+
             <h3 className="text-sm font-semibold text-[#f5efe6] mb-4 mt-6">Support</h3>
             <ul className="space-y-3">
               {footerLinks.support.map((link) => (
@@ -207,13 +210,22 @@ export function MarketingFooter({ siteKind, solutionId }: MarketingFooterProps) 
               &copy; {new Date().getFullYear()} IntegrateWise. All rights reserved.
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
-              <Link href="/legal/privacy" className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors">
+              <Link
+                href="/legal/privacy"
+                className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors"
+              >
                 Privacy Policy
               </Link>
-              <Link href="/legal/terms" className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors">
+              <Link
+                href="/legal/terms"
+                className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors"
+              >
                 Terms of Service
               </Link>
-              <Link href="/legal/cookies" className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors">
+              <Link
+                href="/legal/cookies"
+                className="text-sm text-[#a09a90] hover:text-[#f5efe6] transition-colors"
+              >
                 Cookie Policy
               </Link>
             </div>

@@ -1,6 +1,6 @@
 /**
  * Central site configuration for hostname-based routing.
- * 
+ *
  * This file defines all public marketing domains and their mappings.
  * Each hostname is mapped to a site type (firm, product, or solution).
  */
@@ -149,13 +149,13 @@ export const sites = {
  */
 export function getSiteConfig(hostname: string): SiteConfig | undefined {
   const normalizedHost = hostname.toLowerCase().replace(/^www\./, "");
-  
+
   for (const [key, config] of Object.entries(sites)) {
     if (config.host.toLowerCase() === normalizedHost) {
       return config;
     }
   }
-  
+
   return undefined;
 }
 
@@ -177,9 +177,7 @@ export function getSolutionSites(): SiteConfig[] {
  * Get firm and product sites (non-solution).
  */
 export function getPrimarySites(): SiteConfig[] {
-  return Object.values(sites).filter(
-    (site) => site.kind === "firm" || site.kind === "product"
-  );
+  return Object.values(sites).filter((site) => site.kind === "firm" || site.kind === "product");
 }
 
 /**

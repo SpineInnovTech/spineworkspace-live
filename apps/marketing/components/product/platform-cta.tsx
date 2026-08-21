@@ -15,8 +15,8 @@ export function PlatformCTA() {
 
           {/* Description */}
           <p className="mt-4 text-lg text-[#a89f91] max-w-2xl mx-auto leading-relaxed">
-            Connect your tools. Assemble your context. Start working from one place.
-            See what the platform can do for your team.
+            Connect your tools. Assemble your context. Start working from one place. See what the
+            platform can do for your team.
           </p>
 
           {/* CTA */}

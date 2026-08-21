@@ -215,7 +215,9 @@ async function main() {
   if (violations.length > 0) {
     console.error(`✖ ${violations.length} managed key binding violation(s):\n`);
     for (const violation of violations) console.error(`  - ${violation}`);
-    console.error("\n  Bindings live in each service's wrangler.toml; names in scripts/managed-keys.ts.");
+    console.error(
+      "\n  Bindings live in each service's wrangler.toml; names in scripts/managed-keys.ts."
+    );
     process.exit(1);
   }
 

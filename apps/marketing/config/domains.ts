@@ -1,6 +1,6 @@
 /**
  * Domain configuration for public marketing surfaces.
- * 
+ *
  * This file defines domain-level settings including:
  * - Protocol preferences
  * - Default locales

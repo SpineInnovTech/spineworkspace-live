@@ -1,6 +1,6 @@
 /**
  * Hostname utilities for marketing site.
- * 
+ *
  * This file provides utilities for working with hostnames and determining
  * the current site context based on the request hostname.
  */
@@ -13,16 +13,16 @@ import { getSiteConfig, type SiteConfig } from "../config/sites";
 export function normalizeHostname(hostname: string): string {
   // Remove protocol if present
   let normalized = hostname.replace(/^https?:\/\//, "");
-  
+
   // Remove port if present
   normalized = normalized.replace(/:\d+$/, "");
-  
+
   // Remove www prefix if present
   normalized = normalized.replace(/^www\./, "");
-  
+
   // Convert to lowercase
   normalized = normalized.toLowerCase();
-  
+
   return normalized;
 }
 
@@ -33,13 +33,13 @@ export function normalizeHostname(hostname: string): string {
 export function getSubdomain(hostname: string): string {
   const normalized = normalizeHostname(hostname);
   const parts = normalized.split(".");
-  
+
   // For domains like "localhost" or single-part domains
   if (parts.length <= 1) return "";
-  
+
   // For domains like "example.com" or "example.co.uk"
   if (parts.length === 2) return "";
-  
+
   // For domains like "sub.example.com"
   return parts[0];
 }
@@ -51,13 +51,13 @@ export function getSubdomain(hostname: string): string {
 export function getRootDomain(hostname: string): string {
   const normalized = normalizeHostname(hostname);
   const parts = normalized.split(".");
-  
+
   // Handle localhost and similar
   if (parts.length <= 1) return normalized;
-  
+
   // For domains with 2 parts (example.com)
   if (parts.length === 2) return normalized;
-  
+
   // For domains with 3+ parts, return last 2 parts
   return parts.slice(-2).join(".");
 }
@@ -123,13 +123,13 @@ export function isProductHostname(hostname: string): boolean {
  */
 export function getCanonicalHostname(hostname: string): string {
   const normalized = normalizeHostname(hostname);
-  
+
   // If it's a known site, return its configured hostname
   const siteConfig = getSiteConfig(normalized);
   if (siteConfig) {
     return siteConfig.host;
   }
-  
+
   return normalized;
 }
 

@@ -19,8 +19,8 @@ export function PlatformHero() {
 
         {/* Subheadline */}
         <p className="mt-6 text-xl text-[#a89f91] max-w-2xl mx-auto leading-relaxed">
-          Connect your tools once. Assemble context automatically. Work from one place.
-          The platform handles the complexity so you can focus on the work.
+          Connect your tools once. Assemble context automatically. Work from one place. The platform
+          handles the complexity so you can focus on the work.
         </p>
 
         {/* CTA */}

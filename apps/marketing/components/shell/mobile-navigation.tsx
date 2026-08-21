@@ -1,6 +1,6 @@
 /**
  * Mobile Navigation Component
- * 
+ *
  * This component provides the mobile slide-out navigation menu.
  */
 
@@ -69,22 +69,13 @@ export function MobileNavigation({
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-[#2a2825]">
-            <img
-              src={logoConfig.src}
-              alt={logoConfig.alt}
-              className="h-8 w-auto"
-            />
+            <img src={logoConfig.src} alt={logoConfig.alt} className="h-8 w-auto" />
             <button
               onClick={onClose}
               className="p-2 rounded-md border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825] transition-colors"
               aria-label="Close menu"
             >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -159,8 +150,8 @@ export function MobileNavigation({
                   button.variant === "primary"
                     ? "bg-[#f5efe6] text-[#100f0d] hover:bg-[#e5dfd0]"
                     : button.variant === "secondary"
-                    ? "bg-[#2a2825] text-[#f5efe6] hover:bg-[#3a3632]"
-                    : "border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825]"
+                      ? "bg-[#2a2825] text-[#f5efe6] hover:bg-[#3a3632]"
+                      : "border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825]"
                 }`}
                 onClick={onClose}
                 target={button.external ? "_blank" : undefined}

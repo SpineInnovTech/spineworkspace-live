@@ -1,6 +1,6 @@
 /**
  * Metadata utilities for marketing site.
- * 
+ *
  * This file provides utilities for generating and managing metadata
  * across the marketing application.
  */
@@ -68,16 +68,17 @@ export function generateMetadata(
   overrides?: Partial<NextMetadata>
 ): NextMetadata {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return getDefaultMetadata(hostname, path, overrides);
   }
 
   const seoConfig = getCurrentSeoConfig(hostname, path);
-  
+
   // Build base metadata
   const title = overrides?.title || seoConfig.title || seoConfig.defaultTitle;
-  const description = overrides?.description || seoConfig.description || seoConfig.defaultDescription;
+  const description =
+    overrides?.description || seoConfig.description || seoConfig.defaultDescription;
   const keywords = overrides?.keywords || seoConfig.keywords || seoConfig.defaultKeywords;
 
   // Build OpenGraph metadata
@@ -98,12 +99,10 @@ export function generateMetadata(
   const twitterImages = overrides?.twitter?.images || seoConfig.twitter.images || [];
 
   // Build robots metadata
-  const robotsIndex = overrides?.robots?.index !== undefined 
-    ? overrides.robots.index 
-    : seoConfig.robots.index;
-  const robotsFollow = overrides?.robots?.follow !== undefined 
-    ? overrides.robots.follow 
-    : seoConfig.robots.follow;
+  const robotsIndex =
+    overrides?.robots?.index !== undefined ? overrides.robots.index : seoConfig.robots.index;
+  const robotsFollow =
+    overrides?.robots?.follow !== undefined ? overrides.robots.follow : seoConfig.robots.follow;
 
   // Build alternates
   const canonical = overrides?.alternates?.canonical || getCanonicalUrl(hostname, path);
@@ -168,7 +167,8 @@ function getDefaultMetadata(
 
   return {
     title: overrides?.title || "Spine Workspace - One Workbench for All Your Work",
-    description: overrides?.description || 
+    description:
+      overrides?.description ||
       "Stop switching tools. Start doing work. One workbench where you do all your work.",
     keywords: overrides?.keywords || ["workspace", "productivity", "workbench"],
     authors: [{ name: "IntegrateWise" }],
@@ -176,7 +176,8 @@ function getDefaultMetadata(
     publisher: "IntegrateWise",
     openGraph: {
       title: overrides?.openGraph?.title || "Spine Workspace - One Workbench for All Your Work",
-      description: overrides?.openGraph?.description || 
+      description:
+        overrides?.openGraph?.description ||
         "Stop switching tools. Start doing work. One workbench where you do all your work.",
       url: canonicalUrl,
       siteName: "Spine Workspace",
@@ -187,7 +188,8 @@ function getDefaultMetadata(
     twitter: {
       card: "summary_large_image",
       title: overrides?.twitter?.title || "Spine Workspace - One Workbench for All Your Work",
-      description: overrides?.twitter?.description || 
+      description:
+        overrides?.twitter?.description ||
         "Stop switching tools. Start doing work. One workbench where you do all your work.",
       site: "@spineworkspace",
       creator: "@spineworkspace",
@@ -217,10 +219,11 @@ export function generateSolutionMetadata(
   overrides?: Partial<NextMetadata>
 ): NextMetadata {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   // For solution pages, we can provide more specific metadata
   const title = overrides?.title || `Solution: ${solutionId} | Spine Workspace`;
-  const description = overrides?.description || 
+  const description =
+    overrides?.description ||
     `A dedicated workbench for ${solutionId}. All the context you need, in one place.`;
 
   return generateMetadata(hostname, `/solutions/${solutionId}`, {
@@ -247,7 +250,7 @@ export function generateBlogMetadata(
   overrides?: Partial<NextMetadata>
 ): NextMetadata {
   const siteConfig = resolveSiteConfig(hostname);
-  
+
   return generateMetadata(hostname, `/blog/${slug}`, {
     ...overrides,
     title: postData.title,
@@ -303,10 +306,7 @@ export function generateJsonLd(
         name: "IntegrateWise",
         description: "The Self-Organizing Workspace",
         logo: "https://integratewise.ai/brand/integratewise/logo.svg",
-        sameAs: [
-          "https://twitter.com/integratewise",
-          "https://linkedin.com/company/integratewise",
-        ],
+        sameAs: ["https://twitter.com/integratewise", "https://linkedin.com/company/integratewise"],
         ...data,
       });
 
