@@ -18,19 +18,22 @@
 
 | Document/artifact | Current state | Disposition | Destination / action | Reason |
 | --- | --- | --- | --- | --- |
-| `architecture/archive/Archive 3.zip::INTEGRATEWISE_ARCHITECTURE.md` | Archived v2.2 source | **ADAPT** | Reconcile into active `architecture/INTEGRATEWISE_ARCHITECTURE.md` after ADR 009. | Newest candidate but internally contradicts storage authority. |
+| `architecture/archive/Archive 3.zip::INTEGRATEWISE_ARCHITECTURE.md` | Archived v2.2 source | **KEEP** | Archive only; no longer a restoration candidate. | Superseded by the v1.1 manual, which resolves the storage contradiction it contains. |
+| `architecture/archive/spine-workspace-canonical-manual-v1.1-2026-08-20.pdf` | Immutable restoration source | **KEEP** | Never edit. Authoritative for the ASCII figures that did not survive text extraction. | The source of active canon; its SHA-256 is recorded in the recovery record. |
+| `architecture/INTEGRATEWISE_ARCHITECTURE.md` | **Active canon** | **KEEP** | The architecture SSOT at the path `AGENTS.md` declares. Amend only by ADR. | Restored 2026-08-21 under ADR 009. |
 | `architecture/archive/Archive.zip::INTEGRATEWISE_ARCHITECTURE.md` | Archived v2.1 lineage | **KEEP** | Archive only. | Historical source and comparison baseline. |
 | `architecture/archive/Archive 2.zip::INTEGRATEWISE_ARCHITECTURE.md` | Archived v2.1 lineage | **KEEP** | Archive only. | Distinct hash; preserve provenance. |
-| `AGENTS.md` | Present, modified | **KEEP / ADAPT** | Keep as derived execution rules; reconcile after authority restoration. | It declares the missing canonical path and repository invariants. |
-| `architecture/CANONICAL_SPINE_SCHEMA.sql` | Present | **DECIDE** | Register under schema authority after ADR 009. | Declares Neon canonical truth. |
-| `architecture/TENANT_D1_OPERATIONAL_SCHEMA.sql` | Present | **DECIDE** | Register under schema authority after ADR 009. | Defines per-tenant D1 operational schema. |
+| `AGENTS.md` | Present, modified | **KEEP / ADAPT** | Keep as derived execution rules; the path it declares is now populated. Reconcile its Part I–VII section references against the restored document. | It declares the canonical path and repository invariants. |
+| `architecture/CANONICAL_SPINE_SCHEMA.sql` | Present | **CORRECT** | Its header declares Neon canonical business truth, which §29 retires. Correct or retire it before it is used as an implementation reference (§29 consequence 6). | ADR 009 is decided; this file now contradicts active canon. |
+| `architecture/TENANT_D1_OPERATIONAL_SCHEMA.sql` | Present | **KEEP** | Register under schema authority; it describes the substrate §29 freezes as the operational Spine. | Consistent with active canon. |
 | `architecture/CONTROL_PLANE_SCHEMA_AMENDMENTS.sql` | Present | **DECIDE** | Register by engine, lineage, and owner. | Cannot be assumed executable without migration registry. |
 | `architecture/FRONTEND_BACKEND_MAPPING.md` | New active implementation map | **KEEP** | Subordinate to restored canon. | Evidence-labelled surface-to-service contract. |
 | `architecture/REQUEST_PATH_AND_SERVICE_WIRING.md` | New active wiring map | **KEEP** | Subordinate to restored canon; update with live deployment evidence. | Maps current source routes/bindings and drift. |
 | `api/WORKBENCH_PROJECTION_AND_COMMAND_CONTRACT.md` | New API contract | **KEEP** | Version with shared package contract. | Defines discovery/event/command boundary. |
 | `assessment/FRONTEND_BACKEND_EVIDENCE_REGISTER.md` | New assessment | **KEEP** | Update per verification run. | Separates source, runtime, and blocker evidence. |
 | `assessment/FRONTEND_BACKEND_FUNCTIONAL_TEST_CASES.md` | New test specification | **KEEP** | Bind cases to automation/evidence. | Defines 68 functional release cases. |
-| `adr/008-frontend-backend-mapping-authority.md` | Proposed ADR | **DECIDE** | Approve/revise after canon recovery. | Cannot outrank restored architecture. |
+| `adr/008-frontend-backend-mapping-authority.md` | Proposed ADR | **DECIDE** | Approve/revise now that canon is restored; check it against §29 before approving. | Cannot outrank restored architecture. |
+| `adr/009-canonical-storage-authority.md` | **Accepted ADR** | **KEEP** | The storage authority decision of record. | Accepted 2026-08-21; unblocked restoration. |
 
 ## Published developer documentation
 
