@@ -69,6 +69,24 @@
 
 The 740 tracked-but-deleted documentation paths are assigned a default disposition of **DECIDE**. They remain deleted until their Git blob, archive lineage, authority impact, and overlap with active documents are reviewed. No individual deleted file inherits authority from its filename or previous location.
 
+## Removed operations documents still cited by live instructions
+
+The documentation consolidation (`64bd305d`) removed all of `docs/operations/`. Four of those
+documents are still named by instructions that agents and CI are expected to follow, so their absence
+is an active defect rather than dormant history. Each is recoverable in full from `64bd305d^`; the
+blob identifier below is the exact source, and no restoration is authorized by this register.
+
+| Document | Blob at `64bd305d^` | Bytes | Cited by | Disposition | Action |
+| --- | --- | --- | --- | --- | --- |
+| `operations/GO_LIVE_AND_GTM_PLAN.md` | `bb792ad4a3598ac9a6bcc8afa3d9aeca3303e0e2` | 29666 | `CLAUDE.md`, `.claude/commands/reflect.md`, `.agents/skills/gstack/reflect/SKILL.md` | **DECIDE** | Release evidence has no active home. Restore, or reassign the go/no-go record to a named owner document, before the Reflect stage can discharge its evidence rule. |
+| `operations/PACKAGE_AND_DEPLOYMENT.md` | `018ef6be1a662ec63eb09645d5ecba556372871e` | 4220 | `CLAUDE.md` | **DECIDE** | The release commands in `CLAUDE.md` are the operative rules until this is restored or superseded. |
+| `operations/TEST_STRATEGY.md` | `fb1e94e83ca28234da4e58f7d8e8cf3c244dc270` | 3901 | `.github/workflows/ci.yml` | **DECIDE** | Justifies `continue-on-error` on typecheck, lint, and unit tests. While it is missing, that debt is untracked and the non-blocking policy rests on nothing. |
+| `operations/CF_WORKERS_AUDIT.md` | `3a102e21cc28ce16b6b10aba7de544f7de4d68b1` | 5909 | `.github/workflows/cleanup-workers.yml` | **DECIDE** | Names the keep list for a destructive account cleanup. The workflow's hardcoded list is the only surviving copy and is unverified against it. |
+
+Restoring a document from this table is a content decision, not a link repair. The citing instructions
+have been corrected to state that the record is absent and to point here, so no surface claims an
+authority that does not exist.
+
 ## Register completion criteria
 
 Wave 1 is complete when every architecture/API/frontend/operations document—present, archived, or tracked-deleted—has:
