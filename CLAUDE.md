@@ -4,22 +4,36 @@ This repository is the IntegrateWise platform.
 
 Read [`AGENTS.md`](AGENTS.md) before changing product or platform code.
 
-**The canonical architecture is currently under recovery, not frozen.** The
-documentation consolidation removed `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
-and the architecture lock without a replacement at the declared path. Restoration is
-deliberately blocked: the newest recoverable source contradicts itself on storage
-authority, so it must be reconciled and recorded in ADR 009 before it becomes active
-canon. Until then:
+**The canonical architecture is restored and active.**
+[`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md)
+carries the *Spine Workspace — Canonical Product & Runtime Manual* v1.1 (20 August
+2026) at the path `AGENTS.md` declares. It takes precedence over the rules below.
 
-- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — what is missing, the candidate sources, and the blocking contradiction.
+- [`docs/adr/009-canonical-storage-authority.md`](docs/adr/009-canonical-storage-authority.md) — the storage authority decision that unblocked restoration, Accepted 2026-08-21.
+- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — how the document was recovered, and the source hash it was restored from.
 - [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md) — the disposition of every architecture document.
 
-The rules below remain in force. Where they conflict with a recovered document,
-raise it rather than assuming either side wins.
+Storage authority is frozen (§29) and is the rule most likely to contradict older
+material in this repository: **per-tenant D1 is the operational Spine substrate, not
+a cache; Neon is control-plane authority, not the operational read path; Fortress is
+an audit and evidence plane, never the SSOT; cache is speed, not truth.** No single
+database is the Spine — it is a logical backbone, and physical residency never
+confers logical ownership. Any migration, ADR, service or document still asserting
+"Neon is the canonical Spine" or "D1 is a cache" must be corrected or retired before
+it is used as an implementation reference.
+
+Where the rules below conflict with the architecture document, the architecture
+document wins. Raise an ADR against it rather than editing it to settle a
+disagreement.
 
 ## Product rules
 
-- The product is **IntegrateWise**: Onboarding, one User Workbench, and a Silent Twin.
+- The product is **Spine Workspace**; **IntegrateWise** is the company and platform
+  (architecture §1). The product surface is Onboarding, one User Workbench, and a
+  Silent Twin. This corrects a naming conflict the restored canon exposed: strings,
+  package names and routes across this repository still say IntegrateWise, and
+  reconciling them is separate, deliberate work — do not rename them incidentally
+  while doing something else.
 - The Workbench is one surface. Never expose `L1`, `L2`, `L4`, or `L7` in user-facing UI.
 - Twin is a contextual capability, not a persistent panel or sidebar destination. It is silent by default and never acts without explicit approval.
 - The four user controls are: **Store in Spine**, **Ask your Twin**, **Assign your Twin**, and **Approve Twin's Action**.
@@ -61,7 +75,7 @@ a decision record only after approval — never on save.
 ## Current implementation boundaries
 
 - `apps/web` is a Next.js App Router application with a static export for Cloudflare Pages. Add active page entry points under `apps/web/src/app/`; keep all data access behind the Gateway.
-- `apps/web/src/legacy-pages/` contains retained legacy React Router screens during the migration. Do not add new product routes there; migrate or compose them through the App Router instead.
+- `apps/web/src` is now `app/`, `components/`, and `lib/` only; the `legacy-pages/` React Router holding area is gone. Compose product routes through the App Router. Do not reintroduce a parallel router tree.
 - Authentication entry points are provider-specific behind the shared auth provider. Keep provider selection and public environment values in the documented web configuration; never hard-code credentials or direct browser-to-database access.
 - Workbench projections and activities are tenant- and actor-scoped. The browser accesses canonical workbench data through the Gateway, which forwards trusted identity headers to the Spine service.
 - External integrations are Gateway-managed connections. OAuth initiation, connection state, MCP-server registration, and provider actions must remain permission-checked and auditable; they are not direct client-side provider calls.
@@ -99,7 +113,7 @@ anything beyond them as unrecorded and confirm before acting.
 - Keep user-visible wording in platform vocabulary. Do not propagate stale terms such as legacy UI layers or retired product names.
 - Keep authentication, platform, deployment, and marketing changes in focused commits when possible.
 - Validate the smallest relevant surface before handing work off. For deployment changes, run shell syntax checks, JSON parsing, release-surface validation, and non-publishing Wrangler dry-runs.
-- Keep release evidence current in `docs/operations/GO_LIVE_AND_GTM_PLAN.md`; it is a go/no-go record, not launch marketing copy.
+- Release evidence has no active home. `docs/operations/GO_LIVE_AND_GTM_PLAN.md` was the go/no-go record and the consolidation removed it; it is recoverable but unrestored, and nothing has replaced it. See the removed-operations-documents table in [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md). Do not recreate it with reconstructed results — a go/no-go record filled with unverified evidence is worse than an acknowledged gap. Record release evidence in the pull request until the record is restored under a named owner.
 
 ## GStack Engineering Operating System (SDLC)
 

@@ -44,3 +44,11 @@ secret_name = "SERVICE_SECRET"
 binding = "APPROVAL_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "APPROVAL_SIGNING_SECRET"
+
+# Test counterpart of the prod SERVICE_SECRET binding above, under a distinct
+# secret name so the two environments never share a credential.
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET_TEST"

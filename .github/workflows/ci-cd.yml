@@ -1,5 +1,6 @@
 # CI/CD Pipeline - Build, Test, Deploy
-# DISABLED: Superseded by deploy-workers.yml (selective) + deploy-frontend.yml
+# DISABLED: Superseded by deploy-workers.yml (the only permitted Worker release path)
+# and deploy-cloudflare.yml (manual Pages release). There is no deploy-frontend.yml.
 # This workflow used outdated pnpm/action-setup@v2 and deployed all workers
 # unconditionally. The new deploy-workers.yml handles selective deployment
 # with the v3.6 consolidated worker dependency map.
