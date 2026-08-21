@@ -73,20 +73,20 @@ The algorithm runs incrementally when any of these inputs change:
 
 ## Required Inputs
 
-| Input | Function |
-| --- | --- |
-| Tenant and workspace binding | Establish isolation, configuration and projection target. |
-| User, membership, role and department | Determine scope, workflow density, actions and governance posture. |
-| Industry and domain overlays | Add vocabulary, relevant fields, metrics, validation, templates and policy constraints. |
-| Connector manifest and category | Classify provider behaviour independently of provider name. |
-| Discovered objects, fields, events, tools and resources | Describe what the provider can currently supply or execute. |
-| Canonical mapping registry | Bind provider paths to canonical entity, relationship and field contracts. |
-| Source priority and conflict policy | Resolve competing providers without losing provenance. |
-| Connection health and freshness | Determine whether data and capability routes are active, stale, degraded or unavailable. |
-| Capability registry and route dependencies | Determine executable actions for the current entity and context. |
-| Signal, metric and score definitions | Determine which intelligence can be computed from available evidence. |
-| Active context bundle | Focus the projection on the current entity, goal, work item, time window and evidence set. |
-| Tenant override, user preference and policy | Apply local configuration only after platform defaults and availability are resolved. |
+| Input                                                   | Function                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Tenant and workspace binding                            | Establish isolation, configuration and projection target.                                  |
+| User, membership, role and department                   | Determine scope, workflow density, actions and governance posture.                         |
+| Industry and domain overlays                            | Add vocabulary, relevant fields, metrics, validation, templates and policy constraints.    |
+| Connector manifest and category                         | Classify provider behaviour independently of provider name.                                |
+| Discovered objects, fields, events, tools and resources | Describe what the provider can currently supply or execute.                                |
+| Canonical mapping registry                              | Bind provider paths to canonical entity, relationship and field contracts.                 |
+| Source priority and conflict policy                     | Resolve competing providers without losing provenance.                                     |
+| Connection health and freshness                         | Determine whether data and capability routes are active, stale, degraded or unavailable.   |
+| Capability registry and route dependencies              | Determine executable actions for the current entity and context.                           |
+| Signal, metric and score definitions                    | Determine which intelligence can be computed from available evidence.                      |
+| Active context bundle                                   | Focus the projection on the current entity, goal, work item, time window and evidence set. |
+| Tenant override, user preference and policy             | Apply local configuration only after platform defaults and availability are resolved.      |
 
 ## The Canonical Adaptive Algorithm
 
@@ -459,19 +459,19 @@ When multiple connectors populate the same canonical field or dimension:
 
 ## Historical Coda Algorithm to Current Canonical Translation
 
-| Historical stage | Current canonical stage | Decision |
-| --- | --- | --- |
-| Category Resolver | Connector Category Classifier | Retained. Category remains the type/routing contract. |
-| Module Activator | Semantic and Domain Extension Resolver | Retained with provider-neutral, versioned bundles. |
-| Schema Writer | Mapping and Extension Registry Writer | Physical install-time mutation is superseded. Register mappings, derived fields, dependencies and projection hints instead. |
-| Source Registry | Canonical Source Binding Registry | Retained and strengthened with field-level provenance, priority and conflict policy. |
-| Pipeline Activator | Flow Route and Loader Activation | Retained; Loader Runtime is the sole outer ingestion/write runtime. |
-| Signal Activator | Signal, Metric and Evidence Dependency Activation | Retained with explicit dependency and coverage checks. |
-| Health Score Recalibrator | Composite Metric Coverage Recalculator | Retained; inactive dimensions are excluded and weights normalized. |
-| Redis Invalidator | Hot-State and Dependency Cache Invalidator | Retained as derived-state invalidation. |
-| Vector Re-embedder | Retrieval Index Refresh | Retained and provider-neutral. |
-| View Updater | Projection Compiler | Retained; Projection Engine is the sole Workbench composer. |
-| Twin Context Updater | Active Context and Twin Context Rehydrator | Retained, but new organizational memory requires Triage/governance. |
+| Historical stage          | Current canonical stage                           | Decision                                                                                                                    |
+| ------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Category Resolver         | Connector Category Classifier                     | Retained. Category remains the type/routing contract.                                                                       |
+| Module Activator          | Semantic and Domain Extension Resolver            | Retained with provider-neutral, versioned bundles.                                                                          |
+| Schema Writer             | Mapping and Extension Registry Writer             | Physical install-time mutation is superseded. Register mappings, derived fields, dependencies and projection hints instead. |
+| Source Registry           | Canonical Source Binding Registry                 | Retained and strengthened with field-level provenance, priority and conflict policy.                                        |
+| Pipeline Activator        | Flow Route and Loader Activation                  | Retained; Loader Runtime is the sole outer ingestion/write runtime.                                                         |
+| Signal Activator          | Signal, Metric and Evidence Dependency Activation | Retained with explicit dependency and coverage checks.                                                                      |
+| Health Score Recalibrator | Composite Metric Coverage Recalculator            | Retained; inactive dimensions are excluded and weights normalized.                                                          |
+| Redis Invalidator         | Hot-State and Dependency Cache Invalidator        | Retained as derived-state invalidation.                                                                                     |
+| Vector Re-embedder        | Retrieval Index Refresh                           | Retained and provider-neutral.                                                                                              |
+| View Updater              | Projection Compiler                               | Retained; Projection Engine is the sole Workbench composer.                                                                 |
+| Twin Context Updater      | Active Context and Twin Context Rehydrator        | Retained, but new organizational memory requires Triage/governance.                                                         |
 
 ## Deterministic Pseudocode
 

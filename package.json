@@ -25,6 +25,7 @@
     "audit:workspace": "node scripts/audit-workspace-standards.mjs",
     "check:workspace": "node scripts/audit-workspace-standards.mjs --strict",
     "test:workspace-audit": "node --test scripts/audit-workspace-standards.test.mjs",
+    "check:managed-keys": "node scripts/check-managed-key-bindings.mjs",
     "test:governed-chain": "pnpm exec turbo test --filter=@integratewise/capability --filter=@integratewise/govern --filter=@integratewise/hermes --filter=@integratewise/pipeline --filter=@integratewise/connector --filter=@integratewise/projection-engine --filter=@integratewise/mcp-connector",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",

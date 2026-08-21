@@ -1,12 +1,38 @@
 # IntegrateWise — Working Contract
 
-This repository is the IntegrateWise platform. The canonical architecture is frozen.
+This repository is the IntegrateWise platform.
 
-Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md) before changing product or platform code. If any local document conflicts with the architecture lock, the lock wins.
+Read [`AGENTS.md`](AGENTS.md) before changing product or platform code.
+
+**The canonical architecture is restored and active.**
+[`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md)
+carries the _Spine Workspace — Canonical Product & Runtime Manual_ v1.1 (20 August 2026) at the path `AGENTS.md` declares. It takes precedence over the rules below.
+
+- [`docs/adr/009-canonical-storage-authority.md`](docs/adr/009-canonical-storage-authority.md) — the storage authority decision that unblocked restoration, Accepted 2026-08-21.
+- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — how the document was recovered, and the source hash it was restored from.
+- [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md) — the disposition of every architecture document.
+
+Storage authority is frozen (§29) and is the rule most likely to contradict older
+material in this repository: **per-tenant D1 is the operational Spine substrate, not
+a cache; Neon is control-plane authority, not the operational read path; Fortress is
+an audit and evidence plane, never the SSOT; cache is speed, not truth.** No single
+database is the Spine — it is a logical backbone, and physical residency never
+confers logical ownership. Any migration, ADR, service or document still asserting
+"Neon is the canonical Spine" or "D1 is a cache" must be corrected or retired before
+it is used as an implementation reference.
+
+Where the rules below conflict with the architecture document, the architecture
+document wins. Raise an ADR against it rather than editing it to settle a
+disagreement.
 
 ## Product rules
 
-- The product is **IntegrateWise**: Onboarding, one User Workbench, and a Silent Twin.
+- The product is **Spine Workspace**; **IntegrateWise** is the company and platform
+  (architecture §1). The product surface is Onboarding, one User Workbench, and a
+  Silent Twin. This corrects a naming conflict the restored canon exposed: strings,
+  package names and routes across this repository still say IntegrateWise, and
+  reconciling them is separate, deliberate work — do not rename them incidentally
+  while doing something else.
 - The Workbench is one surface. Never expose `L1`, `L2`, `L4`, or `L7` in user-facing UI.
 - Twin is a contextual capability, not a persistent panel or sidebar destination. It is silent by default and never acts without explicit approval.
 - The four user controls are: **Store in Spine**, **Ask your Twin**, **Assign your Twin**, and **Approve Twin's Action**.
@@ -48,7 +74,7 @@ a decision record only after approval — never on save.
 ## Current implementation boundaries
 
 - `apps/web` is a Next.js App Router application with a static export for Cloudflare Pages. Add active page entry points under `apps/web/src/app/`; keep all data access behind the Gateway.
-- `apps/web/src/legacy-pages/` contains retained legacy React Router screens during the migration. Do not add new product routes there; migrate or compose them through the App Router instead.
+- `apps/web/src` is now `app/`, `components/`, and `lib/` only; the `legacy-pages/` React Router holding area is gone. Compose product routes through the App Router. Do not reintroduce a parallel router tree.
 - Authentication entry points are provider-specific behind the shared auth provider. Keep provider selection and public environment values in the documented web configuration; never hard-code credentials or direct browser-to-database access.
 - Workbench projections and activities are tenant- and actor-scoped. The browser accesses canonical workbench data through the Gateway, which forwards trusted identity headers to the Spine service.
 - External integrations are Gateway-managed connections. OAuth initiation, connection state, MCP-server registration, and provider actions must remain permission-checked and auditable; they are not direct client-side provider calls.
@@ -68,7 +94,10 @@ a decision record only after approval — never on save.
 - Production requires `--confirm-production`, `CLOUDFLARE_API_TOKEN`, and CI (or `ALLOW_LOCAL_PROD_DEPLOY=true` after explicit approval). Do not bypass Wrangler warnings without explicit operational approval.
 - Package immutable committed source with `pnpm release:package -- --ref <commit-or-tag>`.
 
-The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md`](docs/operations/PACKAGE_AND_DEPLOYMENT.md).
+The detailed release procedure lived in `docs/operations/PACKAGE_AND_DEPLOYMENT.md`, which the
+documentation consolidation removed along with the rest of `docs/operations/`. No surviving
+document carries it. The commands above are the operative rules until it is restored; treat
+anything beyond them as unrecorded and confirm before acting.
 
 ## Public package rules
 
@@ -83,7 +112,7 @@ The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md
 - Keep user-visible wording in platform vocabulary. Do not propagate stale terms such as legacy UI layers or retired product names.
 - Keep authentication, platform, deployment, and marketing changes in focused commits when possible.
 - Validate the smallest relevant surface before handing work off. For deployment changes, run shell syntax checks, JSON parsing, release-surface validation, and non-publishing Wrangler dry-runs.
-- Keep release evidence current in `docs/operations/GO_LIVE_AND_GTM_PLAN.md`; it is a go/no-go record, not launch marketing copy.
+- Release evidence has no active home. `docs/operations/GO_LIVE_AND_GTM_PLAN.md` was the go/no-go record and the consolidation removed it; it is recoverable but unrestored, and nothing has replaced it. See the removed-operations-documents table in [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md). Do not recreate it with reconstructed results — a go/no-go record filled with unverified evidence is worse than an acknowledged gap. Record release evidence in the pull request until the record is restored under a named owner.
 
 ## GStack Engineering Operating System (SDLC)
 
@@ -100,3 +129,21 @@ Think (/office-hours) ➔ Plan (/plan-ceo-review, /plan-eng-review) ➔ Build (/
 5. **Test (`/qa`)**: Browser-first verification and 100% automated test suite passing (`pnpm test`).
 6. **Ship (`/ship`)**: Full monorepo build verification (`pnpm build`) and clean deployment gating.
 7. **Reflect (`/reflect`)**: Post-ship synthesis and memory promotion to Fortress Spine.
+
+### Where the lifecycle lives
+
+Skill bodies are shared across agent tools and live in `.agents/skills/`. The GStack stages are
+`.agents/skills/gstack/<stage>/SKILL.md`.
+
+Claude Code reads `.claude/`:
+
+- `.claude/commands/*.md` — the nine slash commands above, one file per command.
+- `.claude/skills/*` — links into `.agents/skills/`, so there is one source of truth and no drift.
+- `.claude/settings.json` — shared permissions: verification commands are pre-approved, secret files
+  are denied. Deploy, release, and publish commands are deliberately not pre-approved.
+
+Personal overrides belong in `.claude/settings.local.json`, which stays untracked.
+
+`deploy-to-vercel`, `vercel-cli-with-tokens`, and `vercel-optimize` exist in `.agents/skills/` but are
+not wired into `.claude/skills/`: this repository deploys to Cloudflare Workers, and those skills
+would contradict the deployment rules above.

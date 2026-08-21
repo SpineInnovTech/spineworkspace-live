@@ -6,9 +6,24 @@ The canonical architecture source of truth is:
 
 `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
 
+**That file is not present in the tree.** The documentation consolidation removed it, and
+restoration is deliberately blocked: the newest recoverable source contradicts itself on storage
+authority and must be reconciled through ADR 009 first. This section records the declared path
+because AGENTS.md is its declared owner and the recovery target — not because the document is
+currently readable.
+
+Until it is restored, the live status is:
+
+- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — what is missing, the candidate sources and hashes, and the blocking contradiction.
+- [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md) — the disposition of every architecture document.
+- [`docs/adr/009-canonical-storage-authority.md`](docs/adr/009-canonical-storage-authority.md) — the storage-authority decision that blocks restoration.
+
 This AGENTS.md defines repository execution and implementation constraints
 derived from that architecture. If this file conflicts with the canonical
-architecture document, the architecture document takes precedence.
+architecture document, the architecture document takes precedence. While the
+architecture document is absent, the rules below are in force on their own; where
+they conflict with a recovered document, raise it rather than assuming either side
+wins.
 
 Code and tests determine whether an architectural capability is actually
 implemented.
@@ -132,12 +147,11 @@ The wiring model is respected as architectural intent, but mapped onto the **exi
 
 ### App Ownership (per architecture authority — mapped onto existing repo)
 
-All 16 existing apps. Zero newly invented apps.
+All 15 existing apps. Zero newly invented apps.
 
 | App                       | Domain                                    | Purpose                                                         |
 | ------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
 | `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing                         |
-| `apps/marketing-sites`    | spineworkspace.com                        | Spine Workspace product marketing                               |
 | `apps/web`                | app.spineworkspace.com                    | Primary authenticated workspace (one runtime, many projections) |
 | `apps/auth`               | auth.spineworkspace.com                   | Authentication                                                  |
 | `apps/activation`         | activation.spineworkspace.com             | Onboarding                                                      |
@@ -152,6 +166,11 @@ All 16 existing apps. Zero newly invented apps.
 | `apps/docs`               | docs.integratewise.ai                     | Company documentation                                           |
 | `apps/portfolio`          | IntegrateWise internal operations         | Internal operations                                             |
 | `apps/workspace`          | reusable workspace/projection composition | Workspace composition package                                   |
+
+`apps/marketing-sites` was listed here as an existing app but has never existed on `main`. It appears
+only as a submodule gitlink (`160000`) on the unmerged branch that added `754d8884`, with no working
+tree behind it here. The spineworkspace.com product-marketing surface it named therefore has no owning
+application in this repository; it is recorded as an unfilled intent, not as a directory anyone can edit.
 
 ### Key Execution Path
 
@@ -446,6 +465,7 @@ package exports
 The implementation is mapped onto the existing monorepo structure. The wiring model's architectural intent is preserved.
 
 ## Deploy Configuration (configured by /setup-deploy)
+
 - Platform: cloudflare-workers
 - Production URL: https://integratewise-gateway.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev
 - Deploy workflow: .github/workflows/deploy-workers.yml (manual, selective deployment)
@@ -455,26 +475,32 @@ The implementation is mapped onto the existing monorepo structure. The wiring mo
 - Post-deploy health check: https://{service}.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev/health
 
 ### Custom deploy hooks
+
 - Pre-merge: bun run build
 - Deploy trigger: manual via GitHub Actions workflow dispatch or push to main
 - Deploy status: poll production URL with /health endpoint
 - Health check: https://{service}.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev/health
 
-## 3-Profile Deployment System (apps/*)
+## 3-Profile Deployment System (apps/\*)
 
 ### Overview
+
 Each app supports 3 deployment profiles:
+
 1. **dev** - Local development
 2. **test** (customer-zero) - Test environment
 3. **prod** (external) - Production environment
 
 ### Environment Files
+
 Each app has an `env/` directory with:
+
 - `.env.development` - Local dev config
 - `.env.test` - Customer-zero (test) config
 - `.env.production` - External (prod) config
 
 ### Usage
+
 ```bash
 # Run dev server with profile
 ./scripts/dev-app.sh <app-name> [profile]
@@ -491,17 +517,18 @@ source scripts/load-env.sh <app-name> <profile>
 Post-consolidation canonical shape (commit `703168494` removed duplicate roots
 `apps/workspace/` and `apps/mcp-servers/`):
 
-| App | Type | Dev Port | Customer-Zero URL | Production URL |
-|-----|------|----------|-------------------|----------------|
-| web | Next.js | 3000 | app-customer-zero.integratewise.ai | app.integratewise.ai |
-| auth | Next.js | 3010 | auth-customer-zero.integratewise.ai | auth.integratewise.ai |
-| one-access | Next.js | 3000 | access-customer-zero.integratewise.ai | access.integratewise.ai |
-| connector | Next.js | 3012 | connector-customer-zero.integratewise.ai | connector.integratewise.ai |
-| platform | Next.js | 3002 | platform-app-customer-zero.integratewise.ai | app.integratewise.ai |
-| platform-console | Next.js | 3001 | platform-customer-zero.integratewise.ai | platform.integratewise.ai |
-| one-access-console | Next.js | 3013 | console-customer-zero.integratewise.ai | console.integratewise.ai |
+| App                | Type    | Dev Port | Customer-Zero URL                           | Production URL             |
+| ------------------ | ------- | -------- | ------------------------------------------- | -------------------------- |
+| web                | Next.js | 3000     | app-customer-zero.integratewise.ai          | app.integratewise.ai       |
+| auth               | Next.js | 3010     | auth-customer-zero.integratewise.ai         | auth.integratewise.ai      |
+| one-access         | Next.js | 3000     | access-customer-zero.integratewise.ai       | access.integratewise.ai    |
+| connector          | Next.js | 3012     | connector-customer-zero.integratewise.ai    | connector.integratewise.ai |
+| platform           | Next.js | 3002     | platform-app-customer-zero.integratewise.ai | app.integratewise.ai       |
+| platform-console   | Next.js | 3001     | platform-customer-zero.integratewise.ai     | platform.integratewise.ai  |
+| one-access-console | Next.js | 3013     | console-customer-zero.integratewise.ai      | console.integratewise.ai   |
 
 Consolidation notes:
+
 - `apps/workspace/` removed — `apps/web` is the single authenticated Spine Workspace runtime.
 - `apps/mcp-servers/` removed — `services/mcp-connector` is the sole public MCP release boundary.
 - `apps/platform` + `apps/platform-console` retained (platform-control vs platform-admin);
@@ -510,7 +537,7 @@ Consolidation notes:
   feature-preserving merge pending.
 
 ### Scripts
+
 - `scripts/load-env.sh` - Load environment variables
 - `scripts/deploy-app.sh` - Deploy app to profile
 - `scripts/dev-app.sh` - Run dev server with profile
-
