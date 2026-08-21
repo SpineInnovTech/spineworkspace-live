@@ -22,6 +22,9 @@ When `/reflect` is triggered:
    - Fold proven patterns into `AGENTS.md` / `CLAUDE.md` and the relevant skill under
      `.agents/skills/`. Keep the change small and specific; a rule nobody reads guards nothing.
 5. **Update Release Evidence**:
-   - Keep `docs/operations/GO_LIVE_AND_GTM_PLAN.md` current. It is a go/no-go record, not marketing copy.
+   - Record release evidence in the pull request. `docs/operations/GO_LIVE_AND_GTM_PLAN.md` was the
+     go/no-go record; the documentation consolidation removed it and nothing has replaced it (see the
+     removed-operations-documents table in `docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`).
+     Never reconstruct a go/no-go record from unverified results.
 6. **Deliverable**:
    - A short written post-mortem: what shipped, what broke, which gate was missing, what now guards it.

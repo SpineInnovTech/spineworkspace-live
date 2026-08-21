@@ -1,8 +1,17 @@
 name: Cleanup Workers (Account Slim-Down)
 
 # One-shot account cleanup: keep ONLY the final production mesh + the AI
-# gateway/MCP set (per docs/operations/CF_WORKERS_AUDIT.md); delete every
-# other worker in the account. Founder-authorized 2026-07-19.
+# gateway/MCP set; delete every other worker in the account.
+# Founder-authorized 2026-07-19.
+#
+# AUTHORITY GAP: the keep list below was derived from
+# docs/operations/CF_WORKERS_AUDIT.md, which the documentation consolidation
+# removed (recoverable blob recorded in the removed-operations-documents table
+# in docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md). The hardcoded list is
+# now the only surviving copy and has not been re-verified against the audit or
+# against the account. Do not run this destructively (confirm=DELETE) until the
+# audit is restored and the keep list is reconciled against it. dry_run remains
+# safe and is how this workflow should be used in the meantime.
 #
 # Safety model:
 #   - Manual dispatch only, and `confirm` must be the literal string DELETE.

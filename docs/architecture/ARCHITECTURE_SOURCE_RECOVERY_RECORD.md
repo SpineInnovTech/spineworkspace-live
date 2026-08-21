@@ -1,13 +1,54 @@
 # Architecture Source Recovery Record
 
-**Status:** Active recovery record — restoration blocked pending reconciliation  
+**Status:** Closed — restored 2026-08-21  
 **Date:** 2026-08-21  
 **Missing target:** `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`  
 **Declared owner:** Repository root `AGENTS.md`
 
+## Closure
+
+Restoration is complete. `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md` exists at
+the declared active path and carries the reconciled authority.
+
+The blocker was never going to be resolved from the three archive candidates: each
+one contained the contradiction rather than answering it, and choosing between Part
+II and Part VII by inspection would have been an architectural decision made by
+whoever happened to do the recovery. What unblocked it was a newer source.
+
+| | |
+| --- | --- |
+| **Restored from** | *Spine Workspace — Canonical Product & Runtime Manual* v1.1, 20 August 2026 |
+| **Immutable source** | `docs/architecture/archive/spine-workspace-canonical-manual-v1.1-2026-08-20.pdf` |
+| **Source SHA-256** | `7106ba508488d1fbbff2dfb91b583882ac34c129c15be9cb6a23962dd1ee8ecc` |
+| **Decision record** | [ADR 009](../adr/009-canonical-storage-authority.md), Accepted 2026-08-21 |
+| **Resolves** | §29 "Storage authority — frozen", quoting the Book of Record verbatim |
+
+The manual postdates every candidate below by two weeks and is the first source to
+address the storage contradiction directly. §29 retires "Neon is the canonical Spine
+/ D1 is a disposable cache" and freezes per-tenant D1 as the operational Spine
+substrate with Neon as control-plane authority — qualified by §5, which holds that
+no single database is the Spine, and by §3, which fixes logical ownership by plane
+regardless of where a row physically sits.
+
+The recovery path this record laid out was followed in full:
+
+1. the archives are preserved as immutable evidence — untouched;
+2. extraction and comparison happened in a scratch context;
+3. the contradiction is resolved by a newer authoritative source rather than by
+   adjudicating between the two halves of an older one;
+4. the decision is recorded in ADR 009; and
+5. the document is restored at the declared active path with its source hash.
+
+The candidate inventory below is retained as lineage. The archives remain valid
+evidence of how the architecture reached this point; they are no longer restoration
+candidates.
+
+---
+
 ## Decision summary
 
-The newest recoverable source is the v2.2 `INTEGRATEWISE_ARCHITECTURE.md` contained in `docs/architecture/archive/Archive 3.zip`. It must **not** be restored unchanged as active authority because the document contains two incompatible storage baselines.
+**Superseded by the closure above.** This assessment was accurate when written: at
+that point the newest recoverable source was the v2.2 `INTEGRATEWISE_ARCHITECTURE.md` contained in `docs/architecture/archive/Archive 3.zip`. It must **not** be restored unchanged as active authority because the document contains two incompatible storage baselines.
 
 The recovery path is:
 
