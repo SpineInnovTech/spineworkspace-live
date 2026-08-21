@@ -151,6 +151,12 @@ jobs:
       - name: Governed execution chain tests
         run: pnpm run test:governed-chain
 
+      # The end-state contract pins host topology and storage authority. It has a
+      # package script but was never wired into CI, so it broke unnoticed when the
+      # contract file moved and stayed broken.
+      - name: Total end-state contract
+        run: pnpm run verify:total-end-state
+
       - name: Governed chain summary
         if: always()
         run: |

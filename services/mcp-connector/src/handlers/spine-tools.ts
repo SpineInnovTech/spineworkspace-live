@@ -11,6 +11,7 @@
 
 import { z } from "zod";
 import type { Bindings, Log } from "./tools";
+import { requireSecret } from "../require-secret";
 
 // ─── D1 Helpers ──────────────────────────────────────────────────────────────
 
@@ -247,7 +248,7 @@ export async function signalList(
       ? await fetch(`${env.INTELLIGENCE_URL}/v1/signals?${qs.toString()}`, {
           headers: {
             "x-tenant-id": input.tenant_id,
-            "x-service-auth": env.SERVICE_SECRET || "",
+            "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
           },
         })
       : null;
@@ -345,7 +346,7 @@ export async function proposalList(
       ? await fetch(`${env.INTELLIGENCE_URL}/v1/proposals?${qs.toString()}`, {
           headers: {
             "x-tenant-id": input.tenant_id,
-            "x-service-auth": env.SERVICE_SECRET || "",
+            "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
           },
         })
       : null;
@@ -392,7 +393,7 @@ export async function proposalApprove(
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": input.tenant_id,
-            "x-service-auth": env.SERVICE_SECRET || "",
+            "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
           },
           body: JSON.stringify({ review_notes: input.review_notes }),
         })
@@ -444,7 +445,7 @@ export async function proposalReject(
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": input.tenant_id,
-            "x-service-auth": env.SERVICE_SECRET || "",
+            "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
           },
           body: JSON.stringify({ review_notes: input.review_notes }),
         })

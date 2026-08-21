@@ -31,6 +31,7 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { requireSecret } from "../require-secret";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -214,7 +215,7 @@ app.post("/execute", async (c) => {
           "x-tenant-id": tenantId,
           "x-user-id": "system-agent",
           "x-correlation-id": correlationId,
-          "x-service-auth": c.env.SERVICE_SECRET || "internal-default",
+          "x-service-auth": requireSecret(c.env.SERVICE_SECRET, "SERVICE_SECRET"),
         },
         body: JSON.stringify({
           action_type: proposal.action_type,

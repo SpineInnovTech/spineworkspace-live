@@ -3,6 +3,7 @@ import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 import { Playbook, PlaybookSchema, PLAYBOOK_JSON_SCHEMA } from "@integratewise/types";
 import { MorningContextBuilder } from "../../memory/morning-context-builder";
+import { requireSecret } from "../../require-secret";
 
 // ============================================================================
 // Upgraded Twin 2.0 Pro — Decoupled Decisive Mind & Memory Substrate
@@ -204,7 +205,7 @@ Provide your output as a clean, structured JSON object with two top-level keys:
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${this.env.MCP_API_KEY || "iw-mcp-spine-key-2026"}`,
+                    Authorization: `Bearer ${requireSecret(this.env.MCP_API_KEY, "MCP_API_KEY")}`,
                     "x-tenant-id": tenantId,
                   },
                   body: JSON.stringify(mcpPayload),

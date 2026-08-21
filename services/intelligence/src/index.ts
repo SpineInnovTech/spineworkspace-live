@@ -20,6 +20,7 @@ import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
 import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
 import { routeActionLoop } from "./action-loop";
+import { requireSecret } from "./require-secret";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -509,7 +510,7 @@ export default {
                 "x-tenant-id": tenantId,
                 "x-user-id": "system-signal-engine",
                 "x-correlation-id": correlationId,
-                "x-service-auth": env.SERVICE_SECRET || "internal-default",
+                "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
               },
               body: JSON.stringify({
                 action_type: aiAnalysis.recommended_action,
@@ -539,7 +540,7 @@ export default {
                   "x-tenant-id": tenantId,
                   "x-user-id": "system-twin",
                   "x-correlation-id": correlationId,
-                  "x-service-auth": env.SERVICE_SECRET || "internal-default",
+                  "x-service-auth": requireSecret(env.SERVICE_SECRET, "SERVICE_SECRET"),
                 },
                 body: JSON.stringify({
                   tenant_id: tenantId,
