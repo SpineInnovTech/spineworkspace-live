@@ -149,4 +149,9 @@ jobs:
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Service:** ${{ inputs.service }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Mode:** $mode" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Sequence:** pipeline → connector → mcp-connector → connector-sync → knowledge → continuity → intelligence → workflow → gateway" >> "$GITHUB_STEP_SUMMARY"
+          # Derived from CORE_SERVICES so the recorded sequence cannot drift from
+          # the one actually deployed. The hardcoded list this replaces had fallen
+          # two services behind (iw-agent-runtime, hermes).
+          sequence=$(sed -n '/^CORE_SERVICES=(/,/^)/p' scripts/release/deploy-platform.sh \
+            | sed '1d;$d' | tr -d ' \t' | grep -v '^$' | paste -sd, - | sed 's/,/ → /g')
+          echo "- **Sequence:** $sequence" >> "$GITHUB_STEP_SUMMARY"

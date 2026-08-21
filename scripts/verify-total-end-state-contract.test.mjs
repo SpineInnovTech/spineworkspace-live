@@ -10,7 +10,13 @@ import {
 } from "./validate-total-end-state-contract.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const contractPath = path.join(repositoryRoot, "docs/architecture/total-end-state-contract.json");
+// The contract moved into docs/architecture/archive/ during the documentation
+// consolidation; the artifact is intact, only its location changed. Following it
+// keeps this gate live rather than failing every run on a missing file.
+const contractPath = path.join(
+  repositoryRoot,
+  "docs/architecture/archive/total-end-state-contract.json"
+);
 
 async function readContract() {
   return JSON.parse(await readFile(contractPath, "utf8"));
