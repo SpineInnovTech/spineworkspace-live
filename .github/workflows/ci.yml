@@ -148,6 +148,13 @@ jobs:
       - name: Architecture boundaries
         run: pnpm run check:architecture
 
+      # The runtime fails closed without its managed keys, so an unbound key is a
+      # 500 in production rather than a silent downgrade. This gate keeps the key
+      # manifest and the Worker bindings in step, and holds the line that test and
+      # prod never resolve the same credential.
+      - name: Managed key bindings
+        run: pnpm run check:managed-keys
+
       - name: Governed execution chain tests
         run: pnpm run test:governed-chain
 
@@ -162,4 +169,5 @@ jobs:
         run: |
           echo "## Governed execution chain" >> $GITHUB_STEP_SUMMARY
           echo "- **Architecture boundaries:** strict (hard gate)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Managed key bindings:** manifest ↔ wrangler.toml, test/prod isolated" >> $GITHUB_STEP_SUMMARY
           echo "- **Chain tests:** capability · govern · hermes · pipeline · connector · projection-engine · mcp-connector" >> $GITHUB_STEP_SUMMARY
