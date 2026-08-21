@@ -76,3 +76,4 @@ registry.register(UniversalNormalizerPack);
 registry.register(RevenueAcceleratorPack);
 
 console.log(`[Accelerators] Registered ${registry.list().length} default accelerators.`);
+export * from "./conformance";
