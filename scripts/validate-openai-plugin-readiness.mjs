@@ -18,8 +18,7 @@ for (const relativePath of required) {
   }
 }
 
-const readJson = (relativePath) =>
-  JSON.parse(readFileSync(resolve(root, relativePath), "utf8"));
+const readJson = (relativePath) => JSON.parse(readFileSync(resolve(root, relativePath), "utf8"));
 
 if (failures.length === 0) {
   const plugin = readJson("plugins/iw-spine-network/.codex-plugin/plugin.json");
@@ -28,7 +27,8 @@ if (failures.length === 0) {
   const endpoint = mcp.mcpServers?.["iw-spine-network"]?.url;
 
   if (plugin.name !== "iw-spine-network") failures.push("Plugin name must be iw-spine-network.");
-  if (plugin.mcpServers !== "./.mcp.json") failures.push("Plugin must reference its MCP configuration.");
+  if (plugin.mcpServers !== "./.mcp.json")
+    failures.push("Plugin must reference its MCP configuration.");
   if (endpoint !== "https://mcp.integratewise.ai/mcp") {
     failures.push("Plugin MCP endpoint must be the canonical production endpoint.");
   }
@@ -49,4 +49,6 @@ if (failures.length > 0) {
 }
 
 console.log("OpenAI plugin release artifacts are structurally ready.");
-console.log("Live OAuth, Governance, publisher verification, and OpenAI review remain evidence gates.");
+console.log(
+  "Live OAuth, Governance, publisher verification, and OpenAI review remain evidence gates."
+);

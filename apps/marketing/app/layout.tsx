@@ -2,11 +2,14 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./spine-theme.css";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export const metadata: Metadata = {
-  title: "Spine Workspace — The self-organizing workspace",
-  description:
-    "Spine Workspace is the center product of IntegrateWise: a self-organizing workspace where every role finds context, capability, and its next action.",
+  title: {
+    default: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category} | ${MARKETING_POSITIONING.companyName}`,
+    template: `%s — ${MARKETING_POSITIONING.productName} | ${MARKETING_POSITIONING.companyName}`,
+  },
+  description: MARKETING_POSITIONING.summary,
   generator: "IntegrateWise",
   icons: {
     icon: [

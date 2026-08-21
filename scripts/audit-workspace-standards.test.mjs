@@ -69,10 +69,7 @@ test("accepts exports wildcard patterns when at least one target exists", () => 
       exports: { "./*": "./src/*.ts" },
       scripts: { typecheck: "tsc --noEmit" },
     },
-    files: [
-      "/repo/packages/example/src/feature.ts",
-      "/repo/packages/example/tsconfig.json",
-    ],
+    files: ["/repo/packages/example/src/feature.ts", "/repo/packages/example/tsconfig.json"],
   });
 
   assert(!result.issues.some((item) => item.code === "missing-export-target"));
@@ -93,7 +90,5 @@ test("requires workspace protocol for local dependencies", () => {
     localPackageNames: new Set(["@integratewise/types"]),
   });
 
-  assert(
-    result.issues.some((item) => item.code === "local-dependency-without-workspace-protocol")
-  );
+  assert(result.issues.some((item) => item.code === "local-dependency-without-workspace-protocol"));
 });

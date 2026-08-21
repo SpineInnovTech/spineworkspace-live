@@ -1,10 +1,16 @@
 name: CI — Build & Validate
 
 # Unit CI (Option A — aligned to architecture):
-#   - BLOCKING gates: typecheck, lint, build (the real guardrails — all green).
+#   - BLOCKING gate: build. Typecheck and lint run as NON-BLOCKING signals
+#     (continue-on-error below) while pre-existing TS/lint debt is repaid — the
+#     `validate` job name records the same split. Do not describe them as gates.
 #   - Unit tests run as a NON-BLOCKING signal: there is known pre-existing test-harness
 #     debt (workers pool not configured, CODA_API_TOKEN at import, Node-22 fetch `duplex`,
-#     legacy Supabase-era assertions). Tracked in docs/operations/TEST_STRATEGY.md.
+#     legacy Supabase-era assertions). This debt is currently UNTRACKED:
+#     docs/operations/TEST_STRATEGY.md recorded it and the documentation consolidation
+#     removed it (see the removed-operations-documents table in
+#     docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md). Until that record is restored
+#     under a named owner, continue-on-error below rests on this comment alone.
 #   - Deprecated services (act, normalizer, think, store, loader, agents) and
 #     integration-tests (need deployed infra) are excluded here and run in
 #     live-verification.yml.
@@ -13,9 +19,11 @@ name: CI — Build & Validate
 #     the `governed-chain` job below, along with the architecture boundaries.
 #     Those are the platform's safety invariants, not a health signal.
 #   - @integratewise/marketing is the canonical marketing site for integratewise.ai
-#     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
-#     blocking gate below.
-#   - @integratewise/portfolio was deprecated and absorbed into apps/platform.
+#     (deployed to Cloudflare Pages project integratewise-marketing via the manual
+#     deploy-cloudflare.yml release; there is no deploy-marketing.yml and no Firebase
+#     Hosting path) and is included in the blocking gate below.
+#   - @integratewise/portfolio is still a workspace package at apps/portfolio and is
+#     built by the gate below. It is not absorbed into apps/platform.
 
 on:
   pull_request:
@@ -93,7 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Non-blocking: surfaces test health without failing the pipeline while the
-    # pre-existing test-harness debt is repaired (see docs/operations/TEST_STRATEGY.md).
+    # pre-existing test-harness debt is repaired. The record that tracked that debt
+    # (docs/operations/TEST_STRATEGY.md) was removed and not replaced — see the header.
     continue-on-error: true
     steps:
       - name: Checkout
@@ -148,12 +157,26 @@ jobs:
       - name: Architecture boundaries
         run: pnpm run check:architecture
 
+      # The runtime fails closed without its managed keys, so an unbound key is a
+      # 500 in production rather than a silent downgrade. This gate keeps the key
+      # manifest and the Worker bindings in step, and holds the line that test and
+      # prod never resolve the same credential.
+      - name: Managed key bindings
+        run: pnpm run check:managed-keys
+
       - name: Governed execution chain tests
         run: pnpm run test:governed-chain
+
+      # The end-state contract pins host topology and storage authority. It has a
+      # package script but was never wired into CI, so it broke unnoticed when the
+      # contract file moved and stayed broken.
+      - name: Total end-state contract
+        run: pnpm run verify:total-end-state
 
       - name: Governed chain summary
         if: always()
         run: |
           echo "## Governed execution chain" >> $GITHUB_STEP_SUMMARY
           echo "- **Architecture boundaries:** strict (hard gate)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Managed key bindings:** manifest ↔ wrangler.toml, test/prod isolated" >> $GITHUB_STEP_SUMMARY
           echo "- **Chain tests:** capability · govern · hermes · pipeline · connector · projection-engine · mcp-connector" >> $GITHUB_STEP_SUMMARY

@@ -13,28 +13,28 @@ It is deliberately a **documentation package**, not a deployable application arc
 
 ## Package contents
 
-| Package component | Artifact | Audience | Status |
-| --- | --- | --- | --- |
-| Architecture mapping | [Frontend ↔ Backend Mapping](../architecture/FRONTEND_BACKEND_MAPPING.md) | Product, frontend, platform | Active implementation contract, subordinate to restored canon. |
-| Physical wiring | [Request Path & Service Wiring](../architecture/REQUEST_PATH_AND_SERVICE_WIRING.md) | Frontend, Gateway, SRE | Source-verified routing plus explicit runtime gaps. |
-| API contract | [Workbench Projection & Command Contract](../api/WORKBENCH_PROJECTION_AND_COMMAND_CONTRACT.md) | Frontend, platform | Shared contract requirements. |
-| Frontend build guide | [Frontend ↔ Backend Implementation Guide](../frontend-v0/FRONTEND_BACKEND_IMPLEMENTATION_GUIDE.md) | Frontend | Implementation checklist. |
-| Architectural decision | [ADR 008](../adr/008-frontend-backend-mapping-authority.md) | Architecture owners | Proposed; requires canonical recovery/approval. |
-| Functional suite | [Functional Test Cases](FRONTEND_BACKEND_FUNCTIONAL_TEST_CASES.md) | QA, engineering, release | 68 execution-ready cases. |
-| Evidence baseline | [Evidence Register](FRONTEND_BACKEND_EVIDENCE_REGISTER.md) | All teams | Source/runtime distinction. |
-| Production readiness | [Production Ring Readiness Record](PRODUCTION_RING_READINESS_RECORD.md) | SRE, release owners | Blocked — Workers inventory refreshed and `gateway-prod` absent; D1/Vectorize access, Signals, Spine lineage, durable-state isolation, and deployed route evidence remain open. |
-| Documentation recovery | [Recovery & Consolidation Plan](DOCUMENTATION_RECOVERY_AND_CONSOLIDATION_PLAN.md) | Docs/architecture owners | Sequenced, no mass restore. |
-| Implementation backlog | [Frontend ↔ Backend Implementation Backlog](FRONTEND_BACKEND_IMPLEMENTATION_BACKLOG.md) | Engineering leads | Ticket-ready next work. |
-| Production release package | [Production Release Evidence Package](PRODUCTION_RELEASE_EVIDENCE_PACKAGE.md) | Release approvers | Blocked; evidence checklist only. |
-| Source recovery manifest | [Documentation Source Recovery Manifest](DOCUMENTATION_SOURCE_RECOVERY_MANIFEST.md) | Architecture/docs owners | Read-only candidate record. |
+| Package component          | Artifact                                                                                           | Audience                    | Status                                                                                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture mapping       | [Frontend ↔ Backend Mapping](../architecture/FRONTEND_BACKEND_MAPPING.md)                          | Product, frontend, platform | Active implementation contract, subordinate to restored canon.                                                                                                                  |
+| Physical wiring            | [Request Path & Service Wiring](../architecture/REQUEST_PATH_AND_SERVICE_WIRING.md)                | Frontend, Gateway, SRE      | Source-verified routing plus explicit runtime gaps.                                                                                                                             |
+| API contract               | [Workbench Projection & Command Contract](../api/WORKBENCH_PROJECTION_AND_COMMAND_CONTRACT.md)     | Frontend, platform          | Shared contract requirements.                                                                                                                                                   |
+| Frontend build guide       | [Frontend ↔ Backend Implementation Guide](../frontend-v0/FRONTEND_BACKEND_IMPLEMENTATION_GUIDE.md) | Frontend                    | Implementation checklist.                                                                                                                                                       |
+| Architectural decision     | [ADR 008](../adr/008-frontend-backend-mapping-authority.md)                                        | Architecture owners         | Proposed; requires canonical recovery/approval.                                                                                                                                 |
+| Functional suite           | [Functional Test Cases](FRONTEND_BACKEND_FUNCTIONAL_TEST_CASES.md)                                 | QA, engineering, release    | 68 execution-ready cases.                                                                                                                                                       |
+| Evidence baseline          | [Evidence Register](FRONTEND_BACKEND_EVIDENCE_REGISTER.md)                                         | All teams                   | Source/runtime distinction.                                                                                                                                                     |
+| Production readiness       | [Production Ring Readiness Record](PRODUCTION_RING_READINESS_RECORD.md)                            | SRE, release owners         | Blocked — Workers inventory refreshed and `gateway-prod` absent; D1/Vectorize access, Signals, Spine lineage, durable-state isolation, and deployed route evidence remain open. |
+| Documentation recovery     | [Recovery & Consolidation Plan](DOCUMENTATION_RECOVERY_AND_CONSOLIDATION_PLAN.md)                  | Docs/architecture owners    | Sequenced, no mass restore.                                                                                                                                                     |
+| Implementation backlog     | [Frontend ↔ Backend Implementation Backlog](FRONTEND_BACKEND_IMPLEMENTATION_BACKLOG.md)            | Engineering leads           | Ticket-ready next work.                                                                                                                                                         |
+| Production release package | [Production Release Evidence Package](PRODUCTION_RELEASE_EVIDENCE_PACKAGE.md)                      | Release approvers           | Blocked; evidence checklist only.                                                                                                                                               |
+| Source recovery manifest   | [Documentation Source Recovery Manifest](DOCUMENTATION_SOURCE_RECOVERY_MANIFEST.md)                | Architecture/docs owners    | Read-only candidate record.                                                                                                                                                     |
 
 ## Package boundaries
 
-| Included | Excluded |
-| --- | --- |
+| Included                                                                                                       | Excluded                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Documentation contracts, test cases, source evidence, known blockers, release gates, archive candidate hashes. | Production deployment, binding edits, Worker provisioning, SQL migration execution, archive extraction, deletion/cleanup of user-owned files. |
-| Current worktree/source-history observations and clearly attributed same-day operator evidence. | Account claims attributed to a runtime that did not produce them, or operator statements promoted to immutable release proof. |
-| Per-resource permission and provisioning status. | Treating one runtime's invalid credential as proof that every token or Cloudflare product is unavailable. |
+| Current worktree/source-history observations and clearly attributed same-day operator evidence.                | Account claims attributed to a runtime that did not produce them, or operator statements promoted to immutable release proof.                 |
+| Per-resource permission and provisioning status.                                                               | Treating one runtime's invalid credential as proof that every token or Cloudflare product is unavailable.                                     |
 
 ## Acceptance criteria for this documentation package
 

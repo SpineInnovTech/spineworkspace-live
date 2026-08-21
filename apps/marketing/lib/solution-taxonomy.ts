@@ -29,6 +29,8 @@ export interface PublicSolution {
   group: SolutionGroupId;
   /** Public marketing association only; never an operational host or projection identity. */
   workspaceAssociations?: readonly string[];
+  /** The domain-specific workbench URL for direct login */
+  workbenchUrl?: string;
 }
 
 /**
@@ -59,6 +61,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "user-check",
     group: "function",
     workspaceAssociations: ["account-success", "tam", "cs"],
+    workbenchUrl: "https://cs.spineworkspace.com",
   },
   {
     id: "finance",
@@ -68,6 +71,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "chart",
     group: "function",
     workspaceAssociations: ["business-intelligence", "finance"],
+    workbenchUrl: "https://finance.spineworkspace.com",
   },
   {
     id: "product-engineering",
@@ -78,6 +82,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "code",
     group: "function",
     workspaceAssociations: ["engineering"],
+    workbenchUrl: "https://engineering.spineworkspace.com",
   },
   {
     id: "memory-and-knowledge",
@@ -88,6 +93,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "book-open",
     group: "function",
     workspaceAssociations: ["knowledge-management"],
+    workbenchUrl: "https://knowledge-management.spineworkspace.com",
   },
   {
     id: "customer-support",
@@ -98,6 +104,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "headphones",
     group: "function",
     workspaceAssociations: ["support"],
+    workbenchUrl: "https://support.spineworkspace.com",
   },
   {
     id: "individual",
@@ -106,6 +113,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "A focused view of priorities, meetings, commitments, and relevant context.",
     icon: "user",
     group: "function",
+    workbenchUrl: "https://personal.spineworkspace.com",
   },
   {
     id: "saas",
@@ -115,6 +123,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "cloud",
     group: "industry",
     workspaceAssociations: ["product"],
+    workbenchUrl: "https://saas.spineworkspace.com",
   },
   {
     id: "services",
@@ -123,6 +132,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Projects, utilization, delivery, and billing connected in one operating picture.",
     icon: "wrench",
     group: "industry",
+    workbenchUrl: "https://services.spineworkspace.com",
   },
   {
     id: "manufacturing",
@@ -131,6 +141,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Orders, shipments, exceptions, and customer commitments connected end to end.",
     icon: "package",
     group: "industry",
+    workbenchUrl: "https://manufacturing.spineworkspace.com",
   },
   {
     id: "retail",
@@ -139,6 +150,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Inventory, orders, returns, and support signals in one governed workspace.",
     icon: "shopping-cart",
     group: "industry",
+    workbenchUrl: "https://retail.spineworkspace.com",
   },
   {
     id: "professional-services",
@@ -147,6 +159,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Engagements, scope, relationships, time, and billing with shared context.",
     icon: "briefcase",
     group: "industry",
+    workbenchUrl: "https://professional-services.spineworkspace.com",
   },
   {
     id: "finance-industry",
@@ -155,6 +168,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Revenue, risk, collections, and cash with traceable source context.",
     icon: "trending-up",
     group: "industry",
+    workbenchUrl: "https://finance-industry.spineworkspace.com",
   },
   {
     id: "founders",
@@ -164,6 +178,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "telescope",
     group: "role",
     workspaceAssociations: ["founder"],
+    workbenchUrl: "https://founder.spineworkspace.com",
   },
   {
     id: "revops",
@@ -173,6 +188,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "settings",
     group: "role",
     workspaceAssociations: ["revops"],
+    workbenchUrl: "https://revops.spineworkspace.com",
   },
   {
     id: "operations",
@@ -182,6 +198,7 @@ export const PUBLIC_SOLUTIONS = [
     icon: "truck",
     group: "role",
     workspaceAssociations: ["operations", "ops"],
+    workbenchUrl: "https://ops.spineworkspace.com",
   },
   {
     id: "finance-leaders",
@@ -190,6 +207,7 @@ export const PUBLIC_SOLUTIONS = [
     description: "Cash, revenue exposure, collections, and audit context ready for decisions.",
     icon: "dollar",
     group: "role",
+    workbenchUrl: "https://finance-leaders.spineworkspace.com",
   },
 ] as const satisfies readonly PublicSolution[];
 

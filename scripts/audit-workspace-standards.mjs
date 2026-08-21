@@ -166,43 +166,94 @@ export function evaluateManifest({
   }
 
   if (!manifest.name) issues.push(issue("missing-name", "error", "package.json has no name."));
-  if (!manifest.version) issues.push(issue("missing-version", "error", "package.json has no version."));
+  if (!manifest.version)
+    issues.push(issue("missing-version", "error", "package.json has no version."));
   if (typeof manifest.private !== "boolean") {
-    issues.push(issue("missing-private-decision", "error", "Set private explicitly to true or false."));
+    issues.push(
+      issue("missing-private-decision", "error", "Set private explicitly to true or false.")
+    );
   }
   if (!manifest.description) {
-    issues.push(issue("missing-description", "warning", "Package ownership is unclear without a description."));
+    issues.push(
+      issue("missing-description", "warning", "Package ownership is unclear without a description.")
+    );
   }
 
   if (sourceFiles.length > 0 && !scripts.typecheck && !scripts.build) {
-    issues.push(issue("missing-static-check", "error", "Source exists but neither typecheck nor build is defined."));
+    issues.push(
+      issue(
+        "missing-static-check",
+        "error",
+        "Source exists but neither typecheck nor build is defined."
+      )
+    );
   } else if (sourceFiles.length > 0 && !scripts.typecheck) {
-    issues.push(issue("missing-typecheck", "warning", "Add a dedicated typecheck command for focused validation."));
+    issues.push(
+      issue(
+        "missing-typecheck",
+        "warning",
+        "Add a dedicated typecheck command for focused validation."
+      )
+    );
   }
 
   if (testFiles.length > 0 && !scripts.test) {
-    issues.push(issue("missing-test-script", "error", `${testFiles.length} test file(s) exist without a test script.`));
+    issues.push(
+      issue(
+        "missing-test-script",
+        "error",
+        `${testFiles.length} test file(s) exist without a test script.`
+      )
+    );
   }
   if (scripts.test && /(\|\|\s*true|exit\s+0|--passWithNoTests)/.test(scripts.test)) {
-    issues.push(issue("non-enforcing-test", "error", "The test script masks failures or exits successfully without running tests."));
+    issues.push(
+      issue(
+        "non-enforcing-test",
+        "error",
+        "The test script masks failures or exits successfully without running tests."
+      )
+    );
   }
 
   if (sourceFiles.length > 0 && !files.some((file) => path.basename(file).startsWith("tsconfig"))) {
-    issues.push(issue("missing-tsconfig", "error", "TypeScript source exists without a component tsconfig."));
+    issues.push(
+      issue("missing-tsconfig", "error", "TypeScript source exists without a component tsconfig.")
+    );
   }
 
   if (kind === "packages" && manifest.private === false) {
-    if (!manifest.exports) issues.push(issue("public-missing-exports", "error", "Public package has no exports map."));
-    if (!manifest.files) issues.push(issue("public-missing-files", "error", "Public package has no files allowlist."));
-    if (!manifest.types) issues.push(issue("public-missing-types", "error", "Public TypeScript package has no types entry."));
+    if (!manifest.exports)
+      issues.push(issue("public-missing-exports", "error", "Public package has no exports map."));
+    if (!manifest.files)
+      issues.push(issue("public-missing-files", "error", "Public package has no files allowlist."));
+    if (!manifest.types)
+      issues.push(
+        issue("public-missing-types", "error", "Public TypeScript package has no types entry.")
+      );
     if (manifest.publishConfig?.access !== "public") {
-      issues.push(issue("public-missing-publish-config", "error", "Public scoped package must declare publishConfig.access=public."));
+      issues.push(
+        issue(
+          "public-missing-publish-config",
+          "error",
+          "Public scoped package must declare publishConfig.access=public."
+        )
+      );
     }
-    if (!manifest.engines?.node) issues.push(issue("public-missing-engines", "warning", "Declare the supported Node.js range."));
+    if (!manifest.engines?.node)
+      issues.push(
+        issue("public-missing-engines", "warning", "Declare the supported Node.js range.")
+      );
   }
 
   if ((kind === "apps" || kind === "services") && manifest.private !== true) {
-    issues.push(issue("runtime-must-be-private", "error", "Apps and deployed services must not be publishable packages."));
+    issues.push(
+      issue(
+        "runtime-must-be-private",
+        "error",
+        "Apps and deployed services must not be publishable packages."
+      )
+    );
   }
 
   for (const field of DEPENDENCY_FIELDS) {
@@ -222,7 +273,9 @@ export function evaluateManifest({
   for (const target of flattenExportTargets(manifest.exports)) {
     if (!target.startsWith("./") || target.startsWith("./dist/")) continue;
     if (!exportTargetExists(relativeDirectory, target, files)) {
-      issues.push(issue("missing-export-target", "error", `Export target does not exist: ${target}`));
+      issues.push(
+        issue("missing-export-target", "error", `Export target does not exist: ${target}`)
+      );
     }
   }
 
@@ -317,10 +370,22 @@ export function auditRepository(repositoryRoot = defaultRepositoryRoot) {
     const workspace = isWorkspacePath(relativeDirectory);
 
     if (manifest && !workspace && !relativeDirectory.includes("-backup-")) {
-      issues.push(issue("orphan-manifest", "error", "Manifest is outside the configured pnpm workspace patterns."));
+      issues.push(
+        issue(
+          "orphan-manifest",
+          "error",
+          "Manifest is outside the configured pnpm workspace patterns."
+        )
+      );
     }
     if (relativeDirectory.includes("-backup-")) {
-      issues.push(issue("backup-under-packages", "warning", "Backup copy is excluded from the workspace and must not be treated as source."));
+      issues.push(
+        issue(
+          "backup-under-packages",
+          "warning",
+          "Backup copy is excluded from the workspace and must not be treated as source."
+        )
+      );
     }
 
     const component = {
@@ -332,7 +397,7 @@ export function auditRepository(repositoryRoot = defaultRepositoryRoot) {
       version: manifest?.version ?? null,
       sourceFiles: evaluation.sourceFiles.length,
       testFiles: evaluation.testFiles.length,
-      declaredDependents: packageName ? dependentCounts.get(packageName) ?? 0 : 0,
+      declaredDependents: packageName ? (dependentCounts.get(packageName) ?? 0) : 0,
       codeImporters: packageName
         ? findCodeImporters(repositoryRoot, packageName, relativeDirectory)
         : [],
@@ -353,9 +418,15 @@ export function auditRepository(repositoryRoot = defaultRepositoryRoot) {
       version: manifest.version ?? null,
       sourceFiles: 0,
       testFiles: 0,
-      declaredDependents: manifest.name ? dependentCounts.get(manifest.name) ?? 0 : 0,
+      declaredDependents: manifest.name ? (dependentCounts.get(manifest.name) ?? 0) : 0,
       codeImporters: [],
-      issues: [issue("orphan-manifest", "error", "Manifest is outside the configured pnpm workspace patterns.")],
+      issues: [
+        issue(
+          "orphan-manifest",
+          "error",
+          "Manifest is outside the configured pnpm workspace patterns."
+        ),
+      ],
       disposition: "MERGE",
     });
   }
