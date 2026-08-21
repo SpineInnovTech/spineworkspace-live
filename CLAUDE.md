@@ -4,22 +4,36 @@ This repository is the IntegrateWise platform.
 
 Read [`AGENTS.md`](AGENTS.md) before changing product or platform code.
 
-**The canonical architecture is currently under recovery, not frozen.** The
-documentation consolidation removed `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
-and the architecture lock without a replacement at the declared path. Restoration is
-deliberately blocked: the newest recoverable source contradicts itself on storage
-authority, so it must be reconciled and recorded in ADR 009 before it becomes active
-canon. Until then:
+**The canonical architecture is restored and active.**
+[`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE.md)
+carries the *Spine Workspace — Canonical Product & Runtime Manual* v1.1 (20 August
+2026) at the path `AGENTS.md` declares. It takes precedence over the rules below.
 
-- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — what is missing, the candidate sources, and the blocking contradiction.
+- [`docs/adr/009-canonical-storage-authority.md`](docs/adr/009-canonical-storage-authority.md) — the storage authority decision that unblocked restoration, Accepted 2026-08-21.
+- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — how the document was recovered, and the source hash it was restored from.
 - [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md) — the disposition of every architecture document.
 
-The rules below remain in force. Where they conflict with a recovered document,
-raise it rather than assuming either side wins.
+Storage authority is frozen (§29) and is the rule most likely to contradict older
+material in this repository: **per-tenant D1 is the operational Spine substrate, not
+a cache; Neon is control-plane authority, not the operational read path; Fortress is
+an audit and evidence plane, never the SSOT; cache is speed, not truth.** No single
+database is the Spine — it is a logical backbone, and physical residency never
+confers logical ownership. Any migration, ADR, service or document still asserting
+"Neon is the canonical Spine" or "D1 is a cache" must be corrected or retired before
+it is used as an implementation reference.
+
+Where the rules below conflict with the architecture document, the architecture
+document wins. Raise an ADR against it rather than editing it to settle a
+disagreement.
 
 ## Product rules
 
-- The product is **IntegrateWise**: Onboarding, one User Workbench, and a Silent Twin.
+- The product is **Spine Workspace**; **IntegrateWise** is the company and platform
+  (architecture §1). The product surface is Onboarding, one User Workbench, and a
+  Silent Twin. This corrects a naming conflict the restored canon exposed: strings,
+  package names and routes across this repository still say IntegrateWise, and
+  reconciling them is separate, deliberate work — do not rename them incidentally
+  while doing something else.
 - The Workbench is one surface. Never expose `L1`, `L2`, `L4`, or `L7` in user-facing UI.
 - Twin is a contextual capability, not a persistent panel or sidebar destination. It is silent by default and never acts without explicit approval.
 - The four user controls are: **Store in Spine**, **Ask your Twin**, **Assign your Twin**, and **Approve Twin's Action**.
