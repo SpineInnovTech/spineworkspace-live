@@ -329,3 +329,17 @@ CLIENT_ID = "mcp-connector-private-alpha"
 [dev]
 inspector_port = 9252
 port = 8792
+
+# Managed platform key, bound from the account Secrets Store. The value must
+# match every other service in the same environment: this is the shared
+# service-to-service credential, not a per-Worker secret.
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET_TEST"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"

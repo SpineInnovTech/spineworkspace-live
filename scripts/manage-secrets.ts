@@ -316,14 +316,25 @@ Platform key provisioning (generates values; never prints them):
 
       if (created + rotated > 0) {
         const changed = targets.filter((k) => secrets[k.name] !== undefined);
-        console.log("\nBind these into the Workers that consume them:");
+        // The Workers already declare `secrets_store_secrets` bindings for these
+        // keys, so nothing needs editing in wrangler.toml. What is missing is the
+        // value in the Cloudflare Secrets Store the bindings resolve against — a
+        // deploy fails outright while it is absent, which is the intended
+        // failure: visible at release time rather than silent at runtime.
+        console.log("\nPut each value into the Cloudflare Secrets Store under these names:");
         for (const key of changed) {
-          for (const worker of key.boundBy) {
+          for (const env of ["test", "prod"] as const) {
             console.log(
-              `  (cd ${worker} && npx wrangler secret put ${key.name} --env <test|prod>)`
+              `  ${key.storeSecretName[env]}  (${env}) — bound by ${key.boundBy.join(", ")}`
             );
           }
         }
+        console.log(
+          "\n  Store: dash.cloudflare.com → Secrets Store, or\n" +
+            "         npx wrangler secrets-store secret create <store-id> --name <NAME>\n" +
+            "  A single Worker can also take one directly:\n" +
+            "         (cd <worker> && npx wrangler secret put <NAME> --env <test|prod>)"
+        );
         if (rotated > 0) {
           console.log(
             "\n⚠️  Rotating SIGNATURE_KEY invalidates verification of audit entries signed\n" +
