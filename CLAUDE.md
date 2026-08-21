@@ -1,8 +1,21 @@
 # IntegrateWise — Working Contract
 
-This repository is the IntegrateWise platform. The canonical architecture is frozen.
+This repository is the IntegrateWise platform.
 
-Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md) before changing product or platform code. If any local document conflicts with the architecture lock, the lock wins.
+Read [`AGENTS.md`](AGENTS.md) before changing product or platform code.
+
+**The canonical architecture is currently under recovery, not frozen.** The
+documentation consolidation removed `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
+and the architecture lock without a replacement at the declared path. Restoration is
+deliberately blocked: the newest recoverable source contradicts itself on storage
+authority, so it must be reconciled and recorded in ADR 009 before it becomes active
+canon. Until then:
+
+- [`docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md`](docs/architecture/ARCHITECTURE_SOURCE_RECOVERY_RECORD.md) — what is missing, the candidate sources, and the blocking contradiction.
+- [`docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md`](docs/architecture/DOCUMENT_DISPOSITION_REGISTER.md) — the disposition of every architecture document.
+
+The rules below remain in force. Where they conflict with a recovered document,
+raise it rather than assuming either side wins.
 
 ## Product rules
 
@@ -68,7 +81,10 @@ a decision record only after approval — never on save.
 - Production requires `--confirm-production`, `CLOUDFLARE_API_TOKEN`, and CI (or `ALLOW_LOCAL_PROD_DEPLOY=true` after explicit approval). Do not bypass Wrangler warnings without explicit operational approval.
 - Package immutable committed source with `pnpm release:package -- --ref <commit-or-tag>`.
 
-The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md`](docs/operations/PACKAGE_AND_DEPLOYMENT.md).
+The detailed release procedure lived in `docs/operations/PACKAGE_AND_DEPLOYMENT.md`, which the
+documentation consolidation removed along with the rest of `docs/operations/`. No surviving
+document carries it. The commands above are the operative rules until it is restored; treat
+anything beyond them as unrecorded and confirm before acting.
 
 ## Public package rules
 

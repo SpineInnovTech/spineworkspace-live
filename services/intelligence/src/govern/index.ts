@@ -33,6 +33,7 @@ import {
   failProposal,
   getProposalLineage,
 } from "./proposal";
+import { requireSecret } from "../require-secret";
 
 // ============================================================================
 // Best Practice: Correlation ID for Request Tracing
@@ -397,7 +398,7 @@ app.post("/v1/check", async (c) => {
           user_roles: userRoles,
         },
       },
-      c.env.SIGNATURE_KEY || "dev-secret"
+      requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY")
     );
 
     logWithContext(correlationId, "info", "Governance check completed", {
@@ -455,7 +456,7 @@ app.post("/v1/approve", async (c) => {
     // Validate input
     const { action_id, reason } = ApproveActionSchema.parse(body);
 
-    await approveAction(c.env, action_id, userId, c.env.SIGNATURE_KEY || "dev-secret", reason);
+    await approveAction(c.env, action_id, userId, requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"), reason);
 
     return c.json({
       success: true,
@@ -494,7 +495,7 @@ app.post("/v1/reject", async (c) => {
     // Validate input
     const { action_id, reason } = RejectActionSchema.parse(body);
 
-    await rejectAction(c.env, action_id, userId, c.env.SIGNATURE_KEY || "dev-secret", reason);
+    await rejectAction(c.env, action_id, userId, requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"), reason);
 
     return c.json({
       success: true,
@@ -708,7 +709,7 @@ app.post("/v1/proposals/:id/approve", async (c) => {
       c.req.param("id"),
       userId,
       body.review_notes,
-      c.env.SIGNATURE_KEY || "dev-secret"
+      requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY")
     );
     logWithContext(correlationId, "info", "Proposal approved", {
       proposal_id: proposal.id,
@@ -739,7 +740,7 @@ app.post("/v1/proposals/:id/reject", async (c) => {
       c.req.param("id"),
       userId,
       body.review_notes,
-      c.env.SIGNATURE_KEY || "dev-secret"
+      requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY")
     );
     logWithContext(correlationId, "info", "Proposal rejected", {
       proposal_id: proposal.id,
