@@ -1,6 +1,6 @@
 /**
  * Analytics utilities for marketing site.
- * 
+ *
  * This file provides utilities for tracking and analytics across the marketing application.
  * It abstracts the analytics implementation to allow for easy swapping of providers.
  */
@@ -194,7 +194,10 @@ export class AnalyticsManager {
   /**
    * Track a solution CTA click.
    */
-  async trackSolutionCtaClick(solutionId: string, ctaType: "workbench" | "demo" | "free"): Promise<void> {
+  async trackSolutionCtaClick(
+    solutionId: string,
+    ctaType: "workbench" | "demo" | "free"
+  ): Promise<void> {
     const event: AnalyticsEvent = {
       type: "solution_cta_click",
       name: "Solution CTA Click",
@@ -305,7 +308,11 @@ export async function trackPageview(url: string, referrer?: string): Promise<voi
 /**
  * Create analytics configuration for the current request.
  */
-export function createAnalyticsConfig(hostname: string, path: string, referrer?: string): AnalyticsConfig {
+export function createAnalyticsConfig(
+  hostname: string,
+  path: string,
+  referrer?: string
+): AnalyticsConfig {
   return {
     providers: [], // Providers will be added dynamically
     defaultContext: {

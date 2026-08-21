@@ -1,6 +1,6 @@
 /**
  * Redirect configuration for marketing site.
- * 
+ *
  * This file centralizes all redirect rules used across the marketing application.
  * Redirects are applied in middleware and can be static or dynamic.
  */
@@ -36,8 +36,16 @@ export const legacyRedirects: RedirectConfig[] = [
   // Old solution paths
   { source: "/account-success", destination: "/solutions/customer-success", type: "permanent" },
   { source: "/business-ops", destination: "/solutions/finance", type: "permanent" },
-  { source: "/product-engineering", destination: "/solutions/product-engineering", type: "permanent" },
-  { source: "/memoryandknowledge", destination: "/solutions/memory-and-knowledge", type: "permanent" },
+  {
+    source: "/product-engineering",
+    destination: "/solutions/product-engineering",
+    type: "permanent",
+  },
+  {
+    source: "/memoryandknowledge",
+    destination: "/solutions/memory-and-knowledge",
+    type: "permanent",
+  },
   { source: "/customer-support", destination: "/solutions/customer-support", type: "permanent" },
   { source: "/services", destination: "/solutions/services", type: "permanent" },
   { source: "/manufacturing", destination: "/solutions/manufacturing", type: "permanent" },
@@ -83,7 +91,12 @@ export const legacyRedirects: RedirectConfig[] = [
  */
 export const hostnameRedirects: RedirectConfig[] = [
   // www redirects
-  { source: "/", destination: "/", type: "permanent", hostnames: ["www.integratewise.ai", "www.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/",
+    type: "permanent",
+    hostnames: ["www.integratewise.ai", "www.spineworkspace.com"],
+  },
 
   // Legacy domain redirects
   {
@@ -122,17 +135,32 @@ export const hostnameRedirects: RedirectConfig[] = [
  */
 export const solutionHostnameRedirects: RedirectConfig[] = [
   // Sales
-  { source: "/", destination: "/solutions/sales", type: "permanent", hostnames: ["sales.integratewise.ai", "sales.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/sales",
+    type: "permanent",
+    hostnames: ["sales.integratewise.ai", "sales.spineworkspace.com"],
+  },
 
   // Marketing
-  { source: "/", destination: "/solutions/marketing", type: "permanent", hostnames: ["marketing.integratewise.ai", "marketing.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/marketing",
+    type: "permanent",
+    hostnames: ["marketing.integratewise.ai", "marketing.spineworkspace.com"],
+  },
 
   // Customer Success
   {
     source: "/",
     destination: "/solutions/customer-success",
     type: "permanent",
-    hostnames: ["cs.integratewise.ai", "customer-success.integratewise.ai", "cs.spineworkspace.com", "customer-success.spineworkspace.com"],
+    hostnames: [
+      "cs.integratewise.ai",
+      "customer-success.integratewise.ai",
+      "cs.spineworkspace.com",
+      "customer-success.spineworkspace.com",
+    ],
   },
 
   // Technical Account Success
@@ -140,52 +168,119 @@ export const solutionHostnameRedirects: RedirectConfig[] = [
     source: "/",
     destination: "/solutions/technical-account-success",
     type: "permanent",
-    hostnames: ["tas.integratewise.ai", "technical-account-success.integratewise.ai", "technical-account-success.spineworkspace.com"],
+    hostnames: [
+      "tas.integratewise.ai",
+      "technical-account-success.integratewise.ai",
+      "technical-account-success.spineworkspace.com",
+    ],
   },
 
   // Finance
-  { source: "/", destination: "/solutions/finance", type: "permanent", hostnames: ["finance.integratewise.ai", "finance.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/finance",
+    type: "permanent",
+    hostnames: ["finance.integratewise.ai", "finance.spineworkspace.com"],
+  },
 
   // RevOps
-  { source: "/", destination: "/solutions/revops", type: "permanent", hostnames: ["revops.integratewise.ai", "revops.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/revops",
+    type: "permanent",
+    hostnames: ["revops.integratewise.ai", "revops.spineworkspace.com"],
+  },
 
   // Founders
-  { source: "/", destination: "/solutions/founders", type: "permanent", hostnames: ["founders.integratewise.ai", "founder.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/founders",
+    type: "permanent",
+    hostnames: ["founders.integratewise.ai", "founder.spineworkspace.com"],
+  },
 
   // Support
-  { source: "/", destination: "/solutions/customer-support", type: "permanent", hostnames: ["support.integratewise.ai", "support.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/customer-support",
+    type: "permanent",
+    hostnames: ["support.integratewise.ai", "support.spineworkspace.com"],
+  },
 
   // Engineering
-  { source: "/", destination: "/solutions/product-engineering", type: "permanent", hostnames: ["engineering.integratewise.ai", "engineering.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/product-engineering",
+    type: "permanent",
+    hostnames: ["engineering.integratewise.ai", "engineering.spineworkspace.com"],
+  },
 
   // Operations
-  { source: "/", destination: "/solutions/operations", type: "permanent", hostnames: ["operations.integratewise.ai", "ops.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/operations",
+    type: "permanent",
+    hostnames: ["operations.integratewise.ai", "ops.spineworkspace.com"],
+  },
 
   // Finance Leaders
-  { source: "/", destination: "/solutions/finance-leaders", type: "permanent", hostnames: ["finance-leaders.integratewise.ai", "finance-leaders.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/finance-leaders",
+    type: "permanent",
+    hostnames: ["finance-leaders.integratewise.ai", "finance-leaders.spineworkspace.com"],
+  },
 
   // SaaS
-  { source: "/", destination: "/solutions/saas", type: "permanent", hostnames: ["saas.integratewise.ai", "saas.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/saas",
+    type: "permanent",
+    hostnames: ["saas.integratewise.ai", "saas.spineworkspace.com"],
+  },
 
   // Services
-  { source: "/", destination: "/solutions/services", type: "permanent", hostnames: ["services.integratewise.ai", "services.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/services",
+    type: "permanent",
+    hostnames: ["services.integratewise.ai", "services.spineworkspace.com"],
+  },
 
   // Manufacturing
-  { source: "/", destination: "/solutions/manufacturing", type: "permanent", hostnames: ["manufacturing.integratewise.ai", "manufacturing.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/manufacturing",
+    type: "permanent",
+    hostnames: ["manufacturing.integratewise.ai", "manufacturing.spineworkspace.com"],
+  },
 
   // Retail
-  { source: "/", destination: "/solutions/retail", type: "permanent", hostnames: ["retail.integratewise.ai", "retail.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/retail",
+    type: "permanent",
+    hostnames: ["retail.integratewise.ai", "retail.spineworkspace.com"],
+  },
 
   // Professional Services
   {
     source: "/",
     destination: "/solutions/professional-services",
     type: "permanent",
-    hostnames: ["professional-services.integratewise.ai", "professional-services.spineworkspace.com"],
+    hostnames: [
+      "professional-services.integratewise.ai",
+      "professional-services.spineworkspace.com",
+    ],
   },
 
   // Individual
-  { source: "/", destination: "/solutions/individual", type: "permanent", hostnames: ["individual.integratewise.ai", "personal.spineworkspace.com"] },
+  {
+    source: "/",
+    destination: "/solutions/individual",
+    type: "permanent",
+    hostnames: ["individual.integratewise.ai", "personal.spineworkspace.com"],
+  },
 
   // Memory & Knowledge
   {
@@ -208,11 +303,7 @@ export const solutionHostnameRedirects: RedirectConfig[] = [
  * Get all redirects as a single array.
  */
 export function getAllRedirects(): RedirectConfig[] {
-  return [
-    ...legacyRedirects,
-    ...hostnameRedirects,
-    ...solutionHostnameRedirects,
-  ];
+  return [...legacyRedirects, ...hostnameRedirects, ...solutionHostnameRedirects];
 }
 
 /**
@@ -227,12 +318,9 @@ export function getRedirectsForHostname(hostname: string): RedirectConfig[] {
 /**
  * Get redirect for a specific source path.
  */
-export function getRedirectForPath(
-  source: string,
-  hostname?: string
-): RedirectConfig | undefined {
+export function getRedirectForPath(source: string, hostname?: string): RedirectConfig | undefined {
   const redirects = getAllRedirects();
-  
+
   // First, try exact match
   for (const redirect of redirects) {
     if (redirect.source === source) {
@@ -257,9 +345,6 @@ export function getRedirectForPath(
 /**
  * Check if a path should be redirected.
  */
-export function shouldRedirect(
-  source: string,
-  hostname?: string
-): boolean {
+export function shouldRedirect(source: string, hostname?: string): boolean {
   return getRedirectForPath(source, hostname) !== undefined;
 }

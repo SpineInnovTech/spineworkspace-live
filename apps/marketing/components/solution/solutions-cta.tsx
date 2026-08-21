@@ -20,8 +20,8 @@ export function SolutionsCTA() {
 
           {/* Description */}
           <p className="mt-4 text-lg text-[#a89f91] max-w-2xl mx-auto leading-relaxed">
-            One workbench. All your tools. Every role working from the same context.
-            Start your free trial today.
+            One workbench. All your tools. Every role working from the same context. Start your free
+            trial today.
           </p>
 
           {/* CTA */}

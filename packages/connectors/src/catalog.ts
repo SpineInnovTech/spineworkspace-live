@@ -66,6 +66,8 @@ import { GoogleCalendarConnector } from "./productivity/google-calendar";
 import { CalendlyConnector } from "./productivity/calendly";
 import { SegmentConnector } from "./marketing/segment";
 import { PostgresConnector } from "./database/postgres";
+import { IndiaFilingsConnector } from "./compliance/indiafilings";
+import { GSTPortalConnector } from "./compliance/gst-portal";
 
 /** Canonical 50+ connector catalog — plan-aligned and safe for incremental growth. */
 export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
@@ -702,7 +704,31 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     industries: ["Retail / Commerce", "Logistics"],
   },
 
-  // AI (2)
+  // Compliance (2)
+  {
+    id: "indiafilings",
+    name: "IndiaFilings",
+    category: "filing",
+    domain: "compliance",
+    authType: "api_key",
+    requiredFields: ["apiKey", "username"],
+    class: IndiaFilingsConnector,
+    departments: ["Finance", "Legal"],
+    industries: ["Professional Services", "Financial Services", "Retail / Commerce"],
+  },
+  {
+    id: "gst-portal",
+    name: "GST Portal",
+    category: "tax",
+    domain: "compliance",
+    authType: "api_key",
+    requiredFields: ["gstin", "username", "password"],
+    class: GSTPortalConnector,
+    departments: ["Finance", "Legal"],
+    industries: ["Professional Services", "Financial Services", "Retail / Commerce"],
+  },
+
+  // AI and model providers (5)
   {
     id: "openai",
     name: "OpenAI",

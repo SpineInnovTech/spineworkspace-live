@@ -7,6 +7,11 @@ import {
   getSerializableCatalog,
   MCP_SERVERS,
 } from "./registry";
+import {
+  ConnectorRegistry,
+  createConnectorRegistry,
+  getCatalogDomainForMaster,
+} from "./domain-master";
 
 const MIN_CATALOG_SIZE = 50;
 
@@ -73,5 +78,32 @@ describe("registry", () => {
         name: "IW-Spine-Network MCP",
       }),
     ]);
+  });
+
+  it("maps every catalog connector to exactly one registered domain master", () => {
+    ConnectorRegistry.reset();
+    const domainRegistry = createConnectorRegistry();
+    const registeredDomains = domainRegistry.getRegisteredDomains();
+    const providerOwners = new Map<string, string[]>();
+
+    for (const domain of registeredDomains) {
+      const master = domainRegistry.getDomain(domain);
+      for (const provider of master.supportedProviders) {
+        const owners = providerOwners.get(provider.id) ?? [];
+        owners.push(domain);
+        providerOwners.set(provider.id, owners);
+      }
+    }
+
+    for (const connector of CONNECTOR_CATALOG) {
+      const owners = providerOwners.get(connector.id) ?? [];
+      expect(owners, `${connector.id} must have one domain master`).toHaveLength(1);
+      expect(getCatalogDomainForMaster(owners[0] as Parameters<typeof getCatalogDomainForMaster>[0]))
+        .toBe(connector.domain);
+    }
+
+    expect([...providerOwners.keys()].sort()).toEqual(
+      CONNECTOR_CATALOG.map((connector) => connector.id).sort()
+    );
   });
 });

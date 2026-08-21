@@ -12,7 +12,7 @@ import { MarketingFooter } from "../../components/shell/marketing-footer";
 export async function generateMetadata({ params }: { params: Promise<any> }): Promise<Metadata> {
   const hostname = "integratewise.ai";
   const siteConfig = getSiteConfig(hostname);
-  
+
   if (!siteConfig) {
     return {
       title: "IntegrateWise - The Self-Organizing Workspace",
@@ -26,11 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<any> }): Pr
   });
 }
 
-export default function FirmLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function FirmLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#100f0d] text-[#f5efe6]">
       <MarketingHeader siteKind="firm" />

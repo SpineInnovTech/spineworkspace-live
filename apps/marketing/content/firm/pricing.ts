@@ -1,6 +1,6 @@
 /**
  * Firm site pricing page content.
- * 
+ *
  * This file contains all content for the IntegrateWise pricing page.
  */
 
@@ -9,8 +9,7 @@
  */
 export const pricingHero = {
   headline: "Simple, Transparent Pricing",
-  subheadline:
-    "Start free, scale as you grow. No hidden fees, no surprises.",
+  subheadline: "Start free, scale as you grow. No hidden fees, no surprises.",
   cta: {
     primary: {
       label: "Start Free",
@@ -35,26 +34,22 @@ export const pricingOverview = {
     {
       icon: "check",
       title: "No Hidden Fees",
-      description:
-        "All prices are transparent. No surprises, no hidden costs.",
+      description: "All prices are transparent. No surprises, no hidden costs.",
     },
     {
       icon: "check",
       title: "Flexible Plans",
-      description:
-        "Choose the plan that fits your needs, and upgrade as you grow.",
+      description: "Choose the plan that fits your needs, and upgrade as you grow.",
     },
     {
       icon: "check",
       title: "No Long-Term Contracts",
-      description:
-        "Month-to-month billing with no long-term commitments required.",
+      description: "Month-to-month billing with no long-term commitments required.",
     },
     {
       icon: "check",
       title: "Free Trial",
-      description:
-        "Try our Growth plan free for 14 days. No credit card required for Starter.",
+      description: "Try our Growth plan free for 14 days. No credit card required for Starter.",
     },
   ],
 };
@@ -116,11 +111,7 @@ export const pricingTiers = {
         { label: "Custom branding", included: true },
         { label: "Basic automation", included: true },
       ],
-      limitations: [
-        "No custom integrations",
-        "No dedicated support",
-        "No SLA guarantees",
-      ],
+      limitations: ["No custom integrations", "No dedicated support", "No SLA guarantees"],
       cta: {
         label: "Start Free Trial",
         href: "https://activation.spineworkspace.com",
@@ -163,7 +154,8 @@ export const pricingTiers = {
       popular: false,
     },
   ],
-  comparisonNote: "All features are available across plans. The difference is in scale and support.",
+  comparisonNote:
+    "All features are available across plans. The difference is in scale and support.",
 };
 
 /**
@@ -171,19 +163,13 @@ export const pricingTiers = {
  */
 export const pricingAddons = {
   headline: "Optional Add-Ons",
-  subheadline:
-    "Enhance your plan with optional add-ons for specific needs.",
+  subheadline: "Enhance your plan with optional add-ons for specific needs.",
   addons: [
     {
       name: "Additional Storage",
       description: "Add more storage for your growing data needs.",
       pricing: "$10/GB/month",
-      features: [
-        "Scalable storage",
-        "High availability",
-        "Automatic backups",
-        "Encrypted at rest",
-      ],
+      features: ["Scalable storage", "High availability", "Automatic backups", "Encrypted at rest"],
       cta: {
         label: "Add Storage",
         href: "/company/contact",
@@ -223,12 +209,7 @@ export const pricingAddons = {
       name: "Training and Onboarding",
       description: "Get your team up to speed with comprehensive training.",
       pricing: "Custom",
-      features: [
-        "Custom training programs",
-        "On-site training",
-        "Documentation",
-        "Certification",
-      ],
+      features: ["Custom training programs", "On-site training", "Documentation", "Certification"],
       cta: {
         label: "Request Training",
         href: "/company/contact",
@@ -271,12 +252,7 @@ export const pricingSolutions = {
     {
       solution: "Finance",
       description: "Specialized tools for Finance teams",
-      features: [
-        "Revenue tracking",
-        "Risk monitoring",
-        "Collections management",
-        "Audit trails",
-      ],
+      features: ["Revenue tracking", "Risk monitoring", "Collections management", "Audit trails"],
       pricing: "Included in all plans",
     },
   ],
@@ -306,8 +282,7 @@ export const pricingFaq = {
     },
     {
       question: "Are there any setup fees?",
-      answer:
-        "No, there are no setup fees. All our plans include free setup and onboarding.",
+      answer: "No, there are no setup fees. All our plans include free setup and onboarding.",
     },
     {
       question: "Do you offer discounts for non-profits or educational institutions?",
@@ -331,8 +306,7 @@ export const pricingFaq = {
     },
     {
       question: "Are there any hidden fees?",
-      answer:
-        "No, all our prices are transparent. There are no hidden fees or surprise charges.",
+      answer: "No, all our prices are transparent. There are no hidden fees or surprise charges.",
     },
     {
       question: "What payment methods do you accept?",
@@ -363,9 +337,7 @@ export const pricingComparison = {
     categories: [
       {
         name: "Users",
-        features: [
-          { label: "Maximum Users", values: ["5", "50", "Unlimited"] },
-        ],
+        features: [{ label: "Maximum Users", values: ["5", "50", "Unlimited"] }],
       },
       {
         name: "Connections",
@@ -376,9 +348,7 @@ export const pricingComparison = {
       },
       {
         name: "Storage",
-        features: [
-          { label: "Storage", values: ["10GB", "100GB", "Unlimited"] },
-        ],
+        features: [{ label: "Storage", values: ["10GB", "100GB", "Unlimited"] }],
       },
       {
         name: "AI Features",
@@ -424,7 +394,8 @@ export const pricingStories = {
     "See how teams of all sizes are using Spine Workspace to transform their productivity.",
   stories: [
     {
-      quote: "Spine Workspace has transformed how our team works. We've eliminated hours of tool-hopping each day and can now focus on what really matters.",
+      quote:
+        "Spine Workspace has transformed how our team works. We've eliminated hours of tool-hopping each day and can now focus on what really matters.",
       author: "Sarah Johnson",
       title: "Head of Operations",
       company: "TechStart Inc.",
@@ -432,7 +403,8 @@ export const pricingStories = {
       savings: "$50,000/year in productivity gains",
     },
     {
-      quote: "The Starter plan was perfect for getting our team on board. We were up and running in minutes, and the value was immediately clear.",
+      quote:
+        "The Starter plan was perfect for getting our team on board. We were up and running in minutes, and the value was immediately clear.",
       author: "Mark Chen",
       title: "Founder",
       company: "GrowFast",
@@ -440,7 +412,8 @@ export const pricingStories = {
       savings: "20 hours/month in time savings",
     },
     {
-      quote: "As a large enterprise, we needed a solution that could scale with our complex needs. Spine Workspace has exceeded our expectations.",
+      quote:
+        "As a large enterprise, we needed a solution that could scale with our complex needs. Spine Workspace has exceeded our expectations.",
       author: "Lisa Rodriguez",
       title: "CTO",
       company: "Enterprise Co.",

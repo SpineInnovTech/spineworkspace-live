@@ -69,12 +69,8 @@ export function TrustSection() {
                   />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-[#f5efe6] mb-3">
-                    {point.title}
-                  </h3>
-                  <p className="text-[#a89f91] text-sm leading-relaxed">
-                    {point.description}
-                  </p>
+                  <h3 className="text-xl font-bold text-[#f5efe6] mb-3">{point.title}</h3>
+                  <p className="text-[#a89f91] text-sm leading-relaxed">{point.description}</p>
                 </div>
               </div>
             </div>
@@ -86,9 +82,7 @@ export function TrustSection() {
           <div className="inline-flex items-center gap-4 px-8 py-6 rounded-2xl bg-gradient-to-r from-[#d4a574]/10 to-[#7a9e8b]/10 border border-[#d4a574]/20">
             <ShieldCheck className="w-8 h-8 text-[#d4a574]" />
             <div className="text-left">
-              <div className="text-[#f5efe6] font-bold text-sm">
-                ENTERPRISE-GRADE SECURITY
-              </div>
+              <div className="text-[#f5efe6] font-bold text-sm">ENTERPRISE-GRADE SECURITY</div>
               <div className="text-[#a89f91] text-xs">
                 SOC 2 Type II • Zero Trust • End-to-End Encryption
               </div>

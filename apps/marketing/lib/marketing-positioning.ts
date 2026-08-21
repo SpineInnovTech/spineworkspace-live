@@ -13,7 +13,8 @@ export const MARKETING_POSITIONING = {
     "Every piece of work requires opening multiple applications. Customer information in CRM. Conversations in email. Issues in support. Invoices in billing. Each system tells you part of the story, but you have to be the detective that puts it all together.",
   solutionStatement:
     "One workbench. All your tools. The work assembled for you. You work in one place, with all the context you need, without the switching.",
-  gtmMessage: "Available via Plugin Marketplace and MCP Marketplace. Explore and install at your own pace.",
+  gtmMessage:
+    "Available via Plugin Marketplace and MCP Marketplace. Explore and install at your own pace.",
   cta: {
     primary: "Start Free",
     secondary: "See How It Works",

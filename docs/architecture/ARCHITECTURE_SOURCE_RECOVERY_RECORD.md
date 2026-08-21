@@ -15,13 +15,13 @@ one contained the contradiction rather than answering it, and choosing between P
 II and Part VII by inspection would have been an architectural decision made by
 whoever happened to do the recovery. What unblocked it was a newer source.
 
-| | |
-| --- | --- |
-| **Restored from** | *Spine Workspace — Canonical Product & Runtime Manual* v1.1, 20 August 2026 |
+|                      |                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **Restored from**    | _Spine Workspace — Canonical Product & Runtime Manual_ v1.1, 20 August 2026      |
 | **Immutable source** | `docs/architecture/archive/spine-workspace-canonical-manual-v1.1-2026-08-20.pdf` |
-| **Source SHA-256** | `7106ba508488d1fbbff2dfb91b583882ac34c129c15be9cb6a23962dd1ee8ecc` |
-| **Decision record** | [ADR 009](../adr/009-canonical-storage-authority.md), Accepted 2026-08-21 |
-| **Resolves** | §29 "Storage authority — frozen", quoting the Book of Record verbatim |
+| **Source SHA-256**   | `7106ba508488d1fbbff2dfb91b583882ac34c129c15be9cb6a23962dd1ee8ecc`               |
+| **Decision record**  | [ADR 009](../adr/009-canonical-storage-authority.md), Accepted 2026-08-21        |
+| **Resolves**         | §29 "Storage authority — frozen", quoting the Book of Record verbatim            |
 
 The manual postdates every candidate below by two weeks and is the first source to
 address the storage contradiction directly. §29 retires "Neon is the canonical Spine
@@ -60,11 +60,11 @@ The recovery path is:
 
 ## Candidate inventory
 
-| Source | Declared version/date | SHA-256 | Disposition |
-| --- | --- | --- | --- |
-| `architecture/archive/Archive.zip` → `INTEGRATEWISE_ARCHITECTURE.md` | v2.1 · 2026-07-31 | `270c79515e8539090ddd8d00b41536da91cc41b034e08e4dcaf05451d3342010` | Retain as lineage. |
-| `architecture/archive/Archive 2.zip` → `INTEGRATEWISE_ARCHITECTURE.md` | v2.1 · 2026-07-31 | `ec8ecc8b2aa1ea3dc136542b1c184a9c474999cb4b925e61733dc0e7bd6b3a58` | Retain as distinct lineage; same version does not mean same content. |
-| `architecture/archive/Archive 3.zip` → `INTEGRATEWISE_ARCHITECTURE.md` | v2.2 · 2026-08-06 | `772265b5332ddc1529a77f7a3193acd6d2e084da7fa2580975f4e409efe5b1bb` | **ADAPT** into reconciled authority candidate. |
+| Source                                                                 | Declared version/date | SHA-256                                                            | Disposition                                                          |
+| ---------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `architecture/archive/Archive.zip` → `INTEGRATEWISE_ARCHITECTURE.md`   | v2.1 · 2026-07-31     | `270c79515e8539090ddd8d00b41536da91cc41b034e08e4dcaf05451d3342010` | Retain as lineage.                                                   |
+| `architecture/archive/Archive 2.zip` → `INTEGRATEWISE_ARCHITECTURE.md` | v2.1 · 2026-07-31     | `ec8ecc8b2aa1ea3dc136542b1c184a9c474999cb4b925e61733dc0e7bd6b3a58` | Retain as distinct lineage; same version does not mean same content. |
+| `architecture/archive/Archive 3.zip` → `INTEGRATEWISE_ARCHITECTURE.md` | v2.2 · 2026-08-06     | `772265b5332ddc1529a77f7a3193acd6d2e084da7fa2580975f4e409efe5b1bb` | **ADAPT** into reconciled authority candidate.                       |
 
 ## Why Archive 3 is the leading source pack
 
@@ -108,27 +108,27 @@ That is not merely a terminology difference. It changes canonical write ownershi
 
 ADR 009 must classify every durable data class explicitly:
 
-| Data class | Required decision |
-| --- | --- |
-| Tenant/org registry, subscription, environment registry | Canonical store and control-plane owner. |
-| Business entities and relationships | Canonical write owner and read projection. |
-| Work items, approvals, policy decisions, audit | Canonical versus operational classification. |
-| Active context, idempotency, cursors, snapshots | Bounded store, TTL/rebuild behavior. |
-| Memory candidates and promoted memory | Candidate, promotion gate, canonical store, read projection. |
-| Provider receipts and reconciliation outcomes | Durable source, canonical promotion, evidence retention. |
+| Data class                                              | Required decision                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| Tenant/org registry, subscription, environment registry | Canonical store and control-plane owner.                     |
+| Business entities and relationships                     | Canonical write owner and read projection.                   |
+| Work items, approvals, policy decisions, audit          | Canonical versus operational classification.                 |
+| Active context, idempotency, cursors, snapshots         | Bounded store, TTL/rebuild behavior.                         |
+| Memory candidates and promoted memory                   | Candidate, promotion gate, canonical store, read projection. |
+| Provider receipts and reconciliation outcomes           | Durable source, canonical promotion, evidence retention.     |
 
 No use of “Postgres/D1” as a combined tier is acceptable. Each row needs one owner, one writer, one recovery rule, and one promotion path.
 
 ## Other recovery checks
 
-| Area | v2.2 declaration | Current evidence requirement |
-| --- | --- | --- |
-| Identity | Clerk canonical; Descope conflict noted as open decision. | Verify current browser/session and Gateway paths before freezing. |
-| One Workbench | One surface, contextual projections. | Reconcile duplicate `app/` and `src/app/` route trees and legacy redirects. |
-| Public MCP | Exactly 19 tools. | Matches the frozen list in `packages/gateway-sdk/spine-tools.ts`; deployment still unverified. |
-| Gateway | Sole trusted dispatch boundary. | Reconcile BFF fallback behavior, service-name mismatches, and deployed bindings. |
-| Execution | Capability → Governance → approval → Hermes → receipt → reconciliation. | Execute functional cases FWB-040–050 and FWB-087. |
-| Go-live | Evidence-gated and environment-isolated. | Resolve Pages/SSR output, D1 isolation, queue/service binding drift. |
+| Area          | v2.2 declaration                                                        | Current evidence requirement                                                                   |
+| ------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Identity      | Clerk canonical; Descope conflict noted as open decision.               | Verify current browser/session and Gateway paths before freezing.                              |
+| One Workbench | One surface, contextual projections.                                    | Reconcile duplicate `app/` and `src/app/` route trees and legacy redirects.                    |
+| Public MCP    | Exactly 19 tools.                                                       | Matches the frozen list in `packages/gateway-sdk/spine-tools.ts`; deployment still unverified. |
+| Gateway       | Sole trusted dispatch boundary.                                         | Reconcile BFF fallback behavior, service-name mismatches, and deployed bindings.               |
+| Execution     | Capability → Governance → approval → Hermes → receipt → reconciliation. | Execute functional cases FWB-040–050 and FWB-087.                                              |
+| Go-live       | Evidence-gated and environment-isolated.                                | Resolve Pages/SSR output, D1 isolation, queue/service binding drift.                           |
 
 ## Restoration acceptance criteria
 

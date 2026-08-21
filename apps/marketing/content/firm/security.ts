@@ -1,6 +1,6 @@
 /**
  * Firm site security page content.
- * 
+ *
  * This file contains all content for the IntegrateWise security page.
  */
 
@@ -53,8 +53,7 @@ export const securityOverview = {
     {
       icon: "key",
       title: "Customer Control",
-      description:
-        "You own your data. You control access. You decide what's shared and with whom.",
+      description: "You own your data. You control access. You decide what's shared and with whom.",
     },
   ],
 };
@@ -64,8 +63,7 @@ export const securityOverview = {
  */
 export const securityLayers = {
   headline: "Multiple Layers of Protection",
-  subheadline:
-    "We protect your data with industry-leading security controls at every layer.",
+  subheadline: "We protect your data with industry-leading security controls at every layer.",
   layers: [
     {
       name: "Infrastructure Security",
@@ -95,8 +93,7 @@ export const securityLayers = {
     },
     {
       name: "Application Security",
-      description:
-        "Our applications are built with security best practices and regularly audited.",
+      description: "Our applications are built with security best practices and regularly audited.",
       icon: "app",
       features: [
         "Regular security audits",
@@ -108,8 +105,7 @@ export const securityLayers = {
     },
     {
       name: "Data Security",
-      description:
-        "Your data is encrypted at rest and in transit, with strict access controls.",
+      description: "Your data is encrypted at rest and in transit, with strict access controls.",
       icon: "database",
       features: [
         "AES-256 encryption at rest",
@@ -134,8 +130,7 @@ export const securityLayers = {
     },
     {
       name: "Operational Security",
-      description:
-        "Our operations follow strict security protocols and best practices.",
+      description: "Our operations follow strict security protocols and best practices.",
       icon: "settings",
       features: [
         "24/7 security operations center",
@@ -158,8 +153,7 @@ export const securityEncryption = {
   encryptionTypes: [
     {
       name: "Data at Rest",
-      description:
-        "All data stored in our systems is encrypted using AES-256 encryption.",
+      description: "All data stored in our systems is encrypted using AES-256 encryption.",
       icon: "hard-drive",
       details: [
         "AES-256 encryption algorithm",
@@ -202,14 +196,12 @@ export const securityEncryption = {
  */
 export const securityAccessControl = {
   headline: "Fine-Grained Access Control",
-  subheadline:
-    "Control exactly who can access what, with granular permissions and policies.",
+  subheadline: "Control exactly who can access what, with granular permissions and policies.",
   features: [
     {
       icon: "users",
       title: "Role-Based Access Control (RBAC)",
-      description:
-        "Define roles with specific permissions, and assign users to those roles.",
+      description: "Define roles with specific permissions, and assign users to those roles.",
       capabilities: [
         "Custom role definitions",
         "Role inheritance",
@@ -232,8 +224,7 @@ export const securityAccessControl = {
     {
       icon: "clock",
       title: "Temporary Access",
-      description:
-        "Grant temporary access to users or systems without permanent permissions.",
+      description: "Grant temporary access to users or systems without permanent permissions.",
       capabilities: [
         "Time-limited access grants",
         "One-time access tokens",
@@ -244,8 +235,7 @@ export const securityAccessControl = {
     {
       icon: "shield",
       title: "Privileged Access Management",
-      description:
-        "Special controls for privileged accounts and sensitive operations.",
+      description: "Special controls for privileged accounts and sensitive operations.",
       capabilities: [
         "Privileged session monitoring",
         "Just-in-time access",
@@ -261,13 +251,11 @@ export const securityAccessControl = {
  */
 export const securityAuthentication = {
   headline: "Secure Authentication",
-  subheadline:
-    "Multiple authentication options to fit your security requirements.",
+  subheadline: "Multiple authentication options to fit your security requirements.",
   methods: [
     {
       name: "Password Authentication",
-      description:
-        "Secure password-based authentication with strong password policies.",
+      description: "Secure password-based authentication with strong password policies.",
       icon: "key",
       features: [
         "Minimum password complexity requirements",
@@ -278,8 +266,7 @@ export const securityAuthentication = {
     },
     {
       name: "Multi-Factor Authentication (MFA)",
-      description:
-        "Add an extra layer of security with MFA using various authentication factors.",
+      description: "Add an extra layer of security with MFA using various authentication factors.",
       icon: "mobile",
       features: [
         "Time-based one-time passwords (TOTP)",
@@ -291,8 +278,7 @@ export const securityAuthentication = {
     },
     {
       name: "Single Sign-On (SSO)",
-      description:
-        "Allow users to authenticate using your existing identity provider.",
+      description: "Allow users to authenticate using your existing identity provider.",
       icon: "link",
       features: [
         "SAML 2.0 support",
@@ -304,8 +290,7 @@ export const securityAuthentication = {
     },
     {
       name: "Social Authentication",
-      description:
-        "Allow users to authenticate using their social accounts.",
+      description: "Allow users to authenticate using their social accounts.",
       icon: "users",
       features: [
         "Google authentication",
@@ -323,8 +308,7 @@ export const securityAuthentication = {
  */
 export const securityCompliance = {
   headline: "Compliance and Certifications",
-  subheadline:
-    "We meet the most stringent compliance requirements and undergo regular audits.",
+  subheadline: "We meet the most stringent compliance requirements and undergo regular audits.",
   certifications: [
     {
       name: "SOC 2 Type II",
@@ -344,8 +328,7 @@ export const securityCompliance = {
     },
     {
       name: "GDPR",
-      description:
-        "We are fully compliant with the General Data Protection Regulation (GDPR).",
+      description: "We are fully compliant with the General Data Protection Regulation (GDPR).",
       icon: "gdpr",
       status: "Compliant",
       features: [
@@ -370,42 +353,32 @@ export const securityCompliance = {
     },
     {
       name: "PCI DSS",
-      description:
-        "We maintain PCI DSS compliance for handling payment card data.",
+      description: "We maintain PCI DSS compliance for handling payment card data.",
       icon: "credit-card",
       status: "Compliant",
-      features: [
-        "Secure payment processing",
-        "Tokenization",
-        "Encryption",
-        "Access controls",
-      ],
+      features: ["Secure payment processing", "Tokenization", "Encryption", "Access controls"],
     },
   ],
   complianceFeatures: [
     {
       icon: "file",
       title: "Compliance Reports",
-      description:
-        "Access comprehensive compliance reports and audit documentation.",
+      description: "Access comprehensive compliance reports and audit documentation.",
     },
     {
       icon: "check",
       title: "Automated Compliance Checks",
-      description:
-        "Continuous monitoring and automated compliance verification.",
+      description: "Continuous monitoring and automated compliance verification.",
     },
     {
       icon: "user",
       title: "Compliance Training",
-      description:
-        "Regular security and compliance training for all employees.",
+      description: "Regular security and compliance training for all employees.",
     },
     {
       icon: "bell",
       title: "Compliance Alerts",
-      description:
-        "Automated alerts for compliance issues and potential violations.",
+      description: "Automated alerts for compliance issues and potential violations.",
     },
   ],
 };
@@ -421,8 +394,7 @@ export const securityDataProtection = {
     {
       icon: "shield",
       title: "Data Residency",
-      description:
-        "Choose where your data is stored with our data residency options.",
+      description: "Choose where your data is stored with our data residency options.",
       features: [
         "Multiple geographic regions",
         "Region-specific data storage",
@@ -433,8 +405,7 @@ export const securityDataProtection = {
     {
       icon: "lock",
       title: "Data Encryption",
-      description:
-        "All data is encrypted using industry-standard encryption algorithms.",
+      description: "All data is encrypted using industry-standard encryption algorithms.",
       features: [
         "AES-256 encryption at rest",
         "TLS 1.3 encryption in transit",
@@ -445,8 +416,7 @@ export const securityDataProtection = {
     {
       icon: "database",
       title: "Data Retention",
-      description:
-        "Control how long your data is retained with customizable retention policies.",
+      description: "Control how long your data is retained with customizable retention policies.",
       features: [
         "Custom retention periods",
         "Automatic data deletion",
@@ -457,8 +427,7 @@ export const securityDataProtection = {
     {
       icon: "trash",
       title: "Data Deletion",
-      description:
-        "Permanently delete data when it's no longer needed, with full audit trails.",
+      description: "Permanently delete data when it's no longer needed, with full audit trails.",
       features: [
         "Secure data deletion",
         "Verification of deletion",
@@ -469,8 +438,7 @@ export const securityDataProtection = {
     {
       icon: "user",
       title: "Data Privacy",
-      description:
-        "We respect your privacy and implement strict data privacy controls.",
+      description: "We respect your privacy and implement strict data privacy controls.",
       features: [
         "Data minimization",
         "Purpose limitation",
@@ -486,8 +454,7 @@ export const securityDataProtection = {
  */
 export const securityPractices = {
   headline: "Our Security Practices",
-  subheadline:
-    "We follow industry best practices and continuously improve our security posture.",
+  subheadline: "We follow industry best practices and continuously improve our security posture.",
   practices: [
     {
       icon: "code",
@@ -506,8 +473,7 @@ export const securityPractices = {
     {
       icon: "server",
       title: "Secure Deployment",
-      description:
-        "Our deployment processes include multiple layers of security controls.",
+      description: "Our deployment processes include multiple layers of security controls.",
       details: [
         "Automated security testing",
         "Manual security reviews",
@@ -519,8 +485,7 @@ export const securityPractices = {
     {
       icon: "monitor",
       title: "Security Monitoring",
-      description:
-        "We monitor our systems 24/7 for security threats and anomalies.",
+      description: "We monitor our systems 24/7 for security threats and anomalies.",
       details: [
         "Real-time threat detection",
         "Anomaly detection",
@@ -532,8 +497,7 @@ export const securityPractices = {
     {
       icon: "bell",
       title: "Incident Response",
-      description:
-        "We have a dedicated incident response team ready to handle security incidents.",
+      description: "We have a dedicated incident response team ready to handle security incidents.",
       details: [
         "24/7 incident response",
         "Dedicated security team",
@@ -545,8 +509,7 @@ export const securityPractices = {
     {
       icon: "user",
       title: "Security Training",
-      description:
-        "All employees receive regular security training and awareness programs.",
+      description: "All employees receive regular security training and awareness programs.",
       details: [
         "New hire security training",
         "Ongoing security awareness",
@@ -558,8 +521,7 @@ export const securityPractices = {
     {
       icon: "check",
       title: "Compliance Audits",
-      description:
-        "We undergo regular audits to verify our security controls and compliance.",
+      description: "We undergo regular audits to verify our security controls and compliance.",
       details: [
         "Internal security audits",
         "External penetration testing",
@@ -576,49 +538,42 @@ export const securityPractices = {
  */
 export const securityTrustCenter = {
   headline: "Security Trust Center",
-  subheadline:
-    "Access our comprehensive security documentation and resources.",
+  subheadline: "Access our comprehensive security documentation and resources.",
   resources: [
     {
       icon: "file",
       title: "Security Whitepaper",
-      description:
-        "Detailed overview of our security architecture and controls.",
+      description: "Detailed overview of our security architecture and controls.",
       href: "/legal/security-whitepaper",
     },
     {
       icon: "check",
       title: "Compliance Reports",
-      description:
-        "Access our latest compliance reports and certifications.",
+      description: "Access our latest compliance reports and certifications.",
       href: "/legal/compliance-reports",
     },
     {
       icon: "shield",
       title: "Security FAQ",
-      description:
-        "Frequently asked questions about our security practices.",
+      description: "Frequently asked questions about our security practices.",
       href: "/legal/security-faq",
     },
     {
       icon: "bell",
       title: "Security Advisories",
-      description:
-        "Stay informed about security updates and advisories.",
+      description: "Stay informed about security updates and advisories.",
       href: "/legal/security-advisories",
     },
     {
       icon: "user",
       title: "Responsible Disclosure",
-      description:
-        "Report security vulnerabilities through our responsible disclosure program.",
+      description: "Report security vulnerabilities through our responsible disclosure program.",
       href: "/legal/responsible-disclosure",
     },
     {
       icon: "globe",
       title: "Trust Center",
-      description:
-        "Visit our Trust Center for comprehensive security information.",
+      description: "Visit our Trust Center for comprehensive security information.",
       href: "https://trust.integratewise.ai",
       external: true,
     },

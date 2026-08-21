@@ -55,20 +55,20 @@ writer that has since been changed. The status table was right about the past.
 
 ### 3. Binding — bound, and environment-isolated
 
-| Environment | `CANONICAL_SPINE_DB` | `CACHE_DB` | `DATABASE_URL` |
-| --- | --- | --- | --- |
-| top-level | `integratewise-canonical-spine` | `integratewise-spine-cache` | Secrets Store |
-| `env.test` | `integratewise-canonical-spine-test` | `integratewise-spine-test` | Secrets Store |
-| `env.prod` | `integratewise-canonical-spine` | `integratewise-spine-cache` | Secrets Store |
+| Environment | `CANONICAL_SPINE_DB`                 | `CACHE_DB`                  | `DATABASE_URL` |
+| ----------- | ------------------------------------ | --------------------------- | -------------- |
+| top-level   | `integratewise-canonical-spine`      | `integratewise-spine-cache` | Secrets Store  |
+| `env.test`  | `integratewise-canonical-spine-test` | `integratewise-spine-test`  | Secrets Store  |
+| `env.prod`  | `integratewise-canonical-spine`      | `integratewise-spine-cache` | Secrets Store  |
 
 Both stores are bound in both environments and test and prod resolve to distinct
 databases, so the deployment isolation rule holds here.
 
 But the binding shape is wrong for the frozen model in a way that no rename fixes.
 `CANONICAL_SPINE_DB` is **one shared database**, not a per-tenant database bound to a
-dispatched tenant runtime Worker. §5 and §29 require the latter: *"A dispatched
+dispatched tenant runtime Worker. §5 and §29 require the latter: _"A dispatched
 tenant runtime Worker operates the tenant. Its bound D1 database holds the V0
-operational Spine."* A single fleet-wide D1 that every tenant's rows share is neither
+operational Spine."_ A single fleet-wide D1 that every tenant's rows share is neither
 the Neon-canonical model nor the frozen one.
 
 ### 4. Promotion against a deployed tenant runtime — no
@@ -82,8 +82,8 @@ runtime, because that runtime does not exist in this code path.
 ## Two further findings
 
 **The boundary guard enforces the retired rule.** `validateBoundaryGuard()` throws
-when Neon is absent, with the message *"Canonical entities MUST be written to Neon
-PostgreSQL, not D1."* `canonical-writer.test.ts` locks that behaviour in with four
+when Neon is absent, with the message _"Canonical entities MUST be written to Neon
+PostgreSQL, not D1."_ `canonical-writer.test.ts` locks that behaviour in with four
 assertions under the heading "R8 BOUNDARY ENFORCEMENT TESTS". Any move toward the
 frozen model fails this suite first — which is what the suite is for; it is simply
 guarding the wrong invariant now.

@@ -1,7 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Users, Briefcase, DollarSign, Code, BookOpen, Headphones, Package, ShoppingCart, Wrench, TrendingUp, UserCheck, Settings, Telescope, ExternalLink } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Users,
+  Briefcase,
+  DollarSign,
+  Code,
+  BookOpen,
+  Headphones,
+  Package,
+  ShoppingCart,
+  Wrench,
+  TrendingUp,
+  UserCheck,
+  Settings,
+  Telescope,
+  ExternalLink,
+} from "lucide-react";
 import { PublicSolution, PUBLIC_SOLUTIONS } from "@/lib/solution-taxonomy";
 
 const iconMap: Record<string, any> = {
@@ -21,12 +38,12 @@ const iconMap: Record<string, any> = {
   revops: Settings,
   operations: Wrench,
   "finance-leaders": DollarSign,
-  "truck": Package,
-  "dollar": DollarSign,
-  "user": Users,
-  "code": Code,
+  truck: Package,
+  dollar: DollarSign,
+  user: Users,
+  code: Code,
   "book-open": BookOpen,
-  "headphones": Headphones,
+  headphones: Headphones,
   chart: TrendingUp,
   sparkles: Sparkles,
   cloud: Package,
@@ -111,7 +128,7 @@ const roleExamples: Record<string, { before: string[]; after: string[] }> = {
       "Resolve issues faster with complete context",
     ],
   },
-  "revops": {
+  revops: {
     before: [
       "Open CRM for pipeline",
       "Open accounting for revenue",
@@ -205,7 +222,11 @@ export function SolutionPage({ solution }: SolutionPageProps) {
             </div>
             <div>
               <div className="text-[#d4a574] text-sm font-bold uppercase tracking-wider mb-2">
-                {solution.group === "function" ? "Function" : solution.group === "industry" ? "Industry" : "Role"}
+                {solution.group === "function"
+                  ? "Function"
+                  : solution.group === "industry"
+                    ? "Industry"
+                    : "Role"}
               </div>
               <h1 className="text-4xl sm:text-5xl font-bold text-[#f5efe6] leading-tight tracking-tight">
                 {solution.name}
@@ -214,9 +235,7 @@ export function SolutionPage({ solution }: SolutionPageProps) {
           </div>
 
           {/* Description */}
-          <p className="text-xl text-[#a89f91] leading-relaxed">
-            {solution.description}
-          </p>
+          <p className="text-xl text-[#a89f91] leading-relaxed">{solution.description}</p>
 
           {/* CTA with Workbench Login */}
           <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
@@ -257,10 +276,7 @@ export function SolutionPage({ solution }: SolutionPageProps) {
               </div>
               <div className="space-y-3">
                 {examples.before.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-3 text-[#a89f91] text-sm"
-                  >
+                  <div key={index} className="flex items-center gap-3 text-[#a89f91] text-sm">
                     <span className="text-[#c47070] font-mono text-xs">{index + 1}.</span>
                     <span>{item}</span>
                   </div>
@@ -278,10 +294,7 @@ export function SolutionPage({ solution }: SolutionPageProps) {
               </div>
               <div className="space-y-3">
                 {examples.after.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-3 text-[#a89f91] text-sm"
-                  >
+                  <div key={index} className="flex items-center gap-3 text-[#a89f91] text-sm">
                     <span className="text-[#7a9e8b] font-mono text-xs">{index + 1}.</span>
                     <span>{item}</span>
                   </div>
@@ -311,7 +324,7 @@ export function SolutionPage({ solution }: SolutionPageProps) {
                 All information from your connected tools, assembled automatically in one place.
               </p>
             </div>
-            
+
             <div className="p-6 rounded-xl bg-[rgba(255,248,235,0.02)] border border-[rgba(255,248,235,0.06)] hover:bg-[rgba(255,248,235,0.04)] transition-colors">
               <div className="w-10 h-10 rounded-lg bg-[#d4a574]/10 flex items-center justify-center mb-4">
                 <Icon className="w-5 h-5 text-[#d4a574]" />
@@ -321,7 +334,7 @@ export function SolutionPage({ solution }: SolutionPageProps) {
                 Your assistant already knows the context and can help you prepare, analyze, and act.
               </p>
             </div>
-            
+
             <div className="p-6 rounded-xl bg-[rgba(255,248,235,0.02)] border border-[rgba(255,248,235,0.06)] hover:bg-[rgba(255,248,235,0.04)] transition-colors">
               <div className="w-10 h-10 rounded-lg bg-[#8ec7e8]/10 flex items-center justify-center mb-4">
                 <Icon className="w-5 h-5 text-[#8ec7e8]" />

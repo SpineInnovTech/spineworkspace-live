@@ -18,11 +18,12 @@
 // ============================================================================
 
 export * from "./types";
+export * from "./catalog-bridge";
 export * from "./domain-master-connector";
 export * from "./connector-registry";
 export * from "./domains";
 
-// ----- Factory: Pre-registers all 11 domain masters -----
+// ----- Factory: Pre-registers all 12 domain masters -----
 
 import { ConnectorRegistry } from "./connector-registry";
 import {
@@ -36,11 +37,12 @@ import {
   EngineeringMasterConnector,
   ComplianceMasterConnector,
   CommerceMasterConnector,
+  DataMasterConnector,
   AIMasterConnector,
 } from "./domains";
 
 /**
- * Create a fully-initialized ConnectorRegistry with all 11 domain masters.
+ * Create a fully-initialized ConnectorRegistry with all 12 domain masters.
  * Call this once at app startup — then use `ConnectorRegistry.getInstance()`
  * anywhere else to access the same registry.
  */
@@ -57,6 +59,7 @@ export function createConnectorRegistry(): ConnectorRegistry {
   registry.registerDomain(new EngineeringMasterConnector());
   registry.registerDomain(new ComplianceMasterConnector());
   registry.registerDomain(new CommerceMasterConnector());
+  registry.registerDomain(new DataMasterConnector());
   registry.registerDomain(new AIMasterConnector());
 
   return registry;

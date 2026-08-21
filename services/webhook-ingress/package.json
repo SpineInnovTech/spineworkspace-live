@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-webhook-ingress",
+  "name": "@integratewise/webhook-ingress",
   "version": "1.0.0",
   "description": "Webhook ingress and real-time connector event broadcasting",
   "main": "src/index.ts",
@@ -16,5 +16,7 @@
     "@types/node": "^22.0.0",
     "typescript": "^5.3.0",
     "wrangler": "4.76.0"
-  }
+  },
+  "private": true,
+  "type": "module"
 }

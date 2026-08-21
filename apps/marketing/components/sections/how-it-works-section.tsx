@@ -43,7 +43,10 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section id="how-it-works" className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]">
+    <section
+      id="how-it-works"
+      className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Label */}
         <div className="text-center mb-6">
@@ -77,9 +80,7 @@ export function HowItWorksSection() {
                   <span className="text-2xl">{step.icon}</span>
                   {step.title}
                 </h3>
-                <p className="text-[#a89f91] text-sm leading-relaxed">
-                  {step.description}
-                </p>
+                <p className="text-[#a89f91] text-sm leading-relaxed">{step.description}</p>
               </div>
             </div>
           ))}

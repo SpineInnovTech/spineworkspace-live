@@ -9,7 +9,7 @@
 
 **Option B, qualified by §3 of the architecture authority.**
 
-The *Spine Workspace — Canonical Product & Runtime Manual* v1.1 (20 August 2026),
+The _Spine Workspace — Canonical Product & Runtime Manual_ v1.1 (20 August 2026),
 now restored at `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`, settles this in
 §29 by quoting the Book of Record verbatim:
 
@@ -30,7 +30,7 @@ is the Spine**: the Spine is the logical operational backbone, and D1 is one
 substrate beneath it. So this is not "D1 is canonical" in the way Part II was "Neon
 is canonical". Logical ownership is fixed by the five plane invariants in §3 —
 Spine, Knowledge, Memory, Agent Home, Fortress — and §29 closes the obvious
-follow-on question explicitly: *physical residency never confers logical ownership*.
+follow-on question explicitly: _physical residency never confers logical ownership_.
 A memory, continuity or audit row living in D1 is still owned by its plane.
 
 ### What this retires
@@ -56,20 +56,20 @@ Filled where the architecture authority decides, and left `DECIDE` where it does
 not. An unfilled row is an open question, not an omission — §29 decides substrate
 authority, not every data class's retention and recovery rule.
 
-| Data class | Owner | Writer | Replicas/projections | Retention/recovery |
-| --- | --- | --- | --- | --- |
-| Tenant, organization, subscription, environment registry | Neon (control plane) | Tenant service | KV routing lookup | DECIDE |
-| User, membership, role, permission | Per-tenant D1 (Spine plane) | Identity service | Workbench projection | DECIDE |
-| ConnectionBinding, consent, credential metadata | Per-tenant D1 (Spine plane) | Integration service | Workbench projection | DECIDE |
-| Business entity structured fields and relationships | Per-tenant D1 (Spine plane) | Pipeline/Spine boundary | Spine Cache, Workbench projection | DECIDE |
-| Work items, commitments, decisions, approvals | Per-tenant D1 (Spine plane) | Governed command path | Workbench projection | DECIDE |
-| Provider receipts and reconciliation outcomes | Per-tenant D1 (Spine plane) | Hermes/reconciliation path | Workbench projection | DECIDE |
-| Provenance, evidence, immutable audit | Fortress (evidence plane) | Governed event/outbox path | Read models only | DECIDE |
-| Memory candidate, promoted memory, knowledge | Memory / Knowledge planes | Triage/promotion gate | Semantic retrieval index | DECIDE |
-| Active context and projection cursors | D1 (Context Store) | Context/projection runtime | Rebuild from Spine | TTL/rebuild rule required |
-| Idempotency and command journal | D1 | Gateway/governance runtime | — | Replay window required |
-| Files/blobs | R2 | Store/connector boundary | Metadata in owning plane | Retention/legal hold required |
-| Embeddings/search indexes | Vectorize | Knowledge/enrichment | Rebuild from canonical content | Reindex procedure required |
+| Data class                                               | Owner                       | Writer                     | Replicas/projections              | Retention/recovery            |
+| -------------------------------------------------------- | --------------------------- | -------------------------- | --------------------------------- | ----------------------------- |
+| Tenant, organization, subscription, environment registry | Neon (control plane)        | Tenant service             | KV routing lookup                 | DECIDE                        |
+| User, membership, role, permission                       | Per-tenant D1 (Spine plane) | Identity service           | Workbench projection              | DECIDE                        |
+| ConnectionBinding, consent, credential metadata          | Per-tenant D1 (Spine plane) | Integration service        | Workbench projection              | DECIDE                        |
+| Business entity structured fields and relationships      | Per-tenant D1 (Spine plane) | Pipeline/Spine boundary    | Spine Cache, Workbench projection | DECIDE                        |
+| Work items, commitments, decisions, approvals            | Per-tenant D1 (Spine plane) | Governed command path      | Workbench projection              | DECIDE                        |
+| Provider receipts and reconciliation outcomes            | Per-tenant D1 (Spine plane) | Hermes/reconciliation path | Workbench projection              | DECIDE                        |
+| Provenance, evidence, immutable audit                    | Fortress (evidence plane)   | Governed event/outbox path | Read models only                  | DECIDE                        |
+| Memory candidate, promoted memory, knowledge             | Memory / Knowledge planes   | Triage/promotion gate      | Semantic retrieval index          | DECIDE                        |
+| Active context and projection cursors                    | D1 (Context Store)          | Context/projection runtime | Rebuild from Spine                | TTL/rebuild rule required     |
+| Idempotency and command journal                          | D1                          | Gateway/governance runtime | —                                 | Replay window required        |
+| Files/blobs                                              | R2                          | Store/connector boundary   | Metadata in owning plane          | Retention/legal hold required |
+| Embeddings/search indexes                                | Vectorize                   | Knowledge/enrichment       | Rebuild from canonical content    | Reindex procedure required    |
 
 Residency in the D1 column above is substrate, not ownership. The Owner column names
 the plane, per §3.
@@ -142,20 +142,20 @@ Neon and D1 both own durable canonical state, but each data class has exactly on
 
 ## Required decision matrix
 
-| Data class | Candidate owner | Writer | Replicas/projections | Retention/recovery decision |
-| --- | --- | --- | --- | --- |
-| Tenant, organization, subscription, environment registry | DECIDE | DECIDE | DECIDE | DECIDE |
-| User, membership, role, permission | DECIDE | DECIDE | DECIDE | DECIDE |
-| ConnectionBinding, consent, credential metadata | DECIDE | DECIDE | DECIDE | DECIDE |
-| Business entity structured fields and relationships | DECIDE | Pipeline/Spine boundary | DECIDE | DECIDE |
-| Work items, commitments, decisions, approvals | DECIDE | Governed command path | DECIDE | DECIDE |
-| Provider receipts and reconciliation outcomes | DECIDE | Hermes/reconciliation path | DECIDE | DECIDE |
-| Provenance, evidence, immutable audit | DECIDE | Governed event/outbox path | DECIDE | DECIDE |
-| Memory candidate, promoted memory, knowledge | DECIDE | Triage/promotion gate | DECIDE | DECIDE |
-| Active context and projection cursors | D1 candidate | Context/projection runtime | Rebuild from canonical source | TTL/rebuild rule required |
-| Idempotency and command journal | D1 candidate | Gateway/governance runtime | Durable retention decision | Replay window required |
-| Files/blobs | R2 candidate | Store/connector boundary | Metadata in canonical owner | Retention/legal hold required |
-| Embeddings/search indexes | Vectorize/search candidate | Knowledge/enrichment | Rebuild from canonical content | Reindex procedure required |
+| Data class                                               | Candidate owner            | Writer                     | Replicas/projections           | Retention/recovery decision   |
+| -------------------------------------------------------- | -------------------------- | -------------------------- | ------------------------------ | ----------------------------- |
+| Tenant, organization, subscription, environment registry | DECIDE                     | DECIDE                     | DECIDE                         | DECIDE                        |
+| User, membership, role, permission                       | DECIDE                     | DECIDE                     | DECIDE                         | DECIDE                        |
+| ConnectionBinding, consent, credential metadata          | DECIDE                     | DECIDE                     | DECIDE                         | DECIDE                        |
+| Business entity structured fields and relationships      | DECIDE                     | Pipeline/Spine boundary    | DECIDE                         | DECIDE                        |
+| Work items, commitments, decisions, approvals            | DECIDE                     | Governed command path      | DECIDE                         | DECIDE                        |
+| Provider receipts and reconciliation outcomes            | DECIDE                     | Hermes/reconciliation path | DECIDE                         | DECIDE                        |
+| Provenance, evidence, immutable audit                    | DECIDE                     | Governed event/outbox path | DECIDE                         | DECIDE                        |
+| Memory candidate, promoted memory, knowledge             | DECIDE                     | Triage/promotion gate      | DECIDE                         | DECIDE                        |
+| Active context and projection cursors                    | D1 candidate               | Context/projection runtime | Rebuild from canonical source  | TTL/rebuild rule required     |
+| Idempotency and command journal                          | D1 candidate               | Gateway/governance runtime | Durable retention decision     | Replay window required        |
+| Files/blobs                                              | R2 candidate               | Store/connector boundary   | Metadata in canonical owner    | Retention/legal hold required |
+| Embeddings/search indexes                                | Vectorize/search candidate | Knowledge/enrichment       | Rebuild from canonical content | Reindex procedure required    |
 
 ## Recommendation for decision process
 

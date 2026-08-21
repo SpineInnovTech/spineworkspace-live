@@ -1,7 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Users, Briefcase, DollarSign, Code, BookOpen, Headphones, Package, ShoppingCart, Wrench, TrendingUp, UserCheck, Settings, Telescope } from "lucide-react";
+import {
+  ArrowRight,
+  Users,
+  Briefcase,
+  DollarSign,
+  Code,
+  BookOpen,
+  Headphones,
+  Package,
+  ShoppingCart,
+  Wrench,
+  TrendingUp,
+  UserCheck,
+  Settings,
+  Telescope,
+} from "lucide-react";
 import { PUBLIC_SOLUTIONS, SOLUTION_GROUPS, getSolutionsByGroup } from "@/lib/solution-taxonomy";
 
 const groupIcons: Record<string, any> = {
@@ -27,12 +42,12 @@ const iconMap: Record<string, any> = {
   revops: Settings,
   operations: Wrench,
   "finance-leaders": DollarSign,
-  "truck": Package,
-  "dollar": DollarSign,
-  "user": Users,
-  "code": Code,
+  truck: Package,
+  dollar: DollarSign,
+  user: Users,
+  code: Code,
   "book-open": BookOpen,
-  "headphones": Headphones,
+  headphones: Headphones,
   chart: TrendingUp,
   sparkles: Package,
   cloud: Package,
@@ -45,7 +60,10 @@ export function SolutionsGrid() {
   const solutions = getSolutionsByGroup(activeGroup);
 
   return (
-    <section id="solutions" className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]">
+    <section
+      id="solutions"
+      className="py-20 sm:py-32 bg-[#100f0d] border-t border-b border-[rgba(255,248,235,0.04)]"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Headline */}
         <div className="text-center mb-16">
@@ -53,8 +71,8 @@ export function SolutionsGrid() {
             Find your solution.
           </h2>
           <p className="mt-4 text-lg text-[#a89f91] max-w-2xl mx-auto">
-            See how Spine Workspace transforms work for every role and function.
-            Click any solution to open its dedicated workbench.
+            See how Spine Workspace transforms work for every role and function. Click any solution
+            to open its dedicated workbench.
           </p>
         </div>
 
@@ -114,9 +132,7 @@ export function SolutionsGrid() {
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </div>
                   {solution.workbenchUrl && (
-                    <span className="text-xs text-[#6b6358] font-mono">
-                      Direct Login
-                    </span>
+                    <span className="text-xs text-[#6b6358] font-mono">Direct Login</span>
                   )}
                 </div>
               </Link>

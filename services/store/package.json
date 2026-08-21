@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-store-service",
+  "name": "@integratewise/store",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -18,5 +18,6 @@
     "typescript": "^5.3.3",
     "vitest": "^2.1.0",
     "wrangler": "4.76.0"
-  }
+  },
+  "type": "module"
 }

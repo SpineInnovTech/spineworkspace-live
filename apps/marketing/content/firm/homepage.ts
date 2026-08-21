@@ -1,6 +1,6 @@
 /**
  * Firm site homepage content.
- * 
+ *
  * This file contains all content for the IntegrateWise corporate homepage.
  */
 
@@ -153,8 +153,7 @@ export const firmTrust = {
     {
       icon: "control",
       title: "You're In Control",
-      description:
-        "You own your data. You control access. You decide what's shared and with whom.",
+      description: "You own your data. You control access. You decide what's shared and with whom.",
     },
     {
       icon: "verify",
@@ -165,8 +164,7 @@ export const firmTrust = {
     {
       icon: "continuity",
       title: "Continuous Availability",
-      description:
-        "99.99% uptime guarantee. Your workbench is always available when you need it.",
+      description: "99.99% uptime guarantee. Your workbench is always available when you need it.",
     },
   ],
 };
@@ -215,20 +213,33 @@ export const firmPlatform = {
  */
 export const firmSolutions = {
   headline: "Solutions for Every Team",
-  subheadline:
-    "Pre-configured workbenches tailored for specific roles, functions, and industries.",
+  subheadline: "Pre-configured workbenches tailored for specific roles, functions, and industries.",
   categories: [
     {
       id: "function",
       label: "By Function",
       description: "Workbenches designed for specific business functions.",
-      solutions: ["sales", "marketing", "customer-success", "customer-support", "finance", "product-engineering"],
+      solutions: [
+        "sales",
+        "marketing",
+        "customer-success",
+        "customer-support",
+        "finance",
+        "product-engineering",
+      ],
     },
     {
       id: "industry",
       label: "By Industry",
       description: "Industry-specific workbenches with relevant context and workflows.",
-      solutions: ["saas", "services", "manufacturing", "retail", "professional-services", "finance-industry"],
+      solutions: [
+        "saas",
+        "services",
+        "manufacturing",
+        "retail",
+        "professional-services",
+        "finance-industry",
+      ],
     },
     {
       id: "role",

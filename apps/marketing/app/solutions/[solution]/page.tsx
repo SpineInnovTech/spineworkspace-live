@@ -13,7 +13,7 @@ interface SolutionPageProps {
 
 export async function generateMetadata({ params }: SolutionPageProps): Promise<Metadata> {
   const solution = PUBLIC_SOLUTIONS.find((s) => s.id === params.solution);
-  
+
   if (!solution) {
     return {
       title: "Solution Not Found — Spine Workspace",
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: SolutionPageProps): Promise<M
 
 export default function SolutionDetailPage({ params }: SolutionPageProps) {
   const solution = PUBLIC_SOLUTIONS.find((s) => s.id === params.solution);
-  
+
   if (!solution) {
     notFound();
   }

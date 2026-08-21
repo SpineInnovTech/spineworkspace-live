@@ -1,6 +1,6 @@
 /**
  * Marketing Header Component
- * 
+ *
  * This component provides the header navigation for all marketing sites.
  * It adapts its appearance and links based on the site kind (firm, product, solution).
  */
@@ -125,8 +125,8 @@ export function MarketingHeader({ siteKind, solutionId }: MarketingHeaderProps) 
                     button.variant === "primary"
                       ? "bg-[#f5efe6] text-[#100f0d] hover:bg-[#e5dfd0]"
                       : button.variant === "secondary"
-                      ? "bg-[#2a2825] text-[#f5efe6] hover:bg-[#3a3632]"
-                      : "border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825]"
+                        ? "bg-[#2a2825] text-[#f5efe6] hover:bg-[#3a3632]"
+                        : "border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825]"
                   }`}
                   target={button.external ? "_blank" : undefined}
                   rel={button.external ? "noopener noreferrer" : undefined}
@@ -142,12 +142,7 @@ export function MarketingHeader({ siteKind, solutionId }: MarketingHeaderProps) 
               className="md:hidden p-2 rounded-md border border-[#3a3632] text-[#f5efe6] hover:bg-[#2a2825] transition-colors"
               aria-label="Open menu"
             >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -194,19 +189,12 @@ function DropdownMenu({ label, links, isActive }: DropdownMenuProps) {
       >
         {label}
         <svg
-          className={`ml-1 h-4 w-4 transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`ml-1 h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 

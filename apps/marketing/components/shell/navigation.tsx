@@ -44,10 +44,7 @@ export function Navigation() {
             >
               Platform
             </Link>
-            <Link
-              href="/pricing"
-              className="text-[#a89f91] hover:text-[#f5efe6] transition-colors"
-            >
+            <Link href="/pricing" className="text-[#a89f91] hover:text-[#f5efe6] transition-colors">
               Pricing
             </Link>
           </nav>

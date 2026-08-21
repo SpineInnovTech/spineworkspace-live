@@ -465,6 +465,7 @@ package exports
 The implementation is mapped onto the existing monorepo structure. The wiring model's architectural intent is preserved.
 
 ## Deploy Configuration (configured by /setup-deploy)
+
 - Platform: cloudflare-workers
 - Production URL: https://integratewise-gateway.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev
 - Deploy workflow: .github/workflows/deploy-workers.yml (manual, selective deployment)
@@ -474,26 +475,32 @@ The implementation is mapped onto the existing monorepo structure. The wiring mo
 - Post-deploy health check: https://{service}.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev/health
 
 ### Custom deploy hooks
+
 - Pre-merge: bun run build
 - Deploy trigger: manual via GitHub Actions workflow dispatch or push to main
 - Deploy status: poll production URL with /health endpoint
 - Health check: https://{service}.connect-a1bbbb12a32cdbb68dd170b09fe8b5f3.workers.dev/health
 
-## 3-Profile Deployment System (apps/*)
+## 3-Profile Deployment System (apps/\*)
 
 ### Overview
+
 Each app supports 3 deployment profiles:
+
 1. **dev** - Local development
 2. **test** (customer-zero) - Test environment
 3. **prod** (external) - Production environment
 
 ### Environment Files
+
 Each app has an `env/` directory with:
+
 - `.env.development` - Local dev config
 - `.env.test` - Customer-zero (test) config
 - `.env.production` - External (prod) config
 
 ### Usage
+
 ```bash
 # Run dev server with profile
 ./scripts/dev-app.sh <app-name> [profile]
@@ -510,17 +517,18 @@ source scripts/load-env.sh <app-name> <profile>
 Post-consolidation canonical shape (commit `703168494` removed duplicate roots
 `apps/workspace/` and `apps/mcp-servers/`):
 
-| App | Type | Dev Port | Customer-Zero URL | Production URL |
-|-----|------|----------|-------------------|----------------|
-| web | Next.js | 3000 | app-customer-zero.integratewise.ai | app.integratewise.ai |
-| auth | Next.js | 3010 | auth-customer-zero.integratewise.ai | auth.integratewise.ai |
-| one-access | Next.js | 3000 | access-customer-zero.integratewise.ai | access.integratewise.ai |
-| connector | Next.js | 3012 | connector-customer-zero.integratewise.ai | connector.integratewise.ai |
-| platform | Next.js | 3002 | platform-app-customer-zero.integratewise.ai | app.integratewise.ai |
-| platform-console | Next.js | 3001 | platform-customer-zero.integratewise.ai | platform.integratewise.ai |
-| one-access-console | Next.js | 3013 | console-customer-zero.integratewise.ai | console.integratewise.ai |
+| App                | Type    | Dev Port | Customer-Zero URL                           | Production URL             |
+| ------------------ | ------- | -------- | ------------------------------------------- | -------------------------- |
+| web                | Next.js | 3000     | app-customer-zero.integratewise.ai          | app.integratewise.ai       |
+| auth               | Next.js | 3010     | auth-customer-zero.integratewise.ai         | auth.integratewise.ai      |
+| one-access         | Next.js | 3000     | access-customer-zero.integratewise.ai       | access.integratewise.ai    |
+| connector          | Next.js | 3012     | connector-customer-zero.integratewise.ai    | connector.integratewise.ai |
+| platform           | Next.js | 3002     | platform-app-customer-zero.integratewise.ai | app.integratewise.ai       |
+| platform-console   | Next.js | 3001     | platform-customer-zero.integratewise.ai     | platform.integratewise.ai  |
+| one-access-console | Next.js | 3013     | console-customer-zero.integratewise.ai      | console.integratewise.ai   |
 
 Consolidation notes:
+
 - `apps/workspace/` removed — `apps/web` is the single authenticated Spine Workspace runtime.
 - `apps/mcp-servers/` removed — `services/mcp-connector` is the sole public MCP release boundary.
 - `apps/platform` + `apps/platform-console` retained (platform-control vs platform-admin);
@@ -529,7 +537,7 @@ Consolidation notes:
   feature-preserving merge pending.
 
 ### Scripts
+
 - `scripts/load-env.sh` - Load environment variables
 - `scripts/deploy-app.sh` - Deploy app to profile
 - `scripts/dev-app.sh` - Run dev server with profile
-

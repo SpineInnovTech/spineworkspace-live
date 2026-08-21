@@ -15,18 +15,18 @@ Instead, establish one recoverable architecture authority, inventory every artif
 
 The inventory covered every currently present file path under `docs/` and classified file types, top-level ownership, navigation references, duplicate hashes, archive contents, document titles/first headings where extractable, SQL headers/object candidates, and HEAD/worktree availability.
 
-| Inventory fact | Count / result | Meaning |
-| --- | --- | --- |
-| Present files under `docs/` | **446** | Includes documentation, schemas, mockups, assets, office files, archives, and OS metadata. |
-| Present text-like files | **313** | Markdown, HTML, SQL, JSON, JavaScript/TypeScript, YAML, text. |
-| Present Markdown files | **22** | Most active narrative Markdown was deleted; new mapping package accounts for part of the remaining set. |
-| Present SQL files | **226** | These are competing schema/migration candidates, not automatically executable migrations. |
-| Present documentation-site content pages | **14** | The live source set for the MkDocs navigation, excluding missing navigation targets. |
-| Present role-workbench spreadsheets | **13** | One master mapping plus 12 role packages. Treat as source artifacts pending a structured contract. |
-| Present archives | **3 ZIPs** | Contain recoverable architecture and historical supporting documents. |
-| Tracked docs absent from working tree | **740** | User-owned deletion state; preserve unless explicitly approved for restoration. |
-| Current docs modifications | **13 modified**, **8 untracked** | Includes pre-existing work plus the newly created mapping package; not a clean baseline. |
-| Exact non-metadata duplicate assets | **3 duplicate pairs** | Two PNG architecture assets and `Presentation1.pdf` appear in both root/internal paths. |
+| Inventory fact                           | Count / result                   | Meaning                                                                                                 |
+| ---------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Present files under `docs/`              | **446**                          | Includes documentation, schemas, mockups, assets, office files, archives, and OS metadata.              |
+| Present text-like files                  | **313**                          | Markdown, HTML, SQL, JSON, JavaScript/TypeScript, YAML, text.                                           |
+| Present Markdown files                   | **22**                           | Most active narrative Markdown was deleted; new mapping package accounts for part of the remaining set. |
+| Present SQL files                        | **226**                          | These are competing schema/migration candidates, not automatically executable migrations.               |
+| Present documentation-site content pages | **14**                           | The live source set for the MkDocs navigation, excluding missing navigation targets.                    |
+| Present role-workbench spreadsheets      | **13**                           | One master mapping plus 12 role packages. Treat as source artifacts pending a structured contract.      |
+| Present archives                         | **3 ZIPs**                       | Contain recoverable architecture and historical supporting documents.                                   |
+| Tracked docs absent from working tree    | **740**                          | User-owned deletion state; preserve unless explicitly approved for restoration.                         |
+| Current docs modifications               | **13 modified**, **8 untracked** | Includes pre-existing work plus the newly created mapping package; not a clean baseline.                |
+| Exact non-metadata duplicate assets      | **3 duplicate pairs**            | Two PNG architecture assets and `Presentation1.pdf` appear in both root/internal paths.                 |
 
 ### What “available” means
 
@@ -39,44 +39,44 @@ This plan distinguishes:
 
 ## 3. Current information architecture
 
-| Class | Current locations | Assessment | Disposition direction |
-| --- | --- | --- | --- |
-| Architecture authority and contracts | `architecture/`, `adr/`, `api/` | Active narrative authority is missing; schemas and archives remain. | **Restore selectively, then consolidate.** |
-| Published developer docs | `site/content/`, `mkdocs.yml` | 14 pages are present; 5 configured navigation targets are missing. | **Repair navigation before publishing.** |
-| Functional/evidence work | `assessment/` | New mapping/evidence/test suite now forms a useful execution spine. | **KEEP and extend.** |
-| Frontend implementation guidance | `frontend-v0/` | Earlier 15-document suite is deleted; new implementation guide remains. | **Restore only validated, non-duplicative sections.** |
-| Schema/migrations | `architecture/*.sql`, `domains/*/sql`, `internal/sql-migrations/` | 226 files include multiple conflicting sequence namespaces and storage models. | **SPLIT from prose; create a migration registry.** |
-| Role/domain packages | `domains/`, `specifications/surfaces/role-workbench-package/` | Valuable source material, mostly JSON/SQL/XLSX rather than publication-ready docs. | **ADAPT into structured role contracts.** |
-| Internal mockups/assets | `internal/mockups/`, `assets/`, `landing-page/`, `l1-workbench-mock/` | Visual references—not product/runtime proof. | **MOVE/label as design evidence.** |
-| Commercial/GTM/investor | `commercial/`, `marketing/`, `gtm/`, `sales/`, `public/` | Large narrative collection is mostly absent; surviving HTML/PPTX assets are source material. | **Archive first; rebuild a bounded public canon later.** |
-| Operations/runbooks/deployment | `operations/`, `runbooks/`, `deployment/`, `status/` | Mostly deleted; high risk of stale operational claims. | **Restore only after live environment evidence.** |
-| Archives | `architecture/archive/` | Contains multiple historical source sets and duplicate/older canons. | **KEEP read-only; never publish directly.** |
-| OS metadata | `.DS_Store` across 83 files | Not documentation. | **DELETE only in an approved cleanup change.** |
+| Class                                | Current locations                                                     | Assessment                                                                                   | Disposition direction                                    |
+| ------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Architecture authority and contracts | `architecture/`, `adr/`, `api/`                                       | Active narrative authority is missing; schemas and archives remain.                          | **Restore selectively, then consolidate.**               |
+| Published developer docs             | `site/content/`, `mkdocs.yml`                                         | 14 pages are present; 5 configured navigation targets are missing.                           | **Repair navigation before publishing.**                 |
+| Functional/evidence work             | `assessment/`                                                         | New mapping/evidence/test suite now forms a useful execution spine.                          | **KEEP and extend.**                                     |
+| Frontend implementation guidance     | `frontend-v0/`                                                        | Earlier 15-document suite is deleted; new implementation guide remains.                      | **Restore only validated, non-duplicative sections.**    |
+| Schema/migrations                    | `architecture/*.sql`, `domains/*/sql`, `internal/sql-migrations/`     | 226 files include multiple conflicting sequence namespaces and storage models.               | **SPLIT from prose; create a migration registry.**       |
+| Role/domain packages                 | `domains/`, `specifications/surfaces/role-workbench-package/`         | Valuable source material, mostly JSON/SQL/XLSX rather than publication-ready docs.           | **ADAPT into structured role contracts.**                |
+| Internal mockups/assets              | `internal/mockups/`, `assets/`, `landing-page/`, `l1-workbench-mock/` | Visual references—not product/runtime proof.                                                 | **MOVE/label as design evidence.**                       |
+| Commercial/GTM/investor              | `commercial/`, `marketing/`, `gtm/`, `sales/`, `public/`              | Large narrative collection is mostly absent; surviving HTML/PPTX assets are source material. | **Archive first; rebuild a bounded public canon later.** |
+| Operations/runbooks/deployment       | `operations/`, `runbooks/`, `deployment/`, `status/`                  | Mostly deleted; high risk of stale operational claims.                                       | **Restore only after live environment evidence.**        |
+| Archives                             | `architecture/archive/`                                               | Contains multiple historical source sets and duplicate/older canons.                         | **KEEP read-only; never publish directly.**              |
+| OS metadata                          | `.DS_Store` across 83 files                                           | Not documentation.                                                                           | **DELETE only in an approved cleanup change.**           |
 
 ## 4. Authority recovery finding
 
 `AGENTS.md` points to `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`, but that path is absent from the working tree. All three archive ZIPs contain a file by that name:
 
-| Archive | Candidate version | Date | SHA-256 | Assessment |
-| --- | --- | --- | --- | --- |
-| `architecture/archive/Archive.zip` | v2.1 | 2026-07-31 | `270c79515e8539090ddd8d00b41536da91cc41b034e08e4dcaf05451d3342010` | Older canonical candidate. |
-| `architecture/archive/Archive 2.zip` | v2.1 | 2026-07-31 | `ec8ecc8b2aa1ea3dc136542b1c184a9c474999cb4b925e61733dc0e7bd6b3a58` | Distinct archive candidate; do not assume equivalence from version alone. |
-| `architecture/archive/Archive 3.zip` | **v2.2** | **2026-08-06** | `772265b5332ddc1529a77f7a3193acd6d2e084da7fa2580975f4e409efe5b1bb` | Newest recoverable canonical candidate; says it contains the v1.1 Book-of-Record reconciliation. |
+| Archive                              | Candidate version | Date           | SHA-256                                                            | Assessment                                                                                       |
+| ------------------------------------ | ----------------- | -------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `architecture/archive/Archive.zip`   | v2.1              | 2026-07-31     | `270c79515e8539090ddd8d00b41536da91cc41b034e08e4dcaf05451d3342010` | Older canonical candidate.                                                                       |
+| `architecture/archive/Archive 2.zip` | v2.1              | 2026-07-31     | `ec8ecc8b2aa1ea3dc136542b1c184a9c474999cb4b925e61733dc0e7bd6b3a58` | Distinct archive candidate; do not assume equivalence from version alone.                        |
+| `architecture/archive/Archive 3.zip` | **v2.2**          | **2026-08-06** | `772265b5332ddc1529a77f7a3193acd6d2e084da7fa2580975f4e409efe5b1bb` | Newest recoverable canonical candidate; says it contains the v1.1 Book-of-Record reconciliation. |
 
 `Archive 3.zip` also contains `SYSTEM_ARCHITECTURE_CANONICAL.md` and `SPEC_AMENDMENTS_v1.md`, making it the most complete **candidate source pack**. It is not yet the active worktree authority, and must be approved/reconciled before extraction.
 
 ## 5. Documentation risks and blockers
 
-| Priority | Blocker | Evidence | Impact |
-| --- | --- | --- | --- |
-| P0 | Active architecture authority missing | Declared source path absent; candidate exists only in archives. | Every new architecture claim risks becoming a competing canon. |
-| P0 | Published MkDocs navigation has five missing targets | `41-deployment`, `42-observability`, `50-troubleshooting`, `51-glossary`, `52-roadmap` are referenced but absent. | Docs build/navigation can fail or present broken links. |
-| P0 | Schema execution authority is unclear | Architecture schemas, 152 internal migrations, D1 migrations, Flow A migrations, and domain SQL coexist. Numeric prefixes repeat heavily. | A naive migration runner can apply incompatible schemas or collide names. |
-| P1 | Storage authority remains unresolved | Current schema comments describe Neon/Postgres canonical truth and D1 bounded state, while other supplied material says D1 operational Spine. | Frontend/backend and data documentation cannot state storage truth unconditionally. |
-| P1 | Worktree documentation state is intentionally dirty | 740 tracked doc files are deleted; existing edits and untracked files exist. | Bulk restore, rename, move, or cleanup would destroy user-owned work. |
-| P1 | Canonical/operational/design documentation is mixed | Mockups, diagrams, office files, migration candidates, archives, and published pages share the `docs/` tree. | Users cannot tell intent, source evidence, and runtime proof apart. |
-| P2 | Duplicate binary assets | Duplicate PDF and two duplicate PNG pairs are present. | Repository bloat and ambiguous source path. |
-| P2 | Archive provenance is not yet registered | Three archives carry overlapping documents and macOS metadata. | Wrong historical version could be reinstated as authority. |
+| Priority | Blocker                                              | Evidence                                                                                                                                      | Impact                                                                              |
+| -------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| P0       | Active architecture authority missing                | Declared source path absent; candidate exists only in archives.                                                                               | Every new architecture claim risks becoming a competing canon.                      |
+| P0       | Published MkDocs navigation has five missing targets | `41-deployment`, `42-observability`, `50-troubleshooting`, `51-glossary`, `52-roadmap` are referenced but absent.                             | Docs build/navigation can fail or present broken links.                             |
+| P0       | Schema execution authority is unclear                | Architecture schemas, 152 internal migrations, D1 migrations, Flow A migrations, and domain SQL coexist. Numeric prefixes repeat heavily.     | A naive migration runner can apply incompatible schemas or collide names.           |
+| P1       | Storage authority remains unresolved                 | Current schema comments describe Neon/Postgres canonical truth and D1 bounded state, while other supplied material says D1 operational Spine. | Frontend/backend and data documentation cannot state storage truth unconditionally. |
+| P1       | Worktree documentation state is intentionally dirty  | 740 tracked doc files are deleted; existing edits and untracked files exist.                                                                  | Bulk restore, rename, move, or cleanup would destroy user-owned work.               |
+| P1       | Canonical/operational/design documentation is mixed  | Mockups, diagrams, office files, migration candidates, archives, and published pages share the `docs/` tree.                                  | Users cannot tell intent, source evidence, and runtime proof apart.                 |
+| P2       | Duplicate binary assets                              | Duplicate PDF and two duplicate PNG pairs are present.                                                                                        | Repository bloat and ambiguous source path.                                         |
+| P2       | Archive provenance is not yet registered             | Three archives carry overlapping documents and macOS metadata.                                                                                | Wrong historical version could be reinstated as authority.                          |
 
 ## 6. Target documentation model
 

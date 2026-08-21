@@ -1,6 +1,6 @@
 /**
  * Firm site company page content.
- * 
+ *
  * This file contains all content for the IntegrateWise company page.
  */
 
@@ -45,8 +45,7 @@ export const companyMission = {
  */
 export const companyStory = {
   headline: "Our Story",
-  subheadline:
-    "From frustration to innovation: the journey that led to Spine Workspace.",
+  subheadline: "From frustration to innovation: the journey that led to Spine Workspace.",
   timeline: [
     {
       year: "2020",
@@ -98,8 +97,7 @@ export const companyStory = {
  */
 export const companyValues = {
   headline: "Our Values",
-  subheadline:
-    "The principles that guide everything we do.",
+  subheadline: "The principles that guide everything we do.",
   values: [
     {
       icon: "target",
@@ -151,8 +149,7 @@ export const companyValues = {
  */
 export const companyTeam = {
   headline: "Our Team",
-  subheadline:
-    "A diverse group of passionate individuals united by a common mission.",
+  subheadline: "A diverse group of passionate individuals united by a common mission.",
   teamDescription:
     "Our team brings together expertise from across the technology industry. We have former engineers from top tech companies, experienced product managers, skilled designers, and customer-obsessed support specialists. What unites us is our passion for building products that make a real difference in people's lives.",
   stats: [
@@ -254,12 +251,7 @@ export const companyCulture = {
       title: "High Standards",
       description:
         "We set high standards for ourselves in everything we do, from code quality to customer support to product design.",
-      benefits: [
-        "Code reviews",
-        "Quality assurance",
-        "User testing",
-        "Continuous improvement",
-      ],
+      benefits: ["Code reviews", "Quality assurance", "User testing", "Continuous improvement"],
     },
     {
       icon: "users",
@@ -290,26 +282,22 @@ export const companyCulture = {
     {
       icon: "home",
       title: "Home Office Stipend",
-      description:
-        "We provide a stipend to help you set up a comfortable home office.",
+      description: "We provide a stipend to help you set up a comfortable home office.",
     },
     {
       icon: "book",
       title: "Learning and Development",
-      description:
-        "We invest in your growth with conferences, courses, and learning stipends.",
+      description: "We invest in your growth with conferences, courses, and learning stipends.",
     },
     {
       icon: "plane",
       title: "Team Retreats",
-      description:
-        "We get together in person regularly for team building and strategic planning.",
+      description: "We get together in person regularly for team building and strategic planning.",
     },
     {
       icon: "gift",
       title: "Generous Time Off",
-      description:
-        "Unlimited vacation, paid holidays, and flexible time off policies.",
+      description: "Unlimited vacation, paid holidays, and flexible time off policies.",
     },
   ],
 };
@@ -319,8 +307,7 @@ export const companyCulture = {
  */
 export const companyCareers = {
   headline: "Join Our Team",
-  subheadline:
-    "We're hiring passionate, talented people to help us build the future of work.",
+  subheadline: "We're hiring passionate, talented people to help us build the future of work.",
   whyJoin: {
     headline: "Why Join IntegrateWise?",
     reasons: [
@@ -538,56 +525,49 @@ export const companyContact = {
     {
       icon: "mail",
       title: "General Inquiries",
-      description:
-        "For general questions about our product, pricing, or company.",
+      description: "For general questions about our product, pricing, or company.",
       email: "hello@integratewise.ai",
       href: "mailto:hello@integratewise.ai",
     },
     {
       icon: "briefcase",
       title: "Sales",
-      description:
-        "For questions about our Enterprise plan or custom pricing.",
+      description: "For questions about our Enterprise plan or custom pricing.",
       email: "sales@integratewise.ai",
       href: "mailto:sales@integratewise.ai",
     },
     {
       icon: "user",
       title: "Careers",
-      description:
-        "For questions about our open positions or hiring process.",
+      description: "For questions about our open positions or hiring process.",
       email: "careers@integratewise.ai",
       href: "mailto:careers@integratewise.ai",
     },
     {
       icon: "headphones",
       title: "Support",
-      description:
-        "For technical support or help with our product.",
+      description: "For technical support or help with our product.",
       email: "support@spineworkspace.com",
       href: "mailto:support@spineworkspace.com",
     },
     {
       icon: "shield",
       title: "Security",
-      description:
-        "For security-related questions or to report a security issue.",
+      description: "For security-related questions or to report a security issue.",
       email: "security@integratewise.ai",
       href: "mailto:security@integratewise.ai",
     },
     {
       icon: "file",
       title: "Press",
-      description:
-        "For press inquiries or media requests.",
+      description: "For press inquiries or media requests.",
       email: "press@integratewise.ai",
       href: "mailto:press@integratewise.ai",
     },
   ],
   contactForm: {
     headline: "Send Us a Message",
-    subheadline:
-      "Fill out the form below, and we'll get back to you as soon as possible.",
+    subheadline: "Fill out the form below, and we'll get back to you as soon as possible.",
     fields: [
       {
         name: "name",
@@ -615,15 +595,7 @@ export const companyContact = {
         label: "Subject",
         type: "select",
         required: true,
-        options: [
-          "General Inquiry",
-          "Sales",
-          "Careers",
-          "Support",
-          "Security",
-          "Press",
-          "Other",
-        ],
+        options: ["General Inquiry", "Sales", "Careers", "Support", "Security", "Press", "Other"],
       },
       {
         name: "message",
@@ -713,8 +685,7 @@ export const companyContact = {
  */
 export const companyPress = {
   headline: "Press Center",
-  subheadline:
-    "Resources for journalists, analysts, and media professionals.",
+  subheadline: "Resources for journalists, analysts, and media professionals.",
   pressKit: {
     headline: "Press Kit",
     description:
@@ -744,8 +715,7 @@ export const companyPress = {
   },
   pressReleases: {
     headline: "Press Releases",
-    description:
-      "Read our latest press releases and company announcements.",
+    description: "Read our latest press releases and company announcements.",
     releases: [
       {
         title: "IntegrateWise Launches Spine Workspace to Eliminate Tool-Hopping",
@@ -800,15 +770,13 @@ export const companyPress = {
         name: "Best Enterprise Software",
         organization: "Tech Awards",
         year: 2025,
-        description:
-          "Recognized as the best enterprise software product of the year.",
+        description: "Recognized as the best enterprise software product of the year.",
       },
       {
         name: "Most Innovative Startup",
         organization: "Startup Magazine",
         year: 2025,
-        description:
-          "Named one of the most innovative startups in the productivity space.",
+        description: "Named one of the most innovative startups in the productivity space.",
       },
       {
         name: "Best Workplace",

@@ -10,12 +10,12 @@ Run tests in an isolated **test** environment only. Record the tenant, actor, pr
 
 ### Result classification
 
-| Result | Meaning |
-| --- | --- |
-| **Pass** | All expected observable results and required evidence are present. |
-| **Fail** | An expected control, response, state transition, or proof is missing or incorrect. |
-| **Blocked** | A required binding, secret, service, provider sandbox, test dataset, or canonical authority decision is unavailable. A blocked case is not a pass. |
-| **Not applicable** | Explicitly excluded for the tested environment; record why. |
+| Result             | Meaning                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pass**           | All expected observable results and required evidence are present.                                                                                 |
+| **Fail**           | An expected control, response, state transition, or proof is missing or incorrect.                                                                 |
+| **Blocked**        | A required binding, secret, service, provider sandbox, test dataset, or canonical authority decision is unavailable. A blocked case is not a pass. |
+| **Not applicable** | Explicitly excluded for the tested environment; record why.                                                                                        |
 
 ### Test data minimums
 
@@ -28,16 +28,16 @@ Run tests in an isolated **test** environment only. Record the tenant, actor, pr
 
 ## 2. Test matrix
 
-| Area | Case IDs | Primary proof |
-| --- | --- | --- |
+| Area                                | Case IDs    | Primary proof                                                     |
+| ----------------------------------- | ----------- | ----------------------------------------------------------------- |
 | Identity, tenancy, and BFF boundary | FWB-001–008 | No client-created authority, no tenant leakage, fail-closed auth. |
-| Workspace discovery and navigation | FWB-010–016 | Gateway-owned navigation/capabilities/freshness. |
-| Projection and Entity 360 reads | FWB-020–027 | Scoped projection, ordering, rehydration, provenance. |
-| Twin and permitted memory | FWB-030–037 | Grounded contextual assistance without autonomous authority. |
-| Governed command and approval | FWB-040–050 | Idempotency, denial, approval, audit, receipt. |
-| Ingest/reconciliation flows | FWB-060–068 | A/B/C/D boundaries and canonical refresh. |
-| Reliability and failure behavior | FWB-070–078 | Safe degradation, retries, dead-letter behavior. |
-| Deployment/runtime wiring | FWB-080–087 | Environment route/binding/deployment proof. |
+| Workspace discovery and navigation  | FWB-010–016 | Gateway-owned navigation/capabilities/freshness.                  |
+| Projection and Entity 360 reads     | FWB-020–027 | Scoped projection, ordering, rehydration, provenance.             |
+| Twin and permitted memory           | FWB-030–037 | Grounded contextual assistance without autonomous authority.      |
+| Governed command and approval       | FWB-040–050 | Idempotency, denial, approval, audit, receipt.                    |
+| Ingest/reconciliation flows         | FWB-060–068 | A/B/C/D boundaries and canonical refresh.                         |
+| Reliability and failure behavior    | FWB-070–078 | Safe degradation, retries, dead-letter behavior.                  |
+| Deployment/runtime wiring           | FWB-080–087 | Environment route/binding/deployment proof.                       |
 
 ## 3. Identity, tenancy, and BFF boundary
 

@@ -1,6 +1,6 @@
 /**
  * Announcement Bar Component
- * 
+ *
  * This component displays important announcements at the top of the page.
  * It can be used for product updates, maintenance notifications, or promotions.
  */
@@ -54,10 +54,7 @@ export function AnnouncementBar({
   }
 
   return (
-    <div
-      className={`${bgColor} ${textColor} text-sm py-2 px-4 text-center relative`}
-      role="alert"
-    >
+    <div className={`${bgColor} ${textColor} text-sm py-2 px-4 text-center relative`} role="alert">
       {href ? (
         <Link href={href} className="hover:underline">
           {message}
@@ -65,7 +62,7 @@ export function AnnouncementBar({
       ) : (
         <span>{message}</span>
       )}
-      
+
       {dismissible && (
         <button
           onClick={handleDismiss}

@@ -428,10 +428,12 @@ const KNOWN_APP_OAUTH_INITIATORS = new Set([
 // present a sign-in/sign-up screen or mint its own session.
 check("R13", "One Access is the only auth surface", () => {
   const violations = [];
-  const authPath = /(^|\/)(sign-in|sign-up|sign-up-success|login)(\/|$)|\/auth\/(login|sign-up)|\/api\/v[0-9]+\/auth(\/|$)/;
+  const authPath =
+    /(^|\/)(sign-in|sign-up|sign-up-success|login)(\/|$)|\/auth\/(login|sign-up)|\/api\/v[0-9]+\/auth(\/|$)/;
   // Importing an auth SDK is consuming the shared surface (ClerkProvider, auth()).
   // Only credential submission and rendered sign-in/sign-up surfaces implement one.
-  const authImpl = /supabase\.auth\.signIn|supabase\.auth\.signUp|signInWithPassword|signUpWithPassword|<SignIn\b|<SignUp\b|ClerkSignIn/;
+  const authImpl =
+    /supabase\.auth\.signIn|supabase\.auth\.signUp|signInWithPassword|signUpWithPassword|<SignIn\b|<SignUp\b|ClerkSignIn/;
   scan(join(ROOT, "apps"), /\.(ts|tsx)$/, (file) => {
     const rel = relative(ROOT, file).split("\\").join("/");
     if (rel.startsWith("apps/auth/")) return;
@@ -439,7 +441,9 @@ check("R13", "One Access is the only auth surface", () => {
     if (KNOWN_AUTH_SURFACES.has(rel)) return;
     const isSurface = authPath.test(rel) || authImpl.test(readFileSync(file, "utf-8"));
     if (isSurface) {
-      violations.push(`${rel}: implements auth outside apps/auth — federate to auth.spineworkspace.com`);
+      violations.push(
+        `${rel}: implements auth outside apps/auth — federate to auth.spineworkspace.com`
+      );
     }
   });
   return violations;
@@ -450,13 +454,16 @@ check("R13", "One Access is the only auth surface", () => {
 // an app that builds its own authorize URL bypasses that.
 check("R14", "Provider OAuth initiation never lives in an app", () => {
   const violations = [];
-  const authorize = /oauth2?\/authorize|accounts\.google\.com\/o\/oauth2|slack\.com\/oauth|api\.notion\.com\/v1\/oauth/;
+  const authorize =
+    /oauth2?\/authorize|accounts\.google\.com\/o\/oauth2|slack\.com\/oauth|api\.notion\.com\/v1\/oauth/;
   scan(join(ROOT, "apps"), /\.(ts|tsx)$/, (file) => {
     const rel = relative(ROOT, file).split("\\").join("/");
     if (/\.(test|spec)\.tsx?$/.test(rel)) return;
     if (KNOWN_APP_OAUTH_INITIATORS.has(rel)) return;
     if (authorize.test(readFileSync(file, "utf-8"))) {
-      violations.push(`${rel}: initiates provider OAuth in an app — route it through services/connector`);
+      violations.push(
+        `${rel}: initiates provider OAuth in an app — route it through services/connector`
+      );
     }
   });
   return violations;

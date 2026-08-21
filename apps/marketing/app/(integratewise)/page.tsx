@@ -39,7 +39,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<any> }) {
   const hostname = "integratewise.ai";
   const siteConfig = getSiteConfig(hostname);
-  
+
   return generateMetadata(hostname, "/", {
     title: firmHero.headline,
     description: firmHero.subheadline,
@@ -50,7 +50,7 @@ export default function FirmHomepage() {
   return (
     <div className="min-h-screen bg-[#100f0d] text-[#f5efe6]">
       <MarketingHeader siteKind="firm" />
-      
+
       <main>
         {/* Hero Section */}
         <HeroSection

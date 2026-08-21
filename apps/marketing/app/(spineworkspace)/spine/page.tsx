@@ -31,7 +31,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<any> }) {
   const hostname = "spineworkspace.com";
   const siteConfig = getSiteConfig(hostname);
-  
+
   return generateMetadata(hostname, "/", {
     title: MARKETING_POSITIONING.heroHeadline,
     description: MARKETING_POSITIONING.heroSubheadline,
@@ -42,7 +42,7 @@ export default function ProductHomepage() {
   return (
     <div className="min-h-screen bg-[#100f0d] text-[#f5efe6]">
       <MarketingHeader siteKind="product" />
-      
+
       <main>
         {/* Hero Section */}
         <HeroSection />

@@ -39,7 +39,7 @@ const staticPages: Record<string, { title: string; description: string; content:
 export async function generateMetadata({ params }: RoutePageProps): Promise<Metadata> {
   const { slug } = await params;
   const pageKey = slug[0];
-  
+
   const page = staticPages[pageKey];
   if (page) {
     return {
@@ -57,13 +57,14 @@ export async function generateMetadata({ params }: RoutePageProps): Promise<Meta
 export default async function RoutePage({ params }: RoutePageProps) {
   const { slug } = await params;
   const pageKey = slug[0];
-  
+
   // Handle static pages
   const page = staticPages[pageKey];
   if (page) {
     // These pages have their own dedicated components
     if (pageKey === "platform") {
-      const { PlatformHero, PlatformFeatures, PlatformCTA } = await import("@/components/platform-hero");
+      const { PlatformHero, PlatformFeatures, PlatformCTA } =
+        await import("@/components/platform-hero");
       return (
         <>
           <Navigation />
@@ -76,7 +77,7 @@ export default async function RoutePage({ params }: RoutePageProps) {
         </>
       );
     }
-    
+
     if (pageKey === "pricing") {
       const { PricingSection } = await import("@/components/pricing-section");
       return (
@@ -93,7 +94,8 @@ export default async function RoutePage({ params }: RoutePageProps) {
 
   // Handle solutions
   if (pageKey === "solutions") {
-    const { SolutionsHero, SolutionsGrid, SolutionsCTA } = await import("@/components/solutions-hero");
+    const { SolutionsHero, SolutionsGrid, SolutionsCTA } =
+      await import("@/components/solutions-hero");
     return (
       <>
         <Navigation />

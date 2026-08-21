@@ -456,7 +456,13 @@ app.post("/v1/approve", async (c) => {
     // Validate input
     const { action_id, reason } = ApproveActionSchema.parse(body);
 
-    await approveAction(c.env, action_id, userId, requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"), reason);
+    await approveAction(
+      c.env,
+      action_id,
+      userId,
+      requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"),
+      reason
+    );
 
     return c.json({
       success: true,
@@ -495,7 +501,13 @@ app.post("/v1/reject", async (c) => {
     // Validate input
     const { action_id, reason } = RejectActionSchema.parse(body);
 
-    await rejectAction(c.env, action_id, userId, requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"), reason);
+    await rejectAction(
+      c.env,
+      action_id,
+      userId,
+      requireSecret(c.env.SIGNATURE_KEY, "SIGNATURE_KEY"),
+      reason
+    );
 
     return c.json({
       success: true,

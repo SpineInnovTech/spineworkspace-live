@@ -1,6 +1,6 @@
 /**
  * Marketing Site Middleware
- * 
+ *
  * This middleware handles hostname-based routing for the marketing application.
  * It resolves incoming requests to the appropriate site configuration and applies
  * redirects, rewrites, and other transformations based on the hostname.
@@ -11,7 +11,12 @@ import type { NextRequest } from "next/server";
 
 // Import site configuration
 import { sites, getSiteConfig, type SiteConfig } from "./config/sites";
-import { getRedirectForPath, solutionHostnameRedirects, hostnameRedirects, legacyRedirects } from "./config/redirects";
+import {
+  getRedirectForPath,
+  solutionHostnameRedirects,
+  hostnameRedirects,
+  legacyRedirects,
+} from "./config/redirects";
 import { normalizeHostname, getCanonicalHostname } from "./lib/hostname";
 
 /**
@@ -30,8 +35,7 @@ function shouldSkipMiddleware(pathname: string): boolean {
     "/manifest.json",
   ];
 
-  return skipPatterns.some(pattern => pathname.startsWith(pattern)) ||
-         pathname.includes(".");
+  return skipPatterns.some((pattern) => pathname.startsWith(pattern)) || pathname.includes(".");
 }
 
 /**
@@ -40,12 +44,12 @@ function shouldSkipMiddleware(pathname: string): boolean {
  */
 function getEffectivePath(hostname: string, pathname: string): string {
   const siteConfig = getSiteConfig(hostname);
-  
+
   // If it's a solution site and path is root, rewrite to solution page
   if (siteConfig?.kind === "solution" && (pathname === "/" || pathname === "")) {
     return `/solutions/${siteConfig.solution}`;
   }
-  
+
   return pathname;
 }
 
@@ -54,7 +58,7 @@ function getEffectivePath(hostname: string, pathname: string): string {
  */
 function getCanonicalRedirect(hostname: string): string | null {
   const normalizedHost = normalizeHostname(hostname);
-  
+
   // Check for www redirects
   if (normalizedHost.startsWith("www.")) {
     const bareDomain = normalizedHost.substring(4);
@@ -63,14 +67,14 @@ function getCanonicalRedirect(hostname: string): string | null {
       return `https://${siteConfig.host}`;
     }
   }
-  
+
   // Check known hostname redirects
   for (const redirect of hostnameRedirects) {
     if (redirect.hostnames?.includes(hostname)) {
       return redirect.destination;
     }
   }
-  
+
   return null;
 }
 
@@ -79,13 +83,13 @@ function getCanonicalRedirect(hostname: string): string | null {
  */
 function getSolutionRedirect(hostname: string): string | null {
   const normalizedHost = normalizeHostname(hostname);
-  
+
   for (const redirect of solutionHostnameRedirects) {
     if (redirect.hostnames?.includes(hostname) || redirect.hostnames?.includes(normalizedHost)) {
       return redirect.destination;
     }
   }
-  
+
   return null;
 }
 
@@ -100,7 +104,7 @@ function getLegacyRedirect(hostname: string, pathname: string): string | null {
       }
     }
   }
-  
+
   return null;
 }
 
@@ -135,7 +139,7 @@ export function middleware(request: NextRequest) {
 
   // Step 2: Check if this is a known marketing site
   const siteConfig = getSiteConfig(normalizedHostname);
-  
+
   if (!siteConfig) {
     // Not a marketing site, let it pass through or redirect
     // Check for solution hostname redirects
@@ -143,23 +147,23 @@ export function middleware(request: NextRequest) {
     if (solutionRedirect) {
       return NextResponse.redirect(new URL(solutionRedirect), 301);
     }
-    
+
     // For unknown hostnames, check if it's a subdomain we should redirect
     const subdomain = hostname.split(".")[0];
     const rootDomain = hostname.split(".").slice(-2).join(".");
-    
+
     // Redirect activation and auth subdomains
     if (subdomain === "activation" || subdomain === "auth" || subdomain === "app") {
       return NextResponse.redirect(
         new URL(`https://${subdomain}.spineworkspace.com${pathname}${url.search}`)
       );
     }
-    
+
     return NextResponse.next();
   }
 
   // Step 3: Handle known marketing site
-  
+
   // Check for legacy path redirects
   const legacyRedirect = getLegacyRedirect(hostname, pathname);
   if (legacyRedirect) {
@@ -174,10 +178,10 @@ export function middleware(request: NextRequest) {
 
   // Step 5: Add site context headers for downstream use
   const response = NextResponse.next();
-  
+
   response.headers.set("x-site-kind", siteConfig.kind);
   response.headers.set("x-site-host", siteConfig.host);
-  
+
   if (siteConfig.kind === "solution") {
     response.headers.set("x-solution-id", siteConfig.solution || "");
   }

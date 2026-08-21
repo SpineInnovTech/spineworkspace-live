@@ -1,5 +1,5 @@
 {
-  "name": "hub-controller-api",
+  "name": "@integratewise/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -19,5 +19,9 @@
     "@cloudflare/workers-types": "^4.20260317.1",
     "typescript": "^5.6.0",
     "wrangler": "4.76.0"
+  },
+  "description": "IntegrateWise API — Hono + Cloudflare Workers gateway",
+  "exports": {
+    ".": "./src/index.ts"
   }
 }

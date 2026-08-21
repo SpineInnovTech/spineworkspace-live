@@ -29,7 +29,7 @@ import type { SyncQueueMessage } from "@integratewise/types";
  * Non-blocking — failures are logged but don't interrupt the sync.
  * Returns the checkpoint ID for later updates.
  */
-async function writeSyncCheckpoint(
+export async function writeSyncCheckpoint(
   env: Bindings,
   params: {
     tenantId: string;
@@ -76,7 +76,7 @@ async function writeSyncCheckpoint(
   }
 }
 
-function safeParseJson(value: string | null, fallback: unknown): unknown {
+export function safeParseJson(value: string | null, fallback: unknown): unknown {
   if (typeof value !== "string") return fallback;
   try {
     return JSON.parse(value);
@@ -89,7 +89,7 @@ function safeParseJson(value: string | null, fallback: unknown): unknown {
  * Update an existing sync checkpoint with progress or completion.
  * Non-blocking — failures are logged but don't interrupt the sync.
  */
-async function updateSyncCheckpoint(
+export async function updateSyncCheckpoint(
   env: Bindings,
   checkpointId: string,
   updates: {
@@ -104,7 +104,15 @@ async function updateSyncCheckpoint(
   if (!env.DB) return;
 
   // Known, fixed column names (no user input) — safe to interpolate into SET.
-  const allowedKeys = ["status", "last_cursor", "records_processed", "error", "completed_at"];
+  const allowedKeys = [
+    "status",
+    "cursor_value",
+    "records_processed",
+    "records_written",
+    "records_quarantined",
+    "error",
+    "completed_at",
+  ];
   const cols: string[] = [];
   const binds: unknown[] = [];
   for (const [key, value] of Object.entries(updates)) {
@@ -129,7 +137,7 @@ async function updateSyncCheckpoint(
   }
 }
 
-type Bindings = {
+export type Bindings = {
   SYNC_QUEUE: Queue;
   CONNECTOR_STATUS: KVNamespace;
   CONNECTOR: Fetcher;
@@ -143,7 +151,7 @@ type Bindings = {
   SYNC_SCHEDULER?: DurableObjectNamespace;
 };
 
-type ProviderType =
+export type ProviderType =
   | "hubspot"
   | "salesforce"
   | "stripe"
@@ -173,13 +181,13 @@ type ProviderType =
   | "kustomer"
   | "whatsapp-business";
 
-type SyncPhase = "creamy" | "full";
+export type SyncPhase = "creamy" | "full";
 
 /**
  * Build a SyncQueueMessage conforming to the versioned contract.
  * All SYNC_QUEUE.send() calls must use this builder.
  */
-function buildSyncMessage(params: {
+export function buildSyncMessage(params: {
   tenantId: string;
   provider: ProviderType;
   entityTypes: string[];
@@ -232,7 +240,7 @@ const DEFAULT_FULL_SYNC_DELAY_HOURS = 36; // mid-point of the 24–48h Full-hydr
  */
 const STATUS_KV_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 
-function normalizeSyncPhase(value?: string): SyncPhase | undefined {
+export function normalizeSyncPhase(value?: string): SyncPhase | undefined {
   if (!value) return undefined;
   const normalized = value.toLowerCase();
   if (normalized === "creamy") return "creamy";
@@ -240,7 +248,7 @@ function normalizeSyncPhase(value?: string): SyncPhase | undefined {
   return undefined;
 }
 
-function getFullSyncDelayMs(env: Bindings): number {
+export function getFullSyncDelayMs(env: Bindings): number {
   const hours = Number(env.FULL_SYNC_DELAY_HOURS || DEFAULT_FULL_SYNC_DELAY_HOURS);
   const safeHours = Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_FULL_SYNC_DELAY_HOURS;
   return safeHours * 60 * 60 * 1000;
@@ -293,7 +301,7 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
  * This fallback ensures the service works even before schema is configured,
  * but the schema is the authoritative source once configured.
  */
-async function resolveSchemaEntityTypes(
+export async function resolveSchemaEntityTypes(
   env: Bindings,
   tenantId: string,
   provider: ProviderType

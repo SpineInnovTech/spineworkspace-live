@@ -1,12 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { fetchInfisicalSecrets, pushInfisicalSecret } from "../packages/coda-pack/infisical";
-import {
-  MANAGED_KEYS,
-  findManagedKey,
-  generateKeyValue,
-  fingerprint,
-} from "./managed-keys";
+import { MANAGED_KEYS, findManagedKey, generateKeyValue, fingerprint } from "./managed-keys";
 
 const SECRETS_DIR = path.join(__dirname, "..", ".iw");
 const SECRETS_FILE = path.join(SECRETS_DIR, "secrets.json");
@@ -260,7 +255,9 @@ Platform key provisioning (generates values; never prints them):
         targets = [key];
       }
 
-      console.log(`🔐 Provisioning managed keys in Infisical environment "${infisicalEnv.INFISICAL_ENV}".`);
+      console.log(
+        `🔐 Provisioning managed keys in Infisical environment "${infisicalEnv.INFISICAL_ENV}".`
+      );
 
       let remote: Record<string, string> = {};
       try {

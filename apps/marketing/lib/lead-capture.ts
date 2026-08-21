@@ -1,6 +1,6 @@
 /**
  * Lead capture utilities for marketing site.
- * 
+ *
  * This file provides utilities for capturing and managing leads from the marketing site.
  * It handles form submissions, lead validation, and lead routing.
  */
@@ -23,13 +23,7 @@ export type LeadSource =
 /**
  * Lead status types.
  */
-export type LeadStatus =
-  | "new"
-  | "contacted"
-  | "qualified"
-  | "unqualified"
-  | "converted"
-  | "closed";
+export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "converted" | "closed";
 
 /**
  * Lead priority types.
@@ -198,7 +192,7 @@ export function generateLeadId(): string {
  */
 export function createLead(request: CreateLeadRequest): CreateLeadResponse {
   const validation = validateLead(request);
-  
+
   if (!validation.valid) {
     return {
       success: false,
@@ -213,9 +207,10 @@ export function createLead(request: CreateLeadRequest): CreateLeadResponse {
     email: request.email.trim().toLowerCase(),
     firstName: request.firstName?.trim(),
     lastName: request.lastName?.trim(),
-    fullName: request.firstName && request.lastName
-      ? `${request.firstName.trim()} ${request.lastName.trim()}`
-      : request.firstName?.trim(),
+    fullName:
+      request.firstName && request.lastName
+        ? `${request.firstName.trim()} ${request.lastName.trim()}`
+        : request.firstName?.trim(),
     company: request.company?.trim(),
     title: request.title?.trim(),
     phone: request.phone?.trim(),
@@ -361,15 +356,13 @@ export function createLeadFromForm(
  * Lead capture endpoint handler.
  * This would typically be used in an API route.
  */
-export async function handleLeadCapture(
-  request: Request,
-  source: LeadSource
-): Promise<Response> {
+export async function handleLeadCapture(request: Request, source: LeadSource): Promise<Response> {
   try {
     const formData = await request.formData();
     const currentUrl = request.url;
     const referrer = request.headers.get("referer") || undefined;
-    const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || undefined;
+    const ip =
+      request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || undefined;
     const userAgent = request.headers.get("user-agent") || undefined;
 
     const response = createLeadFromForm(formData, source, currentUrl, referrer);
@@ -398,26 +391,20 @@ export async function handleLeadCapture(
 /**
  * Newsletter signup handler.
  */
-export async function handleNewsletterSignup(
-  request: Request
-): Promise<Response> {
+export async function handleNewsletterSignup(request: Request): Promise<Response> {
   return handleLeadCapture(request, "newsletter");
 }
 
 /**
  * Demo request handler.
  */
-export async function handleDemoRequest(
-  request: Request
-): Promise<Response> {
+export async function handleDemoRequest(request: Request): Promise<Response> {
   return handleLeadCapture(request, "demo_request");
 }
 
 /**
  * Contact form handler.
  */
-export async function handleContactForm(
-  request: Request
-): Promise<Response> {
+export async function handleContactForm(request: Request): Promise<Response> {
   return handleLeadCapture(request, "contact_form");
 }

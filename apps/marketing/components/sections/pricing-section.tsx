@@ -86,9 +86,7 @@ export function PricingSection() {
             <div
               key={plan.id}
               className={`relative p-8 rounded-2xl bg-[rgba(255,248,235,0.02)] border border-[rgba(255,248,235,0.06)] hover:bg-[rgba(255,248,235,0.04)] transition-colors ${
-                plan.popular
-                  ? "border-[#d4a574] shadow-[0_0_40px_rgba(212,165,116,0.15)]"
-                  : ""
+                plan.popular ? "border-[#d4a574] shadow-[0_0_40px_rgba(212,165,116,0.15)]" : ""
               }`}
             >
               {/* Popular Badge */}
@@ -108,9 +106,7 @@ export function PricingSection() {
               <div className="mb-6">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-[#f5efe6]">{plan.price}</span>
-                  {plan.period && (
-                    <span className="text-[#a89f91] text-sm">{plan.period}</span>
-                  )}
+                  {plan.period && <span className="text-[#a89f91] text-sm">{plan.period}</span>}
                 </div>
                 <p className="text-[#a89f91] text-sm mt-2">{plan.description}</p>
               </div>
@@ -130,7 +126,9 @@ export function PricingSection() {
 
               {/* CTA */}
               <Link
-                href={plan.id === "enterprise" ? "/contact" : "https://activation.spineworkspace.com"}
+                href={
+                  plan.id === "enterprise" ? "/contact" : "https://activation.spineworkspace.com"
+                }
                 className={`w-full inline-flex items-center justify-center py-3 px-6 rounded-lg text-sm font-bold transition-colors ${
                   plan.popular
                     ? "bg-[#d4a574] text-black hover:bg-[#d4a574]/90 shadow-[0_4px_24px_rgba(212,165,116,0.3)]"
