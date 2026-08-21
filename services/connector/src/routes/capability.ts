@@ -60,6 +60,23 @@ const RegisterConnectionSchema = z
       .enum(["healthy", "degraded", "expired", "revoked", "unavailable"])
       .default("unavailable"),
     owner_actor_id: z.string().max(240).optional(),
+
+    /**
+     * The provider's own identifier for the connected account — Salesforce org
+     * id, HubSpot portal id, Slack team id, Stripe account id.
+     *
+     * This is what makes a connection unique. Deployment is host-controlled, so
+     * neither `connection_id` nor the host's `connection_ref` is stable: a host
+     * can re-mint its handle on re-authorization and a caller can supply a fresh
+     * id. Only the provider account survives both, so it is the natural key.
+     */
+    provider_account_id: z.string().min(1).max(240).optional(),
+    /** Human-readable account name, for disambiguation in the UI. */
+    provider_account_label: z.string().max(240).optional(),
+    /** Which host currently holds this connection. A route, not an identity. */
+    host_id: z.string().max(120).optional(),
+    /** The host's handle for the connection. Mutable; never a key. */
+    connection_ref: z.string().max(240).optional(),
   })
   .strict();
 
@@ -193,16 +210,23 @@ app.post("/internal/capability/connections", async (c) => {
   await c.env.EDGE_DB.prepare(
     `INSERT INTO tenant_connections
        (id, tenant_id, workspace_id, connector_id, connection_type, provider,
-        granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET
+        granted_scopes, status, owner_actor_id, provider_account_id,
+        provider_account_label, host_id, connection_ref,
+        last_checked_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     -- Connect once. Re-authorizing the same provider account under the same
+     -- tenant rebinds the existing row: the host handle, route and scopes are
+     -- refreshed, while id, creation time and downstream references survive.
+     ON CONFLICT(tenant_id, connector_id, provider_account_id) DO UPDATE SET
        workspace_id = excluded.workspace_id,
-       connector_id = excluded.connector_id,
        connection_type = excluded.connection_type,
        provider = excluded.provider,
        granted_scopes = excluded.granted_scopes,
        status = excluded.status,
        owner_actor_id = excluded.owner_actor_id,
+       provider_account_label = excluded.provider_account_label,
+       host_id = excluded.host_id,
+       connection_ref = excluded.connection_ref,
        last_checked_at = excluded.last_checked_at,
        updated_at = excluded.updated_at`
   )
@@ -216,13 +240,28 @@ app.post("/internal/capability/connections", async (c) => {
       JSON.stringify(body.granted_scopes),
       body.status,
       body.owner_actor_id ?? null,
+      body.provider_account_id ?? null,
+      body.provider_account_label ?? null,
+      body.host_id ?? null,
+      body.connection_ref ?? null,
       now,
       now,
       now
     )
     .run();
 
-  return c.json({ registered: true, connection_id: body.connection_id, status: body.status }, 201);
+  return c.json(
+    {
+      registered: true,
+      connection_id: body.connection_id,
+      status: body.status,
+      // Absent a provider account the binding cannot be deduplicated, so a later
+      // re-connect of the same account will create a second row. Surfaced rather
+      // than silently accepted.
+      deduplicated: Boolean(body.provider_account_id),
+    },
+    201
+  );
 });
 
 app.post("/internal/capability/connections/revoke", async (c) => {
