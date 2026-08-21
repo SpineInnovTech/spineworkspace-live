@@ -1,8 +1,102 @@
 # ADR 009: Canonical Storage Authority
 
-**Status:** Proposed — decision required before architecture restoration or schema promotion  
+**Status:** Accepted — 2026-08-21  
+**Supersedes:** the Proposed revision that blocked architecture restoration  
 **Date:** 2026-08-21  
 **Decision owners:** Founder/architecture, platform, data, security, and operations
+
+## Decision
+
+**Option B, qualified by §3 of the architecture authority.**
+
+The *Spine Workspace — Canonical Product & Runtime Manual* v1.1 (20 August 2026),
+now restored at `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`, settles this in
+§29 by quoting the Book of Record verbatim:
+
+> "Neon controls the tenant. A dispatched tenant runtime Worker operates the tenant.
+> Its bound D1 database holds the V0 operational Spine. The Spine contract governs
+> both."
+>
+> "Neon does not serve normal Workbench operational projections."
+>
+> "D1 is not treated as a disposable cache in V0."
+
+The manual is newer than every archive candidate in the recovery record (20 August
+versus 6 August) and is the first source to address the contradiction rather than
+contain it, which is why it resolves an ADR that three earlier sources could not.
+
+The qualification matters as much as the choice. §5 states that **no single database
+is the Spine**: the Spine is the logical operational backbone, and D1 is one
+substrate beneath it. So this is not "D1 is canonical" in the way Part II was "Neon
+is canonical". Logical ownership is fixed by the five plane invariants in §3 —
+Spine, Knowledge, Memory, Agent Home, Fortress — and §29 closes the obvious
+follow-on question explicitly: *physical residency never confers logical ownership*.
+A memory, continuity or audit row living in D1 is still owned by its plane.
+
+### What this retires
+
+1. Per-tenant D1 is the **operational Spine substrate**, not a cache.
+2. Neon is **control-plane authority** — tenancy, provisioning, entitlement, routing.
+   It is not the operational read path for Workbench projections.
+3. Fortress is an **adjacent audit and evidence plane**. It is not the system of
+   record for business state and must never be described as the SSOT.
+4. Spine Cache (KV/edge) is a fast projection. Cache is speed, not truth.
+5. The 2026-08-20 production-readiness audit classified
+   `services/pipeline/src/canonical/canonical-writer.ts` writing `spine_entities` /
+   `spine_relationships` / `spine_timeline` to D1 as a defect requiring a Neon
+   writer. **That diagnosis is superseded.** The writer targeting per-tenant D1 is
+   correct; what remains open is whether it is complete, bound and proven (G-13).
+6. Any migration, ADR, service or document asserting "Neon is the canonical Spine"
+   or "D1 is a cache" must be corrected or retired before it is used as an
+   implementation reference.
+
+### Decision matrix
+
+Filled where the architecture authority decides, and left `DECIDE` where it does
+not. An unfilled row is an open question, not an omission — §29 decides substrate
+authority, not every data class's retention and recovery rule.
+
+| Data class | Owner | Writer | Replicas/projections | Retention/recovery |
+| --- | --- | --- | --- | --- |
+| Tenant, organization, subscription, environment registry | Neon (control plane) | Tenant service | KV routing lookup | DECIDE |
+| User, membership, role, permission | Per-tenant D1 (Spine plane) | Identity service | Workbench projection | DECIDE |
+| ConnectionBinding, consent, credential metadata | Per-tenant D1 (Spine plane) | Integration service | Workbench projection | DECIDE |
+| Business entity structured fields and relationships | Per-tenant D1 (Spine plane) | Pipeline/Spine boundary | Spine Cache, Workbench projection | DECIDE |
+| Work items, commitments, decisions, approvals | Per-tenant D1 (Spine plane) | Governed command path | Workbench projection | DECIDE |
+| Provider receipts and reconciliation outcomes | Per-tenant D1 (Spine plane) | Hermes/reconciliation path | Workbench projection | DECIDE |
+| Provenance, evidence, immutable audit | Fortress (evidence plane) | Governed event/outbox path | Read models only | DECIDE |
+| Memory candidate, promoted memory, knowledge | Memory / Knowledge planes | Triage/promotion gate | Semantic retrieval index | DECIDE |
+| Active context and projection cursors | D1 (Context Store) | Context/projection runtime | Rebuild from Spine | TTL/rebuild rule required |
+| Idempotency and command journal | D1 | Gateway/governance runtime | — | Replay window required |
+| Files/blobs | R2 | Store/connector boundary | Metadata in owning plane | Retention/legal hold required |
+| Embeddings/search indexes | Vectorize | Knowledge/enrichment | Rebuild from canonical content | Reindex procedure required |
+
+Residency in the D1 column above is substrate, not ownership. The Owner column names
+the plane, per §3.
+
+### Acceptance criteria status
+
+- [x] The selected model resolves the v2.2 Part II versus Part VII conflict.
+- [x] "Operational" and "canonical" are defined independently (§5: the Spine is
+      logical; D1 is a substrate).
+- [x] The reconciled architecture document records the decision without using
+      "Postgres/D1" as one tier.
+- [ ] Every durable data class has one canonical owner and writer — the plane is
+      assigned above; the per-class retention and recovery rules are not.
+- [ ] D1/Neon failure behavior and recovery are documented and tested.
+- [ ] Schema/migration registry identifies active, archival, superseded, and
+      test-only SQL.
+- [ ] Gateway, Pipeline, Spine, Governance, Hermes, and Projection contracts agree
+      with the decision. Verifying this is the next piece of work, and §29
+      consequence 6 makes it mandatory before any of them is used as a reference.
+- [ ] Functional tests prove tenant isolation, idempotency, receipt, reconciliation,
+      and rehydration.
+
+Three of the eight criteria the Proposed revision set are met. The remaining five
+are implementation work that the decision unblocks rather than conditions on: they
+could not be done while the storage owner was undecided, and they can be done now.
+
+---
 
 ## Context
 
@@ -82,6 +176,13 @@ Do not choose by current deployment convenience. Run three proof exercises first
 - [ ] Functional tests prove tenant isolation, idempotency, receipt, reconciliation, and rehydration.
 - [ ] The reconciled architecture document records the decision without using “Postgres/D1” as one tier.
 
-## Consequence until decided
+## Consequence
 
-No documentation may claim that either Neon or D1 is the sole canonical business store across all data classes. Existing claims remain evidence inputs, not settled authority.
+The prior revision of this ADR held that no documentation may claim either Neon or
+D1 as the sole canonical business store. That hold is lifted for substrate authority
+and kept for everything else: `docs/architecture/INTEGRATEWISE_ARCHITECTURE.md` §29
+is now settled authority on which substrate holds the operational Spine, and §3
+remains settled authority on which plane owns what. Neither says that one store is
+"the canonical business store across all data classes" — §5 is explicit that no
+single database is the Spine — so a document making that claim in either direction
+is still wrong.
