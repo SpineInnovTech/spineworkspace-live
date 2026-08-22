@@ -39,6 +39,19 @@ import {
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
+  PlatformCommand,
+  TracedPlatformCommand,
+  LifecycleStage,
+  LifecycleTraceEntry,
+  CommandResult,
+  validatePlatformCommand,
+  isValidPlatformCommand,
+  createSpineNativeCommand,
+  createLifecycleTraceEntry,
+  LIFECYCLE_REQUIRED_PATHS,
+  LIFECYCLE_REQUIRED_METHODS,
+} from "./lib/platform-command";
+import {
   routeWorkspaceSpineRequest,
   getConnectorCatalog,
   getSpineEntities,
@@ -214,19 +227,36 @@ const ROUTES: [string, RouteTarget][] = [
   // Workspace routes (must come before /api/v1/connectors to take precedence)
   ["/api/v1/workspace", "BFF"],
   // Semantic continuity facade used by the Product Workbench. This precedes
+  // CANONICAL SPINE ROUTES: All data operations must pass through Spine lifecycle
+  // Intent → Context → Capability → Governance → Execution → Verification → Reconciliation → Spine
+  ["/api/v1/spine/workbench", "SPINE"],
+  ["/api/v1/spine/activities", "SPINE"],
+  ["/api/v1/spine/entities", "SPINE"],
+  ["/api/v1/spine/knowledge", "SPINE"],
+  ["/api/v1/spine/memories", "SPINE"],
+  ["/api/v1/spine/discovery", "SPINE"],
+  ["/api/v1/spine/connector_registry", "SPINE"],
+  ["/api/v1/spine/marketplace/apps", "SPINE"],
+  ["/api/v1/spine/marketplace/installations", "MARKETPLACE_INSTALLATION"],
+  // Platform app data routes (via Gateway to Spine)
+  ["/api/v1/marketplace/listings", "SPINE"],
+  ["/api/v1/activity/feed", "SPINE"],
+  ["/api/v1/governance/proposals", "SPINE"],
+  // Data plane operations route through Spine lifecycle, not directly to services
+
   // the generic /api route so context never falls through to Hub Controller.
   ["/api/v1/spine-network", "MCP_CONNECTOR"],
-  ["/api/v1/connectors", "CONNECTOR"],
-  ["/api/v1/connector", "CONNECTOR"],
-  ["/api/v1/loader", "CONNECTOR"],
-  ["/api/v1/pipeline", "PIPELINE"],
+  ["/api/v1/connectors", "SPINE"],
+  ["/api/v1/connector", "SPINE"],
+  ["/api/v1/loader", "SPINE"],
+  ["/api/v1/pipeline", "SPINE"],
   ["/api/v1/spine", "SPINE"],
   ["/api/v1/mcp-pool", "MCP_POOL"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
-  ["/api/v1/cognitive/spine", "PIPELINE"],
-  ["/api/v1/cognitive/entity360", "PIPELINE"],
-  ["/api/v1/entity360", "PIPELINE"],
-  ["/api/v1/identity", "PIPELINE"],
+  ["/api/v1/cognitive/spine", "SPINE"],
+  ["/api/v1/cognitive/entity360", "SPINE"],
+  ["/api/v1/entity360", "SPINE"],
+  ["/api/v1/identity", "SPINE"],
   ["/api/v1/cognitive/evidence", "BFF"],
   ["/api/v1/cognitive/memories", "KNOWLEDGE"],
   ["/api/v1/cognitive/signals", "INTELLIGENCE"],
