@@ -1,0 +1,64 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "IntegrateWise Documentation",
+  "theme": "mint",
+  "colors": {
+    "primary": "#16A34A",
+    "light": "#07C983",
+    "dark": "#15803D"
+  },
+  "favicon": "/logo/light.svg",
+  "navigation": {
+    "pages": [
+      {
+        "group": "Getting Started",
+        "pages": ["index", "quickstart", "overview"]
+      },
+      {
+        "group": "Architecture",
+        "pages": [
+          "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
+          "architecture/SYSTEM_ARCHITECTURE_CANONICAL",
+          "architecture/INTEGRATEWISE_USER_JOURNEY"
+        ]
+      },
+      {
+        "group": "Platform",
+        "pages": ["platform/capabilities", "platform/connectors", "platform/workbench"]
+      },
+      {
+        "group": "Developers",
+        "pages": ["developers/sdk", "developers/api-reference", "developers/guides"]
+      },
+      {
+        "group": "Operations",
+        "pages": ["operations/deployment", "operations/architecture", "operations/governance"]
+      }
+    ]
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/NirmalPrinceJ/integratewise-live"
+      },
+      {
+        "label": "Platform",
+        "href": "https://app.integratewise.ai"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/NirmalPrinceJ/integratewise-live",
+      "twitter": "https://twitter.com/IntegrateWise"
+    }
+  },
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
+  }
+}
