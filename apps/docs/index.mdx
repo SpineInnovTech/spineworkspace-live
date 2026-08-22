@@ -1,0 +1,92 @@
+---
+title: IntegrateWise Documentation
+description: The complete documentation for IntegrateWise platform
+hide_table_of_contents: false
+---{
+
+# Welcome to IntegrateWise
+
+IntegrateWise is a comprehensive platform for intelligent automation, connector management, and workspace orchestration.
+
+## Getting Started
+
+Get up and running with IntegrateWise in minutes:
+
+### Prerequisites
+- Node.js 18+
+- pnpm (recommended)
+- Cloudflare account
+
+### Quick Install
+
+```bash
+# Clone the repository
+git clone https://github.com/NirmalPrinceJ/integratewise-live.git
+
+# Navigate to the project
+cd integratewise-live
+
+# Install dependencies
+pnpm install
+
+# Start the development server
+pnpm dev
+```
+
+## Core Concepts
+
+### Architecture
+IntegrateWise follows a **Bounded Active Context** architecture with clear separation of concerns:
+
+- **Platform Layer**: Gateway, Spine, Configuration, Integrations
+- **Workspace Runtime**: Workbench, Projection Engine, Capabilities
+- **External Connectivity**: Connectors, MCP, OAuth
+- **Experience Layer**: Frontend applications
+
+### Key Components
+
+| Component | Description |
+|-----------|-------------|
+| **Gateway** | Single entry point for all requests, validates JWTs, resolves tenant context |
+| **Spine** | Canonical data plane with Neon PostgreSQL, owns all authenticated data |
+| **MCP Connector** | Model Context Protocol integration for external tools |
+| **Projection Engine** | Composes permitted views from Spine data |
+| **Workbench** | Bounded Active Context experience for end-users |
+
+## Documentation Sections
+
+### 🏗️ Architecture
+- [Canonical Reference](/architecture/INTEGRATEWISE_CANONICAL_REFERENCE)
+- [System Architecture v3.0](/architecture/SYSTEM_ARCHITECTURE_CANONICAL)
+- [User Journey](/architecture/INTEGRATEWISE_USER_JOURNEY)
+
+### 🔧 Platform
+- [Capabilities Framework](/platform/capabilities)
+- [Connector System](/platform/connectors)
+- [Workbench Configuration](/platform/workbench)
+
+### 👨‍💻 Developers
+- [SDK Reference](/developers/sdk)
+- [API Documentation](/developers/api-reference)
+- [Development Guides](/developers/guides)
+
+### ⚙️ Operations
+- [Deployment Guide](/operations/deployment)
+- [Architecture Decisions](/operations/architecture)
+- [Governance Policies](/operations/governance)
+
+## Support
+
+- **GitHub Issues**: [NirmalPrinceJ/integratewise-live](https://github.com/NirmalPrinceJ/integratewise-live)
+- **Community**: Join our Discord
+- **Enterprise**: Contact sales@integratewise.ai
+
+## License
+
+IntegrateWise is licensed under the [MIT License](https://github.com/NirmalPrinceJ/integratewise-live/blob/main/LICENSE).
+
+---
+
+<Callout type="check">
+  <b>Tip:</b> Use the search bar above to find specific topics, or browse the navigation sidebar.
+</Callout>
