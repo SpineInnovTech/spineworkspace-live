@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, X, ShieldAlert, ShieldCheck, ShieldX, BarChart2 } from "lucide-react";
-import { proposals as initialProposals, type Proposal, type ProposalState } from "@/lib/data";
+import type { Proposal, ProposalState } from "@/lib/types";
 
 export function GovernanceQueue() {
-  const [items, setItems] = useState<Proposal[]>(initialProposals);
+  const [items, setItems] = useState<Proposal[]>([]);
+  const [loading, setLoading] = useState(true);
   const [decided, setDecided] = useState<Record<string, "HUMAN_APPROVED" | "DENY">>({});
+
+  useEffect(() => {
+    fetch("/api/v1/governance/proposals", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((body) => setItems(Array.isArray(body.data) ? body.data : []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   const decide = (id: string, decision: "HUMAN_APPROVED" | "DENY") => {
     setDecided((prev) => ({ ...prev, [id]: decision }));
@@ -14,6 +23,14 @@ export function GovernanceQueue() {
       setItems((prev) => prev.map((p) => (p.id === id ? { ...p, state: decision } : p)));
     }, 600);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+        Loading proposals...
+      </div>
+    );
+  }
 
   const pending = items.filter((p) => p.state === "AWAIT_HUMAN_APPROVAL");
   const resolved = items.filter((p) => p.state !== "AWAIT_HUMAN_APPROVAL");

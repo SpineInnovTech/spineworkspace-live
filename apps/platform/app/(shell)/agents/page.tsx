@@ -37,7 +37,6 @@ import {
   Check,
 } from "lucide-react";
 import Link from "next/link";
-import { fourButtons } from "@/lib/data";
 
 interface PlatformAgent {
   id: string;

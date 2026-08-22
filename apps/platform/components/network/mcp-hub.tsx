@@ -1,10 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getConnectorLogo } from "@/lib/connector-logos";
-import { spineTools } from "@/lib/data";
+import type { SpineTool } from "@/lib/types";
+
+function useSpineTools() {
+  const [tools, setTools] = useState<SpineTool[]>([]);
+  useEffect(() => {
+    fetch("/api/v1/connectors/mcp-pool", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { tools: [] }))
+      .then((body) => setTools(Array.isArray(body.tools) ? body.tools : []))
+      .catch(() => setTools([]));
+  }, []);
+  return tools;
+}
 
 // ─── AI platform connection data ─────────────────────────────────────────────
 
@@ -288,7 +299,7 @@ function PlatformCard({
   );
 }
 
-function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
+function ToolRow({ tool }: { tool: SpineTool }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="overflow-hidden rounded-lg border border-border">
@@ -330,6 +341,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export function McpHub() {
+  const spineTools = useSpineTools();
   const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
   const serverUrl =
     typeof window !== "undefined" ? window.location.origin : "https://integratewise.ai";

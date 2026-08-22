@@ -10,15 +10,16 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { marketplace, extendedCatalog, spineTools } from "@/lib/data";
+import { resolveActor } from "@/lib/server/session";
+import { fetchDiscovery, fetchConnectorRegistry } from "@/lib/server/gateway";
 
 export const metadata = {
-  title: "Marketplace — IntegrateWise Platform",
+  title: "Marketplace — Spine Workspace",
 };
 
 const mcpTools = [
   { name: "spine.search", desc: "AI Search across all connected sources" },
-  { name: "spine.connectors.list", desc: "Enumerate the 64-connector catalog" },
+  { name: "spine.connectors.list", desc: "Enumerate the connector catalog" },
   { name: "omni.execute", desc: "Run an approved action through the Omni Router" },
   { name: "workspace.blocks.crud", desc: "Read and propose workspace block edits" },
   { name: "gateway.health", desc: "Live health of spine workers and routes" },
@@ -38,12 +39,31 @@ const mcpTools = [
   { name: "handoff.create", desc: "Create a secure one-time Workbench handoff" },
 ];
 
-const plugins = marketplace.filter((m) => m.lane === "plugin");
-const mcpListings = marketplace.filter((m) => m.lane === "mcp");
-const managedCount = extendedCatalog.filter((c) => c.managed).length;
-const mcpCount = extendedCatalog.filter((c) => c.spineNative).length;
+export default async function MarketplacePage() {
+  const actor = await resolveActor(new Request("http://localhost"));
 
-export default function MarketplacePage() {
+  let connectorCount = 0;
+  let managedCount = 0;
+  let mcpCount = 0;
+  let installationCount = 0;
+
+  if (actor) {
+    const [discoveryResult, registryResult] = await Promise.all([
+      fetchDiscovery(actor),
+      fetchConnectorRegistry(actor),
+    ]);
+
+    if (discoveryResult.ok) {
+      installationCount = discoveryResult.data.marketplaceInstallations?.length ?? 0;
+    }
+    if (registryResult.ok) {
+      const rows = registryResult.data.data ?? [];
+      connectorCount = rows.length;
+      managedCount = rows.filter((c) => c.auth_type === "oauth2").length;
+      mcpCount = rows.filter((c) => c.auth_type === "mcp").length;
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
       <div>
@@ -57,10 +77,10 @@ export default function MarketplacePage() {
       {/* Catalog stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { icon: Store, label: "Connectors", value: extendedCatalog.length },
+          { icon: Store, label: "Connectors", value: connectorCount },
           { icon: Zap, label: "Managed", value: managedCount },
           { icon: Cpu, label: "MCP-native", value: mcpCount },
-          { icon: Network, label: "Spine tools", value: spineTools.length },
+          { icon: Network, label: "Spine tools", value: mcpTools.length },
         ].map(({ icon: Icon, label, value }) => (
           <div
             key={label}
@@ -100,102 +120,26 @@ export default function MarketplacePage() {
         </Link>
       </div>
 
-      {/* MCP listings */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <Wrench className="size-4 text-primary" />
-          <h2 className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-            MCP packages
-          </h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {mcpListings.map((listing) => (
-            <div
-              key={listing.id}
-              className="flex flex-col rounded-lg border border-border bg-card p-4"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary">
-                  <Terminal className="size-4 text-muted-foreground" />
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/8 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--primary)]">
-                    <Cpu className="size-2.5" aria-hidden />
-                    MCP
-                  </span>
-                  {listing.tools && (
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {listing.tools} tools
-                    </span>
-                  )}
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    {listing.installs.toLocaleString()} installs
-                  </span>
-                </div>
-              </div>
-              <h3 className="mt-3 text-sm font-medium">{listing.name}</h3>
-              <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">
-                {listing.summary}
-              </p>
-              <button
-                type="button"
-                className={`mt-3 flex items-center justify-center gap-1.5 self-start rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  listing.installed
-                    ? "border-success/40 bg-success/10 text-success"
-                    : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
-                }`}
-              >
-                {listing.installed && <Check className="size-3.5" />}
-                {listing.installed ? "Installed" : "Install"}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Plugin listings */}
+      {/* Marketplace status */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Puzzle className="size-4 text-primary" />
           <h2 className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-            Plugin marketplace
+            Installed packages — {installationCount}
           </h2>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {plugins.map((listing) => (
-            <div
-              key={listing.id}
-              className="flex flex-col rounded-lg border border-border bg-card p-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex size-8 items-center justify-center rounded-md bg-secondary">
-                  <Store className="size-4 text-muted-foreground" />
-                </div>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {listing.installs.toLocaleString()} installs
-                </span>
-              </div>
-              <h3 className="mt-3 text-sm font-medium">{listing.name}</h3>
-              <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">
-                {listing.summary}
-              </p>
-              <button
-                type="button"
-                className={`mt-3 flex items-center justify-center gap-1.5 self-start rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  listing.installed
-                    ? "border-success/40 bg-success/10 text-success"
-                    : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
-                }`}
-              >
-                {listing.installed && <Check className="size-3.5" />}
-                {listing.installed ? "Installed" : "Install plugin"}
-              </button>
-            </div>
-          ))}
-        </div>
+        {installationCount === 0 ? (
+          <p className="rounded-lg border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            No marketplace packages installed yet. Browse the connector catalog in Network to get started.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {installationCount} package{installationCount === 1 ? "" : "s"} installed in this workspace.
+          </p>
+        )}
       </section>
 
-      {/* 19-tool MCP manifest */}
+      {/* MCP manifest */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

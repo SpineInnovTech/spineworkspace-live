@@ -1,14 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, X, ShieldAlert } from "lucide-react";
-import { proposals as initialProposals, type Proposal } from "@/lib/data";
+import type { Proposal } from "@/lib/types";
 
 type Decision = "approved" | "rejected";
 
 export function ApprovalQueue() {
-  const [items, setItems] = useState<Proposal[]>(initialProposals);
+  const [items, setItems] = useState<Proposal[]>([]);
+  const [loading, setLoading] = useState(true);
   const [decided, setDecided] = useState<Record<string, Decision>>({});
+
+  useEffect(() => {
+    fetch("/api/v1/governance/proposals", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((body) => setItems(Array.isArray(body.data) ? body.data : []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   const decide = (id: string, decision: Decision) => {
     setDecided((prev) => ({ ...prev, [id]: decision }));
@@ -16,6 +25,14 @@ export function ApprovalQueue() {
       setItems((prev) => prev.filter((a) => a.id !== id));
     }, 700);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+        Loading proposals...
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

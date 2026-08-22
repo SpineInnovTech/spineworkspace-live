@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -27,20 +27,94 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { getConnectorLogo } from "@/lib/connector-logos";
-import {
-  connectors,
-  originLabel,
-  connectorTypeLabel,
-  extendedCatalog,
-  extendedCatalogCategories,
-  connectCategoryCounts,
-  type Connector,
-  type ConnectorCategory,
-  type ConnectorOrigin,
-  type ConnectorType,
-  type ExtendedCategory,
-  type ExtendedConnector,
-} from "@/lib/data";
+import type { Connector, ConnectorCategory, ConnectorOrigin, ConnectorType } from "@/lib/types";
+
+type ExtendedAuthType = "oauth2" | "api_key" | "mcp";
+type ExtendedCategory = "CRM" | "Messaging" | "Dev Tools" | "Storage" | "Finance" | "Productivity" | "Data" | "Support" | "MCP" | "AI" | "Analytics" | "Marketing" | "Commerce" | "HR" | "Design" | "Security" | "Infrastructure" | "Communication";
+
+interface ExtendedConnector {
+  id: string;
+  name: string;
+  description: string;
+  category: ExtendedCategory;
+  color: string;
+  authType: ExtendedAuthType;
+  authTags?: ExtendedAuthType[];
+  managed?: boolean;
+  spineNative?: boolean;
+  featured?: boolean;
+}
+
+const originLabel: Record<ConnectorOrigin, string> = {
+  iw_direct: "IW Direct",
+  host_delegated: "Host Delegated",
+  host_composed: "Host Composed",
+};
+
+const connectorTypeLabel: Record<ConnectorType, string> = {
+  managed: "Managed",
+  mcp: "MCP",
+  oauth: "OAuth",
+  api_key: "API Key",
+  custom: "Custom",
+};
+
+function useConnectors() {
+  const [connectors, setConnectors] = useState<Connector[]>([]);
+  const [extendedCatalog, setExtendedCatalog] = useState<ExtendedConnector[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/v1/connectors", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((body) => {
+        const rows = Array.isArray(body.data) ? body.data : [];
+        setConnectors(
+          rows.map((row: Record<string, unknown>) => ({
+            id: String(row.connector_id ?? row.id ?? ""),
+            name: String(row.name ?? row.key ?? ""),
+            category: (row.category ?? "Data") as ConnectorCategory,
+            type: (row.auth_type ?? "api_key") as ConnectorType,
+            state: row.status === "active" ? "available" : String(row.status ?? "available"),
+            origin: null,
+            mcp: false,
+          })) as Connector[],
+        );
+        setExtendedCatalog(
+          rows.map((row: Record<string, unknown>) => ({
+            id: String(row.connector_id ?? row.id ?? ""),
+            name: String(row.name ?? row.key ?? ""),
+            description: String(row.description ?? ""),
+            category: (row.category ?? "Data") as ExtendedCategory,
+            color: "#6b7280",
+            authType: (row.auth_type ?? "api_key") as ExtendedAuthType,
+            managed: row.auth_type === "oauth2",
+            spineNative: false,
+          })),
+        );
+      })
+      .catch(() => {
+        setConnectors([]);
+        setExtendedCatalog([]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const extendedCatalogCategories = useMemo(
+    () => [...new Set(extendedCatalog.map((c) => c.category))].sort(),
+    [extendedCatalog],
+  );
+
+  const connectCategoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const c of extendedCatalog) {
+      counts[c.category] = (counts[c.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [extendedCatalog]);
+
+  return { connectors, extendedCatalog, extendedCatalogCategories, connectCategoryCounts, loading };
+}
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -442,7 +516,7 @@ function ExtendedCard({
 
 // ─── PublishPanel ─────────────────────────────────────────────────────────────
 
-function PublishPanel({ onClose }: { onClose: () => void }) {
+function PublishPanel({ onClose, extendedCatalog }: { onClose: () => void; extendedCatalog: ExtendedConnector[] }) {
   const [copied, setCopied] = useState(false);
   const mcpUrl = "https://mcp.integratewise.ai/pool";
   const managedCount = extendedCatalog.filter((c) => c.managed).length;
@@ -544,7 +618,7 @@ function PublishPanel({ onClose }: { onClose: () => void }) {
 
 // ─── Connect tab (extended catalog) ──────────────────────────────────────────
 
-function ConnectTab() {
+function ConnectTab({ extendedCatalog, extendedCatalogCategories }: { extendedCatalog: ExtendedConnector[]; extendedCatalogCategories: ExtendedCategory[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ExtendedCategory>("All");
   const [statusFilter, setStatus] = useState<"all" | "network" | "spine">("all");
@@ -582,7 +656,7 @@ function ConnectTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      {showPublish && <PublishPanel onClose={() => setShowPublish(false)} />}
+      {showPublish && <PublishPanel onClose={() => setShowPublish(false)} extendedCatalog={extendedCatalog} />}
 
       {/* Stats + actions row */}
       <div className="flex items-center justify-between gap-2">
@@ -693,7 +767,7 @@ function ConnectTab() {
 
 // ─── Manage tab ───────────────────────────────────────────────────────────────
 
-function ManageTab() {
+function ManageTab({ connectors }: { connectors: Connector[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ConnectorCategory>("All");
 
@@ -843,7 +917,16 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Plug }> = [
 ];
 
 export function NetworkCatalog() {
+  const { connectors, extendedCatalog, extendedCatalogCategories, connectCategoryCounts, loading } = useConnectors();
   const [tab, setTab] = useState<Tab>("connect");
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+        Loading network catalog...
+      </div>
+    );
+  }
 
   const activeCount = connectors.filter(
     (c) => c.state === "connected" || c.state === "degraded"
@@ -897,8 +980,8 @@ export function NetworkCatalog() {
       </div>
 
       {/* Tab panels */}
-      {tab === "connect" && <ConnectTab />}
-      {tab === "manage" && <ManageTab />}
+      {tab === "connect" && <ConnectTab extendedCatalog={extendedCatalog} extendedCatalogCategories={extendedCatalogCategories} />}
+      {tab === "manage" && <ManageTab connectors={connectors} />}
       {tab === "build" && <BuildTab />}
     </div>
   );

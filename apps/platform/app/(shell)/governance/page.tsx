@@ -1,13 +1,18 @@
+import { resolveActor } from "@/lib/server/session";
+import { fetchDiscovery } from "@/lib/server/gateway";
 import { GovernanceQueue } from "@/components/governance/governance-queue";
-import { proposals } from "@/lib/data";
 
 export const metadata = {
-  title: "Governance — IntegrateWise Platform",
+  title: "Governance — Spine Workspace",
 };
 
-export default function GovernancePage() {
-  const pending = proposals.filter((p) => p.state === "AWAIT_HUMAN_APPROVAL").length;
-  const denied = proposals.filter((p) => p.state === "DENY").length;
+export default async function GovernancePage() {
+  const actor = await resolveActor(new Request("http://localhost"));
+  const discoveryResult = actor ? await fetchDiscovery(actor) : null;
+
+  const approvals = discoveryResult?.ok
+    ? discoveryResult.data.approvals
+    : { pending: 0, urgent: 0 };
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
@@ -25,19 +30,23 @@ export default function GovernancePage() {
           <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70">
             Await approval
           </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-primary">{pending}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-primary">
+            {approvals.pending}
+          </p>
         </div>
         <div className="rounded-lg border border-border bg-card px-4 py-3">
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Denied (pre-gate)
+            Urgent
           </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{denied}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{approvals.urgent}</p>
         </div>
         <div className="rounded-lg border border-border bg-card px-4 py-3">
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Total proposals
+            Total pending
           </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{proposals.length}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {approvals.pending + approvals.urgent}
+          </p>
         </div>
       </div>
 

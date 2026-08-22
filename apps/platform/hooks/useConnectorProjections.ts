@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchConnectorProjections } from "@/lib/connector-projections";
-import type { Connector } from "@/lib/data";
+import type { Connector } from "@/lib/types";
 
 interface UseConnectorProjectionsOptions {
   /** Automatically fetch on mount (default: true) */
