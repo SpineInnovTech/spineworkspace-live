@@ -1,84 +1,160 @@
 ---
 title: IntegrateWise Documentation
-description: The complete documentation for IntegrateWise platform
+description: The complete documentation for IntegrateWise - The Intelligent Integration Platform
 hide_table_of_contents: false
 ---{
 
-# Welcome to IntegrateWise
+# IntegrateWise: The Intelligent Integration Platform
 
-IntegrateWise is a comprehensive platform for intelligent automation, connector management, and workspace orchestration.
+## Welcome
+
+**IntegrateWise** is revolutionizing how enterprises connect their applications, data, and workflows. We provide a single, intelligent platform that unifies your digital ecosystem into a cohesive operational fabric.
+
+## What We Do
+
+### The Problem
+Enterprise software landscapes are fragmented. Companies use dozens of SaaS applications that don't communicate with each other, leading to:
+- **Data Silos** - Information trapped in individual systems
+- **Manual Processes** - Re-keying data between applications  
+- **Integration Spaghetti** - Point-to-point connections that break constantly
+- **Lost Context** - No single view of customer, operations, or business state
+
+### The Solution
+IntegrateWise provides a **Canonical Spine** that connects, understands, and automates your enterprise applications.
+
+## Platform Overview
+
+### Core Components
+
+| Component | Purpose | Status |
+|-----------|---------|--------|
+| **Gateway** | Entry point routing all requests to microservices | ✅ Production |
+| **Pipeline** | Data processing and transformation engine | ✅ Production |
+| **Spine** | Entity relationship and synchronization core | ✅ Production |
+| **Connector Framework** | Plug-in architecture for 3rd party integrations | ✅ Production |
+| **Intelligence Engine** | AI/ML processing and insights generation | ✅ Production |
+| **Knowledge Service** | Semantic search and memory layer | ✅ Production |
+| **Workflow Engine** | Business process orchestration | ✅ Production |
+| **Hermes** | Execution, reconciliation, and sync service | ✅ Production |
+| **Govern** | Policy enforcement and audit | ✅ Production |
+| **Act** | Action execution and automation | ✅ Production |
+
+### Architecture Principles
+
+#### Canonical Spine Model
+- Single source of truth for all entity relationships
+- Unified schema across all connected systems
+- Real-time synchronization with intelligent conflict resolution
+
+#### Adaptive Workbench Framework
+- Role-based access control with fine-grained permissions
+- Context-aware UI composition
+- Personalized data surfaces based on user role and intent
 
 ## Getting Started
 
-Get up and running with IntegrateWise in minutes:
+### For Developers
 
-### Prerequisites
-- Node.js 18+
-- pnpm (recommended)
-- Cloudflare account
-
-### Quick Install
+Get started with our SDK in 5 minutes:
 
 ```bash
-# Clone the repository
-git clone https://github.com/NirmalPrinceJ/integratewise-live.git
+# Install the IntegrateWise SDK
+npm install @integratewise/sdk
 
-# Navigate to the project
-cd integratewise-live
+# Initialize a connector
+import { IntegrateWise } from '@integratewise/sdk';
 
-# Install dependencies
-pnpm install
+const iw = new IntegrateWise({
+  apiKey: 'your-api-key',
+  environment: 'production'
+});
 
-# Start the development server
-pnpm dev
+# Sync data between applications
+const syncResult = await iw.sync({
+  source: 'salesforce',
+  target: 'hubspot',
+  entity: 'contacts'
+});
 ```
 
-## Core Concepts
+### For Business Users
 
-### Architecture
-IntegrateWise follows a **Bounded Active Context** architecture with clear separation of concerns:
-
-- **Platform Layer**: Gateway, Spine, Configuration, Integrations
-- **Workspace Runtime**: Workbench, Projection Engine, Capabilities
-- **External Connectivity**: Connectors, MCP, OAuth
-- **Experience Layer**: Frontend applications
-
-### Key Components
-
-| Component | Description |
-|-----------|-------------|
-| **Gateway** | Single entry point for all requests, validates JWTs, resolves tenant context |
-| **Spine** | Canonical data plane with Neon PostgreSQL, owns all authenticated data |
-| **MCP Connector** | Model Context Protocol integration for external tools |
-| **Projection Engine** | Composes permitted views from Spine data |
-| **Workbench** | Bounded Active Context experience for end-users |
+1. **Sign up** for a free trial at [app.integratewise.ai](https://app.integratewise.ai)
+2. **Connect** your first application (100+ connectors available)
+3. **Explore** your unified data in the Workbench
+4. **Automate** workflows with our visual builder
 
 ## Documentation Sections
 
 ### 🏗️ Architecture
-- [Canonical Reference](/architecture/INTEGRATEWISE_CANONICAL_REFERENCE)
-- [System Architecture v3.0](/architecture/SYSTEM_ARCHITECTURE_CANONICAL)
-- [User Journey](/architecture/INTEGRATEWISE_USER_JOURNEY)
+Understand our technical foundation and design principles:
+- [Canonical Reference](/architecture/INTEGRATEWISE_CANONICAL_REFERENCE) - Core concepts and data model
+- [System Architecture](/architecture/SYSTEM_ARCHITECTURE_CANONICAL) - Technical deep dive
+- [User Journey](/architecture/INTEGRATEWISE_USER_JOURNEY) - Platform experience flow
 
 ### 🔧 Platform
-- [Capabilities Framework](/platform/capabilities)
-- [Connector System](/platform/connectors)
-- [Workbench Configuration](/platform/workbench)
+Explore our platform capabilities:
+- [Capabilities Framework](/platform/capabilities) - What IntegrateWise can do
+- [Connector System](/platform/connectors) - Pre-built integrations
+- [Workbench Configuration](/platform/workbench) - Customize your workspace
 
 ### 👨‍💻 Developers
-- [SDK Reference](/developers/sdk)
-- [API Documentation](/developers/api-reference)
-- [Development Guides](/developers/guides)
+Build integrations and extensions:
+- [SDK Reference](/developers/sdk) - JavaScript/TypeScript SDK
+- [API Documentation](/developers/api-reference) - REST API endpoints
+- [Development Guides](/developers/guides) - Step-by-step tutorials
 
 ### ⚙️ Operations
-- [Deployment Guide](/operations/deployment)
-- [Architecture Decisions](/operations/architecture)
-- [Governance Policies](/operations/governance)
+Deploy and manage IntegrateWise:
+- [Deployment Guide](/operations/deployment) - Cloudflare Workers setup
+- [Architecture Decisions](/operations/architecture) - Technical choices
+- [Governance Policies](/operations/governance) - Compliance and security
 
-## Support
+### 🔗 Connectors
+Connect your applications:
+- [Connector Catalog](/connectors) - Browse available connectors
+- [Custom Connectors](developers/guides) - Build your own integration
+
+## Use Cases
+
+### Sales & Marketing
+- Unified customer 360 view across CRM, marketing automation, and support
+- Real-time lead scoring with AI-powered insights
+- Automated campaign attribution tracking
+
+### Customer Support
+- Single view of customer interactions across all channels
+- Intelligent ticket routing based on context
+- Automated knowledge base suggestions
+
+### Finance & Operations
+- Automated invoice and payment reconciliation
+- Real-time financial reporting across ERP systems
+- Workflow automation for approval processes
+
+### Engineering & Product
+- Unified product data across Jira, GitHub, Linear
+- Automated release notes generation
+- Roadmap synchronization across tools
+
+## Security & Compliance
+
+### Enterprise-Grade Security
+- **Encryption**: All data encrypted at rest and in transit (AES-256, TLS 1.3)
+- **Authentication**: OAuth 2.0, SAML, API keys with granular permissions
+- **Authorization**: Role-based access control with attribute-based conditions
+- **Audit**: Complete audit trails for all operations with immutable logs
+
+### Compliance
+- SOC 2 Type II (in progress)
+- GDPR compliant
+- HIPAA ready
+- CCPA compliant
+
+## Support & Community
 
 - **GitHub Issues**: [NirmalPrinceJ/integratewise-live](https://github.com/NirmalPrinceJ/integratewise-live)
-- **Community**: Join our Discord
+- **Platform**: [app.integratewise.ai](https://app.integratewise.ai)
 - **Enterprise**: Contact sales@integratewise.ai
 
 ## License
@@ -89,4 +165,8 @@ IntegrateWise is licensed under the [MIT License](https://github.com/NirmalPrinc
 
 <Callout type="check">
   <b>Tip:</b> Use the search bar above to find specific topics, or browse the navigation sidebar.
+</Callout>
+
+<Callout type="info">
+  <b>Note:</b> Internal documentation and strategy documents are available to authorized team members only.
 </Callout>
