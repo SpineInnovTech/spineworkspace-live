@@ -161,7 +161,7 @@ Every data point shows where it came from and how fresh it is. Every AI insight 
 
 ### "Your data stays yours — completely isolated"
 
-_Technical: Supabase RLS, tenant isolation, encrypted tokens_
+_Technical: Spine DB RLS, tenant isolation, encrypted tokens_
 
 Your workspace is completely separate from every other workspace. Database-level isolation means no other company can ever see your data. Your connector tokens are encrypted. Every action is logged. You control who sees what.
 
@@ -239,7 +239,7 @@ _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 | Identity Resolution    | No more duplicate records across your tools                                                 |
 | 12 domain schemas      | Works for your industry — SaaS, finance, retail, education, any business                    |
 | Trust Layer            | See where every data point came from and how fresh it is                                    |
-| Supabase RLS           | Your data is completely isolated — no other company can see it                              |
+| Spine DB RLS           | Your data is completely isolated — no other company can see it                              |
 | Progressive Hydration  | See value in minutes — connect one tool and watch your data appear                          |
 | Cloudflare Workers     | Fast everywhere — your workspace loads instantly, globally                                  |
 | Realtime subscriptions | Live updates — new signals and data appear without refreshing                               |
@@ -264,7 +264,7 @@ _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 | Knowledge consolidated_memories    | Your business knowledge grows every day                        |
 | Idempotency / dedup                | No duplicate records, no duplicate processing                  |
 | DLQ / dead letter queue            | If something fails, nothing is lost — it retries automatically |
-| Supabase RPC                       | Direct database access — fast, no middleman                    |
+| Spine DB RPC                       | Direct database access — fast, no middleman                    |
 | Progressive hydration B0-B7        | See value in minutes, not months                               |
 | Durable Objects / WebSocket        | Live updates — no refreshing needed                            |
 

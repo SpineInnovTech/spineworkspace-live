@@ -32,7 +32,7 @@ Use this runbook for production incidents affecting availability, correctness, s
 
 - Gateway health and logs
 - Impacted Worker health and logs
-- Supabase availability and query failures
+- Spine DB availability and query failures
 - Cloudflare Queue backlog, retry rate, and DLQ depth
 - Recent Pages or Worker deploy history
 
