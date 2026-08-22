@@ -1,5 +1,18 @@
 import { Eye, Compass, GitBranch, ShieldCheck, type LucideIcon } from "lucide-react";
-import { fourButtons, type OodaAction } from "@/lib/data";
+
+interface OodaAction {
+  phase: "Observe" | "Orient" | "Decide" | "Act";
+  label: string;
+  meaning: string;
+  approval: "none" | "policy" | "human";
+}
+
+const fourButtons: OodaAction[] = [
+  { phase: "Observe", label: "Store in Spine", meaning: "Capture truth", approval: "none" },
+  { phase: "Orient", label: "Ask your Twin", meaning: "Understand the work", approval: "none" },
+  { phase: "Decide", label: "Assign your Twin", meaning: "Delegate intent", approval: "policy" },
+  { phase: "Act", label: "Approve Twin's Action", meaning: "Authorize execution", approval: "human" },
+];
 
 const phaseIcons: Record<OodaAction["phase"], LucideIcon> = {
   Observe: Eye,

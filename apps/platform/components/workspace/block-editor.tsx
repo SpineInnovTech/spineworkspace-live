@@ -14,7 +14,7 @@ import {
   ArrowDown,
   Sparkles,
 } from "lucide-react";
-import { initialBlocks, type Block, type BlockType } from "@/lib/data";
+import type { Block, BlockType } from "@/lib/types";
 
 const blockTypes: Array<{ type: BlockType; label: string; icon: typeof Type }> = [
   { type: "text", label: "Text", icon: Type },
@@ -27,7 +27,7 @@ const blockTypes: Array<{ type: BlockType; label: string; icon: typeof Type }> =
 let nextId = 100;
 
 export function BlockEditor() {
-  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const [blocks, setBlocks] = useState<Block[]>([]);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 

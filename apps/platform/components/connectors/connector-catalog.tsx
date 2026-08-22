@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Check } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { getConnectorLogo } from "@/lib/connector-logos";
-import { connectors, type Connector, type ConnectorCategory } from "@/lib/data";
+import type { Connector, ConnectorCategory } from "@/lib/types";
 
 const categories: Array<"All" | ConnectorCategory> = [
   "All",
@@ -20,17 +20,40 @@ const categories: Array<"All" | ConnectorCategory> = [
 ];
 
 export function ConnectorCatalog() {
+  const [allConnectors, setAllConnectors] = useState<Connector[]>([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ConnectorCategory>("All");
 
+  useEffect(() => {
+    fetch("/api/v1/connectors", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((body) => {
+        const rows = Array.isArray(body.data) ? body.data : [];
+        setAllConnectors(
+          rows.map((row: Record<string, unknown>) => ({
+            id: row.connector_id ?? row.id ?? "",
+            name: row.name ?? row.key ?? "",
+            category: (row.category ?? "Data") as ConnectorCategory,
+            type: row.auth_type ?? "api_key",
+            state: row.status === "active" ? "available" : (row.status ?? "available"),
+            origin: null,
+            mcp: false,
+          }))
+        );
+      })
+      .catch(() => setAllConnectors([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return connectors.filter((c) => {
+    return allConnectors.filter((c) => {
       if (category !== "All" && c.category !== category) return false;
       if (q && !c.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [query, category]);
+  }, [query, category, allConnectors]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -65,7 +88,11 @@ export function ConnectorCatalog() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <p className="py-12 text-center text-sm text-muted-foreground">
+          Loading connectors...
+        </p>
+      ) : filtered.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
           No connectors match your filters.
         </p>
