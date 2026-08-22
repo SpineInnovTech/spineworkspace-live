@@ -12,7 +12,7 @@
     "pages": [
       {
         "group": "Getting Started",
-        "pages": ["index", "quickstart", "overview"]
+        "pages": ["index", "quickstart", "getting-started/overview"]
       },
       {
         "group": "Architecture",
@@ -33,6 +33,18 @@
       {
         "group": "Operations",
         "pages": ["operations/deployment", "operations/architecture", "operations/governance"]
+      },
+      {
+        "group": "Connectors",
+        "pages": ["connectors"]
+      },
+      {
+        "group": "Business",
+        "pages": ["business"]
+      },
+      {
+        "group": "Documentation",
+        "pages": ["documentation"]
       }
     ]
   },
