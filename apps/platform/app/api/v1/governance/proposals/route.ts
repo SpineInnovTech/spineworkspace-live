@@ -13,8 +13,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  const workbench = result.data;
-  const proposals = (workbench as Record<string, unknown>).proposals ?? [];
+  const workbench = result.data as unknown as Record<string, unknown>;
+  const proposals = workbench.proposals ?? [];
 
   return NextResponse.json({ data: proposals });
 }
