@@ -59,6 +59,19 @@ const connectorTypeLabel: Record<ConnectorType, string> = {
   custom: "Custom",
 };
 
+const AUTH_TYPE_TO_CONNECTOR_TYPE: Record<string, ConnectorType> = {
+  oauth2: "oauth",
+  oauth: "oauth",
+  mcp: "mcp",
+  api_key: "api_key",
+  managed: "managed",
+  custom: "custom",
+};
+
+function normalizeConnectorType(raw: unknown): ConnectorType {
+  return AUTH_TYPE_TO_CONNECTOR_TYPE[String(raw)] ?? "custom";
+}
+
 function useConnectors() {
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [extendedCatalog, setExtendedCatalog] = useState<ExtendedConnector[]>([]);
@@ -74,7 +87,7 @@ function useConnectors() {
             id: String(row.connector_id ?? row.id ?? ""),
             name: String(row.name ?? row.key ?? ""),
             category: (row.category ?? "Data") as ConnectorCategory,
-            type: (row.auth_type ?? "api_key") as ConnectorType,
+            type: normalizeConnectorType(row.auth_type ?? "api_key"),
             state: row.status === "active" ? "available" : String(row.status ?? "available"),
             origin: null,
             mcp: false,
@@ -206,13 +219,15 @@ const buildPaths = [
 // ─── Shared sub-components ────────────────────────────────────────────────────
 
 function TypeBadge({ type }: { type: ConnectorType }) {
-  const Icon = typeIconMap[type];
+  const Icon = typeIconMap[type] ?? FileCode2;
+  const colors = typeColors[type] ?? typeColors.custom;
+  const label = connectorTypeLabel[type] ?? type;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${typeColors[type]}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${colors}`}
     >
       <Icon className="size-2.5" aria-hidden />
-      {connectorTypeLabel[type]}
+      {label}
     </span>
   );
 }
