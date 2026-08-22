@@ -1,52 +1,41 @@
-# CAPABILITY FABRIC
+# Platform Capabilities
 
-Status: CURRENT
-Scope: Capability Fabric: registry, execution, governance, router, context builder, execution orchestrator, metrics, discovery UI, shell components
-Canonical Owner: Platform / Capability Fabric
-Last Verified: 2026-07-11
-Evidence Basis: docs/CANON.md, docs/FINAL_E2E_SYSTEM.md, docs/platform-specs/05-capability-fabric.md, docs/platform-specs/11-workflow-engine.md, docs/platform-specs/19-api-contracts.md, docs/architecture/PROJECTION_MODEL.md, wrangler manifests, Option B branch evidence
-Supersedes: none
-Superseded By: none
+IntegrateWise provides a comprehensive platform for enterprise integration, automation, and intelligence.
 
----
+## Core Integration Features
 
-## 1. WHAT CAPABILITY FABRIC IS
+### Connector Ecosystem
+We offer 100+ pre-built connectors for popular business applications:
 
-Capability Fabric is the governed execution language between intelligence and operational action.
+**CRM & Sales**
+- Salesforce
+- HubSpot
+- Pipedrive
+- Zoho CRM
 
-It does:
+**Marketing**
+- Mailchimp
+- ActiveCampaign
+- Google Analytics
 
-- discover capabilities
-- select capabilities by policy and context
-- validate parameters
-- enforce governance gates before execution
-- route execution to the correct runtime implementation
-- return the result as canonical evidence
+**Support & Service**
+- Zendesk
+- Freshdesk
+- Intercom
 
-It does not:
+**Finance & Accounting**
+- QuickBooks
+- Xero
+- NetSuite
 
-- own canonical truth
-- decide outcomes alone
-- bypass governance
-- provide direct operational memory
+**Development & Collaboration**
+- GitHub
+- GitLab
+- Jira
+- Slack
 
-```text
-INTELLIGENCE
-      ↓
-CAPABILITY SELECTION
-      ↓
-POLICY / GOVERNANCE
-      ↓
-EXECUTION
-      ↓
-RESULT
-      ↓
-CANONICAL CONTINUITY
-```
-
----
-
-## 2. COMPONENT TABLE
+### Custom Connector Development
+Build your own connectors using our SDK.
 
 Each major component must be classified.
 Classification is required across three independent readiness dimensions.
