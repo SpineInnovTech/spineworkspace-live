@@ -37,14 +37,6 @@
       {
         "group": "Connectors",
         "pages": ["connectors"]
-      },
-      {
-        "group": "Business",
-        "pages": ["business"]
-      },
-      {
-        "group": "Documentation",
-        "pages": ["documentation"]
       }
     ]
   },
