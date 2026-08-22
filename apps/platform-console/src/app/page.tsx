@@ -1,7 +1,6 @@
 "use client";
 
-import { Header } from "@/components/header";
-import { Sidebar } from "@/components/sidebar";
+import { useEffect, useState } from "react";
 
 interface SystemMetric {
   label: string;
@@ -24,63 +23,6 @@ interface RecentChange {
   user: string;
   timestamp: string;
 }
-
-const SYSTEM_METRICS: SystemMetric[] = [
-  { label: "API Availability", value: "99.98%", status: "excellent" },
-  { label: "Connector Health", value: "2,847 / 2,851", status: "good" },
-  { label: "Queue Backlog", value: "1.2s", status: "fair" },
-  { label: "Error Rate", value: "0.02%", status: "excellent" },
-  { label: "MCP Pool Utilization", value: "67%", status: "good" },
-  { label: "Database Performance", value: "P95: 45ms", status: "excellent" },
-];
-
-const ALERTS: Alert[] = [
-  {
-    id: "1",
-    severity: "critical",
-    title: "Stripe connector degradation",
-    message: "Connection health below threshold for 8 minutes",
-    timestamp: "2 minutes ago",
-  },
-  {
-    id: "2",
-    severity: "warning",
-    title: "High memory usage detected",
-    message: "MCP pool memory usage at 85%",
-    timestamp: "15 minutes ago",
-  },
-  {
-    id: "3",
-    severity: "info",
-    title: "Scheduled maintenance completed",
-    message: "Infrastructure update deployed successfully",
-    timestamp: "1 hour ago",
-  },
-];
-
-const RECENT_CHANGES: RecentChange[] = [
-  {
-    id: "1",
-    type: "deployment",
-    title: "Released v2.1.3 to Production",
-    user: "platform-bot",
-    timestamp: "2 hours ago",
-  },
-  {
-    id: "2",
-    type: "policy",
-    title: "Updated rate limiting policy",
-    user: "ops-team",
-    timestamp: "4 hours ago",
-  },
-  {
-    id: "3",
-    type: "connector",
-    title: "Activated Salesforce v2 adapter",
-    user: "connector-admin",
-    timestamp: "6 hours ago",
-  },
-];
 
 function StatusBadge({ status }: { status: "excellent" | "good" | "fair" | "poor" | "critical" }) {
   const statusConfig = {
@@ -120,56 +62,110 @@ function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info"
     critical: {
       bg: "bg-[var(--iw-status-danger)]/10",
       text: "text-[var(--iw-status-danger)]",
-      label: "🚨",
+      label: "critical",
     },
     warning: {
       bg: "bg-[var(--iw-status-warning)]/10",
       text: "text-[var(--iw-status-warning)]",
-      label: "⚠️",
+      label: "warning",
     },
     info: {
       bg: "bg-[var(--iw-status-info)]/10",
       text: "text-[var(--iw-status-info)]",
-      label: "ℹ️",
+      label: "info",
     },
   };
   const c = config[severity];
   return (
-    <span className={`${c.bg} ${c.text} px-2 py-1 rounded text-xs font-semibold`}>{c.label}</span>
+    <span className={`${c.bg} ${c.text} px-2 py-1 rounded text-xs font-semibold uppercase`}>
+      {c.label}
+    </span>
   );
 }
 
 export default function PlatformConsolePage() {
-  return (
-    <div className="flex h-screen bg-[var(--iw-surface-canvas)]">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-y-auto">
-          <div className="page-container max-w-7xl">
-            {/* Page Header */}
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
-                  Platform Operations
-                </p>
-                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">
-                  Platform Overview
-                </h1>
-                <p className="text-[var(--iw-text-muted)] mt-2">
-                  Real-time operational status and key metrics
-                </p>
-              </div>
-              <button className="px-4 py-2 bg-[var(--iw-primary)] text-white rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
-                Refresh
-              </button>
-            </div>
+  const [metrics, setMetrics] = useState<SystemMetric[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [changes, setChanges] = useState<RecentChange[]>([]);
+  const [loading, setLoading] = useState(true);
 
-            {/* System Metrics Grid */}
-            <div className="mt-8">
-              <h2 className="section-title mb-4">System Health</h2>
+  useEffect(() => {
+    async function load() {
+      try {
+        const [healthRes, changesRes] = await Promise.all([
+          fetch("/api/v1/console/health"),
+          fetch("/api/v1/console/changes"),
+        ]);
+
+        if (healthRes.ok) {
+          const healthData = await healthRes.json();
+          setMetrics(healthData.metrics ?? []);
+        }
+
+        if (changesRes.ok) {
+          const changesData = await changesRes.json();
+          const activities = changesData.data ?? [];
+          setChanges(
+            activities.map((a: Record<string, string>) => ({
+              id: a.id,
+              type: a.type ?? "activity",
+              title: a.title ?? a.description ?? "Activity",
+              user: a.assignedTo ?? a.source ?? "system",
+              timestamp: a.createdAt ?? "",
+            }))
+          );
+          setAlerts(
+            activities
+              .filter((a: Record<string, string>) => a.priority === "high" || a.priority === "critical")
+              .map((a: Record<string, string>) => ({
+                id: a.id,
+                severity: a.priority === "critical" ? "critical" : "warning" as const,
+                title: a.title,
+                message: a.description ?? "",
+                timestamp: a.createdAt ?? "",
+              }))
+          );
+        }
+      } catch {
+        // Gateway not reachable — empty state is shown
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  return (
+    <div className="page-container max-w-7xl">
+      {/* Page Header */}
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
+            Platform Operations
+          </p>
+          <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">
+            Platform Overview
+          </h1>
+          <p className="text-[var(--iw-text-muted)] mt-2">
+            Real-time operational status and key metrics
+          </p>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="mt-8 text-sm text-[var(--iw-text-muted)]">Loading platform health...</div>
+      ) : (
+        <>
+          {/* System Metrics Grid */}
+          <div className="mt-8">
+            <h2 className="section-title mb-4">System Health</h2>
+            {metrics.length === 0 ? (
+              <div className="card text-center text-sm text-[var(--iw-text-muted)] py-8">
+                No health metrics available. Connect the Gateway to see live platform status.
+              </div>
+            ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {SYSTEM_METRICS.map((metric) => (
+                {metrics.map((metric) => (
                   <div key={metric.label} className="card">
                     <div className="flex items-start justify-between mb-2">
                       <span className="text-sm text-[var(--iw-text-muted)]">{metric.label}</span>
@@ -181,18 +177,21 @@ export default function PlatformConsolePage() {
                   </div>
                 ))}
               </div>
-            </div>
+            )}
+          </div>
 
-            {/* Alerts Section */}
-            <div className="mt-8">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="section-title">Active Alerts</h2>
-                <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
-                  View All
-                </button>
+          {/* Alerts Section */}
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="section-title">Active Alerts</h2>
+            </div>
+            {alerts.length === 0 ? (
+              <div className="card text-center text-sm text-[var(--iw-text-muted)] py-6">
+                No active alerts.
               </div>
+            ) : (
               <div className="space-y-2">
-                {ALERTS.map((alert) => (
+                {alerts.map((alert) => (
                   <div key={alert.id} className="card flex items-start gap-3">
                     <div className="flex-shrink-0 mt-0.5">
                       <SeverityBadge severity={alert.severity} />
@@ -218,32 +217,30 @@ export default function PlatformConsolePage() {
                   </div>
                 ))}
               </div>
-            </div>
+            )}
+          </div>
 
-            {/* Recent Changes Section */}
-            <div className="mt-8 pb-8">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="section-title">Recent Changes</h2>
-                <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
-                  View Audit Log
-                </button>
+          {/* Recent Changes Section */}
+          <div className="mt-8 pb-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="section-title">Recent Changes</h2>
+            </div>
+            {changes.length === 0 ? (
+              <div className="card text-center text-sm text-[var(--iw-text-muted)] py-6">
+                No recent changes recorded.
               </div>
+            ) : (
               <div className="space-y-2">
-                {RECENT_CHANGES.map((change) => (
+                {changes.map((change) => (
                   <div key={change.id} className="card flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-1">
-                      <span className="text-lg">
-                        {change.type === "deployment"
-                          ? "📦"
-                          : change.type === "policy"
-                            ? "📋"
-                            : "🔗"}
-                      </span>
                       <div className="min-w-0">
                         <h3 className="font-semibold text-[var(--iw-text-strong)]">
                           {change.title}
                         </h3>
-                        <p className="text-xs text-[var(--iw-text-muted)]">{change.user}</p>
+                        <p className="text-xs text-[var(--iw-text-muted)]">
+                          {change.user} &middot; {change.type}
+                        </p>
                       </div>
                     </div>
                     <span className="text-xs text-[var(--iw-text-faint)] ml-4 whitespace-nowrap">
@@ -252,10 +249,10 @@ export default function PlatformConsolePage() {
                   </div>
                 ))}
               </div>
-            </div>
+            )}
           </div>
-        </main>
-      </div>
+        </>
+      )}
     </div>
   );
 }
