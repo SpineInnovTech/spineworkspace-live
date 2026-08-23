@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * Domain Projections (Work)
  * System Path (Platform → Administration)
  *
- * Source: docs/architecture/CANONICAL_ARCHITECTURE_SPEC.md §17
+ * Source: apps/docs/architecture/CANONICAL_ARCHITECTURE_SPEC.mdx §17
  */
 const commonGroups = [
   { id: "home", label: null },
