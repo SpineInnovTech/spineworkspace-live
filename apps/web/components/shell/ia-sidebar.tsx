@@ -6,6 +6,14 @@ import { Grid, Home, Settings } from "lucide-react";
 import { useDepartment } from "@/components/providers/department-provider";
 import { cn } from "@/lib/utils";
 
+/**
+ * Canonical sidebar groups — matches the Two-Path architecture:
+ * User Path (Home → My Work → Communications → Personal)
+ * Domain Projections (Work)
+ * System Path (Platform → Administration)
+ *
+ * Source: docs/architecture/CANONICAL_ARCHITECTURE_SPEC.md §17
+ */
 const commonGroups = [
   { id: "home", label: null },
   { id: "my-work", label: "My Work" },
