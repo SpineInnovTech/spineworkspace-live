@@ -1,0 +1,63 @@
+name = "integratewise-agent-registry"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[vars]
+ENVIRONMENT = "production"
+
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+[env.dev]
+name = "integratewise-agent-registry-dev"
+
+[env.dev.vars]
+ENVIRONMENT = "development"
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[env.test]
+name = "integratewise-agent-registry-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+# Not inherited from the top level by named environments.
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[env.prod]
+name = "integratewise-agent-registry-prod"
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+
+# Not inherited from the top level. Without it the prod Worker cannot reach pipeline.
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+# Was database_name "integratewise-spine-cache-prod" / database_id
+# "to-be-created-agent-registry-prod" — neither existed, so this service could not
+# deploy to any environment. Repointed at the same D1 the rest of the prod ring uses
+# so it is deployable now. Dev and test have since been repointed at the real shared
+# cache and test databases; no to-be-created placeholders remain.
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[dev]
+port = 8805
+inspector_port = 9265

@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "bradlc.vscode-tailwindcss",
+    "usernamehw.errorlens",
+    "ZixuanChen.vitest-explorer",
+    "ms-playwright.playwright",
+    "arch-as-code.aac"
+  ],
+  "unwantedRecommendations": []
+}

@@ -1,0 +1,133 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm-cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+dist/
+.build/
+.next/
+*.tsbuildinfo
+.turbo/
+
+# Environment & secrets
+.env
+.env.*
+.env.local
+!.env.example
+# apps/web/.env.production is committed on purpose: VITE_* values ship in the
+# public client bundle (not secrets) and committing them keeps CF Pages,
+# GitHub Actions, and local builds deterministic.
+!apps/web/.env.production
+.secrets
+.secrets-new
+.dev.vars
+
+# IDE
+.vscode/
+.idea/
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report
+test-results
+.playwright-mcp/
+.nyc_output
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cloudflare
+.wrangler/
+
+# Lock files
+package-lock.json
+yarn.lock
+bun.lock
+pnpm-lock.yaml
+
+# Coverage
+coverage/
+
+# Firebase
+.firebase/
+.firebaserc/
+
+# Migration export
+scripts/neon-schema-export.sql
+
+# Legacy/backup
+.aider*
+*-backup-*
+*.backup*
+.reference/
+docs/archive/
+
+# Cursor MCP config
+.cursor/mcp.json
+
+# direnv
+.direnv/
+.envrc.local
+.iw/secrets.json
+
+# AI Runtime State — NEVER commit
+# `.claude/*` rather than `.claude/` so git still descends and the shared,
+# reviewable configuration below can be committed. Runtime state and personal
+# overrides stay ignored.
+.claude/*
+!.claude/settings.json
+!.claude/commands/
+!.claude/skills/
+.claude/settings.local.json
+.cursor/
+.kimi/
+.kiro/
+.opencode/
+.agent-browser/
+.agent-zero/
+.logs/
+.superpowers/
+.conductor/
+
+# Vercel
+.vercel
+
+# Next.js auto-generated
+next-env.d.ts
+
+# Build/scratch artifacts
+*.zip
+*.patch
+file-mis/
+releases/
+
+# Vendored agent skills
+scripts/ai-gateway-demo/.agents/skills/
+
+# Hermes attachments — local working scratch, not repo content
+.hermes/desktop-attachments/
+
+# Microfrontend zone clones — independent Vercel projects, never committed here
+zones/
+
+# Marketing/bootstrap not yet adapted to canonical routes
+docs/content-arch/
+
+# Broken copied marketing components (excluded from typecheck)
+apps/web/src/components/marketing/
+.iw
+.hermes/
+docs/status/
+.tmp/
+.env*
+apps/marketing-sites/

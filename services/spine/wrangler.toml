@@ -1,0 +1,43 @@
+name = "integratewise-live"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Legacy registry data remains in D1 while the canonical Workbench Spine is
+# served from Neon through the FORTRESS_DATABASE_URL Worker secret. D1 bindings are
+# explicit because Wrangler no longer supports the former top-level `DB` key.
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+
+[env.dev]
+name = "integratewise-live"
+vars = { ENVIRONMENT = "development" }
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+
+[env.test]
+name = "integratewise-live-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+
+[env.prod]
+# Renamed back from "integratewise-live-prod". Evidence: the live
+# integratewise-spine-prod Worker binds D1 08d9f306 (the same database this config
+# declares) and is what gateway-prod's SPINE binding targets; integratewise-live-prod
+# was deployed once on 2026-08-01 with no bindings at all and nothing routes to it.
+name = "integratewise-spine-prod"
+vars = { ENVIRONMENT = "production" }
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-prod"
+database_id = "08d9f306-0f89-435a-8141-45097e3a0769"

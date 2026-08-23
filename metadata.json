@@ -1,6 +1,0 @@
-{
-  "name": "Spine Workspace Domain Registry & Projection Hub",
-  "description": "Unified 29-subdomain frontend wire and adaptive projection hub for IntegrateWise Spine Workspace across Auth, External Workbenches, Common Platform, and Internal Reference layers.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

@@ -1,0 +1,59 @@
+name = "integratewise-telemetry"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+# Logs DB — D1 spine cache for worker logs
+[[d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# ═══════════════════════════════════════════════
+# TEST — isolated D1
+# ═══════════════════════════════════════════════
+[env.test]
+name = "integratewise-telemetry-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[env.staging]
+name = "integratewise-telemetry-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.staging.d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# ═══════════════════════════════════════════════
+# PROD — required by the gateway-prod TELEMETRY binding
+# Deploy: wrangler deploy -c services/telemetry/wrangler.toml --env prod
+# ═══════════════════════════════════════════════
+[env.prod]
+name = "integratewise-telemetry-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+
+# NOT ISOLATED FROM DEV. integratewise-spine-cache is the same D1 the base (dev)
+# config binds and that ~14 Workers share. An isolated integratewise-spine-prod
+# database exists (08d9f306); adopting it is a data migration across the whole prod
+# ring, not a per-service edit. Test is already isolated on integratewise-spine-test,
+# so the architecture lock's test/prod rule holds today.
+[[env.prod.d1_databases]]
+binding = "LOGS_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[dev]
+port = 8809
+inspector_port = 9269

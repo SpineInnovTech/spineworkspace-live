@@ -1,0 +1,473 @@
+# IW Spine Network - MCP Tools Registry
+# Tools exposed by IntegrateWise through the Model Context Protocol
+# Available to ChatGPT, Claude, Cursor, and other MCP-compatible clients
+
+version: "1.0.0"
+mcp_endpoint: https://mcp.integratewise.ai
+last_updated: "2026-07-25"
+
+tools:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Spine Entity Access
+  # ─────────────────────────────────────────────────────────────────────────
+
+  query_spine:
+    name: query-spine
+    version: 1.0.0
+    description: Query entities from Spine with filters, sorting, and pagination
+    category: core
+    input_schema:
+      type: object
+      properties:
+        entity_type:
+          type: string
+          description: "Entity type (Account, Contact, Opportunity, etc.)"
+          examples: ["Account", "Contact", "Opportunity"]
+        filters:
+          type: object
+          description: "Filter conditions (name, status, created_date, etc.)"
+        sort_by:
+          type: string
+          description: "Sort field (default: created_date)"
+        limit:
+          type: integer
+          description: "Max results (default: 100, max: 1000)"
+        offset:
+          type: integer
+          description: "Pagination offset"
+      required: ["entity_type"]
+    output_schema:
+      type: object
+      properties:
+        entities:
+          type: array
+          items:
+            type: object
+        total_count:
+          type: integer
+        page_info:
+          type: object
+          properties: { offset: number, limit: number, has_more: boolean }
+    examples:
+      - input: { entity_type: "Contact", filters: { status: "Active" }, limit: 10 }
+        output: { entities: [...], total_count: 150, page_info: { ... } }
+
+  entity_360:
+    name: entity-360
+    version: 1.0.0
+    description: Get unified 360-degree view of an entity across all connected systems
+    category: core
+    input_schema:
+      type: object
+      properties:
+        entity_id:
+          type: string
+          description: "Spine entity ID"
+        entity_type:
+          type: string
+          description: "Entity type (Account, Contact, etc.)"
+      required: ["entity_id"]
+    output_schema:
+      type: object
+      properties:
+        entity: { type: object }
+        related_entities: { type: array }
+        history: { type: array }
+        connections: { type: array }
+        last_updated: { type: string }
+    documentation_url: https://docs.integratewise.ai/mcp/entity-360
+
+  traverse_relationships:
+    name: traverse-relationships
+    version: 1.0.0
+    description: Traverse entity relationships (Account → Contacts → Opportunities)
+    category: core
+    input_schema:
+      type: object
+      properties:
+        entity_id:
+          type: string
+        relationship_type:
+          type: string
+          description: "Relationship to traverse (contacts, opportunities, tasks)"
+        depth:
+          type: integer
+          description: "How many hops (default: 1)"
+      required: ["entity_id", "relationship_type"]
+    output_schema:
+      type: object
+      properties:
+        path: { type: array }
+        entities: { type: array }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Organizational Memory
+  # ─────────────────────────────────────────────────────────────────────────
+
+  read_org_memory:
+    name: read-org-memory
+    version: 1.0.0
+    description: Read organizational memory (facts, context, decisions)
+    category: memory
+    input_schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: "Search query (e.g., 'customer preferences', 'team structure')"
+        category:
+          type: string
+          description: "Memory category (company_facts, processes, relationships)"
+        limit:
+          type: integer
+          description: "Max results (default: 20)"
+    output_schema:
+      type: object
+      properties:
+        memories: { type: array }
+        relevance_scores: { type: array }
+        total: { type: integer }
+
+  read_agent_memory:
+    name: read-agent-memory
+    version: 1.0.0
+    description: Read agent-specific memory (past decisions, context, state)
+    category: memory
+    input_schema:
+      type: object
+      properties:
+        agent_id:
+          type: string
+          description: "Agent identifier"
+        memory_type:
+          type: string
+          description: "Type (decisions, context, state, failures)"
+    output_schema:
+      type: object
+      properties:
+        memory_entries: { type: array }
+
+  read_conversation_memory:
+    name: read-conversation-memory
+    version: 1.0.0
+    description: Read conversation history and context
+    category: memory
+    input_schema:
+      type: object
+      properties:
+        conversation_id:
+          type: string
+        limit:
+          type: integer
+          description: "Last N messages (default: 50)"
+    output_schema:
+      type: object
+      properties:
+        messages: { type: array }
+        context: { type: object }
+        participants: { type: array }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Twin Intelligence & Insights
+  # ─────────────────────────────────────────────────────────────────────────
+
+  query_twin:
+    name: query-twin
+    version: 1.0.0
+    description: Ask Twin for insights, recommendations, or analysis
+    category: intelligence
+    input_schema:
+      type: object
+      properties:
+        question:
+          type: string
+          description: "Question or analysis request"
+        context_entity_id:
+          type: string
+          description: "Entity to analyze (optional)"
+        reasoning_depth:
+          type: string
+          description: "shallow, detailed, comprehensive (default: detailed)"
+    output_schema:
+      type: object
+      properties:
+        response: { type: string }
+        confidence: { type: number }
+        supporting_data: { type: array }
+        recommended_actions: { type: array }
+
+  get_recommendations:
+    name: get-recommendations
+    version: 1.0.0
+    description: Get Twin recommendations based on entity data and history
+    category: intelligence
+    input_schema:
+      type: object
+      properties:
+        entity_id:
+          type: string
+        entity_type:
+          type: string
+        recommendation_type:
+          type: string
+          description: "next_steps, risk_mitigation, growth_opportunities"
+    output_schema:
+      type: object
+      properties:
+        recommendations: { type: array }
+        priority: { type: array }
+        impact_analysis: { type: object }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Governed Actions & Proposals
+  # ─────────────────────────────────────────────────────────────────────────
+
+  propose_action:
+    name: propose-action
+    version: 1.0.0
+    description: Propose an action (update, create, delete) for human review
+    category: actions
+    input_schema:
+      type: object
+      properties:
+        action_type:
+          type: string
+          description: "update_entity, create_entity, send_message"
+        entity_id:
+          type: string
+        changes:
+          type: object
+          description: "Proposed changes"
+        reasoning:
+          type: string
+          description: "Why this action is recommended"
+        approval_required:
+          type: boolean
+          description: "Require human approval (default: true)"
+    output_schema:
+      type: object
+      properties:
+        proposal_id: { type: string }
+        status: { type: string }
+        execution_url: { type: string }
+
+  get_action_status:
+    name: get-action-status
+    version: 1.0.0
+    description: Check status of a proposed or executed action
+    category: actions
+    input_schema:
+      type: object
+      properties:
+        proposal_id:
+          type: string
+    output_schema:
+      type: object
+      properties:
+        proposal_id: { type: string }
+        status: { type: string }
+        approved_at: { type: string }
+        executed_at: { type: string }
+        result: { type: object }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Capability Discovery & ADK
+  # ─────────────────────────────────────────────────────────────────────────
+
+  discover_capabilities:
+    name: discover-capabilities
+    version: 1.0.0
+    description: Discover available capabilities for this workspace
+    category: adk
+    input_schema:
+      type: object
+      properties:
+        filter:
+          type: string
+          description: "all, connected, available (default: connected)"
+        category:
+          type: string
+          description: "Filter by category (spine, memory, twin, actions)"
+    output_schema:
+      type: object
+      properties:
+        capabilities: { type: array }
+        connected_connectors: { type: array }
+        available_connectors: { type: array }
+
+  get_connector_status:
+    name: get-connector-status
+    version: 1.0.0
+    description: Get status and health of connected connectors
+    category: adk
+    input_schema:
+      type: object
+      properties:
+        connector_id:
+          type: string
+          description: "Specific connector (optional, returns all if omitted)"
+    output_schema:
+      type: object
+      properties:
+        connectors: { type: array }
+        items:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            status: { type: string }
+            last_sync: { type: string }
+            sync_health: { type: string }
+            entities_synced: { type: integer }
+            errors: { type: array }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Continuity Bridge (IW Spine Network Connector)
+  # ─────────────────────────────────────────────────────────────────────────
+
+  resolve_workspace:
+    name: resolve-workspace
+    version: 1.0.0
+    description: Resolve current workspace context and permissions
+    category: continuity
+    input_schema:
+      type: object
+      properties: {}
+    output_schema:
+      type: object
+      properties:
+        workspace_id: { type: string }
+        workspace_name: { type: string }
+        user_id: { type: string }
+        permissions: { type: array }
+        connectors_available: { type: array }
+
+  get_identity:
+    name: get-identity
+    version: 1.0.0
+    description: Get current user and workspace identity
+    category: continuity
+    output_schema:
+      type: object
+      properties:
+        user_id: { type: string }
+        user_email: { type: string }
+        workspace_id: { type: string }
+        workspace_name: { type: string }
+        roles: { type: array }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Connector Management
+  # ─────────────────────────────────────────────────────────────────────────
+
+  list_connectors:
+    name: list-connectors
+    version: 1.0.0
+    description: List available connectors in Marketplace
+    category: marketplace
+    input_schema:
+      type: object
+      properties:
+        status:
+          type: string
+          description: "available, beta, private_alpha (default: available)"
+        category:
+          type: string
+          description: "Filter by category (crm, support, communication)"
+        search:
+          type: string
+          description: "Search connector name or description"
+    output_schema:
+      type: object
+      properties:
+        connectors: { type: array }
+        total: { type: integer }
+
+  get_connector_details:
+    name: get-connector-details
+    version: 1.0.0
+    description: Get detailed information about a connector
+    category: marketplace
+    input_schema:
+      type: object
+      properties:
+        connector_id:
+          type: string
+    output_schema:
+      type: object
+      properties:
+        connector:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            description: { type: string }
+            auth_type: { type: string }
+            supported_entities: { type: array }
+            capabilities: { type: array }
+            documentation_url: { type: string }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Signals & Monitoring
+  # ─────────────────────────────────────────────────────────────────────────
+
+  get_signals:
+    name: get-signals
+    version: 1.0.0
+    description: Get relevant signals about entities or workspace
+    category: signals
+    input_schema:
+      type: object
+      properties:
+        entity_id:
+          type: string
+          description: "Entity to get signals for"
+        signal_type:
+          type: string
+          description: "anomaly, alert, opportunity, risk"
+    output_schema:
+      type: object
+      properties:
+        signals: { type: array }
+        priority: { type: string }
+        action_recommended: { type: boolean }
+
+tool_groups:
+  core_spine:
+    description: "Query and traverse Spine entities"
+    tools: [query-spine, entity-360, traverse-relationships]
+    auth_required: true
+
+  memory:
+    description: "Access organizational and agent memory"
+    tools: [read-org-memory, read-agent-memory, read-conversation-memory]
+    auth_required: true
+
+  intelligence:
+    description: "Twin intelligence and insights"
+    tools: [query-twin, get-recommendations]
+    auth_required: true
+
+  actions:
+    description: "Governed actions and proposals"
+    tools: [propose-action, get-action-status]
+    auth_required: true
+
+  marketplace:
+    description: "Connector discovery and status"
+    tools: [list-connectors, get-connector-details, get-connector-status, discover-capabilities]
+    auth_required: false # Public discovery
+
+  continuity:
+    description: "Continuity Bridge and identity"
+    tools: [resolve-workspace, get-identity]
+    auth_required: true
+
+authentication:
+  method: oauth2
+  issuer: https://auth.integratewise.ai
+  scope_required:
+    - spine:read
+    - workspace:resolve
+  token_validation: jwt_rs256
+  service_token_endpoint: https://auth.integratewise.ai/oauth/token

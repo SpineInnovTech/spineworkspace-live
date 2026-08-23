@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "outDir": "../../dist/packages/spine-schema",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

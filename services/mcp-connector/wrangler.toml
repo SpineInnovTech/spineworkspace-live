@@ -1,0 +1,345 @@
+name = "integratewise-mcp-connector"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "mcp.dev.integratewise.ai", custom_domain = true }]
+
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+# [[secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
+
+# [[secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
+
+[vars]
+ENVIRONMENT = "development"
+# Cloudflare Access OAuth for MCP
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+# OAuth issuer is the shared auth server; resource is the MCP endpoint.
+OAUTH_ISSUER = "https://auth.integratewise.ai"
+OAUTH_RESOURCE = "https://mcp.integratewise.ai"
+MCP_OAUTH_REQUIRED = "true"
+# The public OAuth/DCR flow stays off until browser identity is bound to an
+# active tenant membership. Gateway-authenticated product traffic is unaffected.
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
+# Descope — authorization authority for outbound connections (Customer Zero).
+# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID` or Secrets Store
+# TENANT_ID, ORG_ID, CLIENT_ID: set per-environment in [env.test.vars] / [env.prod.vars]
+
+# Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
+
+
+
+# Triage bot write access — add TRIAGE_BOT_API_KEY via: wrangler secret put TRIAGE_BOT_API_KEY
+
+# MCP sessions -> knowledge queue
+
+
+
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
+
+# [[secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# [[secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
+
+[[queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+# MCP actions -> pipeline queue
+[[queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+# KV for MCP idempotency
+[[kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+# Service bindings (required for KB operations - artifiact upload via Knowledge service)
+[[services]]
+binding = "KNOWLEDGE"
+service = "knowledge"
+
+[[services]]
+binding = "CONTINUITY"
+service = "continuity"
+
+[[services]]
+binding = "PIPELINE"
+service = "pipeline"
+
+# The public MCP facade decides nothing: prepare_action, approve_action and
+# get_available_actions all resolve through the Governance decision engine.
+[[services]]
+binding = "GOVERN"
+service = "integratewise-govern-worker"
+
+[[services]]
+binding = "INTELLIGENCE"
+service = "intelligence"
+
+[[services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
+
+# D1 for Flow C sessions / entity linking
+# NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
+# env.EDGE_DB as env.DB at runtime. This standalone D1 binding is for dev/testing only.
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[env.test]
+name = "mcp-connector-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+routes = [{ pattern = "mcp.test.integratewise.ai", custom_domain = true }]
+
+# [[env.test.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
+
+[[env.test.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "9327acdfcf59458d83204252fea05bd5"
+
+[[env.test.queues.producers]]
+queue = "knowledge-ingest-test"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "pipeline-process-test"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+OAUTH_ISSUER = "https://auth.test.integratewise.ai"
+OAUTH_RESOURCE = "https://mcp.test.integratewise.ai"
+MCP_OAUTH_REQUIRED = "true"
+# Keep public authorization disabled until Clerk organization membership is
+# verified by the Gateway and bound server-side to the consent transaction.
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
+# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID`
+TENANT_ID = "iw-customer-zero"
+ORG_ID = "integratewise"
+CLIENT_ID = "mcp-connector-test"
+
+[env.prod]
+name = "mcp-connector-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "TOKEN_ENCRYPTION_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "TOKEN_ENCRYPTION_KEY"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "MCP_CONNECTOR_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "IW_MCP_AUTH"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DescopeprojectId"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_URL"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
+
+[[env.prod.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+[[env.prod.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+# NOTE: services/govern/wrangler.toml has no [env.prod] section yet, so there is
+# no isolated `govern-prod` Worker to bind here. Provision it (with its own D1,
+# SERVICE_SECRET and APPROVAL_SIGNING_SECRET) before enabling governed actions
+# in prod; binding the shared `integratewise-govern-worker` here would put prod
+# on test's governance database.
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+OAUTH_ISSUER = "https://auth.integratewise.ai"
+OAUTH_RESOURCE = "https://mcp.integratewise.ai"
+MCP_OAUTH_REQUIRED = "true"
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
+# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID`
+TENANT_ID = "iw-customer-zero"
+ORG_ID = "integratewise"
+CLIENT_ID = "mcp-connector-private-alpha"
+
+[dev]
+inspector_port = 9252
+port = 8792
+
+# Managed platform key, bound from the account Secrets Store. The value must
+# match every other service in the same environment: this is the shared
+# service-to-service credential, not a per-Worker secret.
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET_TEST"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"

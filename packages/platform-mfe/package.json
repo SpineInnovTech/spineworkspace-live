@@ -1,0 +1,46 @@
+{
+  "name": "@integratewise/platform-mfe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable microfrontend: Platform — All features surface",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
+    "dev": "tsup src/index.ts --format esm --watch --external react --external react-dom",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@integratewise/auth": "workspace:*",
+    "@integratewise/connectors": "workspace:*",
+    "@integratewise/contracts": "workspace:*",
+    "@integratewise/types": "workspace:*",
+    "@integratewise/ui": "workspace:*",
+    "@integratewise/auth-connectors-mfe": "workspace:*",
+    "@integratewise/auth-onboarding-mfe": "workspace:*",
+    "hono": "^4.7.0",
+    "lucide-react": "^0.400.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022"],
+    "moduleResolution": "bundler",
+    "outDir": "./dist",
+    "rootDir": "../..",
+    "baseUrl": "../..",
+    "paths": {
+      "@integratewise/*": ["packages/*/dist"]
+    },
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src/**/*.ts", "../agents/src/**/*.ts"],
+  "exclude": [
+    "src/think/**/*.test.ts",
+    "src/act/**/*.test.ts",
+    "src/govern/**/*.test.ts",
+    "src/chatgpt-brainstorm.vertical.integration.test.ts",
+    "../agents/src/**/*.test.ts"
+  ]
+}

@@ -1,0 +1,154 @@
+# IntegrateWise Model Router Configuration
+#
+# Aliases are the public contract.
+# Providers are pluggable infrastructure.
+# No agent, worker, or frontend should ever reference a provider name directly.
+
+# ── Model Aliases ────────────────────────────────────────────────────────────
+aliases:
+  iw-fast:
+    description: "Classification, extraction, routing, Triage, structured JSON"
+    modes: [chat, json, tools]
+    maxTokens: 4096
+    temperature: 0.3
+
+  iw-think:
+    description: "Twin reasoning, planning, proposals, day-to-day interactions"
+    modes: [chat, json, tools]
+    maxTokens: 8192
+    temperature: 0.7
+
+  iw-deep:
+    description: "Complex reasoning, governance-sensitive, multi-system analysis"
+    modes: [chat, json, tools]
+    maxTokens: 16384
+    temperature: 0.5
+
+  iw-local-fast:
+    description: "Sensitive workloads, provider-outage fallback, low-cost classification"
+    modes: [chat, json, tools]
+    maxTokens: 4096
+    temperature: 0.3
+
+  iw-local-reason:
+    description: "Local reasoning, restricted egress tasks"
+    modes: [chat, json, tools]
+    maxTokens: 8192
+    temperature: 0.7
+
+  iw-embed:
+    description: "Knowledge indexing, document chunks, memory retrieval, semantic search"
+    modes: [embed]
+    dimensions: 1024
+
+  iw-rerank:
+    description: "Evidence ordering, memory ranking, knowledge chunk ranking"
+    modes: [rerank]
+
+  iw-live:
+    description: "Low-latency audio-to-audio realtime dialogue"
+    modes: [realtime]
+    status: "deploy-later"
+
+# ── Provider Backends ────────────────────────────────────────────────────────
+providers:
+  gemini:
+    type: "google"
+    endpoint: "https://generativelanguage.googleapis.com/v1beta"
+    models:
+      flash-lite: "gemini-3.5-flash-lite"
+      flash: "gemini-3.6-flash"
+      live: "gemini-3.1-flash-live"
+
+  openai:
+    type: "openai"
+    endpoint: "https://api.openai.com/v1"
+    models:
+      gpt5-pro: "gpt-5-pro"
+      gpt5: "gpt-5.1"
+      realtime: "gpt-realtime"
+
+  anthropic:
+    type: "anthropic"
+    endpoint: "https://api.anthropic.com/v1"
+    models:
+      sonnet: "claude-sonnet-4"
+      opus: "claude-opus-4.1"
+
+  cloudflare:
+    type: "cloudflare-workers-ai"
+    endpoint: "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run"
+    models:
+      glm-flash: "@cf/zhipu/glm-4.7-flash"
+      gpt-oss-20b: "@cf/openai/gpt-oss-20b"
+      gpt-oss-120b: "@cf/openai/gpt-oss-120b"
+      qwen-embedding: "@cf/baai/bge-base-en-v1.5"
+      bge-reranker: "@cf/baai/bge-reranker-base"
+      qwen3-embedding: "@cf/qwen/qwen3-embedding-0.6b"
+
+  ollama:
+    type: "ollama"
+    endpoint: "http://localhost:11434"
+    models:
+      spine-local: "iw/spine-local"
+
+# ── Alias to Provider Mapping ────────────────────────────────────────
+# FREE models only (zero cost, open/free-tier models) for Customer Zero bootstrap.
+# This is a temporary bootstrap profile — not a canonical steady-state registry.
+#
+# Embedding, reranking, and realtime models are placeholder aliases.
+# Replace with specialist models before production retrieval/live claims.
+routing:
+  defaults:
+    iw-fast: "openrouter/free"
+    iw-think: "openrouter/free"
+    iw-deep: "openrouter/free"
+    iw-local-fast: "ollama/llama3.1"
+    iw-local-reason: "ollama/llama3.1"
+    iw-embed: "ollama/llama3.1" # PLACEHOLDER — replace with actual embedding model
+    iw-rerank: "ollama/llama3.1" # PLACEHOLDER — replace with actual reranker
+    iw-live: "openrouter/free" # PLACEHOLDER — reserve for realtime-capable model
+
+# ── Routing Policy ───────────────────────────────────────────────────────────
+routingPolicy:
+  deterministic: "no-model"
+  classification: "iw-fast"
+  extraction: "iw-fast"
+  formatting: "iw-fast"
+  reasoning: "iw-think"
+  planning: "iw-think"
+  contextual: "iw-think"
+  complex: "iw-deep"
+  consequential: "iw-deep"
+  unresolved: "iw-deep"
+  sensitiveData: "iw-local-reason"
+  highRiskAction: "iw-deep"
+  largeDocumentBatch: "iw-fast"
+  longTermMemory: "triage-only"
+  providerOutage: "configured-fallback"
+
+# ── Runtime Permissions ──────────────────────────────────────────────────────
+runtimePermissions:
+  twinRuntime:
+    allowed: [iw-fast, iw-think, iw-deep, iw-local-reason]
+    escalationThreshold: "high_risk"
+
+  triageAgent:
+    allowed: [iw-fast, iw-think]
+    default: iw-fast
+    escalationThreshold: "ambiguity OR high_value"
+
+  autoTuner:
+    allowed: [iw-fast, iw-think, iw-deep]
+    default: iw-fast
+    structuralAnalysis: iw-deep
+
+  connectorDiscovery:
+    allowed: [iw-fast, iw-think, iw-deep]
+    default: iw-fast
+    complexMigration: iw-deep
+
+  verificationReconciliation:
+    allowed: [iw-fast, iw-think, iw-deep]
+    default: "no-model"
+    structuredDiff: "no-model"

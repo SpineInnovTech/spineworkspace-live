@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IntegrateWise AI Workspace — Core App Architecture</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 2.2rem;
+        color: #1e293b;
+        margin-bottom: 8px;
+      }
+
+      .header h1 span {
+        color: #6366f1;
+      }
+
+      .header .tagline {
+        font-size: 1.1rem;
+        color: #64748b;
+        font-style: italic;
+      }
+
+      .header .version {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 12px;
+      }
+
+      /* Flow Arrow */
+      .flow-arrow {
+        display: flex;
+        justify-content: center;
+        margin: 16px 0;
+      }
+
+      .flow-arrow svg {
+        width: 40px;
+        height: 40px;
+        color: #94a3b8;
+      }
+
+      /* Section Styles */
+      .section {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #94a3b8;
+        margin-bottom: 16px;
+      }
+
+      /* Layer 1: Entry Flow */
+      .entry-flow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .entry-step {
+        flex: 1;
+        min-width: 140px;
+        text-align: center;
+        padding: 20px 16px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s;
+      }
+
+      .entry-step:hover {
+        border-color: #6366f1;
+        transform: translateY(-2px);
+      }
+
+      .entry-step .icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+
+      .entry-step h3 {
+        font-size: 0.95rem;
+        color: #1e293b;
+        margin-bottom: 4px;
+      }
+
+      .entry-step p {
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+
+      .entry-arrow {
+        color: #cbd5e1;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+      }
+
+      /* Layer 2: AI Loader */
+      .ai-loader-section {
+        background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        color: white;
+        text-align: center;
+      }
+
+      .ai-loader-section .section-label {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .ai-loader-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .ai-loader-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 20px;
+      }
+
+      .ai-loader-parts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .ai-part {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 16px 12px;
+        backdrop-filter: blur(10px);
+      }
+
+      .ai-part .letter {
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+
+      .ai-part .name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .ai-part .desc {
+        font-size: 0.7rem;
+        opacity: 0.8;
+      }
+
+      .ai-part.complete {
+        background: rgba(34, 197, 94, 0.3);
+        border: 2px solid rgba(34, 197, 94, 0.5);
+      }
+
+      .ai-part.pending {
+        background: rgba(251, 191, 36, 0.2);
+        border: 2px solid rgba(251, 191, 36, 0.4);
+      }
+
+      /* Layer 3: ATLAS SPINE */
+      .atlas-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        color: white;
+      }
+
+      .atlas-section .section-label {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .atlas-header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .atlas-header h2 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+      }
+
+      .atlas-header p {
+        font-size: 1rem;
+        opacity: 0.8;
+        font-style: italic;
+      }
+
+      .atlas-entities {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .entity {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 16px 20px;
+        text-align: center;
+        min-width: 100px;
+      }
+
+      .entity .icon {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+      }
+
+      .entity .name {
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      /* Layer 4: BYOT + BYOM + Rendering */
+      .capabilities-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .capability {
+        text-align: center;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+      }
+
+      .capability h3 {
+        font-size: 1.1rem;
+        color: #1e293b;
+        margin-bottom: 4px;
+      }
+
+      .capability .subtitle {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-bottom: 12px;
+      }
+
+      .capability .icons {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .capability .icons span {
+        font-size: 1.5rem;
+      }
+
+      .tool-badge {
+        display: inline-block;
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      /* Layer 5: Output Modes */
+      .output-modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .output-mode {
+        padding: 24px 20px;
+        border-radius: 12px;
+        text-align: center;
+        color: white;
+      }
+
+      .output-mode.workspace {
+        background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      }
+
+      .output-mode.dashboard {
+        background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+      }
+
+      .output-mode.render {
+        background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+      }
+
+      .output-mode h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .output-mode p {
+        font-size: 0.8rem;
+        opacity: 0.9;
+      }
+
+      /* Agent Ready Zone */
+      .agent-ready-zone {
+        border: 3px dashed #94a3b8;
+        background: repeating-linear-gradient(
+          45deg,
+          #f8fafc,
+          #f8fafc 10px,
+          #f1f5f9 10px,
+          #f1f5f9 20px
+        );
+        text-align: center;
+        padding: 40px;
+      }
+
+      .agent-ready-zone h3 {
+        font-size: 1.2rem;
+        color: #64748b;
+        margin-bottom: 8px;
+      }
+
+      .agent-ready-zone p {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        margin-bottom: 16px;
+      }
+
+      .agent-ready-zone .status-badge {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      /* Footer Tiers */
+      .tiers {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .tier {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .tier .icon {
+        font-size: 1.5rem;
+      }
+
+      .tier .name {
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      /* Status Legend */
+      .status-legend {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-top: 20px;
+        padding: 16px;
+        background: white;
+        border-radius: 12px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: #64748b;
+      }
+
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .legend-dot.complete {
+        background: #22c55e;
+      }
+      .legend-dot.pending {
+        background: #fbbf24;
+      }
+      .legend-dot.future {
+        background: #94a3b8;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .entry-flow {
+          flex-direction: column;
+        }
+        .entry-arrow {
+          transform: rotate(90deg);
+        }
+        .capabilities-grid,
+        .output-modes,
+        .ai-loader-parts {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .capabilities-grid,
+        .output-modes,
+        .ai-loader-parts {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>IntegrateWise AI Workspace — <span>Core App</span></h1>
+        <p class="tagline">One workspace. All your tools. AI-powered.</p>
+        <div class="version">v3.3 Core — Agents Excluded</div>
+      </div>
+
+      <!-- Layer 1: Entry Flow -->
+      <div class="section">
+        <div class="section-label">Layer 1 — Entry Flow</div>
+        <div class="entry-flow">
+          <div class="entry-step">
+            <div class="icon">📋</div>
+            <h3>Onboarding</h3>
+            <p>Sign up & Profile</p>
+          </div>
+          <span class="entry-arrow">→</span>
+          <div class="entry-step">
+            <div class="icon">🧠</div>
+            <h3>Persona Insights</h3>
+            <p>Work style & goals</p>
+          </div>
+          <span class="entry-arrow">→</span>
+          <div class="entry-step">
+            <div class="icon">🔗</div>
+            <h3>Connect Tools</h3>
+            <p>15+ integrations</p>
+          </div>
+          <span class="entry-arrow">→</span>
+          <div class="entry-step">
+            <div class="icon">🏠</div>
+            <h3>Workspace Home</h3>
+            <p>Unified dashboard</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Layer 2: AI Loader -->
+      <div class="section ai-loader-section">
+        <div class="section-label">Layer 2 — AI Loader</div>
+        <div class="ai-loader-title">🤖 AI Loader</div>
+        <div class="ai-loader-subtitle">AI Reads & Organizes All Your Data</div>
+        <div class="ai-loader-parts">
+          <div class="ai-part complete">
+            <div class="letter">A</div>
+            <div class="name">Ingestion</div>
+            <div class="desc">Pull via webhooks/API</div>
+          </div>
+          <div class="ai-part pending">
+            <div class="letter">B</div>
+            <div class="name">Normalization</div>
+            <div class="desc">Transform to ATLAS</div>
+          </div>
+          <div class="ai-part pending">
+            <div class="letter">C</div>
+            <div class="name">Enrichment</div>
+            <div class="desc">AI adds metadata</div>
+          </div>
+          <div class="ai-part pending">
+            <div class="letter">D</div>
+            <div class="name">Indexing</div>
+            <div class="desc">Vector embeddings</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Layer 3: ATLAS SPINE -->
+      <div class="section atlas-section">
+        <div class="section-label">Layer 3 — Data Layer</div>
+        <div class="atlas-header">
+          <h2>ATLAS SPINE</h2>
+          <p>Unified, Organized Data — The Single Source of Truth</p>
+        </div>
+        <div class="atlas-entities">
+          <div class="entity">
+            <div class="icon">👤</div>
+            <div class="name">Accounts</div>
+          </div>
+          <div class="entity">
+            <div class="icon">✅</div>
+            <div class="name">Tasks</div>
+          </div>
+          <div class="entity">
+            <div class="icon">💬</div>
+            <div class="name">Conversations</div>
+          </div>
+          <div class="entity">
+            <div class="icon">📄</div>
+            <div class="name">Templates</div>
+          </div>
+          <div class="entity">
+            <div class="icon">💰</div>
+            <div class="name">Deals</div>
+          </div>
+          <div class="entity">
+            <div class="icon">📁</div>
+            <div class="name">Documents</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Layer 4: Capabilities -->
+      <div class="section">
+        <div class="section-label">Layer 4 — Platform Capabilities</div>
+        <div class="capabilities-grid">
+          <div class="capability">
+            <h3>BYOT</h3>
+            <div class="subtitle">Bring Your Own Tools</div>
+            <div class="icons">
+              <span>📊</span>
+              <span>📝</span>
+              <span>💼</span>
+              <span>📧</span>
+              <span>💬</span>
+            </div>
+            <div style="margin-top: 12px">
+              <span class="tool-badge">15+ Integrations</span>
+            </div>
+          </div>
+          <div class="capability">
+            <h3>BYOM</h3>
+            <div class="subtitle">Bring Your Own Model</div>
+            <div class="icons">
+              <span>🤖</span>
+              <span>🧠</span>
+              <span>⚡</span>
+            </div>
+            <div style="margin-top: 12px">
+              <span class="tool-badge">Claude</span>
+              <span class="tool-badge">GPT-4o</span>
+              <span class="tool-badge">DeepSeek</span>
+            </div>
+          </div>
+          <div class="capability">
+            <h3>Rendering</h3>
+            <div class="subtitle">Output Anywhere</div>
+            <div class="icons">
+              <span>📑</span>
+              <span>📊</span>
+              <span>🔗</span>
+            </div>
+            <div style="margin-top: 12px">
+              <span class="tool-badge">Notion</span>
+              <span class="tool-badge">Airtable</span>
+              <span class="tool-badge">API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Layer 5: Output Modes -->
+      <div class="section">
+        <div class="section-label">Layer 5 — Output Modes</div>
+        <div class="output-modes">
+          <div class="output-mode workspace">
+            <h3>🖥️ Workspace Mode</h3>
+            <p>Personal & Team Productivity</p>
+          </div>
+          <div class="output-mode dashboard">
+            <h3>📊 Business Dashboard</h3>
+            <p>Multi-Team KPIs & Reporting</p>
+          </div>
+          <div class="output-mode render">
+            <h3>🔌 Render-Only</h3>
+            <p>API & Automated Outputs</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Agent Ready Zone -->
+      <div class="section agent-ready-zone">
+        <h3>🚀 Agent Deployment Zone</h3>
+        <p>Once the Core App is 100% complete, specialized agents will be deployed here</p>
+        <div class="status-badge">⏳ Awaiting Core Completion</div>
+        <div
+          style="
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+          "
+        >
+          <span
+            style="
+              background: #f1f5f9;
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.8rem;
+              color: #64748b;
+            "
+            >Sales Agents</span
+          >
+          <span
+            style="
+              background: #f1f5f9;
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.8rem;
+              color: #64748b;
+            "
+            >Marketing Agents</span
+          >
+          <span
+            style="
+              background: #f1f5f9;
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.8rem;
+              color: #64748b;
+            "
+            >Operations Agents</span
+          >
+          <span
+            style="
+              background: #f1f5f9;
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.8rem;
+              color: #64748b;
+            "
+            >CS Agents</span
+          >
+          <span
+            style="
+              background: #f1f5f9;
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.8rem;
+              color: #64748b;
+            "
+            >Tech Agents</span
+          >
+        </div>
+      </div>
+
+      <!-- Status Legend -->
+      <div class="status-legend">
+        <div class="legend-item">
+          <div class="legend-dot complete"></div>
+          <span>Complete</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot pending"></div>
+          <span>In Progress</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot future"></div>
+          <span>Future (Agents)</span>
+        </div>
+      </div>
+
+      <!-- Tiers -->
+      <div class="tiers">
+        <div class="tier">
+          <span class="icon">🚀</span>
+          <span class="name">Onboarding</span>
+        </div>
+        <div class="tier">
+          <span class="icon">📈</span>
+          <span class="name">Growth</span>
+        </div>
+        <div class="tier">
+          <span class="icon">🏢</span>
+          <span class="name">Enterprise</span>
+        </div>
+      </div>
+
+      <!-- Core App Checklist -->
+      <div class="section" style="margin-top: 30px">
+        <div class="section-label">Core App Completion Checklist</div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+          "
+        >
+          <div
+            style="
+              padding: 16px;
+              background: #f0fdf4;
+              border-radius: 10px;
+              border-left: 4px solid #22c55e;
+            "
+          >
+            <div style="font-weight: 600; color: #166534; margin-bottom: 8px">✅ Complete</div>
+            <ul style="font-size: 0.85rem; color: #166534; padding-left: 20px">
+              <li>Onboarding flow</li>
+              <li>Tool connections (BYOT)</li>
+              <li>Webhook handlers (15+)</li>
+              <li>AI Loader Part A</li>
+              <li>Basic workspace UI</li>
+            </ul>
+          </div>
+          <div
+            style="
+              padding: 16px;
+              background: #fefce8;
+              border-radius: 10px;
+              border-left: 4px solid #fbbf24;
+            "
+          >
+            <div style="font-weight: 600; color: #92400e; margin-bottom: 8px">🔄 In Progress</div>
+            <ul style="font-size: 0.85rem; color: #92400e; padding-left: 20px">
+              <li>AI Loader Parts B, C, D</li>
+              <li>ATLAS SPINE sync</li>
+              <li>BYOM verification (2 pending)</li>
+              <li>Data isolation (security)</li>
+              <li>Brainstorming layer actions</li>
+            </ul>
+          </div>
+          <div
+            style="
+              padding: 16px;
+              background: #f8fafc;
+              border-radius: 10px;
+              border-left: 4px solid #94a3b8;
+            "
+          >
+            <div style="font-weight: 600; color: #475569; margin-bottom: 8px">
+              ⏳ Required for Agents
+            </div>
+            <ul style="font-size: 0.85rem; color: #475569; padding-left: 20px">
+              <li>Complete AI Loader pipeline</li>
+              <li>ATLAS SPINE bi-directional sync</li>
+              <li>Vector embeddings (indexing)</li>
+              <li>Cross-entity relationships</li>
+              <li>Real-time data updates</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div style="text-align: center; margin-top: 40px; color: #94a3b8; font-size: 0.85rem">
+        <p>IntegrateWise AI Workspace v3.3 — Core App Architecture</p>
+        <p style="margin-top: 4px">Complete the core, then ship the agents.</p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IntegrateWise GitHub Repository Inventory</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #0d1117;
+        color: #c9d1d9;
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: 2rem;
+        color: #58a6ff;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .subtitle {
+        color: #8b949e;
+        margin-bottom: 30px;
+      }
+
+      .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+      }
+
+      .summary-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .summary-card .number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #58a6ff;
+      }
+
+      .summary-card .label {
+        color: #8b949e;
+        font-size: 0.9rem;
+      }
+
+      .org-section {
+        margin-bottom: 40px;
+      }
+
+      .org-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30363d;
+      }
+
+      .org-header h2 {
+        font-size: 1.4rem;
+        color: #f0f6fc;
+      }
+
+      .org-badge {
+        background: #238636;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .org-badge.personal {
+        background: #8957e5;
+      }
+
+      .repo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 16px;
+      }
+
+      .repo-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 20px;
+        transition: border-color 0.2s;
+      }
+
+      .repo-card:hover {
+        border-color: #58a6ff;
+      }
+
+      .repo-card.primary {
+        border-left: 4px solid #238636;
+      }
+
+      .repo-card.webhook {
+        border-left: 4px solid #f0883e;
+      }
+
+      .repo-card.website {
+        border-left: 4px solid #a371f7;
+      }
+
+      .repo-card.hub {
+        border-left: 4px solid #3fb950;
+      }
+
+      .repo-card.spine {
+        border-left: 4px solid #58a6ff;
+      }
+
+      .repo-card.deprecated {
+        border-left: 4px solid #f85149;
+        opacity: 0.7;
+      }
+
+      .repo-card.unknown {
+        border-left: 4px solid #484f58;
+      }
+
+      .repo-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #58a6ff;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .repo-name a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .repo-name a:hover {
+        text-decoration: underline;
+      }
+
+      .repo-desc {
+        color: #8b949e;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+
+      .repo-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: #8b949e;
+      }
+
+      .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .tech-badge {
+        background: #21262d;
+        border: 1px solid #30363d;
+        color: #c9d1d9;
+        padding: 4px 10px;
+        border-radius: 16px;
+        font-size: 0.75rem;
+      }
+
+      .tech-badge.ts {
+        border-color: #3178c6;
+        color: #3178c6;
+      }
+      .tech-badge.py {
+        border-color: #3572a5;
+        color: #3572a5;
+      }
+      .tech-badge.html {
+        border-color: #e34c26;
+        color: #e34c26;
+      }
+      .tech-badge.css {
+        border-color: #563d7c;
+        color: #563d7c;
+      }
+      .tech-badge.sql {
+        border-color: #e38c00;
+        color: #e38c00;
+      }
+      .tech-badge.hcl {
+        border-color: #844fba;
+        color: #844fba;
+      }
+
+      .deploy-info {
+        background: #21262d;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+      }
+
+      .deploy-info .label {
+        color: #8b949e;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .deploy-info .url {
+        color: #58a6ff;
+        word-break: break-all;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .status-badge.active {
+        background: #238636;
+        color: white;
+      }
+      .status-badge.wip {
+        background: #9e6a03;
+        color: white;
+      }
+      .status-badge.deprecated {
+        background: #f85149;
+        color: white;
+      }
+      .status-badge.unknown {
+        background: #484f58;
+        color: white;
+      }
+      .status-badge.private {
+        background: #8957e5;
+        color: white;
+      }
+
+      .consolidation {
+        background: #161b22;
+        border: 2px solid #f0883e;
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 40px;
+      }
+
+      .consolidation h3 {
+        color: #f0883e;
+        margin-bottom: 16px;
+        font-size: 1.2rem;
+      }
+
+      .consolidation-item {
+        background: #21262d;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+
+      .consolidation-item h4 {
+        color: #f0f6fc;
+        margin-bottom: 8px;
+      }
+
+      .consolidation-item p {
+        color: #8b949e;
+        font-size: 0.9rem;
+      }
+
+      .arrow {
+        color: #f0883e;
+        font-size: 1.2rem;
+        margin: 8px 0;
+        text-align: center;
+      }
+
+      .action-needed {
+        background: linear-gradient(135deg, #f85149 0%, #da3633 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 30px;
+      }
+
+      .action-needed h3 {
+        margin-bottom: 12px;
+      }
+
+      .action-needed ul {
+        padding-left: 20px;
+      }
+
+      .action-needed li {
+        margin-bottom: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #30363d;
+      }
+
+      th {
+        background: #21262d;
+        color: #f0f6fc;
+        font-weight: 600;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #30363d;
+        color: #8b949e;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📦 IntegrateWise GitHub Repository Inventory</h1>
+      <p class="subtitle">
+        Complete analysis of all repositories across organizations and personal accounts
+      </p>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="number">11</div>
+          <div class="label">Total Repositories</div>
+        </div>
+        <div class="summary-card">
+          <div class="number">5</div>
+          <div class="label">Org Repos (integratewise)</div>
+        </div>
+        <div class="summary-card">
+          <div class="number">6</div>
+          <div class="label">Personal Repos (NirmalPrinceJ)</div>
+        </div>
+        <div class="summary-card">
+          <div class="number">⚠️</div>
+          <div class="label">Duplicates Found</div>
+        </div>
+      </div>
+
+      <!-- Organization Repos -->
+      <div class="org-section">
+        <div class="org-header">
+          <h2>🏢 integratewise</h2>
+          <span class="org-badge">Organization</span>
+        </div>
+
+        <div class="repo-grid">
+          <!-- integratewise/integratewise -->
+          <div class="repo-card website">
+            <div class="repo-name">
+              <a href="https://github.com/integratewise/integratewise" target="_blank"
+                >integratewise/integratewise</a
+              >
+              <span class="status-badge active">Active</span>
+            </div>
+            <p class="repo-desc">
+              Main marketing website - Static HTML/CSS/JS hosted on GitHub Pages
+            </p>
+            <div class="tech-stack">
+              <span class="tech-badge html">HTML 79.8%</span>
+              <span class="tech-badge css">CSS 18.8%</span>
+              <span class="tech-badge">JavaScript 1.4%</span>
+            </div>
+            <div class="repo-meta">
+              <span class="meta-item">📝 7 commits</span>
+              <span class="meta-item">👥 2 contributors</span>
+              <span class="meta-item">🔀 2 PRs open</span>
+            </div>
+            <div class="deploy-info">
+              <div class="label">Deployed to</div>
+              <div class="url">integratewise.online</div>
+            </div>
+          </div>
+
+          <!-- integratewise/integratewise-webhooks -->
+          <div class="repo-card webhook">
+            <div class="repo-name">
+              <a href="https://github.com/integratewise/integratewise-webhooks" target="_blank"
+                >integratewise/integratewise-webhooks</a
+              >
+              <span class="status-badge active">Active</span>
+            </div>
+            <p class="repo-desc">
+              Webhook ingress for IntegrateWise - Cloudflare Workers + Neon Postgres. 7 providers
+              supported.
+            </p>
+            <div class="tech-stack">
+              <span class="tech-badge ts">TypeScript 60%</span>
+              <span class="tech-badge sql">PLpgSQL 40%</span>
+            </div>
+            <div class="repo-meta">
+              <span class="meta-item">📝 18 commits</span>
+              <span class="meta-item">⭐ 1 star</span>
+              <span class="meta-item">👥 2 contributors</span>
+            </div>
+            <div class="deploy-info">
+              <div class="label">Deployed to</div>
+              <div class="url">webhooks.integratewise.online</div>
+            </div>
+          </div>
+
+          <!-- integratewise/hub-platform -->
+          <div class="repo-card hub">
+            <div class="repo-name">
+              <a href="https://github.com/integratewise/hub-platform" target="_blank"
+                >integratewise/hub-platform</a
+              >
+              <span class="status-badge wip">WIP</span>
+            </div>
+            <p class="repo-desc">
+              Hub Platform - Complete monorepo with API, frontend, worker, Cloudflare, K8s,
+              Terraform
+            </p>
+            <div class="tech-stack">
+              <span class="tech-badge ts">TypeScript 65.8%</span>
+              <span class="tech-badge py">Python 27%</span>
+              <span class="tech-badge hcl">HCL 5.9%</span>
+            </div>
+            <div class="repo-meta">
+              <span class="meta-item">📝 2 commits</span>
+              <span class="meta-item">📁 7 folders</span>
+            </div>
+            <div class="deploy-info">
+              <div class="label">Structure</div>
+              <div class="url">
+                api/ | frontend/ | worker/ | k8s/ | terraform/ | cloudflare/ | nginx/
+              </div>
+            </div>
+          </div>
+
+          <!-- integratewise/hub-controller -->
+          <div class="repo-card hub">
+            <div class="repo-name">
+              <a href="https://github.com/integratewise/hub-controller" target="_blank"
+                >integratewise/hub-controller</a
+              >
+              <span class="status-badge active">Active</span>
+            </div>
+            <p class="repo-desc">Next.js dashboard controller with API routes and middleware</p>
+            <div class="tech-stack">
+              <span class="tech-badge ts">TypeScript 99.4%</span>
+            </div>
+            <div class="repo-meta">
+              <span class="meta-item">📝 15 commits</span>
+              <span class="meta-item">👥 2 contributors</span>
+            </div>
+            <div class="deploy-info">
+              <div class="label">Deployed to</div>
+              <div class="url">hub-controller.vercel.app</div>
+            </div>
+          </div>
+
+          <!-- integratewise/integrationwise-os -->
+          <div class="repo-card primary">
+            <div class="repo-name">
+              <a href="https://github.com/integratewise/integrationwise-os" target="_blank"
+                >integratewise/integrationwise-os</a
+              >
+              <span class="status-badge unknown">Unable to fetch</span>
+            </div>
+            <p class="repo-desc">
+              Main AI Workspace OS application (fetch failed - may be private or renamed)
+            </p>
+            <div class="deploy-info">
+              <div class="label">Expected deployment</div>
+              <div class="url">os.integratewise.online</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Repos -->
+      <div class="org-section">
+        <div class="org-header">
+          <h2>👤 NirmalPrinceJ</h2>
+          <span class="org-badge personal">Personal Account</span>
+        </div>
+
+        <div class="repo-grid">
+          <!-- NirmalPrinceJ/integrationwise-os -->
+          <div class="repo-card primary">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/integrationwise-os" target="_blank"
+                >NirmalPrinceJ/integrationwise-os</a
+              >
+              <span class="status-badge private">Private/Inaccessible</span>
+            </div>
+            <p class="repo-desc">
+              Main AI Workspace OS - likely the primary development repository
+            </p>
+            <div class="deploy-info">
+              <div class="label">Note</div>
+              <div class="url">Unable to fetch - may be private repo</div>
+            </div>
+          </div>
+
+          <!-- NirmalPrinceJ/integratewise-os (note the 'a') -->
+          <div class="repo-card primary">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/integratewise-os" target="_blank"
+                >NirmalPrinceJ/integratewise-os</a
+              >
+              <span class="status-badge private">Private/Inaccessible</span>
+            </div>
+            <p class="repo-desc">
+              ⚠️ DUPLICATE NAME - Different from integr<strong>ation</strong>wise-os
+            </p>
+            <div class="deploy-info">
+              <div class="label">Note</div>
+              <div class="url">Unable to fetch - may be private repo</div>
+            </div>
+          </div>
+
+          <!-- NirmalPrinceJ/integratewise-hub -->
+          <div class="repo-card hub">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/integratewise-hub" target="_blank"
+                >NirmalPrinceJ/integratewise-hub</a
+              >
+              <span class="status-badge private">Private/Inaccessible</span>
+            </div>
+            <p class="repo-desc">Hub application - may be duplicate of org hub-platform</p>
+            <div class="deploy-info">
+              <div class="label">Note</div>
+              <div class="url">Unable to fetch - may be private repo</div>
+            </div>
+          </div>
+
+          <!-- NirmalPrinceJ/integratewise-spine -->
+          <div class="repo-card spine">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/integratewise-spine" target="_blank"
+                >NirmalPrinceJ/integratewise-spine</a
+              >
+              <span class="status-badge private">Private/Inaccessible</span>
+            </div>
+            <p class="repo-desc">ATLAS SPINE data layer - core data normalization engine</p>
+            <div class="deploy-info">
+              <div class="label">Critical</div>
+              <div class="url">This is the ATLAS SPINE implementation</div>
+            </div>
+          </div>
+
+          <!-- NirmalPrinceJ/integratewise-webhooks -->
+          <div class="repo-card webhook">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/integratewise-webhooks" target="_blank"
+                >NirmalPrinceJ/integratewise-webhooks</a
+              >
+              <span class="status-badge deprecated">Likely Duplicate</span>
+            </div>
+            <p class="repo-desc">⚠️ DUPLICATE - Same as integratewise/integratewise-webhooks</p>
+            <div class="deploy-info">
+              <div class="label">Action</div>
+              <div class="url">Consolidate to org repo</div>
+            </div>
+          </div>
+
+          <!-- NirmalPrinceJ/hub-controller-db -->
+          <div class="repo-card hub">
+            <div class="repo-name">
+              <a href="https://github.com/NirmalPrinceJ/hub-controller-db" target="_blank"
+                >NirmalPrinceJ/hub-controller-db</a
+              >
+              <span class="status-badge private">Private/Inaccessible</span>
+            </div>
+            <p class="repo-desc">Database layer for hub-controller - migrations and schemas</p>
+            <div class="deploy-info">
+              <div class="label">Note</div>
+              <div class="url">Unable to fetch - may be private repo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Repository Mapping Table -->
+      <h2 style="color: #f0f6fc; margin: 40px 0 20px">📊 Repository Mapping & Purpose</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Purpose</th>
+            <th>Deployed To</th>
+            <th>Status</th>
+            <th>Action Needed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>integratewise/integratewise</code></td>
+            <td>Marketing Website</td>
+            <td>integratewise.online</td>
+            <td><span class="status-badge active">Active</span></td>
+            <td>✅ Keep</td>
+          </tr>
+          <tr>
+            <td><code>integratewise/integratewise-webhooks</code></td>
+            <td>Webhook Ingress (BYOT)</td>
+            <td>webhooks.integratewise.online</td>
+            <td><span class="status-badge active">Active</span></td>
+            <td>✅ Keep (Primary)</td>
+          </tr>
+          <tr>
+            <td><code>integratewise/hub-controller</code></td>
+            <td>Dashboard Controller</td>
+            <td>hub-controller.vercel.app</td>
+            <td><span class="status-badge active">Active</span></td>
+            <td>🔄 Evaluate purpose</td>
+          </tr>
+          <tr>
+            <td><code>integratewise/hub-platform</code></td>
+            <td>Hub Monorepo (API, FE, Worker)</td>
+            <td>TBD</td>
+            <td><span class="status-badge wip">WIP</span></td>
+            <td>🔄 Complete or deprecate</td>
+          </tr>
+          <tr>
+            <td><code>NirmalPrinceJ/integrationwise-os</code></td>
+            <td>Main AI Workspace App</td>
+            <td>os.integratewise.online</td>
+            <td><span class="status-badge private">Private</span></td>
+            <td>🔀 Transfer to org</td>
+          </tr>
+          <tr>
+            <td><code>NirmalPrinceJ/integratewise-spine</code></td>
+            <td>ATLAS SPINE Data Layer</td>
+            <td>Internal</td>
+            <td><span class="status-badge private">Private</span></td>
+            <td>🔀 Transfer to org</td>
+          </tr>
+          <tr>
+            <td><code>NirmalPrinceJ/integratewise-webhooks</code></td>
+            <td>Webhooks (Duplicate)</td>
+            <td>-</td>
+            <td><span class="status-badge deprecated">Duplicate</span></td>
+            <td>❌ Archive/Delete</td>
+          </tr>
+          <tr>
+            <td><code>NirmalPrinceJ/hub-controller-db</code></td>
+            <td>Hub DB Schemas</td>
+            <td>-</td>
+            <td><span class="status-badge private">Private</span></td>
+            <td>🔄 Merge into hub-platform</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Consolidation Recommendations -->
+      <div class="consolidation">
+        <h3>🔀 Repository Consolidation Recommendations</h3>
+
+        <div class="consolidation-item">
+          <h4>1. Transfer Core Repos to Organization</h4>
+          <p>
+            Move <code>NirmalPrinceJ/integrationwise-os</code> and
+            <code>NirmalPrinceJ/integratewise-spine</code> to
+            <code>integratewise/</code> organization for better team access and CI/CD.
+          </p>
+        </div>
+
+        <div class="consolidation-item">
+          <h4>2. Archive Duplicates</h4>
+          <p>
+            Archive <code>NirmalPrinceJ/integratewise-webhooks</code> - the org version is already
+            deployed and active at webhooks.integratewise.online
+          </p>
+        </div>
+
+        <div class="consolidation-item">
+          <h4>3. Consolidate Hub Repos</h4>
+          <p>
+            Merge <code>hub-controller</code>, <code>hub-platform</code>, and
+            <code>hub-controller-db</code> into a single monorepo structure or clearly define their
+            boundaries.
+          </p>
+        </div>
+
+        <div class="consolidation-item">
+          <h4>4. Clarify integratewise-os vs integrationwise-os</h4>
+          <p>
+            You have repos with both <code>integratewise-os</code> and
+            <code>integrationwise-os</code> (note the missing 'a'). Standardize naming convention.
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Needed -->
+      <div class="action-needed">
+        <h3>⚠️ Immediate Actions Required</h3>
+        <ul>
+          <li>
+            <strong>Access Issue:</strong> 6 repositories returned fetch errors - confirm if they
+            are private or check repository names
+          </li>
+          <li>
+            <strong>Naming Conflict:</strong> Resolve <code>integratewise-os</code> vs
+            <code>integrationwise-os</code> confusion
+          </li>
+          <li>
+            <strong>Webhook Duplicate:</strong> Both org and personal account have
+            <code>integratewise-webhooks</code>
+          </li>
+          <li>
+            <strong>Hub Sprawl:</strong> 3+ repos related to "hub" - consolidate or document
+            separation of concerns
+          </li>
+        </ul>
+      </div>
+
+      <!-- Proposed Final Structure -->
+      <h2 style="color: #f0f6fc; margin: 40px 0 20px">✨ Proposed Clean Repository Structure</h2>
+      <div class="repo-grid">
+        <div class="repo-card primary">
+          <div class="repo-name">integratewise/os</div>
+          <p class="repo-desc">Main AI Workspace application - Next.js 14, React 18, TypeScript</p>
+          <div class="deploy-info">
+            <div class="label">Deploys to</div>
+            <div class="url">os.integratewise.online</div>
+          </div>
+        </div>
+
+        <div class="repo-card spine">
+          <div class="repo-name">integratewise/spine</div>
+          <p class="repo-desc">ATLAS SPINE data layer - normalization engine, entity schemas</p>
+          <div class="deploy-info">
+            <div class="label">Used by</div>
+            <div class="url">AI Loader + Agents</div>
+          </div>
+        </div>
+
+        <div class="repo-card webhook">
+          <div class="repo-name">integratewise/webhooks</div>
+          <p class="repo-desc">BYOT webhook ingress - Cloudflare Workers + Neon</p>
+          <div class="deploy-info">
+            <div class="label">Deploys to</div>
+            <div class="url">webhooks.integratewise.online</div>
+          </div>
+        </div>
+
+        <div class="repo-card hub">
+          <div class="repo-name">integratewise/hub</div>
+          <p class="repo-desc">Resource Hub - templates, docs, community content</p>
+          <div class="deploy-info">
+            <div class="label">Deploys to</div>
+            <div class="url">hub.integratewise.online</div>
+          </div>
+        </div>
+
+        <div class="repo-card website">
+          <div class="repo-name">integratewise/website</div>
+          <p class="repo-desc">Marketing website - static HTML/CSS</p>
+          <div class="deploy-info">
+            <div class="label">Deploys to</div>
+            <div class="url">integratewise.online</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>IntegrateWise GitHub Repository Inventory • Generated January 6, 2026</p>
+        <p>
+          Note: Some repositories could not be fetched - they may be private or the names may have
+          changed.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

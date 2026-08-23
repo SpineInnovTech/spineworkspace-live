@@ -1,0 +1,138 @@
+name = "integratewise-task-management"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Task Registry — D1 persistence for scheduled tasks
+[[d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks"
+database_id = "0ac67684-b7eb-4f28-b0a8-60771b909d03"
+
+# Service bindings for capability invocation + MCP pool fallback
+# Removed: a TASK_MANAGEMENT binding pointing at this same Worker. It was declared in
+# the Env type (src/scheduler-do.ts) but never invoked, and a self-binding cannot
+# resolve on a first deploy because the target does not exist yet.
+
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
+# Queue bindings — ops-dlq is shared across the platform
+[[queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq"
+
+# `binding` is not a valid field on a queue consumer (producers take it, consumers
+# don't) — Wrangler warns and ignores it. The producer block above supplies DLQ.
+#
+# NOTE: dead_letter_queue is the same queue this consumer reads, so a message that
+# exhausts its retries is re-delivered to itself and can loop indefinitely. Point it
+# at a distinct queue (e.g. ops-dlq-parked) before this consumer runs in prod.
+[[queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq"
+
+# Durable Object — Scheduler DO for alarm-based and event-based dispatch
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management"
+
+[env.dev]
+vars = { ENVIRONMENT = "development" }
+
+[[env.dev.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-dev"
+database_id = "50b9f78a-40d8-4e21-a816-ab7aa24fa0d5"
+
+[[env.dev.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
+[[env.dev.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-dev"
+
+[[env.dev.queues.consumers]]
+binding = "DLQ"
+queue = "ops-dlq-dev"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-dev"
+
+[[env.dev.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-dev"
+
+# customer-zero profile. Deploys as integratewise-task-management-test and is the
+# TASK_MANAGEMENT target for integratewise-mcp-pool-test.
+[env.test]
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-test"
+database_id = "8f3f758a-8090-48d9-83ce-b62bc0693a13"
+
+[[env.test.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-test"
+
+[[env.test.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-test"
+
+[[env.test.queues.consumers]]
+queue = "ops-dlq-test"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-test"
+
+[[env.test.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-test"
+
+[env.prod]
+vars = { ENVIRONMENT = "production" }
+
+# BLOCKED: database_id is empty, so a real (non-dry-run) deploy of this environment
+# will fail. integratewise-tasks-prod has not been provisioned, and the API token in
+# use lacks D1 permissions, so it could not be created or looked up here. Provision
+# the database and paste its UUID before deploying task-management to prod.
+[[env.prod.d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks-prod"
+database_id = "0a5458df-db48-44d5-b878-bdfe916991ce"
+
+# Not inherited from the top level.
+[[env.prod.services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-prod"
+
+[[env.prod.queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq-prod"
+
+# `binding` is not valid on a queue consumer — the producer above supplies DLQ.
+# dead_letter_queue now points at a distinct parking queue: previously it named the
+# same queue this consumer reads, so an exhausted message was redelivered to itself.
+[[env.prod.queues.consumers]]
+queue = "ops-dlq-prod"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq-prod-parked"
+
+[[env.prod.durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management-prod"

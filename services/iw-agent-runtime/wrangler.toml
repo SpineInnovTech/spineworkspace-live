@@ -1,0 +1,269 @@
+name = "iw-agent-runtime"
+main = "src/index.ts"
+compatibility_date = "2026-06-09"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "dev"
+LOG_LEVEL = "debug"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+
+# Direct D1 binding for spine read operations
+[[d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# Direct KV binding for cache
+[[kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+# Workers AI binding
+[ai]
+binding = "AI"
+
+# Service bindings — internal routing between live Cloudflare services only.
+[[services]]
+binding = "INTELLIGENCE"
+service = "intelligence"
+
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+[[services]]
+binding = "CONTINUITY"
+service = "continuity"
+
+[[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+# Durable Object bindings
+[[durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+# Class registration migrations
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = [
+  "DiscoveryAgent",
+  "SchemaAgent",
+  "TriageAgent",
+  "CoworkerAgent",
+  "AdaptiveAutotunerAgent",
+]
+
+# ─── Test environment ──────────────────────────────────────────────────────
+[env.test]
+name = "iw-agent-runtime-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+LOG_LEVEL = "debug"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+JWT_SECRET = "iw-customer-zero-edge-secret-2026-integratewise"
+
+[[env.test.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[[env.test.kv_namespaces]]
+binding = "CACHE"
+id = "18f20cce477a4e92a6be398074d21449"
+
+[[env.test.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-staging"
+
+[env.test.ai]
+binding = "AI"
+
+[[env.test.durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[env.test.durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+# ─── Production environment ────────────────────────────────────────────────
+[env.prod]
+name = "iw-agent-runtime-prod"
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
+DEFAULT_TENANT_ID = "iw-customer-zero"
+DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+
+# database_name was "integratewise-spine-cache-prod", which does not exist — the id
+# below is integratewise-spine-cache. Wrangler resolves by id, so this was cosmetic,
+# but the mismatch made the prod store look isolated when it is not.
+[[env.prod.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.prod.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
+
+# ── Not inherited from the top level by named environments. ──
+# Without the blocks below the prod Worker deploys with none of its seven agent
+# Durable Objects, no sibling service bindings, and no Workers AI binding — i.e. the
+# agent runtime would start with no agents.
+
+[env.prod.ai]
+binding = "AI"
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CoworkerAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+[[env.prod.migrations]]
+tag = "v1"
+new_sqlite_classes = ["TwinAgent", "TenantBrainDO"]
+
+[[env.prod.migrations]]
+tag = "v2"
+new_sqlite_classes = [
+  "DiscoveryAgent",
+  "SchemaAgent",
+  "TriageAgent",
+  "CoworkerAgent",
+  "AdaptiveAutotunerAgent",
+]
+
+[dev]
+port = 8808
+inspector_port = 9268

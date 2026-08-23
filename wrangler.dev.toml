@@ -1,0 +1,58 @@
+name = "integratewise-dev"
+main = "src/index.ts"
+env = "dev"
+compatibility_date = "2024-12-01"
+
+# Cloudflare Account - Dev
+account_id = "${CLOUDFLARE_ACCOUNT_ID_DEV}"
+workers_dev = true
+
+# Environments
+[env.dev]
+name = "integratewise-dev"
+routes = [
+  { pattern = "*.dev.integratewise.internal", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" },
+  { pattern = "dev.integratewise.internal/*", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" }
+]
+
+# KV Namespace (Dev)
+[[kv_namespaces]]
+binding = "KV_DEV"
+id = "${KV_NAMESPACE_ID_DEV}"
+preview_id = "${KV_NAMESPACE_PREVIEW_ID_DEV}"
+
+# D1 Database (Dev)
+[[d1_databases]]
+binding = "D1_DEV"
+database_id = "${D1_DATABASE_ID_DEV}"
+database_name = "dev_db"
+
+# Environment Variables (Dev)
+[env.dev.vars]
+DEPLOYMENT_PROFILE = "dev"
+ENVIRONMENT = "development"
+LOG_LEVEL = "debug"
+NEON_TUNNEL_ENDPOINT = "neon.dev.integratewise.internal"
+MCP_POOL_ENDPOINT = "mcp-dev.integratewise.internal"
+MCP_POOL_REPLICAS = "2"
+RATE_LIMIT_REQUESTS_PER_SEC = "1000"
+RATE_LIMIT_BURST = "2000"
+FF_EXPERIMENTAL_FEATURES = "true"
+FF_DEBUG_MODE = "true"
+FF_PERFORMANCE_MONITORING = "true"
+
+# Secrets (stored separately)
+# NEON_TUNNEL_AUTH_TOKEN = "..."
+# NEON_DATABASE_URL = "..."
+# CLOUDFLARE_API_TOKEN = "..."
+
+# Observability (Dev)
+[observability]
+enabled = true
+
+# Triggers (Dev - Manual deploy only)
+[triggers]
+crons = []
+
+# Analytics Engine (Dev)
+[analytics_engine_datasets]

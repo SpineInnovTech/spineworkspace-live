@@ -1,0 +1,46 @@
+# IntegrateWise Monorepo Cloudflare Deployment Config
+# Root workspace orchestrates all services via pnpm workspaces
+
+[env.production]
+name = "integratewise-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.staging]
+name = "integratewise-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.development]
+name = "integratewise-dev"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+# Service deployment order and bindings
+# Gateway → entrypoint, depends on all services
+# Services deploy independently, Gateway binds them
+
+[services]
+# Gateway routes to all services
+gateway = { binding = "GATEWAY" }
+pipeline = { binding = "PIPELINE" }
+spine = { binding = "SPINE" }
+connector = { binding = "CONNECTOR" }
+intelligence = { binding = "INTELLIGENCE" }
+knowledge = { binding = "KNOWLEDGE" }
+workflow = { binding = "WORKFLOW" }
+hermes = { binding = "HERMES" }
+
+# Build outputs
+[build]
+command = "pnpm turbo run build --filter='./services/*' --filter='./packages/*'"
+cwd = "."
+
+# Observability
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1

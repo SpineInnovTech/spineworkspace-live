@@ -1,0 +1,235 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Hermès — governed execution service
+# 3-profile shape (Platform Lock): top-level = dev, [env.test] = customer-zero,
+# [env.prod] = external. Named environments never inherit bindings; each
+# profile declares its own complete binding set.
+# ═══════════════════════════════════════════════════════════════════════════
+name = "integratewise-hermes"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Observability
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+# Service bindings — execution layer talks to the mesh.
+# GOVERN is the authority source: Hermes verifies every execution against it.
+[[services]]
+binding = "GOVERN"
+service = "integratewise-govern-worker"
+
+# CONNECTOR owns provider credentials and protocols. Hermes never sees a credential.
+[[services]]
+binding = "CONNECTOR"
+service = "connector"
+
+# PIPELINE receives reconciled outcomes for canonical promotion.
+[[services]]
+binding = "PIPELINE"
+service = "pipeline"
+
+[[services]]
+binding = "SPINE"
+service = "pipeline"
+
+[[services]]
+binding = "KNOWLEDGE"
+service = "knowledge"
+
+[[services]]
+binding = "CONTINUITY"
+service = "continuity"
+
+[[services]]
+binding = "WORKFLOW"
+service = "workflow"
+
+# Durable Objects — execution state machine
+[durable_objects]
+bindings = [
+  { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
+  { name = "STREAM_HUB", class_name = "StreamHubDO" }
+]
+
+[[migrations]]
+tag = "v1-execution-engine"
+new_sqlite_classes = ["ExecutionEngineDO", "StreamHubDO"]
+
+# KV for execution metadata and rate limiting
+[[kv_namespaces]]
+binding = "EXECUTION_META"
+id = "194227e14a9844b896cebe6564af3ec1"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "8f61d841d2574061ac1d547187d72a58"
+
+# NOTE: no queue bindings in any profile yet. src/ never reads OUTCOMES_QUEUE
+# and the Worker exports no queue() handler, so a queues.consumers block
+# cannot deploy. The old top-level blocks referenced the nonexistent
+# "execution-outcomes" queue and were removed as dead config.
+# [env.prod] declares a producer-only binding (forward provisioning for the
+# outcome stream); the consumer belongs to the reconciling service and lands
+# with the code that actually consumes it.
+
+[vars]
+N8N_API_VERSION = "v1"
+N8N_FALLBACK_MODE = "durable_object"
+# SERVICE_SECRET and APPROVAL_SIGNING_SECRET are never vars. In prod they are
+# bound from the account Secrets Store (see [env.prod]); without both,
+# /execute refuses to run rather than executing unverified.
+
+# ─── Customer-Zero (test) profile ───────────────────────────────────────────
+[env.test]
+name = "integratewise-hermes-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+N8N_API_VERSION = "v1"
+N8N_FALLBACK_MODE = "durable_object"
+ENVIRONMENT = "test"
+
+[env.test.durable_objects]
+bindings = [
+  { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
+  { name = "STREAM_HUB", class_name = "StreamHubDO" }
+]
+
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "SPINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "WORKFLOW"
+service = "workflow-test"
+
+[[env.test.kv_namespaces]]
+binding = "EXECUTION_META"
+id = "86bba61e74da40f3973c395b39f8e0f0"
+
+[[env.test.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "4a54bcf8dbf04afaaa49a860e7fa8908"
+
+[[env.test.queues.producers]]
+queue = "ops-dlq-test"
+binding = "OUTCOMES_QUEUE"
+
+# ─── External (prod) profile ────────────────────────────────────────────────
+# Deploy: wrangler deploy --env=prod
+# Every binding below targets the external prod ring only. No test aliases,
+# no shared IDs — release validation enforces test/prod disjointness.
+[env.prod]
+name = "integratewise-hermes-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+N8N_API_VERSION = "v1"
+N8N_FALLBACK_MODE = "durable_object"
+ENVIRONMENT = "prod"
+
+[env.prod.durable_objects]
+bindings = [
+  { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
+  { name = "STREAM_HUB", class_name = "StreamHubDO" }
+]
+
+[[env.prod.migrations]]
+tag = "v1-execution-engine"
+new_sqlite_classes = ["ExecutionEngineDO", "StreamHubDO"]
+
+# Execution authority — govern-prod is the prod approval/policy authority.
+[[env.prod.services]]
+binding = "GOVERN"
+service = "govern-prod"
+
+# Provider credentials stay inside the connector boundary.
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "WORKFLOW"
+service = "workflow-prod"
+
+# Production-only execution metadata and rate-limit namespaces.
+[[env.prod.kv_namespaces]]
+binding = "EXECUTION_META"
+id = "c04dafe8ca264cd7bce9393c0181c70d"
+
+[[env.prod.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "9bfae778e4784880b1a3fdf33dbb2dfd"
+
+# Production outcome queue (producer side; consumer wiring lands with the
+# reconciling service that reads it).
+[[env.prod.queues.producers]]
+queue = "execution-outcomes-prod"
+binding = "OUTCOMES_QUEUE"
+
+# Service auth and approval signing, bound from the account Secrets Store.
+[[env.prod.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "APPROVAL_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "APPROVAL_SIGNING_SECRET"
+
+[dev]
+inspector_port = 9273
+port = 8802
+
+# Test counterpart of the prod SERVICE_SECRET binding above, under a distinct
+# secret name so the two environments never share a credential.
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET_TEST"

@@ -1,0 +1,7 @@
+# Pre-commit: format check only (fast, catches obvious issues)
+# Install: npx lefthook install
+pre-commit:
+  commands:
+    format:
+      glob: "*.{ts,tsx,js,jsx,json,md,css,mjs}"
+      run: pnpm exec prettier --check {staged_files}
