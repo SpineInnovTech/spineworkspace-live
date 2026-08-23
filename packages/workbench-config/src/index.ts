@@ -111,6 +111,17 @@ export function getAllRoleIds(): RoleId[] {
   return Object.keys(roleConfigs) as RoleId[];
 }
 
+/** Domain workbenches — 15 external work domains → 12 role projections (Role Mapping Package). */
+export {
+  DOMAIN_WORKBENCHES,
+  INTERNAL_SURFACES,
+  COMMON_PLATFORM_HOSTS,
+  getDomainWorkbench,
+  getDomainWorkbenchByHostname,
+  getWorkNavigationForDomain,
+} from "./domain-workbenches";
+export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
+
 /** Get role config for a CTXEnum value. */
 export function getRoleForContext(ctx: string): RoleConfig | undefined {
   const ctxMap: Record<string, RoleId> = {
