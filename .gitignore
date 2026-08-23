@@ -124,3 +124,6 @@ docs/status/
 .tmp/
 .env*
 apps/marketing-sites/
+
+# Build artifacts
+releases/
