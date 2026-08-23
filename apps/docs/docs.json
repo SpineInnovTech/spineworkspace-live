@@ -410,7 +410,7 @@
     "links": [
       {
         "label": "GitHub",
-        "href": "https://github.com/NirmalPrinceJ/integratewise-live"
+        "href": "https://github.com/Integratewise/integratewise-live"
       },
       {
         "label": "Platform",
@@ -420,7 +420,7 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/NirmalPrinceJ/integratewise-live",
+      "github": "https://github.com/Integratewise/integratewise-live",
       "twitter": "https://twitter.com/IntegrateWise"
     }
   },
@@ -429,5 +429,8 @@
   },
   "fonts": {
     "family": "Roboto"
+  },
+  "markdown": {
+    "schema": true
   }
 }
