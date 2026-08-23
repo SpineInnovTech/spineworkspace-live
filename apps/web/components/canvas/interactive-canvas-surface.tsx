@@ -1,5 +1,10 @@
 "use client";
 
+// Interactive Canvas Surface — spatial working surface for the Work section.
+// Renders JSONB projections from the ActiveContextBundle as interactive nodes.
+// Supports initiative, insight, decision, task, and entity node types.
+// From tools we extract context and business context — canvas visualizes that context spatially.
+
 import { useState, useRef, useEffect, useCallback, type MouseEvent } from "react";
 import {
   Sparkles,

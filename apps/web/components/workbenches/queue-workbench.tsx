@@ -1,5 +1,9 @@
 "use client";
 
+// Queue Workbench — dynamic execution queue from the Common sidebar.
+// Priority engine, OODA, signals, deadlines, dependencies, AI prioritization, role context.
+// Part of the Self-Organizing Workspace: queue surfaces the most impactful work next.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,9 @@
 "use client";
 
+// Projection Route Runtime — resolves the route to a Work section view.
+// Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
+// Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
+
 import { DomainViewShell } from "@/components/projections/domain-view-shell";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 

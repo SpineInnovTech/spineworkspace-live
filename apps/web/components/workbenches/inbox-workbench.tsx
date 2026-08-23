@@ -1,5 +1,10 @@
 "use client";
 
+// Inbox Workbench — unified operational inbox from the Common sidebar.
+// Aggregates email, chat, CRM, AI-generated follow-ups, connector events, workflow events.
+// Part of the Self-Organizing Workspace: signals flow into Spine via Flow A/B/C, inbox surfaces them.
+// From tools we extract context and business context, not raw dumps.
+
 import { useState, startTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

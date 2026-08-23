@@ -1,5 +1,10 @@
 "use client";
 
+// Entity Projection View — resolves ProjectionKind → surface (table, board, calendar, dashboard, canvas, feed).
+// Takes authorized payload from ActiveContextBundle → renders the role-specific projection.
+// Also lazy-loads specialized workbenches (Inbox, Email, Chat) for Common sidebar sections.
+// Part of the Work section: role-specific views rendered from spine projections.
+
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { ProjectionDestination, ProjectionKind } from "@/lib/projections";

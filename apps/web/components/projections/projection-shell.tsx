@@ -1,5 +1,9 @@
 "use client";
 
+// Projection Shell — generic shell for rendering projection surfaces (table, board, calendar, dashboard, canvas, feed).
+// Used by domain views to wrap their content with breadcrumbs, filters, and entity selection.
+// Part of the Work section: renders the role-specific view from the ActiveContextBundle.
+
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

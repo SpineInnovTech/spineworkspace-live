@@ -1,4 +1,10 @@
-// packages/spine-schema/src/entities.ts
+// packages/spine-schema/src/entities.ts — Spine Fabric canonical entities
+// Product: Business Context and Continuity. Spine is governed contextual-memory substrate
+// (Canonical Fortress DB write/read-protected -> tunnels to Operational DB for AI/agents).
+// Loader/Normalizer extracts business context from connected sources (not raw dumps):
+//   Flow D (One Auth gate) -> Flow A structured (HubSpot/Sales) / Flow B unstructured (Gmail/Notion/Slack)
+//   / Flow C explicitly selected human-AI work -> spine -> projections -> Workbench.
+// Humans are core actors; one Workbench without juggling. See domain-workbenches.ts for Workbench mapping.
 
 import type { CanonicalObjectDefinition } from "./object-kind.js";
 

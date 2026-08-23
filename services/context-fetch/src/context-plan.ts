@@ -1,3 +1,14 @@
+// Context Assembly Runtime — assembles ActiveContextBundle from Spine Fabric.
+// This is where Workbench + Agents contribute to context:
+//   1. Workbench selects entity → source_view_id + entity_spine_id → context:fetch
+//   2. Gateway validates One Auth session → TrustedContextIdentity
+//   3. This module resolves: entityContext + relationships + knowledge + memory (5 scopes)
+//     + evidence + capabilities + freshness + policy + uncertainty
+//   4. Twin/Agent OODA observes assembled bundle → reasons → proposes next action
+//   5. Governed capability executes → receipt → re-ingestion → refreshed projection
+//   6. MCP Pool + ADK orchestrator enable tool-to-tool + agent-to-agent continuity
+// Spine = connecting layer between all tools; LLMs access operational DB via this bundle.
+
 import {
   assembleEntity360,
   assessEntity360Formation,

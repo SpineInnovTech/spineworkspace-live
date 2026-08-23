@@ -1,5 +1,9 @@
 "use client";
 
+// Chat Workbench — unified conversation from the Common sidebar.
+// Slack, Teams, Discord, internal chat, MCP messaging, AI conversations all in one surface.
+// Part of the zero-juggling contract: one Workbench across every authorized system.
+
 import { useState, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

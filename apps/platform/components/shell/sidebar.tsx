@@ -1,4 +1,13 @@
 "use client";
+// Platform Shell Sidebar — System path owned by apps/platform
+// Provides Platform group (Activate / Data & Memory / Intelligence / Execution & Control)
+//   Integration Manager, Connector Marketplace, Activation Hub, Capability Manager, MCP Pool,
+//   AI Models, Knowledge, Memory & Continuity, Automation, Pipelines, Governance, Observability,
+//   Administration (Orgs/Users/Roles/Permissions/Audit/Billing/Deployments/API Keys/Security/Paywall)
+// Contrasts with Product Workbench sidebar (apps/web/components/shell/domain-workbench-sidebar.tsx,
+// User path owned by Product): COMMON (Home/My Work/Communications/Personal) + WORK
+// (Role×Dept×Industry projections via ActiveContextBundle) + PLATFORM links.
+// System path = Identity/Connector/Governance/Spine Fabric; User path = Workspace/Memory/Agent/Domain UX.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

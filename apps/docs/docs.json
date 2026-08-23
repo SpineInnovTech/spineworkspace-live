@@ -15,11 +15,17 @@
         "pages": ["index", "quickstart", "getting-started/overview"]
       },
       {
+        "group": "Public",
+        "pages": ["public/company", "public/product", "public/api"]
+      },
+      {
         "group": "Architecture",
         "pages": [
           "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
           "architecture/SYSTEM_ARCHITECTURE_CANONICAL",
-          "architecture/INTEGRATEWISE_USER_JOURNEY"
+          "architecture/INTEGRATEWISE_USER_JOURNEY",
+          "architecture/SPINEWORKSPACE_INFORMATION_ARCHITECTURE_v2",
+          "architecture/TOTAL_END_STATE_CONTRACT"
         ]
       },
       {
@@ -31,12 +37,25 @@
         "pages": ["developers/sdk", "developers/api-reference", "developers/guides"]
       },
       {
-        "group": "Operations",
-        "pages": ["operations/deployment", "operations/architecture", "operations/governance"]
-      },
-      {
         "group": "Connectors",
         "pages": ["connectors"]
+      },
+      {
+        "group": "Internal",
+        "pages": ["internal/architecture", "internal/operations", "internal/development"]
+      },
+      {
+        "group": "Strategy",
+        "pages": [
+          "strategy/business-strategy",
+          "strategy/market-positioning",
+          "strategy/product-strategy",
+          "strategy/growth"
+        ]
+      },
+      {
+        "group": "Operations",
+        "pages": ["operations/deployment", "operations/architecture", "operations/governance"]
       }
     ]
   },

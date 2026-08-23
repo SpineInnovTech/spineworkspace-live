@@ -1,3 +1,9 @@
+// Gateway Context Fetch — System path (Platform owns).
+// Gateway validates One Auth session → TrustedContextIdentity → forwards to context-fetch service.
+// This is the boundary between System path (identity/authority) and User path (context assembly).
+// Workbench selects entity → Gateway resolves identity → context-fetch assembles ActiveContextBundle.
+// Twin/Agent OODA then reasons over the bundle → proposes → governed capability → receipt → Spine updated.
+
 import {
   digestContextRequestBody,
   signContextGatewayAssertion,
