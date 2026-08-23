@@ -1,5 +1,10 @@
 "use client";
 
+// Agent Activation Drawer — surfaces domain-specific agents (Twin, Triage, Co-worker) for the Work section.
+// Agents are invisible backstage specialists that continuously evaluate signals from Flow A/B/C.
+// Twin is the sole user-facing orchestrator executing the OODA loop.
+// Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
+
 import { useState } from "react";
 import {
   Sparkles,

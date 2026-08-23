@@ -1,5 +1,9 @@
 "use client";
 
+// Meetings Workbench — meeting OS from the Common sidebar.
+// Preparation, briefing, live assistance, recording, transcript, action extraction, follow-ups.
+// Part of the zero-juggling contract: one Workbench across every authorized system.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

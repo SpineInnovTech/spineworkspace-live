@@ -1,5 +1,11 @@
 "use client";
 
+// Domain View Shell — User path (Product owns). This is the Work section renderer.
+// Takes ActiveContextBundle from context-fetch → renders Views + Canvas + Twin + Governance actions.
+// Self-organizing loop: Workbench selection → context:fetch → bundle assembled →
+// Views rendered → user acts → governed capability → receipt → Spine updated → next tool continues.
+// From tools we extract context and business context, not raw dumps.
+
 import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 import { useRef, useState, type ElementRef, type KeyboardEvent, type ReactNode } from "react";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";

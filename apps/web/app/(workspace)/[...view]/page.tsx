@@ -1,5 +1,9 @@
 import { headers } from "next/headers";
 
+// Work View Page — catch-all route for all Work section views.
+// Resolves view path → loadProjectionRoute → ProjectionRouteRuntime → DomainViewShell.
+// Part of the User path: subdomain → department → role → projection = f(role, dept, industry, policy).
+
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
 import {
   loadProjectionRoute,

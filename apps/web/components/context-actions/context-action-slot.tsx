@@ -1,5 +1,11 @@
 "use client";
 
+// Context Action Slot — governs what actions are available on a work item.
+// Receives ActiveContextBundle + InteractionControl → decides: Ask Twin / Assign Twin / Store in Spine / Approve.
+// This is the governed capability surface — user never writes directly to source tools.
+// All mutations follow: Intent → Twin Proposal → Capability Resolution → Policy Check →
+// Approval (if required) → Execution → Provider Acceptance → Reconciliation → Spine Update.
+
 import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import type { InteractionControl } from "@integratewise/workbench-config";

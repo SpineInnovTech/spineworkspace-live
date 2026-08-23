@@ -1,5 +1,10 @@
 "use client";
 
+// Proposal Approval Card — renders a governed approval for a Twin-proposed action.
+// Part of the HITL governance loop: Twin proposes → this card surfaces → human approves/rejects.
+// All write-backs follow: Intent → Twin Proposal → Capability Resolution → Policy Check →
+// Approval (if required) → Execution → Provider Acceptance → Reconciliation → Spine Update.
+
 import type { ReactNode } from "react";
 
 interface ProposalApprovalCardProps {

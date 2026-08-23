@@ -1,5 +1,9 @@
 "use client";
 
+// Approvals Workbench — HITL governance from the Common sidebar.
+// Publishing, budget, connector, AI, write-back, customer, deployment, security approvals.
+// Part of the governed execution loop: every write crossing a system boundary passes through governance.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

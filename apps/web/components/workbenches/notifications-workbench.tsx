@@ -1,5 +1,9 @@
 "use client";
 
+// Notifications Workbench — workspace event stream from the Common sidebar.
+// Connectors, pipelines, agents, skills, workflows, governance, security, platform events.
+// Part of the Self-Organizing Workspace: events flow into Spine, notifications surface them.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

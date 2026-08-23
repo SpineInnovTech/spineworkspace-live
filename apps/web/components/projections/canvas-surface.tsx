@@ -1,5 +1,9 @@
 "use client";
 
+// Canvas Surface — renders JSONB-rich spatial projections for a work item.
+// Shows connected apps, health metrics, signals, events, relationships, and entity timeline.
+// From tools we extract context and business context — canvas visualizes that context spatially.
+
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";

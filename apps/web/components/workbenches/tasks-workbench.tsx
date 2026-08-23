@@ -1,5 +1,9 @@
 "use client";
 
+// Tasks Workbench — universal execution queue from the Common sidebar.
+// Manual, AI-generated, workflow, connector, scheduled, recurring tasks with dependencies and SLA.
+// Part of the Self-Organizing Workspace: tasks surface from Spine projections.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

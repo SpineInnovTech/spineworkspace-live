@@ -1,5 +1,9 @@
 "use client";
 
+// Projection Surfaces — renders projection records as table rows with status, owner, and stage.
+// Each record is a spine-projected entity from the ActiveContextBundle.
+// User never writes directly to source tools — actions go through governed capability fabric.
+
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";

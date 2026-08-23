@@ -1,28 +1,79 @@
 # SpineWorkspace Information Architecture
 
-Status: RETAINED IMPLEMENTATION REFERENCE — subordinate to
-[`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2. Its host/navigation
-details apply only where compatible with the canonical product, taxonomy and authority laws.
-Scope: Subdomain routing, sidebar structure, work projections, platform sections, and navigation contracts.
-Canonical Owner: IntegrateWise Platform
-Last Verified: 2026-08-07
+**Status:** CANONICAL · COMPREHENSIVE v2.0
+**Owner:** IntegrateWise Platform
+**Scope:** Complete Information Architecture including Domain Topology, Sidebar Structure, Work Projections, Platform Services, and Technical Implementation
+**Last Updated:** 2026-08-21
 
 ---
 
-## 1. Purpose
+## 1. Executive Summary — Who We Are
 
-This document defines the information architecture for SpineWorkspace — the
-unified operational surface of IntegrateWise.
+IntegrateWise is the **persona-shaped operating system** that sits between third-party AI assistants and human systems of record. We convert distribution traffic into tenant truth, then operate a Twin on that truth.
 
-SpineWorkspace is one application. Subdomain routing resolves the department
-context. Every subdomain shares the same shell, sidebar, platform capabilities,
-auth, connectors, marketplace, MCP, and integration manager. The Work section
-is the only section that changes per subdomain — it renders domain-specific
-projections based on Role × Department × Industry.
+**Core Doctrine:**
+- Distribution is ingress — every AI assistant marketplace is a tenant-acquisition channel
+- Truth you own — the Spine is canonical; AI tools are projections
+- AI you rent — the LLM provider is plumbable (Cloudflare AI Gateway); no vendor lock
+- Approval in between — every write that crosses a system boundary passes through the Governance Engine
+- One capability, every surface — the same cap_id resolves identically across all interfaces
+- Continuity over asking — the Spine is the source of context; the Twin never re-asks
+- Persona barrier — tenant_spine_config.industry × department defines the visible universe
+- Hard gates are non-negotiable — Soft-sync defaulting, 5-minute first-data-load, promotion-queue human approval
 
 ---
 
 ## 2. Subdomain Topology
+
+SpineWorkspace is **one application** with subdomain-based routing that resolves department context.
+
+```
+spineworkspace.com
+│
+├── www.spineworkspace.com             → Public marketing
+├── auth.spineworkspace.com            → One Access (Authentication & Identity)
+├── platform.spineworkspace.com        → Platform control plane
+│
+├── founder.spineworkspace.com         → Founder workspace
+├── sales.spineworkspace.com           → Sales workspace
+├── cs.spineworkspace.com              → Customer Success workspace
+├── marketing.spineworkspace.com       → Marketing workspace
+├── finance.spineworkspace.com         → Finance workspace
+├── operations.spineworkspace.com      → Operations workspace
+├── product.spineworkspace.com         → Product workspace
+├── engineering.spineworkspace.com     → Engineering workspace
+├── account-success.spineworkspace.com  → Account Success
+├── technical-account-success.spineworkspace.com → Technical Account Success
+├── business-intelligence.spineworkspace.com → Business Intelligence
+├── campaigns.spineworkspace.com       → Campaigns workspace
+├── knowledge-management.spineworkspace.com → Knowledge Management
+├── revops.spineworkspace.com          → Revenue Operations
+├── support.spineworkspace.com         → Support workspace
+├── brandstore.spineworkspace.com      → Brand Store
+├── book-of-records.spineworkspace.com → Book of Records
+├── ops.spineworkspace.com             → Ops workspace
+│
+└── future projections...
+```
+
+### Routing Contract
+
+The subdomain resolves to a **department identifier**. Combined with the authenticated user's role and the tenant's industry, this selects the Work projections rendered in the sidebar and main content area.
+
+**Key Principle:** Every department subdomain loads the **same application shell**. Only the Work section differs. `www`, `auth`, and `platform` are distinct surfaces with their own shells. Department subdomains share one shell.
+
+### Resolution Formula
+
+```
+subdomain → department
+session   → role
+tenant    → industry
+policy    → workspace configuration
+
+projection = f(role, department, industry, workspace_policy)
+```
+
+Each projection contains enough operational depth for a user to perform their **complete job** in the agentic era.
 
 ```
 spineworkspace.com

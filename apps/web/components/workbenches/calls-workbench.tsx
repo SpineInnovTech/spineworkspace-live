@@ -1,5 +1,9 @@
 "use client";
 
+// Calls Workbench — voice communication from the Common sidebar.
+// Call preparation, live notes, transcript, CRM linking, entity extraction, follow-up tasks.
+// Part of the zero-juggling contract: one Workbench across every authorized system.
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

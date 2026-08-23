@@ -1,5 +1,9 @@
 "use client";
 
+// Entity Context Panel — renders the Twin's assembled context for a work item.
+// Shows evidence, uncertainty, and governed actions from the ActiveContextBundle.
+// Part of the self-organizing loop: Twin assembles → this panel surfaces → user acts.
+
 import { useEffect, useRef, type ElementRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { ContextualTwinInvocation } from "@/components/context-actions/context-action-slot";

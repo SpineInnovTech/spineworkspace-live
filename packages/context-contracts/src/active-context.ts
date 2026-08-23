@@ -1,3 +1,10 @@
+// Context Assembly: Workbench + Agents contribute to ActiveContextBundle, not just consume it.
+// Workbench selection (entity_spine_id + view context) anchors fetchContext.
+// Twin/Agent OODA traverses spine_relationships + source_links + memory to assemble context.
+// MCP Pool + ADK orchestrator enable tool-to-tool + agent-to-agent continuity across connected sources.
+// Human selects entity → Workbench resolves role-specific View → context:fetch assembles bundle →
+// Twin reasons → governed capability acts → receipt returns → Spine updated → next user/tool continues.
+
 import type {
   Entity360FormationAssessment,
   Entity360Projection,
