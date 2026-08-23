@@ -23,7 +23,7 @@ import type {
  * Common sidebar navigation — User Path surface.
  * Shared across every configured operational hostname.
  *
- * Source: docs/architecture/CANONICAL_ARCHITECTURE_SPEC.md §17
+ * Source: apps/docs/architecture/CANONICAL_ARCHITECTURE_SPEC.mdx §17
  */
 export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   {
@@ -191,7 +191,7 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
  * Platform navigation — System Path surface.
  * Links to the separately owned Platform Control Plane.
  *
- * Source: docs/architecture/CANONICAL_ARCHITECTURE_SPEC.md §17
+ * Source: apps/docs/architecture/CANONICAL_ARCHITECTURE_SPEC.mdx §17
  */
 export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   {
@@ -221,7 +221,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
  * - WORK → Role-specific domain projections
  * - PLATFORM → ADMINISTRATION = System Path
  *
- * Source: docs/architecture/CANONICAL_ARCHITECTURE_SPEC.md §17
+ * Source: apps/docs/architecture/CANONICAL_ARCHITECTURE_SPEC.mdx §17
  */
 export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = [
   // ━━━ USER PATH ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
