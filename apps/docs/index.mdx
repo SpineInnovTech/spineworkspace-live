@@ -1,172 +1,158 @@
 ---
-title: IntegrateWise Documentation
-description: The complete documentation for IntegrateWise - The Intelligent Integration Platform
-hide_table_of_contents: false
----{
-
-# IntegrateWise: The Intelligent Integration Platform
-
-## Welcome
-
-**IntegrateWise** is revolutionizing how enterprises connect their applications, data, and workflows. We provide a single, intelligent platform that unifies your digital ecosystem into a cohesive operational fabric.
-
-## What We Do
-
-### The Problem
-Enterprise software landscapes are fragmented. Companies use dozens of SaaS applications that don't communicate with each other, leading to:
-- **Data Silos** - Information trapped in individual systems
-- **Manual Processes** - Re-keying data between applications  
-- **Integration Spaghetti** - Point-to-point connections that break constantly
-- **Lost Context** - No single view of customer, operations, or business state
-
-### The Solution
-IntegrateWise provides a **Canonical Spine** that connects, understands, and automates your enterprise applications.
-
-## Platform Overview
-
-### Core Components
-
-| Component | Purpose | Status |
-|-----------|---------|--------|
-| **Gateway** | Entry point routing all requests to microservices | ✅ Production |
-| **Pipeline** | Data processing and transformation engine | ✅ Production |
-| **Spine** | Entity relationship and synchronization core | ✅ Production |
-| **Connector Framework** | Plug-in architecture for 3rd party integrations | ✅ Production |
-| **Intelligence Engine** | AI/ML processing and insights generation | ✅ Production |
-| **Knowledge Service** | Semantic search and memory layer | ✅ Production |
-| **Workflow Engine** | Business process orchestration | ✅ Production |
-| **Hermes** | Execution, reconciliation, and sync service | ✅ Production |
-| **Govern** | Policy enforcement and audit | ✅ Production |
-| **Act** | Action execution and automation | ✅ Production |
-
-### Architecture Principles
-
-#### Canonical Spine Model
-- Single source of truth for all entity relationships
-- Unified schema across all connected systems
-- Real-time synchronization with intelligent conflict resolution
-
-#### Adaptive Workbench Framework
-- Role-based access control with fine-grained permissions
-- Context-aware UI composition
-- Personalized data surfaces based on user role and intent
-
-## Getting Started
-
-### For Developers
-
-Get started with our SDK in 5 minutes:
-
-```bash
-# Install the IntegrateWise SDK
-npm install @integratewise/sdk
-
-# Initialize a connector
-import { IntegrateWise } from '@integratewise/sdk';
-
-const iw = new IntegrateWise({
-  apiKey: 'your-api-key',
-  environment: 'production'
-});
-
-# Sync data between applications
-const syncResult = await iw.sync({
-  source: 'salesforce',
-  target: 'hubspot',
-  entity: 'contacts'
-});
-```
-
-### For Business Users
-
-1. **Sign up** for a free trial at [app.integratewise.ai](https://app.integratewise.ai)
-2. **Connect** your first application (100+ connectors available)
-3. **Explore** your unified data in the Workbench
-4. **Automate** workflows with our visual builder
-
-## Documentation Sections
-
-### 🏗️ Architecture
-Understand our technical foundation and design principles:
-- [Canonical Reference](/architecture/INTEGRATEWISE_CANONICAL_REFERENCE) - Core concepts and data model
-- [System Architecture](/architecture/SYSTEM_ARCHITECTURE_CANONICAL) - Technical deep dive
-- [User Journey](/architecture/INTEGRATEWISE_USER_JOURNEY) - Platform experience flow
-
-### 🔧 Platform
-Explore our platform capabilities:
-- [Capabilities Framework](/platform/capabilities) - What IntegrateWise can do
-- [Connector System](/platform/connectors) - Pre-built integrations
-- [Workbench Configuration](/platform/workbench) - Customize your workspace
-
-### 👨‍💻 Developers
-Build integrations and extensions:
-- [SDK Reference](/developers/sdk) - JavaScript/TypeScript SDK
-- [API Documentation](/developers/api-reference) - REST API endpoints
-- [Development Guides](/developers/guides) - Step-by-step tutorials
-
-### ⚙️ Operations
-Deploy and manage IntegrateWise:
-- [Deployment Guide](/operations/deployment) - Cloudflare Workers setup
-- [Architecture Decisions](/operations/architecture) - Technical choices
-- [Governance Policies](/operations/governance) - Compliance and security
-
-### 🔗 Connectors
-Connect your applications:
-- [Connector Catalog](/connectors) - Browse available connectors
-- [Custom Connectors](developers/guides) - Build your own integration
-
-## Use Cases
-
-### Sales & Marketing
-- Unified customer 360 view across CRM, marketing automation, and support
-- Real-time lead scoring with AI-powered insights
-- Automated campaign attribution tracking
-
-### Customer Support
-- Single view of customer interactions across all channels
-- Intelligent ticket routing based on context
-- Automated knowledge base suggestions
-
-### Finance & Operations
-- Automated invoice and payment reconciliation
-- Real-time financial reporting across ERP systems
-- Workflow automation for approval processes
-
-### Engineering & Product
-- Unified product data across Jira, GitHub, Linear
-- Automated release notes generation
-- Roadmap synchronization across tools
-
-## Security & Compliance
-
-### Enterprise-Grade Security
-- **Encryption**: All data encrypted at rest and in transit (AES-256, TLS 1.3)
-- **Authentication**: OAuth 2.0, SAML, API keys with granular permissions
-- **Authorization**: Role-based access control with attribute-based conditions
-- **Audit**: Complete audit trails for all operations with immutable logs
-
-### Compliance
-- SOC 2 Type II (in progress)
-- GDPR compliant
-- HIPAA ready
-- CCPA compliant
-
-## Support & Community
-
-- **GitHub Issues**: [NirmalPrinceJ/integratewise-live](https://github.com/NirmalPrinceJ/integratewise-live)
-- **Platform**: [app.integratewise.ai](https://app.integratewise.ai)
-- **Enterprise**: Contact sales@integratewise.ai
-
-## License
-
-IntegrateWise is licensed under the [MIT License](https://github.com/NirmalPrinceJ/integratewise-live/blob/main/LICENSE).
-
+title: "index"
+description: "Welcome to your project"
 ---
 
-<Callout type="check">
-  <b>Tip:</b> Use the search bar above to find specific topics, or browse the navigation sidebar.
-</Callout>
+IntegrateWise maintains organisational continuity. It connects the tools where work already happens, stores truth and context in the Adaptive Spine, and exposes them through the Knowledge Workspace and the Twin. Every signal from every system feeds into one place. That place can think. You approve every move.
 
-<Callout type="info">
-  <b>Note:</b> Internal documentation and strategy documents are available to authorized team members only.
-</Callout>
+We know this works because we built it from lived experience — and we run our own company on it.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Connect your tools, contextualize data, and see your first Entity 360 in minutes.
+  </Card>
+
+  <Card title="Adaptive Spine" icon="database" href="/concepts/adaptive-spine">
+    The foundational layer that connects systems, extracts truth, and grows with your business.
+  </Card>
+
+  <Card title="Knowledge Workspace" icon="layout-grid" href="/concepts/knowledge-workspace">
+    The product surface that turns unified data into an adaptive, domain-specific workspace.
+  </Card>
+
+  <Card title="The Twin" icon="brain" href="/concepts/the-twin">
+    Bounded reasoning over your full context: proposes, explains, and drafts — but never decides alone.
+  </Card>
+</CardGroup>
+
+## How It Works
+
+The operating loop is simple and repeatable:
+
+<Steps>
+  <Step title="Connect">
+    You connect your tools. Data enters the Adaptive Spine via the Continuity Bridge (MCP primary).
+  </Step>
+  <Step title="Contextualize">
+    Unstructured context is linked to entities in the Spine.
+  </Step>
+  <Step title="Think">
+    The Twin reads the full picture and generates proposals with evidence. The Twin proposes only.
+  </Step>
+  <Step title="Approve">
+    You review in the Approval Center. Your decision teaches the system.
+  </Step>
+  <Step title="Handoff">
+    On approval, the system prepares the canonical contract and dispatches to your execution environment.
+  </Step>
+  <Step title="Learn">
+    Outcomes feed back into the Adaptive Spine and Digital Memory. The intelligence improves.
+  </Step>
+</Steps>
+
+## What It Is
+
+IntegrateWise is the system that understands, remembers, reasons, and prepares execution — while execution happens in the customer's own environment.
+
+We do not compete with workflow engines or automation platforms. We compete with the chaos of fragmented tools, disconnected context, and blind operational decisions.
+
+The wedge: Every enterprise has 15\+ tools. None of them talk to each other. The human operator becomes the integration layer. IntegrateWise replaces that burden with a unified intelligence layer that connects, unifies, understands, remembers, reasons, governs, prepares, and hands off.
+
+IntegrateWise exposes five customer surfaces:
+
+| Surface | Purpose |
+| --- | --- |
+| L1 Workbench | Main domain-specific operational surface (e.g., Account Success, Sales) |
+| L2 Cognitive Overlay | Always-available intelligence layer (signals, insights, context) |
+| L3 Twin Workbench | Conversational reasoning and planning (proposes only) |
+| L4 Memory Workbench | Knowledge substrate (search, memory, documents) |
+| Approval Center | Governance surface (review, approve, dispatch — the HARD GATE) |
+
+L5 (Operations) and L6 (Execution) are Customer Zero only (for IntegrateWise's internal operations and full demos). Customers receive a Handoff Layer instead of native execution.
+
+**Two Modes:**
+
+- Customer Zero Mode: Full stack (L0-L7) for internal ops and demos.
+- External Customer Mode: Trimmed to 5 surfaces \+ Handoff (L1 Workbench, L2 Cognitive Overlay, L3 Twin Workbench, L4 Memory Workbench, Approval Center).
+
+## Adaptive Spine
+
+The Adaptive Spine is the foundational layer of the Knowledge Workspace.
+
+It connects source systems via the Continuity Bridge (MCP primary), extracts truth and relevant context, organizes them into one usable structure, and stores the result so the Knowledge Workspace (and the Twin) can read from one grounded view.
+
+The Adaptive Spine is adaptive by design. It starts with a universal foundation — accounts, contacts, goals, outcomes — and extends itself based on your industry and department. A SaaS CSM gets different entities than a manufacturing owner. Same Adaptive Spine, different shape.
+
+The Adaptive Spine grows. Every connector sync adds truth. Every email and document adds context. Every approved action adds knowledge. After a month, it knows the business. After six months, it's institutional memory.
+
+## Knowledge Workspace
+
+The Knowledge Workspace is the product surface of IntegrateWise.
+
+It turns the unified view from the Adaptive Spine into one adaptive workspace where users can review context, inspect entities, evaluate proposals, and decide what should happen next.
+
+The Knowledge Workspace is not meant to replace your actual work. It exists to support work, keep context together, and make what matters legible.
+
+## Twin: Bounded Reasoning
+
+The Twin is the reasoning counterpart inside IntegrateWise.
+
+It operates inside the Intelligence Overlay & Twin and reasons over available structured truth, linked context, and approved knowledge. It can explain, summarize, draft, and propose next steps — but it does not define truth or bypass approval.
+
+The Twin is constitutionally governed. It operates under explicit clauses: every fact has a timestamp, every adjustment can be undone, every decision can be replayed, and autonomy can be overridden at any level.
+
+## Approval Boundary
+
+Truth, reasoning, and action remain separate.
+
+The Twin can propose actions. Users approve what should happen. Connected systems reflect the final action only after that approval step.
+
+This separation is a core system property, not an optional policy layer.
+
+## The Continuous Loop
+
+IntegrateWise improves through a repeatable cycle:
+
+1. Source systems change
+2. The Adaptive Spine updates the grounded view
+3. The Knowledge Workspace exposes the current entity or operating context
+4. The Twin reasons over the available context (proposes only)
+5. The user approves the next step
+6. The result flows back and improves future work
+
+The loop compounds at three speeds: hourly patterns, daily trends, weekly strategy. The system gets smarter at every timescale.
+
+## Model Independence
+
+The reasoning engine can change over time.
+
+The stored foundation underneath the system does not need to be rebuilt every time the model layer changes.
+
+> Models change. Memory does not.
+
+## Customer Zero
+
+IntegrateWise practices what it sells.
+
+The company itself runs on the same principles the Knowledge Workspace embodies: operational continuity through the Adaptive Spine, Digital Memory, approval-driven execution via the Continuity Bridge, and connected context.
+
+Every system the company uses feeds into one connected environment built on the Adaptive Spine. The same system customers use is the system the company uses internally.
+
+We are Customer Zero.
+
+**Current Proof Status:**
+
+- Connector catalog: ✅ Proven
+- GitHub end-to-end: ✅ Proven
+- HubSpot end-to-end: ⚠️ In Validation
+- Memory promotion engine: ⚙️ Wired
+- Twin activation: ⚠️ In Validation
+
+## Next Steps
+
+- [What the Spine Is](/concepts/adaptive-spine) — The foundation underneath everything
+- [How the Workspace Works](/concepts/knowledge-workspace) — What you see when you log in
+- [The Twin](/concepts/the-twin) — How AI reasons inside the system
+- [The Turning Point](/story/turning-point) — The full origin story
+
+Governed public projection. Real product terms. High-level visuals in data-flows and knowledge-memory.

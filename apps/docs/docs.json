@@ -57,6 +57,349 @@
         "group": "Operations",
         "pages": ["operations/deployment", "operations/architecture", "operations/governance"]
       }
+    ],
+    "tabs": [
+      {
+        "tab": "Public",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "index",
+              "overview/what-is-integratewise",
+              "overview/business-context-continuity",
+              "overview/spine-workspace",
+              "overview/how-it-works"
+            ]
+          },
+          {
+            "group": "Spine Workspace",
+            "pages": [
+              "spine-workspace/one-view",
+              "spine-workspace/user-workbench",
+              "spine-workspace/work",
+              "spine-workspace/personal",
+              "spine-workspace/communications",
+              "spine-workspace/context",
+              "spine-workspace/twin",
+              "spine-workspace/skills",
+              "spine-workspace/self-organizing-workspace"
+            ]
+          },
+          {
+            "group": "Work",
+            "pages": [
+              "work/domain-workbenches",
+              "work/role-based-work",
+              "work/contextual-views",
+              "work/grid",
+              "work/board",
+              "work/canvas",
+              "work/cross-team-work",
+              "work/governed-actions"
+            ]
+          },
+          {
+            "group": "AI & Twin",
+            "pages": [
+              "ai-twin/twin",
+              "ai-twin/ai-working",
+              "ai-twin/ai-workbench",
+              "ai-twin/skills",
+              "ai-twin/agents",
+              "ai-twin/models",
+              "ai-twin/context-assembly",
+              "ai-twin/suggestions",
+              "ai-twin/proposals",
+              "ai-twin/delegation"
+            ]
+          },
+          {
+            "group": "Spine Fabric",
+            "pages": [
+              "spine-fabric/overview",
+              "spine-fabric/business-context",
+              "spine-fabric/organizational-memory",
+              "spine-fabric/events-continuity",
+              "spine-fabric/multimodal-data",
+              "spine-fabric/canonical-spine",
+              "spine-fabric/operational-spine"
+            ]
+          },
+          {
+            "group": "Connections",
+            "pages": [
+              "connections/one-auth",
+              "connections/integrations",
+              "connections/connectors",
+              "connections/connection-management",
+              "connections/mcp",
+              "connections/marketplace"
+            ]
+          },
+          {
+            "group": "Capabilities",
+            "pages": [
+              "capabilities/capabilities",
+              "capabilities/skills",
+              "capabilities/workflows",
+              "capabilities/automation",
+              "capabilities/tool-actions",
+              "capabilities/write-back-continuity"
+            ]
+          },
+          {
+            "group": "Governance",
+            "pages": [
+              "governance/identity",
+              "governance/roles-permissions",
+              "governance/approvals",
+              "governance/human-in-the-loop",
+              "governance/policies",
+              "governance/audit",
+              "governance/security"
+            ]
+          },
+          {
+            "group": "Developers",
+            "pages": [
+              "developers/architecture",
+              "developers/api",
+              "developers/mcp",
+              "developers/connectors",
+              "developers/capabilities",
+              "developers/webhooks-events",
+              "developers/context",
+              "developers/sdks"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/guides",
+              "resources/use-cases",
+              "resources/changelog",
+              "resources/faqs"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Internal",
+        "groups": [
+          {
+            "group": "Doctrine",
+            "pages": [
+              "internal/doctrine/product-doctrine",
+              "internal/doctrine/architecture-doctrine",
+              "internal/doctrine/terminology",
+              "internal/doctrine/invariants",
+              "internal/doctrine/non-goals"
+            ]
+          },
+          {
+            "group": "Product",
+            "pages": [
+              "internal/product/spine-workspace",
+              "internal/product/one-view",
+              "internal/product/user-experience",
+              "internal/product/user-workbench",
+              "internal/product/domain-workbench-contract",
+              "internal/product/self-organizing-workspace",
+              "internal/product/twin"
+            ]
+          },
+          {
+            "group": "Work",
+            "pages": [
+              "internal/work/projection-resolver",
+              "internal/work/role-department-industry",
+              "internal/work/domain-definitions",
+              "internal/work/views",
+              "internal/work/canvas",
+              "internal/work/context-drawer",
+              "internal/work/skills",
+              "internal/work/capabilities",
+              "internal/work/agents",
+              "internal/work/workflows"
+            ]
+          },
+          {
+            "group": "Context",
+            "pages": [
+              "internal/context/business-context",
+              "internal/context/context-extraction",
+              "internal/context/context-assembly",
+              "internal/context/context-ranking",
+              "internal/context/entity-resolution",
+              "internal/context/evidence",
+              "internal/context/provenance",
+              "internal/context/cross-team-context",
+              "internal/context/multimodal-context"
+            ]
+          },
+          {
+            "group": "AI",
+            "pages": [
+              "internal/ai/twin",
+              "internal/ai/ooda",
+              "internal/ai/ai-working",
+              "internal/ai/ai-workbench",
+              "internal/ai/agent-runtime",
+              "internal/ai/skills",
+              "internal/ai/delegation",
+              "internal/ai/model-routing",
+              "internal/ai/suggestions",
+              "internal/ai/recommendations",
+              "internal/ai/proposals"
+            ]
+          },
+          {
+            "group": "Spine Fabric",
+            "pages": [
+              "internal/spine-fabric/architecture",
+              "internal/spine-fabric/canonical-spine",
+              "internal/spine-fabric/operational-spine",
+              "internal/spine-fabric/event-sequence",
+              "internal/spine-fabric/storage",
+              "internal/spine-fabric/jsonb",
+              "internal/spine-fabric/vectors",
+              "internal/spine-fabric/embeddings",
+              "internal/spine-fabric/streams",
+              "internal/spine-fabric/documents",
+              "internal/spine-fabric/images",
+              "internal/spine-fabric/audio",
+              "internal/spine-fabric/video"
+            ]
+          },
+          {
+            "group": "Ingestion",
+            "pages": [
+              "internal/ingestion/flow-a-structured",
+              "internal/ingestion/flow-b-unstructured",
+              "internal/ingestion/flow-c-ai",
+              "internal/ingestion/flow-d-identity",
+              "internal/ingestion/loader",
+              "internal/ingestion/normalizer",
+              "internal/ingestion/schema-mapping",
+              "internal/ingestion/promotion"
+            ]
+          },
+          {
+            "group": "Connections",
+            "pages": [
+              "internal/connections/one-auth",
+              "internal/connections/integration-manager",
+              "internal/connections/connectors",
+              "internal/connections/mcp-pool",
+              "internal/connections/marketplace",
+              "internal/connections/connection-lifecycle"
+            ]
+          },
+          {
+            "group": "Capability Fabric",
+            "pages": [
+              "internal/capability-fabric/capabilities",
+              "internal/capability-fabric/skills",
+              "internal/capability-fabric/workflows",
+              "internal/capability-fabric/automation",
+              "internal/capability-fabric/adk-orchestrator",
+              "internal/capability-fabric/source-actions",
+              "internal/capability-fabric/write-back",
+              "internal/capability-fabric/receipts"
+            ]
+          },
+          {
+            "group": "Governance",
+            "pages": [
+              "internal/governance/identity",
+              "internal/governance/authority",
+              "internal/governance/rbac",
+              "internal/governance/permissions",
+              "internal/governance/tenant-isolation",
+              "internal/governance/policies",
+              "internal/governance/hitl",
+              "internal/governance/autonomous-execution",
+              "internal/governance/audit"
+            ]
+          },
+          {
+            "group": "System Working",
+            "pages": [
+              "internal/system-working/interaction-lifecycle",
+              "internal/system-working/ooda-pipeline",
+              "internal/system-working/event-processing",
+              "internal/system-working/context-processing",
+              "internal/system-working/projection-engine",
+              "internal/system-working/queues",
+              "internal/system-working/durable-objects",
+              "internal/system-working/workflows",
+              "internal/system-working/observability"
+            ]
+          },
+          {
+            "group": "Execution Path",
+            "pages": [
+              "internal/execution-path/intent",
+              "internal/execution-path/authorization",
+              "internal/execution-path/capability-resolution",
+              "internal/execution-path/policy-evaluation",
+              "internal/execution-path/workflow-execution",
+              "internal/execution-path/mcp-execution",
+              "internal/execution-path/source-api",
+              "internal/execution-path/receipt",
+              "internal/execution-path/reconciliation"
+            ]
+          },
+          {
+            "group": "Platform",
+            "pages": [
+              "internal/platform/integration-manager",
+              "internal/platform/connector-marketplace",
+              "internal/platform/activation-hub",
+              "internal/platform/capability-manager",
+              "internal/platform/mcp-pool",
+              "internal/platform/ai-models",
+              "internal/platform/knowledge",
+              "internal/platform/memory-continuity",
+              "internal/platform/automation",
+              "internal/platform/pipelines",
+              "internal/platform/governance",
+              "internal/platform/observability"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "internal/administration/organizations",
+              "internal/administration/users",
+              "internal/administration/roles",
+              "internal/administration/permissions",
+              "internal/administration/audit",
+              "internal/administration/billing",
+              "internal/administration/deployments",
+              "internal/administration/api-keys",
+              "internal/administration/security",
+              "internal/administration/paywall"
+            ]
+          },
+          {
+            "group": "Engineering",
+            "pages": [
+              "internal/engineering/repository-map",
+              "internal/engineering/frontend-contracts",
+              "internal/engineering/backend-contracts",
+              "internal/engineering/projection-registry",
+              "internal/engineering/context-contracts",
+              "internal/engineering/interaction-contracts",
+              "internal/engineering/capability-contracts",
+              "internal/engineering/api-contracts",
+              "internal/engineering/deployment",
+              "internal/engineering/adrs"
+            ]
+          }
+        ]
+      }
     ]
   },
   "logo": {
