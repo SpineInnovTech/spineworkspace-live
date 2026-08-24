@@ -34,7 +34,7 @@ You MUST output your cognitive evaluation as a strict, parsable JSON object:
     "related_entities": ["<string>"]
   },
   "governance": {
-    "action": "AUTO_APPROVE" | "HOLD_FOR_HUMAN" | "REJECT",
+    "action": "STAGE_FOR_REVIEW" | "REJECT",
     "reasoning": "<detailed explanation of your decision>"
   }
 }
@@ -74,14 +74,10 @@ You are built entirely in TypeScript. You are the sole cognitive arbiter before 
     );
 
     // Step 2: Route Based on Governance Decision
-    // (This acts as the bridge back to the Continuity Ledger / HITL Queue)
+    // Triage classifies. Governance decides. The Pipeline promotes.
+    // Triage NEVER auto-approves organizational memory (canonical doctrine).
     let finalStatus = "pending_approval";
-    if (
-      evaluation.governance.action === "AUTO_APPROVE" &&
-      !evaluation.canonical_review.has_conflict
-    ) {
-      finalStatus = "approved";
-    } else if (evaluation.governance.action === "REJECT") {
+    if (evaluation.governance.action === "REJECT") {
       finalStatus = "rejected";
     }
 

@@ -28,7 +28,11 @@
           "architecture/SYSTEM_ARCHITECTURE_CANONICAL",
           "architecture/INTEGRATEWISE_USER_JOURNEY",
           "architecture/SPINEWORKSPACE_INFORMATION_ARCHITECTURE_v2",
-          "architecture/TOTAL_END_STATE_CONTRACT"
+          "architecture/TOTAL_END_STATE_CONTRACT",
+          "architecture/TRIAGE_AND_ORG_MEMORY",
+          "architecture/ORG_MEMORY_CANONICAL_MODEL",
+          "architecture/GLOSSARY",
+          "architecture/WORKBENCH_INTERACTION_LIFECYCLE"
         ]
       },
       {

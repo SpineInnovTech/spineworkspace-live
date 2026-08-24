@@ -1480,19 +1480,15 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
     }
   }
 
-  // ── Flow C Config: Evaluate auto-approve / triage / discard routing ──
-  // Confidence-based routing (inline rules matching AGGRESSIVE_FLOW_C_CONFIG pattern).
-  // When TENANTS service binding is available, this will delegate to evaluateFlowCConfig().
+  // ── Flow C Config: All triage items are pending candidates ──
+  // Canonical doctrine: "Triage classifies. Governance decides. The Pipeline promotes."
+  // Triage NEVER auto-approves organizational memory. All items are pending for HITL review.
+  // Confidence-based routing is for classification only, not for authority grants.
   const triageConfidence = 0.85; // confidence assigned by triage bot
-  let approvalStatus: "approved" | "pending" | "discarded" = "pending";
-  let autoApproved = false;
+  let approvalStatus: "pending" | "discarded" = "pending";
 
-  if (priority === "urgent" || (triageConfidence >= 0.85 && category !== "spam")) {
-    // High-confidence non-spam or urgent items: auto-approve for consolidation
-    approvalStatus = "approved";
-    autoApproved = true;
-  } else if (triageConfidence < 0.5 || category === "spam") {
-    // Low-confidence or spam: auto-discard
+  if (triageConfidence < 0.5 || category === "spam") {
+    // Low-confidence or spam: auto-discard (not promotion — rejection is terminal)
     approvalStatus = "discarded";
   }
   // else: stays "pending" for HITL review in Triage Inbox
@@ -1504,35 +1500,18 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
     priority,
     category,
     approval_status: approvalStatus,
-    auto_approved: autoApproved,
   });
 
   try {
     const sql = neon(c.env);
     await sql`
             INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
-            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture", auto_approved: autoApproved })}, ${approvalStatus}, NOW(), NOW())
+            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture" })}, ${approvalStatus}, NOW(), NOW())
         `.catch(() => null);
   } catch (err: any) {
     logWithContext(correlationId, "warn", "Triage session insert failed (non-blocking)", {
       error: err.message,
     });
-  }
-
-  // If auto-approved and TASKS_QUEUE is available, trigger immediate consolidation
-  if (autoApproved && c.env.TASKS_QUEUE) {
-    try {
-      await c.env.TASKS_QUEUE.send({
-        type: "immediate_consolidation",
-        tenant_id: tenantId,
-        session_id: sessionId,
-        trigger: "auto_approve",
-      });
-    } catch (queueErr: any) {
-      logWithContext(correlationId, "warn", "Immediate consolidation queue send failed", {
-        error: queueErr.message,
-      });
-    }
   }
 
   return c.json({
@@ -1544,7 +1523,6 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
       sentiment,
       reasoning: reasoning.slice(0, 200),
       approval_status: approvalStatus,
-      auto_approved: autoApproved,
     },
     correlation_id: correlationId,
   });
