@@ -594,8 +594,8 @@
     ]
   },
   "logo": {
-    "light": "/apps/docs/images/logo-iw-white.svg",
-    "dark": "/apps/docs/images/iw-spine-network-logo-adaptive.svg"
+    "light": "/apps/docs/images/logo-iw-navy.svg",
+    "dark": "/apps/docs/images/integratewise-logomark-woven.svg"
   },
   "navbar": {
     "links": [
