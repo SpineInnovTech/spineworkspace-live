@@ -208,13 +208,20 @@ async function tenantProofs(tid) {
 }
 
 (async () => {
-  if (baselineOnly || !tenantId) {
+  if (baselineOnly) {
     await globalBaseline();
-    if (!tenantId) {
-      console.log("\nPass a tenant_id to run the 5 proofs:");
-      console.log("  node scripts/verify-continuity-proofs.mjs <tenant_id> --user <userId>\n");
-    }
     return;
+  }
+  if (!tenantId) {
+    // Fail hard instead of printing a baseline and exiting 0: a verification
+    // run without a subject must never read as green. Use --baseline for
+    // global counts only.
+    console.error("✖ verify-continuity-proofs: no tenant_id provided — the 5 proofs did NOT run.");
+    console.error(
+      "  Run the 5 proofs:   node scripts/verify-continuity-proofs.mjs <tenant_id> --user <userId>"
+    );
+    console.error("  Global counts only: node scripts/verify-continuity-proofs.mjs --baseline");
+    process.exit(1);
   }
   await tenantProofs(tenantId);
 })().catch((e) => {
