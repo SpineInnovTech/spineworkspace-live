@@ -13,9 +13,15 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 # Flow C: AI Memory & Triage
 
+> **This document is partially superseded by `apps/docs/architecture/TRIAGE_AND_ORG_MEMORY.mdx`.**
+> The canonical doctrine is: "Triage classifies. Governance decides. The Pipeline promotes.
+> Spine owns organizational memory. Twin consumes the governed result."
+
 ## Principle
 
 Flow C (AI reasoning) NEVER writes directly to Spine. All AI-generated content goes through triage → governance review → approved knowledge. Only approved content feeds Entity 360.
+
+**AUTO_APPROVE is deprecated for organizational memory.** All triage output is a pending candidate requiring governed review.
 
 ## Architecture
 
@@ -27,14 +33,21 @@ D1 Buffer (flow_c_config rules)
 Triage Bot (Workers AI extraction)
     ↓
   ┌─────────────┐
-  │ Auto-approve │ ← High confidence + trusted source
-  │ HITL Review  │ ← Low confidence or new source
-  │ Reject       │ ← Below threshold
+  │ Stage Review │ ← All confidence levels — candidate for HITL
+  │ Reject       │ ← Below threshold or spam
   └─────────────┘
     ↓
-Triage Bot review → approved knowledge
+Human / Governance Review
     ↓
-Entity 360 Memory Layer → Twin Triggers
+  ┌─────────────┐
+  │ Approve     │ ← Triggers governed promotion
+  │ Defer       │ ← Returns to review queue
+  │ Reject      │ ← Terminal, no published memory
+  └─────────────┘
+    ↓
+Pipeline Promotion (canonical writer)
+    ↓
+Organizational Memory → Index / Projection → Twin / User
 ```
 
 ## Flow C Config
@@ -43,13 +56,12 @@ Each tenant has a `flow_c_config` in D1:
 
 ```typescript
 interface FlowCConfig {
-  auto_approve_sources: string[]; // e.g. ["claude", "system"]
+  // Confidence-based routing for classification only — NOT for authority grants.
+  // All organizational memory promotion requires governed review.
   min_confidence: number; // 0-1, default 1.0 (all to HITL)
-  max_auto_approve_per_day: number; // rate limit
   require_entity_link: boolean; // must link to entity
   notifications: {
     slack_webhook_url?: string;
-    notify_on_auto_approve: boolean;
     notify_on_triage: boolean;
   };
 }
