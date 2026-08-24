@@ -52,7 +52,8 @@
     "deploy:pipeline:prod": "pnpm run release:deploy -- --environment prod --service pipeline --confirm-production",
     "verify-env": "bash scripts/verify-env.sh",
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
-    "verify:spine-schema": "NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs"
+    "verify:spine-schema": "NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs",
+    "verify:gateway-bindings": "node scripts/verify-gateway-bindings.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
