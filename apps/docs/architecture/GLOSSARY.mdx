@@ -53,6 +53,28 @@ Every technical term, product concept, and domain vocabulary used in the Integra
 
 ---
 
+## Four Operational Patterns
+
+The fundamental ways the workbench operates to enable human-AI collaboration. Not UI buttons — operational contracts.
+
+| Pattern | Association |
+|---|---|
+| **Store in Spine** | All business context, communications, decisions, and evidence are automatically captured into Spine Fabric. The organizational memory both humans and AI access. |
+| **Ask Your Twin** | Human queries Twin through the workbench. Twin has access to full business context from Spine. Bidirectional — human can ask, Twin can proactively suggest. |
+| **Approve Your Twin** | Twin's proposals require human authorization for governed actions. Triggers: capability resolution → governance check → source system write → receipt → reconciliation. HITL by design. |
+| **Reject/Redo Your Twin** | Human can reject Twin's work. Twin retries with new context or escalates. System reconciles state. Ensures continuity, prevents hallucinations from cascading. |
+
+### Mapping to OODA
+
+| Operational Pattern | OODA Phase | Button |
+|--------------------|------------|--------|
+| Store in Spine | Observe | Store in Spine |
+| Ask Your Twin | Orient | Ask your Twin |
+| Approve Your Twin | Decide | Assign your Twin |
+| Reject/Redo Your Twin | Act | Approve Twin's Action |
+
+---
+
 ## Doctrines & Laws
 
 | Term | Association |
@@ -456,6 +478,13 @@ Business need first, One View, One Twin, Agents are workers, Spine is contextual
 | **Signal** | Attention-requiring event. |
 | **Context** | Relevant connected state. |
 | **Twin** | Primary AI representative. |
+
+---
+
+## Canonical Reference
+
+For the complete operational model, see:
+- [`WORKBENCH_INTERACTION_LIFECYCLE.mdx`](./WORKBENCH_INTERACTION_LIFECYCLE.mdx) — The canonical Human-Twin-Agent flow, learning layer, and external tool integration
 
 ---
 
