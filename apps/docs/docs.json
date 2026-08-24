@@ -7,7 +7,10 @@
     "light": "#07C983",
     "dark": "#15803D"
   },
-  "favicon": "/logo/light.svg",
+  "favicon": {
+    "light": "/apps/docs/images/favicon.svg",
+    "dark": "/apps/docs/images/favicon-iw.svg"
+  },
   "navigation": {
     "pages": [
       {
@@ -591,8 +594,8 @@
     ]
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/apps/docs/images/logo-iw-white.svg",
+    "dark": "/apps/docs/images/iw-spine-network-logo-adaptive.svg"
   },
   "navbar": {
     "links": [
