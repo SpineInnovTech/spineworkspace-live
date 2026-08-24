@@ -68,6 +68,10 @@
           {
             "group": "Product Overview",
             "pages": [
+              "index",
+              "product/the-problem",
+              "product/why-now",
+              "product/our-approach",
               "product/spine-workspace",
               "product/self-organizing-workbench",
               "product/business-context",
