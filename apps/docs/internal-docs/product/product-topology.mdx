@@ -1,3 +1,37 @@
 ---
-title: "product-topology"
+title: "Product Topology"
+sidebarTitle: "Product Topology"
+description: "The product topology of Spine Workspace: workbench, domain projections, agent network, Spine Fabric, capabilities, and execution across source systems."
 ---
+
+Product topology shows how Spine Workspace is composed at a high level. It is the map internal teams use to reason about ownership, boundaries, and how a request travels from a click to a source-system write.
+
+## The Layers, Top-Down
+
+```text
+                    SPINE WORKSPACE
+                          │
+             ┌────────────┼────────────┐
+             ▼            ▼            ▼
+          HUMAN         AI          SYSTEM
+        WORKBENCH    WORKBENCH       FLOW
+             │            │            │
+             └────────────┼────────────┘
+                          │
+                   SPINE FABRIC
+              context, memory, events
+                          │
+                    EXECUTION FLOW
+              capabilities, connectors
+                          │
+                   SOURCE SYSTEMS
+                          │
+                      RECEIPTS
+```
+
+## Related
+
+- [Product Definition](/internal-docs/product/product-definition)
+- [User Path](/internal-docs/two-paths/user-path)
+- [System Path](/internal-docs/two-paths/system-path)
+- [Spine Fabric Overview](/internal-docs/spine-fabric/overview)

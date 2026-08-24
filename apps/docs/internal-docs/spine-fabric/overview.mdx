@@ -1,3 +1,28 @@
 ---
-title: "overview"
+title: "Spine Fabric Overview"
+sidebarTitle: "Overview"
+description: "The Spine Fabric overview: ingestion, entities, events, identity resolution, context assembly, projections, and memory shared across every domain."
 ---
+
+Spine Fabric is the shared contextual layer under every Spine Workspace surface. This page is the internal orientation to what lives in the fabric and how it is organized.
+
+## What the Fabric Holds
+
+- **Entities** — canonical records for accounts, contacts, contracts, tickets, and other business objects.
+- **Events** — the ordered log of meaningful changes across systems.
+- **Relationships** — how entities connect and which records represent the same thing.
+- **Evidence** — communications, documents, and decisions attached to entities.
+- **Organizational memory** — durable knowledge and decisions across time.
+
+## What the Fabric Does
+
+- Ingests from connectors and normalizes into the canonical model.
+- Resolves identity and deduplicates records.
+- Assembles context on demand for any focus.
+- Projects domain-specific views.
+
+## Related
+
+- [Contextual Layer](/internal-docs/spine-fabric/contextual-layer)
+- [System Path](/internal-docs/two-paths/system-path)
+- [Product Topology](/internal-docs/product/product-topology)
