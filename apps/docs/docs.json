@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "IntegrateWise Documentation",
+  "name": "IntegrateWise",
   "theme": "mint",
   "colors": {
     "primary": "#16A34A",
@@ -60,342 +60,530 @@
     ],
     "tabs": [
       {
-        "tab": "Public",
+        "tab": "Product",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Product Overview",
             "pages": [
-              "index",
-              "overview/what-is-integratewise",
-              "overview/business-context-continuity",
-              "overview/spine-workspace",
-              "overview/how-it-works"
-            ]
-          },
-          {
-            "group": "Spine Workspace",
-            "pages": [
-              "spine-workspace/one-view",
-              "spine-workspace/user-workbench",
-              "spine-workspace/work",
-              "spine-workspace/personal",
-              "spine-workspace/communications",
-              "spine-workspace/context",
-              "spine-workspace/twin",
-              "spine-workspace/skills",
-              "spine-workspace/self-organizing-workspace"
-            ]
-          },
-          {
-            "group": "Work",
-            "pages": [
-              "work/domain-workbenches",
-              "work/role-based-work",
-              "work/contextual-views",
-              "work/grid",
-              "work/board",
-              "work/canvas",
-              "work/cross-team-work",
-              "work/governed-actions"
-            ]
-          },
-          {
-            "group": "AI & Twin",
-            "pages": [
-              "ai-twin/twin",
-              "ai-twin/ai-working",
-              "ai-twin/ai-workbench",
-              "ai-twin/skills",
-              "ai-twin/agents",
-              "ai-twin/models",
-              "ai-twin/context-assembly",
-              "ai-twin/suggestions",
-              "ai-twin/proposals",
-              "ai-twin/delegation"
-            ]
-          },
-          {
-            "group": "Spine Fabric",
-            "pages": [
-              "spine-fabric/overview",
-              "spine-fabric/business-context",
-              "spine-fabric/organizational-memory",
-              "spine-fabric/events-continuity",
-              "spine-fabric/multimodal-data",
-              "spine-fabric/canonical-spine",
-              "spine-fabric/operational-spine"
-            ]
-          },
-          {
-            "group": "Connections",
-            "pages": [
-              "connections/one-auth",
-              "connections/integrations",
-              "connections/connectors",
-              "connections/connection-management",
-              "connections/mcp",
-              "connections/marketplace"
-            ]
-          },
-          {
-            "group": "Capabilities",
-            "pages": [
-              "capabilities/capabilities",
-              "capabilities/skills",
-              "capabilities/workflows",
-              "capabilities/automation",
-              "capabilities/tool-actions",
-              "capabilities/write-back-continuity"
-            ]
-          },
-          {
-            "group": "Governance",
-            "pages": [
-              "governance/identity",
-              "governance/roles-permissions",
-              "governance/approvals",
-              "governance/human-in-the-loop",
-              "governance/policies",
-              "governance/audit",
-              "governance/security"
-            ]
-          },
-          {
-            "group": "Developers",
-            "pages": [
-              "developers/architecture",
-              "developers/api",
-              "developers/mcp",
-              "developers/connectors",
-              "developers/capabilities",
-              "developers/webhooks-events",
-              "developers/context",
-              "developers/sdks"
-            ]
-          },
-          {
-            "group": "Resources",
-            "pages": [
-              "resources/guides",
-              "resources/use-cases",
-              "resources/changelog",
-              "resources/faqs"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Internal",
-        "groups": [
-          {
-            "group": "Doctrine",
-            "pages": [
-              "internal/doctrine/product-doctrine",
-              "internal/doctrine/architecture-doctrine",
-              "internal/doctrine/terminology",
-              "internal/doctrine/invariants",
-              "internal/doctrine/non-goals"
-            ]
-          },
-          {
-            "group": "Product",
-            "pages": [
-              "internal/product/spine-workspace",
-              "internal/product/one-view",
-              "internal/product/user-experience",
-              "internal/product/user-workbench",
-              "internal/product/domain-workbench-contract",
-              "internal/product/self-organizing-workspace",
-              "internal/product/twin"
-            ]
-          },
-          {
-            "group": "Work",
-            "pages": [
-              "internal/work/projection-resolver",
-              "internal/work/role-department-industry",
-              "internal/work/domain-definitions",
-              "internal/work/views",
-              "internal/work/canvas",
-              "internal/work/context-drawer",
-              "internal/work/skills",
-              "internal/work/capabilities",
-              "internal/work/agents",
-              "internal/work/workflows"
-            ]
-          },
-          {
-            "group": "Context",
-            "pages": [
-              "internal/context/business-context",
-              "internal/context/context-extraction",
-              "internal/context/context-assembly",
-              "internal/context/context-ranking",
-              "internal/context/entity-resolution",
-              "internal/context/evidence",
-              "internal/context/provenance",
-              "internal/context/cross-team-context",
-              "internal/context/multimodal-context"
-            ]
-          },
-          {
-            "group": "AI",
-            "pages": [
-              "internal/ai/twin",
-              "internal/ai/ooda",
-              "internal/ai/ai-working",
-              "internal/ai/ai-workbench",
-              "internal/ai/agent-runtime",
-              "internal/ai/skills",
-              "internal/ai/delegation",
-              "internal/ai/model-routing",
-              "internal/ai/suggestions",
-              "internal/ai/recommendations",
-              "internal/ai/proposals"
-            ]
-          },
-          {
-            "group": "Spine Fabric",
-            "pages": [
-              "internal/spine-fabric/architecture",
-              "internal/spine-fabric/canonical-spine",
-              "internal/spine-fabric/operational-spine",
-              "internal/spine-fabric/event-sequence",
-              "internal/spine-fabric/storage",
-              "internal/spine-fabric/jsonb",
-              "internal/spine-fabric/vectors",
-              "internal/spine-fabric/embeddings",
-              "internal/spine-fabric/streams",
-              "internal/spine-fabric/documents",
-              "internal/spine-fabric/images",
-              "internal/spine-fabric/audio",
-              "internal/spine-fabric/video"
-            ]
-          },
-          {
-            "group": "Ingestion",
-            "pages": [
-              "internal/ingestion/flow-a-structured",
-              "internal/ingestion/flow-b-unstructured",
-              "internal/ingestion/flow-c-ai",
-              "internal/ingestion/flow-d-identity",
-              "internal/ingestion/loader",
-              "internal/ingestion/normalizer",
-              "internal/ingestion/schema-mapping",
-              "internal/ingestion/promotion"
-            ]
-          },
-          {
-            "group": "Connections",
-            "pages": [
-              "internal/connections/one-auth",
-              "internal/connections/integration-manager",
-              "internal/connections/connectors",
-              "internal/connections/mcp-pool",
-              "internal/connections/marketplace",
-              "internal/connections/connection-lifecycle"
-            ]
-          },
-          {
-            "group": "Capability Fabric",
-            "pages": [
-              "internal/capability-fabric/capabilities",
-              "internal/capability-fabric/skills",
-              "internal/capability-fabric/workflows",
-              "internal/capability-fabric/automation",
-              "internal/capability-fabric/adk-orchestrator",
-              "internal/capability-fabric/source-actions",
-              "internal/capability-fabric/write-back",
-              "internal/capability-fabric/receipts"
-            ]
-          },
-          {
-            "group": "Governance",
-            "pages": [
-              "internal/governance/identity",
-              "internal/governance/authority",
-              "internal/governance/rbac",
-              "internal/governance/permissions",
-              "internal/governance/tenant-isolation",
-              "internal/governance/policies",
-              "internal/governance/hitl",
-              "internal/governance/autonomous-execution",
-              "internal/governance/audit"
-            ]
-          },
-          {
-            "group": "System Working",
-            "pages": [
-              "internal/system-working/interaction-lifecycle",
-              "internal/system-working/ooda-pipeline",
-              "internal/system-working/event-processing",
-              "internal/system-working/context-processing",
-              "internal/system-working/projection-engine",
-              "internal/system-working/queues",
-              "internal/system-working/durable-objects",
-              "internal/system-working/workflows",
-              "internal/system-working/observability"
-            ]
-          },
-          {
-            "group": "Execution Path",
-            "pages": [
-              "internal/execution-path/intent",
-              "internal/execution-path/authorization",
-              "internal/execution-path/capability-resolution",
-              "internal/execution-path/policy-evaluation",
-              "internal/execution-path/workflow-execution",
-              "internal/execution-path/mcp-execution",
-              "internal/execution-path/source-api",
-              "internal/execution-path/receipt",
-              "internal/execution-path/reconciliation"
+              "product/spine-workspace",
+              "product/self-organizing-workbench",
+              "product/business-context",
+              "product/business-continuity",
+              "product/twin",
+              "product/connected-work"
             ]
           },
           {
             "group": "Platform",
             "pages": [
-              "internal/platform/integration-manager",
-              "internal/platform/connector-marketplace",
-              "internal/platform/activation-hub",
-              "internal/platform/capability-manager",
-              "internal/platform/mcp-pool",
-              "internal/platform/ai-models",
-              "internal/platform/knowledge",
-              "internal/platform/memory-continuity",
-              "internal/platform/automation",
-              "internal/platform/pipelines",
-              "internal/platform/governance",
-              "internal/platform/observability"
+              "platform/spine-fabric",
+              "platform/one-auth",
+              "platform/connectors",
+              "platform/capabilities",
+              "platform/integrations",
+              "platform/mcp-connectivity"
             ]
           },
           {
-            "group": "Administration",
+            "group": "Solutions",
             "pages": [
-              "internal/administration/organizations",
-              "internal/administration/users",
-              "internal/administration/roles",
-              "internal/administration/permissions",
-              "internal/administration/audit",
-              "internal/administration/billing",
-              "internal/administration/deployments",
-              "internal/administration/api-keys",
-              "internal/administration/security",
-              "internal/administration/paywall"
+              "solutions/account-success",
+              "solutions/sales",
+              "solutions/customer-support",
+              "solutions/marketing",
+              "solutions/finance",
+              "solutions/business-operations",
+              "solutions/product-and-engineering",
+              "solutions/founder-executive"
             ]
           },
           {
-            "group": "Engineering",
+            "group": "How It Works",
             "pages": [
-              "internal/engineering/repository-map",
-              "internal/engineering/frontend-contracts",
-              "internal/engineering/backend-contracts",
-              "internal/engineering/projection-registry",
-              "internal/engineering/context-contracts",
-              "internal/engineering/interaction-contracts",
-              "internal/engineering/capability-contracts",
-              "internal/engineering/api-contracts",
-              "internal/engineering/deployment",
-              "internal/engineering/adrs"
+              "how-it-works/connect-your-tools",
+              "how-it-works/build-business-context",
+              "how-it-works/one-workbench",
+              "how-it-works/contextual-twin",
+              "how-it-works/governed-actions",
+              "how-it-works/continuity"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Agents & AI",
+        "groups": [
+          {
+            "group": "Agents",
+            "pages": [
+              "agents/spine-agent-network",
+              "agents/core-agents",
+              "agents/domain-agents",
+              "agents/network-effect",
+              "agents/twin",
+              "agents/workflows"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integrations",
+        "groups": [
+          {
+            "group": "Integration Types",
+            "pages": [
+              "integrations/crm",
+              "integrations/communication",
+              "integrations/project-management",
+              "integrations/documents-and-knowledge",
+              "integrations/finance",
+              "integrations/ai-platforms",
+              "integrations/connector-marketplace"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Resources",
+        "groups": [
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/documentation",
+              "resources/guides",
+              "resources/architecture",
+              "resources/blog",
+              "resources/changelog",
+              "resources/case-studies",
+              "resources/api-reference"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Security & Governance",
+        "groups": [
+          {
+            "group": "Security & Governance",
+            "pages": [
+              "security-and-governance/security",
+              "security-and-governance/privacy",
+              "security-and-governance/permissions",
+              "security-and-governance/governance",
+              "security-and-governance/compliance"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Company",
+        "groups": [
+          {
+            "group": "Company",
+            "pages": [
+              "company/about-integratewise",
+              "company/contact",
+              "company/careers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Internal Documentation",
+        "groups": [
+          {
+            "group": "01 · Doctrine",
+            "pages": [
+              "internal-docs/doctrine/integratewise-doctrine",
+              "internal-docs/doctrine/spine-workspace-doctrine"
+            ]
+          },
+          {
+            "group": "02 · Product Architecture",
+            "pages": [
+              "internal-docs/product/product-definition",
+              "internal-docs/product/product-topology"
+            ]
+          },
+          {
+            "group": "03 · Two Paths",
+            "pages": [
+              "internal-docs/two-paths/user-path",
+              "internal-docs/two-paths/system-path"
+            ]
+          },
+          {
+            "group": "04 · Spine Fabric",
+            "pages": [
+              "internal-docs/spine-fabric/overview",
+              "internal-docs/spine-fabric/contextual-layer"
+            ]
+          },
+          {
+            "group": "09 · AI & Agents",
+            "pages": [
+              "internal-docs/agents/twin",
+              "internal-docs/agents/core-agents",
+              "internal-docs/agents/domain-agents",
+              "internal-docs/agents/spine-agent-network",
+              "internal-docs/agents/network-effect",
+              "internal-docs/agents/workflows"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Domain Documentation",
+        "groups": [
+          {
+            "group": "Domains Overview",
+            "pages": [
+              "internal-docs/domains/overview"
+            ]
+          },
+          {
+            "group": "Account Success",
+            "pages": [
+              "internal-docs/domains/account-success/index",
+              "internal-docs/domains/account-success/domain",
+              "internal-docs/domains/account-success/human-workbench",
+              "internal-docs/domains/account-success/domain-views",
+              "internal-docs/domains/account-success/user-flow",
+              "internal-docs/domains/account-success/business-context",
+              "internal-docs/domains/account-success/spine-fabric",
+              "internal-docs/domains/account-success/ai-workbench",
+              "internal-docs/domains/account-success/ai-flow",
+              "internal-docs/domains/account-success/agents",
+              "internal-docs/domains/account-success/communication",
+              "internal-docs/domains/account-success/skills",
+              "internal-docs/domains/account-success/capabilities",
+              "internal-docs/domains/account-success/workflows",
+              "internal-docs/domains/account-success/integrations",
+              "internal-docs/domains/account-success/system-flow",
+              "internal-docs/domains/account-success/execution-flow",
+              "internal-docs/domains/account-success/architecture"
+            ]
+          },
+          {
+            "group": "Technical Account Success",
+            "pages": [
+              "internal-docs/domains/technical-account-success/index",
+              "internal-docs/domains/technical-account-success/domain",
+              "internal-docs/domains/technical-account-success/human-workbench",
+              "internal-docs/domains/technical-account-success/domain-views",
+              "internal-docs/domains/technical-account-success/user-flow",
+              "internal-docs/domains/technical-account-success/business-context",
+              "internal-docs/domains/technical-account-success/spine-fabric",
+              "internal-docs/domains/technical-account-success/ai-workbench",
+              "internal-docs/domains/technical-account-success/ai-flow",
+              "internal-docs/domains/technical-account-success/agents",
+              "internal-docs/domains/technical-account-success/communication",
+              "internal-docs/domains/technical-account-success/skills",
+              "internal-docs/domains/technical-account-success/capabilities",
+              "internal-docs/domains/technical-account-success/workflows",
+              "internal-docs/domains/technical-account-success/integrations",
+              "internal-docs/domains/technical-account-success/system-flow",
+              "internal-docs/domains/technical-account-success/execution-flow",
+              "internal-docs/domains/technical-account-success/architecture"
+            ]
+          },
+          {
+            "group": "Business Operations",
+            "pages": [
+              "internal-docs/domains/business-ops/index",
+              "internal-docs/domains/business-ops/domain",
+              "internal-docs/domains/business-ops/human-workbench",
+              "internal-docs/domains/business-ops/domain-views",
+              "internal-docs/domains/business-ops/user-flow",
+              "internal-docs/domains/business-ops/business-context",
+              "internal-docs/domains/business-ops/spine-fabric",
+              "internal-docs/domains/business-ops/ai-workbench",
+              "internal-docs/domains/business-ops/ai-flow",
+              "internal-docs/domains/business-ops/agents",
+              "internal-docs/domains/business-ops/communication",
+              "internal-docs/domains/business-ops/skills",
+              "internal-docs/domains/business-ops/capabilities",
+              "internal-docs/domains/business-ops/workflows",
+              "internal-docs/domains/business-ops/integrations",
+              "internal-docs/domains/business-ops/system-flow",
+              "internal-docs/domains/business-ops/execution-flow",
+              "internal-docs/domains/business-ops/architecture"
+            ]
+          },
+          {
+            "group": "Finance & RevOps",
+            "pages": [
+              "internal-docs/domains/finance-revops/index",
+              "internal-docs/domains/finance-revops/domain",
+              "internal-docs/domains/finance-revops/human-workbench",
+              "internal-docs/domains/finance-revops/domain-views",
+              "internal-docs/domains/finance-revops/user-flow",
+              "internal-docs/domains/finance-revops/business-context",
+              "internal-docs/domains/finance-revops/spine-fabric",
+              "internal-docs/domains/finance-revops/ai-workbench",
+              "internal-docs/domains/finance-revops/ai-flow",
+              "internal-docs/domains/finance-revops/agents",
+              "internal-docs/domains/finance-revops/communication",
+              "internal-docs/domains/finance-revops/skills",
+              "internal-docs/domains/finance-revops/capabilities",
+              "internal-docs/domains/finance-revops/workflows",
+              "internal-docs/domains/finance-revops/integrations",
+              "internal-docs/domains/finance-revops/system-flow",
+              "internal-docs/domains/finance-revops/execution-flow",
+              "internal-docs/domains/finance-revops/architecture"
+            ]
+          },
+          {
+            "group": "Sales",
+            "pages": [
+              "internal-docs/domains/sales/index",
+              "internal-docs/domains/sales/domain",
+              "internal-docs/domains/sales/human-workbench",
+              "internal-docs/domains/sales/domain-views",
+              "internal-docs/domains/sales/user-flow",
+              "internal-docs/domains/sales/business-context",
+              "internal-docs/domains/sales/spine-fabric",
+              "internal-docs/domains/sales/ai-workbench",
+              "internal-docs/domains/sales/ai-flow",
+              "internal-docs/domains/sales/agents",
+              "internal-docs/domains/sales/communication",
+              "internal-docs/domains/sales/skills",
+              "internal-docs/domains/sales/capabilities",
+              "internal-docs/domains/sales/workflows",
+              "internal-docs/domains/sales/integrations",
+              "internal-docs/domains/sales/system-flow",
+              "internal-docs/domains/sales/execution-flow",
+              "internal-docs/domains/sales/architecture"
+            ]
+          },
+          {
+            "group": "Marketing",
+            "pages": [
+              "internal-docs/domains/marketing/index",
+              "internal-docs/domains/marketing/domain",
+              "internal-docs/domains/marketing/human-workbench",
+              "internal-docs/domains/marketing/domain-views",
+              "internal-docs/domains/marketing/user-flow",
+              "internal-docs/domains/marketing/business-context",
+              "internal-docs/domains/marketing/spine-fabric",
+              "internal-docs/domains/marketing/ai-workbench",
+              "internal-docs/domains/marketing/ai-flow",
+              "internal-docs/domains/marketing/agents",
+              "internal-docs/domains/marketing/communication",
+              "internal-docs/domains/marketing/skills",
+              "internal-docs/domains/marketing/capabilities",
+              "internal-docs/domains/marketing/workflows",
+              "internal-docs/domains/marketing/integrations",
+              "internal-docs/domains/marketing/system-flow",
+              "internal-docs/domains/marketing/execution-flow",
+              "internal-docs/domains/marketing/architecture"
+            ]
+          },
+          {
+            "group": "Content",
+            "pages": [
+              "internal-docs/domains/content/index",
+              "internal-docs/domains/content/domain",
+              "internal-docs/domains/content/human-workbench",
+              "internal-docs/domains/content/domain-views",
+              "internal-docs/domains/content/user-flow",
+              "internal-docs/domains/content/business-context",
+              "internal-docs/domains/content/spine-fabric",
+              "internal-docs/domains/content/ai-workbench",
+              "internal-docs/domains/content/ai-flow",
+              "internal-docs/domains/content/agents",
+              "internal-docs/domains/content/communication",
+              "internal-docs/domains/content/skills",
+              "internal-docs/domains/content/capabilities",
+              "internal-docs/domains/content/workflows",
+              "internal-docs/domains/content/integrations",
+              "internal-docs/domains/content/system-flow",
+              "internal-docs/domains/content/execution-flow",
+              "internal-docs/domains/content/architecture"
+            ]
+          },
+          {
+            "group": "Service",
+            "pages": [
+              "internal-docs/domains/service/index",
+              "internal-docs/domains/service/domain",
+              "internal-docs/domains/service/human-workbench",
+              "internal-docs/domains/service/domain-views",
+              "internal-docs/domains/service/user-flow",
+              "internal-docs/domains/service/business-context",
+              "internal-docs/domains/service/spine-fabric",
+              "internal-docs/domains/service/ai-workbench",
+              "internal-docs/domains/service/ai-flow",
+              "internal-docs/domains/service/agents",
+              "internal-docs/domains/service/communication",
+              "internal-docs/domains/service/skills",
+              "internal-docs/domains/service/capabilities",
+              "internal-docs/domains/service/workflows",
+              "internal-docs/domains/service/integrations",
+              "internal-docs/domains/service/system-flow",
+              "internal-docs/domains/service/execution-flow",
+              "internal-docs/domains/service/architecture"
+            ]
+          },
+          {
+            "group": "Product Engineering",
+            "pages": [
+              "internal-docs/domains/product-engineering/index",
+              "internal-docs/domains/product-engineering/domain",
+              "internal-docs/domains/product-engineering/human-workbench",
+              "internal-docs/domains/product-engineering/domain-views",
+              "internal-docs/domains/product-engineering/user-flow",
+              "internal-docs/domains/product-engineering/business-context",
+              "internal-docs/domains/product-engineering/spine-fabric",
+              "internal-docs/domains/product-engineering/ai-workbench",
+              "internal-docs/domains/product-engineering/ai-flow",
+              "internal-docs/domains/product-engineering/agents",
+              "internal-docs/domains/product-engineering/communication",
+              "internal-docs/domains/product-engineering/skills",
+              "internal-docs/domains/product-engineering/capabilities",
+              "internal-docs/domains/product-engineering/workflows",
+              "internal-docs/domains/product-engineering/integrations",
+              "internal-docs/domains/product-engineering/system-flow",
+              "internal-docs/domains/product-engineering/execution-flow",
+              "internal-docs/domains/product-engineering/architecture"
+            ]
+          },
+          {
+            "group": "Personal",
+            "pages": [
+              "internal-docs/domains/personal/index",
+              "internal-docs/domains/personal/domain",
+              "internal-docs/domains/personal/human-workbench",
+              "internal-docs/domains/personal/domain-views",
+              "internal-docs/domains/personal/user-flow",
+              "internal-docs/domains/personal/business-context",
+              "internal-docs/domains/personal/spine-fabric",
+              "internal-docs/domains/personal/ai-workbench",
+              "internal-docs/domains/personal/ai-flow",
+              "internal-docs/domains/personal/agents",
+              "internal-docs/domains/personal/communication",
+              "internal-docs/domains/personal/skills",
+              "internal-docs/domains/personal/capabilities",
+              "internal-docs/domains/personal/workflows",
+              "internal-docs/domains/personal/integrations",
+              "internal-docs/domains/personal/system-flow",
+              "internal-docs/domains/personal/execution-flow",
+              "internal-docs/domains/personal/architecture"
+            ]
+          },
+          {
+            "group": "Human Resources",
+            "pages": [
+              "internal-docs/domains/human-resources/index",
+              "internal-docs/domains/human-resources/domain",
+              "internal-docs/domains/human-resources/human-workbench",
+              "internal-docs/domains/human-resources/domain-views",
+              "internal-docs/domains/human-resources/user-flow",
+              "internal-docs/domains/human-resources/business-context",
+              "internal-docs/domains/human-resources/spine-fabric",
+              "internal-docs/domains/human-resources/ai-workbench",
+              "internal-docs/domains/human-resources/ai-flow",
+              "internal-docs/domains/human-resources/agents",
+              "internal-docs/domains/human-resources/communication",
+              "internal-docs/domains/human-resources/skills",
+              "internal-docs/domains/human-resources/capabilities",
+              "internal-docs/domains/human-resources/workflows",
+              "internal-docs/domains/human-resources/integrations",
+              "internal-docs/domains/human-resources/system-flow",
+              "internal-docs/domains/human-resources/execution-flow",
+              "internal-docs/domains/human-resources/architecture"
+            ]
+          },
+          {
+            "group": "Legal",
+            "pages": [
+              "internal-docs/domains/legal/index",
+              "internal-docs/domains/legal/domain",
+              "internal-docs/domains/legal/human-workbench",
+              "internal-docs/domains/legal/domain-views",
+              "internal-docs/domains/legal/user-flow",
+              "internal-docs/domains/legal/business-context",
+              "internal-docs/domains/legal/spine-fabric",
+              "internal-docs/domains/legal/ai-workbench",
+              "internal-docs/domains/legal/ai-flow",
+              "internal-docs/domains/legal/agents",
+              "internal-docs/domains/legal/communication",
+              "internal-docs/domains/legal/skills",
+              "internal-docs/domains/legal/capabilities",
+              "internal-docs/domains/legal/workflows",
+              "internal-docs/domains/legal/integrations",
+              "internal-docs/domains/legal/system-flow",
+              "internal-docs/domains/legal/execution-flow",
+              "internal-docs/domains/legal/architecture"
+            ]
+          },
+          {
+            "group": "Support",
+            "pages": [
+              "internal-docs/domains/support/index",
+              "internal-docs/domains/support/domain",
+              "internal-docs/domains/support/human-workbench",
+              "internal-docs/domains/support/domain-views",
+              "internal-docs/domains/support/user-flow",
+              "internal-docs/domains/support/business-context",
+              "internal-docs/domains/support/spine-fabric",
+              "internal-docs/domains/support/ai-workbench",
+              "internal-docs/domains/support/ai-flow",
+              "internal-docs/domains/support/agents",
+              "internal-docs/domains/support/communication",
+              "internal-docs/domains/support/skills",
+              "internal-docs/domains/support/capabilities",
+              "internal-docs/domains/support/workflows",
+              "internal-docs/domains/support/integrations",
+              "internal-docs/domains/support/system-flow",
+              "internal-docs/domains/support/execution-flow",
+              "internal-docs/domains/support/architecture"
+            ]
+          },
+          {
+            "group": "Founder Ops",
+            "pages": [
+              "internal-docs/domains/founder-ops/index",
+              "internal-docs/domains/founder-ops/domain",
+              "internal-docs/domains/founder-ops/human-workbench",
+              "internal-docs/domains/founder-ops/domain-views",
+              "internal-docs/domains/founder-ops/user-flow",
+              "internal-docs/domains/founder-ops/business-context",
+              "internal-docs/domains/founder-ops/spine-fabric",
+              "internal-docs/domains/founder-ops/ai-workbench",
+              "internal-docs/domains/founder-ops/ai-flow",
+              "internal-docs/domains/founder-ops/agents",
+              "internal-docs/domains/founder-ops/communication",
+              "internal-docs/domains/founder-ops/skills",
+              "internal-docs/domains/founder-ops/capabilities",
+              "internal-docs/domains/founder-ops/workflows",
+              "internal-docs/domains/founder-ops/integrations",
+              "internal-docs/domains/founder-ops/system-flow",
+              "internal-docs/domains/founder-ops/execution-flow",
+              "internal-docs/domains/founder-ops/architecture"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "internal-docs/domains/operations/index",
+              "internal-docs/domains/operations/domain",
+              "internal-docs/domains/operations/human-workbench",
+              "internal-docs/domains/operations/domain-views",
+              "internal-docs/domains/operations/user-flow",
+              "internal-docs/domains/operations/business-context",
+              "internal-docs/domains/operations/spine-fabric",
+              "internal-docs/domains/operations/ai-workbench",
+              "internal-docs/domains/operations/ai-flow",
+              "internal-docs/domains/operations/agents",
+              "internal-docs/domains/operations/communication",
+              "internal-docs/domains/operations/skills",
+              "internal-docs/domains/operations/capabilities",
+              "internal-docs/domains/operations/workflows",
+              "internal-docs/domains/operations/integrations",
+              "internal-docs/domains/operations/system-flow",
+              "internal-docs/domains/operations/execution-flow",
+              "internal-docs/domains/operations/architecture"
             ]
           }
         ]
@@ -426,11 +614,5 @@
   },
   "contextual": {
     "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
-  },
-  "fonts": {
-    "family": "Roboto"
-  },
-  "markdown": {
-    "schema": true
   }
 }
