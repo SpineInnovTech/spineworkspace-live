@@ -1,3 +1,28 @@
 ---
-title: "contextual-layer"
+title: "The Contextual Layer of Spine Fabric"
+sidebarTitle: "Contextual Layer"
+description: "The contextual layer is where Spine Fabric assembles working pictures on demand, drawing entities, events, and evidence into domain projections."
 ---
+
+The contextual layer is where Spine Fabric turns raw entities and events into a working picture. It is the layer that answers: for this focus, right now, what should the workbench and Twin see?
+
+## What Context Assembly Includes
+
+- The focus entity plus its related entities.
+- Recent events on all of them.
+- Communications and documents attached as evidence.
+- Prior decisions and receipts relevant to the focus.
+- Any domain-specific overlays (health scores, forecasts, risk).
+
+## When It Runs
+
+- On workbench focus.
+- On agent invocation.
+- On workflow step transitions.
+- On external event intake, when a rule requires it.
+
+## Related
+
+- [Overview](/internal-docs/spine-fabric/overview)
+- [System Path](/internal-docs/two-paths/system-path)
+- [Contextual Twin](/how-it-works/contextual-twin)

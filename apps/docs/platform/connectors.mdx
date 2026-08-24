@@ -1,67 +1,39 @@
-# Connectors
+---
+title: "Connectors: Bringing Source Systems into Spine"
+sidebarTitle: "Connectors"
+description: "Connectors bring source-system data, events, and write-back into Spine Fabric, feeding unified business context to every workbench, view, and agent."
+---
 
-Connectors are the transport surface between IntegrateWise and external systems. This page covers the models, boundaries, and operational expectations that matter for integration work.
+Connectors are how source systems join Spine Workspace. Each connector reads and writes to a specific tool (Salesforce, HubSpot, Zendesk, Stripe, Google Workspace, Slack, and others) and maps its data into the shared Spine model.
 
-For canonical detail, see `docs/platform-specs/08-connector-framework.md` and `docs/platform-specs/24-integration-manager.md`.
+## What a Connector Does
 
-## Connector types
+<Steps>
+  <Step title="Authenticates through One Auth">
+    Uses the user's or workspace's delegated identity.
+  </Step>
+  <Step title="Reads records and events">
+    Pulls entities, updates, and events from the source system.
+  </Step>
+  <Step title="Maps to the Spine model">
+    Normalizes fields into shared entities and relationships.
+  </Step>
+  <Step title="Writes back with receipts">
+    Executes governed writes and records provenance in Spine.
+  </Step>
+</Steps>
 
-The platform distinguishes these transport surfaces:
+## Connector Categories
 
-- API Connectors for REST, GraphQL, and gRPC integration.
-- MCP Connectors for tool/resource/server protocols.
-- AI Connectors for LLM, embedding, and reranking providers.
-- API Wrappers for non-standard or legacy endpoints that need normalization.
+- **CRM** — Salesforce, HubSpot, Pipedrive.
+- **Communication** — Gmail, Outlook, Slack, Teams.
+- **Support** — Zendesk, Freshdesk, Intercom.
+- **Documents and Knowledge** — Google Drive, Notion, Confluence.
+- **Finance and Billing** — Stripe, QuickBooks, Chargebee.
+- **AI Platforms and MCP** — LLM providers and Model Context Protocol tools.
 
-They are not interchangeable. They do not share one generic integration contract.
+## Related
 
-## API Connector boundaries
-
-API Connectors manage pagination, rate-limiting headers, authentication challenges, retry behavior, schema exposure, and delta detection. They ingest data via Creamy, Delta, or Streaming Load modes.
-
-Egress behavior is governed. API Connectors cannot execute autonomous mutations. They must receive a validated, signed ExecutionPlan from the governance and planning chain.
-
-## MCP boundaries
-
-MCP Connectors expose tools, resources, prompts, and server capabilities to governed runtime consumers. The Twin sees capabilities, but invocation is intercepted and routed through Governance before execution in an isolated context.
-
-Do not bypass the interception boundary for convenience. Governance failure on an MCP invocation must result in denial, not degraded execution.
-
-## AI Connector boundaries
-
-AI Connectors normalize model vendors into one internal interface. The platform does not bind product behavior to provider-specific message formats.
-
-Expect:
-
-- unified request and response typing.
-- token and cost constraints defined in CompiledTenantConfig.
-- deterministic failover to configured fallback providers.
-- explicit operational warning dispatch on model degradation.
-
-## API Wrapper boundaries
-
-API Wrappers translate non-canonical external APIs into schema-compliant platform capabilities. They declare inputs, outputs, authority needs, evidence requirements, execution mode, risk, and governance policy.
-
-Wrappers should inject idempotency when the downstream system lacks it. They should strip internal metadata from outbound payloads and normalize inbound payloads to canonical fields before they enter core logic.
-
-## Contract requirements
-
-Every connector surface must define:
-
-- identity and authentication lifecycle
-- supported objects, fields, and events
-- read and write capability surface
-- webhook or streaming contract if applicable
-- error model and retry semantics
-- degradation behavior on partial failure
-- evidence requirements for write attempts
-
-## Failure behavior
-
-Connector failures should be isolatable. A failing provider must not leak memory, crash runtime containers, corrupt tenant state, or bypass tenant isolation.
-
-Breakers should trip based on rolling error rates or explicit health failures. Recovery should prefer cached safe reads, degraded capability disclosure, and graceful fallback over hard failures.
-
-## Testing and verification
-
-External partners should test against sandbox or preview environments before touching production tenants. Production integration requires tenant policy alignment, approval workflows, and audit event review.
+- [Integrations](/platform/integrations) — the wider integration surface.
+- [Connector Marketplace](/integrations/connector-marketplace) — discover and enable connectors.
+- [Connect Your Tools](/how-it-works/connect-your-tools) — hands-on setup.
