@@ -108,6 +108,60 @@ const DEFAULT_AGENTS: Omit<Agent, "id" | "tenant_id" | "created_at" | "updated_a
     },
     last_heartbeat: new Date().toISOString(),
   },
+  {
+    agent_id: "context-assembly-agent",
+    agent_type: "cognition",
+    name: "Context Assembly Agent",
+    description:
+      "Compiles cross-tool context from Spine Fabric via local OmniRoute (http://localhost:20128/api/mcp/stream).",
+    status: "active",
+    capabilities: ["read_org_memory", "assemble_context", "omniroute_stream", "entity_signals"],
+    config: {
+      omniroute_mcp_stream: "http://localhost:20128/api/mcp/stream",
+      omniroute_mcp_sse: "http://localhost:20128/api/mcp/sse",
+    },
+    last_heartbeat: new Date().toISOString(),
+  },
+  {
+    agent_id: "code-refactor-agent",
+    agent_type: "system",
+    name: "Code Refactoring Agent",
+    description:
+      "Monorepo code auditing, TypeScript typing, and architectural alignment specialist.",
+    status: "active",
+    capabilities: ["code_audit", "typescript_verification", "architecture_alignment"],
+    config: {
+      target_workspace: "/Users/nirmal/Github/integratewise-live",
+    },
+    last_heartbeat: new Date().toISOString(),
+  },
+  {
+    agent_id: "governance-audit-agent",
+    agent_type: "governance",
+    name: "Governance Audit Agent",
+    description:
+      "Enforces 25 STOP-SHIP rules, Fortress DB logging, and EU AI Act compliance checks.",
+    status: "active",
+    capabilities: ["enforce_governance", "fortress_audit", "stop_ship_eval"],
+    config: {
+      fail_closed: true,
+      strict_mode: true,
+    },
+    last_heartbeat: new Date().toISOString(),
+  },
+  {
+    agent_id: "pipeline-reconciliation-agent",
+    agent_type: "system",
+    name: "Pipeline Reconciliation Agent",
+    description:
+      "Verifies source system write-backs, provider receipts, and async outbox reconciliation.",
+    status: "active",
+    capabilities: ["outbox_reconciliation", "provider_receipt_verify", "spine_sync"],
+    config: {
+      reconciliation_interval_ms: 10000,
+    },
+    last_heartbeat: new Date().toISOString(),
+  },
 ];
 
 // ─── Worker ────────────────────────────────────────────────────────────────
