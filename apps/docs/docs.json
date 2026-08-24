@@ -70,13 +70,19 @@
             "pages": [
               "index",
               "product/the-problem",
+              "product/fragmented-ai",
+              "product/why-integration-is-not-enough",
+              "product/business-continuity-vs-ai-memory",
+              "product/shared-context-principle",
+              "product/human-ai-operating-model",
               "product/why-now",
               "product/our-approach",
               "product/spine-workspace",
+              "product/canonical-vs-operational",
+              "product/twin",
               "product/self-organizing-workbench",
               "product/business-context",
               "product/business-continuity",
-              "product/twin",
               "product/connected-work"
             ]
           },
