@@ -197,11 +197,7 @@
         "groups": [
           {
             "group": "Company",
-            "pages": [
-              "company/about-integratewise",
-              "company/contact",
-              "company/careers"
-            ]
+            "pages": ["company/about-integratewise", "company/contact", "company/careers"]
           }
         ]
       },
@@ -224,10 +220,7 @@
           },
           {
             "group": "03 · Two Paths",
-            "pages": [
-              "internal-docs/two-paths/user-path",
-              "internal-docs/two-paths/system-path"
-            ]
+            "pages": ["internal-docs/two-paths/user-path", "internal-docs/two-paths/system-path"]
           },
           {
             "group": "04 · Spine Fabric",
@@ -246,6 +239,25 @@
               "internal-docs/agents/network-effect",
               "internal-docs/agents/workflows"
             ]
+          },
+          {
+            "group": "10 · Triage & Organizational Memory",
+            "pages": [
+              "triage/README",
+              "triage/01-OVERVIEW",
+              "triage/02-EXECUTION_FLOW",
+              "triage/03-TRIAGE_AGENTS",
+              "triage/04-INTAKE_TRIGGERS",
+              "triage/05-DATA_MODEL",
+              "triage/06-CLASSIFICATION",
+              "triage/07-GOVERNANCE_BOUNDARY",
+              "triage/08-PROMOTION_PATH",
+              "triage/09-MEMORY_CONSOLIDATION",
+              "triage/10-ACTIVATION_CONTRACT",
+              "triage/11-CODE_MAP",
+              "triage/12-ACCEPTANCE_TESTS",
+              "triage/13-API_REFERENCE"
+            ]
           }
         ]
       },
@@ -254,9 +266,7 @@
         "groups": [
           {
             "group": "Domains Overview",
-            "pages": [
-              "internal-docs/domains/overview"
-            ]
+            "pages": ["internal-docs/domains/overview"]
           },
           {
             "group": "Account Success",
