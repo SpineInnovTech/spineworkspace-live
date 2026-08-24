@@ -3,9 +3,9 @@
   "name": "IntegrateWise",
   "theme": "mint",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#4154A3",
+    "light": "#EB4379",
+    "dark": "#4154A3"
   },
   "favicon": {
     "light": "/apps/docs/images/favicon.svg",
