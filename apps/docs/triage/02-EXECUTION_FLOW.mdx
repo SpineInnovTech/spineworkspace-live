@@ -6,6 +6,52 @@ date: 2026-08-24
 
 # Triage System — Execution Flow
 
+## Two-Path Mapping
+
+Triage spans the **User Path** (human experience) and **System Path** (operational pipeline). The diagram below shows which steps belong to which path.
+
+```
+┌─────────────────── SYSTEM PATH ───────────────────────────────┐
+│                                                               │
+│  Intake → Classify → Link → Dedup → Stage → Audit            │
+│                                                               │
+└───────────────────────────┬───────────────────────────────────┘
+                            │
+                     ┌──────▼──────┐
+                     │  BOUNDARY   │
+                     │  Candidates │
+                     │  flow to    │
+                     │  User Path  │
+                     └──────┬──────┘
+                            │
+┌───────────────────────────▼───────────────────────────────────┐
+│                                                               │
+│  User Path: Discover → Understand → Contextualize → DECIDE   │
+│                                                               │
+└───────────────────────────┬───────────────────────────────────┘
+                            │
+                     ┌──────▼──────┐
+                     │  BOUNDARY   │
+                     │  Decisions  │
+                     │  flow to    │
+                     │  System Path│
+                     └──────┬──────┘
+                            │
+┌───────────────────────────▼───────────────────────────────────┐
+│                                                               │
+│  System Path: Consolidate → Promote → Index → Consume        │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+```
+
+| Phase | Path | Steps |
+|---|---|---|
+| **Intake & Classification** | System | Intake → Classify → Link → Dedup → Stage → Audit |
+| **Governance Decision** | User | Discover → Understand → Contextualize → Decide (approve/reject/defer) |
+| **Promotion & Indexing** | System | Consolidate → Promote → Index → Consume |
+
+**Neither path can bypass the other.** The System Path never writes canonical memory. The User Path never classifies.
+
 ## End-to-End Data Flow
 
 ```
