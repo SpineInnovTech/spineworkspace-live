@@ -26,6 +26,7 @@
         "pages": [
           "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
           "architecture/SYSTEM_ARCHITECTURE_CANONICAL",
+          "architecture/CANONICAL_ONTOLOGY",
           "architecture/INTEGRATEWISE_USER_JOURNEY",
           "architecture/SPINEWORKSPACE_INFORMATION_ARCHITECTURE_v2",
           "architecture/TOTAL_END_STATE_CONTRACT",
