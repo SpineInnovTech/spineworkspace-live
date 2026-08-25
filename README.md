@@ -1,192 +1,274 @@
 # IntegrateWise
 
-> **Operational continuity for work across connected systems.**
->
-> **One Auth is the ecosystem entry. The User Workbench is the product. Tool Capabilities are the execution surface. The Spine preserves governed operational context.**
+> **IntegrateWise builds SpineWorkspace — a shared operational work environment where humans and AI work together toward business objectives using contextual business memory, governed execution and connected systems.**
 
-**Documentation baseline:** 2026-08-11  
-**Canonical architecture:** [`docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md)
+**Company:** IntegrateWise  
+**Company/platform domain:** `integratewise.ai`  
+**Product:** SpineWorkspace  
+**Product domain:** `spineworkspace.com`  
+**Current framing:** 2026-08-25
 
-IntegrateWise is an Operational Continuity Platform that sits beneath the SaaS stack and above models and agents. It keeps enterprise business context in owned infrastructure, projects that context into role/subdomain workbenches, and routes every executable operation through a governed Tool Capability runtime.
+## What we are building
 
-The product is intentionally narrow at the surface and broad underneath:
+Business work is fragmented across CRM, ERP, billing, support, email, chat, documents, analytics, project systems and industry software. The deeper problem is that the business context required to complete work is scattered across those systems, while humans and AI need to share the same work without sharing the same authority.
 
-```text
-HOST
-Identity + existing connected apps + connector authority
-        │
-        ▼
-ONE AUTH
-Host-controlled ecosystem entry + tenant/session binding
-        │
-        ▼
-PRODUCT PACKAGE
-Discovery + Capabilities + Spine Cache + ADK + Orchestrator
-+ Business Context + Loader + Normalizer + MCP Connector + Tool Capability
-        │
-        ▼
-USER WORKBENCH
-Role/subdomain projection + contextual Twin + Execution Mode
-        │
-        ▼
-PLATFORM BACKEND
-Package Control Plane + Services + AI + Agents + Memory + Pipelines
-        │
-        ▼
-GOVERNED OUTCOME LOOP
-Governance → Hermes/execution → provider → reconciliation → Spine
-```
+SpineWorkspace connects the systems a business already uses, synthesizes their relevant context into the **Spine Fabric**, projects that context according to each user's role/domain/responsibility/authority, and gives the user and their Twin a governed environment in which work can be divided between humans, AI, agents and systems.
 
-## Product boundaries
-
-### One Auth — ecosystem entry
-
-One Auth is the single entry into the IntegrateWise ecosystem. Authentication and connector authority remain host-controlled wherever the host already owns those relationships.
-
-A host connector is **not copied** into IntegrateWise. IntegrateWise creates a governed **projection** of the host-owned connector containing identity references, effective capabilities, policy bindings, lifecycle/health state and schema metadata. Provider refresh tokens, provider secrets and unrestricted host grants are never part of the projection.
-
-**Rule:** one host connection should be reusable throughout the IntegrateWise ecosystem instead of creating N×M reconnections.
-
-### Product — User Workbench
-
-The User Workbench is the human product surface. Role, department, subdomain and business context change the projection; they do not create independent products or independent truth stores.
-
-The Twin is a contextual Workbench capability, not a second product or a permanent panel. It may reason, draft and propose from grounded context. It does not bypass Governance.
-
-### Product Package
-
-The Product Package is the reusable domain/runtime package installed behind a Workbench:
-
-| Component            | Responsibility                                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Discovery**        | Discover host connector projections, packages, schemas, MCP endpoints, capabilities, versions and health.                            |
-| **Capabilities**     | Resolve the effective typed/versioned capabilities available to an identity, connector projection, package, workflow, Twin or agent. |
-| **Spine Cache**      | Rebuildable, freshness-aware operational cache/materialized view for fast Workbench navigation.                                      |
-| **ADK**              | Stable development/runtime kernel for context access, capability invocation, package lifecycle, policy hooks, errors and telemetry.  |
-| **Orchestrator**     | Coordinate durable workflows, retries, compensation, approvals, tools, services and bounded agent tasks.                             |
-| **Business Context** | Governed semantic context: entities, relations, assertions, provenance, policy and temporal validity.                                |
-| **Loader**           | Ingest pages, webhooks, cursors, raw envelopes and replayable connector events.                                                      |
-| **Normalizer**       | Convert provider data into canonical entities/relations with validation, deduplication, identity resolution and lineage.             |
-| **MCP Connector**    | Expose/consume approved capabilities through MCP without bypassing policy or copying provider credentials.                           |
-| **Tool Capability**  | A typed, versioned executable operation with side-effect class, schema, policy, approval rule, idempotency and audit contract.       |
-
-### Platform Backend
-
-The Platform Backend supplies shared infrastructure to all Product Packages and Workbenches:
+The end-state loop is:
 
 ```text
-Package Control Plane
-+ Services
-+ AI
-+ Agents
-+ Memory
-+ Pipelines
+Business Goals / Needs
+        ↓
+Fragmented Business Work
+        ↓
+Connected Tools
+        ↓
+Preprocessor / Ingestion
+        ↓
+Spine Fabric
+        ↓
+Projection
+        ↓
+Human Workbench + Twin Workbench
+        ↓
+Shared Work / Allocation
+        ↓
+Governance
+        ↓
+Bridge: MCP + ACP + ADK + Orchestrator
+        ↓
+Source Tools
+        ↓
+Re-ingestion
+        ↓
+Verification / Reconciliation
+        ↓
+Organizational Memory / Knowledge
+        ↓
+Next Work
 ```
 
-The Platform Management Console configures and operates this backend. It is an operator/admin surface, not the User Workbench.
+## Company and product
 
-## Execution Mode
+### IntegrateWise
 
-Every configured Workbench can project Tool Capabilities into an **Execution** surface. Execution Mode is not a dashboard-only feature: capabilities are first-class actions available in entity context and subdomain context.
+IntegrateWise is the **company and platform builder**. It provides the identity, connectivity, contextual business memory, AI/agent runtime, execution, communication, governance and infrastructure substrate required to run operational work.
+
+### SpineWorkspace
+
+SpineWorkspace is the **customer product and work environment** built by IntegrateWise.
+
+Its core question is:
+
+> **Given the business objective, context, capabilities, authority, responsibility, risk and need, how should the work be divided between humans and AI, and how do we keep that work continuous until the outcome is verified?**
+
+SpineWorkspace is therefore not primarily an AI chat product, integration catalog, SaaS replacement or autonomous-agent platform. It is a **human–AI work coordination environment grounded in contextual business memory**.
+
+## Spine Fabric
+
+The **Spine Fabric** is the contextual business-memory and operational-continuity substrate of SpineWorkspace. It connects and preserves business context, entities, relationships, work/state, decisions, events, evidence, provenance, lineage, validated outcomes and organizational memory.
+
+### Canonical Spine vs operational sandbox
 
 ```text
-Select capability
-→ bind entity/subdomain context
-→ validate typed parameters
-→ optional dry-run
-→ Governance decision
-   ├─ allowed            → execute
-   ├─ approval_required  → create proposal → human approval → execute
-   └─ blocked            → deny
-→ structured output + telemetry
-→ evidence/audit capture
-→ reconcile outcome into the Spine
+                    SPINE FABRIC
+                         │
+             ┌───────────┴───────────┐
+             │                       │
+      CANONICAL SPINE         OPERATIONAL SANDBOX
+      governed truth          bounded working context
+             │                       │
+      organizational          Human / AI work
+      memory + continuity     with governed context
 ```
 
-Governance is mandatory for every invocation. Human approval is mandatory when policy returns `approval_required`. Consequential external mutations should default to `approval_required`; only explicit tenant policy may pre-authorize narrowly bounded operations.
+AI does not receive unrestricted direct access to canonical organizational truth. AI operates on governed operational/sandbox context derived from Spine.
 
-See [`docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md`](docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md).
-
-## Platform Management Console
-
-The canonical operator navigation is:
-
-- Integration Manager
-- Connector Marketplace
-- Activation Hub
-- Capability Manager
-- MCP Pool
-- AI Models
-- Knowledge
-- Memory & Continuity
-- Automation
-- Pipelines
-- Governance
-- Observability
-- Administration
-  - Organizations
-  - Users
-  - Roles
-  - Permissions
-  - Audit
-  - Billing
-  - Deployments
-  - API Keys
-  - Security
-
-Connector-aware routing is a hard platform constraint. Configuration, activation, integration, discovery and schema workflows must resolve against the actual connector/projection/capability registry rather than assume a provider.
-
-See [`docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md`](docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md).
-
-## Truth, context and memory
-
-- **Neon/Postgres** holds canonical governed business truth and control-plane records.
-- **D1/KV** holds bounded, reconstructable operational state and Spine Cache materializations.
-- **R2/object storage** may hold evidence bytes; canonical metadata and lineage remain governed records.
-- **Memory** helps reasoning and continuity but does not silently become operational truth.
-- **Agents/models** do not write canonical truth directly. Mutations enter through governed pipeline/writer contracts.
-
-## Core runtime
+## Business Context Ingestion & Synthesis
 
 ```text
-Host identity / grants
-→ One Auth
-→ Discovery
-→ connector projections
-→ Loader
-→ Normalizer
-→ Business Context / canonical promotion
-→ Spine Cache
-→ Projection Engine
-→ User Workbench
-→ Twin / operator intent
-→ Tool Capability
-→ Governance
-→ Orchestrator / Hermes
-→ provider or internal service
-→ Sync / reconciliation
-→ outcome promotion
-→ refreshed Workbench projection
+Source Tools
+   ↓
+Connector / Ingestion
+   ↓
+Preprocessor
+   ↓
+Normalization / Identity Resolution
+   ↓
+Triage
+   ↓
+Context Assembly
+   ↓
+Spine Fabric
 ```
+
+> **Triage classifies. Governance decides. Pipeline promotes. Spine owns organizational memory. Twin consumes governed context.**
+
+Triage cannot independently promote information into canonical memory.
+
+## Projection
+
+SpineWorkspace maintains one organizational reality and projects it for each user:
+
+```text
+ONE ORGANIZATIONAL REALITY
+          ↓
+      SPINE SCHEMA
+          ↓
+  PROJECTION ENGINE
+          ↓
+Role + Domain + Responsibility
++ Authority + Policy + Relevance
+          ↓
+USER-SPECIFIC WORK CONTEXT
+```
+
+The same business context can therefore appear differently to Sales, Finance, Operations, Engineering, HR, executives and other roles without duplicating canonical truth.
+
+## Human Workbench
+
+The **Human Workbench** is the human operational surface of SpineWorkspace. It is where the user sees and progresses work relevant to their responsibilities.
+
+Canonical experience areas include:
+
+- **Today / Personal Work** — what needs attention now.
+- **Communications** — relevant team and business communication.
+- **Organization Memory / Knowledge** — documents, decisions, calls and retained context.
+- **Work** — business-domain work, entities, operational views and KPI context.
+
+The Workbench is adaptive through projections, not through separate products or truth stores.
+
+## Twin Workbench and Twin
+
+Every user has one **Twin** for their work.
+
+The Twin is the user's AI work partner and work-coordination intelligence. It operates on governed operational context and can understand work, assemble context, reason/propose, plan, delegate bounded work, invoke governed capabilities, monitor execution, verify results and report outcomes.
+
+The Twin is not a second organizational authority and does not own canonical truth.
+
+### Coworker
+
+**Coworker** is the contextual companion between active Human Workbench interaction and the Twin. It gathers context from active user interaction, retrieves relevant information and supports communication/continuity. It is not a second orchestration authority.
+
+## Work and allocation
+
+**Work** is the primary coordination unit. A **Task** is a component of Work.
+
+Work can be divided among:
+
+- Human;
+- Twin;
+- domain/specialist agent;
+- external agent;
+- connected system/workflow;
+- Human + AI together.
+
+Allocation considers capability, authority, responsibility, risk, complexity, context, urgency, cost, availability and policy.
+
+## Communication over the Bridge
+
+The **Bridge** is the governed communication and execution boundary around Spine:
+
+```text
+Human Workbench
+      ↕
+     Spine
+      ↕
+     Twin
+      ↕
+ Agents / Workflows
+      ↕
+MCP / ACP / ADK / Orchestrator
+      ↕
+Connected Tools / Services
+```
+
+- **MCP** — AI ↔ tool/resource interaction.
+- **ACP** — governed agent ↔ agent/Twin contextual handoff.
+- **ADK** — agent development/runtime mechanism.
+- **Orchestrator** — durable coordination, dependencies, retries, approvals and bounded agent execution.
+
+These are mechanisms beneath the work model, not competing product abstractions.
+
+## Continuity and reconciliation
+
+Execution is not complete merely because an API returned success:
+
+```text
+Need → Goal → Work Graph → Context → Projection
+→ Human / Twin → Allocation → Governance → Execution
+→ Source State → Re-ingestion → Verification
+→ Reconciliation → Memory / Knowledge → Next Work
+```
+
+Loop state must remain observable. The external business state must be verified and reconciled before the work is considered complete.
+
+## How work becomes organizational knowledge
+
+```text
+Source Data
+  → Context
+  → Work
+  → Decision
+  → Action
+  → Outcome
+  → Re-ingestion
+  → Verification
+  → Reconciliation
+  → Governance
+  → Memory Promotion
+  → Organizational Knowledge
+```
+
+Memory is not simply imported data. It is validated, contextualized and governed knowledge that improves future context assembly and future Work.
+
+## Platform substrate
+
+IntegrateWise provides the substrate required to run each unit of operational work:
+
+| Capability | Responsibility |
+|---|---|
+| **Identity** | Tenant, user and authority boundary. |
+| **Connectivity / Discovery** | Connected systems, connector projections, schemas, capabilities and health. |
+| **Business Context** | Synthesis of fragmented operational data into connected context. |
+| **Spine** | Governed business context, state, work, evidence, memory and continuity. |
+| **Projection** | Role/domain/responsibility/authority-specific working views. |
+| **AI / Twin** | Reasoning and work coordination over governed operational context. |
+| **Capabilities** | What may be done and how it can be invoked. |
+| **Governance** | Authority, policy, risk, approval, evidence and accountability. |
+| **Bridge** | Communication between humans, Twin, agents and systems. |
+| **Execution** | Authorized work through tools, workflows, services and agents. |
+| **Reconciliation** | Verification of resulting external/business state. |
 
 ## Repository map
 
-The monorepo is organized around applications, reusable packages and backend services:
-
 ```text
 integratewise-live/
-├── apps/          # User, auth, platform, connector, activation and channel surfaces
-├── packages/      # Contracts, projection, ADK/kernel, auth, RBAC, schemas and shared libraries
-├── services/      # Gateway, pipeline, Spine, intelligence, MCP, orchestration and operational services
-├── contracts/     # Cross-runtime frozen/versioned contracts
-├── docs/          # Canonical docs, subordinate specs, runbooks, playbooks and historical evidence
-├── scripts/       # Validation, architecture and repository tooling
-└── infrastructure/# Deployment/runtime infrastructure definitions
+├── apps/             # Product, platform, connector, auth and operational surfaces
+├── packages/         # Contracts, schemas, projection, ADK/kernel, auth, RBAC and shared libraries
+├── services/         # Gateway, pipeline, Spine, intelligence, MCP, orchestration and operational services
+├── contracts/        # Cross-runtime frozen/versioned contracts
+├── docs/             # Internal planning and repository documentation
+├── apps/web/public/  # Public architecture/product documentation and diagrams
+├── scripts/          # Validation and repository tooling
+└── infrastructure/  # Deployment/runtime infrastructure
 ```
 
-Do not infer architecture from folder names alone. The canonical architecture document defines ownership and boundaries.
+Do not infer architecture from folder names alone. Read the applicable architecture contracts and Product Framing Lock.
 
-## Quick start
+## Documentation authority
+
+1. [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md) — company/product identity, product thesis and system framing.
+2. [`ROADMAP.md`](ROADMAP.md) — maintained implementation roadmap and exit criteria.
+3. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical architecture contract.
+4. [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md) — canonical architecture reference.
+5. [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md) — Spine reference.
+6. [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md) — Workbench constraints.
+7. [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md) — capability runtime.
+
+Product framing does not silently amend frozen implementation contracts. Contract changes must be explicit and versioned.
+
+## Development
 
 Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
@@ -209,29 +291,38 @@ pnpm build
 
 ## Hard invariants
 
-1. **One Auth is the ecosystem entry; host authority is not duplicated.**
-2. **Connector projections reference host-owned connections; they do not copy provider credentials.**
-3. **The User Workbench is the product surface; role/subdomain differences are projections.**
-4. **The Spine/Business Context owns governed operational truth; Memory does not.**
-5. **The Workbench projects Tool Capabilities; it does not rebuild every connected SaaS UI.**
-6. **Every capability invocation passes Governance.**
-7. **`approval_required` actions cannot execute without a scoped approval artifact.**
-8. **Execution captures audit/evidence and reconciles the resulting outcome.**
-9. **Agents and models are bounded participants, not identity, credential or truth authorities.**
-10. **Connector-aware routing is required across configuration, activation, integration, discovery and schema flows.**
-11. **Public/client surfaces do not own provider credentials or canonical workflow truth.**
-12. **New concepts must compose from existing contracts or explicitly version the architecture.**
+1. **IntegrateWise is the company; SpineWorkspace is the product.**
+2. **`integratewise.ai` is the company/platform domain; `spineworkspace.com` is the product domain.**
+3. **Business Context is the primary product context.**
+4. **Spine Fabric owns governed operational continuity and organizational memory.**
+5. **Canonical Spine and AI operational/sandbox context are distinct authority boundaries.**
+6. **AI does not receive unrestricted canonical-Spine authority.**
+7. **One organizational reality may be projected many ways; projections do not create duplicate truth.**
+8. **Human Workbench and Twin Workbench are distinct working surfaces.**
+9. **Each user has one Twin; Coworker is contextual support, not a second authority.**
+10. **Work is the primary coordination unit; Task is a component of Work.**
+11. **Every consequential capability invocation passes Governance.**
+12. **Execution must produce evidence and close through reconciliation/re-ingestion.**
+13. **Triage cannot directly promote canonical organizational memory.**
+14. **MCP, ACP, ADK and the Orchestrator are mechanisms under the Bridge.**
+15. **Connected source systems remain part of the business operating environment.**
+16. **Agents/models are bounded participants, not identity, credential or truth authorities.**
+17. **New concepts must compose from existing contracts or explicitly version the architecture.**
 
-## Documentation
+## Current delivery priority
 
-Start here:
+```text
+Business Context ingestion
+→ Spine Fabric / schema authority
+→ Projection engine
+→ Human Workbench
+→ Twin Workbench + Coworker
+→ Bridge communication
+→ Governed execution
+→ Source reconciliation / re-ingestion
+→ Organizational knowledge
+→ Host-aware ecosystem / marketplaces
+→ Infrastructure economics / go-live
+```
 
-1. [`docs/CANON.md`](docs/CANON.md) — documentation authority and disposition.
-2. [`docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](docs/architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) — single canonical architecture.
-3. [`docs/architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](docs/architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) — identity/connector authority boundary.
-4. [`docs/architecture/PRODUCT_PACKAGE_RUNTIME.md`](docs/architecture/PRODUCT_PACKAGE_RUNTIME.md) — Product Package component contracts.
-5. [`docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md`](docs/architecture/EXECUTION_MODE_TOOL_CAPABILITIES.md) — capability runtime and approval semantics.
-6. [`docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md`](docs/architecture/PLATFORM_MANAGEMENT_CONSOLE.md) — platform operator information architecture.
-7. [`docs/operations/GO_LIVE_SEQUENCE.md`](docs/operations/GO_LIVE_SEQUENCE.md) — promotion and go-live evidence gates.
-
-Historical files remain useful as lineage, evidence and implementation detail only when they conform to the canonical baseline.
+See [`ROADMAP.md`](ROADMAP.md) for the maintained phase-by-phase plan.
