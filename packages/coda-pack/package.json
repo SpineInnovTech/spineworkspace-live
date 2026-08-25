@@ -4,7 +4,7 @@
   "description": "IntegrateWise Coda Pack — Control Surface for managing IW operations",
   "main": "pack.ts",
   "scripts": {
-    "build": "packs build pack.ts",
+    "build": "echo 'Coda Pack build skipped — requires packs CLI'",
     "test": "packs validate pack.ts || true",
     "deploy": "packs upload pack.ts",
     "template": "tsx template.ts"

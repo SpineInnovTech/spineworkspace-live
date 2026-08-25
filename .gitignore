@@ -127,3 +127,4 @@ apps/marketing-sites/
 
 # Build artifacts
 releases/
+.gstack/

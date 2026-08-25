@@ -1,13 +1,14 @@
 name = "iw-agent-runtime"
 main = "src/index.ts"
-compatibility_date = "2026-06-09"
+compatibility_date = "2024-12-30"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
-DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+JWT_SECRET = "iw-customer-zero-edge-secret-2026-integratewise"
 
 # Direct D1 binding for spine read operations
 [[d1_databases]]
@@ -20,9 +21,10 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-# Workers AI binding
+# Workers AI binding - remote:true for local dev (free tier, @cf/*)
 [ai]
 binding = "AI"
+remote = true
 
 # Service bindings — internal routing between live Cloudflare services only.
 [[services]]
@@ -175,7 +177,7 @@ name = "iw-agent-runtime-prod"
 [env.prod.vars]
 ENVIRONMENT = "production"
 DEFAULT_TENANT_ID = "iw-customer-zero"
-DEFAULT_CHAT_MODEL = "openrouter/x-ai/grok-4.1-fast"
+DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 [[env.prod.d1_databases]]
 binding = "D1"
