@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@integratewise/connectors": "workspace:*",
+    "@integratewise/capability": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "@opentelemetry/api": "^1.8.0",

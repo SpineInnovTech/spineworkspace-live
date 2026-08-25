@@ -621,23 +621,23 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     return c.json({ error: "Connection store unavailable" }, 503);
   }
   const db = c.env.EDGE_DB as any;
-  const connectionRow = await db
+  const connectionRow = (await db
     .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
     .bind(connectionId, connectionId)
-    .first<{
-      id: string;
-      tenant_id: string;
-      workspace_id: string;
-      connector_id: string;
-      connection_type: string;
-      provider: string;
-      granted_scopes: string;
-      status: string;
-      owner_actor_id: string | undefined;
-      last_checked_at: string;
-      created_at: string;
-      updated_at: string;
-    }>();
+    .first()) as {
+    id: string;
+    tenant_id: string;
+    workspace_id: string;
+    connector_id: string;
+    connection_type: string;
+    provider: string;
+    granted_scopes: string;
+    status: string;
+    owner_actor_id: string | undefined;
+    last_checked_at: string;
+    created_at: string;
+    updated_at: string;
+  } | null;
 
   if (!connectionRow) {
     return c.json({ error: "Connection not found" }, 404);
@@ -758,23 +758,23 @@ app.get("/internal/connections/:connectionId", async (c) => {
   }
 
   const db = c.env.EDGE_DB as any;
-  const connectionRow = await db
+  const connectionRow = (await db
     .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
     .bind(connectionId, connectionId)
-    .first<{
-      id: string;
-      tenant_id: string;
-      workspace_id: string;
-      connector_id: string;
-      connection_type: string;
-      provider: string;
-      granted_scopes: string;
-      status: string;
-      owner_actor_id: string | undefined;
-      last_checked_at: string;
-      created_at: string;
-      updated_at: string;
-    }>();
+    .first()) as {
+    id: string;
+    tenant_id: string;
+    workspace_id: string;
+    connector_id: string;
+    connection_type: string;
+    provider: string;
+    granted_scopes: string;
+    status: string;
+    owner_actor_id: string | undefined;
+    last_checked_at: string;
+    created_at: string;
+    updated_at: string;
+  } | null;
 
   if (!connectionRow) {
     return c.json({ error: "Connection not found" }, 404);

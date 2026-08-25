@@ -41,49 +41,79 @@ export async function gatewayChat(
   messages: ChatMessage[],
   model?: string
 ): Promise<{ reply: string; model: string }> {
-  if (!env.AI) {
-    throw new Error("AI binding is not configured — ensure [ai] binding = 'AI' in wrangler.toml");
-  }
-
   const targetModel: string =
     model ||
     (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
     CF_MODELS.PRIMARY;
 
-  // Primary path: CF Workers AI
-  try {
-    const result = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-      messages,
-      max_tokens: 1500,
-    })) as { response?: string; text?: string };
+  // Primary path: CF Workers AI binding (remote)
+  if (env.AI) {
+    try {
+      const result = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
+        messages,
+        max_tokens: 1500,
+      })) as { response?: string; text?: string; choices?: any[] };
 
-    return {
-      reply: result.response || result.text || "",
-      model: targetModel,
-    };
-  } catch (primaryError: any) {
-    console.error(`[AI Gateway] Primary model ${targetModel} failed:`, primaryError.message);
-
-    // Fallback 1: 8B fast model
-    if (targetModel !== CF_MODELS.FAST) {
-      try {
-        const fallback = (await env.AI.run(CF_MODELS.FAST, { messages, max_tokens: 1500 })) as {
-          response?: string;
-          text?: string;
-        };
-        return {
-          reply: fallback.response || fallback.text || "",
-          model: `${CF_MODELS.FAST} (fallback-1)`,
-        };
-      } catch (f1: any) {
-        console.error("[AI Gateway] Fallback-1 (8B) failed:", f1.message);
+      const text =
+        result.response || result.text || (result as any)?.choices?.[0]?.message?.content || "";
+      if (text) return { reply: text, model: targetModel };
+    } catch (primaryError: any) {
+      console.error(
+        `[AI Gateway] Primary model ${targetModel} via binding failed:`,
+        primaryError.message
+      );
+      // Fallback 1: 8B fast model via binding
+      if (targetModel !== CF_MODELS.FAST) {
+        try {
+          const fallback = (await env.AI.run(CF_MODELS.FAST, { messages, max_tokens: 1500 })) as {
+            response?: string;
+            text?: string;
+          };
+          const ft = fallback.response || fallback.text || "";
+          if (ft) return { reply: ft, model: `${CF_MODELS.FAST} (fallback-1)` };
+        } catch (f1: any) {
+          console.error("[AI Gateway] Fallback-1 (8B) failed:", f1.message);
+        }
       }
     }
-
-    throw new Error(
-      `AI_COMPLETION_ERROR: All CF Workers AI models failed. Last: ${primaryError.message}`
-    );
   }
+
+  // Fallback: Direct CF REST API (free tier, works in local dev without AI binding)
+  // Uses CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_WORKERS_AI_TOKEN / CLOUDFLARE_API_TOKEN
+  const accountId = (env as any).CLOUDFLARE_ACCOUNT_ID || (env as any).CF_ACCOUNT_ID;
+  const token =
+    (env as any).CLOUDFLARE_WORKERS_AI_TOKEN ||
+    (env as any).CLOUDFLARE_API_TOKEN ||
+    (env as any).CF_AI_GATEWAY_TOKEN;
+  if (accountId && token) {
+    for (const m of [targetModel, CF_MODELS.FAST]) {
+      try {
+        const resp = await fetch(
+          `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${m}`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ messages, max_tokens: 1500 }),
+          }
+        );
+        const json: any = await resp.json();
+        const txt =
+          json?.result?.response ||
+          json?.result?.choices?.[0]?.message?.content ||
+          json?.result?.text ||
+          "";
+        if (txt && json.success !== false) return { reply: txt, model: `${m} (rest-free)` };
+        console.error(`[AI Gateway] REST ${m} failed:`, JSON.stringify(json).slice(0, 300));
+      } catch (e: any) {
+        console.error(`[AI Gateway] REST ${m} error:`, e.message);
+      }
+      if (m === targetModel) continue;
+    }
+  }
+
+  throw new Error(
+    `AI_COMPLETION_ERROR: All CF Workers AI models failed (binding + REST). Ensure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_AI_TOKEN are set.`
+  );
 }
 
 /**
