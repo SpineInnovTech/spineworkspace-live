@@ -18,50 +18,62 @@
         "pages": ["index", "quickstart", "getting-started/overview"]
       },
       {
-        "group": "Public",
-        "pages": ["public/company", "public/product", "public/api"]
+        "group": "IntegrateWise · Platform",
+        "pages": [
+          "architecture/INTEGRATEWISE_PLATFORM",
+          "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
+          "architecture/CANONICAL_ONTOLOGY",
+          "architecture/GLOSSARY"
+        ]
       },
       {
-        "group": "Architecture · End State",
+        "group": "SpineWorkspace · 01-05",
+        "pages": [
+          "architecture/01_BUSINESS_CONTEXT",
+          "architecture/02_SPINE_FABRIC",
+          "architecture/03_ORGANIZATIONAL_MEMORY",
+          "architecture/04_WORK_GRAPH",
+          "architecture/05_PROJECTIONS"
+        ]
+      },
+      {
+        "group": "SpineWorkspace · 06-10",
+        "pages": [
+          "architecture/06_HUMAN_WORKBENCH",
+          "architecture/07_TWIN_WORKBENCH",
+          "architecture/08_COWORKER",
+          "architecture/09_WORK_ALLOCATION",
+          "architecture/10_GOVERNANCE"
+        ]
+      },
+      {
+        "group": "SpineWorkspace · 11-17",
+        "pages": [
+          "architecture/11_COMMUNICATION_BRIDGE",
+          "architecture/12_AGENTS",
+          "architecture/13_EXECUTION",
+          "architecture/14_SOURCE_SYSTEMS",
+          "architecture/15_RECONCILIATION",
+          "architecture/16_LOOP_STATE",
+          "architecture/17_DOMAIN_PROJECTIONS"
+        ]
+      },
+      {
+        "group": "SpineWorkspace · End-State Reference",
         "pages": [
           "architecture/ARCHITECTURE_END_STATE",
           "architecture/ROLES_AND_AGENTS",
-          "architecture/HUMAN_WORKBENCH",
-          "architecture/TWIN_WORKBENCH",
-          "architecture/COMMUNICATIONS_LAYER",
-          "architecture/BRIDGE_LAYER",
-          "architecture/ADX_ORCHESTRATOR",
-          "architecture/EXECUTION_FABRIC_v2",
-          "architecture/RECONCILIATION_PIPELINE",
-          "architecture/DATA_GOVERNANCE_SECURITY"
-        ]
-      },
-      {
-        "group": "Architecture · Canonical",
-        "pages": [
-          "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
-          "architecture/CANONICAL_ONTOLOGY",
-          "architecture/SPINE_SCHEMA",
-          "architecture/PROJECTION_CONTRACT",
-          "architecture/WORK_GRAPH",
           "architecture/INTEGRATEWISE_USER_JOURNEY",
-          "architecture/TWIN",
-          "architecture/AGENT_FABRIC",
-          "architecture/CAPABILITY_FABRIC",
-          "architecture/EXECUTION_FABRIC",
-          "architecture/GOVERNANCE",
-          "architecture/CONNECTIVITY",
-          "architecture/RECONCILIATION"
+          "architecture/WORKBENCH_INTERACTION_LIFECYCLE",
+          "architecture/WORKBENCH_CANONICAL_MODEL"
         ]
       },
       {
-        "group": "Architecture · Workbench & Memory",
+        "group": "SpineWorkspace · Triage & Memory",
         "pages": [
-          "architecture/WORKBENCH_CANONICAL_MODEL",
-          "architecture/WORKBENCH_INTERACTION_LIFECYCLE",
           "architecture/TRIAGE_AND_ORG_MEMORY",
           "architecture/ORG_MEMORY_CANONICAL_MODEL",
-          "architecture/GLOSSARY"
+          "architecture/INTEGRATEWISE_USER_JOURNEY"
         ]
       },
       {
