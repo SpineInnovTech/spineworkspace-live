@@ -22,7 +22,22 @@
         "pages": ["public/company", "public/product", "public/api"]
       },
       {
-        "group": "Architecture",
+        "group": "Architecture · End State",
+        "pages": [
+          "architecture/ARCHITECTURE_END_STATE",
+          "architecture/ROLES_AND_AGENTS",
+          "architecture/HUMAN_WORKBENCH",
+          "architecture/TWIN_WORKBENCH",
+          "architecture/COMMUNICATIONS_LAYER",
+          "architecture/BRIDGE_LAYER",
+          "architecture/ADX_ORCHESTRATOR",
+          "architecture/EXECUTION_FABRIC_v2",
+          "architecture/RECONCILIATION_PIPELINE",
+          "architecture/DATA_GOVERNANCE_SECURITY"
+        ]
+      },
+      {
+        "group": "Architecture · Canonical",
         "pages": [
           "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
           "architecture/CANONICAL_ONTOLOGY",
@@ -36,12 +51,17 @@
           "architecture/EXECUTION_FABRIC",
           "architecture/GOVERNANCE",
           "architecture/CONNECTIVITY",
-          "architecture/RECONCILIATION",
+          "architecture/RECONCILIATION"
+        ]
+      },
+      {
+        "group": "Architecture · Workbench & Memory",
+        "pages": [
+          "architecture/WORKBENCH_CANONICAL_MODEL",
+          "architecture/WORKBENCH_INTERACTION_LIFECYCLE",
           "architecture/TRIAGE_AND_ORG_MEMORY",
           "architecture/ORG_MEMORY_CANONICAL_MODEL",
-          "architecture/WORKBENCH_CANONICAL_MODEL",
-          "architecture/GLOSSARY",
-          "architecture/WORKBENCH_INTERACTION_LIFECYCLE"
+          "architecture/GLOSSARY"
         ]
       },
       {
