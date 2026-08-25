@@ -1,173 +1,450 @@
 # AGENTS.md
 
-> **Pointer doc.** This file orients agents and contributors. It is NOT the spec.
-> The canonical specification lives in [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md).
-> When this file and the frozen docs disagree, the frozen docs win.
+> **Pointer doc.** This file orients agents and contributors. It is not a substitute for frozen technical contracts.
+>
+> Product framing: [`apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md)  
+> Maintained roadmap: [`ROADMAP.md`](ROADMAP.md)  
+> Frozen technical contract: [`apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md)
 
-**Status**: FROZEN — Platform Lock v1.0 declared (July 17, 2026)
-**Last Updated**: 2026-07-18
-
----
-
-## 1. Canonical Source of Truth
-
-All architecture is frozen under [`docs/architecture/`](docs/architecture/). Read these before editing code:
-
-| Doc                                                                                      | Purpose                                                                                                                                               |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                         | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, Four Planes, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
-| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md)                       | Platform Lock v1.0 declaration — what is frozen and the implementation order.                                                                         |
-| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md)                                   | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation.                                                             |
-| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md)                                 | Twin runtime behavior — silence law, surfacing rules, capability boundaries.                                                                          |
-| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md)                           | 12 roles × departmental modules = 132 views.                                                                                                          |
-| [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md) | Role → module → capability mapping.                                                                                                                   |
-| [`CANONICAL_ARCHITECTURE.md`](docs/architecture/CANONICAL_ARCHITECTURE.md)               | End-to-end canonical architecture reference.                                                                                                          |
-| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                 | 10 execution phases, four planes, definition of done.                                                                                                 |
-| [`source/`](docs/architecture/source/)                                                   | Excavated source documents (data flow, code map, service offers).                                                                                     |
+**Current framing:** 2026-08-25  
+**Company:** IntegrateWise  
+**Product:** SpineWorkspace
 
 ---
 
-## 2. The 12 Kernel Terms
+## 1. Identity and product boundary
 
-Irreducible vocabulary. Everything else is downstream.
+These names are non-negotiable:
 
-`WORK` · `CONTEXT` · `SPINE` · `CONTINUITY` · `WORKBENCH` · `TWIN` · `CAPABILITY` · `GOVERNANCE` · `HERMES` · `SYNC` · `BRIDGE` · `OUTCOME`
+| Term | Meaning |
+|---|---|
+| **IntegrateWise** | Company and platform builder. |
+| **`integratewise.ai`** | Company/platform domain. |
+| **SpineWorkspace** | Customer product and work environment. |
+| **`spineworkspace.com`** | Product domain. |
 
-Full definitions: [`ARCHITECTURE_LOCK.md §I`](docs/architecture/ARCHITECTURE_LOCK.md).
+Never call IntegrateWise the product. Never call SpineWorkspace the company.
 
----
+The product thesis is:
 
-## 3. The Four Buttons (OODA Grammar)
-
-The only OODA control grammar for truth capture, Twin reasoning, delegation, and governed execution. Full spec: [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md).
-
-| OODA        | Button                    | Meaning             |
-| ----------- | ------------------------- | ------------------- |
-| **Observe** | **Store in Spine**        | Capture truth       |
-| **Orient**  | **Ask your Twin**         | Understand the work |
-| **Decide**  | **Assign your Twin**      | Delegate intent     |
-| **Act**     | **Approve Twin's Action** | Authorize execution |
-
-> The Twin NEVER acts without approval. The user ALWAYS has control.
-> No chat required. No prompt required. No context explaining required.
+> **SpineWorkspace is the shared operational work environment where humans and AI work together toward business objectives using contextual business memory, governed work allocation and connected execution across the software a business already uses.**
 
 ---
 
-## 4. Product = Three Concepts Only
+## 2. Read order for agents
 
-1. **Onboarding** — initial setup and activation.
-2. **User Workbench** — the role-specific projection of work and context.
-3. **Silent Twin** — non-authoritative cognitive participant that surfaces contextually.
+Before changing architecture, product behavior, schemas, projections or execution paths:
 
----
+1. [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md) — current product identity and system framing.
+2. [`ROADMAP.md`](ROADMAP.md) — current delivery priority and exit criteria.
+3. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical contract.
+4. [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md) — canonical architecture reference.
+5. [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md) — Spine reference.
+6. [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md) — Workbench constraints.
+7. [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md) — capability runtime.
 
-## 5. Workbench Is ONE Surface
-
-- **One surface.** No L1/L2/L4/L7 in the UI.
-- Sidebar = **Operational** sections + **Platform** sections.
-- `L1`/`L2`/`L4`/`L7` are **internal engineering labels only** — never user-facing. User sees "Open Twin", "Open Continuity", "Open Governance" — never "Open L2", "Switch to L4".
-- Full layout and role projections: [`ARCHITECTURE_LOCK.md §V`](docs/architecture/ARCHITECTURE_LOCK.md).
-
----
-
-## 6. Twin Is Silent by Default
-
-- Twin is a **capability of the Workbench**, not a panel, layer, or sidebar destination.
-- Twin observes the pipeline continuously and surfaces only when there is material value, or when the user explicitly engages via the Four Buttons.
-- Twin participates only at **THINK** in the pipeline.
-- Silence Law: Twin prefers silence over low-value commentary.
-
-Full behavior: [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md).
+If a proposed change requires altering a frozen contract, stop treating it as an ordinary implementation change. Identify the contract, version the change and update the roadmap.
 
 ---
 
-## 7. Platform Modules
+## 3. Business Context is the top-level model
 
-The Platform section of the Workbench sidebar. Each is a real module wired to the platform — **not an architectural layer and not the Twin.**
+Do not start implementation reasoning from UI screens, agents or individual tools.
 
-| Module                    | Purpose                                        |
-| ------------------------- | ---------------------------------------------- |
-| **Integration Manager**   | Connectors, sync, webhooks, schemas            |
-| **Configuration Manager** | Tenant schema, depth matrix, policies          |
-| **Activation Hub**        | Onboarding completion, intelligence activation |
-| **Network Graphs**        | Spine entity relationship graph                |
-| **Governance**            | Approvals, audit, policy gates                 |
-| **Continuity**            | Memory, context                                |
+Start from:
 
----
-
-## 8. Pipeline (Frozen)
-
-```
-LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
-                         ↑                 ↑
-                    Store in Spine    Approve Twin's Action
-                    Ask your Twin     Assign your Twin
+```text
+Business Goals / Needs
+        ↓
+Business Work
+        ↓
+Fragmented Source Systems
+        ↓
+Business Context Ingestion & Synthesis
+        ↓
+Spine Fabric
+        ↓
+Projection
+        ↓
+Human + Twin Work
+        ↓
+Governed Execution
+        ↓
+Source State
+        ↓
+Re-ingestion / Reconciliation
+        ↓
+Organizational Memory
+        ↓
+Next Work
 ```
 
----
-
-## 9. Capability Fabric
-
-| MCP                            | Capabilities                                                        | Service                                |
-| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------- |
-| **MCP Pool**                   | 55 registered (registry → resolver → health → routing → versioning) | `services/mcp-pool/`                   |
-| **Provider Management MCP**    | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`)             | `services/provider-management-mcp/`    |
-| **Integration Management MCP** | 28 (`connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`)            | `services/integration-management-mcp/` |
-| **Task Management MCP**        | 12 (`tasks.*`)                                                      | `services/task-management/`            |
-
-**Adaptive Spine** — 7 canonical entity types: `Connection`, `Connector`, `SyncJob`, `Webhook`, `Schema`, `Capability`, `TimelineEvent`. Package: [`packages/spine-entities/`](packages/spine-entities/).
+The business context is the continuity substrate on which the human and AI work model operates.
 
 ---
 
-## 10. Role Configs
+## 4. Spine Fabric authority
 
-Canonical role configurations live in [`packages/workbench-config/`](packages/workbench-config/).
+The **Spine Fabric** is the contextual business-memory and operational-continuity substrate.
 
-- 12 roles × departmental modules = **132 views**.
-- Each `RoleConfig` defines: modules, connected systems, AI capabilities, operational features, MCP capabilities, Spine projection.
-- Platform modules are shared by all roles via `PLATFORM_MODULES`.
-- See [`packages/workbench-config/src/roles.ts`](packages/workbench-config/src/roles.ts) and [`docs/architecture/WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md).
+It preserves business context, entities, relationships, Work, state, decisions, events, evidence, provenance, lineage, outcomes and organizational memory.
 
----
+### Canonical Spine vs operational sandbox
 
-## 11. Runtime Sequence (Frozen)
-
-```
-Configuration → Integration → Pipeline → Adaptive Spine → Workbench Composition
-→ Continuity Bridge → User Workbench → Twin → Capability → Governance
-→ Hermes → Sync → Promotion
+```text
+SPINE FABRIC
+     │
+     ├── Canonical Spine
+     │     └── governed organizational truth
+     │
+     └── Operational Sandbox
+           └── bounded working context for human/AI execution
 ```
 
-The frontend knows only six concepts: `Entity · Projection · Capability · Signal · Context · Twin`.
+**AI does not receive unrestricted canonical-Spine authority.** AI/runtime participants operate on governed operational/sandbox context derived from Spine.
+
+Do not create an AI-owned truth store that competes with Spine.
 
 ---
 
-## 12. Hard Rules
+## 5. Business Context ingestion and Triage
 
-- **Spine is SSOT.** Memory informs truth; memory is not truth.
-- **Governance is a hard gate.** No approval token = no execution.
-- **Twin never acts without approval.**
-- **Do not introduce new platform concepts.** Platform Lock v1.0 is frozen — new work assembles from existing contracts.
-- **L1/L2/L4/L7 never appear in user-facing UI.** Engineering docs may use them; product/UI never does.
-- TypeScript/Node only. No Python in the product path.
+Canonical flow:
+
+```text
+Source Tools
+→ Connector / Ingestion
+→ Preprocessor
+→ Normalization / Identity Resolution
+→ Triage
+→ Context Assembly
+→ Spine Fabric
+```
+
+Mandatory doctrine:
+
+> **Triage classifies. Governance decides. Pipeline promotes. Spine owns organizational memory. Twin consumes governed context.**
+
+Triage must not directly promote arbitrary data into canonical organizational memory.
+
+AI-generated output is not canonical truth merely because a model produced it.
 
 ---
 
-## 13. Stale Concepts — Do Not Propagate
+## 6. Projection model
 
-The following appear in legacy files (`.cursorrules`, older docs) and are **superseded** by the frozen architecture:
+There is one organizational reality, not one database per user or domain.
 
-- ❌ "IW Continuity Bridge" as the product name → ✅ Product is **IntegrateWise** (Workbench + Silent Twin).
-- ❌ L1/L2/L4/L7 as UI layers → ✅ Workbench is one surface; layers are internal engineering labels only.
-- ❌ Twin as a panel/sidebar destination → ✅ Twin is silent, surfaces contextually via Four Buttons.
-- ❌ References to Supabase, OpenWebUI, VPS in the product path → not part of the frozen architecture.
-- ❌ Ad-hoc `@modes` referencing L1/L2/L4/L7 → use the frozen kernel terms instead.
+```text
+ONE ORGANIZATIONAL REALITY
+        ↓
+    SPINE SCHEMA
+        ↓
+ PROJECTION ENGINE
+        ↓
+Role + Domain + Responsibility
++ Authority + Policy + Relevance
+        ↓
+USER WORK CONTEXT
+```
+
+Projections may differ by role, domain, responsibility, authority and relevance without duplicating canonical truth.
+
+Cross-team and cross-domain work must preserve shared underlying context.
 
 ---
 
-## 14. When in Doubt
+## 7. Human Workbench
 
-1. Read [`docs/architecture/ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md).
-2. If still unclear, read [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md) and [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md).
-3. Halt and ask. Do not assume. Do not invent new platform concepts.
+The **Human Workbench** is the human operational surface of SpineWorkspace.
+
+Canonical experience areas:
+
+- **Today / Personal Work**
+- **Communications**
+- **Organization Memory / Knowledge**
+- **Work**, including domain, entity, operational and KPI views
+
+The Workbench is adaptive through projection. Do not create separate products or separate truth stores for each domain.
+
+The user should be able to work across connected systems from the contextual work environment without pretending that the source systems cease to exist.
+
+---
+
+## 8. Twin Workbench and Twin
+
+Every user has one **Twin** for their work.
+
+The Twin is the user's AI work partner and coordination intelligence. It consumes governed operational context and can:
+
+- understand Work;
+- assemble context;
+- reason and propose;
+- plan and coordinate;
+- delegate bounded work;
+- invoke governed capabilities;
+- monitor execution;
+- verify results;
+- report outcomes.
+
+The Twin is not the canonical truth authority.
+
+### Coworker
+
+**Coworker** is the contextual companion between active Human Workbench interaction and the Twin.
+
+It gathers context from the user's active interaction, retrieves information and supports communication/continuity.
+
+Coworker is not a second orchestration authority.
+
+---
+
+## 9. Work and allocation
+
+**Work** is the primary coordination unit. **Task** is a component of Work.
+
+Work can be allocated among:
+
+- Human;
+- Twin;
+- domain/specialist agent;
+- external agent;
+- connected system/workflow;
+- Human + AI.
+
+Allocation considers capability, authority, responsibility, risk, complexity, context, urgency, cost, availability and policy.
+
+Do not reduce the architecture to "what tasks can AI automate?" The product question is:
+
+> **How should humans and AI share the work required to achieve the business objective?**
+
+---
+
+## 10. Bridge and communication
+
+The **Bridge** is the governed communication and execution boundary around Spine.
+
+```text
+Human Workbench
+      ↕
+     Spine
+      ↕
+     Twin
+      ↕
+ Agents / Workflows
+      ↕
+MCP / ACP / ADK / Orchestrator
+      ↕
+Connected Tools / Services
+```
+
+- **MCP:** AI ↔ tool/resource interaction.
+- **ACP:** governed agent ↔ agent/Twin contextual handoff.
+- **ADK:** agent development/runtime mechanism.
+- **Orchestrator:** durable coordination, retries, dependencies, approvals and bounded agent execution.
+
+These mechanisms enable the work model. They are not alternative product identities.
+
+Context crossing the Bridge must remain bounded by Work, authority, constraints and evidence requirements.
+
+---
+
+## 11. Execution and source continuity
+
+Canonical loop:
+
+```text
+Need
+→ Goal
+→ Work Graph
+→ Context
+→ Projection
+→ Human / Twin
+→ Allocation
+→ Governance
+→ Execution
+→ Source State
+→ Re-ingestion
+→ Verification
+→ Reconciliation
+→ Memory / Knowledge
+→ Next Work
+```
+
+Execution success is not equivalent to business completion.
+
+A consequential operation is complete only when the resulting business/external state is verified and reconciled according to the applicable contract.
+
+Always preserve:
+
+- Work identity;
+- authority scope;
+- constraints;
+- evidence requirements;
+- execution receipt;
+- outcome state;
+- reconciliation state;
+- lineage back to source and context.
+
+---
+
+## 12. Governance
+
+Governance determines what may be done, by whom, under which authority, policy, risk, evidence and accountability requirements.
+
+Governance is not synonymous with approval. Approval is one mechanism within Governance.
+
+No consequential capability invocation may bypass Governance.
+
+AI confidence never grants authority.
+
+---
+
+## 13. Capability vs implementation
+
+A **Capability** describes what can be done.
+
+Its implementation may use:
+
+- API;
+- workflow;
+- MCP;
+- agent;
+- service;
+- ADK runtime;
+- other governed execution mechanism.
+
+Keep this separation:
+
+```text
+WHAT CAN BE DONE?
+      ↓
+CAPABILITY
+      ↓
+HOW IS IT DONE?
+      ↓
+IMPLEMENTATION
+```
+
+Do not make a provider-specific API the canonical business abstraction.
+
+---
+
+## 14. Memory and knowledge
+
+Keep these terms distinct:
+
+- **Context** — what is relevant now.
+- **Memory** — what has been retained from previous work.
+- **Continuity** — what keeps work coherent across time and systems.
+- **Knowledge** — governed organizational understanding derived from validated context, decisions, evidence and outcomes.
+
+The lifecycle is:
+
+```text
+Source Data
+→ Context
+→ Work
+→ Decision
+→ Action
+→ Outcome
+→ Re-ingestion
+→ Verification
+→ Reconciliation
+→ Governance
+→ Memory / Knowledge Promotion
+```
+
+Observation or learning must never silently become authority.
+
+---
+
+## 15. End-state runtime model
+
+```text
+Tools
+  ↓
+Preprocessor / Ingestion
+  ↓
+Spine Fabric
+  ↓
+Projections
+  ↓
+Human Workbench + Twin Workbench
+  ↓
+Shared Work / Allocation
+  ↓
+Bridge
+  ↓
+Governance + Capability + Orchestration
+  ↓
+Execution
+  ↓
+Source Tools
+  ↓
+Re-ingestion / Reconciliation
+  ↓
+Spine / Organizational Memory
+  ↓
+Next Work
+```
+
+This is the primary system model. Individual frameworks, agents, services and UI components are subordinate to it.
+
+---
+
+## 16. Repository and implementation rules
+
+- TypeScript/Node remains the default product-path implementation unless a frozen contract says otherwise.
+- Do not introduce a new top-level architectural concept when an existing contract can express the requirement.
+- Do not duplicate canonical truth into user, agent or domain-specific stores without an explicit contract.
+- Do not allow client/public surfaces to own provider credentials or canonical workflow truth.
+- Use connector-aware routing and actual capability registries; do not hard-code assumed providers.
+- Preserve idempotency, provenance, evidence and auditability across ingestion and execution.
+- Keep public product language aligned with SpineWorkspace and company/platform language aligned with IntegrateWise.
+- Update [`ROADMAP.md`](ROADMAP.md) when work changes a phase, dependency, exit criterion or production-readiness blocker.
+
+---
+
+## 17. Stale concepts
+
+Do not propagate terminology that conflicts with the current framing, including:
+
+- using **IntegrateWise** as the product name;
+- treating **SpineWorkspace** as the company;
+- treating AI memory as canonical organizational truth;
+- treating Coworker as a second authority;
+- treating MCP/ADK/agent frameworks as the product abstraction;
+- giving agents unrestricted canonical-Spine access;
+- creating separate truth stores for each user/domain/agent;
+- treating successful API execution as equivalent to reconciled business completion.
+
+Historical architecture labels may remain in legacy evidence. Do not introduce them into new product-facing terminology unless required by a frozen technical contract.
+
+---
+
+## 18. Before claiming completion
+
+Run the applicable verification and report evidence.
+
+At minimum, check:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+For architecture/documentation work also verify:
+
+1. company/product naming is correct;
+2. Business Context is represented as the top-level model;
+3. Canonical Spine vs operational sandbox is explicit;
+4. Human Workbench and Twin Workbench are distinct;
+5. Bridge communication is represented;
+6. source → execution → re-ingestion → reconciliation is represented;
+7. memory/knowledge promotion is governed;
+8. roadmap status reflects the actual state.
+
+Do not claim a phase is complete merely because files were created. Use the roadmap exit criteria and runtime/test evidence.
