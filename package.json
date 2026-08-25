@@ -53,7 +53,8 @@
     "verify-env": "bash scripts/verify-env.sh",
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
     "verify:spine-schema": "NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs",
-    "verify:gateway-bindings": "node scripts/verify-gateway-bindings.mjs"
+    "verify:gateway-bindings": "node scripts/verify-gateway-bindings.mjs",
+    "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
