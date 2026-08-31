@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-08-31
-**Gap:** [`G-02`](../24-GAP-REGISTER.md)
+**Gap:** [`G-02`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
 **Related:** [ADR-2026-08-31-02](ADR-2026-08-31-02-three-continuity-scopes.md)
 
 ## Context

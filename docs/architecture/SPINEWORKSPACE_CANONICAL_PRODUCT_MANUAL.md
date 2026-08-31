@@ -4,7 +4,7 @@
 >
 > **This document is no longer the source of truth.** It is retained as lineage.
 >
-> Canon now lives at [`docs/canonical/00-INTEGRATEWISE-CANON.md`](../canonical/00-INTEGRATEWISE-CANON.md),
+> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md),
 > which is the only document permitted to redefine architecture.
 >
 > Superseded in these areas:
