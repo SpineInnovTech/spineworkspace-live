@@ -225,20 +225,58 @@ concept, not a second orchestration authority.
 
 ---
 
-## G-04 · "Workbench" means two different things — **HIGH**
+## G-04 · "Workbench" means several different things — **PARTLY CLOSED 2026-08-31**
 
-Participant class vs. department.
+### Correcting the original entry
 
-**Code:** `packages/types/src/projection-layers.ts` defines `WorkbenchType` as a departmental enum
-— `sales`, `cs`, `finance`, `support`, `marketing`, `engineering`, `legal`, `hr`, … The UI follows
-it (`apps/web/components/workbenches/email-workbench.tsx`).
+This entry originally said `WorkbenchType` was a departmental enum competing for the word, and
+prescribed "rename the departmental lens — mechanical but wide." **Both halves were wrong**, and
+the correction matters more than the original finding.
 
-**Canon:** Workbench denotes a **participant class** — Human Workbench, AI Workbench. These are
-orthogonal axes sharing one word, against the canon rule of one meaning per term. The departmental
-lens needs a different noun.
+**`WorkbenchType` was dead.** `packages/types/src/projection-layers.ts` had **zero importers** —
+all 25 exports unreferenced. The apparent hits on `Twin` (1,179), `Insight` (52), `Correlation`
+(21) and `WorkbenchContext` (5) were coincidental collisions with types defined independently
+elsewhere; none imported from this file.
 
-**Sequencing:** mechanical but wide. Best done immediately after the ADRs land, before more code
-adopts the ambiguous term.
+**The live departmental model is somewhere else, and it is load-bearing.**
+`packages/workbench-config` and `packages/workbenches` carry the real departmental surface, and
+they are consumed by the Gateway (`projections.ts`, `cors.ts`), the Projection Engine, and
+`services/projection`. Critically, `DomainWorkbench` carries a **`hostname`** field — these map to
+deployed subdomains. Renaming them is not a mechanical rename; it is a routing, CORS and
+deployment change.
+
+**There are at least three senses in play, not two:**
+
+| Sense | Where | Example values |
+|---|---|---|
+| Participant class *(canon)* | `00-INTEGRATEWISE-CANON.md` | Human Workbench, AI Workbench |
+| Department / domain *(live)* | `packages/workbench-config`, `packages/workbenches` | cs, finance, engineering, founder |
+| Surface / modality *(live)* | `apps/web/components/workbenches/` | email, calendar, tasks, inbox, approvals |
+
+### Action taken
+
+`packages/types/src/projection-layers.ts` **deleted**, and its barrel export removed from
+`@integratewise/types`. Beyond squatting on `WorkbenchType`, it defined **`TwinWorkbench`** — the
+exact term superseded by [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md)
+— and being barrel-exported made it reachable by autocomplete and adoptable at any time. Same
+shape as `G-06`: dead code encoding a superseded model.
+
+Deleted rather than renamed, because renaming would have preserved a duplicate of a model the live
+packages already implement better. Full suite before and after: identical (61 failed / 50 passed —
+all pre-existing unresolved imports in an unbuilt workspace).
+
+### Deliberately not done
+
+**The live departmental surface keeps its name.** Renaming it would touch ~315 files plus Gateway
+CORS and hostname routing, to resolve a vocabulary concern. That is a bad trade, and the canon does
+not require it — canon requires that *Workbench* mean participant class in canonical documents and
+new work, not that every existing identifier be rewritten.
+
+Note the live app layer already disambiguates better than the dead type did:
+`apps/web/lib/core/workbenches/types.ts` uses **`DepartmentWorkbench`**.
+
+**Open:** whether to adopt `DepartmentWorkbench` / domain-lens naming consistently in new code. A
+naming convention question, not a refactor.
 
 ---
 
