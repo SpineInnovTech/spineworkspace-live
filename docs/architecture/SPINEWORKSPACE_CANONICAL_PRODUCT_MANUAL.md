@@ -1,7 +1,25 @@
 # SpineWorkspace — Canonical Product Manual
 
-> **THE DEFINITIVE END-STATE MODEL**
-> This document is the frozen source of truth for all architecture, product, frontend, schema, and narrative decisions.
+> ## ⚠️ SUPERSEDED — 2026-08-31
+>
+> **This document is no longer the source of truth.** It is retained as lineage.
+>
+> Canon now lives at [`docs/canonical/00-INTEGRATEWISE-CANON.md`](../canonical/00-INTEGRATEWISE-CANON.md),
+> which is the only document permitted to redefine architecture.
+>
+> Superseded in these areas:
+> - **Layer 10 "Twin Workbench"** → superseded by **AI Workbench**, which hosts Twin *and* Spine
+>   Agents rather than belonging to a single user's Twin.
+>   See [ADR-2026-08-31-01](../canonical/adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
+> - **Layer 9 "Coworker"** → has no place in the Founder Canon. Status unresolved; pending founder
+>   decision. Recorded in canon §3.
+> - **Memory model** → three continuity scopes (Organizational, Personal Contextual, AI
+>   Continuity), not two.
+>   See [ADR-2026-08-31-02](../canonical/adr/ADR-2026-08-31-02-three-continuity-scopes.md).
+>
+> Everything else is retained as implementation baseline where it does not conflict with canon.
+
+**Status:** SUPERSEDED — formerly "the definitive end-state model"; retained as lineage.
 
 ---
 
