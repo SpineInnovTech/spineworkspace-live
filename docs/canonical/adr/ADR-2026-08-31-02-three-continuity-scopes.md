@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-08-31
-**Gap:** [`G-01`](../24-GAP-REGISTER.md)
+**Gap:** [`G-01`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
 **Related:** [ADR-2026-08-31-01](ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md), [ADR-2026-08-31-03](ADR-2026-08-31-03-personal-contextual-spine.md)
 
 ## Context
@@ -22,7 +22,7 @@ This violates the canon invariant directly. Personal Memory and AI Memory are su
 separate from each other, and neither automatically becomes organizational truth. Today the first
 half of that is untrue.
 
-It also blocks Spine Agents ([`G-05`](../24-GAP-REGISTER.md)), which cannot have per-agent memory
+It also blocks Spine Agents ([`G-05`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)), which cannot have per-agent memory
 namespaces while the scope enumeration has no slot for a non-human participant.
 
 ## Decision
@@ -91,7 +91,7 @@ into a substrate that was never wired, with only two domains in it."
 
 - The privacy boundary is now structural: a human's personal namespace cannot accumulate AI
   working state, because the `ai` scope refuses to resolve against a `userId`.
-- Unblocks [`G-05`](../24-GAP-REGISTER.md) — Spine Agents can hold identity plus an addressable
+- Unblocks [`G-05`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — Spine Agents can hold identity plus an addressable
   memory namespace.
 - **A migration becomes required the moment this substrate is wired to a live store.** This ADR
   records that it is not required *now*; that changes as soon as anything writes through it.

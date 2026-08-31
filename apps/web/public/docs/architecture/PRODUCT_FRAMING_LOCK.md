@@ -2,7 +2,7 @@
 >
 > **This document is no longer current.** It is retained as lineage, not as authority.
 >
-> Canon now lives at [`docs/canonical/00-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-INTEGRATEWISE-CANON.md).
+> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > Superseded in these areas:
 > - **§8, §15 "Twin Workbench"** → superseded by **AI Workbench**. Twin is an actor operating
@@ -19,7 +19,7 @@
 
 # IntegrateWise / SpineWorkspace — Product Framing Lock
 
-**Status:** SUPERSEDED by `docs/canonical/00-INTEGRATEWISE-CANON.md` (2026-08-31)  
+**Status:** SUPERSEDED by `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (2026-08-31)  
 **Effective:** 2026-08-25  
 **Scope:** Product identity, business model, system narrative and terminology  
 **Authority:** Product framing layer; technical contracts remain governed by the applicable frozen architecture/contracts.

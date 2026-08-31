@@ -12,14 +12,14 @@ Before this tree, four documents in three roots each claimed canonical authority
 disagreed with each other and with the current Founder Canon. A newer founder decision could
 therefore be silently overridden by an older repository artifact simply because the artifact was
 checked in and said "frozen source of truth" at the top. See
-[`24-GAP-REGISTER.md`](24-GAP-REGISTER.md) entry `G-08`.
+[`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) entry `G-08`.
 
 ## The two document classes
 
 | Class | Purpose | May define architecture? | Documents |
 |---|---|---|---|
-| **Canon** | States the decided target architecture. | **Yes** — `00` only. | `00-INTEGRATEWISE-CANON.md` |
-| **Alignment** | Reports the observed state of the repository at a commit. | **Never.** | `23-IMPLEMENTATION-ALIGNMENT.md`, `24-GAP-REGISTER.md` |
+| **Canon** | States the decided target architecture. | **Yes** — `00` only. | `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` |
+| **Alignment** | Reports the observed state of the repository at a commit. | **Never.** | `17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` |
 
 An alignment document is a measurement. When it disagrees with canon, that disagreement is a
 **gap to close in code**, not an amendment to canon. Alignment documents are always stamped with
@@ -30,7 +30,7 @@ the commit they describe, because they go stale the moment the tree moves.
 When two sources conflict, the higher entry wins:
 
 1. **Founder decisions** — the current Founder Canon, and any later founder decision.
-2. **`00-INTEGRATEWISE-CANON.md`** and the ADRs under [`adr/`](adr/) — the recorded form of (1).
+2. **`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`** and the ADRs under [`adr/`](adr/) — the recorded form of (1).
 3. **The Aug 1 canonical freeze** — implementation baseline and architecture evidence, retained
    only where it does not conflict with (1) or (2).
 4. **Earlier architecture documents and code** — supporting evidence.
@@ -39,31 +39,53 @@ When two sources conflict, the higher entry wins:
 
 ## Rules
 
-- `00-INTEGRATEWISE-CANON.md` is the **only** document permitted to redefine architecture.
-  Everything else explains, measures, or implements one part of it.
+- `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` is the **only** document permitted to redefine
+  architecture. Everything else explains, measures, or implements one part of it.
+- Every file must declare whether it is **canonical**, a **downstream implementation
+  specification**, an **evidence/readiness report**, or **archived history**.
 - Changing canon requires an ADR under [`adr/`](adr/). Editing `00` without one is a defect.
 - Superseded documents are stamped with a supersession banner pointing here. They are not
   deleted — lineage is evidence.
 - Alignment documents carry a commit SHA and a date in their header. An alignment document
   without one is void.
 
-## Current contents
+## Target structure
+
+The Founder Canon (Appendix B) prescribes this set. Slots not yet written are **deliberately
+absent rather than stubbed** — an empty canonical document is worse than a missing one, because it
+reads as decided.
 
 ```text
 docs/canonical/
-├── README.md                        this file — the doctrine
-├── 00-INTEGRATEWISE-CANON.md        CANON · constitutional, the only definer
-├── 23-IMPLEMENTATION-ALIGNMENT.md   ALIGNMENT · nine planes → real code
-├── 24-GAP-REGISTER.md               ALIGNMENT · ranked gaps, canon vs code
-└── adr/
-    ├── ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md
-    ├── ADR-2026-08-31-02-three-continuity-scopes.md
-    └── ADR-2026-08-31-03-personal-contextual-spine.md
+  00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md          ✅ written
+  01-PRODUCT-AND-EXPERIENCE.md
+  02-BUSINESS-CONTEXT-SPINE.md
+  03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md
+  04-AI-WORKBENCH-TWIN-AGENTS-AND-AI-MEMORY.md
+  05-WORK-CONTINUITY-AND-HANDOFF.md
+  06-IDENTITY-CONFIG-INTEGRATION-DISCOVERY-ACTIVATION.md
+  07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md
+  08-PROJECTION-UI-AND-CONTEXT-COMPOSITION.md
+  09-CAPABILITY-FABRIC-AND-ADK.md
+  10-GOVERNANCE-AUTHORITY-AND-APPROVAL.md
+  11-HERMES-EXECUTION-AND-PROVIDERS.md
+  12-SYNC-VERIFICATION-RECONCILIATION.md
+  13-MEMORY-KNOWLEDGE-EVIDENCE-AND-PRIVACY.md
+  14-MCP-CONTINUITY-BRIDGE-MARKETPLACE-SDK.md
+  15-SECURITY-TENANCY-AUDIT-OBSERVABILITY.md
+  16-ONBOARDING-CUSTOMER-ZERO-AND-GO-LIVE.md
+  17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md   ✅ written
+  18-CANONICAL-GLOSSARY.md
+  contracts/
+  adr/                                              ✅ 3 records
+  archive/
 ```
 
-The numbering follows the Founder Canon's documentation suite (00–25). Slots not yet written are
-deliberately absent rather than stubbed — an empty canonical document is worse than a missing one,
-because it reads as decided.
+### Numbering note
+
+An earlier draft of this tree used a 00–25 scheme with alignment split across `23-` and `24-`.
+That numbering came from a **superseded** documentation suite, not the Founder Canon. The set above
+is the canonical one: 00–18, with alignment and the gap register as a **single** document at `17-`.
 
 ## Known migration debt
 

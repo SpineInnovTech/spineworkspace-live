@@ -1,10 +1,25 @@
-# IntegrateWise / SpineWorkspace — Canon
+# SpineWorkspace / IntegrateWise — Canon
 
 **Class:** CANON — this is the only document permitted to redefine architecture.
 **Status:** CURRENT
 **Effective:** 2026-08-31
+**Source of authority:** the *SpineWorkspace Founder Canon, 31 August 2026* — §0A Founder Decision
+Register, §32 Canonical Vocabulary, §31A Supersession Map and Appendix C Founder Freeze Decisions.
+This file is the repository's in-tree statement of that canon; where the two differ, the Founder
+Canon governs and this file is corrected.
 **Supersedes:** `PRODUCT_FRAMING_LOCK.md` (2026-08-25), `SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md`, and the Aug 1 canonical freeze **in the areas named in §7**.
 **Changing this document requires an ADR under [`adr/`](adr/).**
+
+**The constitutional product rule:**
+
+```text
+SPINEWORKSPACE
+= Human Workbench
++ AI Workbench
++ Shared Business Context
++ Separate Human and AI Continuity
++ Governed Work and Execution
+```
 
 ---
 
@@ -55,7 +70,7 @@ IntegrateWise as the product name; never use SpineWorkspace as the company name.
 
 ### The invariant
 
-> **Shared business reality. Separate participant continuity. Governed promotion.**
+> **Shared business reality; separate participant continuity; governed promotion between scopes.**
 
 Humans and AI operate over the **same** Business Context Spine. They receive **different**
 projections of it. They retain **separate** continuity. Nothing crosses between continuity scopes
@@ -66,7 +81,7 @@ except by governed promotion.
 ## 3. Canonical vocabulary
 
 One meaning per term. Where the codebase currently uses a term differently, that is a gap
-recorded in [`24-GAP-REGISTER.md`](24-GAP-REGISTER.md) — not a second definition.
+recorded in [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — not a second definition.
 
 | Term | Definition |
 |---|---|
@@ -92,7 +107,45 @@ recorded in [`24-GAP-REGISTER.md`](24-GAP-REGISTER.md) — not a second definiti
 | Retired term | Disposition |
 |---|---|
 | **Twin Workbench** | Superseded by **AI Workbench**. Twin is an actor within it, not the environment itself. See [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md). |
-| **Coworker** | **Unresolved.** Appears as a numbered architectural layer in the superseded Product Manual (layer 9) and in the Framing Lock (§9), but has no place in the Founder Canon. It is either an aspect of Twin operating in the AI Workbench, or it is retired. **This requires a founder decision** — it is not resolved by this document. |
+| **Coworker** | **Retired, absorbed into Twin.** It appeared as a numbered architectural layer in the superseded Product Manual (layer 9) and as a defined term in the Framing Lock (§9). The Founder Canon uses "coworker" only as a common noun describing Twin — *"Twin is the human-facing contextual AI coworker operating within the AI Workbench"* — and Appendix C item 5 names the human-AI interface as **Twin**, with no Coworker beside it. Not a separate concept and not a second orchestration authority. |
+| **AI Orchestrator** (as a monolith) | Retired. Responsibilities stay separated across Twin, model routing, ADK, agents, Capability Fabric, Governance and Hermes. |
+| **"Spine database"** as the product definition | Retired. The Spine is a continuity substrate, not a database product. |
+| **Provider success as final truth** | Retired. Execution closes only after verification and reconciliation. |
+| **MCP as the core data plane** | Retired. MCP is one capability transport; the Projection API is the Workbench data plane. |
+| **Continuity Bridge as the full product** | Retired. It is the distribution/access boundary for external AI surfaces. |
+| **A blank, manually-built workspace as onboarding** | Retired. Onboarding goes from blank state to useful work. |
+
+### The dual-workbench context model
+
+Both Workbenches read the same Business Context and receive different projections plus different
+continuity augmentation. This is the mechanism behind the invariant.
+
+```text
+Human Active Context           AI Active Context
+=                              =
+Business Context Projection    Business Context Projection
++ Personal Contextual Memory   + AI Continuity Memory
++ Current Work                 + Current Objective
++ Current Interaction Context  + Current Work State
++ Authorized Knowledge/        + Evidence
+  Evidence                     + Authority Envelope
++ Policy                       + Available Capabilities
++ Capabilities                 + Agent Runtime State
+```
+
+This is why the two sides can collaborate without collapsing privacy, inference and organizational
+truth into one memory store.
+
+### The constitutional memory rule
+
+```text
+User thought  ≠  AI inference  ≠  Organizational truth
+```
+
+A Personal Contextual Memory item stays personal unless deliberately shared or promoted. An AI
+Continuity Memory item stays AI working continuity unless promoted through the Triage / Governance
+/ write path. Organizational Memory is durable business memory only after the organization accepts
+it into the governed Business Context Spine.
 
 ---
 
@@ -207,6 +260,6 @@ Everything in the Aug 1 freeze not listed above is **retained** as the implement
 ## 8. Related documents
 
 - [`README.md`](README.md) — the CANON / ALIGNMENT doctrine and source precedence
-- [`23-IMPLEMENTATION-ALIGNMENT.md`](23-IMPLEMENTATION-ALIGNMENT.md) — nine planes mapped to real code
-- [`24-GAP-REGISTER.md`](24-GAP-REGISTER.md) — where the repository does not yet match this document
+- [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — nine planes mapped to real code
+- [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — where the repository does not yet match this document
 - [`adr/`](adr/) — the decisions that produced this document
