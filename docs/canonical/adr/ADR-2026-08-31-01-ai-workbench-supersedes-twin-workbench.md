@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-08-31
 **Supersedes:** `PRODUCT_FRAMING_LOCK.md` §8, §15 · `SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md` layer 10
-**Gap:** [`G-03`](../24-GAP-REGISTER.md)
+**Gap:** [`G-03`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
 
 > ID note: this tree uses date-namespaced ADR IDs because two legacy sequences both start at
 > `ADR-001`. See [`../README.md`](../README.md).
@@ -39,12 +39,14 @@ The term *Twin Workbench* is retired.
 
 - SpineWorkspace has two first-class operating environments: **Human Workbench** (primary user
   surface) and **AI Workbench** (AI operating surface).
-- Spine Agents gain a defined place to operate, which unblocks [`G-05`](../24-GAP-REGISTER.md).
+- Spine Agents gain a defined place to operate, which unblocks [`G-05`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md).
 - Both superseding documents are stamped and remain in the tree as lineage.
-- **Unresolved:** *Coworker* was a sibling layer to Twin Workbench in the Product Manual
-  (layer 9). This ADR does not decide its fate. It is recorded as open in
-  [canon §3](../00-INTEGRATEWISE-CANON.md) and needs a founder decision — either an aspect of Twin,
-  or retired.
+- **Coworker — resolved as retired.** *Coworker* was a sibling layer to Twin Workbench in the
+  Product Manual (layer 9). An earlier revision of this ADR left its fate open pending a founder
+  decision. The Founder Canon settles it: "coworker" appears only as a **common noun describing
+  Twin** — *"Twin is the human-facing contextual AI coworker operating within the AI Workbench"*
+  (§0.3 item 6, §32) — and Appendix C item 5 names the human-AI interface as **Twin**, with no
+  Coworker beside it. It is therefore **absorbed into Twin**, not a separate concept.
 - No code changes follow directly from this ADR. Its effect is on naming, and on
   [ADR-2026-08-31-02](ADR-2026-08-31-02-three-continuity-scopes.md), which gives the AI Workbench's
   occupants their own continuity.
