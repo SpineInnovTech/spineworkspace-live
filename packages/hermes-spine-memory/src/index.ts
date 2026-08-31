@@ -15,6 +15,7 @@ export { CouchDbClient } from "./client.js";
 // Namespace isolation & routing
 export {
   buildDbName,
+  buildNamespacePath,
   resolveNamespace,
   parseNamespacePath,
   dbNameFromPath,
@@ -27,6 +28,7 @@ export {
   ContinuityObjectStore,
   createContinuityObject,
   generateObjectId,
+  subjectIdForScope,
   CURRENT_SCHEMA_VERSION,
 } from "./continuity-objects.js";
 
@@ -35,6 +37,7 @@ export type {
   CouchDbConfig,
   CouchDbResponse,
   MemoryScope,
+  MemorySubjectType,
   Namespace,
   ResolveNamespaceInput,
   SpineDocument,

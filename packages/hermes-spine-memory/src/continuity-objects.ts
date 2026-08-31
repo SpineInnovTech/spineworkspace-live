@@ -42,10 +42,44 @@ export interface CreateObjectInput {
   content: unknown;
   userId: string;
   scope: MemoryScope;
+  /** Required when scope is `org`. */
   tenantId?: string;
+  /** Required when scope is `ai` — the Twin or Spine Agent that owns this memory. */
+  agentId?: string;
   lineage?: LineageEntry[];
   references?: ObjectReference[];
   tags?: string[];
+}
+
+/**
+ * The subject a scope addresses. Each continuity domain is owned by a different
+ * participant, so the id that names the namespace differs per scope.
+ *
+ * This throws rather than falling back, because a fallback would write one
+ * participant's continuity into another participant's database — exactly the
+ * conflation ADR-2026-08-31-02 exists to remove.
+ */
+export function subjectIdForScope(input: {
+  scope: MemoryScope;
+  userId: string;
+  tenantId?: string;
+  agentId?: string;
+}): string {
+  switch (input.scope) {
+    case "personal":
+      if (!input.userId) throw new Error("Personal scope requires userId");
+      return input.userId;
+    case "org":
+      if (!input.tenantId) throw new Error("Org scope requires tenantId");
+      return input.tenantId;
+    case "ai":
+      if (!input.agentId) throw new Error("AI scope requires agentId");
+      return input.agentId;
+    default: {
+      const exhaustive: never = input.scope;
+      throw new Error(`Unknown memory scope: ${String(exhaustive)}`);
+    }
+  }
 }
 
 export function createContinuityObject(input: CreateObjectInput): ContinuityObject {
@@ -58,6 +92,7 @@ export function createContinuityObject(input: CreateObjectInput): ContinuityObje
     userId: input.userId,
     scope: input.scope,
     tenantId: input.tenantId,
+    agentId: input.agentId,
     lineage: input.lineage || [],
     references: input.references || [],
     tags: input.tags || [],
@@ -93,14 +128,9 @@ export class ContinuityObjectStore {
 
   /** Create a new continuity object */
   async create(input: CreateObjectInput): Promise<{ id: string; rev: string }> {
-    const db = this.dbName(
-      input.scope,
-      input.scope === "personal" ? input.userId : input.tenantId!
-    );
-    await this.ensureStore(
-      input.scope,
-      input.scope === "personal" ? input.userId : input.tenantId!
-    );
+    const subjectId = subjectIdForScope(input);
+    const db = this.dbName(input.scope, subjectId);
+    await this.ensureStore(input.scope, subjectId);
 
     const doc = createContinuityObject(input);
     const res = await this.client.putDoc(db, doc);
