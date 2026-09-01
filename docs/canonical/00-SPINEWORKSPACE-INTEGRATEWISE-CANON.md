@@ -288,6 +288,60 @@ This is why the product cannot be described as two apps sharing a database:
 
 > **Shared business reality; separate participant continuity; governed promotion between scopes.**
 
+---
+
+## 2A. The five views are distinct
+
+Tier-0 says business context is the foundation of everything. That must **not** be read as "one
+projection for everything." The opposite follows: because there is one business reality, the views
+over it can and must be specialised.
+
+> **User view, Platform view, Package view, Pipeline executions and Agentic executions are separate
+> views. They are not one and the same.**
+
+| View | Audience | Answers |
+|---|---|---|
+| **User view** | The person doing business work | What is my work, what does it mean, what should I do next? |
+| **Platform view** | Authorized platform operators | Is the substrate healthy, configured, connected and governed? |
+| **Package view** | Whoever installs, publishes or governs distributable units | What is available, installed, versioned and permitted in this tenant? |
+| **Pipeline executions** | Operators, and audit | Did information enter, normalize and promote correctly? |
+| **Agentic executions** | Operators, governance, and the responsible human | What did Twin or an agent actually do, under what authority, with what evidence? |
+
+### Why they must stay separate
+
+Each has a different audience, a different question and a different failure mode. Collapsing them
+breaks all five:
+
+- **Pipeline or agentic execution detail in the user view** leaks infrastructure into daily work.
+  Canon §10 and Appendix C item 22 are explicit — infrastructure complexity stays hidden unless the
+  viewer is an authorized platform operator. A user should never need to read a reconciliation ID
+  to finish their work.
+- **User framing in the platform view** hides operational reality from the operator, who needs the
+  substrate, not a curated experience of it.
+- **Pipeline and agentic executions merged into one run log** loses the distinction that matters
+  most: whether information *arrived correctly* versus whether an actor *acted correctly under
+  authority*. These have different owners, different remedies and different accountability.
+- **Package view folded into the platform view** conflates *what is installed and permitted* with
+  *what is currently running*.
+
+The Platform Console is an operator surface, **not a competing daily work destination** (canon
+§25).
+
+### What keeps them coherent
+
+The same principle that governs the two Workbenches governs all five:
+
+> **The projection changes. The business reality does not.**
+
+Every one of these views is a projection over the same Business Context Spine. That is what makes
+them different views of one system rather than five disconnected tools — and it is why each still
+owes an answer to the Tier-0 test in §1A.
+
+> **Open — needs founder confirmation.** *Package view* is recorded here as the distributable-unit
+> surface — connectors, MCP servers, plugins, marketplace packages: what is available, installed,
+> versioned and permitted in a tenant. If it instead means the monorepo/developer package surface,
+> or something else, this row needs correcting rather than reinterpreting.
+
 Humans and AI operate over the **same** Business Context Spine. They receive **different**
 projections of it. They retain **separate** continuity. Nothing crosses between continuity scopes
 except by governed promotion.
