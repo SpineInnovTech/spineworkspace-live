@@ -188,6 +188,37 @@ bundle — scoped, not started.
 
 ---
 
+## G-13 · The Platform view has three homes — **HIGH** *(new, 2026-09-01)*
+
+Canon §2A requires User, Platform, Package, Pipeline-execution and Agentic-execution views to be
+**distinct**. The Platform view is not one surface.
+
+**Code — three candidate homes:**
+
+| Location | State |
+|---|---|
+| `apps/web/app/platform/` | A platform surface **inside the user-view app**. Sections include integration-manager, connector-marketplace, telemetry, tool permissions, autonomous policy gates. |
+| `apps/platform/` | Has `app/architecture`, `tailadmin-architecture`, `api`, a shell. |
+| `apps/platform-console/` | Has `src/app` with `organizations` and `users`. The name matching canon §25 ("Platform Console") — but the thinnest of the three. |
+
+**Consequence:** an operator cannot be pointed at *the* Platform view, and a change to operator
+experience has three places it might belong. It also puts operator-shaped sections inside the
+application whose entire job is to hide infrastructure from the user (canon §10, Appendix C item
+22).
+
+**Unverified — needs checking before it is treated as a security finding.**
+`apps/web/app/platform/` contains no in-page authorization: no `useSession`, `auth()`,
+`currentUser`, role or redirect. Next.js middleware does cover the path
+(`matcher: ["/((?!_next/static|_next/image|api/|favicon.ico).*)"]`), so it is not unprotected by
+default — **but I did not verify whether that middleware enforces an operator role for
+`/platform`.** Confirm before concluding either way. Much of the content also reads as descriptive
+rather than operational, so this may be an informational page rather than a live console.
+
+**Decision needed:** which surface is the canonical Platform view, and what happens to the other
+two. Canon §25's naming points at `apps/platform-console`, but that is the least built.
+
+---
+
 ## G-11 · A surface implements the four actions outside the governed path — **HIGH** *(new, 2026-09-01)*
 
 **Code:** `apps/web/app/app/workbench/sales/page.tsx` renders "Store in Spine" three times
