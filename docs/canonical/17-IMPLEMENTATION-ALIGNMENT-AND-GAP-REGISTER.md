@@ -149,6 +149,24 @@ redesign:
 
 # Part II — Gap Register
 
+> ## ⚠️ Ordering superseded — 2026-09-01
+>
+> The entries below remain accurate **as measurements**, but their ranking is superseded by the
+> priority stack in
+> [ADR-2026-09-01-02](adr/ADR-2026-09-01-02-reference-execution-is-the-next-design-target.md).
+> The next design target is the **Reference Execution — Business Context to Verified Outcome**, and
+> `G-04` is explicitly deprioritized to P2.
+>
+> ## ⚠️ This survey is stale
+>
+> Stamped against `0ebc224c`. `origin/main` has since moved to `e167ede1` — PR #162 merged,
+> landing `G-01` and `G-06`. **Per this tree's own rule, an alignment document without a current
+> stamp is void.** Re-survey before using this as a baseline.
+>
+> Note also that PR #162 merged an *incomplete* snapshot: it took only the first commit, so
+> `origin/main` still carries the superseded `00-INTEGRATEWISE-CANON.md` / `23-` / `24-` structure.
+> The realignment to the Founder Canon's Appendix B naming has not reached `main`.
+
 Ranked by structural consequence, not by effort.
 
 ---
