@@ -153,6 +153,57 @@ Ranked by structural consequence, not by effort.
 
 ---
 
+## G-12 · Business context never reaches the action surface — **CRITICAL** *(new, 2026-09-01)*
+
+The largest gap between the product thesis and the code.
+
+**Canon §1A:** *"Business Context is the only thing that connects the entire workspace to every
+other feature. Without business context, there is no meaning in working in SpineWorkspace."*
+Business context must lead every surface, every action and every ranking, and **priority is
+business priority** — objectives, goals and KPIs decide order.
+
+**Code:** the four context actions resolve against `ActiveContextBundle`. That contract carries
+`principal`, `projection`, `selection`, `entityContext`, `entity360`, `formation`, `knowledge`,
+`memory`, `evidence`, `capabilities`, `policy`, `freshness`, `uncertainty`, `returnState` — and
+**no objectives, goals or KPIs**. Zero matches for those terms anywhere in
+`packages/context-contracts`.
+
+KPI *measures* exist, but only as entity-level fields in the Projection Engine — `target_value`,
+`current_value`, `health_score`, `probability`, `stage`, `target_date`, under the comment
+"Canonical KPI & Business Context dimensions (§11.1a)"
+(`packages/projection-engine/src/types.ts:137`). They are assembled at entity level and stop there.
+
+**Consequence:** an action can see *what this record is*, but not *which goal it serves or how it
+ranks*. Nothing in the running system can order work by business priority, because the dimension
+required to do so never reaches the surface that would use it. The Mission → Objectives → Goals →
+KPIs → Work chain from canon §13 exists in doctrine and not in the contract.
+
+**Decision:** [ADR-2026-09-01-01](adr/ADR-2026-09-01-01-context-actions-are-ambient.md)
+
+**Shape of the fix:** extend `ActiveContextBundle` with a business-context / intent section
+carrying the entity's place in the objective chain and its governing KPIs, have the Projection
+Engine populate it from dimensions it already assembles, and have `ContextActionSlot` resolve
+availability and ranking from it. This touches the Projection Engine and every consumer of the
+bundle — scoped, not started.
+
+---
+
+## G-11 · A surface implements the four actions outside the governed path — **HIGH** *(new, 2026-09-01)*
+
+**Code:** `apps/web/app/app/workbench/sales/page.tsx` renders "Store in Spine" three times
+(lines 117, 155, 194), each driven by local `setShowStoreModal` component state rather than
+`ContextActionSlot`.
+
+The *placement* is correct — per-card, not a toolbar, consistent with
+[ADR-2026-09-01-01](adr/ADR-2026-09-01-01-context-actions-are-ambient.md). The *path* is not: no
+governance decision, no evidence requirement, no proposal, no approval, no reconciliation.
+
+Same class as `G-06` — a parallel ungoverned path — though a UI one. The page has no inbound links
+and appears to be an orphaned demo, which is why it is HIGH rather than CRITICAL. Confirm it is
+dead, then delete it or route it through the slot.
+
+---
+
 ## G-01 · Three continuity domains collapsed into two — **CLOSED 2026-08-31**
 
 **Was:** `packages/hermes-spine-memory/src/types.ts:29` defined

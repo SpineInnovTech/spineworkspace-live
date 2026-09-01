@@ -45,6 +45,51 @@ IntegrateWise as the product name; never use SpineWorkspace as the company name.
 
 ---
 
+## 1A. Business Context is the connective substrate
+
+This is the constitutional statement of the product. Everything below it is mechanism.
+
+> **Business Context is the only thing that connects the entire workspace to every other feature.
+> Without business context, there is no meaning in working in SpineWorkspace.**
+
+Business context is not one capability among many. It is what makes every other capability mean
+something. A view without business context is a table. An action without business context is an
+untyped write. A Twin without business context is a chatbot. An agent without business context is a
+script. The Spine exists so that none of those are what the user gets.
+
+### The Spine *is* the business contextual memory
+
+The product is **not** "memory" as a feature, and IntegrateWise does not offer agentic memory or
+personal memory as things in themselves.
+
+> **The Spine is the business contextual memory. That is the product.**
+
+Personal Contextual Memory and AI Continuity Memory remain first-class **separations**, and the
+three-scope invariant in §3 holds unchanged. But their purpose is protective, not promotional: they
+exist so that a user's private thinking and an AI's working inference **cannot silently become
+organizational truth**. They are walls around business context, not parallel products beside it.
+
+Read the constitutional memory rule in that light:
+
+```text
+User thought  ≠  AI inference  ≠  Organizational truth
+```
+
+The rule protects the middle thing the company actually sells.
+
+### What this obliges
+
+- **Business context leads everywhere.** It is the primary dimension of every surface, every
+  action, and every ranking — not an attribute retrieved after the fact.
+- **Priority is business priority.** Where work or actions compete for attention, objectives, goals
+  and KPIs decide the order — never recency or screen position.
+- **Business context is carried, not re-derived.** Any surface or action that cannot state the
+  business context it operates on is not ready to act.
+- **A feature that does not connect through business context is not part of the product.** It is a
+  tool sitting next to it, which is the fragmentation SpineWorkspace exists to end.
+
+---
+
 ## 2. The Founder Canon — product model
 
 ```text
@@ -146,6 +191,43 @@ A Personal Contextual Memory item stays personal unless deliberately shared or p
 Continuity Memory item stays AI working continuity unless promoted through the Triage / Governance
 / write path. Organizational Memory is durable business memory only after the organization accepts
 it into the governed Business Context Spine.
+
+---
+
+## 3A. The four context actions
+
+The OODA grammar made operable:
+
+```text
+OBSERVE  →  Store in Spine        →  organizational truth
+ORIENT   →  Ask your Twin         →  understanding
+DECIDE   →  Assign your Twin      →  proposal / prepared work
+ACT      →  Approve               →  governed execution
+```
+
+> **These are not top buttons. They are inbuilt in every action.**
+
+They are **ambient affordances**, not a toolbar: they appear against a specific owner — a record,
+section, selection, signal or canvas object — and only where they legitimately apply. Availability
+is a governed, per-context decision (`available` / `hidden` / `disabled` / `already canonical`)
+carrying a readable reason, never a global on/off.
+
+This is why OODA stays internal. The user performs natural work actions; the interface never
+exposes four literal global controls.
+
+**Twin does not own ACT.** The human owns consequential authority. Twin can prepare the action, the
+capability layer can execute it, and Governance decides whether approval is required — but
+accountability stays legible.
+
+Every one of the four routes through the governed path:
+
+```text
+Intent → Twin Proposal → Capability Resolution → Policy Check
+      → Approval (if required) → Execution → Provider Acceptance
+      → Reconciliation → Spine Update
+```
+
+See [ADR-2026-09-01-01](adr/ADR-2026-09-01-01-context-actions-are-ambient.md).
 
 ---
 
