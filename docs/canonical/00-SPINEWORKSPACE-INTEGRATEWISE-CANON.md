@@ -45,17 +45,100 @@ IntegrateWise as the product name; never use SpineWorkspace as the company name.
 
 ---
 
-## 1A. Business Context is the connective substrate
+## 1A. Business Context is the semantic foundation
 
-This is the constitutional statement of the product. Everything below it is mechanism.
+This section sits above the Human Workbench / AI Workbench discussion, because it explains why
+those products exist at all. Everything below it is mechanism.
 
-> **Business Context is the only thing that connects the entire workspace to every other feature.
-> Without business context, there is no meaning in working in SpineWorkspace.**
+> **Business Context is the semantic foundation of SpineWorkspace. It connects the organization's
+> business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication,
+> Governance, Execution, Evidence and Outcomes. Without Business Context, SpineWorkspace has no
+> meaning; it becomes another collection of tools and interfaces.**
 
-Business context is not one capability among many. It is what makes every other capability mean
-something. A view without business context is a table. An action without business context is an
-untyped write. A Twin without business context is a chatbot. An agent without business context is a
-script. The Spine exists so that none of those are what the user gets.
+The short form:
+
+> **The Spine gives work its business context.**
+
+SpineWorkspace is **not** a generic workspace that happens to have a Business Context feature.
+Business Context is the semantic substrate that gives the entire workspace meaning. A view without
+it is a table. An action without it is an untyped write. A Twin without it is a chatbot. An agent
+without it is a script. The Spine exists so that none of those is what the user gets.
+
+The Spine is therefore not an integration layer or a data layer. **It is the context layer that
+makes the rest of the system semantically coherent.**
+
+### The hierarchy
+
+```text
+                         ORGANIZATIONAL BUSINESS
+                                  │
+                                  ▼
+                       BUSINESS CONTEXT SPINE
+                                  │
+              ┌───────────────────┼───────────────────┐
+              │                   │                   │
+              ▼                   ▼                   ▼
+          WORKSPACE             USERS                AI
+              │                   │                   │
+              ▼                   ▼                   ▼
+      Human Workbench       Personal Context      AI Continuity
+              │                   │                   │
+              └───────────────────┼───────────────────┘
+                                  │
+                                  ▼
+                           SHARED WORK
+                                  │
+                                  ▼
+                    CAPABILITIES / AGENTS / TOOLS
+                                  │
+                                  ▼
+                          GOVERNED EXECUTION
+                                  │
+                                  ▼
+                     OUTCOME / EVIDENCE / STATE
+                                  │
+                                  ▼
+                       BACK INTO BUSINESS CONTEXT
+```
+
+### The critical loop
+
+```text
+Business → Context → Work → Action → Outcome → Context
+```
+
+**Not:**
+
+```text
+Workspace → tools → AI → memory
+```
+
+The second ordering is the fragmentation SpineWorkspace exists to end. It puts the container first
+and the meaning last.
+
+### Business Context is the connective tissue
+
+Every major capability is contextualized against the business, and answers a business question:
+
+| Capability | The business question it must answer |
+|---|---|
+| **Work** | What business objective or responsibility does this work serve? |
+| **People** | Who is responsible, involved, accountable or affected? |
+| **AI** | Why is AI involved, and what business context does it operate on? |
+| **Agents** | What organizational role and business responsibility does this agent serve? |
+| **Memory** | What should be remembered because it matters to the business? |
+| **Knowledge** | What organizational knowledge has accumulated? |
+| **Capabilities** | What can be done in service of the business? |
+| **Tools / ecosystems** | Where does the underlying business data or action live? |
+| **Communication** | What business context does this message, update or decision belong to? |
+| **Decisions** | What business decision was made, by whom, with what authority? |
+| **Governance** | What is permitted in this business context? |
+| **Execution** | What business action is being performed? |
+| **Evidence** | What proves what actually happened? |
+| **Projections** | What should this participant see from the underlying business reality? |
+| **Continuity** | What context should persist for the organization, the human, or the AI? |
+
+A capability that cannot answer its question is not yet part of the product.
 
 ### The Spine *is* the business contextual memory
 
@@ -68,6 +151,23 @@ Personal Contextual Memory and AI Continuity Memory remain first-class **separat
 three-scope invariant in §3 holds unchanged. But their purpose is protective, not promotional: they
 exist so that a user's private thinking and an AI's working inference **cannot silently become
 organizational truth**. They are walls around business context, not parallel products beside it.
+
+The three domains read cleanly once business context is the foundation:
+
+| Domain | What it holds |
+|---|---|
+| **Business / Organizational Memory** | What the organization knows, and what has become part of organizational reality. |
+| **Personal Contextual Memory** | What matters to the individual human **while they operate on the business**. |
+| **AI Continuity Memory** | What the AI needs to maintain continuity **while helping with business work**. |
+
+> **Both personal and AI memory operate *on* Business Context. They do not replace it.**
+
+This reframes the open substrate question. It is not *"where do we store AI memory?"* — it is:
+
+> **How does AI Continuity maintain its own continuity while remaining continuously grounded in the
+> authoritative Business Context Spine?**
+
+Grounding is the requirement; storage is an implementation of it. See `G-10`.
 
 Read the constitutional memory rule in that light:
 
@@ -92,26 +192,39 @@ The rule protects the middle thing the company actually sells.
 
 ## 2. The Founder Canon — product model
 
+**The Human Workbench and the AI Workbench are not two independent applications. They are two
+projections over the same business reality.**
+
 ```text
-                    SPINEWORKSPACE
+                 BUSINESS CONTEXT SPINE
                          │
-          ┌──────────────┴──────────────┐
-          │                             │
-   HUMAN WORKBENCH                AI WORKBENCH
-   Primary user surface           AI operating surface
-          │                             │
- Personal Contextual              AI Continuity
-    Memory                         Memory
-          │                             │
-          └──────────┬──────────────────┘
-                     │
-             BUSINESS CONTEXT
-               SPINE / MEMORY
-                     │
-              Shared Work State
-                     │
-              Spine Agents / Twin
+             ┌───────────┴───────────┐
+             │                       │
+       HUMAN PROJECTION        AI PROJECTION
+             │                       │
+             ▼                       ▼
+      HUMAN WORKBENCH          AI WORKBENCH
+             │                       │
+       Personal Memory          AI Continuity
+             │                       │
+             └───────────┬───────────┘
+                         │
+                    SHARED WORK
+                         │
+                         ▼
+                 BUSINESS OUTCOMES
 ```
+
+The Spine is at the top because it is the foundation, not a service the Workbenches call. Each side
+receives a projection of the same organizational reality and augments it with its own continuity —
+never with its own truth.
+
+This is why the product cannot be described as two apps sharing a database:
+
+- **A user does not come to SpineWorkspace to access applications.** They come because their work
+  has meaning within a business context.
+- **The AI does not operate because an LLM is available.** It operates because there is business
+  context, business work, business authority and a business outcome to support.
 
 ### The invariant
 

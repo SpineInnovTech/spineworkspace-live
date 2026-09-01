@@ -403,7 +403,24 @@ Largely a **topology** gap — most contracts exist, they are simply not collect
 
 ---
 
-## G-10 · The continuity substrate is designed but unwired — **HIGH** *(new, found 2026-08-31)*
+## G-10 · AI Continuity is neither persisted nor grounded — **HIGH** *(new 2026-08-31, reframed 2026-09-01)*
+
+### The question was wrong
+
+This entry originally asked: *"which store backs AI Continuity Memory?"* Canon §1A reframes it, and
+the reframing is the more important half:
+
+> **How does AI Continuity maintain its own continuity while remaining continuously grounded in the
+> authoritative Business Context Spine?**
+
+Storage is an implementation of grounding, not a substitute for it. Both personal and AI memory
+*operate on* Business Context — they do not replace it. A persisted AI memory that drifts from the
+Spine would satisfy the original question and still fail the product: it would be an AI with a good
+memory of things the organization no longer believes.
+
+So this gap has two halves, and only the first was previously recorded.
+
+### Half one — nothing persists it
 
 AI continuity has no persistent home. Neither candidate substrate is live.
 
@@ -424,8 +441,31 @@ through it. Twin's working memory does not survive a process restart.
 `apps/web/public/docs/internal/status/SERVICE_ARCHITECTURE_REPORT.md` lists a `src/couchdb.ts` that
 no longer exists. Both imply a CouchDB deployment that is not there.
 
-**Decision needed:** which store backs AI Continuity Memory — the existing CouchDB substrate, D1
-alongside `services/continuity`, or something else. This is an architecture choice, not a cleanup.
+### Half two — nothing grounds it
+
+Even once persisted, there is no mechanism keeping AI continuity anchored to the Spine:
+
+- **No grounding reference.** `ContinuityObject` carries `references: ObjectReference[]` typed as
+  `entity | document | session | task | decision | signal` — but nothing requires a continuity item
+  to reference the business context it was formed against, and nothing invalidates it when that
+  context changes.
+- **No staleness signal.** `ActiveContextBundle` has `freshness` and `uncertainty` for the context
+  it assembles, but AI continuity is not assembled through that path, so it inherits neither.
+- **No business anchor to ground *to*.** Per `G-12`, objectives, goals and KPIs never reach the
+  context surface — so even a grounding mechanism would have nothing to bind against beyond entity
+  identity.
+
+**G-10 half two is therefore blocked on `G-12`.** Business context has to arrive at the surface
+before AI continuity can be held against it.
+
+### Decisions needed
+
+1. **Grounding contract** (architecture, blocked on `G-12`) — what a continuity item must reference
+   in business context, and what happens to it when that context moves. This is the decision that
+   matters.
+2. **Store** (implementation) — the existing CouchDB substrate, D1 alongside `services/continuity`,
+   or something else. Answer this *after* (1), so the store is chosen to serve grounding rather
+   than grounding retrofitted onto a store.
 
 ---
 
