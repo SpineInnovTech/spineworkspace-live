@@ -372,6 +372,17 @@ recorded in [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATIO
 | **Projection Engine** | The context → workspace compiler. |
 | **Continuity Pipeline** | Outcome back to verified organizational state. |
 
+### Drift watch — terms that keep reappearing from source material
+
+`Define-IntegrateWise-Spine.md` and material derived from it is **supporting evidence** (precedence
+level 4), not canon. It carries three variants that must not be absorbed:
+
+| Appears as | Canonical form | Why |
+|---|---|---|
+| "Spine Workspace" (two words) | **SpineWorkspace** | Founder Canon Appendix C item 1 fixes the product brand. Two-word form appears **zero** times in the Founder Canon. |
+| "Twin AI Memory" | **AI Continuity Memory** | Founder Canon §32. §31A explicitly supersedes the older broad "Twin Memory" description by splitting Personal Contextual Memory and AI Continuity Memory. |
+| `Human Workbench ↔ Twin ↔ Specialist agents` | Twin and Spine Agents operate **inside the AI Workbench** | Omitting the AI Workbench reinstates Twin-as-environment, superseded by [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md). |
+
 ### Terms deliberately not carried forward
 
 | Retired term | Disposition |
@@ -409,8 +420,13 @@ truth into one memory store.
 ### The constitutional memory rule
 
 ```text
-User thought  ≠  AI inference  ≠  Organizational truth
+User thought  ≠  AI inference  ≠  Cache content  ≠  Organizational truth
 ```
+
+**Personal thought is not organizational truth. AI inference is not organizational truth. Cache
+content is not organizational truth** — until a governed process promotes and records it with
+provenance. Spine Cache accelerates access to Spine truth and can be discarded and rebuilt; it is
+never canonical.
 
 A Personal Contextual Memory item stays personal unless deliberately shared or promoted. An AI
 Continuity Memory item stays AI working continuity unless promoted through the Triage / Governance
@@ -470,6 +486,62 @@ independent authority.
 
 Execution is **not** complete because a provider returned success. It closes only after
 re-ingestion → verification → reconciliation → governed Spine update → rehydration.
+
+---
+
+## 4A. Actors and authority
+
+Every actor has a bounded responsibility. The constitutional split:
+
+> **Humans own why, priorities, judgment, authority and accountability. Agents own context
+> assembly, preparation, bounded execution, monitoring and continuity.**
+
+Humans are **not** reduced to approval buttons. They remain the accountable organizational actors.
+
+| Humans own | Meaning |
+|---|---|
+| **Intent** | Goals, desired outcomes, priorities, what matters now. |
+| **Judgment** | Ambiguity, trade-offs, relationships, ethics, business meaning. |
+| **Authority** | Approve, deny, delegate or escalate consequential actions. |
+| **Accountability** | Responsibility for customer, financial, legal, people, strategic and operational decisions. |
+| **Exceptions** | Situations where policy, data, automation or prior assumptions do not fit reality. |
+| **Truth correction** | Challenge inaccurate context, validate material facts, promote information into organizational truth through governed process. |
+| **Leadership** | Direction for human-agent teams, and deciding what should *not* be automated. |
+
+| Agents own | Meaning |
+|---|---|
+| **Context assembly** | Collect and organize relevant records, history, relationships, evidence, current work. |
+| **Research and synthesis** | Find, compare, summarize, surface risks and opportunities. |
+| **Preparation** | Draft messages, plans, updates, briefs, tasks, decision material. |
+| **Monitoring** | Watch for changes, deadlines, health signals, exceptions, missing information. |
+| **Task decomposition** | Break an objective into bounded steps, dependencies, handoffs, required evidence. |
+| **Routine execution** | Permitted low-risk work through approved capabilities. |
+| **Verification support** | Gather evidence, compare expected vs observed, detect discrepancies, prepare reconciliation. |
+| **Continuity** | Preserve AI-side working memory so tasks continue across sessions, models and handoffs. |
+
+### What agents must never do
+
+An agent cannot grant itself access, decide its own authority, convert assumptions into official
+truth, or bypass required human approval. Every agent acts with an identity, tenant scope, assigned
+purpose, defined capabilities, policy boundary, delegated authority and audit trail.
+
+### The runtime authority model
+
+Responsibility is deliberately split, so that no single component owns context, memory,
+permissions, tools, decision-making, execution and truth at once:
+
+| Question | Responsible actor |
+|---|---|
+| What is the business reality? | Business Contextual Spine |
+| What does this mean, and what should we do? | Human with Twin |
+| How can the task be performed? | Capability Fabric |
+| May it be performed, and under whose authority? | Governance, and a human approver when required |
+| How is approved work coordinated reliably? | Hermes |
+| Did the real world actually change? | Sync, verification, reconciliation |
+| What should the organization retain? | Governed Spine writeback |
+
+This separation is what prevents an "AI orchestrator" from becoming an uncontrolled god-service —
+the pattern canon §3 retires by name.
 
 ---
 
