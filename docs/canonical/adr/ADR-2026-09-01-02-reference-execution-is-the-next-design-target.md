@@ -20,7 +20,28 @@ of production readiness"* — applied to the whole loop rather than to individua
 ## The decision
 
 **Freeze the next design target as the SpineWorkspace Reference Execution — Business Context to
-Verified Outcome.** One real business scenario, traced across every actual service:
+Verified Outcome.**
+
+### The scenario: a customer renewal at risk
+
+Chosen because it exercises every actor and every hop in the loop, and because it is a real
+business outcome rather than a technical exercise:
+
+| Actor | Role in the trace |
+|---|---|
+| **Human account owner** | Owns the relationship, commercial judgment, escalation decision and final commitment. |
+| **Twin** | Assembles CRM history, support issues, recent conversations, product usage, contract terms, prior commitments, account health, related internal decisions. |
+| **Research agent** | Identifies churn signals, compares similar renewals, gathers evidence. |
+| **Workflow agent** | Prepares follow-up steps, internal tasks, stakeholders, renewal plan. |
+| **Human approver** | Authorizes a discount, contract change, executive escalation or sensitive communication where policy requires. |
+| **Hermes + capabilities** | Executes only the approved actions. |
+| **Verification / reconciliation** | Confirms the email was actually sent, records actually changed, tasks actually created, approvals actually captured — and writes the verified result back as continuity. |
+
+The scenario's value is that the *interesting* assertion is negative: a provider returning success
+is **not** completion. The trace must show the difference between "the API said 200" and "the
+renewal record actually changed."
+
+One real business scenario, traced across every actual service:
 
 ```text
 Business Context → Human/AI Workbench → Work → Context Assembly
