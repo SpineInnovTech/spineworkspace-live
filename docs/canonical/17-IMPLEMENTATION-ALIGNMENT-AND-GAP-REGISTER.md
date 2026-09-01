@@ -410,8 +410,11 @@ Largely a **topology** gap — most contracts exist, they are simply not collect
 This entry originally asked: *"which store backs AI Continuity Memory?"* Canon §1A reframes it, and
 the reframing is the more important half:
 
-> **How does AI Continuity maintain its own continuity while remaining continuously grounded in the
-> authoritative Business Context Spine?**
+> **How does AI maintain independent continuity while remaining grounded in, and accountable to,
+> the authoritative Business Context Spine?**
+
+*Accountable to*, not merely *grounded in* — the AI's continuity must be answerable to business
+context, not just correlated with it.
 
 Storage is an implementation of grounding, not a substitute for it. Both personal and AI memory
 *operate on* Business Context — they do not replace it. A persisted AI memory that drifts from the
