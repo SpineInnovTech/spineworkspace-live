@@ -128,3 +128,6 @@ apps/marketing-sites/
 # Build artifacts
 releases/
 .gstack/
+
+# Mimosa local tool state (hook-state, reports) — not project content
+.mimosa/
