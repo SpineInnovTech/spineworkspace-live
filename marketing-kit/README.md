@@ -19,6 +19,7 @@ Brand-accurate sales and marketing collateral for **SpineWorkspace** (product) b
 | `one-pager/spineworkspace-one-pager.*` | A4 sales one-pager (problem → how it works → ownership → trust → who it's for → CTA) |
 | `deck/spineworkspace-pitch.pptx` | 10-slide pitch deck with speaker notes (editable PowerPoint) |
 | `decks/ai-agents/` | "The Evolution of AI Agents" — 13-slide thought-leadership deck (build sources + QA), distinct from the product pitch |
+| `decks/end-to-end-architecture/` | "Full End-to-End" architecture deck — 25 slides (two dimensions, nine planes, twelve invariants), visualizing the founder framing on design-system v2 tokens |
 
 Each poster ships in three formats: **PDF** (16×20 in, print), **PNG @2x** (3200×4000 master), **`-social.png`** (1080×1350, LinkedIn/Instagram portrait). The one-pager ships as A4 PDF + PNG.
 
