@@ -32,7 +32,7 @@ const SearchResult: React.FC<{ session: Session }> = ({ session }) => {
         )}
         <div className="flex flex-wrap gap-1">
           {session.topics.map((topic) => (
-            <Badge key={topic} variant="outline" className="rounded-full">
+            <Badge key={topic} tone="neutral" className="rounded-full">
               {topic}
             </Badge>
           ))}

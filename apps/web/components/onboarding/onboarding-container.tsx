@@ -3,6 +3,7 @@
 import { useMemo, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDataProvider } from "@/lib/data";
+import { traceHeaders } from "@/lib/trace";
 import {
   createOnboardingState,
   currentStepId,
@@ -70,6 +71,41 @@ export function OnboardingContainer({
 
   // Internal sub-index for the work-profile panels
   const [workProfilePanel, setWorkProfilePanel] = useState(0);
+  const [serverTenantId, setServerTenantId] = useState<string | null>(existingTenant ?? null);
+  const [stepError, setStepError] = useState<string | null>(null);
+
+  /** Persist onboarding progress to the signed server state (D2). */
+  const persistState = async (partial: {
+    tenantId?: string | null;
+    completed?: boolean;
+    profile?: Record<string, unknown>;
+    overrides?: Record<string, { completed: boolean; skipped: boolean }>;
+  }) => {
+    try {
+      const steps: Record<string, { completed: boolean; skipped: boolean }> = {};
+      for (const s of ONBOARDING_STEPS) {
+        steps[s.id] = partial.overrides?.[s.id] ?? {
+          completed: machine.steps[s.id].completed,
+          skipped: machine.steps[s.id].skipped,
+        };
+      }
+      const res = await fetch("/api/onboarding/state", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...traceHeaders("POST") },
+        body: JSON.stringify({
+          steps,
+          ...(partial.tenantId !== undefined ? { tenantId: partial.tenantId } : {}),
+          ...(partial.completed !== undefined ? { completed: partial.completed } : {}),
+          ...(partial.profile ? { profile: partial.profile } : {}),
+        }),
+      });
+      return res.ok;
+    } catch {
+      // Fail-soft: the cookie state is the edge guard; a missed sync is
+      // retried on the next POST. Never fabricated as success.
+      return false;
+    }
+  };
 
   // Validation
   const isIdentityValid = name.trim().length > 0 && email.trim().length > 0;
@@ -181,8 +217,8 @@ export function OnboardingContainer({
     }
   };
 
-  const handleContinue = () => {
-    if (!currentStepValid) return;
+  const handleContinue = async () => {
+    if (!currentStepValid || isSubmitting) return;
 
     // Work-profile advances through its internal panels first.
     if (step === "work-profile" && workProfilePanel < WORK_PROFILE_PANELS.length - 1) {
@@ -190,19 +226,75 @@ export function OnboardingContainer({
       return;
     }
 
-    dispatch({ type: "complete", step });
+    setStepError(null);
+
+    // Organization: create the tenant through the governed path (D2a direct
+    // entry). Plugin-install entry carries `existingTenant` — confirm only.
+    if (step === "organization" && !serverTenantId) {
+      setIsSubmitting(true);
+      try {
+        const res = await fetch("/api/onboarding/tenant", {
+          method: "POST",
+          headers: { "content-type": "application/json", ...traceHeaders("POST") },
+          body: JSON.stringify({ name: tenant.trim(), email: email.trim() }),
+        });
+        const payload: { error?: string; tenant?: { id: string } } = await res
+          .json()
+          .catch(() => ({}) as { error?: string });
+        if (!res.ok || !payload?.tenant?.id) {
+          setStepError(payload?.error || "Tenant creation failed. Please try again.");
+          setIsSubmitting(false);
+          return;
+        }
+        setServerTenantId(payload.tenant.id);
+        dispatch({ type: "complete", step });
+        await persistState({
+          tenantId: payload.tenant.id,
+          overrides: { [step]: { completed: true, skipped: false } },
+        });
+      } catch {
+        setStepError("Tenant creation failed. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+      setIsSubmitting(false);
+    } else {
+      dispatch({ type: "complete", step });
+      if (step === "organization") {
+        await persistState({
+          tenantId: serverTenantId,
+          overrides: { [step]: { completed: true, skipped: false } },
+        });
+      } else if (step === "work-profile") {
+        await persistState({
+          profile: { name, email, role: role ?? undefined, department: department ?? undefined, industry: industry ?? undefined },
+          overrides: { [step]: { completed: true, skipped: false } },
+        });
+      } else {
+        await persistState({
+          overrides: { [step]: { completed: true, skipped: false } },
+        });
+      }
+    }
 
     if (isLast) {
       dispatch({ type: "submit" });
+      await persistState({
+        completed: true,
+        overrides: { [step]: { completed: true, skipped: false } },
+      });
       void finalizeOnboarding();
       return;
     }
     dispatch({ type: "next" });
   };
 
-  const handleSkip = () => {
+  const handleSkip = async () => {
     if (!meta.skippable) return;
     dispatch({ type: "skip", step });
+    await persistState({
+      overrides: { [step]: { completed: false, skipped: true } },
+    });
     dispatch({ type: "next" });
   };
 
@@ -231,6 +323,12 @@ export function OnboardingContainer({
       onSkip={meta.skippable ? handleSkip : undefined}
       onStepEdit={handleStepEdit}
     >
+      {stepError && (
+        <div className="mb-6 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3">
+          <p className="text-sm text-destructive">{stepError}</p>
+        </div>
+      )}
+
       {step === "identity" && (
         <IdentityStep
           name={name}
@@ -246,7 +344,7 @@ export function OnboardingContainer({
           tenant={tenant}
           onTenantChange={setTenant}
           isValid={isOrganizationValid}
-          existingTenant={existingTenant}
+          existingTenant={existingTenant ?? serverTenantId}
         />
       )}
 

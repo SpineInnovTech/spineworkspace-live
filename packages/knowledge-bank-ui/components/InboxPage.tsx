@@ -194,7 +194,7 @@ const InboxPage: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-wrap gap-1">
                         {session.topics.map((topic) => (
-                          <Badge key={topic} variant="secondary" className="rounded-full">
+                          <Badge key={topic} tone="neutral" className="rounded-full">
                             {topic}
                           </Badge>
                         ))}

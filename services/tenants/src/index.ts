@@ -295,6 +295,100 @@ app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
 });
 
 /**
+ * GET /v1/tenants/:tenantId/onboarding
+ * Read the tenant's durable onboarding state (canon: server-side, tenant-scoped,
+ * resumable). Stored in tenants.metadata.onboarding — governance domain, not Spine.
+ */
+app.get("/v1/tenants/:tenantId/onboarding", async (c) => {
+  const tenantId = c.req.param("tenantId");
+  const requestingTenantId = c.req.header("x-tenant-id");
+
+  if (requestingTenantId && requestingTenantId !== tenantId) {
+    return c.json({ error: "Access denied" }, 403);
+  }
+
+  try {
+    const tenant = await c.env.DB.prepare(`SELECT metadata FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first<{ metadata: string | null }>();
+
+    if (!tenant) return c.json({ error: "Tenant not found" }, 404);
+
+    let onboarding: unknown = null;
+    if (tenant.metadata) {
+      try {
+        const parsed = JSON.parse(tenant.metadata);
+        onboarding = parsed.onboarding ?? null;
+      } catch {
+        onboarding = null;
+      }
+    }
+
+    return c.json({ tenantId, onboarding });
+  } catch (error: any) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
+/**
+ * PUT /v1/tenants/:tenantId/onboarding
+ * Persist onboarding progress: { steps: {...}, completed: boolean, profile: {...} }.
+ * The step model is owned by the client flow (lib/onboarding); the service only
+ * validates the envelope and stores it durably.
+ */
+app.put("/v1/tenants/:tenantId/onboarding", async (c) => {
+  const tenantId = c.req.param("tenantId");
+  const requestingTenantId = c.req.header("x-tenant-id");
+  const body = await c.req.json();
+
+  if (requestingTenantId && requestingTenantId !== tenantId) {
+    return c.json({ error: "Access denied" }, 403);
+  }
+
+  const { steps, completed = false, profile } = body ?? {};
+  if (typeof steps !== "object" || steps === null) {
+    return c.json({ error: "steps object is required" }, 400);
+  }
+  if (typeof completed !== "boolean") {
+    return c.json({ error: "completed must be a boolean" }, 400);
+  }
+
+  const now = new Date().toISOString();
+
+  try {
+    const tenant = await c.env.DB.prepare(`SELECT metadata FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first<{ metadata: string | null }>();
+
+    if (!tenant) return c.json({ error: "Tenant not found" }, 404);
+
+    let metadata: Record<string, unknown> = {};
+    if (tenant.metadata) {
+      try {
+        metadata = JSON.parse(tenant.metadata);
+      } catch {
+        metadata = {};
+      }
+    }
+
+    metadata.onboarding = {
+      steps,
+      completed,
+      ...(profile ? { profile } : {}),
+      updatedAt: now,
+    };
+
+    await c.env.DB.prepare(`UPDATE tenants SET metadata = ?, updated_at = ? WHERE id = ?`)
+      .bind(JSON.stringify(metadata), now, tenantId)
+      .run();
+
+    return c.json({ success: true, tenantId, onboarding: metadata.onboarding });
+  } catch (error: any) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
+/**
  * POST /v1/tenants/:tenantId/workspaces
  * Create a new workspace
  */
