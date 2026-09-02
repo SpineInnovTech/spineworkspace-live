@@ -1,4 +1,13 @@
 name = "integratewise-task-management"
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
@@ -121,3 +130,4 @@ dead_letter_queue = "ops-dlq-prod"
 name = "SCHEDULER"
 class_name = "SchedulerDO"
 script_name = "integratewise-task-management-prod"
+

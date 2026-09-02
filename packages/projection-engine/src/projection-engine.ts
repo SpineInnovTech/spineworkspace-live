@@ -40,6 +40,7 @@ import { ReadinessCalculator } from "./resolvers/readiness-calculator";
 import { KnowledgeEnricher } from "./enrichers/knowledge-enricher";
 import { SignalEnricher } from "./enrichers/signal-enricher";
 import { AIProjectionEnricher } from "./enrichers/ai-projection-enricher";
+import { BusinessContextEnricher } from "./enrichers/business-context-enricher";
 import { GovernanceEvaluator } from "./evaluators/governance-evaluator";
 import { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
 import { applyProjectionDataPolicy } from "./projection-data-policy";
@@ -62,6 +63,7 @@ export class ProjectionEngine {
   private knowledgeEnricher: KnowledgeEnricher;
   private signalEnricher: SignalEnricher;
   private aiProjectionEnricher: AIProjectionEnricher;
+  private businessContextEnricher: BusinessContextEnricher;
   private governanceEvaluator: GovernanceEvaluator;
   private projectionProfileResolver: ProjectionProfileResolver | null;
 
@@ -73,6 +75,7 @@ export class ProjectionEngine {
     this.knowledgeEnricher = new KnowledgeEnricher(env);
     this.signalEnricher = new SignalEnricher(env);
     this.aiProjectionEnricher = new AIProjectionEnricher(env);
+    this.businessContextEnricher = new BusinessContextEnricher(env);
     this.governanceEvaluator = new GovernanceEvaluator(env);
     this.projectionProfileResolver = projectionManifestSource
       ? new ProjectionProfileResolver(projectionManifestSource)
@@ -134,6 +137,9 @@ export class ProjectionEngine {
 
       // 2.5 AI PROJECTION — Enrich entities with AI insights
       const aiProjections = await this.aiProjectionEnricher.enrich(entities, dataRequest);
+
+      // 2.6 BUSINESS CONTEXT — Semantic foundation: objectives, goals, KPIs, priorities
+      const businessContext = await this.businessContextEnricher.enrich(entities, dataRequest);
 
       // 3. ENRICH — Knowledge, Signals, Capabilities, Governance (parallel)
       const { topic_summaries, learnings, conversations } = await this.knowledgeEnricher.enrich(
@@ -213,6 +219,9 @@ export class ProjectionEngine {
       // 8. TIMELINE — Build only from policy-filtered Spine entities
       const timeline = this.buildTimeline(governedData.entities);
 
+      // 8.5 WORK/TASKS — Extract work items from entities
+      const tasks = this.extractWorkFromEntities(governedData.entities);
+
       // 9. TWIN CONTEXT — Compose from the same bounded data as the Workbench
       const twinContext = this.composeTwinContext({
         department: dataRequest.department,
@@ -225,6 +234,7 @@ export class ProjectionEngine {
         recent_proposals: [],
         active_capabilities: governedData.capabilities,
         governance_summary: governedGovernance,
+        businessContext,
       });
 
       // 10. PROVENANCE — Track data lineage
@@ -255,6 +265,14 @@ export class ProjectionEngine {
         entities: this.groupEntitiesByType(governedData.entities),
         relationships: governedData.relationships,
         timeline,
+        tasks: this.extractWorkFromEntities(governedData.entities),
+
+        // Business Context (Semantic Foundation)
+        business_objectives: businessContext.objectives,
+        business_goals: businessContext.goals,
+        business_kpis: businessContext.kpis,
+        current_priorities: businessContext.priorities,
+
         memory: governedData.memory,
         knowledge: governedData.knowledge,
         signals: governedData.signals,
@@ -482,6 +500,26 @@ export class ProjectionEngine {
     return memory;
   }
 
+  /**
+   * Extract work items (Activity/task entities) from entities for the workbench.
+   * Work is stored as "Activity" entity type in the Spine.
+   */
+  private extractWorkFromEntities(entities: SpineEntity[]): SpineEntity[] {
+    return entities
+      .filter((e) => e.entity_type === "Activity" || e.entity_type === "task")
+      .map((e) => ({
+        ...e,
+        metadata: {
+          ...e.metadata,
+          workType: e.metadata?.work_type || e.metadata?.type || "task",
+          assignee: e.metadata?.assigned_to,
+          dueAt: e.metadata?.dueAt,
+          priority: e.metadata?.priority,
+          relatedEntityId: e.metadata?.relatedCanonicalId,
+        },
+      }));
+  }
+
   private composeTwinContext(params: {
     department: string;
     domain: string;
@@ -493,6 +531,7 @@ export class ProjectionEngine {
     recent_proposals: any[];
     active_capabilities: any[];
     governance_summary: any[];
+    businessContext: BusinessContext;
   }): TwinContext {
     return {
       department: params.department,
@@ -505,6 +544,12 @@ export class ProjectionEngine {
       recent_proposals: params.recent_proposals,
       active_capabilities: params.active_capabilities,
       governance_summary: params.governance_summary,
+
+      // Business Context (Semantic Foundation for AI reasoning)
+      business_objectives: params.businessContext.objectives,
+      business_goals: params.businessContext.goals,
+      business_kpis: params.businessContext.kpis,
+      current_priorities: params.businessContext.priorities,
     };
   }
 }

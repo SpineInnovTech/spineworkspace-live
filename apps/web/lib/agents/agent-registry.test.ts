@@ -17,7 +17,7 @@ describe("IntegrateWise Agent Registry & Activation", () => {
     expect(agentIds).toContain("triage-bot");
     expect(agentIds).toContain("spine-twin");
     expect(agentIds).toContain("hermes");
-    expect(agentIds).toContain("coworker");
+    expect(agentIds).toContain("governed-executor");
     expect(agentIds).toContain("discovery-agent");
     expect(agentIds).toContain("schema-agent");
     expect(agentIds).toContain("adaptive-autotuner");

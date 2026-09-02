@@ -1,0 +1,103 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import type { ContinuityObject } from "../types.js";
+
+/**
+ * Storage adapter contract. Implementations must be pluggable backends over
+ * canonical Spine entities (JSONL today; the production adapter will write
+ * through the spine ingestion API). No CouchDB dependency.
+ */
+export interface SpineStore {
+  put(object: ContinuityObject): Promise<ContinuityObject>;
+  findByTypeAndDomain(type: string, domain: string): Promise<ContinuityObject | null>;
+  findMatching(filter: {
+    domain?: string;
+    scope?: "personal" | "org";
+    userId?: string;
+    tenantId?: string;
+    tags?: string[];
+    since?: string;
+    limit: number;
+  }): Promise<ContinuityObject[]>;
+  byWorkId(workId: string): Promise<ContinuityObject[]>;
+  onWrite(callback: (object: ContinuityObject) => void): () => void;
+}
+
+export class JsonlSpineStore implements SpineStore {
+  private cache: Map<string, ContinuityObject> | null = null;
+  private readonly listeners = new Set<(object: ContinuityObject) => void>();
+
+  constructor(private readonly filePath = path.join(process.cwd(), ".data", "spine-continuity.jsonl")) {}
+
+  async put(object: ContinuityObject): Promise<ContinuityObject> {
+    await this.ensureLoaded();
+    const prev = this.cache!.get(object._id);
+    const stored = { ...object, _rev: String(Number(prev?._rev ?? 0) + 1) };
+    this.cache!.set(stored._id, stored);
+    await fs.mkdir(path.dirname(this.filePath), { recursive: true });
+    await fs.appendFile(this.filePath, JSON.stringify(stored) + "\n", "utf8");
+    for (const listener of this.listeners) listener(stored);
+    return stored;
+  }
+
+  async findByTypeAndDomain(type: string, domain: string): Promise<ContinuityObject | null> {
+    await this.ensureLoaded();
+    for (const obj of this.cache!.values()) {
+      if (obj.type === type && obj.domain === domain) return obj;
+    }
+    return null;
+  }
+
+  async findMatching(filter: Parameters<SpineStore["findMatching"]>[0]): Promise<ContinuityObject[]> {
+    await this.ensureLoaded();
+    let results = [...this.cache!.values()];
+    if (filter.domain) results = results.filter((o) => o.domain === filter.domain);
+    if (filter.scope) results = results.filter((o) => o.scope === filter.scope);
+    if (filter.userId) results = results.filter((o) => o.userId === filter.userId);
+    if (filter.tenantId) results = results.filter((o) => o.tenantId === filter.tenantId);
+    if (filter.tags?.length) {
+      results = results.filter((o) => filter.tags!.every((t) => o.tags?.includes(t)));
+    }
+    if (filter.since) {
+      const since = new Date(filter.since).getTime();
+      results = results.filter((o) => new Date(o.updatedAt).getTime() >= since);
+    }
+    results.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return results.slice(0, filter.limit);
+  }
+
+  async byWorkId(workId: string): Promise<ContinuityObject[]> {
+    await this.ensureLoaded();
+    return [...this.cache!.values()].filter((o) =>
+      (o as { references?: Array<{ refId: string }> }).references?.some(
+        (r) => r.refId === workId,
+      ),
+    );
+  }
+
+  onWrite(callback: (object: ContinuityObject) => void): () => void {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
+  }
+
+  private async ensureLoaded(): Promise<void> {
+    if (this.cache) return;
+    this.cache = new Map();
+    let text: string;
+    try {
+      text = await fs.readFile(this.filePath, "utf8");
+    } catch {
+      return;
+    }
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const obj = JSON.parse(line) as ContinuityObject;
+        const prev = this.cache.get(obj._id);
+        if (!prev || Number(obj._rev) >= Number(prev._rev)) this.cache.set(obj._id, obj);
+      } catch {
+        // skip malformed line
+      }
+    }
+  }
+}

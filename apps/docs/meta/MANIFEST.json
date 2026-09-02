@@ -1,0 +1,454 @@
+{
+  "status": "CLEAN DOCUMENTATION SET",
+  "company": "IntegrateWise",
+  "product": "SpineWorkspace",
+  "company_domain": "integratewise.ai",
+  "product_domain": "spineworkspace.com",
+  "counts": {
+    "public": 13,
+    "internal": 15,
+    "development": 22,
+    "guides": 8,
+    "sops": 8
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2014,
+      "lines": 116,
+      "sha256": "dca7a23abca414365b8a724c12186bff113cf402189f79a2f7541973f1897c91"
+    },
+    {
+      "path": "archive/Integratewise-docs-wiki_SOURCE_INVENTORY.csv",
+      "bytes": 172133,
+      "lines": 1337,
+      "sha256": "696536ee571200f59e1c92a3be869c9ed70863352c0bfe7ec35d181422529536"
+    },
+    {
+      "path": "archive/LEGACY_SOURCE_DISPOSITION.md",
+      "bytes": 1223,
+      "lines": 23,
+      "sha256": "57da585390f88d3100a10e601b9428515eb025c448769fbc6d90bd09fdc18cbb"
+    },
+    {
+      "path": "archive/docs_SOURCE_INVENTORY.csv",
+      "bytes": 182880,
+      "lines": 1884,
+      "sha256": "623d142c1c80bbe8ed18a9029c1673d1566ec8e35f3d79df3e9277e7397183a6"
+    },
+    {
+      "path": "development/contracts/api-events.md",
+      "bytes": 974,
+      "lines": 64,
+      "sha256": "bc180c9cbb9908b9496695fe97abba66d81affae40020c4e90d703ed15a27c4f"
+    },
+    {
+      "path": "development/contracts/capability.md",
+      "bytes": 902,
+      "lines": 74,
+      "sha256": "bfdc3f11ac330822fe7134d30eb2b48655496bc35cae46465bfacbfd5fa3c4f4"
+    },
+    {
+      "path": "development/contracts/communications-acp.md",
+      "bytes": 923,
+      "lines": 63,
+      "sha256": "205d097e6aa5517451886159b3f5887860a2a9719b5f811a7717473c4fe94a06"
+    },
+    {
+      "path": "development/contracts/configuration-omniroute.md",
+      "bytes": 869,
+      "lines": 53,
+      "sha256": "39cafd8cc9866e199897d4078bed179c1de1e0df716f5a322893a56e2cb9e6b4"
+    },
+    {
+      "path": "development/contracts/connectivity.md",
+      "bytes": 1018,
+      "lines": 63,
+      "sha256": "db0e302cd9b1cbc2c7ab9a4444602cb5443858958695ac81c0a73fa4e44b44b5"
+    },
+    {
+      "path": "development/contracts/context-assembly.md",
+      "bytes": 1064,
+      "lines": 77,
+      "sha256": "ba1620cf2b34e64988bc1daa4c1b2386eaf41ef69821c2874006e8a94e80c522"
+    },
+    {
+      "path": "development/contracts/execution.md",
+      "bytes": 1002,
+      "lines": 57,
+      "sha256": "26abd78c96fa65a72e6b54cc779248a30a0c52b98e2947e24de1a919d57436eb"
+    },
+    {
+      "path": "development/contracts/governance.md",
+      "bytes": 1226,
+      "lines": 71,
+      "sha256": "caee0b88bcbdfb81e00f2592e27fa74ebf6a7313fdaa7124b70cca182c5c0ba8"
+    },
+    {
+      "path": "development/contracts/identity.md",
+      "bytes": 926,
+      "lines": 64,
+      "sha256": "eccdf3d96a9d6a389f22f32d730729815f4c6d5afa821f24420022074db01ec0"
+    },
+    {
+      "path": "development/contracts/projection.md",
+      "bytes": 1011,
+      "lines": 60,
+      "sha256": "6e0b56bb9b50abc1c562cfb40cfa54062be34a7d8cd27ba3c5bb41af4a02ebcc"
+    },
+    {
+      "path": "development/contracts/reconciliation.md",
+      "bytes": 1017,
+      "lines": 62,
+      "sha256": "408565ab49f5f3a7487ddebcd36fd92dddffcf6c14cdd3bf252ce65304825e75"
+    },
+    {
+      "path": "development/contracts/work-and-allocation.md",
+      "bytes": 1025,
+      "lines": 70,
+      "sha256": "f21065ae0f4121246681e224d7d073aeca36333984e0ab89fd40cf89238bb1de"
+    },
+    {
+      "path": "development/ontology/spine-schema.md",
+      "bytes": 1425,
+      "lines": 87,
+      "sha256": "006200806b1b29f9f806bcea2ed7195758704165c4302ef8a35e0b906567e2a3"
+    },
+    {
+      "path": "development/platform/host-aware-marketplace.md",
+      "bytes": 1167,
+      "lines": 69,
+      "sha256": "42b3dfe02ad3dadf40cf2b72170129d1f31a7ca0905415909c51897b90312074"
+    },
+    {
+      "path": "development/platform/host-aware.md",
+      "bytes": 1728,
+      "lines": 80,
+      "sha256": "d0e4f02ac6cfd55888db2622ecb2e742d307d314e1d96c11acbfaa0ee0e9abe2"
+    },
+    {
+      "path": "development/platform/integration-discovery.md",
+      "bytes": 1529,
+      "lines": 84,
+      "sha256": "82605db14929c103e44542b401e88758d620609891dc96b7032853d8477a4773"
+    },
+    {
+      "path": "development/platform/marketplace-platform.md",
+      "bytes": 1520,
+      "lines": 107,
+      "sha256": "c500604db89f4f59a7cf89a14ea871531a2e485d8f4b9c99082d386dc1678583"
+    },
+    {
+      "path": "development/platform/mcp-marketplace.md",
+      "bytes": 1412,
+      "lines": 87,
+      "sha256": "5da9efabbb1353b4b0ac61a962f4494bd59ce54b09dd768c00cc938e81be1ede"
+    },
+    {
+      "path": "development/platform/plugin-marketplace.md",
+      "bytes": 1281,
+      "lines": 84,
+      "sha256": "95d1d0e57b24c77a85dbba95b950f5509386c8d523cb907c378fed567fd732f4"
+    },
+    {
+      "path": "development/runtime/metering.md",
+      "bytes": 899,
+      "lines": 57,
+      "sha256": "0fdcbe5588f51996623e38e6357ac3f70123c54ffe66fbed785b7259bb9bcf32"
+    },
+    {
+      "path": "development/runtime/observability.md",
+      "bytes": 1120,
+      "lines": 77,
+      "sha256": "21fe59cb50bfe2e203fd6cf5d6a8b539a101eaf72920eac0d93c140742db5ea8"
+    },
+    {
+      "path": "development/runtime/platform.md",
+      "bytes": 933,
+      "lines": 67,
+      "sha256": "50233e35021ca35d080a1ed3065754a27b21141010c7653db8431770fb67471d"
+    },
+    {
+      "path": "guides/getting-started/architecture-tour.md",
+      "bytes": 16611,
+      "lines": 939,
+      "sha256": "fef209664b5add4823230ee4550b46f0c0e75a13e46338164e8c44d3ca5be7a2"
+    },
+    {
+      "path": "guides/getting-started/overview.md",
+      "bytes": 8011,
+      "lines": 483,
+      "sha256": "f7f7c7d7cd290aaf51de95909352ea2aedcffabd6324c7eca65b8db3c8e99674"
+    },
+    {
+      "path": "guides/guides/agent-handoff.md",
+      "bytes": 918,
+      "lines": 63,
+      "sha256": "6f2805c61c167020f7d368f4a83355a789aa1d8b7d1197040768be64bd93cdee"
+    },
+    {
+      "path": "guides/guides/connecting-an-integration.md",
+      "bytes": 1013,
+      "lines": 63,
+      "sha256": "e492326b79c585cdddd833c3ea1bb1dc49074b29e8f93127f9a8653883a31de8"
+    },
+    {
+      "path": "guides/guides/context-assembly.md",
+      "bytes": 1059,
+      "lines": 77,
+      "sha256": "42277a0c15b00e1698bd5cc76baef81af9541b9c3b227785e22b35d7aac1feab"
+    },
+    {
+      "path": "guides/guides/using-marketplaces.md",
+      "bytes": 1162,
+      "lines": 69,
+      "sha256": "9dcb258aa576ae320cb554e13bf5659da410fafcb108f6025fb253f170f6521b"
+    },
+    {
+      "path": "guides/guides/workbench.md",
+      "bytes": 4893,
+      "lines": 212,
+      "sha256": "d671c96704ec1fe71a90523e463660a6aa4fe4ccafef143dbd53ed72205d7973"
+    },
+    {
+      "path": "guides/guides/working-with-the-twin.md",
+      "bytes": 4861,
+      "lines": 263,
+      "sha256": "d8891f4d3162ae91a904d2d5f9fb136447035aea6ad62da9152b2344de30c22e"
+    },
+    {
+      "path": "internal/adr/decision-register.md",
+      "bytes": 1994,
+      "lines": 60,
+      "sha256": "4ad2ed680603a051cab70cb6cc4ffc855d169f55aad7c36636b09bdc055cfe7a"
+    },
+    {
+      "path": "internal/architecture/agentic-workbench.md",
+      "bytes": 4863,
+      "lines": 263,
+      "sha256": "1c2d4be8f15c6658adb050af0cfdecaecbfafcf15938a5091c91f98027379634"
+    },
+    {
+      "path": "internal/architecture/communications-bridge.md",
+      "bytes": 7584,
+      "lines": 382,
+      "sha256": "4b391bd76d19827f170991e1fc45f572610308966e3e3ef7c56bc18ab694d248"
+    },
+    {
+      "path": "internal/architecture/human-workbench.md",
+      "bytes": 4895,
+      "lines": 212,
+      "sha256": "5ebf41205adea47e1394c5683e3a7d3f1c0d4fbc8ea5e122f1f9ce9b31dfa923"
+    },
+    {
+      "path": "internal/architecture/master-architecture.md",
+      "bytes": 214087,
+      "lines": 3410,
+      "sha256": "3e9c34099b702b11e5bb3b62c07cc0dc6e119875a961a0fb3eb02b66d0d842e1"
+    },
+    {
+      "path": "internal/architecture/organizational-memory.md",
+      "bytes": 3907,
+      "lines": 218,
+      "sha256": "59728d0b1f06c7badf01221753b5af798e4816cf31e64914dbe62230fdb7fa81"
+    },
+    {
+      "path": "internal/architecture/triage.md",
+      "bytes": 8667,
+      "lines": 339,
+      "sha256": "f8a956d3fe0549bd2f0603d46caad3c98335c052707d0e7158685defab08cfb2"
+    },
+    {
+      "path": "internal/doctrine/product-doctrine.md",
+      "bytes": 2182,
+      "lines": 74,
+      "sha256": "ecd470802a0fb5e98629fc6674d976e27eddbbe1b61b6bf2a61692da558c639c"
+    },
+    {
+      "path": "internal/ontology/full-ontology.md",
+      "bytes": 16613,
+      "lines": 939,
+      "sha256": "05bb498bf3359af938623e45a01539a7857103f18ebceac832253e9f0ec53e69"
+    },
+    {
+      "path": "internal/ontology/terminology.md",
+      "bytes": 2326,
+      "lines": 38,
+      "sha256": "b5de8f408437c9ac5a6e7b6e93100664fc527452bce90c3407646d6fcf3fea50"
+    },
+    {
+      "path": "internal/operations/customer-zero.md",
+      "bytes": 1050,
+      "lines": 52,
+      "sha256": "f20810c57bd53df6555d700d39b601543b2433fbc330891f20d897368fb03651"
+    },
+    {
+      "path": "internal/operations/documentation-governance.md",
+      "bytes": 1358,
+      "lines": 85,
+      "sha256": "c1b0b7637aa9c6fcc98cadc85c2053ebbefbf2eec106562fe3e0ff35e5b56e1d"
+    },
+    {
+      "path": "internal/strategy/gtm.md",
+      "bytes": 9464,
+      "lines": 453,
+      "sha256": "104f2453395ce2123288f8cd70b49a074717a7fccfda37ea8069fe2ddeef7891"
+    },
+    {
+      "path": "internal/strategy/messaging.md",
+      "bytes": 3790,
+      "lines": 127,
+      "sha256": "e51c091a0d683dec8a191d61e9405f5281aeb911e9422550744f4e011bf1f5ea"
+    },
+    {
+      "path": "internal/strategy/pricing.md",
+      "bytes": 1031,
+      "lines": 60,
+      "sha256": "2ab45880354b7a77c6f32fc6647bfd1e8d0da86a051baeecb4909507513fbb81"
+    },
+    {
+      "path": "meta/DISPOSITION.csv",
+      "bytes": 4765,
+      "lines": 68,
+      "sha256": "d1fcfb6402aac031faef2de48875406793038e474d974f50cbfbd92154ece09a"
+    },
+    {
+      "path": "meta/documentation-index.md",
+      "bytes": 626,
+      "lines": 24,
+      "sha256": "58aa888b66293c5b8832064487141a6dab44280b3259d496bbabcf42ca684c23"
+    },
+    {
+      "path": "meta/quality-gate.md",
+      "bytes": 1344,
+      "lines": 44,
+      "sha256": "3ab78ea578b5d7fada5207dce4a066f796a9e64597e8f6388e549cabde18f991"
+    },
+    {
+      "path": "public/company/about-integratewise.md",
+      "bytes": 8347,
+      "lines": 373,
+      "sha256": "2f98a1217aadf090c323078ef2ba28fc4a4babe69b4f25a0b0b937e3eb29d770"
+    },
+    {
+      "path": "public/company/overview.md",
+      "bytes": 8347,
+      "lines": 373,
+      "sha256": "2f98a1217aadf090c323078ef2ba28fc4a4babe69b4f25a0b0b937e3eb29d770"
+    },
+    {
+      "path": "public/product/connectivity.md",
+      "bytes": 1013,
+      "lines": 63,
+      "sha256": "8f11b9dc69fe7f097e8e1cb05882ee480bd0c5c75aeb42ca3286d394eaba0c43"
+    },
+    {
+      "path": "public/product/governance.md",
+      "bytes": 1221,
+      "lines": 71,
+      "sha256": "d01d1452ff91176e055280c4ccb9763a8caf7981eb517b3e35c724759bb768e2"
+    },
+    {
+      "path": "public/product/marketplaces.md",
+      "bytes": 1515,
+      "lines": 107,
+      "sha256": "f6afbcae55cc63b75da89dca1f16cd4ac175b476c16ec7e0e8806d6e2523632c"
+    },
+    {
+      "path": "public/product/overview.md",
+      "bytes": 8011,
+      "lines": 483,
+      "sha256": "1a2eacc2979d223c2350e44b286baeaba8ebfb313019e68ac19455f99a7554bc"
+    },
+    {
+      "path": "public/product/spine-fabric.md",
+      "bytes": 1515,
+      "lines": 67,
+      "sha256": "5184a5bbf5e35c08ba3356bb6f8d859ed9107979e0e985629910b3fcc1f11d57"
+    },
+    {
+      "path": "public/product/twin.md",
+      "bytes": 4861,
+      "lines": 263,
+      "sha256": "3873f49be8af22d9919647a3a29dafe39c5a2fe4688d4c9e7a85ece76ef20148"
+    },
+    {
+      "path": "public/product/what-is-spineworkspace.md",
+      "bytes": 16611,
+      "lines": 939,
+      "sha256": "9a706464e3c5a7760c1afd83affe4bf636138ed1b362ecc13188bed43cfb60e5"
+    },
+    {
+      "path": "public/product/workbench.md",
+      "bytes": 4893,
+      "lines": 212,
+      "sha256": "a42c1f843e6d6efc9b1772104b933394fbac711cb212021642b02e6d16f35634"
+    },
+    {
+      "path": "public/resources/faq.md",
+      "bytes": 8011,
+      "lines": 483,
+      "sha256": "1a2eacc2979d223c2350e44b286baeaba8ebfb313019e68ac19455f99a7554bc"
+    },
+    {
+      "path": "public/security/security.md",
+      "bytes": 1198,
+      "lines": 72,
+      "sha256": "26b6e04600873b30ca51c955d6f3fcba88b6edeb7f0945483b3e470fae21d3a5"
+    },
+    {
+      "path": "public/solutions/domain-playbooks.md",
+      "bytes": 1304,
+      "lines": 66,
+      "sha256": "e33379f00762eabe6c33bf8b062db16011a69c06e06f44cd59707316aab7d026"
+    },
+    {
+      "path": "sops/sops/agent-failure.md",
+      "bytes": 1091,
+      "lines": 64,
+      "sha256": "fef8ae023d6ba84a11f84e3545df37a6dbb09e45d8616a7c730f7eba7365a7db"
+    },
+    {
+      "path": "sops/sops/connector-failure.md",
+      "bytes": 1091,
+      "lines": 64,
+      "sha256": "fef8ae023d6ba84a11f84e3545df37a6dbb09e45d8616a7c730f7eba7365a7db"
+    },
+    {
+      "path": "sops/sops/customer-zero.md",
+      "bytes": 1046,
+      "lines": 52,
+      "sha256": "b49184b43a2c4645c3aa713d1ab59061c0982f185f907c7a7dd3b94fd5c8f603"
+    },
+    {
+      "path": "sops/sops/reconciliation.md",
+      "bytes": 1010,
+      "lines": 62,
+      "sha256": "4220cc6a2fc8678c5f096fd644c565630eb8d9d9e07e8d92b6f6c2a52fc9b961"
+    },
+    {
+      "path": "sops/sops/release.md",
+      "bytes": 1091,
+      "lines": 64,
+      "sha256": "fef8ae023d6ba84a11f84e3545df37a6dbb09e45d8616a7c730f7eba7365a7db"
+    },
+    {
+      "path": "sops/sops/security.md",
+      "bytes": 1196,
+      "lines": 72,
+      "sha256": "6ba5e40b05888b6c217577722d7e6b3cfbaacd6a272aab5700b8b413a90f37fe"
+    },
+    {
+      "path": "sops/sops/triage-and-memory-promotion.md",
+      "bytes": 4363,
+      "lines": 206,
+      "sha256": "829a9d27b323a9ab60fc24e760b2aaf397a33a021607eeb58cfda1a2bde37f80"
+    },
+    {
+      "path": "sops/sops/workflow-failure.md",
+      "bytes": 1091,
+      "lines": 64,
+      "sha256": "fef8ae023d6ba84a11f84e3545df37a6dbb09e45d8616a7c730f7eba7365a7db"
+    }
+  ]
+}

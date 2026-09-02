@@ -15,7 +15,7 @@ const navLinks = [
 
 const ctaLinks = [
   { label: "Sign In", href: "/auth" },
-  { label: "Explore Spine Workspace", href: "https://activation.spineworkspace.com" },
+  { label: "Explore SpineWorkspace", href: "https://activation.spineworkspace.com" },
 ];
 
 export function Navigation() {

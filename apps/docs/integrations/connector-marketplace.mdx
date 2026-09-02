@@ -1,20 +1,45 @@
 ---
 title: "Connector Marketplace"
-sidebarTitle: "Connector Marketplace"
 description: "The Connector Marketplace is where teams discover, enable, and configure integrations for Spine Workspace across CRM, communication, finance, and more."
 ---
 
-The Connector Marketplace is where teams discover and enable integrations for Spine Workspace. Every connector in the marketplace ships with a defined scope, a mapping to the Spine Fabric model, and a set of capabilities it exposes.
+The Connector Marketplace is where teams discover and enable integrations for Spine Workspace. Every connector in the marketplace ships with a defined scope, a mapping to the Spine Fabric model, and a set of capabilities it exposes. It is the tenant selection tray: the tenant picks connectors, and the marketplace surfaces only what is relevant and enabled.
+
+> **Note on status.** The marketplace itself is a catalog, registry, and activation layer. Individual connectors have their own build state — see each integration type page (CRM, communication, project management, documents and knowledge, finance, AI platforms). No connector is hardcoded as mandatory infrastructure for customer tenants.
+
+## Connector Categories
+
+| Category | Integrations | See |
+|---|---|---|
+| CRM | HubSpot, Salesforce, Pipedrive, Copper, Close, LinkedIn | [CRM](/integrations/crm) |
+| Communication | WhatsApp Business, Google Calendar, Gmail, Outlook, Slack, Teams, Telegram, Google My Business, Instagram, Twilio | [Communication](/integrations/communication) |
+| Project Management | GitHub, Jira, Linear, Asana, PagerDuty | [Project Management](/integrations/project-management) |
+| Documents and Knowledge | Google Drive, Google Sheets, Notion, Confluence, Google Workspace | [Documents and Knowledge](/integrations/documents-and-knowledge) |
+| Finance and Billing | Razorpay, Stripe, QuickBooks, Chargebee, NetSuite, Tally Prime, PhonePe | [Finance](/integrations/finance) |
+| AI Platforms and MCP | IntegrateWise MCP Server, MCP Pool, LLM providers | [AI Platforms](/integrations/ai-platforms) |
 
 ## What You Can Do
 
-- **Browse by category** — CRM, communication, project management, finance, and more.
-- **Enable in one click** — authenticate through One Auth and start ingesting.
-- **Review mappings** — see how fields translate to Spine Fabric entities before turning it on.
-- **Publish your own** — teams can add custom connectors for internal systems.
+<Steps>
+  <Step title="Discover">
+    Browse the catalog to see connectors, their publisher, category, verified version, and scopes.
+  </Step>
+
+  <Step title="Enable">
+    Grant a One Auth scope. Connecting an ecosystem is a scope grant — not a separate OAuth bolt-on.
+  </Step>
+
+  <Step title="Activate">
+    Decide what becomes available to this runtime: reads hydrate the Spine, capabilities surface to agents, and writes are governed through Hermes.
+  </Step>
+
+  <Step title="Monitor">
+    Track connector health, last sync, and verified version from the tenant's Integration Manager.
+  </Step>
+</Steps>
 
 ## Related
 
-- [Connectors](/platform/connectors)
-- [Connect Your Tools](/how-it-works/connect-your-tools)
-- [Integration Types](/integrations/crm)
+* [Connectors](/platform/connectors)
+* [CRM](/integrations/crm)
+* [AI Platforms](/integrations/ai-platforms)

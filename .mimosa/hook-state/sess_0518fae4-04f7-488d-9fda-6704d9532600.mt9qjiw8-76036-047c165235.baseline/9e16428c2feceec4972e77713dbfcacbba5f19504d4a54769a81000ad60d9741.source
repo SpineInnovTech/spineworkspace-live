@@ -1,0 +1,40 @@
+/**
+ * @integratewise/capability
+ *
+ * Canonical Capability Fabric: the single runtime contract for
+ *
+ *   Intent → Capability → Tool Capability → Connection → Governance
+ *          → Approval → Hermes → Provider → Reconciliation → Promotion
+ *
+ * This package is deliberately dependency-free and contains no provider SDK,
+ * no HTTP client and no storage driver, so it can be imported by every service
+ * on the chain without dragging provider logic across a boundary.
+ */
+
+export * from "./runtime-result";
+export * from "./contracts";
+export * from "./canonical-json";
+export * from "./registry";
+export * from "./execution-plan";
+export * from "./governance";
+export * from "./approval";
+export * from "./authorization";
+export * from "./reconciliation";
+export * from "./promotion";
+export * from "./execution";
+export * from "./d1-stores";
+export * from "./catalog";
+export * from "./fabric";
+
+/**
+ * Retained for the existing capability service binding shape. New code should
+ * use ToolCapability, which carries provider, version, risk and reversibility.
+ *
+ * @deprecated Use {@link ToolCapability}.
+ */
+export interface CapabilityBinding {
+  capabilityId: string;
+  provider: "mcp" | "rest" | "native" | "internal";
+  endpoint: string;
+  requiresGovernance: boolean;
+}

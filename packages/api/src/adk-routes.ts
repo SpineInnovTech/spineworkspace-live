@@ -2,6 +2,35 @@
 // Standalone ADK route module for the IntegrateWise unified Hono API
 // Wires capability registry, agent registry, resolution engine, and spine cache
 // into the existing Hono+D1 stack without editing any existing files.
+//
+// ═══════════════════════════════════════════════════════════════════════════════
+// ⚠️  UNMOUNTED — GOVERNANCE REVIEW REQUIRED BEFORE REMOUNT
+// ═══════════════════════════════════════════════════════════════════════════════
+//
+// This module is NOT mounted (see packages/api/src/index.ts). It is retained as
+// a capability-registry reference. It must NOT be re-mounted until the following
+// constitutional violations are fixed, per the frozen chain:
+//
+//     Gateway → Capability Fabric → Governance → Hermes → providers
+//
+//  1. PARALLEL IDENTITY — `adk_users` + own bcrypt/JWT auth bypasses the
+//     platform identity provider (Descope OIDC). Any remount must consume
+//     platform-issued identity, never its own credential store.
+//  2. RUNTIME DDL — `initSchema()` executes CREATE TABLE on every request via
+//     `use("*")`. Schema belongs in sql-migrations, not the request path.
+//  3. UNGOVERNED TENANT MUTATIONS — PUT /tenant/:tenantId/context and
+//     PUT /cache/entity/... are unauthenticated and unscoped. A caller can
+//     rewrite a tenant's tier, domains and allowed entity types.
+//  4. CAPABILITIES LACK GOVERNANCE METADATA — registered capabilities carry
+//     tier + routing but no `requires_approval`, authority scope, or evidence
+//     requirements. `/resolve` returns raw routing targets with no governance
+//     gate; resolution is not authorization.
+//  5. RESOLUTION ≠ EXECUTION — `/resolve` must never be the last step before a
+//     mutation. Mutations go: capability → governance decision → approval
+//     token → Hermes execution → Pipeline promotion. No direct-provider path.
+//
+// Confidence in a resolved route is not authority. See ARCHITECTURE_LOCK_v2.md
+// Frozen Law 4 (Authority Law) and Section IX (Capability Fabric).
 
 import { Hono } from "hono";
 import { jwtVerify } from "jose";
@@ -500,7 +529,8 @@ async function initSchema(db: D1Database): Promise<void> {
       },
       {
         name: "Triage Bot",
-        description: "CF Workflow. Scores proposals. Sole writer to org_memory.",
+        description:
+          "CF Workflow. Scores proposals. Proposes org_memory entries via the proposals table; never writes memory directly.",
         endpoint: "service:intelligence",
         auth: "service_binding",
         status: "active",
@@ -509,7 +539,7 @@ async function initSchema(db: D1Database): Promise<void> {
       },
       {
         name: "Pipeline",
-        description: "8-stage Normalizer. SOLE Spine writer.",
+        description: "8-stage Normalizer. SOLE canonical Spine writer via CanonicalSpineWriter.",
         endpoint: "service:pipeline",
         auth: "service_binding",
         status: "active",
@@ -535,8 +565,8 @@ async function initSchema(db: D1Database): Promise<void> {
         "memory.propose",
         "assembly.entity360",
       ],
-      "Triage Bot": ["governance.proposals.approve", "governance.proposals.reject"],
-      Pipeline: ["spine.entity.write", "connector.sync"],
+      "Triage Bot": ["governance.proposals.list", "memory.propose"],
+      Pipeline: ["connector.sync"],
       Continuity: ["memory.read_conversational", "memory.read_org"],
     };
 

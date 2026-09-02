@@ -68,7 +68,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useConnectorsStatus, useMemoryPropose } from "@/lib/mcp-pool/hooks";
+import { useConnectorsStatus, useMemoryPropose } from "@/lib/spine-network/hooks";
 
 const profileSchema = z.object({
   name: z.string().min(1, "Name is required"),

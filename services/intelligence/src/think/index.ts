@@ -39,7 +39,7 @@ type Bindings = {
   ANTHROPIC_API_KEY?: string;
 
   SERVICE_SECRET?: string;
-  PIPELINE?: Fetcher;
+  PIPELINE: Fetcher; // MANDATORY: All canonical writes go through Pipeline
 };
 
 import { AsyncLocalStorage } from "node:async_hooks";

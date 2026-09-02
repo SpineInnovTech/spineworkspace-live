@@ -408,7 +408,7 @@ const seedNotes: Note[] = [
   {
     id: "n2",
     title: "Ideas for Twin prompts",
-    body: 'Ask Twin to cluster support tickets by theme before QBRs. Request a "risk brief" per account each Monday.',
+    body: 'Ask your Twin to cluster support tickets by theme before QBRs. Request a "risk brief" per account each Monday.',
     tags: ["twin", "productivity"],
     updatedAt: now - 86_400_000,
     archived: false,

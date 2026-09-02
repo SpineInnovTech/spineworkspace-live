@@ -1,5 +1,13 @@
 # MCP Pool Integration Implementation
 
+> **Status: STALE PLANNING ARTIFACT (2026-08-31).**
+> The "auto-approve ≥ 0.85" flows below contradict current doctrine: AUTO_APPROVE is deprecated
+> for organizational memory — all triage output is a pending candidate requiring governed review
+> (`apps/web/public/docs/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md`). Confidence never grants
+> authority (Authority Law, ARCHITECTURE_LOCK_v2.md). "MCP Pool" below actually refers to the
+> IW-Spine-Network MCP client (`apps/web/lib/mcp-pool/client.ts`), not `services/mcp-pool`.
+> Read as history; the canonical contract is `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`.
+
 ## What Was Built
 
 The frontend now has a complete **MCP Pool Client Layer** that bridges workbenches to the platform's Spine-native tool gateway. This implements the **Platform/Frontend wall** architectural decision:
@@ -70,8 +78,9 @@ The frontend now has a complete **MCP Pool Client Layer** that bridges workbench
 12. TwinPane enriches proposed action context with memory data
 13. User clicks "Accept" → handleAcceptAction fires
 14. memory.propose request queues action through governance:
-    - Score 0.91 ≥ 0.85 threshold → auto-approve
-    - Action written to memory and Spine timeline
+    - Score 0.91 qualifies the candidate; promotion still requires governed review
+      (AUTO_APPROVE deprecated — confidence never grants authority)
+    - Approved actions written to memory and Spine timeline via Pipeline
     - Used for future Twin proposals
 ```
 
@@ -88,7 +97,7 @@ Triage Bot (Platform)
     - Extract metadata
     ↓
 Governance Scorer (Platform)
-    - Confidence ≥ 0.85? → auto-approve
+    - Confidence ≥ 0.85? → qualifies for review queue (auto-approve deprecated)
     - 0.60–0.84? → HITL review queue
     - < 0.60? → reject
     ↓

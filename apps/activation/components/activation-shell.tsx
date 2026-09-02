@@ -5,7 +5,7 @@ import {
   HOST_CLIENT_LIST,
   OneAccessHeader,
   type AccessContext,
-} from "@integratewise/one-access-ui";
+} from "@integratewise/design-system";
 import { APP_URLS, DEFAULT_CONTEXT } from "../lib/fixtures";
 
 export function ActivationShell({ children }: { children: ReactNode }) {

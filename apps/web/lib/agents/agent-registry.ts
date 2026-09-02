@@ -2,7 +2,7 @@
  * IntegrateWise Agent Registry & Activation Engine
  *
  * Defines the canonical agent taxonomy:
- * 1. Core System Agents (Triage Bot, Silent Twin, Hermes, Governed Co-Worker, Discovery, Schema AI, Autotuner)
+ * 1. Core System Agents (Triage Bot, Silent Twin, Hermes, Governed Executor, Discovery, Schema AI, Autotuner)
  * 2. 18 Domain-Specific Specialized Agents (IW Domain Twins)
  * 3. Specialized Task Subagents (Research, Reconciliation, Synthesizer, Policy Enforcer)
  *
@@ -259,14 +259,14 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
     ],
   },
   {
-    id: "coworker",
-    name: "Governed Co-Worker",
+    id: "governed-executor",
+    name: "Governed Executor",
     role: "Governed Autonomous Task Executor",
     category: "core",
     description:
       "Executes multi-step tasks once a cryptographic human approval token is minted. Writes back to canonical Spine only through zero-trust verified writers.",
     systemPrompt:
-      "You are the Governed Co-Worker. You execute approved operational workflows with deterministic guarantees and audit trail logging.",
+      "You are the Governed Executor. You execute approved operational workflows with deterministic guarantees and audit trail logging.",
     status: "standby",
     autonomyLevel: "supervised",
     model: "mimo-v2.5-pro",

@@ -3,7 +3,7 @@
  *
  * Types for:
  * - CouchDB connection configuration
- * - Namespace isolation (personal vs org)
+ * - Namespace isolation across the three continuity domains
  * - Continuity Object schemas (Understanding Objects)
  * - Twin memory context switching
  */
@@ -26,13 +26,44 @@ export interface CouchDbResponse {
 
 // ─── Namespace Isolation ────────────────────────────────────────────────────
 
-export type MemoryScope = "personal" | "org";
+/**
+ * The three continuity domains (ADR-2026-08-31-02).
+ *
+ * The canonical invariant is: shared business reality, separate participant
+ * continuity, governed promotion. Each participant class therefore owns a
+ * physically isolated namespace, and nothing crosses between them implicitly.
+ *
+ * - `org`      Business Context / Organizational Memory — shared organizational
+ *              reality and durable knowledge. Subject: tenant.
+ * - `personal` Personal Contextual Memory — the human's private continuity.
+ *              Subject: user.
+ * - `ai`       AI Continuity Memory — AI's own continuing working memory.
+ *              Subject: the AI participant (a Twin, or a Spine Agent).
+ *
+ * `ai` is subject-addressed like the others, so a Twin and each Spine Agent get
+ * distinct namespaces rather than sharing one AI pool.
+ *
+ * Before this split, AI continuity was stored inside `personal` — the human's
+ * private namespace held its owner's notes *and* Twin's working state. That
+ * conflation is what this type exists to prevent.
+ */
+export type MemoryScope = "personal" | "org" | "ai";
+
+/** The subject segment used in a namespace path, per scope. */
+export type MemorySubjectType = "user" | "tenant" | "agent";
 
 export interface Namespace {
   scope: MemoryScope;
-  /** e.g. user UUID for personal, tenant UUID for org */
+  /** The subject that owns this namespace: user id, tenant id, or AI participant id. */
   subjectId: string;
-  /** Full namespace string: `personal:user:{id}` or `org:{tenant_id}` */
+  /**
+   * Full namespace string, always `{scope}:{subjectType}:{subjectId}`:
+   * `personal:user:{userId}` · `org:tenant:{tenantId}` · `ai:agent:{agentId}`
+   *
+   * The grammar is uniform so a path always round-trips: parsing a path and
+   * rebuilding the database name yields the same name `resolveNamespace`
+   * produced.
+   */
   path: string;
   /** Database name derived from namespace */
   dbName: string;
@@ -103,8 +134,10 @@ export interface ContinuityObject extends SpineDocument {
   scope: MemoryScope;
   /** User who owns or created this object */
   userId: string;
-  /** Tenant/org identifier (always present for org scope, optional for personal) */
+  /** Tenant/org identifier. Required for `org` scope. */
   tenantId?: string;
+  /** AI participant identifier — a Twin or Spine Agent. Required for `ai` scope. */
+  agentId?: string;
   /** Semantic version of the object schema */
   schemaVersion: string;
   /** Free-form tags for discovery */
@@ -213,10 +246,12 @@ export interface ViewQueryResult<T> {
 export interface TwinMemoryContext {
   /** Which memory namespace to query */
   scope: MemoryScope;
-  /** User ID (always required) */
+  /** User ID (always required — identifies who the Twin is acting for) */
   userId: string;
-  /** Tenant ID (required for org scope) */
+  /** Tenant ID (required for `org` scope) */
   tenantId?: string;
+  /** AI participant ID (required for `ai` scope) */
+  agentId?: string;
   /** Optional entity to scope within */
   entityId?: string;
   /** Optional domain filter */
@@ -239,6 +274,10 @@ export interface TwinMemoryPayload {
 
 export interface ResolveNamespaceInput {
   scope: MemoryScope;
+  /** Subject for `personal` scope. */
   userId: string;
+  /** Subject for `org` scope. Required when scope is `org`. */
   tenantId?: string;
+  /** Subject for `ai` scope — a Twin or Spine Agent. Required when scope is `ai`. */
+  agentId?: string;
 }

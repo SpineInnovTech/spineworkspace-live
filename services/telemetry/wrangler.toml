@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-telemetry"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
@@ -21,3 +30,4 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 [dev]
 port = 8809
 inspector_port = 9269
+

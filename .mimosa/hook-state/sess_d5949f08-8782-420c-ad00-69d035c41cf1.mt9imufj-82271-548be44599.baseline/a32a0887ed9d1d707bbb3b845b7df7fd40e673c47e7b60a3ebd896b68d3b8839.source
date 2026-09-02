@@ -1,0 +1,83 @@
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import eslintConfigPrettier from "eslint-config-prettier";
+
+/** @type {import('eslint').Linter.FlatConfig[]} */
+export default [
+  ...tseslint.configs.recommended,
+  js.configs.recommended,
+  eslintConfigPrettier,
+  {
+    rules: {
+      // Disable base no-unused-vars in favor of @typescript-eslint/no-unused-vars
+      // which understands TypeScript patterns like private constructor params
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+        },
+      ],
+    },
+    languageOptions: {
+      globals: {
+        // Workers / Cloudflare runtime globals
+        fetch: "readonly",
+        Response: "readonly",
+        Request: "readonly",
+        Headers: "readonly",
+        URL: "readonly",
+        URLSearchParams: "readonly",
+        AbortController: "readonly",
+        AbortSignal: "readonly",
+        ReadableStream: "readonly",
+        WritableStream: "readonly",
+        TransformStream: "readonly",
+        FormData: "readonly",
+        File: "readonly",
+        Blob: "readonly",
+        TextEncoder: "readonly",
+        TextDecoder: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
+        crypto: "readonly",
+        console: "readonly",
+        structuredClone: "readonly",
+        process: "readonly",
+        // Workers types
+        D1Database: "readonly",
+        KVNamespace: "readonly",
+        R2Bucket: "readonly",
+        DurableObjectNamespace: "readonly",
+        DurableObjectState: "readonly",
+        DurableObject: "readonly",
+        ExecutionContext: "readonly",
+        ScheduledEvent: "readonly",
+        Queue: "readonly",
+        MessageBatch: "readonly",
+        VectorizeIndex: "readonly",
+        AI: "readonly",
+        Hyperdrive: "readonly",
+        Env: "readonly",
+      },
+    },
+  },
+  {
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/reference/**",
+      "**/integratewise-complete/**",
+      "**/iw-continuity-bridge/**",
+      "*.config.js",
+      "*.config.ts",
+      "*.md",
+    ],
+  },
+];

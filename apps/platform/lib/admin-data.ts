@@ -551,7 +551,7 @@ export const adminSurfaces: Record<AdminSurfaceId, ConsoleView> = {
       services: ["agent-registry", "iw-agent-runtime"],
       agents: [
         "TwinAgent",
-        "CoworkerAgent",
+        "CollaborationLogAgent",
         "DiscoveryAgent",
         "SchemaAgent",
         "TriageAgent",
@@ -588,7 +588,7 @@ export const adminSurfaces: Record<AdminSurfaceId, ConsoleView> = {
     {
       apis: ["/api/v1/workflows"],
       services: ["workflow", "task-management"],
-      agents: ["CoworkerAgent"],
+      agents: ["CollaborationLogAgent"],
       spineEntity: "SyncJob",
     }
   ),

@@ -221,6 +221,24 @@ Next Work
 
 **Exit:** a complete business Work can be demonstrated from need through outcome, reconciliation, memory and next Work.
 
+## Phase 11 — One design language (UI consolidation)
+
+**Status: ACTIVE**
+
+The product has one conceptual system; the UI must express one design language, not several brands. Contract: [`SPINE_DESIGN_LANGUAGE_V1.md`](apps/web/public/docs/designs/SPINE_DESIGN_LANGUAGE_V1.md). Mirrors the frozen architecture: Spine = context, Twin = cognition, Workbench = human experience. Twin components are contextual grammar only — never a sidebar, panel, or standing column (Twin Law).
+
+- [x] Freeze Spine Workspace Design Language v1 (foundation, Core/Spine/Twin/Platform layers, acceptance rules).
+- [x] Single token + component package: `@integratewise/design-system` v2 (enterprise-standard tokens, light + dark).
+- [x] Twin contextual grammar: Invocation, ContextAssembly, Proposal, Approval, Verification receipt (no panel).
+- [x] Migrate `apps/activation` + `apps/connector` from `@integratewise/one-access-ui`.
+- [x] Deprecate `@integratewise/one-access-ui` and `@integratewise/ui`.
+- [ ] Migrate `packages/knowledge-bank-ui`.
+- [ ] Migrate `apps/platform-console` (inline token objects → foundation tokens).
+- [ ] Migrate `apps/marketing` and `apps/workspace` onto foundation tokens.
+- [ ] Migrate `apps/web` (live product; retire `spine-theme.css` after parity); remove `l1`/`l2` UI naming per ARCHITECTURE_LOCK "no layers in UI".
+
+**Exit:** every UI surface renders from `@integratewise/design-system` tokens and components with no app-local brand system; Twin appears only as contextual grammar; no hex literals or layer names in product UI.
+
 ## Current priority order
 
 ```text

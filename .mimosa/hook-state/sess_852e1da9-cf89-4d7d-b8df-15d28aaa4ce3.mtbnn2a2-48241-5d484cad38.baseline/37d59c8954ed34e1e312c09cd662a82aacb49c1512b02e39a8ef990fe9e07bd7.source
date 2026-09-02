@@ -1,0 +1,23 @@
+{
+  "name": "@integratewise/host-platform-connector",
+  "version": "0.1.0",
+  "description": "Host platform connector for cascade discovery - connects to ChatGPT, Claude, etc. to discover their connected tools",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

@@ -1,19 +1,56 @@
 ---
-title: "CRM Integrations: Salesforce, HubSpot, and Pipedrive"
-sidebarTitle: "CRM"
-description: "CRM integrations bring accounts, contacts, opportunities, and activity from Salesforce, HubSpot, and Pipedrive into Spine Workspace's unified context."
+title: "CRM Integrations"
+description: "CRM connectors bring accounts, contacts, opportunities, and activity into Spine Workspace. What is live, in the build queue, and planned."
 ---
 
-CRM integrations bring your accounts, contacts, opportunities, and activity into Spine Workspace. Every domain that touches customer records (Sales, Account Success, Support, Marketing, Finance) reads from the same CRM-fed context and writes back through governed capabilities.
+CRM integrations bring accounts, contacts, opportunities, and activity into Spine Workspace. Every domain that touches customer records (Sales, Account Success, Support, Marketing, Finance) reads from the same CRM-fed context and writes back through governed capabilities.
 
-## Supported CRMs
+> **Note on status.** This page reflects the **actual build state**. Connectors are marked as **Live** (running against real tenants today), **In build** (active queue), or **Mapped / Planned** (field mapping defined, connector not yet shipping).
 
-- **Salesforce** — full account, contact, opportunity, and case sync.
-- **HubSpot** — companies, contacts, deals, tickets, and engagements.
-- **Pipedrive** — organizations, people, deals, and activities.
+<Callout type="info" title="What is live today">
+No CRM connector is running in production against real tenants yet. The proven connector is **GitHub** (see [Project Management](/integrations/project-management)). CRM is one deploy away: the mapping is specified and the runtime pattern is proven.
+</Callout>
+
+## CRM Build State
+
+| Connector | Status | Mapped data | Notes |
+|---|---|---|---|
+| HubSpot | Mapped / Planned | Company, Contact, Deal, Ticket, Engagement | Field mapping audited (`company`, `contact`, `deal`, `activity`; 28+ fields) |
+| Salesforce | Mapped / Planned | Account, Contact, Opportunity, Case, Activity | Field mapping audited (35+ fields), forecasting noted |
+| Pipedrive | Mapped / Planned | Organization, Person, Deal, Activity | Mapping defined (19+ fields) |
+| Copper | Mapped / Planned | Account, Opportunity, Contact, Activity | Mapping defined (17+ fields) |
+| Close | Mapped / Planned | Lead, Activity, Email | Mapping defined (16+ fields) |
+| LinkedIn | Mapped / Planned | Company, Contact, Campaign | Sales/marketing enrichment (16+ fields) |
+
+## How a CRM Connector Works
+
+Every connector follows the same governed path. Connecting Salesforce, HubSpot, or Pipedrive is a **One Auth scope grant** — not a separate OAuth bolt-on.
+
+```text
+Source System (Salesforce / HubSpot / Pipedrive)
+  ↓  Connector (One Auth scoped)
+  ↓  Loader / Event Handler
+  ↓  Normalizer
+  Business Contextual Spine
+```
+
+Writes never bypass governance:
+
+```text
+Spine Workspace
+  ↓  Capability
+  ↓  Governance
+  ↓  Execution Binding
+  ↓  Connector
+  Source System
+```
+
+- Readings hydrate the Business Contextual Spine via governed ingestion.
+- Writes flow through **Hermes**, the only path that executes authorized external mutations, with receipts recorded in the Spine Fabric.
+- Entities are normalized to canonical Spine types — never raw CRM blobs.
 
 ## Related
 
-- [Connectors](/platform/connectors)
-- [Connect Your Tools](/how-it-works/connect-your-tools)
-- [Connector Marketplace](/integrations/connector-marketplace)
+* [Connectors](/platform/connectors)
+* [Connector Marketplace](/integrations/connector-marketplace)
+* [Communication](/integrations/communication)

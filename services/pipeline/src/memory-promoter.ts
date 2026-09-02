@@ -84,6 +84,50 @@ const STRATEGIC_TYPES = new Set([
 
 const BEHAVIORAL_TYPES = new Set(["activity", "engagement", "interaction_event", "event"]);
 
+// Flow C boundary (flow-classifier): AI chat / MCP / agent output is ai_generated
+// data that enters via triage and requires approval. These source & entity-type
+// markers identify such writes regardless of connector naming.
+const AI_SOURCE_PREFIXES = [
+  "ai",
+  "ai:",
+  "twin",
+  "agent",
+  "mcp",
+  "coworker", // legacy marker — class renamed to CollaborationLogAgent
+  "collaboration-log",
+  "chat",
+  "session",
+  "zcode",
+  "claude",
+  "codex",
+  "triage",
+];
+const AI_ENTITY_TYPES = new Set([
+  "ai_chat",
+  "ai_session",
+  "agent_output",
+  "twin_proposal",
+  "triage_candidate",
+]);
+
+/**
+ * Flow C origin check: true when the Spine write originates from AI/chat/agent
+ * activity rather than a governed source system. Such writes can never be
+ * auto-approved into organizational memory — "Triage classifies. Governance
+ * decides." (R11.3 / AGENTS.md §5).
+ */
+export function isAiOrigin(event: SpineWriteEvent): boolean {
+  const source = (event.source || "").toLowerCase();
+  if (source && AI_SOURCE_PREFIXES.some((p) => source === p || source.startsWith(p + ":"))) {
+    return true;
+  }
+  const type = (event.entity_type || "").toLowerCase();
+  if (AI_ENTITY_TYPES.has(type)) return true;
+  const data = event.data as Record<string, unknown> | undefined;
+  const flow = data ? String((data.flow_type ?? data.flow) as string).toUpperCase() : "";
+  return flow === "C";
+}
+
 function truthy(v: unknown): boolean {
   if (v === undefined || v === null) return false;
   if (typeof v === "boolean") return v;
@@ -192,7 +236,11 @@ export function scoreForPromotion(event: SpineWriteEvent, schema: PromotionSchem
   const category = categoryForSignals(signals, schema);
 
   // Governance gate: sensitive categories or autoPromote=false → staging.
+  // Flow C boundary: AI-origin writes never auto-approve regardless of tenant
+  // policy — an AI observation only becomes organizational memory through an
+  // explicit human/governance approval ("governance decides").
   const needsApproval =
+    isAiOrigin(event) ||
     !schema.governanceDefaults.autoPromote ||
     schema.governanceDefaults.requiresApproval.includes(category);
   const governanceState: "approved" | "staging" = needsApproval ? "staging" : "approved";

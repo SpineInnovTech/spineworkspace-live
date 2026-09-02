@@ -340,6 +340,12 @@ export interface TwinContext {
   recent_proposals: Proposal[];
   active_capabilities: Capability[];
   governance_summary: GovernanceStateProjection[];
+
+  // Business Context (Semantic Foundation for AI reasoning)
+  business_objectives: BusinessObjective[];
+  business_goals: BusinessGoal[];
+  business_kpis: BusinessKPI[];
+  current_priorities: string[];
 }
 
 // ─── Proposals ───────────────────────────────────────────────────────────────

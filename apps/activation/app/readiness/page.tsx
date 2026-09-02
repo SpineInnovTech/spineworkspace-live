@@ -1,4 +1,4 @@
-import { PageHeader } from "@integratewise/one-access-ui";
+import { PageHeader } from "@integratewise/design-system";
 import { Check } from "lucide-react";
 import { ActivationShell } from "../../components/activation-shell";
 import { READINESS_STAGES } from "../../lib/fixtures";

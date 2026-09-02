@@ -99,8 +99,8 @@ const CORE_AGENTS: PlatformAgent[] = [
     samplePrompt: "Plan cross-system data pipeline sync between HubSpot and BigQuery",
   },
   {
-    id: "coworker",
-    name: "Governed Co-Worker",
+    id: "governed-executor",
+    name: "Governed Executor",
     role: "Governed Autonomous Task Executor",
     category: "core",
     description:

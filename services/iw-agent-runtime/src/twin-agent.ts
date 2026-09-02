@@ -2,6 +2,7 @@ import { Agent, callable } from "agents";
 import { gatewayChat, emitTriageInput, retrieveContext } from "./ecosystem";
 import { assembleContinuity, continuityContext } from "./ecosystem/continuity";
 import { evaluateActivation } from "./activation";
+import { withAgentTurn } from "./tracing";
 import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
 
 /**
@@ -174,6 +175,20 @@ export class TwinAgent extends Agent<Env, TwinState> {
     const userId = this.state.user_id;
     const sessionId = params.session_id || this.state.session_id || crypto.randomUUID();
 
+    // Agent-setup tracing contract: one invoke_agent span per turn.
+    // gatewayChat's chat spans nest inside via the Workers async context.
+    return withAgentTurn(
+      { name: "twin", id: `twin:${userId}`, conversationId: sessionId, tenantId, userId },
+      { messages: [{ role: "user", content: params.message }] },
+      () => this.chatTurn(params, sessionId),
+      (r) => [{ role: "assistant", content: r.reply }]
+    );
+  }
+
+  private async chatTurn(params: ChatParams, sessionId: string) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const userId = this.state.user_id;
+
     // 1. Continuity-first grounding + activation gate (R8 / R12).
     //    The Twin reads governed Continuity as its primary source and only
     //    activates when continuity exists — it never answers blind.
@@ -331,6 +346,33 @@ export class TwinAgent extends Agent<Env, TwinState> {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const userId = this.state.user_id;
 
+    return withAgentTurn(
+      {
+        name: "twin",
+        id: `twin:${userId}`,
+        conversationId: this.state.session_id || crypto.randomUUID(),
+        tenantId,
+        userId,
+      },
+      {
+        messages: [
+          {
+            role: "user",
+            content:
+              params?.focus ||
+              "daily priorities, open signals, recent decisions, founder context",
+          },
+        ],
+      },
+      () => this.morningBriefTurn(),
+      (r) => [{ role: "assistant", content: r.brief }]
+    );
+  }
+
+  private async morningBriefTurn(params?: { focus?: string }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const userId = this.state.user_id;
+
     const query =
       params?.focus || "daily priorities, open signals, recent decisions, founder context";
     const retrieved = await retrieveContext(this.env, tenantId, query);
@@ -378,6 +420,22 @@ export class TwinAgent extends Agent<Env, TwinState> {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const userId = this.state.user_id;
     const sessionId = params.session_id || this.state.session_id || crypto.randomUUID();
+
+    return withAgentTurn(
+      { name: "twin", id: `twin:${userId}`, conversationId: sessionId, tenantId, userId },
+      { messages: [{ role: "user", content: params.message }] },
+      () => this.reasonTurn(params),
+      (r) => [{ role: "assistant", content: r.reasoning }]
+    );
+  }
+
+  private async reasonTurn(params: {
+    message: string;
+    use_knowledge?: boolean;
+    session_id?: string;
+  }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const userId = this.state.user_id;
 
     let retrieved = { context: "", count: 0 };
     if (params.use_knowledge !== false) {
@@ -566,6 +624,30 @@ export class TwinAgent extends Agent<Env, TwinState> {
   // ─── Reflection Loop ───────────────────────────────────────────────────────
 
   async dailyReflection(payload?: any) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+
+    return withAgentTurn(
+      {
+        name: "twin-reflection",
+        id: "twin:daily-reflection",
+        conversationId: `reflection:${tenantId}:${new Date().toISOString().slice(0, 10)}`,
+        tenantId,
+        userId: this.state.user_id,
+      },
+      { messages: [{ role: "user", content: "Run the daily reflection sweep." }] },
+      () => this.dailyReflectionTurn(),
+      (r: { success: boolean; error?: string }) => [
+        {
+          role: "assistant",
+          content: r.success
+            ? "Reflection recorded; learned profile updated."
+            : `error: ${r.error ?? "unknown"}`,
+        },
+      ]
+    );
+  }
+
+  private async dailyReflectionTurn() {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const userId = this.state.user_id;
 

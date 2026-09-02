@@ -224,7 +224,7 @@ function AskYourTwinButton({
             <div>
               <label className="text-sm font-medium mb-2 block">Your Question</label>
               <textarea
-                placeholder="Ask Twin for guidance, analysis, or recommendations..."
+                placeholder="Ask your Twin for guidance, analysis, or recommendations..."
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 disabled={isQuerying}
@@ -257,7 +257,7 @@ function AskYourTwinButton({
               ) : (
                 <>
                   <Brain className="w-4 h-4 mr-2" />
-                  Ask Twin
+                  Ask your Twin
                 </>
               )}
             </Button>
@@ -420,7 +420,7 @@ function ApproveTwinActionButton({
       >
         <CheckCircle2 className="w-4 h-4" />
         <span>
-          Approve Action
+          Approve Twin's Action
           {hasPendingActions && (
             <Badge variant="secondary" className="ml-2">
               {pendingActions.length}

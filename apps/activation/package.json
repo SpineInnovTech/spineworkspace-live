@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/one-access-ui": "workspace:*",
+    "@integratewise/design-system": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.0.11",
     "react": "^18.3.1",

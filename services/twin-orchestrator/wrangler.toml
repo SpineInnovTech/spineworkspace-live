@@ -7,6 +7,15 @@ main = "src/index.ts"
 compatibility_date = "2026-06-09"
 compatibility_flags = ["nodejs_compat"]
 
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
 # Custom domain
 route = { pattern = "twin.dev.integratewise.ai", custom_domain = true }
 
