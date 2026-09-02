@@ -6,11 +6,7 @@ import {
   ArrowRight,
   Check,
   ShieldCheck,
-  Zap,
-  Layers,
-  Activity,
   Sparkles,
-  Database,
   Lock,
   RefreshCw,
 } from "lucide-react";
@@ -59,7 +55,7 @@ export function SpineSelfOrganizingLanding() {
       twinAction: "Link Sentry trace with Zendesk ticket #40291 for engineering triage",
     },
     executive: {
-      title: "Executive & Board Lens",
+      title: "Leadership & Board Lens",
       entity: "Acme Corp — Strategic Account Overview",
       primarySignal: "Account health at risk 37 days prior to $2.4M annual renewal",
       kpi1: "Total ARR Impact: $2.4M",
@@ -102,7 +98,7 @@ export function SpineSelfOrganizingLanding() {
               Projections
             </a>
             <Link
-              href="/projections/customer-success"
+              href="/workbenches"
               className="px-3 py-1.5 text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] transition-colors"
             >
               Solutions
@@ -146,9 +142,13 @@ export function SpineSelfOrganizingLanding() {
             The workspace that organizes itself around your work.
           </h1>
           <p className="spine-body-lg text-pretty mt-6 max-w-2xl mx-auto text-[var(--iw-text-secondary)]">
-            SpineWorkspace assembles the context, intelligence, and governed actions you need based
-            on your role, your work, and what is happening right now.
+            SpineWorkspace assembles the exact context, data, and governed actions you need based on
+            your role, your domain, and what is happening right now. Not a dashboard. A compiled
+            projection of work.
           </p>
+          <div className="mt-5 text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--iw-text-muted)]">
+            One spine. Every operation. Governed.
+          </div>
 
           <div className="flex items-center justify-center gap-4 mt-8">
             <Link href="/home" className="spine-btn spine-btn-primary !py-3.5 !px-7 !text-sm">
@@ -348,6 +348,12 @@ export function SpineSelfOrganizingLanding() {
                       </span>
                     </button>
                   </div>
+                  <div className="px-4 pb-3">
+                    <div className="text-[10px] font-mono text-[var(--iw-text-muted)] border-t border-[var(--iw-bg-hover)] pt-2 leading-relaxed">
+                      Ambient in every context: Store in Spine · Ask Your Twin · Assign Your Twin ·
+                      Approve Twin&apos;s Action
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -359,16 +365,18 @@ export function SpineSelfOrganizingLanding() {
       <section className="spine-section bg-[var(--iw-bg-card)] border-t border-b border-[var(--iw-border)]">
         <div className="spine-container max-w-4xl text-center">
           <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">
-            Every tool knows part of the story.
+            Your work should not start from zero.
             <br />
             <span className="text-[var(--iw-text-secondary)]">
-              Your team still has to reconstruct the whole thing.
+              The information already exists. It is fragmented.
             </span>
           </h2>
           <p className="spine-body-lg text-[var(--iw-text-secondary)] mt-4 max-w-2xl mx-auto">
-            Operational information is distributed across the tools your teams already use. Spine
-            Workspace does not ask you to abandon them. It assembles their relevant context into the
-            workspace where the work is happening.
+            Every day, people spend time finding information, switching between tools,
+            reconstructing context, and preparing updates. A customer issue lives in support. The
+            commercial impact lives in CRM. The decision is buried in chat. The next action exists
+            only in someone&apos;s head. SpineWorkspace connects these pieces into one operational
+            context.
           </p>
 
           <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2 mt-10">
@@ -392,8 +400,14 @@ export function SpineSelfOrganizingLanding() {
             ))}
           </div>
 
-          <div className="mt-8 inline-flex items-center gap-2 text-xs font-mono text-[var(--iw-primary)] px-4 py-2 rounded-full bg-[var(--iw-primary)]/10 border border-[var(--iw-primary)]/20">
-            <Sparkles className="w-3.5 h-3.5" /> One continuous operational context
+          <div className="mt-8 flex items-center justify-center gap-3 flex-wrap text-xs font-mono">
+            <span className="px-4 py-2 rounded-full bg-[var(--iw-border)] border border-[var(--iw-bg-hover)] text-[var(--iw-text-secondary)]">
+              &ldquo;Where is everything?&rdquo;
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[var(--iw-text-muted)]" />
+            <span className="inline-flex items-center gap-2 text-[var(--iw-primary)] px-4 py-2 rounded-full bg-[var(--iw-primary)]/10 border border-[var(--iw-primary)]/20">
+              <Sparkles className="w-3.5 h-3.5" /> &ldquo;What matters now?&rdquo;
+            </span>
           </div>
         </div>
       </section>
@@ -421,7 +435,7 @@ export function SpineSelfOrganizingLanding() {
               <div className="text-2xl font-mono font-bold text-[var(--iw-primary)] mb-3">02</div>
               <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">Assemble</h3>
               <p className="text-xs text-[var(--iw-text-secondary)] leading-relaxed">
-                The Adaptive Spine resolves entities, relationships, history, knowledge, signals,
+                The Spine Network resolves entities, relationships, history, knowledge, signals,
                 and evidence into continuous operational context.
               </p>
             </div>
@@ -466,14 +480,14 @@ export function SpineSelfOrganizingLanding() {
           <div className="flex justify-center flex-wrap gap-2 mb-8">
             {[
               { id: "sales", label: "Sales" },
-              { id: "cs", label: "Account Success" },
+              { id: "cs", label: "Customer Success" },
               { id: "finance", label: "Finance" },
               { id: "engineering", label: "Engineering" },
-              { id: "executive", label: "Executive" },
+              { id: "executive", label: "Leadership" },
             ].map((role) => (
               <button
                 key={role.id}
-                onClick={() => setActiveRole(role.id as any)}
+                onClick={() => setActiveRole(role.id as keyof typeof roleProjections)}
                 className={`px-4 py-2 rounded text-xs font-semibold transition-all ${
                   activeRole === role.id
                     ? "bg-[var(--iw-primary)] text-black shadow-[var(--iw-shadow-md)]"
@@ -574,7 +588,43 @@ export function SpineSelfOrganizingLanding() {
         </div>
       </section>
 
-      {/* ===== SECTION 6: PRICING ===== */}
+      {/* ===== SECTION 6: THE CONTINUITY LOOP ===== */}
+      <section className="spine-section bg-[var(--iw-bg-card)] border-t border-b border-[var(--iw-border)]">
+        <div className="spine-container">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <div className="spine-eyebrow">THE CONTINUITY LOOP</div>
+            <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">The loop does not reset.</h2>
+            <p className="spine-body-lg text-[var(--iw-text-secondary)] mt-3">
+              Every completed cycle leaves context behind for the next one — decisions, evidence,
+              outcomes, relationships, knowledge. The work gets smarter because the context stays.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+            {[
+              "Connect",
+              "Understand",
+              "Work",
+              "Decide",
+              "Approve",
+              "Act",
+              "Verify",
+              "Remember",
+              "Continue",
+            ].map((step, i, arr) => (
+              <span key={step} className="flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded bg-[var(--iw-border)] border border-[var(--iw-bg-hover)] text-[var(--iw-text-secondary)]">
+                  {step}
+                </span>
+                {i < arr.length - 1 && (
+                  <ArrowRight className="w-3 h-3 text-[var(--iw-text-muted)]" />
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== SECTION 7: PRICING ===== */}
       <section className="spine-section bg-[var(--iw-bg-card)] border-t border-[var(--iw-border)]">
         <div className="spine-container">
           <div className="text-center max-w-2xl mx-auto mb-14">
@@ -603,7 +653,8 @@ export function SpineSelfOrganizingLanding() {
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Daily Brief & Signal Sweeps
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Standard Twin Copilot
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Twin — prepares, proposes,
+                  waits for approval
                 </li>
               </ul>
               <Link
@@ -631,10 +682,11 @@ export function SpineSelfOrganizingLanding() {
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Unlimited Connectors & Webhooks
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> All 18 Domain Projections
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Every domain projection
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Full HITL Policy Engine
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Human approval gates on
+                  consequential actions
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Provider Reconciliation Audit
@@ -667,7 +719,7 @@ export function SpineSelfOrganizingLanding() {
                 </li>
               </ul>
               <Link
-                href="/contact"
+                href="/pricing"
                 className="spine-btn spine-btn-secondary w-full text-center text-xs"
               >
                 Contact Enterprise
@@ -695,16 +747,21 @@ export function SpineSelfOrganizingLanding() {
       {/* ===== FOOTER ===== */}
       <footer className="border-t border-[var(--iw-bg-hover)] bg-[var(--iw-bg-primary)] py-12 text-xs text-[var(--iw-text-muted)]">
         <div className="spine-container flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-[var(--iw-text-primary)]">SpineWorkspace</span>
-            <span>by IntegrateWise</span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[var(--iw-text-primary)]">SpineWorkspace</span>
+              <span>by IntegrateWise</span>
+            </div>
+            <div className="mt-1 text-[10px] uppercase tracking-[0.18em] font-mono">
+              One spine. Every operation. Governed.
+            </div>
           </div>
           <div className="flex items-center gap-6 text-[var(--iw-text-secondary)]">
             <Link href="/platform" className="hover:text-[var(--iw-text-primary)] transition-colors">
               Platform
             </Link>
             <Link
-              href="/projections/customer-success"
+              href="/workbenches"
               className="hover:text-[var(--iw-text-primary)] transition-colors"
             >
               Solutions
@@ -714,9 +771,6 @@ export function SpineSelfOrganizingLanding() {
             </Link>
             <Link href="/pricing" className="hover:text-[var(--iw-text-primary)] transition-colors">
               Pricing
-            </Link>
-            <Link href="/knowledge" className="hover:text-[var(--iw-text-primary)] transition-colors">
-              Docs
             </Link>
           </div>
           <div>© 2026 IntegrateWise Inc. All rights reserved.</div>

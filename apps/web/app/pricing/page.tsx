@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, ArrowRight, Minus } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Pricing | IntegrateWise",
+  title: "Pricing | SpineWorkspace by IntegrateWise",
   description:
-    "Start with the tools you already use. Connect your ecosystem, organize your work, and assign the heavy lifting.",
+    "Start free. Connect your ecosystem, and let SpineWorkspace assemble the exact context, data, and governed actions your work needs.",
 };
 
 const PLANS = [
@@ -29,7 +29,7 @@ const PLANS = [
       "Community support",
     ],
     missing: [
-      "Co-worker execution",
+      "Governed execution",
       "Approval gates",
       "Spine Network distribution",
       "Governed automation",
@@ -48,7 +48,7 @@ const PLANS = [
     features: [
       "Up to 10 connected applications",
       "Full Adaptive Workbench",
-      "Twin with Co-worker execution",
+      "Twin with governed execution",
       "Full Triage Agent",
       "All Workbench views",
       "Human approval gates",
@@ -75,7 +75,7 @@ const PLANS = [
     features: [
       "Unlimited connected applications",
       "Full Adaptive Workbench",
-      "Twin with Co-worker execution",
+      "Twin with governed execution",
       "Full Triage Agent",
       "All Workbench views",
       "Human approval gates",
@@ -99,7 +99,7 @@ const PLANS = [
 const FAQ = [
   {
     q: "What does 'connected application' mean?",
-    a: "A connected application is any tool you link through the IntegrateWise Connector Marketplace — CRM, email, calendar, support, finance, development tools, and more. Existing eligible connections are reused across Workbench, Twin, and automation capabilities.",
+    a: "A connected application is any tool you link through the connector marketplace — CRM, email, calendar, support, finance, development tools, and more. Existing eligible connections are reused across Workbench, Twin, and automation capabilities.",
   },
   {
     q: "Can I upgrade or downgrade at any time?",
@@ -126,7 +126,8 @@ export default function PricingPage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-base tracking-tight">
-            IntegrateWise
+            SpineWorkspace
+            <span className="text-muted-foreground font-normal text-sm ml-2">by IntegrateWise</span>
           </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
             <Link
@@ -145,7 +146,7 @@ export default function PricingPage() {
               href="/platform"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              Spine Network
+              Platform
             </Link>
             <Link
               href="/workbenches"

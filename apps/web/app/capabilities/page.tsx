@@ -21,9 +21,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Capabilities | IntegrateWise",
+  title: "Capabilities | SpineWorkspace by IntegrateWise",
   description:
-    "The full capability fabric behind IntegrateWise — from the Adaptive Spine to governed AI execution.",
+    "The full capability fabric behind SpineWorkspace — from the Spine Network to governed AI execution.",
 };
 
 const CAPABILITY_GROUPS = [
@@ -33,23 +33,23 @@ const CAPABILITY_GROUPS = [
     capabilities: [
       {
         icon: Brain,
-        name: "Adaptive Spine",
+        name: "Spine Network",
         description:
           "A continuously evolving operational memory that captures every decision, action, and signal across your organization. The Spine is the source of truth.",
         tier: "All plans",
       },
       {
         icon: Bot,
-        name: "AI Twin",
+        name: "Twin",
         description:
-          "A grounded co-worker that understands your context, history, and intent. The Twin operates inside your AI assistants — ChatGPT, Copilot, Claude.",
+          "Your contextual AI coworker — grounded in your context, history, and intent. The Twin prepares and proposes; you decide.",
         tier: "All plans",
       },
       {
         icon: RadioTower,
-        name: "OODA Loop Engine",
+        name: "Governed Action Flow",
         description:
-          "Observe, Orient, Decide, Act — structured into every workflow. The OODA engine governs how signals become decisions and decisions become actions.",
+          "Signals become decisions, and decisions become governed actions. Every step — observe, orient, decide, act — is structured into the work, with approval where it matters.",
         tier: "Growth+",
       },
     ],
@@ -62,7 +62,7 @@ const CAPABILITY_GROUPS = [
         icon: Network,
         name: "Universal Connectors",
         description:
-          "65+ pre-built integrations across CRM, ERP, support, HR, finance, and communication tools. Each connector is entity-aware, not field-mapped.",
+          "Pre-built integrations across CRM, ERP, support, HR, finance, and communication tools. Each connector is entity-aware, not field-mapped.",
         tier: "All plans",
       },
       {
@@ -146,7 +146,8 @@ export default function CapabilitiesPage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-base tracking-tight">
-            IntegrateWise
+            SpineWorkspace
+            <span className="text-muted-foreground font-normal text-sm ml-2">by IntegrateWise</span>
           </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
             <Link
@@ -165,7 +166,7 @@ export default function CapabilitiesPage() {
               href="/platform"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              Spine Network
+              Platform
             </Link>
             <Link
               href="/workbenches"
@@ -208,7 +209,7 @@ export default function CapabilitiesPage() {
             Everything your organization needs to operate with intelligence.
           </h1>
           <p className="text-xl text-muted-foreground text-balance max-w-2xl mx-auto">
-            IntegrateWise is not a point solution. It is the operating layer that makes every tool,
+            SpineWorkspace is not a point solution. It is the operating layer that makes every tool,
             every team, and every decision continuous.
           </p>
         </div>

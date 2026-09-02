@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SpineWorkspace — Poster 3 · Tier-0 Business Context</title>
+<link rel="stylesheet" href="poster.css" />
+<style>
+  .eyebrow { position: absolute; left: 96px; top: 300px; }
+  .display { position: absolute; left: 92px; top: 392px; font-size: 110px; max-width: 1420px; }
+  .quote {
+    position: absolute; left: 96px; top: 700px;
+    padding-left: 30px; border-left: 3px solid var(--pri);
+    font-size: 34px; line-height: 1.45; color: var(--tx2); max-width: 1100px;
+  }
+  .quote strong { color: var(--tx-hi); font-weight: 600; }
+
+  .diagram { position: absolute; left: 50%; transform: translateX(-50%); top: 872px; width: 1160px; display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .node {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    text-transform: uppercase; text-align: center;
+  }
+  .conn { width: 2px; height: 46px; background: linear-gradient(180deg, var(--line2), rgba(0,161,224,.55)); }
+  .n-src { padding: 20px 36px; font-size: 17px; letter-spacing: 0.22em; color: var(--tx2); }
+  .n-spine {
+    width: 100%; padding: 30px 0;
+    border: 1px solid rgba(0,161,224,.45); border-radius: 14px;
+    background: linear-gradient(180deg, rgba(0,161,224,.14), rgba(0,161,224,.05));
+    box-shadow: 0 0 60px rgba(0,161,224,.14);
+    font-size: 26px; font-weight: 600; letter-spacing: 0.18em; color: var(--tx-hi);
+  }
+  .n-spine small { display: block; margin-top: 10px; font-size: 15px; font-weight: 500; letter-spacing: 0.3em; color: var(--pri-hover); }
+  .branches { display: flex; gap: 28px; width: 100%; margin-top: 0; }
+  .branch { flex: 1; padding: 28px 20px; }
+  .branch b { display: block; font-size: 19px; font-weight: 600; letter-spacing: 0.22em; color: var(--tx-hi); }
+  .branch span { display: block; margin-top: 10px; font-size: 14px; letter-spacing: 0.08em; color: var(--tx2); text-transform: none; line-height: 1.5; }
+  .n-exec { padding: 24px 50px; font-size: 18px; letter-spacing: 0.24em; color: var(--tx-hi); border-color: var(--line2); }
+  .n-out { padding: 24px 50px; font-size: 18px; letter-spacing: 0.24em; color: var(--tx2); }
+  .n-out .accent { color: var(--pri-hover); }
+
+  .strip { bottom: 150px; }
+</style>
+</head>
+<body>
+  <div class="atmo">
+    <div class="glow-a"></div>
+    <div class="glow-b"></div>
+    <div class="gridlines"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+
+  <header class="header">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" stroke-width="1.5"/>
+        <path d="M14 26C14 22 14 18 14 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A"/>
+        <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" stroke-width="1" opacity="0.25"/>
+      </svg>
+      <span class="brand-name">SpineWorkspace</span>
+    </div>
+    <span class="header-tag">BY INTEGRATEWISE</span>
+  </header>
+
+  <div class="eyebrow">Tier-0 · The Semantic Foundation</div>
+
+  <h1 class="display">The Spine gives work its <span class="accent">business context.</span></h1>
+
+  <p class="quote"><strong>Not a workspace with a Spine.</strong> A workspace <strong>constituted by</strong> the Business Context Spine.</p>
+
+  <div class="diagram">
+    <div class="node n-src">Organizational Business</div>
+    <div class="conn"></div>
+    <div class="node n-spine">Business Context Spine<small>The semantic substrate</small></div>
+    <div class="conn"></div>
+    <div class="branches">
+      <div class="node branch"><b>Human</b><span>Human Workbench<br />Personal Contextual Memory</span></div>
+      <div class="node branch"><b>AI</b><span>AI Workbench<br />AI Continuity Memory</span></div>
+      <div class="node branch"><b>Organization</b><span>Shared Work<br />Organizational Memory</span></div>
+    </div>
+    <div class="conn"></div>
+    <div class="node n-exec">Governed Execution</div>
+    <div class="conn"></div>
+    <div class="node n-out">Outcome <span class="accent">·</span> Evidence <span class="accent">·</span> State <span class="accent">→</span> Reconciliation <span class="accent">→</span> Spine</div>
+  </div>
+
+  <div class="strip"><span>A VIEW WITHOUT CONTEXT IS A TABLE</span><span class="accent">·</span><span>AN ACTION WITHOUT IT IS AN UNTYPED WRITE</span><span class="accent">·</span><span>AN AGENT WITHOUT IT IS A SCRIPT</span></div>
+
+  <footer class="footer">
+    <span>SPINEWORKSPACE <span class="accent">·</span> BY INTEGRATEWISE</span>
+    <span>ACTIVATION.<span class="accent">SPINEWORKSPACE</span>.COM</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SpineWorkspace — Poster 5 · Call to Action</title>
+<link rel="stylesheet" href="poster.css" />
+<style>
+  .hero-glow {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: 1300px; height: 1300px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(0,161,224,.13) 0%, transparent 55%);
+  }
+  .big-mark { position: absolute; left: 50%; top: 640px; transform: translateX(-50%); opacity: 0.055; pointer-events: none; }
+  .center { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; z-index: 5; }
+  .eyebrow-center { top: 520px; justify-content: center; }
+  .display { top: 630px; width: 1400px; font-size: 150px; }
+  .lede { top: 1030px; width: 1040px; font-size: 33px; }
+  .cta {
+    top: 1390px; display: inline-flex; align-items: center; gap: 20px;
+    padding: 34px 64px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--pri-deep) 0%, var(--pri) 100%);
+    box-shadow: 0 18px 70px rgba(0,161,224,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    font-size: 40px; font-weight: 600; letter-spacing: -0.01em; color: #ffffff;
+  }
+  .cta svg { width: 34px; height: 34px; }
+  .url { top: 1570px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 24px; font-weight: 500; letter-spacing: 0.24em; color: var(--pri-hover); text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="atmo">
+    <div class="glow-a"></div>
+    <div class="glow-b"></div>
+    <div class="gridlines"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+  <div class="hero-glow"></div>
+
+  <svg class="big-mark" width="620" height="620" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="16" stroke="#E2E8F0" stroke-width="1.2"/>
+    <path d="M14 26C14 22 14 18 14 14" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M26 26C26 22 26 18 26 14" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+    <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="27.5" cy="11.5" r="2.6" fill="#E94B8A"/>
+    <circle cx="27.5" cy="11.5" r="4.2" stroke="#E94B8A" stroke-width="0.9" opacity="0.4"/>
+  </svg>
+
+  <header class="header">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" stroke-width="1.5"/>
+        <path d="M14 26C14 22 14 18 14 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A"/>
+        <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" stroke-width="1" opacity="0.25"/>
+      </svg>
+      <span class="brand-name">SpineWorkspace</span>
+    </div>
+    <span class="header-tag">BY INTEGRATEWISE</span>
+  </header>
+
+  <div class="center eyebrow eyebrow-center">Operational Continuity Platform</div>
+
+  <h1 class="center display">Your connected<br /><span class="accent">workbench.</span></h1>
+
+  <p class="center lede">The workspace where humans and AI work on the same business context — with <strong>separate continuity</strong>, <strong>governed execution</strong>, and <strong>one continuous work loop</strong>.</p>
+
+  <div class="center cta">
+    Start Workspace Free
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  </div>
+
+  <div class="center url">activation.spineworkspace.com</div>
+
+  <footer class="footer">
+    <span>SPINEWORKSPACE <span class="accent">·</span> BY INTEGRATEWISE</span>
+    <span>THE SELF-ORGANIZING WORKSPACE</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SpineWorkspace — Poster 4 · Governance</title>
+<link rel="stylesheet" href="poster.css" />
+<style>
+  .eyebrow { position: absolute; left: 96px; top: 316px; }
+  .display { position: absolute; left: 92px; top: 408px; font-size: 124px; }
+
+  .equation { position: absolute; left: 96px; right: 96px; top: 906px; display: flex; align-items: center; justify-content: center; gap: 34px; z-index: 5; }
+  .eq-box {
+    padding: 26px 40px; border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 25px; font-weight: 600; letter-spacing: 0.16em; color: var(--tx-hi); text-transform: uppercase;
+  }
+  .eq-box.truth { border-color: rgba(0,161,224,.45); background: linear-gradient(180deg, rgba(0,161,224,.14), rgba(0,161,224,.05)); }
+  .eq-neq { font-size: 58px; font-weight: 700; color: var(--pri-hover); letter-spacing: 0; }
+  .eq-caption { position: absolute; left: 0; right: 0; top: 1030px; text-align: center; font-size: 24px; color: var(--tx3); z-index: 5; }
+
+  .points { position: absolute; left: 96px; right: 96px; top: 1150px; display: flex; flex-direction: column; gap: 0; z-index: 5; }
+  .point { display: flex; gap: 34px; align-items: flex-start; padding: 34px 0; border-top: 1px solid var(--line); }
+  .point:first-child { border-top: 0; }
+  .point-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--pri); box-shadow: 0 0 22px rgba(0,161,224,.7); margin-top: 14px; }
+  .point-title { font-size: 34px; font-weight: 600; letter-spacing: -0.01em; color: var(--tx-hi); }
+  .point-desc { font-size: 24px; line-height: 1.5; color: var(--tx2); margin-top: 8px; max-width: 1240px; }
+
+  .strip { bottom: 150px; }
+</style>
+</head>
+<body>
+  <div class="atmo">
+    <div class="glow-a"></div>
+    <div class="glow-b"></div>
+    <div class="gridlines"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+
+  <header class="header">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" stroke-width="1.5"/>
+        <path d="M14 26C14 22 14 18 14 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A"/>
+        <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" stroke-width="1" opacity="0.25"/>
+      </svg>
+      <span class="brand-name">SpineWorkspace</span>
+    </div>
+    <span class="header-tag">BY INTEGRATEWISE</span>
+  </header>
+
+  <div class="eyebrow">Governed by Design</div>
+
+  <h1 class="display">AI never outranks <span class="accent">your authority.</span></h1>
+
+  <div class="equation">
+    <div class="eq-box">User thought</div>
+    <div class="eq-neq">≠</div>
+    <div class="eq-box">AI inference</div>
+    <div class="eq-neq">≠</div>
+    <div class="eq-box truth">Organizational truth</div>
+  </div>
+  <p class="eq-caption">Governed promotion is the only path into organizational truth.</p>
+
+  <div class="points">
+    <div class="point">
+      <div class="point-dot"></div>
+      <div>
+        <div class="point-title">Every actor carries identity</div>
+        <div class="point-desc">Tenant scope, assigned purpose, defined capabilities, a policy boundary and an audit trail — for your Twin and every Spine Agent.</div>
+      </div>
+    </div>
+    <div class="point">
+      <div class="point-dot"></div>
+      <div>
+        <div class="point-title">Humans own the consequential call</div>
+        <div class="point-desc">Your Twin prepares the work, the capability layer executes it, and governance decides whether approval is required. Accountability stays legible.</div>
+      </div>
+    </div>
+    <div class="point">
+      <div class="point-dot"></div>
+      <div>
+        <div class="point-title">Done means reconciled</div>
+        <div class="point-desc">Execution closes only after verification and reconciliation against the real business state — never because a provider returned success.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip"><span>CAPABILITY: WHAT COULD BE DONE</span><span class="accent">→</span><span>GOVERNANCE: WHAT MAY BE DONE</span><span class="accent">→</span><span>HERMES: WHAT WAS APPROVED</span></div>
+
+  <footer class="footer">
+    <span>SPINEWORKSPACE <span class="accent">·</span> BY INTEGRATEWISE</span>
+    <span>ACTIVATION.<span class="accent">SPINEWORKSPACE</span>.COM</span>
+  </footer>
+</body>
+</html>

@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Self-contained server for function-compute standalone deploys (zip: server.js at root).
+  // Additive: does not affect Vercel/other deploy targets.
+  output: "standalone",
   typescript: {
     ignoreBuildErrors: true,
   },
