@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SpineWorkspace — Sales One-Pager</title>
+<link rel="stylesheet" href="../../posters/src/fonts.css" />
+<style>
+  :root {
+    --bg0:#0f1115; --bg1:#131720; --card:#161a22; --elev:#1c212b;
+    --line:#262b35; --line2:#343b47;
+    --tx:#e6e8ec; --tx-hi:#f4f6fa; --tx2:#9aa3b2; --tx3:#6e7686;
+    --pri:#00a1e0; --pri-deep:#0176d3; --pri-hover:#4db8ec;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  @page { size:210mm 297mm; margin:0; }
+  html, body { width:1588px; height:2246px; }
+  body {
+    position:relative; overflow:hidden; background:var(--bg0); color:var(--tx);
+    font-family:"Inter",-apple-system,"Segoe UI",sans-serif;
+    display:flex; flex-direction:column; padding:88px 100px 0;
+  }
+  .mono { font-family:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace; }
+
+  .atmo { position:absolute; inset:0; pointer-events:none; }
+  .glow-a { position:absolute; width:1400px; height:1400px; left:-300px; top:-620px; border-radius:50%;
+    background:radial-gradient(circle, rgba(0,161,224,.10) 0%, transparent 55%); }
+  .glow-b { position:absolute; width:1200px; height:1200px; right:-360px; bottom:-400px; border-radius:50%;
+    background:radial-gradient(circle, rgba(1,118,211,.08) 0%, transparent 55%); }
+  .gridlines { position:absolute; inset:0;
+    background:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size:80px 80px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 30%, #000 18%, transparent 100%);
+    mask-image:radial-gradient(ellipse 80% 55% at 50% 30%, #000 18%, transparent 100%); }
+  .grain { position:absolute; inset:0; opacity:.45; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"); }
+  .content { position:relative; z-index:5; display:flex; flex-direction:column; height:100%; }
+
+  .topbar { display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:24px; }
+  .brand svg { width:64px; height:64px; }
+  .brand-name { font-size:36px; font-weight:600; letter-spacing:-0.01em; color:var(--tx-hi); }
+  .header-tag { font-family:"IBM Plex Mono",monospace; font-size:16px; letter-spacing:.26em; color:var(--tx3); }
+
+  .tagline { margin-top:54px; font-size:66px; font-weight:700; letter-spacing:-0.03em; line-height:1.06; color:var(--tx-hi); }
+  .tagline .accent { color:var(--pri-hover); }
+
+  .problem { margin-top:30px; max-width:1240px; font-size:26px; line-height:1.55; color:var(--tx2); }
+  .problem strong { color:var(--tx-hi); font-weight:600; }
+
+  .chips { display:flex; gap:16px; margin-top:34px; flex-wrap:wrap; }
+  .chip { padding:13px 24px; border:1px solid var(--line); border-radius:999px; background:rgba(22,26,34,.7);
+    font-family:"IBM Plex Mono",monospace; font-size:15px; font-weight:500; letter-spacing:.16em; color:var(--tx2); }
+  .chip.hot { border-color:rgba(0,161,224,.45); color:var(--pri-hover); }
+
+  .sec-label { display:flex; align-items:center; gap:18px; margin-top:72px;
+    font-family:"IBM Plex Mono",monospace; font-size:17px; font-weight:600; letter-spacing:.3em; color:var(--pri-hover); text-transform:uppercase; }
+  .sec-label::after { content:""; flex:1; height:1px; background:var(--line); }
+
+  .roles { display:grid; grid-template-columns:repeat(5, 1fr); gap:18px; margin-top:26px; }
+  .role { padding:28px 24px; background:linear-gradient(180deg, rgba(28,33,43,.92), rgba(19,23,32,.92));
+    border:1px solid var(--line); border-radius:14px; }
+  .role b { display:block; font-family:"IBM Plex Mono",monospace; font-size:15px; font-weight:600; letter-spacing:.2em; color:var(--pri-hover); }
+  .role span { display:block; margin-top:12px; font-size:18px; line-height:1.5; color:var(--tx2); }
+
+  .steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; margin-top:26px; }
+  .step { padding:28px 28px 32px; background:linear-gradient(180deg, rgba(28,33,43,.92), rgba(19,23,32,.92));
+    border:1px solid var(--line); border-radius:16px; }
+  .step-no { font-family:"IBM Plex Mono",monospace; font-size:15px; font-weight:600; letter-spacing:.2em; color:var(--pri-hover); }
+  .step-title { margin-top:14px; font-size:25px; font-weight:600; letter-spacing:-0.01em; color:var(--tx-hi); }
+  .step-desc { margin-top:12px; font-size:19px; line-height:1.5; color:var(--tx2); }
+
+  .owners { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:26px; }
+  .owner { padding:30px 36px; background:linear-gradient(180deg, rgba(28,33,43,.92), rgba(19,23,32,.92));
+    border:1px solid var(--line); border-radius:16px; }
+  .owner-title { font-family:"IBM Plex Mono",monospace; font-size:16px; font-weight:600; letter-spacing:.24em; color:var(--pri-hover); text-transform:uppercase; }
+  .owner.ai .owner-title { color:var(--tx-hi); }
+  .owner-terms { margin-top:18px; font-size:23px; font-weight:600; color:var(--tx-hi); letter-spacing:-0.01em; }
+  .owner-note { margin-top:10px; font-size:19px; line-height:1.5; color:var(--tx2); }
+
+  .trust { display:flex; flex-direction:column; gap:18px; margin-top:26px; }
+  .trust-item { display:flex; gap:20px; align-items:flex-start; }
+  .trust-dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--pri); box-shadow:0 0 16px rgba(0,161,224,.7); margin-top:11px; }
+  .trust-text { font-size:23px; line-height:1.5; color:var(--tx2); max-width:1300px; }
+  .trust-text strong { color:var(--tx-hi); font-weight:600; }
+
+  .cta-band {
+    margin-top:auto; margin-left:-100px; margin-right:-100px; padding:44px 100px 56px;
+    background:linear-gradient(135deg, rgba(1,118,211,.16) 0%, rgba(0,161,224,.05) 100%);
+    border-top:1px solid rgba(0,161,224,.35);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .cta-left { display:flex; align-items:center; gap:34px; }
+  .cta-btn { padding:24px 44px; border-radius:999px; background:linear-gradient(135deg, var(--pri-deep) 0%, var(--pri) 100%);
+    box-shadow:0 14px 50px rgba(0,161,224,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    font-size:27px; font-weight:600; color:#fff; white-space:nowrap; }
+  .cta-url { font-family:"IBM Plex Mono",monospace; font-size:19px; font-weight:500; letter-spacing:.18em; color:var(--pri-hover); text-transform:uppercase; }
+  .cta-right { text-align:right; font-size:17px; line-height:1.6; color:var(--tx3); }
+  .cta-right b { color:var(--tx2); font-weight:600; }
+</style>
+</head>
+<body>
+  <div class="atmo">
+    <div class="glow-a"></div>
+    <div class="glow-b"></div>
+    <div class="gridlines"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" stroke-width="1.5"/>
+          <path d="M14 26C14 22 14 18 14 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M26 26C26 22 26 18 26 14" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+          <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke="#3F3182" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A"/>
+          <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" stroke-width="1" opacity="0.25"/>
+        </svg>
+        <span class="brand-name">SpineWorkspace</span>
+      </div>
+      <span class="header-tag">BY INTEGRATEWISE</span>
+    </div>
+
+    <h1 class="tagline">One spine. Every operation. <span class="accent">Governed.</span></h1>
+
+    <p class="problem">Business work is fragmented across people, systems, channels, and AI tools. <strong>SpineWorkspace ends the fragmentation</strong> — one shared business context, separate human and AI continuity, and governed execution across the software you already use.</p>
+
+    <div class="chips">
+      <span class="chip">HUMAN WORKBENCH</span>
+      <span class="chip">AI WORKBENCH</span>
+      <span class="chip hot">SHARED BUSINESS CONTEXT</span>
+      <span class="chip">SEPARATE CONTINUITY</span>
+      <span class="chip">GOVERNED EXECUTION</span>
+    </div>
+
+    <div class="sec-label">How it works</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-no">01 — CONNECT</div>
+        <div class="step-title">Plug in your stack</div>
+        <div class="step-desc">Identity, connectivity and discovery across the software your business already runs on.</div>
+      </div>
+      <div class="step">
+        <div class="step-no">02 — ASSEMBLE</div>
+        <div class="step-title">Context becomes the Spine</div>
+        <div class="step-desc">Business context is ingested, normalized and assembled into the Business Context Spine.</div>
+      </div>
+      <div class="step">
+        <div class="step-no">03 — PROJECT</div>
+        <div class="step-title">Work finds its owner</div>
+        <div class="step-desc">Every person and AI receives a compiled projection: their work, context, evidence and permitted actions.</div>
+      </div>
+      <div class="step">
+        <div class="step-no">04 — RECONCILE</div>
+        <div class="step-title">Outcomes become memory</div>
+        <div class="step-desc">Governed actions run; results are verified, reconciled and retained as organizational memory.</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Who owns what</div>
+    <div class="owners">
+      <div class="owner">
+        <div class="owner-title">Humans own</div>
+        <div class="owner-terms">Intent · Judgment · Authority · Accountability</div>
+        <div class="owner-note">Humans remain the accountable organizational actors — never approval buttons.</div>
+      </div>
+      <div class="owner ai">
+        <div class="owner-title">Agents own</div>
+        <div class="owner-terms">Context assembly · Preparation · Monitoring · Continuity</div>
+        <div class="owner-note">Every agent acts with identity, tenant scope, purpose, capabilities, policy boundary and audit trail.</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Trust by design</div>
+    <div class="trust">
+      <div class="trust-item"><div class="trust-dot"></div><div class="trust-text"><strong>Memory stays separated:</strong> user thought ≠ AI inference ≠ organizational truth. Only governed promotion turns work into organizational memory.</div></div>
+      <div class="trust-item"><div class="trust-dot"></div><div class="trust-text"><strong>Done means reconciled:</strong> execution closes only after verification against real business state — never because a provider returned success.</div></div>
+      <div class="trust-item"><div class="trust-dot"></div><div class="trust-text"><strong>No god-orchestrator:</strong> the Capability Fabric states what could be done, Governance decides what may be done, Hermes coordinates what was approved.</div></div>
+    </div>
+
+    <div class="sec-label">Who it's for</div>
+    <div class="roles">
+      <div class="role"><b>SALES</b><span>Pipeline, accounts and deal context in one projection.</span></div>
+      <div class="role"><b>FINANCE</b><span>Spend, approvals and reconciliation with evidence.</span></div>
+      <div class="role"><b>OPERATIONS</b><span>Cross-system work with verified outcomes.</span></div>
+      <div class="role"><b>ENGINEERING</b><span>Delivery work tied to business objectives.</span></div>
+      <div class="role"><b>LEADERSHIP</b><span>Objectives, KPIs and decisions — live, not reported.</span></div>
+    </div>
+
+    <div class="cta-band">
+      <div class="cta-left">
+        <span class="cta-btn">Start Workspace Free</span>
+        <span class="cta-url">activation.spineworkspace.com</span>
+      </div>
+      <div class="cta-right"><b>IntegrateWise</b> — the operational continuity platform<br />beneath SpineWorkspace</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -7,119 +7,71 @@ import {
   Users,
   TrendingUp,
   Briefcase,
-  MessageSquare,
   Settings,
   Code,
-  Zap,
-  AlertCircle,
-  UserCheck,
-  DollarSign,
-  Shield,
   Users2,
   ArrowRight,
   CheckCircle,
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Workbenches | IntegrateWise",
+  title: "Workbenches | SpineWorkspace by IntegrateWise",
   description:
-    "Twelve department-specific operating environments, each powered by a shared Spine Network and AI Twin.",
+    "One Workbench, projected for every role — Sales, Customer Success, Marketing, Product, Engineering, Leadership — over one shared Spine.",
 };
 
-const WORKBENCHES = [
-  {
-    icon: Users,
-    label: "Founder",
-    description: "Company-wide intelligence, strategy execution, and board-ready decisions.",
-    entities: ["Vision", "OKRs", "Board Updates", "Cap Table"],
-    color: "from-violet-500/10 to-indigo-500/10",
-  },
+const ROLES = [
   {
     icon: TrendingUp,
     label: "Sales",
-    description: "Pipeline intelligence, deal coaching, and revenue continuity from CRM to close.",
+    description: "Pipeline, accounts, opportunities, stakeholders and next actions.",
     entities: ["Pipeline", "Deals", "Contacts", "Forecasts"],
     color: "from-blue-500/10 to-cyan-500/10",
   },
   {
-    icon: Briefcase,
-    label: "Marketing",
-    description: "Campaign execution, content governance, and brand consistency at scale.",
-    entities: ["Campaigns", "Content", "Leads", "Attribution"],
-    color: "from-pink-500/10 to-rose-500/10",
-  },
-  {
     icon: Users2,
-    label: "Account Success",
-    description: "Customer health scoring, renewal forecasting, and expansion playbooks.",
+    label: "Customer Success",
+    description: "Customer health, risks, engagement, renewals and follow-through.",
     entities: ["Accounts", "Health Scores", "Renewals", "NPS"],
     color: "from-emerald-500/10 to-teal-500/10",
   },
   {
-    icon: MessageSquare,
-    label: "Support",
-    description: "Ticket intelligence, escalation routing, and resolution continuity.",
-    entities: ["Tickets", "Escalations", "SLAs", "Knowledge"],
-    color: "from-amber-500/10 to-orange-500/10",
+    icon: Briefcase,
+    label: "Marketing",
+    description: "Campaigns, content, launches, customer language and market signals.",
+    entities: ["Campaigns", "Content", "Leads", "Attribution"],
+    color: "from-pink-500/10 to-rose-500/10",
   },
   {
     icon: Settings,
     label: "Product",
-    description: "Roadmap prioritization, feedback loops, and feature delivery tracking.",
-    entities: ["Roadmap", "Features", "Feedback", "Releases"],
+    description: "Customer feedback, product work, decisions, priorities and outcomes.",
+    entities: ["Roadmap", "Feedback", "Priorities", "Releases"],
     color: "from-sky-500/10 to-blue-500/10",
   },
   {
     icon: Code,
     label: "Engineering",
-    description: "Sprint intelligence, incident management, and technical continuity.",
+    description: "Technical work, incidents, changes, dependencies and operational state.",
     entities: ["Sprints", "Incidents", "PRs", "Deployments"],
     color: "from-slate-500/10 to-zinc-500/10",
   },
   {
-    icon: Zap,
-    label: "Operations",
-    description: "Process automation, vendor coordination, and operational excellence.",
-    entities: ["Processes", "Vendors", "SLAs", "Workflows"],
-    color: "from-yellow-500/10 to-amber-500/10",
-  },
-  {
-    icon: AlertCircle,
-    label: "Finance",
-    description: "Revenue recognition, spend governance, and financial continuity.",
-    entities: ["Revenue", "Invoices", "Budget", "Forecasts"],
-    color: "from-green-500/10 to-emerald-500/10",
-  },
-  {
-    icon: UserCheck,
-    label: "HR",
-    description: "Headcount planning, performance cycles, and people continuity.",
-    entities: ["Headcount", "Reviews", "Hiring", "Culture"],
-    color: "from-purple-500/10 to-violet-500/10",
-  },
-  {
-    icon: DollarSign,
-    label: "Procurement",
-    description: "Vendor intelligence, contract governance, and spend optimization.",
-    entities: ["Vendors", "Contracts", "POs", "Spend"],
-    color: "from-teal-500/10 to-cyan-500/10",
-  },
-  {
-    icon: Shield,
-    label: "Governance",
-    description: "Policy enforcement, audit readiness, and compliance continuity.",
-    entities: ["Policies", "Audits", "Approvals", "Risk"],
-    color: "from-red-500/10 to-rose-500/10",
+    icon: Users,
+    label: "Leadership",
+    description: "Goals, priorities, risks, decisions and organizational performance.",
+    entities: ["Objectives", "KPIs", "Risks", "Decisions"],
+    color: "from-violet-500/10 to-indigo-500/10",
   },
 ];
 
 const CAPABILITIES = [
-  "AI Twin with full context",
-  "OODA-loop execution",
+  "Twin with full context",
+  "Governed execution",
   "Human approval gates",
   "Cross-system connectors",
-  "Entity-level projections",
-  "Governed automation",
+  "Role-level projections",
+  "Continuous context",
 ];
 
 export default function WorkbenchesPage() {
@@ -129,7 +81,8 @@ export default function WorkbenchesPage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-base tracking-tight">
-            IntegrateWise
+            SpineWorkspace
+            <span className="text-muted-foreground font-normal text-sm ml-2">by IntegrateWise</span>
           </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
             <Link
@@ -148,7 +101,7 @@ export default function WorkbenchesPage() {
               href="/platform"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              Spine Network
+              Platform
             </Link>
             <Link href="/workbenches" className="text-foreground font-medium">
               Solutions
@@ -185,14 +138,15 @@ export default function WorkbenchesPage() {
       <section className="py-20 border-b border-border">
         <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
           <p className="text-sm font-semibold text-primary uppercase tracking-wider">
-            One platform. Twelve workbenches.
+            One Workbench. Projected for every role.
           </p>
           <h1 className="text-5xl font-bold tracking-tight text-balance">
-            Every department. One operating layer.
+            Built for how organizations actually work.
           </h1>
           <p className="text-xl text-muted-foreground text-balance max-w-2xl mx-auto">
-            Each workbench is a department-specific environment powered by a shared Spine Network,
-            AI Twin, and governance layer. One source of truth. Twelve operational surfaces.
+            SpineWorkspace adapts across functions and roles without creating a separate product for
+            every department. The role changes the perspective. The underlying context remains
+            connected over one shared Spine Network and governance layer.
           </p>
           <div className="flex items-center justify-center gap-3">
             <Button size="lg" asChild>
@@ -201,7 +155,7 @@ export default function WorkbenchesPage() {
               </Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link href="/workbench">View Live Demo</Link>
+              <Link href="/#self-organizing">View Live Demo</Link>
             </Button>
           </div>
         </div>
@@ -225,29 +179,29 @@ export default function WorkbenchesPage() {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WORKBENCHES.map((wb) => {
-              const Icon = wb.icon;
+            {ROLES.map((role) => {
+              const Icon = role.icon;
               return (
                 <Card
-                  key={wb.label}
-                  className={`p-6 space-y-4 border-border hover:border-primary/40 transition-colors bg-gradient-to-br ${wb.color} hover:shadow-sm`}
+                  key={role.label}
+                  className={`p-6 space-y-4 border-border hover:border-primary/40 transition-colors bg-gradient-to-br ${role.color} hover:shadow-sm`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="w-11 h-11 rounded-xl bg-background border border-border flex items-center justify-center">
                       <Icon className="h-5 w-5 text-primary" />
                     </div>
                     <Badge variant="secondary" className="text-xs">
-                      12 workbenches
+                      Role projection
                     </Badge>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg">{wb.label}</h3>
+                    <h3 className="font-semibold text-lg">{role.label}</h3>
                     <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                      {wb.description}
+                      {role.description}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {wb.entities.map((entity) => (
+                    {role.entities.map((entity) => (
                       <span
                         key={entity}
                         className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-background border border-border text-muted-foreground"

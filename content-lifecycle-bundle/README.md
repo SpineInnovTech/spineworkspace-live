@@ -1,5 +1,26 @@
 # IntegrateWise Content Lifecycle Bundle
 
+> ## ⚠️ SUPERSEDED — 2026-09-02
+>
+> **This July–August cycle predates the current canon**
+> ([`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md),
+> effective 2026-08-31), and the GTM Canon it references (`docs/commercial/09-gtm/…`) no longer
+> exists in the tree.
+>
+> **Known drift — do not publish these files without correction:**
+>
+> - **IntegrateWise used as the product name** (Posts 7–9, Newsletter #4, landing copy headline) —
+>   the product is **SpineWorkspace**; IntegrateWise is the company and the infrastructure beneath it.
+> - **"Four buttons. That's the entire control surface."** (Post 8, Newsletter #4, landing copy) —
+>   canon §3A: the four context actions are **ambient**, "not top buttons… inbuilt in every action."
+> - **"Universal Capability Fabric" / "Adaptive Spine" / "Twelve role-specific operational Workbenches"** —
+>   canonical forms: **Capability Fabric**, **Business Context Spine**, **Human Workbench + AI Workbench**
+>   ("Twin Workbench" is retired; the Twin operates inside the AI Workbench).
+> - **"Coworker" as a named companion** — retired; absorbed into the Twin.
+>
+> **Current cycle:** [`september-2026/`](september-2026/) — canon-aligned; review its compliance
+> rules before publishing anything from either cycle.
+
 **Generated:** July 23, 2026
 **Phase:** P0 Foundation — Category Demand Creation
 **Authority:** [Current GTM Canon](../docs/commercial/09-gtm/00-current-gtm-canon.md)

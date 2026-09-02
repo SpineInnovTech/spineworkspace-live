@@ -5,8 +5,8 @@ import { ArrowRight, Network, ShieldCheck, GitMerge, Cpu, Lock, RefreshCw } from
 
 export const metadata: Metadata = {
   title: "Spine Network | IntegrateWise",
-  description:
-    "The connected engine behind the IntegrateWise Workbench. One governed context layer across authorized applications, agents, knowledge, memory, and operational capabilities.",
+    description:
+      "The connected engine behind SpineWorkspace. One governed context layer across authorized applications, agents, knowledge, memory, and operational capabilities.",
 };
 
 const SPINE_CAPABILITIES = [
@@ -32,7 +32,7 @@ const SPINE_CAPABILITIES = [
     icon: ShieldCheck,
     title: "Coordinate approved capabilities",
     description:
-      "Capabilities are coordinated through governed policies. Every action the Co-worker can take is bounded by workspace rules, approval requirements, and permission scopes.",
+      "Capabilities are coordinated through governed policies. Every action the Twin can take is bounded by workspace rules, approval requirements, and permission scopes.",
   },
   {
     icon: RefreshCw,
@@ -104,7 +104,8 @@ export default function PlatformPage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-base tracking-tight">
-            IntegrateWise
+            SpineWorkspace
+            <span className="text-muted-foreground font-normal text-sm ml-2">by IntegrateWise</span>
           </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
             <Link
@@ -163,16 +164,16 @@ export default function PlatformPage() {
             IntegrateWise Spine Network
           </p>
           <h1 className="text-5xl font-bold tracking-tight text-balance">
-            The connected engine behind the Workbench.
+            The connected engine behind SpineWorkspace.
           </h1>
           <p className="text-xl text-muted-foreground text-balance max-w-2xl mx-auto leading-relaxed">
-            IntegrateWise Workbench runs on the IntegrateWise Spine Network — connecting authorized
+            SpineWorkspace runs on the IntegrateWise Spine Network — connecting authorized
             applications, agents, knowledge, memory, and operational capabilities into one governed
             context layer.
           </p>
           <p className="text-sm text-muted-foreground">
-            The user works through the Workbench. The Spine Network handles the connected
-            operational foundation behind it.
+            You work through SpineWorkspace. The Spine Network handles the connected operational
+            foundation behind it.
           </p>
         </div>
       </section>
@@ -219,7 +220,7 @@ export default function PlatformPage() {
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Continuity is what happens when context, responsibility, execution, and memory
-                remain connected over time. IntegrateWise maintains awareness of open commitments
+                remain connected over time. SpineWorkspace maintains awareness of open commitments
                 and carries the work forward without losing the evidence, decisions, ownership, or
                 context behind it.
               </p>
@@ -301,7 +302,8 @@ export default function PlatformPage() {
             Connect your ecosystem. Assign the heavy lifting.
           </h2>
           <p className="text-muted-foreground">
-            The Spine Network is already behind every IntegrateWise Workbench. Activate yours today.
+            SpineWorkspace is powered by the IntegrateWise Operational Continuity Platform — one
+            governed Spine Network connecting systems, data, knowledge, AI, and execution.
           </p>
           <div className="flex items-center justify-center gap-3">
             <Button

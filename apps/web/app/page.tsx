@@ -4,11 +4,11 @@ import { SpineSelfOrganizingLanding } from "@/components/spine-self-organizing-l
 export const metadata: Metadata = {
   title: "SpineWorkspace — The Self-Organizing Workspace | IntegrateWise",
   description:
-    "SpineWorkspace assembles the exact context, intelligence, and governed actions you need based on your role, your work, and what is happening right now.",
+    "SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
   openGraph: {
     title: "SpineWorkspace — The Self-Organizing Workspace",
     description:
-      "One adaptive workspace where every signal is connected, every priority is clear, and your AI works from live governed context.",
+      "One spine. Every operation. Governed. SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now.",
   },
 };
 

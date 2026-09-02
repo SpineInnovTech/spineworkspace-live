@@ -18,9 +18,9 @@ const _sourceSerif4 = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "IntegrateWise — The Self-Organizing Workspace",
+  title: "SpineWorkspace — The Self-Organizing Workspace | IntegrateWise",
   description:
-    "The Self-Organizing Workspace for Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
+    "SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
   generator: "v0.app",
   icons: {
     icon: "/favicon.jpg",
@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     apple: "/apple-icon.png",
   },
   openGraph: {
-    title: "IntegrateWise — The Self-Organizing Workspace",
+    title: "SpineWorkspace — The Self-Organizing Workspace",
     description:
-      "For Human and AI Collaborative Work over the Adaptive Spine empowered by One Auth Connectivity, Capability Fabric and Continuity Platform via Loop.",
+      "One spine. Every operation. Governed. SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now.",
     type: "website",
   },
 };
