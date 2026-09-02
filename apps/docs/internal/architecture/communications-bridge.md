@@ -1,11 +1,13 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 08_COMMUNICATIONS_OVER_THE_BRIDGE.md -->
+<!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# SpineWorkspace — Communications Over the Bridge
+# Spine Workspace — Communications Over the Bridge
 
 **Status:** CANONICAL TARGET  
-**Product:** SpineWorkspace  
+**Product:** Spine Workspace  
 **Platform:** IntegrateWise  
-**Primary purpose:** Governed communication and contextual work continuity across humans, Twin, agents and external systems
+**Primary purpose:** Governed communication and contextual work continuity across humans, Twin, agents and external systems  
+**Foundation:** Business Contextual Spine (THE semantic foundation)
 
 ## 1. Definition
 
@@ -19,34 +21,39 @@ The Bridge is not:
 - an authority bypass;
 - an unrestricted agent bus.
 
+## The Tier-0 Principle
+
+> **Business Context is the semantic foundation of Spine Workspace.** The Bridge communicates Business Context. Without Business Context, the Bridge has nothing to communicate.
+
 ## 2. Bridge topology
 
 ```text
-                         SPINE FABRIC
-                              │
-                        BUSINESS CONTEXT
-                              │
-                    ┌─────────┴─────────┐
-                    │                   │
-             HUMAN WORKBENCH       TWIN WORKBENCH
-                    │                   │
-                    └─────────┬─────────┘
-                              │
-                    COMMUNICATION BRIDGE
-                              │
-          ┌───────────────────┼───────────────────┐
-          │                   │                   │
-        HUMAN              AGENTS             SYSTEMS
-          │                   │                   │
-    Slack / Email       ACP / Agent        APIs / Webhooks
-    Chat / Meetings     Handoffs           Workflows / MCP
-          │                   │                   │
-          └───────────────────┼───────────────────┘
-                              │
-                         Work / Context
-                              │
-                              ▼
-                            SPINE
+                  BUSINESS CONTEXT SPINE
+                  (THE Semantic Foundation)
+                               │
+                         BUSINESS CONTEXT
+                               │
+                     ┌─────────┴─────────┐
+                     │                   │
+              HUMAN WORKBENCH       AI WORKBENCH
+                     │                   │
+                     └─────────┬─────────┘
+                               │
+                     COMMUNICATION BRIDGE
+                               │
+           ┌───────────────────┼───────────────────┐
+           │                   │                   │
+         HUMAN              AGENTS             SYSTEMS
+           │                   │                   │
+     Slack / Email       ACP / Agent        APIs / Webhooks
+     Chat / Meetings     Handoffs           Workflows / MCP
+           │                   │                   │
+           └───────────────────┼───────────────────┘
+                               │
+                          Work / Context
+                               │
+                               ▼
+                  BUSINESS CONTEXT SPINE
 ```
 
 ## 3. Bridge message envelope
@@ -199,7 +206,7 @@ Work / Decision / Evidence
 Twin
 ```
 
-The Work remains continuous even when the human leaves SpineWorkspace to communicate in another channel.
+The Work remains continuous even when the human leaves Spine Workspace to communicate in another channel.
 
 ## 9. Context sharing
 

@@ -8,6 +8,7 @@ import {
   parseAuthorizedProjectionPayload,
   parseResolvedProjectionProfile,
 } from "@/lib/projection-runtime-contract";
+import { getCorrelationId } from "@/lib/trace";
 
 export type ActiveContextState = "available" | "not_requested" | "unavailable" | "malformed";
 
@@ -58,6 +59,11 @@ function gatewayHeaders(incoming: Headers): Headers {
   for (const name of forwardedSessionHeaders) {
     const value = incoming.get(name);
     if (value) forwarded.set(name, value);
+  }
+  // Every gateway call must carry a correlation id. Forward the caller's when
+  // present; generate a session-scoped one otherwise.
+  if (!forwarded.has("x-correlation-id")) {
+    forwarded.set("x-correlation-id", getCorrelationId());
   }
   return forwarded;
 }

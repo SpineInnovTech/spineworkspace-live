@@ -1,54 +1,66 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 07_SPINEWORKSPACE_AGENTIC_WORKBENCH_IA.md -->
+<!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
+<!-- RENAMED: "Agentic Workbench" → "AI Workbench" per Founder Canon -->
 
-# SpineWorkspace — Agentic Workbench Information Architecture
+# Spine Workspace — AI Workbench Information Architecture
 
 **Status:** CANONICAL TARGET  
-**Product:** SpineWorkspace  
-**Surface:** Twin / Agentic Workbench  
-**Foundation:** AI Operational Sandbox + Work Graph + Spine Context
+**Product:** Spine Workspace  
+**Surface:** AI Workbench (Twin and Spine Agents)  
+**Foundation:** Business Contextual Spine (THE semantic foundation) + AI Continuity Memory
 
 ## 1. Purpose
 
-The Agentic Workbench is the operating environment of the user's bounded Twin.
+The AI Workbench is the machine-side operating environment in which Twin and Spine Agents perform business work over the shared Business Contextual Spine.
+
+**It exists to reason over and act on Business Context.** Without Business Context, the AI Workbench has nothing to work with. With it, the AI Workbench already knows the business objective, the current state, the evidence, the authority, and what needs to happen next.
 
 It is not a generic AI playground.
 
-It is where the Twin:
+It is where Twin and Spine Agents:
 
-- understands Work;
-- assembles context;
-- reasons;
-- plans;
-- allocates;
-- delegates;
-- communicates;
-- invokes capabilities;
-- monitors execution;
-- verifies results;
-- reports to the user.
+- understand Business Context and Work;
+- assemble context from the Spine;
+- reason over business objectives and KPIs;
+- plan and allocate work;
+- delegate to agents;
+- communicate with humans;
+- invoke governed capabilities;
+- monitor execution;
+- verify results against Business Context;
+- report to the user.
 
 ## 2. IA model
 
 ```text
-TWIN WORKBENCH
+AI WORKBENCH
 │
-├── CURRENT WORK
+├── CURRENT WORK (grounded in Business Context)
 │   ├── Active Work
 │   ├── Assigned Work
 │   ├── Waiting Work
 │   └── Escalations
 │
-├── CONTEXT
+├── BUSINESS CONTEXT (from the Spine)
 │   ├── Active Context
 │   ├── Related Entities
 │   ├── Relevant Memory
 │   ├── Communications
 │   ├── Decisions
 │   ├── Policies
+│   ├── KPIs and Objectives
 │   └── Evidence
 │
+├── AI CONTINUITY MEMORY (working state that serves BC)
+│   ├── Prior Assignment State
+│   ├── Working Summaries
+│   ├── Unresolved Questions
+│   ├── Current Plans
+│   ├── Active Hypotheses
+│   └── Interaction Preferences
+│
 ├── REASONING
-│   ├── OODA
+│   ├── OODA (embedded, not buttons)
 │   ├── Intent
 │   ├── Orientation
 │   ├── Plan
@@ -58,7 +70,6 @@ TWIN WORKBENCH
 ├── WORK ALLOCATION
 │   ├── Human
 │   ├── Twin
-│   ├── Coworker
 │   ├── Domain Agent
 │   ├── Specialist Agent
 │   ├── Workflow
@@ -77,7 +88,6 @@ TWIN WORKBENCH
 │   ├── MCP
 │   ├── API
 │   ├── Workflow
-│   ├── Pipeline
 │   └── ADK
 │
 ├── COMMUNICATION
@@ -105,13 +115,11 @@ TWIN WORKBENCH
 ## 3. Twin lifecycle
 
 ```text
-UNDERSTAND
+UNDERSTAND (Business Context)
  ↓
-CONTEXTUALIZE
+CONTEXTUALIZE (from the Spine)
  ↓
-TRIAGE
- ↓
-ALLOCATE
+ALLOCATE (work grounded in BC)
  ↓
 PLAN / PROPOSE
  ↓
@@ -119,14 +127,14 @@ DELEGATE
  ↓
 EXECUTE THROUGH GOVERNED CAPABILITIES
  ↓
-VERIFY
+VERIFY (against Business Context)
  ↓
 REPORT
  ↓
-ADAPT
+ADAPT (update AI Continuity Memory)
 ```
 
-OODA operates internally:
+OODA operates internally, embedded in every interaction:
 
 ```text
 OBSERVE → ORIENT → DECIDE → ACT
@@ -137,21 +145,18 @@ OBSERVE → ORIENT → DECIDE → ACT
 The Twin receives:
 
 ```text
-Canonical Spine
+Business Contextual Spine
  ↓
 Context Assembly
  ↓
-Permission
-Purpose
-Freshness
-Relevance
+Permission · Purpose · Freshness · Relevance
  ↓
-AI Operational Sandbox
+AI Workbench Context
  ↓
 Twin
 ```
 
-The Twin never directly queries canonical Spine.
+The Twin never directly queries canonical Business Contextual Spine.
 
 ## 5. Agent hierarchy
 
@@ -159,8 +164,6 @@ The Twin never directly queries canonical Spine.
 USER
  ↓
 TWIN
- ├── Coworker
- ├── Triage
  ├── Domain Agents
  ├── Specialist Agents
  ├── Research Agents
@@ -170,40 +173,37 @@ TWIN
 
 The Twin remains the orchestration boundary.
 
-## 6. ACP
-
-ACP is the work/context handoff protocol.
+## 6. Agent handoff
 
 ```text
 Twin
  ↓
-ACP Work Handoff
+Work Handoff (with Business Context)
  ↓
 Agent
  ↓
-Scoped Context
+Scoped Context (grounded in BC)
  ↓
-Result + Evidence
+Result + Evidence (verified against BC)
  ↓
 Twin
 ```
 
-ACP communication does not create authority.
+Agent handoff does not create authority.
 
 ## 7. Work assignment contract
 
 Every agent assignment should identify:
 
 - Work ID;
-- Task ID;
-- objective;
+- objective (tied to Business Context);
 - assignee;
 - capability;
 - authority envelope;
-- context reference;
+- context reference (from the Spine);
 - constraints;
 - dependencies;
-- expected outcome;
+- expected outcome (business outcome);
 - evidence requirement;
 - escalation condition.
 
@@ -221,7 +221,7 @@ An agent result must contain:
 - timestamp;
 - recommended next step.
 
-The Twin validates it against Work and Spine context before reporting completion.
+The Twin validates it against Work and Business Context before reporting completion.
 
 ## 9. Human intervention
 
@@ -235,28 +235,29 @@ The Twin stops and asks the human when:
 - reconciliation fails;
 - a consequential judgment remains human-owned.
 
-## 10. Agentic Workbench is not autonomous truth
+## 10. AI Workbench is not autonomous truth
 
-The Agentic Workbench may contain:
+The AI Workbench may contain:
 
-- working memory;
+- working memory (AI Continuity Memory);
 - agent plans;
 - drafts;
 - temporary context;
 - tool results;
 - workflow state.
 
-None of these become organizational truth automatically.
+None of these become Business Context automatically. They are working states that serve Business Context.
 
 ## 11. Acceptance criteria
 
 1. Twin is user-scoped.
-2. Twin operates only on bounded sandbox context.
-3. Twin is the primary orchestrator.
-4. Agents are bounded workers.
-5. ACP is communication, not authority.
+2. Twin operates only on bounded Business Context projections.
+3. Twin is the primary AI orchestrator.
+4. Agents are bounded workers operating on Business Context.
+5. Agent handoff is communication, not authority.
 6. Capabilities are separate from tool implementations.
 7. Consequential execution traverses governance.
-8. Completion requires verification/reconciliation where applicable.
+8. Completion requires verification/reconciliation against Business Context.
 9. Results return to the Twin.
-10. Organizational Memory promotion remains outside the Twin.
+10. Business Context promotion remains outside the Twin.
+11. AI Continuity Memory serves Business Context; it does not replace it.
