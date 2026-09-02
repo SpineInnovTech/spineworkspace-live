@@ -26,6 +26,12 @@ interface Bindings {
   TASK_QUEUE: Queue;
   DLQ: Queue;
   MCP_POOL: Fetcher;
+  /**
+   * Opt-in shared secret for the MCP Pool's bearer guard. When set, Pool-bound
+   * fetches forward `Authorization: Bearer <key>`; when unset, no header is
+   * sent. Provisioned via `wrangler secret put MCP_POOL_API_KEY`.
+   */
+  MCP_POOL_API_KEY?: string;
   TASK_MANAGEMENT: Fetcher;
   ENVIRONMENT: string;
 }
@@ -192,10 +198,17 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   // ── Capability invocation ────────────────────────────────────────────────
 
   private async invokeCapability(task: ScheduledTask, correlationId: string): Promise<unknown> {
-    const invoke = async (url: string) => {
+    // Opt-in: forward the Pool bearer secret only when this worker has it
+    // provisioned; the Pool's guard is dormant without its own copy.
+    const poolAuth = this.env.MCP_POOL_API_KEY
+      ? `Bearer ${this.env.MCP_POOL_API_KEY}`
+      : undefined;
+    const invoke = async (url: string, auth?: string) => {
       const resp = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: auth
+          ? { "Content-Type": "application/json", Authorization: auth }
+          : { "Content-Type": "application/json" },
         body: JSON.stringify({
           capability: task.capability,
           args: {
@@ -227,7 +240,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     } catch (e) {
       if (this.env.MCP_POOL) {
         try {
-          return await invoke("http://mcp-pool/invoke");
+          return await invoke("http://mcp-pool/invoke", poolAuth);
         } catch (e2) {
           throw e2;
         }
@@ -462,9 +475,14 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   ): Promise<void> {
     if (!this.env.MCP_POOL) return;
     try {
+      // Opt-in Pool bearer forwarding, same as invokeCapability.
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (this.env.MCP_POOL_API_KEY) {
+        headers["Authorization"] = `Bearer ${this.env.MCP_POOL_API_KEY}`;
+      }
       await fetch("http://mcp-pool/invoke", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           capability: "notifications.dispatch",
           args: {
