@@ -348,3 +348,41 @@ export function useWorkspaceDiscovery() {
     refresh: mutate,
   };
 }
+
+// ── useActionLedger ──────────────────────────────────────────────────────────
+
+export interface ActionLedgerResponse {
+  version: "v1";
+  generatedAt: string;
+  correlationId: string;
+  items: import("./action-ledger").ActionLedgerEntry[];
+  source: "canonical" | "unavailable";
+  reason?: string;
+}
+
+/**
+ * Fetches the operator Action Ledger (proposal -> approval -> execution ->
+ * reconciliation). Degraded upstream state is surfaced via `source`/`reason`
+ * rather than an empty list that could read as "no governed actions".
+ */
+export function useActionLedger() {
+  const { data, error, isLoading, mutate } = useSWR<ActionLedgerResponse, Error>(
+    "actions/ledger",
+    async () => {
+      const res = await fetch("/api/platform/v1/actions/ledger");
+      if (!res.ok) throw new Error(`Action ledger failed (${res.status})`);
+      return res.json();
+    },
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 30 * 1000,
+    }
+  );
+
+  return {
+    ledger: data,
+    error,
+    isLoading,
+    refresh: mutate,
+  };
+}

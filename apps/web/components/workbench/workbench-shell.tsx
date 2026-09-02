@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Save, Brain, Zap, CheckCircle2, X, ChevronDown, Loader } from "lucide-react";
 import { useWorkspaceDiscovery } from "@/lib/platform/hooks";
+import { ActionLedger } from "./action-ledger";
 import type { TwinSignal } from "@/lib/ai/twin/engine";
 
 // Lazy load the twin signals hook to prevent router initialization errors
@@ -159,6 +160,8 @@ export function WorkbenchShell({
           ) : (
             <p className="text-muted-foreground text-sm mb-6">Loading workspace&hellip;</p>
           )}
+
+          <ActionLedger />
 
           {children}
         </div>
