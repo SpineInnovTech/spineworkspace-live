@@ -92,6 +92,13 @@ export interface Env {
   SPINE?: Fetcher;
   MCP_POOL?: Fetcher;
   /**
+   * Opt-in shared secret for the MCP Pool's bearer guard. When set, the
+   * /api/v1/mcp-pool proxy forwards `Authorization: Bearer <key>` to the Pool;
+   * when unset, no header is sent and the Pool's guard (if active) would 401.
+   * Provisioned via `wrangler secret put MCP_POOL_API_KEY`.
+   */
+  MCP_POOL_API_KEY?: string;
+  /**
    * MarketplaceInstallation state machine. Owns the governed onboarding
    * sequence for every entry channel:
    *   initiated → identity_required → workspace_required → consent_required
@@ -503,6 +510,13 @@ function routeRequest(
       const reqHeaders = new Headers(request.headers);
       reqHeaders.set("cf-worker", "gateway");
       if (tenantId) reqHeaders.set("x-tenant-id", tenantId);
+      // Opt-in MCP Pool bearer forwarding: the Pool's API-key guard is dormant
+      // unless MCP_POOL_API_KEY is provisioned on it, and this header is only
+      // sent when the same secret is provisioned here. Never forward the pool
+      // secret to any other target.
+      if (target === "MCP_POOL" && env.MCP_POOL_API_KEY) {
+        reqHeaders.set("Authorization", `Bearer ${env.MCP_POOL_API_KEY}`);
+      }
       const forwardReq = new Request(request, { headers: reqHeaders });
       return resilientFetch(serviceName, fetcher, forwardReq, tenantId);
     }

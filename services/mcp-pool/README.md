@@ -42,34 +42,53 @@ The token is compared in constant time (`timingSafeEqual` in `src/auth.ts`).
 
 ### Enabling the guard (deliberate two-step action)
 
-1. Set the secret on the Pool for the target environment:
+Both internal callers already forward the secret when it is provisioned on them
+(opt-in on the caller side too — no header is sent while the caller's own secret
+is unset):
+
+- `services/gateway` — the `/api/v1/mcp-pool` proxy attaches
+  `Authorization: Bearer <MCP_POOL_API_KEY>` when `MCP_POOL_API_KEY` is set on
+  the Gateway.
+- `services/task-management` — `scheduler-do.ts` attaches the header on the
+  `/invoke` pool fallback and on notification dispatch when set on that worker.
+
+Enable in this order:
+
+1. Set the secret on **every HTTP caller** first, for the target environment:
+
+   ```bash
+   cd services/gateway           # then services/task-management
+   wrangler secret put MCP_POOL_API_KEY --env test    # or --env prod
+   ```
+
+   While the Pool's own secret is still unset the guard is dormant and the
+   header is simply ignored, so this step is safe to roll out first.
+
+2. Set the same secret on the Pool — the guard activates:
 
    ```bash
    cd services/mcp-pool
    wrangler secret put MCP_POOL_API_KEY --env test    # or --env prod
    ```
 
-2. Make **every HTTP caller** forward the same secret. Callers that reach the
-   Pool over a service binding must add the header to their request:
+Future HTTP callers must add the same opt-in forwarding before the guard can
+stay enabled:
 
-   ```ts
-   await env.MCP_POOL.fetch("http://mcp-pool/invoke", {
-     method: "POST",
-     headers: {
-       "Content-Type": "application/json",
-       Authorization: `Bearer ${env.MCP_POOL_API_KEY}`,
-     },
-     body: JSON.stringify({ capability, args, context }),
-   });
-   ```
+```ts
+await env.MCP_POOL.fetch("http://mcp-pool/invoke", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    ...(env.MCP_POOL_API_KEY
+      ? { Authorization: `Bearer ${env.MCP_POOL_API_KEY}` }
+      : {}),
+  },
+  body: JSON.stringify({ capability, args, context }),
+});
+```
 
-   Current internal callers to update before enabling: `services/gateway`
-   (`/api/v1/mcp-pool` proxy, `MCP_POOL` binding) and `services/task-management`
-   (`scheduler-do.ts` — `/invoke` fallback and notification dispatch).
-
-Enable in order — set the secret only after every caller forwards it — or
-in-flight invocations from a caller that does not yet send the header will start
-returning 401.
+Enabling the Pool before its callers forward the header will make in-flight
+invocations from those callers return 401.
 
 ## Deploy
 
