@@ -1,0 +1,118 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import {
+  ONBOARDING_COOKIE,
+  decodeOnboardingState,
+} from "@/lib/onboarding/server-state";
+import { traceHeaders } from "@/lib/trace";
+
+export const runtime = "nodejs";
+
+function gatewayOrigin(): string {
+  return (
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    "http://localhost:8786"
+  );
+}
+
+async function gatewayFetch<T>(
+  path: string,
+  tenantId: string,
+  init?: { method?: string; body?: unknown }
+): Promise<{ ok: boolean; status: number; payload: T | null }> {
+  try {
+    const res = await fetch(`${gatewayOrigin()}${path}`, {
+      method: init?.method ?? "GET",
+      headers: {
+        "content-type": "application/json",
+        "x-tenant-id": tenantId,
+        ...traceHeaders(init?.method ?? "GET"),
+      },
+      ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
+    });
+    const payload = (await res.json().catch(() => null)) as T | null;
+    return { ok: res.ok, status: res.status, payload };
+  } catch {
+    return { ok: false, status: 502, payload: null };
+  }
+}
+
+/**
+ * POST /api/onboarding/hydrate — trigger initial hydration (D4).
+ *
+ * For each connector the tenant connected, forwards to the Gateway's
+ * initial-hydration sync (`POST /api/v1/connector/sync/:provider/:tenantId`
+ * → CONNECTOR Loader). A triggered sync is reported as `triggered` — the
+ * trigger's 200 is NOT treated as hydration; completion is read from the
+ * reconciled entity state (GET below).
+ */
+export async function POST(request: NextRequest) {
+  const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
+  const tenantId = state?.tenantId;
+  if (!tenantId) {
+    return NextResponse.json({ error: "Organization required before hydration." }, { status: 409 });
+  }
+
+  const connected = (state.profile?.connectedConnectors as string | undefined)
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .slice(0, 5);
+
+  if (!connected || connected.length === 0) {
+    return NextResponse.json({
+      triggered: [],
+      note: "No sources connected — hydration will produce an honest empty state.",
+    });
+  }
+
+  const results = [];
+  for (const provider of connected) {
+    const outcome = await gatewayFetch<{ success?: boolean; error?: string }>(
+      `/api/v1/connector/sync/${encodeURIComponent(provider)}/${encodeURIComponent(tenantId)}`,
+      tenantId,
+      { method: "POST" }
+    );
+    results.push({
+      provider,
+      triggered: outcome.ok,
+      error: outcome.ok ? null : (outcome.payload as { error?: string } | null)?.error ?? `sync trigger failed (${outcome.status})`,
+    });
+  }
+
+  return NextResponse.json({ triggered: results });
+}
+
+/**
+ * GET /api/onboarding/hydrate — reconciled hydration progress.
+ *
+ * Entity counts come from the Gateway's spine entity read (`total`, plus the
+ * `creamy` partial-slice flag). Per-provider sync status is best-effort.
+ * This — not the trigger response — is what hydration completion means.
+ */
+export async function GET(request: NextRequest) {
+  const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
+  const tenantId = state?.tenantId;
+  if (!tenantId) {
+    return NextResponse.json({ error: "Organization required before hydration." }, { status: 409 });
+  }
+
+  const entities = await gatewayFetch<{ total?: number; creamy?: boolean; entities?: unknown[] }>(
+    "/api/v1/pipeline/entities?limit=1",
+    tenantId
+  );
+
+  const syncStatus = await gatewayFetch<{ connectors?: Array<{ id?: string; status?: string }> }>(
+    "/api/v1/connectors/sync-status",
+    tenantId
+  );
+
+  return NextResponse.json({
+    entitiesTotal: entities.ok ? (entities.payload?.total ?? 0) : null,
+    creamy: entities.ok ? Boolean(entities.payload?.creamy) : null,
+    entitiesAvailable: entities.ok,
+    providers: syncStatus.ok ? (syncStatus.payload?.connectors ?? null) : null,
+  });
+}

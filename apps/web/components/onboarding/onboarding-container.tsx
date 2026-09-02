@@ -20,14 +20,12 @@ import {
   IndustryStep,
   ConfirmStep,
 } from "./steps";
-import {
-  ActivateStepShell,
-  HydrationStepShell,
-  ProjectionsStepShell,
-} from "./step-shells";
 import { ConnectStep } from "./connect-step";
 import { DiscoverStep } from "./discover-step";
 import { ConfigureStep, type ConfigurePreferences } from "./configure-step";
+import { ActivateStep } from "./activate-step";
+import { HydrationStep } from "./hydration-step";
+import { ProjectionsStep } from "./projections-step";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
 interface OnboardingContainerProps {
@@ -221,6 +219,9 @@ export function OnboardingContainer({
 
   const handleContinue = async () => {
     if (!currentStepValid || isSubmitting) return;
+    // The projections step owns its own completion ("Enter Workspace") —
+    // submitting from both paths would double-run finalize.
+    if (step === "projections") return;
 
     // Work-profile advances through its internal panels first.
     if (step === "work-profile" && workProfilePanel < WORK_PROFILE_PANELS.length - 1) {
@@ -299,17 +300,6 @@ export function OnboardingContainer({
     });
     dispatch({ type: "next" });
   };
-
-  const stepNote = useMemo(() => {
-    switch (step) {
-      case "hydration":
-        return "Business Spine, Personal Context, and Memory hydration is wired in Phase 4.";
-      case "projections":
-        return "Projection compilation from hydrated Spine state is wired in Phase 4.";
-      default:
-        return undefined;
-    }
-  }, [step]);
 
   return (
     <OnboardingLayout
@@ -421,9 +411,46 @@ export function OnboardingContainer({
           </div>
         </div>
       )}
-      {step === "activate" && <ActivateStepShell />}
-      {step === "hydration" && <HydrationStepShell note={stepNote} />}
-      {step === "projections" && <ProjectionsStepShell note={stepNote} />}
+      {step === "activate" && (
+        <ActivateStep
+          onComplete={() => {
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+              profile: { activationRequested: true },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
+      )}
+      {step === "hydration" && (
+        <HydrationStep
+          onError={setStepError}
+          onComplete={(outcome) => {
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+              profile: { hydrationOutcome: outcome.honest, hydratedEntities: outcome.entitiesTotal ?? 0 },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
+      )}
+      {step === "projections" && (
+        <ProjectionsStep
+          onError={setStepError}
+          onComplete={() => {
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+            });
+            dispatch({ type: "submit" });
+            void finalizeOnboarding();
+          }}
+        />
+      )}
     </OnboardingLayout>
   );
 }
