@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@integratewise/design-system": "workspace:*",
     "@tailwindcss/postcss": "^4.1.9",
     "geist": "^1.7.2",
     "lucide-react": "^1.28.0",

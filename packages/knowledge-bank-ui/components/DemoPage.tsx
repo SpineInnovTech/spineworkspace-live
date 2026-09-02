@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { IconButton } from "@integratewise/design-system";
 
 const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
   const [copied, setCopied] = useState(false);
@@ -10,16 +11,16 @@ const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
   };
 
   return (
-    <div className="bg-slate-900 rounded-lg relative border border-slate-700">
-      <button
+    <div className="bg-muted rounded-lg relative border border-border">
+      <IconButton
+        label="Copy code"
         onClick={handleCopy}
-        className="absolute top-3 right-3 p-1.5 bg-slate-700 rounded-md text-slate-300 hover:bg-slate-600 hover:text-white transition-all"
-        aria-label="Copy code"
+        className="absolute top-2 right-2"
       >
         {copied ? (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 text-green-400"
+            className="h-5 w-5 text-success"
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -46,7 +47,7 @@ const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
           </svg>
         )}
       </button>
-      <pre className="p-4 text-sm text-slate-200 overflow-x-auto">
+      <pre className="p-4 text-sm font-mono text-foreground overflow-x-auto">
         <code>{code}</code>
       </pre>
     </div>
@@ -88,12 +89,12 @@ const DemoPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold text-white mb-6">API & Demo Script</h1>
+      <h1 className="text-3xl font-bold text-foreground mb-6">API & Demo Script</h1>
 
       <div className="space-y-12">
         <div>
-          <h2 className="text-2xl font-bold text-white mb-4">API Endpoint: Ingest Session</h2>
-          <p className="text-slate-400 mb-4">
+          <h2 className="text-2xl font-bold text-foreground mb-4">API Endpoint: Ingest Session</h2>
+          <p className="text-muted-foreground mb-4">
             Use this endpoint to send a completed session summary to the Knowledge Bank. This
             simulates the action of a provider-neutral AI connector after a user's session ends.
           </p>
@@ -101,8 +102,8 @@ const DemoPage: React.FC = () => {
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold text-white mb-4">Demo Script</h2>
-          <div className="prose prose-invert max-w-none prose-li:my-2 prose-ul:pl-5 prose-ol:pl-5 text-slate-300">
+          <h2 className="text-2xl font-bold text-foreground mb-4">Demo Script</h2>
+          <div className="prose max-w-none prose-li:my-2 prose-ul:pl-5 prose-ol:pl-5 text-foreground">
             <ol>
               <li>
                 <strong>Show the Inbox:</strong> Explain this is the "firehose" of all incoming
