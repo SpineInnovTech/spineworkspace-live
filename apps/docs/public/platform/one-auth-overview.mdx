@@ -6,9 +6,9 @@
 
 ## What is One Auth?
 
-One Auth is the **unified identity and access layer** for Spine Workspace. It solves the fundamental problem of **identity fragmentation** — where every SaaS tool has its own login, its own permissions, and its own concept of "who you are."
+One Auth is the **unified identity and access layer** for SpineWorkspace. It solves the fundamental problem of **identity fragmentation** — where every SaaS tool has its own login, its own permissions, and its own concept of "who you are."
 
-With One Auth, you sign in **once** to Spine Workspace, and that identity **flows through** to every connected system, every capability, and every agent.
+With One Auth, you sign in **once** to SpineWorkspace, and that identity **flows through** to every connected system, every capability, and every agent.
 
 ### The Problem It Solves
 
@@ -22,7 +22,7 @@ User → Salesforce (login) → HubSpot (login) → Stripe (login) → Slack (lo
 
 With One Auth:
 ```
-User → Spine Workspace (login)
+User → SpineWorkspace (login)
      ↓
   One Auth Token
      ↓
@@ -52,9 +52,9 @@ One Auth supports multiple authentication methods:
 
 ### 2. Identity Delegation
 
-When you connect a tool (Salesforce, HubSpot, etc.), One Auth **delegates** your Spine Workspace identity to that tool:
+When you connect a tool (Salesforce, HubSpot, etc.), One Auth **delegates** your SpineWorkspace identity to that tool:
 
-1. You authenticate to Spine Workspace
+1. You authenticate to SpineWorkspace
 2. You authorize the connector to access the tool on your behalf
 3. One Auth generates a **delegated token** for that tool
 4. The connector uses that token to read/write data
@@ -125,7 +125,7 @@ objects:
 
 **Problem**: Sales reps need to access Salesforce, HubSpot, Gmail, Slack, and LinkedIn — each with separate logins.
 
-**Solution**: Sign in once to Spine Workspace, access all tools through One Auth delegation.
+**Solution**: Sign in once to SpineWorkspace, access all tools through One Auth delegation.
 
 **Result**: 5 logins → 1 login, 80% reduction in authentication friction.
 
@@ -168,19 +168,19 @@ objects:
 │                    AUTHENTICATION FLOW                        │
 ├─────────────────────────────────────────────────────────────┤
 │                                                               │
-│  1. User navigates to Spine Workspace                        │
+│  1. User navigates to SpineWorkspace                        │
 │     ↓                                                      │
 │  2. Redirect to Identity Provider (Google, MS, SAML)        │
 │     ↓                                                      │
 │  3. User authenticates with Identity Provider                │
 │     ↓                                                      │
-│  4. Identity Provider returns token to Spine Workspace     │
+│  4. Identity Provider returns token to SpineWorkspace     │
 │     ↓                                                      │
-│  5. Spine Workspace validates token, creates session        │
+│  5. SpineWorkspace validates token, creates session        │
 │     ↓                                                      │
 │  6. Session token returned to user (HTTP-only, secure)      │
 │     ↓                                                      │
-│  7. User accesses Spine Workspace with session token         │
+│  7. User accesses SpineWorkspace with session token         │
 │                                                               │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -338,7 +338,7 @@ auth:
 |---------|-------|----------|
 | "Access denied" | Missing OAuth scopes | Re-authorize with correct scopes |
 | "Token expired" | OAuth token expired | Automatic refresh (or re-authenticate) |
-| "Tool not connected" | Connector not configured | Add connector in Spine Workspace |
+| "Tool not connected" | Connector not configured | Add connector in SpineWorkspace |
 | "Permission denied" | Insufficient tool permissions | Update user permissions in tool |
 
 ### Performance Issues

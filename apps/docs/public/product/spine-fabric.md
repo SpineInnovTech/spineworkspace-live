@@ -7,7 +7,7 @@ Turn fragmented source data into connected **Business Context** in the Business 
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning; it becomes another collection of tools and interfaces.
+> **Business Context is the semantic foundation of SpineWorkspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, SpineWorkspace has no meaning; it becomes another collection of tools and interfaces.
 >
 > **The Spine gives work its business context.**
 

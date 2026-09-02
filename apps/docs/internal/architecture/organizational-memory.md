@@ -8,7 +8,7 @@
 ---
 
 **Company:** IntegrateWise  
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Foundation:** Business Contextual Spine
 
 ## Definition

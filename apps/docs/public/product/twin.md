@@ -1,8 +1,8 @@
 <!-- RENAMED: "Agentic Workbench" → "AI Workbench" per Founder Canon -->
 
-# Spine Workspace — AI Workbench Information Architecture
+# SpineWorkspace — AI Workbench Information Architecture
 
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Surface:** AI Workbench (Twin and Spine Agents)  
 **Foundation:** Business Contextual Spine (THE semantic foundation) + AI Continuity Memory
 
@@ -29,7 +29,7 @@ It is where Twin and Spine Agents:
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** The AI Workbench operates on Business Context, not raw data. Without Business Context, the AI Workbench has nothing to work with.
+> **Business Context is the semantic foundation of SpineWorkspace.** The AI Workbench operates on Business Context, not raw data. Without Business Context, the AI Workbench has nothing to work with.
 
 ## 2. IA model
 

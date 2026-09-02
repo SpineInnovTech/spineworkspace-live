@@ -1,10 +1,10 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 06_SPINEWORKSPACE_HUMAN_WORKBENCH_IA.md -->
 <!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# Spine Workspace — Human Workbench Information Architecture
+# SpineWorkspace — Human Workbench Information Architecture
 
 **Status:** CANONICAL TARGET  
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Surface:** Human Workbench  
 **Foundation:** Business Contextual Spine (THE semantic foundation)
 

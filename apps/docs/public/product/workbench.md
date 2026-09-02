@@ -1,7 +1,7 @@
 
-# Spine Workspace — Human Workbench Information Architecture
+# SpineWorkspace — Human Workbench Information Architecture
 
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Surface:** Human Workbench  
 **Foundation:** Business Contextual Spine (THE semantic foundation)
 
@@ -22,7 +22,7 @@ It is not:
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Without Business Context, the Workbench has nothing to present. With it, the Workbench already knows what matters, what changed, and what needs attention.
+> **Business Context is the semantic foundation of SpineWorkspace.** Without Business Context, the Workbench has nothing to present. With it, the Workbench already knows what matters, what changed, and what needs attention.
 
 ## 2. IA model
 

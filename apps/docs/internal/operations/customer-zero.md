@@ -5,11 +5,11 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Customer Zero must exercise the establishment, maintenance, and serving of Business Context. Without Business Context, Customer Zero has nothing to prove.
+> **Business Context is the semantic foundation of SpineWorkspace.** Customer Zero must exercise the establishment, maintenance, and serving of Business Context. Without Business Context, Customer Zero has nothing to prove.
 
 ## Purpose
 
-IntegrateWise runs Spine Workspace on its own operations before generalizing patterns.
+IntegrateWise runs SpineWorkspace on its own operations before generalizing patterns.
 
 The live Customer Zero surface should exercise:
 

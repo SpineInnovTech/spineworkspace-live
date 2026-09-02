@@ -5,14 +5,14 @@
 
 **Status:** Canonical GTM Target  
 **Company:** IntegrateWise  
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Primary wedge:** Account Success / Customer Success  
 **Initial market:** India SMB SaaS  
 **Foundation:** Business Contextual Spine (THE semantic foundation)
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** GTM messaging must explain how the product establishes, maintains, and serves Business Context. Without Business Context, the product has no meaning.
+> **Business Context is the semantic foundation of SpineWorkspace.** GTM messaging must explain how the product establishes, maintains, and serves Business Context. Without Business Context, the product has no meaning.
 
 ## 1. GTM thesis
 
@@ -22,7 +22,7 @@ The deeper problem is:
 
 > **Business Context and work are fragmented across tools, people and AI systems, forcing humans to reconstruct context and coordinate execution manually.**
 
-Spine Workspace creates a shared Business Context and coordinates work between people and AI without requiring customers to replace the systems they already use.
+SpineWorkspace creates a shared Business Context and coordinates work between people and AI without requiring customers to replace the systems they already use.
 
 ## 2. Initial ICP
 
@@ -395,19 +395,19 @@ Existing Business Systems
 
 Response:
 
-> Spine Workspace is not replacing the CRM. It connects the context around the CRM so people and AI can work across the business systems already in place.
+> SpineWorkspace is not replacing the CRM. It connects the context around the CRM so people and AI can work across the business systems already in place.
 
 ### "We already use ChatGPT/Claude."
 
 Response:
 
-> Those models provide intelligence. Spine Workspace provides the governed business context, work continuity, user-specific Twin and execution loop around that intelligence.
+> Those models provide intelligence. SpineWorkspace provides the governed business context, work continuity, user-specific Twin and execution loop around that intelligence.
 
 ### "We already have automation."
 
 Response:
 
-> Automation executes predefined paths. Spine Workspace coordinates contextual work, allocates work between humans and AI, governs consequential actions and reconciles the resulting business state.
+> Automation executes predefined paths. SpineWorkspace coordinates contextual work, allocates work between humans and AI, governs consequential actions and reconciles the resulting business state.
 
 ### "Will AI replace our CSMs?"
 

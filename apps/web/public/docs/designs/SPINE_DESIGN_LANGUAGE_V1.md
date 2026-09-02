@@ -1,4 +1,4 @@
-# Spine Workspace Design Language v1
+# SpineWorkspace Design Language v1
 
 > **Status: FROZEN (v1.0)** — 2026-09-02
 > This document is the design-language contract for all IntegrateWise / SpineWorkspace surfaces.

@@ -1,11 +1,11 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 39_PRICING_COMMERCIAL_MODEL.md -->
 <!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# Spine Workspace Pricing & Commercial Model
+# SpineWorkspace Pricing & Commercial Model
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Pricing must reflect the value of establishing, maintaining, and serving Business Context. Without Business Context, the product has no value to price.
+> **Business Context is the semantic foundation of SpineWorkspace.** Pricing must reflect the value of establishing, maintaining, and serving Business Context. Without Business Context, the product has no value to price.
 
 ## Commercial principle
 

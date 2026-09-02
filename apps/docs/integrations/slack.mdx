@@ -1,8 +1,8 @@
 # Slack Connector
 
-> Connect Slack to Spine Workspace to unify conversations, threads, and team collaboration into your shared business context.
+> Connect Slack to SpineWorkspace to unify conversations, threads, and team collaboration into your shared business context.
 
-The Slack connector brings your team communication into Spine Fabric, where messages become evidence attached to the right entities. Every Slack conversation about a customer, deal, or support case is automatically linked to that entity in Spine Workspace, available to every domain workbench and agent.
+The Slack connector brings your team communication into Spine Fabric, where messages become evidence attached to the right entities. Every Slack conversation about a customer, deal, or support case is automatically linked to that entity in SpineWorkspace, available to every domain workbench and agent.
 
 ---
 
@@ -74,9 +74,9 @@ users:read.email
 2. Review and authorize the permissions
 3. Copy the **Bot User OAuth Token** (starts with `xoxb-`)
 
-### Step 4: Authenticate in Spine Workspace
+### Step 4: Authenticate in SpineWorkspace
 
-1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+1. In SpineWorkspace, navigate to **Connectors** → **Add Connector**
 2. Select **Slack** from the Communication category
 3. Click **Connect**
 4. Enter your Bot Token
@@ -143,7 +143,7 @@ entityLinking:
 
 ### Step 7: Test & Go Live
 
-Send a test message in a monitored channel, verify it appears in Spine Workspace linked to the correct entity, then enable full monitoring.
+Send a test message in a monitored channel, verify it appears in SpineWorkspace linked to the correct entity, then enable full monitoring.
 
 ---
 
@@ -255,7 +255,7 @@ Slack File      → Spine Document
 Begin with 3-5 critical channels (Sales, Support, Customer Success) before expanding to all channels.
 
 ### 2. Use Channel Topics
-Set clear channel topics to help with automatic categorization in Spine Workspace:
+Set clear channel topics to help with automatic categorization in SpineWorkspace:
 - `#sales-acme` → Account: Acme Inc
 - `#support-urgent` → Priority: High
 - `#deal-big-deal` → Opportunity: Big Deal
@@ -357,7 +357,7 @@ Slack messages can be enriched with data from other connectors:
 
 ## Workflow Automation
 
-Use Slack messages as triggers for Spine Workspace workflows:
+Use Slack messages as triggers for SpineWorkspace workflows:
 
 - **Support Escalation**: Message in #support-urgent with `priority:high` → Create high-priority case
 - **Deal Update**: Message in #sales with `opportunity:Deal-123` and `stage:closed-won` → Update opportunity stage
@@ -370,7 +370,7 @@ Use Slack messages as triggers for Spine Workspace workflows:
 - [Communication Integrations Overview](/integrations/communication) — All communication connectors
 - [Slack + CRM Integration Guide](/guides/slack-crm-integration) — Link conversations to records
 - [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
-- [Customer Support on Spine Workspace](/solutions/customer-support) — Support solution overview
+- [Customer Support on SpineWorkspace](/solutions/customer-support) — Support solution overview
 
 ---
 

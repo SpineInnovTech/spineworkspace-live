@@ -1,5 +1,5 @@
 
-# Spine Workspace / IntegrateWise — Website Canonical
+# SpineWorkspace / IntegrateWise — Website Canonical
 
 
 ## 1. Domain architecture
@@ -34,7 +34,7 @@ Purpose:
 - demo conversion;
 - product resources.
 
-The existing source material already distinguishes IntegrateWise as company/brand and Spine Workspace as product and identifies the product's Business Context / memory / continuity framing. fileciteturn21file8L1039-L1055
+The existing source material already distinguishes IntegrateWise as company/brand and SpineWorkspace as product and identifies the product's Business Context / memory / continuity framing. fileciteturn21file8L1039-L1055
 
 ## 2. IntegrateWise corporate sitemap
 
@@ -74,9 +74,9 @@ CTA:
 
 Secondary:
 
-> Explore Spine Workspace
+> Explore SpineWorkspace
 
-## 3. Spine Workspace product sitemap
+## 3. SpineWorkspace product sitemap
 
 ```text
 spineworkspace.com
@@ -124,7 +124,7 @@ Alternative:
 
 Supporting:
 
-> **Spine Workspace connects the systems your business already uses into contextual business memory, then gives every person and their Twin the context, work and governed capabilities needed to move outcomes forward.**
+> **SpineWorkspace connects the systems your business already uses into contextual business memory, then gives every person and their Twin the context, work and governed capabilities needed to move outcomes forward.**
 
 CTA:
 
@@ -132,7 +132,7 @@ CTA:
 
 Secondary:
 
-> Explore Spine Workspace
+> Explore SpineWorkspace
 
 ### Section 2 — The problem
 
@@ -349,7 +349,7 @@ CTA:
 
 ### `/product`
 
-Explain Spine Workspace as the customer product.
+Explain SpineWorkspace as the customer product.
 
 ### `/spine`
 

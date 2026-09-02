@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "IntegrateWise Spine Workspace",
+  "name": "IntegrateWise SpineWorkspace",
   "theme": "mint",
   "favicon": "/logo/light.svg",
   "logo": {
@@ -215,7 +215,7 @@
         ]
       },
       {
-        "tab": "Spine Workspace",
+        "tab": "SpineWorkspace",
         "groups": [
           {
             "group": "00 · Founder Canon",
@@ -474,7 +474,7 @@
         "tab": "The Solution",
         "groups": [
           {
-            "group": "Spine Workspace Overview",
+            "group": "SpineWorkspace Overview",
             "collapsed": false,
             "pages": [
               "the-solution/what-is-spine-workspace",

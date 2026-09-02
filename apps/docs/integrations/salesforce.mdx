@@ -1,6 +1,6 @@
 # Salesforce Connector
 
-> Connect Salesforce to Spine Workspace to unify accounts, contacts, opportunities, cases, and activities into your shared business context.
+> Connect Salesforce to SpineWorkspace to unify accounts, contacts, opportunities, cases, and activities into your shared business context.
 
 The Salesforce connector brings your CRM data into Spine Fabric, where it becomes part of the unified Business Context that every domain workbench and agent can access. Sales, Account Success, Support, and Finance all work from the same Salesforce-fed customer picture, with governed write-back through capabilities.
 
@@ -44,7 +44,7 @@ All custom objects are supported. The connector automatically discovers and maps
 
 ### Step 1: Authenticate
 
-1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+1. In SpineWorkspace, navigate to **Connectors** → **Add Connector**
 2. Select **Salesforce** from the CRM category
 3. Click **Connect**
 4. You'll be redirected to Salesforce for OAuth authentication
@@ -103,7 +103,7 @@ The connector auto-maps standard Salesforce fields to Spine Fabric entities. Rev
 Run a test sync with a small dataset:
 - Select 5-10 test accounts
 - Sync 1 month of activities
-- Verify data appears in Spine Workspace
+- Verify data appears in SpineWorkspace
 
 ### Step 5: Go Live
 
@@ -255,7 +255,7 @@ Custom fields are supported, but each adds complexity. Only map fields that are 
 ## Limitations
 
 - **Sandbox vs Production**: Connector must be configured separately for each Salesforce environment
-- **Sharing Rules**: IntegrateWise respects Salesforce sharing rules; if a user can't see a record in Salesforce, they can't see it in Spine Workspace
+- **Sharing Rules**: IntegrateWise respects Salesforce sharing rules; if a user can't see a record in Salesforce, they can't see it in SpineWorkspace
 - **Deleted Records**: Deleted Salesforce records are soft-deleted in Spine Fabric (marked as inactive, not removed)
 - **Chatter**: Chatter feed data is not synced by default (can be enabled on request)
 - **Files**: Attachments and Files are referenced but not downloaded (links preserved)
