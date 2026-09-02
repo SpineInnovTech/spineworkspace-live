@@ -1,11 +1,16 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 02_INTEGRATEWISE_SPINEWORKSPACE_ARCHITECTURE_v3.2.md -->
+<!-- STATUS: SUPerseded by Founder Canon for product/experience semantics -->
+<!-- retained for implementation contracts and technical architecture details -->
 
-# IntegrateWise — SpineWorkspace Product and Platform Architecture
+# IntegrateWise — Spine Workspace Product and Platform Architecture
 
-**Status:** CANONICAL · Primary architecture document
-**Version:** 3.2 (human–AI work coordination, contextual business memory, Workbench IA and Bridge architecture)
-**Date:** 2026-08-25 · doctrine updated; Part III remains a dated repository snapshot at commit `2187bc91`
-**Supersedes:** every other document in `docs/architecture/`. See [Appendix L](#appendix-l--document-disposition).
+> **This document is superseded by the Founder Canon for product framing, terminology and experience architecture.** See `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (31 August 2026) as the authoritative source. This file is retained for implementation contracts, technical architecture details and historical reference.
+
+**Status:** RETAINED for technical contracts · Superseded for product framing  
+**Version:** 3.2 (human–AI work coordination, contextual business memory, Workbench IA and Bridge architecture)  
+**Date:** 2026-08-25 · doctrine updated; Part III remains a dated repository snapshot at commit `2187bc91`  
+**Supersedes:** every other document in `docs/architecture/` for technical contracts. See [Appendix L](#appendix-l--document-disposition).  
+**Superseded by:** `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` for product/experience semantics.
 
 ---
 
@@ -54,15 +59,14 @@ The following labels are used in diagrams and matrices:
 
 ### Non-negotiable laws, in one page
 
-1. **Company/Product Law.** **IntegrateWise is the company. SpineWorkspace is the product.**
-   IntegrateWise provides the platform substrate; SpineWorkspace is what the customer uses to
+0. **Tier-0: Business Context Law.** **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning. The Spine gives work its business context. If a feature cannot explain how it relates to Business Context, Work, or a Business Outcome, it does not yet have a meaningful place in Spine Workspace.
+1. **Company/Product Law.** **IntegrateWise is the company. Spine Workspace is the product.**
+   IntegrateWise provides the platform substrate; Spine Workspace is what the customer uses to
    coordinate human–AI work.
 2. **Organization-to-Work Law.** The organization defines goals, objectives, needs and
    standards. Those objectives cascade into domain- and role-aligned work without creating
    departmental copies of truth.
-3. **Spine Fabric Law.** Spine Fabric is the contextual business memory and operational
-   continuity layer. It is the organization's connected representation of entities, work,
-   state, relationships, events, decisions, evidence, provenance and memory.
+3. **Spine Fabric Law.** The Business Contextual Spine is THE semantic foundation. It IS the organization's memory — the connected representation of entities, work, state, relationships, events, decisions, evidence, provenance and memory. Without it, nothing in Spine Workspace has meaning. Personal Contextual Memory and AI Continuity Memory are working continuities that serve Business Context; they are not equal peers to it.
 4. **Canonical Truth Law.** The canonical Spine is owned and governed by the organization.
    AI does not read or write canonical storage directly.
 5. **AI Sandbox Law.** AI operates only on a bounded, tenant-, user-, role-, task- and
@@ -74,11 +78,10 @@ The following labels are used in diagrams and matrices:
 7. **Work Law.** Work, not the task or application, is the primary unit of coordination. A
    piece of work may contain tasks, decisions, communications, approvals, research, execution,
    exceptions and outcomes across people, AI and systems.
-8. **Work Allocation Law.** SpineWorkspace continuously determines who or what should perform
+8. **Work Allocation Law.** Spine Workspace continuously determines who or what should perform
    each part of work — human, Twin, agent, system or human + AI — using capability,
    responsibility, authority, risk, context, urgency, cost and need.
-9. **Twin Law.** Each user receives a bounded Twin as their AI work partner. The Twin reasons,
-   coordinates, delegates and monitors work, but never owns canonical truth or authority.
+9. **Twin Law.** Each user receives a bounded Twin as their AI work partner within the AI Workbench. The Twin reasons, coordinates, delegates and monitors work over Business Context, but never owns canonical truth or authority. The AI Workbench is the machine-side operating environment; Twin is the human-facing cognitive participant within it.
 10. **Coworker Law.** The Coworker is the contextual companion that observes the user's active
     work surface and interaction, assembles relevant context, supports communication and keeps
     the user's work and Twin context aligned without becoming a second authority.
@@ -181,8 +184,8 @@ know_.
 | Name | Canonical meaning | Never use it to mean |
 | --- | --- | --- |
 | **IntegrateWise** | The company and platform builder/operator | The customer-facing product, a workbench, a database or an AI agent |
-| **SpineWorkspace** | The customer product: a human–AI work coordination environment grounded in Spine Fabric | The company, a raw database viewer, an integration-only product or an autonomous agent platform |
-| **Spine Fabric** | The contextual business memory and operational continuity substrate inside SpineWorkspace | A single database, unrestricted data lake, AI memory store or public MCP |
+| **Spine Workspace** | The customer product: a human–AI work coordination environment grounded in Spine Fabric | The company, a raw database viewer, an integration-only product or an autonomous agent platform |
+| **Spine Fabric** | The contextual business memory and operational continuity substrate inside Spine Workspace | A single database, unrestricted data lake, AI memory store or public MCP |
 | **Workbench** | The human-facing operational surface where role-specific work is understood and progressed | A separate departmental product |
 | **Twin** | The bounded AI work partner assigned to a user | A generic chatbot or autonomous authority |
 | **Coworker** | The contextual companion that assembles active-screen context and supports communication between human, Twin and systems | A second Twin, source-of-truth service or execution authority |
@@ -206,7 +209,7 @@ not "what can AI automate?" but:
 
 > **How should humans and AI share the work required to achieve the organization's goals?**
 
-SpineWorkspace exists to solve that problem.
+Spine Workspace exists to solve that problem.
 
 ### 1.2 Organizational model: goals become coordinated work
 
@@ -270,7 +273,7 @@ communications while remaining one continuity thread.
 
 The response is not to replace the systems where business work already happens, nor to attach a
 separate assistant to every silo. IntegrateWise provides the substrate that connects those
-systems into Spine Fabric. SpineWorkspace then projects the relevant organizational context into
+systems into Spine Fabric. Spine Workspace then projects the relevant organizational context into
 the human Workbench and a bounded AI sandbox so humans and AI can operate on the same work without
 sharing the same authority.
 
@@ -320,12 +323,12 @@ Improved Business Outcomes
 Potentially Higher Profitability
 ```
 
-Profitability is an outcome, not a product guarantee. SpineWorkspace improves the operating
+Profitability is an outcome, not a product guarantee. Spine Workspace improves the operating
 conditions that can produce it.
 
 ### 1.6 Four failure modes
 
-| Failure | Root cause | SpineWorkspace response |
+| Failure | Root cause | Spine Workspace response |
 | --- | --- | --- |
 | **Fragmentation** | Work and context scattered across systems | **Spine Fabric + Connectivity** |
 | **Human API** | People manually bridge systems and explain context | **Workbench + Coworker + Capability Fabric** |
@@ -334,7 +337,7 @@ conditions that can produce it.
 
 ## 1.1 Contextual business memory is the product foundation
 
-**Spine Fabric is the core contextual business memory layer of SpineWorkspace.** It converges fragmented operational context from the systems an organization already uses, preserves provenance and continuity, and provides governed projections for humans and AI.
+**Spine Fabric is the core contextual business memory layer of Spine Workspace.** It converges fragmented operational context from the systems an organization already uses, preserves provenance and continuity, and provides governed projections for humans and AI.
 
 The organization has one canonical operational reality. Users see role/domain/responsibility projections of that reality. AI does not own or directly mutate canonical Spine; it operates in the bounded Operational Sandbox.
 
@@ -505,7 +508,7 @@ than becoming new product concepts.
 | --- | --- | --- |
 | **ORGANIZATION** | The tenant-level operating system of goals, needs, standards, policies, domains and responsibilities | Spine / Governance |
 | **GOAL** | A desired organizational result that gives work its purpose | Organization |
-| **WORK** | Coordinated activity moving an objective toward an outcome across humans, AI and systems | SpineWorkspace |
+| **WORK** | Coordinated activity moving an objective toward an outcome across humans, AI and systems | Spine Workspace |
 | **WORK GRAPH** | Connected representation of goals, work, entities, people, dependencies, decisions, capabilities, executions and outcomes | Spine Fabric |
 | **CONTEXT** | The relevant state required to understand current work and choose the next action | Context Assembly |
 | **MEMORY** | Retained interpreted knowledge derived from observations, outcomes and prior work, with provenance and scope | Spine Fabric |
@@ -544,7 +547,7 @@ HOW DOES IT REMAIN COHERENT?       → CONTINUITY
 
 | # | Law | Statement | What it prevents |
 | --- | --- | --- | --- |
-| 1 | **Company/Product Law** | IntegrateWise is the company; SpineWorkspace is the product | Naming and ownership ambiguity |
+| 1 | **Company/Product Law** | IntegrateWise is the company; Spine Workspace is the product | Naming and ownership ambiguity |
 | 2 | **Organization-to-Work Law** | Goals and needs cascade into work; work remains connected across roles and domains | Departmental silos and orphan tasks |
 | 3 | **Spine Fabric Law** | Contextual business memory is the shared continuity substrate | Rebuilding context in every application |
 | 4 | **Canonical Separation Law** | AI never receives direct canonical Spine access | AI becoming a source-of-truth authority |
@@ -635,11 +638,11 @@ of the above. It is not itself a customer Workbench.
 
 ## 7. The runtime sequence
 
-The architecture has two related sequences. The first is the **SpineWorkspace Work Operating
+The architecture has two related sequences. The first is the **Spine Workspace Work Operating
 Loop** — the product story. The second is the **platform runtime** — the infrastructure that makes
 the product loop reliable.
 
-### 7.1 SpineWorkspace Work Operating Loop
+### 7.1 Spine Workspace Work Operating Loop
 
 ```text
 Organization Goal / Need
@@ -1520,7 +1523,7 @@ The Twin's internal reasoning may use OODA:
 OBSERVE → ORIENT → DECIDE → ACT
 ```
 
-But OODA is not the product's top-level loop. The Twin's OODA operates inside the SpineWorkspace
+But OODA is not the product's top-level loop. The Twin's OODA operates inside the Spine Workspace
 Work Operating Loop.
 
 The broader Twin operating grammar is:
@@ -1952,8 +1955,8 @@ surface is structurally incapable of autonomous mutation.
 
 ```
 IntegrateWise               = company / firm
-SpineWorkspace             = product and user's single connected operational surface
-Role workbench              = hostname- and authority-selected projection inside SpineWorkspace
+Spine Workspace             = product and user's single connected operational surface
+Role workbench              = hostname- and authority-selected projection inside Spine Workspace
 Workspace                   = tenant/user scope inside the product
 IW-Spine-Network            = the public distribution identity
 IW-Spine-Network Plugin     = plugin-directory package (MCP app UI + skills)
@@ -1962,7 +1965,7 @@ IW Spine Tools              = the public 19-tool MCP interface
 Spine Fabric              = the canonical operating model and truth substrate
 ```
 
-> **SpineWorkspace is built by IntegrateWise and runs on the IW-Spine-Network contract.**
+> **Spine Workspace is built by IntegrateWise and runs on the IW-Spine-Network contract.**
 
 Publishing to a channel publishes a **channel-specific package bound to the same public
 contract** — never a different backend. Installing does not clone Customer Zero: activation
@@ -1976,11 +1979,11 @@ that boundary.
 | --------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
 | **IW-Spine-Network MCP**    | Bring continuity and governed action into your AI workspace | Tool-first, conversational invocation            | Remote MCP server exposing the 19 semantic tools         |
 | **IW-Spine-Network Plugin** | See and operate your connected workspace inside the AI host | Embedded Workbench, contextual Twin, approval UI | Host app with UI resources and skills, same MCP contract |
-| **SpineWorkspace**         | Operate the complete connected workspace directly           | Full browser Workbench                           | Browser application on the same Gateway                  |
+| **Spine Workspace**         | Operate the complete connected workspace directly           | Full browser Workbench                           | Browser application on the same Gateway                  |
 
 ### 16.3a Marketing-to-product routing
 
-The public marketing surface presents the **whole SpineWorkspace product**. Role and
+The public marketing surface presents the **whole Spine Workspace product**. Role and
 function pages explain relevant outcomes; they are not operational workbenches and do not
 choose an authenticated projection. From marketing, the user enters or activates the product;
 the role workbench then runs on a `*.spineworkspace.com` hostname selected from authenticated
@@ -1991,7 +1994,7 @@ flowchart LR
   Marketing["integratewise.ai: full product story, solutions, pricing and activation entry"] --> Auth["OneAuth / Flow D"]
   Auth --> Authority["Tenant + membership + consent + allowed role/workspace"]
   Authority --> Host["role.spineworkspace.com"]
-  Host --> Shell["One SpineWorkspace shell"]
+  Host --> Shell["One Spine Workspace shell"]
   Shell --> Projection["Role/task projection from Spine"]
   Internal["Internal projections: brandstore, book-of-records / orgmemory"] -. "never public marketing solutions" .-> Shell
 ```
@@ -2137,13 +2140,13 @@ Spec](../specifications/surfaces/MARKETPLACE_CHANNELS_AND_DATA_FLOW_SPEC.md).
 
 ### 16.7 Product and platform ownership
 
-| SpineWorkspace owns                                                                                                                   | IntegrateWise Platform owns                                                                                                                                                                              |
+| Spine Workspace owns                                                                                                                   | IntegrateWise Platform owns                                                                                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Workbench rendering, canvas composition, interaction state, contextual Twin UI, approval UI, onboarding and administration presentation | Identity resolution, tenant authority, connector catalog and credentials, canonical truth, projections, capability resolution, governance, execution, reconciliation, audit, semantic APIs |
 
-**No SpineWorkspace deployment becomes a second Fortress, connector runtime, credential store,
+**No Spine Workspace deployment becomes a second Fortress, connector runtime, credential store,
 canonical database, projection authority or provider-execution path.** IntegrateWise owns the
-underlying platform substrate; SpineWorkspace consumes it through stable contracts. Product frontends may
+underlying platform substrate; Spine Workspace consumes it through stable contracts. Product frontends may
 run anywhere; they are clients of the matching Gateway. The Platform authority stays
 Cloudflare-hosted.
 
@@ -2204,7 +2207,7 @@ architecture should be capable of attributing cost across:
 The strategic principle is:
 
 > **IntegrateWise provides the identity, connectivity, AI, execution, communication, governance
-> and infrastructure substrate required to run work; SpineWorkspace coordinates the work itself.**
+> and infrastructure substrate required to run work; Spine Workspace coordinates the work itself.**
 
 This does not imply that every internal infrastructure operation is separately billable. It means
 the platform is designed to understand the cost and performance of the operational work it enables.
@@ -2655,7 +2658,7 @@ Genuine forks, not deferred work. Each blocks something.
 | **M5**  | Canonical Spine on Neon only, or Neon plus a D1 read projection?                 | S0 step 2                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **M6**  | Is the Chat surface the Triage Hub, per `contracts/src/surfaces/chat.ts`?        | Sidebar structure, §11.2           | Better than a separate Triage nav entry; connects `Personal → Brainstorming Sessions` to the pipeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ~~D8~~  | ~~Repository structure~~                                                         | —                                  | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`integratewise-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@integratewise/auth-connectors-mfe`, `@integratewise/auth-onboarding-mfe`, `@integratewise/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md)                                                                                                                                   |
-| ~~D9~~  | ~~Is `IW-Continuity-Bridge` a live product name?~~                               | —                                  | **RESOLVED 2026-08-13.** IntegrateWise is the company; **SpineWorkspace** is the product. “IW Continuity Bridge” is historical. IW-Spine-Network remains a distribution/package contract, not the browser product name. |
+| ~~D9~~  | ~~Is `IW-Continuity-Bridge` a live product name?~~                               | —                                  | **RESOLVED 2026-08-13.** IntegrateWise is the company; **Spine Workspace** is the product. “IW Continuity Bridge” is historical. IW-Spine-Network remains a distribution/package contract, not the browser product name. |
 | ~~D6~~  | ~~MCP Pool: one control plane or three per-profile pools?~~                      | —                                  | **RESOLVED 2026-07-31.** One control plane. The public MCP surface is byte-identical across all three profiles; Pool is an operator control plane whose _administration UI_ is exposed only in `development` and `customer_zero`. Pool is never a tool surface, never a public route, and never named in a published artifact. `MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md` is superseded. See [MCP and Plugin Publishing Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md)                                                                             |
 
 ## 22. Change discipline
@@ -3059,11 +3062,11 @@ this document and `SPEC_AMENDMENTS_v1.md` now declare canonical status.
 | **KEEP** | `SPEC_AMENDMENTS_v1.md` | Explicit implementation corrections remain binding. |
 | **KEEP subordinate** | Retained specifications in Appendix L | Detailed contracts apply only where compatible; they cannot introduce doctrine or override this file. |
 | **ADAPT** | OneAuth, host-aware continuity and tenant Spine sources | Kept Flow D precedence, bounded reuse, tenant scope and evidence assembly; removed unrestricted host-trust implications. |
-| **ADAPT** | SpineWorkspace IA and domain taxonomy | Kept deterministic role hosts and one shell; separated public marketing from operational hostname authority and internal projections. |
+| **ADAPT** | Spine Workspace IA and domain taxonomy | Kept deterministic role hosts and one shell; separated public marketing from operational hostname authority and internal projections. |
 | **MERGE** | Architecture Lock, contracts, constitutions, Four Buttons and Twin behaviour | Compatible laws, OODA grammar, Silent Twin and governed execution now live in Parts I–II. |
 | **MERGE** | End-to-end maps and flow documents | A/B/C/D, task/result, approval/write, boundary and ownership views are consolidated here. |
 | **SPLIT** | “Spine” as one database | Canonical truth, operational state, evidence, retrieval, provenance and event history have explicit owners. |
-| **SPLIT** | Naming | IntegrateWise = firm; SpineWorkspace = product; Spine = context core; Platform = control substrate; IW-Spine-Network = distribution contract. |
+| **SPLIT** | Naming | IntegrateWise = firm; Spine Workspace = product; Spine = context core; Platform = control substrate; IW-Spine-Network = distribution contract. |
 | **MOVE** | Public solutions versus host registry | Marketing owns the full story; authenticated `*.spineworkspace.com` hosts request projections. Neither grants authority. |
 | **SUPERSEDE** | Old canonical/product/platform/end-state/end-to-end files and nine constitutions | Historical provenance remains; misleading headers now forward here. |
 | **REFERENCE ONLY** | Excavations, audits and proof reports | Evidence informs Part III but cannot create doctrine; dated claims require revalidation. |

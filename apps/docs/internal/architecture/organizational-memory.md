@@ -1,16 +1,29 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 04_ORG_MEMORY_CANONICAL_MODEL.md -->
+<!-- STATUS: SUPerseded by Founder Canon — retained for migration reference -->
 
 # Organizational Memory — Canonical Model
 
-**Company:** IntegrateWise
-**Product:** SpineWorkspace
-**Foundation:** Spine Fabric
+> **This document is superseded by the Founder Canon.** See `docs/canonical/13-MEMORY-KNOWLEDGE-EVIDENCE-AND-PRIVACY.md` for the authoritative memory model.
+
+---
+
+**Company:** IntegrateWise  
+**Product:** Spine Workspace  
+**Foundation:** Business Contextual Spine
 
 ## Definition
 
-Organizational Memory is the governed, provenance-bearing institutional knowledge that survives beyond a single session or agent and can be used as shared business context.
+**Business Context is THE organization's memory.** The Business Contextual Spine IS what the system knows, what is true enough to operate on, what is happening, what was decided, and what happened next.
 
-It is derived from organizational events, decisions, evidence, work outcomes and approved interpretations.
+Personal Contextual Memory and AI Continuity Memory are NOT equal peers to Business Context. They are working continuities that serve it — personal working notes for the human, working state for the AI. Neither is organizational memory. Neither is the Spine.
+
+## The three memory domains
+
+| Domain | What it is | Relationship to Business Context |
+|---|---|---|
+| **Business Context (Spine)** | THE organization's memory — objectives, KPIs, goals, decisions, evidence, lifecycle, outcomes | **THE thing.** Without it, nothing works. |
+| **Personal Contextual Memory** | Human's personal working notes, drafts, reminders, priorities | Working continuity that SERVES Business Context. Private by default. |
+| **AI Continuity Memory** | Twin/agent working state, plans, hypotheses, session continuity | Working continuity that SERVES Business Context. Not organizational truth. |
 
 ## It is not
 
@@ -41,177 +54,23 @@ Approval / Rejection / Defer
     ↓
 Canonical Promotion
     ↓
-Organizational Memory
+Business Context Updated
     ↓
 Index / Projection
     ↓
 Human + Twin Context
 ```
 
-## Memory scopes
+## Memory becomes organizational knowledge only through governance
 
 ```text
-Personal → Conversational → Agent → Organizational Staging → Organizational Published
+Source Data → Context → Work → Decision → Action → Outcome
+→ Re-ingestion → Verification → Reconciliation → Governance
+→ Business Context Update → Organizational Knowledge
 ```
 
-Only the governed promotion path can move material into Organizational Published.
-
-## Memory contract
-
-Every published memory item carries:
-
-- tenant identity;
-- memory ID;
-- category;
-- source evidence;
-- entity references;
-- provenance/lineage;
-- author/approver where applicable;
-- creation/update timestamps;
-- lifecycle state;
-- freshness;
-- confidence dimensions;
-- conflict status.
+Memory is not merely imported data. It is validated, contextualized and governed organizational knowledge that improves future work — and it lives in the Business Contextual Spine.
 
 ## Architectural law
 
-> **Memory informs organizational truth; it does not silently become organizational truth.**
-
-
----
-
-# 1. Extended Ontology Position
-
-Organizational Memory is one lifecycle inside the larger Business Context continuum:
-
-```text
-Source State
- ↓
-Event
- ↓
-Evidence
- ↓
-Context
- ↓
-Interpretation
- ↓
-Triage
- ↓
-Candidate
- ↓
-Governance
- ↓
-Organizational Memory
- ↓
-Projection
- ↓
-Human + Twin Context
- ↓
-Future Work
-```
-
-Organizational Memory is therefore a **governed knowledge layer inside Spine Fabric**, not a separate product memory database.
-
-# 2. Relationship to Spine Fabric
-
-```text
-SPINE FABRIC
-├── Current Business State
-├── Events
-├── Evidence
-├── Work
-├── Relationships
-├── Decisions
-├── Organizational Memory
-└── Continuity
-```
-
-Organizational Memory supplies durable interpreted context back into future Context Assembly.
-
-# 3. Relationship to AI
-
-AI may:
-
-- use published Organizational Memory;
-- create candidate interpretations;
-- create agent-scoped working memory;
-- produce evidence;
-- propose organizational memory.
-
-AI may not:
-
-- publish Organizational Memory;
-- change canonical policy;
-- change authority;
-- widen memory scope;
-- bypass the promotion gate.
-
-# 4. Relationship to Communications
-
-Communications such as Slack, email, meetings and calls can become evidence.
-
-```text
-Communication
- ↓
-Source Evidence
- ↓
-Context
- ↓
-Interpretation
- ↓
-Triage
- ↓
-Governed Promotion
- ↓
-Organizational Memory
-```
-
-Raw communication remains source evidence, not automatically institutional knowledge.
-
-# 5. Relationship to Reconciliation
-
-Execution results can generate organizational memory candidates only after actual state has returned and been reconciled.
-
-```text
-Intent
- ↓
-Execution
- ↓
-Source Result
- ↓
-Re-ingestion
- ↓
-Reconciliation
- ↓
-Outcome
- ↓
-Evidence / Interpretation
- ↓
-Triage
- ↓
-Organizational Memory
-```
-
-# 6. Published-memory contract
-
-Every published item should retain:
-
-- tenant identity;
-- memory ID;
-- category;
-- source evidence;
-- entity references;
-- work references where applicable;
-- provenance;
-- lineage;
-- author/approver where applicable;
-- creation/update timestamps;
-- lifecycle state;
-- freshness;
-- confidence dimensions;
-- conflict status.
-
-# 7. Core law
-
-> **Memory informs organizational truth; it does not silently become organizational truth.**
-
+> **Memory informs Business Context; it does not silently become Business Context.**

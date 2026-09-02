@@ -1,14 +1,20 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 03_TRIAGE_ORG_MEMORY_CANONICAL.md -->
+<!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# IntegrateWise / SpineWorkspace — Triage & Organizational Memory Canonical
+# IntegrateWise / Spine Workspace — Triage & Organizational Memory Canonical
 
 **Status:** CANONICAL TARGET
 **Date:** 2026-08-24
 **Scope:** Triage, Flow C, organizational memory, promotion, AI operational boundary
+**Foundation:** Business Contextual Spine (THE semantic foundation)
+
+## The Tier-0 Principle
+
+> **Business Context is the semantic foundation of Spine Workspace.** Triage classifies evidence that may become Business Context. Without Business Context, Triage has nothing to serve.
 
 ## 1. Purpose
 
-Triage is the cognitive intake and classification boundary between incoming evidence/AI output and the governed organizational-memory promotion path.
+Triage is the cognitive intake and classification boundary between incoming evidence/AI output and the governed Business Context promotion path.
 
 Triage is **not** the owner of canonical truth. Triage is **not** a canonical writer. Triage is **not** an authority grantor.
 
@@ -38,19 +44,19 @@ SOURCE / USER / AI / AGENT EVENT
       +-------+--------+
       |                |
    reject/defer     review
-                        |
-                   HUMAN DECISION
-                  /               \
-             reject              approve
-               |                    |
-               v                    v
-            terminal          GOVERNED PROMOTION
-                                  |
-                                  v
-                           ORGANIZATIONAL MEMORY
-                                  |
-                                  v
-                         SPINE CONTEXT / SEARCH
+                       |
+                  HUMAN DECISION
+                 /               \
+            reject              approve
+              |                    |
+              v                    v
+           terminal          GOVERNED PROMOTION
+                                 |
+                                 v
+                     BUSINESS CONTEXT UPDATED
+                                 |
+                                 v
+                    BUSINESS CONTEXT SPINE
 ```
 
 ### Non-negotiable rule
@@ -235,7 +241,7 @@ Triage is considered **active** only when all of the following are true:
 
 ---
 
-# 13. Relationship to the Full SpineWorkspace Ontology
+# 13. Relationship to the Full Spine Workspace Ontology
 
 Triage participates in the third system flow:
 

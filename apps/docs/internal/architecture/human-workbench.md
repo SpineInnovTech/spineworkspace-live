@@ -1,17 +1,20 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 06_SPINEWORKSPACE_HUMAN_WORKBENCH_IA.md -->
+<!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# SpineWorkspace — Human Workbench Information Architecture
+# Spine Workspace — Human Workbench Information Architecture
 
 **Status:** CANONICAL TARGET  
-**Product:** SpineWorkspace  
+**Product:** Spine Workspace  
 **Surface:** Human Workbench  
-**Foundation:** Spine Fabric / Business Context
+**Foundation:** Business Contextual Spine (THE semantic foundation)
 
 ## 1. Purpose
 
 The Human Workbench is the user's operational surface for understanding, deciding on and progressing Work.
 
-It is a projection over shared organizational truth.
+**It exists to present Business Context in a form the human can act on.** Without Business Context, the Workbench is empty. With it, the Workbench already knows what matters, what changed, what needs attention, and what the human should focus on next.
+
+It is a projection over shared Business Context.
 
 It is not:
 
