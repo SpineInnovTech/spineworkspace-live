@@ -47,8 +47,32 @@ BY DESIGN     : Spine is NOT an execution route — Spine is reached via
 |---|---|
 | 2. MCP Pool route | **IMPLEMENTED + TESTED** — `route` added to `ToolCapability`, stamped into the immutable plan (covered by planHash → approval binds the route); `MCPPoolCapabilityAdapter` (`services/hermes/src/mcp-pool-adapter.ts`) registered in Hermes by the approved plan's route; fail-closed 503 when Pool binding/key absent; Pool-side governance denial is terminal (no connector fallback); conservative observe (success without observed effects ⇒ `reconciliation_failed`, ack ≠ done). Tests: `packages/capability` 48/48 (incl. route stamping + planHash coverage), `services/hermes` 17/17 (incl. route selection, fail-closed, no-fallback). |
 | 4. Drift quarantine | **DONE** — the simulated web executor (`apps/web/lib/core/capability-fabric/executor.ts`) carries a quarantine banner; zero live consumers (verified). |
-| 3. Local route | **ADR PROPOSED** — `docs/canonical/adr/ADR-2026-09-03-01-local-execution-route-scope.md` (client-proximity scope recommended; founder decision required). |
-| 1. Terminal leg (Connector → real provider) | **OPEN** — loader `dispatch_queued` stub remains; needs real provider dispatch via stored connection credentials/MCP. Best proven as part of the P2.4 live slice. |
+| 3. Local route | **APPROVED (2026-09-03)** — client-proximity scope per `ADR-2026-09-03-01`. No server-side Local adapter; local evidence re-enters the governed loop from the client. |
+| 1. Terminal leg (Connector → real provider) | **OPEN — folded into P2.4.** Loader `dispatch_queued` stub is verified by the live slice: real provider → real dispatch → approved route → real execution → observable outcome → reconciliation. See the P2.4 session plan, stages 5–6. |
+
+## Frozen invariant (earned by evidence, 2026-09-03)
+
+> **Route binding: transport is part of the approved plan.**
+> The execution route is selected at prepare time and stamped into the immutable
+> plan before hashing; the planHash binds it, so the approved human decision
+> approves the transport. Post-approval transport substitution is tamper-evident
+> (`plan_tampered` / `plan_mismatch`) and MUST always remain so. No code path may
+> select or change a route after approval. Verified in `packages/capability/src/route.test.ts`
+> and `services/hermes/test/route-selection.test.ts`; demonstrated by refusal in the
+> trace record. This invariant is frozen — do not reopen while executing P2.4.
+
+## Disposition summary (2026-09-03)
+
+```text
+Q2
+1. Connector terminal       → OPEN / folded into P2.4
+2. MCP Pool adapter         → CLOSED (architectural proof accepted)
+3. Local scope              → APPROVED (client-proximity)
+4. Simulated executor       → CLOSED (quarantined)
+5. Routing/governance gate  → PASSED (evidence frozen)
+      ↓
+   P2.4 LIVE SLICE: real provider dispatch → execution + outcome → reconciliation proof
+```
 
 ## Companion status update
 
