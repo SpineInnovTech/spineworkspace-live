@@ -131,3 +131,6 @@ releases/
 
 # Local agent session state (ZCode)
 .zcode/
+
+# QA render artifacts (regenerable via build.js + soffice)
+marketing-kit/decks/*/render/
