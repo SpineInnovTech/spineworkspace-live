@@ -25,6 +25,8 @@ export interface OnboardingServerState {
     role?: string;
     department?: string;
     industry?: string;
+    /** Later phases persist additional durable preferences (posture, depth, hydration outcome). */
+    [key: string]: unknown;
   } | null;
   completed: boolean;
   updatedAt: string;
