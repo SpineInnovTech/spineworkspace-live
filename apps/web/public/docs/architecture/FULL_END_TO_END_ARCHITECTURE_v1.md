@@ -426,15 +426,21 @@ MCP Pool routing is subject to the same verification rule as §14: traced from c
 
 Before any consequential execution, Governance evaluates who, what, which tenant, which data, which capability, which policy, which risk, which authority — and whether approval is required. It does not discover capabilities and does not execute them; it authorizes.
 
-Policy decisions are exactly three:
+The constitutional boundary has **four** outcomes (Founder Canon §19):
 
 ```text
-allowed            → execute under explicit pre-authorized policy
-approval_required  → proposal → scoped human approval → execute
-blocked            → deny
+ALLOW
+DENY
+REQUIRE APPROVAL
+DELEGATE / ALLOW WITH BOUNDED AUTHORITY
 ```
 
-`allowed` is not a bypass — it is an explicit governed policy decision for a narrowly bounded operation. Consequential external mutations default to `approval_required`.
+The runtime proposal/ledger contract carries the three-way
+`GovernanceDecisionOutcome` vocabulary (`allowed | approval_required |
+blocked`); bounded delegation is resolved at the Governance boundary into one
+of those three for a specific capability invocation. `allowed` is not a
+bypass — it is an explicit governed policy decision for a narrowly bounded
+operation. Consequential external mutations default to `approval_required`.
 
 When approval is required: Twin prepares → capability resolved → governance flags approval → Workbench presents **Approve Twin's Action** → approval recorded → Hermes may execute. That creates the auditable authority boundary: **human accountability is enforceable, not merely represented in UI.**
 
