@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@integratewise/one-access-ui"],
+  transpilePackages: ["@integratewise/design-system"],
   async headers() {
     return [
       {

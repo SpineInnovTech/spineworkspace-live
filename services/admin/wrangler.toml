@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-admin"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
@@ -21,3 +30,4 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 [dev]
 inspector_port = 9241
 port = 8781
+

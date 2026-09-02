@@ -215,7 +215,7 @@ export function useOODAHandlers(userId: string, userRole: string, capabilityId?:
   );
 
   /**
-   * Handler: Approve Action (Act)
+   * Handler: Approve Twin's Action (Act)
    */
   const handleApproveAction = useCallback(
     async (actionId: string, approved: boolean) => {

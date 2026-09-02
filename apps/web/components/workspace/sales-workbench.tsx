@@ -118,7 +118,7 @@ function OODAButtonRow() {
         <Button className="bg-blue-600 hover:bg-blue-700">Store in Spine</Button>
         <Button className="bg-cyan-600 hover:bg-cyan-700">Ask Your Twin</Button>
         <Button className="bg-purple-600 hover:bg-purple-700">Assign Your Twin</Button>
-        <Button className="bg-green-600 hover:bg-green-700">Approve Action</Button>
+        <Button className="bg-green-600 hover:bg-green-700">Approve Twin's Action</Button>
       </div>
     </div>
   );

@@ -1,6 +1,25 @@
+> ## ⚠️ SUPERSEDED — 2026-08-31
+>
+> **This document is no longer current.** It is retained as lineage, not as authority.
+>
+> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+>
+> Superseded in these areas:
+> - **§8, §15 "Twin Workbench"** → superseded by **AI Workbench**. Twin is an actor operating
+>   inside the AI Workbench, not the environment itself.
+>   See [ADR-2026-08-31-01](../../../../../docs/canonical/adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
+> - **Memory model** → three continuity scopes, not two.
+>   See [ADR-2026-08-31-02](../../../../../docs/canonical/adr/ADR-2026-08-31-02-three-continuity-scopes.md).
+> - **§9 "Coworker"** → status unresolved; pending founder decision.
+>
+> Everything else in this document is retained as implementation baseline where it does not
+> conflict with canon.
+
+---
+
 # IntegrateWise / SpineWorkspace — Product Framing Lock
 
-**Status:** CURRENT PRODUCT FRAMING  
+**Status:** SUPERSEDED by `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (2026-08-31)  
 **Effective:** 2026-08-25  
 **Scope:** Product identity, business model, system narrative and terminology  
 **Authority:** Product framing layer; technical contracts remain governed by the applicable frozen architecture/contracts.

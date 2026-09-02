@@ -47,7 +47,7 @@ import {
 } from "@/components/ui/carousel";
 import { Progress } from "@/components/ui/progress";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { useSpineQuery } from "@/lib/mcp-pool/hooks";
+import { useSpineQuery } from "@/lib/spine-network/hooks";
 
 const REVENUE_DATA = [
   { month: "Jan", revenue: 45000, target: 40000 },

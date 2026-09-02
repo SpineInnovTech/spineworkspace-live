@@ -26,7 +26,7 @@ interface PlatformContextValue extends PlatformState {
     schemaGen: "idle" | "processing" | "waiting" | "error";
     schemaOrch: "idle" | "processing" | "waiting" | "error";
     autoTuner: "idle" | "processing" | "waiting" | "error";
-    coworker: "idle" | "processing" | "waiting" | "error";
+    collaborationLog: "idle" | "processing" | "waiting" | "error";
   };
   // Spine Fabric
   spineFabric: {
@@ -413,7 +413,7 @@ export function PlatformProvider({
     schemaGen: "idle" as const,
     schemaOrch: "idle" as const,
     autoTuner: "idle" as const,
-    coworker: "idle" as const,
+    collaborationLog: "idle" as const,
   });
 
   const refreshDiscovery = useCallback(async () => {

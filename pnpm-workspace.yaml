@@ -12,3 +12,15 @@ packages:
   - "!apps/web-backup-*"
   - "!apps/web.old"
   - "!apps/web-frontend-reference"
+
+# pnpm 10+: build scripts must be explicitly approved (was pnpm.overrides-era default-on)
+# Moved from package.json pnpm.overrides, which pnpm 10 no longer reads.
+onlyBuiltDependencies:
+  - core-js
+  - electron
+  - esbuild
+  - isolated-vm
+  - protobufjs
+  - sharp
+  - unrs-resolver
+  - workerd

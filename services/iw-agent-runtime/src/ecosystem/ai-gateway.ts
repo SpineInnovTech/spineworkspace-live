@@ -1,4 +1,5 @@
 import type { Env } from "../types";
+import { withChat } from "../tracing";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -47,12 +48,23 @@ export async function gatewayChat(
     CF_MODELS.PRIMARY;
 
   // Primary path: CF Workers AI binding (remote)
+  // Fallback attempts below rely on automatic platform instrumentation for
+  // their fetch/AI.run spans; only the primary invocation records payloads.
   if (env.AI) {
     try {
-      const result = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-        messages,
-        max_tokens: 1500,
-      })) as { response?: string; text?: string; choices?: any[] };
+      const result = (await withChat(
+        { model: targetModel, provider: "cloudflare-workers-ai", messages },
+        () =>
+          env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
+            messages,
+            max_tokens: 1500,
+          }),
+        (res) => {
+          const r = res as { response?: string; text?: string; choices?: any[] };
+          const t = r.response || r.text || r.choices?.[0]?.message?.content || "";
+          return t ? [{ role: "assistant", content: t }] : undefined;
+        }
+      )) as { response?: string; text?: string; choices?: any[] };
 
       const text =
         result.response || result.text || (result as any)?.choices?.[0]?.message?.content || "";
@@ -134,11 +146,17 @@ export async function gatewayChatStream(
     (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
     CF_MODELS.PRIMARY;
 
-  const stream = (await env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-    messages,
-    max_tokens: 1500,
-    stream: true,
-  })) as ReadableStream<Uint8Array>;
+  // Span covers stream establishment; delta consumption is traced by the
+  // consumer's own spans (the stream outlives this callback).
+  const stream = (await withChat(
+    { model: targetModel, provider: "cloudflare-workers-ai", messages },
+    () =>
+      env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
+        messages,
+        max_tokens: 1500,
+        stream: true,
+      })
+  )) as ReadableStream<Uint8Array>;
 
   return stream;
 }

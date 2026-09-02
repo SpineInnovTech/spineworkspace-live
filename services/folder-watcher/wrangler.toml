@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-folder-watcher"
 main = "src/index.ts"
 compatibility_date = "2024-04-05"
@@ -49,3 +58,4 @@ custom_domain = true
 [dev]
 port = 8807
 inspector_port = 9267
+

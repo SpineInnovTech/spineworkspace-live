@@ -16,6 +16,7 @@
 
 import type { Env } from "./types";
 import type { AISDKProvider, ModelMessageLike } from "./ai-sdk-adapter";
+import { withAgentTurn, withChat } from "./tracing";
 
 export interface CapabilityQueryLike {
   capability: string;
@@ -88,41 +89,69 @@ export class AISDKRuntime {
     const correlationId = this.newCorrelationId(request.context?.correlationId);
     const modelId = request.modelId || this.env.DEFAULT_CHAT_MODEL || "gpt-4o";
 
-    const capabilityResolutions: CapabilityResolutionLike[] = [];
-    for (const capabilityName of request.capabilities ?? []) {
-      const resolution = this.registry.resolve({ capability: capabilityName });
-      if (resolution) {
-        capabilityResolutions.push(resolution);
-      }
-    }
+    // Agent-setup tracing contract: one invoke_agent span per turn, with the
+    // chat span below nesting inside it via the Workers async context.
+    return withAgentTurn(
+      {
+        name: request.agentId,
+        conversationId: correlationId,
+        tenantId: request.context?.tenantId,
+        userId: request.context?.userId,
+      },
+      { messages: request.messages },
+      async () => {
+        const capabilityResolutions: CapabilityResolutionLike[] = [];
+        for (const capabilityName of request.capabilities ?? []) {
+          const resolution = this.registry.resolve({ capability: capabilityName });
+          if (resolution) {
+            capabilityResolutions.push(resolution);
+          }
+        }
 
-    const systemPrompt = this.buildContinuitySystemPrompt(request);
+        const systemPrompt = this.buildContinuitySystemPrompt(request);
 
-    try {
-      const result = await this.provider(modelId).generateText({
-        messages: [{ role: "system", content: systemPrompt }, ...request.messages],
-      });
+        try {
+          const result = await withChat(
+            {
+              model: modelId,
+              messages: request.messages,
+              systemInstructions: systemPrompt,
+            },
+            () =>
+              this.provider(modelId).generateText({
+                messages: [{ role: "system", content: systemPrompt }, ...request.messages],
+              }),
+            (r) => [{ role: "assistant", content: r.text }]
+          );
 
-      return {
-        status: "success",
-        text: result.text,
-        modelId,
-        durationMs: Math.round(performance.now() - start),
-        contextHits: capabilityResolutions.length,
-        capabilityResolutions,
-        correlationId,
-      };
-    } catch (error: any) {
-      return {
-        status: "error",
-        error: error?.message || "Agent invocation failed",
-        modelId,
-        durationMs: Math.round(performance.now() - start),
-        contextHits: capabilityResolutions.length,
-        capabilityResolutions,
-        correlationId,
-      };
-    }
+          return {
+            status: "success" as const,
+            text: result.text,
+            modelId,
+            durationMs: Math.round(performance.now() - start),
+            contextHits: capabilityResolutions.length,
+            capabilityResolutions,
+            correlationId,
+          };
+        } catch (error: any) {
+          return {
+            status: "error" as const,
+            error: error?.message || "Agent invocation failed",
+            modelId,
+            durationMs: Math.round(performance.now() - start),
+            contextHits: capabilityResolutions.length,
+            capabilityResolutions,
+            correlationId,
+          };
+        }
+      },
+      (r) => [
+        {
+          role: "assistant",
+          content: r.status === "success" ? (r.text ?? "") : `error: ${r.error ?? "unknown"}`,
+        },
+      ]
+    );
   }
 
   private newCorrelationId(parent?: string): string {

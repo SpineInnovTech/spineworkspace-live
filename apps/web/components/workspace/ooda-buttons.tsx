@@ -31,7 +31,7 @@ export function OODAButtons() {
           onClick={() => setAskOpen(true)}
         >
           <Zap className="w-5 h-5" />
-          Ask Your Twin
+          Ask your Twin
         </Button>
         <Button
           size="lg"
@@ -47,7 +47,7 @@ export function OODAButtons() {
           onClick={() => setApproveOpen(true)}
         >
           <CheckCircle2 className="w-5 h-5" />
-          Approve Action
+          Approve Twin's Action
         </Button>
       </div>
 
@@ -75,11 +75,11 @@ export function OODAButtons() {
         </DialogContent>
       </Dialog>
 
-      {/* Ask Your Twin Modal */}
+      {/* Ask your Twin Modal */}
       <Dialog open={askOpen} onOpenChange={setAskOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ask Your Twin for Insights</DialogTitle>
+            <DialogTitle>Ask your Twin for Insights</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
@@ -92,7 +92,7 @@ export function OODAButtons() {
                 Current opportunity: TechCorp Inc - $85K deal in Negotiation stage
               </div>
             </div>
-            <Button className="w-full bg-cyan-600">Ask Twin</Button>
+            <Button className="w-full bg-cyan-600">Ask your Twin</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -121,7 +121,7 @@ export function OODAButtons() {
         </DialogContent>
       </Dialog>
 
-      {/* Approve Action Modal */}
+      {/* Approve Twin's Action Modal */}
       <Dialog open={approveOpen} onOpenChange={setApproveOpen}>
         <DialogContent>
           <DialogHeader>

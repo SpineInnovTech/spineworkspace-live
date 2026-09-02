@@ -3,6 +3,17 @@ main = "src/index.ts"
 compatibility_date = "2024-12-30"
 compatibility_flags = ["nodejs_compat"]
 
+# Agent tracing (Cloudflare agent-setup contract) + logs.
+# Full sampling while instrumentation is validated; lower once stable.
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
 [vars]
 ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
@@ -66,7 +77,7 @@ class_name = "TriageAgent"
 
 [[durable_objects.bindings]]
 name = "COWORKER_AGENT"
-class_name = "CoworkerAgent"
+class_name = "CollaborationLogAgent"
 
 [[durable_objects.bindings]]
 name = "ADAPTIVE_AUTOTUNER_AGENT"
@@ -91,7 +102,7 @@ new_sqlite_classes = [
   "DiscoveryAgent",
   "SchemaAgent",
   "TriageAgent",
-  "CoworkerAgent",
+  "CollaborationLogAgent",
   "AdaptiveAutotunerAgent",
 ]
 
@@ -140,7 +151,7 @@ class_name = "TriageAgent"
 
 [[env.test.durable_objects.bindings]]
 name = "COWORKER_AGENT"
-class_name = "CoworkerAgent"
+class_name = "CollaborationLogAgent"
 
 [[env.test.durable_objects.bindings]]
 name = "ADAPTIVE_AUTOTUNER_AGENT"

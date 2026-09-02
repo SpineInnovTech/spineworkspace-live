@@ -389,7 +389,7 @@ export interface AgentCommunicationVisual {
   nodes: {
     id: string;
     label: string;
-    type: "twin" | "triage" | "coworker" | "schema-gen" | "schema-orch" | "auto-tuner";
+    type: "twin" | "triage" | "collaboration-log" | "schema-gen" | "schema-orch" | "auto-tuner";
     status: "idle" | "processing" | "waiting" | "error";
     position: { x: number; y: number };
   }[];

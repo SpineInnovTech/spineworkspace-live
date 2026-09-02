@@ -1,0 +1,231 @@
+/**
+ * Leads — Local-first data layer (L1 Work Surface)
+ *
+ * READ:  Spine via useSpineEntities("lead") — /api/v1/pipeline/entities?type=lead
+ * WRITE: Local-first. Mutations apply to local state immediately (Spine-of-record
+ *        pattern), persist to a localStorage outbox, and sync out to the gateway
+ *        asynchronously. Tool sync (HubSpot, Salesforce...) rides connector-sync
+ *        downstream — the workbench never blocks on an external tool.
+ *
+ * DECISION (locked): "Local-first, sync out" — actions are instant in the UI,
+ * external tools are eventually consistent.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { apiFetch } from "@/lib/api-client";
+import { useSpineEntities } from "@/hooks/use-spine-entities";
+import type { Lead, LeadStage, CRMActivity } from "@/components/l1/bizops/bizops-data";
+
+export type { Lead, LeadStage, CRMActivity };
+
+// ─── Outbox (pending sync-out) ──────────────────────────────────────────────
+
+const OVERRIDES_KEY = "iw_leads_local_v1";
+const OUTBOX_KEY = "iw_leads_outbox_v1";
+
+export interface LeadMutation {
+  id: string;
+  leadId: string;
+  patch: Partial<Lead>;
+  ts: string;
+  attempts: number;
+}
+
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+export function readOutbox(): LeadMutation[] {
+  return readJSON<LeadMutation[]>(OUTBOX_KEY, []);
+}
+
+/**
+ * Best-effort sync-out to the gateway write seam.
+ * Failures are non-fatal by design: the mutation stays queued and the
+ * local state remains the working truth until sync succeeds.
+ */
+export async function flushOutbox(): Promise<{ synced: number; pending: number }> {
+  const queue = readOutbox();
+  if (queue.length === 0) return { synced: 0, pending: 0 };
+
+  const remaining: LeadMutation[] = [];
+  let synced = 0;
+
+  for (const m of queue) {
+    try {
+      await apiFetch(
+        `/api/v1/pipeline/entity/${m.leadId}`,
+        { method: "PATCH", body: m.patch },
+        `LeadSync(${m.leadId})`
+      );
+      synced++;
+    } catch {
+      remaining.push({ ...m, attempts: m.attempts + 1 });
+    }
+  }
+
+  writeJSON(OUTBOX_KEY, remaining);
+  return { synced, pending: remaining.length };
+}
+
+// ─── Local-first leads hook ─────────────────────────────────────────────────
+
+export interface UseLeadsResult {
+  leads: Lead[];
+  isLoading: boolean;
+  error: string | null;
+  pendingSync: number;
+  updateLead: (leadId: string, patch: Partial<Lead>) => void;
+  logActivity: (leadId: string, summary: string, type?: CRMActivity["type"]) => void;
+  refetch: () => void;
+}
+
+export function useLeads(): UseLeadsResult {
+  const { data: remote, isLoading, error, refetch } = useSpineEntities<Lead>("lead");
+  const [overrides, setOverrides] = useState<Record<string, Partial<Lead>>>(() =>
+    readJSON(OVERRIDES_KEY, {})
+  );
+  const [pendingSync, setPendingSync] = useState(() => readOutbox().length);
+
+  // Attempt sync-out on mount and whenever a mutation is queued.
+  useEffect(() => {
+    let cancelled = false;
+    flushOutbox().then(({ pending }) => {
+      if (!cancelled) setPendingSync(pending);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [overrides]);
+
+  const applyLocal = useCallback((leadId: string, patch: Partial<Lead>) => {
+    setOverrides((prev) => {
+      const next = { ...prev, [leadId]: { ...prev[leadId], ...patch } };
+      writeJSON(OVERRIDES_KEY, next);
+      return next;
+    });
+    const queue = readOutbox();
+    queue.push({
+      id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      leadId,
+      patch,
+      ts: new Date().toISOString(),
+      attempts: 0,
+    });
+    writeJSON(OUTBOX_KEY, queue);
+    setPendingSync(queue.length);
+  }, []);
+
+  const updateLead = useCallback(
+    (leadId: string, patch: Partial<Lead>) => applyLocal(leadId, patch),
+    [applyLocal]
+  );
+
+  const logActivity = useCallback(
+    (leadId: string, summary: string, type: CRMActivity["type"] = "note") => {
+      const activity: CRMActivity = {
+        id: `act_${Date.now()}`,
+        leadId,
+        type,
+        summary,
+        timestamp: new Date().toISOString(),
+        user: "You",
+      };
+      setOverrides((prev) => {
+        const existing = prev[leadId]?.activities ?? [];
+        const next = {
+          ...prev,
+          [leadId]: {
+            ...prev[leadId],
+            activities: [activity, ...existing],
+            lastActivity: activity.timestamp,
+          },
+        };
+        writeJSON(OVERRIDES_KEY, next);
+        return next;
+      });
+      const queue = readOutbox();
+      queue.push({
+        id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        leadId,
+        patch: { lastActivity: activity.timestamp },
+        ts: activity.timestamp,
+        attempts: 0,
+      });
+      writeJSON(OUTBOX_KEY, queue);
+      setPendingSync(queue.length);
+    },
+    []
+  );
+
+  // Merge: remote (Spine) is the base, local overrides win until synced.
+  const leads = useMemo(() => {
+    const base = Array.isArray(remote) ? remote : [];
+    return base.map((l) => {
+      const o = overrides[l.id];
+      if (!o) return l;
+      return {
+        ...l,
+        ...o,
+        activities: [...(o.activities ?? []), ...(l.activities ?? [])],
+      };
+    });
+  }, [remote, overrides]);
+
+  return {
+    leads,
+    isLoading,
+    error: error ? (error instanceof Error ? error.message : String(error)) : null,
+    pendingSync,
+    updateLead,
+    logActivity,
+    refetch,
+  };
+}
+
+// ─── Stage helpers ──────────────────────────────────────────────────────────
+
+export const STAGE_LABELS: Record<LeadStage, string> = {
+  new: "New",
+  contacted: "Contacted",
+  qualified: "Qualified",
+  converted: "Converted",
+  lost: "Unqualified",
+};
+
+export function stageBadgeClass(stage: LeadStage): string {
+  switch (stage) {
+    case "new":
+      return "bg-primary/10 text-primary";
+    case "contacted":
+      return "bg-secondary text-secondary-foreground";
+    case "qualified":
+      return "bg-amber-500/10 text-amber-600 dark:text-amber-400";
+    case "converted":
+      return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+    case "lost":
+      return "bg-muted text-muted-foreground";
+  }
+}
+
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}

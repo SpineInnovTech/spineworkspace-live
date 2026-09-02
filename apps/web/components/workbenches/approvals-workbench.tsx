@@ -492,7 +492,7 @@ function ApprovalCard({
               </Button>
               <Button size="sm" variant="outline" className="gap-1.5 text-xs">
                 <MessageSquare className="h-3.5 w-3.5" />
-                Ask Twin
+                Ask your Twin
               </Button>
             </div>
           )}

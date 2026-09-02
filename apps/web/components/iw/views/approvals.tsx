@@ -183,7 +183,7 @@ function ApprovalCard({
           <div className="space-y-2 mt-6">
             <Button className="w-full justify-start bg-green-600 hover:bg-green-700 text-white border-transparent">
               <Check className="h-4 w-4 mr-2" />
-              Approve Action
+              Approve Twin's Action
             </Button>
             <Button
               variant="outline"

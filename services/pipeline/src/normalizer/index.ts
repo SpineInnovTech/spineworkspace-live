@@ -153,8 +153,38 @@ function readSchema(payload: Record<string, any>): ResolvedSchema | null {
 
 function stripInternalPayload(payload: Record<string, any>): Record<string, any> {
   return Object.fromEntries(
-    Object.entries(payload).filter(([key]) => !key.startsWith("_") || key === "_lineage")
+    Object.entries(payload).filter(([key]) => 
+      !key.startsWith("_") || 
+      key === "_lineage" || 
+      key === "_adaptive_schema" ||
+      key === "_schema_pruned_fields"
+    )
   );
+}
+
+/**
+ * Build field_sources map from _lineage metadata.
+ * Converts the normalizer's FieldProvenance[] into the canonical writer's FieldSource map.
+ */
+function buildFieldSources(
+  lineage: { field_provenance?: Array<{ field: string; source_field: string; source_system: string; observed_at: string; transform?: string; confidence?: number }> } | undefined,
+  fallbackSource: string
+): Record<string, import("../canonical/canonical-writer").FieldSource> | undefined {
+  if (!lineage?.field_provenance || lineage.field_provenance.length === 0) {
+    return undefined;
+  }
+
+  const fieldSources: Record<string, import("../canonical/canonical-writer").FieldSource> = {};
+  for (const fp of lineage.field_provenance) {
+    fieldSources[fp.field] = {
+      source_connector: fp.source_system || fallbackSource,
+      source_field: fp.source_field,
+      extracted_at: fp.observed_at,
+      confidence: fp.confidence,
+      transforms: fp.transform ? [fp.transform] : undefined,
+    };
+  }
+  return fieldSources;
 }
 
 /**
@@ -1103,6 +1133,8 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
         created_at: msg.metadata.extracted_at,
         updated_at: new Date().toISOString(),
         version: Number(msg.payload.version || 1),
+        // Thread field-level provenance from _lineage metadata
+        field_sources: buildFieldSources(spinePayload._lineage, msg.source),
       };
 
       const canonicalResult = await canonicalWriter.write(canonicalRecord, {

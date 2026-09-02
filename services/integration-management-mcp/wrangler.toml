@@ -1,4 +1,13 @@
 name = "integratewise-integration-management-mcp"
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
@@ -15,3 +24,4 @@ vars = { ENVIRONMENT = "test" }
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
+

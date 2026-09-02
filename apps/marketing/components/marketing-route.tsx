@@ -17,7 +17,7 @@ const routes: Record<
     eyebrow: "IntegrateWise / Operational Continuity Platform",
     title: "The platform behind a workspace that knows what matters.",
     description:
-      "IntegrateWise is the governed continuity layer beneath Spine Workspace: Context → Capability → Governance → Execution → Reconciliation → Continuity.",
+      "IntegrateWise is the governed continuity layer beneath SpineWorkspace: Context → Capability → Governance → Execution → Reconciliation → Continuity.",
     points: [
       "Canonical operational context",
       "Governed capability fabric",
@@ -131,10 +131,10 @@ const routes: Record<
     cta: "Explore stories",
   },
   "spine-workspace": {
-    eyebrow: "Spine Workspace / Self-Organizing Workspace",
+    eyebrow: "SpineWorkspace / Self-Organizing Workspace",
     title: "The workspace that organizes itself around your work.",
     description:
-      "Spine Workspace assembles the exact context, data, and governed actions you need—by role, domain, and moment. It is the center product users return to every day.",
+      "SpineWorkspace assembles the exact context, data, and governed actions you need—by role, domain, and moment. It is the center product users return to every day.",
     points: [
       "Connect existing tools without rip-and-replace",
       "Assemble a living operational context",
@@ -145,7 +145,7 @@ const routes: Record<
     cta: "Start free",
   },
   "how-it-works": {
-    eyebrow: "Spine Workspace / Self-Organizing Workspace",
+    eyebrow: "SpineWorkspace / Self-Organizing Workspace",
     title: "A workspace that organizes itself around your work.",
     description:
       "Connect your tools, assemble your operational context, and project the exact work surface each role needs—without changing the systems your teams already use.",
@@ -256,20 +256,20 @@ const routes: Record<
     eyebrow: "Developer resources",
     title: "Build on the governed spine.",
     description:
-      "Explore APIs, capabilities, and integration patterns for extending Spine Workspace without breaking control.",
+      "Explore APIs, capabilities, and integration patterns for extending SpineWorkspace without breaking control.",
     points: ["Capability APIs", "Scoped authentication", "Provider-linked events"],
     cta: "Read developer docs",
   },
   demo: {
-    eyebrow: "See Spine Workspace",
+    eyebrow: "See SpineWorkspace",
     title: "Two minutes to a clearer operating picture.",
     description:
-      "Watch how Spine Workspace compiles context, data, and actions around each role without replacing the tools your teams already use.",
+      "Watch how SpineWorkspace compiles context, data, and actions around each role without replacing the tools your teams already use.",
     points: ["Role-aware workbench", "Source-linked answers", "Governed next actions"],
     cta: "Request the demo",
   },
   auth: {
-    eyebrow: "Spine Workspace",
+    eyebrow: "SpineWorkspace",
     title: "Your work, organized around you.",
     description:
       "Sign in to your self-organizing workspace and pick up where your operation left off.",
@@ -284,7 +284,7 @@ const routes: Record<
     eyebrow: "Get started",
     title: "Connect the work you already have.",
     description:
-      "Start with one workbench, connect the systems that matter, and let Spine Workspace assemble the first useful picture.",
+      "Start with one workbench, connect the systems that matter, and let SpineWorkspace assemble the first useful picture.",
     points: [
       "Choose your first workbench",
       "Connect trusted sources",
@@ -539,7 +539,7 @@ function SuiteNav() {
           <Link href="/platform">Platform</Link>
           <Link className="suite-nav-product" href="/spine-workspace">
             <span className="suite-product-dot" />
-            Spine Workspace
+            SpineWorkspace
           </Link>
           <span className="suite-dropdown">
             Workbenches <ChevronDown size={13} />
@@ -604,7 +604,7 @@ function SuiteFooter() {
         </div>
         <div>
           <span className="mono">PRODUCT</span>
-          <Link href="/spine-workspace">Spine Workspace</Link>
+          <Link href="/spine-workspace">SpineWorkspace</Link>
           <Link href="/activation">Activation</Link>
           <Link href="/demo">Guided demo</Link>
         </div>
@@ -682,7 +682,7 @@ export function MarketingRoute({ slug }: { slug: string[] }) {
               {content.cta} <ArrowUpRight size={16} />
             </Link>
             <Link className="button button-ghost" href="/spine-workspace">
-              Explore Spine Workspace
+              Explore SpineWorkspace
             </Link>
           </div>
         </div>

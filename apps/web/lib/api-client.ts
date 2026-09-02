@@ -1,3 +1,5 @@
+import { traceHeaders } from "./trace";
+
 export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   skipAuth?: boolean;
@@ -23,6 +25,7 @@ export async function apiFetch<T = any>(
   const response = await fetch(path, {
     ...init,
     headers: {
+      ...traceHeaders(init.method, headers),
       ...(body !== undefined ? { "content-type": "application/json" } : {}),
       ...headers,
     },

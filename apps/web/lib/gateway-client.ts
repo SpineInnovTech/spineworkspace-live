@@ -5,6 +5,8 @@
  * projection manifests, signals, decisions, proposals, and HITL actions.
  */
 
+import { traceHeaders } from "./trace";
+
 export interface SpineEntity {
   id: string;
   type: string;
@@ -67,6 +69,7 @@ export class GatewayClient {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "x-tenant-id": tenantId,
+      ...traceHeaders(options.method, options.headers as Record<string, string>),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...((options.headers as Record<string, string>) || {}),
     };

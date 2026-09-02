@@ -1,0 +1,130 @@
+/**
+ * @integratewise/contracts — Frozen Integration Contracts
+ *
+ * This package contains the canonical contracts that both frontend (Codex)
+ * and backend (Hermes) build against. Version is frozen; changes require
+ * contract version bump.
+ *
+ * Version: 1.0.0
+ */
+
+// Surface contracts
+export * from "./surfaces/types";
+export * from "./surfaces/platform";
+export * from "./surfaces/admin";
+export * from "./surfaces/iw-spine-network";
+export * from "./surfaces/index";
+
+// Projection contracts
+export * from "./projections";
+
+// Command contracts
+export * from "./commands";
+
+// Event contracts
+export * from "./events";
+
+// Capability contracts
+export * from "./capabilities";
+
+// Tenant MCP Pool configuration
+export * from "./tenant-mcp-pool";
+
+// MCP Project Configuration (tenant-scoped MCP pools)
+export * from "./mcp-project-config";
+
+// Availability contracts
+export * from "./availability";
+
+// Error contracts
+export * from "./errors";
+
+// Runtime status contracts
+export * from "./runtime-status";
+
+// Re-export commonly used types from types.ts
+export type {
+  SurfaceBackendContract,
+  SurfaceCommand,
+  SurfaceRuntime,
+  SurfaceEventRef,
+  SurfaceEventSubscription,
+  SurfaceScope,
+  SurfaceAvailability,
+} from "./surfaces/types";
+
+// Re-export projection types
+export type {
+  SharedWorkbenchProjection,
+  ProjectedEntity,
+  ProjectedRelationship,
+  ProjectedEvent,
+  KnowledgeReference,
+  MemoryReference,
+  ResolvedCapability,
+  CapabilityAvailability,
+  ApprovalReference,
+  ActiveContextBundle,
+  LegacyActiveContextBundleV1,
+  AvailabilityGraph,
+  ConnectorAvailability,
+  ServiceAvailability,
+  ProjectionProvenance,
+  ProjectionMetadata,
+} from "./projections";
+
+// Re-export command types
+export type {
+  WorkbenchCommand,
+  CommandMetadata,
+  CommandAcknowledgement,
+  CommandOutcome,
+  CommandError,
+} from "./commands";
+
+// Re-export event types
+export type {
+  ProjectionEvent,
+  EventSubscription,
+  EventPublication,
+  EventEnvelope,
+  EventMetadata,
+} from "./events";
+
+// Re-export capability types
+export type {
+  CapabilityContract,
+  CapabilityCategory,
+  CapabilityBinding,
+  CapabilityRequirement,
+  CapabilityRoleMatrix,
+  CapabilityConnectorMatrix,
+  CapabilityPolicyMatrix,
+} from "./capabilities";
+
+// Re-export availability types
+export type {
+  AvailabilityState,
+  AvailabilityContract,
+  DegradationDetails,
+  AvailabilitySnapshot,
+} from "./availability";
+
+// Re-export error types
+export type { ErrorContract, ErrorCategory, ErrorCode } from "./errors";
+
+export { ErrorCodes, createError } from "./errors";
+
+// Re-export runtime status types
+export type {
+  ServiceStatus,
+  RuntimeStatusContract,
+  HealthCheck,
+  RuntimeMetrics,
+  IncidentSummary,
+} from "./runtime-status";
+// Workspace discovery contracts
+export * from "./workspace-discovery";
+
+// Marketplace installation contracts
+export * from "./marketplace/installation";

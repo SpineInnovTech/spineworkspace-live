@@ -1,0 +1,544 @@
+/**
+ * Workbench Config — canonical types.
+ *
+ * Frozen from the Workbench Matrix (July 17, 2026).
+ * These types define the role→capability mapping for the User Workbench.
+ */
+
+// ─── Role Identity ────────────────────────────────────────────────────────────
+
+/** The 12 canonical workbench roles. */
+export type RoleId =
+  | "founder"
+  | "customer-success"
+  | "sales"
+  | "support"
+  | "project-management"
+  | "marketing"
+  | "business-operations"
+  | "technology"
+  | "human-resources"
+  | "finance"
+  | "legal"
+  | "personal";
+
+// ─── Module ───────────────────────────────────────────────────────────────────
+
+/** L1 Module types available in the Workbench. */
+export type ModuleId =
+  | "home"
+  | "accounts"
+  | "contacts"
+  | "meetings"
+  | "docs"
+  | "tasks"
+  | "calendar"
+  | "risks"
+  | "expansion"
+  | "analytics"
+  | "pipeline"
+  | "knowledge-space"
+  | "projects"
+  | "notes"
+  | "team"
+  | "ingress"
+  | "governance"
+  | "continuity"
+  | "integrations"
+  | "configuration"
+  | "activation"
+  | "network-graphs"
+  | "operations"
+  | "admin"
+  | "settings"
+  | "profile";
+
+// ─── Connector Category ───────────────────────────────────────────────────────
+
+/** The 13 canonical connector categories. */
+export type ConnectorCategory =
+  | "crm"
+  | "support"
+  | "billing"
+  | "marketing"
+  | "analytics"
+  | "communication"
+  | "productivity"
+  | "project"
+  | "engineering"
+  | "hr"
+  | "finance"
+  | "security"
+  | "custom";
+
+// ─── Connected System ─────────────────────────────────────────────────────────
+
+/** External systems that feed data into the Spine. */
+export type ConnectedSystem =
+  | "salesforce"
+  | "hubspot"
+  | "zendesk"
+  | "freshdesk"
+  | "intercom"
+  | "slack"
+  | "gmail"
+  | "google-calendar"
+  | "google-analytics"
+  | "google-drive"
+  | "notion"
+  | "confluence"
+  | "jira"
+  | "linear"
+  | "asana"
+  | "github"
+  | "gitlab"
+  | "linkedin"
+  | "outreach"
+  | "calendly"
+  | "zoom"
+  | "stripe"
+  | "quickbooks"
+  | "xero"
+  | "netsuite"
+  | "docusign"
+  | "ironclad"
+  | "bamboohr"
+  | "workday"
+  | "greenhouse"
+  | "deel"
+  | "gusto"
+  | "cloudflare"
+  | "vercel"
+  | "kubernetes"
+  | "meta"
+  | "mailchimp"
+  | "gainsight"
+  | "pipedrive"
+  | "close"
+  | "chargebee"
+  | "tally"
+  | "todoist"
+  | "ticktick"
+  | "obsidian"
+  | "readwise"
+  | "gong"
+  | "mixpanel"
+  | "amplitude";
+
+// ─── AI Capability ────────────────────────────────────────────────────────────
+
+/** Twin cognitive capabilities per role. */
+export type AiCapability =
+  | "executive-twin"
+  | "cross-domain-intelligence"
+  | "predictive-insights"
+  | "risk-prediction"
+  | "next-best-action"
+  | "meeting-intelligence"
+  | "deal-intelligence"
+  | "forecasting"
+  | "opportunity-scoring"
+  | "case-summaries"
+  | "auto-classification"
+  | "suggested-resolution"
+  | "delivery-intelligence"
+  | "sprint-analysis"
+  | "campaign-intelligence"
+  | "attribution"
+  | "content-assistant"
+  | "operational-twin"
+  | "process-mining"
+  | "code-intelligence"
+  | "architecture-advisor"
+  | "talent-intelligence"
+  | "hiring-assistant"
+  | "financial-intelligence"
+  | "variance-analysis"
+  | "contract-intelligence"
+  | "clause-review"
+  | "personal-twin"
+  | "daily-briefing";
+
+// ─── Operational Feature ──────────────────────────────────────────────────────
+
+/** Workflows and operational tools per role. */
+export type OperationalFeature =
+  | "governance"
+  | "continuity"
+  | "approvals"
+  | "kpis"
+  | "command-center"
+  | "qbrs"
+  | "health-scores"
+  | "expansion"
+  | "renewals"
+  | "pipeline-reviews"
+  | "forecasting"
+  | "sla-tracking"
+  | "escalations"
+  | "incident-response"
+  | "resource-planning"
+  | "dependencies"
+  | "risks"
+  | "campaign-planning"
+  | "roi-analysis"
+  | "process-mapping"
+  | "workflow-automation"
+  | "code-reviews"
+  | "ci-cd-insights"
+  | "recruiting-pipeline"
+  | "onboarding-workflows"
+  | "general-ledger"
+  | "invoicing"
+  | "budgeting"
+  | "contract-management"
+  | "compliance-tracking"
+  | "daily-focus"
+  | "habit-tracking"
+  | "cross-functional-coordination"
+  | "deployments"
+  | "change-management"
+  | "reviews"
+  | "onboarding"
+  | "compliance"
+  | "close-process"
+  | "personal-productivity";
+
+// ─── MCP Capability ───────────────────────────────────────────────────────────
+
+/** Capabilities resolved through the MCP Pool. */
+export type McpCapability =
+  | "entity360.*"
+  | "entity360.account"
+  | "entity360.contact"
+  | "entity360.deal"
+  | "entity360.ticket"
+  | "entity360.project"
+  | "entity360.campaign"
+  | "entity360.contract"
+  | "entity360.employee"
+  | "entity360.invoice"
+  | "entity360.subscription"
+  | "entity360.task"
+  | "connections.*"
+  | "connections.list"
+  | "connections.get"
+  | "connections.connect"
+  | "connections.status"
+  | "sync.*"
+  | "tasks.*"
+  | "tasks.create"
+  | "tasks.assign"
+  | "tasks.status-change"
+  | "analytics.*"
+  | "analytics.health-score"
+  | "analytics.nrr"
+  | "analytics.pipeline-velocity"
+  | "analytics.win-rate"
+  | "analytics.campaign-performance"
+  | "analytics.revenue"
+  | "analytics.mrr"
+  | "knowledge.*"
+  | "knowledge.search"
+  | "knowledge.create"
+  | "pipeline.*"
+  | "signals.*"
+  | "projects.*"
+  | "calendar.*"
+  | "docs.*"
+  | "meetings.*"
+  | "admin.*"
+  | "billing.*"
+  | "connectors.*"
+  | "webhooks.*"
+  | "schemas.*";
+
+// ─── Role Configuration ───────────────────────────────────────────────────────
+
+/** Complete configuration for a Workbench role. */
+export interface RoleConfig {
+  /** Unique role identifier. */
+  id: RoleId;
+  /** Human-readable label. */
+  label: string;
+  /** Short label for sidebar. */
+  shortLabel: string;
+  /** Role description. */
+  description: string;
+  /** Departmental modules for this role. */
+  modules: ModuleId[];
+  /** Required generic connector categories for this role projection. */
+  connectorCategories: readonly ConnectorCategory[];
+  /** Optional reference systems (examples) for this role. */
+  connectedSystems?: ConnectedSystem[];
+  /** AI capabilities available to this role. */
+  aiCapabilities: AiCapability[];
+  /** Operational features for this role. */
+  operationalFeatures: OperationalFeature[];
+  /** MCP capabilities this role can invoke. */
+  mcpCapabilities: McpCapability[];
+  /** Spine projection key. */
+  spineProjection: string;
+  /** Default role for RBAC. */
+  defaultRole: string;
+  /** Department / function this role represents (from canonical role workbook). */
+  department?: string;
+  /** Personas that belong to this role. */
+  personas?: readonly string[];
+  /** Primary work entity for this role. */
+  primaryEntity?: string;
+  /** Source workbook file for this role specification. */
+  workbookFile?: string;
+  /** Projection view IDs generated for this role. */
+  projectionViewIds?: readonly string[];
+}
+
+// ─── Adaptive Projection Profile ─────────────────────────────────────────────
+
+/** Opaque registry identifier. The apps/web manifest registry owns the values. */
+export type ProjectionId = string;
+
+export type ProjectionViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
+
+export interface SharedHostDefinition {
+  hostname: string;
+  surface:
+    | "public_marketing"
+    | "one_access"
+    | "platform_control_plane"
+    | "connector_runtime"
+    | "connector_marketplace"
+    | "mcp_pool"
+    | "platform_administration";
+  owner:
+    | "apps/marketing"
+    | "apps/auth"
+    | "apps/platform"
+    | "services/connector"
+    | "services/marketplace-installation"
+    | "services/mcp-pool";
+}
+
+export interface OperationalHostDefinition {
+  hostname: string;
+  projectionId: ProjectionId;
+  runtimeOwner: "apps/web";
+}
+
+export type WorkbenchHostResolution =
+  | ({ kind: "shared" } & SharedHostDefinition)
+  | ({ kind: "operational" } & OperationalHostDefinition)
+  | { kind: "unconfigured"; hostname: string | null };
+
+export interface ProjectionSourceField {
+  id: string;
+  label: string;
+  type: string;
+}
+
+export type ProjectionContextRequirement = "none" | "active_entity" | "active_work";
+
+/**
+ * Structural adapter over the PR #128/#130 manifest inventory. Optional policy
+ * fields let a server-side registry add restrictions without changing the
+ * browser-owned presentation metadata.
+ */
+export interface ProjectionSourceView {
+  id: string;
+  label: string;
+  path: string;
+  kind: ProjectionViewKind;
+  entity: string;
+  description: string;
+  fields?: ProjectionSourceField[];
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
+  requiredCapabilities?: string[];
+  roleRules?: string[];
+  departmentRules?: string[];
+  industryRules?: string[];
+  contextRequirement?: ProjectionContextRequirement;
+}
+
+export interface ProjectionSourceBinding {
+  id: string;
+  label: string;
+  description: string;
+  capabilityRef?: string;
+  executableBindingRef?: string;
+  requiredPermissions?: string[];
+  requiredEntitlements?: string[];
+}
+
+export interface ProjectionSourceWorkflow extends ProjectionSourceBinding {
+  trigger: "manual" | "signal" | "schedule" | "event";
+}
+
+export interface ProjectionSourceManifest {
+  id: ProjectionId;
+  name: string;
+  description: string;
+  homeView?: string;
+  views: ProjectionSourceView[];
+  skills: ProjectionSourceBinding[];
+  agents: ProjectionSourceBinding[];
+  workflows: ProjectionSourceWorkflow[];
+  pipelines?: ProjectionSourceBinding[];
+  capabilityRefs: string[];
+  roleRules: string[];
+  departmentRules?: string[];
+  industryRules: string[];
+}
+
+/** Server-side adapter; it points at the existing manifest registry rather than copying it. */
+export interface ProjectionManifestSource {
+  /** Resolve a normalized hostname through the authoritative host registry. */
+  resolveProjectionId(hostname: string): ProjectionId | null;
+  getProjection(projectionId: ProjectionId): ProjectionSourceManifest | null;
+}
+
+export interface ProjectionProfileFieldPolicy {
+  allowedFieldIds: string[];
+  deniedFieldIds: string[];
+}
+
+export interface ProjectionContextLimits {
+  maxEntities: number;
+  maxRelationships: number;
+  relationshipDepth: number;
+  maxFields: number;
+  maxContextBytes: number;
+}
+
+export interface ProjectionInteractionContext {
+  materialSignal: boolean;
+  pendingProposalId: string | null;
+  canApprovePendingProposal: boolean;
+}
+
+/** Values in this structure are supplied only by the authenticated Gateway boundary. */
+export interface ProjectionProfileAuthority {
+  permissions: string[];
+  entitlements: string[];
+  effectiveCapabilities: string[];
+  fieldPolicy: ProjectionProfileFieldPolicy;
+  contextLimits: ProjectionContextLimits;
+  interaction: ProjectionInteractionContext;
+  executableBindings: string[];
+}
+
+export interface ProjectionDimensions {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+  hostname: string;
+  roleIds: string[];
+  departmentIds: string[];
+  industryId: string | null;
+  activeEntityId: string | null;
+  activeWorkId: string | null;
+  policySnapshotId: string;
+}
+
+export type NavigationGroupId =
+  | "home"
+  | "my-work"
+  | "communications"
+  | "personal"
+  | "platform"
+  | "administration";
+
+export interface CommonNavigationItem {
+  id: string;
+  label: string;
+  href: string;
+  requiredPermission: string;
+  group?: NavigationGroupId;
+  description?: string;
+  owner?: string;
+}
+
+export interface PlatformNavigationItem extends CommonNavigationItem {
+  owner: "apps/platform";
+  group: "platform" | "administration";
+}
+
+/**
+ * A grouped section of the Workbench sidebar. Groups are the same for every
+ * operational hostname; capabilities and role rules determine which items are
+ * visible for the current viewer.
+ */
+export interface NavigationGroup<T extends CommonNavigationItem = CommonNavigationItem> {
+  id: string;
+  label: string;
+  description?: string;
+  owner?: string;
+  items: readonly T[];
+}
+
+export type WorkbenchNavigationGroup =
+  | NavigationGroup<CommonNavigationItem>
+  | NavigationGroup<PlatformNavigationItem>;
+
+export interface ResolvedWorkView {
+  id: string;
+  label: string;
+  path: string;
+  kind: ProjectionViewKind;
+  entity: string;
+  description: string;
+}
+
+export interface ResolvedFieldVisibility extends ProjectionSourceField {
+  visible: boolean;
+}
+
+export interface ResolvedBindingDescriptor {
+  id: string;
+  label: string;
+  description: string;
+  capabilityRef?: string;
+  trigger?: "manual" | "signal" | "schedule" | "event";
+  execution: { kind: "descriptor" } | { kind: "executable_binding"; bindingRef: string };
+}
+
+export interface InteractionControl {
+  id: "store-in-spine" | "ask-twin" | "assign-twin" | "approve-twin-action";
+  label: "Store in Spine" | "Ask your Twin" | "Assign your Twin" | "Approve Twin's Action";
+  proposalId?: string;
+}
+
+export interface ResolvedInteractionPolicy {
+  placement: "contextual";
+  globalSticky: false;
+  twinState: "silent" | "material_signal";
+  controls: InteractionControl[];
+}
+
+export type ResolvedProjectionProfileStatus =
+  | "configured"
+  | "invalid_view"
+  | "forbidden_view"
+  | "shared_surface"
+  | "unconfigured";
+
+export interface ResolvedProjectionProfile {
+  status: ResolvedProjectionProfileStatus;
+  projectionId: ProjectionId | null;
+  sharedOwner?: SharedHostDefinition["owner"];
+  dimensions: ProjectionDimensions;
+  navigation: {
+    common: CommonNavigationItem[];
+    work: ResolvedWorkView[];
+    platform: PlatformNavigationItem[];
+  };
+  selectedView: ResolvedWorkView | null;
+  fieldVisibility: ResolvedFieldVisibility[];
+  contextLimits: ProjectionContextLimits;
+  capabilities: string[];
+  skills: ResolvedBindingDescriptor[];
+  agents: ResolvedBindingDescriptor[];
+  workflows: ResolvedBindingDescriptor[];
+  pipelines: ResolvedBindingDescriptor[];
+  interactionPolicy: ResolvedInteractionPolicy;
+}
