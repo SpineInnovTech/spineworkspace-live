@@ -1,8 +1,17 @@
 # IntegrateWise — Full End-to-End Architecture
 
-**Status**: CANONICAL — FROZEN
+**Status**: CANONICAL-CONFORMANT EXPLANATORY COMPANION — FROZEN
 **Date**: September 3, 2026
-**Supersedes**: extends `CANONICAL_ARCHITECTURE.md` (July 2026) and `ARCHITECTURE_LOCK_v2.md`
+**Authority**: The Founder Canon (`CANON.md`, `ARCHITECTURE_LOCK_v2.md`, `CANONICAL_ARCHITECTURE.md`) is the sole architecture authority. This document is a canonical-conformant explanation of the whole system. Sections labeled **derived synthesis** are analytical lenses, not canonical taxonomy.
+
+**Authority hierarchy**:
+
+| Layer | Role |
+|---|---|
+| Founder Canon | authority |
+| This end-to-end companion | canonical-conformant explanation |
+| Nine Planes / Three Fabrics sections | derived synthesis (analytical only) |
+| P2.4 evidence artifacts | runtime proof |
 **Frozen formulation**:
 
 > **IntegrateWise is the organizational continuity platform for the human–AI
@@ -50,7 +59,66 @@ Personal Contextual        AI Continuity
 
 **Shared business reality; separate participant continuity.**
 
-## 3. The nine planes
+### Primary end-to-end explanation (frozen)
+
+```text
+                         BUSINESS CONTEXT
+                                │
+                                ▼
+                         ┌─────────────┐
+                         │    SPINE    │
+                         │ CONTINUITY  │
+                         └──────┬──────┘
+                                │
+                 ┌──────────────┴──────────────┐
+                 ▼                             ▼
+              HUMAN                          TWIN
+                 │                             │
+       Personal Contextual             AI Active Context
+            Memory                            │
+                                      ┌───────┼────────┐
+                                      │       │        │
+                                   Memory  Authority  Capabilities
+                                      │       │        │
+                                      └───────┼────────┘
+                                              ▼
+                                             WORK
+                                              │
+                                              ▼
+                                      CAPABILITY FABRIC
+                                              │
+                                              ▼
+                                          GOVERNANCE
+                                              │
+                                              ▼
+                                            HERMES
+                                              │
+                                              ▼
+                                          EXECUTION
+                                              │
+                                              ▼
+                                       OUTCOME EVENT
+                                              │
+                                              ▼
+                                         VERIFICATION
+                                              │
+                                              ▼
+                                       RECONCILIATION
+                                              │
+                                              ▼
+                                            SPINE
+                                              │
+                                              ▼
+                                      UPDATED CONTEXT
+                                              │
+                                              ▼
+                                          NEXT WORK
+```
+
+## 3. The nine planes — DERIVED SYNTHESIS (not canonical taxonomy)
+
+> Derived synthesis — not canonical taxonomy. Useful compression; do not
+> promote to authority or build tooling that assumes this taxonomy.
 
 ```text
 ORGANIZATIONAL   Business Context → Lifecycle → Work → Decisions → Outcomes
@@ -83,12 +151,20 @@ Reconciliation "What becomes organizational state?"  → governed writer → Spi
 **Triage classifies. Governance decides. Pipeline promotes. Spine owns
 organizational memory. Twin consumes the governed result.**
 
-Two read/execute paths stay distinct:
+Two read/execute paths stay distinct (**target/canonical routing model** —
+catalog surface is parity-tested; full routing is an open runtime-verification
+item pending the capability-routing proof):
 
 ```text
 WORKBENCH READ:    Projection API → Business Context → Spine
 AGENT EXECUTION:   Capability Fabric → MCP Pool → MCP Server → Provider
 ```
+
+Open verification item: code-level proof that intent resolves through
+`Intent → Capability Catalog → Capability Fabric → {Local | MCP Pool |
+Spine/native} → Governance → Hermes → Provider` at runtime — manifests/tests
+must demonstrate each path before this diagram is treated as operationally
+proven rather than target.
 
 MCP is a protocol. Spine is organizational continuity. MCP Pool is managed
 capability infrastructure. IW Spine Network MCP is the external access
@@ -105,7 +181,32 @@ The base cannot be reduced, replaced or redefined by a role, connector or
 industry. The organization — not Salesforce, Jira or Slack — owns the
 semantic model.
 
-## 6. Three memory domains
+## 6. AI Active Context (canonical, 8 components)
+
+The Twin does not retrieve "memory" — its active context is composed, and it
+is **situational and governed**, not merely "context + memory + conversation":
+
+```text
+AI ACTIVE CONTEXT
+│
+├── Business Context Projection
+├── AI Continuity Memory
+├── Current Objective
+├── Current Work State
+├── Evidence
+├── Authority Envelope
+├── Available Capabilities
+└── Agent Runtime State
+```
+
+**Authority Envelope + Available Capabilities** are what prevent:
+
+```text
+"I know about it"      ≠  "I am authorized to do it"
+"I can discover a capability"  ≠  "I am allowed to invoke it"
+```
+
+## 7. Three memory domains
 
 | Domain | Content | Served to |
 |---|---|---|
@@ -116,7 +217,10 @@ semantic model.
 The AI cannot silently turn private working memory into organizational truth.
 Promotion goes through governed paths only.
 
-## 7. The three fundamental fabrics
+## 8. The three fundamental fabrics — DERIVED SYNTHESIS (not canonical taxonomy)
+
+> Derived synthesis — not canonical taxonomy. The Founder Canon does not
+> define a fabrics taxonomy; treat this as an analytical lens only.
 
 ```text
 SPINE FABRIC        carries organizational context, integration, continuity, state
@@ -126,7 +230,7 @@ TWIN                carries the human's cognitive load
 
 Everything else gives these three reach, authority and durability.
 
-## 8. The operating loop (reduced)
+## 9. The operating loop (reduced)
 
 ```text
 BUSINESS CONTEXT → WORK → HUMAN/TWIN → INTENT → CAPABILITY FABRIC
@@ -134,7 +238,7 @@ BUSINESS CONTEXT → WORK → HUMAN/TWIN → INTENT → CAPABILITY FABRIC
   → RECONCILIATION → SPINE → BUSINESS MEMORY + NEW CONTEXT → NEXT WORK
 ```
 
-## 9. The twelve invariants (deepest laws)
+## 10. The twelve invariants (deepest laws)
 
 1. **Business Context is the semantic foundation** — anything unrelated to business context/work/outcome is architecturally questionable.
 2. **One organizational reality** — many projections ≠ many truths.
@@ -149,7 +253,7 @@ BUSINESS CONTEXT → WORK → HUMAN/TWIN → INTENT → CAPABILITY FABRIC
 11. **Spine is persistent** — continuity survives human departure, AI/model/connector/provider/application replacement.
 12. **No silent state** — no outcome without trace; no completion without verification; no canonical change without governed write; no memory promotion without authority.
 
-## 10. OODA = the human control grammar
+## 11. OODA = the human control grammar
 
 | OODA | Human action | System meaning |
 |---|---|---|
@@ -158,7 +262,7 @@ BUSINESS CONTEXT → WORK → HUMAN/TWIN → INTENT → CAPABILITY FABRIC
 | Decide | **Assign Your Twin** | Delegate work/intent |
 | Act | **Approve Twin's Action** | Authorize consequential execution |
 
-## 11. Customer Zero = proof of the entire architecture
+## 12. Customer Zero = proof of the entire architecture
 
 Customer Zero is not a demo tenant; it is the first real operating environment
 of SpineWorkspace. The proof traverses the whole chain — One Auth → Ecosystem
@@ -169,7 +273,10 @@ Workbench → Twin → Work → Capability → Governance → Human approval →
 release** (not broad GA) until cloud authentication, secrets, deployment
 health, and end-to-end closure are verified in production-like conditions.
 
-## 12. P2.4 reframed: one vertical slice
+## 13. P2.4 reframed: one vertical slice — DERIVED IMPLEMENTATION ROADMAP
+
+> Derived implementation roadmap — sequencing guidance, not architecture
+> authority. Phase authority remains the ROADMAP.
 
 P2.4 (live governed-execution proof) is one vertical slice through the whole
 architecture:
@@ -181,7 +288,7 @@ Human/Twin intent → Work → Capability → Governance → Approval → Hermes
 ```
 
 Stage 2 proves the slice **fails safely and remains explainable**. The
-compounding sequence that follows:
+compounding sequence that follows (derived implementation roadmap):
 
 ```text
 P2.4 → memory promotion → three-memory separation → transcript continuity
@@ -191,7 +298,7 @@ P2.4 → memory promotion → three-memory separation → transcript continuity
 
 ---
 
-## 13. Implementation-status map (evidence-grounded, Sep 2026)
+## 14. Implementation-status map (evidence-grounded, Sep 2026)
 
 Status legend: **verified** (tested/proven this session) · **partial** · **gap**.
 
@@ -210,7 +317,7 @@ Status legend: **verified** (tested/proven this session) · **partial** · **gap
 | Experience — Projection | `WorkspaceDiscoveryResponse` BFF + hook + Workbench (live) | verified (P0A) |
 | Experience — Action Ledger | Contract + safest-first state machine (12 tests) + BFF + UI | verified (P2.3b) |
 | Cognitive — Twin | Twin vNext proposal shape; contextual actions; Twin Law (no panels) | verified (contract/UI) |
-| Cognitive — AI Continuity memory | Hermes/Twin memory promotion law; staging never crosses boundary | partial (70 staged items await human promotion) |
+| Cognitive — AI Active Context (8 components) | contract articulation complete (Authority Envelope + Available Capabilities as governed bounds); runtime assembly of all 8 components | partial (70 staged items await human promotion; runtime composition pending) |
 | Proof — Customer Zero harness | 11-stage loop + 16 failure drills + parity (86-test gate) | verified (deterministic) |
 | Proof — P2.4 live slice | Scaffold + runbook + session plan; env contract frozen | gap (awaiting sandbox provisioning) |
 
