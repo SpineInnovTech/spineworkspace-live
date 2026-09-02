@@ -141,9 +141,72 @@ binding = "OUTCOMES_QUEUE"
 name = "integratewise-hermes-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[env.production]
-name = "integratewise-hermes"
+# ─── External Production Environment ─────────────────────────────────────────
+# Canonical prod profile: the release pipeline deploys with `--env prod`
+# (deploy-platform.sh maps external -> prod). The Worker name must end in -prod
+# to satisfy the platform env-isolation validator, and the Gateway already
+# binds HERMES prod as integratewise-hermes-prod.
+#
+# Wrangler environments do NOT inherit top-level config, so services, durable
+# objects, migrations, KV, queues and vars are all redefined here (mirroring
+# env.test) with -prod targets and prod-provisioned resource IDs.
+[env.prod]
+name = "integratewise-hermes-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+N8N_API_VERSION = "v1"
+N8N_FALLBACK_MODE = "durable_object"
+ENVIRONMENT = "production"
+
+[env.prod.durable_objects]
+bindings = [
+  { name = "EXECUTION_ENGINE", class_name = "ExecutionEngineDO" },
+  { name = "STREAM_HUB", class_name = "StreamHubDO" }
+]
+
+[[env.prod.services]]
+binding = "GOVERN"
+service = "govern-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
+
+[[env.prod.services]]
+binding = "WORKFLOW"
+service = "workflow-prod"
+
+[[env.prod.kv_namespaces]]
+binding = "EXECUTION_META"
+id = "c04dafe8ca264cd7bce9393c0181c70d"
+
+[[env.prod.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "9bfae778e4784880b1a3fdf33dbb2dfd"
+
+[[env.prod.queues.producers]]
+queue = "execution-outcomes"
+binding = "OUTCOMES_QUEUE"
+
+[[env.prod.queues.consumers]]
+queue = "execution-outcomes"
 
 [dev]
 inspector_port = 9273
