@@ -21,13 +21,13 @@ import {
   ConfirmStep,
 } from "./steps";
 import {
-  ConnectStepShell,
-  DiscoverStepShell,
-  ConfigureStepShell,
   ActivateStepShell,
   HydrationStepShell,
   ProjectionsStepShell,
 } from "./step-shells";
+import { ConnectStep } from "./connect-step";
+import { DiscoverStep } from "./discover-step";
+import { ConfigureStep, type ConfigurePreferences } from "./configure-step";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
 interface OnboardingContainerProps {
@@ -73,6 +73,8 @@ export function OnboardingContainer({
   const [workProfilePanel, setWorkProfilePanel] = useState(0);
   const [serverTenantId, setServerTenantId] = useState<string | null>(existingTenant ?? null);
   const [stepError, setStepError] = useState<string | null>(null);
+  const [connectedIds, setConnectedIds] = useState<string[]>([]);
+  const [preferences, setPreferences] = useState<ConfigurePreferences | null>(null);
 
   /** Persist onboarding progress to the signed server state (D2). */
   const persistState = async (partial: {
@@ -300,10 +302,6 @@ export function OnboardingContainer({
 
   const stepNote = useMemo(() => {
     switch (step) {
-      case "connect":
-        return existingTenant
-          ? `Organization ${existingTenant} is provisioned — connect its sources once wiring lands.`
-          : "No sources connected yet.";
       case "hydration":
         return "Business Spine, Personal Context, and Memory hydration is wired in Phase 4.";
       case "projections":
@@ -311,7 +309,7 @@ export function OnboardingContainer({
       default:
         return undefined;
     }
-  }, [step, existingTenant]);
+  }, [step]);
 
   return (
     <OnboardingLayout
@@ -362,15 +360,59 @@ export function OnboardingContainer({
         </>
       )}
 
-      {step === "connect" && <ConnectStepShell note={stepNote} />}
-      {step === "discover" && <DiscoverStepShell />}
+      {step === "connect" && (
+        <ConnectStep
+          onError={setStepError}
+          onComplete={(connected, selected) => {
+            setConnectedIds(connected);
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+              profile: { connectedConnectors: connected.join(","), selectedConnectors: selected.join(",") },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
+      )}
+      {step === "discover" && (
+        <DiscoverStep
+          connectedIds={connectedIds}
+          onError={setStepError}
+          onComplete={() => {
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
+      )}
       {step === "configure" && (
         <div className="space-y-8">
-          <ConfigureStepShell />
+          <ConfigureStep
+            department={department ?? undefined}
+            initial={preferences}
+            onComplete={(prefs) => {
+              setPreferences(prefs);
+              setStepError(null);
+              dispatch({ type: "complete", step });
+              void persistState({
+                overrides: { [step]: { completed: true, skipped: false } },
+                profile: {
+                  governancePosture: prefs.governancePosture,
+                  projectionDepth: prefs.projectionDepth,
+                  primaryDomain: prefs.primaryDomain,
+                },
+              });
+              dispatch({ type: "next" });
+            }}
+          />
           <div className="border-t border-border pt-6">
             <ConfirmStep
               name={name}
-              tenant={existingTenant ?? tenant}
+              tenant={existingTenant ?? serverTenantId ?? tenant}
               role={role}
               department={department}
               industry={industry}

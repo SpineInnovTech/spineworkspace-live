@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@integratewise/design-system": "workspace:*",
     "next": "16.0.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -1,26 +1,6 @@
-@import "tailwindcss";
-
-:root {
-  color-scheme: light dark;
-}
-
-.dark {
-  color-scheme: dark;
-}
-
-@layer base {
-  * {
-    @apply border-[var(--iw-border)];
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    @apply bg-[var(--iw-surface-canvas)] text-[var(--iw-text-default)] antialiased font-sans;
-  }
-}
+/* SpineWorkspace Design Language v1 — platform console (operator, compact density).
+   All tokens come from the design-system foundation; this surface defines none. */
+@import "@integratewise/design-system/styles.css";
 
 @layer components {
   /* Page container */
@@ -30,7 +10,7 @@
 
   /* Section heading */
   .section-title {
-    @apply text-2xl font-semibold text-[var(--iw-text-strong)];
+    @apply text-2xl font-semibold text-[var(--iw-text-primary)];
   }
 
   /* Badge variants */
@@ -39,47 +19,47 @@
   }
 
   .badge-success {
-    @apply bg-[var(--iw-status-success)]/10 text-[var(--iw-status-success)];
+    @apply bg-[var(--iw-success-soft)] text-[var(--iw-success)];
   }
 
   .badge-warning {
-    @apply bg-[var(--iw-status-warning)]/10 text-[var(--iw-status-warning)];
+    @apply bg-[var(--iw-warning-soft)] text-[var(--iw-warning)];
   }
 
   .badge-danger {
-    @apply bg-[var(--iw-status-danger)]/10 text-[var(--iw-status-danger)];
+    @apply bg-[var(--iw-danger-soft)] text-[var(--iw-danger)];
   }
 
   .badge-info {
-    @apply bg-[var(--iw-status-info)]/10 text-[var(--iw-status-info)];
+    @apply bg-[var(--iw-info-soft)] text-[var(--iw-info)];
   }
 
   /* Card */
   .card {
-    @apply rounded-lg border border-[var(--iw-border-subtle)] bg-[var(--iw-surface-default)] p-4;
+    @apply rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-card)] p-4;
   }
 
   /* Buttons */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-opacity hover:opacity-85;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)] focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-ring)] focus-visible:ring-offset-2;
   }
 
   .btn-primary {
-    @apply bg-[var(--iw-primary)] text-white hover:bg-[var(--iw-primary-hover)];
+    @apply bg-[var(--iw-primary)] text-[var(--iw-primary-foreground)] hover:bg-[var(--iw-primary-hover)];
   }
 
   .btn-secondary {
-    @apply border border-[var(--iw-border-default)] bg-[var(--iw-surface-default)] text-[var(--iw-text-default)] hover:bg-[var(--iw-surface-subtle)];
+    @apply border border-[var(--iw-border)] bg-[var(--iw-bg-card)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-hover)];
   }
 
   /* Tabs */
   .tab-list {
-    @apply flex gap-1 border-b border-[var(--iw-border-subtle)];
+    @apply flex gap-1 border-b border-[var(--iw-border)];
   }
 
   .tab-trigger {
-    @apply px-4 py-3 font-medium text-[var(--iw-text-muted)] border-b-2 border-transparent hover:text-[var(--iw-text-default)] cursor-pointer transition-colors;
+    @apply px-4 py-3 font-medium text-[var(--iw-text-muted)] border-b-2 border-transparent hover:text-[var(--iw-text-primary)] cursor-pointer transition-colors;
   }
 
   .tab-trigger[data-state="active"] {
@@ -88,44 +68,45 @@
 
   /* Input */
   .input {
-    @apply rounded-lg border border-[var(--iw-border-default)] bg-[var(--iw-surface-default)] px-3 py-2 text-[var(--iw-text-default)] placeholder-[var(--iw-text-muted)];
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)] focus-visible:ring-offset-1;
+    @apply rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-card)] px-3 py-2 text-[var(--iw-text-primary)] placeholder-[var(--iw-text-muted)];
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-ring)] focus-visible:ring-offset-1;
   }
 
   /* Table */
   .table-head {
-    @apply bg-[var(--iw-surface-subtle)] text-xs font-semibold uppercase text-[var(--iw-text-muted)];
+    @apply bg-[var(--iw-bg-secondary)] text-xs font-semibold uppercase text-[var(--iw-text-muted)];
   }
 
   .table-cell {
-    @apply px-4 py-3 text-sm text-[var(--iw-text-default)];
+    @apply px-4 py-3 text-sm text-[var(--iw-text-primary)];
   }
 
   .table-row {
-    @apply border-b border-[var(--iw-border-subtle)] hover:bg-[var(--iw-surface-subtle)]/50;
+    @apply border-b border-[var(--iw-border)] hover:bg-[var(--iw-bg-hover)]/50;
   }
 }
 
 @layer utilities {
-  /* Status indicators */
+  /* Status indicators — semantic colors carry meaning everywhere (contract §3.1):
+     excellent/good → success (one green), fair/poor → warning, critical → danger. */
   .indicator-excellent {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-status-success)];
+    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-success)];
   }
 
   .indicator-good {
-    @apply inline-block w-2 h-2 rounded-full bg-[#84cc16];
+    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-success)];
   }
 
   .indicator-fair {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-status-warning)];
+    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-warning)];
   }
 
   .indicator-poor {
-    @apply inline-block w-2 h-2 rounded-full bg-[#f97316];
+    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-warning)];
   }
 
   .indicator-critical {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-status-danger)];
+    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-danger)];
   }
 
   /* Text utilities */
@@ -134,7 +115,7 @@
   }
 
   .text-faint {
-    @apply text-[var(--iw-text-faint)];
+    @apply text-[var(--iw-text-muted)];
   }
 
   .text-accent {

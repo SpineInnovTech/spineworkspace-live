@@ -1,79 +1,90 @@
 :root {
-  /* ===== SURFACE TOKENS ===== */
-  --bg-primary: #0b0a09;
-  --bg-secondary: #100f0d;
-  --bg-tertiary: #171513;
-  --bg-elevated: #1e1b18;
-  --bg-sunken: #060605;
+  /* ===== SURFACE TOKENS — mapped onto foundation (@integratewise/design-system) ===== */
+  --bg-primary: var(--iw-bg-primary);
+  --bg-secondary: var(--iw-bg-secondary);
+  --bg-tertiary: var(--iw-bg-card);
+  --bg-elevated: var(--iw-bg-elevated);
+  --bg-sunken: var(--iw-bg-sunken);
 
-  --bg-glass: rgba(255, 248, 235, 0.015);
-  --bg-glass-hover: rgba(255, 248, 235, 0.03);
-  --bg-glass-active: rgba(255, 248, 235, 0.05);
+  /* Layered surfaces, not glass (design language §3.3). */
+  --bg-glass: var(--iw-bg-card);
+  --bg-glass-hover: var(--iw-bg-hover);
+  --bg-glass-active: var(--iw-bg-hover);
 
   /* ===== BORDER TOKENS ===== */
-  --border-subtle: rgba(255, 248, 235, 0.04);
-  --border-medium: rgba(255, 248, 235, 0.08);
-  --border-strong: rgba(255, 248, 235, 0.12);
-  --border-bright: rgba(255, 248, 235, 0.18);
-  --border-accent: rgba(212, 165, 116, 0.2);
+  --border-subtle: var(--iw-border);
+  --border-medium: var(--iw-border);
+  --border-strong: var(--iw-border-strong);
+  --border-bright: var(--iw-border-strong);
+  --border-accent: var(--iw-border-accent);
 
   /* ===== TEXT TOKENS ===== */
-  --text-primary: #f5efe6;
-  --text-secondary: #a89f91;
-  --text-tertiary: #6b6358;
-  --text-muted: #4e473f;
-  --text-inverse: #0b0a09;
+  --text-primary: var(--iw-text-primary);
+  --text-secondary: var(--iw-text-secondary);
+  --text-tertiary: var(--iw-text-muted);
+  --text-muted: var(--iw-text-muted);
+  --text-inverse: var(--iw-text-inverse);
 
   /* ===== ACCENT TOKENS ===== */
-  /* Primary: Warm Copper/Amber - signature */
-  --accent-primary: #d4a574;
-  --accent-primary-hover: #e0b585;
-  --accent-primary-dim: rgba(212, 165, 116, 0.12);
-  --accent-primary-glow: rgba(212, 165, 116, 0.2);
+  /* One brand/primary action color across surfaces — semantic colors carry meaning. */
+  --accent-primary: var(--iw-primary);
+  --accent-primary-hover: var(--iw-primary-hover);
+  --accent-primary-dim: var(--iw-primary-soft);
+  --accent-primary-glow: var(--iw-primary-soft);
 
-  /* Secondary: Sage/Teal - balance */
-  --accent-secondary: #7a9e8b;
-  --accent-secondary-dim: rgba(122, 158, 139, 0.12);
+  --accent-secondary: var(--iw-success);
+  --accent-secondary-dim: var(--iw-success-soft);
 
-  /* Tertiary: Dusty Lavender - variety */
-  --accent-tertiary: #9b8ec4;
-  --accent-tertiary-dim: rgba(155, 142, 196, 0.1);
+  --accent-tertiary: var(--iw-info);
+  --accent-tertiary-dim: var(--iw-info-soft);
 
   /* Status */
-  --accent-success: #7a9e8b;
-  --accent-success-dim: rgba(122, 158, 139, 0.12);
-  --accent-warning: #c9955a;
-  --accent-warning-dim: rgba(201, 149, 90, 0.12);
-  --accent-danger: #c47070;
-  --accent-danger-dim: rgba(196, 112, 112, 0.12);
-  --accent-info: #7a96b0;
-  --accent-info-dim: rgba(122, 150, 176, 0.12);
+  --accent-success: var(--iw-success);
+  --accent-success-dim: var(--iw-success-soft);
+  --accent-warning: var(--iw-warning);
+  --accent-warning-dim: var(--iw-warning-soft);
+  --accent-danger: var(--iw-danger);
+  --accent-danger-dim: var(--iw-danger-soft);
+  --accent-info: var(--iw-info);
+  --accent-info-dim: var(--iw-info-soft);
 
   /* ===== GRADIENT TOKENS ===== */
-  --gradient-primary: linear-gradient(135deg, #d4a574 0%, #b8834a 50%, #8b6239 100%);
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--iw-primary) 0%,
+    var(--iw-primary-hover) 50%,
+    var(--iw-primary-hover) 100%
+  );
   --gradient-primary-soft: linear-gradient(
     135deg,
-    rgba(212, 165, 116, 0.9) 0%,
-    rgba(184, 131, 74, 0.9) 100%
+    var(--iw-primary) 0%,
+    var(--iw-primary-hover) 100%
   );
   --gradient-surface: linear-gradient(
     180deg,
-    rgba(255, 248, 235, 0.02) 0%,
-    rgba(255, 248, 235, 0) 100%
+    var(--iw-primary-soft) 0%,
+    transparent 100%
   );
   --gradient-glow: radial-gradient(
     ellipse at 50% 0%,
-    rgba(212, 165, 116, 0.08) 0%,
+    var(--iw-primary-soft) 0%,
     transparent 60%
   );
   --gradient-ambient: radial-gradient(
     ellipse 80% 50% at 50% -20%,
-    rgba(212, 165, 116, 0.06) 0%,
+    var(--iw-primary-soft) 0%,
     transparent 50%
   );
-  --gradient-mesh:
-    radial-gradient(ellipse 60% 40% at 80% 50%, rgba(122, 158, 139, 0.03) 0%, transparent 50%),
-    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(155, 142, 196, 0.03) 0%, transparent 50%);
+  --gradient-mesh: radial-gradient(
+    ellipse 60% 40% at 80% 50%,
+    var(--iw-success-soft) 0%,
+    transparent 50%
+  ),
+  radial-gradient(
+    ellipse 60% 40% at 20% 80%,
+    var(--iw-info-soft) 0%,
+    transparent 50%
+  );
 
   /* ===== SPACING TOKENS ===== */
   --space-xs: 4px;
@@ -87,28 +98,28 @@
   --space-5xl: 128px;
 
   /* ===== RADIUS TOKENS ===== */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-2xl: 28px;
+  --radius-xs: calc(var(--iw-radius) - 5px);
+  --radius-sm: var(--iw-radius-sm);
+  --radius-md: var(--iw-radius);
+  --radius-lg: var(--iw-radius-lg);
+  --radius-xl: calc(var(--iw-radius-lg) + 8px);
+  --radius-2xl: calc(var(--iw-radius-lg) + 16px);
   --radius-full: 9999px;
 
   /* ===== SHADOW TOKENS ===== */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.7);
-  --shadow-xl: 0 16px 64px rgba(0, 0, 0, 0.8);
-  --shadow-glow-sm: 0 0 20px rgba(212, 165, 116, 0.08);
-  --shadow-glow-md: 0 0 40px rgba(212, 165, 116, 0.12);
-  --shadow-glow-lg: 0 0 80px rgba(212, 165, 116, 0.16);
-  --shadow-inset: inset 0 1px 0 rgba(255, 248, 235, 0.04);
+  --shadow-xs: var(--iw-shadow-sm);
+  --shadow-sm: var(--iw-shadow-sm);
+  --shadow-md: var(--iw-shadow-md);
+  --shadow-lg: var(--iw-shadow-lg);
+  --shadow-xl: var(--iw-shadow-lg);
+  --shadow-glow-sm: var(--iw-shadow-sm);
+  --shadow-glow-md: var(--iw-shadow-md);
+  --shadow-glow-lg: var(--iw-shadow-lg);
+  --shadow-inset: inset 0 1px 0 var(--iw-border);
 
   /* ===== TYPOGRAPHY TOKENS ===== */
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+  --font-sans: var(--iw-font-sans);
+  --font-mono: var(--iw-font-mono);
   --font-serif: "Instrument Serif", Georgia, serif;
 
   --text-xs: 11px;
@@ -136,11 +147,11 @@
   --tracking-widest: 0.15em;
 
   /* ===== MOTION TOKENS ===== */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: var(--iw-ease);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 150ms;
-  --duration-base: 280ms;
+  --duration-fast: var(--iw-duration);
+  --duration-base: var(--iw-duration);
   --duration-slow: 450ms;
   --duration-slower: 700ms;
 
@@ -251,13 +262,13 @@
   background: var(--gradient-primary);
   color: var(--text-inverse) !important;
   box-shadow:
-    0 4px 20px rgba(212, 165, 116, 0.2),
+    var(--shadow-md),
     var(--shadow-inset);
   border: none;
 }
 .spine-btn-primary:hover {
   box-shadow:
-    0 8px 36px rgba(212, 165, 116, 0.3),
+    var(--shadow-lg),
     var(--shadow-inset);
   transform: translateY(-1px);
 }
@@ -298,13 +309,13 @@
   opacity: 0.7;
 }
 .spine-pv-dot:nth-child(1) {
-  background: #c47070;
+  background: var(--accent-danger);
 }
 .spine-pv-dot:nth-child(2) {
-  background: #c9955a;
+  background: var(--accent-warning);
 }
 .spine-pv-dot:nth-child(3) {
-  background: #7a9e8b;
+  background: var(--accent-success);
 }
 .spine-pv-url {
   flex: 1;
@@ -327,7 +338,7 @@
 .spine-pv-sidebar {
   border-right: 1px solid var(--border-subtle);
   padding: var(--space-md) 12px;
-  background: rgba(0, 0, 0, 0.2);
+  background: color-mix(in srgb, var(--iw-bg-sunken) 20%, transparent);
 }
 .spine-pv-main {
   padding: var(--space-lg);
@@ -336,7 +347,7 @@
 .spine-pv-panel {
   border-left: 1px solid var(--border-subtle);
   padding: var(--space-md);
-  background: rgba(0, 0, 0, 0.12);
+  background: color-mix(in srgb, var(--iw-bg-sunken) 12%, transparent);
 }
 
 @media (max-width: 1024px) {

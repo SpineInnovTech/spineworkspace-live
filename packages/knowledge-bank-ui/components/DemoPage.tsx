@@ -46,7 +46,7 @@ const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
             />
           </svg>
         )}
-      </button>
+      </IconButton>
       <pre className="p-4 text-sm font-mono text-foreground overflow-x-auto">
         <code>{code}</code>
       </pre>

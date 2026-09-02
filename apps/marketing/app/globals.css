@@ -1,35 +1,28 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import "@integratewise/design-system/styles.css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --font-sans: "DM Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 }
 
+/* Marketing surface tokens — mapped onto the Spine Workspace Design Language v1
+   foundation. Dark-first public site: <html class="dark"> resolves the foundation
+   dark palette; every value below is a foundation token reference, not a brand hex. */
 :root {
   color-scheme: dark;
-  --background: #101315;
-  --foreground: #e9ece8;
-  --card: #171c1e;
-  --card-foreground: #e9ece8;
-  --primary: #dce9d9;
-  --primary-foreground: #101315;
-  --border: #293133;
-  --muted: #8b9591;
-  --line: rgba(220, 233, 217, 0.13);
-  --lime: #b9ee72;
-  --blue: #8ec7e8;
-  --gold: #e6bb72;
+  --background: var(--iw-bg-primary);
+  --foreground: var(--iw-text-primary);
+  --card: var(--iw-bg-card);
+  --card-foreground: var(--iw-text-primary);
+  --primary: var(--iw-primary);
+  --primary-foreground: var(--iw-primary-foreground);
+  --border: var(--iw-border);
+  --muted: var(--iw-text-muted);
+  --line: var(--iw-border);
+  --lime: var(--iw-success);
+  --blue: var(--iw-info);
+  --gold: var(--iw-warning);
   --radius: 0.35rem;
 }
 * {
@@ -58,7 +51,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(16, 19, 21, 0.86);
+  background: color-mix(in srgb, var(--iw-bg-primary) 86%, transparent);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
 }
@@ -221,8 +214,8 @@ h2 em {
 }
 .workspace-shell {
   border: 1px solid var(--line);
-  background: #14191b;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+  background: var(--iw-bg-secondary);
+  box-shadow: var(--iw-shadow-lg);
 }
 .workspace-topbar {
   height: 42px;
@@ -231,7 +224,7 @@ h2 em {
   gap: 14px;
   padding: 0 17px;
   border-bottom: 1px solid var(--line);
-  color: #74807c;
+  color: var(--iw-text-muted);
   font:
     10px "IBM Plex Mono",
     monospace;
@@ -246,7 +239,7 @@ h2 em {
   height: 6px;
   display: block;
   border-radius: 50%;
-  background: #3a4445;
+  background: var(--iw-border-strong);
 }
 .live-pill {
   display: flex;
@@ -265,7 +258,7 @@ h2 em {
   border-right: 1px solid var(--line);
 }
 .side-label {
-  color: #68736f;
+  color: var(--iw-text-muted);
   font-size: 9px;
   letter-spacing: 0.1em;
 }
@@ -276,7 +269,7 @@ h2 em {
   align-items: center;
   gap: 9px;
   padding: 13px 8px;
-  color: #84908b;
+  color: var(--iw-text-secondary);
   background: transparent;
   text-align: left;
   font-size: 12px;
@@ -288,7 +281,7 @@ h2 em {
 }
 .node-button.active {
   color: var(--foreground);
-  background: #20282a;
+  background: var(--iw-bg-hover);
 }
 .node-button.active svg {
   opacity: 1;
@@ -309,7 +302,7 @@ h2 em {
   align-items: center;
   gap: 8px;
   margin-top: 130px;
-  color: #68736f;
+  color: var(--iw-text-muted);
   font:
     9px "IBM Plex Mono",
     monospace;
@@ -324,7 +317,7 @@ h2 em {
   justify-content: space-between;
 }
 .eyebrow {
-  color: #76817d;
+  color: var(--iw-text-muted);
   font-size: 9px;
   letter-spacing: 0.13em;
 }
@@ -377,7 +370,7 @@ h2 em {
 .map-core small {
   position: absolute;
   top: 62px;
-  color: #74807c;
+  color: var(--iw-text-muted);
   font-size: 8px;
   white-space: nowrap;
   letter-spacing: 0;
@@ -385,7 +378,7 @@ h2 em {
 .core-orbit {
   position: absolute;
   inset: -10px;
-  border: 1px dashed rgba(185, 238, 114, 0.45);
+  border: 1px dashed color-mix(in srgb, var(--iw-success) 45%, transparent);
   border-radius: 50%;
 }
 .map-line {
@@ -412,7 +405,7 @@ h2 em {
   position: absolute;
   min-width: 142px;
   padding: 10px;
-  background: #20282a;
+  background: var(--iw-bg-elevated);
   border: 1px solid var(--line);
   font-size: 10px;
 }
@@ -425,7 +418,7 @@ h2 em {
 .map-card small {
   display: block;
   margin-top: 3px;
-  color: #78827e;
+  color: var(--iw-text-muted);
   font:
     8px "IBM Plex Mono",
     monospace;
@@ -458,7 +451,7 @@ h2 em {
   display: flex;
   justify-content: space-between;
   margin-top: 15px;
-  color: #71807a;
+  color: var(--iw-text-muted);
   font-size: 10px;
 }
 .workspace-footer span:first-child {
@@ -517,7 +510,7 @@ h2 em {
   padding: 26px;
   position: relative;
   border: 1px solid var(--line);
-  background: #14191b;
+  background: var(--iw-bg-secondary);
   transition:
     border-color 0.2s,
     transform 0.2s;
@@ -545,10 +538,10 @@ h2 em {
   position: absolute;
   right: 26px;
   bottom: 26px;
-  color: #697571;
+  color: var(--iw-text-muted);
 }
 .process {
-  background: #171d1e;
+  background: var(--iw-bg-card);
   margin-top: 145px;
   padding-bottom: 125px;
 }
@@ -599,7 +592,7 @@ h2 em {
   gap: 90px;
   padding: 70px;
   border: 1px solid var(--line);
-  background: #14191b;
+  background: var(--iw-bg-secondary);
 }
 .ai-copy h2 {
   margin-top: 25px;
@@ -614,7 +607,7 @@ h2 em {
 .trace-card {
   padding: 22px;
   border: 1px solid var(--line);
-  background: #101517;
+  background: var(--iw-bg-sunken);
 }
 .trace-head {
   display: flex;
@@ -631,7 +624,7 @@ h2 em {
   align-items: center;
   gap: 5px;
   margin-left: auto;
-  color: #85b99a;
+  color: var(--iw-success);
 }
 .trace-card > p {
   padding: 27px 0 19px;
@@ -662,7 +655,7 @@ h2 em {
 .trace-row small {
   display: block;
   margin-top: 5px;
-  color: #70807a;
+  color: var(--iw-text-muted);
   font:
     9px "IBM Plex Mono",
     monospace;
@@ -671,7 +664,7 @@ h2 em {
   margin-top: 19px;
   padding-top: 17px;
   border-top: 1px solid var(--line);
-  color: #78837e;
+  color: var(--iw-text-muted);
   font-size: 9px;
 }
 .trace-foot span {
@@ -686,7 +679,7 @@ h2 em {
   flex-wrap: wrap;
   gap: 42px;
   margin-top: 35px;
-  color: #7f8b86;
+  color: var(--iw-text-muted);
 }
 .integration-list span {
   display: flex;
@@ -749,7 +742,7 @@ h2 em {
   justify-content: space-between;
   padding: 25px 0 35px;
   border-top: 1px solid var(--line);
-  color: #74807c;
+  color: var(--iw-text-muted);
   font-size: 11px;
 }
 .footer .logo {
@@ -779,7 +772,7 @@ h2 em {
     align-items: stretch;
     gap: 0;
     padding: 14px 16px 20px;
-    background: #101315;
+    background: var(--iw-bg-primary);
     border-bottom: 1px solid var(--line);
   }
   .nav-links.open {
@@ -918,14 +911,14 @@ h2 em {
   }
 }
 *:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--iw-ring);
   outline-offset: 3px;
 }
 .suite-nav {
   position: relative;
   z-index: 5;
   border-bottom: 1px solid var(--line);
-  background: rgba(16, 19, 21, 0.88);
+  background: color-mix(in srgb, var(--iw-bg-primary) 88%, transparent);
 }
 .suite-nav-inner {
   width: min(1160px, calc(100% - 48px));
@@ -983,7 +976,7 @@ h2 em {
   height: 5px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 12px rgba(185, 238, 114, 0.8);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--iw-success) 80%, transparent);
 }
 .suite-dropdown {
   position: relative;
@@ -1000,7 +993,7 @@ h2 em {
   width: 185px;
   padding: 10px;
   border: 1px solid var(--line);
-  background: #111718;
+  background: var(--iw-bg-elevated);
 }
 .suite-dropdown:hover .suite-menu,
 .suite-dropdown:focus-within .suite-menu {
@@ -1107,7 +1100,11 @@ h2 em {
   position: relative;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(185, 238, 114, 0.08), transparent 55%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--iw-success) 8%, transparent),
+    transparent 55%
+  );
 }
 .route-orbit::before,
 .route-orbit::after {
@@ -1120,7 +1117,7 @@ h2 em {
 .route-orbit::after {
   inset: 100px;
   border-style: solid;
-  border-color: rgba(185, 238, 114, 0.25);
+  border-color: color-mix(in srgb, var(--iw-success) 25%, transparent);
 }
 .orbit-core {
   position: absolute;
@@ -1133,7 +1130,7 @@ h2 em {
   align-content: center;
   gap: 8px;
   border: 1px solid var(--lime);
-  background: #171d1e;
+  background: var(--iw-bg-card);
   color: var(--lime);
   text-align: center;
   font:
@@ -1145,7 +1142,7 @@ h2 em {
   position: absolute;
   padding: 9px 11px;
   border: 1px solid var(--line);
-  background: #171d1e;
+  background: var(--iw-bg-card);
   color: var(--muted);
   font:
     11px "IBM Plex Mono",

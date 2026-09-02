@@ -148,10 +148,10 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-[var(--iw-surface-default)] border-r border-[var(--iw-border-default)] overflow-y-auto h-screen flex flex-col">
+    <aside className="w-64 bg-[var(--iw-bg-card)] border-r border-[var(--iw-border)] overflow-y-auto h-screen flex flex-col">
       {/* Sidebar Header */}
-      <div className="p-4 border-b border-[var(--iw-border-subtle)]">
-        <h2 className="text-sm font-bold text-[var(--iw-text-strong)] uppercase tracking-wider">
+      <div className="p-4 border-b border-[var(--iw-border)]">
+        <h2 className="text-sm font-bold text-[var(--iw-text-primary)] uppercase tracking-wider">
           Platform Console
         </h2>
         <p className="text-xs text-[var(--iw-text-muted)] mt-1">Admin Control Plane</p>
@@ -163,7 +163,7 @@ export function Sidebar() {
           <div key={section.label} className="space-y-1">
             <button
               onClick={() => toggleSection(section.label)}
-              className="w-full text-left px-3 py-2 text-xs font-semibold text-[var(--iw-text-muted)] hover:text-[var(--iw-text-default)] uppercase tracking-wider transition-colors flex items-center justify-between"
+              className="w-full text-left px-3 py-2 text-xs font-semibold text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)] uppercase tracking-wider transition-colors flex items-center justify-between"
             >
               <span>{section.label}</span>
               <span className="text-xs">{expandedSections.has(section.label) ? "−" : "+"}</span>
@@ -174,7 +174,7 @@ export function Sidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="block px-4 py-2 text-sm text-[var(--iw-text-muted)] hover:text-[var(--iw-text-default)] hover:bg-[var(--iw-surface-subtle)] rounded transition-colors flex items-center gap-2"
+                    className="block px-4 py-2 text-sm text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-hover)] rounded transition-colors flex items-center gap-2"
                   >
                     <span>{item.icon}</span>
                     <span>{item.label}</span>
@@ -187,11 +187,11 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-[var(--iw-border-subtle)] space-y-2">
-        <p className="text-xs text-[var(--iw-text-faint)]">v1.0.0</p>
+      <div className="p-4 border-t border-[var(--iw-border)] space-y-2">
+        <p className="text-xs text-[var(--iw-text-muted)]">v1.0.0</p>
         <a
           href="#"
-          className="text-xs text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors"
+          className="text-xs text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors"
         >
           Help & Support
         </a>

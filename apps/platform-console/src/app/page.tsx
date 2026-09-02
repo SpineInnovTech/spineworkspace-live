@@ -83,22 +83,36 @@ const RECENT_CHANGES: RecentChange[] = [
 ];
 
 function StatusBadge({ status }: { status: "excellent" | "good" | "fair" | "poor" | "critical" }) {
+  // Semantic grammar (§3.1): healthy=green, degraded=amber, blocked=red — one green for excellent/good.
   const statusConfig = {
     excellent: {
-      bg: "bg-[var(--iw-status-success)]/10",
-      text: "text-[var(--iw-status-success)]",
+      bg: "bg-[var(--iw-success-soft)]",
+      text: "text-[var(--iw-success)]",
+      dot: "bg-[var(--iw-success)]",
       label: "Excellent",
     },
-    good: { bg: "bg-[#84cc16]/10", text: "text-[#84cc16]", label: "Good" },
+    good: {
+      bg: "bg-[var(--iw-success-soft)]",
+      text: "text-[var(--iw-success)]",
+      dot: "bg-[var(--iw-success)]",
+      label: "Good",
+    },
     fair: {
-      bg: "bg-[var(--iw-status-warning)]/10",
-      text: "text-[var(--iw-status-warning)]",
+      bg: "bg-[var(--iw-warning-soft)]",
+      text: "text-[var(--iw-warning)]",
+      dot: "bg-[var(--iw-warning)]",
       label: "Fair",
     },
-    poor: { bg: "bg-[#f97316]/10", text: "text-[#f97316]", label: "Poor" },
+    poor: {
+      bg: "bg-[var(--iw-warning-soft)]",
+      text: "text-[var(--iw-warning)]",
+      dot: "bg-[var(--iw-warning)]",
+      label: "Poor",
+    },
     critical: {
-      bg: "bg-[var(--iw-status-danger)]/10",
-      text: "text-[var(--iw-status-danger)]",
+      bg: "bg-[var(--iw-danger-soft)]",
+      text: "text-[var(--iw-danger)]",
+      dot: "bg-[var(--iw-danger)]",
       label: "Critical",
     },
   };
@@ -107,9 +121,7 @@ function StatusBadge({ status }: { status: "excellent" | "good" | "fair" | "poor
     <span
       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}
     >
-      <span
-        className={`w-1.5 h-1.5 rounded-full ${status === "excellent" ? "bg-[var(--iw-status-success)]" : status === "good" ? "bg-[#84cc16]" : status === "fair" ? "bg-[var(--iw-status-warning)]" : status === "poor" ? "bg-[#f97316]" : "bg-[var(--iw-status-danger)]"}`}
-      />
+      <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
       {config.label}
     </span>
   );
@@ -118,18 +130,18 @@ function StatusBadge({ status }: { status: "excellent" | "good" | "fair" | "poor
 function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info" }) {
   const config = {
     critical: {
-      bg: "bg-[var(--iw-status-danger)]/10",
-      text: "text-[var(--iw-status-danger)]",
+      bg: "bg-[var(--iw-danger-soft)]",
+      text: "text-[var(--iw-danger)]",
       label: "🚨",
     },
     warning: {
-      bg: "bg-[var(--iw-status-warning)]/10",
-      text: "text-[var(--iw-status-warning)]",
+      bg: "bg-[var(--iw-warning-soft)]",
+      text: "text-[var(--iw-warning)]",
       label: "⚠️",
     },
     info: {
-      bg: "bg-[var(--iw-status-info)]/10",
-      text: "text-[var(--iw-status-info)]",
+      bg: "bg-[var(--iw-info-soft)]",
+      text: "text-[var(--iw-info)]",
       label: "ℹ️",
     },
   };
@@ -141,7 +153,7 @@ function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info"
 
 export default function PlatformConsolePage() {
   return (
-    <div className="flex h-screen bg-[var(--iw-surface-canvas)]">
+    <div className="flex h-screen bg-[var(--iw-bg-primary)]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -150,17 +162,17 @@ export default function PlatformConsolePage() {
             {/* Page Header */}
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">
                   Platform Operations
                 </p>
-                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">
+                <h1 className="text-3xl font-bold text-[var(--iw-text-primary)] mt-2">
                   Platform Overview
                 </h1>
                 <p className="text-[var(--iw-text-muted)] mt-2">
                   Real-time operational status and key metrics
                 </p>
               </div>
-              <button className="px-4 py-2 bg-[var(--iw-primary)] text-white rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
+              <button className="px-4 py-2 bg-[var(--iw-primary)] text-[var(--iw-primary-foreground)] rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
                 Refresh
               </button>
             </div>
@@ -175,7 +187,7 @@ export default function PlatformConsolePage() {
                       <span className="text-sm text-[var(--iw-text-muted)]">{metric.label}</span>
                       <StatusBadge status={metric.status} />
                     </div>
-                    <div className="text-2xl font-bold text-[var(--iw-text-strong)]">
+                    <div className="text-2xl font-bold text-[var(--iw-text-primary)]">
                       {metric.value}
                     </div>
                   </div>
@@ -187,7 +199,7 @@ export default function PlatformConsolePage() {
             <div className="mt-8">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="section-title">Active Alerts</h2>
-                <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
+                <button className="text-sm text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors">
                   View All
                 </button>
               </div>
@@ -200,19 +212,19 @@ export default function PlatformConsolePage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-semibold text-[var(--iw-text-strong)]">
+                          <h3 className="font-semibold text-[var(--iw-text-primary)]">
                             {alert.title}
                           </h3>
                           <p className="text-sm text-[var(--iw-text-muted)] mt-1">
                             {alert.message}
                           </p>
                         </div>
-                        <span className="text-xs text-[var(--iw-text-faint)] whitespace-nowrap">
+                        <span className="text-xs text-[var(--iw-text-muted)] whitespace-nowrap">
                           {alert.timestamp}
                         </span>
                       </div>
                     </div>
-                    <button className="flex-shrink-0 px-3 py-1 text-xs border border-[var(--iw-border-subtle)] rounded hover:bg-[var(--iw-surface-subtle)] transition-colors">
+                    <button className="flex-shrink-0 px-3 py-1 text-xs border border-[var(--iw-border)] rounded hover:bg-[var(--iw-bg-hover)] transition-colors">
                       Review
                     </button>
                   </div>
@@ -224,7 +236,7 @@ export default function PlatformConsolePage() {
             <div className="mt-8 pb-8">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="section-title">Recent Changes</h2>
-                <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
+                <button className="text-sm text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors">
                   View Audit Log
                 </button>
               </div>
@@ -240,13 +252,13 @@ export default function PlatformConsolePage() {
                             : "🔗"}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-[var(--iw-text-strong)]">
+                        <h3 className="font-semibold text-[var(--iw-text-primary)]">
                           {change.title}
                         </h3>
                         <p className="text-xs text-[var(--iw-text-muted)]">{change.user}</p>
                       </div>
                     </div>
-                    <span className="text-xs text-[var(--iw-text-faint)] ml-4 whitespace-nowrap">
+                    <span className="text-xs text-[var(--iw-text-muted)] ml-4 whitespace-nowrap">
                       {change.timestamp}
                     </span>
                   </div>
