@@ -3,10 +3,12 @@
 **Class:** CANON — this is the only document permitted to redefine architecture.
 **Status:** CURRENT
 **Effective:** 2026-08-31
-**Source of authority:** the *SpineWorkspace Founder Canon, 31 August 2026* — §0A Founder Decision
-Register, §32 Canonical Vocabulary, §31A Supersession Map and Appendix C Founder Freeze Decisions.
-This file is the repository's in-tree statement of that canon; where the two differ, the Founder
-Canon governs and this file is corrected.
+**Source of authority:** the *SpineWorkspace Founder Canon, v6.0.0, 31 August 2026* — committed
+verbatim at [`FOUNDER-CANON-2026-08-31.md`](FOUNDER-CANON-2026-08-31.md). Load-bearing sections:
+§0A Founder Decision Register, §4A Dual-Workbench Context Model, §19 Governance outcomes, §31A
+Supersession Map, §32 Canonical Vocabulary, Appendix C Founder Freeze Decisions. This file is the
+repository's in-tree statement of that canon; where the two differ, the Founder Canon governs and
+this file is corrected.
 **Supersedes:** `PRODUCT_FRAMING_LOCK.md` (2026-08-25), `SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md`, and the Aug 1 canonical freeze **in the areas named in §7**.
 **Changing this document requires an ADR under [`adr/`](adr/).**
 
@@ -591,6 +593,12 @@ These are load-bearing and must not be collapsed:
   no authority. Governance decides. Hermes coordinates approved execution and reads its authority
   from Governance, never from itself. *This separation is already substantially correct in the
   codebase and should not be redesigned.*
+- **Governance outcomes are exactly four** (canon §19): `ALLOW`, `DENY`, `REQUIRE APPROVAL`,
+  `DELEGATE / ALLOW WITH BOUNDED AUTHORITY`. `ALLOW` is an explicit bounded policy decision, not a
+  bypass; consequential external mutations default to `REQUIRE APPROVAL`. The runtime proposal/
+  ledger contract carries the three-way `GovernanceDecisionOutcome` vocabulary
+  (`allowed | approval_required | blocked`); bounded delegation resolves at the Governance boundary
+  into one of the three per invocation.
 - **Hermes never performs an arbitrary canonical Spine write.** It produces execution results,
   evidence and outcome events. Sync, verification, reconciliation and the governed writer commit
   canonical truth.
@@ -630,7 +638,7 @@ What this document changes relative to earlier repository artifacts:
 | Spine Agents | Named; effectively domain agents | First-class governed actors with identity, authority, memory namespace, capabilities, shared Work state |
 | Agent cooperation | Unspecified | Through **shared Work / context / evidence state** |
 | Primary product identity | IntegrateWise Workbench | **SpineWorkspace** |
-| Coworker | Numbered architectural layer | **Unresolved — pending founder decision** (§3) |
+| Coworker | Numbered architectural layer | **Retired** — absent from the v6.0.0 Canonical Vocabulary (§32); the governed-co-worker role belongs to Twin and Spine Agents over shared Work. Repository: `CoworkerAgent` renamed `CollaborationLogAgent` (log/evidence role, not an authority) |
 
 Everything in the Aug 1 freeze not listed above is **retained** as the implementation baseline.
 
