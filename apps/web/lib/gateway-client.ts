@@ -6,6 +6,7 @@
  */
 
 import { traceHeaders } from "./trace";
+import type { TwinProposal } from "@/lib/platform/spine-types";
 
 export interface SpineEntity {
   id: string;
@@ -117,7 +118,7 @@ export class GatewayClient {
     return data.entities || data.result || [];
   }
 
-  async approveProposal(proposalId: string, rationale?: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { started: boolean; jobId?: string; status: "queued" | "running" | "succeeded" | "failed" } }> {
+  async approveProposal(proposalId: string, rationale?: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { started: boolean; jobId?: string; status?: "queued" | "running" | "succeeded" | "failed" } }> {
     const body = JSON.stringify({ rationale: rationale || "Approved via Workbench" });
     const result = await this.request<TwinProposal>(`/api/v1/proposals/${proposalId}/approve`, {
       method: "POST",
@@ -127,7 +128,11 @@ export class GatewayClient {
       success: result.status !== "failed" && result.status !== "rejected",
       proposal: result,
       execution: result.execution
-        ? { started: true, jobId: result.execution.evidenceRefs?.[0], status: result.execution.status }
+        ? {
+            started: true,
+            jobId: result.execution.evidenceRefs?.[0] as string | undefined,
+            status: result.execution.status,
+          }
         : { started: false },
     };
   }

@@ -1,275 +1,269 @@
-import { NextResponse } from "next/server";
-import { gatewayFetch, GatewayError, getTenantId, GATEWAY_URL } from "@/lib/gateway/proxy";
+import { NextResponse, type NextRequest } from "next/server";
+import { gatewayFetch, GatewayError, getTenantId } from "@/lib/gateway/proxy";
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
+import { createTraceId } from "@/lib/trace";
+import type {
+  WorkspaceDiscoveryResponse,
+  ConnectorProjection,
+  ConnectorSyncStatus,
+  OnboardingHydrationState,
+  SignalSummary,
+  TwinProposalSummary,
+} from "@/lib/platform/types";
 
 /**
- * Workspace Discovery Response — minimal viable slice (P0A).
+ * GET /api/platform/v1/workspace
  *
- * Composes tenant-scoped state from:
- *   • One Access principal + tenant resolution
- *   • Connector installations + sync state (separate from onboarding hydration)
- *   • Spine entity counts from canonical read models
- *   • Governance summary (pending approvals, policy decisions)
- *   • Signal continuity summaries
- *   • Onboarding hydration state from signed cookie
+ * Workspace Discovery — the single post-activation read model.
  *
- * The frontend consumes one typed result through `useWorkspaceDiscovery()`
- * and renders it according to role, domain, lifecycle, and policy.
- * It must not derive tenant authority from public browser environment
- * variables or construct its own business-truth aggregate.
+ * Composition order (per CANON §Workspace Discovery):
+ *   Authenticated principal
+ *   → tenant and workspace resolution
+ *   → connector installations / sync health
+ *   → onboarding hydration state
+ *   → Spine entity and relationship summaries
+ *   → active signals and pending proposals
+ *   → continuity/memory summaries
+ *   → policy and capability availability
+ *   → one typed WorkspaceDiscoveryResponse
+ *
+ * The frontend must NOT aggregate these sources itself.
+ * Tenant identity is derived from the authenticated session, never from
+ * client-supplied query parameters or headers.
  */
 
-type ConnectorStatus =
-  | "disconnected"
-  | "pending_auth"
-  | "connected"
-  | "syncing_full"
-  | "syncing_delta"
-  | "healthy"
-  | "degraded"
-  | "reauth_required"
-  | "error";
+export async function GET(request: NextRequest) {
+  const correlationId =
+    request.headers.get("x-correlation-id") ||
+    request.headers.get("x-trace-id") ||
+    createTraceId();
 
-type OnboardingHydrationState =
-  | "not_started"
-  | "sampling"
-  | "hydrating"
-  | "ready"
-  | "partial"
-  | "failed";
+  const missing: string[] = [];
 
-interface ConnectorProjection {
-  id: string;
-  provider: string;
-  displayName: string;
-  syncStatus: ConnectorStatus;
-  onboarding: {
-    hydrationState: OnboardingHydrationState;
-    creamy: boolean;
-    hydratedEntityCount?: number;
-    hydratedAt?: string;
-  };
-  capabilities: string[];
-}
+  /* ---- Phase A: Authenticated principal + tenant resolution ---- */
+  const tenantId = await getTenantId();
 
-interface SpineState {
-  entityCounts: Record<string, number>;
-  relationshipCount: number;
-  lastIngestedAt?: string;
-  freshness: "fresh" | "stale" | "unknown";
-}
-
-interface SignalSummary {
-  id: string;
-  type: string;
-  message: string;
-  severity: "info" | "warning" | "error";
-}
-
-interface PendingProposalSummary {
-  id: string;
-  title: string;
-  status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
-  confidence?: number;
-}
-
-interface GovernanceSummary {
-  pendingApprovalCount: number;
-  activePolicyCount: number;
-}
-
-interface WorkspaceDiscoveryResponse {
-  workspace: {
-    id: string;
-    tenantId: string;
-    name: string;
-    lifecyclePhase: string;
-    onboarding: {
-      complete: boolean;
-      creamy: boolean;
-      hydratedAt?: string;
-    };
-  };
-
-  connectors: ConnectorProjection[];
-
-  spine: SpineState;
-
-  proposals: PendingProposalSummary[];
-
-  signals: SignalSummary[];
-
-  governance: GovernanceSummary;
-
-  capabilities: Array<{ id: string; name: string; surface: string }>;
-
-  generatedAt: string;
-  projectionVersion: "v1";
-}
-
-export async function GET(request: Request) {
+  let principalName = "Workspace";
   try {
-    /* ---- Phase A: Authenticated principal + tenant resolution ---- */
-    const tenantId = await getTenantId();
-    const principal = await gatewayFetch<{ founder?: string; sales?: string; marketing?: string }>(
-      "/api/v1/principal"
+    const profile = await gatewayFetch<{ name?: string; email?: string }>(
+      "/api/v1/principal",
+      { headers: { "x-correlation-id": correlationId } }
     );
+    principalName = profile?.name || profile?.email || "Workspace";
+  } catch (e) {
+    missing.push("principal");
+  }
 
-    /* ---- Phase B: Connector state (sync separate from onboarding hydration) ---- */
-    let connectors: ConnectorProjection[] = [];
-    try {
-      const connectorCatalog = await gatewayFetch<Array<{
+  /* ---- Phase B: Connector state (sync ≠ hydration) ---- */
+  let connectors: ConnectorProjection[] = [];
+  try {
+    const catalog = await gatewayFetch<
+      Array<{
         id: string;
         provider: string;
         displayName: string;
-        status: ConnectorStatus;
+        status: ConnectorSyncStatus;
         lastSync?: string;
-        entities?: number;
-      }>>("/api/v1/connectors/catalog");
-      connectors = connectorCatalog.map((c) => ({
-        id: c.id,
-        provider: c.provider,
-        displayName: c.displayName,
-        syncStatus: c.status,
-        onboarding: {
-          hydrationState: "not_started",
-          creamy: false,
-          capabilities: [],
-        },
-        capabilities: [],
-      }));
-    } catch {
-      // If connector catalog is temporarily unavailable, render empty state
-      // rather than blocking the workbench load.
-    }
-
-    /* ---- Phase C: Onboarding state from signed cookie (fail-closed guard) ---- */
-    let onboardingState: { complete: boolean; creamy: boolean; hydratedAt?: string } = {
-      complete: false,
-      creamy: false,
-      hydratedAt: undefined,
-    };
-    try {
-      const cookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
-      const decoded = await decodeOnboardingState(cookie?.value);
-      if (decoded?.completed) {
-        onboardingState = {
-          complete: true,
-          creamy: decoded.creamy ?? false,
-          hydratedAt: decoded.hydratedAt,
-        };
-      }
-    } catch {
-      // Fail closed: if cookie is tampered/missing, onboarding stays incomplete.
-    }
-
-    /* ---- Phase D: Spine entity counts from read models ---- */
-    let spineEntityCounts: Record<string, number> = {};
-    try {
-      const spineSummary = await gatewayFetch<{ entityCounts: Record<string, number> }>(
-        "/api/v1/spine/summary"
-      );
-      spineEntityCounts = spineSummary.entityCounts;
-    } catch {
-      // Fallback to zero counts; the workbench will render gracefully.
-    }
-
-    /* ---- Phase E: Governance summary ---- */
-    let governance: GovernanceSummary = { pendingApprovalCount: 0, activePolicyCount: 0 };
-    try {
-      const g = await gatewayFetch<{ pendingApprovalCount: number; activePolicyCount: number }>(
-        "/api/v1/governance/summary"
-      );
-      governance = g;
-    } catch {
-      // Default to zero; UI will show empty state.
-    }
-
-    /* ---- Phase F: Signals summary ---- */
-    let signals: SignalSummary[] = [];
-    try {
-      const sigs = await gatewayFetch<SignalSummary[]>("/api/v1/signals");
-      signals = sigs;
-    } catch {
-      // Empty array; UI gracefully shows no active signals.
-    }
-
-    /* ---- Phase G: Pending proposals (minimal placeholder; P0B will enrich) ---- */
-    let proposals: PendingProposalSummary[] = [];
-    try {
-      const p = await gatewayFetch<PendingProposalSummary[]>("/api/v1/proposals/pending");
-      proposals = p;
-    } catch {
-      // Empty array; P0B will wire real proposal discovery.
-    }
-
-    /* ---- Build the response ---- */
-    const response: WorkspaceDiscoveryResponse = {
-      workspace: {
-        id: tenantId || "ws_default",
-        tenantId: tenantId || "tenant_default",
-        name: principal?.founder || principal?.sales || principal?.marketing || "IntegrateWise Workbench",
-        lifecyclePhase: onboardingState.complete ? "active" : "onboarding",
-        onboarding: {
-          complete: onboardingState.complete,
-          creamy: onboardingState.creamy,
-          hydratedAt: onboardingState.hydratedAt,
-        },
-      },
-
-      connectors,
-
-      spine: {
-        entityCounts: spineEntityCounts,
-        relationshipCount: 0,
-        lastIngestedAt: undefined,
-        freshness: "unknown",
-      },
-
-      proposals,
-
-      signals,
-
-      governance,
-
-      capabilities: [],
-
-      generatedAt: new Date().toISOString(),
-      projectionVersion: "v1",
-    };
-
-    return NextResponse.json(response, {
-      headers: {
-        // Cache: short term, but must revalidate on tenant context change.
-        // The frontend `useWorkspaceDiscovery()` hook should add a
-        // `revalidate` token or depend on the tenant/workspace context
-        // changing to trigger a refresh.
-        "x-projection-version": "v1",
-      },
+        hydrationState?: OnboardingHydrationState;
+        hydratedEntityCount?: number;
+        hydratedAt?: string;
+        capabilities?: string[];
+      }>
+    >("/api/v1/connectors/catalog", {
+      headers: { "x-correlation-id": correlationId },
     });
-  } catch (error: any) {
-    console.error("[Workspace Discovery] unhandled error:", error);
-    // Return a minimal viable error response rather than 500, so the workbench
-    // can render a graceful degraded state instead of a hard failure.
-    return NextResponse.json(
-      {
-        workspace: {
-          id: "ws_error",
-          tenantId: "tenant_default",
-          name: "IntegrateWise Workbench",
-          lifecyclePhase: "error",
-          onboarding: { complete: false, creamy: false, hydratedAt: undefined },
-        },
-        connectors: [],
-        spine: { entityCounts: {}, relationshipCount: 0, lastIngestedAt: undefined, freshness: "unknown" },
-        proposals: [],
-        signals: [],
-        governance: { pendingApprovalCount: 0, activePolicyCount: 0 },
-        capabilities: [],
-        generatedAt: new Date().toISOString(),
-        projectionVersion: "v1",
+
+    connectors = catalog.map((c) => ({
+      id: c.id,
+      provider: c.provider,
+      displayName: c.displayName,
+      syncStatus: normalizeSyncStatus(c.status),
+      onboarding: {
+        hydrationState: c.hydrationState ?? "not_started",
+        creamy: c.hydrationState === "ready",
+        hydratedEntityCount: c.hydratedEntityCount,
+        hydratedAt: c.hydratedAt,
       },
-      { status: 200 }
-    );
+      capabilities: c.capabilities ?? [],
+    }));
+  } catch (e) {
+    missing.push("connectors");
   }
+
+  /* ---- Phase C: Onboarding hydration from signed cookie (fail-closed) ---- */
+  let onboarding: WorkspaceDiscoveryResponse["workspace"]["onboarding"] = {
+    complete: false,
+    creamy: false,
+    hydrationState: "not_started",
+  };
+  try {
+    const cookieValue = request.cookies.get(ONBOARDING_COOKIE)?.value;
+    const decoded = await decodeOnboardingState(cookieValue);
+    if (decoded?.completed) {
+      const profile = decoded.profile ?? {};
+      const creamy = profile.creamy === true;
+      const hydratedAt = typeof profile.hydratedAt === "string" ? profile.hydratedAt : undefined;
+      onboarding = {
+        complete: true,
+        creamy,
+        hydrationState: creamy ? "ready" : hydratedAt ? "partial" : "not_started",
+        hydratedAt,
+      };
+    }
+  } catch {
+    missing.push("onboarding-state");
+  }
+
+  /* ---- Phase D: Spine entity counts ---- */
+  let spine: WorkspaceDiscoveryResponse["spine"] = {
+    entityCounts: {},
+    relationshipCount: 0,
+    freshness: "unknown",
+  };
+  try {
+    const summary = await gatewayFetch<{
+      entityCounts: Record<string, number>;
+      relationshipCount?: number;
+      lastIngestedAt?: string;
+    }>("/api/v1/spine/summary", {
+      headers: { "x-correlation-id": correlationId },
+    });
+    spine = {
+      entityCounts: summary.entityCounts ?? {},
+      relationshipCount: summary.relationshipCount ?? 0,
+      asOf: summary.lastIngestedAt,
+      freshness: summary.lastIngestedAt
+        ? isFresh(summary.lastIngestedAt)
+          ? "fresh"
+          : "stale"
+        : "unknown",
+    };
+  } catch {
+    missing.push("spine");
+  }
+
+  /* ---- Phase E: Governance summary ---- */
+  let governance: WorkspaceDiscoveryResponse["governance"] = {
+    pendingApprovalCount: 0,
+    source: "unavailable",
+  };
+  try {
+    const g = await gatewayFetch<{
+      pendingApprovalCount: number;
+      activePolicyCount: number;
+    }>("/api/v1/governance/summary", {
+      headers: { "x-correlation-id": correlationId },
+    });
+    governance = {
+      pendingApprovalCount: g.pendingApprovalCount ?? 0,
+      source: "canonical",
+    };
+  } catch {
+    missing.push("governance");
+  }
+
+  /* ---- Phase F: Signals ---- */
+  let signals: WorkspaceDiscoveryResponse["signals"] = {
+    items: [],
+    source: "unavailable",
+    activeCount: 0,
+  };
+  try {
+    const sigs = await gatewayFetch<SignalSummary[]>("/api/v1/signals", {
+      headers: { "x-correlation-id": correlationId },
+    });
+    signals = {
+      items: sigs ?? [],
+      source: "canonical",
+      activeCount: sigs?.length ?? 0,
+    };
+  } catch {
+    missing.push("signals");
+  }
+
+  /* ---- Phase G: Proposals (P0B will enrich with full TwinProposal) ---- */
+  let proposals: WorkspaceDiscoveryResponse["proposals"] = {
+    items: [],
+    source: "unavailable",
+  };
+  try {
+    const p = await gatewayFetch<TwinProposalSummary[]>("/api/v1/proposals/pending", {
+      headers: { "x-correlation-id": correlationId },
+    });
+    proposals = { items: p ?? [], source: "canonical" };
+  } catch {
+    missing.push("proposals");
+  }
+
+  /* ---- Phase H: Capabilities ---- */
+  let capabilities: WorkspaceDiscoveryResponse["capabilities"] = {
+    items: [],
+    source: "unavailable",
+  };
+  try {
+    const caps = await gatewayFetch<Array<{ id: string; name: string; surface?: string }>>(
+      "/api/v1/capabilities",
+      { headers: { "x-correlation-id": correlationId } }
+    );
+    capabilities = {
+      items: (caps ?? []).map((c) => ({ id: c.id, name: c.name, surface: c.surface ?? "unknown" })),
+      source: "canonical",
+    };
+  } catch {
+    missing.push("capabilities");
+  }
+
+  /* ---- Compose typed response ---- */
+  const response: WorkspaceDiscoveryResponse = {
+    version: "v1",
+    generatedAt: new Date().toISOString(),
+    correlationId,
+
+    workspace: {
+      id: tenantId,
+      tenantId,
+      name: principalName,
+      lifecyclePhase: onboarding.complete ? "active" : "onboarding",
+      onboarding,
+    },
+
+    connectors,
+    spine,
+    proposals,
+    signals,
+    governance,
+    capabilities,
+
+    completeness: {
+      status: missing.length === 0 ? "complete" : "partial",
+      missing,
+    },
+  };
+
+  return NextResponse.json(response, {
+    headers: {
+      "x-correlation-id": correlationId,
+      "x-projection-version": "v1",
+      "cache-control": "private, max-age=0, must-revalidate",
+    },
+  });
+}
+
+/* ---- Helpers ---- */
+
+function normalizeSyncStatus(raw: string | undefined): ConnectorSyncStatus {
+  const VALID: ConnectorSyncStatus[] = [
+    "disconnected", "pending_auth", "connected", "syncing_full",
+    "syncing_delta", "healthy", "degraded", "reauth_required", "error",
+  ];
+  if (raw && VALID.includes(raw as ConnectorSyncStatus)) return raw as ConnectorSyncStatus;
+  // Legacy "syncing_creamy" or unknown → map to syncing_full (transitional adapter)
+  if (raw === "syncing_creamy") return "syncing_full";
+  return "disconnected";
+}
+
+function isFresh(iso: string, maxAgeMs = 24 * 60 * 60 * 1000): boolean {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return false;
+  return Date.now() - then < maxAgeMs;
 }

@@ -194,18 +194,28 @@ Generate a concrete, governed proposal that the user can approve or reject.`;
       id: `proposal_${Date.now()}`,
       type: "action",
       title: "Automate renewal reminder sequence",
-      reasoning: response.text,
-      recommendedAction: {
-        connector: "salesforce",
-        operation: "create_task",
-        payload: {
+      summary: response.text.slice(0, 280),
+      proposedAction: {
+        capabilityId: "cap-renewal-outreach",
+        toolName: "create_task",
+        input: {
+          connector: "salesforce",
           subject: "Renewal Outreach",
           priority: "high",
         },
+        executionMode: "dry_run",
       },
-      confidence: 0.92,
-      risks: ["Client may have already been contacted via email"],
-      approvalRequired: true,
+      confidenceScore: 0.92,
+      reasoning: response.text,
+      relatedSignals: [],
+      evidenceRefs: [],
+      assumptions: ["Client may have already been contacted via email"],
+      status: "pending",
+      governance: {
+        policyDecision: "approval_required",
+        policyRefs: [],
+        riskLevel: "medium",
+      },
       timestamp: Date.now(),
     };
   }

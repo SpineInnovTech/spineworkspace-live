@@ -857,7 +857,7 @@ const CATEGORY_COUNTS = CATEGORIES.reduce(
 const STATUS_CONFIG: Record<ConnectorStatus, { label: string; color: string; dot: string }> = {
   connected: { label: "Connected", color: "text-emerald-500", dot: "bg-emerald-500" },
   healthy: { label: "Healthy", color: "text-emerald-500", dot: "bg-emerald-500" },
-  syncing_creamy: { label: "Full sync", color: "text-blue-500", dot: "bg-blue-500 animate-pulse" },
+  
   syncing_delta: { label: "Delta sync", color: "text-blue-500", dot: "bg-blue-500 animate-pulse" },
   syncing_full: { label: "Full sync", color: "text-blue-500", dot: "bg-blue-500 animate-pulse" },
   initializing: { label: "Starting", color: "text-amber-500", dot: "bg-amber-500 animate-pulse" },
@@ -877,7 +877,6 @@ const STATUS_CONFIG: Record<ConnectorStatus, { label: string; color: string; dot
 const LIVE_STATUSES: ConnectorStatus[] = [
   "connected",
   "healthy",
-  "syncing_creamy",
   "syncing_delta",
   "syncing_full",
 ];

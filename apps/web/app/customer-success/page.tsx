@@ -6,7 +6,7 @@ import { WorkspaceView } from "@/components/views/workspace-view";
 export default function Page() {
   return (
     <AppShell>
-      <WorkspaceView department="customer-success" />
+      <WorkspaceView department="customer_success" />
     </AppShell>
   );
 }

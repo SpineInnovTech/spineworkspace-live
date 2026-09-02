@@ -305,27 +305,39 @@ export function usePlatformCatalog() {
   };
 }
 
+// ── useWorkspaceDiscovery ────────────────────────────────────────────────────
+
+/**
+ * Fetches the tenant-scoped WorkspaceDiscoveryResponse from the BFF route.
+ * The BFF composes principal, tenant, connector, spine, governance, signal,
+ * and continuity state server-side — the frontend never aggregates raw APIs.
+ *
+ * 401/403 are surfaced as auth errors, not retried as transient failures.
+ */
 export function useWorkspaceDiscovery() {
-  const { data: workspace, error, isLoading, mutate: refreshWorkspace } = useSWR<WorkspaceDiscoveryResponse, GatewayError>(
+  const {
+    data: workspace,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR<import("./types").WorkspaceDiscoveryResponse, Error>(
     "workspace/discovery",
     async () => {
-      const { client } = usePlatform();
-      if (!client) return null;
-      try {
-        const res = await client.getWorkspaceDiscovery();
-        return res;
-      } catch (error) {
-        if (error instanceof GatewayError && error.status === 401) {
-          // Auth failure — surface cleanly, do not retry indefinitely
-          return { __authError: true, __gatewayError: error };
-        }
-        throw error;
+      const res = await fetch("/api/platform/v1/workspace");
+      if (res.status === 401 || res.status === 403) {
+        const err = new Error(
+          res.status === 401 ? "Authentication required" : "Not authorized for this workspace"
+        );
+        (err as any).status = res.status;
+        throw err;
       }
+      if (!res.ok) throw new Error(`Workspace discovery failed (${res.status})`);
+      return res.json();
     },
     {
       revalidateOnFocus: false,
       dedupingInterval: 60 * 1000,
-      fallbackData: null,
+      shouldRetryOnError: (err: Error) => (err as any).status !== 401 && (err as any).status !== 403,
     }
   );
 
@@ -333,6 +345,6 @@ export function useWorkspaceDiscovery() {
     data: workspace,
     error,
     isLoading,
-    mutate: refreshWorkspace,
+    refresh: mutate,
   };
 }

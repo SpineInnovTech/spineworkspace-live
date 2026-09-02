@@ -31,6 +31,47 @@ export interface DepartmentConfig {
   briefPrompt: string;
 }
 
+
+
+/**
+ * DepartmentOodaConfig — maps canonical OODA verbs to department-specific language.
+ * The canonical verbs (ask_twin, assign_twin, store_in_spine, approve_twin_action)
+ * are the authoritative action semantics. Department-specific text appears only
+ * in labels and descriptions, not as action semantics.
+ */
+type DepartmentOodaConfig = {
+  departmentId: DepartmentId;
+  actions: {
+    observe: {
+      canonicalVerb: "ask_twin" | "assign_twin" | "store_in_spine" | "approve_twin_action";
+      label: string;
+      description: string;
+    };
+    orient: {
+      canonicalVerb: "ask_twin" | "assign_twin" | "store_in_spine" | "approve_twin_action";
+      label: string;
+      description: string;
+    };
+    decide: {
+      canonicalVerb: "ask_twin" | "assign_twin" | "store_in_spine" | "approve_twin_action";
+      label: string;
+      description: string;
+    };
+    act: {
+      canonicalVerb: "ask_twin" | "assign_twin" | "store_in_spine" | "approve_twin_action";
+      label: string;
+      description: string;
+    };
+  };
+};
+
+/**
+ * DepartmentOodaMap — maps DepartmentId to department-specific OODA configuration.
+ * Used by the interaction layer to render department-appropriate labels and descriptions
+ * while preserving the canonical action semantics.
+ */
+type DepartmentOodaMap = Record<DepartmentId, DepartmentOodaConfig>;
+
 export const DEPARTMENTS: Record<DepartmentId, DepartmentConfig> = {
   founder: {
     id: "founder",
