@@ -140,7 +140,7 @@ export function CognitiveTwinChat() {
           className="flex items-center gap-2 pt-1 border-t"
         >
           <Input
-            placeholder="Ask Twin or assign action..."
+            placeholder="Ask your Twin or assign action..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="h-8 text-xs flex-1"

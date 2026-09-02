@@ -53,7 +53,7 @@ export default function SalesWorkbenchPage() {
 
   const handleAskTwin = useCallback(() => {
     // TODO: Open Twin query interface
-    console.log("[v0] Ask Twin - context:", {
+    console.log("[v0] Ask your Twin - context:", {
       opportunities: opportunities.length,
       deals: deals.length,
     });
@@ -61,12 +61,12 @@ export default function SalesWorkbenchPage() {
 
   const handleAssignTwin = useCallback(() => {
     // TODO: Open Twin assignment modal
-    console.log("[v0] Assign Twin - create proposal");
+    console.log("[v0] Assign your Twin - create proposal");
   }, []);
 
   const handleApproveAction = useCallback(() => {
     // TODO: Open approval flow
-    console.log("[v0] Approve Action");
+    console.log("[v0] Approve Twin's Action");
   }, []);
 
   return (

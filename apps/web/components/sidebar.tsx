@@ -137,7 +137,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-sidebar-foreground/80 transition-all duration-150 hover:bg-sidebar-muted hover:text-sidebar-foreground"
           >
             <Sparkles className="h-[18px] w-[18px] flex-shrink-0" />
-            Ask Twin
+            Ask your Twin
           </button>
         </div>
       </nav>

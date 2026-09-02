@@ -69,7 +69,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useSpineQuery, useRecordDelete } from "@/lib/mcp-pool/hooks";
+import { useSpineQuery, useRecordDelete } from "@/lib/spine-network/hooks";
 import type { SpineEntity } from "@/lib/types/spine";
 
 interface Column {

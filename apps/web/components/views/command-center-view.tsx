@@ -209,7 +209,7 @@ export function CommandCenterView() {
             onClick={() => handleAction("approve")}
           >
             <CheckCircle2 className="w-5 h-5" />
-            {activeAction === "approve" ? "Approved!" : "Approve Action"}
+            {activeAction === "approve" ? "Approved!" : "Approve Twin's Action"}
           </Button>
         </div>
       </div>

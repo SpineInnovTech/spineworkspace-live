@@ -1,0 +1,401 @@
+# One Auth: Unified Identity Across Every System
+
+> One Auth is IntegrateWise's identity layer that lets a single sign-in reach every connected tool, capability, and agent under one governed identity.
+
+---
+
+## What is One Auth?
+
+One Auth is the **unified identity and access layer** for Spine Workspace. It solves the fundamental problem of **identity fragmentation** — where every SaaS tool has its own login, its own permissions, and its own concept of "who you are."
+
+With One Auth, you sign in **once** to Spine Workspace, and that identity **flows through** to every connected system, every capability, and every agent.
+
+### The Problem It Solves
+
+Without One Auth:
+```
+User → Salesforce (login) → HubSpot (login) → Stripe (login) → Slack (login) → ...
+     ↓           ↓            ↓           ↓
+  Token A      Token B       Token C      Token D
+  (expires)    (expires)     (expires)    (expires)
+```
+
+With One Auth:
+```
+User → Spine Workspace (login)
+     ↓
+  One Auth Token
+     ↓
+  ┌─────────────────────────────────────────┐
+  │         Delegated Identity               │
+  │  ┌─────────┐ ┌─────────┐ ┌─────────┐   │
+  │  │Salesforce│ │ HubSpot │ │  Stripe │ ... │
+  │  └─────────┘ └─────────┘ └─────────┘   │
+  └─────────────────────────────────────────┘
+```
+
+---
+
+## How It Works
+
+### 1. Single Sign-On (SSO)
+
+One Auth supports multiple authentication methods:
+
+| Method | Description | Best For |
+|--------|-------------|----------|
+| **Email/Password** | Traditional login | Small teams, testing |
+| **Google OAuth** | Sign in with Google | Google Workspace teams |
+| **Microsoft OAuth** | Sign in with Microsoft | Microsoft 365 teams |
+| **SAML** | Enterprise SSO | Large organizations |
+| **OIDC** | OpenID Connect | Custom identity providers |
+
+### 2. Identity Delegation
+
+When you connect a tool (Salesforce, HubSpot, etc.), One Auth **delegates** your Spine Workspace identity to that tool:
+
+1. You authenticate to Spine Workspace
+2. You authorize the connector to access the tool on your behalf
+3. One Auth generates a **delegated token** for that tool
+4. The connector uses that token to read/write data
+
+The tool sees requests as coming from **you**, with your permissions in that tool.
+
+### 3. Token Management
+
+One Auth handles all the complexity:
+
+- **Token storage**: Encrypted at rest, never exposed to users
+- **Token refresh**: Automatic refresh before expiration
+- **Token revocation**: Revoke access to any tool at any time
+- **Token audit**: Full log of all token usage
+
+### 4. Scope Management
+
+Each delegated token has explicit scopes:
+
+```yaml
+# Example: Salesforce delegation
+scopes:
+  - api  # Access and manage your data
+  - refresh_token  # Perform requests at any time
+  - offline_access  # Access your basic information
+  
+objects:
+  - Account: [read, write]
+  - Contact: [read, write]
+  - Opportunity: [read, write]
+  - Case: [read, write]
+```
+
+---
+
+## Key Features
+
+### 1. Unified Identity
+
+- One login for all connected tools
+- One profile, one avatar, one set of preferences
+- Identity flows seamlessly across the entire workspace
+
+### 2. Delegated Access
+
+- Access tools **as yourself** (with your permissions in that tool)
+- No shared credentials or service accounts needed
+- Respects each tool's native permission model
+
+### 3. Multi-Tenant Support
+
+- Each workspace has its own identity domain
+- Users can belong to multiple workspaces
+- Clear isolation between workspaces
+
+### 4. Enterprise Security
+
+- **SAML/OIDC** support for enterprise SSO
+- **2FA/MFA** enforcement
+- **IP restrictions** (optional)
+- **Session management** with timeout and revocation
+
+---
+
+## Use Cases
+
+### 1. Sales Team
+
+**Problem**: Sales reps need to access Salesforce, HubSpot, Gmail, Slack, and LinkedIn — each with separate logins.
+
+**Solution**: Sign in once to Spine Workspace, access all tools through One Auth delegation.
+
+**Result**: 5 logins → 1 login, 80% reduction in authentication friction.
+
+### 2. Customer Success Team
+
+**Problem**: CSMs need customer data from Salesforce, support tickets from Zendesk, billing from Stripe, and communications from Gmail.
+
+**Solution**: One Auth provides delegated access to all systems, with customer context assembled automatically.
+
+**Result**: No more switching between tools to rebuild customer context.
+
+### 3. Executive Team
+
+**Problem**: Executives need visibility across all business functions but don't want to log into every tool.
+
+**Solution**: One Auth + Twin provides a unified executive dashboard with delegated access to all data.
+
+**Result**: One screen for the entire business, no tool-hopping required.
+
+### 4. IT/Security Team
+
+**Problem**: Managing credentials and access across dozens of SaaS tools is a security nightmare.
+
+**Solution**: One Auth centralizes identity management with:
+- Single point of access control
+- Full audit trails
+- Easy revocation
+- SAML/OIDC integration with existing identity providers
+
+**Result**: 70% reduction in identity management overhead, improved security posture.
+
+---
+
+## Security Model
+
+### Authentication
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    AUTHENTICATION FLOW                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  1. User navigates to Spine Workspace                        │
+│     ↓                                                      │
+│  2. Redirect to Identity Provider (Google, MS, SAML)        │
+│     ↓                                                      │
+│  3. User authenticates with Identity Provider                │
+│     ↓                                                      │
+│  4. Identity Provider returns token to Spine Workspace     │
+│     ↓                                                      │
+│  5. Spine Workspace validates token, creates session        │
+│     ↓                                                      │
+│  6. Session token returned to user (HTTP-only, secure)      │
+│     ↓                                                      │
+│  7. User accesses Spine Workspace with session token         │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Authorization
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    AUTHORIZATION FLOW                         │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  1. User requests action (read, write, execute)               │
+│     ↓                                                      │
+│  2. One Auth checks:                                         │
+│     - Is user authenticated?                                 │
+│     - Does user have permission for this action?             │
+│     - Does user have scope for this resource?                │
+│     ↓                                                      │
+│  3. If authorized:                                          │
+│     - Generate delegated token for target system             │
+│     - Execute action with delegated token                    │
+│     ↓                                                      │
+│  4. If not authorized:                                      │
+│     - Return 403 Forbidden                                    │
+│     - Log access attempt for audit                          │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Delegation
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    DELEGATION FLOW                            │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  1. User requests connector access (e.g., Salesforce)        │
+│     ↓                                                      │
+│  2. One Auth redirects to tool's OAuth flow                   │
+│     ↓                                                      │
+│  3. User authorizes connector to access tool on their behalf │
+│     ↓                                                      │
+│  4. Tool returns access token to One Auth                     │
+│     ↓                                                      │
+│  5. One Auth encrypts and stores token                       │
+│     ↓                                                      │
+│  6. One Auth generates delegated token for connector         │
+│     ↓                                                      │
+│  7. Connector uses delegated token for all requests         │
+│     ↓                                                      │
+│  8. Tool sees requests as coming from the user                │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Integration with Connected Tools
+
+### Salesforce
+
+- **Delegation**: One Auth delegates to Salesforce using OAuth 2.0
+- **Scopes**: api, refresh_token, offline_access
+- **Permissions**: Respects Salesforce profile and permission set assignments
+
+### HubSpot
+
+- **Delegation**: One Auth delegates to HubSpot using Private Apps or OAuth
+- **Scopes**: crm.objects.* (read/write), marketing.* (read)
+- **Permissions**: Respects HubSpot role-based permissions
+
+### Gmail
+
+- **Delegation**: One Auth delegates to Gmail using OAuth 2.0
+- **Scopes**: gmail.readonly, gmail.send, gmail.modify
+- **Permissions**: Respects Gmail delegation settings
+
+### Slack
+
+- **Delegation**: One Auth delegates to Slack using OAuth 2.0
+- **Scopes**: channels:read, channels:history, chat:write, users:read
+- **Permissions**: Bot token with least-privilege access
+
+---
+
+## Configuration
+
+### Basic Configuration
+
+```yaml
+# One Auth settings (simplified)
+auth:
+  # Primary authentication method
+  primary: "google-oauth"
+  
+  # Supported methods
+  methods:
+    - google-oauth
+    - microsoft-oauth
+    - email-password
+    - saml
+    - oidc
+  
+  # Session settings
+  session:
+    timeout: "24 hours"
+    maxSessions: 5
+    requireMFA: true
+```
+
+### Enterprise Configuration
+
+```yaml
+# Enterprise One Auth settings
+auth:
+  primary: "saml"
+  
+  saml:
+    idpMetadataURL: "https://your-idp.com/metadata"
+    entityID: "spine-workspace"
+    acsURL: "https://your-workspace.integratewise.ai/saml/callback"
+    
+  # IP restrictions
+  ipRestrictions:
+    - "192.168.1.0/24"
+    - "10.0.0.0/16"
+    
+  # Password policy
+  passwordPolicy:
+    minLength: 12
+    requireUppercase: true
+    requireLowercase: true
+    requireNumbers: true
+    requireSpecial: true
+    maxAttempts: 5
+    lockoutDuration: "15 minutes"
+```
+
+---
+
+## Troubleshooting
+
+### Authentication Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Invalid credentials" | Wrong email/password | Reset password or use SSO |
+| "Session expired" | Session timeout | Sign in again |
+| "Account locked" | Too many failed attempts | Wait for lockout to expire or contact admin |
+| "SAML error" | SAML configuration issue | Verify IdP metadata and settings |
+
+### Delegation Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Access denied" | Missing OAuth scopes | Re-authorize with correct scopes |
+| "Token expired" | OAuth token expired | Automatic refresh (or re-authenticate) |
+| "Tool not connected" | Connector not configured | Add connector in Spine Workspace |
+| "Permission denied" | Insufficient tool permissions | Update user permissions in tool |
+
+### Performance Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Slow authentication | Many connected tools | Optimize token caching |
+| Token refresh failures | Network issues | Check connectivity, retry |
+| Session conflicts | Multiple devices | Sign out from other devices |
+
+---
+
+## Best Practices
+
+### 1. Use SSO for Teams
+For organizations with 10+ users, configure SAML or OIDC SSO to:
+- Centralize user management
+- Enforce password policies
+- Enable MFA
+- Simplify onboarding/offboarding
+
+### 2. Limit Delegated Scopes
+When connecting tools, only request the minimum scopes needed:
+- **Read-only connectors**: Only request read scopes
+- **Write connectors**: Request write scopes only for needed objects
+- **Regularly audit**: Review and remove unused scopes
+
+### 3. Rotate Tokens Regularly
+- Set token expiration policies
+- Automatically rotate tokens on schedule
+- Revoke tokens when users leave the organization
+
+### 4. Monitor Delegated Access
+- Audit connector usage regularly
+- Review which users have access to which tools
+- Set up alerts for unusual access patterns
+
+### 5. Use Service Accounts for Automation
+For system-to-system integration (not user-facing):
+- Create dedicated service accounts
+- Use service account credentials (not user delegation)
+- Monitor service account activity separately
+
+---
+
+## Related
+
+- [Spine Fabric Overview](/public/platform/spine-fabric-overview) — The shared context layer
+- [Capability Fabric Overview](/public/platform/capability-fabric-overview) — Governed actions framework
+- [Governance Engine Overview](/public/platform/governance-overview) — How write approvals work
+- [Connectors](/platform/connectors) — All available connectors
+- [Security Architecture (Internal)](/internal/architecture/SPINE_AND_MEMORY_MODEL) — Technical security details
+
+---
+
+## Support
+
+- **Authentication Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **SAML Configuration**: [docs/saml-guide](/guides/saml-configuration) — Step-by-step SAML setup
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)

@@ -492,7 +492,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
                 value={promptInput}
                 onChange={(e) => setPromptInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendPrompt()}
-                placeholder="Ask Twin or command an action..."
+                placeholder="Ask your Twin or command an action..."
                 className="flex-1 bg-muted/50 border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleSendPrompt}>

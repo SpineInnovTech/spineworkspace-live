@@ -3,7 +3,7 @@
  * Exposes Spine-native tool verbs for workbenches
  */
 
-export { MCPPoolClient, createMCPPoolClient, getMCPPoolClient, resetMCPPoolClient } from "./client";
+export { SpineNetworkClient, createSpineNetworkClient, getSpineNetworkClient, resetSpineNetworkClient } from "./client";
 
 export type {
   SpineQueryRequest,
@@ -40,7 +40,7 @@ export type {
 } from "./client";
 
 export {
-  useMCPPoolClient,
+  useSpineNetworkClient,
   useSpineQuery,
   useSpineSearch,
   useMemoryRead,

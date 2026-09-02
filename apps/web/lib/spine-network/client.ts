@@ -7,7 +7,7 @@
  * instead of raw per-vendor API tools.
  *
  * Architecture:
- * Frontend (workbenches) → MCPPoolClient → MCP Pool Server → Gateway → Platform Services
+ * Frontend (workbenches) → SpineNetworkClient → MCP Pool Server → Gateway → Platform Services
  *
  * The MCP Pool client NEVER touches Spine directly. All reads/writes route through
  * the platform's Integration Manager and Configuration Manager for governance.
@@ -270,9 +270,9 @@ export interface NotificationMarkReadResponse {
 }
 
 /**
- * MCPPoolClient - Main client class
+ * SpineNetworkClient - Main client class
  */
-export class MCPPoolClient {
+export class SpineNetworkClient {
   private mpcUrl: string;
   private tenantId: string;
   private userId?: string;
@@ -321,7 +321,7 @@ export class MCPPoolClient {
 
       return response.json();
     } catch (error) {
-      console.error(`[MCPPoolClient] Error calling tool ${toolName}:`, error);
+      console.error(`[SpineNetworkClient] Error calling tool ${toolName}:`, error);
       throw error;
     }
   }
@@ -467,25 +467,25 @@ export class MCPPoolClient {
 /**
  * Singleton instance and factory
  */
-let clientInstance: MCPPoolClient | null = null;
+let clientInstance: SpineNetworkClient | null = null;
 
-export function createMCPPoolClient(config: {
+export function createSpineNetworkClient(config: {
   mpcUrl?: string;
   tenantId: string;
   userId?: string;
   sessionToken?: string;
-}): MCPPoolClient {
-  clientInstance = new MCPPoolClient(config);
+}): SpineNetworkClient {
+  clientInstance = new SpineNetworkClient(config);
   return clientInstance;
 }
 
-export function getMCPPoolClient(): MCPPoolClient {
+export function getSpineNetworkClient(): SpineNetworkClient {
   if (!clientInstance) {
-    throw new Error("MCPPoolClient not initialized. Call createMCPPoolClient() first.");
+    throw new Error("SpineNetworkClient not initialized. Call createSpineNetworkClient() first.");
   }
   return clientInstance;
 }
 
-export function resetMCPPoolClient(): void {
+export function resetSpineNetworkClient(): void {
   clientInstance = null;
 }

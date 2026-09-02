@@ -1,0 +1,381 @@
+# Slack Connector
+
+> Connect Slack to Spine Workspace to unify conversations, threads, and team collaboration into your shared business context.
+
+The Slack connector brings your team communication into Spine Fabric, where messages become evidence attached to the right entities. Every Slack conversation about a customer, deal, or support case is automatically linked to that entity in Spine Workspace, available to every domain workbench and agent.
+
+---
+
+## What Syncs from Slack
+
+### Core Objects
+
+| Object | Fields Synced | Sync Frequency | Write-Back |
+|--------|---------------|----------------|------------|
+| Channel | Name, Topic, Purpose, Is Private, Members | Hourly | ❌ Read-only |
+| User | Name, Email, Real Name, Display Name, Avatar | On first mention | ❌ Read-only |
+| Message | Text, Thread TS, User, Channel, Timestamp, Reactions, Attachments | Near real-time | ❌ Read-only |
+| Thread | Messages, Parent Message, Channel | Near real-time | ❌ Read-only |
+| Reaction | Name, User, Message TS, Channel | Near real-time | ❌ Read-only |
+| File | Name, URL, Type, Size, User, Channel, Timestamp | Near real-time | ❌ Read-only |
+
+### Entity Linking
+
+Messages are automatically linked to Spine Fabric entities when they contain:
+- **Entity mentions**: `account:Acme Inc`, `contact:john@acme.com`, `opportunity:Deal-123`
+- **URLs**: Links to Salesforce, HubSpot, Stripe, or other connected systems
+- **Email addresses**: Matched to contacts in Spine Fabric
+- **Domain patterns**: Custom regex patterns for your business
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Slack workspace (Free, Pro, Business+, or Enterprise Grid)
+- Admin permissions to install apps
+- Bot token with appropriate scopes
+
+### Step 1: Create Slack App
+
+1. Go to [api.slack.com/apps](https://api.slack.com/apps)
+2. Click **Create New App**
+3. Choose **From scratch**
+4. Enter:
+   - App Name: `IntegrateWise Connector`
+   - Workspace: Select your workspace
+5. Click **Create App**
+
+### Step 2: Configure OAuth Scopes
+
+Under **OAuth & Permissions**, add these **Bot Token Scopes**:
+
+```
+# Required scopes
+channels:history
+channels:read
+chat:write
+files:read
+groups:history
+groups:read
+im:history
+im:read
+mpim:history
+mpim:read
+reactions:read
+users:read
+users:read.email
+```
+
+### Step 3: Install App to Workspace
+
+1. Under **OAuth & Permissions**, click **Install to Workspace**
+2. Review and authorize the permissions
+3. Copy the **Bot User OAuth Token** (starts with `xoxb-`)
+
+### Step 4: Authenticate in Spine Workspace
+
+1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+2. Select **Slack** from the Communication category
+3. Click **Connect**
+4. Enter your Bot Token
+5. Select the channels to monitor (or monitor all)
+6. Click **Test & Save**
+
+### Step 5: Configure Channel Monitoring
+
+```yaml
+# Example channel configuration
+channels:
+  # Monitor all public channels
+  public: true
+  
+  # Specific private channels
+  private:
+    - "C1234567890"  # sales-team
+    - "C0987654321"  # customer-support
+  
+  # Exclude channels
+  exclude:
+    - "C1111111111"  # random
+    - "C2222222222"  # off-topic
+  
+  # Direct messages
+  directMessages: true
+  
+  # Multi-party direct messages
+  mpdm: true
+```
+
+### Step 6: Configure Entity Linking
+
+```yaml
+entityLinking:
+  # Pattern matching for entity mentions
+  patterns:
+    - type: "account"
+      regex: "account:([^\\s]+)"
+      
+    - type: "contact"
+      regex: "contact:([^\\s@]+)"
+      
+    - type: "opportunity"
+      regex: "opportunity:([^\\s]+)"
+      
+    - type: "case"
+      regex: "case:([^\\s]+)"
+  
+  # Email address matching
+  emailMatching: true
+  
+  # URL matching for connected systems
+  urlPatterns:
+    - domain: "salesforce.com"
+      entityType: "account|contact|opportunity"
+      
+    - domain: "hubspot.com"
+      entityType: "account|contact|deal"
+      
+    - domain: "stripe.com"
+      entityType: "invoice|payment"
+```
+
+### Step 7: Test & Go Live
+
+Send a test message in a monitored channel, verify it appears in Spine Workspace linked to the correct entity, then enable full monitoring.
+
+---
+
+## Capabilities
+
+### Read Capabilities
+
+| Capability | Description | Authorization |
+|------------|-------------|---------------|
+| `slack.channel.read` | Read channel messages | Domain scope |
+| `slack.thread.read` | Read thread replies | Domain scope |
+| `slack.message.search` | Search messages | Domain scope |
+| `slack.user.read` | Read user details | Domain scope |
+| `slack.file.read` | Read file metadata | Domain scope |
+
+### Write Capabilities (Governed)
+
+| Capability | Description | Approval Required |
+|------------|-------------|-------------------|
+| `slack.message.post` | Post message to channel | ✅ Yes |
+| `slack.thread.reply` | Reply to thread | ✅ Yes |
+| `slack.reaction.add` | Add reaction to message | ✅ Yes |
+
+---
+
+## Entity Mapping
+
+```
+Slack Channel    → Spine Channel (reference)
+  ├─ Name          → name
+  ├─ Topic         → description
+  └─ Is Private    → isPrivate
+
+Slack User      → Spine User (reference)
+  ├─ Name          → name
+  ├─ Email         → email
+  └─ Display Name  → displayName
+
+Slack Message   → Spine Communication
+  ├─ Text          → body
+  ├─ Timestamp      → timestamp
+  ├─ User          → author (reference)
+  ├─ Channel       → channel (reference)
+  ├─ Thread TS     → thread (reference)
+  └─ Attachments   → attachments
+
+Slack File      → Spine Document
+  ├─ Name          → name
+  ├─ URL           → url
+  ├─ Type          → type
+  ├─ Size          → size
+  └─ User          → owner (reference)
+```
+
+---
+
+## Governance & Security
+
+### Data Access
+- Bot token with least-privilege scopes
+- Tokens encrypted at rest
+- Respects Slack channel permissions (bot only sees channels it's added to)
+
+### Privacy
+- **No private DMs**: Bot cannot access DMs it's not added to
+- **No user impersonation**: Bot posts as itself, not as users
+- **Data retention**: Messages stored according to tenant retention policy
+
+### Rate Limiting
+- Slack rate limits: Tiered based on workspace size
+- Automatic retry with exponential backoff
+- Message batching for efficiency
+
+---
+
+## Troubleshooting
+
+### Connection Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Invalid token" | Expired or revoked token | Re-authenticate, generate new token |
+| "Channel not found" | Bot not added to channel | Add bot to channel in Slack |
+| "Missing scope" | Insufficient permissions | Update app scopes, re-install |
+| "Workspace not found" | Wrong workspace | Verify workspace in app settings |
+
+### Sync Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Messages not appearing | Bot not in channel | Add bot to channel |
+| Threads incomplete | Missing history | Enable history for private channels |
+| Files not syncing | Missing files:read scope | Add scope, re-authenticate |
+| Users not resolving | Missing users:read.email | Add scope, re-authenticate |
+
+### Entity Linking Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Messages not linked | No matching entity | Add entity mention or improve patterns |
+| Wrong entity linked | Pattern too broad | Refine regex patterns |
+| Duplicate links | Multiple matches | Add disambiguation to patterns |
+
+---
+
+## Best Practices
+
+### 1. Start with Key Channels
+Begin with 3-5 critical channels (Sales, Support, Customer Success) before expanding to all channels.
+
+### 2. Use Channel Topics
+Set clear channel topics to help with automatic categorization in Spine Workspace:
+- `#sales-acme` → Account: Acme Inc
+- `#support-urgent` → Priority: High
+- `#deal-big-deal` → Opportunity: Big Deal
+
+### 3. Train Users on Entity Mentions
+Encourage users to mention entities in Slack for automatic linking:
+- `account:Acme Inc` → Links to Acme Inc account
+- `contact:john@acme.com` → Links to John's contact
+- `opportunity:Deal-123` → Links to the opportunity
+
+### 4. Monitor Bot Activity
+Set up alerts for:
+- Bot added to new channel
+- Bot removed from channel
+- Rate limit warnings
+- Authentication errors
+
+### 5. Use Threads for Context
+Encourage users to use threads to keep conversations organized and maintain context links.
+
+---
+
+## Limitations
+
+- **Private Channels**: Bot must be explicitly added to private channels
+- **DMs**: Bot only sees DMs it's added to (via @bot or DM with bot)
+- **Enterprise Grid**: Each workspace in Grid must be configured separately
+- **Message Editing**: Edited messages show latest version only (edit history not captured)
+- **Message Deletion**: Deleted messages are soft-deleted in Spine Fabric
+- **Files**: File content is not downloaded (only metadata and URLs)
+- **Calls**: Slack calls data not synced
+- **Huddles**: Slack huddles data not synced
+
+---
+
+## Advanced Configuration
+
+### Custom Entity Patterns
+
+```yaml
+entityPatterns:
+  - type: "project"
+    regex: "project:([A-Z]{3}-\\d{4})"
+    
+  - type: "ticket"
+    regex: "ticket:([A-Z]+-\\d+)"
+    
+  - type: "contract"
+    regex: "contract:([a-zA-Z0-9]{8})"
+```
+
+### Channel Categories
+
+Organize channels by category for better filtering:
+
+```yaml
+channelCategories:
+  - name: "Sales"
+    channels: ["sales-*", "deal-*", "pipeline-*"]
+    
+  - name: "Support"
+    channels: ["support-*", "help-*", "ticket-*"]
+    
+  - name: "Engineering"
+    channels: ["eng-*", "dev-*", "tech-*"]
+```
+
+### Message Filtering
+
+Only sync messages that match certain criteria:
+
+```yaml
+messageFilters:
+  # Only sync messages with entity mentions
+  requireEntityMention: false
+  
+  # Ignore messages from certain users
+  ignoreUsers: ["U12345678", "U87654321"]
+  
+  # Ignore messages with certain keywords
+  ignoreKeywords: ["test", "ignore", "bot"]
+  
+  # Minimum message length
+  minLength: 10
+```
+
+---
+
+## Integration with Other Connectors
+
+Slack messages can be enriched with data from other connectors:
+
+- **CRM**: Link Slack conversations to Salesforce/HubSpot records
+- **Email**: Correlate Slack threads with email conversations
+- **Project Management**: Link messages to Linear/Jira issues
+- **Finance**: Link payment discussions to Stripe invoices
+
+---
+
+## Workflow Automation
+
+Use Slack messages as triggers for Spine Workspace workflows:
+
+- **Support Escalation**: Message in #support-urgent with `priority:high` → Create high-priority case
+- **Deal Update**: Message in #sales with `opportunity:Deal-123` and `stage:closed-won` → Update opportunity stage
+- **Customer Mention**: Message mentioning `account:Acme Inc` → Pull up account context in Slack
+
+---
+
+## Related
+
+- [Communication Integrations Overview](/integrations/communication) — All communication connectors
+- [Slack + CRM Integration Guide](/guides/slack-crm-integration) — Link conversations to records
+- [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
+- [Customer Support on Spine Workspace](/solutions/customer-support) — Support solution overview
+
+---
+
+## Support
+
+- **Connector Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **Slack API Docs**: [api.slack.com](https://api.slack.com)
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)

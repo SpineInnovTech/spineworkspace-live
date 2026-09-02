@@ -305,7 +305,7 @@ export function ProjectionViewShell({ manifest, view, departmentColor }: Props) 
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="gap-2">
             <Sparkles className="h-4 w-4" />
-            Ask Twin
+            Ask your Twin
           </Button>
           <Button size="sm" className="gap-2">
             <Plus className="h-4 w-4" />

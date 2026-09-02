@@ -1,7 +1,7 @@
 {
   "name": "@integratewise/design-system",
-  "version": "1.0.0",
-  "description": "IntegrateWise design system — UI primitives, shell components, and shared hooks",
+  "version": "2.0.0",
+  "description": "Spine Workspace Design Language v1 — one visual system, multiple product surfaces, one interaction grammar",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -11,6 +11,7 @@
       "import": "./src/index.ts",
       "types": "./src/index.ts"
     },
+    "./styles.css": "./styles.css",
     "./components/*": {
       "import": "./src/components/*.tsx",
       "types": "./src/components/*.tsx"

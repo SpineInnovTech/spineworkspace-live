@@ -59,18 +59,21 @@ export interface TraceHeaders {
  */
 export function traceHeaders(
   method: string | undefined,
-  existing?: Record<string, unknown> | Headers
+  existing?: HeadersInit
 ): TraceHeaders {
   const headers: TraceHeaders = {
     "x-trace-id": createTraceId(),
     "x-correlation-id": getCorrelationId(),
   };
 
-  const normalized = (
-    existing instanceof Headers
-      ? Object.fromEntries(existing.entries())
-      : (existing ?? {})
-  ) as Record<string, unknown>;
+  const normalized: Record<string, unknown> =
+    existing === undefined
+      ? {}
+      : existing instanceof Headers
+        ? Object.fromEntries(existing.entries())
+        : Array.isArray(existing)
+          ? Object.fromEntries(existing)
+          : (existing as Record<string, unknown>);
 
   const isMutation = (method ?? "GET").toUpperCase() !== "GET";
   const callerSupplied = (key: string) =>

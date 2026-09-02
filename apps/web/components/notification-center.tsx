@@ -21,7 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNotificationsList, useNotificationsMarkRead } from "@/lib/mcp-pool/hooks";
+import { useNotificationsList, useNotificationsMarkRead } from "@/lib/spine-network/hooks";
 
 const TYPE_CONFIG = {
   info: {

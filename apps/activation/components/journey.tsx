@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Banner, Button, Panel } from "@integratewise/one-access-ui";
+import { Banner, Button, Panel } from "@integratewise/design-system";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { ACTIVATION_STEPS, DISCOVERED_SOURCES, READINESS_STAGES } from "../lib/fixtures";
 

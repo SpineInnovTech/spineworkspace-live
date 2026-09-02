@@ -225,8 +225,8 @@ describe("ContextActionDecision", () => {
       storeInSpine: "hidden",
       approve: "hidden",
       reasons: [
-        "Ask Twin hidden: the server profile did not permit it.",
-        "Assign Twin hidden: the server profile did not permit it.",
+        "Ask your Twin hidden: the server profile did not permit it.",
+        "Assign your Twin hidden: the server profile did not permit it.",
         "Store in Spine hidden: the server profile did not permit it.",
         "Approve Twin's Action hidden: the server profile did not permit it.",
       ],
@@ -251,9 +251,9 @@ describe("ContextActionDecision", () => {
       approve: "disabled",
     });
     expect(decision.reasons).toEqual([
-      "Ask Twin disabled: a permitted context bundle is required.",
-      "Assign Twin disabled: a concrete objective is required.",
-      "Assign Twin disabled: an allowed contextual capability is required.",
+      "Ask your Twin disabled: a permitted context bundle is required.",
+      "Assign your Twin disabled: a concrete objective is required.",
+      "Assign your Twin disabled: an allowed contextual capability is required.",
       "Store in Spine disabled: candidate evidence is required.",
       "Approve Twin's Action disabled: the pending proposal does not match this authority.",
     ]);
@@ -272,7 +272,7 @@ describe("ContextActionDecision", () => {
     expect(decision.assignTwin).toBe("disabled");
     expect(decision.storeInSpine).toBe("already_canonical");
     expect(decision.reasons).toContain(
-      "Ask Twin disabled: the context bundle does not match the current tenant, view, or selection."
+      "Ask your Twin disabled: the context bundle does not match the current tenant, view, or selection."
     );
     expect(decision.reasons).toContain(
       "Store in Spine unavailable: this record is already canonical."
@@ -299,8 +299,8 @@ describe("ContextActionDecision", () => {
     });
     expect(decision.reasons).toEqual(
       expect.arrayContaining([
-        "Ask Twin disabled: no executable contextual binding is available.",
-        "Assign Twin disabled: no executable contextual binding is available.",
+        "Ask your Twin disabled: no executable contextual binding is available.",
+        "Assign your Twin disabled: no executable contextual binding is available.",
         "Store in Spine disabled: no governed store binding is available.",
         "Approve Twin's Action disabled: no governed approval binding is available.",
       ])
@@ -404,7 +404,7 @@ describe("ContextActionSlot", () => {
     ).toBe(true);
     expect(screen.getByText("Already canonical")).toBeTruthy();
     expect(
-      screen.getByText("Assign Twin disabled: a concrete objective is required.")
+      screen.getByText("Assign your Twin disabled: a concrete objective is required.")
     ).toBeTruthy();
 
     await user.tab();

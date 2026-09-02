@@ -17,13 +17,13 @@ import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings"
 
 import {
   ContextActionSlot,
-  decideContextActions,
   type ContextActionDecisionInput,
   type ContextActionOwner,
   type ContextualTwinInvocation,
   type FocusableActionInvoker,
 } from "@/components/context-actions/context-action-slot";
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
+import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
 import {
   InteractiveCanvasSurface,
@@ -366,47 +366,25 @@ function decisionForOwner(
     candidate?: ContextActionDecisionInput["candidate"];
   } = {}
 ) {
-  return decideContextActions({
-    controls: profile.interactionPolicy.controls,
-    contextBundle: activeContext,
-    expected: {
-      tenantId: payload.workbench.tenant_id,
-      principalId: profile.dimensions.principalId,
-      projectionId: profile.projectionId ?? "",
-      viewId: profile.selectedView?.id ?? "",
-      selectionId: owner.kind === "record" ? owner.id : activeContext?.selection.entityId,
-      selectionType:
-        owner.kind === "record" ? options.entity?.entity_type : activeContext?.selection.entityType,
-      returnRoute: `/${profile.selectedView?.path ?? ""}`,
-      owner,
-    },
-    objective: options.action?.objective ?? objectiveFromAction(options.action),
-    capabilityIds: options.action ? [options.action.capability_id] : [],
-    actionId: options.action?.id,
-    candidate: options.candidate,
-    proposal: options.proposal
+  // Canonical OODA assembly — shared with useContextActions so every surface
+  // decides ambient context actions identically.
+  return assembleContextActionDecision({
+    profile,
+    payload,
+    activeContext,
+    owner,
+    interactions: interactions
       ? {
-          proposalId: options.proposal.id,
-          status: options.proposal.status,
-          expiresAt: options.proposal.expires_at,
-          owner: options.proposal.owner,
-          entityId: options.proposal.entity_id,
-          entityType: options.proposal.entity_type,
-          capabilityId: options.proposal.capability_id,
-          actionId: options.proposal.action_id,
-          governanceDecision:
-            payload.workbench.governance.find(
-              (decision) => decision.capability_id === options.proposal?.capability_id
-            )?.decision ?? "blocked",
+          onAssignTwin: interactions.onAssignTwin,
+          onStoreInSpine: interactions.onStoreInSpine,
+          onApproveProposal: interactions.onApproveProposal,
         }
       : undefined,
-    bindings: {
-      askTwin: true,
-      assignTwin: Boolean(interactions?.onAssignTwin),
-      storeInSpine: Boolean(interactions?.onStoreInSpine),
-      approve: Boolean(interactions?.onApproveProposal),
-    },
-    now: now.toISOString(),
+    entity: options.entity,
+    action: options.action,
+    proposal: options.proposal,
+    candidate: options.candidate,
+    now,
   });
 }
 

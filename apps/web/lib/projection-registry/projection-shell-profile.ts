@@ -13,7 +13,7 @@ export interface ProjectionShellProfile {
 
 const shared = {
   stages: ["New", "In Progress", "Review", "Done"],
-  quickActions: ["Create", "Analyze", "Ask Twin", "Export"],
+  quickActions: ["Create", "Analyze", "Ask your Twin", "Export"],
   signals: [
     {
       title: "Requires attention",
