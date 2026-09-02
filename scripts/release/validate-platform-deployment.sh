@@ -90,6 +90,7 @@ CORE_SERVICES=(
   iw-agent-runtime
   hermes
   workflow
+  mcp-pool
   gateway
 )
 

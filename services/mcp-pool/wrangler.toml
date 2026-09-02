@@ -1,12 +1,3 @@
-[observability]
-enabled = true
-[observability.logs]
-enabled = true
-invocation_logs = true
-head_sampling_rate = 1
-[observability.traces]
-enabled = true
-head_sampling_rate = 1
 name = "integratewise-mcp-pool"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
@@ -14,6 +5,18 @@ workers_dev = false
 
 # Internal MCP service bindings. The Pool is reachable only from sibling Workers
 # through Cloudflare service bindings; it has no public route or workers.dev URL.
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 
 [[services]]
 binding = "PROVIDER_MANAGEMENT"
@@ -47,7 +50,9 @@ service = "integratewise-task-management-test"
 
 [[env.dev.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+# Development must never route to production. The dev profile targets the
+# test-profile worker (see services/integration-management-mcp/wrangler.toml).
+service = "integratewise-integration-management-mcp-test"
 
 [[env.dev.services]]
 binding = "SPINE"
@@ -59,7 +64,43 @@ service = "integratewise-spine"
 binding = "CONTINUITY"
 service = "continuity"
 
+# ── Customer Zero (test) profile ──
+# The canonical deploy script (scripts/release/deploy-platform.sh) maps
+# customer-zero -> the "test" environment. Non-prod service targets use the
+# -test worker family in this account (connect-a1b).
+[env.test]
+name = "integratewise-mcp-pool-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.services]]
+binding = "PROVIDER_MANAGEMENT"
+# Test binds the isolated -test worker so it does not share prod's target.
+# (provider-management-mcp lacks per-env names at source; the -test worker
+# exists in the account and is the correct non-prod target.)
+service = "integratewise-provider-management-mcp-test"
+
+[[env.test.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management-test"
+
+[[env.test.services]]
+binding = "INTEGRATION_MANAGEMENT"
+# Non-prod (test) must not route to production. The test env of
+# integration-management-mcp deploys as integratewise-integration-management-mcp-test.
+service = "integratewise-integration-management-mcp-test"
+
+[[env.test.services]]
+binding = "SPINE"
+# Test must not share a binding target with prod (Platform Lock isolation).
+# The spine service publishes an isolated test worker.
+service = "integratewise-spine-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity"
+
 [env.prod]
+name = "integratewise-mcp-pool-prod"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.services]]
@@ -76,5 +117,12 @@ service = "integratewise-integration-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "integratewise-spine"
+# Prod binds the isolated prod spine worker (distinct from -test).
+service = "integratewise-spine-prod"
 
+# Continuity Bridge — canonical 20-tool surface (memory.*, session.*, TOOL group).
+# Locked by decision D-2026-06-06-008. Required in prod or the three CONTINUITY
+# pre-wired registrations (memory-mcp, session-mcp, tool-mcp) are silently skipped.
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "continuity-prod"
