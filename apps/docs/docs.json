@@ -33,6 +33,10 @@
             "group": "Platform Overview",
             "collapsed": false,
             "pages": [
+              "public/platform/spine-fabric-overview",
+              "public/platform/one-auth-overview",
+              "public/platform/capability-fabric-overview",
+              "public/platform/governance-overview",
               "platform/00-vision-doctrine",
               "platform/01-platform-architecture",
               "platform/02-platform-doctrine",
@@ -180,6 +184,31 @@
               "integrations/finance",
               "integrations/ai-platforms",
               "integrations/connector-marketplace"
+            ]
+          },
+          {
+            "group": "Connectors",
+            "collapsed": true,
+            "pages": [
+              "integrations/salesforce",
+              "integrations/hubspot",
+              "integrations/stripe",
+              "integrations/slack",
+              "integrations/gmail"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "collapsed": false,
+            "pages": [
+              "guides/connect-your-first-tool",
+              "guides/set-up-your-workspace",
+              "guides/admin-onboarding"
             ]
           }
         ]
@@ -362,13 +391,14 @@
               "internal/business/CHANGE_MANIFEST_FOR_LIVE_REPO"
             ]
           },
-          {
-            "group": "Architecture",
-            "collapsed": true,
-            "pages": [
-              "internal/architecture/CANONICAL_PLATFORM_ARCHITECTURE"
-            ]
-          },
+           {
+             "group": "Architecture",
+             "collapsed": true,
+             "pages": [
+               "internal/architecture/CANONICAL_PLATFORM_ARCHITECTURE",
+               "DOCS_DEEP_EVALUATION"
+             ]
+           },
           {
             "group": "Operations",
             "collapsed": true,

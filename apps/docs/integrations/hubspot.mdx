@@ -1,0 +1,344 @@
+# HubSpot Connector
+
+> Connect HubSpot to Spine Workspace to unify companies, contacts, deals, tickets, and engagements into your shared business context.
+
+The HubSpot connector brings your marketing, sales, and service data into Spine Fabric, where it becomes part of the unified Business Context. Sales, Marketing, and Customer Success teams work from the same HubSpot-fed customer picture, with governed write-back through capabilities.
+
+---
+
+## What Syncs from HubSpot
+
+### Standard Objects
+
+| Object | Fields Synced | Sync Frequency | Write-Back |
+|--------|---------------|----------------|------------|
+| Company | Name, Industry, Size, Address, Phone, Website, Custom properties | Near real-time | ✅ Governed |
+| Contact | First Name, Last Name, Email, Phone, Company, Lifecycle Stage, Custom properties | Near real-time | ✅ Governed |
+| Deal | Name, Amount, Stage, Close Date, Company, Owner, Probability, Custom properties | Near real-time | ✅ Governed |
+| Ticket | Subject, Status, Priority, Company, Contact, Description, Custom properties | Near real-time | ✅ Governed |
+| Engagement | Type, Status, Contact, Company, Subject, Body, Timestamp | Near real-time | ❌ Read-only |
+| Task | Subject, Status, Due Date, Contact, Company, Type | Near real-time | ✅ Governed |
+
+### Marketing Objects
+
+| Object | Fields Synced | Sync Frequency | Write-Back |
+|--------|---------------|----------------|------------|
+| Campaign | Name, Status, Type, Budget, Start/End Date | Daily | ❌ Read-only |
+| Email | Subject, Status, Contact, Send Date | Near real-time | ❌ Read-only |
+| Form Submission | Form, Contact, Submission Date, Fields | Near real-time | ❌ Read-only |
+| Landing Page | Name, URL, Views, Submissions | Daily | ❌ Read-only |
+
+### Relationships
+
+- Company → Contacts (1:N)
+- Company → Deals (1:N)
+- Company → Tickets (1:N)
+- Contact → Deals (1:N)
+- Contact → Tickets (1:N)
+- Contact → Engagements (1:N)
+- Deal → Line Items (1:N)
+- Deal → Activities (1:N)
+
+---
+
+## Setup
+
+### Prerequisites
+
+- HubSpot account (Starter, Professional, or Enterprise)
+- User with "Super Admin" or custom role with API permissions
+- Private App or OAuth app configured in HubSpot
+
+### Step 1: Create Private App (Recommended)
+
+1. In HubSpot, navigate to **Settings** → **Integrations** → **Private Apps**
+2. Click **Create private app**
+3. Configure:
+   - Name: `IntegrateWise Connector`
+   - Scopes: Select all required scopes (see below)
+4. Copy the **Access Token** (you won't see it again)
+
+**Required Scopes:**
+- `crm.objects.companies.read`
+- `crm.objects.companies.write`
+- `crm.objects.contacts.read`
+- `crm.objects.contacts.write`
+- `crm.objects.deals.read`
+- `crm.objects.deals.write`
+- `crm.objects.tickets.read`
+- `crm.objects.tickets.write`
+- `crm.objects.engagements.read`
+- `marketing.email.read`
+- `settings.users.read`
+
+### Step 2: Authenticate in Spine Workspace
+
+1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+2. Select **HubSpot** from the CRM category
+3. Click **Connect**
+4. Enter your Private App Access Token
+5. Click **Test & Save**
+
+### Step 3: Configure Sync Scope
+
+```yaml
+# Example sync configuration
+sync:
+  objects:
+    - Company
+    - Contact
+    - Deal
+    - Ticket
+    - Engagement
+    - Task
+    - Campaign
+  
+  # Historical sync depth
+  history:
+    Company: 2 years
+    Contact: 2 years
+    Deal: 1 year
+    Ticket: 6 months
+    Engagement: 90 days
+  
+  # Marketing data
+  marketing:
+    campaigns: true
+    emails: true
+    formSubmissions: true
+```
+
+### Step 4: Map Custom Properties
+
+HubSpot uses custom properties extensively. Map them to Spine Fabric:
+
+```yaml
+propertyMappings:
+  Company:
+    industry: "industry"
+    annual_revenue: "annualRevenue"
+    employee_count: "employeeCount"
+    
+  Contact:
+    jobtitle: "title"
+    department: "department"
+    lifecycle_stage: "lifecycleStage"
+    
+  Deal:
+    deal_type: "type"
+    pipeline: "pipeline"
+    forecast_category: "forecastCategory"
+```
+
+### Step 5: Test & Go Live
+
+Run a test sync, verify data, then enable full sync.
+
+---
+
+## Capabilities
+
+### Read Capabilities
+
+| Capability | Description | Authorization |
+|------------|-------------|---------------|
+| `hubspot.company.read` | Read company details | Domain scope |
+| `hubspot.contact.read` | Read contact details | Domain scope |
+| `hubspot.deal.read` | Read deal details | Domain scope |
+| `hubspot.ticket.read` | Read ticket details | Domain scope |
+| `hubspot.engagement.read` | Read engagement history | Domain scope |
+| `hubspot.campaign.read` | Read campaign details | Domain scope |
+| `hubspot.search` | Search across objects | Domain scope |
+
+### Write Capabilities (Governed)
+
+| Capability | Description | Approval Required |
+|------------|-------------|-------------------|
+| `hubspot.company.update` | Update company fields | ✅ Yes |
+| `hubspot.contact.update` | Update contact fields | ✅ Yes |
+| `hubspot.contact.create` | Create new contact | ✅ Yes |
+| `hubspot.deal.update` | Update deal stage/amount | ✅ Yes |
+| `hubspot.deal.create` | Create new deal | ✅ Yes |
+| `hubspot.ticket.update` | Update ticket status/priority | ✅ Yes |
+| `hubspot.ticket.create` | Create new ticket | ✅ Yes |
+| `hubspot.task.create` | Create new task | ✅ Yes |
+| `hubspot.note.create` | Add note to record | ✅ Yes |
+
+---
+
+## Entity Mapping
+
+```
+HubSpot Company    → Spine Account
+  ├─ Name           → name
+  ├─ Industry       → industry
+  ├─ Company Size   → size
+  ├─ Address        → address
+  └─ Custom props   → metadata
+
+HubSpot Contact   → Spine Contact
+  ├─ First Name     → firstName
+  ├─ Last Name      → lastName
+  ├─ Email          → email
+  ├─ Phone          → phone
+  ├─ Company        → account (reference)
+  └─ Custom props   → metadata
+
+HubSpot Deal      → Spine Opportunity
+  ├─ Name           → name
+  ├─ Amount         → amount
+  ├─ Stage          → stage
+  ├─ Close Date     → closeDate
+  ├─ Company        → account (reference)
+  └─ Custom props   → metadata
+
+HubSpot Ticket    → Spine Case
+  ├─ Subject        → title
+  ├─ Status         → status
+  ├─ Priority       → priority
+  ├─ Company        → account (reference)
+  └─ Contact        → contact (reference)
+```
+
+---
+
+## Governance & Security
+
+### Data Access
+- OAuth 2.0 or Private App authentication
+- Tokens encrypted at rest
+- Respects HubSpot object permissions
+
+### Rate Limiting
+- HubSpot rate limits: 100 requests/10 seconds (standard)
+- Automatic retry with backoff
+- Request batching for efficiency
+
+### Field-Level Security
+- Only syncs properties that the authenticated user can access
+- Custom property permissions respected
+
+---
+
+## Troubleshooting
+
+### Connection Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Invalid token" | Expired or revoked token | Re-authenticate or regenerate token |
+| "Insufficient scope" | Missing required scopes | Update Private App scopes |
+| "Object not found" | Object disabled in HubSpot | Enable object in HubSpot settings |
+
+### Sync Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Contacts not syncing | Property not mapped | Check property mappings |
+| Deal amounts wrong | Currency mismatch | Verify currency settings |
+| Missing engagements | Filter too restrictive | Review sync filters |
+
+### Performance Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Slow initial sync | Large contact database | Use incremental sync, limit history |
+| API limit errors | Too many requests | Reduce sync frequency, batch requests |
+
+---
+
+## Best Practices
+
+### 1. Use Lifecycle Stages
+Leverage HubSpot's lifecycle stages to segment contacts in Spine Workspace:
+- Subscriber → Lead → Marketing Qualified Lead → Sales Qualified Lead → Opportunity → Customer
+
+### 2. Map Custom Properties
+HubSpot custom properties are powerful. Map them thoughtfully to Spine Fabric fields that multiple domains will use.
+
+### 3. Sync Marketing Data
+Enable campaign and email sync to give Marketing full visibility into lead sources and engagement.
+
+### 4. Use Deal Pipelines
+Each HubSpot deal pipeline maps to a Spine Fabric opportunity type, allowing different sales processes to be tracked separately.
+
+### 5. Monitor Property Usage
+Regularly review which custom properties are actually being used and archive unused ones.
+
+---
+
+## Limitations
+
+- **Marketing Hub vs Sales Hub**: Different HubSpot tiers have different API limits
+- **Custom Objects**: Not all custom objects are supported by default (contact support)
+- **Workflows**: HubSpot workflow enrollment data is not synced
+- **Lists**: Static and active lists are not synced (but can be requested)
+- **Products**: Deal line items (products) sync as metadata, not as separate entities
+
+---
+
+## Advanced Configuration
+
+### Custom Object Sync
+
+```yaml
+customObjects:
+  - name: "Customer_Satisfaction_Survey__c"
+    sync: true
+    fields:
+      - "Survey_Score__c"
+      - "Feedback_Comments__c"
+      - "Contact__c"
+```
+
+### Webhook Subscriptions
+
+```yaml
+webhooks:
+  - object: "contact"
+    events: ["created", "updated"]
+    propertyNames: ["email", "lifecyclestage", "company"]
+    
+  - object: "deal"
+    events: ["created", "updated", "deleted"]
+    propertyNames: ["amount", "stage", "closedate"]
+```
+
+### Property Filtering
+
+Only sync contacts with specific properties:
+
+```yaml
+filters:
+  Contact:
+    lifecycleStage: ["lead", "marketingqualifiedlead", "salesqualifiedlead", "opportunity", "customer"]
+    country: ["United States", "Canada", "United Kingdom"]
+```
+
+---
+
+## Integration with Other Connectors
+
+HubSpot data can be enriched with data from other connectors:
+
+- **Gmail/Outlook**: Email conversations attached to contacts
+- **Google Calendar**: Meetings linked to contacts and deals
+- **Slack**: Chat threads about contacts and deals
+- **Salesforce**: Bi-directional sync for hybrid environments
+
+---
+
+## Related
+
+- [CRM Integrations Overview](/integrations/crm) — All CRM connectors
+- [HubSpot + Salesforce Sync Guide](/guides/hubspot-salesforce-sync) — Hybrid setup
+- [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
+- [Marketing on Spine Workspace](/solutions/marketing) — Marketing solution overview
+
+---
+
+## Support
+
+- **Connector Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **HubSpot API Docs**: [developers.hubspot.com](https://developers.hubspot.com)
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)

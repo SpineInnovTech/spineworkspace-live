@@ -115,10 +115,10 @@ export function WorkbenchShell({
               disabled={isLoading}
               variant="outline"
               className="gap-2"
-              title="Orient: Ask Twin to query and analyze with workspace context"
+              title="Orient: Ask your Twin to query and analyze with workspace context"
             >
               <Brain className="w-4 h-4" />
-              <span>Ask Twin</span>
+              <span>Ask your Twin</span>
             </Button>
 
             <Button
@@ -126,10 +126,10 @@ export function WorkbenchShell({
               disabled={isLoading}
               variant="outline"
               className="gap-2"
-              title="Decide: Assign Twin an objective to plan and prepare"
+              title="Decide: Assign your Twin an objective to plan and prepare"
             >
               <Zap className="w-4 h-4" />
-              <span>Assign Twin</span>
+              <span>Assign your Twin</span>
             </Button>
 
             <Button
@@ -140,7 +140,7 @@ export function WorkbenchShell({
               title="Act: Approve governance, execute action"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Approve Action</span>
+              <span>Approve Twin's Action</span>
             </Button>
 
             <div className="flex-1" />

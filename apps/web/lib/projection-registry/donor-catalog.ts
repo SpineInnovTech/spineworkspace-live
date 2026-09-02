@@ -221,7 +221,7 @@ function view(source: DonorSource, seed: ViewSeed): ViewManifest {
     actions: [
       { id: "open", label: "Open", intent: "primary" },
       { id: "create", label: `Create ${entity}`, intent: "secondary" },
-      { id: "propose", label: "Ask Twin", intent: "secondary", requiresApproval: false },
+      { id: "propose", label: "Ask your Twin", intent: "secondary", requiresApproval: false },
     ],
     signals: [
       `${label} items requiring attention`,

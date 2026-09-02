@@ -76,7 +76,7 @@ export function GlobalCommandPalette({
         <CommandGroup heading="Quick Actions">
           <CommandItem onSelect={() => runCommand(() => onAIOpen?.())}>
             <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
-            <span>Ask Twin</span>
+            <span>Ask your Twin</span>
             <Badge variant="secondary" className="ml-auto text-[10px]">
               AI
             </Badge>

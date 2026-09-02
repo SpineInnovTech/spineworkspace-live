@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
-import { useInboxList } from "@/lib/mcp-pool/hooks";
+import { useInboxList } from "@/lib/spine-network/hooks";
 import {
   Archive,
   ArrowRight,

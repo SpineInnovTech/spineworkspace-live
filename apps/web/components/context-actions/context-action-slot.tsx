@@ -1,7 +1,7 @@
 "use client";
 
 // Context Action Slot — governs what actions are available on a work item.
-// Receives ActiveContextBundle + InteractionControl → decides: Ask Twin / Assign Twin / Store in Spine / Approve.
+// Receives ActiveContextBundle + InteractionControl → decides: Ask your Twin / Assign your Twin / Store in Spine / Approve Twin's Action.
 // This is the governed capability surface — user never writes directly to source tools.
 // All mutations follow: Intent → Twin Proposal → Capability Resolution → Policy Check →
 // Approval (if required) → Execution → Provider Acceptance → Reconciliation → Spine Update.
@@ -174,17 +174,17 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   let askTwin: ContextActionDecision["askTwin"];
   if (!hasControl(input.controls, "ask-twin")) {
     askTwin = "hidden";
-    reasons.push("Ask Twin hidden: the server profile did not permit it.");
+    reasons.push("Ask your Twin hidden: the server profile did not permit it.");
   } else if (!permittedContext) {
     askTwin = "disabled";
     reasons.push(
       input.contextBundle
-        ? "Ask Twin disabled: the context bundle does not match the current tenant, view, or selection."
-        : "Ask Twin disabled: a permitted context bundle is required."
+        ? "Ask your Twin disabled: the context bundle does not match the current tenant, view, or selection."
+        : "Ask your Twin disabled: a permitted context bundle is required."
     );
   } else if (!bindings.askTwin) {
     askTwin = "disabled";
-    reasons.push("Ask Twin disabled: no executable contextual binding is available.");
+    reasons.push("Ask your Twin disabled: no executable contextual binding is available.");
   } else {
     askTwin = "available";
   }
@@ -192,16 +192,16 @@ export function decideContextActions(input: ContextActionDecisionInput): Context
   let assignTwin: ContextActionDecision["assignTwin"];
   if (!hasControl(input.controls, "assign-twin")) {
     assignTwin = "hidden";
-    reasons.push("Assign Twin hidden: the server profile did not permit it.");
+    reasons.push("Assign your Twin hidden: the server profile did not permit it.");
   } else {
     const hasObjective = Boolean(input.objective?.trim());
     const hasCapability = hasAllowedCapabilities(input);
     assignTwin = bindings.assignTwin && hasObjective && hasCapability ? "available" : "disabled";
     if (!bindings.assignTwin)
-      reasons.push("Assign Twin disabled: no executable contextual binding is available.");
-    if (!hasObjective) reasons.push("Assign Twin disabled: a concrete objective is required.");
+      reasons.push("Assign your Twin disabled: no executable contextual binding is available.");
+    if (!hasObjective) reasons.push("Assign your Twin disabled: a concrete objective is required.");
     if (!hasCapability)
-      reasons.push("Assign Twin disabled: an allowed contextual capability is required.");
+      reasons.push("Assign your Twin disabled: an allowed contextual capability is required.");
   }
 
   let storeInSpine: ContextActionDecision["storeInSpine"];
@@ -306,8 +306,8 @@ export function ContextActionSlot({
 }: ContextActionSlotProps) {
   const reasonBaseId = `context-action-reasons-${owner.kind}-${owner.id}`;
   const reasons = {
-    ask: decision.reasons.filter((reason) => reason.startsWith("Ask Twin")),
-    assign: decision.reasons.filter((reason) => reason.startsWith("Assign Twin")),
+    ask: decision.reasons.filter((reason) => reason.startsWith("Ask your Twin")),
+    assign: decision.reasons.filter((reason) => reason.startsWith("Assign your Twin")),
     store: decision.reasons.filter((reason) => reason.startsWith("Store in Spine")),
     approve: decision.reasons.filter((reason) => reason.startsWith("Approve Twin's Action")),
   };
@@ -316,9 +316,9 @@ export function ContextActionSlot({
   const storeEnabled = decision.storeInSpine === "available" && Boolean(onStoreInSpine);
   const approveEnabled = decision.approve === "available" && Boolean(onApprove);
   if (decision.askTwin === "available" && !onInvokeTwin)
-    reasons.ask.push("Ask Twin disabled: no executable contextual handler is attached.");
+    reasons.ask.push("Ask your Twin disabled: no executable contextual handler is attached.");
   if (decision.assignTwin === "available" && !onInvokeTwin)
-    reasons.assign.push("Assign Twin disabled: no executable contextual handler is attached.");
+    reasons.assign.push("Assign your Twin disabled: no executable contextual handler is attached.");
   if (decision.storeInSpine === "available" && !onStoreInSpine)
     reasons.store.push("Store in Spine disabled: no governed store handler is attached.");
   if (decision.approve === "available" && !onApprove)

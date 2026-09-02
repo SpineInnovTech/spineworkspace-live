@@ -37,9 +37,11 @@ describe("trace propagation", () => {
     expect(another["x-idempotency-key"]).not.toBe(headers["x-idempotency-key"]);
   });
 
-  it("does not override caller-supplied idempotency keys", () => {
+  it("does not generate an idempotency key when the caller supplies one", () => {
+    // Caller-supplied headers are merged by the client after trace headers,
+    // so traceHeaders only needs to avoid generating a conflicting key.
     const headers = traceHeaders("POST", { "X-Idempotency-Key": "idem_caller_supplied" });
-    expect(headers["x-idempotency-key"]).toBe("idem_caller_supplied");
+    expect(headers["x-idempotency-key"]).toBeUndefined();
   });
 
   it("creates unique idempotency keys", () => {

@@ -73,7 +73,7 @@ import {
   useRecordUpdate,
   useRecordDelete,
   useEntityLink,
-} from "@/lib/mcp-pool/hooks";
+} from "@/lib/spine-network/hooks";
 import type { SpineEntity } from "@/lib/types/spine";
 
 interface RecordEditorProps {

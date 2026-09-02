@@ -199,7 +199,7 @@ export function InteractiveCanvasSurface({
         );
       }
     } catch (e) {
-      console.error("Ask Twin failed:", e);
+      console.error("Ask your Twin failed:", e);
     }
   };
 
@@ -224,7 +224,7 @@ export function InteractiveCanvasSurface({
         )
       );
     } catch (e) {
-      console.error("Assign Twin failed:", e);
+      console.error("Assign your Twin failed:", e);
     }
   };
 
@@ -246,7 +246,7 @@ export function InteractiveCanvasSurface({
         prev.map((n) => (n.id === node.id ? { ...n, proposalsCount: 0, status: "completed" } : n))
       );
     } catch (e) {
-      console.error("Approve Action failed:", e);
+      console.error("Approve Twin's Action failed:", e);
     }
   };
 
@@ -632,8 +632,8 @@ export function InteractiveCanvasSurface({
                 className="h-8 flex-1 rounded-md border bg-background px-3 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                 placeholder={
                   activeInlineAction === "ask"
-                    ? `Ask Twin about "${selectedNode.title}"...`
-                    : `Assign Twin task for "${selectedNode.title}"...`
+                    ? `Ask your Twin about "${selectedNode.title}"...`
+                    : `Assign your Twin task for "${selectedNode.title}"...`
                 }
                 value={inlineInput}
                 onChange={(e) => setInlineInput(e.target.value)}

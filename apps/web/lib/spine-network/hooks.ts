@@ -7,7 +7,7 @@
 
 import { useCallback, useState } from "react";
 import useSWR from "swr";
-import { MCPPoolClient } from "./client";
+import { SpineNetworkClient } from "./client";
 import type {
   SpineQueryRequest,
   SpineQueryResponse,
@@ -35,11 +35,11 @@ import type {
 /**
  * Hook to get the MCP Pool client instance
  */
-export function useMCPPoolClient() {
+export function useSpineNetworkClient() {
   const [client] = useState(() => {
     // Get from session or initialize with tenant context
     // This will be injected by the app context
-    return new MCPPoolClient({
+    return new SpineNetworkClient({
       mpcUrl: process.env.NEXT_PUBLIC_MCP_POOL_URL || "https://mcp.integratewise.ai",
       tenantId: process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero",
       userId: process.env.NEXT_PUBLIC_USER_ID,
@@ -56,7 +56,7 @@ export function useSpineQuery(
   request: SpineQueryRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<SpineQueryResponse>(
     request ? ["spine-query", JSON.stringify(request)] : null,
@@ -88,7 +88,7 @@ export function useSpineSearch(
   request: SpineSearchRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error } = useSWR<SpineSearchResponse>(
     request ? ["spine-search", JSON.stringify(request)] : null,
@@ -113,7 +113,7 @@ export function useMemoryRead(
   request: MemoryReadRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<MemoryReadResponse>(
     request ? ["memory-read", JSON.stringify(request)] : null,
@@ -136,7 +136,7 @@ export function useMemoryRead(
  * Hook to propose writes to memory (through governance)
  */
 export function useMemoryPropose() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -169,7 +169,7 @@ export function useInboxList(
   request: InboxListRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<InboxListResponse>(
     request ? ["inbox-list", JSON.stringify(request)] : null,
@@ -192,7 +192,7 @@ export function useInboxList(
  * Hook to check connector status
  */
 export function useConnectorsStatus(options: { revalidate?: boolean } = {}) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<ConnectorsStatusResponse>(
     "connectors-status",
@@ -218,7 +218,7 @@ export function useEntityGet(
   request: EntityGetRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error } = useSWR<EntityGetResponse>(
     request ? ["entity-get", JSON.stringify(request)] : null,
@@ -240,7 +240,7 @@ export function useEntityGet(
  * Hook to send/reply to emails
  */
 export function useEmailSend() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -269,7 +269,7 @@ export function useEmailSend() {
  * Hook to update records through governance
  */
 export function useRecordUpdate() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -298,7 +298,7 @@ export function useRecordUpdate() {
  * Hook to create new records
  */
 export function useRecordCreate() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -327,7 +327,7 @@ export function useRecordCreate() {
  * Hook to delete records through governance
  */
 export function useRecordDelete() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -356,7 +356,7 @@ export function useRecordDelete() {
  * Hook to update task status/assignment
  */
 export function useTaskUpdate() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -385,7 +385,7 @@ export function useTaskUpdate() {
  * Hook to respond to approval requests
  */
 export function useApprovalRespond() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -414,7 +414,7 @@ export function useApprovalRespond() {
  * Hook to link entities together
  */
 export function useEntityLink() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -446,7 +446,7 @@ export function useNotificationsList(
   request: NotificationListRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<NotificationListResponse>(
     request ? ["notifications-list", JSON.stringify(request)] : null,
@@ -469,7 +469,7 @@ export function useNotificationsList(
  * Hook to mark notifications as read
  */
 export function useNotificationsMarkRead() {
-  const client = useMCPPoolClient();
+  const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
 
   const markRead = useCallback(

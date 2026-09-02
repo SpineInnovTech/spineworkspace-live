@@ -52,7 +52,7 @@ import {
 } from "@/components/ui/form";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { useEmailSend } from "@/lib/mcp-pool/hooks";
+import { useEmailSend } from "@/lib/spine-network/hooks";
 
 const emailSchema = z.object({
   to: z.string().min(1, "At least one recipient is required"),

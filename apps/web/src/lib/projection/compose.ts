@@ -143,11 +143,11 @@ export async function compose(input: ComposeInput): Promise<ComposeOutput> {
       label: "Edit",
       requiresApproval: true,
     },
-    { id: `ask_twin_${input.entity_type}`, capability: "cap_twin_query", label: "Ask Twin" },
+    { id: `ask_twin_${input.entity_type}`, capability: "cap_twin_query", label: "Ask your Twin" },
     {
       id: `assign_twin_${input.entity_type}`,
       capability: "cap_twin_delegate",
-      label: "Assign Twin",
+      label: "Assign your Twin",
     },
     {
       id: `check_twin_${input.entity_type}`,
