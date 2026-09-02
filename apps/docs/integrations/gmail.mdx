@@ -1,0 +1,460 @@
+# Gmail Connector
+
+> Connect Gmail to Spine Workspace to unify email conversations, threads, and attachments into your shared business context.
+
+The Gmail connector brings your email communication into Spine Fabric, where every message becomes evidence attached to the right entity. Emails about customers, deals, support cases, and projects are automatically linked to those entities in Spine Workspace, available to every domain workbench and agent.
+
+---
+
+## What Syncs from Gmail
+
+### Core Objects
+
+| Object | Fields Synced | Sync Frequency | Write-Back |
+|--------|---------------|----------------|------------|
+| Thread | Subject, Message Count, Participants, Labels, Snippet | Near real-time | ❌ Read-only |
+| Message | Subject, Body (HTML & Plain Text), From, To, CC, BCC, Date, Attachments | Near real-time | ❌ Read-only |
+| Attachment | Name, Size, MIME Type, URL, Content (optional) | On-demand | ❌ Read-only |
+| Label | Name, Color, Visibility | Hourly | ❌ Read-only |
+| Draft | Subject, Body, To, CC, BCC | On-demand | ✅ Governed |
+
+### Entity Linking
+
+Emails are automatically linked to Spine Fabric entities when they contain:
+- **Entity mentions**: `account:Acme Inc`, `contact:john@acme.com`, `opportunity:Deal-123`
+- **Email addresses**: Matched to contacts in Spine Fabric
+- **Domain patterns**: Custom regex patterns for your business
+- **Subject keywords**: Configurable patterns for entity extraction
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Google Workspace account (Gmail)
+- Admin permissions to enable API access
+- OAuth consent screen configured
+
+### Step 1: Enable Gmail API
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create or select a project
+3. Enable these APIs:
+   - Gmail API
+   - Google People API (for contact resolution)
+   - Google Drive API (for attachments)
+
+### Step 2: Configure OAuth Consent Screen
+
+1. In Google Cloud Console, navigate to **APIs & Services** → **OAuth consent screen**
+2. Select **External** user type
+3. Fill in:
+   - App name: `IntegrateWise Connector`
+   - User support email: Your support email
+   - Developer contact email: Your email
+4. Add scopes:
+   ```
+   https://www.googleapis.com/auth/gmail.readonly
+   https://www.googleapis.com/auth/gmail.send
+   https://www.googleapis.com/auth/gmail.modify
+   https://www.googleapis.com/auth/userinfo.email
+   https://www.googleapis.com/auth/userinfo.profile
+   ```
+5. Add test users (your domain users)
+6. Click **Save and Continue** through all sections
+
+### Step 3: Create OAuth Credentials
+
+1. Navigate to **APIs & Services** → **Credentials**
+2. Click **Create Credentials** → **OAuth client ID**
+3. Select **Web application**
+4. Add authorized redirect URIs:
+   - `https://your-workspace.integratewise.ai/oauth/callback`
+5. Copy the **Client ID** and **Client Secret**
+
+### Step 4: Authenticate in Spine Workspace
+
+1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+2. Select **Gmail** from the Communication category
+3. Click **Connect**
+4. You'll be redirected to Google for OAuth authentication
+5. Authorize the requested permissions
+6. Select the email accounts to monitor (or monitor all)
+7. Click **Test & Save**
+
+### Step 5: Configure Mailbox Monitoring
+
+```yaml
+# Example mailbox configuration
+mailboxes:
+  # Monitor all mailboxes in domain
+  all: true
+  
+  # Specific mailboxes
+  specific:
+    - "user1@yourdomain.com"
+    - "user2@yourdomain.com"
+  
+  # Exclude mailboxes
+  exclude:
+    - "noreply@yourdomain.com"
+    - "admin@yourdomain.com"
+  
+  # Shared mailboxes (Google Groups)
+  shared:
+    - "sales@yourdomain.com"
+    - "support@yourdomain.com"
+```
+
+### Step 6: Configure Label Filtering
+
+```yaml
+# Only sync emails with these labels
+labelFilters:
+  include:
+    - "INBOX"
+    - "IMPORTANT"
+    - "STARRED"
+    - "SENT"
+    - "Sales"
+    - "Support"
+    - "Customer"
+  
+  exclude:
+    - "SPAM"
+    - "TRASH"
+    - "Promotions"
+    - "Social"
+```
+
+### Step 7: Configure Entity Linking
+
+```yaml
+entityLinking:
+  # Pattern matching for entity mentions
+  patterns:
+    - type: "account"
+      regex: "account:([^\\s]+)"
+      
+    - type: "contact"
+      regex: "contact:([^\\s@]+)"
+      
+    - type: "opportunity"
+      regex: "opportunity:([^\\s]+)"
+      
+    - type: "case"
+      regex: "case:([^\\s]+)"
+  
+  # Email address matching
+  emailMatching:
+    enabled: true
+    domains: ["yourdomain.com", "customer-domain.com"]
+  
+  # Subject keyword extraction
+  subjectPatterns:
+    - regex: "Re: (.+)"
+      extract: "$1"
+    
+    - regex: "FW: (.+)"
+      extract: "$1"
+```
+
+### Step 8: Configure Attachment Handling
+
+```yaml
+attachments:
+  # Download attachments
+  download: true
+  
+  # Maximum attachment size (MB)
+  maxSize: 10
+  
+  # File types to download
+  types:
+    - "application/pdf"
+    - "application/msword"
+    - "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    - "text/plain"
+    - "text/csv"
+  
+  # Store in
+  storage: "spine-fabric"  # or "google-drive", "s3"
+```
+
+### Step 9: Test & Go Live
+
+Send a test email, verify it appears in Spine Workspace linked to the correct entity, then enable full monitoring.
+
+---
+
+## Capabilities
+
+### Read Capabilities
+
+| Capability | Description | Authorization |
+|------------|-------------|---------------|
+| `gmail.thread.read` | Read email thread | Domain scope |
+| `gmail.message.read` | Read individual message | Domain scope |
+| `gmail.attachment.read` | Read attachment | Domain scope |
+| `gmail.label.read` | Read label list | Domain scope |
+| `gmail.search` | Search messages | Domain scope |
+
+### Write Capabilities (Governed)
+
+| Capability | Description | Approval Required |
+|------------|-------------|-------------------|
+| `gmail.draft.create` | Create draft email | ✅ Yes |
+| `gmail.draft.update` | Update draft email | ✅ Yes |
+| `gmail.draft.send` | Send draft email | ✅ Yes |
+| `gmail.message.reply` | Reply to email | ✅ Yes |
+| `gmail.message.forward` | Forward email | ✅ Yes |
+| `gmail.label.apply` | Apply label to message | ✅ Yes |
+| `gmail.thread.archive` | Archive thread | ✅ Yes |
+
+---
+
+## Entity Mapping
+
+```
+Gmail Thread    → Spine Communication Thread
+  ├─ Subject       → subject
+  ├─ Message Count → messageCount
+  ├─ Participants  → participants (references)
+  └─ Labels        → labels
+
+Gmail Message  → Spine Communication
+  ├─ Subject       → subject
+  ├─ Body (HTML)   → bodyHtml
+  ├─ Body (Plain)  → body
+  ├─ From          → from (reference)
+  ├─ To            → to (references)
+  ├─ CC            → cc (references)
+  ├─ BCC           → bcc (references)
+  ├─ Date          → timestamp
+  └─ Attachments   → attachments
+
+Gmail Attachment → Spine Document
+  ├─ Name          → name
+  ├─ Size          → size
+  ├─ MIME Type     → mimeType
+  ├─ URL           → url
+  └─ Content       → content (if downloaded)
+
+Gmail Label     → Spine Tag
+  ├─ Name          → name
+  └─ Color         → color
+```
+
+---
+
+## Governance & Security
+
+### Data Access
+- OAuth 2.0 with Gmail scopes
+- Tokens encrypted at rest
+- Respects Gmail delegation settings
+- Only accesses mailboxes that users explicitly authorize
+
+### Privacy
+- **No password access**: OAuth only, never asks for passwords
+- **Scoped access**: Only accesses authorized mailboxes
+- **Data retention**: Emails stored according to tenant retention policy
+- **GDPR compliant**: Supports data deletion requests
+
+### Security
+- **Google Workspace security**: Inherits Google's security model
+- **Token rotation**: Automatic token refresh
+- **Audit logging**: All access logged for compliance
+
+### Rate Limiting
+- Gmail rate limits: 1,000,000 requests/day for Google Workspace
+- Automatic retry with exponential backoff
+- Request batching for efficiency
+
+---
+
+## Troubleshooting
+
+### Connection Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Authentication failed" | Token expired or revoked | Re-authenticate |
+| "Access denied" | Missing scopes | Update OAuth consent screen, re-authenticate |
+| "Mailbox not found" | User not authorized | Verify user consent |
+| "API not enabled" | Gmail API disabled | Enable Gmail API in Google Cloud Console |
+
+### Sync Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Emails not appearing | Label filter too restrictive | Review label filters |
+| Attachments missing | Attachment download disabled | Enable attachment download |
+| Wrong entity linked | Pattern mismatch | Review entity linking patterns |
+| Duplicate emails | Same email in multiple mailboxes | Enable deduplication |
+
+### Entity Linking Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Emails not linked | No matching entity | Add entity mention or improve patterns |
+| Wrong entity | Pattern too broad | Refine regex patterns |
+| Contact not found | Email not in Spine Fabric | Import contact from CRM |
+
+---
+
+## Best Practices
+
+### 1. Start with Shared Mailboxes
+Begin with shared mailboxes (sales@, support@, info@) before adding individual mailboxes.
+
+### 2. Use Labels for Categorization
+Create and use Gmail labels to categorize emails for better filtering:
+- `Customer/Acme Inc` → Links to Acme Inc account
+- `Deal/Big Deal` → Links to opportunity
+- `Support/Urgent` → High priority
+
+### 3. Train Users on Entity Mentions
+Encourage users to mention entities in email subjects or bodies:
+- Subject: `Re: Acme Inc contract - account:Acme Inc`
+- Body: `Following up on opportunity:Deal-123...`
+
+### 4. Set Up Email Delegation
+For shared mailboxes, set up Gmail delegation so multiple users can access:
+1. In Gmail, go to **Settings** → **Accounts and Import**
+2. Under "Grant access to your account", add delegates
+3. Delegates can then authorize the IntegrateWise connector
+
+### 5. Monitor Storage Usage
+Attachment downloads consume storage. Monitor and set limits:
+- Set max attachment size (default: 10MB)
+- Set which file types to download
+- Set retention policies for attachments
+
+---
+
+## Limitations
+
+- **Individual Mailboxes**: Each user must authorize separately (no domain-wide access without delegation)
+- **Gmail vs Google Workspace**: Some features require Google Workspace
+- **Attachment Size**: Gmail attachment size limit is 25MB
+- **Message Size**: Gmail message size limit is 25MB
+- **Deleted Messages**: Deleted messages are soft-deleted in Spine Fabric
+- **Drafts**: Only drafts created through the connector are accessible
+- **Sent Items**: Sent items are synced but cannot be modified
+
+---
+
+## Advanced Configuration
+
+### Custom Entity Patterns
+
+```yaml
+entityPatterns:
+  - type: "contract"
+    regex: "contract:([a-zA-Z0-9]{8,})"
+    
+  - type: "project"
+    regex: "project:([A-Z]{3}-\\d{4})"
+    
+  - type: "invoice"
+    regex: "invoice:([A-Z0-9]{10})"
+```
+
+### Email Routing Rules
+
+Automatically route emails based on content:
+
+```yaml
+routingRules:
+  - condition: "to contains 'sales@'"
+    action: "label: Sales"
+    
+  - condition: "to contains 'support@'"
+    action: "label: Support"
+    
+  - condition: "subject contains 'urgent'"
+    action: "label: Urgent, priority: high"
+    
+  - condition: "from domain 'acme.com'"
+    action: "account: Acme Inc"
+```
+
+### Signature Detection
+
+Extract sender information from email signatures:
+
+```yaml
+signatureDetection:
+  enabled: true
+  patterns:
+    - regex: "Best regards,\\s*([^\\n]+)"
+      extract: "name"
+    
+    - regex: "([^\\s]+@[^\\s]+)"
+      extract: "email"
+    
+    - regex: "Phone: ([0-9\\s-]+)"
+      extract: "phone"
+```
+
+### Thread Conversation Tracking
+
+Track email threads as conversations:
+
+```yaml
+conversationTracking:
+  enabled: true
+  
+  # Group emails by
+  groupBy:
+    - "subject"  # Same subject = same conversation
+    - "participants"  # Same participants = same conversation
+  
+  # Maximum conversation length
+  maxMessages: 100
+  
+  # Auto-close conversations after inactivity
+  autoCloseAfter: "30 days"
+```
+
+---
+
+## Integration with Other Connectors
+
+Gmail emails can be enriched with data from other connectors:
+
+- **CRM**: Link emails to Salesforce/HubSpot records
+- **Calendar**: Correlate emails with meetings
+- **Documents**: Link attachments to Google Drive/Notion
+- **Finance**: Link payment discussions to Stripe invoices
+
+---
+
+## Workflow Automation
+
+Use emails as triggers for Spine Workspace workflows:
+
+- **Support Ticket**: Email to support@ with `case:12345` → Update case with email content
+- **Deal Update**: Email with `opportunity:Deal-123` and `status:closed` → Update opportunity
+- **Customer Communication**: Email from customer → Attach to account, create communication record
+- **Invoice Sent**: Email with invoice attachment → Link to invoice in Stripe/QuickBooks
+
+---
+
+## Related
+
+- [Communication Integrations Overview](/integrations/communication) — All communication connectors
+- [Gmail + CRM Integration Guide](/guides/gmail-crm-integration) — Link emails to records
+- [Gmail + Calendar Sync Guide](/guides/gmail-calendar-sync) — Correlate emails and meetings
+- [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
+- [Customer Success on Spine Workspace](/solutions/account-success) — CS solution overview
+
+---
+
+## Support
+
+- **Connector Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **Gmail API Docs**: [developers.google.com/gmail/api](https://developers.google.com/gmail/api)
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)

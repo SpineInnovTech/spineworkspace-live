@@ -1,0 +1,390 @@
+# Stripe Connector
+
+> Connect Stripe to Spine Workspace to unify customers, subscriptions, invoices, payments, and revenue into your shared commercial context.
+
+The Stripe connector brings your payment and billing data into Spine Fabric, where it becomes part of the unified Business Context. Finance, Sales, and Customer Success teams work from the same Stripe-fed commercial picture, with governed write-back through capabilities.
+
+---
+
+## What Syncs from Stripe
+
+### Core Objects
+
+| Object | Fields Synced | Sync Frequency | Write-Back |
+|--------|---------------|----------------|------------|
+| Customer | Name, Email, Phone, Address, Tax IDs, Metadata | Near real-time | ✅ Governed |
+| Charge | Amount, Currency, Status, Customer, Description, Receipt URL | Near real-time | ❌ Read-only |
+| Payment Intent | Amount, Currency, Status, Customer, Payment Method | Near real-time | ❌ Read-only |
+| Invoice | Number, Amount Due, Status, Customer, Due Date, Paid | Near real-time | ✅ Governed |
+| Subscription | Status, Current Period, Plan, Customer, Trial End | Near real-time | ❌ Read-only |
+| Product | Name, Description, Price, Metadata | Daily | ❌ Read-only |
+| Price | Unit Amount, Currency, Recurring, Interval | Daily | ❌ Read-only |
+| Refund | Amount, Charge, Reason, Status | Near real-time | ❌ Read-only |
+| Dispute | Amount, Charge, Reason, Status | Near real-time | ❌ Read-only |
+
+### Financial Data
+
+| Object | Fields Synced | Sync Frequency |
+|--------|---------------|----------------|
+| Balance Transaction | Amount, Currency, Type, Available On, Net | Daily |
+| Payout | Amount, Status, Arrival Date, Statement Descriptor | Daily |
+| Fee | Amount, Type, Description, Application | Daily |
+
+### Relationships
+
+- Customer → Charges (1:N)
+- Customer → Invoices (1:N)
+- Customer → Subscriptions (1:N)
+- Customer → Payment Methods (1:N)
+- Invoice → Charges (1:N)
+- Invoice → Payment Intents (1:N)
+- Subscription → Invoices (1:N)
+- Charge → Refunds (1:N)
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Stripe account (any plan)
+- API keys (Secret Key for server-side integration)
+- Webhook endpoint configured (optional, for real-time updates)
+
+### Step 1: Get API Keys
+
+1. In Stripe Dashboard, navigate to **Developers** → **API Keys**
+2. Copy the **Secret Key** (starts with `sk_live_` for production)
+3. For test mode, use the test key (starts with `sk_test_`)
+
+### Step 2: Authenticate in Spine Workspace
+
+1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+2. Select **Stripe** from the Finance category
+3. Click **Connect**
+4. Enter your Secret Key
+5. Click **Test & Save**
+
+### Step 3: Configure Sync Scope
+
+```yaml
+# Example sync configuration
+sync:
+  objects:
+    - Customer
+    - Charge
+    - PaymentIntent
+    - Invoice
+    - Subscription
+    - Product
+    - Price
+    - Refund
+    - Dispute
+  
+  # Historical sync depth
+  history:
+    Customer: 2 years
+    Charge: 2 years
+    Invoice: 2 years
+    Subscription: All (for recurring revenue analysis)
+  
+  # Financial data
+  financial:
+    balanceTransactions: true
+    payouts: true
+    fees: true
+```
+
+### Step 4: Map Metadata
+
+Stripe metadata is powerful for tracking custom data. Map it to Spine Fabric:
+
+```yaml
+metadataMappings:
+  Customer:
+    internal_id: "externalId"
+    customer_type: "type"
+    sales_rep: "owner"
+    
+  Invoice:
+    contract_id: "contract"
+    project_id: "project"
+    po_number: "referenceNumber"
+```
+
+### Step 5: Set Up Webhooks (Recommended)
+
+For real-time updates, configure Stripe webhooks:
+
+```yaml
+webhooks:
+  - event: "customer.created"
+    endpoint: "https://your-workspace.integratewise.ai/webhooks/stripe"
+    
+  - event: "customer.updated"
+    endpoint: "https://your-workspace.integratewise.ai/webhooks/stripe"
+    
+  - event: "invoice.created"
+    endpoint: "https://your-workspace.integratewise.ai/webhooks/stripe"
+    
+  - event: "invoice.payment_succeeded"
+    endpoint: "https://your-workspace.integratewise.ai/webhooks/stripe"
+    
+  - event: "charge.succeeded"
+    endpoint: "https://your-workspace.integratewise.ai/webhooks/stripe"
+```
+
+### Step 6: Test & Go Live
+
+Run a test sync with recent data, verify amounts match your Stripe dashboard, then enable full sync.
+
+---
+
+## Capabilities
+
+### Read Capabilities
+
+| Capability | Description | Authorization |
+|------------|-------------|---------------|
+| `stripe.customer.read` | Read customer details | Domain scope |
+| `stripe.charge.read` | Read charge details | Domain scope |
+| `stripe.invoice.read` | Read invoice details | Domain scope |
+| `stripe.subscription.read` | Read subscription details | Domain scope |
+| `stripe.payment.read` | Read payment intent details | Domain scope |
+| `stripe.balance.read` | Read balance and transactions | Domain scope |
+| `stripe.search` | Search across objects | Domain scope |
+
+### Write Capabilities (Governed)
+
+| Capability | Description | Approval Required |
+|------------|-------------|-------------------|
+| `stripe.customer.update` | Update customer metadata | ✅ Yes |
+| `stripe.invoice.update` | Update invoice metadata | ✅ Yes |
+| `stripe.invoice.create` | Create invoice (draft) | ✅ Yes |
+| `stripe.invoice.finalize` | Finalize invoice | ✅ Yes |
+| `stripe.invoice.send` | Send invoice to customer | ✅ Yes |
+| `stripe.invoice.void` | Void invoice | ✅ Yes |
+| `stripe.refund.create` | Create refund | ✅ Yes |
+
+---
+
+## Entity Mapping
+
+```
+Stripe Customer    → Spine Account / Contact
+  ├─ Name           → name
+  ├─ Email          → email
+  ├─ Phone          → phone
+  ├─ Address        → address
+  ├─ Metadata       → metadata
+  └─ Tax IDs        → taxIds
+
+Stripe Charge     → Spine Transaction
+  ├─ Amount         → amount
+  ├─ Currency       → currency
+  ├─ Status         → status
+  ├─ Customer       → account/contact (reference)
+  └─ Description    → description
+
+Stripe Invoice    → Spine Invoice
+  ├─ Number         → invoiceNumber
+  ├─ Amount Due     → amountDue
+  ├─ Status         → status
+  ├─ Customer       → account/contact (reference)
+  ├─ Due Date       → dueDate
+  └─ Paid           → isPaid
+
+Stripe Subscription → Spine Subscription
+  ├─ Status         → status
+  ├─ Current Period → currentPeriod
+  ├─ Plan           → plan
+  ├─ Customer       → account/contact (reference)
+  └─ Trial End     → trialEnd
+
+Stripe Product    → Spine Product
+  ├─ Name           → name
+  ├─ Description    → description
+  └─ Price          → price
+```
+
+---
+
+## Governance & Security
+
+### Data Access
+- Uses Stripe API keys (not OAuth)
+- Keys encrypted at rest
+- PCI compliance maintained (no raw card data stored)
+
+### PCI Compliance
+- **No card data**: IntegrateWise never sees or stores raw credit card numbers
+- **Tokenized**: Only Stripe payment method IDs are referenced
+- **Certified**: Stripe PCI DSS Level 1 certified
+
+### Rate Limiting
+- Stripe rate limits: ~100 read requests/second, ~100 write requests/second
+- Automatic retry with exponential backoff
+- Request batching for efficiency
+
+---
+
+## Troubleshooting
+
+### Connection Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Invalid API key" | Wrong or revoked key | Verify key in Stripe Dashboard |
+| "Test mode key in live mode" | Using test key in production | Use live mode key (`sk_live_`) |
+| "Account inactive" | Stripe account disabled | Contact Stripe support |
+
+### Sync Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Missing customers | Sync filter too restrictive | Review sync configuration |
+| Wrong amounts | Currency conversion issue | Verify currency settings |
+| Duplicate data | Re-sync of same period | Use incremental sync |
+
+### Financial Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| Balance mismatch | Payout not yet processed | Wait for payout (T+2 for most banks) |
+| Fee discrepancies | Stripe fees vs net | Check fee breakdown in Stripe Dashboard |
+| Refund not showing | Refund processing delay | Wait up to 10 business days |
+
+---
+
+## Best Practices
+
+### 1. Use Metadata for Tracking
+Store custom data in Stripe metadata for easy filtering in Spine Workspace:
+- Customer metadata: `internal_id`, `customer_type`, `sales_rep`
+- Invoice metadata: `contract_id`, `project_id`, `po_number`
+- Charge metadata: `order_id`, `subscription_id`
+
+### 2. Reconcile Daily
+Set up daily reconciliation between Stripe and your accounting system using Spine Workspace:
+- Match charges to invoices
+- Reconcile payouts to bank deposits
+- Track refunds and disputes
+
+### 3. Monitor Subscription Health
+Use Spine Workspace to track:
+- Upcoming renewals
+- Failed payments (dunning)
+- Churn risk based on payment history
+- Revenue recognition timing
+
+### 4. Handle Test vs Live Mode
+- Use separate connectors for test and live modes
+- Test mode data is isolated from live data
+- Webhooks fire separately for each mode
+
+### 5. Use Webhooks for Real-Time
+Enable webhooks for immediate updates on:
+- Successful payments
+- Failed payments
+- Invoice creation and payment
+- Customer creation and updates
+
+---
+
+## Limitations
+
+- **No raw card data**: By design, for PCI compliance
+- **No Stripe Billing**: Advanced billing features not yet supported
+- **No Stripe Tax**: Tax calculation data not synced
+- **No Stripe Issuing**: Card issuing data not synced
+- **No Stripe Terminal**: In-person payment data not synced
+- **Payout timing**: Payouts typically arrive T+2 (varies by country)
+
+---
+
+## Advanced Configuration
+
+### Multi-Account Support
+
+Connect multiple Stripe accounts (for different business units):
+
+```yaml
+accounts:
+  - name: "Main Business"
+    apiKey: "sk_live_..."
+    prefix: "main_"
+    
+  - name: "Subsidiary"
+    apiKey: "sk_live_..."
+    prefix: "sub_"
+```
+
+### Custom Field Mappings
+
+```yaml
+fieldMappings:
+  Customer:
+    metadata.internal_id: "externalId"
+    metadata.customer_type: "type"
+    
+  Invoice:
+    metadata.contract_id: "contract"
+    number: "invoiceNumber"
+```
+
+### Filter Configuration
+
+Only sync specific customers or transactions:
+
+```yaml
+filters:
+  Customer:
+    created:
+      gte: "2024-01-01"
+    metadata.business_unit: ["main", "subsidiary"]
+    
+  Charge:
+    amount:
+      gte: 100  # Only sync charges over $1
+    currency: "usd"
+```
+
+---
+
+## Integration with Other Connectors
+
+Stripe data can be enriched with data from other connectors:
+
+- **CRM (Salesforce/HubSpot)**: Link Stripe customers to CRM accounts
+- **Accounting (QuickBooks)**: Reconcile Stripe transactions with accounting entries
+- **Email (Gmail)**: Attach payment receipts to email threads
+- **Project Management (Linear)**: Link invoices to projects
+
+---
+
+## Financial Reporting
+
+Use Spine Workspace to create financial reports from Stripe data:
+
+- **MRR/ARR**: Monthly/Annual Recurring Revenue from subscriptions
+- **Churn Rate**: Customer and revenue churn analysis
+- **LTV**: Lifetime Value calculations
+- **Payment Success Rate**: Track failed vs successful payments
+- **Revenue by Product**: Breakdown by product/price
+
+---
+
+## Related
+
+- [Finance Integrations Overview](/integrations/finance) — All finance connectors
+- [Stripe + QuickBooks Reconciliation Guide](/guides/stripe-quickbooks-reconciliation) — Accounting integration
+- [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
+- [Revenue Operations on Spine Workspace](/solutions/finance) — RevOps solution overview
+
+---
+
+## Support
+
+- **Connector Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **Stripe API Docs**: [stripe.com/docs/api](https://stripe.com/docs/api)
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)

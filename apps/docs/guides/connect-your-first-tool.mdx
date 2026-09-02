@@ -1,0 +1,488 @@
+# Connect Your First Tool
+
+> A step-by-step guide to connecting your first system to Spine Workspace and seeing unified business context in action.
+
+This guide walks you through connecting your first tool (typically your CRM) and experiencing how Spine Fabric assembles context across your business.
+
+**Estimated time**: 15-30 minutes
+
+---
+
+## Before You Begin
+
+### What You'll Need
+
+1. **A Spine Workspace account** (sign up at [app.integratewise.ai](https://app.integratewise.ai))
+2. **Admin access** to your first tool (CRM, email, etc.)
+3. **A modern browser** (Chrome, Firefox, Safari, Edge)
+4. **15-30 minutes** of focused time
+
+### Choose Your First Tool
+
+We recommend starting with your **CRM** as it contains the foundational customer data that other tools reference. Pick one:
+
+| CRM | Best For | Difficulty |
+|-----|----------|------------|
+| **Salesforce** | Enterprise teams | ⭐⭐ |
+| **HubSpot** | Mid-market, marketing-focused | ⭐ |
+| **Pipedrive** | Sales-focused SMBs | ⭐ |
+
+If you don't use a CRM, start with:
+- **Gmail** or **Outlook** (communication)
+- **Slack** or **Teams** (team collaboration)
+- **Stripe** or **QuickBooks** (finance)
+
+---
+
+## Step 1: Sign In to Spine Workspace
+
+1. Go to [app.integratewise.ai](https://app.integratewise.ai)
+2. Click **Sign In** (or **Sign Up** if you don't have an account)
+3. Choose your authentication method:
+   - **Google**: If you use Google Workspace
+   - **Microsoft**: If you use Microsoft 365
+   - **Email/Password**: Traditional login
+4. Complete the sign-in process
+
+You'll land on your **Spine Workspace dashboard** — this is your command center.
+
+---
+
+## Step 2: Navigate to Connectors
+
+1. In the left sidebar, click **Connectors** (or **Integrations** in some versions)
+2. You'll see the **Connector Marketplace** — a catalog of all available connectors
+3. Click **Add Connector** (or **Browse Marketplace**)
+
+---
+
+## Step 3: Select Your CRM
+
+### If Using Salesforce
+
+1. Search for **"Salesforce"** in the marketplace
+2. Click on the **Salesforce connector card**
+3. Click **Connect**
+
+### If Using HubSpot
+
+1. Search for **"HubSpot"** in the marketplace
+2. Click on the **HubSpot connector card**
+3. Click **Connect**
+
+### If Using Pipedrive
+
+1. Search for **"Pipedrive"** in the marketplace
+2. Click on the **Pipedrive connector card**
+3. Click **Connect**
+
+---
+
+## Step 4: Authenticate with Your CRM
+
+### Salesforce Authentication
+
+1. You'll be redirected to Salesforce's authorization page
+2. Review the requested permissions:
+   - **Access and manage your data (api)** — Required for reading/writing data
+   - **Perform requests on your behalf at any time (refresh_token, offline_access)** — Required for continuous sync
+   - **Access your basic information (id, profile, email, address, phone)** — Required for user identification
+3. Click **Allow**
+4. You'll be redirected back to Spine Workspace
+
+### HubSpot Authentication
+
+1. You'll be redirected to HubSpot's authorization page
+2. Choose your authentication method:
+   - **Private App** (recommended for most users)
+   - **OAuth** (for user-specific access)
+3. If using Private App:
+   - You'll need your **Access Token** (from HubSpot Private Apps settings)
+   - Paste it into Spine Workspace
+4. If using OAuth:
+   - Review the requested scopes
+   - Click **Grant Access**
+5. You'll be redirected back to Spine Workspace
+
+### Pipedrive Authentication
+
+1. You'll be redirected to Pipedrive's authorization page
+2. Enter your Pipedrive **API Token** (found in Pipedrive Settings → API)
+3. Click **Connect**
+
+---
+
+## Step 5: Configure the Connector
+
+After authentication, you'll see the connector configuration screen.
+
+### Basic Configuration
+
+```yaml
+# Example: Salesforce connector configuration
+connector:
+  name: "Salesforce - Production"
+  type: "salesforce"
+  
+  # Sync settings
+  sync:
+    enabled: true
+    frequency: "15 minutes"  # How often to check for changes
+    
+    # Historical sync
+    history:
+      enabled: true
+      depth: "2 years"  # How far back to sync initially
+    
+    # Objects to sync
+    objects:
+      - Account
+      - Contact
+      - Opportunity
+      - Case
+      - Activity
+```
+
+### For Salesforce
+
+1. **Select objects to sync**: Check all the objects you want (Accounts, Contacts, Opportunities, Cases, Activities)
+2. **Set sync frequency**: Start with "15 minutes" for near real-time
+3. **Enable historical sync**: Check this to sync past data (recommended)
+4. **Set history depth**: "1 year" or "2 years" (start with 1 year for faster initial sync)
+5. Click **Save & Start Sync**
+
+### For HubSpot
+
+1. **Select objects to sync**: Companies, Contacts, Deals, Tickets, Engagements
+2. **Set sync frequency**: "15 minutes"
+3. **Enable historical sync**: Check this
+4. **Set history depth**: "1 year"
+5. **Map custom properties**: Review and map any HubSpot custom properties to Spine Fabric fields
+6. Click **Save & Start Sync**
+
+### For Pipedrive
+
+1. **Select objects to sync**: Organizations, Persons, Deals, Activities
+2. **Set sync frequency**: "15 minutes"
+3. **Enable historical sync**: Check this
+4. **Set history depth**: "1 year"
+5. Click **Save & Start Sync**
+
+---
+
+## Step 6: Monitor Initial Sync
+
+After clicking **Save & Start Sync**, you'll see the sync progress:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    SYNC IN PROGRESS                            │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  Connector: Salesforce - Production                           │
+│  Status: Syncing...                                           │
+│  Progress: ████████████░░░░░░░░░░ 45%                              │
+│                                                               │
+│  Objects:                                                   │
+│    ✅ Account: 1,247 / 1,247 (100%)                           │
+│    ██ Contact: 3,892 / 5,201 (75%)                            │
+│    ░░ Opportunity: 456 / 1,892 (24%)                          │
+│    ░░ Case: 0 / 892 (0%)                                      │
+│    ░░ Activity: 0 / 12,456 (0%)                               │
+│                                                               │
+│  Time elapsed: 2 minutes 34 seconds                           │
+│  Estimated completion: 4 minutes                              │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Initial sync time**: Depends on your data volume
+- Small dataset (100-1,000 records): 1-2 minutes
+- Medium dataset (1,000-10,000 records): 2-5 minutes
+- Large dataset (10,000+ records): 5-15 minutes
+
+**Tip**: You can continue using Spine Workspace while the sync runs in the background.
+
+---
+
+## Step 7: Explore Your Data in Spine Workspace
+
+Once the initial sync completes, your CRM data is now in Spine Fabric! Let's explore it.
+
+### Navigate to Business Context
+
+1. In the left sidebar, click **Business Context** (or **Entities**)
+2. You'll see the **Entity 360** view — a unified picture of your business
+
+### View Accounts
+
+1. Click **Accounts** in the entity type filter
+2. You'll see all your CRM accounts, now in Spine Workspace
+3. Click on any account to see its **full context**:
+   - Account details (from CRM)
+   - Related contacts
+   - Open opportunities
+   - Recent activities
+   - Communications (if you've connected email)
+
+### View Contacts
+
+1. Click **Contacts** in the entity type filter
+2. See all your CRM contacts
+3. Click on a contact to see:
+   - Contact details
+   - Related account
+   - Related opportunities
+   - Communication history
+
+### View Opportunities
+
+1. Click **Opportunities** in the entity type filter
+2. See all your deals/pipeline
+3. Click on an opportunity to see:
+   - Deal details
+   - Related account and contacts
+   - Stage history
+   - Activities
+
+---
+
+## Step 8: Connect a Second Tool (Optional)
+
+To see the power of **context assembly**, connect a second tool that references your CRM data.
+
+### Recommended Second Tools
+
+| Tool | Why It's Useful | What You'll See |
+|------|----------------|-----------------|
+| **Gmail** | Email conversations with customers | Emails linked to accounts/contacts |
+| **Slack** | Team discussions about deals | Slack threads linked to opportunities |
+| **Google Calendar** | Meetings with customers | Meetings linked to accounts/contacts |
+| **Stripe** | Payment and billing data | Payments linked to accounts |
+
+### Connect Gmail (Example)
+
+1. Go to **Connectors** → **Add Connector**
+2. Search for **Gmail**
+3. Click **Connect**
+4. Authenticate with Google (OAuth)
+5. Configure sync settings
+6. Start sync
+
+**What happens next**:
+- Emails will start appearing in Spine Workspace
+- Emails **about** accounts/contacts will be **automatically linked** to those entities
+- You'll see email conversations alongside CRM data in the Entity 360 view
+
+---
+
+## Step 9: Experience Context Assembly
+
+Now that you have 2+ tools connected, let's see Spine Fabric in action.
+
+### Example: Customer 360 View
+
+1. Go to **Business Context** → **Accounts**
+2. Click on a customer account (e.g., "Acme Inc")
+3. You'll see:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  ACME INC - ENTITY 360                                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  📊 OVERVIEW                                                  │
+│  ───────────                                                  │
+│  Type: Customer                                               │
+│  Industry: SaaS                                                │
+│  Revenue: $10M ARR                                            │
+│  Employees: 50                                                │
+│  Health Score: 🟢 85/100                                      │
+│  Last Activity: 2 hours ago                                    │
+│                                                               │
+├─────────────────────────────────────────────────────────────┤
+│  👥 CONTACTS (5)                                             │
+│  ──────────────                                              │
+│  • John Smith (john@acme.com) - CTO, Decision Maker          │
+│  • Jane Doe (jane@acme.com) - Procurement, Influencer        │
+│  • Bob Wilson (bob@acme.com) - Engineering, Technical        │
+│  • Sarah Lee (sarah@acme.com) - Marketing, Champion           │
+│  • Mike Brown (mike@acme.com) - Finance, Approver            │
+│                                                               │
+├─────────────────────────────────────────────────────────────┤
+│  💼 OPPORTUNITIES (3) - Total: $450K                         │
+│  ──────────────────────────────                              │
+│  • Deal-123: Enterprise Platform - $150K - Negotiation        │
+│  • Deal-456: Upsell: Analytics Module - $50K - Proposal        │
+│  • Deal-789: Renewal: Platform - $250K - Closed Won           │
+│                                                               │
+├─────────────────────────────────────────────────────────────┤
+│  📧 RECENT COMMUNICATIONS                                     │
+│  ─────────────────────────────                              │
+│  • Email: "Contract review" (2 hours ago) - John Smith         │
+│    Subject: Re: Contract for Deal-123
+│    Preview: "Looks good, just one more question about SLA..."
+│    └─ Linked to: Deal-123, John Smith
+│    
+│  • Slack: "Quick question" (1 day ago) - Jane Doe             │
+│    Channel: #sales-acme
+│    Preview: "Can we get a discount on the Analytics Module?"
+│    └─ Linked to: Deal-456, Jane Doe
+│    
+│  • Email: "Payment received" (2 days ago) - Mike Brown          │
+│    Subject: Re: Invoice INV-123
+│    Preview: "Payment of $25K sent, reference ACH-987654"
+│    └─ Linked to: Invoice INV-123, Mike Brown
+│                                                               │
+├─────────────────────────────────────────────────────────────┤
+│  📊 METRICS                                                   │
+│  ───────────                                                  │
+│  Total Contract Value: $450K                                  │
+│  Open Pipeline: $200K                                        │
+│  Won This Quarter: $250K                                     │
+│  Average Deal Size: $150K                                     │
+│  Days in Pipeline: 45                                        │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Notice**: All the data from your CRM **and** your email/Slack is now **unified** in one view. This is Spine Fabric assembling context!
+
+---
+
+## Step 10: Try Twin (Your AI Operator)
+
+Now that you have data in Spine Fabric, let's try Twin — your personal AI operator.
+
+### Start a Conversation with Twin
+
+1. Click the **Twin** icon in the sidebar (or press **T** on your keyboard)
+2. A chat panel will open
+3. Try these prompts:
+
+```
+"Show me the status of Deal-123"
+→ Twin will show you the deal details, stage, amount, and related context
+
+"What's the latest communication with Acme Inc?"
+→ Twin will show you the most recent emails, Slack messages, and activities
+
+"Summarize the health of Acme Inc"
+→ Twin will analyze all data and give you a health summary
+
+"What opportunities are at risk?"
+→ Twin will identify opportunities that haven't had recent activity
+
+"Draft a follow-up email to John Smith about Deal-123"
+→ Twin will draft an email based on the full context it has
+```
+
+### Twin's Capabilities
+
+Twin can:
+- ✅ **Answer questions** about your business data
+- ✅ **Summarize context** for any entity
+- ✅ **Identify risks and opportunities**
+- ✅ **Draft communications** (emails, Slack messages)
+- ✅ **Propose actions** (with your approval)
+- ❌ **Execute actions without approval** (governed by Capability Fabric)
+
+---
+
+## Step 11: Next Steps
+
+### ✅ You've Completed
+- [x] Signed in to Spine Workspace
+- [x] Connected your first tool (CRM)
+- [x] Synced your data
+- [x] Explored Business Context
+- [x] (Optional) Connected a second tool
+- [x] Tried Twin
+
+### 🎯 Recommended Next Steps
+
+1. **Connect more tools**: Add your other critical systems
+   - Email (Gmail/Outlook)
+   - Communication (Slack/Teams)
+   - Finance (Stripe/QuickBooks)
+   - Project Management (Linear/Jira)
+
+2. **Invite your team**: Add colleagues and assign them to domains
+
+3. **Set up domain workbenches**: Configure workbenches for Sales, CS, Finance, etc.
+
+4. **Enable notifications**: Get alerts for important events
+
+5. **Explore reports**: Run pre-built reports on your data
+
+### 📚 Learn More
+
+- [Connectors Documentation](/platform/connectors) — All available connectors
+- [Spine Fabric Overview](/public/platform/spine-fabric-overview) — How context assembly works
+- [Twin Documentation](/public/product/twin) — Your AI operator
+- [Domain Workbenches Guide](/guides/set-up-your-workspace) — Configure workbenches for your team
+
+---
+
+## Troubleshooting
+
+### Connection Issues
+
+| Problem | Solution |
+|---------|----------|
+| "Authentication failed" | Re-authenticate with your CRM |
+| "Invalid API key/token" | Verify your token in CRM settings |
+| "Connection timeout" | Check your network connection, retry |
+| "Insufficient permissions" | Update your user permissions in the CRM |
+
+### Sync Issues
+
+| Problem | Solution |
+|---------|----------|
+| Sync stuck at 0% | Check if sync started, retry |
+| Sync taking too long | Large dataset — wait for completion |
+| Data not appearing | Check sync logs, verify object selection |
+| Partial data | Check for errors in sync logs |
+
+### Data Issues
+
+| Problem | Solution |
+|---------|----------|
+| Wrong data | Check field mappings, re-sync |
+| Missing data | Verify object selection, check filters |
+| Duplicate data | Enable deduplication in settings |
+
+---
+
+## FAQ
+
+### How often does data sync?
+By default, every **15 minutes** for near real-time updates. You can configure this per connector.
+
+### Can I sync historical data?
+Yes! Enable **historical sync** and set the depth (1 year, 2 years, etc.).
+
+### What if I make changes in my CRM?
+Changes will sync to Spine Workspace on the next sync cycle (default: 15 minutes).
+
+### What if I make changes in Spine Workspace?
+Changes are written back to your CRM through **governed capabilities** — you'll need to approve write operations.
+
+### Can I disconnect a connector?
+Yes. Go to **Connectors**, find your connector, and click **Disconnect**. Data from that connector will be marked as stale but preserved.
+
+### Is my data secure?
+Yes. All data is:
+- Encrypted at rest and in transit
+- Isolated by tenant
+- Accessed only with proper authentication and authorization
+- Never sold or shared with third parties
+
+---
+
+## Support
+
+- **Connection Help**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **Documentation**: [docs.integratewise.ai](https://docs.integratewise.ai)
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)
+- **Community**: [community.integratewise.ai](https://community.integratewise.ai)
