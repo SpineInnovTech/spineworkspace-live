@@ -5,6 +5,15 @@ workers_dev = false
 
 # Internal MCP service bindings. The Pool is reachable only from sibling Workers
 # through Cloudflare service bindings; it has no public route or workers.dev URL.
+#
+# Defense-in-depth API key (opt-in): the consequential routes (/invoke,
+# /register, /unregister, /health/check) honour an optional bearer secret
+# MCP_POOL_API_KEY. It is a Wrangler SECRET, never a [vars] value:
+#   wrangler secret put MCP_POOL_API_KEY --env test   # (or prod)
+# The guard is DORMANT until the secret is set, so the internal service-binding
+# path keeps working unchanged. Enabling it is a deliberate two-step action:
+# set the secret on the Pool AND have every HTTP caller forward the same
+# `Authorization: Bearer <key>`. See services/mcp-pool/README.md.
 
 [observability]
 enabled = true

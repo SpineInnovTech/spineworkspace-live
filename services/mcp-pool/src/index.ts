@@ -14,10 +14,12 @@
  */
 
 import { Hono } from "hono";
+import type { MiddlewareHandler } from "hono";
 import { Pool } from "./pool";
 import { registerPreWired } from "./registrations";
 import type { InvocationRequest, PoolApiResponse } from "./types";
 import { localLlmChatTool, localLlmHealthTool } from "./local";
+import { checkApiKey } from "./auth";
 
 // ── Bindings ─────────────────────────────────────────────────────────────────
 
@@ -31,6 +33,12 @@ export interface Bindings {
   CONTINUITY?: Fetcher;
   /** Env vars. */
   ENVIRONMENT?: string;
+  /**
+   * Opt-in bearer secret. When set (via `wrangler secret put MCP_POOL_API_KEY`),
+   * consequential routes require `Authorization: Bearer <key>`. When unset, the
+   * guard is dormant and the internal service-binding path is unchanged.
+   */
+  MCP_POOL_API_KEY?: string;
   /** Allow additional bindings to be resolved dynamically. */
   [key: string]: unknown;
 }
@@ -45,6 +53,27 @@ function ensureRegistered(env: Record<string, unknown>): void {
   registerPreWired(pool, env);
   registered = true;
 }
+
+/**
+ * Opt-in bearer guard for consequential routes. Dormant unless
+ * MCP_POOL_API_KEY is provisioned, so the internal worker-to-worker path keeps
+ * working until an operator deliberately enables the key on the Pool AND on
+ * every caller. Read-only discovery/health routes are intentionally left open
+ * so health probes and the deploy-time binding verifier keep functioning.
+ */
+const requireApiKey: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) => {
+  const result = checkApiKey(c.env, c.req.header("Authorization"));
+  if (result === "disabled" || result === "ok") {
+    return next();
+  }
+  return c.json<PoolApiResponse>(
+    {
+      success: false,
+      error: result === "missing_token" ? "unauthorized" : "forbidden",
+    },
+    result === "missing_token" ? 401 : 403
+  );
+};
 
 // ── Worker ───────────────────────────────────────────────────────────────────
 
@@ -66,7 +95,7 @@ app.get("/health", (c) => {
   });
 });
 
-app.post("/health/check", async (c) => {
+app.post("/health/check", requireApiKey, async (c) => {
   const bindingResolver = (name: string): Fetcher | undefined => {
     return c.env[name as keyof Bindings] as Fetcher | undefined;
   };
@@ -103,7 +132,7 @@ app.get("/ready", (c) => {
 
 // ── Registration ─────────────────────────────────────────────────────────────
 
-app.post("/register", async (c) => {
+app.post("/register", requireApiKey, async (c) => {
   if (c.env.ENVIRONMENT === "test" || c.env.ENVIRONMENT === "production") {
     return c.json({ error: "Not found" }, 404);
   }
@@ -141,7 +170,7 @@ app.post("/register", async (c) => {
   );
 });
 
-app.post("/unregister", async (c) => {
+app.post("/unregister", requireApiKey, async (c) => {
   const body = await c.req.json<{ serviceId: string }>();
   if (!body.serviceId) {
     return c.json<PoolApiResponse>({ success: false, error: "Missing 'serviceId'" }, 400);
@@ -172,7 +201,7 @@ app.get("/capabilities", (c) => {
 
 // ── Invocation ───────────────────────────────────────────────────────────────
 
-app.post("/invoke", async (c) => {
+app.post("/invoke", requireApiKey, async (c) => {
   const body = await c.req.json<InvocationRequest>();
 
   if (!body.capability) {
