@@ -25,7 +25,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-200 font-sans">
+    <div className="min-h-screen bg-background text-foreground font-sans">
       <Header currentPage={currentPage} setCurrentPage={setCurrentPage} />
       <main className="p-4 sm:p-6 lg:p-8">{renderPage()}</main>
     </div>

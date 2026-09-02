@@ -11,8 +11,8 @@ function getDemoUser() {
 }
 
 export const metadata = {
-  title: "Onboarding - IntegrateWise",
-  description: "Set up your IntegrateWise workspace",
+  title: "Onboarding - SpineWorkspace",
+  description: "Set up your SpineWorkspace work environment",
 };
 
 export default function OnboardingPage() {

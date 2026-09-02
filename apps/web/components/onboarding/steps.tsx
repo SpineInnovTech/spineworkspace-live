@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Department, Industry, Role } from "@/lib/data/types";
@@ -9,27 +8,23 @@ import type { Department, Industry, Role } from "@/lib/data/types";
 interface IdentityStepProps {
   name: string;
   email: string;
-  tenant: string;
   onNameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
-  onTenantChange: (value: string) => void;
   isValid: boolean;
 }
 
 export function IdentityStep({
   name,
   email,
-  tenant,
   onNameChange,
   onEmailChange,
-  onTenantChange,
   isValid,
 }: IdentityStepProps) {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-semibold text-foreground mb-2">Welcome to IntegrateWise</h2>
-        <p className="text-muted-foreground">Let&apos;s set up your workspace.</p>
+        <h2 className="text-xl font-semibold text-foreground mb-2">Welcome to SpineWorkspace</h2>
+        <p className="text-muted-foreground">Let&apos;s set up your work environment.</p>
       </div>
 
       <div className="space-y-4">
@@ -54,7 +49,57 @@ export function IdentityStep({
             className="w-full px-4 py-2 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
+      </div>
 
+      {!isValid && <p className="text-sm text-destructive">Please fill in all required fields.</p>}
+    </div>
+  );
+}
+
+// ============ Step 2: Organization ============
+interface OrganizationStepProps {
+  tenant: string;
+  onTenantChange: (value: string) => void;
+  isValid: boolean;
+  existingTenant?: string | null;
+}
+
+export function OrganizationStep({
+  tenant,
+  onTenantChange,
+  isValid,
+  existingTenant,
+}: OrganizationStepProps) {
+  // Plugin-install / SSO entry: the tenant already exists — confirm, don't create.
+  const hasExistingTenant = Boolean(existingTenant);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-xl font-semibold text-foreground mb-2">Your organization</h2>
+        <p className="text-muted-foreground">
+          The organization whose business context you will operate on.
+        </p>
+      </div>
+
+      {hasExistingTenant ? (
+        <div className="space-y-4">
+          <div className="rounded-lg border border-border bg-secondary/50 px-4 py-3">
+            <p className="text-sm text-muted-foreground">
+              Your organization was provisioned for you. Confirm it to continue.
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Organization</label>
+            <input
+              type="text"
+              value={existingTenant}
+              readOnly
+              className="w-full px-4 py-2 border border-input rounded-lg bg-muted text-foreground"
+            />
+          </div>
+        </div>
+      ) : (
         <div>
           <label className="block text-sm font-medium text-foreground mb-2">Organization</label>
           <input
@@ -65,9 +110,11 @@ export function IdentityStep({
             className="w-full px-4 py-2 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
-      </div>
+      )}
 
-      {!isValid && <p className="text-sm text-destructive">Please fill in all required fields.</p>}
+      {!isValid && !hasExistingTenant && (
+        <p className="text-sm text-destructive">Please enter your organization name.</p>
+      )}
     </div>
   );
 }
@@ -350,10 +397,10 @@ export function ConfirmStep({
       <div className="space-y-4">
         {[
           { label: "Name", value: name, step: 1 },
-          { label: "Organization", value: tenant, step: 1 },
-          { label: "Role", value: getRoleLabel(), step: 2 },
+          { label: "Organization", value: tenant, step: 2 },
+          { label: "Role", value: getRoleLabel(), step: 3 },
           { label: "Department", value: getDepartmentLabel(), step: 3 },
-          { label: "Industry", value: getIndustryLabel(), step: 4 },
+          { label: "Industry", value: getIndustryLabel(), step: 3 },
         ].map((item) => (
           <div
             key={item.label}

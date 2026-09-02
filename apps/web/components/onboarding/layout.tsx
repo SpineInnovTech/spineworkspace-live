@@ -18,6 +18,10 @@ interface OnboardingLayoutProps {
   onBack: () => void;
   onContinue: () => void;
   continueDisabled?: boolean;
+  /** Present only on skippable steps — renders an explicit, honest Skip. */
+  onSkip?: () => void;
+  /** Navigates to an unlocked earlier step (by 1-based index) for review. */
+  onStepEdit?: (step: number) => void;
 }
 
 export function OnboardingLayout({
@@ -27,6 +31,8 @@ export function OnboardingLayout({
   onBack,
   onContinue,
   continueDisabled = false,
+  onSkip,
+  onStepEdit,
 }: OnboardingLayoutProps) {
   const showBack = currentStep > 1;
 
@@ -48,9 +54,13 @@ export function OnboardingLayout({
             {steps.map((step, idx) => (
               <div key={step.id} className="flex items-center flex-1">
                 {/* Step indicator */}
-                <div
+                <button
+                  type="button"
+                  onClick={() => onStepEdit?.(idx + 1)}
+                  aria-label={onStepEdit ? `Edit ${step.label}` : undefined}
                   className={cn(
                     "flex items-center justify-center w-8 h-8 rounded-full border-2 font-medium text-sm transition-all",
+                    onStepEdit ? "cursor-pointer" : "cursor-default",
                     step.completed
                       ? "bg-primary border-primary text-primary-foreground"
                       : step.current
@@ -59,7 +69,7 @@ export function OnboardingLayout({
                   )}
                 >
                   {step.completed ? <Check className="w-4 h-4" /> : idx + 1}
-                </div>
+                </button>
 
                 {/* Connecting line */}
                 {idx < steps.length - 1 && (
@@ -76,7 +86,7 @@ export function OnboardingLayout({
 
           {/* Step labels (desktop only) */}
           <div className="hidden md:flex gap-2 text-xs text-muted-foreground">
-            {steps.map((step, idx) => (
+            {steps.map((step) => (
               <div key={step.id} className="flex-1 text-center">
                 {step.label}
               </div>
@@ -102,18 +112,28 @@ export function OnboardingLayout({
             <div />
           )}
 
-          <button
-            onClick={onContinue}
-            disabled={continueDisabled}
-            className={cn(
-              "px-8 py-2 rounded-lg font-medium transition-all",
-              continueDisabled
-                ? "bg-muted text-muted-foreground cursor-not-allowed"
-                : "bg-primary text-primary-foreground hover:shadow-lg hover:scale-105"
+          <div className="flex items-center gap-3">
+            {onSkip && (
+              <button
+                onClick={onSkip}
+                className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground rounded-lg transition-colors"
+              >
+                Skip for now
+              </button>
             )}
-          >
-            {currentStep === steps.length ? "Enter Workspace" : "Continue"}
-          </button>
+            <button
+              onClick={onContinue}
+              disabled={continueDisabled}
+              className={cn(
+                "px-8 py-2 rounded-lg font-medium transition-all",
+                continueDisabled
+                  ? "bg-muted text-muted-foreground cursor-not-allowed"
+                  : "bg-primary text-primary-foreground hover:shadow-lg hover:scale-105"
+              )}
+            >
+              {currentStep === steps.length ? "Enter Workspace" : "Continue"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
