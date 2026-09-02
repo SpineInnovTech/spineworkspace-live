@@ -22,7 +22,7 @@
   /* ===== Borders ===== */
   --iw-border: #e4e7ec;
   --iw-border-strong: #cdd2da;
-  --iw-border-accent: rgba(37, 99, 235, 0.35);
+  --iw-border-accent: rgba(1, 118, 211, 0.35);
 
   /* ===== Text ===== */
   --iw-text-primary: #111827;
@@ -31,9 +31,9 @@
   --iw-text-inverse: #ffffff;
 
   /* ===== Brand / primary action ===== */
-  --iw-primary: #2563eb;
-  --iw-primary-hover: #1d4ed8;
-  --iw-primary-soft: rgba(37, 99, 235, 0.1);
+  --iw-primary: #0176d3; /* Salesforce blue (Lightning 50) */
+  --iw-primary-hover: #014486; /* Salesforce blue 30 */
+  --iw-primary-soft: rgba(1, 118, 211, 0.1);
   --iw-primary-foreground: #ffffff;
 
   /* ===== Semantics ===== */
@@ -47,7 +47,7 @@
   --iw-info-soft: rgba(2, 132, 199, 0.1);
 
   /* ===== Focus ===== */
-  --iw-ring: #2563eb;
+  --iw-ring: #0176d3;
 
   /* ===== Typography ===== */
   --iw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -106,16 +106,16 @@
 
   --iw-border: #262b35;
   --iw-border-strong: #343b47;
-  --iw-border-accent: rgba(59, 130, 246, 0.4);
+  --iw-border-accent: rgba(0, 161, 224, 0.4);
 
   --iw-text-primary: #e6e8ec;
   --iw-text-secondary: #9aa3b2;
   --iw-text-muted: #6e7686;
   --iw-text-inverse: #0f1115;
 
-  --iw-primary: #3b82f6;
-  --iw-primary-hover: #60a5fa;
-  --iw-primary-soft: rgba(59, 130, 246, 0.14);
+  --iw-primary: #00a1e0; /* Salesforce blue, lightened for dark */
+  --iw-primary-hover: #4db8ec;
+  --iw-primary-soft: rgba(0, 161, 224, 0.14);
   --iw-primary-foreground: #0f1115;
 
   --iw-success: #22c55e;
@@ -127,7 +127,7 @@
   --iw-info: #38bdf8;
   --iw-info-soft: rgba(56, 189, 248, 0.14);
 
-  --iw-ring: #3b82f6;
+  --iw-ring: #00a1e0;
 
   --iw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --iw-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);

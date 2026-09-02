@@ -33,9 +33,9 @@ This language is subordinate to [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITE
 
 ## 3. Foundation
 
-### 3.1 Color — enterprise-standard semantic system
+### 3.1 Color — Salesforce blue base on white
 
-Neutral, professional, light-first with full dark mode. Brand color is **not** used to distinguish products; semantic tokens are.
+**Base identity: Salesforce blue and white.** Light surfaces are pure white (`--iw-bg-primary: #ffffff`); the primary action color is the Salesforce blue (Lightning palette: `#0176D3` light, `#00A1E0` dark). Neutral, professional, light-first with full dark mode. Brand color is **not** used to distinguish products; semantic tokens are.
 
 Core tokens use the `--iw-*` namespace. shadcn-compatible aliases (`--background`, `--primary`, …) are provided so Tailwind utilities (`bg-background`, `text-muted-foreground`) resolve.
 
@@ -50,13 +50,13 @@ Core tokens use the `--iw-*` namespace. shadcn-compatible aliases (`--background
 | `--iw-text-primary` | `#111827` | `#e6e8ec` | Primary text |
 | `--iw-text-secondary` | `#4b5563` | `#9aa3b2` | Secondary text |
 | `--iw-text-muted` | `#6b7280` | `#6e7686` | Muted text |
-| `--iw-primary` | `#2563eb` | `#3b82f6` | Primary action |
-| `--iw-primary-hover` | `#1d4ed8` | `#60a5fa` | Primary hover |
+| `--iw-primary` | `#0176d3` | `#00a1e0` | Primary action — **Salesforce blue** (Lightning) |
+| `--iw-primary-hover` | `#014486` | `#4db8ec` | Primary hover |
 | `--iw-success` | `#16a34a` | `#22c55e` | Success / healthy / verified |
 | `--iw-warning` | `#d97706` | `#f59e0b` | Warning / degraded / pending |
 | `--iw-danger` | `#dc2626` | `#ef4444` | Danger / denied / revoked |
 | `--iw-info` | `#0284c7` | `#38bdf8` | Informational states |
-| `--iw-ring` | `#2563eb` | `#3b82f6` | Focus ring |
+| `--iw-ring` | `#0176d3` | `#00a1e0` | Focus ring |
 
 Rules:
 

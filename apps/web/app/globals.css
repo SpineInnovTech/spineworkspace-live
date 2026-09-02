@@ -1,5 +1,4 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import "@integratewise/design-system/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 
