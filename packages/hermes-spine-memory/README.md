@@ -1,5 +1,15 @@
 # @integratewise/hermes-spine-memory
 
+> **Status: SUPERSEDED (2026-08-31) — reconciled against ADR-2026-08-31-02.**
+>
+> The CouchDB substrate described here was **designed but never wired** (see gap register G-01/G-10).
+> The two-scope namespace model (`personal:user:{id}` / `org:{tenant_id}`) below predates the
+> canonical **three continuity scopes** (`org` / `personal` / `ai`) defined in
+> `docs/canonical/adr/ADR-2026-08-31-02-three-continuity-scopes.md`. Under current doctrine:
+> Personal Contextual Memory and AI Continuity Memory are **separate** scopes; organizational
+> truth lives only in the Business Context Spine; governed promotion is the only path between
+> scopes. This package currently has zero production consumers.
+
 CouchDB memory substrate for IntegrateWise.
 
 ## Responsibilities

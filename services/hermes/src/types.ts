@@ -50,9 +50,10 @@ export interface ExecutionPayload {
 export interface ExecutionOutcome {
   success: boolean;
   data?: unknown;
-  spineWrites?: SpineWrite[];
-  couchDbWrites?: CouchDbWrite[];
-  notifications?: Notification[];
+  // Promotion Law: Hermes never writes canonical Spine state. Reconciled
+  // outcomes are handed to the Pipeline (POST /v1/promotion/execution-outcome),
+  // which owns the governed promotion path. Evidence and receipts travel in
+  // GovernedExecutionResult.promotion — not here.
 }
 
 export interface ExecutionError {
@@ -74,25 +75,6 @@ export interface LineageStep {
   service: string;
   action: string;
   status: string;
-}
-
-export interface SpineWrite {
-  entityType: string;
-  entityId: string;
-  operation: "create" | "update" | "delete";
-  fields: Record<string, unknown>;
-}
-
-export interface CouchDbWrite {
-  db: string;
-  docId: string;
-  docType: string;
-}
-
-export interface Notification {
-  channel: "sse" | "websocket" | "slack" | "email";
-  recipient: string;
-  message: string;
 }
 
 // ─── Orchestration Domain ───────────────────────────────────────────────────

@@ -22,6 +22,38 @@ export interface NormalizerContext {
   resolvedSchema?: ResolvedAdaptiveSchema | null;
 }
 
+/** Per-field provenance entry: where did this field value come from? */
+export interface FieldProvenance {
+  /** Canonical field name after normalization */
+  field: string;
+  /** Original field name from the source system */
+  source_field: string;
+  /** Source system / connector name (e.g. "hubspot") */
+  source_system: string;
+  /** Record ID in the source system */
+  source_id: string;
+  /** ISO-8601 timestamp of when this field was observed */
+  observed_at: string;
+  /** Transformation applied (e.g. "trim", "date_parse", "cents_to_dollars") */
+  transform?: string;
+  /** Optional confidence score for the mapping (0-1) */
+  confidence?: number;
+}
+
+/** Record-level lineage metadata */
+export interface LineageMetadata {
+  /** Canonical Spine entity ID */
+  spine_id: string;
+  /** Source system / connector name */
+  source_system: string;
+  /** External system record ID */
+  external_id: string | null;
+  /** ISO-8601 timestamp of when this lineage was attached */
+  sync_at: string;
+  /** Per-field provenance tracking */
+  field_provenance: FieldProvenance[];
+}
+
 export async function runNormalizerAccelerator(data: any, ctx: NormalizerContext) {
   let current = data;
 
@@ -62,9 +94,36 @@ async function stageNA1_CanonicalTransformer(data: any, ctx: NormalizerContext) 
   const allowedFields = getAllowedFieldSetForEntity(ctx.resolvedSchema, ctx.entity_type);
   if (!allowedFields) return data;
   const { record, droppedFields } = pruneRecordToResolvedSchema(data, allowedFields);
+
+  // Capture field-level provenance for fields that survived pruning
+  const fieldProvenance: FieldProvenance[] = [];
+  const now = new Date().toISOString();
+  const sourceId = data.external_id || data.id || "unknown";
+
+  for (const field of allowedFields) {
+    if (data[field] !== undefined && field in record) {
+      // Determine if a transformation was applied
+      let transform: string | undefined;
+      if (data[field] !== record[field]) {
+        transform = "normalized";
+      }
+
+      fieldProvenance.push({
+        field,
+        source_field: field, // Source field name (same after canonical mapping in S5)
+        source_system: ctx.source,
+        source_id: sourceId,
+        observed_at: now,
+        transform,
+        confidence: 1.0,
+      });
+    }
+  }
+
   return {
     ...record,
     ...(droppedFields.length > 0 ? { _schema_pruned_fields: droppedFields } : {}),
+    _field_provenance: fieldProvenance,
   };
 }
 
@@ -76,8 +135,8 @@ async function stageNA2_SSOTBinder(data: any, _ctx: NormalizerContext) {
   return data;
 }
 
-async function stageNA3_LineageManager(data: any, ctx: NormalizerContext) {
-  // LINKAGE: Create the lineage metadata
+async function stageNA3_LineageManager(data: any, ctx: NormalizerContext): Promise<{ [key: string]: any; _lineage: LineageMetadata }> {
+  // LINKAGE: Create the lineage metadata with field-level provenance
   return {
     ...data,
     _lineage: {
@@ -85,6 +144,7 @@ async function stageNA3_LineageManager(data: any, ctx: NormalizerContext) {
       source_system: ctx.source,
       external_id: data.external_id || null,
       sync_at: new Date().toISOString(),
+      field_provenance: data._field_provenance || [],
     },
   };
 }

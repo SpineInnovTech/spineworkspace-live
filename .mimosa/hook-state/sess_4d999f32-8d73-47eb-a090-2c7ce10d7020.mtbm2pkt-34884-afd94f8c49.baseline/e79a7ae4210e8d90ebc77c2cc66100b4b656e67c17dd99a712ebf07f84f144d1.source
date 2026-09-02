@@ -1,0 +1,69 @@
+name: Sync Internal Docs to VitePress Site
+
+# Manual until the docs repository has an explicitly confirmed ownership and
+# credential model under the IntegrateWise organization.
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force full re-sync (ignores content hashing)"
+        required: false
+        default: "false"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout live repo
+        uses: actions/checkout@v4
+
+      - name: Check documentation sync authorization
+        env:
+          DOCS_REPO_TOKEN: ${{ secrets.DOCS_REPO_TOKEN }}
+        run: |
+          if [ -z "$DOCS_REPO_TOKEN" ]; then
+            echo "::error::Set DOCS_REPO_TOKEN only after the documentation repository ownership and access model are confirmed."
+            exit 1
+          fi
+
+      - name: Checkout docs repo
+        uses: actions/checkout@v4
+        with:
+          repository: NirmalPrinceJ/integratewise-docs
+          token: ${{ secrets.DOCS_REPO_TOKEN }}
+          path: integratewise-docs
+
+      - name: Run sync script
+        run: |
+          chmod +x ./scripts/sync-docs.sh
+          ./scripts/sync-docs.sh integratewise-docs
+
+      - name: Check for changes
+        id: changes
+        working-directory: integratewise-docs
+        run: |
+          git add docs/internal/
+          if git diff --staged --quiet; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "No changes to sync"
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Changes detected:"
+            git diff --staged --stat
+          fi
+
+      - name: Push to docs repo
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: integratewise-docs
+        run: |
+          git config user.name "IntegrateWise Bot"
+          git config user.email "bot@integratewise.ai"
+          git commit -m "sync: internal docs from integratewise-live (auto)
+
+          Triggered by: ${{ github.event.head_commit.message || 'manual dispatch' }}
+          Source commit: ${{ github.sha }}"
+          git push

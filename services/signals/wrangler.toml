@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-signals"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
@@ -29,3 +38,4 @@ binding = "SIGNALS_ANALYTICS"
 [build]
 command = "npm run build"
 cwd = "."
+

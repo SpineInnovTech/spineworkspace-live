@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-agent-registry"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"

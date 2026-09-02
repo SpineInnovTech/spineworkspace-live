@@ -14,6 +14,9 @@ export * from "./schema.js";
 export * from "./schema-accessor.js";
 export * from "./success-schema.js";
 export * from "./entity360.js";
+export * from "./merge-fields.js";
+export * from "./spine-fabric.js";
+export * from "./business-context-enricher.js";
 
 // Explicit public entry points for the maturity-gated Entity 360 boundary.
 export type {

@@ -6,7 +6,7 @@ import { TwinAgent } from "./twin-agent";
 import { DiscoveryAgent } from "./agents/discovery-agent";
 import { SchemaAgent } from "./agents/schema-agent";
 import { TriageAgent } from "./agents/triage-agent";
-import { CoworkerAgent } from "./agents/coworker-agent";
+import { CollaborationLogAgent } from "./agents/collaboration-log-agent";
 import { AdaptiveAutotunerAgent } from "./agents/adaptive-autotuner-agent";
 import { TenantBrainDO } from "./tenant-brain-do";
 import { AISDKRuntime } from "./runtime";
@@ -15,7 +15,7 @@ console.log("[Runtime Worker] Loading index.ts...");
 
 // Export Durable Object / Agent classes for Cloudflare registration.
 export { TwinAgent, TenantBrainDO };
-export { DiscoveryAgent, SchemaAgent, TriageAgent, CoworkerAgent, AdaptiveAutotunerAgent };
+export { DiscoveryAgent, SchemaAgent, TriageAgent, CollaborationLogAgent, AdaptiveAutotunerAgent };
 export { AISDKRuntime } from "./runtime";
 export type {
   RuntimeInvocationRequest,

@@ -68,7 +68,7 @@ export interface ToolRegistration {
 export interface AgentRegistration {
   agent_id: string;
   name: string;
-  type: "triage" | "twin" | "coworker" | "custom";
+  type: "triage" | "twin" | "collaboration-log" | "custom";
   capabilities: string[];
   status: "active" | "paused" | "offline";
   config: Record<string, unknown>;
@@ -257,9 +257,9 @@ export const CUSTOMER_ZERO_TENANT_CONFIG: TenantMCPoolConfig = {
       config: { mode: "production" },
     },
     {
-      agent_id: "cz-coworker",
-      name: "Production Co-worker",
-      type: "coworker",
+      agent_id: "cz-collaboration-log",
+      name: "Production Collaboration Log",
+      type: "collaboration-log",
       capabilities: ["task.execute", "connector.invoke"],
       status: "active",
       config: { mode: "production" },

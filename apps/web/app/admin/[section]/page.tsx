@@ -68,7 +68,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
       },
       {
         id: "org-2",
-        title: "Spine Workspace Domain Fleet",
+        title: "SpineWorkspace Domain Fleet",
         description: "All 15 departmental subdomains mapped under spineworkspace.com runtime.",
         status: "healthy",
         meta: "15 Subdomains Live",

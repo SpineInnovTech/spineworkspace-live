@@ -1,4 +1,11 @@
 import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type {
+  CanonicalEntityEnvelope,
+  RelationshipWrite,
+  RootConcept,
+  RelationshipType,
+  SpineEvidenceRef,
+} from "@integratewise/types";
 
 /**
  * Projection Engine — Canonical Types
@@ -8,37 +15,87 @@ import type { GovernanceDecisionOutcome } from "@integratewise/capability";
  * that both the Human User and the Twin collaborate over.
  *
  * This is NOT a database query layer. It is the composition layer.
+ *
+ * ARCHITECTURAL PRINCIPLE:
+ *   The Projection Engine reads from Spine Fabric and derives view models.
+ *   SpineEntity and EntityRelationship are VIEW MODELS, not storage models.
+ *   The canonical storage models are CanonicalEntityEnvelope and RelationshipWrite.
  */
 
-// ─── Canonical Entities (from Spine) ──────────────────────────────────────────
+// ─── View Models (derived from Spine Fabric) ─────────────────────────────────
 
+/**
+ * View model for Spine entities in the Workbench.
+ * Derived from CanonicalEntityEnvelope via projection mapping.
+ */
 export interface SpineEntity {
+  /** Canonical ID (from Spine) */
   id: string;
+  
+  /** Entity type (one of the 16 root concepts) */
   entity_type: string;
+  
+  /** Display name (derived from payload.name or payload.title) */
   name: string;
+  
+  /** Current status (derived from payload.status) */
   status: string;
+  
+  /** Display metadata (flattened from payload) */
   metadata: Record<string, unknown>;
+  
+  /** Last updated timestamp */
   updated_at: string;
+  
+  /** Provenance tracking (derived from evidence_refs) */
   provenance: EntityProvenance;
 }
 
+/**
+ * View model for entity provenance.
+ * Derived from SpineEvidenceRef array.
+ */
 export interface EntityProvenance {
+  /** Source system that provided this entity */
   source_tool_id: string;
+  
+  /** Display name of the source */
   source_tool_name: string;
+  
+  /** Original ID in the source system */
   raw_id: string;
+  
+  /** When the entity was last synced */
   synced_at: string;
+  
+  /** Confidence in the entity data */
   confidence: number;
 }
 
-// ─── Relationships (from Spine) ───────────────────────────────────────────────
-
+/**
+ * View model for entity relationships.
+ * Derived from RelationshipWrite via projection mapping.
+ */
 export interface EntityRelationship {
+  /** Source entity ID */
   source_entity_id: string;
+  
+  /** Source entity type */
   source_entity_type: string;
+  
+  /** Target entity ID */
   target_entity_id: string;
+  
+  /** Target entity type */
   target_entity_type: string;
-  relationship_type: string; // 'owns', 'references', 'derived_from', 'parent_of', etc.
-  strength: number; // 0-1 confidence
+  
+  /** Relationship type */
+  relationship_type: string;
+  
+  /** Confidence/strength (0-1) */
+  strength: number;
+  
+  /** When the relationship was created */
   created_at: string;
 }
 
@@ -81,6 +138,56 @@ export interface Conversation {
   topics: string[];
   embedding: number[];
   created_at: string;
+}
+
+// ─── Business Context (Semantic Foundation) ────────────────────────────────────
+
+export interface BusinessObjective {
+  id: string;
+  tenant_id: string;
+  name: string;
+  description?: string;
+  target_value?: number;
+  current_value?: number;
+  unit?: string;
+  target_date?: string;
+  status: "active" | "completed" | "at_risk" | "paused";
+  owner_id?: string;
+  department?: string;
+  priority: "critical" | "high" | "medium" | "low";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BusinessGoal {
+  id: string;
+  objective_id: string;
+  tenant_id: string;
+  name: string;
+  description?: string;
+  target_value: number;
+  current_value: number;
+  unit?: string;
+  target_date: string;
+  status: "on_track" | "at_risk" | "off_track" | "achieved";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BusinessKPI {
+  id: string;
+  goal_id: string;
+  tenant_id: string;
+  name: string;
+  target_value: number;
+  current_value: number;
+  unit?: string;
+  trend: "up" | "down" | "flat";
+  entity_id: string;
+  entity_type: string;
+  last_measured_at: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // ─── Signals & Intelligence ───────────────────────────────────────────────────
@@ -164,6 +271,12 @@ export interface SharedWorkbench {
   topic_summaries: TopicSummary[];
   learnings: Learning[];
   recent_conversations: Conversation[];
+
+  // Business Context (Semantic Foundation — drives priority, ranking, decisions)
+  business_objectives: BusinessObjective[];
+  business_goals: BusinessGoal[];
+  business_kpis: BusinessKPI[];
+  current_priorities: string[]; // Derived from objectives/goals/KPIs
 
   // Capabilities & governance
   capabilities: Capability[];
@@ -294,4 +407,97 @@ export interface ReadinessCalculator {
     signals: Signal[],
     request: ProjectionRequest
   ): Promise<DepartmentReadiness>;
+}
+
+// ─── Spine Fabric Mapping Functions ───────────────────────────────────────────
+
+/**
+ * Map a canonical Spine entity to a view model.
+ * 
+ * This is the bridge between Spine Fabric storage models and Projection Engine
+ * view models. The Projection Engine never reads directly from storage — it
+ * always goes through this mapping layer.
+ */
+export function mapSpineEntityToView(entity: CanonicalEntityEnvelope): SpineEntity {
+  const payload = entity.payload;
+  
+  return {
+    id: entity.canonical_id,
+    entity_type: entity.entity_type,
+    name: (payload.name as string) || (payload.title as string) || entity.canonical_id,
+    status: (payload.status as string) || 'unknown',
+    metadata: payload,
+    updated_at: entity.metadata.updated_at,
+    provenance: mapEvidenceRefsToProvenance(entity.evidence_refs),
+  };
+}
+
+/**
+ * Map evidence refs to a provenance view model.
+ * 
+ * Takes the first (highest confidence) evidence ref and maps it to the view model.
+ * If no evidence refs exist, returns a default provenance.
+ */
+function mapEvidenceRefsToProvenance(evidenceRefs: SpineEvidenceRef[]): EntityProvenance {
+  if (evidenceRefs.length === 0) {
+    return {
+      source_tool_id: 'unknown',
+      source_tool_name: 'Unknown Source',
+      raw_id: '',
+      synced_at: new Date().toISOString(),
+      confidence: 0,
+    };
+  }
+  
+  // Sort by confidence descending and take the first
+  const sorted = [...evidenceRefs].sort((a, b) => b.confidence - a.confidence);
+  const primary = sorted[0];
+  
+  return {
+    source_tool_id: primary.source_connector,
+    source_tool_name: primary.source_connector,
+    raw_id: primary.source_field,
+    synced_at: primary.observed_at,
+    confidence: primary.confidence,
+  };
+}
+
+/**
+ * Map a canonical Spine relationship to a view model.
+ */
+export function mapSpineRelationshipToView(
+  relationship: RelationshipWrite,
+  sourceEntityType: RootConcept,
+  targetEntityType: RootConcept
+): EntityRelationship {
+  return {
+    source_entity_id: relationship.source_id,
+    source_entity_type: sourceEntityType,
+    target_entity_id: relationship.target_id,
+    target_entity_type: targetEntityType,
+    relationship_type: relationship.relationship_type,
+    strength: 1.0, // Default confidence
+    created_at: relationship.valid_from,
+  };
+}
+
+/**
+ * Map multiple Spine entities to view models.
+ */
+export function mapSpineEntitiesToView(entities: CanonicalEntityEnvelope[]): SpineEntity[] {
+  return entities.map(mapSpineEntityToView);
+}
+
+/**
+ * Map multiple Spine relationships to view models.
+ */
+export function mapSpineRelationshipsToView(
+  relationships: RelationshipWrite[],
+  entityTypes: Map<string, RootConcept>
+): EntityRelationship[] {
+  return relationships.map((rel) => {
+    const sourceType = entityTypes.get(rel.source_id) || 'entity' as RootConcept;
+    const targetType = entityTypes.get(rel.target_id) || 'entity' as RootConcept;
+    return mapSpineRelationshipToView(rel, sourceType, targetType);
+  });
 }

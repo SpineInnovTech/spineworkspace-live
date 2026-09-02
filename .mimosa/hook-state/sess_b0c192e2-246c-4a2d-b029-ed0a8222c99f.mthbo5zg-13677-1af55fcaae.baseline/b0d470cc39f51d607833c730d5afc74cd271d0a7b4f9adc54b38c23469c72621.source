@@ -1,0 +1,129 @@
+import type { AISearch, SearchDocument, SearchQuery, SearchResult } from "./types.js";
+
+/**
+ * AI Search over Spine-derived documents. Default adapter is an in-memory
+ * inverted-index + BM25 scorer; embeddings can be layered on later without
+ * changing the AISearch contract. Documents come from continuity objects,
+ * decisions, communications and evidence — never from CouchDB.
+ */
+export class LocalAiSearch implements AISearch {
+  private readonly docs = new Map<string, SearchDocument>();
+  private readonly postings = new Map<string, Set<string>>();
+
+  async index(documents: SearchDocument[]): Promise<void> {
+    for (const doc of documents) {
+      const prev = this.docs.get(doc.id);
+      if (prev) this.unindexTerms(prev);
+      this.docs.set(doc.id, doc);
+      for (const term of tokenize(`${doc.title} ${doc.content}`)) {
+        let set = this.postings.get(term);
+        if (!set) {
+          set = new Set();
+          this.postings.set(term, set);
+        }
+        set.add(doc.id);
+      }
+    }
+  }
+
+  async delete(ids: string[]): Promise<void> {
+    for (const id of ids) {
+      const doc = this.docs.get(id);
+      if (doc) this.unindexTerms(doc);
+      this.docs.delete(id);
+    }
+  }
+
+  async search(filter: SearchQuery): Promise<SearchResult[]> {
+    const terms = tokenize(filter.query);
+    if (terms.length === 0) return [];
+
+    // BM25 scoring
+    const k1 = 1.5;
+    const b = 0.75;
+    const candidates = new Map<string, number>();
+    const N = this.docs.size;
+    const avgLen =
+      [...this.docs.values()].reduce((sum, d) => sum + d.content.length + d.title.length, 0) /
+      Math.max(N, 1);
+
+    for (const term of terms) {
+      const posting = this.postings.get(term);
+      if (!posting) continue;
+      const idf = Math.log(1 + (N - posting.size + 0.5) / (posting.size + 0.5));
+      for (const docId of posting) {
+        const doc = this.docs.get(docId)!;
+        if (!this.matchesFilter(doc, filter)) continue;
+        const tf = countOccurrences(`${doc.title} ${doc.content}`, term);
+        const len = doc.title.length + doc.content.length;
+        const score =
+          idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * len) / avgLen)));
+        candidates.set(docId, (candidates.get(docId) ?? 0) + score);
+      }
+    }
+
+    const threshold = filter.threshold ?? 0;
+    const limit = filter.limit ?? 10;
+
+    return [...candidates.entries()]
+      .filter(([, score]) => score > threshold)
+      .sort((a, z) => z[1] - a[1])
+      .slice(0, limit)
+      .map(([docId, score]) => ({
+        document: this.docs.get(docId)!,
+        score: normalizeScore(score),
+        highlights: extractHighlights(this.docs.get(docId)!, terms),
+      }));
+  }
+
+  private matchesFilter(doc: SearchDocument, filter: SearchQuery): boolean {
+    if (filter.tenantId && doc.tenantId !== filter.tenantId) return false;
+    if (filter.workspaceId && doc.workspaceId !== filter.workspaceId) return false;
+    if (filter.workId && doc.workId !== filter.workId) return false;
+    if (filter.types?.length && !filter.types.includes(doc.type)) return false;
+    return true;
+  }
+
+  private unindexTerms(doc: SearchDocument): void {
+    for (const term of tokenize(`${doc.title} ${doc.content}`)) {
+      this.postings.get(term)?.delete(doc.id);
+    }
+  }
+}
+
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length > 2);
+}
+
+function countOccurrences(text: string, term: string): number {
+  let count = 0;
+  let idx = text.toLowerCase().indexOf(term);
+  while (idx >= 0) {
+    count++;
+    idx = text.toLowerCase().indexOf(term, idx + term.length);
+  }
+  return count;
+}
+
+function normalizeScore(rawScore: number): number {
+  return rawScore / (rawScore + 4); // saturating map into 0..1
+}
+
+function extractHighlights(
+  doc: SearchDocument,
+  terms: string[],
+): string[] {
+  const highlights: string[] = [];
+  const sentences = doc.content.split(/(?<=[.!?])\s+/);
+  for (const sentence of sentences) {
+    const lower = sentence.toLowerCase();
+    if (terms.some((t) => lower.includes(t))) {
+      highlights.push(sentence.trim().slice(0, 200));
+      if (highlights.length >= 3) break;
+    }
+  }
+  return highlights;
+}

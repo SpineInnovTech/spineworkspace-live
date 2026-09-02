@@ -45,7 +45,7 @@ type Bindings = {
   THINK?: Fetcher;
   STORE?: Fetcher;
   CONNECTOR?: Fetcher;
-  PIPELINE?: Fetcher;
+  PIPELINE: Fetcher; // MANDATORY: All canonical writes go through Pipeline
 
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;
@@ -322,7 +322,8 @@ app.post("/execute", async (c) => {
     // 4. RE-INGESTION: KT Note §11 - "The result is re-ingested through the pipeline"
     // CRITICAL: Action results must go back through the 8-stage pipeline to update Spine.
     // Direct writes to Spine bypass normalization, schema validation, and audit trails.
-    if (c.env.PIPELINE && executionResult.success) {
+    // MANDATORY: Pipeline is required for re-ingestion (Spine Fabric contract)
+    if (executionResult.success) {
       try {
         await c.env.PIPELINE.fetch(
           new Request("http://pipeline/api/write", {
@@ -345,12 +346,10 @@ app.post("/execute", async (c) => {
         );
         console.log(`[Act] Re-ingested execution result to pipeline (KT Note §11 REPEAT loop)`);
       } catch (pipeErr: any) {
-        console.warn(`[Act] Pipeline re-ingestion failed: ${pipeErr.message}`);
+        console.error(`[Act] Pipeline re-ingestion failed: ${pipeErr.message}`);
+        // Re-throw to propagate the failure - Pipeline is mandatory
+        throw pipeErr;
       }
-    } else if (!c.env.PIPELINE) {
-      console.warn(
-        `[Act] PIPELINE service not bound - cannot re-ingest result (KT Note violation)`
-      );
     }
 
     // 5. OUTCOME LEARNING: Send feedback to Think service for cognitive loop completion

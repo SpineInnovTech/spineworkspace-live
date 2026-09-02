@@ -27,6 +27,14 @@ import {
 import { SearchService, createSearchService, type SearchType } from "./search";
 import iqHubApp from "./iq-hub";
 
+// Spine Fabric Integration
+import {
+  writeKnowledgeDocument,
+  writeKnowledgeChunks,
+  writeKnowledgeEmbeddings,
+  createEvidenceRef,
+} from "./spine-fabric-integration";
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -1893,7 +1901,7 @@ app.post("/v1/knowledge/ingest", async (c) => {
 
     const { tenant_id, file_id, entity_type, entity_id, doc_type, name, content } = result.data;
 
-    logWithContext(correlationId, "info", "Legacy ingest request", { file_id, doc_type });
+    logWithContext(correlationId, "info", "Spine Fabric ingest request", { file_id, doc_type });
 
     // 1. Enforce Guardrails
     const limitCheck = await enforceTenantLimits(c.env.DATABASE_URL, tenant_id, "docs_ingested");
@@ -1901,21 +1909,21 @@ app.post("/v1/knowledge/ingest", async (c) => {
       return c.json({ error: limitCheck.reason, correlation_id: correlationId }, 429);
     }
 
-    // 2. Logic to track file and versions
-    const [file] = await sql`
-            INSERT INTO files (id, tenant_id, name, entity_type, entity_id, metadata)
-            VALUES (${file_id}, ${tenant_id}::uuid, ${name}, ${entity_type}, ${entity_id}, ${JSON.stringify({ doc_type })})
-            ON CONFLICT (id) DO UPDATE SET updated_at = NOW()
-            RETURNING id
-        `;
+    // 2. Write document to Spine Fabric (canonical schema)
+    const document = await writeKnowledgeDocument(sql, {
+      tenant_id,
+      name,
+      content,
+      doc_type,
+      entity_type,
+      entity_id,
+    });
 
-    const [version] = await sql`
-            INSERT INTO file_versions (file_id, status)
-            VALUES (${file.id}, 'processing')
-            RETURNING id
-        `;
+    logWithContext(correlationId, "info", "Document written to Spine Fabric", {
+      canonical_id: document.canonical_id,
+    });
 
-    // 3. Chunks & Embeddings (Simulated for Worker context)
+    // 3. Chunk document
     const chunks = content.split("\n\n").filter(Boolean);
 
     // Check embedding limits before loop
@@ -1926,10 +1934,24 @@ app.post("/v1/knowledge/ingest", async (c) => {
       chunks.length
     );
     if (!chunkLimitCheck.allowed) {
-      await sql`UPDATE file_versions SET status = 'limit_exceeded' WHERE id = ${version.id}`;
+      await sql`UPDATE knowledge.documents SET status = 'limit_exceeded' WHERE canonical_id = ${document.canonical_id}`;
       return c.json({ error: chunkLimitCheck.reason }, 429);
     }
 
+    // 4. Write chunks to Spine Fabric (canonical schema)
+    const spineChunks = await writeKnowledgeChunks(sql, {
+      tenant_id,
+      document_id: document.canonical_id,
+      chunks,
+    });
+
+    logWithContext(correlationId, "info", "Chunks written to Spine Fabric", {
+      chunk_count: spineChunks.length,
+    });
+
+    // 5. Generate embeddings
+    const embeddings: Array<{ index: number; embedding: number[]; content: string }> = [];
+    
     for (let i = 0; i < chunks.length; i++) {
       let embedding: number[];
       const openRouterKey = (c.env as any).OPENROUTER_API_KEY;
@@ -1972,25 +1994,27 @@ app.post("/v1/knowledge/ingest", async (c) => {
         embedding = Array(1536).fill(0);
       }
 
-      await sql`
-                INSERT INTO file_embeddings (version_id, chunk_index, chunk_content, embedding, metadata)
-                VALUES (
-                    ${version.id}, 
-                    ${i}, 
-                    ${chunks[i]}, 
-                    ${"[" + embedding.join(",") + "]"}::vector,
-                    ${JSON.stringify({ tenant_id, entity_type, entity_id, doc_type })}
-                )
-            `;
+      embeddings.push({ index: i, embedding, content: chunks[i] });
     }
 
-    await sql`UPDATE file_versions SET status = 'ready' WHERE id = ${version.id}`;
+    // 6. Write embeddings to Spine Fabric (canonical schema)
+    const spineEmbeddings = await writeKnowledgeEmbeddings(sql, {
+      tenant_id,
+      resource_kind: "document",
+      resource_id: document.canonical_id,
+      embeddings,
+      model_key: "text-embedding-3-small",
+    });
+
+    logWithContext(correlationId, "info", "Embeddings written to Spine Fabric", {
+      embedding_count: spineEmbeddings.length,
+    });
 
     return c.json({
       success: true,
-      file_id: file.id,
-      version_id: version.id,
-      chunks_embedded: chunks.length,
+      canonical_id: document.canonical_id,
+      chunks_embedded: spineChunks.length,
+      embeddings_created: spineEmbeddings.length,
     });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);

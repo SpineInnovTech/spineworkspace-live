@@ -1,4 +1,6 @@
 import type { LegacyProjectionRequest, SpineEntity } from "../types";
+import { mapSpineEntitiesToView } from "../types";
+import type { CanonicalEntityEnvelope } from "@integratewise/types";
 
 /**
  * Entity Assembler — Retrieves canonical entities from the Adaptive Spine.
@@ -18,6 +20,24 @@ import type { LegacyProjectionRequest, SpineEntity } from "../types";
  */
 export class EntityAssembler {
   constructor(private env: any = {}) {}
+
+  private static readonly DEPARTMENT_SLUG_MAP: Record<string, string> = {
+    'account-success': 'CUSTOMER_SUCCESS',
+    'technical-account-success': 'CUSTOMER_SUCCESS',
+    'sales': 'SALES',
+    'marketing': 'MARKETING',
+    'content': 'MARKETING',
+    'service': 'SERVICE',
+    'support': 'SUPPORT',
+    'productengineering': 'PRODUCT_ENGINEERING',
+    'businessops': 'BIZOPS',
+    'finance-revops': 'FINANCE',
+    'founderops': 'FOUNDER',
+    'ops': 'OPS',
+    'humanresources': 'HUMAN_RESOURCES',
+    'legal': 'LEGAL',
+    'personal': 'PERSONAL',
+  };
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
     const { tenant_id, department, include = {}, options = {} } = request;
@@ -41,6 +61,15 @@ export class EntityAssembler {
           const body: any = await res.json();
           const list = Array.isArray(body) ? body : body.entities || body.data || [];
           if (list.length > 0) {
+            // Check if response contains canonical Spine Fabric entities
+            const firstItem = list[0];
+            if (firstItem.canonical_id && firstItem.entity_type && firstItem.payload) {
+              // Canonical Spine Fabric format - use mapping functions
+              return mapSpineEntitiesToView(list as CanonicalEntityEnvelope[]);
+            }
+            
+            // Legacy format - map inline (deprecated, will be removed)
+            console.warn("[EntityAssembler] Legacy entity format detected, use canonical Spine Fabric format");
             return list.map((item: any) => {
               const meta =
                 typeof item.metadata === "string" ? JSON.parse(item.metadata) : item.metadata || {};
@@ -111,52 +140,50 @@ export class EntityAssembler {
         .bind(tenant_id, ...entityTypes, limit)
         .all();
 
-      return (results.results || []).map((row: any) => {
+      // Map D1 rows to canonical Spine Fabric entities
+      const canonicalEntities: CanonicalEntityEnvelope[] = (results.results || []).map((row: any) => {
         const meta = row.metadata
           ? typeof row.metadata === "string"
             ? JSON.parse(row.metadata)
             : row.metadata
           : {};
+        
         return {
-          id: row.id,
+          canonical_id: row.id,
           entity_type: row.entity_type,
-          name: row.name,
-          status: row.status,
-          metadata: meta,
-          source_tool: row.source_tool,
-          source_id: row.source_id,
           tenant_id: row.tenant_id,
-          created_at: row.created_at,
-          updated_at: row.updated_at,
-          provenance: meta.provenance || null,
-          // Canonical KPI & Business Context dimensions (§11.1a)
-          target_value: meta.target_value,
-          current_value: meta.current_value,
-          unit: meta.unit,
-          measured_at: meta.measured_at,
-          value: meta.value,
-          probability: meta.probability,
-          stage: meta.stage,
-          target_date: meta.target_date,
-          amount: meta.amount,
-          currency: meta.currency,
-          financial_status: meta.financial_status,
-          effective_date: meta.effective_date,
-          health_score: meta.health_score,
-          annual_value: meta.annual_value,
-          score: meta.score,
-          severity: meta.severity,
-          sla_due_at: meta.sla_due_at,
-          progress_pct: meta.progress_pct,
+          version: meta.version || 1,
+          valid_from: row.created_at,
+          valid_until: null,
+          payload: meta,
+          evidence_refs: meta.evidence_refs || [],
+          permissions: meta.permissions || { readers: [], writers: [], deleters: [], capabilities: [] },
+          metadata: {
+            tags: meta.tags || [],
+            labels: meta.labels || {},
+            custom: meta.custom || {},
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+            created_by: meta.created_by || 'system',
+            updated_by: meta.updated_by || 'system',
+          },
         };
       });
+
+      // Use mapping functions to convert to view models
+      return mapSpineEntitiesToView(canonicalEntities);
     } catch (error) {
       console.error("[EntityAssembler] Failed to assemble entities from D1:", error);
       return [];
     }
   }
 
+  private normalizeDepartment(department: string): string {
+    return EntityAssembler.DEPARTMENT_SLUG_MAP[department.toLowerCase()] || department.toUpperCase();
+  }
+
   private getEntityTypesForDepartment(department: string): string[] {
+    const normalized = this.normalizeDepartment(department);
     const map: Record<string, string[]> = {
       CUSTOMER_SUCCESS: ["account", "person", "engagement", "task", "signal", "document", "event"],
       SALES: ["account", "person", "deal", "task", "signal", "event", "document"],
@@ -169,6 +196,8 @@ export class EntityAssembler {
       BIZOPS: ["account", "person", "project", "task", "signal", "document", "event"],
       PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement"],
     };
-    return map[department] || map.BIZOPS;
+    const baseTypes = map[normalized] || map.BIZOPS;
+    // Always include Activity (work) for all departments
+    return [...new Set([...baseTypes, 'Activity'])];
   }
 }

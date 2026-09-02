@@ -45,6 +45,22 @@ export interface NormalizedRecord {
   created_at?: string;
   updated_at?: string;
   version?: number;
+  /** Per-field provenance tracking (canonical_field → source metadata) */
+  field_sources?: Record<string, FieldSource>;
+}
+
+/** Field-level source metadata for provenance tracking */
+export interface FieldSource {
+  /** Source system / connector name */
+  source_connector: string;
+  /** Original field name in source system */
+  source_field: string;
+  /** When this field was extracted */
+  extracted_at: string;
+  /** Confidence in the field mapping (0-1) */
+  confidence?: number;
+  /** Transformations applied to the field value */
+  transforms?: string[];
 }
 
 export interface CanonicalWriteResult {
@@ -148,6 +164,31 @@ export class CanonicalSpineWriter {
   }
 
   /**
+   * Build evidence_refs array from field_sources provenance.
+   * This is the architecturally correct home for field-level provenance
+   * per the Spine ontology — evidence is a first-class concept.
+   */
+  private buildEvidenceRefs(record: NormalizedRecord): Array<{
+    field: string;
+    source_connector: string;
+    source_field: string;
+    extracted_at: string;
+    confidence?: number;
+    transforms?: string[];
+  }> {
+    if (!record.field_sources) return [];
+
+    return Object.entries(record.field_sources).map(([field, src]) => ({
+      field,
+      source_connector: src.source_connector,
+      source_field: src.source_field,
+      extracted_at: src.extracted_at,
+      confidence: src.confidence,
+      transforms: src.transforms,
+    }));
+  }
+
+  /**
    * Write a normalized record to the canonical Spine.
    *
    * 1. Maps domain type → canonical type
@@ -237,7 +278,7 @@ export class CanonicalSpineWriter {
           ${fields.domain ?? data.domain ?? null}, ${fields.industry ?? data.industry ?? null},
           ${fields.role ?? data.role ?? null}, ${fields.department ?? data.department ?? null},
           ${JSON.stringify(data)}, ${record.source_tool ?? null}, ${record.source_id ?? null},
-          ${JSON.stringify([])}, ${now}, ${null}, ${now}, ${now}
+          ${JSON.stringify(this.buildEvidenceRefs(record))}, ${now}, ${null}, ${now}, ${now}
         )
         ON CONFLICT (id) DO UPDATE SET
           version = EXCLUDED.version,
@@ -257,7 +298,7 @@ export class CanonicalSpineWriter {
           ${crypto.randomUUID()}, ${record.tenant_id}, ${canonical_id}, ${canonical_type},
           ${version}, ${operation === "insert" ? "created" : "updated"},
           ${operation === "insert" ? "insert" : "append"}, ${"pipeline"}, ${record.id},
-          ${record.source_tool ?? null}, ${JSON.stringify([])},
+          ${record.source_tool ?? null}, ${JSON.stringify(this.buildEvidenceRefs(record))},
           ${correlation_id ?? null}, ${JSON.stringify({ source_record: record, mapped_type: record.type })},
           ${now}
         )

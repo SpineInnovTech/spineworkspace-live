@@ -7,7 +7,7 @@ describe("Marketing Positioning", () => {
   });
 
   it("has correct product name", () => {
-    expect(MARKETING_POSITIONING.productName).toBe("Spine Workspace");
+    expect(MARKETING_POSITIONING.productName).toBe("SpineWorkspace");
   });
 
   it("has correct category", () => {

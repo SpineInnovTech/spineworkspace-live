@@ -2141,42 +2141,49 @@ export async function pushRaw(
 
 /**
  * Tool: memory.write_conversational
+ * 
+ * MANDATORY: All memory writes go through governance (Spine Fabric contract).
+ * This tool now routes through the proposal system for Triage Bot scoring.
  */
 export async function writeConversational(
   input: z.infer<typeof WriteConversationalInputSchema>,
   env: Bindings,
   log: Log
 ): Promise<{ id: string; created_at: string }> {
-  // Write to D1 directly (edge-local, D1-native writes per DECISION 22)
   if (!env.DB) {
     throw new Error("D1 database not available");
   }
 
-  const id = crypto.randomUUID();
+  const proposalId = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
   const now = new Date().toISOString();
 
+  // MANDATORY: Route through proposal system for governance (Spine Fabric contract)
+  // All memory writes must go through Triage Bot scoring before becoming canonical truth
   await env.DB.prepare(
-    `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO proposals (id, tenant_id, title, body, confidence, category, evidence, state, proposed_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_review', 'mcp-connector', ?, ?)`
   )
     .bind(
-      id,
+      proposalId,
       input.tenant_id,
-      input.session_id,
-      input.model || input.user_id || "mcp",
-      input.role,
+      `conversational: ${input.session_id}`,
       input.content,
-      JSON.stringify(input.metadata || {}),
+      0.8, // Default confidence for conversational memory
+      "conversational",
+      JSON.stringify([input.session_id, input.model || input.role || "mcp"]),
+      now,
       now
     )
     .run();
 
-  log.info("memory.write_conversational → D1", {
-    id,
+  log.info("memory.write_conversational → proposal (governance gate)", {
+    proposal_id: proposalId,
     tenant_id: input.tenant_id,
     session_id: input.session_id,
   });
-  return { id, created_at: now };
+
+  // Return proposal ID, not direct write ID
+  return { id: proposalId, created_at: now };
 }
 
 /**
@@ -2242,6 +2249,9 @@ export async function readConversational(
 
 /**
  * Tool: memory.upsert_org
+ * 
+ * MANDATORY: All memory writes go through governance (Spine Fabric contract).
+ * This tool now routes through the proposal system for Triage Bot scoring.
  */
 export async function upsertOrg(
   input: z.infer<typeof UpsertOrgInputSchema>,
@@ -2252,34 +2262,37 @@ export async function upsertOrg(
     throw new Error("D1 database not available");
   }
 
-  const id = crypto.randomUUID();
+  const proposalId = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
   const now = new Date().toISOString();
 
+  // MANDATORY: Route through proposal system for governance (Spine Fabric contract)
+  // All memory writes must go through Triage Bot scoring before becoming canonical truth
   await env.DB.prepare(
-    `INSERT INTO org_memory (id, tenant_id, category, topic, content, source_session_id, confidence, tier, governance_state, metadata, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO proposals (id, tenant_id, title, body, confidence, category, evidence, state, proposed_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_review', 'mcp-connector', ?, ?)`
   )
     .bind(
-      id,
+      proposalId,
       input.tenant_id,
-      input.category,
-      input.topic,
+      `${input.category}: ${input.topic}`,
       input.content,
-      input.source || "mcp-connector",
       input.confidence ?? 0.8,
-      input.tier || "standard",
-      input.governance_state || "staging",
-      JSON.stringify(input.metadata || {}),
+      input.category,
+      JSON.stringify([input.source || "mcp-connector"]),
       now,
       now
     )
     .run();
 
-  log.info("memory.upsert_org → D1", {
-    id,
+  log.info("memory.upsert_org → proposal (governance gate)", {
+    proposal_id: proposalId,
     tenant_id: input.tenant_id,
+    category: input.category,
+    topic: input.topic,
   });
-  return { id, updated_at: now };
+
+  // Return proposal ID, not direct write ID
+  return { id: proposalId, updated_at: now };
 }
 
 /**
@@ -2811,6 +2824,9 @@ export async function readPersonal(
 
 /**
  * Tool: memory.write_personal
+ * 
+ * MANDATORY: All memory writes go through governance (Spine Fabric contract).
+ * This tool now routes through the proposal system for Triage Bot scoring.
  */
 export async function writePersonal(
   input: z.infer<typeof WritePersonalInputSchema>,
@@ -2821,27 +2837,37 @@ export async function writePersonal(
     throw new Error("D1 database not available");
   }
 
-  const id = crypto.randomUUID();
+  const proposalId = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
   const createdAt = new Date().toISOString();
+
+  // MANDATORY: Route through proposal system for governance (Spine Fabric contract)
+  // All memory writes must go through Triage Bot scoring before becoming canonical truth
   await env.DB.prepare(
-    `INSERT INTO personal_memory (id, tenant_id, user_id, topic, category, content, metadata, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO proposals (id, tenant_id, title, body, confidence, category, evidence, state, proposed_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_review', 'mcp-connector', ?, ?)`
   )
     .bind(
-      id,
+      proposalId,
       input.tenant_id,
-      input.user_id,
-      input.topic,
-      input.category,
+      `${input.category}: ${input.topic}`,
       input.content,
-      JSON.stringify(input.metadata || {}),
+      0.8, // Default confidence for personal memory
+      input.category,
+      JSON.stringify([input.user_id]),
       createdAt,
       createdAt
     )
     .run();
 
-  log.info("memory.write_personal → D1", { id, tenant_id: input.tenant_id });
-  return { id, created_at: createdAt };
+  log.info("memory.write_personal → proposal (governance gate)", {
+    proposal_id: proposalId,
+    tenant_id: input.tenant_id,
+    user_id: input.user_id,
+    topic: input.topic,
+  });
+
+  // Return proposal ID, not direct write ID
+  return { id: proposalId, created_at: createdAt };
 }
 
 // ============================================================================

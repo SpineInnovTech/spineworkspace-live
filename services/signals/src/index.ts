@@ -18,6 +18,7 @@ export interface Env {
   SIGNALS_DB: D1Database;
   SIGNAL_QUEUE: Queue<SignalMessage>;
   SIGNALS_ANALYTICS: AnalyticsEngine;
+  PIPELINE: Fetcher; // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 }
 
 export interface SignalMessage {
@@ -38,20 +39,54 @@ const router = Router<{ Bindings: Env }>();
 const handler = new SignalHandler();
 
 // POST /signals — Emit a new signal
+// MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 router.post("/signals", async (request, env) => {
   try {
     const signal = (await request.json()) as SignalMessage;
-    const store = new SignalStore(env.SIGNALS_DB);
 
     // Validate signal
     if (!signal.signal_type || !signal.tenant_id || !signal.event_name) {
       return new Response("Missing required signal fields", { status: 400 });
     }
 
-    // Store signal
-    const stored = await store.emit(signal);
+    // MANDATORY: Route through Pipeline for canonical Spine write
+    const pipelineRes = await env.PIPELINE.fetch(
+      new Request("http://pipeline/v1/spine/signal", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": signal.tenant_id,
+        },
+        body: JSON.stringify({
+          tenant_id: signal.tenant_id,
+          entities: [
+            {
+              entity_type: "signal",
+              name: `${signal.signal_type}:${signal.event_name}`,
+              source: signal.source_service,
+              source_id: signal.source_id,
+              data: {
+                signal_id: signal.id,
+                signal_type: signal.signal_type,
+                event_name: signal.event_name,
+                event_data: signal.event_data,
+                user_id: signal.user_id,
+                request_id: signal.request_id,
+                correlation_id: signal.correlation_id,
+              },
+            },
+          ],
+        }),
+      })
+    );
 
-    // Queue for subscribers
+    if (!pipelineRes.ok) {
+      const err = await pipelineRes.text();
+      console.error("[signals] Pipeline write failed:", err);
+      return new Response("Failed to write signal to Spine", { status: 500 });
+    }
+
+    // Queue for subscriber delivery (operational transport, not canonical truth)
     await env.SIGNAL_QUEUE.send(signal);
 
     // Track in analytics
@@ -61,7 +96,7 @@ router.post("/signals", async (request, env) => {
       doubles: [1],
     });
 
-    return new Response(JSON.stringify(stored), {
+    return new Response(JSON.stringify({ success: true, id: signal.id }), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });

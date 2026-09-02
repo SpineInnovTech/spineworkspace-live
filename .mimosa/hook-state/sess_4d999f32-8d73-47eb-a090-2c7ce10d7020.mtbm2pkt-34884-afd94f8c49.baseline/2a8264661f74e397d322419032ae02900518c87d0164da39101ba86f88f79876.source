@@ -1,0 +1,113 @@
+name: Cleanup Workers (Account Slim-Down)
+
+# One-shot account cleanup: keep ONLY the final production mesh + the AI
+# gateway/MCP set (per docs/operations/CF_WORKERS_AUDIT.md); delete every
+# other worker in the account. Founder-authorized 2026-07-19.
+#
+# Safety model:
+#   - Manual dispatch only, and `confirm` must be the literal string DELETE.
+#   - dry_run=true (default) prints the deletion plan without deleting.
+#   - Any worker with a Workers custom domain attached is SKIPPED and
+#     reported, never deleted — routes mean live traffic.
+#   - The keep list is exhaustive and hardcoded; unknown new workers are
+#     skipped (never deleted) and reported for triage.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DELETE to allow destructive deletion (anything else = dry run)"
+        required: true
+        default: "dry-run"
+        type: string
+      dry_run:
+        description: "Dry run (print plan only)"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Slim account to final worker set
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate Cloudflare secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+
+      - name: Cleanup
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIRM: ${{ inputs.confirm }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+
+          # ── FINAL KEEP SET (docs/operations/CF_WORKERS_AUDIT.md) ──
+          # Production mesh (deploy-workers.yml) + its service-binding closure:
+          KEEP="gateway-prod pipeline-prod connector-prod intelligence-prod \
+                knowledge-prod workflow-prod continuity-prod \
+                mcp-connector-prod folder-watcher-prod \
+                integratewise-tenants integratewise-admin integratewise-billing \
+                integratewise-webhook-ingress \
+                integratewise-connector-sync integratewise-mcp-connector \
+                integratewise-spine iw-agent-runtime hub-controller-api \
+                integratewise-hermes"
+          # AI gateway / MCP set:
+          KEEP="$KEEP integratewise-mcp-pool-prod \
+                integratewise-integration-management-mcp-prod \
+                integratewise-anthropic-mcp-prod integratewise-perplexity-mcp-prod"
+
+          in_keep() { for k in $KEEP; do [ "$k" = "$1" ] && return 0; done; return 1; }
+
+          echo "Fetching account workers..."
+          WORKERS=$(curl -sf -H "$AUTH" "$API/workers/scripts?per_page=200" \
+            | python3 -c "import sys,json; print('\n'.join(w['id'] for w in json.load(sys.stdin)['result']))")
+
+          echo "Fetching custom-domain attachments..."
+          DOMAINS=$(curl -sf -H "$AUTH" "$API/workers/domains" \
+            | python3 -c "import sys,json; print('\n'.join(sorted({d['service'] for d in json.load(sys.stdin)['result']})))" || true)
+          echo "Workers with custom domains (never deleted): $DOMAINS"
+
+          MODE="DRY-RUN"
+          if [ "$CONFIRM" = "DELETE" ] && [ "$DRY_RUN" = "false" ]; then MODE="DELETE"; fi
+          echo "Mode: $MODE"
+
+          KEPT=0; DELETED=0; SKIPPED_DOMAIN=0; FAILED=0
+          for w in $WORKERS; do
+            if in_keep "$w"; then
+              echo "KEEP    $w"; KEPT=$((KEPT+1)); continue
+            fi
+            if echo "$DOMAINS" | grep -qx "$w"; then
+              echo "SKIP    $w (custom domain attached — verify manually)"; SKIPPED_DOMAIN=$((SKIPPED_DOMAIN+1)); continue
+            fi
+            if [ "$MODE" = "DELETE" ]; then
+              if curl -sf -X DELETE -H "$AUTH" "$API/workers/scripts/$w?force=true" > /dev/null; then
+                echo "DELETED $w"; DELETED=$((DELETED+1))
+              else
+                echo "FAILED  $w"; FAILED=$((FAILED+1))
+              fi
+            else
+              echo "WOULD-DELETE $w"; DELETED=$((DELETED+1))
+            fi
+          done
+
+          {
+            echo "## Workers Cleanup ($MODE)"
+            echo "- Kept: $KEPT"
+            echo "- $([ "$MODE" = "DELETE" ] && echo Deleted || echo Would-delete): $DELETED"
+            echo "- Skipped (custom domain): $SKIPPED_DOMAIN"
+            echo "- Failed: $FAILED"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$FAILED" -eq 0 ]
