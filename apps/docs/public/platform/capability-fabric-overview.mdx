@@ -1,0 +1,620 @@
+# Capability Fabric: Governed Actions for Humans and AI
+
+> Capability Fabric is the governed action layer that defines what Twin, agents, and humans can do — with explicit scopes, approvals, and receipts.
+
+---
+
+## What is Capability Fabric?
+
+Capability Fabric is **IntegrateWise's governed action layer** — the system that defines, authorizes, and executes every consequential action in Spine Workspace.
+
+It answers the question: **"What can Twin do? What can agents do? What can humans do?"** — and ensures every action is **scoped, authorized, approved, executed, verified, and recorded**.
+
+### The Problem It Solves
+
+Without Capability Fabric:
+```
+User: "Twin, update the Salesforce opportunity stage to Closed Won"
+Twin: "Sure!" → Updates opportunity directly
+     ↓
+PROBLEM: No approval, no audit trail, no governance
+```
+
+With Capability Fabric:
+```
+User: "Twin, update the Salesforce opportunity stage to Closed Won"
+Twin: "I can do that, but it requires approval. Here's what will change:
+      - Opportunity: Deal-123
+      - Field: Stage
+      - Old: Negotiation
+      - New: Closed Won
+      
+      Approve? [Yes/No]"
+     ↓
+User: "Yes"
+     ↓
+Twin: Executes → Records receipt → Confirms completion
+```
+
+---
+
+## How It Works
+
+### 1. Capability Definition
+
+Every action in Spine Workspace is defined as a **Capability**:
+
+```yaml
+# Example: Update Salesforce Opportunity Stage
+capability:
+  id: "salesforce.opportunity.stage.update"
+  name: "Update Opportunity Stage"
+  description: "Change the stage of a Salesforce opportunity"
+  
+  # What it operates on
+  entityType: "opportunity"
+  action: "update"
+  field: "stage"
+  
+  # Input schema
+  input:
+    opportunityId:
+      type: "string"
+      required: true
+      description: "Salesforce Opportunity ID"
+    newStage:
+      type: "string"
+      required: true
+      enum: ["Prospecting", "Qualification", "Proposal", "Negotiation", "Closed Won", "Closed Lost"]
+      description: "New stage value"
+  
+  # Authorization
+  authorization:
+    scope: "domain"  # Can be: user, domain, tenant, system
+    roles: ["sales", "sales-manager", "admin"]
+    
+  # Approval requirements
+  approval:
+    required: true
+    approvers: ["human"]  # Can be: human, system, none
+    
+  # Execution
+  execution:
+    provider: "salesforce"
+    operation: "update"
+    timeout: "30 seconds"
+    
+  # Receipt
+  receipt:
+    generate: true
+    fields: ["oldValue", "newValue", "timestamp", "user", "approval"]
+```
+
+### 2. Capability Discovery
+
+Twin and agents **discover** available capabilities dynamically:
+
+```
+Twin: "What can I do with this opportunity?"
+     ↓
+Capability Fabric: "Here are the available actions:
+  - salesforce.opportunity.read (no approval)
+  - salesforce.opportunity.update (approval required)
+  - salesforce.opportunity.stage.update (approval required)
+  - salesforce.opportunity.amount.update (approval required)
+  - salesforce.opportunity.close (approval required)
+  - salesforce.note.create (no approval)"
+```
+
+### 3. Capability Invocation
+
+When a capability is invoked:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    CAPABILITY INVOCATION FLOW                   │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  1. Request: Twin proposes capability invocation                │
+│     ↓                                                      │
+│  2. Validation: Capability Fabric validates:                  │
+│     - Does capability exist?                                 │
+│     - Is requester authorized? (scope + roles)                │
+│     - Are inputs valid? (schema validation)                  │
+│     ↓                                                      │
+│  3. If validation fails:                                    │
+│     - Return error with details                             │
+│     - Log attempt for audit                                 │
+│     ↓                                                      │
+│  4. If validation passes:                                  │
+│     - Check approval requirements                           │
+│     - If approval required: prompt for approval             │
+│     - If no approval: proceed to execution                   │
+│     ↓                                                      │
+│  5. Approval (if required):                                │
+│     - Present approval request to human                    │
+│     - Show: what will change, why, impact                    │
+│     - Human: Approve or Reject                              │
+│     ↓                                                      │
+│  6. Execution:                                              │
+│     - Route to appropriate provider (Salesforce, etc.)      │
+│     - Execute with delegated identity                       │
+│     - Handle success/failure                               │
+│     ↓                                                      │
+│  7. Receipt:                                               │
+│     - Generate receipt of execution                         │
+│     - Store in Spine Fabric for continuity                   │
+│     - Return receipt to requester                           │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 4. Capability Categories
+
+Capabilities are organized into categories:
+
+| Category | Description | Examples |
+|----------|-------------|----------|
+| **CRM** | Customer relationship management | opportunity.update, contact.create, account.search |
+| **Communication** | Email, chat, calls | email.send, slack.post, meeting.schedule |
+| **Finance** | Billing, payments, invoices | invoice.create, payment.record, subscription.update |
+| **Project** | Tasks, issues, projects | issue.create, task.update, project.link |
+| **Document** | Files, knowledge | document.create, document.link, document.search |
+| **System** | Workspace management | user.invite, domain.configure, connector.add |
+| **AI** | AI-specific actions | twin.analyze, twin.draft, twin.summarize |
+
+---
+
+## Key Principles
+
+### 1. Explicit Scope
+
+Every capability has an explicit **scope** that defines who can invoke it:
+
+| Scope | Description | Example |
+|-------|-------------|---------|
+| `user` | Only the authenticated user | twin.draft (personal drafts) |
+| `domain` | Users in the same domain | salesforce.opportunity.update |
+| `tenant` | All users in the tenant | connector.configure |
+| `system` | System-only (not user-invokable) | memory.consolidate |
+
+### 2. Required Approval
+
+Every capability defines whether it requires **approval**:
+
+| Approval Level | Description | Example |
+|---------------|-------------|---------|
+| `none` | No approval needed | crm.contact.read |
+| `human` | Human must approve | crm.opportunity.update |
+| `system` | System auto-approves (with audit) | memory.index |
+
+### 3. Full Audit Trail
+
+Every capability invocation generates a **receipt** with:
+
+```json
+{
+  "receiptId": "rcpt_abc123",
+  "capability": "salesforce.opportunity.stage.update",
+  "requester": {
+    "type": "twin",
+    "user": "john@acme.com",
+    "domain": "sales"
+  },
+  "inputs": {
+    "opportunityId": "001xx000003DGb0AAS",
+    "newStage": "Closed Won"
+  },
+  "approval": {
+    "required": true,
+    "approvedBy": "john@acme.com",
+    "approvedAt": "2026-09-02T10:00:00Z",
+    "justification": "Customer signed contract"
+  },
+  "execution": {
+    "provider": "salesforce",
+    "operation": "update",
+    "status": "success",
+    "startedAt": "2026-09-02T10:00:05Z",
+    "completedAt": "2026-09-02T10:00:07Z"
+  },
+  "result": {
+    "oldValue": "Negotiation",
+    "newValue": "Closed Won",
+    "salesforceId": "001xx000003DGb0AAS"
+  },
+  "timestamp": "2026-09-02T10:00:07Z"
+}
+```
+
+### 4. Idempotency
+
+Every capability invocation is **idempotent** — invoking the same capability with the same inputs produces the same result:
+
+```
+First invocation:  capability.update(opportunityId="123", stage="Closed Won")
+  → Result: Stage changed to "Closed Won"
+  → Receipt: rcpt_abc123
+
+Second invocation: capability.update(opportunityId="123", stage="Closed Won")
+  → Result: Stage already "Closed Won", no change
+  → Receipt: rcpt_abc123 (same receipt ID)
+```
+
+---
+
+## Use Cases
+
+### 1. Sales: Update Opportunity Stage
+
+**Without Capability Fabric**:
+```
+Twin: "The opportunity is at 90% probability, should I close it as won?"
+User: "Yes"
+Twin: Updates opportunity directly → No audit trail
+```
+
+**With Capability Fabric**:
+```
+Twin: "The opportunity is at 90% probability. I can close it as won, but this requires approval.
+      
+      Proposed change:
+      - Opportunity: Deal-123 (Acme Inc - $150K)
+      - Stage: Negotiation → Closed Won
+      - Probability: 90% → 100%
+      
+      Approve? [Yes/No]"
+User: "Yes, customer signed this morning"
+Twin: Executes → Records receipt → Confirms: "Deal-123 closed as won. Receipt: rcpt_xyz789"
+```
+
+**Result**: Governed change with full audit trail.
+
+### 2. Customer Success: Create Support Case
+
+**Without Capability Fabric**:
+```
+Twin: "Customer reported a login issue, should I create a case?"
+User: "Yes"
+Twin: Creates case directly → No oversight
+```
+
+**With Capability Fabric**:
+```
+Twin: "Customer (john@acme.com) reported: 'Can't login to app'. 
+      I can create a support case, but this requires approval.
+      
+      Proposed case:
+      - Title: Login Issue - John Smith
+      - Account: Acme Inc
+      - Contact: john@acme.com
+      - Priority: High
+      - Description: Customer reports cannot login to application
+      
+      Approve? [Yes/No]"
+User: "Yes, assign to support-tier-2"
+Twin: Creates case → Records receipt → Confirms: "Case CASE-456 created. Receipt: rcpt_abc456"
+```
+
+**Result**: Governed case creation with human oversight.
+
+### 3. Finance: Record Payment
+
+**Without Capability Fabric**:
+```
+Twin: "Payment received for Invoice INV-123, should I mark it as paid?"
+User: "Yes"
+Twin: Marks invoice as paid → No verification
+```
+
+**With Capability Fabric**:
+```
+Twin: "Payment of $1,500 received for Invoice INV-123 (Acme Inc). 
+      I can record this payment, but this requires approval.
+      
+      Proposed payment:
+      - Invoice: INV-123
+      - Amount: $1,500.00
+      - Method: ACH Transfer
+      - Reference: ACH-987654
+      - Date: 2026-09-02
+      
+      Approve? [Yes/No]"
+User: "Yes, matches our bank statement"
+Twin: Records payment → Records receipt → Confirms: "Payment recorded. Receipt: rcpt_def321"
+```
+
+**Result**: Governed financial operation with audit trail.
+
+---
+
+## Capability Examples
+
+### CRM Capabilities
+
+```yaml
+# Read a contact
+- id: crm.contact.read
+  scope: domain
+  approval: none
+  input: { contactId: string }
+  
+# Update a contact
+- id: crm.contact.update
+  scope: domain
+  approval: human
+  input: { contactId: string, fields: object }
+  
+# Search contacts
+- id: crm.contact.search
+  scope: domain
+  approval: none
+  input: { query: string, limit: number }
+  
+# Create opportunity
+- id: crm.opportunity.create
+  scope: domain
+  approval: human
+  input: { accountId: string, name: string, amount: number, stage: string }
+  
+# Update opportunity stage
+- id: crm.opportunity.stage.update
+  scope: domain
+  approval: human
+  input: { opportunityId: string, newStage: string }
+```
+
+### Communication Capabilities
+
+```yaml
+# Send email
+- id: communication.email.send
+  scope: user
+  approval: human
+  input: { to: string[], subject: string, body: string, attachments: string[] }
+  
+# Post Slack message
+- id: communication.slack.post
+  scope: domain
+  approval: human
+  input: { channel: string, message: string }
+  
+# Reply to thread
+- id: communication.thread.reply
+  scope: domain
+  approval: human
+  input: { threadId: string, message: string }
+```
+
+### Finance Capabilities
+
+```yaml
+# Create invoice
+- id: finance.invoice.create
+  scope: domain
+  approval: human
+  input: { accountId: string, amount: number, dueDate: date, items: array }
+  
+# Record payment
+- id: finance.payment.record
+  scope: domain
+  approval: human
+  input: { invoiceId: string, amount: number, method: string, reference: string }
+  
+# Update subscription
+- id: finance.subscription.update
+  scope: domain
+  approval: human
+  input: { subscriptionId: string, planId: string, quantity: number }
+```
+
+---
+
+## Governance Rules
+
+### 1. Write Operations Always Require Approval
+
+Any capability that **modifies data** in a source system requires human approval:
+- Create, Update, Delete operations
+- Status changes
+- Financial transactions
+
+### 2. Read Operations May Require Approval
+
+Read operations typically don't require approval, but can be configured to:
+- Sensitive data access
+- Cross-domain reads
+- Bulk data exports
+
+### 3. Approval Workflow
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    APPROVAL WORKFLOW                           │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  1. Capability invoked with approval:required = true          │
+│     ↓                                                      │
+│  2. Capability Fabric generates approval request:             │
+│     - What capability is being invoked                        │
+│     - Who is requesting it (Twin, agent, human)                │
+│     - What are the inputs                                    │
+│     - What will change                                       │
+│     - What is the impact                                     │
+│     ↓                                                      │
+│  3. Approval request routed to:                             │
+│     - Human user (default)                                  │
+│     - Specific role (e.g., manager)                          │
+│     - System auto-approval (with audit)                     │
+│     ↓                                                      │
+│  4. Approver reviews and decides:                           │
+│     - Approve: Capability executes                          │
+│     - Reject: Capability aborted, reason logged              │
+│     - Request changes: Capability returns to requester       │
+│     ↓                                                      │
+│  5. If approved:                                           │
+│     - Execute capability                                    │
+│     - Generate receipt                                      │
+│     - Notify requester and approver                         │
+│     ↓                                                      │
+│  6. If rejected:                                            │
+│     - Abort execution                                       │
+│     - Log rejection reason                                  │
+│     - Notify requester                                      │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 4. Approval Policies
+
+Configure approval policies per capability:
+
+```yaml
+approvalPolicies:
+  - capability: "crm.opportunity.update"
+    required: true
+    approvers: ["human"]
+    
+  - capability: "finance.payment.record"
+    required: true
+    approvers: ["finance", "admin"]  # Specific roles
+    
+  - capability: "crm.contact.read"
+    required: false
+    
+  - capability: "system.user.invite"
+    required: true
+    approvers: ["admin"]  # Only admins can approve
+```
+
+---
+
+## Integration with Twin and Agents
+
+### Twin's Capability Access
+
+Twin can invoke capabilities based on:
+1. **User's permissions**: Twin can only do what the user can do
+2. **Domain scope**: Twin operates within the user's domain
+3. **Approval requirements**: Twin always requests approval for governed actions
+
+```
+User: "Twin, what can you do with this opportunity?"
+Twin: "I can:
+      - Read the opportunity details (no approval needed)
+      - Update the stage (approval required)
+      - Update the amount (approval required)
+      - Add a note (no approval needed)
+      - Search for related opportunities (no approval needed)
+      
+      What would you like me to do?"
+```
+
+### Agent Capability Access
+
+Domain agents (Sales Agent, CS Agent, etc.) can invoke capabilities based on:
+1. **Agent's role**: Each agent has defined capabilities
+2. **Domain scope**: Agents operate within their domain
+3. **Approval requirements**: Agents always request approval for governed actions
+
+```
+Sales Agent: "Opportunity Deal-123 has been in Negotiation for 30 days.
+             I can update the stage to Closed Lost, but this requires approval.
+             
+             Proposed change:
+             - Opportunity: Deal-123
+             - Stage: Negotiation → Closed Lost
+             - Reason: No response from customer
+             
+             Approve? [Yes/No]"
+```
+
+---
+
+## Troubleshooting
+
+### Capability Not Found
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Capability not found" | Capability doesn't exist | Check capability ID, contact admin |
+| "Capability disabled" | Capability is disabled | Enable capability in admin settings |
+
+### Authorization Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Not authorized" | User lacks required scope/role | Update user permissions |
+| "Domain mismatch" | Capability scoped to different domain | Check domain configuration |
+| "Tenant mismatch" | Capability scoped to different tenant | Check tenant configuration |
+
+### Approval Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Approval required" | Capability requires approval | Provide approval or configure auto-approval |
+| "No approvers available" | No users with approval rights | Assign approvers in admin settings |
+| "Approval timeout" | Approver didn't respond in time | Extend timeout or re-request approval |
+
+### Execution Issues
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| "Execution failed" | Provider error | Check provider status, retry |
+| "Timeout" | Operation took too long | Increase timeout, optimize operation |
+| "Invalid input" | Input validation failed | Fix input values, retry |
+
+---
+
+## Best Practices
+
+### 1. Start with Read-Only Capabilities
+When onboarding a new tool:
+1. Enable read capabilities first
+2. Verify data syncs correctly
+3. Test with non-critical data
+4. Then enable write capabilities
+
+### 2. Use Approval Policies Wisely
+- **High impact**: Always require approval (financial, status changes)
+- **Medium impact**: Require approval for new users, allow auto-approval for experienced users
+- **Low impact**: No approval needed (reads, searches)
+
+### 3. Audit Capability Usage
+Regularly review:
+- Which capabilities are being used
+- Which users are invoking capabilities
+- Approval patterns and rejection reasons
+- Execution success/failure rates
+
+### 4. Test Capabilities in Sandbox
+Before enabling in production:
+1. Test in sandbox environment
+2. Verify inputs and outputs
+3. Test approval workflows
+4. Verify receipt generation
+
+### 5. Document Custom Capabilities
+For custom capabilities:
+- Document the purpose
+- Document the inputs and outputs
+- Document the approval requirements
+- Document the expected behavior
+
+---
+
+## Related
+
+- [Spine Fabric Overview](/public/platform/spine-fabric-overview) — The shared context layer
+- [One Auth Overview](/public/platform/one-auth-overview) — Unified identity across all systems
+- [Governance Engine Overview](/public/platform/governance-overview) — How write approvals work
+- [Capabilities Reference](/development/contracts/capability) — Technical capability specifications
+- [Capability Fabric Architecture (Internal)](/internal/architecture/CAPABILITY_FABRIC_IMPLEMENTATION) — Implementation details
+
+---
+
+## Support
+
+- **Capability Issues**: [support@integratewise.ai](mailto:support@integratewise.ai)
+- **Capability Requests**: [product@integratewise.ai](mailto:product@integratewise.ai) — Request new capabilities
+- **Status**: [status.integratewise.ai](https://status.integratewise.ai)
