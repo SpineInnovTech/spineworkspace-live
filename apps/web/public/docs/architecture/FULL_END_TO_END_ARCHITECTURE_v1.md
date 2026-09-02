@@ -385,7 +385,9 @@ A capability entry names its execution path, authority requirement, risk, approv
 - **MCP Pool** — see §15.
 - **Spine/Native** — platform-native capabilities over governed context.
 
-> **Verification status:** the three-path routing model is **canonical as an architectural target**, but its implementation remains **UNVERIFIED** until capability catalog → routing → provider execution is demonstrated from live runtime wiring and tests. This separates the architecture decision from the implementation evidence, and must not be promoted from target to verified implementation without that evidence.
+> **Verification status (evidence-based, 2026-09-03 — see `CAPABILITY_ROUTING_EVIDENCE.md`):**
+> the **single governed chain** `Intent → Catalog → Fabric → Governance → Approval → Hermes → Connector` is **code-verified** (deterministic resolver, immutable planHash, signed single-use approval tokens, real service-binding RPC, 45/45 package tests) but **terminates in a stub** — the loader's provider-operations endpoint returns a synthetic receipt without contacting a provider.
+> The **three-path routing (Local | MCP Pool | Spine/native) remains target-only**: no Local or MCP Pool route exists in the canonical fabric (MCP Pool is a parallel, unconnected subsystem), and Spine is deliberately **not** an execution route — it is reached via governed promotion after reconciliation. The model must not be promoted from target to verified until the terminal provider leg is real and the Local/MCP routes exist.
 
 ---
 
