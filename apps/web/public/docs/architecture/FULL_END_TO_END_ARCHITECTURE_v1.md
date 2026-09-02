@@ -1,327 +1,598 @@
-# IntegrateWise — Full End-to-End Architecture
+# IntegrateWise — End-to-End Architecture: Canonical Companion
 
-**Status**: CANONICAL-CONFORMANT EXPLANATORY COMPANION — FROZEN
-**Date**: September 3, 2026
-**Authority**: The Founder Canon (`CANON.md`, `ARCHITECTURE_LOCK_v2.md`, `CANONICAL_ARCHITECTURE.md`) is the sole architecture authority. This document is a canonical-conformant explanation of the whole system. Sections labeled **derived synthesis** are analytical lenses, not canonical taxonomy.
-
-**Authority hierarchy**:
-
-| Layer | Role |
-|---|---|
-| Founder Canon | authority |
-| This end-to-end companion | canonical-conformant explanation |
-| Nine Planes / Three Fabrics sections | derived synthesis (analytical only) |
-| P2.4 evidence artifacts | runtime proof |
-**Frozen formulation**:
-
-> **IntegrateWise is the organizational continuity platform for the human–AI
-> enterprise. It connects an organization's ecosystem into a mandatory,
-> adaptive Business Context Spine; projects that shared reality into human
-> and AI work environments; gives the Twin the context and capabilities to
-> carry cognitive work; governs and coordinates consequential execution; and
-> structurally returns verified outcomes into organizational memory so every
-> subsequent piece of work begins with better context.**
-
-**Deepest invariant**:
-
-> **Humans and AI should not have to reconstruct the organization every time
-> they need to do work.**
+> **Status:** FROZEN — explanatory companion, derived, not authority
+> **Version:** 1.0 (frozen 2026-09-03, after two review rounds)
+> **Supersedes:** end-to-end writeup v1 (2026-09-03), first revision v2 (2026-09-03), and the pre-freeze refined draft
+> **Authority order:** `SpineWorkspace_Founder_Canon_2026-08-31.md` and the architecture authority chain in `CANON.md` > this document. Where this document conflicts with canon, canon wins.
+> **Documentation architecture:** the Founder Canon remains authority; this document explains it; repository alignment and evidence documents prove how much of it is implemented. Product loop first → machine second → implementation proof last. **No further architecture should be added to this document.**
 
 ---
 
-## 1. The two dimensions (never collapse)
+## 0. Read this first
 
-| Dimension | Question it answers | Chain |
-|---|---|---|
-| **Organizational lifecycle** | What the system *accomplishes* | Business Context → Work → Outcome → Continuity |
-| **Technical execution stack** | How the system *makes it happen* | Identity → Ecosystem → Discovery/Activation → Ingestion → Spine → Projection → Twin → Capability → Governance → Execution → Reconciliation |
+There are two dimensions that must not be collapsed:
 
-The Founder Canon makes **Business Context the semantic foundation**: people,
-work, AI, agents, knowledge, memory, capabilities, tools, communication,
-decisions, governance, execution, evidence, projection and continuity all
-derive meaning from their relationship to the business.
-
-## 2. The business-level loop
+1. **The organizational lifecycle** — what the system accomplishes:
+   `Business Context → Work → Outcome → Continuity`
+2. **The technical execution stack** — how the system makes it happen. The chain does not end at reconciliation; closure continues through governed write-back and rehydration into the next work state:
 
 ```text
-ORGANIZATION (goals · KPIs · strategy · people · policies)
-      ↓
-BUSINESS CONTEXT (reality · work · decisions · relationships ·
-                  knowledge · evidence · outcomes · continuity)
-      ↓
-HUMAN PARTICIPANT          AI PARTICIPANT
-Personal Contextual        AI Continuity
-     Memory                    Memory
-      └──────────┬──────────────┘
-                 ↓
-              SHARED WORK → OUTCOME → SPINE CONTINUITY
+Identity
+→ Ecosystem
+→ Discovery / Activation
+→ Ingestion
+→ Spine
+→ Projection / Active Context
+→ Human / AI Work
+→ Capability
+→ Governance
+→ Execution
+→ Outcome
+→ Re-ingestion
+→ Verification
+→ Reconciliation
+→ Governed Spine Update
+→ Projection Refresh / Rehydration
+→ Next Work
 ```
 
-**Shared business reality; separate participant continuity.**
+The first is the product. The second is the machine — and the machine is a **closed loop**, not a one-way pipeline.
 
-### Primary end-to-end explanation (frozen)
+The Founder Canon makes **Business Context the semantic foundation**: people, work, AI, agents, knowledge, memory, capabilities, tools, communication, decisions, governance, execution, evidence, projection and continuity all derive their meaning from their relationship to the business. Anything that cannot be related to business context, work, or outcome has a questionable place in this architecture.
+
+---
+
+## 1. The business-level loop
+
+Business Context is **both the semantic starting point and the continuity destination**. The loop returns to Business Context through updated projection — it does not terminate in a separate "memory" destination:
 
 ```text
-                         BUSINESS CONTEXT
-                                │
-                                ▼
-                         ┌─────────────┐
-                         │    SPINE    │
-                         │ CONTINUITY  │
-                         └──────┬──────┘
-                                │
-                 ┌──────────────┴──────────────┐
-                 ▼                             ▼
-              HUMAN                          TWIN
-                 │                             │
-       Personal Contextual             AI Active Context
-            Memory                            │
-                                      ┌───────┼────────┐
-                                      │       │        │
-                                   Memory  Authority  Capabilities
-                                      │       │        │
-                                      └───────┼────────┘
-                                              ▼
-                                             WORK
-                                              │
-                                              ▼
-                                      CAPABILITY FABRIC
-                                              │
-                                              ▼
-                                          GOVERNANCE
-                                              │
-                                              ▼
-                                            HERMES
-                                              │
-                                              ▼
-                                          EXECUTION
-                                              │
-                                              ▼
-                                       OUTCOME EVENT
-                                              │
-                                              ▼
-                                         VERIFICATION
-                                              │
-                                              ▼
-                                       RECONCILIATION
-                                              │
-                                              ▼
-                                            SPINE
-                                              │
-                                              ▼
-                                      UPDATED CONTEXT
-                                              │
-                                              ▼
-                                          NEXT WORK
+                 ORGANIZATION
+              Goals · Objectives · KPIs
+                         │
+                         ▼
+                 BUSINESS CONTEXT
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        HUMAN PARTICIPANT     AI PARTICIPANT
+              │                     │
+        Personal Context       AI Continuity
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+                        WORK
+                         ▼
+                 GOVERNED ACTION
+                         ▼
+                      OUTCOME
+                         ▼
+              VERIFY / RECONCILE
+                         ▼
+                BUSINESS CONTEXT
+                         │
+                  updated projection
+                         ▼
+                    NEXT WORK
 ```
 
-## 3. The nine planes — DERIVED SYNTHESIS (not canonical taxonomy)
+Underneath this loop sits the complete technical machine.
 
-> Derived synthesis — not canonical taxonomy. Useful compression; do not
-> promote to authority or build tooling that assumes this taxonomy.
+---
+
+## 2. Identity → Authority
+
+Everything begins with One Auth. It is not `login → session`; it is the bootstrap of **who, where, and under what authority**:
 
 ```text
-ORGANIZATIONAL   Business Context → Lifecycle → Work → Decisions → Outcomes
-EXPERIENCE       Projection Engine → Human Workbench → Twin Workbench
-COGNITIVE        Twin → Context Assembly → Model Resolver → AI Continuity
-WORK             Work → Tasks → Activities → Human/AI/Agent allocation
-CAPABILITY       Discovery → Catalog → Fabric → (Local | MCP Pool | Spine/Native)
-AUTHORITY        One Auth → Identity → Scope → Policy → Governance → Approval
-EXECUTION        Hermes → MCP/API/Agent/Workflow/Browser/Local → Provider
-CLOSURE          Outcome → Sync → Verification → Reconciliation → Writer
-CONTINUITY       Adaptive Spine → Business Memory → Projection → Next Work
+                    IW ONE AUTH
+                         │
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+      Human             Twin             Agent
+        └────────────────┼────────────────┘
+                         ▼
+             Tenant / Workspace / Role
+                         ▼
+             Scope / Consent / Authority
+                         ▼
+                    Delegation
 ```
 
-Across all planes: **INFRASTRUCTURE** — compute, storage, events, queues,
-secrets, cache, observability, idempotency/dedup/retry/DLQ, tenant isolation,
-deployment.
+Provider credentials (Google OAuth, GitHub App, Salesforce OAuth, Slack OAuth, API keys, MCP credentials) answer *"can this connection access the system?"* One Auth answers *"who is using it, inside which tenant/workspace, with which authority?"*
 
-## 4. Canonical separations (required)
+**Invariant:** downstream services consume the established identity, tenant, workspace, scope and authority context; they must not independently redefine the actor's authority model. **Capability authorization remains subject to Governance** — One Auth establishes the authority context; it does not pre-authorize consequential operations at login.
+
+---
+
+## 3. Ecosystem → Connect the organization
+
+The Integration Manager owns the ecosystem lifecycle: connections, OAuth, provider setup, discovery, schemas, objects, events, webhooks, mappings, subscriptions, sync, health.
+
+It spans SaaS systems, APIs, databases, files, email, communication systems, internal systems, external agents, MCP servers, local capabilities and plugins.
+
+**Invariant:** the Integration Manager does **not** become the organizational source of truth. It obtains external reality and feeds it into the governed context pipeline (§6). No provider — Salesforce, Jira, Slack, HubSpot — becomes truth.
+
+---
+
+## 4. Discovery → Understand what exists
+
+Discovery maps the available world across systems/data, capabilities, schemas, agents, MCP and models. It is strictly separated from authorization:
 
 ```text
-Discovery   "What exists?"          ≠  authorization
-Capability  "How can it be done?"   ≠  permission
-Governance  "May it be done?"       →  ALLOW / DENY / APPROVAL
-Hermes      "How is it coordinated?"   execution coordination, not truth, not reasoning
-Execution   "Perform it."
-Verification "What actually happened?"  HTTP 200 ≠ business outcome verified
-Reconciliation "What becomes organizational state?"  → governed writer → Spine
+Discovery            → "What exists?"
+Capability Fabric    → "How can it be performed?"
+Governance           → "May it be performed by this actor?"
+Hermes               → "Coordinate the authorized plan."
+Execution Provider   → "Perform it."
+Verification         → "What actually happened?"
+Reconciliation       → "What becomes organizational state?"
 ```
 
-**Triage classifies. Governance decides. Pipeline promotes. Spine owns
-organizational memory. Twin consumes the governed result.**
+**Invariant:** discovery ≠ authorization. Capability metadata never becomes accidental permission.
 
-Two read/execute paths stay distinct (**target/canonical routing model** —
-catalog surface is parity-tested; full routing is an open runtime-verification
-item pending the capability-routing proof):
+---
+
+## 5. Configuration → Activation
+
+Discovery tells us what exists. Configuration determines what is selected. Then the Activation Bridge **compiles** the active operating environment:
 
 ```text
-WORKBENCH READ:    Projection API → Business Context → Spine
-AGENT EXECUTION:   Capability Fabric → MCP Pool → MCP Server → Provider
+             ACTIVATION MANAGER
+                     ▼
+              ACTIVATION BRIDGE  (runtime compiler)
+                     ▼
+        ┌─────────────────────────────┐
+        │ ACTIVE OPERATING ENVIRONMENT│
+        │ Identity · Tenant           │
+        │ Workspace · Role            │
+        │ Connections · Policies      │
+        │ Data · Capabilities         │
+        │ Agents · Readiness          │
+        │ Runtime configuration       │
+        └──────────────┬──────────────┘
+                       ▼
+                ACTIVE WORKSPACE
 ```
 
-Open verification item: code-level proof that intent resolves through
-`Intent → Capability Catalog → Capability Fabric → {Local | MCP Pool |
-Spine/native} → Governance → Hermes → Provider` at runtime — manifests/tests
-must demonstrate each path before this diagram is treated as operationally
-proven rather than target.
+This is a **compiler boundary**, not an onboarding UI. The active environment is recompiled when operating conditions change: connector added, role changed, policy changed, capability installed, MCP activated, provider disabled, workspace configuration changed. This is what lets the Workbench adapt without spawning a separate product per department.
 
-MCP is a protocol. Spine is organizational continuity. MCP Pool is managed
-capability infrastructure. IW Spine Network MCP is the external access
-boundary into IntegrateWise.
+---
 
-## 5. Base Spine (mandatory, additive-only)
+## 6. Two named flows — context pipeline and work/execution loop
+
+The system has two distinct flows that must never share a name. "Pipeline" refers to the **context pipeline** only; the execution side is the **work/execution loop** (§20), and **Continuity/Rehydration** is the bridge between them.
+
+### The context pipeline
 
 ```text
-MANDATORY BASE SPINE + department + industry + role + connector
-                      + tenant + contextual expansion = EFFECTIVE SPINE
+CONTEXT PIPELINE
+External Reality
+→ Gateway
+→ Loader Runtime
+→ Normalizer
+→ Triage
+→ Governed Spine Writer
+→ Business Context
 ```
 
-The base cannot be reduced, replaced or redefined by a role, connector or
-industry. The organization — not Salesforce, Jira or Slack — owns the
-semantic model.
+**Invariant:** *Triage classifies. Governance decides. The pipeline promotes. The Spine owns organizational memory. The Twin consumes the governed result.* No arbitrary connector, agent, or AI model may silently declare organizational truth.
 
-## 6. AI Active Context (canonical, 8 components)
-
-The Twin does not retrieve "memory" — its active context is composed, and it
-is **situational and governed**, not merely "context + memory + conversation":
+### The work/execution loop
 
 ```text
-AI ACTIVE CONTEXT
-│
-├── Business Context Projection
-├── AI Continuity Memory
-├── Current Objective
-├── Current Work State
-├── Evidence
-├── Authority Envelope
-├── Available Capabilities
-└── Agent Runtime State
+WORK / EXECUTION LOOP
+Intent
+→ Work
+→ Capability
+→ Governance
+→ Approval
+→ Hermes
+→ Execution
+→ Outcome
+→ Verification
+→ Reconciliation
+→ Spine
 ```
 
-**Authority Envelope + Available Capabilities** are what prevent:
+### The bridge
 
 ```text
-"I know about it"      ≠  "I am authorized to do it"
-"I can discover a capability"  ≠  "I am allowed to invoke it"
+Governed Spine Update
+→ Projection Refresh
+→ Rehydration
+→ Next Work
 ```
 
-## 7. Three memory domains
+The bridge is what closes the loop: verified outcomes re-enter Business Context, projections invalidate, workbenches rehydrate, and the next piece of work begins with better context.
 
-| Domain | Content | Served to |
-|---|---|---|
-| **Business Memory** | What has become organizational knowledge/reality | Everyone/projections |
-| **Personal Contextual Memory** | What matters to the individual participant | Human Workbench |
-| **AI Continuity Memory** | What the AI participant needs to continue effectively | Twin Workbench |
+---
 
-The AI cannot silently turn private working memory into organizational truth.
-Promotion goes through governed paths only.
+## 7. Base Spine → Adaptive Spine
 
-## 8. The three fundamental fabrics — DERIVED SYNTHESIS (not canonical taxonomy)
-
-> Derived synthesis — not canonical taxonomy. The Founder Canon does not
-> define a fabrics taxonomy; treat this as an analytical lens only.
+Every tenant starts with the **mandatory Base Spine** — never "whatever this connector happens to expose":
 
 ```text
-SPINE FABRIC        carries organizational context, integration, continuity, state
-CAPABILITY FABRIC   carries the abstraction from business intent to executable capability
-TWIN                carries the human's cognitive load
+MANDATORY BASE SPINE
+  + Department Expansion
+  + Industry Expansion
+  + Role Expansion
+  + Connector Expansion
+  + Tenant Expansion
+  + Contextual Expansion
+  = EFFECTIVE SPINE
 ```
 
-Everything else gives these three reach, authority and durability.
+**Invariant:** expansion is **additive only**. The base cannot be reduced, replaced or redefined by a role, connector or industry. The organization — not any provider — owns the semantic model.
 
-## 9. The operating loop (reduced)
+---
+
+## 8. Spine Fabric → the connective tissue
+
+The Spine Fabric is where the architecture converges. It carries business state, work state, knowledge, memory, continuity, relationships, decisions, events, evidence, provenance, policies, capability state and outcomes.
+
+It is **not** the MCP server, not the MCP Pool, not the orchestrator, not the AI model, not the capability router, and not merely a database. The distinction:
 
 ```text
-BUSINESS CONTEXT → WORK → HUMAN/TWIN → INTENT → CAPABILITY FABRIC
-  → GOVERNANCE → HERMES → EXECUTION → OUTCOME EVENT → VERIFICATION
-  → RECONCILIATION → SPINE → BUSINESS MEMORY + NEW CONTEXT → NEXT WORK
+DATABASE  →  "What records exist?"
+SPINE     →  "What is true, what happened, why, who owns it,
+              what work is underway, what decisions were made,
+              what evidence supports them, what happens next?"
 ```
 
-## 10. The twelve invariants (deepest laws)
+It is the mechanism through which fragmented systems become connected organizational context and continuity. The ESB hub metaphor was explicitly rejected by the July architecture correction: tools connect once, and governed context becomes reusable.
 
-1. **Business Context is the semantic foundation** — anything unrelated to business context/work/outcome is architecturally questionable.
-2. **One organizational reality** — many projections ≠ many truths.
-3. **Base Spine is mandatory** — Base + Expansion, never connector-defines-organization.
-4. **Participant continuity is separate** — business / personal / AI memory stay distinct.
-5. **Discovery ≠ authorization.**
-6. **Capability ≠ permission.**
-7. **Twin ≠ authority** — Twin may prepare ACT; it never owns ACT.
-8. **Execution ≠ completion** — HTTP 200 ≠ verified outcome.
-9. **Outcome must return to Spine** — write-back is structural, not optional.
-10. **Execution paths are replaceable** — Local/MCP/API/Agent/Workflow/Browser may change; capability contracts and business context persist.
-11. **Spine is persistent** — continuity survives human departure, AI/model/connector/provider/application replacement.
-12. **No silent state** — no outcome without trace; no completion without verification; no canonical change without governed write; no memory promotion without authority.
+### Storage — logical authority over physical placement
 
-## 11. OODA = the human control grammar
+The architecture freezes the **logical Spine contract**, not a vendor-specific database. Physical implementation may use Postgres/Neon, D1, object storage, vector/search, event stores, caches and queues underneath the logical contract. The planes:
+
+```text
+                  LOGICAL SPINE
+             ┌─────────┴─────────┐
+       CANONICAL PLANE      OPERATIONAL PLANE
+       Governed Neon/       Bounded, reconstructable
+       Postgres truth       D1/KV runtime state
+             │               cache · queues
+       promoted truth        execution state
+       business entities     reconciliation state
+       relationships
+       decisions · governance
+       evidence · outcomes
+```
+
+**Invariant:** only the governed pipeline/writer path may commit canonical organizational truth. Operational stores accelerate, coordinate and execute — they never silently become truth.
+
+---
+
+## 9. Three memory domains
+
+There are three distinct continuity domains, and they must remain distinct:
+
+```text
+                    BUSINESS CONTEXT
+              ┌────────────┼────────────┐
+              ▼            ▼            ▼
+        BUSINESS       PERSONAL        AI
+         MEMORY     CONTEXTUAL     CONTINUITY
+              │         MEMORY        MEMORY
+              │            │            │
+              │            ▼            ▼
+              │      HUMAN          TWIN
+              │    WORKBENCH      WORKBENCH
+              └────────────┬────────────┘
+                           ▼
+                         WORK → OUTCOME
+                           ▼
+                   GOVERNED PROMOTION
+                           ▼
+                    BUSINESS MEMORY
+```
+
+- **Business Memory** — what has become organizational knowledge and reality.
+- **Personal Contextual Memory** — what matters to the individual while participating in the organization.
+- **AI Continuity Memory** — what the AI participant needs to continue work effectively.
+
+**Invariant:** *Shared business reality; separate participant continuity; governed promotion between scopes.* Personal and AI stores may share physical infrastructure as separate scoped stores or namespaces, but the AI can never silently turn its private working memory into organizational truth. This is why the Human Workbench and AI Workbench can collaborate without collapsing privacy, inference and organizational truth into one memory store.
+
+---
+
+## 10. AI Active Context — the composed, not retrieved, context
+
+The Twin does not simply "retrieve memory." Its active context is **composed**, per the Founder Canon, of eight components — and must remain eight:
+
+```text
+            AI ACTIVE CONTEXT
+  = Business Context Projection     (authoritative org reality)
+  + AI Continuity Memory            (persistent AI state)
+  + Current Objective
+  + Current Work State
+  + Evidence
+  + Authority Envelope              (what this Twin may do)
+  + Available Capabilities          (what this Twin may invoke)
+  + Agent Runtime State
+```
+
+**Do not simplify this composition.** The full eight-part form matters because:
+
+```text
+Context ≠ Authority
+Capability ≠ Permission
+Memory ≠ Truth
+```
+
+Active Context belongs at the **Projection/Context Assembly boundary** — it is the mechanism by which different participants receive appropriate, governed context. The **Authority Envelope** and **Available Capabilities** terms are what make Twin context governed rather than generic. Where permitted, relevant personal/contextual information may participate without becoming business truth.
+
+**Operating rule (Founder Canon):** *No participating worker — human, Twin, Spine Agent, ADK runtime, workflow or execution provider — begins meaningful work without a Spine-derived authorized context and Work identity.*
+
+---
+
+## 11. Projection → one reality, participant-specific views
+
+```text
+                 BUSINESS CONTEXT
+                        ▼
+                PROJECTION ENGINE
+              ┌─────────┴─────────┐
+        HUMAN PROJECTION     AI PROJECTION
+              ▼                   ▼
+      HUMAN WORKBENCH      TWIN WORKBENCH
+```
+
+Projection varies by role, department, industry, responsibility, authority, policy, active work, current context and data availability. The same account can project as a Sales view (opportunity, stakeholders, renewal, risks, next action), a Finance view (revenue, contract, invoice, exposure, forecast) or an Executive view (strategic account, risk, decision required) — **the underlying truth is never duplicated; the projection changes.** Many projections ≠ many truths.
+
+The Workbench is the human operating surface *across* source systems, not a replacement for them. Salesforce UI, Jira UI, Slack UI remain specialized source-system surfaces; adaptive behavior comes from projections, never from separate per-department products or page-shaped truth stores.
+
+---
+
+## 12. The OODA interaction grammar
+
+The human interaction surface resolves to four canonical actions, aligned with the product's shipped Final Framing language:
 
 | OODA | Human action | System meaning |
-|---|---|---|
-| Observe | **Store in Spine** | Capture truth/context/evidence |
-| Orient | **Ask Your Twin** | Understand the current context |
-| Decide | **Assign Your Twin** | Delegate work/intent |
-| Act | **Approve Twin's Action** | Authorize consequential execution |
+| --- | --- | --- |
+| **Observe** | **Store in Spine** | Capture truth / context / evidence |
+| **Orient** | **Ask Your Twin** | Understand the current context |
+| **Decide** | **Assign Your Twin** | Delegate work / intent |
+| **Act** | **Approve Twin's Action** | Authorize consequential execution |
 
-## 12. Customer Zero = proof of the entire architecture
+The full user flow is: `Resume → Orient → Decide → Govern → Execute → Reconcile → Transition → Continue.`
 
-Customer Zero is not a demo tenant; it is the first real operating environment
-of SpineWorkspace. The proof traverses the whole chain — One Auth → Ecosystem
-→ Discovery → Activation → Ingestion → Base/Adaptive Spine → Projection →
-Workbench → Twin → Work → Capability → Governance → Human approval → Hermes
-→ Execution → Outcome Event → Verification → Reconciliation → Spine → Memory
-→ Updated projection → Next work. Customer Zero remains a **controlled
-release** (not broad GA) until cloud authentication, secrets, deployment
-health, and end-to-end closure are verified in production-like conditions.
-
-## 13. P2.4 reframed: one vertical slice — DERIVED IMPLEMENTATION ROADMAP
-
-> Derived implementation roadmap — sequencing guidance, not architecture
-> authority. Phase authority remains the ROADMAP.
-
-P2.4 (live governed-execution proof) is one vertical slice through the whole
-architecture:
-
-```text
-Human/Twin intent → Work → Capability → Governance → Approval → Hermes
-  → Sandbox provider → Outcome → Verification → Reconciliation
-  → Action Ledger → Spine continuity
-```
-
-Stage 2 proves the slice **fails safely and remains explainable**. The
-compounding sequence that follows (derived implementation roadmap):
-
-```text
-P2.4 → memory promotion → three-memory separation → transcript continuity
-  → Neon/pgvector → batch-scale retrieval → more lifecycle coverage
-  → more connectors/capabilities → more organizational continuity
-```
+**Invariant:** Twin prepares ACT; it does not own ACT. The Twin is a contextual Workbench capability — it assembles context, researches, synthesizes, prepares, proposes, monitors and maintains continuity. It never writes truth, never mutates a provider directly, and never holds independent execution authority. Humans retain intent, priorities, judgment, consequential decisions, approvals and accountability.
 
 ---
 
-## 14. Implementation-status map (evidence-grounded, Sep 2026)
+## 13. Work → the unit of coordination
 
-Status legend: **verified** (tested/proven this session) · **partial** · **gap**.
+The basic unit is not a message, prompt, tool call, API request or task. It is **Work**; a Task is a component of Work. Work carries: objective, business context references, owner, executor, state and lifecycle, subtasks and dependencies, evidence, commitments, proposals, policy/authority envelope, available capabilities, expected and actual outcome, handoff history, and trace/continuity identifiers.
 
-| Plane / component | Implementation | Status |
-|---|---|---|
-| Authority — One Auth | Clerk session + `getAuthToken`/`getTenantId`; gateway JWT validation; server-resolved tenant | partial (Clerk-vs-Descope decision open) |
-| Authority — Governance | Policy decision in `TwinProposal.governance`; `decideContextActions` (19 tests); fail-closed guards | verified (deterministic) |
-| Capability — Catalog/Fabric | `packages/connectors` catalog + registry; MCP Pool governed manifest (parity-tested) | partial (routing proof pending live) |
-| Capability — MCP Pool | Pool guard `3ae07456` + caller forwarding `5bb5921b`; dormant until secret rollout | partial (ops rollout) |
-| Capability — IW Spine Network MCP | 19-tool public contract; remote runtime `services/mcp-connector`; standalone deprecated | verified (catalog parity 10/10) |
-| Execution — Hermes | Hermes worker (prod naming fixed `b8db82a9`); binds GOVERN → govern-prod | partial (**govern-prod not provisioned**) |
-| Closure — Outcome/Verification | `TwinProposal.execution` + reconciliation status; outcome-event contract | partial (live reconciliation unproven) |
-| Closure — Reconciliation writers | Pipeline promotion law; R13 canonical-Spine confinement | verified (architecture gate R1–R18) |
-| Continuity — Adaptive Spine | Spine Fabric contracts (16 root concepts); universal semantic fields (17/17) | verified (contracts) |
-| Continuity — Memory domains | Three-domain model articulated; TwinMemory specs superseded | gap (promotion + pgvector pending) |
-| Experience — Projection | `WorkspaceDiscoveryResponse` BFF + hook + Workbench (live) | verified (P0A) |
-| Experience — Action Ledger | Contract + safest-first state machine (12 tests) + BFF + UI | verified (P2.3b) |
-| Cognitive — Twin | Twin vNext proposal shape; contextual actions; Twin Law (no panels) | verified (contract/UI) |
-| Cognitive — AI Active Context (8 components) | contract articulation complete (Authority Envelope + Available Capabilities as governed bounds); runtime assembly of all 8 components | partial (70 staged items await human promotion; runtime composition pending) |
-| Proof — Customer Zero harness | 11-stage loop + 16 failure drills + parity (86-test gate) | verified (deterministic) |
-| Proof — P2.4 live slice | Scaffold + runbook + session plan; env contract frozen | gap (awaiting sandbox provisioning) |
+Work may be allocated across Human, Twin, specialist agent, external agent, workflow, connected system, or human + AI together — evaluated on capability, authority, responsibility, risk, complexity, context, urgency, cost, availability and policy. The system is a **work allocator**, not merely an agent executor.
 
-**Honest summary**: the authority/capability/closure planes are contractually
-complete and deterministically tested; the live slice (P2.4), memory
-promotion, three-memory separation, and transcript/pgvector continuity are
-the remaining proof surface.
+---
+
+## 14. Capability Fabric → from intent to executable capability
+
+The Twin should not independently discover and route through three mechanisms. One capability system answers:
+
+```text
+   TWIN → CAPABILITY CATALOG → CAPABILITY FABRIC
+                          ┌──────┼──────┐
+                        LOCAL  MCP POOL  SPINE/NATIVE
+```
+
+A capability entry names its execution path, authority requirement, risk, approval requirement and verification method — e.g. `renewal.proposal.create` → path `mcp`, authority `sales_manager`, risk `medium`, approval `required`, verification `CRM + outcome event`. This decouples business intent from provider-specific mechanics: connectors can change without breaking the work model.
+
+- **Local** — files, apps, scripts, desktop context, local MCP, local runtime. An execution path valued for proximity (private, fast, sandboxed); never a separate organizational truth system.
+- **MCP Pool** — see §15.
+- **Spine/Native** — platform-native capabilities over governed context.
+
+> **Verification status:** the three-path routing model is **canonical as an architectural target**, but its implementation remains **UNVERIFIED** until capability catalog → routing → provider execution is demonstrated from live runtime wiring and tests. This separates the architecture decision from the implementation evidence, and must not be promoted from target to verified implementation without that evidence.
+
+---
+
+## 15. MCP boundaries — two directions, three terms
+
+```text
+EXTERNAL AI (ChatGPT, Claude, IDE, external agents)
+        ▼
+  IW SPINE NETWORK MCP          ← external access boundary INTO IntegrateWise
+        ▼                     (MCP Connector owns client-facing access;
+   INTEGRATEWISE                 exposes governed context, projection,
+        ▼                       knowledge, memory, proposals, capability
+   MCP POOL                     discovery, governed execution)
+        ▼
+  APPROVED MCP CAPABILITIES     ← internal outward capability space
+        ▼
+  EXTERNAL / INTERNAL PROVIDERS
+```
+
+Terminology, frozen:
+
+- **MCP** — a protocol. Not the work model, not the product.
+- **IW Spine Network MCP** — the hosted remote boundary through which external AI enters IntegrateWise.
+- **MCP Pool** — a managed capability space/registry and routing mechanism for **approved** MCP capabilities, used by IntegrateWise to reach outward. It is **not** the Spine, not the business-context store, and must not become the default Workbench data plane.
+
+And the two paths that must remain distinct:
+
+```text
+WORKBENCH READ:  Workbench → Projection API → Business Context → Spine
+AGENT EXECUTION:  Capability Fabric → MCP Pool → MCP Server → Provider
+```
+
+MCP Pool routing is subject to the same verification rule as §14: traced from code and runtime, never inferred from diagrams.
+
+---
+
+## 16. Governance → the constitutional layer
+
+Before any consequential execution, Governance evaluates who, what, which tenant, which data, which capability, which policy, which risk, which authority — and whether approval is required. It does not discover capabilities and does not execute them; it authorizes.
+
+Policy decisions are exactly three:
+
+```text
+allowed            → execute under explicit pre-authorized policy
+approval_required  → proposal → scoped human approval → execute
+blocked            → deny
+```
+
+`allowed` is not a bypass — it is an explicit governed policy decision for a narrowly bounded operation. Consequential external mutations default to `approval_required`.
+
+When approval is required: Twin prepares → capability resolved → governance flags approval → Workbench presents **Approve Twin's Action** → approval recorded → Hermes may execute. That creates the auditable authority boundary: **human accountability is enforceable, not merely represented in UI.**
+
+---
+
+## 17. Hermes → execution coordination
+
+Hermes receives authorized plans and coordinates dispatch, dependency ordering, waiting, retries, approval pauses, timeouts, verification, failure handling and durable state persistence.
+
+Hermes is **execution coordination** — not organizational truth, not AI reasoning. The Twin reasons; Hermes executes what governance authorized. Never conflate the two.
+
+```text
+Hermes → Execution Provider (API · MCP · Agent · Browser · Workflow · Local runtime · Human task) → External System
+```
+
+The provider is replaceable. The capability contract is durable. The business context remains independent of the provider.
+
+---
+
+## 18. Outcome Event → mandatory closure
+
+The execution path does not say "done." It produces an observable outcome event — success, failure, partial, pending, or unknown — which **must not disappear** from the architecture:
+
+```text
+EXECUTION → OUTCOME EVENT → RE-INGESTION → VERIFICATION → RECONCILIATION
+```
+
+**Invariant:** *HTTP 200 ≠ business outcome verified.* Execution is not complete because the API returned success; external business state must be verified and reconciled. Reconciliation is part of correctness, not an observability add-on.
+
+Reconciliation's governed write-back changes organizational context, triggering projection invalidation, cache refresh, memory promotion, notifications, new work, new Twin context and new lifecycle state — the Continuity/Rehydration bridge of §6.
+
+---
+
+## 19. Action Ledger → operational truth about the action
+
+The Action Ledger sits across the whole execution lifecycle (Proposal → Governance → Approval → Execution → Outcome → Verification → Reconciliation → Ledger state) and is implemented in Stage 2 with two semantic rules that are now proven in code:
+
+**Safest-first precedence** — the ledger derives the most consequential state, not the latest event:
+
+```text
+Prior approval + Policy block  →  POLICY BLOCKED   (not APPROVED)
+Execution success + Reconciliation pending  →  NOT COMPLETED
+```
+
+**Degraded ≠ empty** — `source: unavailable` is fundamentally different from `actions: []`, so an operator can distinguish "no governed actions ever ran" from "the governed-action source is down." The ledger never manufactures an empty state.
+
+---
+
+## 20. The closed operating loop
+
+```text
+       BUSINESS CONTEXT
+              ▼
+             WORK
+        ┌─────┴─────┐
+      HUMAN        TWIN
+        └─────┬─────┘
+           INTENT
+              ▼
+     CAPABILITY FABRIC
+              ▼
+         GOVERNANCE
+              ▼
+           HERMES
+              ▼
+         EXECUTION
+              ▼
+       OUTCOME EVENT
+              ▼
+    RE-INGESTION · VERIFICATION
+              ▼
+       RECONCILIATION
+              ▼
+      GOVERNED SPINE UPDATE
+              ▼
+   PROJECTION REFRESH · REHYDRATION
+              ▼
+       BUSINESS CONTEXT  (updated)
+              ▼
+           NEXT WORK
+```
+
+The system is not a pipeline. It is a **closed continuity loop** — the organization does not have to reconstruct itself every time a human or AI needs to do work.
+
+---
+
+## 21. Nine-Plane Analytical View — **PROPOSED (pending canon adoption)**
+
+> **Status: analytical view, not canon.** The following nine-plane organization is a synthesis — a useful lens, not authority. Adopt it into canon explicitly, or decline it; do not let it compete with the canonical chain unreviewed.
+
+```text
+ORGANIZATIONAL PLANE   Business Context → Lifecycle → Work → Decisions → Outcomes
+EXPERIENCE PLANE       Projection Engine → Human Workbench → Twin Workbench
+COGNITIVE PLANE        Twin → Context Assembly → Model Resolver → AI Continuity
+WORK PLANE             Work → Tasks → Activities → Human/AI/Agent allocation
+CAPABILITY PLANE       Discovery → Capability Catalog → Fabric → Local | MCP Pool | Spine
+AUTHORITY PLANE        One Auth → Identity → Scope → Policy → Governance → Approval
+EXECUTION PLANE        Hermes → MCP/API/Agent/Workflow/Browser/Local → Provider
+CLOSURE PLANE          Outcome → Re-ingestion → Verification → Reconciliation → Writer
+CONTINUITY PLANE       Adaptive Spine → Business Memory → Projection → Next Work
+```
+
+Across all planes: infrastructure (compute, runtime, storage, events, queues, secrets, network, cache, object storage), observability (logging, tracing, metrics), reliability mechanics (idempotency, deduplication, retry, DLQ), and tenant isolation, security and deployment. Environment progression is strict: `Development → Customer Zero → Customer Production`, with tenant/data/credential/runtime isolation enforced at each boundary.
+
+---
+
+## 22. Three-Fabric Analytical Compression — **PROPOSED (pending canon adoption)**
+
+> **Status: analytical view, not canon.** Likewise a compression worth adopting or explicitly declining — never a second architecture.
+
+```text
+       SPINE FABRIC         CAPABILITY FABRIC        TWIN
+   Context + Continuity    Action + Execution       Cognitive Load
+```
+
+Spine Fabric carries organizational context, integration, continuity and state. Capability Fabric carries the abstraction from business intent to executable capability. The Twin carries the human's cognitive load. Everything else — One Auth, Integration Manager, Discovery, Activation, MCP, Hermes, infrastructure — gives these three reach, authority and durability.
+
+---
+
+## 23. Fundamental invariants
+
+1. **Business Context is the semantic foundation** — anything unrelated to business context, work or outcome has a questionable place.
+2. **One organizational reality** — many projections ≠ many truths.
+3. **Base Spine is mandatory** — base + additive expansion; never connector-defines-organization.
+4. **Participant continuity is separate** — Business, Personal Contextual, and AI Continuity memory remain distinct.
+5. **Discovery ≠ authorization.**
+6. **Capability ≠ permission.**
+7. **Twin ≠ authority.**
+8. **Execution ≠ completion.**
+9. **Outcome must return to Spine** — write-back is structural, not optional.
+10. **Execution paths are replaceable** — Local, MCP, API, agent, workflow, browser can change; continuity cannot.
+11. **Spine is persistent** — organizational continuity survives human departure, AI replacement, model replacement, connector replacement, provider replacement.
+12. **No silent state** — no outcome without trace; no completion without verification; no canonical change without governed write; no memory promotion without authority.
+
+---
+
+## 24. Customer Zero as the architectural proof
+
+Customer Zero is the first real operating environment of SpineWorkspace — not a demo tenant. The proof traverses the entire machine: One Auth → Ecosystem → Discovery → Activation → Ingestion → Base/Adaptive Spine → Projection → Workbench → Twin → Work → Capability → Governance → Human approval → Hermes → Execution → Outcome Event → Verification → Reconciliation → Spine → Memory → Updated projection → Next work. The release gate (`customer-zero-gate.sh`, 86 tests across 6 suites) plus typecheck and build are the required gate; P2.4's live proof (`customer-zero-live-proof.sh`, exit 0/1/2, human gate by design, automated cross-tenant isolation check) is the live validation of one complete vertical slice — not the architecture itself.
+
+Forward sequence after P2.4: memory promotion of staged org memory → three-memory separation in practice → transcript continuity (codex/kimi/zcode/opencode sessions) → Neon/pgvector contextual-memory layer → batch-scale retrieval → more lifecycle coverage → more connectors and capabilities → compounding organizational continuity.
+
+---
+
+## 25. The frozen formulation
+
+> **IntegrateWise is the organizational continuity platform for the human–AI enterprise. It connects an organization's ecosystem into a mandatory, adaptive Business Context Spine; projects that shared reality into human and AI work environments; gives the Twin the context and capabilities to carry cognitive work; governs and coordinates consequential execution; and structurally returns verified outcomes into organizational memory so every subsequent piece of work begins with better context.**
+
+> **Deepest invariant: humans and AI should not have to reconstruct the organization every time they need to do work.**
+
+---
+
+## Open items
+
+- [ ] **Canon decision:** adopt or decline §21 (Nine-Plane Analytical View) and §22 (Three-Fabric Analytical Compression) into the Founder Canon. Ambiguity here is the only bad outcome.
+- [ ] **Implementation evidence:** demonstrate capability catalog → routing → provider execution from live runtime wiring and tests; until then the Local / MCP Pool / Spine routing remains an architectural target, UNVERIFIED.
+- [ ] **Verify repo framing quotes** against the live `integratewise-live` README and `docs/architecture/total-end-state-contract.json` before quoting them as canonical text.
+
+## Source basis
+
+Derived from: `SpineWorkspace_Founder_Canon_2026-08-31.md` (authority); `CANON.md` authority order; `architecture/ROLE_WORKBENCH_PROJECTION_MEMORY_WRITEUP.md`; Stage 2 hardening commits on `integratewise-live` (`ab419e81`, `2ed60598`, `9aea9d47`, `7d0487df`); Final Framing rollout (`3a2b0daf`); and the prior end-to-end writeups (v1, v2, pre-freeze draft) which this frozen version supersedes.
