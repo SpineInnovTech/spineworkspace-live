@@ -529,9 +529,9 @@ The system is not a pipeline. It is a **closed continuity loop** — the organiz
 
 ---
 
-## 21. Nine-Plane Analytical View — **PROPOSED (pending canon adoption)**
+## 21. Nine-Plane Analytical View — **ADOPTED ANALYTICAL VOCABULARY (ADR-2026-09-03-02)**
 
-> **Status: analytical view, not canon.** The following nine-plane organization is a synthesis — a useful lens, not authority. Adopt it into canon explicitly, or decline it; do not let it compete with the canonical chain unreviewed.
+> **Status: analytical lens, not canon — ruled 2026-09-03 (Option A).** Useful for explanation, review, and onboarding. Lenses never become authority: planes never back a normative claim, conflicts resolve to the Founder Canon chain, and no runtime abstraction is introduced because a plane names it.
 
 ```text
 ORGANIZATIONAL PLANE   Business Context → Lifecycle → Work → Decisions → Outcomes
@@ -549,9 +549,9 @@ Across all planes: infrastructure (compute, runtime, storage, events, queues, se
 
 ---
 
-## 22. Three-Fabric Analytical Compression — **PROPOSED (pending canon adoption)**
+## 22. Three-Fabric Analytical Compression — **ADOPTED ANALYTICAL VOCABULARY (ADR-2026-09-03-02)**
 
-> **Status: analytical view, not canon.** Likewise a compression worth adopting or explicitly declining — never a second architecture.
+> **Status: analytical lens, not canon — ruled 2026-09-03 (Option A).** Same guardrail as §21: lenses for explanation only; the Founder Canon chain wins all conflicts.
 
 ```text
        SPINE FABRIC         CAPABILITY FABRIC        TWIN
@@ -597,8 +597,9 @@ Forward sequence after P2.4: memory promotion of staged org memory → three-mem
 
 ## Open items
 
-- [ ] **Canon decision:** adopt or decline §21 (Nine-Plane Analytical View) and §22 (Three-Fabric Analytical Compression) into the Founder Canon. Ambiguity here is the only bad outcome.
-- [ ] **Implementation evidence:** demonstrate capability catalog → routing → provider execution from live runtime wiring and tests; until then the Local / MCP Pool / Spine routing remains an architectural target, UNVERIFIED.
+- [x] **Canon decision (Q1):** ADOPTED as analytical vocabulary — ADR-2026-09-03-02, Option A, ruled 2026-09-03. Lenses never authority.
+- [x] **Implementation evidence (Q2):** governed core verified through Hermes → Connector; route-binding invariant frozen; MCP Pool route implemented and tested; Local scope approved (client-proximity). See `CAPABILITY_ROUTING_EVIDENCE.md`. Remaining: connector terminal leg, folded into P2.4.
+- [ ] **Runtime evidence (Q3):** P2.4 live slice — real provider terminal effect, provider-reality observation, verification/reconciliation. Session plan: `docs/operations/P2.4_LIVE_PROOF_SESSION_PLAN.md`.
 - [ ] **Verify repo framing quotes** against the live `integratewise-live` README and `docs/architecture/total-end-state-contract.json` before quoting them as canonical text.
 
 ## Source basis

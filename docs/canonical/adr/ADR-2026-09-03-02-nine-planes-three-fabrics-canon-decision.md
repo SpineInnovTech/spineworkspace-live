@@ -1,6 +1,16 @@
 # ADR-2026-09-03-02 — Nine-Plane Analytical View and Three-Fabric Compression: canon adoption
 
-**Status:** PROPOSED — explicit founder decision required (Q1). Ambiguity is the only bad outcome; adopt or decline, do not leave competing.
+**Status:** APPROVED — 2026-09-03 (founder ruling: **Option A**)
+
+**Decision: ADOPTED as analytical vocabulary (non-authoritative).** The
+nine-plane view and three-fabric compression are permitted lenses for
+explanation, review, and onboarding. The frozen guardrail:
+
+> **Lenses never become authority.** Planes and fabrics never appear as the
+> authority for a normative claim; any conflict resolves to the Founder Canon
+> chain. No runtime abstraction may be introduced *because* a plane or fabric
+> names it — runtime components enter the architecture through canon or ADR,
+> not through taxonomy.
 
 ## Context
 
@@ -31,10 +41,16 @@ The Companion's §21/§22 move to an appendix marked "historical synthesis, supe
 
 **Recommended against.** Would create a second taxonomy beside the Founder Canon's own and begin redefining architecture — the outcome the review explicitly guarded against.
 
-## Recommendation
+## Ruling (as approved)
 
-Option A, with the guardrail sentence frozen: *planes and fabrics are lenses for explanation and review; they never appear as the authority for a normative claim, and any conflict resolves to the Founder Canon chain.*
+Option A with the guardrail sentence frozen: *planes and fabrics are lenses for
+explanation and review; they never appear as the authority for a normative
+claim, and any conflict resolves to the Founder Canon chain.*
 
 ## Consequences
 
-Either way, Q1 closes and the narrative layer freezes permanently: afterwards, only canon changes, code-disproof, runtime mismatch, or explicit founder revision reopen it.
+Q1 is closed. The narrative layer is frozen permanently: only canon changes,
+code-disproof, runtime mismatch, or explicit founder revision reopen it. The
+Companion's §21/§22 labels are updated from PROPOSED to "adopted analytical
+vocabulary"; the canon statement itself is unchanged — nothing entered canon
+authority by this ruling.
