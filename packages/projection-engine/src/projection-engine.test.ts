@@ -146,7 +146,11 @@ describe("Projection Engine", () => {
     expect(reads).toBe(0);
   });
 
-  it("applies data limits and field redaction to both Workbench and Twin outputs", async () => {
+  // Canonical contract: EntityAssembler emits CanonicalEntityEnvelope-derived view
+  // models via mapSpineEntitiesToView; the data policy may drop entities (limits)
+  // and fields (allowlist + maxFields). Legacy flat fields (source_tool,
+  // tenant_id, created_at) no longer exist on the view model.
+  it("applies data limits and field redaction under the canonical envelope contract (may drop entities)", async () => {
     const rows = [
       entityRow("e1", "account", { public: "one", secret: "do-not-return" }),
       entityRow("e2", "person", {
@@ -168,17 +172,52 @@ describe("Projection Engine", () => {
     const workbenchEntities = Object.values(response.workbench.entities).flat();
 
     expect(workbenchEntities.map((entity) => entity.id)).toEqual(["e1", "e2"]);
+    // Canonical name derivation: payload.name/title when present, else canonical_id
+    expect(workbenchEntities.every((entity) => typeof entity.name === "string" && entity.name.length > 0)).toBe(true);
+    // Field redaction: allowlisted metadata survives, denied fields never surface
+    expect(workbenchEntities.some((entity) => (entity.metadata as any)?.public === "one")).toBe(true);
+    expect(JSON.stringify(response.workbench)).not.toContain("do-not-return");
+    expect(JSON.stringify(response.workbench)).not.toContain("also-secret");
     expect(response.workbench.relationships).toHaveLength(1);
     expect(response.workbench.twinContext.entities).toEqual(workbenchEntities);
     expect(response.workbench.twinContext.relationships).toEqual(response.workbench.relationships);
-    expect(JSON.stringify(response.workbench)).not.toContain("do-not-return");
-    expect(JSON.stringify(response.workbench)).not.toContain("also-secret");
     expect(response.workbench.capabilities.map((capability) => capability.id)).toEqual([
       "sales_pipeline_intelligence",
     ]);
     expect(response.workbench.twinContext.active_capabilities).toEqual(
       response.workbench.capabilities
     );
+  });
+
+  // Proves the original intent holds when limits are generous: all three entities
+  // survive under the canonical envelope contract, with secrets still redacted.
+  it("returns the full entity set under the canonical contract when limits do not bind", async () => {
+    const rows = [
+      entityRow("e1", "account", { public: "one", secret: "do-not-return" }),
+      entityRow("e2", "person", { public: "two", parent_id: "e1", secret: "also-secret" }),
+      entityRow("e3", "deal", { public: "three", parent_id: "e2" }),
+    ];
+    const engine = new ProjectionEngine(
+      { DB: queryDatabase(rows), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    );
+
+    const response = await engine.compose(adaptiveRequest, {
+      ...authority,
+      contextLimits: {
+        ...authority.contextLimits,
+        maxEntities: 100,
+        maxFields: 20,
+        maxContextBytes: 100_000,
+      },
+    });
+    const workbenchEntities = Object.values(response.workbench.entities).flat();
+
+    expect(workbenchEntities.map((entity) => entity.id)).toEqual(["e1", "e2", "e3"]);
+    expect(JSON.stringify(response.workbench)).toContain("one");
+    expect(JSON.stringify(response.workbench)).not.toContain("do-not-return");
+    expect(JSON.stringify(response.workbench)).not.toContain("also-secret");
+    expect(response.workbench.twinContext.entities).toEqual(workbenchEntities);
   });
 
   it("fails closed when the mandatory serialized Workbench or Twin envelope exceeds the budget", async () => {

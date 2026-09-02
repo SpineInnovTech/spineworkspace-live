@@ -41,6 +41,7 @@ import { KnowledgeEnricher } from "./enrichers/knowledge-enricher";
 import { SignalEnricher } from "./enrichers/signal-enricher";
 import { AIProjectionEnricher } from "./enrichers/ai-projection-enricher";
 import { BusinessContextEnricher } from "./enrichers/business-context-enricher";
+import type { BusinessContext } from "./enrichers/business-context-enricher";
 import { GovernanceEvaluator } from "./evaluators/governance-evaluator";
 import { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
 import { applyProjectionDataPolicy } from "./projection-data-policy";
