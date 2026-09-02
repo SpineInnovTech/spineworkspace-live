@@ -9,6 +9,7 @@
 
 import {
   CapabilityFabric,
+  CapabilityRegistry,
   InMemoryIdempotencyStore,
   InMemoryReplayStore,
   StaticConnectionLookup,
@@ -16,6 +17,8 @@ import {
   buildAuthorizedCommand,
   createCanonicalRegistry,
   isHealthy,
+  SEMANTIC_CAPABILITIES,
+  TOOL_CAPABILITIES,
   issueApprovalToken,
   policySnapshot,
   type ActorContext,
@@ -66,10 +69,30 @@ export interface Authority {
 }
 
 export async function buildAuthority(
-  overrides: { subject?: string; withApproval?: boolean } = {}
+  overrides: {
+    subject?: string;
+    withApproval?: boolean;
+    /** "mcp_pool" registers a higher-version mcp_pool-routed tool so the
+     *  fabric's deterministic preference resolves the Pool route at prepare
+     *  time — plan, decision and approval token all bind to that route. */
+    route?: "connector" | "mcp_pool";
+  } = {}
 ): Promise<Authority> {
+  const registry =
+    overrides.route === "mcp_pool"
+      ? new CapabilityRegistry(SEMANTIC_CAPABILITIES, [
+          ...TOOL_CAPABILITIES,
+          {
+            ...TOOL_CAPABILITIES.find((t) => t.id === "gmail.email.send@2")!,
+            id: "gmail.email.send.mcp@3",
+            version: "3",
+            route: "mcp_pool",
+          },
+        ])
+      : createCanonicalRegistry();
+
   const fabric = new CapabilityFabric(
-    createCanonicalRegistry(),
+    registry,
     new StaticConnectionLookup([gmailConnection]),
     new StaticPolicySource(policy)
   );

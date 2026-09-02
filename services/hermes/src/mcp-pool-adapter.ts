@@ -1,0 +1,112 @@
+/**
+ * Provider dispatch through the MCP Pool governed invocation surface.
+ *
+ * Selected when the approved execution plan's route is "mcp_pool" — the route
+ * is stamped into the immutable plan and covered by its planHash, so the
+ * route choice is bound to the human approval.
+ *
+ * The Pool performs its own capability resolution and governance check
+ * (registry.resolveWithGovernance) before reaching the target service, and
+ * its /invoke surface is protected by the pool API-key guard. Hermes never
+ * sees provider credentials.
+ *
+ * `observe` is deliberately conservative: an MCP invocation result is the
+ * provider response for THIS call, not proof that canonical state changed.
+ * Observed effects are surfaced only when the response explicitly carries
+ * them; otherwise reconciliation refuses to report completion (ack ≠ done).
+ */
+
+import type {
+  ObservedEffect,
+  ProviderCapabilityAdapter,
+  ProviderDispatch,
+  ProviderDispatchResult,
+} from "@integratewise/capability";
+import { structuredError } from "@integratewise/capability";
+
+export interface McpPoolBinding {
+  fetch(input: Request): Promise<Response>;
+}
+
+interface PoolInvokeEnvelope {
+  success: boolean;
+  data?: Record<string, unknown>;
+  error?: string;
+}
+
+export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
+  constructor(
+    readonly toolCapabilityId: string,
+    private readonly pool: McpPoolBinding,
+    private readonly poolApiKey: string
+  ) {}
+
+  async dispatch(request: ProviderDispatch): Promise<ProviderDispatchResult> {
+    const res = await this.pool.fetch(
+      new Request("https://mcp-pool/invoke", {
+        method: "POST",
+        headers: this.headers(),
+        body: JSON.stringify({
+          capability: request.toolCapabilityId,
+          args: request.normalizedInput,
+          context: {
+            tenantId: request.plan.tenantId,
+            workspaceId: request.plan.workspaceId,
+            actorId: request.plan.actorId,
+            executionPlanId: request.plan.id,
+            idempotencyKey: request.idempotencyKey,
+            connectionId: request.connectionId,
+          },
+        }),
+      })
+    );
+
+    const body = (await res.json().catch(() => ({}))) as PoolInvokeEnvelope;
+
+    if (!res.ok) {
+      const governanceDenied = res.status === 403 || res.status === 401;
+      return {
+        acknowledged: false,
+        error: structuredError(
+          governanceDenied ? "pool_governance_denied" : "pool_dispatch_failed",
+          body.error ?? `MCP Pool returned ${res.status}`,
+          // Pool-side governance refusals are terminal, not transient.
+          { retryable: !governanceDenied && res.status >= 500 }
+        ),
+      };
+    }
+
+    if (body.success !== true) {
+      return {
+        acknowledged: false,
+        error: structuredError("pool_invocation_failed", body.error ?? "Pool invocation failed", {
+          retryable: false,
+        }),
+      };
+    }
+
+    return {
+      acknowledged: true,
+      providerReference:
+        typeof body.data?.provider_reference === "string" ? body.data.provider_reference : undefined,
+      raw: body.data,
+    };
+  }
+
+  async observe(
+    _request: ProviderDispatch,
+    dispatchResult: ProviderDispatchResult
+  ): Promise<readonly ObservedEffect[]> {
+    // The dispatch response is the provider reality we have. Effects are
+    // surfaced only when explicitly present — never inferred from success.
+    const raw = dispatchResult.raw as { observed_effects?: ObservedEffect[] } | undefined;
+    return Array.isArray(raw?.observed_effects) ? raw!.observed_effects : [];
+  }
+
+  private headers(): Record<string, string> {
+    return {
+      "content-type": "application/json",
+      authorization: `Bearer ${this.poolApiKey}`,
+    };
+  }
+}

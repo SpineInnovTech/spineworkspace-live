@@ -35,6 +35,7 @@ import {
   GovernUnavailableError,
 } from "./authority";
 import { ConnectorCapabilityAdapter } from "./connector-adapter";
+import { MCPPoolCapabilityAdapter } from "./mcp-pool-adapter";
 import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
 import { createSSEResponse, StreamHubDO } from "./stream";
 import { ExecutionEngineDO } from "./execution-engine";
@@ -49,6 +50,8 @@ export { StreamHubDO, ExecutionEngineDO };
 interface Env {
   GOVERN?: Fetcher;
   CONNECTOR?: Fetcher;
+  MCP_POOL?: Fetcher;
+  MCP_POOL_API_KEY?: string;
   PIPELINE?: Fetcher;
   SPINE?: Fetcher;
   KNOWLEDGE?: Fetcher;
@@ -220,10 +223,41 @@ app.post("/execute", async (c) => {
   };
 
   const store = new GovernAuthorityStore(c.env.GOVERN, c.env.SERVICE_SECRET);
+
+  // Route selection reads the APPROVED plan: the route is stamped into the
+  // immutable plan at prepare time and covered by its planHash, so the
+  // approved human decision binds the transport. Fail closed when a route's
+  // infrastructure is absent — never fall back to another transport.
+  let approvedRoute: "connector" | "mcp_pool" = "connector";
+  try {
+    const approvedPlan = await store.getExecutionPlan(command.tenantId, command.executionPlanId);
+    if (approvedPlan) approvedRoute = approvedPlan.route ?? "connector";
+  } catch {
+    // Authority store unreachable — executeGoverned will fail closed on
+    // verification anyway; keep the default and let it refuse.
+  }
+
   const adapters = new ProviderAdapterRegistry();
-  adapters.register(
-    new ConnectorCapabilityAdapter(command.toolCapabilityId, c.env.CONNECTOR, c.env.SERVICE_SECRET)
-  );
+  if (approvedRoute === "mcp_pool") {
+    if (!c.env.MCP_POOL || !c.env.MCP_POOL_API_KEY) {
+      return c.json(
+        {
+          error: "mcp_pool_route_unconfigured",
+          detail:
+            "The approved plan routes through the MCP Pool, but the MCP_POOL binding or API key is not configured for this environment.",
+          retryable: false,
+        },
+        503
+      );
+    }
+    adapters.register(
+      new MCPPoolCapabilityAdapter(command.toolCapabilityId, c.env.MCP_POOL, c.env.MCP_POOL_API_KEY)
+    );
+  } else {
+    adapters.register(
+      new ConnectorCapabilityAdapter(command.toolCapabilityId, c.env.CONNECTOR, c.env.SERVICE_SECRET)
+    );
+  }
 
   let result: GovernedExecutionResult;
   try {

@@ -41,12 +41,14 @@ BY DESIGN     : Spine is NOT an execution route — Spine is reached via
 
 **Caveat:** provider in tests is an in-memory recording adapter — the tests prove the *contract*, not real provider I/O.
 
-## Closing the gap (what Q2 full proof requires)
+## Closing the gap (what Q2 full proof requires) — status 2026-09-03
 
-1. **Terminal leg:** implement loader's provider-operations dispatch (replace `TODO`, `loader/src/index.ts:679`) — real provider HTTP/MCP per binding.
-2. **MCP Pool route:** implement an `MCP Pool` `ProviderCapabilityAdapter` in the canonical fabric and register it in Hermes' adapter registry; Pool becomes reachable from governed execution instead of standing parallel.
-3. **Local route:** either declare Local out of scope for server runtime (it is a client-proximity path per Companion §14) and record that decision, or implement a bounded local adapter.
-4. **Drift quarantine:** `apps/web/lib/core/capability-fabric/executor.ts` simulates tool/MCP/agent/local routes without importing the canonical package — mark simulated, or retire in favor of the canonical chain.
+| Item | Status |
+|---|---|
+| 2. MCP Pool route | **IMPLEMENTED + TESTED** — `route` added to `ToolCapability`, stamped into the immutable plan (covered by planHash → approval binds the route); `MCPPoolCapabilityAdapter` (`services/hermes/src/mcp-pool-adapter.ts`) registered in Hermes by the approved plan's route; fail-closed 503 when Pool binding/key absent; Pool-side governance denial is terminal (no connector fallback); conservative observe (success without observed effects ⇒ `reconciliation_failed`, ack ≠ done). Tests: `packages/capability` 48/48 (incl. route stamping + planHash coverage), `services/hermes` 17/17 (incl. route selection, fail-closed, no-fallback). |
+| 4. Drift quarantine | **DONE** — the simulated web executor (`apps/web/lib/core/capability-fabric/executor.ts`) carries a quarantine banner; zero live consumers (verified). |
+| 3. Local route | **ADR PROPOSED** — `docs/canonical/adr/ADR-2026-09-03-01-local-execution-route-scope.md` (client-proximity scope recommended; founder decision required). |
+| 1. Terminal leg (Connector → real provider) | **OPEN** — loader `dispatch_queued` stub remains; needs real provider dispatch via stored connection credentials/MCP. Best proven as part of the P2.4 live slice. |
 
 ## Companion status update
 

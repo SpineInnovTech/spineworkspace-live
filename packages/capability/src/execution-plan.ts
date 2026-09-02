@@ -8,6 +8,7 @@
 
 import type {
   ActorContext,
+  CapabilityRoute,
   EffectOperation,
   ExecutionContext,
   ResolvedCapability,
@@ -73,6 +74,9 @@ export interface ExecutionPlan {
   readonly riskClass: RiskClass;
   readonly reversibility: Reversibility;
 
+  /** Governing execution route, stamped from the resolved tool capability. */
+  readonly route: CapabilityRoute;
+
   readonly idempotencyKey: string;
 
   readonly correlationId: string;
@@ -116,6 +120,7 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
     evidenceContext: input.evidenceContext ?? [],
     riskClass: resolved.toolCapability.riskClass,
     reversibility: resolved.toolCapability.reversibility,
+    route: resolved.toolCapability.route ?? "connector",
     idempotencyKey:
       input.idempotencyKey ??
       `${resolved.tenantId}:${resolved.toolCapability.id}:${context.correlationId}`,
