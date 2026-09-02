@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Save, Brain, Zap, CheckCircle2, X, ChevronDown, Loader } from "lucide-react";
+import { useWorkspaceDiscovery } from "@/lib/platform/hooks";
 import type { TwinSignal } from "@/lib/ai/twin/engine";
 
 // Lazy load the twin signals hook to prevent router initialization errors
@@ -39,6 +40,8 @@ const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
   );
 };
 
+import type { WorkspaceDiscoveryResponse } from "@/lib/platform/types";
+
 interface WorkbenchShellProps {
   title?: string;
   role?: string;
@@ -62,6 +65,7 @@ export function WorkbenchShell({
   onApproveAction,
   isLoading = false,
 }: WorkbenchShellProps) {
+  const { data: workspace, error, isLoading: loading, mutate: refreshWorkspace } = useWorkspaceDiscovery();
   const [showTwinSignals, setShowTwinSignals] = useState(false);
   const displayTitle =
     title || (role ? `${role.charAt(0).toUpperCase() + role.slice(1)} Workbench` : "Workbench");
@@ -88,6 +92,71 @@ export function WorkbenchShell({
           </div>
         </div>
       </header>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-7xl mx-auto px-6 py-6">{children}</div>
+      </main>
+
+      {/* Workspace Discovery Summary */}
+      {workspace && !workspace.__authError && !workspace.__gatewayError ? (
+        <div className="space-y-4 mb-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/10 border border-primary/20 rounded-lg px-3 py-2 text-xs font-medium text-primary">
+              <span className="font-medium">Workspace</span>
+              <span className="ml-2">{workspace.workspace?.name || "—"}</span>
+            </div>
+            <div className="bg-secondary/10 border border-secondary/20 rounded-lg px-3 py-2 text-xs font-medium text-secondary">
+              <span className="font-medium">Tenant</span>
+              <span className="ml-2">{workspace.workspace?.tenantId || "—"}</span>
+            </div>
+          </div>
+
+          {workspace.connectors && workspace.connectors.length > 0 ? (
+            <div>
+              <span className="text-xs font-medium text-muted-foreground">Connectors</span>
+              <span className="ml-2 text-sm capitalize">
+                {workspace.connectors.length} {workspace.connectors.length === 1 ? "installed" : "installed"}
+              </span>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">No connectors installed</p>
+          )}
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground">Spine</span>
+            <span className="text-sm capitalize">
+              {Object.keys(workspace.spine?.entityCounts ?? {}).length} entities
+            </span>
+          </div>
+
+          {workspace.gov?.pendingApprovalCount > 0 && (
+            <div className="mt-2">
+              <span className="text-xs font-medium text-warning">
+                {workspace.gov.pendingApprovalCount} pending approvals
+              </span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Loading workspace discovery data&hellip;
+        </p>
+      )}
+
+      {workspace?.__authError && (
+        <div className="mt-2 p-2 rounded bg-error/10 border border-error/20 text-xs text-error">
+          <span className="font-medium">Auth required</span>
+          <span className="ml-2">Sign in to receive workspace data</span>
+        </div>
+      )}
+
+      {workspace?.__gatewayError && (
+        <div className="mt-2 p-2 rounded bg-secondary/10 border border-secondary/20 text-xs text-secondary">
+          <span className="font-medium">Data unavailable</span>
+          <span className="ml-2">{workspace.__gatewayError?.message || ""}</span>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">

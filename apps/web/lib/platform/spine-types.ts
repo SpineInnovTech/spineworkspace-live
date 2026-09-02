@@ -228,18 +228,61 @@ export interface TwinSignal {
 // Proposal (from Twin reasoning)
 export interface TwinProposal {
   id: string;
-  twinId: string;
-  entityId: string;
-  entityType: EntityTypeName;
-  proposedMutation: UpdateSpineEntityInput;
-  reasoning: string;
-  confidenceScore: number;
-  relatedSignals: string[];
-  status: "pending" | "approved" | "rejected" | "executed";
-  createdAt: Date;
-  respondedAt?: Date;
-  respondedByUserId?: string;
-}
+  tenantId: string;
+  workspaceId: string;
+
+
+  title: string;
+  summary: string;
+  proposedAction: {
+    capabilityId: string;
+    toolName: string;
+    input: Record<string, unknown>;
+    executionMode: "dry_run" | "live";
+  };
+
+
+  confidenceScore: number;       // constrained: 0 <= value <= 1
+  reasoning: string;             // user-readable rationale
+  relatedSignals: string[];      // preferably migrate to signal IDs over time
+  evidenceRefs: string[];        // documents, records, connector items
+  assumptions: string[];
+  alternatives?: Array<{
+    title: string;
+    tradeoff: string;
+  }>;
+
+
+  status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
+
+
+  governance: {
+    policyDecision: "allowed" | "approval_required" | "blocked";
+    policyRefs: string[];
+    riskLevel: "low" | "medium" | "high";
+    requiredApprovers?: string[];
+    expiresAt?: string;
+  };
+
+
+  decision?: {
+    status: "approved" | "rejected";
+    decidedBy: string;
+    decidedAt: string;
+    comment?: string;
+  };
+
+
+  execution?: {
+    status: "queued" | "running" | "succeeded" | "failed";
+    evidenceRefs: string[];
+    reconciliationStatus?: "pending" | "reconciled" | "mismatch";
+  };
+
+
+  createdAt: string;
+  updatedAt: string;
+};
 
 // Capability (action that can be performed)
 export interface Capability {

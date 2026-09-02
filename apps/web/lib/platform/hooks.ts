@@ -304,3 +304,35 @@ export function usePlatformCatalog() {
     error,
   };
 }
+
+export function useWorkspaceDiscovery() {
+  const { data: workspace, error, isLoading, mutate: refreshWorkspace } = useSWR<WorkspaceDiscoveryResponse, GatewayError>(
+    "workspace/discovery",
+    async () => {
+      const { client } = usePlatform();
+      if (!client) return null;
+      try {
+        const res = await client.getWorkspaceDiscovery();
+        return res;
+      } catch (error) {
+        if (error instanceof GatewayError && error.status === 401) {
+          // Auth failure — surface cleanly, do not retry indefinitely
+          return { __authError: true, __gatewayError: error };
+        }
+        throw error;
+      }
+    },
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 60 * 1000,
+      fallbackData: null,
+    }
+  );
+
+  return {
+    data: workspace,
+    error,
+    isLoading,
+    mutate: refreshWorkspace,
+  };
+}

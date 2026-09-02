@@ -141,3 +141,50 @@ export class GatewayError extends Error {
  * Export the Gateway URL for routes that need raw fetch control.
  */
 export { GATEWAY_URL };
+
+/**
+ * Queries the workspace discovery endpoint, composing tenant-scoped state
+ * from principal resolution, connector catalog, onboarding hydration,
+ * Spine entity summaries, governance, signals, and pending proposals.
+ *
+ * This is the canonical projection that the Workbench consumes on first render.
+ * It must not be replaced by local in-memory placeholder data.
+ */
+export async function getWorkspaceDiscovery(
+  init?: RequestInit
+): Promise<WorkspaceDiscoveryResponse> {
+  const token = await getAuthToken();
+  const base = new URL(`${GATEWAY_URL}/api/platform/v1/workspace`, GATEWAY_URL);
+
+  // Forward the authenticated session; the apps/web route derives principal/tenant
+  // from the session and fails closed if the cookie/metadata is missing or tampered.
+  const url = new URL(base.toString());
+  if (token) {
+    url.searchParams.set("authorization", token);
+  }
+  if (init?.headers) {
+    for (const [key, value] of Object.entries(init.headers)) {
+      url.searchParams.set(key, String(value));
+    }
+  }
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => response.statusText);
+    throw new GatewayError(
+      `Workspace discovery ${response.status}: ${text}`,
+      response.status,
+      "/api/platform/v1/workspace"
+    );
+  }
+
+  return response.json() as Promise<WorkspaceDiscoveryResponse>;
+}
