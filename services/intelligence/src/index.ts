@@ -67,7 +67,7 @@ export interface Env {
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
   GOVERN?: Fetcher; // Self-reference for Think → Govern routing
-  PIPELINE?: Fetcher; // Act service: re-ingestion to pipeline (KT Note §11)
+  PIPELINE: Fetcher; // MANDATORY: All canonical writes go through Pipeline (Spine Fabric contract)
   D1: D1Database;
   FILES?: R2Bucket; // R2 object storage — memory content (DOC-09 Section 3)
   AGENT_COLONY: Workflow;
@@ -83,7 +83,7 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
-  MEMORY_PROMOTE?: Queue;
+  MEMORY_PROMOTE: Queue; // MANDATORY: All memory writes go through governed promotion
 }
 
 function createRuntimeEnv(env: Env, ctx: ExecutionContext): Env & Record<string, unknown> {
@@ -730,44 +730,38 @@ async function storeSignal(
     generated_by: string;
   }
 ): Promise<void> {
-  try {
-    if (env.PIPELINE) {
-      await env.PIPELINE.fetch("http://pipeline/v1/spine/signal", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": signal.tenant_id,
+  // MANDATORY: All canonical writes go through Pipeline (Spine Fabric contract)
+  await env.PIPELINE.fetch("http://pipeline/v1/spine/signal", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-tenant-id": signal.tenant_id,
+    },
+    body: JSON.stringify({
+      tenant_id: signal.tenant_id,
+      entities: [
+        {
+          entity_type: "signal",
+          name: signal.title,
+          source: signal.generated_by,
+          source_id: signal.id,
+          data: {
+            signal_id: signal.id,
+            signal_type: signal.signal_type,
+            severity: signal.severity,
+            title: signal.title,
+            description: signal.description,
+            entity_type: signal.entity_type,
+            entity_id: signal.entity_id,
+            confidence: signal.confidence,
+            key_indicators: signal.key_indicators || [],
+            generated_by: signal.generated_by,
+          },
         },
-        body: JSON.stringify({
-          tenant_id: signal.tenant_id,
-          entities: [
-            {
-              entity_type: "signal",
-              name: signal.title,
-              source: signal.generated_by,
-              source_id: signal.id,
-              data: {
-                signal_id: signal.id,
-                signal_type: signal.signal_type,
-                severity: signal.severity,
-                title: signal.title,
-                description: signal.description,
-                entity_type: signal.entity_type,
-                entity_id: signal.entity_id,
-                confidence: signal.confidence,
-                key_indicators: signal.key_indicators || [],
-                generated_by: signal.generated_by,
-              },
-            },
-          ],
-        }),
-      });
-      // Pipeline handles Supabase write + D1 mirror — no redundant D1 write needed
-    }
-  } catch (err: any) {
-    // Non-fatal: signal storage failure shouldn't block processing
-    console.warn("[Intelligence] Failed to store signal:", err.message || err);
-  }
+      ],
+    }),
+  });
+  // Pipeline handles Supabase write + D1 mirror — no redundant D1 write needed
 }
 
 // ============================================================================
@@ -988,30 +982,21 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     };
 
     try {
-      // Write through Pipeline → Supabase (SSOT) + D1 mirror
-      if (env.PIPELINE) {
-        const pipelineRes = await env.PIPELINE.fetch(
-          new Request("http://pipeline/v1/memory/write", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ table: "personal_memory", operation: "insert", data: record }),
-          })
-        );
-        if (!pipelineRes.ok) {
-          const err = await pipelineRes.json();
-          return new Response(JSON.stringify(err), {
-            status: pipelineRes.status,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-      } else {
-        // Fallback: write D1 directly if Pipeline unavailable
-        await env.D1.prepare(
-          `INSERT INTO personal_memory (id, tenant_id, user_id, topic, category, content, metadata, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-          .bind(id, tenantId, userId, title, category, content, record.metadata, now, now)
-          .run();
+      // MANDATORY: Write through Pipeline → Supabase (SSOT) + D1 mirror
+      // Spine Fabric contract: All canonical writes go through Pipeline
+      const pipelineRes = await env.PIPELINE.fetch(
+        new Request("http://pipeline/v1/memory/write", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ table: "personal_memory", operation: "insert", data: record }),
+        })
+      );
+      if (!pipelineRes.ok) {
+        const err = await pipelineRes.json();
+        return new Response(JSON.stringify(err), {
+          status: pipelineRes.status,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
@@ -1093,34 +1078,25 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     };
 
     try {
-      // Write through Pipeline → Supabase (SSOT) + D1 mirror
-      if (env.PIPELINE) {
-        const pipelineRes = await env.PIPELINE.fetch(
-          new Request("http://pipeline/v1/memory/write", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              table: "conversational_memory",
-              operation: "insert",
-              data: record,
-            }),
-          })
-        );
-        if (!pipelineRes.ok) {
-          const err = await pipelineRes.json();
-          return new Response(JSON.stringify(err), {
-            status: pipelineRes.status,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-      } else {
-        // Fallback: write D1 directly if Pipeline unavailable
-        await env.D1.prepare(
-          `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-          .bind(id, tenantId, session_id, model, role, content, record.metadata, now)
-          .run();
+      // MANDATORY: Write through Pipeline → Supabase (SSOT) + D1 mirror
+      // Spine Fabric contract: All canonical writes go through Pipeline
+      const pipelineRes = await env.PIPELINE.fetch(
+        new Request("http://pipeline/v1/memory/write", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            table: "conversational_memory",
+            operation: "insert",
+            data: record,
+          }),
+        })
+      );
+      if (!pipelineRes.ok) {
+        const err = await pipelineRes.json();
+        return new Response(JSON.stringify(err), {
+          status: pipelineRes.status,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {

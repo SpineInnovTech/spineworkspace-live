@@ -1,0 +1,79 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
+import type {
+  AuthorizedSignal,
+  AuthorizedSpineEntity,
+  AuthorizedWorkbenchProvenance,
+} from "@/components/projections/domain-view-shell";
+import type { DonorRuntimeAdapterId } from "@/lib/projection-registry/adapter-contract";
+import type { DonorRuntimeBinding } from "@/lib/projection-registry/view-bindings";
+
+export interface DomainViewAdapterProps {
+  binding: DonorRuntimeBinding;
+  viewLabel: string;
+  entities: AuthorizedSpineEntity[];
+  signals: AuthorizedSignal[];
+  provenance: AuthorizedWorkbenchProvenance;
+  selectedId: string | null;
+  onSelect: (entityId: string) => void;
+  now: Date;
+}
+
+type DonorAdapterComponent = (props: DomainViewAdapterProps) => ReactNode;
+
+export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapterComponent> = {
+  "sales.pipeline": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesPipelineAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.tickets": ({ entities, selectedId, onSelect }) => (
+    <div className="space-y-2">
+      {entities.map((entity) => (
+        <div
+          key={entity.id}
+          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+            selectedId === entity.id
+              ? "border-primary bg-primary/5"
+              : "border-border hover:bg-muted/50"
+          }`}
+          onClick={() => onSelect(entity.id)}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">{entity.name}</span>
+            {entity.status && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {entity.status}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export function DomainViewAdapter(props: DomainViewAdapterProps) {
+  const Adapter = (DONOR_ADAPTER_COMPONENTS as Partial<Record<string, DonorAdapterComponent>>)[
+    props.binding.receivingAdapter
+  ];
+  if (Adapter) return <Adapter {...props} />;
+
+  return (
+    <div
+      role="status"
+      aria-label="Donor adapter unavailable"
+      className="rounded-lg border p-4 text-sm"
+    >
+      The authorized view has no reviewed runtime adapter.
+    </div>
+  );
+}

@@ -89,3 +89,48 @@ describe("scoreForPromotion — Property 5 (category + governance)", () => {
     expect(a).toEqual(b);
   });
 });
+
+describe("scoreForPromotion — Flow C boundary (AI origin never auto-approves)", () => {
+  it("forces staging for a high-signal AI-chat write even when autoPromote is true", () => {
+    const s = scoreForPromotion(
+      ev({ entity_type: "account", source: "ai_chat", data: { arr: 50000 } }),
+      schema
+    );
+    expect(s.promote).toBe(true);
+    expect(s.governanceState).toBe("staging");
+  });
+
+  it("forces staging for a twin/agent-source write", () => {
+    const s = scoreForPromotion(
+      ev({ entity_type: "decision", source: "twin:proposal", data: { decided_by: "twin" } }),
+      schema
+    );
+    expect(s.promote).toBe(true);
+    expect(s.governanceState).toBe("staging");
+  });
+
+  it("forces staging for a flow_c-tagged write regardless of source", () => {
+    const s = scoreForPromotion(
+      ev({ entity_type: "account", source: "connector-x", data: { flow_type: "C" } }),
+      schema
+    );
+    expect(s.governanceState).toBe("staging");
+  });
+
+  it("keeps auto-approve for governed (non-AI) source systems", () => {
+    const s = scoreForPromotion(
+      ev({ entity_type: "account", source: "salesforce", data: { arr: 50000 } }),
+      schema
+    );
+    expect(s.governanceState).toBe("approved");
+  });
+
+  it("treats an AI session artifact as AI origin — staging even with strong signals", () => {
+    const s = scoreForPromotion(
+      ev({ entity_type: "ai_session", source: "zcode-session", data: { status: "at_risk" } }),
+      schema
+    );
+    expect(s.promote).toBe(true);
+    expect(s.governanceState).toBe("staging");
+  });
+});

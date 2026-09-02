@@ -85,6 +85,10 @@ export const ADAPTIVE_SCHEMA_PRESERVED_FIELDS = [
   "title",
   "email",
   "subject",
+  "__provenance",
+  "__pipeline",
+  "__meta",
+  "__text_content",
 ] as const;
 
 export interface ResolvedAdaptiveSchema {

@@ -1,0 +1,125 @@
+import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
+import { completeProjectionManifest } from "./complete-manifest";
+import { founderops as founderopsBase } from "./work/founderops";
+import { sales as salesBase } from "./work/sales";
+import { accountSuccess as accountSuccessBase } from "./work/account-success";
+import { technicalAccountSuccess as technicalAccountSuccessBase } from "./work/technical-account-success";
+import { businessops as businessopsBase } from "./work/businessops";
+import { finance as financeBase } from "./work/finance";
+import { revops as revopsBase } from "./work/revops";
+import { marketing as marketingBase } from "./work/marketing";
+import { content as contentBase } from "./work/content";
+import { service as serviceBase } from "./work/service";
+import { productengineering as productengineeringBase } from "./work/productengineering";
+import { personal as personalBase } from "./work/personal";
+import { humanresources as humanresourcesBase } from "./work/humanresources";
+import { legal as legalBase } from "./work/legal";
+import { support as supportBase } from "./work/support";
+import { ops as opsBase } from "./work/ops";
+import { brandstore as brandstoreBase } from "./work/brandstore";
+import { orgmemory as orgmemoryBase } from "./work/orgmemory";
+import { businessIntelligence as businessIntelligenceBase } from "./work/business-intelligence";
+import { bookOfRecords as bookOfRecordsBase } from "./work/book-of-records";
+import { campaigns as campaignsBase } from "./work/campaigns";
+import { knowledgeManagement as knowledgeManagementBase } from "./work/knowledge-management";
+
+const founderops = completeProjectionManifest(founderopsBase);
+const sales = completeProjectionManifest(salesBase);
+const accountSuccess = completeProjectionManifest(accountSuccessBase);
+const technicalAccountSuccess = completeProjectionManifest(technicalAccountSuccessBase);
+const businessops = completeProjectionManifest(businessopsBase);
+const finance = completeProjectionManifest(financeBase);
+const revops = completeProjectionManifest(revopsBase);
+const marketing = completeProjectionManifest(marketingBase);
+const content = completeProjectionManifest(contentBase);
+const service = completeProjectionManifest(serviceBase);
+const productengineering = completeProjectionManifest(productengineeringBase);
+const personal = completeProjectionManifest(personalBase);
+const humanresources = completeProjectionManifest(humanresourcesBase);
+const legal = completeProjectionManifest(legalBase);
+const support = completeProjectionManifest(supportBase);
+const ops = completeProjectionManifest(opsBase);
+const brandstore = completeProjectionManifest(brandstoreBase);
+const orgmemory = completeProjectionManifest(orgmemoryBase);
+const businessIntelligence = completeProjectionManifest(businessIntelligenceBase);
+const bookOfRecords = completeProjectionManifest(bookOfRecordsBase);
+const campaigns = completeProjectionManifest(campaignsBase);
+const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase);
+
+const CANONICAL_PROJECTIONS: ProjectionManifest[] = [
+  founderops,
+  sales,
+  accountSuccess,
+  technicalAccountSuccess,
+  businessops,
+  finance,
+  revops,
+  marketing,
+  content,
+  service,
+  productengineering,
+  personal,
+  humanresources,
+  legal,
+  support,
+  ops,
+  brandstore,
+  orgmemory,
+];
+
+export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifest>> = {
+  founderops,
+  founder: founderops,
+  sales,
+  "account-success": accountSuccess,
+  cs: accountSuccess,
+  "technical-account-success": technicalAccountSuccess,
+  businessops,
+  operations: businessops,
+  finance,
+  revops,
+  marketing,
+  content,
+  service,
+  productengineering,
+  engineering: productengineering,
+  product: productengineering,
+  personal,
+  humanresources,
+  legal,
+  support,
+  ops,
+  brandstore,
+  orgmemory,
+  "business-intelligence": businessIntelligence,
+  "book-of-records": bookOfRecords,
+  campaigns,
+  "knowledge-management": knowledgeManagement,
+};
+
+export function getProjection(id: ProjectionId): ProjectionManifest {
+  const manifest = PROJECTION_REGISTRY[id];
+  if (!manifest) throw new Error(`Unknown projection: ${id}`);
+  return manifest;
+}
+
+export function getProjectionOrNull(id: string): ProjectionManifest | null {
+  return (PROJECTION_REGISTRY as Record<string, ProjectionManifest>)[id] ?? null;
+}
+
+export function getViewByPath(projectionId: ProjectionId, viewPath: string): ViewManifest | null {
+  const manifest = PROJECTION_REGISTRY[projectionId];
+  if (!manifest) return null;
+  return manifest.views.find((v) => v.path === viewPath) ?? null;
+}
+
+export function getAllProjectionIds(): ProjectionId[] {
+  return CANONICAL_PROJECTIONS.map((p) => p.id);
+}
+
+export function getAllProjections(): ProjectionManifest[] {
+  return CANONICAL_PROJECTIONS;
+}
+
+export { type ProjectionId, type ProjectionManifest, type ViewManifest } from "./types";
+export { resolveProjectionFromHost, isReservedHost, HOST_TO_PROJECTION } from "./hosts";

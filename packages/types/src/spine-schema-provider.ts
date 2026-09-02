@@ -11,7 +11,8 @@
  * Result: an adaptive schema tailored to this exact operational context.
  */
 
-import type { FieldRole } from "./merge-fields";
+import type { FieldRole, DerivedFieldDefinition, KPIDefinition, GoalDefinition } from "./merge-fields";
+import { DERIVED_FIELD_REGISTRY, KPI_REGISTRY, GOAL_REGISTRY } from "./merge-fields";
 
 export type FunctionalCategory = "sales" | "cs" | "finance" | "support" | "hr" | "ops";
 export type ConnectorName = string;
@@ -74,6 +75,11 @@ export interface ResolvedSpineSchema {
   merge_fields: ConnectorMergeField[];
   entity_types: string[];
   entity_type_fields: Record<string, string[]>;
+  
+  // Universal Semantic Field System extensions
+  derived_fields: DerivedFieldDefinition[];
+  kpis: KPIDefinition[];
+  goals: GoalDefinition[];
 }
 
 /**
@@ -497,6 +503,11 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
  *
  * Follows the formula:
  * Category + Connector → Capabilities → Business Objects → Merge Fields
+ *
+ * Extended with Universal Semantic Field System:
+ * - Derived fields (calculated from raw data)
+ * - KPIs (business metrics)
+ * - Goals (organizational objectives)
  */
 export function getSpineSchema(
   category: FunctionalCategory,
@@ -516,6 +527,26 @@ export function getSpineSchema(
     entity_type_fields[bo.entity_type] = bo.required_merge_fields;
   }
 
+  // Get derived fields for these entity types
+  const derived_fields = DERIVED_FIELD_REGISTRY.filter(df => 
+    entity_types.includes(df.entityType)
+  );
+
+  // Get KPIs that use fields from these entity types
+  const allFields = [
+    ...mapping.merge_fields.map(mf => mf.canonical),
+    ...derived_fields.map(df => df.canonical),
+  ];
+  const kpis = KPI_REGISTRY.filter(kpi =>
+    kpi.contributing_fields.some(f => allFields.includes(f))
+  );
+
+  // Get goals that use these KPIs
+  const kpiIds = kpis.map(kpi => kpi.id);
+  const goals = GOAL_REGISTRY.filter(goal =>
+    goal.contributing_kpis.some(kpi => kpiIds.includes(kpi))
+  );
+
   return {
     category: mapping.category,
     connector: mapping.connector,
@@ -524,6 +555,9 @@ export function getSpineSchema(
     merge_fields: mapping.merge_fields,
     entity_types,
     entity_type_fields,
+    derived_fields,
+    kpis,
+    goals,
   };
 }
 

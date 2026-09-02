@@ -1,0 +1,245 @@
+/**
+ * OAuth 2.0 Scope Enforcement for MCP tools.
+ *
+ * Maps MCP tool namespaces to required OAuth scopes.
+ * If a token has limited scopes, it cannot invoke tools outside those scopes.
+ */
+
+/** Mapping of tool name prefixes to required scopes. */
+const TOOL_SCOPE_MAP: Record<string, string[]> = {
+  "kb.write_session_summary": ["mcp:tools", "tenant:write", "memory:write"],
+  "kb.write_article": ["mcp:tools", "tenant:write", "memory:write"],
+  "kb.get_artifact": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "kb.list_recent": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "kb.search": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "kb.topic_upsert": ["mcp:tools", "tenant:write"],
+  "kb.topic_list": ["mcp:tools", "mcp:resources", "tenant:read"],
+
+  "memory.write_conversational": ["mcp:tools", "memory:write"],
+  "memory.read_conversational": ["mcp:tools", "mcp:resources", "memory:read"],
+  "memory.search_org": ["mcp:tools", "mcp:resources", "memory:read"],
+  "memory.propose": ["mcp:tools", "memory:write"],
+
+  "spine.entity.get": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "spine.entity.list": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "spine.entity.search": ["mcp:tools", "mcp:resources", "tenant:read"],
+
+  "signal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "proposal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "proposal.approve": ["mcp:tools", "tenant:write"],
+  "proposal.reject": ["mcp:tools", "tenant:write"],
+
+  "search.semantic": ["mcp:tools", "mcp:resources", "tenant:read", "memory:read"],
+};
+
+/**
+ * IW-Spine-Network MCP deliberately does not treat `mcp:tools` as a blanket
+ * grant for state promotion, cross-boundary sharing, or approval. Those
+ * capabilities must be explicitly consented to and remain subject to runtime
+ * authority checks.
+ */
+const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
+  get_my_continuity: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_active_context: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_my_focus: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_context: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_changes: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_related: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_history: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_commitments: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_decisions: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_permitted_memory: ["continuity:read", "mcp:resources", "memory:read"],
+  get_relevant_knowledge: ["continuity:read", "mcp:resources", "memory:read"],
+  ask_twin: ["continuity:think"],
+  assign_twin: ["continuity:think", "continuity:write"],
+  get_prepared_work: ["continuity:read", "mcp:resources"],
+  get_available_actions: ["continuity:read", "mcp:resources"],
+  prepare_action: ["continuity:write"],
+  get_action_plan: ["continuity:read", "mcp:resources"],
+  approve_action: ["continuity:approve"],
+  store_in_spine: ["continuity:write"],
+  project_context: ["context:share"],
+  relay_state: ["context:share"],
+  handoff_agent: ["context:share"],
+  delegate_action: ["continuity:write"],
+};
+
+const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
+  "get_my_continuity",
+  "get_active_context",
+  "get_my_focus",
+  "get_context",
+  "get_changes",
+  "get_related",
+  "get_history",
+  "get_commitments",
+  "get_decisions",
+  "get_permitted_memory",
+  "get_relevant_knowledge",
+  "get_prepared_work",
+  "get_available_actions",
+  "get_action_plan",
+]);
+
+export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "perplexity" | "internal";
+
+const BRIDGE_DISTRIBUTION_PROFILES: Record<
+  Exclude<ContinuityBridgeDistributionProfile, "internal">,
+  { allowed: string[]; publicScopes: string[] }
+> = {
+  chatgpt: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+  claude: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+  perplexity: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+};
+
+export { BRIDGE_DISTRIBUTION_PROFILES };
+
+/** Get the public tool subset for a marketplace distribution profile. */
+export function toolsForDistributionProfile(
+  profile: ContinuityBridgeDistributionProfile,
+  tools: Array<{ name: string }>
+): Array<{ name: string }> {
+  if (profile === "internal") {
+    return tools;
+  }
+
+  const allowed = new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed);
+  return tools.filter((tool) => allowed.has(tool.name));
+}
+
+/** Get the public OAuth scope set required by a marketplace distribution profile. */
+export function scopesForDistributionProfile(
+  profile: ContinuityBridgeDistributionProfile
+): string[] {
+  if (profile === "internal") {
+    return Array.from(
+      new Set(Object.values(CONTINUITY_BRIDGE_SCOPE_MAP).flatMap((scopes) => scopes))
+    );
+  }
+
+  return BRIDGE_DISTRIBUTION_PROFILES[profile].publicScopes;
+}
+
+/**
+ * Check if the given token scopes allow access to a specific tool.
+ *
+ * Rules:
+ * - If tokenScopes is empty or undefined, access is granted (legacy API key / service binding).
+ * - If tokenScopes contains "mcp:tools", all tools are allowed (superscope).
+ * - Otherwise, the token must have at least one scope from the tool's required scopes.
+ */
+export function hasToolScope(toolName: string, tokenScopes: string | undefined): boolean {
+  if (!tokenScopes || tokenScopes.trim() === "") return true;
+
+  const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
+  if (scopes.has("mcp:tools")) return true;
+
+  const requiredScopes = TOOL_SCOPE_MAP[toolName];
+  if (!requiredScopes) {
+    return scopes.has("mcp:tools");
+  }
+
+  return requiredScopes.some((s) => scopes.has(s));
+}
+
+/**
+ * Filter a list of tool definitions down to those accessible with the given scopes.
+ * Useful for tools/list responses scoped to the client's access.
+ */
+export function filterToolsByScope<T extends { name: string }>(
+  tools: T[],
+  tokenScopes: string | undefined
+): T[] {
+  if (!tokenScopes || tokenScopes.trim() === "") return tools;
+  return tools.filter((t) => hasToolScope(t.name, tokenScopes));
+}
+
+/** Scope check for the semantic IW-Spine-Network facade. */
+export function hasContinuityBridgeToolScope(
+  toolName: string,
+  tokenScopes: string | undefined
+): boolean {
+  if (!tokenScopes || tokenScopes.trim() === "") {
+    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName);
+  }
+
+  const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
+  if (toolName === "approve_action") {
+    return scopes.has("continuity:approve");
+  }
+  if (toolName === "delegate_action") {
+    return scopes.has("continuity:write") && scopes.has("context:share");
+  }
+  const requiredScopes = CONTINUITY_BRIDGE_SCOPE_MAP[toolName];
+  if (!requiredScopes) return false;
+
+  return requiredScopes.some((scope) => scopes.has(scope));
+}
+
+/** Filter the Bridge catalog by distribution profile without accidentally granting privileged tools. */
+export function filterContinuityBridgeToolsByProfile<T extends { name: string }>(
+  tools: T[],
+  profile: ContinuityBridgeDistributionProfile
+): T[] {
+  if (profile === "internal") {
+    return tools;
+  }
+
+  const allowed = new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed);
+  return tools.filter((tool) => allowed.has(tool.name));
+}
+
+/** Filter the Bridge catalog by OAuth token scopes. */
+export function filterContinuityBridgeToolsByScope<T extends { name: string }>(
+  tools: T[],
+  tokenScopes: string | undefined
+): T[] {
+  return tools.filter((tool) => hasContinuityBridgeToolScope(tool.name, tokenScopes));
+}
+
+/** Filter the Bridge catalog without accidentally granting privileged tools. */
+export function filterIwSpineNetworkToolsByScope<T extends { name: string }>(
+  tools: T[],
+  tokenScopes: string | undefined
+): T[] {
+  return tools.filter((tool) => hasContinuityBridgeToolScope(tool.name, tokenScopes));
+}

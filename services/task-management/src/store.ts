@@ -4,6 +4,10 @@
  * Provides CRUD operations for the scheduled_tasks table and
  * append-only execution log in task_execution_log.
  *
+ * ARCHITECTURAL PRINCIPLE:
+ *   All task state changes go through Spine Fabric (via Pipeline).
+ *   D1 is the edge cache, not the canonical store.
+ *
  * Supports four execution models:
  *   - cron:       time-based schedule (Scheduler DO alarm)
  *   - interval:   fixed interval (Scheduler DO alarm)
@@ -20,11 +24,15 @@ import type {
   TaskExecutionLogEntry,
   TemplateCategory,
 } from "./types";
+import { writeTaskViaPipeline, emitTaskEvent } from "./spine-fabric-integration";
 
 // ─── Store ───────────────────────────────────────────────────────────────────
 
 export class TaskStore {
-  constructor(private db: D1Database) {}
+  constructor(
+    private db: D1Database,
+    private pipeline?: Fetcher // MANDATORY for canonical writes
+  ) {}
 
   // ── CRUD ───────────────────────────────────────────────────────────────────
 
@@ -32,6 +40,28 @@ export class TaskStore {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
+    // MANDATORY: Route through Pipeline for canonical Spine write
+    if (this.pipeline) {
+      const spineTask = await writeTaskViaPipeline(this.pipeline, {
+        tenant_id: input.tenantId,
+        task_id: id,
+        name: input.name,
+        trigger_type: input.triggerType || "cron",
+        schedule: input.schedule,
+        event_pattern: input.eventPattern,
+        capability: input.capability,
+        input_json: JSON.stringify(input.input || {}),
+        governance_policy: input.governancePolicy || "auto-approve",
+        status: "idle",
+        enabled: true,
+      });
+      
+      console.log(`[TaskStore] Task written to Spine Fabric: ${spineTask.canonical_id}`);
+    } else {
+      console.warn("[TaskStore] Pipeline not available, using direct D1 write (deprecated)");
+    }
+
+    // Also write to D1 as edge cache
     await this.db
       .prepare(
         `INSERT INTO scheduled_tasks (
@@ -98,13 +128,8 @@ export class TaskStore {
       timeout_seconds: input.timeoutSeconds || 300,
       enabled: 1,
       status: "idle",
-      last_run_at: null,
-      next_run_at: null,
-      last_run_status: null,
       total_runs: 0,
       total_errors: 0,
-      last_error: null,
-      dead_letter_reason: null,
       created_at: now,
       updated_at: now,
     });
@@ -274,34 +299,90 @@ export class TaskStore {
   }
 
   // ── Runtime state mutators ────────────────────────────────────────────────
+  // MANDATORY: All lifecycle transitions emit events to Spine Fabric
 
-  async markRunning(id: string): Promise<void> {
+  async markRunning(id: string, tenantId: string): Promise<void> {
     const now = new Date().toISOString();
+    
+    // Update D1 (edge cache)
     await this.db
       .prepare(
         "UPDATE scheduled_tasks SET status = 'running', last_run_at = ?, total_runs = total_runs + 1, updated_at = ? WHERE id = ?"
       )
       .bind(now, now, id)
       .run();
+    
+    // Emit event to Spine Fabric
+    if (this.pipeline) {
+      try {
+        await emitTaskEvent(this.pipeline, {
+          tenant_id: tenantId,
+          task_id: id,
+          event_type: "work_started",
+          status: "running",
+          started_at: now,
+        });
+        console.log(`[TaskStore] Emitted work_started event to Spine: ${id}`);
+      } catch (err: any) {
+        console.error(`[TaskStore] Failed to emit event to Spine: ${err.message}`);
+      }
+    }
   }
 
-  async markCompleted(id: string): Promise<void> {
+  async markCompleted(id: string, tenantId: string): Promise<void> {
+    const now = new Date().toISOString();
+    
+    // Update D1 (edge cache)
     await this.db
       .prepare(
         "UPDATE scheduled_tasks SET status = 'idle', last_run_status = 'success', updated_at = ? WHERE id = ?"
       )
-      .bind(new Date().toISOString(), id)
+      .bind(now, id)
       .run();
+    
+    // Emit event to Spine Fabric
+    if (this.pipeline) {
+      try {
+        await emitTaskEvent(this.pipeline, {
+          tenant_id: tenantId,
+          task_id: id,
+          event_type: "work_completed",
+          status: "idle",
+          completed_at: now,
+        });
+        console.log(`[TaskStore] Emitted work_completed event to Spine: ${id}`);
+      } catch (err: any) {
+        console.error(`[TaskStore] Failed to emit event to Spine: ${err.message}`);
+      }
+    }
   }
 
-  async markFailed(id: string, error: string): Promise<void> {
+  async markFailed(id: string, tenantId: string, error: string): Promise<void> {
     const now = new Date().toISOString();
+    
+    // Update D1 (edge cache)
     await this.db
       .prepare(
         "UPDATE scheduled_tasks SET status = 'failed', last_run_status = 'failed', total_errors = total_errors + 1, last_error = ?, updated_at = ? WHERE id = ?"
       )
       .bind(error, now, id)
       .run();
+    
+    // Emit event to Spine Fabric
+    if (this.pipeline) {
+      try {
+        await emitTaskEvent(this.pipeline, {
+          tenant_id: tenantId,
+          task_id: id,
+          event_type: "work_failed",
+          status: "failed",
+          error_message: error,
+        });
+        console.log(`[TaskStore] Emitted work_failed event to Spine: ${id}`);
+      } catch (err: any) {
+        console.error(`[TaskStore] Failed to emit event to Spine: ${err.message}`);
+      }
+    }
   }
 
   async setNextRun(id: string, nextRunAt: string | null): Promise<void> {

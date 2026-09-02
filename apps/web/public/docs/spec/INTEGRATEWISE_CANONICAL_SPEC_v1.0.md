@@ -1,7 +1,14 @@
 # IntegrateWise Canonical Product and Platform Specification
 
 **Version:** 1.0  
-**Status:** CANONICAL  
+**Status:** SUPERSEDED (2026-08-31) — was CANONICAL  
+**Superseded by:** `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (Founder Canon, 2026-08-31)  
+**Retention:** lineage only. This spec is no longer authority. Notable drift vs current canon: §20
+describes Twin Memory and Spine Memory as two substrates; the canonical model is **three
+continuity scopes** (`org` / `personal` / `ai`) per ADR-2026-08-31-02, and "Twin AI Memory" is
+renamed **AI Continuity Memory**. Terms "User Workbench" (now **Human Workbench**) and the
+"See → Ask → Assign → Approve" surface model remain directionally correct; authority lives in
+the canon, not here.  
 **Primary Experience:** User Workbench  
 **AI Experience:** Your Twin  
 **Interaction Model:** See → Ask → Assign → Approve  

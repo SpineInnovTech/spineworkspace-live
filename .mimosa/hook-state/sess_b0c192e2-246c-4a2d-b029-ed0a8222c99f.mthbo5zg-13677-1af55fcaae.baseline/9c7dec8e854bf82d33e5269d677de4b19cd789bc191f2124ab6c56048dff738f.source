@@ -1,0 +1,539 @@
+/**
+ * @integratewise/twin-orchestrator — Twin Orchestration Layer
+ *
+ * The Twin is the single user-facing orchestrator. It holds context, communicates
+ * with the user, and delegates to specialized sub-agents via ACP.
+ *
+ * Memory: Spine entities (canonical) + AI Search (semantic)
+ * Models: Free-only via OmniRoute (localhost:20128/v1)
+ * Protocol: ACP for agent-to-agent communication
+ */
+
+// ─── Core Identities ────────────────────────────────────────────────────────
+
+export type AgentRole =
+  | "twin"              // The orchestrator (user-facing)
+  | "planner"           // Task decomposition, architecture, long-context
+  | "coder"             // Implementation, refactoring, tool use
+  | "reviewer"          // Code review, security, quality
+  | "researcher"        // Fact-finding, synthesis, citations
+  | "debugger"          // Error analysis, log investigation
+  | "utility";          // Quick chat, low-latency
+
+export interface AgentIdentity {
+  role: AgentRole;
+  agentId: string;           // e.g., "twin-user-123", "planner-session-456"
+  userId: string;
+  tenantId: string;
+  sessionId: string;
+  workspaceId: string;
+  capabilities: string[];    // Tools this agent can invoke
+  modelPin: string;          // OmniRoute model ID (from multi-model-routing.yaml)
+}
+
+// ─── ACP (Agent Communication Protocol) ────────────────────────────────────
+
+export type ACPMessageType =
+  | "task.request"        // Twin → Sub-agent: "do this work"
+  | "task.response"       // Sub-agent → Twin: "here's the result"
+  | "task.progress"       // Sub-agent → Twin: streaming updates
+  | "context.request"     // Sub-agent → Twin: "I need more context"
+  | "context.response"    // Twin → Sub-agent: "here's the context"
+  | "capability.invoke"   // Agent → Capability Fabric: "execute this"
+  | "capability.result"   // Capability Fabric → Agent: "done"
+  | "governance.check"    // Agent → Governance: "is this allowed?"
+  | "governance.decision" // Governance → Agent: "allowed/denied"
+  | "memory.store"        // Agent → Spine: "remember this"
+  | "memory.recall"       // Agent → Spine/AI Search: "find this"
+  | "memory.search";      // Agent → AI Search: "semantic search"
+
+export interface ACPEnvelope {
+  id: string;                    // UUID
+  type: ACPMessageType;
+  correlationId: string;         // Links request/response chains
+  causationId?: string;          // Links to parent message
+  from: AgentIdentity;
+  to: AgentIdentity | "twin" | "spine" | "ai-search" | "governance" | "capability-fabric";
+  payload: unknown;
+  timestamp: string;             // ISO 8601
+  expiresAt?: string;            // TTL for context packages
+  authorityScope?: string[];     // What authority this message carries
+  constraints?: Record<string, unknown>; // Budget, time, token limits
+}
+
+export interface TaskRequest {
+  workId: string;                // Spine Work ID
+  taskId: string;                // Sub-task ID
+  intent: string;                // Natural language intent
+  targetCapability?: string;     // Capability to invoke
+  contextPackage: ContextPackage;
+  constraints: TaskConstraints;
+  expectedOutput: OutputSpec;
+  evidenceRequirements: string[];
+}
+
+export interface TaskResponse {
+  workId: string;
+  taskId: string;
+  status: "completed" | "failed" | "partial" | "needs_input";
+  result?: unknown;
+  evidence: Evidence[];
+  nextActions?: NextAction[];
+  tokensUsed: number;
+  durationMs: number;
+}
+
+export interface ContextPackage {
+  tenantId: string;
+  workspaceId: string;
+  workId: string;
+  purpose: string;
+  entities: SpineEntityRef[];       // Relevant Spine entities
+  state: Record<string, unknown>;   // Current operational state
+  constraints: Record<string, unknown>;
+  authority: string[];              // What this agent is authorized for
+  allowedCapabilities: string[];
+  freshness: string;                // ISO 8601 or "now"
+  sensitivity: "public" | "internal" | "restricted" | "confidential";
+  expiry: string;                   // ISO 8601
+  provenance: Provenance[];
+}
+
+export interface SpineEntityRef {
+  entityType: string;
+  entityId: string;
+  label: string;
+  relevance: "primary" | "secondary" | "reference";
+}
+
+export interface Provenance {
+  source: string;
+  eventId: string;
+  timestamp: string;
+  operation: "read" | "write" | "derive";
+}
+
+export interface TaskConstraints {
+  maxTokens?: number;
+  maxDurationMs?: number;
+  budgetUsd?: number;
+  allowedTools?: string[];
+  requiredApprovals?: string[];
+}
+
+export interface OutputSpec {
+  format: "json" | "markdown" | "code" | "text" | "structured";
+  schema?: Record<string, unknown>;
+  examples?: unknown[];
+}
+
+export interface Evidence {
+  type: "spine_entity" | "document" | "code" | "log" | "search_result" | "api_response";
+  reference: string;
+  content: unknown;
+  confidence: number;
+}
+
+export interface NextAction {
+  type: "delegate" | "invoke_capability" | "request_approval" | "store_memory" | "search";
+  target: string;
+  payload: unknown;
+}
+
+// ─── Spine Memory Interface ────────────────────────────────────────────────
+
+export interface SpineMemory {
+  /** Store a continuity object in Spine */
+  store(object: ContinuityObjectInput): Promise<ContinuityObject>;
+
+  /** Recall by entity/work correlation */
+  recall(query: SpineRecallQuery): Promise<ContinuityObject[]>;
+
+  /** Get work graph for a work ID */
+  getWorkGraph(workId: string): Promise<WorkGraph>;
+
+  /** Subscribe to Spine updates for real-time context */
+  subscribe(workId: string, callback: (event: SpineEvent) => void): () => void;
+}
+
+export interface ContinuityObjectInput {
+  type: "operational-realization" | "governance-outcome" | "deployment-lineage"
+    | "customer-continuity-state" | "organizational-synthesis" | "continuity-transition";
+  domain: string;
+  content: unknown;
+  lineage: LineageEntry[];
+  references: ObjectReference[];
+  scope: "personal" | "org";
+  userId: string;
+  tenantId: string;
+  tags?: string[];
+}
+
+export interface ContinuityObject {
+  _id: string;
+  _rev: string;
+  type: string;
+  domain: string;
+  content: unknown;
+  lineage: LineageEntry[];
+  references: ObjectReference[];
+  scope: "personal" | "org";
+  userId: string;
+  tenantId: string;
+  schemaVersion: string;
+  tags?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LineageEntry {
+  eventId: string;
+  eventType: string;
+  timestamp: string;
+  source: string;
+  contribution?: string;
+}
+
+export interface ObjectReference {
+  refType: "entity" | "document" | "session" | "task" | "decision" | "signal";
+  refId: string;
+  label?: string;
+}
+
+export interface SpineRecallQuery {
+  workId?: string;
+  entityId?: string;
+  entityType?: string;
+  domain?: string;
+  scope?: "personal" | "org";
+  userId?: string;
+  tenantId?: string;
+  tags?: string[];
+  limit?: number;
+  since?: string;
+}
+
+export interface WorkGraph {
+  workId: string;
+  goalId?: string;
+  objectiveId?: string;
+  tasks: WorkTask[];
+  dependencies: WorkDependency[];
+  assignments: WorkAssignment[];
+  decisions: WorkDecision[];
+  communications: WorkCommunication[];
+}
+
+export interface WorkTask {
+  taskId: string;
+  title: string;
+  status: "pending" | "in-progress" | "completed" | "blocked" | "cancelled";
+  assignee: AgentIdentity | "human";
+  dependencies: string[];
+  capability?: string;
+  evidence: Evidence[];
+}
+
+export interface WorkDependency {
+  fromTaskId: string;
+  toTaskId: string;
+  type: "blocks" | "relates" | "duplicates";
+}
+
+export interface WorkAssignment {
+  taskId: string;
+  assignee: AgentIdentity;
+  allocatedAt: string;
+  authorityScope: string[];
+}
+
+export interface WorkDecision {
+  decisionId: string;
+  workId: string;
+  question: string;
+  decision: string;
+  rationale: string;
+  decidedBy: AgentIdentity | "human";
+  decidedAt: string;
+  status: "proposed" | "approved" | "rejected" | "superseded";
+}
+
+export interface WorkCommunication {
+  commId: string;
+  workId: string;
+  from: AgentIdentity | "human";
+  to: AgentIdentity | "human" | "broadcast";
+  content: string;
+  timestamp: string;
+  threadId?: string;
+}
+
+export interface SpineEvent {
+  eventId: string;
+  workId: string;
+  type: "task.created" | "task.updated" | "task.completed" | "decision.made" | "entity.updated";
+  payload: unknown;
+  timestamp: string;
+}
+
+// ─── AI Search Interface ──────────────────────────────────────────────────
+
+export interface AISearch {
+  /** Index content for semantic search */
+  index(documents: SearchDocument[]): Promise<void>;
+
+  /** Semantic search with hybrid scoring */
+  search(query: SearchQuery): Promise<SearchResult[]>;
+
+  /** Delete by ID */
+  delete(ids: string[]): Promise<void>;
+}
+
+export interface SearchDocument {
+  id: string;
+  tenantId: string;
+  workspaceId: string;
+  workId?: string;
+  title: string;
+  content: string;
+  type: "decision" | "document" | "code" | "communication" | "entity" | "evidence";
+  metadata: Record<string, unknown>;
+  embedding?: number[];  // Optional pre-computed embedding
+}
+
+export interface SearchQuery {
+  query: string;
+  tenantId: string;
+  workspaceId?: string;
+  workId?: string;
+  types?: SearchDocument["type"][];
+  filters?: Record<string, unknown>;
+  limit?: number;
+  threshold?: number;  // Similarity threshold 0-1
+}
+
+export interface SearchResult {
+  document: SearchDocument;
+  score: number;
+  highlights: string[];
+}
+
+// ─── Model Router (OmniRoute) ──────────────────────────────────────────────
+
+export interface ModelRouter {
+  /** Generate completion via OmniRoute */
+  complete(request: CompletionRequest): Promise<CompletionResponse>;
+
+  /** Stream completion */
+  stream(request: CompletionRequest): AsyncIterable<CompletionChunk>;
+
+  /** Get available models */
+  listModels(): Promise<ModelInfo[]>;
+}
+
+export interface CompletionRequest {
+  model: string;              // OmniRoute model ID (e.g., "opencode-go/glm-5.3")
+  messages: ChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  tools?: ToolDefinition[];
+  toolChoice?: "auto" | "none" | { function: string };
+  stream?: boolean;
+}
+
+export interface ChatMessage {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string;
+  toolCalls?: ToolCall[];
+  toolCallId?: string;
+  name?: string;
+}
+
+export interface ToolDefinition {
+  type: "function";
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+}
+
+export interface ToolCall {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+}
+
+export interface CompletionResponse {
+  id: string;
+  model: string;
+  choices: Array<{
+    index: number;
+    message: ChatMessage;
+    finishReason: "stop" | "length" | "tool_calls" | "content_filter";
+  }>;
+  usage: { promptTokens: number; completionTokens: number; totalTokens: number };
+}
+
+export interface CompletionChunk {
+  id: string;
+  model: string;
+  choices: Array<{
+    index: number;
+    delta: Partial<ChatMessage>;
+    finishReason: string | null;
+  }>;
+}
+
+export interface ModelInfo {
+  id: string;
+  name: string;
+  provider: string;
+  capabilities: string[];
+  contextWindow: number;
+  maxOutputTokens: number;
+  supportsStreaming: boolean;
+  supportsTools: boolean;
+}
+
+// ─── Twin Orchestrator Core ────────────────────────────────────────────────
+
+export interface TwinOrchestrator {
+  /** Start a new work session with the user */
+  startSession(input: StartSessionInput): Promise<Session>;
+
+  /** Receive user message, orchestrate sub-agents, return response */
+  receive(message: UserMessage): Promise<OrchestratorResponse>;
+
+  /** Get current session state */
+  getSession(sessionId: string): Promise<Session | null>;
+
+  /** List active work for a user */
+  listWork(userId: string, tenantId: string): Promise<WorkSummary[]>;
+}
+
+export interface StartSessionInput {
+  userId: string;
+  tenantId: string;
+  workspaceId: string;
+  initialIntent?: string;
+}
+
+export interface Session {
+  sessionId: string;
+  userId: string;
+  tenantId: string;
+  workspaceId: string;
+  workId?: string;
+  status: "active" | "waiting" | "completed" | "archived";
+  context: ConversationContext;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConversationContext {
+  messages: ConversationMessage[];
+  activeWork?: WorkSummary;
+  pendingApprovals: ApprovalRequest[];
+  sharedContext: Record<string, unknown>;
+}
+
+export interface ConversationMessage {
+  id: string;
+  role: "user" | "twin" | "sub-agent" | "system";
+  content: string;
+  agentRole?: AgentRole;
+  workId?: string;
+  taskId?: string;
+  timestamp: string;
+  evidence?: Evidence[];
+}
+
+export interface WorkSummary {
+  workId: string;
+  title: string;
+  status: "active" | "waiting" | "completed" | "blocked";
+  progress: number;
+  assignees: AgentIdentity[];
+  lastUpdate: string;
+}
+
+export interface UserMessage {
+  sessionId: string;
+  content: string;
+  attachments?: Attachment[];
+}
+
+export interface Attachment {
+  type: "file" | "code" | "log" | "image";
+  name: string;
+  content: string;
+}
+
+export interface OrchestratorResponse {
+  sessionId: string;
+  message: ConversationMessage;
+  workUpdates?: WorkUpdate[];
+  pendingApprovals?: ApprovalRequest[];
+}
+
+export interface WorkUpdate {
+  workId: string;
+  taskId: string;
+  status: "started" | "progress" | "completed" | "failed" | "blocked";
+  message: string;
+  evidence?: Evidence[];
+}
+
+export interface ApprovalRequest {
+  approvalId: string;
+  workId: string;
+  taskId: string;
+  question: string;
+  options: ApprovalOption[];
+  requestedBy: AgentIdentity;
+  expiresAt: string;
+}
+
+export interface ApprovalOption {
+  id: string;
+  label: string;
+  action: "approve" | "reject" | "modify" | "delegate";
+  payload?: unknown;
+}
+
+// ─── Sub-Agent Interface ──────────────────────────────────────────────────
+
+export interface SubAgent {
+  readonly role: AgentRole;
+  readonly identity: AgentIdentity;
+
+  /** Execute a task request */
+  execute(request: TaskRequest): Promise<TaskResponse>;
+
+  /** Stream progress updates */
+  stream(request: TaskRequest): AsyncIterable<TaskProgress>;
+
+  /** Health check */
+  healthCheck(): Promise<boolean>;
+}
+
+export interface TaskProgress {
+  taskId: string;
+  stage: "starting" | "context-gathering" | "executing" | "verifying" | "complete";
+  message: string;
+  partialResult?: unknown;
+  tokensUsed: number;
+}
+
+// ─── Factory Types ────────────────────────────────────────────────────────
+
+export interface TwinOrchestratorConfig {
+  omniRouteUrl: string;           // e.g., "http://localhost:20128/v1"
+  omniRouteKey: string;
+  spineMemory: SpineMemory;
+  aiSearch: AISearch;
+  modelRouter: ModelRouter;
+  defaultModelPins: Record<AgentRole, string>;
+  enableTracing: boolean;
+}

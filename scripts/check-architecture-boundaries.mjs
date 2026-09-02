@@ -19,6 +19,14 @@
  * 11. Connector credentials never reach a client bundle
  * 12. No production path fabricates a successful result from a failure
  * 13. Only the Capability Fabric defines the governance decision outcome
+ * ── Stop-ship invariants (Founder Canon, 31 Aug 2026) ──
+ * 14. Canonical Spine SQL writes are confined to the Pipeline and Spine store
+ * 15. MCP Pool has no storage bindings (catalog only)
+ * 16. ADK routes remain unmounted (governance review pending)
+ * 17. Hermes orchestration blocks spine.write and http.request nodes
+ * 18. No hardcoded tenant identifiers in production source
+ * 19. No retired canon terminology in user-facing surfaces
+ *     (SpineWorkspace one-word brand; Coworker absorbed into Twin)
  */
 
 import { readFileSync, readdirSync, statSync } from "fs";
@@ -379,6 +387,161 @@ check("R12", "Only the Capability Fabric defines the governance decision outcome
       const content = readFileSync(file, "utf-8");
       if (pattern.test(content.replace(/\s+/g, " "))) {
         violations.push(`${rel}: redefines the governance decision outcome union`);
+      }
+    });
+  }
+  return violations;
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stop-ship invariants (Founder Canon, 31 Aug 2026)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Rule 13: canonical Spine SQL writes happen only inside the Pipeline and the
+// Spine store layer. Direct SQL against spine_entities / spine_relationships /
+// spine_timeline from any other service bypasses Pipeline promotion.
+check("R13", "Canonical Spine SQL writes are confined to the Pipeline and Spine store", () => {
+  const violations = [];
+  const allowedPrefixes = ["services/pipeline/", "services/spine/", "sql-migrations/"];
+  const pattern = /(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\s+(spine_entities|spine_relationships|spine_timeline|spine_entity_resolution)/i;
+  for (const root of ["services", "packages", "apps"]) {
+    scan(join(ROOT, root), /\.(ts|tsx)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (allowedPrefixes.some((p) => rel.startsWith(p))) return;
+      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+      const content = readFileSync(file, "utf-8");
+      content.split("\n").forEach((line, index) => {
+        if (pattern.test(line)) {
+          violations.push(`${rel}:${index + 1}: canonical Spine SQL write outside Pipeline: ${line.trim().slice(0, 90)}`);
+        }
+      });
+    });
+  }
+  return violations;
+});
+
+// Rule 14: MCP Pool is a governed capability catalog — it must have no storage
+// bindings. A database, KV, R2, or warehouse binding would turn the catalog
+// into a parallel data plane and a Spine bypass.
+check("R14", "MCP Pool has no storage bindings (catalog only)", () => {
+  const violations = [];
+  const wranglerPath = join(ROOT, "services/mcp-pool/wrangler.toml");
+  try {
+    const content = readFileSync(wranglerPath, "utf-8");
+    const forbidden = [
+      "d1_databases",
+      "kv_namespaces",
+      "r2_buckets",
+      "hyperdrive",
+      "vectorize",
+      "supabase",
+      "neon",
+    ];
+    for (const key of forbidden) {
+      if (new RegExp(`^\\s*\\[\\[${key}\\]\\]`, "m").test(content) || content.includes(`"${key}"`)) {
+        violations.push(`services/mcp-pool/wrangler.toml: contains ${key} binding`);
+      }
+    }
+  } catch {
+    violations.push("services/mcp-pool/wrangler.toml: missing (cannot verify no storage bindings)");
+  }
+  return violations;
+});
+
+// Rule 15: the ADK route module stays unmounted until its governance
+// violations are fixed. Re-mounting it silently would reintroduce a parallel
+// identity system, unauthenticated tenant mutations, and ungoverned resolution.
+check("R15", "ADK routes remain unmounted (governance review pending)", () => {
+  const violations = [];
+  const file = join(ROOT, "packages/api/src/index.ts");
+  try {
+    const content = readFileSync(file, "utf-8");
+    content.split("\n").forEach((line, index) => {
+      if (/adk-routes|adkRoutes/.test(line) && !/^\s*\/\//.test(line.trim())) {
+        violations.push(
+          `${relative(ROOT, file)}:${index + 1}: ADK routes are mounted — governance violations in adk-routes.ts must be fixed first (see banner in that file): ${line.trim()}`
+        );
+      }
+    });
+  } catch {
+    violations.push("packages/api/src/index.ts: missing");
+  }
+  return violations;
+});
+
+// Rule 16: Hermes orchestration rejects ungoverned node types. Workflow nodes
+// must never execute canonical Spine writes or arbitrary HTTP — mutations go
+// through capability → governance → approval → Hermes execute.
+check("R16", "Hermes orchestration blocks spine.write and http.request nodes", () => {
+  const violations = [];
+  const file = join(ROOT, "services/hermes/src/orchestrator.ts");
+  try {
+    const content = readFileSync(file, "utf-8");
+    const guardMatch = content.match(/case\s+"(spine\.write|http\.request)"[\s\S]{0,400}?throw/);
+    if (!guardMatch) {
+      violations.push(
+        "services/hermes/src/orchestrator.ts: no throw-guard for spine.write/http.request nodes — ungoverned orchestration path may exist"
+      );
+    }
+  } catch {
+    violations.push("services/hermes/src/orchestrator.ts: missing");
+  }
+  return violations;
+});
+
+// Rule 17: no hardcoded tenant identifiers in production code. A literal
+// tenant id in a query or route is a cross-tenant isolation defect waiting
+// for deployment. The pattern requires a digit in the suffix so canonical
+// vocabulary ("tenant_workbench") and table names ("org_subscriptions")
+// do not false-positive; real ids (tenant_xyz789, org_6a8b5b3c) do match.
+check("R17", "No hardcoded tenant identifiers in production source", () => {
+  const violations = [];
+  const pattern = /["'`](tenant_|org_)[a-z0-9]{7,}[0-9][a-z0-9]*["'`]/;
+  for (const root of ["services", "packages"]) {
+    scan(join(ROOT, root), /\.ts$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+      if (/(^|\/)(fixtures?|mocks?|__tests__|test|seed)/.test(rel)) return;
+      if (rel.includes("spine-fabric.ts")) return; // frozen contract examples
+      const content = readFileSync(file, "utf-8");
+      content.split("\n").forEach((line, index) => {
+        const code = line.trim();
+        if (code.startsWith("*") || code.startsWith("//")) return;
+        if (pattern.test(line)) {
+          violations.push(`${rel}:${index + 1}: hardcoded tenant/org id literal`);
+        }
+      });
+    });
+  }
+  return violations;
+});
+
+// Rule 18: retired canon terminology must not re-enter user-facing surfaces.
+// Founder Canon drift watch: the product brand is "SpineWorkspace" (one word),
+// never "Spine Workspace"; the Coworker concept is retired and absorbed into
+// the Twin. _archive content is historical evidence and is exempt.
+check("R18", "No retired canon terminology in user-facing surfaces", () => {
+  const violations = [];
+  // Two-word "Spine Workspace" in public UI + docs copy (excluding archives).
+  for (const dir of ["apps/marketing", "apps/web", "apps/docs"]) {
+    scan(join(ROOT, dir), /\.(ts|tsx|mdx|md|json)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (rel.includes("_archive") || rel.includes("node_modules")) return;
+      const content = readFileSync(file, "utf-8");
+      if (content.includes("Spine Workspace")) {
+        violations.push(`${rel}: uses "Spine Workspace" — brand is SpineWorkspace (one word)`);
+      }
+    });
+  }
+  // Retired Coworker concept in production source (tests exempt).
+  for (const root of ["services", "packages", "apps"]) {
+    scan(join(ROOT, root), /\.tsx?$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+      if (rel.includes("_archive") || rel.includes("node_modules")) return;
+      const content = readFileSync(file, "utf-8");
+      if (/\bCoworker\b/.test(content)) {
+        violations.push(`${rel}: uses retired "Coworker" concept (absorbed into Twin)`);
       }
     });
   }

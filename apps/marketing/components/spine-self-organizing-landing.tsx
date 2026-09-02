@@ -82,7 +82,7 @@ export function SpineSelfOrganizingLanding() {
             </div>
             <div>
               <span className="font-bold tracking-tight text-[#f5efe6] text-base">
-                Spine Workspace
+                SpineWorkspace
               </span>
               <span className="text-xs text-[#a89f91] ml-2 hidden sm:inline">by IntegrateWise</span>
             </div>
@@ -152,7 +152,7 @@ export function SpineSelfOrganizingLanding() {
             The workspace that organizes itself around your work.
           </h1>
           <p className="spine-body-lg text-pretty mt-6 max-w-2xl mx-auto text-[#a89f91]">
-            Spine Workspace assembles the context, intelligence, and governed actions you need based
+            SpineWorkspace assembles the context, intelligence, and governed actions you need based
             on your role, your work, and what is happening right now.
           </p>
 
@@ -431,7 +431,7 @@ export function SpineSelfOrganizingLanding() {
               <div className="text-2xl font-mono font-bold text-[#d4a574] mb-3">03</div>
               <h3 className="text-base font-bold text-[#f5efe6] mb-2">Project</h3>
               <p className="text-xs text-[#a89f91] leading-relaxed">
-                Spine Workspace organizes the work surface around the user, active entity, and
+                SpineWorkspace organizes the work surface around the user, active entity, and
                 intent. The same account looks different for Sales, CS, Finance, and Engineering.
               </p>
             </div>
@@ -690,14 +690,14 @@ export function SpineSelfOrganizingLanding() {
         <div className="spine-container max-w-3xl mx-auto">
           <h2 className="spine-headline-lg text-[#f5efe6]">Your tools already contain the work.</h2>
           <p className="spine-body-lg text-[#a89f91] mt-3">
-            Spine Workspace turns it into a self-organizing operational environment.
+            SpineWorkspace turns it into a self-organizing operational environment.
           </p>
           <div className="mt-8 flex justify-center gap-4">
             <Link
               href="https://activation.spineworkspace.com"
               className="spine-btn spine-btn-primary !py-3.5 !px-8 text-sm"
             >
-              Activate Spine Workspace Free
+              Activate SpineWorkspace Free
             </Link>
           </div>
         </div>
@@ -707,7 +707,7 @@ export function SpineSelfOrganizingLanding() {
       <footer className="border-t border-[rgba(255,248,235,0.06)] bg-[#0b0a09] py-12 text-xs text-[#6b6358]">
         <div className="spine-container flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#f5efe6]">Spine Workspace</span>
+            <span className="font-bold text-[#f5efe6]">SpineWorkspace</span>
             <span>by IntegrateWise</span>
           </div>
           <div className="flex items-center gap-6 text-[#a89f91]">

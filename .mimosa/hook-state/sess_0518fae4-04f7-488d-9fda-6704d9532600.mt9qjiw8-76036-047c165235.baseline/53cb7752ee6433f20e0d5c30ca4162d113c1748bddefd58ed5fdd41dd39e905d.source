@@ -1,0 +1,1868 @@
+/**
+ * IW-Spine-Network MCP
+ *
+ * The single semantic, identity-resolved MCP surface for IntegrateWise. Tools
+ * receive no tenant_id or user_id arguments: the authenticated actor is the
+ * authority boundary. Raw storage, provider APIs, and private agent reasoning
+ * remain behind this facade.
+ */
+
+import { Server } from "@modelcontextprotocol/sdk/server";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  type Tool,
+} from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
+import type {
+  ContextExchangeMode,
+  ContinuityFact,
+  TwinIntervention,
+  TwinTriggerAction,
+  WorkbenchContinuityResponse,
+} from "@integratewise/types";
+import { workbenchSurfaceForEntity } from "@integratewise/types";
+import type { Bindings, Log } from "./handlers/tools";
+import { proposeMemory } from "./handlers/tools";
+import { semanticSearch, signalList } from "./handlers/spine-tools";
+import {
+  filterContinuityBridgeToolsByScope,
+  hasContinuityBridgeToolScope,
+} from "./lib/oauth-scopes";
+import {
+  ActiveContextEventSchema,
+  getActiveContext,
+  upsertActiveContext,
+  type ActiveContextEvent,
+  type StoredActiveContext,
+} from "./active-context";
+import {
+  GovernanceRejectedError,
+  approveGovernedAction,
+  getGovernedPlan,
+  listGovernedCapabilities,
+  prepareGovernedAction,
+  type GovernanceActor,
+} from "./governance-client";
+import {
+  ContextBoundaryRequestSchema,
+  createContextBoundary,
+  hasProjectableContextScope,
+  hasRequestedContextScope,
+  projectBoundaryContext,
+  recordContextExchange,
+  targetPermitsCapability,
+} from "./context-boundary";
+
+export interface ContinuityBridgeActor {
+  tenant_id: string;
+  /** Resolved at the trust boundary. Governed actions require it. */
+  workspace_id?: string;
+  user_id: string;
+  roles: string[];
+  scope?: string;
+}
+
+type ContinuityBridgeEnv = Bindings;
+
+type ContinuityMemory = {
+  id: string;
+  topic?: string;
+  category?: string;
+  content?: string;
+  confidence?: number | null;
+  updatedAt?: string;
+  lineageRef?: string | null;
+};
+
+type MemoryAssembly = {
+  role?: string | null;
+  scopes?: Record<string, ContinuityMemory[]>;
+  twinContext?: Record<string, unknown>;
+  businessContext?: Record<string, unknown>;
+  generatedAt?: string;
+};
+
+type ToolShape = Tool & {
+  outputSchema?: NonNullable<Tool["outputSchema"]>;
+};
+
+function titleForTool(name: string): string {
+  return name
+    .split(/[._]/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
+function defineTool(options: {
+  name: string;
+  description: string;
+  properties?: Record<string, object>;
+  required?: string[];
+  annotations?: Tool["annotations"];
+  outputSchema?: NonNullable<Tool["outputSchema"]>;
+}): ToolShape {
+  const { name, description, properties = {}, required = [], annotations, outputSchema } = options;
+  return {
+    name,
+    description,
+    inputSchema: {
+      type: "object",
+      properties,
+      required,
+      additionalProperties: false,
+    },
+    annotations: { title: titleForTool(name), ...annotations },
+    outputSchema,
+  } as ToolShape;
+}
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+const READ_WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
+const GOVERNED_WRITE = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  openWorldHint: false,
+} as const;
+
+/**
+ * The complete public Spine Tools MCP contract.
+ *
+ * This list is intentionally fixed at 19 semantic tools. Provider, transport,
+ * context-relay, and agent-handoff operations remain internal capabilities and
+ * must never leak through tools/list.
+ */
+export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
+  defineTool({
+    name: "get_my_continuity",
+    description:
+      "Get the governed continuity and permitted business context relevant to the authenticated actor's work.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        active_context: { type: "object" },
+        business_context: { type: "object" },
+        continuity: { type: "object" },
+        authority: { type: "object" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_active_context",
+    description: "Get the authenticated actor's latest active work context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_my_focus",
+    description: "Get the current work, entity, or view in focus for the authenticated actor.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_context",
+    description: "Get an authorized canonical context by entity reference.",
+    properties: { context_type: { type: "string" }, context_id: { type: "string" } },
+    required: ["context_type", "context_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        context: { type: "object" },
+        facts: { type: "array", items: { type: "object" } },
+        policy: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_changes",
+    description: "Get material changes related to the active or referenced work context.",
+    properties: {
+      context_id: { type: "string" },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        changes: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_related",
+    description: "Get authorized relationships for a referenced canonical context.",
+    properties: { context_type: { type: "string" }, context_id: { type: "string" } },
+    required: ["context_type", "context_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        context: { type: "object" },
+        related: { type: "array" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_history",
+    description: "Get governed continuity history for the active work context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" }, continuity: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_commitments",
+    description: "Get open commitments in the authenticated actor's permitted continuity.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { commitments: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_decisions",
+    description: "Get relevant prior decisions in the authenticated actor's permitted continuity.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { decisions: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_permitted_memory",
+    description:
+      "Get permitted memory only; staging and private reasoning never cross this boundary.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { memory: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_relevant_knowledge",
+    description: "Retrieve relevant governed knowledge for a question or active work context.",
+    properties: { query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 20 } },
+    required: ["query"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { results: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "ask_twin",
+    description:
+      "Open an explicit Twin inquiry that inherits permitted work and business context. This does not grant execution authority.",
+    properties: { question: { type: "string" } },
+    required: ["question"],
+    annotations: READ_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        question: { type: "string" },
+        active_context: { type: "object" },
+        business_context: { type: "object" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "assign_twin",
+    description:
+      "Request a reviewable preparation artifact grounded in permitted work and business context; Twin never executes the assignment directly.",
+    properties: { objective: { type: "string" } },
+    required: ["objective"],
+    annotations: READ_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        objective: { type: "string" },
+        active_context: { type: "object" },
+        business_context: { type: "object" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_prepared_work",
+    description: "List reviewable prepared work available to the authenticated actor.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        prepared_work: { type: "array", items: { type: "object" } },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_available_actions",
+    description: "List currently addressable, governed actions for the active context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { available_actions: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "prepare_action",
+    description: "Prepare a proposed action for governance; it does not perform the action.",
+    properties: { capability_id: { type: "string" }, intent: { type: "string" } },
+    required: ["capability_id", "intent"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        capability_id: { type: "string" },
+        intent: { type: "string" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_action_plan",
+    description: "Get an immutable, reviewable plan or proposal by reference.",
+    properties: { execution_plan_ref: { type: "string" } },
+    required: ["execution_plan_ref"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { found: { type: "boolean" }, plan: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "approve_action",
+    description:
+      "Approve a governed action plan when the authenticated actor has approval authority.",
+    properties: { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
+    required: ["execution_plan_ref"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: { status: { type: "string" }, result: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "store_in_spine",
+    description:
+      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+    properties: {
+      content_type: {
+        type: "string",
+        enum: [
+          "decision",
+          "commitment",
+          "insight",
+          "risk",
+          "solution",
+          "preference",
+          "relationship",
+          "context",
+          "pattern",
+          "error_resolution",
+          "skill_update",
+          "external_signal",
+        ],
+      },
+      title: { type: "string" },
+      body: { type: "string" },
+      target_layer: { type: "string", enum: ["personal", "organisational", "entity"] },
+      target_entity_type: { type: "string" },
+      target_entity_id: { type: "string" },
+      evidence_refs: { type: "array", items: { type: "string" } },
+    },
+    required: ["content_type", "title", "body"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: { status: { type: "string" }, result: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+];
+
+/**
+ * Provider-specific operations remain inside the capability fabric. Public
+ * clients express semantic intent through the 19 Spine tools and never select
+ * a provider operation directly.
+ */
+export const INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS: Tool[] = [
+  defineTool({
+    name: "crm.read",
+    description: "Read CRM data (HubSpot, Salesforce, Pipedrive, Zoho, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        data: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+        timestamp: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "crm.write",
+    description: "Write/create CRM records (HubSpot, Salesforce, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["data"],
+    properties: {
+      data: { type: "object" },
+      entity_type: { type: "string", enum: ["contact", "deal", "company", "deal", "task"] },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        record_id: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "email.read",
+    description: "Read emails and threads (Gmail, Outlook, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        emails: { type: "array", items: { type: "object" } },
+        threads: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "email.send",
+    description: "Send emails (Gmail, Outlook, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["to", "subject", "body"],
+    properties: {
+      to: { type: "array", items: { type: "string" } },
+      cc: { type: "array", items: { type: "string" } },
+      bcc: { type: "array", items: { type: "string" } },
+      subject: { type: "string" },
+      body: { type: "string" },
+      html: { type: "boolean", default: false },
+      attachments: { type: "array", items: { type: "string" } },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        message_id: { type: "string" },
+        status: { type: "string" },
+        sent_at: { type: "string", format: "date-time" },
+        thread_id: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "calendar.read",
+    description: "Read calendar events and schedules (Google Calendar, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        events: { type: "array", items: { type: "object" } },
+        calendars: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "calendar.write",
+    description: "Create/update calendar events (Google Calendar, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title", "start", "end"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      start: { type: "string", format: "date-time" },
+      end: { type: "string", format: "date-time" },
+      location: { type: "string" },
+      attendees: { type: "array", items: { type: "object" } },
+      recurrence: { type: "string" },
+      reminders: { type: "array", items: { type: "object" } },
+      conference_data: { type: "object" },
+      visibility: { type: "string", enum: ["private", "public", "default"] },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        html_link: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "project.read",
+    description: "Read project data (Jira, Asana, Monday.com, ClickUp, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        projects: { type: "array", items: { type: "object" } },
+        tasks: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "project.write",
+    description: "Create/update projects and tasks (Jira, Asana, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: { type: "string", enum: ["todo", "in_progress", "done", "blocked", "review"] },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      assignee: { type: "string" },
+      due_date: { type: "string", format: "date-time" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "document.read",
+    description: "Read documents and files (Google Drive, Notion, Dropbox, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        documents: { type: "array", items: { type: "object" } },
+        folders: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "document.write",
+    description: "Create/upload documents (Google Drive, Notion, Dropbox, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      content: { type: "string" },
+      description: { type: "string" },
+      file_type: { type: "string" },
+      folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        url: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        version: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "task.read",
+    description: "Read tasks and todo items (Todoist, Trello, Asana, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        tasks: { type: "array", items: { type: "object" } },
+        projects: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "task.write",
+    description: "Create/update tasks and todo items (Todoist, Trello, Asana, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["title"],
+    properties: {
+      title: { type: "string" },
+      description: { type: "string" },
+      status: {
+        type: "string",
+        enum: ["todo", "in_progress", "completed", "blocked", "cancelled"],
+      },
+      priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
+      due_date: { type: "string", format: "date-time" },
+      assignee: { type: "string" },
+      project_id: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      dependencies: { type: "array", items: { type: "string" } },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        due_date: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "file.read",
+    description: "Read files and attachments (Google Drive, Dropbox, OneDrive, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        files: { type: "array", items: { type: "object" } },
+        content: { type: "string" },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "file.write",
+    description: "Upload/create files (Google Drive, Dropbox, OneDrive, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["name"],
+    properties: {
+      name: { type: "string" },
+      content: { type: "string" },
+      content_type: { type: "string" },
+      parent_folder_id: { type: "string" },
+      visibility: { type: "string", enum: ["private", "public", "shared"] },
+      encoding: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        url: { type: "string" },
+        size: { type: "number" },
+        content_type: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "contact.read",
+    description: "Read contacts and people data (HubSpot, Salesforce, Gmail, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        contacts: { type: "array", items: { type: "object" } },
+        companies: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "contact.write",
+    description: "Create/update contacts (HubSpot, Salesforce, Gmail, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["first_name"],
+    properties: {
+      first_name: { type: "string" },
+      last_name: { type: "string" },
+      email: { type: "string", format: "email" },
+      phone: { type: "string" },
+      company: { type: "string" },
+      title: { type: "string" },
+      department: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
+      source: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        first_name: { type: "string" },
+        last_name: { type: "string" },
+        email: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "deal.read",
+    description: "Read deals and opportunities (HubSpot, Salesforce, Pipedrive, etc.)",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        deals: { type: "array", items: { type: "object" } },
+        companies: { type: "array", items: { type: "object" } },
+        metadata: { type: "object" },
+        source: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "deal.write",
+    description: "Create/update deals and opportunities (HubSpot, Salesforce, etc.)",
+    annotations: GOVERNED_WRITE,
+    required: ["amount"],
+    properties: {
+      amount: { type: "number" },
+      stage: {
+        type: "string",
+        enum: [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation",
+          "closed_won",
+          "closed_lost",
+          "on_hold",
+        ],
+      },
+      close_date: { type: "string", format: "date" },
+      contact_id: { type: "string" },
+      company_id: { type: "string" },
+      description: { type: "string" },
+      probability: { type: "number", minimum: 0, maximum: 100 },
+      source: { type: "string" },
+      metadata: { type: "object" },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        amount: { type: "number" },
+        stage: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+      additionalProperties: false,
+    },
+  }),
+];
+
+/**
+ * Internal capability-fabric operations. These may be invoked by trusted
+ * platform services after policy evaluation, but are not part of the public
+ * MCP contract.
+ */
+export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
+  defineTool({
+    name: "project_context",
+    description:
+      "Create a minimum-necessary context projection for an authorized human, tool, or agent boundary.",
+    properties: {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+    },
+    required: ["target", "purpose"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "relay_state",
+    description:
+      "Prepare a bounded tool-to-tool state relay. Delivery is delegated to the authorized connector runtime.",
+    properties: {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+    },
+    required: ["target", "purpose"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "handoff_agent",
+    description:
+      "Prepare a bounded agent-to-agent handoff containing outcomes, evidence, and open questions only.",
+    properties: {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+      outcome: { type: "string" },
+      evidence_refs: { type: "array", items: { type: "string" } },
+      open_questions: { type: "array", items: { type: "string" } },
+    },
+    required: ["target", "purpose", "outcome"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "delegate_action",
+    description:
+      "Prepare a bounded action delegation for an authorized tool, application, or agent. It never executes directly.",
+    properties: {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+      capability_id: { type: "string" },
+    },
+    required: ["target", "purpose", "capability_id"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+];
+
+/** Backwards-compatible export name; public means the exact 19-tool contract. */
+export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS = PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS;
+
+export const ALL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS = [
+  ...PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+  ...INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS,
+  ...INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+];
+
+const ContextSchema = z
+  .object({ context_type: z.string().min(1), context_id: z.string().min(1) })
+  .strict();
+const ChangeSchema = z
+  .object({
+    context_id: z.string().min(1).optional(),
+    limit: z.number().int().min(1).max(50).default(20),
+  })
+  .strict();
+const KnowledgeSchema = z
+  .object({ query: z.string().min(1), limit: z.number().int().min(1).max(20).default(8) })
+  .strict();
+const AskSchema = z.object({ question: z.string().min(1).max(4_000) }).strict();
+const AssignSchema = z.object({ objective: z.string().min(1).max(4_000) }).strict();
+const PrepareActionSchema = z
+  .object({
+    capability_id: z.string().min(1),
+    intent: z.string().min(1).max(4_000),
+    input: z.record(z.unknown()).default({}),
+  })
+  .strict();
+const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
+const ApproveSchema = z
+  .object({
+    execution_plan_ref: z.string().min(1),
+    governance_decision_ref: z.string().min(1),
+    review_notes: z.string().max(2_000).optional(),
+  })
+  .strict();
+const StoreSchema = z
+  .object({
+    content_type: z.enum([
+      "decision",
+      "commitment",
+      "insight",
+      "risk",
+      "solution",
+      "preference",
+      "relationship",
+      "context",
+      "pattern",
+      "error_resolution",
+      "skill_update",
+      "external_signal",
+    ]),
+    title: z.string().min(1).max(500),
+    body: z.string().min(1).max(20_000),
+    target_layer: z.enum(["personal", "organisational", "entity"]).default("organisational"),
+    target_entity_type: z.string().max(120).optional(),
+    target_entity_id: z.string().max(240).optional(),
+    evidence_refs: z.array(z.string().max(240)).max(50).default([]),
+  })
+  .strict();
+
+function makeId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID()}`;
+}
+
+function primaryRole(actor: ContinuityBridgeActor): string {
+  return actor.roles[0] || "Member";
+}
+
+/**
+ * Governance needs a fully resolved actor. Rather than invent a workspace when
+ * the trust boundary did not supply one, governed action tools refuse.
+ */
+function governanceActor(actor: ContinuityBridgeActor): GovernanceActor {
+  if (!actor.workspace_id) {
+    throw new Error(
+      "No workspace is resolved for the authenticated actor; a governed action cannot be prepared"
+    );
+  }
+  return {
+    tenantId: actor.tenant_id,
+    workspaceId: actor.workspace_id,
+    actorId: actor.user_id,
+    actorType: "human",
+    roles: actor.roles,
+  };
+}
+
+function governanceFailure(error: unknown): never {
+  if (error instanceof GovernanceRejectedError) {
+    throw new Error(error.message);
+  }
+  throw error instanceof Error ? error : new Error("Governance call failed");
+}
+
+function canApprove(actor: ContinuityBridgeActor): boolean {
+  return actor.roles.some((role) =>
+    ["admin", "approver", "manager", "owner"].includes(role.trim().toLowerCase())
+  );
+}
+
+function transientActiveContext(
+  actor: ContinuityBridgeActor,
+  event: ActiveContextEvent
+): StoredActiveContext {
+  const contextId =
+    event.contextId ||
+    (event.entityType && event.entityId
+      ? `${event.entityType}:${event.entityId}`
+      : `view:${event.viewId}`);
+  const now = new Date().toISOString();
+  return {
+    ...event,
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+    role: primaryRole(actor),
+    contextId,
+    updatedAt: now,
+    expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+async function loadMemoryAssembly(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor
+): Promise<MemoryAssembly | null> {
+  if (!env.CONTINUITY) return null;
+
+  const query = new URLSearchParams({
+    user_id: actor.user_id,
+    role: primaryRole(actor),
+    limit: "25",
+  });
+  const response = await env.CONTINUITY.fetch(
+    new Request(`http://internal/v1/continuity/assemble?${query.toString()}`, {
+      headers: {
+        "x-tenant-id": actor.tenant_id,
+        "x-user-id": actor.user_id,
+        "x-user-role": primaryRole(actor),
+      },
+    })
+  );
+
+  if (!response.ok) return null;
+  return (await response.json()) as MemoryAssembly;
+}
+
+function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
+  if (!assembly?.scopes) return [];
+  return Object.entries(assembly.scopes).flatMap(([scope, memories]) =>
+    (memories || []).map((memory) => ({
+      id: memory.id,
+      summary: memory.content || memory.topic || "Continuity memory",
+      state: "OBSERVED" as const,
+      evidenceRefs: [
+        {
+          id: memory.lineageRef || memory.id,
+          type: "MEMORY" as const,
+          label: memory.topic || memory.category || "Continuity memory",
+          source: `continuity:${scope}`,
+          observedAt: memory.updatedAt,
+          freshness: freshnessFor(memory.updatedAt),
+        },
+      ],
+      occurredAt: memory.updatedAt,
+    }))
+  );
+}
+
+function resolveBusinessContext(
+  assembly: MemoryAssembly | null,
+  active: StoredActiveContext | null
+): Record<string, unknown> {
+  const current_work = active?.entityId
+    ? {
+        type: active.entityType || active.contextType || "account",
+        id: active.entityId,
+        route: active.route,
+        view_id: active.viewId,
+      }
+    : null;
+
+  return {
+    ...(assembly?.businessContext ?? {}),
+    ...(assembly?.role ? { role: assembly.role } : {}),
+    ...(assembly?.twinContext?.department ? { department: assembly.twinContext.department } : {}),
+    ...(assembly?.twinContext?.industry ? { industry: assembly.twinContext.industry } : {}),
+    current_work,
+  };
+}
+
+function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
+  switch (event.eventType) {
+    case "view.opened":
+      return "PREFETCH_CONTEXT";
+    case "entity.focused":
+      return "RETRIEVE_MEMORY";
+    case "entity.changed":
+    case "field.changed":
+    case "work.completed":
+    case "decision.recorded":
+    case "evidence.attached":
+      return "RUN_LIGHT_ANALYSIS";
+    default:
+      return "NO_INFERENCE";
+  }
+}
+
+function stringValue(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function humanizeSignal(value: string): string {
+  return value.replace(/[._-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+/** Evidence may be fresh only when its timestamp substantiates that claim. */
+function freshnessFor(observedAt?: string): "FRESH" | "STALE" | "UNKNOWN" {
+  if (!observedAt) return "UNKNOWN";
+  const timestamp = Date.parse(observedAt);
+  if (!Number.isFinite(timestamp)) return "UNKNOWN";
+  return Date.now() - timestamp > 24 * 60 * 60 * 1000 ? "STALE" : "FRESH";
+}
+
+/**
+ * Convert an already-recorded, entity-bound signal into a quiet inline notice.
+ * This is intentionally not a heuristic: without a persisted signal there is
+ * no intervention. The query selects `*` because the Spine has historical
+ * signal migrations with slightly different optional columns.
+ */
+async function groundedSignalInterventions(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  event: ActiveContextEvent
+): Promise<TwinIntervention[]> {
+  if (!env.DB || !event.entityId) return [];
+
+  try {
+    const result = await env.DB.prepare(
+      "SELECT * FROM signals WHERE tenant_id = ? ORDER BY rowid DESC LIMIT 100"
+    )
+      .bind(actor.tenant_id)
+      .all<Record<string, unknown>>();
+    const signal = (result.results || []).find((row) => {
+      const entityId = stringValue(row.entity_id) || stringValue(row.source_entity_id);
+      const entityType = stringValue(row.entity_type);
+      const processed = Number(row.processed ?? 0);
+      return (
+        entityId === event.entityId &&
+        (!event.entityType || !entityType || entityType === event.entityType) &&
+        processed !== 1
+      );
+    });
+    if (!signal) return [];
+
+    let payload: Record<string, unknown> = {};
+    if (typeof signal.payload === "string") {
+      try {
+        payload = JSON.parse(signal.payload) as Record<string, unknown>;
+      } catch {
+        payload = {};
+      }
+    } else if (signal.payload && typeof signal.payload === "object") {
+      payload = signal.payload as Record<string, unknown>;
+    }
+
+    const band = (
+      stringValue(signal.band) ||
+      stringValue(signal.severity) ||
+      stringValue(payload.severity) ||
+      "notice"
+    ).toLowerCase();
+    const isAttention = band === "critical" || band === "high";
+    const title =
+      stringValue(payload.title) ||
+      stringValue(signal.title) ||
+      humanizeSignal(
+        stringValue(signal.signal_key) || stringValue(signal.signal_type) || "Recorded signal"
+      );
+    const description = stringValue(payload.description) || stringValue(signal.description);
+    const metric = signal.metric_value ?? payload.metric_value;
+    const summary =
+      description ||
+      [
+        `A recorded signal is marked ${band}.`,
+        metric !== undefined && metric !== null ? `Observed value: ${String(metric)}.` : undefined,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    const createdAt =
+      stringValue(signal.computed_at) || stringValue(signal.created_at) || event.occurredAt;
+    const contextRef = event.contextId || `${event.entityType || "entity"}:${event.entityId}`;
+
+    return [
+      {
+        interventionId: `signal:${String(signal.id)}`,
+        contextRef,
+        kind: band === "critical" || band === "warning" || band === "high" ? "RISK" : "NOTICE",
+        priority: isAttention ? "REQUIRES_ATTENTION" : "INLINE",
+        title,
+        summary,
+        evidenceRefs: [
+          {
+            id: String(signal.id),
+            type: "SIGNAL",
+            label: title,
+            source: "spine:signals",
+            entityType: event.entityType,
+            entityId: event.entityId,
+            observedAt: createdAt,
+            freshness: freshnessFor(createdAt),
+          },
+        ],
+        placement: {
+          surface: workbenchSurfaceForEntity(event.entityType),
+          anchor: event.entityId,
+        },
+        actions: [],
+        generatedAt: new Date().toISOString(),
+        confidence: 1,
+      },
+    ];
+  } catch {
+    // Schema drift or a temporarily unavailable signal store must keep the
+    // Workbench quiet; never replace evidence with a client-side guess.
+    return [];
+  }
+}
+
+/**
+ * Platform response for the Workbench. It purposefully returns no synthetic
+ * intervention: only an intelligence policy/runtime may append grounded output.
+ */
+export async function resolveWorkbenchContinuity(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  input: ActiveContextEvent
+): Promise<WorkbenchContinuityResponse> {
+  const event = ActiveContextEventSchema.parse(input);
+  const activeContext = env.DB
+    ? await upsertActiveContext(
+        env.DB,
+        {
+          tenantId: actor.tenant_id,
+          userId: actor.user_id,
+          role: primaryRole(actor),
+        },
+        event
+      )
+    : transientActiveContext(actor, event);
+  const assembly = await loadMemoryAssembly(env, actor);
+  const permittedMemory = memoryFacts(assembly);
+  const action = triggerFor(event);
+  const role = primaryRole(actor);
+  const interventions = await groundedSignalInterventions(env, actor, event);
+
+  return {
+    continuityBundle: {
+      bundleId: makeId("bundle"),
+      eventId: event.eventId,
+      correlationId: event.correlationId || makeId("corr"),
+      generatedAt: new Date().toISOString(),
+      freshness: assembly ? "FRESH" : "DEGRADED",
+      degradedReasons: assembly
+        ? undefined
+        : ["Continuity memory service is unavailable or not configured."],
+      actor: { userId: actor.user_id },
+      role,
+      department: activeContext.department || role,
+      activeContext: {
+        contextId: activeContext.contextId,
+        latestEvent: {
+          ...event,
+          tenantId: actor.tenant_id,
+          userId: actor.user_id,
+          role,
+          department: activeContext.department,
+        },
+        route: activeContext.route,
+        viewId: activeContext.viewId,
+        entity:
+          activeContext.entityType && activeContext.entityId
+            ? {
+                type: activeContext.entityType,
+                id: activeContext.entityId,
+                name: activeContext.metadata?.entityName,
+              }
+            : undefined,
+        work: activeContext.workId
+          ? { id: activeContext.workId, state: activeContext.metadata?.workState }
+          : undefined,
+        updatedAt: activeContext.updatedAt,
+      },
+      activeView: { id: activeContext.viewId, route: activeContext.route },
+      activeWork: activeContext.workId
+        ? { id: activeContext.workId, state: activeContext.metadata?.workState }
+        : undefined,
+      businessContext: resolveBusinessContext(assembly, activeContext),
+      canonicalState: {
+        contextType: activeContext.contextType,
+        entityType: activeContext.entityType,
+        entityId: activeContext.entityId,
+        workId: activeContext.workId,
+      },
+      relationships: [],
+      recentChanges: [],
+      timeline: [],
+      decisions: permittedMemory.filter((fact) =>
+        fact.evidenceRefs[0]?.label?.toLowerCase().includes("decision")
+      ),
+      commitments: permittedMemory.filter((fact) =>
+        fact.evidenceRefs[0]?.label?.toLowerCase().includes("commitment")
+      ),
+      permittedMemory,
+      relevantKnowledge: [],
+      availableCapabilities: [],
+      authorityContext: {
+        actorId: actor.user_id,
+        tenantId: actor.tenant_id,
+        role,
+        permissions: ["continuity:read"],
+        approvalScopes: canApprove(actor) ? ["governed-action"] : [],
+        policyVersion: "continuity.minimum-necessary.v1",
+      },
+      evidenceRefs: permittedMemory.flatMap((fact) => fact.evidenceRefs),
+    },
+    trigger: {
+      decisionId: makeId("trigger"),
+      eventId: event.eventId,
+      action,
+      reason:
+        action === "NO_INFERENCE"
+          ? "The event does not justify reasoning output."
+          : "Context was assembled under the IW-Spine-Network trigger policy.",
+      suppressed: action !== "INVOKE_TWIN",
+      policyVersion: "continuity-trigger.v1",
+    },
+    interventions,
+  };
+}
+
+async function activeContextOrThrow(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor
+): Promise<StoredActiveContext> {
+  if (!env.DB) throw new Error("Active context storage is not available");
+  const active = await getActiveContext(env.DB, {
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+  });
+  if (!active) throw new Error("No active work context is available yet");
+  return active;
+}
+
+async function getActionPlan(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  ref: string
+): Promise<unknown> {
+  if (!env.DB) throw new Error("Governance store is not available");
+  const plan = await env.DB.prepare(
+    "SELECT * FROM proposals WHERE tenant_id = ? AND id = ? LIMIT 1"
+  )
+    .bind(actor.tenant_id, ref)
+    .first<Record<string, unknown>>();
+  if (!plan) return { found: false, plan: null };
+  return {
+    found: true,
+    plan: {
+      id: plan.id,
+      status: plan.status,
+      requires_approval: plan.requires_approval,
+      created_at: plan.created_at,
+      updated_at: plan.updated_at,
+    },
+  };
+}
+
+function activeContextReference(active: StoredActiveContext) {
+  return {
+    type: active.entityType || active.contextType || "workbench-view",
+    id: active.entityId || active.contextId,
+    route: active.route,
+    view_id: active.viewId,
+  };
+}
+
+function assertActiveReference(
+  active: StoredActiveContext,
+  input: { context_type: string; context_id: string }
+): void {
+  const reference = activeContextReference(active);
+  if (input.context_type !== reference.type || input.context_id !== reference.id) {
+    throw new Error(
+      "The Bridge only exposes the authenticated actor's active context without a separate approved boundary"
+    );
+  }
+}
+
+function activeContextFact(active: StoredActiveContext): ContinuityFact {
+  return {
+    id: active.eventId,
+    summary: `${active.eventType} in ${active.viewId}`,
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id: active.metadata?.sourceReference || active.eventId,
+        type: "EVENT",
+        label: active.metadata?.sourceReference
+          ? "Authorized ChatGPT brainstorming reference"
+          : "Active work context",
+        source: active.metadata?.source || "workbench-context-observer",
+        observedAt: active.metadata?.sourceObservedAt || active.occurredAt,
+        freshness: "FRESH",
+      },
+    ],
+    occurredAt: active.occurredAt,
+  };
+}
+
+function relatedContextFacts(active: StoredActiveContext): ContinuityFact[] {
+  return (active.metadata?.relatedReferences || []).map((reference) => ({
+    id: reference.id,
+    summary: `${reference.type} related to the active work context`,
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id: reference.referenceUrl,
+        type: "EVENT",
+        label: `Authorized ${reference.type} reference`,
+        source: reference.source,
+        observedAt: reference.observedAt,
+        freshness: "FRESH",
+      },
+    ],
+    occurredAt: reference.observedAt,
+  }));
+}
+
+function safeSignalFact(signal: Record<string, unknown>): ContinuityFact {
+  const id = String(signal.id || signal.signal_id || crypto.randomUUID());
+  const label =
+    stringValue(signal.signal_key) || stringValue(signal.signal_type) || "Recorded signal";
+  const observedAt = stringValue(signal.computed_at) || stringValue(signal.created_at);
+  return {
+    id,
+    summary: humanizeSignal(label),
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id,
+        type: "SIGNAL",
+        label: humanizeSignal(label),
+        source: "spine:signals",
+        observedAt,
+        freshness: "UNKNOWN",
+      },
+    ],
+    occurredAt: observedAt,
+  };
+}
+
+async function projectExchange(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  args: Record<string, unknown>,
+  mode: ContextExchangeMode,
+  supplement?: Record<string, unknown>
+): Promise<unknown> {
+  if (!env.DB) throw new Error("Context boundary storage is not available");
+  const active = await activeContextOrThrow(env, actor);
+  const boundaryRequest = ContextBoundaryRequestSchema.parse(args);
+  if (!hasRequestedContextScope(boundaryRequest.scope)) {
+    throw new Error(
+      "A context exchange requires an explicit entity, relationship, or memory scope"
+    );
+  }
+  if (!hasProjectableContextScope(boundaryRequest.scope)) {
+    throw new Error(
+      "This Bridge version can project only an explicitly scoped active entity; relationship and memory projections require their dedicated projector"
+    );
+  }
+  const boundary = await createContextBoundary(
+    env.DB,
+    {
+      tenantId: actor.tenant_id,
+      userId: actor.user_id,
+      role: primaryRole(actor),
+    },
+    active,
+    boundaryRequest
+  );
+  const projection = projectBoundaryContext(boundary, active, mode);
+  await recordContextExchange(env.DB, projection, boundary, "prepared", supplement);
+  return { status: "prepared", boundary, projection, delivery: "connector-or-agent-runtime" };
+}
+
+/**
+ * Shared semantic dispatcher for MCP and the authenticated Product Workbench.
+ * The browser never selects an internal tool name: the HTTP facade maps the
+ * four canonical controls to this constrained dispatcher server-side.
+ */
+export async function dispatchBridgeTool(
+  name: string,
+  rawArgs: Record<string, unknown>,
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  log: Log
+): Promise<unknown> {
+  switch (name) {
+    case "get_my_continuity": {
+      const active = env.DB
+        ? await getActiveContext(env.DB, { tenantId: actor.tenant_id, userId: actor.user_id })
+        : null;
+      const assembly = await loadMemoryAssembly(env, actor);
+      return {
+        active_context: active,
+        business_context: resolveBusinessContext(assembly, active),
+        continuity: assembly,
+        authority: { tenant_id: actor.tenant_id, user_id: actor.user_id, role: primaryRole(actor) },
+      };
+    }
+    case "get_active_context":
+    case "get_my_focus":
+      return { active_context: await activeContextOrThrow(env, actor) };
+    case "get_context": {
+      const input = ContextSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      assertActiveReference(active, input);
+      return {
+        context: activeContextReference(active),
+        facts: [activeContextFact(active), ...relatedContextFacts(active)],
+        policy: "continuity.minimum-necessary.v1",
+      };
+    }
+    case "get_changes": {
+      const input = ChangeSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      if (
+        input.context_id &&
+        input.context_id !== active.contextId &&
+        input.context_id !== active.entityId
+      ) {
+        throw new Error(
+          "Changes may be read only for the active context without a separate approved boundary"
+        );
+      }
+      const activeReferences = new Set(
+        [active.contextId, active.entityId].filter((reference): reference is string =>
+          Boolean(reference)
+        )
+      );
+      const result = (await signalList(
+        { tenant_id: actor.tenant_id, status: "all", limit: input.limit },
+        env,
+        log
+      )) as { signals?: Array<Record<string, unknown>> };
+      const changes = (result.signals || [])
+        .filter((signal) => {
+          const signalReference =
+            stringValue(signal.source_entity_id) || stringValue(signal.entity_id);
+          return Boolean(signalReference && activeReferences.has(signalReference));
+        })
+        .map(safeSignalFact);
+      return { changes, count: changes.length };
+    }
+    case "get_related": {
+      const input = ContextSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      assertActiveReference(active, input);
+      return {
+        context: activeContextReference(active),
+        related: [],
+        message: "Relationship projections require a purpose-bound Context Boundary.",
+      };
+    }
+    case "get_history": {
+      const active = await activeContextOrThrow(env, actor);
+      return { active_context: active, continuity: await loadMemoryAssembly(env, actor) };
+    }
+    case "get_commitments":
+    case "get_decisions":
+    case "get_permitted_memory": {
+      const facts = memoryFacts(await loadMemoryAssembly(env, actor));
+      if (name === "get_permitted_memory") return { memory: facts };
+      const category = name === "get_commitments" ? "commitment" : "decision";
+      return {
+        [category === "commitment" ? "commitments" : "decisions"]: facts.filter((fact) =>
+          fact.evidenceRefs[0]?.label?.toLowerCase().includes(category)
+        ),
+      };
+    }
+    case "get_relevant_knowledge": {
+      const input = KnowledgeSchema.parse(rawArgs);
+      return semanticSearch(
+        { tenant_id: actor.tenant_id, q: input.query, limit: input.limit },
+        env,
+        log
+      );
+    }
+    case "ask_twin": {
+      const input = AskSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      const assembly = await loadMemoryAssembly(env, actor);
+      return {
+        status: "requires_interactive_twin",
+        question: input.question,
+        active_context: active,
+        business_context: resolveBusinessContext(assembly, active),
+        message:
+          "The request is grounded and ready for the authenticated Twin surface; this Bridge does not mint a second execution identity.",
+      };
+    }
+    case "assign_twin": {
+      const input = AssignSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      const assembly = await loadMemoryAssembly(env, actor);
+      return {
+        status: "preparation_requested",
+        objective: input.objective,
+        active_context: active,
+        business_context: resolveBusinessContext(assembly, active),
+        message: "Assignment may produce prepared work for review; it cannot execute directly.",
+      };
+    }
+    case "get_prepared_work":
+      return {
+        prepared_work: [],
+        message: "Prepared work is supplied by the authenticated Twin runtime when available.",
+      };
+    case "get_available_actions": {
+      // The surface comes from Governance, which knows the tenant's
+      // connections and policy. Nothing here is hard-coded.
+      const surface = (await listGovernedCapabilities(env.GOVERN, governanceActor(actor)).catch(
+        governanceFailure
+      )) as { capabilities?: unknown[] };
+      return { available_actions: surface.capabilities ?? [] };
+    }
+    case "prepare_action": {
+      const input = PrepareActionSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+
+      const prepared = (await prepareGovernedAction(env.GOVERN, governanceActor(actor), {
+        capabilityId: input.capability_id,
+        input: input.input,
+        expectedEffects: [{ description: input.intent }],
+        evidence: [
+          {
+            id: active.eventId,
+            kind: "projection",
+            capturedAt: active.updatedAt,
+            summary: `Active work context: ${active.contextId}`,
+          },
+        ],
+        origin: "mcp",
+        workId: active.workId,
+        entityId: active.entityId,
+        entityType: active.entityType,
+      }).catch(governanceFailure)) as {
+        execution_plan?: { id?: string };
+        governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
+        provenance?: Record<string, unknown>;
+      };
+
+      return {
+        status: prepared.governance_decision?.decision ?? "unknown",
+        capability_id: input.capability_id,
+        intent: input.intent,
+        execution_plan_ref: prepared.execution_plan?.id,
+        governance_decision_ref: prepared.governance_decision?.id,
+        reason_codes: prepared.governance_decision?.reasonCodes ?? [],
+        provenance: prepared.provenance,
+        message:
+          prepared.governance_decision?.decision === "approval_required"
+            ? "An immutable execution plan is ready for human review. It has not been executed."
+            : "Governance evaluated the plan. It has not been executed.",
+      };
+    }
+    case "get_action_plan": {
+      const ref = PlanSchema.parse(rawArgs).execution_plan_ref;
+      if (env.GOVERN) {
+        return getGovernedPlan(env.GOVERN, governanceActor(actor), ref).catch(governanceFailure);
+      }
+      return getActionPlan(env, actor, ref);
+    }
+    case "approve_action": {
+      const input = ApproveSchema.parse(rawArgs);
+      if (!canApprove(actor))
+        throw new Error("The authenticated actor does not have approval authority");
+
+      // Approval issues a single-use token bound to this plan's content hash.
+      // It does not execute: Hermes still verifies the whole authority chain.
+      const approval = (await approveGovernedAction(env.GOVERN, governanceActor(actor), {
+        governanceDecisionId: input.governance_decision_ref,
+        executionPlanId: input.execution_plan_ref,
+        reviewNotes: input.review_notes,
+      }).catch(governanceFailure)) as Record<string, unknown>;
+
+      return {
+        status: "approved",
+        result: {
+          execution_plan_ref: approval.execution_plan_id,
+          governance_decision_ref: approval.governance_decision_id,
+          approved_by: approval.approved_by,
+          expires_at: approval.expires_at,
+        },
+      };
+    }
+    case "store_in_spine": {
+      const input = StoreSchema.parse(rawArgs);
+      return proposeMemory(
+        {
+          tenant_id: actor.tenant_id,
+          content_type: input.content_type,
+          title: input.title,
+          body: input.body,
+          target_layer: input.target_layer,
+          target_entity_type: input.target_entity_type,
+          target_entity_id: input.target_entity_id,
+          confidence: 0.5,
+          evidence_chain: input.evidence_refs,
+          source_context: "iw-spine-network",
+        },
+        env,
+        log
+      );
+    }
+    case "project_context":
+      return projectExchange(env, actor, rawArgs, "CONTEXT_SHARE");
+    case "relay_state": {
+      const input = ContextBoundaryRequestSchema.parse(rawArgs);
+      if (input.target.actorType !== "tool" && input.target.actorType !== "application") {
+        throw new Error("State relay target must be an authorized tool or application");
+      }
+      if (!input.permissions.store) {
+        throw new Error("State relay requires an explicit target storage permission");
+      }
+      return projectExchange(env, actor, input, "STATE_RELAY");
+    }
+    case "handoff_agent": {
+      const handoffSchema = ContextBoundaryRequestSchema.extend({
+        outcome: z.string().min(1).max(20_000),
+        evidence_refs: z.array(z.string().max(240)).max(50).default([]),
+        open_questions: z.array(z.string().max(2_000)).max(50).default([]),
+      }).strict();
+      const input = handoffSchema.parse(rawArgs);
+      if (input.target.actorType !== "agent")
+        throw new Error("Agent handoff target must be an agent");
+      const { outcome, evidence_refs, open_questions, ...boundaryRequest } = input;
+      return projectExchange(env, actor, boundaryRequest, "AGENT_HANDOFF", {
+        handoff: { outcome, evidence_refs, open_questions },
+      });
+    }
+    case "delegate_action": {
+      const delegationSchema = ContextBoundaryRequestSchema.extend({
+        capability_id: z.string().min(1).max(160),
+      }).strict();
+      const input = delegationSchema.parse(rawArgs);
+      if (input.target.actorType === "human") {
+        throw new Error(
+          "Action delegation target must be an authorized tool, application, or agent"
+        );
+      }
+      const { capability_id, ...boundaryRequest } = input;
+      if (
+        !env.DB ||
+        !(await targetPermitsCapability(env.DB, actor.tenant_id, input.target, capability_id))
+      ) {
+        throw new Error("Action delegation target does not declare the requested capability");
+      }
+      return projectExchange(
+        env,
+        actor,
+        {
+          ...boundaryRequest,
+          permissions: {
+            ...boundaryRequest.permissions,
+            invoke: Array.from(new Set([...boundaryRequest.permissions.invoke, capability_id])),
+          },
+        },
+        "ACTION_DELEGATION",
+        {
+          capability_id,
+          execution: "not_started",
+          message:
+            "The action is prepared for governance and capability-specific authorization; no execution occurred.",
+        }
+      );
+    }
+    default:
+      throw new Error(`Unknown IW-Spine-Network tool: ${name}`);
+  }
+}
+
+export function createContinuityBridgeServer(
+  actor: ContinuityBridgeActor,
+  env: ContinuityBridgeEnv,
+  log: Log
+): Server {
+  const server = new Server(
+    { name: "iw-spine-network", version: "1.0.0" },
+    { capabilities: { tools: {} } }
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: filterContinuityBridgeToolsByScope(CONTINUITY_BRIDGE_TOOL_DEFINITIONS, actor.scope),
+  }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
+    const { name, arguments: args } = request.params;
+    if (!hasContinuityBridgeToolScope(name, actor.scope)) {
+      return {
+        content: [
+          { type: "text", text: JSON.stringify({ error: "Forbidden: insufficient scope" }) },
+        ],
+        isError: true,
+      };
+    }
+
+    try {
+      const result = await dispatchBridgeTool(
+        name,
+        (args || {}) as Record<string, unknown>,
+        env,
+        actor,
+        log
+      );
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown Continuity Bridge error";
+      log.error("IW-Spine-Network tool invocation error", { tool: name, error: message });
+      return {
+        content: [{ type: "text", text: JSON.stringify({ error: message }) }],
+        isError: true,
+      };
+    }
+  });
+
+  return server;
+}

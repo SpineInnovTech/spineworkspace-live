@@ -55,10 +55,10 @@ const AGENTS = [
     icon: "🎛",
   },
   {
-    id: "coworker",
-    label: "Co-worker",
+    id: "collaboration-log",
+    label: "Collaboration Log",
     role: "Execution Worker",
-    description: "Performs authorized side effects — provider write-backs, execution tasks.",
+    description: "Records agent collaboration threads and summarizes outcomes. Does not execute actions.",
     facing: "internal",
     icon: "⚙️",
   },

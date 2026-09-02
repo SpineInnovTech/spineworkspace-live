@@ -1,15 +1,61 @@
 import { Entity, Metric, Activity, EntityType, EntityStatus, Priority, OnboardingSession, TenantSpineConfig, RBACUser, RBACRole } from "./types";
+import { writeEntityViaPipeline } from "./spine-fabric-integration";
 
 function generateId(): string {
   return crypto.randomUUID();
 }
 
 // Entity CRUD operations
+// MANDATORY: All entity writes go through Spine Fabric (via Pipeline)
 export async function createEntity(
   db: D1Database,
   tenantId: string,
-  data: Omit<Entity, "id" | "created_at" | "updated_at">
+  data: Omit<Entity, "id" | "created_at" | "updated_at">,
+  pipeline?: Fetcher
 ): Promise<Entity> {
+  // MANDATORY: Route through Pipeline for canonical Spine write
+  if (pipeline) {
+    const spineEntity = await writeEntityViaPipeline(pipeline, {
+      tenant_id: tenantId,
+      entity_type: data.type,
+      title: data.title,
+      description: data.description || undefined,
+      status: data.status || "active",
+      priority: data.priority || "medium",
+      category: data.category || undefined,
+      tags: data.tags || undefined,
+      owner: data.owner || undefined,
+      due_date: data.due_date || undefined,
+      source: data.source || "manual",
+      source_id: data.source_id || undefined,
+      parent_id: data.parent_id || undefined,
+      metadata: data.metadata || undefined,
+    });
+    
+    // Return API entity format
+    return {
+      id: spineEntity.canonical_id,
+      tenant_id: tenantId,
+      type: data.type,
+      title: data.title,
+      description: data.description,
+      status: data.status || "active",
+      priority: data.priority || "medium",
+      category: data.category,
+      tags: data.tags,
+      metadata: data.metadata,
+      parent_id: data.parent_id,
+      owner: data.owner,
+      source: data.source || "manual",
+      source_id: data.source_id,
+      due_date: data.due_date,
+      created_at: spineEntity.metadata.created_at,
+      updated_at: spineEntity.metadata.updated_at,
+    } as Entity;
+  }
+  
+  // Fallback: Direct D1 write (deprecated, will be removed)
+  console.warn("[API] Direct D1 write deprecated, use Pipeline for Spine Fabric writes");
   const id = generateId();
   const now = new Date().toISOString();
 

@@ -11,7 +11,7 @@ import { transitionTo } from "./state-machine.js";
 
 export interface OutcomeEnv {
   D1: D1Database;
-  PIPELINE?: Fetcher;
+  PIPELINE: Fetcher; // MANDATORY: All canonical writes go through Pipeline
 }
 
 export async function handleOutcomeIngestion(

@@ -1,3 +1,12 @@
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 name = "integratewise-provider-management-mcp"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
@@ -22,3 +31,4 @@ vars = { ENVIRONMENT = "test" }
 # Prod environment
 [env.prod]
 vars = { ENVIRONMENT = "production" }
+
