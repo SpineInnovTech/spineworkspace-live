@@ -86,6 +86,8 @@ playwright-report/
 !/public/**/*.mdx
 !/guides/*.mdx
 !DOCS_DEEP_EVALUATION.mdx
+!/connectors/**/*.mdx
+!/connectors/**/*.md
 !/the-problem/**/*.md
 !/the-solution/**/*.md
 !/the-problem/**/*.mdx

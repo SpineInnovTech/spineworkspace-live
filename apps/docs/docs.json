@@ -186,17 +186,18 @@
               "integrations/connector-marketplace"
             ]
           },
-          {
-            "group": "Connectors",
-            "collapsed": true,
-            "pages": [
-              "integrations/salesforce",
-              "integrations/hubspot",
-              "integrations/stripe",
-              "integrations/slack",
-              "integrations/gmail"
-            ]
-          }
+           {
+             "group": "Connectors",
+             "collapsed": true,
+             "pages": [
+               "connectors/AI_CONNECTOR_MCP_FLOW",
+               "integrations/salesforce",
+               "integrations/hubspot",
+               "integrations/stripe",
+               "integrations/slack",
+               "integrations/gmail"
+             ]
+           }
         ]
       },
       {
