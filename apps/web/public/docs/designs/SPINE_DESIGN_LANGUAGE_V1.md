@@ -154,11 +154,13 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 
 | Surface | Projection | Density |
 |---|---|---|
-| SpineWorkspace Workbench (`apps/web`) | Human work experience | comfortable |
+| SpineWorkspace Workbench (`apps/web` — the only Workspace surface, including its `(workspace)` route group) | Human work experience | comfortable |
 | Marketing site (`apps/marketing`) | Public communication | comfortable |
 | Platform console (`apps/platform-console`) | Operator | compact |
 | One Access suite (`auth`, `activation`, `connector`, `one-access-console`) | Access/activation journeys | compact |
 | Docs (`apps/docs`) | Reference | comfortable |
+
+**`apps/workspace` is not a product surface.** The Workspace exists only inside `apps/web`. The standalone `apps/workspace` directory is a non-product placeholder and is out of scope for this language.
 
 Surfaces select density and compose from the same layers. A surface may not ship its own token set, its own button, or its own brand color.
 
@@ -175,10 +177,10 @@ Surfaces select density and compose from the same layers. A surface may not ship
 ### Migration order
 
 1. `apps/activation`, `apps/connector` (from `one-access-ui`) — **done in v1.0**
-2. `packages/knowledge-bank-ui`
-3. `apps/platform-console` (inline token objects → foundation)
-4. `apps/marketing`, `apps/workspace`
-5. `apps/web` (live product; `spine-theme.css` retired after parity)
+2. `packages/knowledge-bank-ui` — **done**
+3. `apps/platform-console` (inline token objects → foundation) — **done**
+4. `apps/marketing` — **done** (token remap; component-level hex cleanup and Twin-grammar re-expression of the landing mock are follow-ups)
+5. `apps/web` (live product; hosts the only Workspace/Workbench surface; `spine-theme.css` retired after parity)
 
 ---
 

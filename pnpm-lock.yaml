@@ -1035,6 +1035,9 @@ importers:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
     devDependencies:
+      '@tailwindcss/postcss':
+        specifier: ^4.3.3
+        version: 4.3.3
       '@types/node':
         specifier: ^22
         version: 22.19.19
@@ -1044,6 +1047,12 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.0
         version: 18.3.7(@types/react@18.3.28)
+      postcss:
+        specifier: ^8.5
+        version: 8.5.23
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.3
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -18957,7 +18966,7 @@ snapshots:
 
   '@mixpanel/rrweb-snapshot@2.0.0-alpha.18.3':
     dependencies:
-      postcss: 8.5.20
+      postcss: 8.5.23
 
   '@mixpanel/rrweb-types@2.0.0-alpha.18.3': {}
 
@@ -31558,7 +31567,7 @@ snapshots:
   vite@5.4.21(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0):
     dependencies:
       esbuild: 0.25.0
-      postcss: 8.5.20
+      postcss: 8.5.23
       rollup: 4.59.0
     optionalDependencies:
       '@types/node': 20.19.37
@@ -31569,7 +31578,7 @@ snapshots:
   vite@5.4.21(@types/node@25.9.2)(lightningcss@1.32.0)(terser@5.46.0):
     dependencies:
       esbuild: 0.25.0
-      postcss: 8.5.20
+      postcss: 8.5.23
       rollup: 4.59.0
     optionalDependencies:
       '@types/node': 25.9.2

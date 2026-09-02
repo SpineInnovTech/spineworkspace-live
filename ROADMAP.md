@@ -232,10 +232,12 @@ The product has one conceptual system; the UI must express one design language, 
 - [x] Twin contextual grammar: Invocation, ContextAssembly, Proposal, Approval, Verification receipt (no panel).
 - [x] Migrate `apps/activation` + `apps/connector` from `@integratewise/one-access-ui`.
 - [x] Deprecate `@integratewise/one-access-ui` and `@integratewise/ui`.
-- [ ] Migrate `packages/knowledge-bank-ui`.
-- [ ] Migrate `apps/platform-console` (inline token objects → foundation tokens).
-- [ ] Migrate `apps/marketing` and `apps/workspace` onto foundation tokens.
-- [ ] Migrate `apps/web` (live product; retire `spine-theme.css` after parity); remove `l1`/`l2` UI naming per ARCHITECTURE_LOCK "no layers in UI".
+- [x] Migrate `packages/knowledge-bank-ui`.
+- [x] Migrate `apps/platform-console` (inline token objects → foundation tokens).
+- [x] Migrate `apps/marketing` onto foundation tokens (component-level hex cleanup + Twin-grammar re-expression of the landing mock remain).
+- [ ] Migrate `apps/web` (live product; hosts the **only** Workspace/Workbench surface; retire `spine-theme.css` after parity); remove `l1`/`l2` UI naming per ARCHITECTURE_LOCK "no layers in UI".
+
+Note: `apps/workspace` is a non-product placeholder — the Workspace exists only inside `apps/web`. It is out of scope for this phase.
 
 **Exit:** every UI surface renders from `@integratewise/design-system` tokens and components with no app-local brand system; Twin appears only as contextual grammar; no hex literals or layer names in product UI.
 
