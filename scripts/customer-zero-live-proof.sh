@@ -77,7 +77,14 @@ EXEC=$("${CURL[@]}" -X POST -H "$OP_AUTH" -H "$OP_TENANT" -H "$TRACE" \
   -d "{\"proposalId\":\"$PROPOSAL_ID\"}" \
   "$GW/api/v1/cognitive/twin/execute") || fail "execute endpoint unreachable"
 echo "$EXEC" | grep -qvi "error" || fail "execution rejected: $EXEC"
-echo "  ok: receipt captured (verify reconciliation next)"
+
+# Terminal-leg guard: a synthetic stub receipt means NO provider was contacted.
+# The loader's unimplemented dispatch returns {"status":"dispatch_queued"};
+# treat it as proof failure — the live slice must show a real provider effect.
+if echo "$EXEC" | grep -q "dispatch_queued"; then
+  fail "synthetic stub receipt received (dispatch_queued): the Connector → provider terminal leg is still stubbed — no real provider dispatch occurred. Implement the terminal leg before running the live proof."
+fi
+echo "  ok: real provider receipt captured (verify reconciliation next)"
 
 step "6/8 Reconciliation into Spine"
 echo "  assert: Action Ledger row for op reaches stage 'reconciled' (not merely executed)"
