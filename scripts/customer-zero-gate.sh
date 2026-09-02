@@ -54,6 +54,10 @@ run_suite "Governed context actions" \
   $WEB_CFG \
   apps/web/components/context-actions/context-action-slot.test.tsx
 
+run_suite "Action Ledger state machine" \
+  $WEB_CFG \
+  apps/web/lib/platform/__tests__/action-ledger.test.ts
+
 run_suite "Gateway BFF boundary" \
   $WEB_CFG \
   apps/web/lib/gateway/proxy.test.ts
