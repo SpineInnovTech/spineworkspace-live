@@ -50,9 +50,9 @@ const USERS: User[] = [
 
 function RoleBadge({ role }: { role: "admin" | "operator" | "viewer" }) {
   const config = {
-    admin: { bg: "bg-[var(--iw-status-danger)]/10", text: "text-[var(--iw-status-danger)]" },
-    operator: { bg: "bg-[var(--iw-primary)]/10", text: "text-[var(--iw-primary)]" },
-    viewer: { bg: "bg-[#84cc16]/10", text: "text-[#84cc16]" },
+    admin: { bg: "bg-[var(--iw-danger-soft)]", text: "text-[var(--iw-danger)]" },
+    operator: { bg: "bg-[var(--iw-primary-soft)]", text: "text-[var(--iw-primary)]" },
+    viewer: { bg: "bg-[var(--iw-success-soft)]", text: "text-[var(--iw-success)]" },
   };
   const c = config[role];
   return (
@@ -65,18 +65,18 @@ function RoleBadge({ role }: { role: "admin" | "operator" | "viewer" }) {
 function StatusBadge({ status }: { status: "active" | "inactive" | "suspended" }) {
   const config = {
     active: {
-      bg: "bg-[var(--iw-status-success)]/10",
-      text: "text-[var(--iw-status-success)]",
+      bg: "bg-[var(--iw-success-soft)]",
+      text: "text-[var(--iw-success)]",
       label: "● Active",
     },
     inactive: {
-      bg: "bg-[var(--iw-status-warning)]/10",
-      text: "text-[var(--iw-status-warning)]",
+      bg: "bg-[var(--iw-warning-soft)]",
+      text: "text-[var(--iw-warning)]",
       label: "● Inactive",
     },
     suspended: {
-      bg: "bg-[var(--iw-status-danger)]/10",
-      text: "text-[var(--iw-status-danger)]",
+      bg: "bg-[var(--iw-danger-soft)]",
+      text: "text-[var(--iw-danger)]",
       label: "● Suspended",
     },
   };
@@ -92,7 +92,7 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
 
   return (
-    <div className="flex h-screen bg-[var(--iw-surface-canvas)]">
+    <div className="flex h-screen bg-[var(--iw-bg-primary)]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -101,15 +101,15 @@ export default function UsersPage() {
             {/* Page Header */}
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">
                   Identity & Access
                 </p>
-                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">Users</h1>
+                <h1 className="text-3xl font-bold text-[var(--iw-text-primary)] mt-2">Users</h1>
                 <p className="text-[var(--iw-text-muted)] mt-2">
                   Manage platform users, roles, and permissions
                 </p>
               </div>
-              <button className="px-4 py-2 bg-[var(--iw-primary)] text-white rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
+              <button className="px-4 py-2 bg-[var(--iw-primary)] text-[var(--iw-primary-foreground)] rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
                 + Invite User
               </button>
             </div>
@@ -133,25 +133,25 @@ export default function UsersPage() {
                 <p className="text-xs font-semibold uppercase text-[var(--iw-text-muted)]">
                   Total Users
                 </p>
-                <p className="text-2xl font-bold text-[var(--iw-text-strong)] mt-2">3,247</p>
+                <p className="text-2xl font-bold text-[var(--iw-text-primary)] mt-2">3,247</p>
               </div>
               <div className="card">
                 <p className="text-xs font-semibold uppercase text-[var(--iw-text-muted)]">
                   Active Now
                 </p>
-                <p className="text-2xl font-bold text-[var(--iw-status-success)] mt-2">847</p>
+                <p className="text-2xl font-bold text-[var(--iw-success)] mt-2">847</p>
               </div>
               <div className="card">
                 <p className="text-xs font-semibold uppercase text-[var(--iw-text-muted)]">
                   Pending Invites
                 </p>
-                <p className="text-2xl font-bold text-[var(--iw-status-warning)] mt-2">12</p>
+                <p className="text-2xl font-bold text-[var(--iw-warning)] mt-2">12</p>
               </div>
               <div className="card">
                 <p className="text-xs font-semibold uppercase text-[var(--iw-text-muted)]">
                   Suspended
                 </p>
-                <p className="text-2xl font-bold text-[var(--iw-status-danger)] mt-2">3</p>
+                <p className="text-2xl font-bold text-[var(--iw-danger)] mt-2">3</p>
               </div>
             </div>
 
@@ -176,7 +176,7 @@ export default function UsersPage() {
             </div>
 
             {/* Users Table */}
-            <div className="mt-6 border border-[var(--iw-border-subtle)] rounded-lg overflow-hidden">
+            <div className="mt-6 border border-[var(--iw-border)] rounded-lg overflow-hidden">
               <table className="w-full">
                 <thead>
                   <tr className="table-head">
@@ -217,7 +217,7 @@ export default function UsersPage() {
                         <StatusBadge status={user.status} />
                       </td>
                       <td className="table-cell text-center">
-                        <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
+                        <button className="text-sm text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors">
                           Edit
                         </button>
                       </td>
@@ -231,10 +231,10 @@ export default function UsersPage() {
             <div className="mt-6 flex items-center justify-between">
               <p className="text-sm text-[var(--iw-text-muted)]">Showing 1-3 of 3,247 users</p>
               <div className="flex gap-2">
-                <button className="px-3 py-2 border border-[var(--iw-border-subtle)] rounded-lg text-sm hover:bg-[var(--iw-surface-subtle)] transition-colors">
+                <button className="px-3 py-2 border border-[var(--iw-border)] rounded-lg text-sm hover:bg-[var(--iw-bg-hover)] transition-colors">
                   Previous
                 </button>
-                <button className="px-3 py-2 border border-[var(--iw-border-subtle)] rounded-lg text-sm hover:bg-[var(--iw-surface-subtle)] transition-colors">
+                <button className="px-3 py-2 border border-[var(--iw-border)] rounded-lg text-sm hover:bg-[var(--iw-bg-hover)] transition-colors">
                   Next
                 </button>
               </div>

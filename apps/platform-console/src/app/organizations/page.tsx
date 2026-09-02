@@ -50,9 +50,9 @@ const ORGANIZATIONS: Organization[] = [
 
 function StatusBadge({ status }: { status: "active" | "suspended" | "pending" }) {
   const config = {
-    active: { bg: "bg-[var(--iw-status-success)]/10", text: "text-[var(--iw-status-success)]" },
-    suspended: { bg: "bg-[var(--iw-status-danger)]/10", text: "text-[var(--iw-status-danger)]" },
-    pending: { bg: "bg-[var(--iw-status-warning)]/10", text: "text-[var(--iw-status-warning)]" },
+    active: { bg: "bg-[var(--iw-success-soft)]", text: "text-[var(--iw-success)]" },
+    suspended: { bg: "bg-[var(--iw-danger-soft)]", text: "text-[var(--iw-danger)]" },
+    pending: { bg: "bg-[var(--iw-warning-soft)]", text: "text-[var(--iw-warning)]" },
   };
   const c = config[status];
   return (
@@ -64,9 +64,9 @@ function StatusBadge({ status }: { status: "active" | "suspended" | "pending" })
 
 function TierBadge({ tier }: { tier: "starter" | "professional" | "enterprise" }) {
   const config = {
-    starter: { bg: "bg-[#84cc16]/10", text: "text-[#84cc16]" },
-    professional: { bg: "bg-[var(--iw-primary)]/10", text: "text-[var(--iw-primary)]" },
-    enterprise: { bg: "bg-[var(--iw-gold)]/10", text: "text-[var(--iw-gold)]" },
+    starter: { bg: "bg-[var(--iw-success-soft)]", text: "text-[var(--iw-success)]" },
+    professional: { bg: "bg-[var(--iw-primary-soft)]", text: "text-[var(--iw-primary)]" },
+    enterprise: { bg: "bg-[var(--iw-warning-soft)]", text: "text-[var(--iw-warning)]" },
   };
   const c = config[tier];
   return (
@@ -80,7 +80,7 @@ export default function OrganizationsPage() {
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
 
   return (
-    <div className="flex h-screen bg-[var(--iw-surface-canvas)]">
+    <div className="flex h-screen bg-[var(--iw-bg-primary)]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -89,17 +89,17 @@ export default function OrganizationsPage() {
             {/* Page Header */}
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-accent)]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">
                   Organization Management
                 </p>
-                <h1 className="text-3xl font-bold text-[var(--iw-text-strong)] mt-2">
+                <h1 className="text-3xl font-bold text-[var(--iw-text-primary)] mt-2">
                   Organizations
                 </h1>
                 <p className="text-[var(--iw-text-muted)] mt-2">
                   Manage tenant organizations, workspaces, and provisioning
                 </p>
               </div>
-              <button className="px-4 py-2 bg-[var(--iw-primary)] text-white rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
+              <button className="px-4 py-2 bg-[var(--iw-primary)] text-[var(--iw-primary-foreground)] rounded-lg font-semibold hover:bg-[var(--iw-primary-hover)] transition-colors">
                 + New Organization
               </button>
             </div>
@@ -134,7 +134,7 @@ export default function OrganizationsPage() {
             </div>
 
             {/* Organizations Table */}
-            <div className="mt-6 border border-[var(--iw-border-subtle)] rounded-lg overflow-hidden">
+            <div className="mt-6 border border-[var(--iw-border)] rounded-lg overflow-hidden">
               <table className="w-full">
                 <thead>
                   <tr className="table-head">
@@ -175,7 +175,7 @@ export default function OrganizationsPage() {
                         {org.createdAt}
                       </td>
                       <td className="table-cell text-center">
-                        <button className="text-sm text-[var(--iw-status-info)] hover:text-[var(--iw-primary)] transition-colors">
+                        <button className="text-sm text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors">
                           View
                         </button>
                       </td>
@@ -194,19 +194,19 @@ export default function OrganizationsPage() {
                   </h2>
                   <button
                     onClick={() => setSelectedOrg(null)}
-                    className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-default)] transition-colors"
+                    className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)] transition-colors"
                   >
                     ✕
                   </button>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[var(--iw-border-subtle)]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[var(--iw-border)]">
                   {Object.entries(ORGANIZATIONS.find((o) => o.id === selectedOrg) || {}).map(
                     ([key, value]) => (
                       <div key={key}>
                         <label className="text-xs font-semibold uppercase tracking-wider text-[var(--iw-text-muted)]">
                           {key.replace(/([A-Z])/g, " $1").toUpperCase()}
                         </label>
-                        <p className="text-sm text-[var(--iw-text-default)] mt-1">
+                        <p className="text-sm text-[var(--iw-text-primary)] mt-1">
                           {String(value)}
                         </p>
                       </div>

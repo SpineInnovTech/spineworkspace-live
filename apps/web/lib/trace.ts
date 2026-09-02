@@ -60,8 +60,8 @@ export interface TraceHeaders {
 export function traceHeaders(
   method: string | undefined,
   existing?: HeadersInit
-): TraceHeaders {
-  const headers: TraceHeaders = {
+): Record<string, string> {
+  const headers: Record<string, string> = {
     "x-trace-id": createTraceId(),
     "x-correlation-id": getCorrelationId(),
   };

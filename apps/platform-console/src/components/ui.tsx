@@ -1,22 +1,28 @@
 import type { ReactNode, CSSProperties } from "react";
 
+// SpineWorkspace Design Language v1 — foundation tokens (packages/design-system).
+// Values are CSS variables from @integratewise/design-system/styles.css, so every
+// surface follows the foundation's light/dark modes. No hex/rgb literals (contract §7.1).
 export const colors = {
-  background: "#0b100d",
-  surface: "#0e1511",
-  surfaceLight: "#101612",
-  border: "#273229",
-  borderLight: "#2f4634",
-  text: "#edf3ee",
-  textSecondary: "#aeb9b0",
-  textMuted: "#91b999",
-  accent: "#10b981",
-  accentLight: "#6ee7b7",
-  accentMuted: "#9fc7a7",
-  success: "#10b981",
-  warning: "#f59e0b",
-  error: "#ef4444",
-  blue: "#3b82f6",
-  purple: "#a855f7",
+  background: "var(--iw-bg-primary)",
+  surface: "var(--iw-bg-card)",
+  surfaceLight: "var(--iw-bg-elevated)",
+  border: "var(--iw-border)",
+  borderLight: "var(--iw-border-strong)",
+  text: "var(--iw-text-primary)",
+  textSecondary: "var(--iw-text-secondary)",
+  textMuted: "var(--iw-text-muted)",
+  accent: "var(--iw-primary)",
+  accentLight: "var(--iw-primary-hover)",
+  // Legacy soft-accent text: the foundation has no accent-text token; secondary is the nearest role.
+  accentMuted: "var(--iw-text-secondary)",
+  success: "var(--iw-success)",
+  warning: "var(--iw-warning)",
+  error: "var(--iw-danger)",
+  blue: "var(--iw-info)",
+  // purple has no foundation equivalent (SPINE_DESIGN_LANGUAGE_V1 §3.1 defines no purple
+  // semantic). Mapped to secondary text until the contract introduces a token for it.
+  purple: "var(--iw-text-secondary)",
 };
 
 export const spacing = {
@@ -30,15 +36,15 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: "6px",
-  md: "8px",
-  lg: "12px",
-  xl: "14px",
+  sm: "var(--iw-radius-sm)",
+  md: "var(--iw-radius)",
+  lg: "var(--iw-radius-lg)",
+  xl: "calc(var(--iw-radius) + 4px)",
 };
 
 export const fonts = {
-  mono: "ui-monospace, 'Courier New', monospace",
-  sans: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  mono: "var(--iw-font-mono)",
+  sans: "var(--iw-font-sans)",
 };
 
 // Typography Tokens
@@ -137,21 +143,25 @@ export function Badge({
 }) {
   const variants = {
     default: {
-      background: "rgba(16, 185, 129, 0.1)",
+      background: "var(--iw-primary-soft)",
       borderColor: colors.accentMuted,
       color: colors.accentMuted,
     },
     success: {
-      background: "rgba(16, 185, 129, 0.1)",
+      background: "var(--iw-success-soft)",
       borderColor: colors.success,
       color: colors.success,
     },
     warning: {
-      background: "rgba(245, 158, 11, 0.1)",
+      background: "var(--iw-warning-soft)",
       borderColor: colors.warning,
       color: colors.warning,
     },
-    error: { background: "rgba(239, 68, 68, 0.1)", borderColor: colors.error, color: colors.error },
+    error: {
+      background: "var(--iw-danger-soft)",
+      borderColor: colors.error,
+      color: colors.error,
+    },
   };
   return (
     <span
@@ -194,7 +204,11 @@ export function Button({
   ...props
 }: { children: ReactNode; variant?: "primary" | "secondary" | "ghost" } & Record<string, any>) {
   const variants = {
-    primary: { background: colors.accent, color: colors.background, border: "none" },
+    primary: {
+      background: colors.accent,
+      color: "var(--iw-primary-foreground)",
+      border: "none",
+    },
     secondary: {
       background: "transparent",
       color: colors.accentLight,

@@ -1,50 +1,55 @@
-/* IntegrateWise Workspace — corporate blue/white theme (mirrors apps/web) */
+/* IntegrateWise Workspace — projected onto the Spine Workspace Design Language v1
+   foundation (@integratewise/design-system). Light-first surface; every value below
+   is a foundation token reference. Aliases are kept so existing class usage and
+   inline styles remain stable. */
+@import "@integratewise/design-system/styles.css";
+
 :root {
-  --background: oklch(0.985 0.002 250);
-  --foreground: oklch(0.2 0.02 250);
+  --background: var(--iw-bg-primary);
+  --foreground: var(--iw-text-primary);
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 250);
+  --card: var(--iw-bg-card);
+  --card-foreground: var(--iw-text-primary);
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 250);
+  --popover: var(--iw-bg-elevated);
+  --popover-foreground: var(--iw-text-primary);
 
-  --primary: oklch(0.55 0.18 265);
-  --primary-foreground: oklch(1 0 0);
+  --primary: var(--iw-primary);
+  --primary-foreground: var(--iw-primary-foreground);
 
-  --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.3 0.02 250);
+  --secondary: var(--iw-bg-secondary);
+  --secondary-foreground: var(--iw-text-primary);
 
-  --muted: oklch(0.96 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 250);
+  --muted: var(--iw-bg-secondary);
+  --muted-foreground: var(--iw-text-muted);
 
-  --accent: oklch(0.95 0.02 265);
-  --accent-foreground: oklch(0.45 0.15 265);
+  --accent: var(--iw-bg-hover);
+  --accent-foreground: var(--iw-primary);
 
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(1 0 0);
+  --destructive: var(--iw-danger);
+  --destructive-foreground: var(--iw-text-inverse);
 
-  --border: oklch(0.92 0.005 250);
-  --input: oklch(0.92 0.005 250);
-  --ring: oklch(0.55 0.18 265);
+  --border: var(--iw-border);
+  --input: var(--iw-border);
+  --ring: var(--iw-ring);
 
-  --chart-1: oklch(0.55 0.18 265);
-  --chart-2: oklch(0.65 0.15 265);
-  --chart-3: oklch(0.5 0.2 200);
-  --chart-4: oklch(0.6 0.15 280);
-  --chart-5: oklch(0.45 0.1 250);
+  --chart-1: var(--iw-primary);
+  --chart-2: var(--iw-info);
+  --chart-3: var(--iw-success);
+  --chart-4: var(--iw-warning);
+  --chart-5: var(--iw-text-secondary);
 
-  --radius: 0.5rem;
+  --radius: var(--iw-radius);
 
-  --sidebar: oklch(0.99 0.002 250);
-  --sidebar-foreground: oklch(0.35 0.02 250);
-  --sidebar-primary: oklch(0.55 0.18 265);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.96 0.02 265);
-  --sidebar-accent-foreground: oklch(0.45 0.15 265);
-  --sidebar-border: oklch(0.94 0.005 250);
-  --sidebar-ring: oklch(0.55 0.18 265);
-  --sidebar-muted: oklch(0.96 0.005 250);
+  --sidebar: var(--iw-bg-secondary);
+  --sidebar-foreground: var(--iw-text-secondary);
+  --sidebar-primary: var(--iw-primary);
+  --sidebar-primary-foreground: var(--iw-primary-foreground);
+  --sidebar-accent: var(--iw-bg-hover);
+  --sidebar-accent-foreground: var(--iw-primary);
+  --sidebar-border: var(--iw-border);
+  --sidebar-ring: var(--iw-ring);
+  --sidebar-muted: var(--iw-bg-secondary);
 }
 
 html,
@@ -52,13 +57,6 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family:
-    "Inter",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--iw-font-sans);
   -webkit-font-smoothing: antialiased;
 }
