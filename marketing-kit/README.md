@@ -18,6 +18,7 @@ Brand-accurate sales and marketing collateral for **SpineWorkspace** (product) b
 | `posters/spineworkspace-poster-5-cta.*` | CTA: "Your connected workbench." + activation link |
 | `one-pager/spineworkspace-one-pager.*` | A4 sales one-pager (problem → how it works → ownership → trust → who it's for → CTA) |
 | `deck/spineworkspace-pitch.pptx` | 10-slide pitch deck with speaker notes (editable PowerPoint) |
+| `decks/ai-agents/` | "The Evolution of AI Agents" — 13-slide thought-leadership deck (build sources + QA), distinct from the product pitch |
 
 Each poster ships in three formats: **PDF** (16×20 in, print), **PNG @2x** (3200×4000 master), **`-social.png`** (1080×1350, LinkedIn/Instagram portrait). The one-pager ships as A4 PDF + PNG.
 
@@ -40,3 +41,10 @@ Edit copy in `posters/src/*.html` and `one-pager/src/one-pager.html`; edit deck 
 - The deck uses **Inter** as its named font; if a viewer's machine lacks it, PowerPoint substitutes cleanly (metrics are close to Aptos/Segoe). All layout carries slack for this.
 - Deck QA (`qa.py`) checks bounds, text-overflow estimates, overlaps, and placeholder leftovers. Terminology was also scanned for canon violations (`Twin Workbench`, `Spine Workspace`, `Coworker`, `Twin AI Memory` — all absent).
 - The poster set intentionally uses the **v1 foundation palette** (Salesforce-blue primary). The older marketing-site hero uses a legacy emerald inline palette; if you prefer emerald posters, swap the accent tokens in `posters/src/poster.css` (`--pri`, `--pri-hover`, `--pri-deep` → `#1BA784` / `#34D399`) and re-run `render.js`.
+
+## Asset policy (set 2026-09-03)
+
+- **Build sources are the provenance** — HTML/CSS/fonts/scripts always stay versioned; they are small and they are the real source of truth.
+- **Rendered binaries** (PNG/PDF/PPTX) stay versioned while each file is small (~5MB threshold). Anything larger moves to Git LFS or external storage with a pointer here, rather than growing every clone.
+- Current heavyweights: `posters/*.png` masters (4–6MB each) — first candidates for LFS if more poster rounds land.
+- `marketing-kit/` is deliverable storage: no app code references it, and Next file tracing follows imports only, so these assets never enter deployed bundles (verified 2026-09-03; `apps/web/next.config.mjs` uses standalone output that traces imports).
