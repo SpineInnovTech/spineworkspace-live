@@ -1,4 +1,16 @@
 /**
+ * ⚠️ SIMULATED — NOT THE CANONICAL CAPABILITY FABRIC.
+ *
+ * This executor simulates tool/MCP/agent/local routes for UI prototyping.
+ * It does NOT import @integratewise/capability and does NOT pass through
+ * Governance, approval tokens, planHash integrity or Hermes.
+ *
+ * Canonical routing evidence: apps/web/public/docs/architecture/CAPABILITY_ROUTING_EVIDENCE.md
+ * Do not wire this into any governed path. Canonical chain:
+ *   Intent → Capability Catalog → Fabric → Governance → Hermes → Provider.
+ */
+
+/**
  * Capability Fabric Executor
  * Routes capability execution through multiple execution paths:
  * - Tool-to-Tool (connector calls with data transform)

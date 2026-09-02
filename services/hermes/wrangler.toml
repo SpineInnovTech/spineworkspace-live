@@ -25,6 +25,12 @@ service = "integratewise-govern-worker"
 binding = "CONNECTOR"
 service = "connector"
 
+# MCP_POOL is the governed outward MCP capability surface (route "mcp_pool").
+# Fail-closed: plans routed here 503 unless this binding + MCP_POOL_API_KEY exist.
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
 # PIPELINE receives reconciled outcomes for canonical promotion.
 [[services]]
 binding = "PIPELINE"
@@ -105,6 +111,11 @@ service = "govern-test"
 binding = "CONNECTOR"
 service = "connector-test"
 
+# MCP_POOL (test): governed outward MCP capability surface.
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-test"
+
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
@@ -172,6 +183,11 @@ service = "govern-prod"
 [[env.prod.services]]
 binding = "CONNECTOR"
 service = "connector-prod"
+
+# MCP_POOL (prod): governed outward MCP capability surface.
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"

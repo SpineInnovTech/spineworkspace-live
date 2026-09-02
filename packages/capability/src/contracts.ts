@@ -75,6 +75,15 @@ export interface SemanticCapability {
  * A tool capability is a versioned provider binding of a semantic capability.
  * `gmail.email.send@2`, `salesforce.account.update@3`.
  */
+/**
+ * Governing execution route for a tool capability. `connector` dispatches
+ * through the Connector service (provider credentials live there);
+ * `mcp_pool` dispatches through the MCP Pool governed invocation surface.
+ * Default is `connector`. The resolved route is stamped into the immutable
+ * execution plan, so the approved planHash binds the route choice.
+ */
+export type CapabilityRoute = "connector" | "mcp_pool";
+
 export interface ToolCapability {
   readonly id: string;
   readonly capabilityId: string;
@@ -95,6 +104,9 @@ export interface ToolCapability {
 
   readonly scopes: readonly string[];
   readonly enabled: boolean;
+
+  /** Governing execution route. Omitted = "connector". */
+  readonly route?: CapabilityRoute;
 }
 
 /** Tenant-owned, credentialled instance of a connector definition. */
