@@ -6,19 +6,45 @@ import {
   TENANT_SLUG_HINT_HEADER,
   parseEntryHostname,
 } from "./lib/entry-context";
+import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
  *
- * This runs before any authenticated work. It deliberately performs no
- * authentication, no tenant resolution and no authorization: identity comes
- * from OneAuth and tenant/workspace/grant authority comes from the Gateway.
- * Everything derived here is a request, not a decision.
+ * Phase A (projection hints):
+ *   Runs first on every request. Hostname-derived hints are injected as
+ *   request headers but are never authority — they are requests, not decisions.
+ *
+ * Phase B (onboarding guard):
+ *   Authenticated navigation into work surfaces requires completed onboarding.
+ *   Missing or tampered cookie means incomplete (fail-closed).
+ *
+ * Guarded: /workspace, /app, /inbox, /platform.
+ * Exempt: /, /onboarding, /api, _next, static assets, favicon, docs.
  */
-export function proxy(request: NextRequest) {
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
 
+const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
+const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding"]);
+
+function isGuarded(pathname: string): boolean {
+  if (PUBLIC_ROOT_PATHS.has(pathname)) return false;
+  if (
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/favicon") ||
+    pathname.startsWith("/docs")
+  ) return false;
+  if (/\.(ico|png|jpg|jpeg|svg|webp|css|js|map|txt|xml|woff2?)$/.test(pathname)) return false;
+  return GUARDED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const entry = parseEntryHostname(host);
+
+  /* --- Phase A: projection hints --- */
+  let responseHeaders: Headers | undefined;
 
   if (entry.kind === "invalid") {
     const target = request.nextUrl.clone();
@@ -27,25 +53,33 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  if (!entry.projectionHint) {
-    // Canonical and preview hosts land on normal routing with no hint.
-    return NextResponse.next();
+  if (entry.projectionHint) {
+    responseHeaders = new Headers(request.headers);
+    for (const header of STRIPPED_ENTRY_HEADERS) responseHeaders.delete(header);
+    responseHeaders.set("x-projection-id", entry.projectionHint);
+    responseHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
+    if (entry.tenantSlugHint) {
+      responseHeaders.set(TENANT_SLUG_HINT_HEADER, entry.tenantSlugHint);
+    }
   }
 
-  const requestHeaders = new Headers(request.headers);
-
-  // Strip caller-supplied values so a client cannot forge a hostname-derived hint.
-  for (const header of STRIPPED_ENTRY_HEADERS) requestHeaders.delete(header);
-
-  requestHeaders.set("x-projection-id", entry.projectionHint);
-  requestHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
-  if (entry.tenantSlugHint) {
-    requestHeaders.set(TENANT_SLUG_HINT_HEADER, entry.tenantSlugHint);
+  /* --- Phase B: onboarding guard --- */
+  if (isGuarded(pathname)) {
+    const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
+    if (!state || !state.completed) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/onboarding";
+      url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(url);
+    }
   }
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  if (responseHeaders) {
+    return NextResponse.next({ request: { headers: responseHeaders } });
+  }
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

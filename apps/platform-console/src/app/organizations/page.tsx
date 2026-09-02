@@ -64,9 +64,9 @@ function StatusBadge({ status }: { status: "active" | "suspended" | "pending" })
 
 function TierBadge({ tier }: { tier: "starter" | "professional" | "enterprise" }) {
   const config = {
-    starter: { bg: "bg-[var(--iw-success-soft)]", text: "text-[var(--iw-success)]" },
-    professional: { bg: "bg-[var(--iw-primary-soft)]", text: "text-[var(--iw-primary)]" },
-    enterprise: { bg: "bg-[var(--iw-warning-soft)]", text: "text-[var(--iw-warning)]" },
+    starter: { bg: "bg-[var(--iw-bg-sunken)] text-[var(--iw-text-secondary)]", text: "" },
+    professional: { bg: "bg-[var(--iw-primary-soft)] text-[var(--iw-primary)]", text: "" },
+    enterprise: { bg: "bg-[var(--iw-info-soft)] text-[var(--iw-info)]", text: "" },
   };
   const c = config[tier];
   return (

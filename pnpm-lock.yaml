@@ -793,6 +793,9 @@ importers:
       '@integratewise/context-contracts':
         specifier: workspace:*
         version: link:../../packages/context-contracts
+      '@integratewise/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@integratewise/intelligence-contracts':
         specifier: workspace:*
         version: link:../../packages/intelligence
