@@ -1,10 +1,32 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDataProvider } from "@/lib/data";
+import {
+  createOnboardingState,
+  currentStepId,
+  isStepUnlocked,
+  onboardingReducer,
+} from "@/lib/onboarding/state-machine";
+import { ONBOARDING_STEPS, onboardingStepMeta } from "@/lib/onboarding/steps";
 import { OnboardingLayout } from "./layout";
-import { IdentityStep, RoleStep, DepartmentStep, IndustryStep, ConfirmStep } from "./steps";
+import {
+  IdentityStep,
+  OrganizationStep,
+  RoleStep,
+  DepartmentStep,
+  IndustryStep,
+  ConfirmStep,
+} from "./steps";
+import {
+  ConnectStepShell,
+  DiscoverStepShell,
+  ConfigureStepShell,
+  ActivateStepShell,
+  HydrationStepShell,
+  ProjectionsStepShell,
+} from "./step-shells";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
 interface OnboardingContainerProps {
@@ -12,16 +34,26 @@ interface OnboardingContainerProps {
   tenantId: string;
   initialName?: string;
   initialEmail?: string;
+  /** Plugin-install / SSO entry: tenant already provisioned — confirm, not create. */
+  existingTenant?: string | null;
 }
+
+/**
+ * Work Profile is one canon step containing three sub-panels
+ * (Role → Department → Industry). The machine sees one step; this constant
+ * drives the internal panel sequence.
+ */
+const WORK_PROFILE_PANELS = ["role", "department", "industry"] as const;
 
 export function OnboardingContainer({
   userId,
   tenantId,
   initialName = "",
   initialEmail = "",
+  existingTenant = null,
 }: OnboardingContainerProps) {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [machine, dispatch] = useReducer(onboardingReducer, undefined, createOnboardingState);
 
   // Form state
   const [name, setName] = useState(initialName);
@@ -32,49 +64,47 @@ export function OnboardingContainer({
   const [industry, setIndustry] = useState<Industry | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const step = currentStepId(machine);
+  const meta = onboardingStepMeta(step);
+  const isLast = step === "projections";
+
+  // Internal sub-index for the work-profile panels
+  const [workProfilePanel, setWorkProfilePanel] = useState(0);
+
   // Validation
-  const isIdentityValid =
-    name.trim().length > 0 && email.trim().length > 0 && tenant.trim().length > 0;
-  const isRoleValid = role !== null;
-  const isDepartmentValid = department !== null;
-  const isIndustryValid = industry !== null;
-  const isConfirmValid = isIdentityValid && isRoleValid && isDepartmentValid && isIndustryValid;
+  const isIdentityValid = name.trim().length > 0 && email.trim().length > 0;
+  const isOrganizationValid = Boolean(existingTenant) || tenant.trim().length > 0;
+  const isWorkProfileValid = role !== null && department !== null && industry !== null;
 
-  const steps = [
-    { id: 1, label: "Identity", completed: isIdentityValid, current: currentStep === 1 },
-    { id: 2, label: "Role", completed: isRoleValid, current: currentStep === 2 },
-    { id: 3, label: "Department", completed: isDepartmentValid, current: currentStep === 3 },
-    { id: 4, label: "Industry", completed: isIndustryValid, current: currentStep === 4 },
-    { id: 5, label: "Confirm", completed: isConfirmValid, current: currentStep === 5 },
-  ];
-
-  const getStepIsValid = useCallback(() => {
-    switch (currentStep) {
-      case 1:
+  const currentStepValid = useMemo(() => {
+    switch (step) {
+      case "identity":
         return isIdentityValid;
-      case 2:
-        return isRoleValid;
-      case 3:
-        return isDepartmentValid;
-      case 4:
-        return isIndustryValid;
-      case 5:
-        return isConfirmValid;
+      case "organization":
+        return isOrganizationValid;
+      case "work-profile":
+        return isWorkProfileValid;
+      // Shell steps have no inputs in Phase 1 — valid by construction.
       default:
-        return false;
+        return true;
     }
-  }, [
-    currentStep,
-    isIdentityValid,
-    isRoleValid,
-    isDepartmentValid,
-    isIndustryValid,
-    isConfirmValid,
-  ]);
+  }, [step, isIdentityValid, isOrganizationValid, isWorkProfileValid]);
 
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+  // Stepper model for the layout (numeric contract).
+  const layoutSteps = ONBOARDING_STEPS.map((stepMeta, idx) => ({
+    id: idx + 1,
+    label: stepMeta.label,
+    completed: machine.steps[stepMeta.id].completed || machine.steps[stepMeta.id].skipped,
+    current: machine.index === idx,
+  }));
+
+  const handleBack = () => dispatch({ type: "back" });
+
+  const handleStepEdit = (targetIdx: number) => {
+    const target = ONBOARDING_STEPS[targetIdx];
+    if (target && isStepUnlocked(machine, target.id)) {
+      dispatch({ type: "goto", step: target.id });
+      if (target.id === "work-profile") setWorkProfilePanel(0);
     }
   };
 
@@ -109,103 +139,151 @@ export function OnboardingContainer({
     }
   }
 
-  const handleContinue = async () => {
-    if (currentStep === 5) {
-      // Final submission - persist UserProfile
-      setIsSubmitting(true);
-      try {
-        const provider = getDataProvider();
-        const targetDomain = getDomainRouteForRole(role);
+  const finalizeOnboarding = async () => {
+    setIsSubmitting(true);
+    try {
+      // Legacy persistence (Phase 2 replaces with server-side onboarding state).
+      const provider = getDataProvider();
+      const targetDomain = getDomainRouteForRole(role);
 
-        // Create or update user profile
-        const existingProfile = await provider.profiles.get(userId);
-        if (existingProfile) {
-          await provider.profiles.update(userId, {
-            name,
-            email,
-            role: role!,
-            department: department!,
-            industry: industry!,
-            onboardedAt: new Date().toISOString(),
-          });
-        } else {
-          await provider.profiles.create({
-            userId,
-            tenantId,
-            name,
-            email,
-            role: role!,
-            department: department!,
-            industry: industry!,
-            onboardedAt: new Date().toISOString(),
-          });
-        }
-
-        // Log audit event
-        await provider.audit.log({
+      const existingProfile = await provider.profiles.get(userId);
+      const profileFields = {
+        name,
+        email,
+        role: role!,
+        department: department!,
+        industry: industry!,
+        onboardedAt: new Date().toISOString(),
+      };
+      if (existingProfile) {
+        await provider.profiles.update(userId, profileFields);
+      } else {
+        await provider.profiles.create({
+          userId,
           tenantId,
-          actorId: userId,
-          action: "onboarding_completed",
-          entity: "user_profile",
-          entityId: userId,
-          metadata: { role, department, industry, primaryDomain: targetDomain },
+          ...profileFields,
         });
-
-        // Redirect directly to the role's primary domain projection
-        router.push(targetDomain);
-      } catch (error) {
-        console.error("[v0] Onboarding submission error:", error);
-        setIsSubmitting(false);
       }
-    } else if (getStepIsValid()) {
-      setCurrentStep(currentStep + 1);
+
+      await provider.audit.log({
+        tenantId,
+        actorId: userId,
+        action: "onboarding_completed",
+        entity: "user_profile",
+        entityId: userId,
+        metadata: { role, department, industry, primaryDomain: targetDomain },
+      });
+
+      router.push(targetDomain);
+    } catch (error) {
+      console.error("[v0] Onboarding submission error:", error);
+      setIsSubmitting(false);
     }
   };
 
-  const handleEdit = (step: number) => {
-    setCurrentStep(step);
+  const handleContinue = () => {
+    if (!currentStepValid) return;
+
+    // Work-profile advances through its internal panels first.
+    if (step === "work-profile" && workProfilePanel < WORK_PROFILE_PANELS.length - 1) {
+      setWorkProfilePanel(workProfilePanel + 1);
+      return;
+    }
+
+    dispatch({ type: "complete", step });
+
+    if (isLast) {
+      dispatch({ type: "submit" });
+      void finalizeOnboarding();
+      return;
+    }
+    dispatch({ type: "next" });
   };
+
+  const handleSkip = () => {
+    if (!meta.skippable) return;
+    dispatch({ type: "skip", step });
+    dispatch({ type: "next" });
+  };
+
+  const stepNote = useMemo(() => {
+    switch (step) {
+      case "connect":
+        return existingTenant
+          ? `Organization ${existingTenant} is provisioned — connect its sources once wiring lands.`
+          : "No sources connected yet.";
+      case "hydration":
+        return "Business Spine, Personal Context, and Memory hydration is wired in Phase 4.";
+      case "projections":
+        return "Projection compilation from hydrated Spine state is wired in Phase 4.";
+      default:
+        return undefined;
+    }
+  }, [step, existingTenant]);
 
   return (
     <OnboardingLayout
-      steps={steps}
-      currentStep={currentStep}
+      steps={layoutSteps}
+      currentStep={machine.index + 1}
       onBack={handleBack}
       onContinue={handleContinue}
-      continueDisabled={!getStepIsValid() || isSubmitting}
+      continueDisabled={!currentStepValid || isSubmitting}
+      onSkip={meta.skippable ? handleSkip : undefined}
+      onStepEdit={handleStepEdit}
     >
-      {currentStep === 1 && (
+      {step === "identity" && (
         <IdentityStep
           name={name}
           email={email}
-          tenant={tenant}
           onNameChange={setName}
           onEmailChange={setEmail}
-          onTenantChange={setTenant}
           isValid={isIdentityValid}
         />
       )}
 
-      {currentStep === 2 && <RoleStep selectedRole={role} onRoleSelect={setRole} />}
-
-      {currentStep === 3 && (
-        <DepartmentStep selectedDepartment={department} onDepartmentSelect={setDepartment} />
-      )}
-
-      {currentStep === 4 && (
-        <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
-      )}
-
-      {currentStep === 5 && (
-        <ConfirmStep
-          name={name}
+      {step === "organization" && (
+        <OrganizationStep
           tenant={tenant}
-          role={role}
-          department={department}
-          industry={industry}
-          onEdit={handleEdit}
+          onTenantChange={setTenant}
+          isValid={isOrganizationValid}
+          existingTenant={existingTenant}
         />
       )}
+
+      {step === "work-profile" && (
+        <>
+          {WORK_PROFILE_PANELS[workProfilePanel] === "role" && (
+            <RoleStep selectedRole={role} onRoleSelect={setRole} />
+          )}
+          {WORK_PROFILE_PANELS[workProfilePanel] === "department" && (
+            <DepartmentStep selectedDepartment={department} onDepartmentSelect={setDepartment} />
+          )}
+          {WORK_PROFILE_PANELS[workProfilePanel] === "industry" && (
+            <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
+          )}
+        </>
+      )}
+
+      {step === "connect" && <ConnectStepShell note={stepNote} />}
+      {step === "discover" && <DiscoverStepShell />}
+      {step === "configure" && (
+        <div className="space-y-8">
+          <ConfigureStepShell />
+          <div className="border-t border-border pt-6">
+            <ConfirmStep
+              name={name}
+              tenant={existingTenant ?? tenant}
+              role={role}
+              department={department}
+              industry={industry}
+              onEdit={handleStepEdit}
+            />
+          </div>
+        </div>
+      )}
+      {step === "activate" && <ActivateStepShell />}
+      {step === "hydration" && <HydrationStepShell note={stepNote} />}
+      {step === "projections" && <ProjectionsStepShell note={stepNote} />}
     </OnboardingLayout>
   );
 }
