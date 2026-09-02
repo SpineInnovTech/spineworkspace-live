@@ -497,14 +497,23 @@ const PRE_WIRED: PreWiredRegistration[] = [
 /**
  * Register all pre-wired MCPs whose service bindings are available.
  * Returns the count of successfully registered services.
+ *
+ * Missing bindings are surfaced loudly rather than silently skipped: a pool
+ * that is "healthy but empty" (total: 0) because every CONTINUITY/SPINE/etc.
+ * binding is absent is a deployment defect, not clean behavior.
  */
 export function registerPreWired(pool: Pool, env: Record<string, unknown>): number {
   let count = 0;
+  const missing: string[] = [];
 
   for (const registration of PRE_WIRED) {
     const binding = env[registration.bindingName];
     if (!binding) {
-      // Binding not available — skip (expected in dev workers without full bindings)
+      // Binding not available — record it so a misconfigured Worker is obvious.
+      // Expected only in Workers legitimately without the full binding set.
+      missing.push(
+        `${registration.manifest.id} (${registration.bindingName})`
+      );
       continue;
     }
 
@@ -524,6 +533,14 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
         `[mcp-pool] Failed to register ${registration.manifest.id}: ${(result as any).error}`
       );
     }
+  }
+
+  if (missing.length > 0) {
+    console.warn(
+      `[mcp-pool] Skipped ${missing.length} pre-wired registration(s) because ` +
+        `their service binding is absent from this Worker environment: ` +
+        missing.join(", ")
+    );
   }
 
   return count;

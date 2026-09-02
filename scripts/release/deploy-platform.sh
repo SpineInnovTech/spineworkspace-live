@@ -125,6 +125,7 @@ CORE_SERVICES=(
   iw-agent-runtime
   hermes
   workflow
+  mcp-pool
   gateway
 )
 
@@ -196,6 +197,19 @@ for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   echo "DEPLOY ${service}"
   WRANGLER_LOG_PATH="$WRANGLER_LOG_DIR" pnpm exec wrangler deploy -c "$config" --env "$ENVIRONMENT" --keep-vars
+done
+
+# Post-deploy contract gate: the MCP Pool is an internal control plane with no
+# public health route, so its correctness is "are the required service bindings
+# actually attached?" — the configuration that silently drifted before, leaving
+# a healthy-but-empty Pool (total: 0). Verify it whenever the Pool was deployed.
+for service in "${TARGET_SERVICES[@]}"; do
+  if [[ "$service" == "mcp-pool" ]]; then
+    echo
+    echo "VERIFY mcp-pool bindings (${ENVIRONMENT})"
+    "$ROOT_DIR/scripts/verify-mcp-pool.sh" "$ENVIRONMENT"
+    break
+  fi
 done
 
 echo
