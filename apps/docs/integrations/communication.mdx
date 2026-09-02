@@ -1,51 +1,18 @@
 ---
-title: "Communication Integrations"
-description: "Email and chat integrations bring Gmail, Outlook, Slack, Teams, WhatsApp, and Google Calendar threads into SpineWorkspace. Live, in build, and planned status."
+title: "Communication Integrations: Email and Chat"
+sidebarTitle: "Communication"
+description: "Communication integrations pull email and chat threads from Gmail, Outlook, Slack, and Teams into the shared context every domain workbench sees."
 ---
 
-Communication integrations bring email and chat threads into SpineWorkspace. Every message a customer or teammate sends becomes evidence attached to the right entity, available to every domain workbench and every agent.
+Communication integrations bring email and chat threads into Spine Workspace. Every message a customer or teammate sends becomes evidence attached to the right entity, available to every domain workbench and every agent.
 
-> **Note on status.** This page reflects the **actual build state**. Connectors are marked as **Live**, **In build**, or **Mapped / Planned**.
+## Supported Communication Tools
 
-<Callout type="info" title="What is live today">
-**WhatsApp Business** and **Google Calendar** are the communication connectors marked as existing. Other enterprise email and chat connectors (Gmail, Outlook, Slack, Teams) are mapped and planned, not yet running against real tenants.
-</Callout>
-
-## Communication Build State
-
-| Connector | Status | What it brings |
-|---|---|---|
-| WhatsApp Business | Live | Conversation threads, business messages |
-| Google Calendar | Live | Appointments, events |
-| Telegram | In build | Business groups and channels |
-| Google My Business | In build | Reviews, messages, local presence |
-| Instagram Business | In build | DM orders, engagement |
-| Gmail | Mapped / Planned | Email threads |
-| Outlook / Exchange | Mapped / Planned | Email, calendar, contacts |
-| Slack | Mapped / Planned | Channels, direct messages, users |
-| Microsoft Teams | Mapped / Planned | Channels, chat, users |
-| Twilio | Mapped / Planned | SMS, voice, messages |
-
-## How a Communication Connector Works
-
-A connected email or chat tool becomes a governed surface over the same pipeline every connector uses:
-
-```text
-Email / Chat Source (Gmail · Outlook · Slack · Teams · WhatsApp)
-  ↓  Connector (One Auth scoped)
-  ↓  Loader / Event Handler
-  ↓  Normalizer
-  Business Contextual Spine
-```
-
-Message data is normalized to canonical Spine entities and relationships, so a thread about a deal lands on the right contact, opportunity, and support case at once.
-
-- Reads hydrate the Business Contextual Spine via governed ingestion.
-- Writes (sending a message, replying) flow through **Hermes** under governance, never directly.
-- Connection is a **One Auth scope grant**, so scopes stay tenant-, user-, and Work-aware.
+- **Email** — Gmail, Outlook.
+- **Chat** — Slack, Microsoft Teams.
 
 ## Related
 
-* [Connectors](/platform/connectors)
-* [Connector Marketplace](/integrations/connector-marketplace)
-* [CRM](/integrations/crm)
+- [Connectors](/platform/connectors)
+- [Business Context](/product/business-context)
+- [Connector Marketplace](/integrations/connector-marketplace)

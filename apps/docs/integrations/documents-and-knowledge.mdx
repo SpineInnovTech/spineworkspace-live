@@ -1,44 +1,19 @@
 ---
 title: "Documents and Knowledge Integrations"
-description: "Document and knowledge connectors bring Google Drive, Notion, and Confluence content into SpineWorkspace as evidence. Live, in build, and planned status."
+sidebarTitle: "Documents & Knowledge"
+description: "Document and knowledge integrations bring Drive, Notion, and Confluence content into Spine Workspace as evidence attached to entities and workflows."
 ---
 
-Documents and knowledge integrations bring your team's written knowledge into SpineWorkspace. Files in Google Drive, pages in Notion, and articles in Confluence become evidence attached to the entities they concern.
+Documents and knowledge integrations bring your team's written knowledge into Spine Workspace. Files in Google Drive, pages in Notion, and articles in Confluence become evidence attached to the entities they concern.
 
-> **Note on status.** This page reflects the **actual build state**. Connectors are marked as **Live**, **In build**, or **Mapped / Planned**.
+## Supported Tools
 
-<Callout type="info" title="What is live today">
-**Google Drive** is marked as existing. **Google Sheets** is in the active build queue (it is many SMB teams' de facto CRM and ledger). Notion and Confluence are mapped and planned.
-</Callout>
-
-## Documents and Knowledge Build State
-
-| Connector | Status | What it brings |
-|---|---|---|
-| Google Drive | Live | Docs, Sheets, Slides, Drive files |
-| Google Sheets | In build | Spreadsheets as shared ledgers and lightweight CRMs |
-| Notion | Mapped / Planned | Pages and databases |
-| Confluence | Mapped / Planned | Spaces and pages |
-| Google Workspace | Mapped / Planned | Email, calendar, Sheets, Drive (unified surface) |
-
-## How a Documents and Knowledge Connector Works
-
-```text
-Source (Google Drive · Notion · Confluence · Sheets)
-  ↓  Connector (One Auth scoped)
-  ↓  Loader / Event Handler
-  ↓  Normalizer
-  Business Contextual Spine
-```
-
-Document content is attached to the Business Contextual Spine as **evidence** — a contract file is attached to the account, a spec is linked to its project, a pricing sheet is bound to the opportunity it decides. Google Sheets in particular is treated as a structured source: columns normalize to canonical entity fields so a "sheet-as-CRM" still feeds a consistent Spine model.
-
-- Reads hydrate the Spine via governed ingestion.
-- Writes flow through **Hermes** under governance.
-- Connection is a **One Auth scope grant**.
+- **Google Drive** — Docs, Sheets, Slides, Drive files.
+- **Notion** — pages and databases.
+- **Confluence** — spaces and pages.
 
 ## Related
 
-* [Connectors](/platform/connectors)
-* [Connector Marketplace](/integrations/connector-marketplace)
-* [Communication](/integrations/communication)
+- [Connectors](/platform/connectors)
+- [Business Context](/product/business-context)
+- [Connector Marketplace](/integrations/connector-marketplace)

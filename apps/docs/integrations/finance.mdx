@@ -1,48 +1,19 @@
 ---
 title: "Finance and Billing Integrations"
-description: "Finance connectors bring contracts, invoices, and revenue from Stripe, QuickBooks, Chargebee, Razorpay, and NetSuite into SpineWorkspace. Live, in build, and planned status."
+sidebarTitle: "Finance"
+description: "Finance integrations pull contracts, invoices, and revenue from Stripe, QuickBooks, and Chargebee into Spine Workspace's shared commercial context."
 ---
 
-Finance integrations bring contracts, invoices, and revenue into SpineWorkspace. RevOps and Finance work from the same commercial context as Sales and Success, and Twin can draft memos and reconciliations grounded in real data.
+Finance integrations bring contracts, invoices, and revenue into Spine Workspace. RevOps and Finance work from the same commercial context as Sales and Success, and Twin can draft memos and reconciliations grounded in real data.
 
-> **Note on status.** This page reflects the **actual build state**. Connectors are marked as **Live**, **In build**, or **Mapped / Planned**.
+## Supported Tools
 
-<Callout type="info" title="What is live today">
-**Razorpay** is marked as existing (payment gateway, tenancy-scoped). India SMB accounting and UPI connectors — **Tally Prime**, **PhonePe**, **Vyapar / Khatabook** — are on the active build queue. Stripe, QuickBooks, Chargebee, and NetSuite are mapped and planned.
-</Callout>
-
-## Finance and Billing Build State
-
-| Connector | Status | What it brings |
-|---|---|---|
-| Razorpay | Live | Payments (tenancy-scoped) |
-| Tally Prime | In build | India accounting (7M+ users) |
-| PhonePe Business | In build | UPI payment data |
-| Vyapar / Khatabook | In build | Credit tracking for retail |
-| Stripe | Mapped / Planned | Subscriptions, invoices, customers |
-| QuickBooks | Mapped / Planned | Invoices, customers, transactions |
-| Chargebee | Mapped / Planned | Subscriptions, plans, invoices |
-| NetSuite | Mapped / Planned | Invoices, expenses, POs, revenue |
-
-## How a Finance Connector Works
-
-```text
-Source (Razorpay · Stripe · QuickBooks · Chargebee · NetSuite · Tally)
-  ↓  Connector (One Auth scoped)
-  ↓  Loader / Event Handler
-  ↓  Normalizer
-  Business Contextual Spine
-```
-
-Payment and invoice data normalizes into the shared commercial context: revenue, contracts, and obligations attach to the same accounts and opportunities Sales and Success already work from.
-
-- Reads hydrate the Spine via governed ingestion.
-- Payment actions and write-backs flow through **Hermes** under governance.
-- Connection is a **One Auth scope grant**, tenant- and Work-aware.
-- Reconciliation operates on modeled financial entities in the Spine, so Twin drafts and Finance approves.
+- **Stripe** — subscriptions, invoices, customers.
+- **QuickBooks** — invoices, customers, transactions.
+- **Chargebee** — subscriptions, plans, invoices.
 
 ## Related
 
-* [Connectors](/platform/connectors)
-* [Connector Marketplace](/integrations/connector-marketplace)
-* [CRM](/integrations/crm)
+- [Solutions: Finance](/solutions/finance)
+- [Connectors](/platform/connectors)
+- [Connector Marketplace](/integrations/connector-marketplace)
