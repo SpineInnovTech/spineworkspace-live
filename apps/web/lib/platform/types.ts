@@ -126,13 +126,34 @@ export interface Department {
 
 export type DepartmentId =
   | "founder"
+  | "product"
   | "sales"
   | "marketing"
+  | "customer_success"
   | "operations"
   | "technology"
-  | "customer-success"
   | "finance"
-  | "administration";
+  | "administration"
+  | "partnerships"
+  | "knowledge";
+
+/**
+ * URL-safe route slugs — canonical IDs stay underscore-style internally.
+ * Route paths use these; never treat a slug as a canonical DepartmentId.
+ */
+export const departmentRouteSlug: Record<DepartmentId, string> = {
+  founder: "founder",
+  product: "product",
+  sales: "sales",
+  marketing: "marketing",
+  customer_success: "customer-success",
+  operations: "operations",
+  technology: "technology",
+  finance: "finance",
+  administration: "administration",
+  partnerships: "partnerships",
+  knowledge: "knowledge",
+};
 
 /** Integrations surface */
 export interface Connector {
@@ -224,4 +245,109 @@ export interface Notification {
   surface: SurfaceId;
   severity: "info" | "warning" | "critical";
   createdAt: string;
+}
+
+
+// ─── Workspace Discovery Response ──────────────────────────────────────────
+
+export type ConnectorSyncStatus =
+  | "disconnected"
+  | "pending_auth"
+  | "connected"
+  | "syncing_full"
+  | "syncing_delta"
+  | "healthy"
+  | "degraded"
+  | "reauth_required"
+  | "error";
+
+export type OnboardingHydrationState =
+  | "not_started"
+  | "sampling"
+  | "hydrating"
+  | "ready"
+  | "partial"
+  | "failed";
+
+export interface ConnectorProjection {
+  id: string;
+  provider: string;
+  displayName: string;
+  syncStatus: ConnectorSyncStatus;
+  onboarding: {
+    hydrationState: OnboardingHydrationState;
+    creamy: boolean;
+    hydratedEntityCount?: number;
+    hydratedAt?: string;
+  };
+  capabilities: string[];
+}
+
+export interface SignalSummary {
+  id: string;
+  type: string;
+  message: string;
+  severity: "info" | "warning" | "error";
+}
+
+export interface TwinProposalSummary {
+  id: string;
+  title: string;
+  status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
+  confidence?: number;
+}
+
+export interface WorkspaceDiscoveryResponse {
+  version: "v1";
+  generatedAt: string;
+  correlationId?: string;
+
+  workspace: {
+    id: string;
+    tenantId: string;
+    name: string;
+    lifecyclePhase?: string;
+    onboarding: {
+      complete: boolean;
+      creamy: boolean;
+      hydrationState: OnboardingHydrationState;
+      hydratedAt?: string;
+    };
+  };
+
+  connectors: ConnectorProjection[];
+
+  spine: {
+    entityCounts: Record<string, number>;
+    relationshipCount?: number;
+    freshness: "fresh" | "stale" | "unknown";
+    asOf?: string;
+  };
+
+  proposals: {
+    items: TwinProposalSummary[];
+    source: "canonical" | "unavailable";
+    reason?: string;
+  };
+
+  signals: {
+    items: SignalSummary[];
+    source: "canonical" | "aggregate_only" | "unavailable";
+    activeCount?: number;
+  };
+
+  governance: {
+    pendingApprovalCount: number;
+    source: "canonical" | "derived" | "unavailable";
+  };
+
+  capabilities: {
+    items: Array<{ id: string; name: string; surface: string }>;
+    source: "canonical" | "unavailable";
+  };
+
+  completeness: {
+    status: "complete" | "partial";
+    missing: string[];
+  };
 }

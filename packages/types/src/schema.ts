@@ -2236,6 +2236,9 @@ export function normalizeDepartmentId(raw: string | null | undefined): string {
     SUPPLY_CHAIN: "SUPPLY_CHAIN",
     SERVICE_OPS: "SERVICE_OPS",
     BIZOPS: "BIZOPS",
+    FOUNDER: "FOUNDER",
+    KNOWLEDGE: "KNOWLEDGE",
+    PARTNERSHIPS: "PARTNERSHIPS",
   };
 
   return aliases[value] || value;

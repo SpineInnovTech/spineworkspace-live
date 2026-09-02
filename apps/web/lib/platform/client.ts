@@ -13,7 +13,6 @@ export type ConnectorStatus =
   | "pending_auth"
   | "connected"
   | "initializing"
-  | "syncing_creamy"
   | "healthy"
   | "syncing_delta"
   | "syncing_full"
@@ -23,6 +22,30 @@ export type ConnectorStatus =
   | "failed"
   | "disconnected"
   | "error";
+
+/**
+ * Transitional adapter (P1): legacy gateway payloads may still emit the
+ * deprecated "syncing_creamy" status. It described onboarding hydration, not
+ * connector sync — map it to "syncing_full" and prevent new writes.
+ */
+export function normalizeConnectorStatus(raw: string | undefined): ConnectorStatus {
+  if (raw === "syncing_creamy") return "syncing_full";
+  const VALID: ConnectorStatus[] = [
+    "pending_auth",
+    "connected",
+    "initializing",
+    "healthy",
+    "syncing_delta",
+    "syncing_full",
+    "degraded",
+    "reauth_required",
+    "paused",
+    "failed",
+    "disconnected",
+    "error",
+  ];
+  return VALID.includes(raw as ConnectorStatus) ? (raw as ConnectorStatus) : "disconnected";
+}
 
 export interface PlatformConnector {
   id: string;
@@ -130,10 +153,13 @@ export class IntegrateWisePlatformClient {
 
   // ── Connectors ──────────────────────────────────────────────────────────────
 
-  /** List all connectors for this tenant */
+  /** List all connectors for this tenant (legacy statuses normalized) */
   async listConnectors(): Promise<PlatformConnector[]> {
     const res = await this.get<{ connectors: PlatformConnector[] }>("/connectors");
-    return res.data?.connectors ?? [];
+    return (res.data?.connectors ?? []).map((c) => ({
+      ...c,
+      status: normalizeConnectorStatus(c.status),
+    }));
   }
 
   /** Get a single connector by ID */

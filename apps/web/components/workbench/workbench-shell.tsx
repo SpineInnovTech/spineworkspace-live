@@ -65,7 +65,7 @@ export function WorkbenchShell({
   onApproveAction,
   isLoading = false,
 }: WorkbenchShellProps) {
-  const { data: workspace, error, isLoading: loading, mutate: refreshWorkspace } = useWorkspaceDiscovery();
+  const { data: workspace, error, isLoading: loading, refresh: refreshWorkspace } = useWorkspaceDiscovery();
   const [showTwinSignals, setShowTwinSignals] = useState(false);
   const displayTitle =
     title || (role ? `${role.charAt(0).toUpperCase() + role.slice(1)} Workbench` : "Workbench");
@@ -95,72 +95,73 @@ export function WorkbenchShell({
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-6 py-6">{children}</div>
-      </main>
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          {/* Workspace Discovery Summary */}
+          {workspace ? (
+            <div className="space-y-2 mb-6">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-muted-foreground">Workspace</span>
+                <span className="text-sm">{workspace.workspace?.name || "—"}</span>
+                {workspace.workspace?.onboarding?.complete === false && (
+                  <span className="text-xs text-warning">setup incomplete</span>
+                )}
+              </div>
 
-      {/* Workspace Discovery Summary */}
-      {workspace && !workspace.__authError && !workspace.__gatewayError ? (
-        <div className="space-y-4 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="bg-primary/10 border border-primary/20 rounded-lg px-3 py-2 text-xs font-medium text-primary">
-              <span className="font-medium">Workspace</span>
-              <span className="ml-2">{workspace.workspace?.name || "—"}</span>
-            </div>
-            <div className="bg-secondary/10 border border-secondary/20 rounded-lg px-3 py-2 text-xs font-medium text-secondary">
-              <span className="font-medium">Tenant</span>
-              <span className="ml-2">{workspace.workspace?.tenantId || "—"}</span>
-            </div>
-          </div>
+              {workspace.connectors && workspace.connectors.length > 0 ? (
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-medium text-muted-foreground">Connectors</span>
+                  <span className="text-sm">
+                    {workspace.connectors.length} installed
+                    {workspace.connectors.some((c) => c.onboarding?.hydrationState === "ready")
+                      ? " · hydrated"
+                      : ""}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">No connectors installed</p>
+              )}
 
-          {workspace.connectors && workspace.connectors.length > 0 ? (
-            <div>
-              <span className="text-xs font-medium text-muted-foreground">Connectors</span>
-              <span className="ml-2 text-sm capitalize">
-                {workspace.connectors.length} {workspace.connectors.length === 1 ? "installed" : "installed"}
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-muted-foreground">Spine</span>
+                <span className="text-sm">
+                  {Object.values(workspace.spine?.entityCounts ?? {}).reduce(
+                    (a, b) => a + b,
+                    0
+                  )}{" "}
+                  records · {workspace.spine?.freshness ?? "unknown"}
+                </span>
+              </div>
+
+              {workspace.governance?.pendingApprovalCount > 0 && (
+                <div>
+                  <span className="text-xs font-medium text-warning">
+                    {workspace.governance.pendingApprovalCount} pending approvals
+                  </span>
+                </div>
+              )}
+
+              {workspace.completeness?.status === "partial" && (
+                <div className="text-xs text-muted-foreground">
+                  Partial view — missing: {workspace.completeness.missing.join(", ")}
+                </div>
+              )}
+            </div>
+          ) : error ? (
+            <div className="mb-6 p-2 rounded border text-xs">
+              <span className="font-medium">
+                {(error as Error & { status?: number }).status === 401 ||
+                (error as Error & { status?: number }).status === 403
+                  ? "Sign in to load your workspace"
+                  : "Workspace data unavailable"}
               </span>
+              <span className="ml-2 text-muted-foreground">{error.message}</span>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No connectors installed</p>
+            <p className="text-muted-foreground text-sm mb-6">Loading workspace&hellip;</p>
           )}
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Spine</span>
-            <span className="text-sm capitalize">
-              {Object.keys(workspace.spine?.entityCounts ?? {}).length} entities
-            </span>
-          </div>
-
-          {workspace.gov?.pendingApprovalCount > 0 && (
-            <div className="mt-2">
-              <span className="text-xs font-medium text-warning">
-                {workspace.gov.pendingApprovalCount} pending approvals
-              </span>
-            </div>
-          )}
+          {children}
         </div>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          Loading workspace discovery data&hellip;
-        </p>
-      )}
-
-      {workspace?.__authError && (
-        <div className="mt-2 p-2 rounded bg-error/10 border border-error/20 text-xs text-error">
-          <span className="font-medium">Auth required</span>
-          <span className="ml-2">Sign in to receive workspace data</span>
-        </div>
-      )}
-
-      {workspace?.__gatewayError && (
-        <div className="mt-2 p-2 rounded bg-secondary/10 border border-secondary/20 text-xs text-secondary">
-          <span className="font-medium">Data unavailable</span>
-          <span className="ml-2">{workspace.__gatewayError?.message || ""}</span>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-6 py-6">{children}</div>
       </main>
 
       {/* Sticky Footer with OODA Buttons */}

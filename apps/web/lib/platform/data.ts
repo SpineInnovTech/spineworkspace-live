@@ -63,7 +63,7 @@ export const departments: Department[] = [
     surfaces: ["integrations", "capabilities", "notifications"],
   },
   {
-    id: "customer-success",
+    id: "customer_success",
     name: "Customer Success",
     headcount: 3,
     surfaces: ["spine", "capabilities", "agent-runtime"],
@@ -234,7 +234,7 @@ export const agents: AgentWorker[] = [
   {
     id: "support-triage",
     name: "Support Triage",
-    department: "customer-success",
+    department: "customer_success",
     status: "running",
     executionsToday: 208,
     itemsProcessed: 208,
@@ -286,7 +286,7 @@ export const agents: AgentWorker[] = [
   {
     id: "customer-health",
     name: "Customer Health",
-    department: "customer-success",
+    department: "customer_success",
     status: "running",
     executionsToday: 61,
     itemsProcessed: 61,
@@ -438,7 +438,7 @@ export const approvals: Approval[] = [
     id: "ap3",
     title: "Escalate 3 at-risk accounts to CSM",
     requestedBy: "Customer Health",
-    department: "customer-success",
+    department: "customer_success",
     createdAt: hoursAgo(3),
   },
 ];

@@ -157,8 +157,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Data Sources", href: "/data-sources" },
     ],
   },
-  "customer-success": {
-    id: "customer-success",
+  customer_success: {
+    id: "customer_success",
     title: "Customer Success Workspace",
     description:
       "Health scores, support queue, and renewals watched by Support Triage & Customer Health.",
@@ -213,6 +213,49 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Admin Console", href: "/admin" },
       { label: "Settings", href: "/settings" },
       { label: "Data Sources", href: "/data-sources" },
+    ],
+  },
+  product: {
+    id: "product",
+    title: "Product Workspace",
+    description: "Sprint progress, releases, and delivery context prepared by the Twin.",
+    signals: () => [
+      { label: "Deployments Today", value: v("deploy-health-check") },
+      { label: "Open Work", value: `${platform.agentRuntime.active()}` },
+    ],
+    links: [
+      { label: "Projects", href: "/projects" },
+      { label: "Tasks", href: "/tasks" },
+    ],
+  },
+  partnerships: {
+    id: "partnerships",
+    title: "Partnerships Workspace",
+    description: "Partner motions, agreements, and co-sell signals in one continuity view.",
+    signals: () => [
+      { label: "Connected Systems", value: `${platform.identity.connectedSystems().length}` },
+      { label: "Open Approvals", value: `${platform.notifications.approvals().length}` },
+    ],
+    links: [
+      { label: "Clients", href: "/clients" },
+      { label: "Integrations", href: "/integrations" },
+    ],
+  },
+  knowledge: {
+    id: "knowledge",
+    title: "Knowledge Workspace",
+    description: "Organizational memory, evidence, and governed knowledge capture.",
+    signals: () => [
+      {
+        label: "Knowledge Areas",
+        value: `${platform.knowledge.areas().length}`,
+        detail: "active areas",
+      },
+      { label: "Documents", value: platform.knowledge.totals().documents.toLocaleString() },
+    ],
+    links: [
+      { label: "Knowledge Bank", href: "/knowledge" },
+      { label: "Architecture", href: "/architecture" },
     ],
   },
 };
