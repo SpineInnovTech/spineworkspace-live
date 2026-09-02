@@ -1,6 +1,6 @@
 # Stripe Connector
 
-> Connect Stripe to Spine Workspace to unify customers, subscriptions, invoices, payments, and revenue into your shared commercial context.
+> Connect Stripe to SpineWorkspace to unify customers, subscriptions, invoices, payments, and revenue into your shared commercial context.
 
 The Stripe connector brings your payment and billing data into Spine Fabric, where it becomes part of the unified Business Context. Finance, Sales, and Customer Success teams work from the same Stripe-fed commercial picture, with governed write-back through capabilities.
 
@@ -57,9 +57,9 @@ The Stripe connector brings your payment and billing data into Spine Fabric, whe
 2. Copy the **Secret Key** (starts with `sk_live_` for production)
 3. For test mode, use the test key (starts with `sk_test_`)
 
-### Step 2: Authenticate in Spine Workspace
+### Step 2: Authenticate in SpineWorkspace
 
-1. In Spine Workspace, navigate to **Connectors** → **Add Connector**
+1. In SpineWorkspace, navigate to **Connectors** → **Add Connector**
 2. Select **Stripe** from the Finance category
 3. Click **Connect**
 4. Enter your Secret Key
@@ -259,19 +259,19 @@ Stripe Product    → Spine Product
 ## Best Practices
 
 ### 1. Use Metadata for Tracking
-Store custom data in Stripe metadata for easy filtering in Spine Workspace:
+Store custom data in Stripe metadata for easy filtering in SpineWorkspace:
 - Customer metadata: `internal_id`, `customer_type`, `sales_rep`
 - Invoice metadata: `contract_id`, `project_id`, `po_number`
 - Charge metadata: `order_id`, `subscription_id`
 
 ### 2. Reconcile Daily
-Set up daily reconciliation between Stripe and your accounting system using Spine Workspace:
+Set up daily reconciliation between Stripe and your accounting system using SpineWorkspace:
 - Match charges to invoices
 - Reconcile payouts to bank deposits
 - Track refunds and disputes
 
 ### 3. Monitor Subscription Health
-Use Spine Workspace to track:
+Use SpineWorkspace to track:
 - Upcoming renewals
 - Failed payments (dunning)
 - Churn risk based on payment history
@@ -364,7 +364,7 @@ Stripe data can be enriched with data from other connectors:
 
 ## Financial Reporting
 
-Use Spine Workspace to create financial reports from Stripe data:
+Use SpineWorkspace to create financial reports from Stripe data:
 
 - **MRR/ARR**: Monthly/Annual Recurring Revenue from subscriptions
 - **Churn Rate**: Customer and revenue churn analysis
@@ -379,7 +379,7 @@ Use Spine Workspace to create financial reports from Stripe data:
 - [Finance Integrations Overview](/integrations/finance) — All finance connectors
 - [Stripe + QuickBooks Reconciliation Guide](/guides/stripe-quickbooks-reconciliation) — Accounting integration
 - [Connector Marketplace](/integrations/connector-marketplace) — Browse all connectors
-- [Revenue Operations on Spine Workspace](/solutions/finance) — RevOps solution overview
+- [Revenue Operations on SpineWorkspace](/solutions/finance) — RevOps solution overview
 
 ---
 

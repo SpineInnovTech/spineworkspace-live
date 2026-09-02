@@ -1,7 +1,7 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 03_TRIAGE_ORG_MEMORY_CANONICAL.md -->
 <!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# IntegrateWise / Spine Workspace — Triage & Organizational Memory Canonical
+# IntegrateWise / SpineWorkspace — Triage & Organizational Memory Canonical
 
 **Status:** CANONICAL TARGET
 **Date:** 2026-08-24
@@ -10,7 +10,7 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Triage classifies evidence that may become Business Context. Without Business Context, Triage has nothing to serve.
+> **Business Context is the semantic foundation of SpineWorkspace.** Triage classifies evidence that may become Business Context. Without Business Context, Triage has nothing to serve.
 
 ## 1. Purpose
 
@@ -241,7 +241,7 @@ Triage is considered **active** only when all of the following are true:
 
 ---
 
-# 13. Relationship to the Full Spine Workspace Ontology
+# 13. Relationship to the Full SpineWorkspace Ontology
 
 Triage participates in the third system flow:
 

@@ -3,7 +3,7 @@
 
 **Company:** IntegrateWise  
 **Company domain:** `integratewise.ai`  
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Product domain:** `spineworkspace.com`  
 **Foundation:** Business Contextual Spine (THE semantic foundation)
 
@@ -29,7 +29,7 @@ Never use IntegrateWise as the name of the customer-facing product.
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning; it becomes another collection of tools and interfaces.
+> **Business Context is the semantic foundation of SpineWorkspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, SpineWorkspace has no meaning; it becomes another collection of tools and interfaces.
 >
 > **The Spine gives work its business context.**
 
@@ -75,7 +75,7 @@ AI introduces another problem:
 
 ## 4. Product answer
 
-Spine Workspace connects the organization's existing operating environment into Business Contextual Spine.
+SpineWorkspace connects the organization's existing operating environment into Business Contextual Spine.
 
 Business Contextual Spine:
 
@@ -91,18 +91,18 @@ Business Contextual Spine:
 
 ## 5. Core product statement
 
-> **Spine Workspace is where people and AI work together on business work, using shared contextual business memory and governed execution across the systems the organization already uses.**
+> **SpineWorkspace is where people and AI work together on business work, using shared contextual business memory and governed execution across the systems the organization already uses.**
 
 Supporting statement:
 
-> **Spine Workspace continuously determines how work should be shared between humans and AI according to capability, responsibility, authority, risk, context and need.**
+> **SpineWorkspace continuously determines how work should be shared between humans and AI according to capability, responsibility, authority, risk, context and need.**
 
 ## 6. The product hierarchy
 
 ```text
 IntegrateWise
   ↓
-Spine Workspace
+SpineWorkspace
   ↓
 Business Contextual Spine
   ↓
@@ -153,9 +153,9 @@ Work, context, decisions, evidence and outcomes remain coherent across systems, 
 
 Reconciled outcomes can become governed knowledge and Organizational Memory for future work.
 
-## 8. What Spine Workspace is not
+## 8. What SpineWorkspace is not
 
-Do not position Spine Workspace primarily as:
+Do not position SpineWorkspace primarily as:
 
 - CRM;
 - chatbot;
@@ -233,7 +233,7 @@ The user sees:
 
 ## 13. Bridge narrative
 
-> **The Continuity Bridge carries communication, contextual references and governed work between Spine Workspace and the systems and channels where people and AI already operate.**
+> **The Continuity Bridge carries communication, contextual references and governed work between SpineWorkspace and the systems and channels where people and AI already operate.**
 
 The Bridge connects:
 
@@ -280,7 +280,7 @@ Model
 Answer
 ```
 
-### Spine Workspace
+### SpineWorkspace
 
 ```text
 Business Context
@@ -308,11 +308,11 @@ Continuity
 
 ### One sentence
 
-> **Spine Workspace is where humans and AI work together on business work using shared contextual business memory.**
+> **SpineWorkspace is where humans and AI work together on business work using shared contextual business memory.**
 
 ### One paragraph
 
-> **Spine Workspace connects the systems your organization already uses into a shared Business Context through the Business Contextual Spine. It projects the right context into each user's Workbench, gives every user a bounded Twin to coordinate digital work, and governs how work is divided between humans, AI, agents and systems until outcomes are executed, reconciled and carried forward into organizational continuity.**
+> **SpineWorkspace connects the systems your organization already uses into a shared Business Context through the Business Contextual Spine. It projects the right context into each user's Workbench, gives every user a bounded Twin to coordinate digital work, and governs how work is divided between humans, AI, agents and systems until outcomes are executed, reconciled and carried forward into organizational continuity.**
 
 ### Company statement
 
@@ -349,7 +349,7 @@ Primary:
 
 Secondary:
 
-> **Explore Spine Workspace**
+> **Explore SpineWorkspace**
 
 Product CTA where appropriate:
 

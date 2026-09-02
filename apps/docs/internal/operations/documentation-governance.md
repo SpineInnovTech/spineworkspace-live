@@ -5,7 +5,7 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Documentation must explain how the product establishes, maintains, and serves Business Context. Without Business Context, documentation has nothing to document.
+> **Business Context is the semantic foundation of SpineWorkspace.** Documentation must explain how the product establishes, maintains, and serves Business Context. Without Business Context, documentation has nothing to document.
 
 ## Documentation classes
 
@@ -60,7 +60,7 @@ Never reintroduce:
 Use:
 
 - IntegrateWise;
-- Spine Workspace;
+- SpineWorkspace;
 - Business Contextual Spine;
 - Human Workbench;
 - AI Workbench;

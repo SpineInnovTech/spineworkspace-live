@@ -1,8 +1,8 @@
 
-# Spine Workspace — Full Canonical Ontology & End-to-End Work Model
+# SpineWorkspace — Full Canonical Ontology & End-to-End Work Model
 
 **Company:** IntegrateWise (`integratewise.ai`)  
-**Product:** Spine Workspace (`spineworkspace.com`)  
+**Product:** SpineWorkspace (`spineworkspace.com`)  
 **Foundation:** Business Contextual Spine (THE semantic foundation)  
 **Primary concern:** Business Context  
 **Primary coordination unit:** Work  
@@ -10,11 +10,11 @@
 
 ## 0. The ontology in one sentence
 
-> **Spine Workspace is a human–AI work coordination environment centered on Business Context, with the Business Contextual Spine providing THE organization's memory, the User Workbench providing the human operating surface, the AI Workbench providing the machine-side operating surface, and the IntegrateWise platform providing governed connectivity, communication, capability and execution.**
+> **SpineWorkspace is a human–AI work coordination environment centered on Business Context, with the Business Contextual Spine providing THE organization's memory, the User Workbench providing the human operating surface, the AI Workbench providing the machine-side operating surface, and the IntegrateWise platform providing governed connectivity, communication, capability and execution.**
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning; it becomes another collection of tools and interfaces.
+> **Business Context is the semantic foundation of SpineWorkspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, SpineWorkspace has no meaning; it becomes another collection of tools and interfaces.
 >
 > **The Spine gives work its business context.**
 
@@ -63,10 +63,10 @@ IntegrateWise — company / platform
 
 spineworkspace.com
     ↓
-Spine Workspace — product / customer work environment
+SpineWorkspace — product / customer work environment
 ```
 
-Business domains such as Sales, Finance and Account Success are inside Spine Workspace. They are not the second half of the dual-domain model.
+Business domains such as Sales, Finance and Account Success are inside SpineWorkspace. They are not the second half of the dual-domain model.
 
 ## 3. Business Context is the center
 
@@ -841,7 +841,7 @@ Knowledge therefore emerges from processed outcomes, not from raw data or raw mo
 
 ## 25. Canonical laws
 
-1. IntegrateWise is the company; Spine Workspace is the product.
+1. IntegrateWise is the company; SpineWorkspace is the product.
 2. **Business Context is THE semantic foundation.** Without it, nothing works.
 3. **The Spine gives work its business context.**
 4. One canonical organizational reality; many governed projections.
@@ -860,7 +860,7 @@ Knowledge therefore emerges from processed outcomes, not from raw data or raw mo
 17. Business Context is published only through governed promotion.
 18. Personal/reversible adaptation may auto-tune; shared/consequential change requires governance.
 19. IntegrateWise Platform remains substrate, not a second Workbench.
-20. If a feature cannot explain how it relates to Business Context, Work, or a Business Outcome, it does not yet have a meaningful place in Spine Workspace.
+20. If a feature cannot explain how it relates to Business Context, Work, or a Business Outcome, it does not yet have a meaningful place in SpineWorkspace.
 
 ## 26. Canonical system loop
 

@@ -2,7 +2,7 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Legacy source material must be evaluated against the Founder Canon's definition of Business Context. Material that does not align with the Tier-0 principle is superseded.
+> **Business Context is the semantic foundation of SpineWorkspace.** Legacy source material must be evaluated against the Founder Canon's definition of Business Context. Material that does not align with the Tier-0 principle is superseded.
 
 The uploaded `docs.zip` and `Integratewise-docs-wiki.zip` contain a large mixture of current docs,
 implementation notes, historical snapshots, generated output, duplicate architecture documents,

@@ -3,7 +3,7 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Governance exists to protect Business Context. Without Business Context, governance has nothing to protect.
+> **Business Context is the semantic foundation of SpineWorkspace.** Governance exists to protect Business Context. Without Business Context, governance has nothing to protect.
 
 ## Governance model
 

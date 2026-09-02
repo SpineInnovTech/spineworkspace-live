@@ -1,11 +1,11 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 13_SPINEWORKSPACE_MESSAGING_AND_SALES_ENABLEMENT.md -->
 <!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 
-# IntegrateWise / Spine Workspace — Messaging & Sales Enablement
+# IntegrateWise / SpineWorkspace — Messaging & Sales Enablement
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Messaging must explain how the product establishes, maintains, and serves Business Context. Without Business Context, the product has no meaning.
+> **Business Context is the semantic foundation of SpineWorkspace.** Messaging must explain how the product establishes, maintains, and serves Business Context. Without Business Context, the product has no meaning.
 
 ## 1. Core narrative
 
@@ -23,7 +23,7 @@
 
 ### Product answer
 
-> Spine Workspace provides shared Business Context and coordinates human–AI work around business outcomes.
+> SpineWorkspace provides shared Business Context and coordinates human–AI work around business outcomes.
 
 ## 2. The five-part buyer story
 
@@ -31,17 +31,17 @@
 1. Your Business Context is scattered.
 2. Your people spend time reconstructing it.
 3. AI is powerful but often lacks governed operational context.
-4. Spine Workspace connects that context and coordinates work.
+4. SpineWorkspace connects that context and coordinates work.
 5. Completed work returns to the Business Context so continuity compounds.
 ```
 
 ## 3. Thirty-second pitch
 
-> **Spine Workspace connects the business systems your team already uses into Business Context. Each person gets an adaptive Workbench and a bounded Twin that can understand their work, gather context, delegate execution and bring outcomes back through governed workflows. Humans keep judgment and authority; AI takes on the work that does not require the human.**
+> **SpineWorkspace connects the business systems your team already uses into Business Context. Each person gets an adaptive Workbench and a bounded Twin that can understand their work, gather context, delegate execution and bring outcomes back through governed workflows. Humans keep judgment and authority; AI takes on the work that does not require the human.**
 
 ## 4. One-minute pitch
 
-> **Most companies have their Business Context spread across CRM, billing, support, email, chat, meetings, documents and internal systems. People bridge those systems manually every day. Spine Workspace creates a shared Business Context through the Business Contextual Spine, then projects the relevant context into each user's Workbench and their AI Workbench. The Twin coordinates Work between the person, AI agents and existing systems, with governance before consequential actions and reconciliation afterward. The result is not another application to manage; it is continuity across the work the organization already performs.**
+> **Most companies have their Business Context spread across CRM, billing, support, email, chat, meetings, documents and internal systems. People bridge those systems manually every day. SpineWorkspace creates a shared Business Context through the Business Contextual Spine, then projects the relevant context into each user's Workbench and their AI Workbench. The Twin coordinates Work between the person, AI agents and existing systems, with governance before consequential actions and reconciliation afterward. The result is not another application to manage; it is continuity across the work the organization already performs.**
 
 ## 5. Demo close
 
@@ -68,7 +68,7 @@ Avoid claims without evidence.
 | AI assistant | Prompt / conversation | Context and execution boundaries |
 | Agent platform | Agent | Often lacks organization-wide continuity |
 | Integration platform | System connection | Connectivity without work coordination |
-| **Spine Workspace** | **Work in Business Context** | **Coordinates human + AI work with governed continuity** |
+| **SpineWorkspace** | **Work in Business Context** | **Coordinates human + AI work with governed continuity** |
 
 ## 8. Core phrases
 

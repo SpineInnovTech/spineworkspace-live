@@ -1,7 +1,7 @@
 <!-- DOCUMENT CLASS: INTERNAL | SOURCE: 14_PRODUCT_DOCTRINE.md -->
 <!-- STATUS: SUPerseded by Founder Canon — retained for migration reference -->
 
-# Spine Workspace Product Doctrine
+# SpineWorkspace Product Doctrine
 
 > **This document is superseded by the Founder Canon.** See `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` for the authoritative product doctrine.
 
@@ -9,7 +9,7 @@
 
 ## 1. Product thesis
 
-> **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning; it becomes another collection of tools and interfaces.
+> **Business Context is the semantic foundation of SpineWorkspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, SpineWorkspace has no meaning; it becomes another collection of tools and interfaces.
 
 > **The Spine gives work its business context.**
 
@@ -33,7 +33,7 @@ AI adds another fragmented participant unless it is grounded in the organization
 
 ## 3. Product answer
 
-Spine Workspace creates a connected Business Context through the Business Contextual Spine and uses it to coordinate human–AI Work. The Spine is not merely a data layer — it is the semantic operating substrate through which organizational business becomes contextual, actionable and continuous.
+SpineWorkspace creates a connected Business Context through the Business Contextual Spine and uses it to coordinate human–AI Work. The Spine is not merely a data layer — it is the semantic operating substrate through which organizational business becomes contextual, actionable and continuous.
 
 ## 4. Product principles
 
@@ -50,7 +50,7 @@ Spine Workspace creates a connected Business Context through the Business Contex
 11. **External state is reconciled against Business Context.**
 12. **Business Context becomes organizational knowledge only through governed promotion.**
 13. **Continuity survives system, person, agent and session boundaries.**
-14. **The feature test: If a feature cannot explain how it relates to Business Context, Work, or a Business Outcome, it does not yet have a meaningful place in Spine Workspace.**
+14. **The feature test: If a feature cannot explain how it relates to Business Context, Work, or a Business Outcome, it does not yet have a meaningful place in SpineWorkspace.**
 
 ## 5. The fundamental loop
 
@@ -80,7 +80,7 @@ Better Business Context
 
 ## 7. Non-goals
 
-Spine Workspace is not primarily:
+SpineWorkspace is not primarily:
 
 - a CRM;
 - an AI chatbot;
@@ -91,7 +91,7 @@ Spine Workspace is not primarily:
 
 ## 8. Five separate views
 
-Spine Workspace is one system experienced through five separate views. These are not the same thing:
+SpineWorkspace is one system experienced through five separate views. These are not the same thing:
 
 | View | What it is |
 |---|---|

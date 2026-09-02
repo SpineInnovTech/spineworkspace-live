@@ -1,5 +1,5 @@
 
-# Spine Workspace / IntegrateWise — Website Canonical
+# SpineWorkspace / IntegrateWise — Website Canonical
 
 
 ## 1. Domain architecture
@@ -34,11 +34,11 @@ Purpose:
 - demo conversion;
 - product resources.
 
-The existing source material already distinguishes IntegrateWise as company/brand and Spine Workspace as product and identifies the product's Business Context / memory / continuity framing.
+The existing source material already distinguishes IntegrateWise as company/brand and SpineWorkspace as product and identifies the product's Business Context / memory / continuity framing.
 
 ### The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, Spine Workspace has no meaning; it becomes another collection of tools and interfaces.
+> **Business Context is the semantic foundation of SpineWorkspace.** It connects organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes. Without Business Context, SpineWorkspace has no meaning; it becomes another collection of tools and interfaces.
 >
 > **The Spine gives work its business context.** fileciteturn21file8L1039-L1055
 
@@ -80,9 +80,9 @@ CTA:
 
 Secondary:
 
-> Explore Spine Workspace
+> Explore SpineWorkspace
 
-## 3. Spine Workspace product sitemap
+## 3. SpineWorkspace product sitemap
 
 ```text
 spineworkspace.com
@@ -130,7 +130,7 @@ Alternative:
 
 Supporting:
 
-> **Spine Workspace connects the systems your business already uses into Business Context, then gives every person and their Twin the context, work and governed capabilities needed to move outcomes forward.**
+> **SpineWorkspace connects the systems your business already uses into Business Context, then gives every person and their Twin the context, work and governed capabilities needed to move outcomes forward.**
 
 CTA:
 
@@ -138,7 +138,7 @@ CTA:
 
 Secondary:
 
-> Explore Spine Workspace
+> Explore SpineWorkspace
 
 ### Section 2 — The problem
 
@@ -355,7 +355,7 @@ CTA:
 
 ### `/product`
 
-Explain Spine Workspace as the customer product.
+Explain SpineWorkspace as the customer product.
 
 ### `/spine`
 

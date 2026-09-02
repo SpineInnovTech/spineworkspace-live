@@ -2,10 +2,10 @@
 <!-- STATUS: Aligned with Founder Canon (31 August 2026) -->
 <!-- RENAMED: "Agentic Workbench" → "AI Workbench" per Founder Canon -->
 
-# Spine Workspace — AI Workbench Information Architecture
+# SpineWorkspace — AI Workbench Information Architecture
 
 **Status:** CANONICAL TARGET  
-**Product:** Spine Workspace  
+**Product:** SpineWorkspace  
 **Surface:** AI Workbench (Twin and Spine Agents)  
 **Foundation:** Business Contextual Spine (THE semantic foundation) + AI Continuity Memory
 

@@ -3,11 +3,11 @@
 
 ## Purpose
 
-Connect Spine Workspace to systems where business data and actual operational state exist, feeding the Business Contextual Spine.
+Connect SpineWorkspace to systems where business data and actual operational state exist, feeding the Business Contextual Spine.
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Connectors feed the Business Contextual Spine, which IS the organization's memory. Without Business Context, connectors have nothing to serve.
+> **Business Context is the semantic foundation of SpineWorkspace.** Connectors feed the Business Contextual Spine, which IS the organization's memory. Without Business Context, connectors have nothing to serve.
 
 ## Connector classes
 
@@ -39,7 +39,7 @@ Business Contextual Spine
 For writes:
 
 ```text
-Spine Workspace
+SpineWorkspace
  ↓
 Capability
  ↓

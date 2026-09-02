@@ -1,9 +1,9 @@
 
-# Spine Workspace Solutions & Domain Playbooks
+# SpineWorkspace Solutions & Domain Playbooks
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Solutions are different projections and Work patterns over the same Business Context, not separate products or separate organizational truths.
+> **Business Context is the semantic foundation of SpineWorkspace.** Solutions are different projections and Work patterns over the same Business Context, not separate products or separate organizational truths.
 
 ## Account Success
 

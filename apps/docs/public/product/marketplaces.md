@@ -3,7 +3,7 @@
 
 ## The Tier-0 Principle
 
-> **Business Context is the semantic foundation of Spine Workspace.** Marketplace capabilities serve Business Context. Without Business Context, capabilities have nothing to serve.
+> **Business Context is the semantic foundation of SpineWorkspace.** Marketplace capabilities serve Business Context. Without Business Context, capabilities have nothing to serve.
 
 ## Marketplace family
 
@@ -106,4 +106,4 @@ Execute
 
 ## Canonical rule
 
-> **Marketplace discovers and distributes capability; Spine Workspace decides whether and how that capability participates in Work.**
+> **Marketplace discovers and distributes capability; SpineWorkspace decides whether and how that capability participates in Work.**
