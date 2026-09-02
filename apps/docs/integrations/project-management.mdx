@@ -1,44 +1,20 @@
 ---
 title: "Project Management Integrations"
-description: "Project management connectors bring GitHub, Jira, Linear, Asana, and other work items into SpineWorkspace. Live, in build, and planned status."
+sidebarTitle: "Project Management"
+description: "Project management integrations bring Linear, Jira, Asana, and GitHub work items into Spine Workspace as governed, contextualized tasks and roadmap data."
 ---
 
-Project management integrations bring engineering and cross-functional work into SpineWorkspace. GitHub issues and pull requests, Jira tickets, and Linear issues show up alongside the customers, deals, and support cases that generated them.
+Project management integrations bring engineering and cross-functional work into Spine Workspace. Linear issues, Jira tickets, Asana tasks, and GitHub items show up alongside the customers, deals, and support cases that generated them.
 
-> **Note on status.** This page reflects the **actual build state**. Connectors are marked as **Live**, **In build**, or **Mapped / Planned**.
+## Supported Tools
 
-<Callout type="info" title="What is live today">
-**GitHub** is the proven reference connector. The mapping of GitHub records to canonical Spine entities is built and tested (7 tests, including PR-disguised-as-issue detection), and the sync adapter routes GitHub data through the pipeline. Live-wiring a real GitHub connection is one deploy away.
-</Callout>
-
-## Project Management Build State
-
-| Connector | Status | What it brings |
-|---|---|---|
-| GitHub | Live (proven) | Issues, pull requests, releases; maps to canonical Spine entities |
-| Jira | Mapped / Planned | Issues, projects, epics; incident/task/sprint mapping audited |
-| Linear | Mapped / Planned | Issues, projects, cycles |
-| Asana | Mapped / Planned | Tasks, projects, portfolios |
-| PagerDuty | Mapped / Planned | Incidents, alerts, on-call |
-
-## How a Project Management Connector Works
-
-```text
-Source (GitHub · Jira · Linear · Asana · PagerDuty)
-  ↓  Connector (One Auth scoped)
-  ↓  Loader / Event Handler
-  ↓  Normalizer
-  Business Contextual Spine
-```
-
-The GitHub proof shows the pattern: GitHub payloads map to canonical Spine entities (raw GitHub blobs never leak downstream), the projection reads through a shaped, no-leak path, and Twin can then answer questions like "what changed in engineering this week?" from the Spine — no live GitHub query required.
-
-- Repos, issues, PRs, incidents, and tasks become canonical Spine types.
-- Writes (transitioning a ticket, merging a PR) flow through **Hermes** under governance.
-- Connection is a **One Auth scope grant**, tenant- and Work-aware.
+- **Linear** — issues, projects, cycles.
+- **Jira** — issues, projects, epics.
+- **Asana** — tasks, projects, portfolios.
+- **GitHub** — issues, pull requests, releases.
 
 ## Related
 
-* [Connectors](/platform/connectors)
-* [Connector Marketplace](/integrations/connector-marketplace)
-* [CRM](/integrations/crm)
+- [Connectors](/platform/connectors)
+- [Solutions: Product and Engineering](/solutions/product-and-engineering)
+- [Connector Marketplace](/integrations/connector-marketplace)

@@ -1,39 +1,19 @@
 ---
 title: "AI Platform Integrations"
-description: "AI platform integrations connect the model and tool providers that power Twin, core agents, and domain agents in SpineWorkspace through MCP and governed capabilities."
+sidebarTitle: "AI Platforms"
+description: "AI platform integrations connect LLM providers and AI tools to Spine Workspace, powering Twin, core agents, and domain agents behind governed capabilities."
 ---
 
-AI platform integrations connect the model and tool providers that power Twin, core agents, and domain agents. Providers plug in through the same connector and MCP model as any other integration, and every model call and tool action runs through the governed capability layer.
+AI platform integrations connect the model and tool providers that power Twin, core agents, and domain agents. Providers plug in through the same connector and MCP model as any other integration, and every model call runs through the governed capability layer.
 
-> **Note on status.** This page reflects the **actual build state**. MCP is functional today: the IntegrateWise MCP server is registered as a ChatGPT Connector and is wired into the MCP Pool.
+## What Connects
 
-## AI Platform Integrations
-
-| Provider | Status | What connects |
-|---|---|---|
-| IntegrateWise MCP Server | Live | Registered as a ChatGPT Connector; exposes `spine.query`, `spine.get`, `memory.search`, `memory.propose`, `spine.connected_sources`; 12 MCP tools in the Knowledge Bank + Memory Layer |
-| MCP Pool | Live | Governed routing for MCP tools, scoped per tenant, Work, and capability |
-| LLM providers | Mapped / Planned | Model backends for Twin and agents behind governed capability boundaries |
-
-## How AI Platform Integrations Work
-
-```text
-AI Client (ChatGPT · Claude · any MCP client)
-  ↓  IntegrateWise MCP Server / MCP Pool
-  ↓  Governed capability layer
-  ↓  Spine + Memory + Business Context
-```
-
-<Callout type="warning">
-MCP in SpineWorkspace is **not** an unrestricted public MCP. It is a governed MCP Pool with tenant, Work, and capability scoping and explicit routing to **Hermes** for any authorized external mutation.
-</Callout>
-
-- ChatGPT can use its own connectors (Salesforce, Gmail, etc.) to reach external tools, with IntegrateWise in the middle as the continuity brain.
-- Reads go to the Business Contextual Spine; knowledge search goes to the organization memory; captured insights are proposed back through the triage flow.
-- Model calls and tool actions are governed capabilities — never ungoverned provider access.
+- **LLM providers** — OpenAI, Anthropic, and other model APIs.
+- **MCP servers** — Model Context Protocol tools you and partners publish.
+- **Model routing** — pick the right model per capability and per policy.
 
 ## Related
 
-* [Connectors](/platform/connectors)
-* [Connector Marketplace](/integrations/connector-marketplace)
-* [Communication](/integrations/communication)
+- [MCP Connectivity](/platform/mcp-connectivity)
+- [Agents](/agents/spine-agent-network)
+- [Governed Actions](/how-it-works/governed-actions)
