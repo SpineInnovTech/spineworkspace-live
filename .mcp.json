@@ -1,12 +1,30 @@
 {
   "servers": {
-    "Perplexity": {
-      "command": "/usr/local/bin/node",
+    "integratewise": {
+      "type": "stdio",
+      "command": "node",
       "args": [
-        "/Users/nirmal/.perplexity-mcp/start.mjs"
+        "scripts/integratewise-mcp-bridge.mjs"
       ],
-      "env": {},
-      "type": "stdio"
+      "env": {
+        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
+      }
     }
-  }
+  },
+  "inputs": [
+    {
+      "id": "integratewise_mcp_url",
+      "type": "promptString",
+      "description": "Optional override for IntegrateWise MCP (leave to use project default https://mcp.integratewise.ai)",
+      "default": "https://mcp.integratewise.ai"
+    },
+    {
+      "id": "integratewise_tenant_id",
+      "type": "promptString",
+      "description": "Optional tenant override (default: integratewise)",
+      "default": "integratewise"
+    }
+  ]
 }

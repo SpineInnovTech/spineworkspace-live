@@ -117,18 +117,34 @@ export class GatewayClient {
     return data.entities || data.result || [];
   }
 
-  async approveProposal(proposalId: string, rationale?: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/api/v1/proposals/${proposalId}/approve`, {
+  async approveProposal(proposalId: string, rationale?: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { started: boolean; jobId?: string; status: "queued" | "running" | "succeeded" | "failed" } }> {
+    const body = JSON.stringify({ rationale: rationale || "Approved via Workbench" });
+    const result = await this.request<TwinProposal>(`/api/v1/proposals/${proposalId}/approve`, {
       method: "POST",
-      body: JSON.stringify({ rationale: rationale || "Approved via Workbench" }),
+      body,
     });
+    return {
+      success: result.status !== "failed" && result.status !== "rejected",
+      proposal: result,
+      execution: result.execution
+        ? { started: true, jobId: result.execution.evidenceRefs?.[0], status: result.execution.status }
+        : { started: false },
+    };
   }
 
-  async rejectProposal(proposalId: string, rationale: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/api/v1/proposals/${proposalId}/reject`, {
+  async rejectProposal(proposalId: string, rationale: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { status: "queued" | "running" | "succeeded" | "failed"; evidenceRefs: string[] } }> {
+    const body = JSON.stringify({ rationale });
+    const result = await this.request<TwinProposal>(`/api/v1/proposals/${proposalId}/reject`, {
       method: "POST",
-      body: JSON.stringify({ rationale }),
+      body,
     });
+    return {
+      success: result.status !== "failed" && result.status !== "rejected",
+      proposal: result,
+      execution: result.execution
+        ? { status: result.execution.status, evidenceRefs: result.execution.evidenceRefs }
+        : { status: "queued", evidenceRefs: [] },
+    };
   }
 }
 

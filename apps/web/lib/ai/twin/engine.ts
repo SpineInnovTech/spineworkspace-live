@@ -44,15 +44,48 @@ export interface TwinProposal {
   id: string;
   type: string;
   title: string;
-  reasoning: string;
-  recommendedAction: {
-    connector: string;
-    operation: string;
-    payload: Record<string, any>;
+  summary: string;
+  proposedAction: {
+    capabilityId: string;
+    toolName: string;
+    input: Record<string, unknown>;
+    executionMode: "dry_run" | "live";
   };
-  confidence: number;
-  risks: string[];
-  approvalRequired: boolean;
+  confidenceScore: number;
+  reasoning: string;
+  relatedSignals: string[];
+  evidenceRefs: string[];
+  assumptions: string[];
+  alternatives?: Array<{
+    title: string;
+    tradeoff: string;
+  }>;
+  status:
+    | "pending"
+    | "approved"
+    | "rejected"
+    | "executed"
+    | "failed"
+    | "expired";
+  governance: {
+    policyDecision: "allowed" | "approval_required" | "blocked";
+    policyRefs: string[];
+    riskLevel: "low" | "medium" | "high";
+    requiredApprovers?: string[];
+    expiresAt?: string;
+  };
+  decision?: {
+    status: "approved" | "rejected";
+    decidedBy: string;
+    decidedAt: string;
+    comment?: string;
+    correction?: unknown;
+  };
+  execution?: {
+    status: "queued" | "running" | "succeeded" | "failed";
+    evidenceRefs: string[];
+    reconciliationStatus?: "pending" | "reconciled" | "mismatch";
+  };
   timestamp: number;
 }
 
