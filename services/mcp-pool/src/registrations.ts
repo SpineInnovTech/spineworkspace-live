@@ -492,6 +492,32 @@ const PRE_WIRED: PreWiredRegistration[] = [
     allowedTenants: [],
     allowedUsers: [],
   },
+  // ── Deployment MCP — the Spine coding-tool boundary ──
+  // Doctrine spine-model/1.3.1: coding agents are deployment clients, never
+  // deployment systems. They invoke deployments.* through the Pool; this MCP
+  // owns build, gates, adapters, health verification, spine recording, and
+  // timeline emission. Production provider credentials live with the MCP.
+  {
+    bindingName: "DEPLOYMENT",
+    manifest: {
+      id: "deployment",
+      name: "Deployment MCP",
+      version: "1.0.0",
+      description: "Governed deployment execution — build, gates, health verification, spine recording",
+      visibility: "internal",
+      healthEndpoint: "/health",
+      capabilities: [
+        { name: "deployment.create", version: "1.0.0", description: "Create a deployment (service, environment, version) — approval-class for production", machineClient: true },
+        { name: "deployment.status", version: "1.0.0", description: "Get a deployment record by id", machineClient: true },
+        { name: "deployment.list", version: "1.0.0", description: "List deployment records (service/environment filters)", machineClient: true },
+        { name: "deployment.rollback", version: "1.0.0", description: "Roll back an environment to a previous deployment (critical risk — approval required)", machineClient: true },
+        { name: "deployment.health", version: "1.0.0", description: "Verify deployment health via the provider adapter", machineClient: true },
+      ],
+    },
+    plane: "operational",
+    allowedTenants: ["iw-platform-operator"],
+    allowedUsers: [],
+  },
 ];
 
 /**
