@@ -692,12 +692,12 @@ export function SettingsView() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="text-destructive">
-                          Clear Twin Memory
+                          Clear AI Continuity Memory
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Clear Twin Memory?</AlertDialogTitle>
+                          <AlertDialogTitle>Clear AI Continuity Memory?</AlertDialogTitle>
                           <AlertDialogDescription>
                             This will erase all learned context and preferences. Your Twin will
                             start fresh.

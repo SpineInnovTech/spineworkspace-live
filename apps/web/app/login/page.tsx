@@ -80,7 +80,7 @@ export default function LoginPage() {
               <span className="text-xl font-bold text-primary-foreground">iW</span>
             </div>
           </div>
-          <h1 className="text-3xl font-bold">IntegrateWise</h1>
+          <h1 className="text-3xl font-bold">SpineWorkspace</h1>
           <p className="text-muted-foreground">Sign in to your workspace</p>
         </div>
 

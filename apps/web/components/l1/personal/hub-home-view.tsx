@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { openTwinWorkbench } from "@/lib/twin-handoff";
+import { openAIWorkbench } from "@/lib/twin-handoff";
 
 export function HubHomeView() {
   const router = useRouter();
@@ -149,7 +149,7 @@ export function HubHomeView() {
               <button
                 type="button"
                 onClick={() =>
-                  openTwinWorkbench({
+                  openAIWorkbench({
                     mode: "assist",
                     domain: "PERSONAL",
                     source: "l1",
