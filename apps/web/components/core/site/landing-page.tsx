@@ -193,7 +193,7 @@ function HeroSection() {
           <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent z-10 pointer-events-none" />
           <Image
             src="/workspace-hero.png"
-            alt="IntegrateWise workspace with Twin AI panel showing customer health insights and suggested actions"
+            alt="SpineWorkspace with Twin AI panel showing customer health insights and suggested actions"
             width={1200}
             height={700}
             className="w-full object-cover"
