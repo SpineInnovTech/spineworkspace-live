@@ -424,7 +424,7 @@ export function ConnectorActivationPipeline({
                   <button
                     onClick={submitApiKey}
                     disabled={!apiKeyInput.trim()}
-                    className="w-full h-[44px] rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full h-[44px] rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Continue
                   </button>
@@ -497,7 +497,7 @@ export function ConnectorActivationPipeline({
                 {connector.authType === "oauth" ? (
                   <button
                     onClick={startOAuth}
-                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition inline-flex items-center gap-2"
                   >
                     Connect with OAuth
                     <ArrowRight className="w-4 h-4" />
@@ -505,7 +505,7 @@ export function ConnectorActivationPipeline({
                 ) : (
                   <button
                     onClick={() => setShowApiKeyForm(true)}
-                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition inline-flex items-center gap-2"
                   >
                     Enter API Key
                     <ArrowRight className="w-4 h-4" />

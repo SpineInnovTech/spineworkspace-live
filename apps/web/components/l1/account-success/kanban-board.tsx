@@ -30,7 +30,7 @@ function TaskCard({ task }: TaskCardProps) {
         e.dataTransfer.setData("text/plain", JSON.stringify({ id: task.id, status: task.status }));
       }}
       onDragEnd={() => setIsDragging(false)}
-      className={cn("cursor-move transition-all hover:shadow-md", isDragging && "opacity-50")}
+      className={cn("cursor-move transition hover:shadow-md", isDragging && "opacity-50")}
     >
       <Card className="border-l-4" style={{ borderLeftColor: priorityColor }}>
         <CardContent className="p-3">

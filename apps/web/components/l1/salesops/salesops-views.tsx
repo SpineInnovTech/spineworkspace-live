@@ -96,7 +96,7 @@ export function PipelineKanban() {
                     <div
                       key={deal.id}
                       onClick={() => setSelectedDeal(deal)}
-                      className="bg-card border border-border rounded-lg p-3 hover:shadow-md transition-all cursor-pointer"
+                      className="bg-card border border-border rounded-lg p-3 hover:shadow-md transition cursor-pointer"
                     >
                       <p className="text-sm truncate" style={{ fontWeight: 500 }}>
                         {deal.name}
@@ -279,7 +279,7 @@ export function ContactsView() {
                 placeholder="Search contacts..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -293,7 +293,7 @@ export function ContactsView() {
           {filtered.map((c: any) => (
             <div
               key={c.id}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
@@ -427,7 +427,7 @@ export function ActivitiesView() {
             return (
               <div
                 key={a.id}
-                className="flex items-start gap-3 p-3 bg-card border border-border rounded-lg hover:shadow-sm transition-all"
+                className="flex items-start gap-3 p-3 bg-card border border-border rounded-lg hover:shadow-sm transition"
               >
                 <div
                   className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-base"

@@ -42,7 +42,7 @@ export function AttributionView() {
             <button
               key={m}
               onClick={() => setModel(m)}
-              className={`px-3 py-1.5 rounded text-xs transition-all ${model === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1.5 rounded text-xs transition ${model === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}
               style={{ fontWeight: model === m ? 500 : 400 }}
             >
               {m === "first" ? "First Touch" : m === "last" ? "Last Touch" : "Multi-Touch"}

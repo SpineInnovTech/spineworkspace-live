@@ -110,7 +110,7 @@ export function SalesOpsDashboard() {
                   {stageDeals.map((deal: any) => (
                     <div
                       key={deal.id}
-                      className="p-2 bg-card rounded-md border border-border hover:shadow-sm transition-all cursor-pointer"
+                      className="p-2 bg-card rounded-md border border-border hover:shadow-sm transition cursor-pointer"
                     >
                       <div className="text-xs truncate" style={{ fontWeight: 500 }}>
                         {deal.name}

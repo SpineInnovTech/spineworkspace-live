@@ -112,7 +112,7 @@ export function StakeholderOutcomesView() {
               </div>
               <div className="h-2 rounded-full bg-secondary overflow-hidden mb-2">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className="h-full rounded-full transition"
                   style={{
                     width: `${Math.min(100, o.targetAchievementPercent)}%`,
                     background: statusColor(o.status),

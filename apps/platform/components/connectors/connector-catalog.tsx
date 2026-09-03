@@ -42,7 +42,7 @@ export function ConnectorCatalog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search connectors…"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="w-full bg-transparent text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
             aria-label="Search connectors"
           />
         </div>

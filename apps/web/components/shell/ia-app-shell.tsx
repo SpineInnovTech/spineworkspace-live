@@ -40,7 +40,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       {/* Desktop Sidebar */}
       <div
         className={cn(
-          "hidden md:flex flex-col transition-all duration-300",
+          "hidden md:flex flex-col transition duration-300",
           isCollapsed ? "w-16" : "w-64"
         )}
       >
@@ -97,7 +97,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             <button
               type="button"
               onClick={() => setIsTeleportOpen(true)}
-              className="flex items-center gap-2 rounded-lg border border-border/80 bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-foreground transition-all shadow-xs"
+              className="flex items-center gap-2 rounded-lg border border-border/80 bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-foreground transition shadow-xs"
               title="Teleport across all 18 domain workbenches (⌘K)"
             >
               <Compass className="size-3.5 text-primary animate-spin-slow" />

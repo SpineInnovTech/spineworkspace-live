@@ -110,7 +110,7 @@ export function AppShell({ children }: AppShellProps) {
       {screenSize !== "mobile" && (
         <aside
           className={cn(
-            "h-full flex-shrink-0 transition-all duration-300 ease-in-out hidden md:block",
+            "h-full flex-shrink-0 transition duration-300 ease-in-out hidden md:block",
             sidebarOpen ? "w-64" : "w-0"
           )}
         >

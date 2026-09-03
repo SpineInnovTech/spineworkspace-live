@@ -98,7 +98,7 @@ export default function DocsPage() {
             {sections.map((section, idx) => (
               <Card
                 key={idx}
-                className="p-6 border border-border hover:border-primary hover:shadow-lg transition-all"
+                className="p-6 border border-border hover:border-primary hover:shadow-lg transition"
               >
                 <div className="w-12 h-12 rounded-lg bg-accent flex items-center justify-center mb-4">
                   <section.icon className="w-6 h-6 text-primary" />
@@ -153,7 +153,7 @@ export default function DocsPage() {
               <Link
                 key={idx}
                 href={resource.href}
-                className="p-6 bg-card border border-border rounded-lg hover:border-primary hover:shadow-md transition-all group"
+                className="p-6 bg-card border border-border rounded-lg hover:border-primary hover:shadow-md transition group"
               >
                 <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary">
                   {resource.title}

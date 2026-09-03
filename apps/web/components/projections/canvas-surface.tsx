@@ -159,7 +159,7 @@ function BarChartBlock({
               </span>
               <div className="flex-1 bg-muted/40 rounded-full h-3.5 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-primary transition-all duration-700"
+                  className="h-full rounded-full bg-primary transition duration-700"
                   style={{ width: `${(bar.value / bar.max) * 100}%` }}
                 />
               </div>

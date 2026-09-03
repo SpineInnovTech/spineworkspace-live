@@ -123,7 +123,7 @@ export function CalendarView() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
+            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
           >
             <option value="all">All Events</option>
             {Object.entries(typeConfig).map(([k, v]) => (
@@ -175,7 +175,7 @@ export function CalendarView() {
               <button
                 key={day}
                 onClick={() => setSelectedDate(date)}
-                className={`p-2 rounded-lg text-center transition-all ${isSelected ? "bg-primary text-primary-foreground" : isToday ? "bg-primary/10" : "hover:bg-secondary"}`}
+                className={`p-2 rounded-lg text-center transition ${isSelected ? "bg-primary text-primary-foreground" : isToday ? "bg-primary/10" : "hover:bg-secondary"}`}
               >
                 <div
                   className="text-[10px] text-muted-foreground mb-0.5"
@@ -227,7 +227,7 @@ export function CalendarView() {
                 return (
                   <div
                     key={evt.id}
-                    className="bg-card border border-border rounded-lg p-4 hover:shadow-sm transition-all"
+                    className="bg-card border border-border rounded-lg p-4 hover:shadow-sm transition"
                   >
                     <div className="flex items-start gap-3">
                       <div
@@ -302,7 +302,7 @@ export function CalendarView() {
                 return (
                   <div
                     key={evt.id}
-                    className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
+                    className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
                     onClick={() => setSelectedDate(evt.date)}
                   >
                     <div className="flex items-center gap-2 mb-1">

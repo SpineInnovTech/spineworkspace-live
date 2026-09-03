@@ -14,7 +14,7 @@ export function ReadinessBar({ score = 87, department }: { score?: number; depar
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
         <div
-          className="h-full rounded-full transition-all"
+          className="h-full rounded-full transition"
           style={{ width: `${pct}%`, backgroundColor: color }}
         />
       </div>

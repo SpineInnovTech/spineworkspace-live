@@ -131,7 +131,7 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
     return (
       <button
         onClick={() => onClick?.(connector)}
-        className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#ebe5d8] hover:border-[#d8d0c0] hover:bg-[#f4f0e8] transition-all text-left w-full"
+        className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#ebe5d8] hover:border-[#d8d0c0] hover:bg-[#f4f0e8] transition text-left w-full"
       >
         <div
           className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}
@@ -154,7 +154,7 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
   return (
     <button
       onClick={() => onClick?.(connector)}
-      className="flex flex-col p-4 rounded-xl border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm hover:bg-[#f4f0e8] transition-all text-left w-full"
+      className="flex flex-col p-4 rounded-xl border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm hover:bg-[#f4f0e8] transition text-left w-full"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">

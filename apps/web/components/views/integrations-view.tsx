@@ -265,7 +265,7 @@ export function IntegrationsView() {
               return (
                 <Card
                   key={connector.id}
-                  className={`border-border/50 transition-all ${isConnected ? "ring-2 ring-primary/20" : ""}`}
+                  className={`border-border/50 transition ${isConnected ? "ring-2 ring-primary/20" : ""}`}
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">

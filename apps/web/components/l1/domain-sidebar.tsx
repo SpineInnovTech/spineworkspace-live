@@ -46,7 +46,7 @@ export function DomainSidebar({
 
   return (
     <div
-      className={`flex flex-col bg-card border-r border-border transition-all duration-300 ${
+      className={`flex flex-col bg-card border-r border-border transition duration-300 ${
         collapsed ? "w-16" : "w-60"
       }`}
     >
@@ -90,7 +90,7 @@ export function DomainSidebar({
                 <button
                   key={item.id}
                   onClick={() => onViewChange(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-all text-left group ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition text-left group ${
                     isActive
                       ? "text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
@@ -145,7 +145,7 @@ export function DomainSidebar({
         {onBackToConsole && (
           <button
             onClick={onBackToConsole}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all"
+            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition"
             title={collapsed ? "Back to Console" : undefined}
           >
             <ArrowLeft className="w-4 h-4 flex-shrink-0" />
@@ -154,7 +154,7 @@ export function DomainSidebar({
         )}
         <button
           onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all"
+          className="w-full flex items-center justify-center py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>

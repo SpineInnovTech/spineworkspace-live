@@ -212,7 +212,7 @@ export function TwinPanel({
                   onChange={(e) => setAssignTitle(e.target.value)}
                 />
                 <textarea
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none min-h-[120px]"
+                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-h-[120px]"
                   placeholder="What should the Twin do?"
                   value={assignSummary}
                   onChange={(e) => setAssignSummary(e.target.value)}

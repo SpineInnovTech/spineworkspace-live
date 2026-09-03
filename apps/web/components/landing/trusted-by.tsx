@@ -34,7 +34,7 @@ function LogoItem({ name, slug, variant }: { name: string; slug: string; variant
         alt={name}
         width={24}
         height={24}
-        className="h-6 w-6 object-contain opacity-60 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300"
+        className="h-6 w-6 object-contain opacity-60 grayscale hover:opacity-100 hover:grayscale-0 transition duration-300"
         loading="lazy"
       />
       <span className="text-sm font-medium text-muted-foreground/60 hover:text-muted-foreground transition-colors whitespace-nowrap">

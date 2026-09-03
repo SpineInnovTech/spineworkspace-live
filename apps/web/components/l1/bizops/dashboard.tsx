@@ -568,7 +568,7 @@ export function BizOpsDashboard() {
             <button
               key={id}
               onClick={() => router.replace(`/app/work/${id}`)}
-              className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition-all group"
+              className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition group"
             >
               <div
                 className="w-9 h-9 rounded-lg flex items-center justify-center"

@@ -219,7 +219,7 @@ export function SessionsView() {
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
-                      <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer">
+                      <Card className="bg-card hover:bg-muted/50 transition cursor-pointer">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
@@ -303,7 +303,7 @@ export function SessionsView() {
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
-                      <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer">
+                      <Card className="bg-card hover:bg-muted/50 transition cursor-pointer">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">

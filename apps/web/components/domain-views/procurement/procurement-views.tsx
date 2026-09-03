@@ -79,7 +79,7 @@ export function VendorsView() {
                 placeholder="Search vendors..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
             {tiers.map((t) => (
@@ -104,7 +104,7 @@ export function VendorsView() {
             <div
               key={v.vendor_id || v.id}
               onClick={() => setSelectedVendor(v)}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
@@ -295,7 +295,7 @@ export function ContractsView() {
                 placeholder="Search contracts..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>

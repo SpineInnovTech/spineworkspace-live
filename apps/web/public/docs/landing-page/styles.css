@@ -209,7 +209,7 @@ body {
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-  transition: all 0.2s var(--easing);
+  transition: color 0.2s var(--easing), background-color 0.2s var(--easing), border-color 0.2s var(--easing), box-shadow 0.2s var(--easing), opacity 0.2s var(--easing), transform 0.2s var(--easing);
   white-space: nowrap;
 }
 .btn-primary {
@@ -331,7 +331,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: all 0.2s var(--easing);
+  transition: color 0.2s var(--easing), background-color 0.2s var(--easing), border-color 0.2s var(--easing), box-shadow 0.2s var(--easing), opacity 0.2s var(--easing), transform 0.2s var(--easing);
 }
 .intent-card:hover {
   border-color: var(--forest-3);

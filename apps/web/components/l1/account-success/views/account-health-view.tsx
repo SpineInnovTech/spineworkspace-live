@@ -422,7 +422,7 @@ export function AccountHealthView() {
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full transition"
                         style={{ width: `${account.healthScore}%`, backgroundColor: hColor }}
                       />
                     </div>

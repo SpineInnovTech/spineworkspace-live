@@ -265,7 +265,7 @@ function ChartBlock() {
               </span>
               <div className="flex-1 bg-muted/40 rounded-full h-4 overflow-hidden">
                 <div
-                  className={cn("h-full rounded-full transition-all duration-700", bar.color)}
+                  className={cn("h-full rounded-full transition duration-700", bar.color)}
                   style={{ width: `${bar.value}%` }}
                 />
               </div>
@@ -451,7 +451,7 @@ export function Features() {
                   key={key}
                   onClick={() => setActiveBlock(key)}
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0",
+                    "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition duration-200 flex-shrink-0",
                     activeBlock === key
                       ? "bg-background text-foreground shadow-sm border border-border/60"
                       : "text-muted-foreground hover:text-foreground"
@@ -536,7 +536,7 @@ export function Features() {
                     alt={name}
                     width={20}
                     height={20}
-                    className="w-5 h-5 object-contain opacity-70 grayscale group-hover:opacity-100 group-hover:grayscale-0 transition-all"
+                    className="w-5 h-5 object-contain opacity-70 grayscale group-hover:opacity-100 group-hover:grayscale-0 transition"
                     loading="lazy"
                   />
                 </div>

@@ -28,7 +28,7 @@ export function KnowledgeHub() {
           <input
             aria-label="Search knowledge"
             placeholder="Search work context"
-            className="w-full bg-transparent text-sm outline-none"
+            className="w-full bg-transparent text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
 

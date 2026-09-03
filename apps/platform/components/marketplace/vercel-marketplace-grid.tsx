@@ -52,7 +52,7 @@ async function MarketplaceGridContent({
 
 function ConnectorCard({ connector }: { connector: ProjectedConnector }) {
   return (
-    <div className="group flex flex-col rounded-lg border border-border/50 bg-card p-4 transition-all hover:border-border hover:shadow-sm">
+    <div className="group flex flex-col rounded-lg border border-border/50 bg-card p-4 transition hover:border-border hover:shadow-sm">
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-3">

@@ -823,7 +823,7 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search inbox..."
-                className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                className="flex-1 bg-transparent text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
             <div className="mt-2 flex items-center gap-0.5 overflow-x-auto">

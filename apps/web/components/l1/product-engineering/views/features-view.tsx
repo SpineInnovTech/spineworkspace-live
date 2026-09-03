@@ -222,7 +222,7 @@ export function ProductsView() {
           return (
             <Card
               key={product.id}
-              className="group hover:shadow-md transition-all border-border/50"
+              className="group hover:shadow-md transition border-border/50"
             >
               <CardContent className="p-5">
                 {/* Header */}

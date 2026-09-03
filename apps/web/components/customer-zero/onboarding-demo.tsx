@@ -128,7 +128,7 @@ export function OnboardingDemo() {
             <button
               key={p.phase}
               onClick={() => setSelectedPhase(idx)}
-              className={`p-3 rounded-lg border-2 transition-all ${
+              className={`p-3 rounded-lg border-2 transition ${
                 selectedPhase === idx
                   ? "border-primary bg-primary/10"
                   : "border-border hover:border-primary/50"
