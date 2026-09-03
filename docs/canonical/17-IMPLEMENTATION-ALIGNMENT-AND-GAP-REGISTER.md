@@ -15,8 +15,9 @@ Canon §28 sets the standard this document is held to:
 That is why several entries below downgrade a finding from "broken" to "dead" or "unwired" — and
 why one stays **Not verified** rather than being closed on inference.
 
-**Describes commit:** `0ebc224c` (main, with uncommitted changes across 38 files)
-**Surveyed:** 2026-08-31 · 40 services · 58 packages · 15 apps
+**Describes commit:** `22013618a50ea8c6b7f7d75ba980c48b11440454` (main)
+**Surveyed:** 2026-09-03 · 6.1 canonical alignment survey across `services/`, `packages/` and
+`sql-migrations/`
 **Method:** every claim below was checked by reading the file it names. Claims that could not be
 closed by reading code are marked **Not verified** rather than inferred.
 
@@ -157,15 +158,18 @@ redesign:
 > The next design target is the **Reference Execution — Business Context to Verified Outcome**, and
 > `G-04` is explicitly deprioritized to P2.
 >
-> ## ⚠️ This survey is stale
+> ## Survey refreshed against the 6.1 suite — 2026-09-03
 >
-> Stamped against `0ebc224c`. `origin/main` has since moved to `e167ede1` — PR #162 merged,
-> landing `G-01` and `G-06`. **Per this tree's own rule, an alignment document without a current
-> stamp is void.** Re-survey before using this as a baseline.
+> The suite (adopted verbatim in
+> [ADR-2026-09-03-05](adr/ADR-2026-09-03-05-founder-canon-6-1-schema-ssot-expansion.md)):
+> [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md),
+> [`02-BUSINESS-CONTEXT-SPINE-6.1.md`](02-BUSINESS-CONTEXT-SPINE-6.1.md),
+> [`06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md`](06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md).
 >
-> Note also that PR #162 merged an *incomplete* snapshot: it took only the first commit, so
-> `origin/main` still carries the superseded `00-INTEGRATEWISE-CANON.md` / `23-` / `24-` structure.
-> The realignment to the Founder Canon's Appendix B naming has not reached `main`.
+> The repository was re-surveyed at
+> `22013618a50ea8c6b7f7d75ba980c48b11440454`. The previous stale-stamp warning no longer applies.
+> `G-17` through `G-21` record the additional schema, mapping, KPI/signal, Work/continuity and
+> connector-lifecycle gaps found in that survey. Earlier entries remain as dated measurements.
 
 Ranked by structural consequence, not by effort.
 
@@ -609,3 +613,142 @@ Verified knowledge. Dynamic records must retain tenant/entity linkage, confidenc
 and OODA episode association; canonical promotion requires governed review; memory supports
 provenance, correction, supersession, expiration, retention, and conflict resolution. The existing
 promotion law satisfies the boundary; the explicit stage model does not exist yet.
+
+---
+
+## G-17 · Entity ontology and universal envelope do not match 6.1 — **HIGH** *(new, 2026-09-03)*
+
+**Canon:** §3 and §4 define a 26-field universal Spine record envelope and 20 primary business
+entities. The Business Context Spine extends that inventory with 20 additional canonical objects.
+Required envelope concerns include workspace identity, primary source, record state, confidence,
+freshness and visibility — not only an ID, tenant and JSON payload.
+
+**Code:** the active vocabulary is both narrower than 6.1 and internally inconsistent:
+
+- `packages/spine-schema/src/entities.ts:11-21` exports ten `RootConcept` values.
+- `services/spine/src/canonical-store.ts:17-42` labels its model "16 Root Concepts" plus seven
+  operational primitives and stores all of them through one generic entity contract.
+- `sql-migrations/081_neon_workbench_spine_v1.sql:147-165` constrains `spine.entities` to those 16
+  entity types and places most record-specific state in `data`, `metadata` and `provenance` JSON.
+- Richer definitions such as `Account` and `Contact` exist in
+  `packages/spine-entities/src/account.ts` and `contact.ts`, but the package barrel exports neither
+  (`packages/spine-entities/src/index.ts:9-41`). They are not the active canonical store contract.
+
+**Consequence:** canon entities such as Contract, Subscription, Invoice, Ticket, Meeting, Employee,
+Feature, EngineeringIssue, Release and Deployment have no consistently exported, persisted 6.1
+identity. Envelope fields cannot be validated uniformly, and connector mappings can collapse
+business meaning into a generic type or JSON payload.
+
+**Required fix:** adopt one versioned 6.1 entity registry; implement the universal envelope as a
+shared persisted contract; export the canonical object schemas; migrate the D1/Neon constraints and
+read/write paths; and provide compatibility mappings for existing 16-type records. This is a schema
+migration, not a terminology-only rename.
+
+---
+
+## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL** *(new, 2026-09-03)*
+
+**Canon:** §11.1 and Connector Specification §5 require a durable, versioned, per-tenant mapping
+record: provider object class, canonical object and field, transformation, identity and relationship
+rules, source precedence, conflict policy, write mode, sync direction and provenance. Canonical field
+state must represent `source_conflict`, `stale`, `unverified`, `missing`, `invalid` and
+`pending_promotion` rather than silently selecting a value.
+
+**Code:** mapping is implemented as disconnected local helpers:
+
+- `services/pipeline/src/canonical/entity-type-map.ts:82-92,385-395` is a process-wide static object
+  map and defaults unknown provider types to `Asset`.
+- `services/integration-management-mcp/src/schema-manager.ts:11-53` keeps tenant-tagged schemas in an
+  in-memory `Map`; its versioned result is not a durable activated tenant policy.
+  `normalizeSchema`/`computeFieldMapping` (`:201-240`) perform vocabulary substitution only.
+- `packages/connectors/src/sync-adapters.ts:35-84` hardcodes provider-specific field transforms in
+  connector functions.
+
+There is no single persisted mapping activation record, provider-object classification registry,
+sample-test gate, tenant source-precedence engine or canonical field-conflict state machine.
+
+**Consequence:** the same provider field can acquire different business meaning depending on which
+path ingests it. Mapping changes are not auditable or safely reversible, tenant precedence cannot be
+enforced, and contested values can be promoted without an explicit resolution state.
+
+**Required fix:** build the semantic mapping plane as a durable tenant-scoped service/schema;
+version object and field mappings immutably; activate versions only after sample-record tests; add
+transformation, identity, relationship, write and conflict policies; persist field-resolution state
+and provenance; and route every connector/normalizer through the activated mapping version.
+
+---
+
+## G-19 · KPI and Signal are not first-class business objects — **HIGH** *(new, 2026-09-03)*
+
+**Canon:** §6 defines KPI as a governed object with metric identity, target, actual, thresholds,
+ownership, period, trend and alert policy. §9 defines Signal with source, severity, baseline, delta,
+impact, evidence and recommended Work. Together they form the traceable KPI → Signal → Work chain.
+
+**Code:** `services/signals` is an event bus. Its `SignalMessage`
+(`services/signals/src/index.ts:24-36`) carries routing/event data, while `SignalStore` persists bus
+processing state (`services/signals/src/store.ts:1-13,32-42`). It is not the canonical 24-field
+business Signal contract. KPI appears only as projection alignment dimensions in
+`BusinessKpiAlignment` (`packages/context-contracts/src/active-context.ts:177-198`); there is no
+first-class KPI record with thresholds, ownership and alert policy.
+
+**Consequence:** targets and thresholds cannot be governed and queried independently of a
+projection, and a detected event cannot retain a canonical baseline, delta, impact and recommended
+Work. The system cannot evidence which KPI produced a Signal or which Work resolved it.
+
+**Required fix:** add versioned KPI and Signal schemas and persistence; connect KPIs to entities,
+goals and evidence; implement threshold/trend evaluation that creates canonical Signals; link each
+Signal to recommended or created Work; and project those records through the existing context and
+signal-delivery paths. The event bus should transport Signal changes, not substitute for the Signal
+business object.
+
+---
+
+## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH** *(new, 2026-09-03)*
+
+**Canon:** §8 makes `Work` the durable human-AI coordination object, including context contract,
+current holder, handoff state, authority, evidence and outcome. §19 requires `ContinuityRun` to keep
+one trace from intent and context through capability selection, governance, execution, verification,
+reconciliation and canonical-state refresh.
+
+**Code:** `services/continuity` models conversational `SessionContainer`, `SessionEvent` and
+checkpoints (`services/continuity/src/types.ts:31-88`). Operational tasks live in
+`spine.activities`; the schema explicitly says Activity is a primitive rather than a canonical root
+and provides task/message/meeting/approval rows (`sql-migrations/081_neon_workbench_spine_v1.sql:261-286`).
+Neither contract carries the canonical Work identity, `context_contract`, `current_holder` or
+`handoff_state`, and no `ContinuityRun` joins the execution-and-closure stages.
+
+**Consequence:** a task, conversation, approval, capability execution and verified outcome cannot
+reliably share one stable business-work identity. Handoffs require reconstruction, and end-to-end
+continuity is lost when the model, participant, provider or execution route changes.
+
+**Required fix:** implement `Work` and `ContinuityRun` as first-class canonical records; preserve
+Work ID across projections and provider routes; bind Work to goals/KPIs, Signals, context snapshots,
+evidence, decisions and commitments; and append each governance, Hermes, outcome, verification and
+reconciliation transition to the same ContinuityRun. Existing activities and sessions should link
+to Work rather than be relabelled as Work.
+
+---
+
+## G-21 · Connector revocation does not complete the degradation lifecycle — **MEDIUM** *(new, 2026-09-03)*
+
+**Canon:** Connector Specification §10 requires revocation to stop sync, invalidate credentials and
+route-dependent capabilities, retain historical canonical state, visibly degrade freshness, expose
+stale projections and retain the audit trail.
+
+**Code:** the connector route marks `tenant_connections.status = 'revoked'`
+(`services/connector/src/routes/capability.ts:242-249`). Projection governance can block a capability
+already marked `degraded` or `unavailable`
+(`packages/projection-engine/src/evaluators/governance-evaluator.ts:71-79`), and the context contract
+can describe generic stale sources (`packages/context-contracts/src/active-context.ts:126-141`). The
+survey found no end-to-end path that converts the revoked connection into both route-capability
+status and source-specific freshness degradation in projections. The freshness source contract also
+has no connection/revocation reference.
+
+**Consequence:** historical values sourced only from a revoked provider can remain visually
+indistinguishable from live data, while capability availability and data freshness may disagree.
+Users and AI can therefore reason from stale context without seeing why it degraded.
+
+**Required fix:** emit and audit a revocation lifecycle event; stop scheduled and queued sync;
+invalidate credentials; recompute route-dependent capability availability; mark records and
+projection sources from that connection stale with last-successful-sync and revocation reason; and
+verify re-install, retention and reconciliation behavior end to end.
