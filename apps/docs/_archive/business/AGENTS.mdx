@@ -126,7 +126,7 @@ defines the unified architecture:
 
 ### Final Canonical Story (mapped onto existing repo)
 
-> **Spine Workspace is the Self-Organizing Workspace by IntegrateWise. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
+> **SpineWorkspace is the Self-Organizing Workspace by IntegrateWise. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
 
 The wiring model is respected as architectural intent, but mapped onto the **existing repository structure** before creating any new top-level applications.
 
@@ -137,7 +137,7 @@ All 16 existing apps. Zero newly invented apps.
 | App                       | Domain                                    | Purpose                                                         |
 | ------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
 | `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing                         |
-| `apps/marketing-sites`    | spineworkspace.com                        | Spine Workspace product marketing                               |
+| `apps/marketing-sites`    | spineworkspace.com                        | SpineWorkspace product marketing                               |
 | `apps/web`                | app.spineworkspace.com                    | Primary authenticated workspace (one runtime, many projections) |
 | `apps/auth`               | auth.spineworkspace.com                   | Authentication                                                  |
 | `apps/activation`         | activation.spineworkspace.com             | Onboarding                                                      |
@@ -147,8 +147,8 @@ All 16 existing apps. Zero newly invented apps.
 | `apps/mcp-servers`        | mcp.integratewise.ai                      | Governed MCP boundary                                           |
 | `apps/one-access`         | session / identity / tenant runtime       | Identity and session management                                 |
 | `apps/one-access-console` | identity administration                   | Identity administration console                                 |
-| `apps/desktop`            | Spine Workspace desktop                   | Desktop client                                                  |
-| `apps/mobile`             | Spine Workspace mobile                    | Mobile client                                                   |
+| `apps/desktop`            | SpineWorkspace desktop                   | Desktop client                                                  |
+| `apps/mobile`             | SpineWorkspace mobile                    | Mobile client                                                   |
 | `apps/docs`               | docs.integratewise.ai                     | Company documentation                                           |
 | `apps/portfolio`          | IntegrateWise internal operations         | Internal operations                                             |
 | `apps/workspace`          | reusable workspace/projection composition | Workspace composition package                                   |
@@ -177,7 +177,7 @@ Confirmed: Zero new `apps/api`, `apps/ingress`, `apps/worker`, `apps/marketplace
 
 ```
 One company: IntegrateWise
-One flagship product: Spine Workspace
+One flagship product: SpineWorkspace
 One category: Self-Organizing Workspace
 One authenticated workspace: app.spineworkspace.com
 One continuity substrate: Adaptive Spine

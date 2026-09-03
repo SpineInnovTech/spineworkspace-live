@@ -16,7 +16,10 @@
  * reconciled) are deterministically testable against the failure-mode matrix.
  */
 
-export type LedgerPolicyDecision = "allowed" | "approval_required" | "blocked";
+import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+
+/** Canonical governance vocabulary — single definition lives in @integratewise/capability. */
+export type LedgerPolicyDecision = GovernanceDecisionOutcome;
 
 export type LedgerStage =
   | "awaiting_approval"

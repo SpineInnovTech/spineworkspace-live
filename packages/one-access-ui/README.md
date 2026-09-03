@@ -1,6 +1,6 @@
 # @integratewise/one-access-ui — DEPRECATED
 
-Superseded by **`@integratewise/design-system`** (Spine Workspace Design Language v1).
+Superseded by **`@integratewise/design-system`** (SpineWorkspace Design Language v1).
 
 - Components → `packages/design-system/src/platform/`
 - Access-context models + host registry → `packages/design-system/src/platform/context.ts` / `hosts.ts`

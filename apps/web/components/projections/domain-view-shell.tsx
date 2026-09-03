@@ -340,10 +340,24 @@ function invocationForOwner(
         },
       ]
     : undefined;
+  const businessAlignment = activeContext?.businessContext
+    ? {
+        ...(activeContext.businessContext.objectiveLabel
+          ? { objectiveLabel: activeContext.businessContext.objectiveLabel }
+          : {}),
+        kpis: activeContext.businessContext.kpis.map((k) => ({
+          label: k.label,
+          currentValue: k.currentValue as number,
+          ...(k.unit ? { unit: k.unit } : {}),
+        })),
+        chainComplete: activeContext.businessContext.chainComplete,
+      }
+    : undefined;
   return {
     owner,
     contextBundle: activeContext,
     ...(provenance ? { provenance } : {}),
+    ...(businessAlignment ? { businessAlignment } : {}),
     ...(options.action ? { capabilityRoute: options.action.capability_id } : {}),
     ...(riskFromAction(options.action) || options.signal?.severity
       ? { risk: riskFromAction(options.action) ?? options.signal?.severity }

@@ -257,7 +257,7 @@ export interface TwinProposal {
 
 
   governance: {
-    policyDecision: "allowed" | "approval_required" | "blocked";
+    policyDecision: import("@integratewise/capability").GovernanceDecisionOutcome;
     policyRefs: string[];
     riskLevel: "low" | "medium" | "high";
     requiredApprovers?: string[];
