@@ -2,11 +2,11 @@
 
 > **Pointer doc.** This file orients agents and contributors. It is not a substitute for frozen technical contracts.
 >
-> Product framing: [`apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md)  
+> Product framing: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) (Founder Canon — current authority)  
 > Maintained roadmap: [`ROADMAP.md`](ROADMAP.md)  
 > Frozen technical contract: [`apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md)
 
-**Current framing:** 2026-08-25  
+**Current framing:** 2026-08-31  
 **Company:** IntegrateWise  
 **Product:** SpineWorkspace
 
@@ -35,13 +35,12 @@ The product thesis is:
 
 Before changing architecture, product behavior, schemas, projections or execution paths:
 
-1. [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md) — current product identity and system framing.
-2. [`ROADMAP.md`](ROADMAP.md) — current delivery priority and exit criteria.
-3. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical contract.
-4. [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md) — canonical architecture reference.
-5. [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md) — Spine reference.
-6. [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md) — Workbench constraints.
-7. [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md) — capability runtime.
+1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — Founder Canon (current authority for product identity, framing and work model).
+2. [`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — open alignment gaps and their resolution status.
+3. [`ROADMAP.md`](ROADMAP.md) — current delivery priority and exit criteria.
+4. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical contract.
+5. Lineage only — legacy references below remain for historical evidence; treat any conflict with the Founder Canon as superseded:
+   [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md), [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md), [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md), [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md), [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md).
 
 If a proposed change requires altering a frozen contract, stop treating it as an ordinary implementation change. Identify the contract, version the change and update the roadmap.
 
