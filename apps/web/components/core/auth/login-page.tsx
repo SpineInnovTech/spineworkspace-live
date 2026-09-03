@@ -96,7 +96,7 @@ export default function LoginPage() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "signin"
-              ? "Sign in to your IntegrateWise workspace."
+              ? "Sign in to SpineWorkspace."
               : "Set up your AI-native workspace in minutes."}
           </p>
         </div>

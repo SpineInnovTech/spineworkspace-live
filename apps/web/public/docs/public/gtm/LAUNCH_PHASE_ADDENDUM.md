@@ -1,5 +1,9 @@
 # Positioning Framework — Launch Phase Addendum
 
+
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+>
+> This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Addresses 6 gaps identified in strategic review.
 > Read alongside POSITIONING_FRAMEWORK.md and PRODUCT_CATALOG_20.md.
 > This addendum overrides any conflicting guidance in the main framework.

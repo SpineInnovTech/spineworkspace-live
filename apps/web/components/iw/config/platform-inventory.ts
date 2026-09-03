@@ -146,7 +146,7 @@ export const SHARED_PACKAGES: InventoryPackage[] = [
   {
     name: "@workbench/iw-workspace",
     location: "components/iw/",
-    purpose: "IntegrateWise workspace shell, views, panels, and state runtime.",
+    purpose: "SpineWorkspace shell, views, panels, and state runtime.",
     status: "keep",
   },
   {

@@ -1,5 +1,9 @@
 # IntegrateWise Website — Complete Figma Build Spec
 
+
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+>
+> This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Frame-by-frame homepage design prompts + full sitemap for every page.
 > This is the end-to-end spec for whoever builds the website in Figma and code.
 > Read POSITIONING_FRAMEWORK.md for product context. This doc is the visual execution.

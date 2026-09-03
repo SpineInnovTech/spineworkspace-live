@@ -1071,3 +1071,31 @@ two-scope memory) as their first read, and the service-alignment plan references
 not exist.
 
 **Required fix:** update `AGENTS.md` to read order from the current canon (`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`, then the 6.1 suite) and correct the alignment spec's frontend table to the actual app set — or stamp the spec superseded if the live gap register has replaced it.
+
+---
+
+## G-26 · Pre-canon doctrine live in the public docs bundle and remaining product copy — **HIGH** *(new, 2026-09-04, PARTIALLY FIXED)*
+
+Same class as G-22, in a scope G-22 did not cover. An `apps/*`-wide alignment sweep (2026-09-04)
+found **70 documents** under `apps/web/public/docs/**` and `apps/docs/architecture/**` still
+teaching pre-canon doctrine — **Twin Workbench**, **Twin Memory** as a substrate, retired
+positioning — with no supersession marker, served publicly by the web app. This is the surface
+that presents the platform's own architecture story.
+
+**Code (fixed this pass):**
+- UI copy — four remaining "IntegrateWise"-as-product instances: `apps/web/components/core/auth/login-page.tsx:99` (→ "Sign in to SpineWorkspace."), `apps/one-access/src/app/layout.tsx:5-6` (title/description → SpineWorkspace), `apps/web/components/core/site/landing-page.tsx:196` (hero alt text), `apps/web/components/iw/config/platform-inventory.ts:149` (→ "SpineWorkspace shell").
+- **70 pre-canon docs** bulk-stamped with a uniform `SUPERSEDED (2026-08-31) — lineage only` banner linking to the Founder Canon and naming the known drift (ADR-2026-08-31-01/02). Excluded from stamping: `*/_archive/**` and `apps/web/public/docs/archive/**` (lineage folders), already-stamped docs, and the two canon-aligned frozen docs `architecture/FULL_END_TO_END_ARCHITECTURE_v1.md` and `architecture/ARCHITECTURE_LOCK_v2.md`.
+
+**Still open:**
+- Banner contents are only stamped; the 70 documents' bodies still teach the retired model.
+  Rewriting them into the canon model (or deleting them from the public bundle) is a dedicated
+  documentation pass and must not happen silently.
+- `apps/web/components/iw/workbench/workbench-router.tsx` + `department-workbench.tsx` orphaned
+  literal OODA toolbar (tracked as G-23).
+- `apps/mobile`, `apps/desktop`, `apps/connector`, `apps/auth`, `apps/activation` were swept this
+  pass and are clean — only legitimate company usage (publisher names, `IntegrateWiseMobileClient`
+  class names) remains there.
+
+**Required fix:** a documentation pass that rewrites or prunes the 70 stamped lineage docs; until
+then the banners prevent readers from treating pre-canon doctrine as authority.
+
