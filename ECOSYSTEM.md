@@ -1,6 +1,6 @@
 # IntegrateWise Ecosystem Map
 
-> Version: 1.2.0 | Date: 2026-09-03 | Authority: Nirmal (Founder)
+> Version: 1.3.0 | Date: 2026-09-03 | Authority: Nirmal (Founder)
 > This file exists in every repo. Any agent reading it immediately knows the full ecosystem.
 
 ---
@@ -83,11 +83,13 @@ All paths relative to: `/Users/nirmal/Github/integratewise-live`
 │  D1 spine_vault · KV (hot cache) · R2 (raw docs) · Vectorize   │
 │  DO (Folder Watcher, HITL sessions) · Queues (all async work)  │
 ├─────────────────────────────────────────────────────────────────┤
-│              SUPABASE (fortress mirror — zero public access)    │
+│         NEON POSTGRES (Fortress relational plane)               │
 │  org_memory · conversational_memory · personal_memory · spine   │
-│  Mirror synced on every approved write. NOT default query path. │
-│  ⚠ Credential holder must be exactly ONE worker — current docs  │
-│  contradict themselves (live vs mcp-pool); reconcile via ADR.   │
+│  memory_kpi · fortress audit mirror                             │
+│  Synced on every approved write. NOT the default query path —   │
+│  D1/CF Edge remains the operational query substrate.            │
+│  Credentials: FORTRESS_DATABASE_URL — Worker secrets held ONLY  │
+│  by governed pipeline/gateway workers in integratewise-live.    │
 └─────────────────────────────────────────────────────────────────┘
 
     MEMORY REPO                  ORG-MEM / BOOK OF PROJECTS
@@ -95,7 +97,7 @@ All paths relative to: `/Users/nirmal/Github/integratewise-live`
     (not deployed)               (front door / evolution page)
 
     OPS WORKERS (integratewise-ops/workers/)
-    ops-memory-pipeline    — triage writer, sole path to conversational_memory
+    ops-memory-pipeline    — triage writer, sole path to Neon conversational_memory (L1-L3 working plane)
     ops-ai-bridge          — AI Gateway + AI Search routing
     iw-agent-runtime       — TwinAgent (Cloudflare Agent, per-user stateful)
 ```
@@ -159,10 +161,18 @@ The Triage Bot is the ONLY writer to Shared Memory.
 ```
 
 **Write-class clarification (per Governed Action contract):** the Triage Bot
-writes the *working/staging* memory plane (conversational memory, L1–L3).
+writes the *working/staging* memory plane (Neon conversational_memory, L1–L3).
 Canonical organizational truth (L7–L8) is written only by the governed
 pipeline writers in `integratewise-live` after verification and
 reconciliation. These are different planes with different authorities.
+
+**Storage ruling (2026-09-03, founder):** the Fortress relational plane is
+**Neon Postgres** (FORTRESS_DATABASE_URL worker secrets in
+`integratewise-live`). Supabase references in earlier map versions are
+legacy/migrated. D1 spine_vault remains the operational query substrate at
+the CF edge; Neon is the control-plane/fortress store per Founder Canon §5.3
+(physical placement under deployment ADR — see `NEON_TUNNEL_ENDPOINT` /
+`NEON_DATABASE_URL` in the monorepo wrangler config).
 
 ---
 
