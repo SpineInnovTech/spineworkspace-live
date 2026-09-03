@@ -15,9 +15,10 @@ Canon §28 sets the standard this document is held to:
 That is why several entries below downgrade a finding from "broken" to "dead" or "unwired" — and
 why one stays **Not verified** rather than being closed on inference.
 
-**Describes commit:** `22013618a50ea8c6b7f7d75ba980c48b11440454` (main)
-**Surveyed:** 2026-09-03 · 6.1 canonical alignment survey across `services/`, `packages/` and
-`sql-migrations/`
+**Describes commit:** `b60d21ec0effbf9e382c801727ce233703625ede` (main)
+**Surveyed:** 2026-09-04 · re-verification of G-17–G-22 plus a new-structure survey across
+`services/` (39), `packages/` (56) and `sql-migrations/`. Code is byte-identical to the
+2026-09-03 survey base (`22013618`); the commits in between are canonical-documentation only.
 **Method:** every claim below was checked by reading the file it names. Claims that could not be
 closed by reading code are marked **Not verified** rather than inferred.
 
@@ -170,6 +171,17 @@ redesign:
 > `22013618a50ea8c6b7f7d75ba980c48b11440454`. The previous stale-stamp warning no longer applies.
 > `G-17` through `G-21` record the additional schema, mapping, KPI/signal, Work/continuity and
 > connector-lifecycle gaps found in that survey. Earlier entries remain as dated measurements.
+
+> ## Re-verified against the founder records — 2026-09-04
+>
+> Re-surveyed at `b60d21ec` after the founder Architecture Flow / Final Goal / Final Architecture
+> records landed ([ADR-2026-09-04-01/02/03](adr/)). Every G-17–G-22 claim was re-verified by
+> reading the file it names; verdicts are recorded per gap. Three new gaps found: `G-23`
+> (memory/continuity/reconciliation planes contracted in surface bindings but never persisted),
+> `G-24` (governance outcome vocabulary drift), `G-25` (stale agent-roster references).
+> Positive alignment also recorded: Hermes implements the canon execution law; the surface
+> contract system (~30 surfaces) is a working projection-binding registry; storage planes
+> (Valkey, Vectorize, R2) are wired; creamy/breadth hydration phases exist in sync adapters.
 
 Ranked by structural consequence, not by effort.
 
@@ -652,6 +664,19 @@ shared persisted contract; export the canonical object schemas; migrate the D1/N
 read/write paths; and provide compatibility mappings for existing 16-type records. This is a schema
 migration, not a terminology-only rename.
 
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All four claims re-read and confirmed. Refinements:
+`spine-schema` RootConcept is the ten values `Organization, Workspace, Person, Team, Process,
+Project, Objective, Outcome, Asset, Opportunity`; the barrel now additionally exports operational
+types (`Connection`, `Connector`, `SyncJob`, `Webhook`, `Schema`, `Capability`, `TimelineEvent`,
+`PlatformEvent` with `ReconciliationStatus`/`ProjectionFreshness`) — `account.ts`/`contact.ts`
+remain unexported. The universal envelope concerns (`workspace_id`, `external_ids`,
+`source_systems`, `source_primary`, `record_state`, `confidence`, `freshness_at`,
+`visibility_scope`, `classification`) appear nowhere on `spine.entities`; `external_ids JSONB`
+exists only in domain depth tables (`sql-migrations/048_spine_universal_depth.sql:62,227,260`).
+`082_spine_tenant_user_lifecycle.sql` adds a real lifecycle/RBAC plane (business domains, app
+categories, `domain_entity_types`, lifecycle stages, `domain_workbench_bindings`, five projection
+views) but does not adopt the 6.1 entity set or envelope.
+
 ---
 
 ## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL** *(new, 2026-09-03)*
@@ -684,6 +709,13 @@ version object and field mappings immutably; activate versions only after sample
 transformation, identity, relationship, write and conflict policies; persist field-resolution state
 and provenance; and route every connector/normalizer through the activated mapping version.
 
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
+`packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
+`version` and `hash`, but it is a type definition, not a durable activated tenant mapping policy.
+Positive: `packages/connectors/src/sync-adapters.ts` implements the founder record's hydration
+phases (`opts.phase === "creamy" ? 10 : …`) — creamy/breadth hydration exists at the sync layer
+even though the mapping plane above it is still absent.
+
 ---
 
 ## G-19 · KPI and Signal are not first-class business objects — **HIGH** *(new, 2026-09-03)*
@@ -708,6 +740,14 @@ goals and evidence; implement threshold/trend evaluation that creates canonical 
 Signal to recommended or created Work; and project those records through the existing context and
 signal-delivery paths. The event bus should transport Signal changes, not substitute for the Signal
 business object.
+
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** `SignalMessage` remains an event-bus envelope
+(`signal_type`, `source_service`, `event_name`, `correlation_id` — no baseline/delta/impact/
+recommended_work); `SignalStore` remains bus state (`pending/processed/failed/replayed`);
+`BusinessKpiAlignment` remains projection dimensions. One richer element than previously recorded:
+`BusinessContextAlignment` already models the Mission → Objectives → Goals → KPIs chain with an
+explicit `chainComplete: false` honesty flag — the chain skeleton exists, the governed KPI/Signal
+records do not.
 
 ---
 
@@ -735,6 +775,15 @@ evidence, decisions and commitments; and append each governance, Hermes, outcome
 reconciliation transition to the same ContinuityRun. Existing activities and sessions should link
 to Work rather than be relabelled as Work.
 
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS, with one new partial to credit.**
+`services/intelligence/src/handoff/` implements a real handoff state machine
+(`state-machine.ts` — `ALLOWED_TRANSITIONS`, persisted `handoff_packages`/`handoff_state_log`
+with actor + reason, 409 on invalid transitions), and
+`packages/contracts/src/surfaces/platform.ts:415` names a `spine_continuity_runs` supporting
+table. This is handoff/continuity infrastructure, not the canonical Work object: no record
+anywhere carries `context_contract`, `current_holder`, `handoff_state` or Work identity, and no
+`ContinuityRun` joins governance → execution → verification → reconciliation stages.
+
 ---
 
 ## G-21 · Connector revocation does not complete the degradation lifecycle — **MEDIUM** *(new, 2026-09-03)*
@@ -760,6 +809,13 @@ Users and AI can therefore reason from stale context without seeing why it degra
 invalidate credentials; recompute route-dependent capability availability; mark records and
 projection sources from that connection stale with last-successful-sync and revocation reason; and
 verify re-install, retention and reconciliation behavior end to end.
+
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** The revocation handler remains a single
+`UPDATE tenant_connections SET status = 'revoked'` returning `{revoked: true}` — no event, no
+credential invalidation, no sync stop. The governance evaluator's healthy-path comment ("A
+capability whose connection is not healthy cannot resolve, so the Workbench shows it as blocked")
+and `FreshnessSource {sourceRef, observedAt, status}` confirm both halves exist with no link
+between them.
 
 ---
 
@@ -793,3 +849,111 @@ propagates stale vocabulary or diverges from the written contract.
 current vocabulary; re-scope the `knowledge` projection contract to explicit personal-knowledge
 versus Spine-promoted knowledge inputs and update the projection-engine architecture references;
 keep archived v11.0 documents as lineage only.
+
+**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS, expanded.** All three original claims re-read and
+confirmed. Two refinements: (1) the same "Only One Cognitive Twin" doctrine is duplicated at
+`apps/web/public/docs/team/AGENTS_SUPPLEMENT.md:159-161`; the codebase it describes already has
+specialist agents (`services/iw-agent-runtime/src/agents/` — triage, schema, discovery,
+autotuner, collaboration-log) and a `services/twin-orchestrator`, so the doctrine contradicts
+reality, not just canon. (2) The "knowledge from IQ Hub, never from Spine" line echoes a
+deliberate boundary documented in `apps/web/public/docs/adr/005-iq-hub-derived-intelligence-only.md`
+(derived intelligence never stores canonical state; Spine reads entities) — the *boundary* is
+ADR-backed, the *name* is retired; the fix is re-scoping and renaming, not reversing the
+fact/inference separation.
+
+---
+
+## G-23 · Memory, continuity and reconciliation planes are contracted but never persisted — **HIGH** *(new, 2026-09-04)*
+
+**Canon:** the founder records and Canon 6.1 make Organizational Memory, Personal Contextual
+Memory and AI Continuity Memory three governed planes, with promotion, continuity runs and
+reconciliation records as durable state (6.1 §19 ContinuityRun; final-architecture record §8).
+
+**Code:** the surface contracts already bind the Workbench to these planes —
+`packages/contracts/src/surfaces/platform.ts:405-421` (`memoryContinuitySurface`) declares
+`primaryTable: spine_memory_items` and `supportingTables: spine_memory_candidates,
+spine_memory_promotions, spine_continuity_runs, spine_continuity_checkpoints,
+spine_continuity_episodes, spine_reconciliation_records`, with governed commands
+(`memory.promote`, authority `human_approval`); `admin.ts` references the same table family.
+No migration creates any of them: a sweep of `sql-migrations/` (including `d1/`) and
+`services/*/migrations` finds no `CREATE TABLE` for this family. The continuity service types map
+to a `memory.*` schema (`memory.session_containers`, `memory.session_events`,
+`memory.continuity_checkpoints`) whose creation is likewise not in the migration tree.
+
+**Consequence:** the Memory & Continuity surface is wired to tables that do not exist, so the
+platform's memory/continuity/reconciliation story is presented in contracts while having no
+durable state; promotion and reconciliation cannot be audited because their records cannot be
+stored.
+
+**Required fix:** add the migration set for the memory/continuity/reconciliation table family
+(or reconcile the contract table names to wherever this state actually lives); wire
+`services/continuity` and `services/pipeline/src/memory-promoter.ts` to the persisted tables; and
+make `spine_continuity_runs`/`spine_reconciliation_records` the join points required by G-20.
+
+---
+
+## G-24 · Governance outcome vocabulary and delegation outcome drift from canon — **MEDIUM** *(new, 2026-09-04)*
+
+**Canon:** Governance has four outcomes — ALLOW, DENY, REQUIRE_APPROVAL, BOUNDED_DELEGATION
+(Founder Canon §19; ADR-2026-09-04-01 flag set).
+
+**Code:** `packages/projection-engine/src/evaluators/governance-evaluator.ts:65,76,90,99` emits
+`decision: "blocked" | "approval_required" | "allowed"`; `services/govern/src/index.ts` operates
+on the same vocabulary. There is no `denied` outcome distinct from `blocked` and no
+bounded-delegation outcome anywhere (`BOUNDED_DELEGATION` / bounded delegation: no matches in
+`services/govern`, `packages/projection-engine`).
+
+**Consequence:** governance decisions cannot express delegation-with-bounds, and the mismatch
+between canon outcome names and code decision values makes policy review and audit mapping lossy.
+
+**Required fix:** align the decision vocabulary to the four canon outcomes (or version the
+mapping explicitly in a contract), and implement BOUNDED_DELEGATION for capability invocation
+under delegated authority.
+
+---
+
+## G-25 · Agent-roster documentation references a Coworker implementation that no longer exists — **MEDIUM** *(new, 2026-09-04)*
+
+**Canon:** ADR-2026-09-04-03 restores **Coworker** as a distinct concept — the contextual
+companion that helps assemble active context and communication, not a second orchestration
+authority (superseding the G-03 retirement annotation).
+
+**Code:** `packages/skills/src/agent-roles/SKILL.md:5,24,235,457` documents a "Coworker Agent"
+and points to `services/iw-agent-runtime/src/agents/coworker-agent.ts`; that file does not exist —
+the agent directory holds `adaptive-autotuner-agent.ts`, `collaboration-log-agent.ts`,
+`discovery-agent.ts`, `schema-agent.ts`, `triage-agent.ts`, and
+`services/pipeline/src/memory-promoter.ts:96` records the rename ("coworker" legacy marker —
+class renamed to CollaborationLogAgent).
+
+**Consequence:** with Coworker restored at the founder level, the runtime has no Coworker actor
+under that name, and the skills documentation routes contributors (and agents) to a path that
+404s. Context-assembly companion behavior is either scattered or mislabeled.
+
+**Required fix:** reconcile the agent roster with the restored canon concept — either restore a
+Coworker agent (context-assembly companion role) in `iw-agent-runtime` or rename the
+CollaborationLogAgent role explicitly; update `packages/skills` paths and the type union to match
+reality.
+
+---
+
+## Verified alignment strengths (2026-09-04)
+
+Recorded so gaps are read in context:
+
+- **Hermes implements the execution law** — `services/hermes/src/index.ts`: executes only
+  already-authorized `AuthorizedExecutionCommand`s, verifies tenant/workspace/actor match, plan
+  immutability, governance decision validity/expiry, capability/tool-capability/connection match,
+  approval token, replay/idempotency; never writes canonical truth (outcomes promote through the
+  Pipeline); exposes `projectionInvalidationKeys` and `isPresentableAsComplete`.
+- **Projection-binding registry exists in practice** — ~30 `SurfaceBackendContract`s across
+  `packages/contracts/src/surfaces/` bind route → `projectionId` → `primaryTable` →
+  `supportingTables` → governed `commands` (capability, authority, `governanceRequired`);
+  `services/projection/src/manifest-loader.ts` loads projection manifests;
+  `packages/projection-engine/src/` has assemblers/enrichers/evaluators/resolvers;
+  `sql-migrations/082` adds `product.domain_workbench_bindings` and RBAC projection views.
+- **Storage planes are wired** — Valkey (`services/context-fetch`, `services/knowledge`,
+  `services/intelligence`), Vectorize (`services/connector`, `services/loader`,
+  `services/intelligence`), R2 (`services/admin`, `services/connector-sync`, `services/hermes`,
+  `services/context-fetch`, `services/folder-watcher`, `services/intelligence`).
+- **Creamy/breadth hydration** exists in `packages/connectors/src/sync-adapters.ts`, matching the
+  founder Architecture Flow record's onboarding doctrine.
