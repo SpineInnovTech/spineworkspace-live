@@ -1,5 +1,9 @@
 # IntegrateWise — SpineWorkspace Product and Platform Architecture
 
+
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+>
+> This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 **Status:** CANONICAL · Primary architecture document
 **Version:** 3.0 (human–AI work coordination and contextual business memory architecture)
 **Date:** 2026-08-24 · doctrine updated; Part III remains a dated repository snapshot at commit `2187bc91`

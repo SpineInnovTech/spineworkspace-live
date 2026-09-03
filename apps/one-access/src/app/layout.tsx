@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise — Sign In",
-  description: "Access your IntegrateWise workspace",
+  title: "SpineWorkspace — Sign In",
+  description: "Sign in to SpineWorkspace",
 };
 
 const styles = {
