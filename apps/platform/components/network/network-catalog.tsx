@@ -152,7 +152,7 @@ function SearchBar({ query, onChange }: { query: string; onChange: (v: string) =
         value={query}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search connectors…"
-        className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        className="w-full bg-transparent text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
         aria-label="Search connectors"
       />
     </div>
@@ -328,7 +328,7 @@ function ExtendedCard({
 
   return (
     <div
-      className={`group flex flex-col rounded-xl border p-4 transition-all hover:shadow-sm ${
+      className={`group flex flex-col rounded-xl border p-4 transition hover:shadow-sm ${
         connected
           ? "border-primary/30 bg-primary/[0.02]"
           : "border-border/50 hover:border-border hover:bg-muted/20"

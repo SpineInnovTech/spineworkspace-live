@@ -362,7 +362,7 @@ export function ClientsView() {
         <div className="space-y-3">
           {filteredClients?.map((client: any) => (
             <Link key={client.id} href={`/clients/${client.id}`}>
-              <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer group">
+              <Card className="bg-card hover:bg-muted/50 transition cursor-pointer group">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">

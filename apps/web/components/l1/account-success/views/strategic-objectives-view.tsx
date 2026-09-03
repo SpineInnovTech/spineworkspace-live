@@ -164,7 +164,7 @@ export function StrategicObjectivesView() {
               </div>
               <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className="h-full rounded-full transition"
                   style={{
                     width: `${o.progressPercent}%`,
                     background: statusColor(

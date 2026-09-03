@@ -394,7 +394,7 @@ export function InteractiveCanvasSurface({
               type="button"
               onClick={() => setActiveFilter(filter)}
               className={cn(
-                "rounded-md px-2.5 py-1 font-medium capitalize transition-all",
+                "rounded-md px-2.5 py-1 font-medium capitalize transition",
                 activeFilter === filter
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"

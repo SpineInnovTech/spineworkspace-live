@@ -49,7 +49,7 @@ const CAPABILITY_GROUPS = [
         icon: RadioTower,
         name: "Governed Action Flow",
         description:
-          "Signals become decisions, and decisions become governed actions. Every step — observe, orient, decide, act — is structured into the work, with approval where it matters.",
+          "Signals become decisions, and decisions become governed actions. Every step — from signal to governed action — is structured into the work, with approval where it matters.",
         tier: "Growth+",
       },
     ],

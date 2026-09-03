@@ -85,7 +85,7 @@ export function ServiceTicketsView() {
                 placeholder="Search tickets..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -204,7 +204,7 @@ export function ServiceCustomersView() {
                 placeholder="Search customers..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -217,7 +217,7 @@ export function ServiceCustomersView() {
             return (
               <div
                 key={c.customer_id || c.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
               >
                 <div className="flex items-start gap-3 mb-3">
                   <div
@@ -301,7 +301,7 @@ export function ServiceKnowledgeView() {
                 placeholder="Search articles..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -315,7 +315,7 @@ export function ServiceKnowledgeView() {
           {filtered.map((a: any) => (
             <div
               key={a.article_id || a.id}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">

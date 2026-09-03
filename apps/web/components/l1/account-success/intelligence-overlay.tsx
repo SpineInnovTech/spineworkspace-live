@@ -398,7 +398,7 @@ function KnowledgeTab() {
           placeholder="Search across all knowledge..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl outline-none placeholder:text-white/30 text-white"
+          className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-white/30 text-white"
           style={{
             backgroundColor: "rgba(255,255,255,0.05)",
             border: "1px solid rgba(255,255,255,0.08)",

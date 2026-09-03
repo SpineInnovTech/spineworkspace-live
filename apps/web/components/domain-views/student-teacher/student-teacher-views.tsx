@@ -77,7 +77,7 @@ export function StudentsView() {
                 placeholder="Search students..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
             {["all", "at-risk", "healthy"].map((f) => (
@@ -106,7 +106,7 @@ export function StudentsView() {
             <div
               key={s.student_id || s.id}
               onClick={() => setSelectedStudent(s)}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
@@ -204,7 +204,7 @@ export function CoursesView() {
                 placeholder="Search courses..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -336,7 +336,7 @@ export function AssignmentsView() {
         {filtered.map((a: any) => (
           <div
             key={a.assignment_id || a.id}
-            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-3">

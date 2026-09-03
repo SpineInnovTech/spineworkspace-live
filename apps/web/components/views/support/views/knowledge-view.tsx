@@ -754,7 +754,7 @@ function DocumentCard({
 
   return (
     <Card
-      className="group hover:shadow-md transition-all cursor-pointer border-border/50 hover:border-primary/30"
+      className="group hover:shadow-md transition cursor-pointer border-border/50 hover:border-primary/30"
       onClick={() => onView(doc)}
     >
       <CardContent className="p-4">

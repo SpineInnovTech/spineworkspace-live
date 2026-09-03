@@ -214,7 +214,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
           <button
             onClick={() => setActiveTab("brief")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
               activeTab === "brief"
                 ? "bg-background text-foreground shadow-sm font-semibold"
                 : "text-muted-foreground hover:text-foreground"
@@ -226,7 +226,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
           <button
             onClick={() => setActiveTab("canvas")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
               activeTab === "canvas"
                 ? "bg-background text-foreground shadow-sm font-semibold"
                 : "text-muted-foreground hover:text-foreground"
@@ -238,7 +238,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
           <button
             onClick={() => setActiveTab("governance")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
               activeTab === "governance"
                 ? "bg-background text-foreground shadow-sm font-semibold"
                 : "text-muted-foreground hover:text-foreground"
@@ -297,7 +297,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
                     <div
                       key={item.id}
                       className={cn(
-                        "p-3.5 rounded-lg border transition-all hover:border-primary/40",
+                        "p-3.5 rounded-lg border transition hover:border-primary/40",
                         item.status === "urgent"
                           ? "bg-red-500/5 border-red-500/20"
                           : "bg-muted/30 border-muted"

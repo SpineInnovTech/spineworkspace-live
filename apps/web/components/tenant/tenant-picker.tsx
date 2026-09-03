@@ -97,7 +97,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
                   href={`http://${tenant.slug}.localhost:3000`}
                   className="group"
                 >
-                  <div className="h-full p-6 rounded-lg border border-border hover:border-primary/50 bg-card hover:bg-primary/5 transition-all duration-200 cursor-pointer">
+                  <div className="h-full p-6 rounded-lg border border-border hover:border-primary/50 bg-card hover:bg-primary/5 transition duration-200 cursor-pointer">
                     {/* Tenant Logo & Name */}
                     <div className="flex items-start gap-4 mb-4">
                       {tenant.branding?.logoUrl && (
@@ -139,7 +139,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
                     </div>
 
                     {/* Arrow Indicator */}
-                    <div className="mt-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all">
+                    <div className="mt-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition">
                       →
                     </div>
                   </div>

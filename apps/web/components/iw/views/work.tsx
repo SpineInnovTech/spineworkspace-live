@@ -815,7 +815,7 @@ export function ProjectedWorkbench({
                   <input
                     type="text"
                     placeholder="Search records..."
-                    className="h-8 w-[200px] pl-8 text-sm bg-muted rounded-md border-none outline-none focus:ring-1 focus:ring-primary transition-all"
+                    className="h-8 w-[200px] pl-8 text-sm bg-muted rounded-md border-none outline-none focus:ring-1 focus:ring-primary transition"
                   />
                 </div>
               </CardHeader>
@@ -928,7 +928,7 @@ export function ProjectedWorkbench({
                 <div className="flex-1 overflow-auto p-6 space-y-6">
                   <div>
                     <h2
-                      className="text-2xl font-bold mb-4 outline-none empty:before:content-['Untitled'] empty:before:text-muted-foreground"
+                      className="text-2xl font-bold mb-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring empty:before:content-['Untitled'] empty:before:text-muted-foreground"
                       contentEditable
                       suppressContentEditableWarning
                       onBlur={(e) => {
@@ -976,7 +976,7 @@ export function ProjectedWorkbench({
 
                   <div className="prose prose-sm dark:prose-invert max-w-none">
                     <p
-                      className="outline-none empty:before:content-['Type_/_for_commands...'] empty:before:text-muted-foreground/50"
+                      className="outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring empty:before:content-['Type_/_for_commands...'] empty:before:text-muted-foreground/50"
                       contentEditable
                       suppressContentEditableWarning
                     >

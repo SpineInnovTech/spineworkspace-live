@@ -206,7 +206,7 @@ export function HubHomeView() {
                       style={{ backgroundColor: "var(--iw-bg-tertiary)" }}
                     >
                       <div
-                        className="h-full transition-all rounded-full"
+                        className="h-full transition rounded-full"
                         style={{
                           width: `${Math.min(100, goal.progress || 0)}%`,
                           backgroundColor:

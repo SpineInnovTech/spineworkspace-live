@@ -430,7 +430,7 @@ export function WorkflowCanvas() {
             <input
               value={workflowName}
               onChange={(e) => setWorkflowName(e.target.value)}
-              className="text-sm bg-transparent border-none outline-none min-w-[200px]"
+              className="text-sm bg-transparent border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-w-[200px]"
               style={{ fontWeight: 600 }}
             />
           </div>
@@ -489,7 +489,7 @@ export function WorkflowCanvas() {
           <button
             onClick={simulateRun}
             disabled={isRunning}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-white transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-white transition ${
               isRunning
                 ? "bg-[var(--iw-warning)] animate-pulse"
                 : "bg-[var(--iw-success)] hover:opacity-90"
@@ -1002,7 +1002,7 @@ export function WorkflowCanvas() {
                     >
                       Event
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>lead.created</option>
                       <option>deal.updated</option>
                       <option>contact.created</option>
@@ -1017,7 +1017,7 @@ export function WorkflowCanvas() {
                     >
                       Source
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>Salesforce</option>
                       <option>HubSpot</option>
                       <option>Stripe</option>
@@ -1049,7 +1049,7 @@ export function WorkflowCanvas() {
                     >
                       Operator
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>equals</option>
                       <option>not equals</option>
                       <option>contains</option>
@@ -1082,7 +1082,7 @@ export function WorkflowCanvas() {
                     >
                       Template
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>welcome_lead</option>
                       <option>follow_up</option>
                       <option>renewal_reminder</option>
@@ -1145,7 +1145,7 @@ export function WorkflowCanvas() {
                     >
                       Model
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>gpt-4</option>
                       <option>gpt-4-turbo</option>
                       <option>claude-3-opus</option>
@@ -1202,7 +1202,7 @@ export function WorkflowCanvas() {
                     >
                       Approvers
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>Admin</option>
                       <option>Ops Manager</option>
                       <option>Auto-approve if policy passes</option>
@@ -1215,7 +1215,7 @@ export function WorkflowCanvas() {
                     >
                       Timeout
                     </label>
-                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
+                    <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
                       <option>24 hours</option>
                       <option>48 hours</option>
                       <option>7 days</option>

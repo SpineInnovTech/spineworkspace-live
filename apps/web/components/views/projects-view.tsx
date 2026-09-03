@@ -198,7 +198,7 @@ export function ProjectsView() {
 
             return (
               <Link key={project.id} href={`/clients/${project.client_id}`}>
-                <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer">
+                <Card className="bg-card hover:bg-muted/50 transition cursor-pointer">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4">
@@ -257,7 +257,7 @@ export function ProjectsView() {
                           </div>
                           <div className="h-2 bg-muted rounded-full">
                             <div
-                              className="h-2 bg-primary rounded-full transition-all"
+                              className="h-2 bg-primary rounded-full transition"
                               style={{ width: `${project.progress}%` }}
                             />
                           </div>

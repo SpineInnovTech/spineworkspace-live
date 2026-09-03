@@ -152,7 +152,7 @@ export function RevOpsDashboard() {
                   </div>
                   <div className="w-full h-3 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full transition"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: stageColors[i] || "var(--muted-foreground)",
@@ -197,7 +197,7 @@ export function RevOpsDashboard() {
                   </div>
                   <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full transition"
                       style={{
                         width: `${Math.min(100, pct)}%`,
                         backgroundColor:

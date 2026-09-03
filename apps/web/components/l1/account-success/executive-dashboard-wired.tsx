@@ -77,7 +77,7 @@ function MetricCard({
   }
 
   return (
-    <Card className="transition-all hover:shadow-md">
+    <Card className="transition hover:shadow-md">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div className="flex-1">

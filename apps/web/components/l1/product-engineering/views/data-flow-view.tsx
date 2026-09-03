@@ -176,7 +176,7 @@ export function DataFlowView() {
                 {dataSources.map((source) => (
                   <Card
                     key={source.id}
-                    className={`cursor-pointer transition-all hover:shadow-md ${activeSource === source.id ? "ring-2 ring-primary" : ""}`}
+                    className={`cursor-pointer transition hover:shadow-md ${activeSource === source.id ? "ring-2 ring-primary" : ""}`}
                     onClick={() => setActiveSource(activeSource === source.id ? null : source.id)}
                   >
                     <CardContent className="p-4">
@@ -230,7 +230,7 @@ export function DataFlowView() {
                     {ingestionSteps.map((step, index) => (
                       <div key={step.id} className="flex items-center gap-2">
                         <div
-                          className={`flex flex-col items-center p-4 rounded-lg border cursor-pointer transition-all hover:bg-accent ${activeStep === step.id ? "bg-accent border-primary" : ""}`}
+                          className={`flex flex-col items-center p-4 rounded-lg border cursor-pointer transition hover:bg-accent ${activeStep === step.id ? "bg-accent border-primary" : ""}`}
                           onClick={() => setActiveStep(activeStep === step.id ? null : step.id)}
                         >
                           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-2">
@@ -364,7 +364,7 @@ export function DataFlowView() {
                         </div>
                         <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-primary rounded-full transition-all"
+                            className="h-full bg-primary rounded-full transition"
                             style={{
                               width:
                                 step.id === "ai"

@@ -115,7 +115,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
                   <div
-                    className="bg-primary h-2 rounded-full transition-all"
+                    className="bg-primary h-2 rounded-full transition"
                     style={{
                       width: `${workbench.readiness.overall_score * 100}%`,
                     }}

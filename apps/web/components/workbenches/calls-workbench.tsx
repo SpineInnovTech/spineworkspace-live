@@ -205,7 +205,7 @@ function CallDetailPanel({ call, onClose }: { call: CallRecord; onClose: () => v
             <Mic className="h-3.5 w-3.5 text-primary" />
             <div className="flex flex-1 overflow-hidden rounded-full bg-muted h-2">
               <div
-                className="h-2 rounded-full bg-primary transition-all"
+                className="h-2 rounded-full bg-primary transition"
                 style={{ width: `${call.talkRatio.speaker}%` }}
               />
             </div>

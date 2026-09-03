@@ -228,7 +228,7 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
             key={role.id}
             onClick={() => onRoleSelect(role.id)}
             className={cn(
-              "text-left p-4 rounded-lg border-2 transition-all",
+              "text-left p-4 rounded-lg border-2 transition",
               selectedRole === role.id
                 ? "border-primary bg-accent"
                 : "border-border hover:border-primary/30 bg-secondary"
@@ -290,7 +290,7 @@ export function DepartmentStep({ selectedDepartment, onDepartmentSelect }: Depar
             key={dept.id}
             onClick={() => onDepartmentSelect(dept.id)}
             className={cn(
-              "w-full text-left px-4 py-3 rounded-lg border-2 transition-all flex items-center justify-between",
+              "w-full text-left px-4 py-3 rounded-lg border-2 transition flex items-center justify-between",
               selectedDepartment === dept.id
                 ? "border-primary bg-accent"
                 : "border-border hover:border-primary/30 bg-secondary"
@@ -339,7 +339,7 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
             key={industry.id}
             onClick={() => onIndustrySelect(industry.id)}
             className={cn(
-              "text-center p-6 rounded-lg border-2 transition-all",
+              "text-center p-6 rounded-lg border-2 transition",
               selectedIndustry === industry.id
                 ? "border-primary bg-accent"
                 : "border-border hover:border-primary/30 bg-secondary"

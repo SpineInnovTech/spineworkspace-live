@@ -62,7 +62,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
                 <Link
                   href={homeItem.href}
                   className={cn(
-                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition duration-150",
                     active
                       ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
                       : "text-sidebar-foreground/80 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -103,7 +103,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
                       href={item.href}
                       title={item.description ?? item.label}
                       className={cn(
-                        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition duration-150",
                         active
                           ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
                           : "text-sidebar-foreground/80 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -134,7 +134,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
           </p>
           <button
             onClick={onAIClick}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-sidebar-foreground/80 transition-all duration-150 hover:bg-sidebar-muted hover:text-sidebar-foreground"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-sidebar-foreground/80 transition duration-150 hover:bg-sidebar-muted hover:text-sidebar-foreground"
           >
             <Sparkles className="h-[18px] w-[18px] flex-shrink-0" />
             Ask your Twin

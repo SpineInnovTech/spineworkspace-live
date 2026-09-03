@@ -20,7 +20,6 @@ import {
   type AttentionItem,
   type WorkItem,
 } from "@/lib/data";
-import { CommandRail } from "@/components/home/command-rail";
 import { SpineFlow } from "@/components/home/spine-flow";
 
 const kindIcons: Record<AttentionItem["kind"], typeof Radio> = {
@@ -130,9 +129,6 @@ export default function HomePage() {
           </div>
         ))}
       </div>
-
-      {/* OODA control grammar */}
-      <CommandRail />
 
       {/* Spine flow visualization */}
       <SpineFlow

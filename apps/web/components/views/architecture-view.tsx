@@ -43,7 +43,7 @@ export function ArchitectureView() {
       <div className="space-y-6">
         {/* Layer 1: Frontend */}
         <Card
-          className={`border-2 transition-all cursor-pointer ${activeLayer === "frontend" ? "border-blue-500 bg-blue-500/5" : "border-blue-500/30 hover:border-blue-500/60"}`}
+          className={`border-2 transition cursor-pointer ${activeLayer === "frontend" ? "border-blue-500 bg-blue-500/5" : "border-blue-500/30 hover:border-blue-500/60"}`}
           onClick={() => setActiveLayer(activeLayer === "frontend" ? null : "frontend")}
         >
           <CardHeader className="pb-2">
@@ -99,7 +99,7 @@ export function ArchitectureView() {
 
         {/* Layer 2: Backend APIs */}
         <Card
-          className={`border-2 transition-all cursor-pointer ${activeLayer === "backend" ? "border-green-500 bg-green-500/5" : "border-green-500/30 hover:border-green-500/60"}`}
+          className={`border-2 transition cursor-pointer ${activeLayer === "backend" ? "border-green-500 bg-green-500/5" : "border-green-500/30 hover:border-green-500/60"}`}
           onClick={() => setActiveLayer(activeLayer === "backend" ? null : "backend")}
         >
           <CardHeader className="pb-2">
@@ -206,7 +206,7 @@ export function ArchitectureView() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* External Integrations */}
           <Card
-            className={`border-2 transition-all cursor-pointer ${activeLayer === "external" ? "border-purple-500 bg-purple-500/5" : "border-purple-500/30 hover:border-purple-500/60"}`}
+            className={`border-2 transition cursor-pointer ${activeLayer === "external" ? "border-purple-500 bg-purple-500/5" : "border-purple-500/30 hover:border-purple-500/60"}`}
             onClick={() => setActiveLayer(activeLayer === "external" ? null : "external")}
           >
             <CardHeader className="pb-2">
@@ -290,7 +290,7 @@ export function ArchitectureView() {
 
           {/* Database */}
           <Card
-            className={`border-2 transition-all cursor-pointer ${activeLayer === "database" ? "border-amber-500 bg-amber-500/5" : "border-amber-500/30 hover:border-amber-500/60"}`}
+            className={`border-2 transition cursor-pointer ${activeLayer === "database" ? "border-amber-500 bg-amber-500/5" : "border-amber-500/30 hover:border-amber-500/60"}`}
             onClick={() => setActiveLayer(activeLayer === "database" ? null : "database")}
           >
             <CardHeader className="pb-2">

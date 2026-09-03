@@ -161,7 +161,7 @@ export function RiskMatrixView() {
                   key={impact}
                   onClick={() => setSelectedCell(isSelected ? null : `${likelihood}-${impact}`)}
                   className={cn(
-                    "relative rounded-lg p-3 min-h-[80px] transition-all",
+                    "relative rounded-lg p-3 min-h-[80px] transition",
                     severityMatrix[likelihood]?.[impact] || "bg-gray-100",
                     isSelected && "ring-2 ring-primary ring-inset"
                   )}

@@ -261,7 +261,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" />
                     ) : (
                       <div
-                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border transition-all ${
+                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border transition ${
                           isSelected ? "border-primary bg-primary" : "border-border"
                         }`}
                       >

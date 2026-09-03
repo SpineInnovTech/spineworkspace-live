@@ -134,7 +134,7 @@ export function Bar({
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
       <div
-        className="h-full rounded-full transition-all"
+        className="h-full rounded-full transition"
         style={{ width: `${Math.min(100, Math.max(0, value))}%`, backgroundColor: color }}
       />
     </div>

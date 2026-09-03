@@ -682,7 +682,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   </div>
                   <div className="h-3 bg-slate-700 rounded-full">
                     <div
-                      className="h-3 bg-teal-500 rounded-full transition-all"
+                      className="h-3 bg-teal-500 rounded-full transition"
                       style={{ width: `${project.progress}%` }}
                     />
                   </div>
