@@ -163,7 +163,7 @@ export function ServicesView() {
             return (
               <Card
                 key={service.id}
-                className="group hover:shadow-md transition-all border-border/50"
+                className="group hover:shadow-md transition border-border/50"
               >
                 <CardContent className="p-5">
                   {/* Header */}

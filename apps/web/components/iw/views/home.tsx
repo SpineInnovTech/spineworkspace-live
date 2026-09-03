@@ -49,7 +49,7 @@ export function HomeView() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="md:col-span-2 border-primary/10 shadow-sm relative overflow-hidden group cursor-pointer hover:border-primary/30 transition-all">
+        <Card className="md:col-span-2 border-primary/10 shadow-sm relative overflow-hidden group cursor-pointer hover:border-primary/30 transition">
           <div className="absolute right-0 top-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-8 -mt-8 pointer-events-none" />
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2">
@@ -77,7 +77,7 @@ export function HomeView() {
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-sm hover:border-primary/20 transition-all cursor-pointer">
+        <Card className="border-border shadow-sm hover:border-primary/20 transition cursor-pointer">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2">
               <BrainCog className="w-5 h-5 text-blue-500" />

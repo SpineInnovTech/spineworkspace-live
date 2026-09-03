@@ -191,7 +191,7 @@ function MeetingCard({ meeting: m }: { meeting: CSMMeeting }) {
   const tc = typeColors[m.type] || typeColors.internal;
   const time = m.startTime.split("T")[1];
   return (
-    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer">
+    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition cursor-pointer">
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 text-center min-w-[48px]">
           <p className="text-sm" style={{ fontWeight: 700 }}>

@@ -76,7 +76,7 @@ function SuggestionCard({
   return (
     <div
       className={cn(
-        "rounded-lg border p-3 flex flex-col gap-2.5 transition-all hover:bg-muted/50 shadow-sm",
+        "rounded-lg border p-3 flex flex-col gap-2.5 transition hover:bg-muted/50 shadow-sm",
         styles.className
       )}
     >
@@ -519,7 +519,7 @@ export function TwinPanel({ open, onClose, contextLabel }: TwinPanelProps) {
                     setInput(action);
                     textareaRef.current?.focus();
                   }}
-                  className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-left text-xs font-medium text-muted-foreground transition-all hover:border-primary/40 hover:text-foreground hover:bg-primary/5 hover:shadow-sm"
+                  className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-left text-xs font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground hover:bg-primary/5 hover:shadow-sm"
                 >
                   <ChevronRight className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
                   {action}

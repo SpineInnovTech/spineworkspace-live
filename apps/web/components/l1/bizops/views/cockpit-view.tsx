@@ -78,7 +78,7 @@ function LiveKPI({
 
   return (
     <Link href={href}>
-      <Card className="h-28 hover:border-primary/50 transition-all cursor-pointer group">
+      <Card className="h-28 hover:border-primary/50 transition cursor-pointer group">
         <CardContent className="p-4 h-full flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">

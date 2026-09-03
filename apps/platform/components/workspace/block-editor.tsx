@@ -178,7 +178,7 @@ function BlockView({
           value={block.content}
           onChange={(e) => onChange(block.id, { content: e.target.value })}
           placeholder="Callout…"
-          className="w-full bg-transparent text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full bg-transparent text-sm leading-relaxed text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
           aria-label="Callout block"
         />
       </div>
@@ -198,7 +198,7 @@ function BlockView({
           value={block.content}
           onChange={(e) => onChange(block.id, { content: e.target.value })}
           placeholder="To-do…"
-          className={`w-full bg-transparent text-sm leading-relaxed outline-none placeholder:text-muted-foreground ${
+          className={`w-full bg-transparent text-sm leading-relaxed outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground ${
             block.checked ? "text-muted-foreground line-through" : "text-foreground"
           }`}
           aria-label="To-do block"
@@ -213,7 +213,7 @@ function BlockView({
         value={block.content}
         onChange={(e) => onChange(block.id, { content: e.target.value })}
         placeholder="Heading"
-        className="w-full bg-transparent px-1 text-lg font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
+        className="w-full bg-transparent px-1 text-lg font-semibold tracking-tight text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
         aria-label="Heading block"
       />
     );
@@ -225,7 +225,7 @@ function BlockView({
       onChange={(e) => onChange(block.id, { content: e.target.value })}
       placeholder="Type something…"
       rows={Math.max(1, Math.ceil(block.content.length / 90))}
-      className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+      className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
       aria-label="Text block"
     />
   );

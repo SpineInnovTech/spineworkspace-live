@@ -181,7 +181,7 @@ export function AgentActivationDrawer({
                   setExecutionResult(null);
                   setActionNotice(null);
                 }}
-                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all ${
+                className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition ${
                   isSelected
                     ? "border-primary bg-primary/10 shadow-sm"
                     : "border-border bg-card/60 hover:border-primary/50 hover:bg-card"
@@ -343,7 +343,7 @@ export function AgentActivationDrawer({
             type="button"
             disabled={isExecuting || !prompt.trim()}
             onClick={handleExecute}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
           >
             {isExecuting ? (
               <>

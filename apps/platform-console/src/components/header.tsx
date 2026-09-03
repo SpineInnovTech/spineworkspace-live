@@ -79,7 +79,7 @@ export function Header({
             <input
               type="text"
               placeholder="Search connectors, users, policies..."
-              className="flex-1 bg-transparent ml-2 text-sm text-[var(--iw-text-primary)] placeholder-[var(--iw-text-muted)] outline-none"
+              className="flex-1 bg-transparent ml-2 text-sm text-[var(--iw-text-primary)] placeholder-[var(--iw-text-muted)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-ring)] focus-visible:ring-offset-2"
             />
           </div>
 

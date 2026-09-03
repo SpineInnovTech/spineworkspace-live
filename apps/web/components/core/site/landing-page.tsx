@@ -260,7 +260,7 @@ function FeaturesSection() {
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="group rounded-2xl border border-border/50 bg-card/50 p-6 transition-all hover:border-primary/30 hover:bg-card hover:shadow-lg hover:shadow-primary/5"
+              className="group rounded-2xl border border-border/50 bg-card/50 p-6 transition hover:border-primary/30 hover:bg-card hover:shadow-lg hover:shadow-primary/5"
             >
               <div
                 className={`mb-4 flex size-10 items-center justify-center rounded-xl ${feature.bg}`}
@@ -357,7 +357,7 @@ function SurfacesSection() {
           {SURFACES.map((surface) => (
             <div
               key={surface.label}
-              className="flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-card/40 py-8 px-4 transition-all hover:border-primary/30 hover:bg-card hover:shadow-md hover:shadow-primary/5"
+              className="flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-card/40 py-8 px-4 transition hover:border-primary/30 hover:bg-card hover:shadow-md hover:shadow-primary/5"
             >
               <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
                 <surface.icon className="size-6 text-primary" aria-hidden="true" />

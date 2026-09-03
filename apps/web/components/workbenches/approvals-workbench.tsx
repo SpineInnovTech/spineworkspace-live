@@ -321,7 +321,7 @@ function ApprovalCard({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-card transition-all",
+        "rounded-xl border bg-card transition",
         selected
           ? "border-primary/40 shadow-md shadow-primary/5"
           : "border-border hover:border-border/80"

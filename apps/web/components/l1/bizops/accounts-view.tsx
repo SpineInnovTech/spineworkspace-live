@@ -115,7 +115,7 @@ export function AccountsView() {
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value)}
-            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
+            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
           >
             <option value="all">All Tiers</option>
             <option value="enterprise">Enterprise</option>
@@ -175,7 +175,7 @@ function AccountCard({ account }: { account: Account }) {
   const healthLabel = getHealthLabel(account.healthScore);
 
   return (
-    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group">
+    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition cursor-pointer group">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className="text-xl">{account.logo}</span>
@@ -226,7 +226,7 @@ function AccountCard({ account }: { account: Account }) {
         </div>
         <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
           <div
-            className="h-full rounded-full transition-all"
+            className="h-full rounded-full transition"
             style={{ width: `${account.healthScore}%`, backgroundColor: healthColor }}
           />
         </div>
@@ -300,7 +300,7 @@ function AccountListItem({ account }: { account: Account }) {
   const healthColor = getHealthColor(account.healthScore);
 
   return (
-    <div className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer flex items-center gap-4">
+    <div className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer flex items-center gap-4">
       <span className="text-lg shrink-0">{account.logo}</span>
       <div className="flex-1 min-w-0">
         <div className="text-sm" style={{ fontWeight: 500 }}>

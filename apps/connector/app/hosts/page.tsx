@@ -59,7 +59,7 @@ export default function HostsPage() {
           return (
             <div
               key={host.hostId}
-              className={`cursor-pointer rounded-lg border bg-card p-5 text-card-foreground transition-all ${isSelected ? "border-primary ring-2 ring-primary" : "border-border hover:border-primary/40"}`}
+              className={`cursor-pointer rounded-lg border bg-card p-5 text-card-foreground transition ${isSelected ? "border-primary ring-2 ring-primary" : "border-border hover:border-primary/40"}`}
               onClick={() => setSelected(isSelected ? null : host.hostId)}
               role="button"
               tabIndex={0}

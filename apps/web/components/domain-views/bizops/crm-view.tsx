@@ -124,7 +124,7 @@ export function CRMView() {
           <select
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value as any)}
-            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
+            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
           >
             <option value="all">All Stages</option>
             {STAGES.map((s) => (
@@ -138,7 +138,7 @@ export function CRMView() {
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`px-3 py-1 rounded text-xs transition-all capitalize ${view === v ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+                className={`px-3 py-1 rounded text-xs transition capitalize ${view === v ? "bg-card shadow-sm" : "text-muted-foreground"}`}
               >
                 {v}
               </button>
@@ -171,7 +171,7 @@ export function CRMView() {
                   {stageLeads.map((lead) => (
                     <div
                       key={lead.id}
-                      className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
+                      className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
                     >
                       <div className="flex items-start justify-between mb-1">
                         <p className="text-sm font-medium truncate">{lead.name}</p>

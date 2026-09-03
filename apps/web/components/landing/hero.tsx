@@ -194,7 +194,7 @@ export function Hero() {
             {visibleItems.map((item, i) => (
               <div
                 key={`${item.title}-${i}`}
-                className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border transition-all duration-500"
+                className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border transition duration-500"
                 style={{
                   opacity: i === 0 ? 1 : i === 1 ? 0.85 : 0.55,
                   transform: `translateY(${i * 1}px)`,

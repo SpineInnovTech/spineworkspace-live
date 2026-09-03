@@ -457,7 +457,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
               return (
                 <div
                   key={domain.id}
-                  className={`pt-3 first:pt-0 group rounded-xl p-3 transition-all hover:bg-muted/40 ${
+                  className={`pt-3 first:pt-0 group rounded-xl p-3 transition hover:bg-muted/40 ${
                     isCurrent ? "border border-primary/40 bg-primary/5" : ""
                   }`}
                 >

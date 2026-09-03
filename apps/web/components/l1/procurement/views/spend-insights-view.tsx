@@ -192,7 +192,7 @@ export function SpendInsightsView() {
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2">
                   <div
-                    className="w-full bg-primary/80 rounded-t transition-all hover:bg-primary"
+                    className="w-full bg-primary/80 rounded-t transition hover:bg-primary"
                     style={{ height: `${Math.max(height, 4)}%` }}
                     title={`${item.date}: ${formatCurrency(item.mrr)}`}
                   />

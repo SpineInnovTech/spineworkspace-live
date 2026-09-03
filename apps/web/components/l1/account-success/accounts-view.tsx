@@ -207,7 +207,7 @@ function GridView({
         <div
           key={acc.id}
           onClick={() => onSelect(acc)}
-          className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+          className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer group"
         >
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -423,7 +423,7 @@ function KanbanView({
               <div
                 key={acc.id}
                 onClick={() => onSelect(acc)}
-                className="bg-card border border-border rounded-lg p-3 hover:shadow-md transition-all cursor-pointer"
+                className="bg-card border border-border rounded-lg p-3 hover:shadow-md transition cursor-pointer"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-lg">{acc.logo}</span>
@@ -682,7 +682,7 @@ function HealthBar({ label, value, max }: { label: string; value: number; max: n
       </div>
       <div className="h-2 bg-secondary rounded-full overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-500"
+          className="h-full rounded-full transition duration-500"
           style={{ width: `${pct}%`, backgroundColor: color }}
         />
       </div>

@@ -297,7 +297,7 @@ function AgendaView({ events }: { events: CalendarEvent[] }) {
                 return (
                   <div
                     key={ev.id}
-                    className="flex items-center gap-3 p-3 bg-card border border-border rounded-lg hover:shadow-sm transition-all cursor-pointer"
+                    className="flex items-center gap-3 p-3 bg-card border border-border rounded-lg hover:shadow-sm transition cursor-pointer"
                   >
                     <div
                       className="w-8 h-8 rounded-lg flex items-center justify-center"

@@ -1038,6 +1038,13 @@ in one commit:
   no receipts). The route had zero inbound links (not in nav or landing surfaces), so it was
   unreachable; the page and its three components were deleted.
 
+**Addendum (2026-09-04, all-apps re-sweep):** one more live sibling, in the platform app —
+`apps/platform/components/home/command-rail.tsx` rendered the same four literal OODA buttons
+(OODA control grammar) on the platform shell home. Deleted, with its import/usage removed from
+`app/(shell)/page.tsx`, a dead `fourButtons` import removed from `app/(shell)/agents/page.tsx`,
+and the `OodaAction`/`fourButtons`/`oodaPhase` data model removed from `apps/platform/lib/data.ts`.
+Zero OODA references remain in `apps/platform` (verified 2026-09-04).
+
 ---
 
 ## G-30 · UI surfaces spoke the pre-canon vocabulary — **MEDIUM · PARTIALLY FIXED 2026-09-04** *(new, 2026-09-04)*
@@ -1061,13 +1068,17 @@ canonical vocabulary and drift watch, [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-
 - **"AI Workbench" appears zero times in any UI.** The canonical second Workbench is unnamed on
   screen while Twin-labelled code carries its role. Whichever surface becomes the AI Workbench
   entry point needs its canonical name.
-- WIG anti-pattern inventory from the same pass: 242 `transition-all` / `transition: all` uses and
-  325 `outline-none` uses in web components/pages need a focus-replacement and property-listing
-  audit (secondary to canon work).
+- **WIG anti-pattern inventory — cleared 2026-09-04 (all-apps design-system sweep):** all 251
+  `transition-all` uses converted to `transition` (bounded property lists) across `apps/*`; 78
+  focus-visible outline repairs applied to interactive fields (web, platform, platform-console —
+  the latter using its `--iw-ring` convention); 8 `transition: all` CSS rules expanded to explicit
+  property lists (`spine-theme.css` in marketing and web, landing-page `styles.css`). Two upstream
+  shadcn sites (`components/ui/tabs.tsx`, `components/ui/input-otp.tsx`) and two marketplace fields
+  with existing `focus:border-primary` indication intentionally left as-is. Typechecks pass
+  (web, platform, platform-console, workspace).
 
 **Required fix:** name the AI Workbench surface when it is built/promoted; keep new UI copy inside
-the §3 vocabulary; schedule the focus-state and transition-property audit as ordinary frontend
-hygiene.
+the §3 vocabulary.
 
 ---
 
@@ -1117,8 +1128,16 @@ that presents the platform's own architecture story.
   pass and are clean — only legitimate company usage (publisher names, `IntegrateWiseMobileClient`
   class names) remains there.
 - Metadata titles in the live `/workspace` surfaces ("Founder Dashboard", "Template Library")
-  presented the product as "IntegrateWise"; fixed 2026-09-04 in the G-23 deletion pass →
+  presented the product as "IntegrateWise"; fixed 2026-09-04 in the G-29 deletion pass →
   "SpineWorkspace".
+
+**Addendum (2026-09-04, all-apps re-sweep):** three further pre-canon docs missed by the bulk
+stamp are now stamped — `apps/docs/architecture/GLOSSARY.mdx` (with a drift note that the OODA
+"control grammar" framing is retired — context actions are ambient per the canon),
+`apps/docs/architecture/TWIN_WORKBENCH.mdx`, and `apps/docs/architecture/TWIN.mdx` (no H1; banner
+inserted after frontmatter). One remaining product-name drift fixed: `apps/workspace/src/app/layout.tsx`
+page title "IntegrateWise Workspace" → "SpineWorkspace"; and `apps/web/app/capabilities/page.tsx`
+OODA prose reworded ("observe, orient, decide, act" → "from signal to governed action").
 
 **Required fix:** a documentation pass that rewrites or prunes the 70 stamped lineage docs; until
 then the banners prevent readers from treating pre-canon doctrine as authority.

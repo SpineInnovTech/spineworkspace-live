@@ -1080,7 +1080,7 @@ function ConnectorCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col border border-border/50 rounded-xl p-4 transition-all duration-150 hover:border-border hover:shadow-sm hover:bg-muted/20",
+        "group relative flex flex-col border border-border/50 rounded-xl p-4 transition duration-150 hover:border-border hover:shadow-sm hover:bg-muted/20",
         isConnected && "border-primary/30 bg-primary/[0.02] shadow-sm",
         needsReauth && "border-amber-500/30"
       )}

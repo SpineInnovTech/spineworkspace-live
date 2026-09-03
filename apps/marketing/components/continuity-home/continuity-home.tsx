@@ -32,7 +32,7 @@ export function ContinuityHome() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div
-            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition-all duration-700`}
+            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition duration-700`}
           >
             <div className="p-6 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
@@ -58,7 +58,7 @@ export function ContinuityHome() {
           </div>
 
           <div
-            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition-all duration-700`}
+            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition duration-700`}
           >
             <div className="p-6 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
@@ -82,7 +82,7 @@ export function ContinuityHome() {
           </div>
 
           <div
-            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition-all duration-700`}
+            className={`iw-continuity-features transform ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} transition duration-700`}
           >
             <div className="p-6 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">

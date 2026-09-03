@@ -79,7 +79,7 @@ export default function LoginPage() {
                 setMode(m);
                 setError("");
               }}
-              className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-all ${
+              className={`flex-1 rounded-md py-1.5 text-sm font-medium transition ${
                 mode === m
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"

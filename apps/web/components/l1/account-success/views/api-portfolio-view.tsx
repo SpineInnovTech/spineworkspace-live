@@ -124,15 +124,15 @@ export function ApiPortfolioView() {
         {total > 0 && (
           <div className="h-2 bg-muted rounded-full overflow-hidden flex">
             <div
-              className="h-full bg-iw-forest-bright transition-all"
+              className="h-full bg-iw-forest-bright transition"
               style={{ width: `${(healthy / total) * 100}%` }}
             />
             <div
-              className="h-full bg-iw-gold transition-all"
+              className="h-full bg-iw-gold transition"
               style={{ width: `${(warning / total) * 100}%` }}
             />
             <div
-              className="h-full bg-iw-red transition-all"
+              className="h-full bg-iw-red transition"
               style={{ width: `${((critical + offline) / total) * 100}%` }}
             />
           </div>

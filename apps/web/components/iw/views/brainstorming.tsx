@@ -184,7 +184,7 @@ Would you like me to draft the mitigation plan and route it for your approval?"
                 </Button>
               </div>
               <textarea
-                className="flex-1 max-h-32 min-h-[44px] resize-none bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
+                className="flex-1 max-h-32 min-h-[44px] resize-none bg-transparent py-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
                 placeholder="Ask your Twin Co-worker or brainstorm an idea..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

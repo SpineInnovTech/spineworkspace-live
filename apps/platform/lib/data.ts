@@ -103,29 +103,6 @@ export const discovery: DiscoveryManifest = {
 };
 
 /* ----------------------------------------------------------------------------
- * OODA — the human control grammar (the "Four Buttons")
- * ------------------------------------------------------------------------- */
-
-export interface OodaAction {
-  phase: "Observe" | "Orient" | "Decide" | "Act";
-  label: string;
-  meaning: string;
-  approval: "none" | "policy" | "human";
-}
-
-export const fourButtons: OodaAction[] = [
-  { phase: "Observe", label: "Store in Spine", meaning: "Capture truth", approval: "none" },
-  { phase: "Orient", label: "Ask your Twin", meaning: "Understand the work", approval: "none" },
-  { phase: "Decide", label: "Assign your Twin", meaning: "Delegate intent", approval: "policy" },
-  {
-    phase: "Act",
-    label: "Approve Twin's Action",
-    meaning: "Authorize execution",
-    approval: "human",
-  },
-];
-
-/* ----------------------------------------------------------------------------
  * Active Context — assembled from material clicks, keeps Twin silent
  * ------------------------------------------------------------------------- */
 
@@ -144,7 +121,6 @@ export interface ActiveContext {
   projectionId: string;
   contractVersion: string;
   freshness: Freshness;
-  oodaPhase: OodaAction["phase"];
   relationships: { label: string; type: string }[];
   timeline: { at: string; event: string }[];
   evidence: ContextEvidence[];
@@ -159,7 +135,6 @@ export const activeContext: ActiveContext = {
   projectionId: "proj.opportunity.detail",
   contractVersion: "v1.4",
   freshness: "live",
-  oodaPhase: "Orient",
   relationships: [
     { label: "Acme Corp", type: "Account" },
     { label: "Master Services Agreement", type: "Document" },

@@ -488,7 +488,7 @@ export function SpineSelfOrganizingLanding() {
               <button
                 key={role.id}
                 onClick={() => setActiveRole(role.id as keyof typeof roleProjections)}
-                className={`px-4 py-2 rounded text-xs font-semibold transition-all ${
+                className={`px-4 py-2 rounded text-xs font-semibold transition ${
                   activeRole === role.id
                     ? "bg-[var(--iw-primary)] text-black shadow-[var(--iw-shadow-md)]"
                     : "bg-[var(--iw-border)] text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] border border-[var(--iw-bg-hover)]"

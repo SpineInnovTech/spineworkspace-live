@@ -33,7 +33,7 @@ export function ReadinessBar({ department }: ReadinessBarProps) {
       <div className="flex-1">
         <div className="h-1.5 w-full rounded-full bg-muted">
           <div
-            className={`h-1.5 rounded-full transition-all ${stateColors[state] ?? "bg-zinc-400"}`}
+            className={`h-1.5 rounded-full transition ${stateColors[state] ?? "bg-zinc-400"}`}
             style={{ width: `${Math.round(score * 100)}%` }}
           />
         </div>

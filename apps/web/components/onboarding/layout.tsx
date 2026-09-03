@@ -59,7 +59,7 @@ export function OnboardingLayout({
                   onClick={() => onStepEdit?.(idx + 1)}
                   aria-label={onStepEdit ? `Edit ${step.label}` : undefined}
                   className={cn(
-                    "flex items-center justify-center w-8 h-8 rounded-full border-2 font-medium text-sm transition-all",
+                    "flex items-center justify-center w-8 h-8 rounded-full border-2 font-medium text-sm transition",
                     onStepEdit ? "cursor-pointer" : "cursor-default",
                     step.completed
                       ? "bg-primary border-primary text-primary-foreground"
@@ -125,7 +125,7 @@ export function OnboardingLayout({
               onClick={onContinue}
               disabled={continueDisabled}
               className={cn(
-                "px-8 py-2 rounded-lg font-medium transition-all",
+                "px-8 py-2 rounded-lg font-medium transition",
                 continueDisabled
                   ? "bg-muted text-muted-foreground cursor-not-allowed"
                   : "bg-primary text-primary-foreground hover:shadow-lg hover:scale-105"

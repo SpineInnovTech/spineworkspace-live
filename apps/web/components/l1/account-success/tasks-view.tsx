@@ -176,7 +176,7 @@ export function TasksView() {
               <select
                 value={groupBy}
                 onChange={(e) => setGroupBy(e.target.value as GroupBy)}
-                className="text-xs bg-transparent outline-none cursor-pointer text-foreground"
+                className="text-xs bg-transparent outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer text-foreground"
               >
                 <option value="due-date">Due Date</option>
                 <option value="assignee">Assignee</option>

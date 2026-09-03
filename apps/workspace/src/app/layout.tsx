@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Workspace",
+  title: "SpineWorkspace",
   description:
     "Customer-facing continuity workspace for operational work, knowledge and governed AI.",
 };

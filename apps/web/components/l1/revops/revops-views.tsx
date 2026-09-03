@@ -131,7 +131,7 @@ export function PipelineView() {
                   <div className="flex-1 relative">
                     <div className="h-10 bg-secondary rounded-lg overflow-hidden">
                       <div
-                        className="h-full rounded-lg flex items-center px-3 transition-all"
+                        className="h-full rounded-lg flex items-center px-3 transition"
                         style={{
                           width: `${Math.max(pct, 10)}%`,
                           backgroundColor: cfg?.color || "#8a8580",
@@ -293,7 +293,7 @@ export function ForecastView() {
                   </div>
                   <div className="h-3 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full transition"
                       style={{ width: `${Math.min(100, pct)}%`, backgroundColor: c.color }}
                     />
                   </div>
@@ -461,7 +461,7 @@ export function QuotaView() {
               </span>
               <div className="h-2.5 bg-secondary rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className="h-full rounded-full transition"
                   style={{
                     width: `${Math.min(100, rep.attainment)}%`,
                     backgroundColor:

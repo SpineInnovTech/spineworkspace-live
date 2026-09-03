@@ -151,7 +151,7 @@ function DocGrid({ docs }: { docs: CSMDocument[] }) {
         return (
           <div
             key={doc.id}
-            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer group"
           >
             <div className="w-full h-20 bg-secondary rounded-lg flex items-center justify-center mb-3">
               <div style={{ color: ti.color }}>{ti.icon}</div>

@@ -37,7 +37,6 @@ import {
   Check,
 } from "lucide-react";
 import Link from "next/link";
-import { fourButtons } from "@/lib/data";
 
 interface PlatformAgent {
   id: string;
@@ -574,7 +573,7 @@ export default function AgentsPage() {
             return (
               <div
                 key={agent.id}
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/50 shadow-sm"
+                className="flex flex-col rounded-xl border border-border bg-card p-5 transition hover:border-primary/50 shadow-sm"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -630,7 +629,7 @@ export default function AgentsPage() {
             return (
               <div
                 key={agent.id}
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/50 shadow-sm"
+                className="flex flex-col rounded-xl border border-border bg-card p-5 transition hover:border-primary/50 shadow-sm"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -684,7 +683,7 @@ export default function AgentsPage() {
             return (
               <div
                 key={agent.id}
-                className="flex flex-col rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/50 shadow-sm"
+                className="flex flex-col rounded-xl border border-border bg-card p-5 transition hover:border-primary/50 shadow-sm"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
