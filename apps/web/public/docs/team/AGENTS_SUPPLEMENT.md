@@ -156,9 +156,14 @@ Every piece of data — regardless of source, type, or urgency — must pass thr
 
 ## 8. AI Agent System
 
-**Only One Cognitive Twin**
+**One Twin, governed Spine Agents**
 
-The system operates with a single Cognitive Twin per tenant/workspace, not multiple specialized agents. This twin:
+Per the Founder Canon and ADR-2026-08-31-01, each user has one **Twin** operating inside the AI
+Workbench. The Twin is the user's AI work partner and coordination intelligence — it is not the
+canonical truth authority. The Twin coordinates specialized **Spine Agents** (triage, schema,
+discovery, tuning, collaboration-log — see `services/iw-agent-runtime/src/agents/`), which
+perform bounded work through approved capabilities and coordinate through shared Work state,
+evidence and handoffs:
 
 - Maintains continuity across all interactions
 - Learns from all approved/rejected actions
@@ -168,6 +173,9 @@ The system operates with a single Cognitive Twin per tenant/workspace, not multi
 **Key Principles**:
 
 - Approval-only execution: Every agent proposal passes through the HITL gate
+- Governance outcomes are ALLOW · DENY · REQUIRE_APPROVAL · BOUNDED_DELEGATION (see
+  `@integratewise/capability` governance); delegation is explicit, capability-scoped policy —
+  confidence never grants authority
 - The Think Engine generates situations and proposed actions
 - The Govern layer enforces policy compliance
 - The HITL component presents proposals to the human approver
