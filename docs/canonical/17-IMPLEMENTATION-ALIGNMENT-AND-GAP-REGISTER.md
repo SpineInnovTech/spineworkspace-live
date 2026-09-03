@@ -344,6 +344,14 @@ the human-AI interface as **Twin**, with no Coworker beside it.
 So the Product Manual's layer-9 *Coworker* is **retired, absorbed into Twin**. Not a separate
 concept, not a second orchestration authority.
 
+> **Update 2026-09-04:** the founder's Final Architecture record
+> ([`FOUNDER-FINAL-ARCHITECTURE-2026-09-04.md`](FOUNDER-FINAL-ARCHITECTURE-2026-09-04.md) §13,
+> [ADR-2026-09-04-03](adr/ADR-2026-09-04-03-founder-final-architecture.md)) restores **Coworker**
+> as a distinct concept — the contextual companion that helps assemble active context and
+> communication, still not a second orchestration authority. As the later founder decision it
+> supersedes this entry's resolution; the text above stands as the dated measurement of the
+> 2026-08-31 Founder Canon era. Product/UI surfaces follow ADR-2026-09-04-03.
+
 ---
 
 ## G-04 · "Workbench" means several different things — **PARTLY CLOSED 2026-08-31**
