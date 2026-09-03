@@ -1142,3 +1142,45 @@ OODA prose reworded ("observe, orient, decide, act" → "from signal to governed
 **Required fix:** a documentation pass that rewrites or prunes the 70 stamped lineage docs; until
 then the banners prevent readers from treating pre-canon doctrine as authority.
 
+## G-27 · App UI tokens drifted off the Salesforce-blue design-language foundation — **MEDIUM · PARTIALLY FIXED 2026-09-04** *(new, 2026-09-04)*
+
+`SPINE_DESIGN_LANGUAGE_V1.md` §3.1 declares the base identity: **Salesforce blue on white**
+(light `#0176d3`, dark `#00a1e0`), implemented canonically in
+`packages/design-system/src/foundation/tokens.css` (`--iw-primary` and friends). The all-apps
+token sweep (2026-09-04) found three apps hard-coding their own brand hue instead of consuming
+the foundation:
+
+- `apps/web/app/globals.css` — "Webflow-inspired cooler theme" with indigo
+  `oklch(0.55 0.18 265)` primary/accent/ring/charts/sidebar tokens overriding the foundation
+  it already imports.
+- `apps/platform/app/globals.css` — same indigo palette, no design-system dependency at all.
+- `apps/docs/app/globals.css` — literal copy of web's indigo theme ("mirrors apps/web"),
+  no design-system dependency.
+- `apps/portfolio/app/globals.css` — v2-style HSL vars with an indigo-leaning
+  `--primary: 223 67% 54%`.
+
+**Fixed 2026-09-04:** web light + dark blocks re-pointed (`--primary`, `--primary-foreground`,
+`--accent`, `--accent-foreground`, `--ring`, `--chart-1/2`, `--sidebar-*` family) to
+`var(--iw-*)` foundation refs, keeping local neutral surfaces; platform and docs gained the
+`@integratewise/design-system` workspace dependency plus first-line
+`@import "@integratewise/design-system/styles.css";` and the same re-pointing
+(`--success` oklch token left as-is); portfolio primary/ring re-hued to `207 99% 42%`
+(light) / `197 100% 44%` (dark) and the accent family re-hued to match
+(`210 99% 26%` foreground light, `197 90% 85%` dark). Neutral surfaces (hue 250 oklch,
+hue 211 HSL) intentionally retained per app.
+
+**Still open (deliberate sub-brand/legacy flags):**
+- `packages/one-access-ui` ships a distinct green sub-brand (`--oa-primary: #1f6f43`)
+  consumed by `apps/one-access-console` and `apps/auth`. Not a drift — a bounded sub-brand —
+  but it should be ratified in the design language doc before it spreads.
+- `apps/marketing` landing page and `apps/web` `spine-theme` use warm-dark sand/gold surfaces
+  that sit outside the Salesforce-blue identity; reconcile in a dedicated pass.
+- `apps/docs` landing-page palette (forest-green/paper) likewise predates the design language.
+- `apps/web/styles/globals.css` is an unused legacy neutral shadcn file unreferenced by code;
+  delete in a cleanup pass.
+
+**Required fix:** extend `SPINE_DESIGN_LANGUAGE_V1.md` to ratify (or retire) the green
+one-access sub-brand and the warm-dark/forest-green marketing surfaces, then converge those
+tokens; until then the four fixed apps now resolve brand color from the single foundation
+source.
+
