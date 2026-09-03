@@ -17,7 +17,7 @@
 | `relationships`      | `Relationship[]`        | Entity relationship graph                         |
 | `timeline`           | `TimelineEvent[]`       | Entity activity timeline                          |
 | `memory`             | `Memory[]`              | Derived memory (learnings, conversations)         |
-| `knowledge`          | `Knowledge`             | IQ Hub context (topics, learnings, conversations) |
+| `knowledge`          | `Knowledge`             | Derived knowledge context (topics, learnings, conversations) |
 | `signals`            | `Signal[]`              | Intelligence signals                              |
 | `capabilities`       | `Capability[]`          | Available workspace capabilities                  |
 | `governance`         | `GovernanceDecision[]`  | Policy gate decisions                             |
@@ -33,7 +33,10 @@
 
 - `entities` uses `Map<string, Entity[]>` for efficient grouped access
 - `memory` is derived, never canonical — written by Intelligence Agent
-- `knowledge` comes from IQ Hub, never from Spine directly
+- `knowledge` comes from the derived-intelligence plane (topic summaries, learnings,
+  conversations — see `apps/web/public/docs/adr/005-iq-hub-derived-intelligence-only.md`), never
+  from canonical Spine reads directly; organizational knowledge reaches the Workbench through
+  governed Spine promotion (KnowledgeRecord) and entity evidence, not through this field
 - `provenance` is mandatory for audit trail
 - `composed_by` is always `"projection-engine"` — no other producer allowed
 

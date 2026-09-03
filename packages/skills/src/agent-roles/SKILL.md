@@ -21,7 +21,7 @@ surface only on material value, and never act without governed approval.
 ```
 Twin (sole user-facing agent)
     |
-    ├── Coworker (coordination between agents)
+    ├── Coworker / Collaboration Log (context assembly + coordination notes)
     ├── Triage Agent (signal classification)
     ├── Schema Agent (schema management)
     ├── Discovery Agent (capability scanning)
@@ -232,9 +232,15 @@ Internal: marketplace.items.list, capabilities.list
 
 ---
 
-## 5. Coworker Agent
+## 5. Coworker / Collaboration Log Agent
 
-**File:** `services/iw-agent-runtime/src/agents/coworker-agent.ts`
+**File:** `services/iw-agent-runtime/src/agents/collaboration-log-agent.ts`
+
+> Renamed from `coworker-agent.ts` (see the legacy marker in
+> `services/pipeline/src/memory-promoter.ts`). ADR-2026-09-04-03 restores **Coworker** in the
+> canon as the contextual companion that helps assemble active context and communication —
+> not a second orchestration authority. The runtime role currently carrying that behavior is
+> the Collaboration Log Agent; a dedicated Coworker actor under the canon name is pending.
 
 ### Role
 

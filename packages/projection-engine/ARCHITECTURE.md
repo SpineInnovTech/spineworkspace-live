@@ -18,7 +18,7 @@
 | `inbox()`                | Prioritized attention items                                       |
 | Entity Assembly          | Read tenant-authorized canonical entities from Neon through Spine |
 | Relationship Resolution  | Build entity relationship graph                                   |
-| Knowledge Enrichment     | Attach IQ Hub context (topic summaries, learnings, conversations) |
+| Knowledge Enrichment     | Attach derived knowledge context (topic summaries, learnings, conversations) |
 | Signal Enrichment        | Attach intelligence signals (critical, high, medium, low)         |
 | Capability Resolution    | Determine available/active capabilities per tenant                |
 | Governance Evaluation    | Evaluate policy gates for each capability                         |
@@ -80,7 +80,7 @@ Adaptive Spine (D1/KV/R2)
         ↓
   RelationshipResolver.resolve()
         ↓
-  KnowledgeEnricher.enrich()    ← IQ Hub
+  KnowledgeEnricher.enrich()    ← Derived knowledge plane
   SignalEnricher.enrich()       ← Intelligence
   CapabilityResolver.resolve()  ← Capability Fabric
   GovernanceEvaluator.evaluate()← Governance
