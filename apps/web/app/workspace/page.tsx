@@ -2,7 +2,7 @@ import { FounderDashboard } from "@/components/workspace/founder-dashboard";
 import { AppShell } from "@/components/app-shell";
 
 export const metadata = {
-  title: "Founder Dashboard | IntegrateWise Workspace",
+  title: "Founder Dashboard | SpineWorkspace",
   description: "Your startup's operational hub with unified view of customers, team, and metrics",
 };
 

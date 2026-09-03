@@ -1001,7 +1001,7 @@ Recorded so gaps are read in context:
   founder Architecture Flow record's onboarding doctrine.
 ---
 
-## G-29 · An orphaned surface still exposes four literal context-action buttons outside the governed path — **HIGH** *(new, 2026-09-04)*
+## G-29 · An orphaned surface still exposes four literal context-action buttons outside the governed path — **HIGH · FIXED 2026-09-04** *(new, 2026-09-04)*
 
 **Canon:** §3A — the four context actions are ambient affordances bound to a specific owner, never
 a persistent toolbar: *"the interface never exposes four literal global controls"*
@@ -1022,6 +1022,21 @@ next surface builder can inherit it as if it were an approved pattern.
 **Required fix:** delete the orphaned `workbench-router` + `department-workbench` pair, or rebuild
 it against `ContextActionSlot` with the actions surfaced per-owner. Do not ship the literal
 toolbar anywhere.
+
+**Fixed (2026-09-04, later the same day):** deletion chosen, following the G-11 precedent. Deleted
+in one commit:
+- The G-29 pair plus **seven more orphaned files** in `apps/web/components/workbench/`
+  (`five-zone-shell`, `ooda-buttons`, `entity-detail`, `entity-grid`, `lifecycle-view`,
+  `store-spine-modal`, `twin-signal-feed`) — all with zero importers (verified 2026-09-04).
+  `action-ledger`, `dashboards`, `role-based-workbench`, `workbench-shell` remain: they are the
+  only files still imported (solely by `components/_deprecated/**`).
+- **A live sibling of the same class, found during deletion prep:**
+  `apps/web/app/workspace/sales/page.tsx` rendered the four literal action buttons
+  (`Store in Spine / Ask your Twin / Assign Your Twin / Approve Twin's Action`) via
+  `components/workspace/ooda-buttons.tsx`, plus an ungoverned four-button row inside
+  `sales-workbench.tsx` — with fake-governance modals (hardcoded demo data, no `ContextActionSlot`,
+  no receipts). The route had zero inbound links (not in nav or landing surfaces), so it was
+  unreachable; the page and its three components were deleted.
 
 ---
 
@@ -1056,7 +1071,7 @@ hygiene.
 
 ---
 
-## G-31 · Alignment spec and root agent instructions point at retired documents and a nonexistent app — **MEDIUM** *(new, 2026-09-04)*
+## G-31 · Alignment spec and root agent instructions point at retired documents and a nonexistent app — **MEDIUM · FIXED 2026-09-04** *(new, 2026-09-04)*
 
 **Code:**
 - `apps/web/public/docs/architecture/CODEBASE_ALIGNMENT_SPEC.md:77,128` — names `apps/live` as the
@@ -1071,6 +1086,14 @@ two-scope memory) as their first read, and the service-alignment plan references
 not exist.
 
 **Required fix:** update `AGENTS.md` to read order from the current canon (`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`, then the 6.1 suite) and correct the alignment spec's frontend table to the actual app set — or stamp the spec superseded if the live gap register has replaced it.
+
+**Fixed (2026-09-04):**
+- Root `AGENTS.md` — header now points at the Founder Canon as current authority; "Current
+  framing" corrected to 2026-08-31; §2 read order is now Canon → gap register → ROADMAP →
+  `ARCHITECTURE_LOCK.md`, with `PRODUCT_FRAMING_LOCK.md` and the other legacy architecture docs
+  demoted to a lineage-only item ("treat any conflict with the Founder Canon as superseded").
+- `CODEBASE_ALIGNMENT_SPEC.md` — stamped **SUPERSEDED (2026-08-31)** in the same day's docs pass,
+  satisfying the spec half via the stamp option (the live gap register has replaced it).
 
 ---
 
@@ -1090,11 +1113,12 @@ that presents the platform's own architecture story.
 - Banner contents are only stamped; the 70 documents' bodies still teach the retired model.
   Rewriting them into the canon model (or deleting them from the public bundle) is a dedicated
   documentation pass and must not happen silently.
-- `apps/web/components/iw/workbench/workbench-router.tsx` + `department-workbench.tsx` orphaned
-  literal OODA toolbar (tracked as G-23).
 - `apps/mobile`, `apps/desktop`, `apps/connector`, `apps/auth`, `apps/activation` were swept this
   pass and are clean — only legitimate company usage (publisher names, `IntegrateWiseMobileClient`
   class names) remains there.
+- Metadata titles in the live `/workspace` surfaces ("Founder Dashboard", "Template Library")
+  presented the product as "IntegrateWise"; fixed 2026-09-04 in the G-23 deletion pass →
+  "SpineWorkspace".
 
 **Required fix:** a documentation pass that rewrites or prunes the 70 stamped lineage docs; until
 then the banners prevent readers from treating pre-canon doctrine as authority.
