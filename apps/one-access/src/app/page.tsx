@@ -12,7 +12,7 @@ export default function HomePage() {
       }}
     >
       <div>
-        <h1 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "1rem" }}>IntegrateWise</h1>
+        <h1 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "1rem" }}>SpineWorkspace</h1>
         <p style={{ color: "#64748b", marginBottom: "1.5rem" }}>Sign in to your workspace</p>
 
         <div style={{ display: "gap", flexDirection: "column", alignItems: "center" }}>

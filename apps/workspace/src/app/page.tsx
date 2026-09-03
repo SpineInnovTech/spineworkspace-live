@@ -134,7 +134,7 @@ export default function WorkspacePage() {
           Infrastructure stays out of the way.
         </h1>
         <p style={styles.intro}>
-          This application is the complete customer-facing IntegrateWise product. It presents
+          This application is the complete customer-facing SpineWorkspace product. It presents
           Spine-backed work, knowledge and governed AI without exposing worker topology, queue
           internals or provider credentials.
         </p>
