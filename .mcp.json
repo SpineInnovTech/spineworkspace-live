@@ -11,6 +11,17 @@
         "INTEGRATEWISE_TENANT_ID": "integratewise",
         "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
       }
+    },
+    "omniroute": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@omniroute/mcp-server"
+      ],
+      "env": {
+        "OMNIROUTE_API_KEY": "sk-9ffbbde6da143acf-37a010-4bec106b"
+      }
     }
   },
   "inputs": [
@@ -25,6 +36,12 @@
       "type": "promptString",
       "description": "Optional tenant override (default: integratewise)",
       "default": "integratewise"
+    },
+    {
+      "id": "omniroute_api_key",
+      "type": "promptString",
+      "description": "OmniRoute API key for model access",
+      "default": "sk-9ffbbde6da143acf-37a010-4bec106b"
     }
   ]
 }

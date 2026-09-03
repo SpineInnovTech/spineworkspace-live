@@ -1,0 +1,3 @@
+- [Spine Bridge architecture: where the pieces actually live in integratewise-live](memory/spine-bridge-architecture-2026-08-26.md) — Spine Bridge is already in integratewise-live/services/*, not iw-spine-network-mcp
+- [Mac workspace state — repos, branches, duplicates (post-cleanup 2026-08-26)](memory/mac-workspace-state-2026-08-26.md) — Repo inventory, branch cleanup results, model config, MCP endpoint
+- [Session log — 2026-08-26 — Spine Bridge consolidation](memory/session-log-2026-08-26.md) — What was done, why, and open threads for next session

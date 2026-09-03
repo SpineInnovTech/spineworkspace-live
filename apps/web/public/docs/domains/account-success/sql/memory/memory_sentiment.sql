@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS memory_sentiment (
     -- Spine linkage (every memory links to exactly one Spine entity)
     entity_type         TEXT NOT NULL,          -- 'account', 'person', 'organization', etc.
     canonical_id        TEXT NOT NULL,          -- stable identity from the Spine
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content: sentiment-specific attributes
     score               REAL,                   -- normalized sentiment score: -1.00 (negative) to +1.00 (positive)

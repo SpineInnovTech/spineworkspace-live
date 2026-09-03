@@ -37,6 +37,15 @@ CREATE TABLE IF NOT EXISTS memory_usage (
     tenant_id TEXT NOT NULL,
     canonical_id TEXT NOT NULL,
     entity_type TEXT NOT NULL,
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Business goal this usage data supports
+    business_objective TEXT,           -- Business objective this usage informs
+    user_journey_stage TEXT,          -- User journey stage: 'awareness', 'consideration', 'adoption', 'retention', 'expansion'
+    business_process TEXT,            -- Business process this usage relates to
+    stakeholder_value TEXT,           -- Value to stakeholders
+    operational_insight TEXT,         -- Operational insights from usage
+    
     version INTEGER NOT NULL DEFAULT 1,
     confidence REAL NOT NULL,
     generated_by TEXT NOT NULL,
@@ -45,7 +54,7 @@ CREATE TABLE IF NOT EXISTS memory_usage (
     status TEXT NOT NULL DEFAULT 'active',
     content TEXT,
     provenance TEXT,
-    TTL INTEGER NOT NULL,
+    ttl_seconds INTEGER NOT NULL,
     expires_at INTEGER NOT NULL,
     created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
     updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
@@ -60,7 +69,7 @@ CREATE TABLE IF NOT EXISTS memory_usage (
     CHECK(status IN ('active', 'expired', 'consolidated', 'archived', 'superseded')),
 
     -- TTL must be positive (seconds until expiry)
-    CHECK(TTL > 0),
+    CHECK(ttl_seconds > 0),
 
     -- Expiry must be at or after creation
     CHECK(expires_at >= created_at)

@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS memory_timeline (
     id              TEXT PRIMARY KEY,               -- UUIDv4: unique memory record identity
     tenant_id       TEXT NOT NULL,                  -- Multi-tenant partition key
     canonical_id    TEXT NOT NULL,                  -- Spine entity UUID (canonical source of truth)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     entity_type     TEXT NOT NULL,                  -- Spine entity type (e.g., 'twin', 'episode', 'signal', 'user', 'team')
     version         INTEGER NOT NULL DEFAULT 1,     -- Optimistic concurrency / memory versioning
     confidence      REAL NOT NULL,                   -- 0.0 = no confidence, 1.0 = absolute certainty

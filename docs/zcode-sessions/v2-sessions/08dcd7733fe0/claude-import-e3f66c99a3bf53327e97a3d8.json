@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "taskId": "claude-import-e3f66c99a3bf53327e97a3d8",
+    "traceId": "346fd267-6eaf-47af-9244-1946d2a30b1b",
+    "title": "Check the reason for mac heating",
+    "workspacePath": "/Users/nirmal/Github",
+    "createdAt": 1785359883502,
+    "updatedAt": 1785359883502,
+    "migrationSource": "claudeCode",
+    "status": "completed"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Check the reason for mac heating",
+      "timestamp": 1785359883502,
+      "turnIndex": 0
+    }
+  ]
+}

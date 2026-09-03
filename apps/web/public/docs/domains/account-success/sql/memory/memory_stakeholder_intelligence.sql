@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS memory_stakeholder_intelligence (
     is_at_risk          INTEGER,                    -- 0 = false, 1 = true (relationship at risk)
     reporting_chain     TEXT,                       -- e.g. "reports_to:{canonical_id}"
     relationships       JSON NOT NULL DEFAULT '[]', -- [{ stakeholder_canonical_id, relation_type, strength }]
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     reasoning           TEXT,                       -- LLM-generated or heuristic explanation
     contributing_factors JSON NOT NULL DEFAULT '[]', -- [{ factor, weight, source }]
     evidence            JSON NOT NULL DEFAULT '[]', -- [{ link, metric, quote, snapshot }]

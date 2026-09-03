@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "taskId": "claude-import-c0457f818097933323efc976",
+    "traceId": "2e40b3ea-cb80-4446-8bd2-014c7b2c76f9",
+    "title": "Create new agent\n   Describe what this agent shoul...",
+    "workspacePath": "/Users/nirmal/Github/integratewise-live",
+    "createdAt": 1782842161720,
+    "updatedAt": 1782842170401,
+    "migrationSource": "claudeCode",
+    "status": "completed"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Create new agent\n   Describe what this agent should do and when it should be used (be comprehensive for best results)\n\n   e.g., Help me write unit tests for my code...\n\n    Enter to submit · ctrl+g to open in editor · Esc to go back",
+      "timestamp": 1782842161720,
+      "turnIndex": 0
+    },
+    {
+      "role": "assistant",
+      "content": "What should this agent do? Give me a description of:\n\n1. **Purpose** — what tasks should it handle?\n2. **When to use** — what triggers or keywords should invoke it?\n3. **Tools it needs** — should it read/write files, run shell commands, search the web, etc.?\n\nFor example: \"A deploy agent that handles wrangler deploys for our Cloudflare workers, validates wrangler.toml config, checks secrets, and runs post-deploy verification.\"",
+      "timestamp": 1782842170401,
+      "turnIndex": 0
+    }
+  ]
+}

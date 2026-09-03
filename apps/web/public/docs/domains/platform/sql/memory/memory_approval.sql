@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS memory_approval (
     -- Composite foreign key feeler to Spine (enforced at application layer in D1)
     -- Spine entities are identified by (tenant_id, canonical_id, entity_type)
     FOREIGN KEY (tenant_id, canonical_id, entity_type) REFERENCES spine_entity (tenant_id, id, entity_type) ON DELETE CASCADE
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 );
 
 -- ---------------------------------------------------------------------------

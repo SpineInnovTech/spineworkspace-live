@@ -39,6 +39,15 @@ CREATE TABLE IF NOT EXISTS memory_signals (
     tenant_id TEXT NOT NULL,
     canonical_id TEXT NOT NULL, -- Spine entity reference
     entity_type TEXT NOT NULL, -- Spine entity type
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Business goal this signal relates to
+    business_objective TEXT,           -- Business objective this signal indicates
+    strategic_relevance TEXT,          -- Strategic relevance: 'critical', 'high', 'medium', 'low'
+    business_process TEXT,             -- Business process this signal relates to
+    operational_area TEXT,             -- Operational area: 'sales', 'marketing', 'operations', 'finance', 'support'
+    stakeholder_impact TEXT,           -- Which stakeholders are affected
+    
     version INTEGER NOT NULL DEFAULT 1,
     confidence REAL NOT NULL CHECK (confidence >= 0.0 AND confidence <= 1.0),
     generated_by TEXT NOT NULL, -- AI model, agent, or system identifier
@@ -52,7 +61,7 @@ CREATE TABLE IF NOT EXISTS memory_signals (
     severity INTEGER CHECK (severity >= 1 AND severity <= 5), -- 1=info, 5=critical
     parent_memory_id TEXT, -- Graph link: parent/derived memory reference
     superseded_by TEXT, -- Newer version that replaced this record
-    TTL INTEGER, -- Time-to-live in seconds (NULL for L6-L8 persistent memory)
+    ttl_seconds INTEGER, -- Time-to-live in seconds (NULL for L6-L8 persistent memory)
     expires_at INTEGER, -- Unix epoch timestamp when memory expires
     created_at INTEGER NOT NULL DEFAULT (unixepoch()),
     updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
@@ -62,7 +71,7 @@ CREATE TABLE IF NOT EXISTS memory_signals (
     CONSTRAINT chk_memory_signals_status CHECK (status IN ('active', 'expired', 'archived', 'superseded')),
     CONSTRAINT chk_memory_signals_ttl CHECK (
         memory_type IN ('L6', 'L7', 'L8') OR 
-        (TTL IS NOT NULL AND TTL > 0 AND expires_at IS NOT NULL)
+        (ttl_seconds IS NOT NULL AND ttl_seconds > 0 AND expires_at IS NOT NULL)
     ),
     
     -- Foreign key constraints

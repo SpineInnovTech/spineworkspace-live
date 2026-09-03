@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS memory_recommendations (
     -- Link to Spine (always)
     entity_type     TEXT NOT NULL,              -- 'account', 'person', etc.
     canonical_id    TEXT NOT NULL,              -- links to spine entity canonical_id
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content (specific to Recommendations)
     recommendation_type TEXT NOT NULL,          -- 'action', 'alert', 'opportunity', 'risk_mitigation', 'expansion', 'renewal'

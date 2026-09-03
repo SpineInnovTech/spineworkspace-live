@@ -27,6 +27,16 @@ CREATE TABLE IF NOT EXISTS memory_technical_debt (
     tenant_id       TEXT NOT NULL,                            -- Multi-tenant isolation key
     canonical_id    TEXT NOT NULL,                            -- FK to Spine canonical entity
     entity_type     TEXT NOT NULL,                            -- Spine entity type (service, team, project, component, etc.)
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                                     -- Business goal impacted by this technical debt
+    business_objective TEXT,                                -- Business objective affected
+    business_impact TEXT,                                   -- Business impact description
+    user_experience_impact TEXT,                           -- Impact on user experience
+    revenue_impact REAL,                                    -- Estimated revenue impact
+    operational_impact TEXT,                               -- Operational impact description
+    stakeholder_impact TEXT,                               -- Which stakeholders are affected
+    
     version         INTEGER NOT NULL DEFAULT 1,               -- Optimistic concurrency version
 
     -- Memory Metadata (opinionated, required)
@@ -62,8 +72,8 @@ CREATE TABLE IF NOT EXISTS memory_technical_debt (
     resolution_method TEXT,                                   -- How resolved (e.g., "refactored", "deprecated", "documented", "wont_fix")
 
     -- Ephemeral Lifecycle (required for all memory types)
-    TTL             INTEGER NOT NULL
-                        CHECK (TTL >= 0),
+    ttl_seconds     INTEGER NOT NULL
+                        CHECK (ttl_seconds >= 0),
     expires_at      INTEGER NOT NULL
                         CHECK (expires_at >= created_at),
     created_at      INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),

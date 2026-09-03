@@ -35,6 +35,33 @@ CREATE TABLE IF NOT EXISTS memory_evidence (
     tenant_id TEXT NOT NULL,
     canonical_id TEXT NOT NULL,         -- Spine entity reference
     entity_type TEXT NOT NULL,          -- Spine entity type discriminator
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Specific business goal this evidence supports
+    business_objective TEXT,           -- Business objective aligned with
+    strategic_priority TEXT,           -- Strategic priority level: 'critical', 'high', 'medium', 'low'
+    business_timeline_start INTEGER,   -- Business context timeline start (Unix timestamp)
+    business_timeline_end INTEGER,     -- Business context timeline end (Unix timestamp)
+    stakeholders TEXT,                 -- JSON array of stakeholders involved
+    
+    -- Causal Evidence (actual observations, not KPI duplication)
+    evidence_type TEXT NOT NULL,        -- Type of observation: 'renewal_slippage', 'feature_adoption', 'customer_complaint', etc.
+    observation TEXT NOT NULL,          -- What actually happened (human-readable)
+    observed_value REAL,               -- Actual observed numeric value
+    expected_value REAL,               -- Expected/benchmark value
+    variance REAL,                     -- Difference from expected (observed - expected)
+    unit TEXT,                         -- Unit of measurement: 'accounts', 'dollars', 'days', 'percent'
+    observed_at INTEGER NOT NULL,      -- When this observation occurred (Unix timestamp)
+    source TEXT NOT NULL,               -- Source system: 'salesforce', 'billing', 'support', 'usage_analytics'
+    confidence REAL CHECK (confidence >= 0.0 AND confidence <= 1.0),
+    
+    -- Causal Impact (how this affects business state)
+    effect_on_kpi REAL,                -- Calculated impact on relevant KPI
+    affected_kpi_id TEXT,              -- Reference to KPI this evidence affects
+    affected_kpi_name TEXT,            -- Human-readable KPI name
+    risk_implication TEXT,             -- Risk implication if this continues
+    opportunity_implication TEXT,       -- Opportunity if leveraged
+    
     version INTEGER NOT NULL DEFAULT 1,
     confidence REAL NOT NULL,           -- 0.0 to 1.0, opinion strength
     generated_by TEXT NOT NULL,         -- Agent/system that generated this memory
@@ -56,7 +83,9 @@ CREATE TABLE IF NOT EXISTS memory_evidence (
     CONSTRAINT chk_memory_evidence_ttl_positive 
         CHECK (ttl_seconds > 0),
     CONSTRAINT chk_memory_evidence_spine_reference 
-        CHECK (length(canonical_id) > 0 AND length(entity_type) > 0)
+        CHECK (length(canonical_id) > 0 AND length(entity_type) > 0),
+    CONSTRAINT chk_memory_evidence_observation
+        CHECK (length(observation) > 0)
 );
 
 -- Indexes for Spine-anchored lookups and projection slicing
@@ -77,6 +106,19 @@ CREATE INDEX IF NOT EXISTS idx_memory_evidence_canonical_confidence
 
 CREATE INDEX IF NOT EXISTS idx_memory_evidence_tenant_expires 
     ON memory_evidence(tenant_id, expires_at);
+
+-- KPI causal linkage: find evidence affecting specific KPIs
+CREATE INDEX IF NOT EXISTS idx_memory_evidence_affected_kpi
+    ON memory_evidence(tenant_id, affected_kpi_id)
+    WHERE affected_kpi_id IS NOT NULL;
+
+-- Evidence type filtering for causal analysis
+CREATE INDEX IF NOT EXISTS idx_memory_evidence_evidence_type
+    ON memory_evidence(tenant_id, evidence_type);
+
+-- Temporal evidence queries for timeline analysis
+CREATE INDEX IF NOT EXISTS idx_memory_evidence_observed_at
+    ON memory_evidence(tenant_id, observed_at DESC);
 
 -- Trigger to auto-update updated_at on row modification
 CREATE TRIGGER IF NOT EXISTS trg_memory_evidence_updated_at

@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS memory_forecast (
     -- Link to Canonical Spine (always)
     entity_type         TEXT NOT NULL,              -- 'account', 'organization', etc.
     canonical_id        TEXT NOT NULL,              -- stable identity in the Spine
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     -- Forecast memory content
     forecast_type       TEXT NOT NULL,              -- 'revenue', 'churn', 'expansion', 'renewal', 'nrr', 'logo_retention', 'arpu'
     forecast_value      REAL,                       -- predicted numeric value (e.g., forecasted revenue in base currency)

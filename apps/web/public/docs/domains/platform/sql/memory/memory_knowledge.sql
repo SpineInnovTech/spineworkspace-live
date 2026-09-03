@@ -29,6 +29,15 @@ CREATE TABLE IF NOT EXISTS memory_knowledge (
     tenant_id       TEXT NOT NULL,
     canonical_id    TEXT NOT NULL,
     entity_type     TEXT NOT NULL,
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Business goal this knowledge supports
+    business_objective TEXT,           -- Business objective this knowledge addresses
+    strategic_priority TEXT,           -- Strategic priority level
+    business_applicability TEXT,      -- Where this knowledge applies in the business
+    stakeholder_relevance TEXT,        -- Which stakeholders should use this knowledge
+    business_value TEXT,               -- Quantified business value of this knowledge
+    
     version         INTEGER NOT NULL DEFAULT 1,
     confidence      REAL NOT NULL CHECK (confidence >= 0.0 AND confidence <= 1.0),
     generated_by    TEXT NOT NULL,
@@ -37,7 +46,7 @@ CREATE TABLE IF NOT EXISTS memory_knowledge (
     status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived', 'expired', 'pending_review', 'rejected')),
     content         TEXT NOT NULL,
     provenance      TEXT,
-    TTL             INTEGER NOT NULL, -- seconds until expiry; L8 uses persistent (long) TTL
+    ttl_seconds     INTEGER NOT NULL, -- seconds until expiry; L8 uses persistent (long) TTL
     expires_at      INTEGER NOT NULL, -- Unix epoch seconds
     created_at      INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
     updated_at      INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))

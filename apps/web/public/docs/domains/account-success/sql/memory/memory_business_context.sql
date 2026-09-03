@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS memory_business_context (
     tenant_id            TEXT NOT NULL,
     entity_type          TEXT NOT NULL,              -- links to Spine entity type (e.g., 'account', 'organization')
     canonical_id         TEXT NOT NULL,              -- links to Spine canonical_id
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     -- Memory content
     summary              TEXT,                       -- synthesized narrative of the customer's business context
     reasoning            TEXT,                       -- explanation of how the synthesis was formed

@@ -19,6 +19,16 @@ CREATE TABLE IF NOT EXISTS memory_risk (
     -- Spine link (always)
     entity_type     TEXT NOT NULL,                 -- 'account', 'person', 'contract', 'subscription', etc.
     canonical_id    TEXT NOT NULL,                 -- stable Spine identity; survives merges
+    
+    -- Business Context (meaningful business data)
+    business_goal   TEXT,                        -- Business goal affected by this risk
+    business_objective TEXT,                     -- Business objective at risk
+    strategic_priority TEXT,                      -- Strategic priority: 'critical', 'high', 'medium', 'low'
+    customer_impact TEXT,                         -- Impact on customer
+    revenue_impact   REAL,                        -- Estimated revenue impact
+    churn_risk      TEXT,                         -- Churn risk level: 'high', 'medium', 'low'
+    renewal_risk    TEXT,                         -- Renewal risk level
+    stakeholder_impact TEXT,                      -- Impact on stakeholders
 
     -- Memory content (Risk-specific)
     score           REAL,                          -- 0.00–1.00 risk score
@@ -35,7 +45,8 @@ CREATE TABLE IF NOT EXISTS memory_risk (
     episode_id      TEXT,                          -- link to OODA cycle that produced this memory
 
     -- TTL & time bounding
-    ttl_days        INTEGER NOT NULL DEFAULT 14,   -- Risk memory TTL: 14 days (SPINE_DOMAIN.md §4.1)
+    ttl_seconds     INTEGER NOT NULL DEFAULT 1209600,   -- Risk memory TTL: 14 days (SPINE_DOMAIN.md §4.1)
+    CHECK (ttl_seconds >= 0),
     valid_from      INTEGER,                       -- Unix timestamp; when this memory became valid
     valid_until     INTEGER,                       -- NULL = current; set on refresh or archive
     created_at      INTEGER                        -- Unix timestamp; record creation time

@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "taskId": "claude-import-944ee5547dfeb7de87202632",
+    "traceId": "0c35b1c7-54e2-4ac7-aca9-fb5327f1cf51",
+    "title": "check the issue with config.toml",
+    "workspacePath": "/Users/nirmal/Github",
+    "createdAt": 1785360300222,
+    "updatedAt": 1785360300222,
+    "migrationSource": "claudeCode",
+    "status": "completed"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "check the issue with config.toml",
+      "timestamp": 1785360300222,
+      "turnIndex": 0
+    }
+  ]
+}

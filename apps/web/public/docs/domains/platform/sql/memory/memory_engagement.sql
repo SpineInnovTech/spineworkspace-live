@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS memory_engagement (
     -- Spine linkage (canonical reference; every memory record must anchor to Spine)
     tenant_id       TEXT NOT NULL,
     canonical_id    TEXT NOT NULL,  -- References a Spine entity record
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     entity_type     TEXT NOT NULL,  -- Spine entity type (e.g., 'customer', 'partner', 'opportunity', 'stakeholder')
 
     -- Versioning (optimistic concurrency for memory projection rebuilds)

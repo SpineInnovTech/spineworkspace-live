@@ -39,7 +39,14 @@ CREATE TABLE IF NOT EXISTS memory_evolution (
     tenant_id       TEXT NOT NULL,                                  -- Multi-tenant isolation
     canonical_id    TEXT NOT NULL,                                  -- Spine entity PK reference
     entity_type     TEXT NOT NULL,                                  -- Spine entity type (e.g., 'user', 'asset', 'team')
-
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                                        -- Business goal this evolution serves
+    business_objective TEXT,                                   -- Business objective being addressed
+    strategic_alignment TEXT,                                  -- Strategic alignment description
+    business_value_created TEXT,                              -- Business value created through evolution
+    stakeholder_benefits TEXT,                                -- Benefits to stakeholders
+    
     -- Versioning
     version         INTEGER NOT NULL DEFAULT 1,
 
@@ -57,7 +64,7 @@ CREATE TABLE IF NOT EXISTS memory_evolution (
     provenance      TEXT,                                             -- Source traceability chain
 
     -- TTL & Expiry (required for L4; L6-L8 have persistent TTL)
-    TTL             INTEGER NOT NULL,                               -- Time-to-live in seconds
+    ttl_seconds     INTEGER NOT NULL,                               -- Time-to-live in seconds
     expires_at      INTEGER NOT NULL,                               -- Unix epoch timestamp when record expires
 
     -- Audit Timestamps
@@ -67,7 +74,7 @@ CREATE TABLE IF NOT EXISTS memory_evolution (
     -- Constraints
     CONSTRAINT chk_confidence_range CHECK (confidence >= 0.0 AND confidence <= 1.0),
     CONSTRAINT chk_version_positive CHECK (version > 0),
-    CONSTRAINT chk_ttl_non_negative CHECK (TTL >= 0)
+    CONSTRAINT chk_ttl_non_negative CHECK (ttl_seconds >= 0)
 );
 
 -- ----------------------------------------------------------------------------

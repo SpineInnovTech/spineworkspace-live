@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS memory_health (
     -- Link to Canonical Spine (always)
     entity_type     TEXT NOT NULL,                  -- e.g. 'account', 'person', 'integration'
     canonical_id    TEXT NOT NULL,                  -- stable identity from the Spine entity
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content (specific to Health)
     score           REAL,                           -- 0.00–1.00
