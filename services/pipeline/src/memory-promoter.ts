@@ -118,7 +118,15 @@ const AI_ENTITY_TYPES = new Set([
  */
 export function isAiOrigin(event: SpineWriteEvent): boolean {
   const source = (event.source || "").toLowerCase();
-  if (source && AI_SOURCE_PREFIXES.some((p) => source === p || source.startsWith(p + ":"))) {
+  // Match exact, colon-form ("ai:chat") and underscore-form ("ai_chat",
+  // "twin_proposal", "agent_output") prefixes — underscore forms previously
+  // slipped past this boundary and auto-approved into organizational memory.
+  if (
+    source &&
+    AI_SOURCE_PREFIXES.some(
+      (p) => source === p || source.startsWith(p + ":") || source.startsWith(p + "_")
+    )
+  ) {
     return true;
   }
   const type = (event.entity_type || "").toLowerCase();

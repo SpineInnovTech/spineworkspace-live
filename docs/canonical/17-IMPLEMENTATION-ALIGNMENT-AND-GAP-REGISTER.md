@@ -183,6 +183,17 @@ redesign:
 > contract system (~30 surfaces) is a working projection-binding registry; storage planes
 > (Valkey, Vectorize, R2) are wired; creamy/breadth hydration phases exist in sync adapters.
 
+> ## Gap-closure pass — 2026-09-04 (functional verification included)
+>
+> A fix pass closed `G-22`, `G-24` and `G-25`, authored the `G-23` persistence, and — via the
+> governed-chain test suite (`pnpm test:governed-chain`) — found and fixed a live functional
+> break: the projection engine's D1 entity read path returned zero entities because
+> `mapSpineEntitiesToView` was imported from `types.ts` (which lacks it) instead of
+> `types/index.ts`; the TypeError was swallowed and the Workbench silently composed empty
+> (`packages/projection-engine/src/assemblers/entity-assembler.ts:2`). With the import corrected,
+> `@integratewise/projection-engine` passes 54/54 and `@integratewise/capability` 50/50,
+> including new `denied` / `bounded_delegation` cases. See per-gap notes below for status.
+
 Ranked by structural consequence, not by effort.
 
 ---
@@ -861,6 +872,13 @@ deliberate boundary documented in `apps/web/public/docs/adr/005-iq-hub-derived-i
 ADR-backed, the *name* is retired; the fix is re-scoping and renaming, not reversing the
 fact/inference separation.
 
+**Fix 2026-09-04 — CLOSED.** Doctrine rewritten in `.github/agent.md` §8 and
+`apps/web/public/docs/team/AGENTS_SUPPLEMENT.md` §8 ("One Twin, governed Spine Agents" with the
+four governance outcomes and explicit-delegation rule); the `knowledge` contract line in
+`contracts/shared-workbench/CHANGELOG.md` now scopes the derived-intelligence plane against the
+Spine promotion path; `packages/projection-engine/ARCHITECTURE.md` references the derived
+knowledge plane instead of IQ Hub.
+
 ---
 
 ## G-23 · Memory, continuity and reconciliation planes are contracted but never persisted — **HIGH** *(new, 2026-09-04)*
@@ -890,6 +908,14 @@ stored.
 `services/continuity` and `services/pipeline/src/memory-promoter.ts` to the persisted tables; and
 make `spine_continuity_runs`/`spine_reconciliation_records` the join points required by G-20.
 
+**Fix 2026-09-04 — PARTIAL.** `sql-migrations/084_spine_memory_continuity_reconciliation.sql`
+creates the full seven-table family in the 081 Neon style (`spine.memory_items`,
+`memory_candidates`, `memory_promotions`, `continuity_runs`, `continuity_checkpoints`,
+`continuity_episodes`, `reconciliation_records`), including the promotion-queue fields from the
+final-goal record and the ContinuityRun join refs. Still open: runtime wiring of
+`services/continuity` and the memory promoter onto these tables (they currently write
+`org_memory`/`memory_promotion_audit` on the D1 edge), and Neon migration application.
+
 ---
 
 ## G-24 · Governance outcome vocabulary and delegation outcome drift from canon — **MEDIUM** *(new, 2026-09-04)*
@@ -909,6 +935,17 @@ between canon outcome names and code decision values makes policy review and aud
 **Required fix:** align the decision vocabulary to the four canon outcomes (or version the
 mapping explicitly in a contract), and implement BOUNDED_DELEGATION for capability invocation
 under delegated authority.
+
+**Fix 2026-09-04 — CLOSED.** `packages/capability/src/governance.ts` now resolves to
+`allowed | denied | approval_required | bounded_delegation | blocked` (canon four plus `blocked`
+reserved for integrity/availability non-resolution, documented at the type). Explicit policy
+refusals (`blockedCapabilityIds`, `blockedRiskThreshold`) emit `denied`;
+`PolicySnapshot.delegatedCapabilityIds` implements BOUNDED_DELEGATION — a non-human actor with an
+explicit capability-scoped delegation executes without an approval token, while explicit refusal
+still wins over delegation. `authorization.ts` refuses `denied` (`decision_denied`) and the
+projection-engine evaluator projects policy-denied capabilities as `denied`. Tests updated and
+extended (denied, bounded delegation, denial-beats-delegation); capability 50/50,
+projection-engine 54/54.
 
 ---
 
@@ -933,6 +970,11 @@ under that name, and the skills documentation routes contributors (and agents) t
 Coworker agent (context-assembly companion role) in `iw-agent-runtime` or rename the
 CollaborationLogAgent role explicitly; update `packages/skills` paths and the type union to match
 reality.
+
+**Fix 2026-09-04 — PARTIAL.** `packages/skills/src/agent-roles/SKILL.md` now points at
+`collaboration-log-agent.ts`, documents the rename and the ADR-2026-09-04-03 restoration. Still
+open: a dedicated Coworker actor (context-assembly companion) in `iw-agent-runtime` — the
+Collaboration Log Agent currently carries the behavior under the old name.
 
 ---
 

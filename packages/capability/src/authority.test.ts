@@ -202,13 +202,13 @@ describe("Hermes authority enforcement", () => {
     ).rejects.toMatchObject({ code: "approval_token_required" });
   });
 
-  it("refuses a blocked decision even with a token-shaped payload", async () => {
-    const blockedFabric = new CapabilityFabric(
+  it("refuses a denied decision even with a token-shaped payload", async () => {
+    const deniedFabric = new CapabilityFabric(
       createCanonicalRegistry(),
       new StaticConnectionLookup([gmailConnection]),
       new StaticPolicySource(policySnapshot(TENANT, { blockedCapabilityIds: ["email.send"] }))
     );
-    const result = await blockedFabric.prepareAction({
+    const result = await deniedFabric.prepareAction({
       intent: { capabilityId: "email.send", input: emailSendInput },
       actor: humanActor,
       context: executionContext,
@@ -231,7 +231,7 @@ describe("Hermes authority enforcement", () => {
         idempotencyStore,
         approvalSecret: SECRET,
       })
-    ).rejects.toMatchObject({ code: "decision_blocked" });
+    ).rejects.toMatchObject({ code: "decision_denied" });
   });
 
   it("rejects a forged approval token signature", async () => {

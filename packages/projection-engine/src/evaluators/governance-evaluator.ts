@@ -62,7 +62,7 @@ export class GovernanceEvaluator {
     if (policy.denied_capabilities.includes(capability.id)) {
       return {
         capability_id: capability.id,
-        decision: "blocked",
+        decision: "denied",
         reason: "capability_blocked_by_policy",
         authoritative: false,
       };

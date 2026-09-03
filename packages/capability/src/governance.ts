@@ -2,8 +2,15 @@
  * Governance — one decision engine.
  *
  * Governance Law: confidence never grants authority. Every proposed action
- * resolves deterministically to exactly one of allowed | approval_required |
- * blocked. No other component may reinterpret policy; they call `evaluate`.
+ * resolves deterministically to exactly one of allowed | denied |
+ * approval_required | bounded_delegation | blocked. The first four are the
+ * canon governance outcomes (ALLOW · DENY · REQUIRE_APPROVAL ·
+ * BOUNDED_DELEGATION): `denied` is an explicit tenant-policy refusal,
+ * `bounded_delegation` is pre-authorized non-human execution scoped to a
+ * capability by policy. `blocked` is reserved for integrity and availability
+ * failures where governance cannot resolve the action at all (identity
+ * mismatch, connection state, missing scopes, missing actor permission).
+ * No other component may reinterpret policy; they call `evaluate`.
  */
 
 import type {
@@ -17,7 +24,12 @@ import type {
 import type { ExecutionPlan } from "./execution-plan";
 import { contentHash } from "./canonical-json";
 
-export type GovernanceDecisionOutcome = "allowed" | "approval_required" | "blocked";
+export type GovernanceDecisionOutcome =
+  | "allowed"
+  | "denied"
+  | "approval_required"
+  | "bounded_delegation"
+  | "blocked";
 
 export interface GovernanceDecision {
   readonly id: string;
@@ -57,6 +69,14 @@ export interface PolicySnapshot {
   readonly approvalReversibilities: readonly Reversibility[];
   /** Capability ids that are never permitted for this tenant. */
   readonly blockedCapabilityIds: readonly string[];
+  /**
+   * Capability ids explicitly pre-authorized for non-human actors (Twin,
+   * agents) under bounded delegation. Absent or empty means no delegation:
+   * a non-human actor still requires human approval to mutate. Explicit
+   * policy refusal (blockedCapabilityIds, blockedRiskThreshold) still wins
+   * over delegation.
+   */
+  readonly delegatedCapabilityIds?: readonly string[];
   /** Risk at or above this level is refused outright, approval or not. */
   readonly blockedRiskThreshold?: RiskClass;
   /** Permission required to execute a mutating capability at all. */
@@ -74,6 +94,7 @@ export const DEFAULT_POLICY_SNAPSHOT: Omit<PolicySnapshot, "id" | "tenantId"> = 
   approvalRiskThreshold: "medium",
   approvalReversibilities: ["irreversible", "compensatable"],
   blockedCapabilityIds: [],
+  delegatedCapabilityIds: [],
   requiredPermissions: [],
   approverRoles: ["Owner", "Admin", "Approver", "Manager"],
   decisionTtlSeconds: 900,
@@ -114,7 +135,9 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
   const now = input.now ?? new Date();
 
   const blocked: string[] = [];
+  const denied: string[] = [];
   const approval: string[] = [];
+  const delegation: string[] = [];
   const allowed: string[] = [];
 
   // ── Identity and binding integrity ───────────────────────────────────────
@@ -142,7 +165,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
 
   // ── Capability and connection state ──────────────────────────────────────
   if (policy.blockedCapabilityIds.includes(plan.capabilityId)) {
-    blocked.push("capability_blocked_by_policy");
+    denied.push("capability_blocked_by_policy");
   }
   if (!resolved.toolCapability.enabled) {
     blocked.push("tool_capability_disabled");
@@ -161,7 +184,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
   const risk = RISK_ORDER[plan.riskClass] ?? RISK_ORDER.critical;
 
   if (policy.blockedRiskThreshold && risk >= RISK_ORDER[policy.blockedRiskThreshold]) {
-    blocked.push("risk_class_blocked_by_policy");
+    denied.push("risk_class_blocked_by_policy");
   }
 
   // ── Actor authority ──────────────────────────────────────────────────────
@@ -172,19 +195,29 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
     blocked.push("actor_missing_permission");
   }
 
-  // Twin Law: a non-human actor never carries its own authority to mutate.
-  if (mutating && actor.actorType !== "human") {
+  // Twin Law: a non-human actor never carries its own authority to mutate —
+  // authority comes either from human approval or from an explicit,
+  // capability-scoped delegation in policy.
+  const delegated =
+    actor.actorType !== "human" &&
+    (policy.delegatedCapabilityIds ?? []).includes(plan.capabilityId);
+  if (mutating && delegated) {
+    delegation.push("bounded_delegation_by_policy");
+  }
+  if (mutating && actor.actorType !== "human" && !delegated) {
     approval.push("non_human_actor_requires_human_approval");
   }
 
   // ── Risk and reversibility ───────────────────────────────────────────────
-  if (mutating && risk >= RISK_ORDER[policy.approvalRiskThreshold]) {
+  // Delegated capabilities are pre-authorized: policy already accepted the
+  // risk for non-human execution, so only explicit refusal still applies.
+  if (mutating && !delegated && risk >= RISK_ORDER[policy.approvalRiskThreshold]) {
     approval.push("risk_class_requires_approval");
   }
-  if (mutating && policy.approvalReversibilities.includes(plan.reversibility)) {
+  if (mutating && !delegated && policy.approvalReversibilities.includes(plan.reversibility)) {
     approval.push(`reversibility_${plan.reversibility}_requires_approval`);
   }
-  if (mutating && approval.length === 0) {
+  if (mutating && !delegated && approval.length === 0) {
     approval.push("mutation_requires_approval");
   }
 
@@ -193,21 +226,29 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
   }
 
   // ── Single deterministic outcome ─────────────────────────────────────────
-  const decision: GovernanceDecisionOutcome = blocked.length
-    ? "blocked"
-    : approval.length
-      ? "approval_required"
-      : "allowed";
+  const decision: GovernanceDecisionOutcome = denied.length
+    ? "denied"
+    : blocked.length
+      ? "blocked"
+      : approval.length
+        ? "approval_required"
+        : delegation.length
+          ? "bounded_delegation"
+          : "allowed";
 
-  const reasonCodes = blocked.length
-    ? blocked.sort()
-    : approval.length
-      ? approval.sort()
-      : allowed.sort();
+  const reasonCodes = denied.length
+    ? denied.sort()
+    : blocked.length
+      ? blocked.sort()
+      : approval.length
+        ? approval.sort()
+        : delegation.length
+          ? delegation.sort()
+          : allowed.sort();
 
   const issuedAt = now.toISOString();
   const expiresAt =
-    decision === "blocked"
+    decision === "blocked" || decision === "denied"
       ? undefined
       : new Date(now.getTime() + policy.decisionTtlSeconds * 1000).toISOString();
 
