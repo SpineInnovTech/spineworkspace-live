@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer Success Metrics</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #ffffff;
+        overflow: hidden;
+    }
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Header */
+    .slide-header {
+        padding: 2rem 4rem 1rem;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .slide-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.01em;
+    }
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+
+    /* Main Content */
+    .content-wrapper {
+        flex: 1;
+        padding: 1rem 4rem 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* KPI Cards Row */
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.25rem;
+    }
+    .kpi-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.25rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .kpi-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #0176d3;
+    }
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+        background: #eaf4fc;
+        border-color: #c9e5f5;
+    }
+    .kpi-icon {
+        font-size: 1.5rem;
+        color: #0176d3;
+        margin-bottom: 0.75rem;
+        background: #ffffff;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .kpi-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+        margin-bottom: 0.25rem;
+    }
+    .kpi-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+    .kpi-trend {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #10b981;
+        background: #dcfce7;
+        padding: 0.2rem 0.6rem;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .kpi-trend.neutral {
+        color: #0176d3;
+        background: #dbeafe;
+    }
+
+    /* Charts Section */
+    .charts-row {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 2rem;
+        min-height: 0; /* Important for flex/grid nesting */
+    }
+    .chart-container {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .chart-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .chart-legend {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+    .chart-area {
+        flex: 1;
+        position: relative;
+        min-height: 0;
+    }
+
+    /* Footer Note */
+    .footer-note {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px dashed #cbd5e1;
+        color: #64748b;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .footer-icon {
+        color: #0176d3;
+    }
+
+</style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Header -->
+<div class="slide-header">
+<h1 class="slide-title">Customer Success Metrics</h1>
+<p class="slide-subtitle">Measurable outcomes driven by the IntegrateWise AI OS</p>
+</div>
+<div class="content-wrapper">
+<!-- Top Row: KPIs -->
+<div class="kpi-row">
+<!-- Metric 1 -->
+<div class="kpi-card">
+<div class="kpi-icon"><i class="fas fa-stopwatch"></i></div>
+<p class="kpi-label">Time-to-Action</p>
+<p class="kpi-value">60%</p>
+<div class="kpi-trend"><i class="fas fa-arrow-down"></i> Faster</div>
+</div>
+<!-- Metric 2 -->
+<div class="kpi-card">
+<div class="kpi-icon"><i class="fas fa-magnet"></i></div>
+<p class="kpi-label">Capture Rate</p>
+<p class="kpi-value">3.0x</p>
+<div class="kpi-trend"><i class="fas fa-arrow-up"></i> Increase</div>
+</div>
+<!-- Metric 3 -->
+<div class="kpi-card">
+<div class="kpi-icon"><i class="fas fa-copy"></i></div>
+<p class="kpi-label">Template Reuse</p>
+<p class="kpi-value">+52%</p>
+<div class="kpi-trend"><i class="fas fa-arrow-up"></i> Efficiency</div>
+</div>
+<!-- Metric 4 -->
+<div class="kpi-card">
+<div class="kpi-icon"><i class="fas fa-heart-broken"></i></div>
+<p class="kpi-label">Churn Prediction</p>
+<p class="kpi-value">+18 pts</p>
+<div class="kpi-trend"><i class="fas fa-arrow-up"></i> Accuracy</div>
+</div>
+<!-- Metric 5 -->
+<div class="kpi-card">
+<div class="kpi-icon"><i class="fas fa-check-double"></i></div>
+<p class="kpi-label">Output Acceptance</p>
+<p class="kpi-value">96%</p>
+<div class="kpi-trend neutral"><i class="fas fa-check"></i> Governed</div>
+</div>
+</div>
+<!-- Bottom Row: Charts -->
+<div class="charts-row">
+<!-- Left: Adoption Curve -->
+<div class="chart-container">
+<div class="chart-header">
+<h3 class="chart-title"><i class="fas fa-chart-line text-blue-600"></i> Platform Adoption (First 90 Days)</h3>
+<div class="chart-legend">
+<div class="legend-item"><span class="dot" style="background: #0176d3"></span>IntegrateWise</div>
+<div class="legend-item"><span class="dot" style="background: #cbd5e1"></span>Legacy Tools</div>
+</div>
+</div>
+<div class="chart-area">
+<canvas id="adoptionChart"></canvas>
+</div>
+</div>
+<!-- Right: Outcome Efficiency -->
+<div class="chart-container">
+<div class="chart-header">
+<h3 class="chart-title"><i class="fas fa-robot text-blue-600"></i> Agent-Assist Efficiency</h3>
+</div>
+<div class="chart-area">
+<canvas id="efficiencyChart"></canvas>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<div class="footer-note">
+<i class="fas fa-info-circle footer-icon"></i>
+<p>Data Source: OS Telemetry (Loader events, Render hashes, Agent outcomes) aggregated from enterprise deployments.</p>
+</div>
+</div>
+</div>
+<script>
+    // Configuration for charts
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    // 1. Adoption Chart
+    const ctxAdoption = document.getElementById('adoptionChart').getContext('2d');
+    new Chart(ctxAdoption, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 4', 'Week 6', 'Week 8', 'Week 12'],
+            datasets: [
+                {
+                    label: 'IntegrateWise',
+                    data: [15, 35, 65, 82, 91, 98],
+                    borderColor: '#0176d3',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0176d3',
+                    pointBorderWidth: 2,
+                    pointRadius: 4
+                },
+                {
+                    label: 'Legacy Tools',
+                    data: [10, 18, 25, 32, 38, 42],
+                    borderColor: '#cbd5e1',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    padding: 10,
+                    titleFont: { size: 13 },
+                    bodyFont: { size: 13 },
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { callback: function(value) { return value + '%' } }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            },
+            animation: false
+        }
+    });
+
+    // 2. Efficiency Chart (Bar)
+    const ctxEfficiency = document.getElementById('efficiencyChart').getContext('2d');
+    new Chart(ctxEfficiency, {
+        type: 'bar',
+        data: {
+            labels: ['Research', 'Analysis', 'Drafting', 'Validation'],
+            datasets: [
+                {
+                    label: 'Manual',
+                    data: [120, 90, 60, 45], // Minutes
+                    backgroundColor: '#cbd5e1',
+                    borderRadius: 4,
+                    barPercentage: 0.6
+                },
+                {
+                    label: 'Agent-Assisted',
+                    data: [15, 10, 5, 5], // Minutes
+                    backgroundColor: '#0176d3',
+                    borderRadius: 4,
+                    barPercentage: 0.6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'bottom',
+                    labels: { boxWidth: 12, usePointStyle: true }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.raw + ' mins';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    title: { display: true, text: 'Time Spent (Minutes)', font: {size: 10} }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            },
+            animation: false
+        }
+    });
+</script>
+</body>
+</html>

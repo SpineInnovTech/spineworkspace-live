@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Final Mental Model</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        overflow: hidden;
+        background-color: #ffffff;
+    }
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    .slide-header {
+        padding: 3rem 4rem 1rem;
+        text-align: center;
+        z-index: 10;
+    }
+    .slide-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #1e3a8a; /* Dark Blue */
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1.25rem;
+        font-weight: 400;
+    }
+    
+    /* Main Content Area */
+    .content-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding-bottom: 2rem;
+    }
+
+    /* Diagram Styles */
+    .diagram-wrapper {
+        position: relative;
+        width: 900px;
+        height: 380px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* SVG Infinity Path */
+    .infinity-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .infinity-path {
+        fill: none;
+        stroke: #0176d3; /* Corporate Blue */
+        stroke-width: 4;
+        stroke-linecap: round;
+        filter: drop-shadow(0 4px 6px rgba(37, 99, 235, 0.15));
+    }
+    
+    /* Flow Arrows on Path */
+    .flow-arrow {
+        fill: #0176d3;
+    }
+
+    /* Nodes */
+    .node {
+        position: absolute;
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        z-index: 5;
+        min-width: 160px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .node:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15);
+        border-color: #c9e5f5;
+    }
+
+    .node-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #eaf4fc;
+        color: #0176d3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .node-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+        text-align: center;
+    }
+    
+    .node-desc {
+        font-size: 0.75rem;
+        color: #64748b;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    /* Node Positioning */
+    .node-input {
+        top: 50%;
+        left: -40px;
+        transform: translateY(-50%);
+        border-left: 4px solid #94a3b8; /* Gray for raw input */
+    }
+    
+    .node-capture {
+        top: 15%;
+        left: 22%;
+        border-top: 4px solid #0176d3;
+    }
+    
+    .node-spine {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #1e3a8a; /* Dark Blue Background for Core */
+        border: none;
+        color: white;
+        z-index: 10;
+        padding: 1.5rem;
+        border-radius: 50%;
+        width: 140px;
+        height: 140px;
+        justify-content: center;
+        box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.1);
+    }
+    .node-spine .node-title { color: white; font-size: 1rem; margin-top: 0.5rem; }
+    .node-spine .node-icon { background: rgba(255,255,255,0.2); color: white; width: 40px; height: 40px; font-size: 1.1rem; }
+    
+    .node-render {
+        bottom: 15%;
+        right: 22%;
+        border-bottom: 4px solid #0176d3;
+    }
+    
+    .node-output {
+        top: 50%;
+        right: -40px;
+        transform: translateY(-50%);
+        border-right: 4px solid #10b981; /* Subtle green accent for success/outcome */
+        border-right: 4px solid #1e3a8a; /* Corporate Blue */
+    }
+
+    /* Labels for Flow */
+    .flow-label {
+        position: absolute;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        background: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+    .label-left { top: 52%; left: 26.5%; }
+    .label-right { top: 45%; right: 15%; }
+
+    /* Quote Footer */
+    .quote-container {
+        margin-top: 1rem;
+        margin-bottom: 0.6rem;
+        max-width: 900px;
+        background: #f8fafc;
+        border-left: 5px solid #1e3a8a;
+        padding: 1.5rem 2.5rem;
+        border-radius: 0 12px 12px 0;
+        position: relative;
+    }
+    .quote-text {
+        font-size: 1.1rem;
+        color: #334155;
+        line-height: 1.6;
+        font-style: italic;
+    }
+    .quote-highlight {
+        color: #0176d3;
+        font-weight: 700;
+        font-style: normal;
+    }
+
+    /* Decorative Background Elements */
+    .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.4;
+        z-index: 0;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background Grid -->
+<div class="bg-grid"></div>
+<!-- Header -->
+<div class="slide-header">
+<h1 class="slide-title">Final Mental Model</h1>
+<p class="slide-subtitle">From Fragmented Tools to Governed Outcomes</p>
+</div>
+<!-- Main Content -->
+<div class="content-area">
+<div class="diagram-wrapper">
+<!-- Infinity SVG Path -->
+<svg class="infinity-svg" viewbox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
+<!-- Definition of gradients/markers -->
+<defs>
+<marker id="arrowhead" markerheight="7" markerwidth="10" orient="auto" refx="9" refy="3.5">
+<polygon fill="#0176d3" points="0 0, 10 3.5, 0 7"></polygon>
+</marker>
+</defs>
+<!-- Input Line -->
+<line marker-end="url(#arrowhead)" stroke="#94a3b8" stroke-dasharray="5,5" stroke-width="2" x1="50" x2="160" y1="190" y2="190"></line>
+<!-- The Infinity Loop -->
+<path class="infinity-path" d="
+                    M 450 190 
+                    C 350 190, 200 100, 200 190 
+                    C 200 280, 350 190, 450 190 
+                    C 550 190, 700 100, 700 190 
+                    C 700 280, 550 190, 450 190" opacity="0.2"></path>
+<!-- Active Flow Path (Top Left to Center to Bottom Right) -->
+<path d="M 200 190 C 200 100, 350 190, 450 190" fill="none" marker-end="url(#arrowhead)" stroke="#0176d3" stroke-width="3"></path>
+<path d="M 450 190 C 550 190, 700 280, 700 190" fill="none" marker-end="url(#arrowhead)" stroke="#0176d3" stroke-width="3"></path>
+<!-- Return Loop Path (Optional) -->
+<path d="M 700 190 C 700 100, 550 190, 450 190" fill="none" stroke="#c9e5f5" stroke-dasharray="4,4" stroke-width="2"></path>
+<path d="M 450 190 C 350 190, 200 280, 200 190" fill="none" stroke="#c9e5f5" stroke-dasharray="4,4" stroke-width="2"></path>
+<!-- Output Line -->
+<line marker-end="url(#arrowhead)" stroke="#1e3a8a" stroke-width="3" x1="740" x2="850" y1="190" y2="190"></line>
+</svg>
+<!-- Node 1: Input -->
+<div class="node node-input">
+<div class="node-icon" style="background: #f1f5f9; color: #64748b;">
+<i class="fas fa-layer-group"></i>
+</div>
+<div>
+<div class="node-title">Fragmented Tools</div>
+<div class="node-desc">Existing Workflow</div>
+</div>
+</div>
+<!-- Node 2: Capture (Top Left Curve) -->
+<div class="node node-capture">
+<div class="node-icon">
+<i class="fas fa-brain"></i>
+</div>
+<div>
+<div class="node-title">AI Capture</div>
+<div class="node-desc">Meaning &amp; Context</div>
+</div>
+</div>
+<!-- Node 3: Center Spine (UPDATED) -->
+<div class="node node-spine">
+<div class="node-icon">
+<i class="fas fa-sitemap"></i>
+</div>
+<div class="node-title">Spine Network</div>
+<div class="node-desc" style="color: #c9e5f5;">Canonical Data</div>
+</div>
+<!-- Node 4: Render (Bottom Right Curve) -->
+<div class="node node-render">
+<div class="node-icon">
+<i class="fas fa-print"></i>
+</div>
+<div>
+<div class="node-title">Render</div>
+<div class="node-desc">Governed Output</div>
+</div>
+</div>
+<!-- Node 5: Output -->
+<div class="node node-output">
+<div class="node-icon" style="background: #1e3a8a; color: white;">
+<i class="fas fa-check-circle"></i>
+</div>
+<div>
+<div class="node-title">Outcomes</div>
+<div class="node-desc">Trusted Results</div>
+</div>
+</div>
+<!-- Flow Labels -->
+<div class="flow-label label-left">Normalize</div>
+<div class="flow-label label-right">Action</div>
+</div>
+<!-- Quote (UPDATED) -->
+<div class="quote-container">
+<p class="quote-text">
+                "You keep working in your existing tools. <span class="quote-highlight">IntegrateWise</span> captures the meaning, organizes the Spine Network, and renders the results."
+            </p>
+</div>
+</div>
+</div>
+</body>
+</html>

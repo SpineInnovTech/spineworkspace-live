@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hub Dashboard Wireframe</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; overflow: hidden; background: #ffffff; }
+    
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slide-header {
+        padding: 1.5rem 3rem 0;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .slide-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1rem;
+        font-weight: 400;
+    }
+
+    .dashboard-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem 3rem;
+        gap: 1.25rem;
+    }
+
+    /* Metric Cards */
+    .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.25rem;
+        height: 110px;
+    }
+
+    .metric-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-card:hover {
+        border-color: #0176D3;
+        background: #eaf4fc;
+    }
+
+    .metric-label {
+        color: #64748b;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .metric-value {
+        color: #0f172a;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-top: 0.25rem;
+    }
+
+    .metric-icon-bg {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #0176D3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Main Grid */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 1.25rem;
+        flex: 1;
+        min-height: 0; /* Prevent overflow */
+    }
+
+    .panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .panel-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    /* Charts specific */
+    .chart-wrapper {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        position: relative;
+    }
+
+    /* Pipeline Bars */
+    .pipeline-stage {
+        margin-bottom: 0.75rem;
+    }
+    .stage-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #475569;
+        margin-bottom: 0.25rem;
+    }
+    .stage-bar-bg {
+        height: 8px;
+        background: #f1f5f9;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .stage-bar-fill {
+        height: 100%;
+        background: #0176D3;
+        border-radius: 4px;
+    }
+
+    /* Utilization Bars */
+    .util-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.8rem;
+    }
+    .util-label {
+        width: 100px;
+        font-size: 0.8rem;
+        color: #475569;
+        font-weight: 500;
+    }
+    .util-track {
+        flex: 1;
+        height: 10px;
+        background: #f1f5f9;
+        border-radius: 5px;
+        margin: 0 0.75rem;
+        overflow: hidden;
+    }
+    .util-fill {
+        height: 100%;
+        background: #0176D3;
+        border-radius: 5px;
+    }
+    .util-value {
+        width: 35px;
+        font-size: 0.8rem;
+        color: #0f172a;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    /* Win Rate */
+    .win-rate-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        position: relative;
+    }
+    .win-rate-text {
+        position: absolute;
+        text-align: center;
+    }
+    .win-rate-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0176D3;
+    }
+    .win-rate-label {
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Header -->
+<div class="slide-header">
+<div>
+<h1 class="slide-title">Metrics Dashboard</h1>
+<p class="slide-subtitle">Real-time business performance tracking</p>
+</div>
+<div class="flex items-center space-x-2 text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+<i class="fas fa-calendar-alt text-blue-600"></i>
+<span>Last 30 Days</span>
+</div>
+</div>
+<div class="dashboard-container">
+<!-- Metrics Row -->
+<div class="metrics-row">
+<div class="metric-card">
+<div class="metric-label">MRR</div>
+<div class="metric-value">₹5.4L</div>
+<div class="text-xs text-blue-600 font-medium mt-2 flex items-center">
+<p><i class="fas fa-arrow-up mr-1"></i> 12% vs last month</p>
+</div>
+<div class="metric-icon-bg">
+<i class="fas fa-rupee-sign"></i>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">Pipeline Value</div>
+<div class="metric-value">₹1.3Cr</div>
+<div class="text-xs text-blue-600 font-medium mt-2 flex items-center">
+<p><i class="fas fa-arrow-up mr-1"></i> 8% vs last month</p>
+</div>
+<div class="metric-icon-bg">
+<i class="fas fa-funnel-dollar"></i>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">Revenue (YTD)</div>
+<div class="metric-value">₹42.5L</div>
+<div class="text-xs text-gray-500 font-medium mt-2 flex items-center">
+<p><i class="fas fa-minus mr-1"></i> On track</p>
+</div>
+<div class="metric-icon-bg">
+<i class="fas fa-chart-line"></i>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">Active Projects</div>
+<div class="metric-value">3</div>
+<div class="text-xs text-blue-600 font-medium mt-2 flex items-center">
+<p><i class="fas fa-check-circle mr-1"></i> All healthy</p>
+</div>
+<div class="metric-icon-bg">
+<i class="fas fa-briefcase"></i>
+</div>
+</div>
+</div>
+<!-- Content Grid -->
+<div class="content-grid">
+<!-- Sales Pipeline -->
+<div class="panel-card">
+<div class="panel-header">
+<div class="panel-title">Sales Pipeline by Stage</div>
+<i class="fas fa-ellipsis-h text-gray-400"></i>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="pipeline-stage">
+<div class="stage-header">
+<span>Discovery</span>
+<span>20%</span>
+</div>
+<div class="stage-bar-bg">
+<div class="stage-bar-fill" style="width: 20%"></div>
+</div>
+</div>
+<div class="pipeline-stage">
+<div class="stage-header">
+<span>Qualification</span>
+<span>15%</span>
+</div>
+<div class="stage-bar-bg">
+<div class="stage-bar-fill" style="width: 15%"></div>
+</div>
+</div>
+<div class="pipeline-stage">
+<div class="stage-header">
+<span>Proposal</span>
+<span>25%</span>
+</div>
+<div class="stage-bar-bg">
+<div class="stage-bar-fill" style="width: 25%"></div>
+</div>
+</div>
+<div class="pipeline-stage">
+<div class="stage-header">
+<span>Negotiation</span>
+<span>10%</span>
+</div>
+<div class="stage-bar-bg">
+<div class="stage-bar-fill" style="width: 10%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Deal Win Rate -->
+<div class="panel-card">
+<div class="panel-header">
+<div class="panel-title">Deal Win Rate</div>
+<i class="fas fa-trophy text-blue-600 text-xs bg-blue-50 p-1.5 rounded"></i>
+</div>
+<div class="win-rate-container">
+<div class="chart-wrapper" id="winRateChart"></div>
+<div class="win-rate-text">
+<div class="win-rate-number">60%</div>
+<div class="win-rate-label">Conversion</div>
+</div>
+</div>
+</div>
+<!-- Revenue Trend -->
+<div class="panel-card">
+<div class="panel-header">
+<div class="panel-title">Revenue Trend (6 Months)</div>
+<div class="flex gap-2">
+<div class="flex items-center text-xs text-gray-500"><div class="w-2 h-2 rounded-full bg-blue-600 mr-1"></div>Actual</div>
+<div class="flex items-center text-xs text-gray-500"><div class="w-2 h-2 rounded-full bg-gray-300 mr-1"></div>Target</div>
+</div>
+</div>
+<div class="chart-wrapper" id="revenueChart"></div>
+</div>
+<!-- Team Utilization -->
+<div class="panel-card">
+<div class="panel-header">
+<div class="panel-title">Team Utilization</div>
+<span class="text-xs text-gray-400">Weekly</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="util-row">
+<div class="util-label">Consulting</div>
+<div class="util-track">
+<div class="util-fill" style="width: 85%"></div>
+</div>
+<div class="util-value">85%</div>
+</div>
+<div class="util-row">
+<div class="util-label">Implement</div>
+<div class="util-track">
+<div class="util-fill" style="width: 90%"></div>
+</div>
+<div class="util-value">90%</div>
+</div>
+<div class="util-row">
+<div class="util-label">Support</div>
+<div class="util-track">
+<div class="util-fill" style="width: 75%"></div>
+</div>
+<div class="util-value">75%</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+        // Win Rate Chart (Donut)
+        var winRateChart = echarts.init(document.getElementById('winRateChart'));
+        winRateChart.setOption({
+            series: [{
+                type: 'pie',
+                radius: ['75%', '90%'],
+                avoidLabelOverlap: false,
+                label: { show: false },
+                data: [
+                    { value: 60, itemStyle: { color: '#0176D3' } },
+                    { value: 40, itemStyle: { color: '#f1f5f9' } }
+                ]
+            }]
+        });
+
+        // Revenue Chart (Area)
+        var revenueChart = echarts.init(document.getElementById('revenueChart'));
+        revenueChart.setOption({
+            grid: { top: 10, right: 10, bottom: 20, left: 30 },
+            xAxis: {
+                type: 'category',
+                data: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: '#94a3b8', fontSize: 10 }
+            },
+            yAxis: {
+                type: 'value',
+                splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } },
+                axisLabel: { color: '#94a3b8', fontSize: 10 }
+            },
+            series: [{
+                data: [18, 25, 22, 30, 38, 42.5],
+                type: 'line',
+                smooth: true,
+                symbol: 'none',
+                lineStyle: { width: 3, color: '#0176D3' },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: 'rgba(37, 99, 235, 0.2)' },
+                        { offset: 1, color: 'rgba(37, 99, 235, 0)' }
+                    ])
+                }
+            }]
+        });
+
+        window.addEventListener('resize', function() {
+            winRateChart.resize();
+            revenueChart.resize();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>IntegrateWise AI OS</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .title-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #014486 0%, #0176d3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle-text {
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 1rem;
+        }
+        .blue-accent {
+            color: #0176d3;
+        }
+        .tech-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.03;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #0176d3 1px, transparent 1px),
+                radial-gradient(circle at 75% 75%, #014486 1px, transparent 1px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+        }
+        .network-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.05;
+            background: 
+                linear-gradient(45deg, transparent 49%, #0176d3 49%, #0176d3 51%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, #014486 49%, #014486 51%, transparent 51%);
+            background-size: 80px 80px;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="tech-grid"></div>
+<div class="network-lines"></div>
+<div class="flex-1 flex items-center justify-center">
+<div class="text-center px-16 max-w-5xl z-10">
+<h1 class="title-text mb-6">
+                    IntegrateWise AI OS
+                </h1>
+<p class="subtitle-text text-slate-600">
+                    One workspace. All your tools. AI-powered.
+                </p>
+</div>
+</div>
+<div class="absolute bottom-8 left-8 right-8 flex justify-between items-center text-slate-500 text-sm">
+<div class="flex items-center space-x-2">
+<i class="fas fa-circle text-blue-600 text-xs"></i>
+<span>Live Presentation</span>
+</div>
+<div>
+<i class="fas fa-calendar-alt mr-2"></i>
+                January 2026
+            </div>
+</div>
+</div>
+</body>
+</html>

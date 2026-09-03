@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Security &amp; Compliance</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2.5rem 4rem 1rem;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.25rem;
+            font-weight: 400;
+        }
+        .content-wrapper {
+            flex: 1;
+            padding: 1rem 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        /* Top Section: Certifications */
+        .certs-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .cert-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            width: 220px;
+            padding: 1.5rem 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .cert-badge:hover {
+            transform: translateY(-4px);
+            border-color: #0176d3;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+        }
+        .cert-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #0176d3;
+        }
+        .cert-icon {
+            font-size: 2.5rem;
+            color: #0176d3;
+            margin-bottom: 1rem;
+        }
+        .cert-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+        }
+        .cert-status {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+        .cert-check {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: #10b981;
+            font-size: 1rem;
+        }
+
+        /* Bottom Section: Details */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 2rem;
+            flex: 1;
+        }
+        .detail-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .card-icon-box {
+            width: 48px;
+            height: 48px;
+            background: #eaf4fc;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0176d3;
+            font-size: 1.25rem;
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .grid-feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem 2rem;
+        }
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.4;
+        }
+        .feature-icon {
+            color: #0176d3;
+            margin-top: 0.2rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Subtle background decoration */
+        .bg-pattern {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background-image: radial-gradient(#0176d3 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            opacity: 0.03;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="bg-pattern"></div>
+<!-- Header -->
+<div class="slide-header">
+<h1 class="slide-title">Security &amp; Compliance</h1>
+<p class="slide-subtitle">Enterprise-grade protection and governance built into the core</p>
+</div>
+<div class="content-wrapper">
+<!-- Top Row: Badges -->
+<div class="certs-container">
+<div class="cert-badge">
+<i class="fas fa-check-circle cert-check"></i>
+<i class="fas fa-shield-halved cert-icon"></i>
+<div class="cert-name">SOC 2 Type II</div>
+<div class="cert-status">Aligned Controls</div>
+</div>
+<div class="cert-badge">
+<i class="fas fa-check-circle cert-check"></i>
+<i class="fas fa-globe cert-icon"></i>
+<div class="cert-name">ISO 27001</div>
+<div class="cert-status">Aligned Practices</div>
+</div>
+<div class="cert-badge">
+<i class="fas fa-check-circle cert-check"></i>
+<i class="fas fa-user-shield cert-icon"></i>
+<div class="cert-name">GDPR / CCPA</div>
+<div class="cert-status">Data Rights Ready</div>
+</div>
+<div class="cert-badge">
+<div class="cert-check" style="color: #64748b;"><i class="fas fa-plus"></i></div>
+<i class="fas fa-notes-medical cert-icon"></i>
+<div class="cert-name">HIPAA</div>
+<div class="cert-status">BAA Available</div>
+</div>
+</div>
+<!-- Bottom Row: Split Content -->
+<div class="details-grid">
+<!-- Left: Data Protection -->
+<div class="detail-card">
+<div class="card-header">
+<div class="card-icon-box">
+<i class="fas fa-lock"></i>
+</div>
+<div class="card-title">Data Protection</div>
+</div>
+<div class="feature-list">
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>AES-256 Encryption</strong> at rest for all stored objects</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>TLS 1.2+</strong> encryption for data in transit</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>GCP KMS</strong> for enterprise key management</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Strict <strong>Tenant Isolation</strong> architecture</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Automated <strong>PII Redaction</strong> &amp; Masking</p>
+</div>
+</div>
+</div>
+<!-- Right: Governance Ops -->
+<div class="detail-card">
+<div class="card-header">
+<div class="card-icon-box">
+<i class="fas fa-gavel"></i>
+</div>
+<div class="card-title">Governance Operations</div>
+</div>
+<div class="grid-feature-list">
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Granular <strong>RBAC / ABAC</strong></p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>SSO / SAML / OIDC</strong> Support</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>DLP Policies</strong> for outputs</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p><strong>SCIM</strong> User Provisioning</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Custom <strong>Approval Matrices</strong></p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Least-privileged <strong>Service Accounts</strong></p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Configurable <strong>Retention Windows</strong></p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check feature-icon"></i>
+<p>Continuous <strong>Vulnerability Scanning</strong></p>
+</div>
+<div class="feature-item" style="grid-column: 1 / -1; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1;">
+<i class="fas fa-file-signature feature-icon"></i>
+<p><strong>Immutable Audit Trails:</strong> SHA-256 hash + metadata log for every action</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

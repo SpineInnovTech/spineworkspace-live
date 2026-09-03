@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Why Services Exist</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .flywheel-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem;
+        }
+        .flywheel-cycle {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cycle-ring {
+            width: 100%;
+            height: 100%;
+            border: 3px solid #e2e8f0;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .cycle-center {
+            width: 120px;
+            height: 120px;
+            background: #0176d3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            z-index: 10;
+            position: relative;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .cycle-stage {
+            position: absolute;
+            width: 160px;
+            height: 80px;
+            background: #f8fafc;
+            border: 2px solid #0176d3;
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+        .cycle-stage:hover {
+            background: #eaf4fc;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
+        }
+        .stage-icon {
+            color: #0176d3;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        .stage-1 {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .stage-2 {
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+        }
+        .stage-3 {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .stage-4 {
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+        .arrow-curved {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px solid #0176d3;
+            border-radius: 50%;
+            border-top-color: transparent;
+            border-right-color: transparent;
+            border-bottom-color: transparent;
+        }
+        .arrow-1 {
+            top: 30px;
+            right: 30px;
+            transform: rotate(45deg);
+            border-left-color: transparent;
+            border-bottom-color: #0176d3;
+        }
+        .arrow-2 {
+            bottom: 30px;
+            right: 30px;
+            transform: rotate(135deg);
+            border-top-color: transparent;
+            border-left-color: #0176d3;
+        }
+        .arrow-3 {
+            bottom: 30px;
+            left: 30px;
+            transform: rotate(225deg);
+            border-right-color: transparent;
+            border-top-color: #0176d3;
+        }
+        .arrow-4 {
+            top: 30px;
+            left: 30px;
+            transform: rotate(315deg);
+            border-bottom-color: transparent;
+            border-right-color: #0176d3;
+        }
+        .process-benefits {
+            position: absolute;
+            top: 2rem;
+            left: 4rem;
+            background: #eaf4fc;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #0176d3;
+            max-width: 280px;
+        }
+        .benefits-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .benefits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            color: #0f172a;
+        }
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .benefit-icon {
+            color: #0176d3;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+        .compound-value {
+            position: absolute;
+            bottom: 2rem;
+            right: 4rem;
+            background: #f0f8fd;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #0ea5e9;
+            max-width: 280px;
+        }
+        .value-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .value-text {
+            font-size: 0.85rem;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Why Services Exist</h1>
+<p class="slide-subtitle">Tools Don't Change Behavior. Services Do.</p>
+</div>
+<div class="flywheel-container">
+<div class="flywheel-cycle">
+<div class="cycle-ring"></div>
+<div class="cycle-center">
+<p>OS<br/>Evolution</p>
+</div>
+<div class="cycle-stage stage-1">
+<div class="stage-icon">
+<i class="fas fa-users"></i>
+</div>
+<p>Engagement</p>
+</div>
+<div class="cycle-stage stage-2">
+<div class="stage-icon">
+<i class="fas fa-brain"></i>
+</div>
+<p>Learning</p>
+</div>
+<div class="cycle-stage stage-3">
+<div class="stage-icon">
+<i class="fas fa-cogs"></i>
+</div>
+<p>OS Improvement</p>
+</div>
+<div class="cycle-stage stage-4">
+<div class="stage-icon">
+<i class="fas fa-chart-line"></i>
+</div>
+<p>Better Outcomes</p>
+</div>
+<div class="arrow-curved arrow-1"></div>
+<div class="arrow-curved arrow-2"></div>
+<div class="arrow-curved arrow-3"></div>
+<div class="arrow-curved arrow-4"></div>
+</div>
+<div class="process-benefits">
+<div class="benefits-title">Purpose</div>
+<div class="benefits-list">
+<div class="benefit-item">
+<i class="fas fa-check benefit-icon"></i>
+<span>Accelerate adoption</span>
+</div>
+<div class="benefit-item">
+<i class="fas fa-check benefit-icon"></i>
+<span>Deliver outcomes where automation isn't enough</span>
+</div>
+<div class="benefit-item">
+<i class="fas fa-check benefit-icon"></i>
+<span>Convert intelligence into execution</span>
+</div>
+</div>
+</div>
+<div class="compound-value">
+<div class="value-title">Compound Value</div>
+<div class="value-text">Real-world learning feeds back into schemas and agents</div>
+</div>
+</div>
+</div>
+</body>
+</html>

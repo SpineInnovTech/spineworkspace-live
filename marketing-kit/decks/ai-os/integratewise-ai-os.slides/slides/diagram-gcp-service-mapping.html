@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Intelligence Suite on GCP</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; overflow: hidden; }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .architecture-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem;
+        }
+        .architecture-layout {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1000px;
+            gap: 3rem;
+        }
+        .universal-suite-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .suite-header {
+            background: #eaf4fc;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid #0176d3;
+            margin-bottom: 1rem;
+        }
+        .suite-title {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .suite-icon {
+            color: #0176d3;
+            font-size: 1.5rem;
+        }
+        .suite-modules {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .module-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .module-item:hover {
+            background: #f0f8fd;
+            border-color: #0176d3;
+            transform: translateX(4px);
+        }
+        .module-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #0176d3;
+            flex-shrink: 0;
+        }
+        .module-name {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .module-desc {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+        .gcp-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .gcp-header {
+            background: #e0f2fe;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid #0ea5e9;
+            margin-bottom: 1rem;
+        }
+        .gcp-title {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .gcp-icon {
+            color: #0ea5e9;
+            font-size: 1.5rem;
+        }
+        .gcp-services {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .service-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .service-item:hover {
+            background: #f0f8fd;
+            border-color: #0ea5e9;
+            transform: translateX(4px);
+        }
+        .service-badge {
+            background: #0ea5e9;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            flex-shrink: 0;
+        }
+        .service-name {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .service-desc {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+        .connection-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .arrow-line {
+            width: 2px;
+            height: 60px;
+            background: #0176d3;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .arrow-line::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: -3px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 8px solid #0176d3;
+        }
+        .arrow-label {
+            color: #0176d3;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Intelligence Suite on GCP</h1>
+<p class="slide-subtitle">Universal Architecture Powered by Vertex AI &amp; BigQuery</p>
+</div>
+<div class="architecture-container">
+<div class="architecture-layout">
+<!-- Left Side: Universal OS Capabilities -->
+<div class="universal-suite-section">
+<div class="suite-header">
+<h2 class="suite-title">
+<i class="fas fa-cubes suite-icon"></i>
+Universal OS Capabilities
+</h2>
+</div>
+<div class="suite-modules">
+<div class="module-item">
+<div class="module-dot"></div>
+<span class="module-name">Predictive Scoring</span>
+<span class="module-desc">Risk, Churn &amp; Lead Models</span>
+</div>
+<div class="module-item">
+<div class="module-dot"></div>
+<span class="module-name">Generative Action</span>
+<span class="module-desc">Content Drafting &amp; Synthesis</span>
+</div>
+<div class="module-item">
+<div class="module-dot"></div>
+<span class="module-name">Data Normalization</span>
+<span class="module-desc">Unified Work Graph</span>
+</div>
+<div class="module-item">
+<div class="module-dot"></div>
+<span class="module-name">Process Orchestration</span>
+<span class="module-desc">Cross-Tool Automation</span>
+</div>
+</div>
+</div>
+<!-- Connector -->
+<div class="connection-arrow">
+<div class="arrow-line"></div>
+<div class="arrow-label">Mapping</div>
+</div>
+<!-- Right Side: GCP Infrastructure -->
+<div class="gcp-section">
+<div class="gcp-header">
+<h2 class="gcp-title">
+<i class="fab fa-google gcp-icon"></i>
+Google Cloud Platform
+</h2>
+</div>
+<div class="gcp-services">
+<div class="service-item">
+<div class="service-badge">AI</div>
+<span class="service-name">Vertex AI</span>
+<span class="service-desc">Models &amp; ML</span>
+</div>
+<div class="service-item">
+<div class="service-badge">Data</div>
+<span class="service-name">BigQuery</span>
+<span class="service-desc">Warehouse &amp; Analytics</span>
+</div>
+<div class="service-item">
+<div class="service-badge">Compute</div>
+<span class="service-name">Cloud Run / GKE</span>
+<span class="service-desc">Runtime Environment</span>
+</div>
+<div class="service-item">
+<div class="service-badge">Observability</div>
+<span class="service-name">Cloud Logging</span>
+<span class="service-desc">Monitoring &amp; Logs</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

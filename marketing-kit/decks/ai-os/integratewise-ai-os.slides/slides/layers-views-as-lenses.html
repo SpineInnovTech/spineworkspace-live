@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Different Ways to View the Same Data</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .layers-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+        .base-layer {
+            width: 100%;
+            max-width: 600px;
+            height: 120px;
+            background: #0176d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.4rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        .lens-layer {
+            width: 100%;
+            max-width: 500px;
+            height: 80px;
+            background: rgba(37, 99, 235, 0.2);
+            border: 2px solid #0176d3;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #014486;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: -20px;
+            position: relative;
+            z-index: 5;
+            backdrop-filter: blur(10px);
+        }
+        .lens-2 {
+            max-width: 400px;
+            background: rgba(59, 130, 246, 0.15);
+            margin-top: -15px;
+            z-index: 4;
+        }
+        .lens-3 {
+            max-width: 300px;
+            background: rgba(96, 165, 250, 0.1);
+            margin-top: -15px;
+            z-index: 3;
+        }
+        .lens-4 {
+            max-width: 200px;
+            background: rgba(147, 197, 253, 0.08);
+            margin-top: -15px;
+            z-index: 2;
+            border-style: dashed;
+            border-color: #93c5fd;
+        }
+        .universal-views {
+            position: absolute;
+            top: 2rem;
+            left: 4rem;
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #e2e8f0;
+        }
+        .domain-hubs {
+            z-index: 20;
+            position: absolute;
+            top: 2rem;
+            right: 4rem;
+            background: #f0f8fd;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #0176d3;
+        }
+        .view-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+        .view-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .view-icon {
+            color: #0176d3;
+            width: 1rem;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .design-rule {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #eaf4fc;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #0176d3;
+            color: #0f172a;
+            font-size: 0.9rem;
+            font-weight: 500;
+            max-width: 600px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Different Ways to View the Same Data</h1>
+<p class="slide-subtitle">Same workspace, different team perspectives</p>
+</div>
+<div class="layers-container">
+<div class="universal-views">
+<div class="section-title">Universal Views (Always Present)</div>
+<div class="view-list">
+<div class="view-item">
+<i class="fas fa-home view-icon"></i>
+<span>Home</span>
+</div>
+<div class="view-item">
+<i class="fas fa-download view-icon"></i>
+<span>Loader</span>
+</div>
+<div class="view-item">
+<i class="fas fa-tasks view-icon"></i>
+<span>Tasks</span>
+</div>
+<div class="view-item">
+<i class="fas fa-chart-line view-icon"></i>
+<span>Insights</span>
+</div>
+<div class="view-item">
+<i class="fas fa-cog view-icon"></i>
+<span>Settings</span>
+</div>
+</div>
+</div>
+<div class="domain-hubs">
+<div class="section-title">Domain Hubs (Team Perspectives)</div>
+<div class="view-list">
+<div class="view-item">
+<i class="fas fa-chart-line view-icon"></i>
+<span>Sales Hub</span>
+</div>
+<div class="view-item">
+<i class="fas fa-bullhorn view-icon"></i>
+<span>Marketing Hub</span>
+</div>
+<div class="view-item">
+<i class="fas fa-cogs view-icon"></i>
+<span>Operations Hub</span>
+</div>
+<div class="view-item">
+<i class="fas fa-users view-icon"></i>
+<span>Success Hub</span>
+</div>
+</div>
+</div>
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full flex flex-col items-center">
+<div class="base-layer">
+<div>Shared Data</div>
+</div>
+<div class="lens-layer">
+<div>Sales Team View</div>
+</div>
+<div class="lens-layer lens-2">
+<div>Marketing Team View</div>
+</div>
+<div class="lens-layer lens-3">
+<div>Operations Team View</div>
+</div>
+<div class="lens-layer lens-4">
+<div>Success Team View</div>
+</div>
+</div>
+</div>
+<div class="design-rule">
+<p>Hubs are lenses, not separate products. Same workspace, different perspectives.</p>
+</div>
+</div></body>
+</html>

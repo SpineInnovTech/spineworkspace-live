@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pricing &amp; Packaging</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 1rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .content-area {
+            flex: 1;
+            padding: 0 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Pricing Table */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            flex: 1;
+        }
+        .pricing-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .pricing-card.popular {
+            border: 2px solid #0176d3;
+            background: #f8fafc;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+            transform: scale(1.02);
+            z-index: 10;
+        }
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0176d3;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .plan-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 1rem;
+        }
+        .plan-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .plan-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 2px;
+        }
+        .plan-price span {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .plan-price.custom {
+            font-size: 1.5rem;
+            padding: 0.4rem 0;
+        }
+        .features-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            line-height: 1.4;
+        }
+        .feature-icon {
+            color: #0176d3;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        .feature-icon.disabled {
+            color: #cbd5e1;
+        }
+        .token-budget {
+            background: #eaf4fc;
+            color: #014486;
+            font-weight: 600;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Add-ons Section */
+        .addons-section {
+            background: #f1f5f9;
+            border-radius: 0.75rem;
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        .addons-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            flex-shrink: 0;
+            width: 180px;
+        }
+        .addons-title {
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .addons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            flex: 1;
+        }
+        .addon-card {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .addon-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .addon-price {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #0176d3;
+        }
+
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Pricing &amp; Packaging</h1>
+<p class="slide-subtitle">Clear, scalable tiers designed for growth from day one</p>
+</div>
+<div class="content-area">
+<!-- Main Pricing Table -->
+<div class="pricing-grid">
+<!-- Free Tier -->
+<div class="pricing-card">
+<div class="plan-header">
+<h3 class="plan-name">Free</h3>
+<div class="plan-price">$0<span>/mo</span></div>
+</div>
+<div class="token-budget">
+<i class="fas fa-coins mr-1"></i> 10K Tokens/mo
+                </div>
+<ul class="features-list">
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>3 Basic Hubs</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>1 User Seat</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>3 Integrations</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>Basic Templates</p></li>
+<li class="feature-item"><i class="fas fa-times feature-icon disabled"></i><p class="text-gray-400">No Specialized Agents</p></li>
+</ul>
+</div>
+<!-- Starter Tier -->
+<div class="pricing-card">
+<div class="plan-header">
+<h3 class="plan-name">Starter</h3>
+<div class="plan-price">$12<span>/mo</span></div>
+</div>
+<div class="token-budget">
+<i class="fas fa-coins mr-1"></i> 100K Tokens/mo
+                </div>
+<ul class="features-list">
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>All 21 Hubs</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>5 User Seats</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>10 Integrations</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>3 Active Agents</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>Standard Support</p></li>
+</ul>
+</div>
+<!-- Pro Tier (Popular) -->
+<div class="pricing-card popular">
+<div class="popular-badge">Most Popular</div>
+<div class="plan-header">
+<h3 class="plan-name">Pro</h3>
+<div class="plan-price">$59<span>/mo</span></div>
+</div>
+<div class="token-budget">
+<i class="fas fa-coins mr-1"></i> 5M Tokens/mo
+                </div>
+<ul class="features-list">
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>Unlimited Hubs &amp; Users</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>Unlimited Integrations</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>10 Specialized Agents</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>Full Template Library</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon"></i><p>BYOM Model Router</p></li>
+</ul>
+</div>
+<!-- Enterprise Tier -->
+<div class="pricing-card" style="background-color: #0f172a; color: white; border-color: #0f172a;">
+<div class="plan-header" style="border-color: #334155;">
+<h3 class="plan-name" style="color: white;">Enterprise</h3>
+<div class="plan-price custom" style="color: white;">Custom</div>
+</div>
+<div class="token-budget" style="background: #1e293b; color: #60a5fa;">
+<i class="fas fa-infinity mr-1"></i> Custom Budget
+                </div>
+<ul class="features-list">
+<li class="feature-item"><i class="fas fa-check feature-icon" style="color: #60a5fa;"></i><p style="color: #cbd5e1;">SSO &amp; Advanced Security</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon" style="color: #60a5fa;"></i><p style="color: #cbd5e1;">Dedicated CSM</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon" style="color: #60a5fa;"></i><p style="color: #cbd5e1;">Custom SLA &amp; Support</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon" style="color: #60a5fa;"></i><p style="color: #cbd5e1;">White-label Options</p></li>
+<li class="feature-item"><i class="fas fa-check feature-icon" style="color: #60a5fa;"></i><p style="color: #cbd5e1;">Unlimited Agents</p></li>
+</ul>
+</div>
+</div>
+<!-- Add-ons Footer -->
+<div class="addons-section">
+<div class="addons-header">
+<div class="addons-title">
+<i class="fas fa-puzzle-piece text-blue-600"></i>
+<span>Power-Ups</span>
+</div>
+<p class="text-xs text-slate-500">Agent Add-ons available for Pro &amp; Enterprise plans</p>
+</div>
+<div class="addons-grid">
+<div class="addon-card">
+<p class="addon-name">Health Review AI</p>
+<p class="addon-price">$19/mo</p>
+</div>
+<div class="addon-card">
+<p class="addon-name">Architect AI</p>
+<p class="addon-price">$29/mo</p>
+</div>
+<div class="addon-card">
+<p class="addon-name">Troubleshoot AI</p>
+<p class="addon-price">$39/mo</p>
+</div>
+<div class="addon-card">
+<p class="addon-name">Churn Reduction</p>
+<p class="addon-price">$99/mo</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

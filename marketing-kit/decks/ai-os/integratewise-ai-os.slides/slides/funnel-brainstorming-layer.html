@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Brainstorming Layer</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 1.5rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .funnel-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+        .funnel-stage {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .stage-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.6rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .funnel-top {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 0.8rem;
+        }
+        .chat-bubble {
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            max-width: 200px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #0f172a;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .chat-bubble:hover {
+            background: #f8fafc;
+            border-color: #0176d3;
+            transform: translateY(-2px);
+        }
+        .chat-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #e2e8f0;
+        }
+        .chat-bubble:hover::before {
+            border-top-color: #0176d3;
+        }
+        .connections-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 1rem 0;
+            gap: 1.5rem;
+        }
+        .connection-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 150px;
+        }
+        .connection-icon {
+            width: 60px;
+            height: 60px;
+            background: #f0f8fd;
+            border: 2px solid #0176d3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0176d3;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .connection-icon:hover {
+            background: #0176d3;
+            color: white;
+            transform: scale(1.1);
+        }
+        .connection-label {
+            color: #0f172a;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .arrow-right {
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-left: 12px solid #0176d3;
+            align-self: center;
+            margin: 0 0.5rem;
+        }
+        .funnel-bottom {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 0.8rem;
+        }
+        .data-shape {
+            width: 120px;
+            height: 70px;
+            background: #f0f8fd;
+            border: 2px solid #0176d3;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .data-shape:hover {
+            background: #eaf4fc;
+            transform: translateY(-2px);
+        }
+        .arrow-down {
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 15px solid #0176d3;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Brainstorming Layer</h1>
+<p class="slide-subtitle">Where conversations turn into structured knowledge</p>
+</div>
+<div class="funnel-container">
+<div class="funnel-stage">
+<div class="stage-header">Multi-Channel Input</div>
+<div class="funnel-top">
+<div class="chat-bubble">
+<p><i class="fas fa-comment-alt mr-1"></i> Slack Conversations</p>
+</div>
+<div class="chat-bubble">
+<p><i class="fas fa-comments mr-1"></i> Customer Calls</p>
+</div>
+<div class="chat-bubble">
+<p><i class="fas fa-brain mr-1"></i> AI Assistants</p>
+</div>
+<div class="chat-bubble">
+<p><i class="fas fa-microphone mr-1"></i> Voice Notes</p>
+</div>
+</div>
+</div>
+<div class="arrow-down"></div>
+<div class="funnel-stage">
+<div class="stage-header">Connected Workspace</div>
+<div class="connections-container">
+<div class="connection-group">
+<div class="connection-icon">
+<i class="fas fa-chart-line"></i>
+</div>
+<div class="connection-label"><p>Strategic Hub</p></div>
+<p class="text-xs text-slate-500 mt-1">Goal alignment</p>
+</div>
+<div class="arrow-right"></div>
+<div class="connection-group">
+<div class="connection-icon">
+<i class="fas fa-tasks"></i>
+</div>
+<div class="connection-label"><p>Tasks</p></div>
+<p class="text-xs text-slate-500 mt-1">Execution</p>
+</div>
+<div class="arrow-right"></div>
+<div class="connection-group">
+<div class="connection-icon">
+<i class="fas fa-book"></i>
+</div>
+<div class="connection-label"><p>Knowledge Hub</p></div>
+<p class="text-xs text-slate-500 mt-1">Documentation</p>
+</div>
+<div class="arrow-right"></div>
+<div class="connection-group">
+<div class="connection-icon">
+<i class="fas fa-chart-bar"></i>
+</div>
+<div class="connection-label"><p>Metrics Dashboard</p></div>
+<p class="text-xs text-slate-500 mt-1">Tracking</p>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute bottom-6 right-8">
+<div class="flex items-center space-x-3 text-slate-500 text-sm">
+<i class="fas fa-info-circle text-blue-600"></i>
+<p>Ideas flow to relevant hubs for action and tracking</p>
+</div>
+</div>
+</div>
+</body>
+</html>

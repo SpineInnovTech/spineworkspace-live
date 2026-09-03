@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>21 Hubs Architecture</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        overflow: hidden;
+        background-color: #ffffff;
+    }
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    .slide-header {
+        padding: 2rem 4rem 0.5rem;
+        text-align: center;
+    }
+    .slide-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+        letter-spacing: -0.02em;
+    }
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+    .content-area {
+        flex: 1;
+        padding: 1.5rem 3rem 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    /* Grid Layout for Hubs */
+    .hubs-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.25rem;
+        height: 100%;
+    }
+
+    .category-column {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .category-header {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #0176d3;
+        font-weight: 700;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e0e7ff;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .hub-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hub-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: #cbd5e1;
+        transition: background 0.2s ease;
+    }
+
+    .hub-card:hover {
+        background: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.1);
+        border-color: #93c5fd;
+    }
+
+    .hub-card:hover::before {
+        background: #0176d3;
+    }
+
+    .hub-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #475569;
+        font-size: 1rem;
+        background: #ffffff;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    .hub-card:hover .hub-icon {
+        color: #0176d3;
+        border-color: #c9e5f5;
+    }
+
+    .hub-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #334155;
+        line-height: 1.2;
+    }
+
+    /* Footer Section */
+    .os-foundation {
+        background: #0f172a;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        text-align: center;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        margin-top: auto;
+    }
+    .foundation-text {
+        color: #ffffff;
+        font-weight: 500;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+    .foundation-icon {
+        color: #38bdf8;
+        font-size: 1.1rem;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">21 Hubs Architecture</h1>
+<p class="slide-subtitle">A comprehensive workspace organized into specialized functional domains</p>
+</div>
+<div class="content-area">
+<div class="hubs-grid">
+<!-- Column 1: Sales Hub (First) -->
+<div class="category-column">
+<div class="category-header">
+<i class="fas fa-briefcase"></i> Sales Hub
+                </div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-store"></i></div>
+<span class="hub-name">Sales Hub</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-funnel-dollar"></i></div>
+<span class="hub-name">CRM Pipeline</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-file-contract"></i></div>
+<span class="hub-name">CRM Deals</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-box-open"></i></div>
+<span class="hub-name">Products</span>
+</div>
+</div>
+<!-- Column 2: Marketing Hub (Second) -->
+<div class="category-column">
+<div class="category-header">
+<i class="fas fa-bullhorn"></i> Marketing Hub
+                </div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-ad"></i></div>
+<span class="hub-name">Marketing Hub</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-globe"></i></div>
+<span class="hub-name">Website Manager</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-filter"></i></div>
+<span class="hub-name">CRM Leads</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-paper-plane"></i></div>
+<span class="hub-name">CRM Campaigns</span>
+</div>
+</div>
+<!-- Column 3: Operations Hub (Third) -->
+<div class="category-column">
+<div class="category-header">
+<i class="fas fa-cogs"></i> Operations Hub
+                </div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-chart-pie"></i></div>
+<span class="hub-name">Projects</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-exclamation-triangle"></i></div>
+<span class="hub-name">Incidents</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-clipboard-list"></i></div>
+<span class="hub-name">Runbooks</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-shield-alt"></i></div>
+<span class="hub-name">SLA Monitor</span>
+</div>
+</div>
+<!-- Column 4: Technology Hub (Fourth) -->
+<div class="category-column">
+<div class="category-header">
+<i class="fas fa-code"></i> Technology Hub
+                </div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-code-branch"></i></div>
+<span class="hub-name">GitHub</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-code"></i></div>
+<span class="hub-name">GitLab</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-chart-line"></i></div>
+<span class="hub-name">Monitoring</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-rocket"></i></div>
+<span class="hub-name">Deployments</span>
+</div>
+</div>
+<!-- Column 5: Customer Success Hub (Fifth) -->
+<div class="category-column">
+<div class="category-header">
+<i class="fas fa-users"></i> Customer Success Hub
+                </div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-user-shield"></i></div>
+<span class="hub-name">Clients Hub</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-hand-holding-heart"></i></div>
+<span class="hub-name">Services</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-book-open"></i></div>
+<span class="hub-name">Knowledge Hub</span>
+</div>
+<div class="hub-card">
+<div class="hub-icon"><i class="fas fa-project-diagram"></i></div>
+<span class="hub-name">NoCode Manager</span>
+</div>
+</div>
+</div>
+<div class="os-foundation">
+<div class="foundation-text">
+<p><i class="fas fa-server foundation-icon"></i>
+            All hubs are lenses on the same organized shared data</p>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

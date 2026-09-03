@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Reads &amp; Organizes Your Data</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 0.4rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .pipeline-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem;
+        }
+        .process-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            max-width: 180px;
+        }
+        .step-icon {
+            width: 62px;
+            height: 62px;
+            background: #0176d3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+        .step-icon:hover {
+            background: #014486;
+            transform: scale(1.1);
+        }
+        .step-title {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        .step-description {
+            color: #64748b;
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .arrow {
+            width: 0;
+            height: 0;
+            border-left: 15px solid #0176d3;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            margin: 0 1rem;
+            position: relative;
+        }
+        .arrow::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: -5px;
+            width: 30px;
+            height: 2px;
+            background: #0176d3;
+        }
+        .data-input {
+            position: static;
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 0.5rem 4rem 0.2rem;
+        }
+        .input-type {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .output-badge {
+            position: absolute;
+            bottom: 6px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .clean-output {
+            background: #f0f8fd;
+            border: 2px solid #0176d3;
+            border-radius: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #0f172a;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">AI Reads &amp; Organizes Your Data</h1>
+<p class="slide-subtitle">Automatically turns messy data from all your tools into organized items</p>
+</div>
+<div class="data-input">
+<div class="input-type">
+<i class="fas fa-plug text-blue-600"></i>
+<span>Your Tools</span>
+</div>
+<div class="input-type">
+<i class="fas fa-comments text-blue-600"></i>
+<span>Conversations</span>
+</div>
+<div class="input-type">
+<i class="fas fa-file-alt text-blue-600"></i>
+<span>Documents</span>
+</div>
+</div>
+<div class="pipeline-container">
+<div class="process-flow">
+<div class="step">
+<div class="step-icon">
+<i class="fas fa-download"></i>
+</div>
+<div class="step-title">Connects</div>
+<div class="step-description">Works with all your tools, emails, and files</div>
+</div>
+<div class="arrow"></div>
+<div class="step">
+<div class="step-icon">
+<i class="fas fa-cogs"></i>
+</div>
+<div class="step-title">Reads</div>
+<div class="step-description">Automatically identifies what's important</div>
+</div>
+<div class="arrow"></div>
+<div class="step">
+<div class="step-icon">
+<i class="fas fa-exchange-alt"></i>
+</div>
+<div class="step-title">Organizes</div>
+<div class="step-description">Turns chaos into clear, structured items</div>
+</div>
+<div class="arrow"></div>
+<div class="step">
+<div class="step-icon">
+<i class="fas fa-exclamation-triangle"></i>
+</div>
+<div class="step-title">Flags</div>
+<div class="step-description">Looks for problems or opportunities</div>
+</div>
+<div class="arrow"></div>
+<div class="step">
+<div class="step-icon">
+<i class="fas fa-check-circle"></i>
+</div>
+<div class="step-title">Prepares</div>
+<div class="step-description">Ready for insights and next steps</div>
+</div>
+</div>
+<div class="output-badge">
+<div class="clean-output">
+<i class="fas fa-brain text-blue-600"></i>
+<span>Organized Items Ready to Use</span>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

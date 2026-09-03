@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Control Plane vs Data Plane Architecture</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 1.5rem 4rem;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .architecture-container {
+            transform: scale(0.76);
+            transform-origin: top center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 4rem 2rem;
+        }
+        .plane-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1.5rem;
+        }
+        .plane-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .control-plane-header {
+            background: #f0f8fd;
+            color: #014486;
+            border: 2px solid #0284c7;
+        }
+        .data-plane-header {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 2px solid #64748b;
+        }
+        .plane-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+        }
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            max-width: 180px;
+        }
+        .step-icon {
+            width: 56px;
+            height: 56px;
+            background: #ffffff;
+            border: 2px solid;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .control-step .step-icon {
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .data-step .step-icon {
+            border-color: #64748b;
+            color: #64748b;
+        }
+        .step-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        .step-desc {
+            color: #64748b;
+            font-size: 0.8rem;
+            line-height: 1.3;
+        }
+        .arrow-container {
+            display: flex;
+            align-items: center;
+            margin: 0 1rem;
+        }
+        .arrow {
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 15px solid;
+        }
+        .control-arrow {
+            border-top-color: #0284c7;
+        }
+        .data-arrow {
+            border-top-color: #64748b;
+        }
+        .resilience-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            max-width: 300px;
+        }
+        .resilience-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .resilience-item {
+            display: flex;
+            align-items: center;
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+        .resilience-icon {
+            color: #059669;
+            margin-right: 0.5rem;
+            font-size: 0.7rem;
+        }
+        .plane-connector {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 2rem;
+            background: #d1d5db;
+        }
+        .connector-top {
+            bottom: 0;
+        }
+        .connector-bottom {
+            top: 0;
+        }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Control Plane vs Data Plane Architecture</h1>
+<p class="slide-subtitle">Enterprise-Grade Separation of Concerns</p>
+</div>
+<div class="architecture-container">
+<div class="plane-section">
+<div class="plane-header control-plane-header">
+<i class="fas fa-cogs mr-3"></i>
+Control Plane
+</div>
+<div class="plane-content">
+<div class="flow-step control-step">
+<div class="step-icon">
+<i class="fas fa-shield-alt"></i>
+</div>
+<div class="step-title">API Gateway</div>
+<div class="step-desc">Authentication, Rate Limiting, Routing</div>
+</div>
+<div class="arrow-container">
+<div class="arrow control-arrow"></div>
+</div>
+<div class="flow-step control-step">
+<div class="step-icon">
+<i class="fas fa-user-check"></i>
+</div>
+<div class="step-title">AuthN/Z</div>
+<div class="step-desc">Identity, Permissions, SSO</div>
+</div>
+<div class="arrow-container">
+<div class="arrow control-arrow"></div>
+</div>
+<div class="flow-step control-step">
+<div class="step-icon">
+<i class="fas fa-project-diagram"></i>
+</div>
+<div class="step-title">Orchestrator</div>
+<div class="step-desc">Workflow Coordination, State Management</div>
+</div>
+<div class="arrow-container">
+<div class="arrow control-arrow"></div>
+</div>
+<div class="flow-step control-step">
+<div class="step-icon">
+<i class="fas fa-gavel"></i>
+</div>
+<div class="step-title">Policy Engine</div>
+<div class="step-desc">Governance, Rules, Compliance</div>
+</div>
+</div>
+<div class="resilience-box">
+<div class="resilience-title">
+<i class="fas fa-shield-alt mr-2 text-blue-600"></i>
+Resilience Patterns
+</div>
+<div class="resilience-item">
+<i class="fas fa-key resilience-icon"></i>
+Idempotency Keys
+</div>
+<div class="resilience-item">
+<i class="fas fa-clock resilience-icon"></i>
+Exponential Backoff
+</div>
+<div class="resilience-item">
+<i class="fas fa-redo resilience-icon"></i>
+Circuit Breaker
+</div>
+</div>
+</div>
+<div class="plane-connector connector-bottom"></div>
+<div class="plane-section">
+<div class="plane-header data-plane-header">
+<i class="fas fa-database mr-3"></i>
+Data Plane
+</div>
+<div class="plane-content">
+<div class="flow-step data-step">
+<div class="step-icon">
+<i class="fas fa-stream"></i>
+</div>
+<div class="step-title">Event Bus</div>
+<div class="step-desc">Async Messaging, Queue Management</div>
+</div>
+<div class="arrow-container">
+<div class="arrow data-arrow"></div>
+</div>
+<div class="flow-step data-step">
+<div class="step-icon">
+<i class="fas fa-cogs"></i>
+</div>
+<div class="step-title">Workers</div>
+<div class="step-desc">Parallel Processing, Load Balancing</div>
+</div>
+<div class="arrow-container">
+<div class="arrow data-arrow"></div>
+</div>
+<div class="flow-step data-step">
+<div class="step-icon">
+<i class="fas fa-plug"></i>
+</div>
+<div class="step-title">Connectors</div>
+<div class="step-desc">External System Integration</div>
+</div>
+<div class="arrow-container">
+<div class="arrow data-arrow"></div>
+</div>
+<div class="flow-step data-step">
+<div class="step-icon">
+<i class="fas fa-database"></i>
+</div>
+<div class="step-title">Postgres</div>
+<div class="step-desc">Relational Data, pgvector for AI</div>
+</div>
+<div class="arrow-container">
+<div class="arrow data-arrow"></div>
+</div>
+<div class="flow-step data-step">
+<div class="step-icon">
+<i class="fas fa-cloud"></i>
+</div>
+<div class="step-title">Object Storage</div>
+<div class="step-desc">Documents, Media, Artifacts</div>
+</div>
+</div>
+<div class="resilience-box">
+<div class="resilience-title">
+<i class="fas fa-database mr-2 text-gray-600"></i>
+Resilience Patterns
+</div>
+<div class="resilience-item">
+<i class="fas fa-queue resilience-icon"></i>
+DLQ + Replay
+</div>
+<div class="resilience-item">
+<i class="fas fa-tasks resilience-icon"></i>
+Retry Queue
+</div>
+<div class="resilience-item">
+<i class="fas fa-check-double resilience-icon"></i>
+Acknowledgment
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
