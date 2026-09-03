@@ -1184,3 +1184,31 @@ one-access sub-brand and the warm-dark/forest-green marketing surfaces, then con
 tokens; until then the four fixed apps now resolve brand color from the single foundation
 source.
 
+
+## G-28 · `apps/mcp-servers` is an unwired skeleton that cannot build — **HIGH · OPEN** *(new, 2026-09-04)*
+
+All-15-apps wiring-readiness verification (2026-09-04): 10 apps typecheck green, 13 apps
+build green (12 Next builds + desktop `electron-vite build`). Two apps had no verification
+harness; mobile was fixed, mcp-servers was not fixable in place:
+
+- `apps/mcp-servers` has **no package.json**, so pnpm excludes it from the workspace and it
+  has no install, typecheck, or build path. Its `wrangler.toml` points at `src/index.ts`
+  (Cloudflare Worker, `itty-router`), and `src/middleware/*` is complete — but
+  `src/index.ts` imports **nine `./handlers/*` modules (claude, openai, github, slack,
+  postgres, brave-search, playwright, sentry, grafana) that do not exist**: `src/handlers/`
+  is absent entirely. The source cannot compile even with a manifest.
+
+**Fix required before MCP route wiring:** decide whether mcp-servers is a deliverable. If
+yes: restore/implement the handlers, add a package.json (wrangler + itty-router +
+`@cloudflare/workers-types`, `typecheck` + `deploy` scripts) so it joins the workspace
+build; if no: move it out of `apps/*` into an archive dir so the app count and readiness
+matrix stay truthful.
+
+**Resolved in the same pass — mobile harness gap:** `apps/mobile` (Expo 52) had no
+`tsconfig.json` and no `typecheck` script, and shipped `lib/supabase-provider.tsx`, which
+imported `@integratewise/supabase/native` — a package that exists nowhere in the monorepo —
+and had zero importers. Deleted the orphaned provider (G-11/G-23 precedent), removed the
+also-unused `@supabase/supabase-js` dependency, added `tsconfig.json` (`expo/tsconfig.base`,
+strict) and a `typecheck` script. `pnpm --filter @integratewise/mobile typecheck` is now
+green. Mobile still has no local build (EAS device builds are external by design);
+desktop likewise verifies via `electron-vite build` only.
