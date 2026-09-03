@@ -2,7 +2,7 @@ import { TemplateLibrary } from "@/components/workspace/template-library";
 import { AppShell } from "@/components/app-shell";
 
 export const metadata = {
-  title: "Template Library | IntegrateWise",
+  title: "Template Library | SpineWorkspace",
   description: "Pre-built workflows for startup operations",
 };
 
