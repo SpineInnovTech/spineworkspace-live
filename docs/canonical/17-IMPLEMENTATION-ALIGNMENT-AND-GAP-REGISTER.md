@@ -564,3 +564,48 @@ Recorded because they need an answer from someone, not a code change from anyone
 | Q-2 | Is MCP Pool in the L1 read path? Requires tracing, not opinion. |
 
 **Closed:** *"Is Coworker an aspect of Twin, or retired?"* — answered by the Founder Canon. Retired, absorbed into Twin. See `G-03`.
+
+
+## G-14 · Agent Home is not a unified runtime — **HIGH** *(new, 2026-09-03, from Canonical Product Spec)*
+
+The spec names **one governed Agent Home per workspace**: `shared/` (workspace context, policies,
+knowledge, capabilities, model registry), `twin/` (orchestration + continuity state), and `runs/`
+(specialist agents as isolated scoped runs). Code has fragmented pieces (agent registry, Twin
+runtime, twin-memory store) but no unified Agent Home runtime, and the "runs as scoped tasks, never
+competing user-facing identities" model is unbuilt. Twin intervention levels 0–5 (Observe → Inform
+→ Explain → Propose → Prepare → Execute) are likewise not modeled explicitly. Users must see
+outcomes, evidence, decisions, and approvals — never an "Agents" menu.
+
+---
+
+## G-15 · Fortress audit plane does not exist as a named plane — **HIGH** *(new, 2026-09-03, from Canonical Product Spec)*
+
+The spec defines **Fortress**: an append-oriented, tamper-evident, retention-governed audit plane
+(decisions, approvals, policy checks, actions, outcomes, verification) with a defined decision-trace
+shape: context snapshot refs, evidence refs, rationale summaries, model/version, proposal/approval,
+tool calls, results, verification state. Raw chain-of-thought must NOT be retained as an enterprise
+persistence contract. Audit logs exist (canon §17) but no unified Fortress plane or decision-trace
+shape.
+
+---
+
+## G-16 · Role grammar (16 sections) and role-specific entity models — **MEDIUM** *(new, 2026-09-03, from Canonical Product Spec)*
+
+The spec freezes a 16-section workbench grammar (Home/Role Brief, My Work, Primary Portfolio,
+Entity 360, Pipeline/Queue, Timeline, Calendar, Communications, Documents & Knowledge, Signals &
+Risks, Approvals, Planning Canvas, Reports & Metrics, Automation & Playbooks, Recent Work, Twin
+Detail — Twin Detail is click-triggered, never a permanent sidebar) and 12 canonical roles with
+distinct entity models (Founder→Strategic Objective, Sales→Opportunity, Legal→Contract/matters/
+clauses, Technology→Service/repos/PRs, Support→Ticket/SLAs/escalations, …). Current code has 10
+department configs; the grammar and role-specific entity models are not yet projection contracts.
+
+---
+
+## G-10 (updated) · AI Continuity — L1–L8 promotion stages not modeled — *(reframed 2026-09-03)*
+
+The spec fixes the memory lifecycle as an eight-stage pipeline: L1 Twin insight → L2 Intake → L3
+Triage → L4 Evolution → L5 Promotion candidate → L6 Approval → L7 Organizational continuity → L8
+Verified knowledge. Dynamic records must retain tenant/entity linkage, confidence, generating actor,
+and OODA episode association; canonical promotion requires governed review; memory supports
+provenance, correction, supersession, expiration, retention, and conflict resolution. The existing
+promotion law satisfies the boundary; the explicit stage model does not exist yet.
