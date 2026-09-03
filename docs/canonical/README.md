@@ -59,7 +59,7 @@ reads as decided.
 docs/canonical/
   00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md          ✅ written
   01-PRODUCT-AND-EXPERIENCE.md
-  02-BUSINESS-CONTEXT-SPINE.md
+  02-BUSINESS-CONTEXT-SPINE.md                      ✅ written (as 02-BUSINESS-CONTEXT-SPINE-6.1.md)
   03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md
   04-AI-WORKBENCH-TWIN-AGENTS-AND-AI-MEMORY.md
   05-WORK-CONTINUITY-AND-HANDOFF.md
@@ -77,9 +77,26 @@ docs/canonical/
   17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md   ✅ written
   18-CANONICAL-GLOSSARY.md
   contracts/
-  adr/                                              ✅ 3 records
+  adr/                                              ✅ 10 records
   archive/
 ```
+
+### Landed 6.1 suite (2026-09-03 founder delivery)
+
+The founder's **Canon 6.1.0 — Schema/SSOT expansion** suite is adopted verbatim and recorded in
+[`adr/ADR-2026-09-03-05-founder-canon-6-1-schema-ssot-expansion.md`](adr/ADR-2026-09-03-05-founder-canon-6-1-schema-ssot-expansion.md):
+
+- `00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md` — canonical downstream expansion (v6.1.0): the
+  logical Spine contract (envelope, entities, KPI, Signal, Work, mapping, governance, execution,
+  ContinuityRun, completeness invariant).
+- `02-BUSINESS-CONTEXT-SPINE-6.1.md` — fills the Appendix B `02-` slot as a versioned downstream
+  schema specification (SSOT rule, canonical object inventory, KPI → Signal → Work).
+- `06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md` — downstream connector mapping specification.
+  This is **not** the Appendix B `06-IDENTITY-CONFIG-...` slot, which stays unwritten.
+
+The suite expands the logical Business Context Spine contract only; the Founder Canon and `00`
+still govern the product hierarchy, memory boundaries, authority model, execution model and
+four-flow architecture.
 
 ### Numbering note
 
