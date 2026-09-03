@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS memory_insights (
     reasoning           TEXT,                       -- LLM-generated or heuristic explanation
     supporting_evidence JSON NOT NULL DEFAULT '[]', -- [{ source, record_id, quote, url, confidence }]
     related_entities    JSON NOT NULL DEFAULT '[]', -- [{ entity_type, canonical_id, relation }]
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory metadata
     confidence          REAL NOT NULL DEFAULT 0.5,  -- 0.0–1.0

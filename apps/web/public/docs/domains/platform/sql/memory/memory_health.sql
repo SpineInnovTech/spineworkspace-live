@@ -24,6 +24,15 @@ CREATE TABLE IF NOT EXISTS memory_health (
     -- Spine entity reference (foreign concept; enforced by application layer)
     canonical_id TEXT NOT NULL,
     entity_type TEXT NOT NULL,
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Business goal this health relates to
+    business_objective TEXT,           -- Business objective affected by health
+    service_impact TEXT,              -- Impact on business services
+    user_experience_impact TEXT,      -- Impact on user experience
+    revenue_impact TEXT,              -- Revenue impact description
+    stakeholder_impact TEXT,          -- Which stakeholders are affected
+    sla_compliance TEXT,              -- SLA compliance status
 
     -- Optimistic versioning for concurrent updates
     version INTEGER NOT NULL DEFAULT 1,
@@ -50,7 +59,7 @@ CREATE TABLE IF NOT EXISTS memory_health (
     provenance TEXT NOT NULL DEFAULT 'unknown',
 
     -- Time-to-live in seconds (domain-specific TTL; 0 or negative = persistent)
-    TTL INTEGER NOT NULL DEFAULT 86400,
+    ttl_seconds INTEGER NOT NULL DEFAULT 86400,
 
     -- Absolute expiration timestamp (UTC)
     expires_at DATETIME NOT NULL,

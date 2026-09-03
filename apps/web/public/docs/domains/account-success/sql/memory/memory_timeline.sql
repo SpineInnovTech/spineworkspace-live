@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS memory_timeline (
     -- Link to Canonical Spine (always)
     entity_type           TEXT NOT NULL,                    -- e.g. 'account', 'person', 'contract', 'objective', 'initiative'
     canonical_id          TEXT NOT NULL,                    -- links to spine_{entity_type}.canonical_id
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content: projected event / milestone
     event_type            TEXT NOT NULL,                    -- 'renewal', 'milestone', 'go_live', 'contract_renewal', 'initiative', 'qbr', 'deployment', 'expansion'

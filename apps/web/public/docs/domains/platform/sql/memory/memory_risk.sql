@@ -40,6 +40,16 @@ CREATE TABLE IF NOT EXISTS memory_risk (
     canonical_id    TEXT NOT NULL,                        -- Stable identifier of the Spine entity this memory describes
     entity_type     TEXT NOT NULL,                        -- Spine entity type: e.g., 'spine_persons', 'spine_processes', 'spine_signals', 'spine_decisions'
 
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                                 -- Specific business goal affected by this risk
+    business_objective TEXT,                            -- Business objective at risk
+    strategic_priority TEXT,                            -- Strategic priority: 'critical', 'high', 'medium', 'low'
+    business_impact_description TEXT,                   -- Description of business impact
+    financial_impact_estimated REAL,                    -- Estimated financial impact
+    timeline_risk TEXT,                                 -- Timeline risk: 'immediate', 'short_term', 'medium_term', 'long_term'
+    affected_business_units TEXT,                       -- JSON array of affected business units
+    stakeholder_impact TEXT,                            -- Description of stakeholder impact
+
     -- Versioning
     version         INTEGER NOT NULL DEFAULT 1,           -- Optimistic locking version; increments on every update
 
@@ -71,7 +81,7 @@ CREATE TABLE IF NOT EXISTS memory_risk (
     provenance      TEXT NOT NULL,
 
     -- TTL / Expiry (required for all ephemeral memory; L6-L8 use persistent TTL values)
-    ttl             INTEGER NOT NULL,                     -- Time-to-live in seconds (e.g., 3600 for 1 hour, 86400 for 24 hours, 2592000 for 30 days)
+    ttl_seconds     INTEGER NOT NULL,                     -- Time-to-live in seconds (e.g., 3600 for 1 hour, 86400 for 24 hours, 2592000 for 30 days)
     expires_at      TEXT NOT NULL,                        -- ISO 8601 timestamp when this memory becomes invalid and should be purged or archived
 
     -- Audit timestamps (ISO 8601 in UTC)
@@ -82,7 +92,7 @@ CREATE TABLE IF NOT EXISTS memory_risk (
     CHECK(confidence >= 0.0 AND confidence <= 1.0),
     CHECK(risk_score IS NULL OR (risk_score >= 0.0 AND risk_score <= 1.0)),
     CHECK(version >= 1),
-    CHECK(ttl >= 0),
+    CHECK(ttl_seconds >= 0),
     CHECK(status IN ('active', 'expired', 'superseded', 'pending_review', 'promoted')),
     CHECK(risk_level IS NULL OR risk_level IN ('critical', 'high', 'medium', 'low', 'info')),
     CHECK(risk_category IS NULL OR risk_category IN ('financial', 'operational', 'security', 'compliance', 'strategic', 'technical', 'reputational', 'health')),

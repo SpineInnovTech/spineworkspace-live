@@ -126,6 +126,8 @@ CREATE TABLE IF NOT EXISTS memory_business_context (
 
     -- Constraints
     CONSTRAINT uq_mem_bc_tenant_canonical_version UNIQUE (tenant_id, canonical_id, version)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     -- Prevents duplicate versions per tenant+entity. On conflict, increment version.
 );
 

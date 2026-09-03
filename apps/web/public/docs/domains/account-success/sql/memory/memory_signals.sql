@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS memory_signals (
     -- Link to Canonical Spine (every memory belongs to a Spine entity)
     entity_type     TEXT NOT NULL,              -- 'account', 'person', 'integration', 'deployment', etc.
     canonical_id    TEXT NOT NULL,              -- stable identity from the Spine
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content: Signal-specific attributes
     signal_type     TEXT NOT NULL,              -- e.g., 'usage_drop', 'integration_failure', 'contract_renewal',

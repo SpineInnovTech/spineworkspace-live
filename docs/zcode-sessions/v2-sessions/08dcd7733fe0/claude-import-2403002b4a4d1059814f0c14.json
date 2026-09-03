@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "taskId": "claude-import-2403002b4a4d1059814f0c14",
+    "traceId": "d9f67014-2c97-4d49-a739-2c36c2773c01",
+    "title": "Use the claude-code-docs server to look up what MC...",
+    "workspacePath": "/Users/nirmal/Github",
+    "createdAt": 1782762670591,
+    "updatedAt": 1786074509740,
+    "migrationSource": "claudeCode",
+    "status": "completed"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Use the claude-code-docs server to look up what MCP_TIMEOUT does",
+      "timestamp": 1782762670591,
+      "turnIndex": 0
+    },
+    {
+      "role": "assistant",
+      "content": "API Error: Unable to connect to API (ConnectionRefused)",
+      "timestamp": 1782762938389,
+      "turnIndex": 0
+    },
+    {
+      "role": "user",
+      "content": "/logout",
+      "timestamp": 1782841960918,
+      "turnIndex": 1
+    },
+    {
+      "role": "user",
+      "content": "[Request interrupted by user]",
+      "timestamp": 1782842111860,
+      "turnIndex": 2
+    },
+    {
+      "role": "user",
+      "content": "https://mcp.integratewise.ai",
+      "timestamp": 1782842112073,
+      "turnIndex": 3
+    },
+    {
+      "role": "user",
+      "content": "[Request interrupted by user]",
+      "timestamp": 1782842112770,
+      "turnIndex": 4
+    },
+    {
+      "role": "user",
+      "content": "Gittools.122.FrontendRemoteMcpToolDefinition.name: String should match pattern '^[a-zA-Z0-9_-]{1,64}$'",
+      "timestamp": 1782899600883,
+      "turnIndex": 5
+    },
+    {
+      "role": "assistant",
+      "content": "API Error: Unable to connect to API (ConnectionRefused)",
+      "timestamp": 1782899803432,
+      "turnIndex": 5
+    },
+    {
+      "role": "user",
+      "content": "Hello",
+      "timestamp": 1785433431468,
+      "turnIndex": 6
+    },
+    {
+      "role": "assistant",
+      "content": "API Error: Unable to connect to API (ENOTFOUND)",
+      "timestamp": 1785433611880,
+      "turnIndex": 6
+    },
+    {
+      "role": "user",
+      "content": "git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git",
+      "timestamp": 1786074507919,
+      "turnIndex": 7
+    },
+    {
+      "role": "assistant",
+      "content": "There's an issue with the selected model (Qwen/Qwen2.5-Coder-32B-Instruct). It may not exist or you may not have access to it. Run /model to pick a different model.",
+      "timestamp": 1786074509740,
+      "turnIndex": 7
+    }
+  ]
+}

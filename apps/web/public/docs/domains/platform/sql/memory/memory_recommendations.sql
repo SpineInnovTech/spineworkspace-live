@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS memory_recommendations (
 
     tenant_id   TEXT NOT NULL,
     canonical_id TEXT NOT NULL,
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     entity_type TEXT NOT NULL,
 
     version     INTEGER NOT NULL

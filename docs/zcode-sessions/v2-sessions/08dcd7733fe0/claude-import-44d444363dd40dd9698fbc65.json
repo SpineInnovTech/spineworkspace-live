@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "taskId": "claude-import-44d444363dd40dd9698fbc65",
+    "traceId": "ccde56dc-a863-40bf-9507-0c5051304fb9",
+    "title": "Hello",
+    "workspacePath": "/Users/nirmal/Github",
+    "createdAt": 1786075678928,
+    "updatedAt": 1786075681180,
+    "migrationSource": "claudeCode",
+    "status": "completed"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello",
+      "timestamp": 1786075678928,
+      "turnIndex": 0
+    },
+    {
+      "role": "assistant",
+      "content": "Hey! What can I help you with?",
+      "timestamp": 1786075681180,
+      "turnIndex": 0
+    }
+  ]
+}

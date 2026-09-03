@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS memory_triage (
     updated_at      INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
 
     FOREIGN KEY (canonical_id, entity_type) REFERENCES spine_entities(id, entity_type)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );

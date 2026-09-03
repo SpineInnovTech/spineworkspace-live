@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS memory_architecture_assessment (
     -- Link to Canonical Spine (always)
     entity_type         TEXT NOT NULL,                            -- 'account', 'deployment', 'integration', 'environment', 'product'
     canonical_id        TEXT NOT NULL,                            -- stable identity from Spine; survives merges
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
     -- Memory content (specific to Architecture Assessment)
     score               REAL,                                     -- overall architecture score, 0.0–1.0
     score_label         TEXT,                                     -- 'modern', 'legacy', 'hybrid', 'evolving', 'monolithic', 'distributed'

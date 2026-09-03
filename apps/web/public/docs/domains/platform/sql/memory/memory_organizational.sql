@@ -43,7 +43,15 @@ CREATE TABLE IF NOT EXISTS memory_organizational (
     tenant_id       TEXT NOT NULL,                                  -- Multi-tenant isolation boundary
     canonical_id    TEXT NOT NULL,                                  -- Spine entity PK reference
     entity_type     TEXT NOT NULL,                                  -- Spine entity type (e.g., 'user', 'asset', 'team', 'policy')
-
+    
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                                        -- Business goal this organizational memory supports
+    business_objective TEXT,                                   -- Business objective this addresses
+    organizational_impact TEXT,                               -- Impact on organization
+    strategic_importance TEXT,                                -- Strategic importance level
+    stakeholder_applicability TEXT,                            -- Which stakeholders should use this
+    business_value TEXT,                                       -- Business value of this organizational memory
+    
     -- Versioning
     version         INTEGER NOT NULL DEFAULT 1,
 
@@ -61,7 +69,7 @@ CREATE TABLE IF NOT EXISTS memory_organizational (
     provenance      TEXT,                                             -- Source traceability chain
 
     -- TTL & Expiry (L7 has persistent / long-lived TTL)
-    TTL             INTEGER NOT NULL DEFAULT 15552000,            -- Time-to-live in seconds (180 days default)
+    ttl_seconds     INTEGER NOT NULL DEFAULT 15552000,            -- Time-to-live in seconds (180 days default)
     expires_at      INTEGER NOT NULL,                               -- Unix epoch timestamp when record expires
 
     -- Audit Timestamps
@@ -71,7 +79,7 @@ CREATE TABLE IF NOT EXISTS memory_organizational (
     -- Constraints
     CONSTRAINT chk_confidence_range CHECK (confidence >= 0.0 AND confidence <= 1.0),
     CONSTRAINT chk_version_positive CHECK (version > 0),
-    CONSTRAINT chk_ttl_non_negative CHECK (TTL >= 0)
+    CONSTRAINT chk_ttl_non_negative CHECK (ttl_seconds >= 0)
 );
 
 -- ----------------------------------------------------------------------------

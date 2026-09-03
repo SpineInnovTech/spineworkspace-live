@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS memory_technical_debt (
     tenant_id       TEXT NOT NULL,                   -- tenant isolation
     entity_type     TEXT NOT NULL,                   -- links to Spine entity type (e.g., 'account', 'deployment', 'integration')
     canonical_id    TEXT NOT NULL,                   -- links to Spine canonical_id
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory content: technical debt assessment
     severity_score  REAL,                            -- 0.00–1.00 (higher = more severe)

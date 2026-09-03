@@ -37,6 +37,15 @@ CREATE TABLE IF NOT EXISTS memory_forecast (
     canonical_id TEXT NOT NULL,
     entity_type TEXT NOT NULL,
     
+    -- Business Context (meaningful business data)
+    business_goal TEXT,                -- Business goal this forecast relates to
+    business_objective TEXT,           -- Business objective being forecasted
+    strategic_importance TEXT,         -- Strategic importance: 'critical', 'high', 'medium', 'low'
+    business_horizon TEXT,            -- Business planning horizon: 'quarter', 'year', 'multi_year'
+    planning_period TEXT,             -- Planning period: 'Q1', 'Q2', 'Q3', 'Q4', 'annual'
+    budget_impact REAL,                -- Estimated budget impact
+    resource_implications TEXT,       -- Resource implications of forecast
+    
     -- Versioning
     version INTEGER NOT NULL DEFAULT 1,
     

@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS memory_engagement (
     interaction_types       JSON,                       -- [{"type": "meeting", "count": 5}, ...]
     contributing_factors    JSON,                       -- [{"factor": "meeting_frequency", "weight": 0.4, "source": "calendar"}]
     key_contacts            JSON,                       -- ["person_canonical_id_1", "person_canonical_id_2"] — most engaged contacts
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Memory metadata
     confidence              REAL NOT NULL DEFAULT 0.5,  -- 0.0–1.0 confidence in this assessment

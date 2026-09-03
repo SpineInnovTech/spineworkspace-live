@@ -16,6 +16,16 @@ CREATE TABLE IF NOT EXISTS memory_evidence (
     tenant_id           TEXT NOT NULL,
     entity_type         TEXT NOT NULL,              -- links to Spine entity type (e.g., 'account', 'person')
     canonical_id        TEXT NOT NULL,              -- links to Spine canonical_id
+    
+    -- Business Context (meaningful business data)
+    business_goal       TEXT,                       -- Business goal this evidence supports
+    business_objective  TEXT,                       -- Business objective this evidence addresses
+    strategic_priority  TEXT,                       -- Strategic priority: 'critical', 'high', 'medium', 'low'
+    stakeholder_impact  TEXT,                       -- Impact on stakeholders
+    customer_segment    TEXT,                       -- Customer segment this applies to
+    revenue_impact      REAL,                       -- Estimated revenue impact
+    business_timeline   TEXT,                       -- Business timeline context
+    
     -- Evidence content
     evidence_type       TEXT NOT NULL,              -- 'link', 'metric', 'quote', 'snapshot'
     source              TEXT,                       -- human-readable source name
@@ -30,7 +40,8 @@ CREATE TABLE IF NOT EXISTS memory_evidence (
     confidence          REAL NOT NULL DEFAULT 0.5,
     generated_by        TEXT NOT NULL,              -- agent name + version
     episode_id          TEXT,                       -- link to OODA cycle that produced this
-    ttl_days            INTEGER NOT NULL DEFAULT 0, -- 0 = persistent (never expires by TTL)
+    ttl_seconds         INTEGER NOT NULL DEFAULT 0, -- 0 = persistent (never expires by TTL)
+    CHECK (ttl_seconds >= 0),
     -- Time bounding
     valid_from          INTEGER,                    -- Unix timestamp
     valid_until         INTEGER,                    -- NULL = current; set on refresh

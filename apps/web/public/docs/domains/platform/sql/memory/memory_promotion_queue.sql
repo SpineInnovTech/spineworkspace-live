@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS memory_promotion_queue (
 
     -- Ensure no duplicate promotion queue entries for the same entity at the same version
     UNIQUE (tenant_id, canonical_id, entity_type, version)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 );
 
 -- =============================================================================

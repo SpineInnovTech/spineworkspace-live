@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS memory_twin_memory (
     entity_type      TEXT NOT NULL,
                      -- Type of the referenced Spine entity (e.g., 'user', 'team', 'project', 'asset').
                      -- Combined with canonical_id to fully identify the Spine entity.
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     version          INTEGER NOT NULL DEFAULT 1,
                      -- Optimistic locking version for concurrency control.

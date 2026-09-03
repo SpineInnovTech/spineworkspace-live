@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS memory_insights (
 
     -- Versioning
     version         INTEGER NOT NULL DEFAULT 1, -- monotonic version counter per (tenant, canonical_id, memory_type)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 
     -- Opinionated metadata
     confidence      REAL NOT NULL CHECK (confidence >= 0.0 AND confidence <= 1.0),

@@ -127,6 +127,8 @@ CREATE TABLE IF NOT EXISTS memory_architecture (
 
     -- Composite uniqueness: one memory record per (tenant, canonical, type, episode)
     UNIQUE (tenant_id, canonical_id, memory_type, episode_id)
+    business_context_id TEXT, -- Business context (goal, project, org objective)
+    business_context_type TEXT, -- Type of business context: 'goal', 'project', 'org_objective', 'process'
 );
 
 -- ------------------------------------------------------------------------
