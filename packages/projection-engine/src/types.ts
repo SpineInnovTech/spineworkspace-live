@@ -1,6 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+// Business-context types live in types/index.ts; this file references them in TwinContext.
+import type { BusinessObjective, BusinessGoal, BusinessKPI } from "./types/index";
 // Projection Engine — Canonical Type Contracts
 //
 // This file defines the SOLE contract between the Projection Engine and all
@@ -83,11 +85,19 @@ export interface SharedWorkbench {
   entities: Record<string, SpineEntity[]>;
   relationships: Relationship[];
   timeline: TimelineEvent[];
+  /** Work/task items extracted from the same bounded entity set. */
+  tasks: SpineEntity[];
 
   // Intelligence Layer (derived, never canonical)
   memory: MemoryRecord[];
   knowledge: KnowledgeContext;
   signals: Signal[];
+
+  // Business Context (Semantic Foundation — drives priority, ranking, decisions)
+  business_objectives: BusinessObjective[];
+  business_goals: BusinessGoal[];
+  business_kpis: BusinessKPI[];
+  current_priorities: string[];
 
   // Capability Layer
   capabilities: Capability[];

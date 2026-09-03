@@ -1,5 +1,7 @@
 import type { LegacyProjectionRequest, SpineEntity } from "../types";
-import { mapSpineEntitiesToView } from "../types";
+// The mapper lives in types/index.ts; a bare "../types" resolves types.ts, which lacks it,
+// and the D1 fallback then silently swallowed the resulting TypeError.
+import { mapSpineEntitiesToView } from "../types/index";
 import type { CanonicalEntityEnvelope } from "@integratewise/types";
 
 /**

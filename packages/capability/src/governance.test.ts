@@ -74,11 +74,11 @@ describe("governance decision engine", () => {
     expect(result.data.decision.reasonCodes).toEqual(["read_only_capability"]);
   });
 
-  it("blocks a capability the tenant policy forbids", async () => {
+  it("denies a capability the tenant policy forbids", async () => {
     const fabric = fabricWith([gmailConnection], { blockedCapabilityIds: ["email.send"] });
     const { decision } = await prepareEmail(fabric);
 
-    expect(decision.decision).toBe("blocked");
+    expect(decision.decision).toBe("denied");
     expect(decision.reasonCodes).toContain("capability_blocked_by_policy");
     expect(decision.expiresAt).toBeUndefined();
   });
@@ -126,7 +126,9 @@ describe("governance decision engine", () => {
       expect(decision.planHash).toBe(first.planHash);
       expect(decision.id).toBe(first.id);
     }
-    expect(["allowed", "approval_required", "blocked"]).toContain(first.decision);
+    expect(["allowed", "denied", "approval_required", "bounded_delegation", "blocked"]).toContain(
+      first.decision
+    );
   });
 
   it("carries the policy snapshot and evidence requirements on the decision", async () => {
@@ -138,7 +140,7 @@ describe("governance decision engine", () => {
     expect(decision.workspaceId).toBe(WORKSPACE);
   });
 
-  it("blocks a critical risk class when policy forbids it outright", async () => {
+  it("denies a critical risk class when policy forbids it outright", async () => {
     const stripe: Connection = {
       ...salesforceConnection,
       id: "con_stripe_acme",
@@ -164,8 +166,29 @@ describe("governance decision engine", () => {
 
     expect(isHealthy(result)).toBe(true);
     if (!isHealthy(result)) return;
-    expect(result.data.decision.decision).toBe("blocked");
+    expect(result.data.decision.decision).toBe("denied");
     expect(result.data.decision.reasonCodes).toContain("risk_class_blocked_by_policy");
+  });
+
+  it("grants bounded delegation only when policy explicitly delegates to a non-human actor", async () => {
+    const delegated = fabricWith([gmailConnection], { delegatedCapabilityIds: ["email.send"] });
+    const { decision } = await prepareEmail(delegated, twinActor);
+
+    expect(decision.decision).toBe("bounded_delegation");
+    expect(decision.reasonCodes).toContain("bounded_delegation_by_policy");
+    expect(decision.reasonCodes).not.toContain("non_human_actor_requires_human_approval");
+    expect(decision.expiresAt).toBeDefined();
+  });
+
+  it("still denies an explicitly forbidden capability even when delegated", async () => {
+    const fabric = fabricWith([gmailConnection], {
+      blockedCapabilityIds: ["email.send"],
+      delegatedCapabilityIds: ["email.send"],
+    });
+    const { decision } = await prepareEmail(fabric, twinActor);
+
+    expect(decision.decision).toBe("denied");
+    expect(decision.reasonCodes).toContain("capability_blocked_by_policy");
   });
 });
 

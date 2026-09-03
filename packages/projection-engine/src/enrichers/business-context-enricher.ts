@@ -11,7 +11,12 @@
  * Evidence, Continuity and Outcomes.
  */
 
-import type { BusinessObjective, BusinessGoal, BusinessKPI, SpineEntity, LegacyProjectionRequest } from "../types";
+import type {
+  BusinessObjective,
+  BusinessGoal,
+  BusinessKPI,
+} from "../types/index";
+import type { SpineEntity, LegacyProjectionRequest } from "../types";
 
 export interface BusinessContext {
   objectives: BusinessObjective[];

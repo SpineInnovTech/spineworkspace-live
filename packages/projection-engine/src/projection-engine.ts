@@ -34,6 +34,7 @@ import {
 } from "@integratewise/workbench-config";
 
 import { EntityAssembler } from "./assemblers/entity-assembler";
+import type { BusinessContext } from "./enrichers/business-context-enricher";
 import { RelationshipResolver } from "./resolvers/relationship-resolver";
 import { CapabilityResolver } from "./resolvers/capability-resolver";
 import { ReadinessCalculator } from "./resolvers/readiness-calculator";

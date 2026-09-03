@@ -47,6 +47,7 @@ export type AuthorityFailureCode =
   | "plan_mismatch"
   | "input_mismatch"
   | "idempotency_key_mismatch"
+  | "decision_denied"
   | "decision_blocked"
   | "decision_expired"
   | "approval_token_required"
@@ -194,6 +195,11 @@ export async function verifyAuthorizedCommand(
   }
 
   // ── Governance decision validity ─────────────────────────────────────────
+  if (decision.decision === "denied") {
+    throw new AuthorityError("decision_denied", "Governance denied this action", {
+      reasonCodes: decision.reasonCodes,
+    });
+  }
   if (decision.decision === "blocked") {
     throw new AuthorityError("decision_blocked", "Governance blocked this action", {
       reasonCodes: decision.reasonCodes,
