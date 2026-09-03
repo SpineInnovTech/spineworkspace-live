@@ -4,7 +4,8 @@ export interface TwinHandoffContext {
 
 export const TWIN_CONTEXT_EVENT = "integratewise:twin-context";
 
-export function openTwinWorkbench(context?: TwinHandoffContext) {
+// Handoff into the AI Workbench per ADR-2026-08-31-01 — Twin operates inside it, it is not the environment itself.
+export function openAIWorkbench(context?: TwinHandoffContext) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(TWIN_CONTEXT_EVENT, { detail: context ?? {} }));
 }

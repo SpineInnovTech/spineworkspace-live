@@ -999,3 +999,75 @@ Recorded so gaps are read in context:
   `services/context-fetch`, `services/folder-watcher`, `services/intelligence`).
 - **Creamy/breadth hydration** exists in `packages/connectors/src/sync-adapters.ts`, matching the
   founder Architecture Flow record's onboarding doctrine.
+---
+
+## G-29 · An orphaned surface still exposes four literal context-action buttons outside the governed path — **HIGH** *(new, 2026-09-04)*
+
+**Canon:** §3A — the four context actions are ambient affordances bound to a specific owner, never
+a persistent toolbar: *"the interface never exposes four literal global controls"*
+([ADR-2026-09-01-01](adr/ADR-2026-09-01-01-context-actions-are-ambient.md)).
+
+**Code:**
+- `apps/web/components/workbench/department-workbench.tsx:237-266` renders a sticky footer grid of
+  four literal `Observe` / `Orient` / `Decide` / `Act` buttons — exactly the anti-pattern.
+- `apps/web/components/workbench/workbench-router.tsx:183-186` wires `onOODAAction` to a bare
+  `console.log` — no `ContextActionSlot`, no governance decision, no proposal, no approval, no
+  reconciliation. Same class as the closed `G-11`.
+- The router itself is orphaned: zero usages of `WorkbenchRouter` outside its own file (verified
+  2026-09-04 at the UI-alignment pass).
+
+**Consequence:** a copy-paste-ready ungoverned four-button pattern sits in the component tree; the
+next surface builder can inherit it as if it were an approved pattern.
+
+**Required fix:** delete the orphaned `workbench-router` + `department-workbench` pair, or rebuild
+it against `ContextActionSlot` with the actions surfaced per-owner. Do not ship the literal
+toolbar anywhere.
+
+---
+
+## G-30 · UI surfaces spoke the pre-canon vocabulary — **MEDIUM · PARTIALLY FIXED 2026-09-04** *(new, 2026-09-04)*
+
+**Canon:** §1 (SpineWorkspace is the product; IntegrateWise is the company/infrastructure), §3
+canonical vocabulary and drift watch, [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
+
+**Fixed in the 2026-09-04 UI-alignment pass:**
+- `apps/workspace/src/app/page.tsx:137` — "customer-facing IntegrateWise product" → "customer-facing
+  SpineWorkspace product".
+- `apps/web/app/login/page.tsx:83` and `apps/one-access/src/app/page.tsx:15` — sign-in h1 presented
+  the product as "IntegrateWise" → now "SpineWorkspace" (company marks such as the `iW` logo and
+  one-access sign-in/sign-up logos retained as company attribution).
+- `apps/web/components/views/settings-view.tsx:695,700` — "Clear Twin Memory" → "Clear AI Continuity
+  Memory" (canon §3 drift watch).
+- `apps/web/lib/twin-handoff.ts` / `apps/web/components/l1/personal/hub-home-view.tsx:21,152` —
+  `openTwinWorkbench()` renamed `openAIWorkbench()`; the `integratewise:twin-context` event string
+  was intentionally left stable (no in-repo listeners found; avoid breaking unknown consumers).
+
+**Still open:**
+- **"AI Workbench" appears zero times in any UI.** The canonical second Workbench is unnamed on
+  screen while Twin-labelled code carries its role. Whichever surface becomes the AI Workbench
+  entry point needs its canonical name.
+- WIG anti-pattern inventory from the same pass: 242 `transition-all` / `transition: all` uses and
+  325 `outline-none` uses in web components/pages need a focus-replacement and property-listing
+  audit (secondary to canon work).
+
+**Required fix:** name the AI Workbench surface when it is built/promoted; keep new UI copy inside
+the §3 vocabulary; schedule the focus-state and transition-property audit as ordinary frontend
+hygiene.
+
+---
+
+## G-31 · Alignment spec and root agent instructions point at retired documents and a nonexistent app — **MEDIUM** *(new, 2026-09-04)*
+
+**Code:**
+- `apps/web/public/docs/architecture/CODEBASE_ALIGNMENT_SPEC.md:77,128` — names `apps/live` as the
+  primary frontend ("User Workbench (primary)") and lists it under Frontend Apps; **no `apps/live`
+  exists in the repository** (verified 2026-09-04).
+- Root `AGENTS.md` — header still says "Current framing: 2026-08-25" and orders agents to read
+  `PRODUCT_FRAMING_LOCK.md` first, which is stamped **SUPERSEDED 2026-08-31** by
+  [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+
+**Consequence:** agents and contributors are routed to a superseded framing (Twin Workbench,
+two-scope memory) as their first read, and the service-alignment plan references an app that does
+not exist.
+
+**Required fix:** update `AGENTS.md` to read order from the current canon (`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`, then the 6.1 suite) and correct the alignment spec's frontend table to the actual app set — or stamp the spec superseded if the live gap register has replaced it.
