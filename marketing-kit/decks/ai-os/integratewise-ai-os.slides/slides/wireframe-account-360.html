@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Entity Deep Dive Wireframe</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; overflow: hidden; }
+.slide-container {
+width: 1280px;
+height: 720px;
+display: flex;
+flex-direction: column;
+background: #ffffff;
+position: relative;
+overflow: hidden;
+}
+.slide-header {
+padding: 2rem 4rem 0;
+text-align: center;
+}
+.slide-title {
+font-size: 2.2rem;
+font-weight: 700;
+color: #0f172a;
+margin-bottom: 0.5rem;
+}
+.slide-subtitle {
+color: #64748b;
+font-size: 1.1rem;
+font-weight: 400;
+}
+.wireframe-container {
+flex: 1;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0 4rem;
+}
+.wireframe-layout {
+display: flex;
+flex-direction: column;
+width: 100%;
+max-width: 1000px;
+height: 400px;
+background: #f8fafc;
+border: 2px solid #e2e8f0;
+border-radius: 0.5rem;
+overflow: hidden;
+}
+.header-section {
+height: 80px;
+background: #ffffff;
+border-bottom: 2px solid #e2e8f0;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 1.5rem;
+}
+.customer-info {
+display: flex;
+align-items: center;
+gap: 1.5rem;
+}
+.customer-name {
+color: #0f172a;
+font-size: 1.3rem;
+font-weight: 700;
+}
+.header-metrics {
+display: flex;
+gap: 2rem;
+}
+.metric-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.25rem;
+}
+.metric-label {
+color: #64748b;
+font-size: 0.8rem;
+font-weight: 500;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.metric-value {
+color: #0f172a;
+font-size: 1.1rem;
+font-weight: 600;
+}
+.metric-value.positive {
+color: #10b981;
+}
+.metric-value.warning {
+color: #f59e0b;
+}
+.main-content {
+flex: 1;
+display: flex;
+gap: 1.5rem;
+padding: 1.5rem;
+}
+.left-panel {
+flex: 2;
+display: flex;
+flex-direction: column;
+gap: 1rem;
+}
+.signals-section {
+background: #ffffff;
+border: 1px solid #e2e8f0;
+border-radius: 0.5rem;
+padding: 1rem;
+flex: 1;
+}
+.section-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 0.75rem;
+}
+.section-title {
+color: #0f172a;
+font-size: 1rem;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.section-icon {
+color: #0176d3;
+font-size: 1.1rem;
+}
+.section-action {
+color: #0176d3;
+font-size: 0.8rem;
+font-weight: 500;
+cursor: pointer;
+}
+.section-action:hover {
+text-decoration: underline;
+}
+.signals-list {
+display: flex;
+flex-direction: column;
+gap: 0.5rem;
+}
+.signal-item {
+display: flex;
+align-items: flex-start;
+gap: 0.75rem;
+padding: 0.5rem;
+border-radius: 0.375rem;
+transition: all 0.2s ease;
+}
+.signal-item:hover {
+background: #f8fafc;
+}
+.signal-icon {
+color: #0176d3;
+font-size: 0.8rem;
+margin-top: 0.1rem;
+flex-shrink: 0;
+}
+.signal-content {
+flex: 1;
+}
+.signal-text {
+color: #0f172a;
+font-size: 0.85rem;
+line-height: 1.4;
+}
+.signal-time {
+color: #64748b;
+font-size: 0.75rem;
+margin-top: 0.25rem;
+}
+.right-panel {
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 1rem;
+}
+.actions-section {
+background: #ffffff;
+border: 1px solid #e2e8f0;
+border-radius: 0.5rem;
+padding: 1rem;
+}
+.actions-list {
+display: flex;
+flex-direction: column;
+gap: 0.5rem;
+}
+.action-item {
+background: #f8fafc;
+border: 1px solid #e2e8f0;
+border-radius: 0.375rem;
+padding: 0.75rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+transition: all 0.2s ease;
+}
+.action-item:hover {
+border-color: #0176d3;
+background: #eaf4fc;
+transform: translateX(2px);
+}
+.action-text {
+color: #0f172a;
+font-size: 0.85rem;
+font-weight: 500;
+line-height: 1.3;
+}
+.action-badge {
+background: #0176d3;
+color: white;
+padding: 0.25rem 0.5rem;
+border-radius: 0.25rem;
+font-size: 0.7rem;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.action-badge.playbook {
+background: #8b5cf6;
+}
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Entity Deep Dive Wireframe</h1>
+<p class="slide-subtitle">Deep Context on a Single Page</p>
+</div>
+<div class="wireframe-container">
+<div class="wireframe-layout">
+<div class="header-section">
+<div class="customer-info">
+<h2 class="customer-name">Project / Opportunity / Client Name</h2>
+</div>
+<div class="header-metrics">
+<div class="metric-item">
+<p class="metric-label">Entity Health</p>
+<p class="metric-value positive">On Track</p>
+</div>
+<div class="metric-item">
+<p class="metric-label">Value</p>
+<p class="metric-value">$500k</p>
+</div>
+<div class="metric-item">
+<p class="metric-label">Next Milestone</p>
+<p class="metric-value warning">Review Due</p>
+</div>
+</div>
+</div>
+<div class="main-content">
+<div class="left-panel">
+<div class="signals-section">
+<div class="section-header">
+<h3 class="section-title">
+<i class="fas fa-signal section-icon"></i>
+Universal Signal Feed
+</h3>
+<p class="section-action">View All</p>
+</div>
+<div class="signals-list">
+<div class="signal-item">
+<i class="fas fa-circle signal-icon"></i>
+<div class="signal-content">
+<p class="signal-text">Email sentiment analysis flagged 'urgeny' in recent client communications</p>
+<p class="signal-time">2 hours ago</p>
+</div>
+</div>
+<div class="signal-item">
+<i class="fas fa-circle signal-icon"></i>
+<div class="signal-content">
+<p class="signal-text">Project timeline update: Development phase ahead of schedule by 3 days</p>
+<p class="signal-time">1 day ago</p>
+</div>
+</div>
+<div class="signal-item">
+<i class="fas fa-circle signal-icon"></i>
+<div class="signal-content">
+<p class="signal-text">New stakeholder identified in meeting transcript: 'Sarah Chen' (VP Product)</p>
+<p class="signal-time">3 days ago</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="right-panel">
+<div class="actions-section">
+<div class="section-header">
+<h3 class="section-title">
+<i class="fas fa-lightbulb section-icon"></i>
+Recommended Actions
+</h3>
+</div>
+<div class="actions-list">
+<div class="action-item">
+<p class="action-text">Draft email response addressing urgency flags</p>
+<span class="action-badge">Action</span>
+</div>
+<div class="action-item">
+<p class="action-text">Execute 'Stakeholder Onboarding' workflow for Sarah Chen</p>
+<span class="action-badge playbook">Playbook</span>
+</div>
+<div class="action-item">
+<p class="action-text">Generate weekly progress report for steering committee</p>
+<span class="action-badge">Render</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></body>
+</html>

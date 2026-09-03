@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Observability &amp; SLOs</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background-color: #ffffff; overflow: hidden; }
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .slide-header {
+        padding: 1.5rem 4rem 1rem;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .slide-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.01em;
+    }
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+    
+    .content-wrapper {
+        flex: 1;
+        padding: 0.5rem 4rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.25rem;
+    }
+    
+    .metric-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .metric-card:hover {
+        background: #eaf4fc;
+        border-color: #0176d3;
+        transform: translateY(-2px);
+    }
+    
+    .metric-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .metric-icon {
+        color: #0176d3;
+        font-size: 1.25rem;
+    }
+    
+    .metric-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    
+    .metric-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+    
+    .metric-target {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+    
+    .metric-status {
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .status-good { background: #dcfce7; color: #10b981; }
+    .status-warning { background: #fef3c7; color: #f59e0b; }
+    .status-bad { background: #fee2e2; color: #ef4444; }
+    
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        flex: 1;
+    }
+    
+    .chart-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .chart-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        text-transform: uppercase;
+    }
+    
+    .badge-green { background: #dcfce7; color: #10b981; }
+    .badge-blue { background: #dbeafe; color: #0176d3; }
+    .badge-orange { background: #fef3c7; color: #f59e0b; }
+    
+    .chart-area {
+        flex: 1;
+        position: relative;
+        min-height: 0;
+    }
+    
+    .metric-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+    
+    .big-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+    
+    .big-label {
+        font-size: 0.9rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+    
+    .small-metric {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+    
+    .footer-note {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px dashed #cbd5e1;
+        color: #64748b;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .footer-icon {
+        color: #0176d3;
+    }
+</style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Observability &amp; SLOs</h1>
+<p class="slide-subtitle">Performance targets and real-time operational visibility</p>
+</div>
+<div class="content-wrapper">
+<!-- Top Row: Key Metrics -->
+<div class="metrics-grid">
+<div class="metric-card">
+<div class="metric-header">
+<i class="fas fa-server metric-icon"></i>
+<p class="metric-title">Uptime Target</p>
+</div>
+<div class="metric-value">99.9%</div>
+<div class="metric-target">Target</div>
+<div class="metric-status status-good">Exceeded</div>
+</div>
+<div class="metric-card">
+<div class="metric-header">
+<i class="fas fa-tachometer-alt metric-icon"></i>
+<p class="metric-title">API p95 Latency</p>
+</div>
+<div class="metric-value">420ms</div>
+<div class="metric-target">≤ 500ms</div>
+<div class="metric-status status-good">Healthy</div>
+</div>
+<div class="metric-card">
+<div class="metric-header">
+<i class="fas fa-robot metric-icon"></i>
+<p class="metric-title">Agent p95 Latency</p>
+</div>
+<div class="metric-value">2.1s</div>
+<div class="metric-target">≤ 2.5s</div>
+<div class="metric-status status-good">Healthy</div>
+</div>
+<div class="metric-card">
+<div class="metric-header">
+<i class="fas fa-check-circle metric-icon"></i>
+<p class="metric-title">Pipeline Success</p>
+</div>
+<div class="metric-value">99.7%</div>
+<div class="metric-target">≥ 99.5%</div>
+<div class="metric-status status-good">Healthy</div>
+</div>
+</div>
+<!-- Bottom Row: Dashboard Widgets -->
+<div class="chart-grid">
+<!-- Connector Health -->
+<div class="chart-card">
+<div class="chart-header">
+<p class="chart-title"><i class="fas fa-link text-blue-600"></i> Connector Health</p>
+<span class="chart-badge badge-green">99.2% UP</span>
+</div>
+<div class="chart-area">
+<div class="metric-display">
+<div class="big-number">99.2%</div>
+<div class="big-label">Uptime Average</div>
+<div class="small-metric">
+<i class="fas fa-circle text-green-500 text-xs"></i>
+<span>8/9 Connectors Healthy</span>
+</div>
+</div>
+</div>
+</div>
+<!-- DLQ Backlog -->
+<div class="chart-card">
+<div class="chart-header">
+<p class="chart-title"><i class="fas fa-inbox text-orange-600"></i> DLQ Backlog</p>
+<span class="chart-badge badge-orange">3 Items</span>
+</div>
+<div class="chart-area">
+<div class="metric-display">
+<div class="big-number">3</div>
+<div class="big-label">Failed Events</div>
+<div class="small-metric">
+<i class="fas fa-clock text-blue-500 text-xs"></i>
+<span>Last processed: 2m ago</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Token Cost -->
+<div class="chart-card">
+<div class="chart-header">
+<p class="chart-title"><i class="fas fa-coins text-green-600"></i> Token Cost per Agent</p>
+<span class="chart-badge badge-blue">$0.12/run</span>
+</div>
+<div class="chart-area">
+<div class="metric-display">
+<div class="big-number">$0.12</div>
+<div class="big-label">Avg Cost per Run</div>
+<div class="small-metric">
+<i class="fas fa-chart-line text-green-500 text-xs"></i>
+<span>5% below budget</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-note">
+<i class="fas fa-info-circle footer-icon"></i>
+<p>Dashboards updated every 60s. Error budget: 0.1% monthly allowance. SLA reporting at status.integratewise.com</p>
+</div>
+</div>
+</div></body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Core Workspace Features</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 0;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .core-container {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+        }
+        .center-circle {
+            width: 180px;
+            height: 180px;
+            background: #0176d3;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            line-height: 1.2;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+        .feature-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            min-width: 200px;
+            margin: 0.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            background: #eaf4fc;
+            border-color: #0176d3;
+            transform: translateY(-2px);
+        }
+        .feature-icon {
+            color: #0176d3;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .feature-desc {
+            color: #64748b;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Core Workspace Features</h1>
+<p class="slide-subtitle">Always-on capabilities available across all teams</p>
+</div>
+<div class="core-container">
+<div class="center-circle">
+<div>Workspace<br/>Core</div>
+</div>
+<div class="flex flex-wrap justify-center items-center gap-6 max-w-4xl">
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-database"></i>
+</div>
+<div class="feature-title">Shared Data</div>
+<div class="feature-desc">Organized information that keeps meaning across tools</div>
+</div>
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-brain"></i>
+</div>
+<div class="feature-title">AI Insights</div>
+<div class="feature-desc">Real-time intelligence from your connected tools</div>
+</div>
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-puzzle-piece"></i>
+</div>
+<div class="feature-title">Template Library</div>
+<div class="feature-desc">Your preferred formats for reports and outputs</div>
+</div>
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-robot"></i>
+</div>
+<div class="feature-title">Smart Helper</div>
+<div class="feature-desc">AI that watches for risks and opportunities</div>
+</div>
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-layer-group"></i>
+</div>
+<div class="feature-title">Multiple Views</div>
+<div class="feature-desc">Different ways to see the same information</div>
+</div>
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fas fa-shield-alt"></i>
+</div>
+<div class="feature-title">Governed Outputs</div>
+<div class="feature-desc">Clean, trackable results you can trust</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

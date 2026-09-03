@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Render Governance</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 1rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .slide-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .render-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem 2rem;
+            gap: 1.5rem;
+        }
+        
+        /* Layout Columns */
+        .column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .col-policy { flex: 0 0 30%; }
+        .col-arrow-1 { flex: 0 0 5%; }
+        .col-flow { flex: 0 0 35%; }
+        .col-arrow-2 { flex: 0 0 5%; }
+        .col-outputs { flex: 0 0 25%; }
+
+        /* Policy Section */
+        .policy-box {
+            background: #fff;
+            border: 2px solid #0176d3;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+        }
+        .policy-header {
+            color: #0176d3;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .policy-item {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+        }
+        .policy-icon {
+            color: #0284c7;
+            width: 20px;
+            margin-right: 0.5rem;
+        }
+        
+        /* Flow Section */
+        .flow-box {
+            background: #eaf4fc;
+            border: 2px solid #c9e5f5;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            width: 100%;
+            position: relative;
+        }
+        .flow-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #014486;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #dbeafe;
+            position: relative;
+        }
+        .step-icon {
+            width: 28px;
+            height: 28px;
+            background: #0176d3;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+        .step-text {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .flow-arrow {
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0176d3;
+            font-size: 1.2rem;
+        }
+        .approval-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #10b981;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            border: 2px solid white;
+        }
+
+        /* Output Section */
+        .output-box {
+            background: #fff;
+            border: 2px solid #0176d3;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+        }
+        .output-header {
+            color: #0176d3;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .verified-badge {
+            background: #0f172a;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+        }
+        .consistency-note {
+            background: #f1f5f9;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border-left: 3px solid #0176d3;
+            font-size: 0.85rem;
+            color: #334155;
+            font-style: italic;
+        }
+        .consistency-note::before {
+            content: "📌";
+            margin-right: 0.5rem;
+        }
+
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Render Governance</h1>
+<p class="slide-subtitle">PII-Aware, Immutable, Audit-Ready Outputs</p>
+</div>
+<div class="render-container">
+<!-- Column 1: Policy -->
+<div class="column col-policy">
+<p class="section-label" style="color: #0f172a; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; text-align: center;">PII Redaction Policy</p>
+<div class="policy-box">
+<div class="policy-header">
+<i class="fas fa-user-shield"></i>
+<span>Data Protection Rules</span>
+</div>
+<div class="policy-item">
+<i class="fas fa-at policy-icon"></i>
+<span>Email: user***@domain.com</span>
+</div>
+<div class="policy-item">
+<i class="fas fa-phone policy-icon"></i>
+<span>Phone: +1-***-***-1234</span>
+</div>
+<div class="policy-item">
+<i class="fas fa-id-card policy-icon"></i>
+<span>SSN: ***-**-6789</span>
+</div>
+<div class="policy-item">
+<i class="fas fa-map-marker-alt policy-icon"></i>
+<span>Address: City, State Only</span>
+</div>
+</div>
+</div>
+<!-- Arrow -->
+<div class="column col-arrow-1">
+<div class="arrow-right">
+<div class="arrow-line"></div>
+<i class="fas fa-chevron-right arrow-head"></i>
+</div>
+</div>
+<!-- Column 2: Approval Flow -->
+<div class="column col-flow">
+<p class="section-label" style="color: #0f172a; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; text-align: center;">Approval Flow</p>
+<div class="flow-box">
+<div class="flow-header">
+<i class="fas fa-sitemap"></i>
+<span>Document Lifecycle</span>
+</div>
+<div class="flow-step">
+<div class="step-icon"><i class="fas fa-edit"></i></div>
+<div class="step-text">Draft Version</div>
+<div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+</div>
+<div class="flow-step">
+<div class="step-icon"><i class="fas fa-user-check"></i></div>
+<div class="step-text">Review &amp; Approve</div>
+<div class="approval-badge"><i class="fas fa-check"></i></div>
+<div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+</div>
+<div class="flow-step" style="background: #dcfce7; border-color: #16a34a;">
+<div class="step-icon" style="background: #16a34a;"><i class="fas fa-lock"></i></div>
+<div class="step-text">Immutability Lock</div>
+<div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+</div>
+<div class="flow-step" style="background: #dbeafe; border-color: #0176d3;">
+<div class="step-icon" style="background: #0176d3;"><i class="fas fa-share-alt"></i></div>
+<div class="step-text">Distribute to Systems</div>
+</div>
+<div class="audit-trail-line" style="position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0.2rem 1rem; border-radius: 1rem; font-size: 0.7rem; color: #64748b; font-weight: 600; white-space: nowrap;">
+<i class="fas fa-history mr-1"></i>Full Audit Trail Logged
+                </div>
+</div>
+</div>
+<!-- Arrow -->
+<div class="column col-arrow-2">
+<div class="arrow-right">
+<div class="arrow-line"></div>
+<i class="fas fa-chevron-right arrow-head"></i>
+</div>
+</div>
+<!-- Column 3: Outputs -->
+<div class="column col-outputs">
+<p class="section-label" style="color: #0f172a; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; text-align: center;">Verified Output</p>
+<div class="output-box">
+<div class="output-header">
+<i class="fas fa-certificate"></i>
+<span>Immutable Output</span>
+</div>
+<div class="verified-badge">
+<i class="fas fa-check-circle"></i>
+<span>SHA-256 Verified</span>
+</div>
+<div class="consistency-note">Same template + same data = identical artifact</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

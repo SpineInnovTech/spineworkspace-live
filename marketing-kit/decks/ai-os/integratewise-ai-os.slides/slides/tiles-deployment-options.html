@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Deployment Options</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #ffffff;
+        overflow: hidden;
+    }
+    .slide-container {
+        width: 1280px;
+        height: 720px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Header */
+    .slide-header {
+        padding: 2.5rem 4rem 1.5rem;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .slide-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+    .slide-subtitle {
+        color: #64748b;
+        font-size: 1.25rem;
+        font-weight: 400;
+    }
+
+    /* Main Content Area */
+    .content-wrapper {
+        flex: 1;
+        padding: 1rem 4rem 3rem;
+        transform: scale(0.84);
+        transform-origin: top center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2rem;
+    }
+
+    /* 3-Column Grid for Deployment Models */
+    .deployment-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        flex: 1;
+    }
+
+    .deploy-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+    }
+    
+    .deploy-card:hover {
+        transform: translateY(-5px);
+        border-color: #0176d3;
+        box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.1);
+    }
+    
+    /* Highlight the "Recommended" or middle card subtly if needed, 
+       but for neutral design we keep them equal. 
+       Let's add a top colored bar for visual anchor. */
+    .deploy-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: #e2e8f0;
+        transition: background 0.3s;
+    }
+    .deploy-card:hover::before {
+        background: #0176d3;
+    }
+    
+    /* Specific styling for the 'Private Cloud' to make it pop slightly as the middle option */
+    .deploy-card.featured {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .card-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background: #eaf4fc;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        color: #0176d3;
+        font-size: 2rem;
+    }
+
+    .card-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+        font-size: 0.95rem;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+    }
+
+    .feature-list {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        text-align: left;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        color: #334155;
+        line-height: 1.4;
+    }
+
+    .check-icon {
+        color: #0176d3;
+        margin-top: 0.2rem;
+        flex-shrink: 0;
+    }
+
+    /* Bottom Section: Enterprise Add-ons */
+    .addons-section {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 1rem;
+        padding: 1.5rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .addons-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 0.75rem;
+    }
+
+    .addons-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0f172a;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .addons-list {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .addon-tag {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .addon-tag i {
+        color: #0176d3;
+    }
+
+    .governance-note {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-left: auto;
+        font-style: italic;
+    }
+
+</style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Header -->
+<div class="slide-header">
+<h1 class="slide-title">Deployment Options</h1>
+<p class="slide-subtitle">Flexible control planes governed by a unified OS core</p>
+</div>
+<div class="content-wrapper">
+<!-- Main Deployment Options -->
+<div class="deployment-grid">
+<!-- Option 1: Managed Cloud -->
+<div class="deploy-card">
+<div class="card-icon-wrapper">
+<i class="fas fa-cloud"></i>
+</div>
+<h2 class="card-title">Managed SaaS</h2>
+<p class="card-desc">Rapid deployment on our optimized multi-tenant infrastructure.</p>
+<div class="feature-list">
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Fully managed on Google Cloud Platform</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Regional data residency options</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>VPC Peering &amp; Private Endpoints</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Instant updates &amp; scaling</p>
+</div>
+</div>
+</div>
+<!-- Option 2: Private Cloud -->
+<div class="deploy-card featured">
+<div class="card-icon-wrapper">
+<i class="fas fa-network-wired"></i>
+</div>
+<h2 class="card-title">Private Cloud</h2>
+<p class="card-desc">Single-tenant architecture deployed within your VPC.</p>
+<div class="feature-list">
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Customer AWS / Azure / GCP Account</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Helm deployment on GKE / EKS / AKS</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Bring Your Own Key (BYOK) Encryption</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Full private networking isolation</p>
+</div>
+</div>
+</div>
+<!-- Option 3: On-Prem -->
+<div class="deploy-card">
+<div class="card-icon-wrapper">
+<i class="fas fa-server"></i>
+</div>
+<h2 class="card-title">On-Prem / Air-Gapped</h2>
+<p class="card-desc">Complete data sovereignty for highly regulated environments.</p>
+<div class="feature-list">
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Kubernetes-based bare metal support</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Offline "Render" &amp; Model execution</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Periodic model/package updates</p>
+</div>
+<div class="feature-item">
+<i class="fas fa-check check-icon"></i>
+<p>Total egress control &amp; audit</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Enterprise Add-ons Footer -->
+<div class="addons-section">
+<div class="addons-header">
+<i class="fas fa-plus-circle text-blue-600"></i>
+<h3 class="addons-title">Enterprise Add-ons Available Across All Models</h3>
+<span class="governance-note">All deployments route via BYOM Router &amp; honor Policy Engine</span>
+</div>
+<div class="addons-list">
+<div class="addon-tag"><i class="fas fa-key"></i> BYOK Encryption</div>
+<div class="addon-tag"><i class="fas fa-list-alt"></i> IP Allowlists</div>
+<div class="addon-tag"><i class="fas fa-user-shield"></i> SSO / SAML / OIDC</div>
+<div class="addon-tag"><i class="fas fa-sync"></i> SCIM Provisioning</div>
+<div class="addon-tag"><i class="fas fa-file-export"></i> SIEM Log Export</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

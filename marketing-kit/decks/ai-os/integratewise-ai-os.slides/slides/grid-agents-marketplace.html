@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Specialized Agents Marketplace</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 1rem;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .content-area {
+            flex: 1;
+            padding: 1rem 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        /* Agents Grid */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        .agent-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
+        .agent-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.15);
+            border-color: #93c5fd;
+        }
+        .agent-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #eaf4fc;
+            color: #0176d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .agent-info h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+        .agent-info p {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .category-tag {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+            letter-spacing: 0.05em;
+        }
+        .card-actions {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tier-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #0176d3;
+            background: #dbeafe;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        /* Bottom Section: Pricing & SDK */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Pricing Tiers */
+        .pricing-container {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            border: 1px solid #e2e8f0;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #334155;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .tiers-flex {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .tier-item {
+            flex: 1;
+            text-align: center;
+            padding: 1rem 0.5rem;
+            background: white;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+        .tier-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+        .tier-price {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+        .tier-limit {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0176d3;
+        }
+        .tier-unit {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .tier-pro {
+            border: 2px solid #0176d3;
+            position: relative;
+            background: #eaf4fc;
+        }
+        .tier-pro::after {
+            content: 'POPULAR';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0176d3;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        /* SDK Card */
+        .sdk-card {
+            background: linear-gradient(135deg, #014486 0%, #0176d3 100%);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+        .sdk-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+        .sdk-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sdk-desc {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .code-snippet {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #a5f3fc;
+            width: fit-content;
+        }
+
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Specialized Agents Marketplace</h1>
+<p class="slide-subtitle">Domain-tuned intelligence, ready to deploy or build your own</p>
+</div>
+<div class="content-area">
+<!-- Agents Grid -->
+<div class="agents-grid">
+<!-- Agent 1 -->
+<div class="agent-card">
+<span class="category-tag">Customer Success</span>
+<div class="agent-icon-wrapper">
+<i class="fas fa-shield-alt"></i>
+</div>
+<div class="agent-info">
+<h3>ChurnShield</h3>
+<p>Predicts churn risk 90 days in advance via health score trend analysis.</p>
+</div>
+<div class="card-actions">
+<span class="tier-badge">Pro+</span>
+<i class="fas fa-arrow-right text-blue-500 text-sm"></i>
+</div>
+</div>
+<!-- Agent 2 -->
+<div class="agent-card">
+<span class="category-tag">Sales</span>
+<div class="agent-icon-wrapper">
+<i class="fas fa-briefcase"></i>
+</div>
+<div class="agent-info">
+<h3>DealDesk</h3>
+<p>Provides next-best-action guidance and pipeline forecasting.</p>
+</div>
+<div class="card-actions">
+<span class="tier-badge">Pro+</span>
+<i class="fas fa-arrow-right text-blue-500 text-sm"></i>
+</div>
+</div>
+<!-- Agent 3 -->
+<div class="agent-card">
+<span class="category-tag">Universal</span>
+<div class="agent-icon-wrapper">
+<i class="fas fa-robot"></i>
+</div>
+<div class="agent-info">
+<h3>TaskPilot</h3>
+<p>Automates task creation from unstructured Slack/Email conversations.</p>
+</div>
+<div class="card-actions">
+<span class="tier-badge">Starter</span>
+<i class="fas fa-arrow-right text-blue-500 text-sm"></i>
+</div>
+</div>
+<!-- Agent 4 -->
+<div class="agent-card">
+<span class="category-tag">Operations</span>
+<div class="agent-icon-wrapper">
+<i class="fas fa-heartbeat"></i>
+</div>
+<div class="agent-info">
+<h3>Health Monitor</h3>
+<p>Real-time system health tracking and anomaly detection.</p>
+</div>
+<div class="card-actions">
+<span class="tier-badge">Starter</span>
+<i class="fas fa-arrow-right text-blue-500 text-sm"></i>
+</div>
+</div>
+</div>
+<!-- Bottom Section -->
+<div class="bottom-section">
+<!-- Pricing Tiers -->
+<div class="pricing-container">
+<div class="section-header">
+<i class="fas fa-tags text-blue-600"></i>
+<span>Agent Tiers &amp; Pricing</span>
+</div>
+<div class="tiers-flex">
+<div class="tier-item">
+<p class="tier-name">Free</p>
+<p class="tier-price">$0/mo</p>
+<p class="tier-limit">0</p>
+<p class="tier-unit">Agents</p>
+</div>
+<div class="tier-item">
+<p class="tier-name">Starter</p>
+<p class="tier-price">$12/mo</p>
+<p class="tier-limit">3</p>
+<p class="tier-unit">Agents</p>
+</div>
+<div class="tier-item tier-pro">
+<p class="tier-name">Pro</p>
+<p class="tier-price">$59/mo</p>
+<p class="tier-limit">10</p>
+<p class="tier-unit">Agents</p>
+</div>
+<div class="tier-item">
+<p class="tier-name">Enterprise</p>
+<p class="tier-price">Custom</p>
+<p class="tier-limit">∞</p>
+<p class="tier-unit">Unlimited</p>
+</div>
+</div>
+</div>
+<!-- SDK Callout -->
+<div class="sdk-card">
+<div class="sdk-title">
+<i class="fas fa-code"></i>
+<span>Build Your Own</span>
+</div>
+<p class="sdk-desc">Extend the OS with custom agents using our Python/JS SDK. Full access to Spine Network and BYOM router.</p>
+<div class="code-snippet">
+                import { Agent } from '@integratewise/sdk'
+            </div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

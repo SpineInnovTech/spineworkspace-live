@@ -134,3 +134,6 @@ releases/
 
 # QA render artifacts (regenerable via build.js + soffice)
 marketing-kit/decks/*/render/
+
+# QA judge previews (regenerable)
+marketing-kit/decks/*/judge/

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "format": "html",
+  "metadata": {
+    "title": "IntegrateWise AI OS",
+    "description": "A comprehensive 20-slide presentation showcasing IntegrateWise AI OS - a universal, persona-aware productivity operating system. Covers the vision, core architecture, customization capabilities, application examples, services, tech stack, UI wireframes, and the complete mental model from fragmented tools to governed outcomes.",
+    "author": ""
+  },
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "playlist": [
+    "cover-title-subtitle.html",
+    "quote-key-takeaways.html",
+    "split-problem-vs-solution.html",
+    "process-chevron-10-steps.html",
+    "diagram-control-data-plane.html",
+    "diagram-bidirectional-atlas-spine.html",
+    "table-canonical-data-model.html",
+    "radial-os-core-primitives.html",
+    "funnel-brainstorming-layer.html",
+    "pipeline-ai-loader.html",
+    "concept-byot-docs-to-brain.html",
+    "concept-byom-model-router.html",
+    "layers-views-as-lenses.html",
+    "quadrants-module-suite.html",
+    "concept-render-verified-output.html",
+    "grid-agents-marketplace.html",
+    "table-pricing-packaging.html",
+    "list-services-with-icons.html",
+    "diagram-flywheel.html",
+    "diagram-cloud-architecture-tiers.html",
+    "diagram-gcp-service-mapping.html",
+    "badges-security-compliance.html",
+    "dashboard-slos-observability.html",
+    "grid-integration-ecosystem-logos.html",
+    "stats-customer-success-metrics.html",
+    "tiles-deployment-options.html",
+    "wireframe-universal-canvas.html",
+    "wireframe-dashboard.html",
+    "wireframe-account-360.html",
+    "diagram-infinity-loop.html"
+  ]
+}

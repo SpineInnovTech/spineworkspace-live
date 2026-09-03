@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BYOT (Bring Your Own Template)</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<style>.text-blue-600{color:#0176d3!important}.text-blue-500{color:#0284c7!important}.text-blue-400{color:#38bdf8!important}.bg-blue-600{background-color:#0176d3!important}.bg-blue-50{background-color:#eaf4fc!important}</style>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide-header {
+            padding: 2rem 4rem 1rem;
+            text-align: center;
+        }
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        .slide-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        .content-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4rem 1rem;
+        }
+        .docs-to-brain {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3rem;
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 2rem;
+        }
+        .docs-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            align-items: flex-end;
+            flex: 1;
+        }
+        .doc-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-left: 5px solid #0176d3;
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            width: 100%;
+            max-width: 320px;
+            transition: all 0.3s ease;
+        }
+        .doc-item:hover {
+            background: #f0f8fd;
+            border-color: #0176d3;
+            transform: translateX(-5px);
+        }
+        .doc-icon {
+            font-size: 1.5rem;
+            color: #0176d3;
+        }
+        .doc-text {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: left;
+            flex: 1;
+            margin-right: 1rem;
+        }
+        .doc-sub {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+        .arrow-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            min-width: 120px;
+        }
+        .arrow {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid #cbd5e1;
+        }
+        .arrow.active {
+            border-top-color: #0176d3;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+        .arrow-text {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: center;
+            background: #ffffff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+        .brain-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            position: relative;
+        }
+        .brain-circle {
+            width: 200px;
+            height: 200px;
+            background: #eaf4fc;
+            border: 4px solid #c9e5f5;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.1);
+        }
+        .count-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #0176d3;
+            line-height: 1;
+        }
+        .count-label {
+            font-size: 1.1rem;
+            color: #014486;
+            font-weight: 600;
+            margin-top: 0.2rem;
+        }
+        .brain-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #0176d3;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* Tier Grid */
+        .tier-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 1rem;
+        }
+        .tier-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+        }
+        .tier-card.pro {
+            background: #eaf4fc;
+            border-color: #0176d3;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+        .tier-name {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .tier-card.pro .tier-name {
+            color: #0176d3;
+        }
+        .tier-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .tier-card.pro .tier-value {
+            color: #014486;
+        }
+        .tier-sub {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="slide-header">
+<h1 class="slide-title">Your Templates, Your Format</h1>
+<p class="slide-subtitle">Bring your own document templates and formats</p>
+</div>
+<div class="content-container">
+<!-- Main Flow -->
+<div class="docs-to-brain">
+<!-- Left: Categories -->
+<div class="docs-section">
+<div class="doc-item">
+<div>
+<div class="doc-text">Sales &amp; Marketing</div>
+<div class="doc-sub">Proposals, ROI Calculators, Campaign Reports</div>
+</div>
+<i class="fas fa-chart-line doc-icon"></i>
+</div>
+<div class="doc-item">
+<div>
+<div class="doc-text">Operations &amp; HR</div>
+<div class="doc-sub">SOPs, Onboarding Guides, Process Docs</div>
+</div>
+<i class="fas fa-cogs doc-icon"></i>
+</div>
+<div class="doc-item">
+<div>
+<div class="doc-text">Finance &amp; Strategy</div>
+<div class="doc-sub">Quarterly Reports, Budget Templates, KPI Decks</div>
+</div>
+<i class="fas fa-dollar-sign doc-icon"></i>
+</div>
+</div>
+<!-- Center: Mechanism -->
+<div class="arrow-section">
+<div class="arrow-text">Your Format</div>
+<div class="arrow active"></div>
+<div class="arrow-text">AI Fill</div>
+<div class="arrow active"></div>
+<div class="arrow-text">Your Style</div>
+</div>
+<!-- Right: Value/Count -->
+<div class="brain-section">
+<div class="brain-circle">
+<span class="count-text">50+</span>
+<span class="count-label">Templates</span>
+<div class="brain-badge">
+<i class="fas fa-check-circle"></i> Available
+                    </div>
+</div>
+<div style="margin-top: 1.5rem; text-align: center; color: #64748b; font-size: 0.95rem;">
+<p><strong style="color: #0176d3;">Works with</strong> any format.</p>
+<p>Preserves your <strong style="color: #0176d3;">brand layout</strong>.</p>
+</div>
+</div>
+</div>
+<!-- Bottom: Tiers -->
+<div class="tier-container">
+<div class="tier-card">
+<div class="tier-name">Free</div>
+<div class="tier-value">3</div>
+<div class="tier-sub">Basic Templates</div>
+</div>
+<div class="tier-card">
+<div class="tier-name">Starter</div>
+<div class="tier-value">15</div>
+<div class="tier-sub">Essential Templates</div>
+</div>
+<div class="tier-card pro">
+<div class="tier-name">Pro</div>
+<div class="tier-value">50+</div>
+<div class="tier-sub">Full Library Access</div>
+</div>
+<div class="tier-card">
+<div class="tier-name">Enterprise</div>
+<div class="tier-value">Custom</div>
+<div class="tier-sub">+ Custom Templates</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
