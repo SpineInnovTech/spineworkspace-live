@@ -752,3 +752,36 @@ Users and AI can therefore reason from stale context without seeing why it degra
 invalidate credentials; recompute route-dependent capability availability; mark records and
 projection sources from that connection stale with last-successful-sync and revocation reason; and
 verify re-install, retention and reconciliation behavior end to end.
+
+---
+
+## G-22 · Superseded v11.0-era doctrine is still live in active instructions and contracts — **HIGH** *(new, 2026-09-04)*
+
+**Canon:** the Founder Canon (2026-08-31) and the founder Architecture Flow record
+(`FOUNDER-ARCHITECTURE-FLOW-2026-09-04.md`, see ADR-2026-09-04-01) fix the AI work model as
+**Twin + governed Spine Agents** coordinating through Work, evidence and handoff, with knowledge
+promoted through the governed Spine path. The January 2026 "v11.0 Master Lock" marketing pack and
+its vocabulary are superseded (ADR-2026-09-04-01 §F-3).
+
+**Code:** superseded doctrine and vocabulary remain in active, non-archive surfaces:
+
+- `.github/agent.md:169-171` instructs agents: "**Only One Cognitive Twin** … a single Cognitive
+  Twin per tenant/workspace, **not multiple specialized agents**." This directly contradicts the
+  Twin + Spine Agents model and would steer new implementation away from governed specialist
+  agents.
+- `contracts/shared-workbench/CHANGELOG.md:20,36` still maps the `knowledge` projection input to
+  "IQ Hub context" and states "`knowledge` comes from IQ Hub, never from Spine directly";
+  `packages/projection-engine/ARCHITECTURE.md:21,83` repeats the "IQ Hub" enrichment language.
+  The retired name aside, an absolute "never from Spine" rule conflicts with the canonical
+  knowledge/evidence promotion path (`KnowledgeRecord`/`EvidenceRecord` in the 6.1 canonical
+  inventory) and needs re-scoping to personal knowledge surfaces versus promoted organizational
+  knowledge.
+
+**Consequence:** agents reading `.github/agent.md` will implement against retired doctrine;
+contract language pins the projection layer to a retired product concept, so future work either
+propagates stale vocabulary or diverges from the written contract.
+
+**Required fix:** rewrite the agent-doctrine section to the Twin + Spine Agents model with the
+current vocabulary; re-scope the `knowledge` projection contract to explicit personal-knowledge
+versus Spine-promoted knowledge inputs and update the projection-engine architecture references;
+keep archived v11.0 documents as lineage only.
