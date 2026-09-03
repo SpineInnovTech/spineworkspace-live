@@ -11,6 +11,7 @@
   "dependencies": {
     "@integratewise/config": "workspace:*",
     "@integratewise/connectors": "workspace:*",
+    "@integratewise/design-system": "workspace:*",
     "@integratewise/omni-router": "workspace:*",
     "@integratewise/projection-contracts": "workspace:*",
     "clsx": "^2.1.1",

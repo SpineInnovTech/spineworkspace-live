@@ -10,6 +10,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@integratewise/design-system": "workspace:*",
     "@integratewise/ui": "workspace:*",
     "@integratewise/sdk": "workspace:*",
     "@integratewise/types": "workspace:*",
