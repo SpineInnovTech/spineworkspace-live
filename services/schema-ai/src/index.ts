@@ -354,7 +354,7 @@ function buildSchemaGenerationPrompt(
     ? `\nTenant Context:\n- Industry: ${tenantContext.industry}\n- Goals: ${tenantContext.goals.join(", ")}\n- Needs: ${tenantContext.needs.join(", ")}`
     : "";
 
-  return `You are a schema generation agent for IntegrateWise Spine Workspace.
+  return `You are a schema generation agent for IntegrateWise SpineWorkspace.
 
 Given the following normalized entities from a connector:
 ${entityList}

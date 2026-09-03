@@ -16,7 +16,7 @@ IntegrateWise is a governed knowledge workspace built on the Spine — a unified
 - **Spine-backed truth:** Every card and signal in the workspace is backed by the Spine’s canonical data model and lineage, not an ad-hoc join. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 - **Governed actions:** AI only writes back to Salesforce/HubSpot, ticketing, or email when an explicit approval path is satisfied. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 
-Primary CTA: “See the Spine Workspace”  
+Primary CTA: “See the SpineWorkspace”  
 Secondary CTA: “View architecture” (jumps to architecture section).
 
 ---

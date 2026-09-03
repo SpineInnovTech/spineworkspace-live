@@ -1,5 +1,5 @@
 /**
- * Spine Workspace Design Language v1 — typed foundation tokens.
+ * SpineWorkspace Design Language v1 — typed foundation tokens.
  * Canonical namespace mirrors src/foundation/tokens.css (--iw-*).
  */
 

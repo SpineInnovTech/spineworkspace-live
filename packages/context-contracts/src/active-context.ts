@@ -168,6 +168,36 @@ export interface ReturnState {
  * One bounded, authorized context response. Entity Context remains available
  * regardless of Entity 360 maturity; Entity 360 is optional and policy-gated.
  */
+/**
+ * The selected entity's alignment to the business objective chain (canon §1A,
+ * §13). G-12 first slice: KPI measures are projected from entity dimensions;
+ * the objective/goal chain above them is populated once the lifecycle chain
+ * lands. `chainComplete: false` says honestly that the chain is partial.
+ */
+export interface BusinessKpiAlignment {
+  /** Canonical KPI dimension name, e.g. "target_value", "health_score". */
+  dimension: string;
+  label: string;
+  targetValue?: number;
+  currentValue?: number;
+  unit?: string;
+  healthScore?: number;
+  targetDate?: string;
+}
+
+export interface BusinessContextAlignment {
+  objectiveId?: string;
+  objectiveLabel?: string;
+  goalId?: string;
+  goalLabel?: string;
+  /** Rank among the objective's active work (1 = highest business priority). */
+  priorityRank?: number;
+  kpis: BusinessKpiAlignment[];
+  /** False until the full Mission → Objectives → Goals → KPIs chain is populated. */
+  chainComplete: boolean;
+  source: "projection_engine" | "unavailable";
+}
+
 export interface ActiveContextBundle {
   contextId: string;
   tenantId: string;
@@ -185,5 +215,8 @@ export interface ActiveContextBundle {
   freshness: FreshnessSummary;
   uncertainty: UncertaintySummary;
   returnState: ReturnState;
+  /** Business-context alignment of the selected entity (Tier-0; optional for
+   *  backward compatibility — assemblers populate it, consumers may rely on it). */
+  businessContext?: BusinessContextAlignment | null;
   expiresAt: string;
 }

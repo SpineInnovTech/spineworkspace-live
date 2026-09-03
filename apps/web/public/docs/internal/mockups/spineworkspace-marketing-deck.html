@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpineWorkspace — The Self-Organizing Workspace</title>
+    <meta name="description" content="IntegrateWise SpineWorkspace: the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* House palette aligned with apps/marketing/app/spine-theme.css */
+        --bg: #05070A;
+        --bg-soft: #0A0E14;
+        --bg-elev: #0F141B;
+        --fg: #E8EEF5;
+        --fg-soft: #B5BFCD;
+        --fg-mute: #6F7A89;
+        --rule: rgba(232,238,245,0.10);
+        --rule-strong: rgba(232,238,245,0.20);
+        --accent: #34D399;
+        --accent-deep: #1BA784;
+        --accent-soft: rgba(52,211,153,0.12);
+        --warn: #F59E0B;
+        --warn-soft: rgba(245,158,11,0.12);
+        --crit: #EF4444;
+        --crit-soft: rgba(239,68,68,0.12);
+        --info: #60A5FA;
+        --info-soft: rgba(96,165,250,0.12);
+        --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --serif: "Source Serif 4", Georgia, serif;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        --pad: clamp(28px, 5vw, 96px);
+        --pad-sm: clamp(20px, 3vw, 64px);
+        --r: 10px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      /* ---------- deck chrome ---------- */
+      .deck { width: 100vw; height: 100vh; position: relative; }
+      .slide {
+        position: absolute; inset: 0;
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.35s ease;
+        overflow-y: auto; overflow-x: hidden;
+        background: var(--bg);
+      }
+      .slide.active { opacity: 1; pointer-events: auto; }
+
+      .slide-canvas {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: clamp(96px, 12vh, 140px) var(--pad) clamp(72px, 9vh, 110px);
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 12px; letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .eyebrow.mute { color: var(--fg-mute); }
+      .eyebrow.warn { color: var(--warn); }
+      .eyebrow.info { color: var(--info); }
+
+      h1.display {
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: clamp(40px, 6.5vw, 76px);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin-top: 18px;
+      }
+      h1.display em { font-style: italic; color: var(--accent); }
+      h2.section {
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: clamp(32px, 4.6vw, 54px);
+        line-height: 1.05;
+        letter-spacing: -0.015em;
+        margin-top: 18px;
+      }
+      h3.subhead {
+        font-family: var(--sans);
+        font-weight: 500;
+        font-size: clamp(18px, 1.8vw, 22px);
+        line-height: 1.4;
+        color: var(--fg-soft);
+        margin-top: 22px;
+        max-width: 56ch;
+      }
+      p.lede {
+        font-size: clamp(16px, 1.4vw, 19px);
+        line-height: 1.6;
+        color: var(--fg-soft);
+        margin-top: 28px;
+        max-width: 64ch;
+      }
+      p.body {
+        font-size: 15px; line-height: 1.65;
+        color: var(--fg-soft);
+        max-width: 64ch;
+      }
+      code, .mono { font-family: var(--mono); font-size: 0.92em; color: var(--fg); }
+      .accent { color: var(--accent); }
+      .mute  { color: var(--fg-mute); }
+
+      /* ---------- chrome ---------- */
+      .chrome {
+        position: fixed; inset: 0; pointer-events: none; z-index: 50;
+      }
+      .brand {
+        position: absolute; top: 28px; left: var(--pad);
+        font-family: var(--mono); font-size: 12px;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--fg); font-weight: 600;
+      }
+      .brand .sub {
+        display: block; color: var(--fg-mute); font-weight: 400;
+        letter-spacing: 0.18em; margin-top: 4px;
+      }
+      .brand .sub .pill {
+        color: var(--accent);
+      }
+      .slide-num {
+        position: absolute; top: 28px; right: var(--pad);
+        font-family: var(--mono); font-size: 12px;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--fg-mute);
+      }
+      .slide-num .total { color: var(--fg); }
+      .progress {
+        position: absolute; left: var(--pad); right: var(--pad);
+        bottom: 22px; height: 2px; background: var(--rule);
+        border-radius: 2px; overflow: hidden;
+      }
+      .progress > i {
+        display: block; height: 100%;
+        background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+        width: 0%;
+        transition: width 0.35s ease;
+      }
+      .nav {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: 36px; display: flex; gap: 8px;
+        pointer-events: auto;
+      }
+      .nav button {
+        background: var(--bg-elev); color: var(--fg-soft);
+        border: 1px solid var(--rule-strong);
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.18em; text-transform: uppercase;
+        padding: 7px 12px; border-radius: 6px; cursor: pointer;
+      }
+      .nav button:hover { border-color: var(--accent); color: var(--fg); }
+
+      /* ---------- panels ---------- */
+      .panel {
+        background: var(--bg-elev);
+        border: 1px solid var(--rule);
+        border-radius: var(--r);
+        padding: 22px 24px;
+      }
+      .panel h4 {
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+        text-transform: uppercase; color: var(--fg-mute);
+        margin-bottom: 10px; font-weight: 500;
+      }
+      .panel .big {
+        font-family: var(--serif); font-weight: 400;
+        font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15;
+        color: var(--fg); letter-spacing: -0.01em;
+      }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; }
+      @media (max-width: 900px) {
+        .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      }
+
+      .flow {
+        font-family: var(--mono); font-size: 13px; line-height: 1.85;
+        color: var(--fg-soft); white-space: pre; overflow-x: auto;
+        padding: 18px 20px; background: var(--bg-soft);
+        border: 1px solid var(--rule); border-radius: var(--r);
+      }
+      .flow .key { color: var(--accent); }
+      .flow .dim { color: var(--fg-mute); }
+
+      ul.bullets { list-style: none; margin-top: 20px; }
+      ul.bullets li {
+        position: relative; padding-left: 24px;
+        font-size: 15px; line-height: 1.65; color: var(--fg-soft);
+        margin-bottom: 10px;
+      }
+      ul.bullets li::before {
+        content: ""; position: absolute; left: 0; top: 10px;
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--accent);
+      }
+
+      /* ---------- cover ---------- */
+      .cover {
+        min-height: 100%;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .cover .tagline {
+        font-family: var(--serif); font-weight: 400;
+        font-style: italic; font-size: clamp(18px, 1.8vw, 22px);
+        color: var(--fg-soft); margin-top: 26px; max-width: 48ch;
+      }
+      .cover .meta {
+        display: flex; gap: 28px; margin-top: 56px;
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--fg-mute);
+      }
+      .cover .meta span b { color: var(--fg); font-weight: 500; }
+
+      /* ---------- status pills ---------- */
+      .pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.16em; text-transform: uppercase;
+        padding: 5px 10px; border-radius: 999px;
+        border: 1px solid currentColor;
+      }
+      .pill.live { color: var(--accent); background: var(--accent-soft); }
+      .pill.flow { color: var(--info);  background: var(--info-soft); }
+      .pill.gap  { color: var(--warn);  background: var(--warn-soft); }
+      .pill.crit { color: var(--crit);  background: var(--crit-soft); }
+      .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+      /* ---------- capability / governance / hermes cards ---------- */
+      .concept {
+        background: var(--bg-elev);
+        border: 1px solid var(--rule);
+        border-left: 2px solid var(--accent);
+        border-radius: var(--r);
+        padding: 22px 24px;
+        margin-top: 16px;
+      }
+      .concept .name {
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+        text-transform: uppercase; color: var(--accent);
+        font-weight: 600;
+      }
+      .concept .what {
+        font-size: 17px; line-height: 1.45; color: var(--fg);
+        margin-top: 8px;
+      }
+      .concept .why {
+        font-size: 14px; line-height: 1.6; color: var(--fg-soft);
+        margin-top: 8px;
+      }
+
+      /* ---------- live vs in flight tables ---------- */
+      table.matrix {
+        width: 100%; border-collapse: collapse;
+        margin-top: 24px; font-size: 14px;
+      }
+      table.matrix th, table.matrix td {
+        text-align: left; padding: 14px 16px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      table.matrix th {
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+        text-transform: uppercase; color: var(--fg-mute);
+        font-weight: 500;
+      }
+      table.matrix td .row-title {
+        font-weight: 600; color: var(--fg);
+      }
+      table.matrix td .row-sub {
+        color: var(--fg-mute); font-size: 12px; margin-top: 3px;
+        font-family: var(--mono);
+      }
+      table.matrix td.right { text-align: right; white-space: nowrap; }
+
+      /* ---------- diagram boxes ---------- */
+      .diagram {
+        display: grid; gap: 10px;
+        font-family: var(--mono); font-size: 12px;
+        margin-top: 24px;
+      }
+      .diagram .row {
+        display: grid; gap: 8px;
+      }
+      .diagram .box {
+        background: var(--bg-elev);
+        border: 1px solid var(--rule);
+        border-radius: var(--r);
+        padding: 14px 16px;
+        color: var(--fg);
+        text-align: center;
+      }
+      .diagram .box.muted { background: var(--bg-soft); color: var(--fg-soft); }
+      .diagram .box.accent {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, var(--accent-soft), var(--bg-elev));
+        color: var(--fg);
+      }
+      .diagram .arrow {
+        text-align: center; color: var(--accent);
+        font-family: var(--mono); font-size: 14px;
+        padding: 2px 0;
+      }
+      .diagram .arrow.dim { color: var(--fg-mute); }
+
+      /* ---------- renewal example ---------- */
+      .example { margin-top: 12px; }
+      .example .step {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 22px;
+        padding: 18px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .example .step:last-child { border-bottom: 1px solid var(--rule); }
+      .example .step .n {
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.2em; color: var(--accent);
+        padding-top: 4px;
+      }
+      .example .step h5 {
+        font-size: 16px; font-weight: 600; color: var(--fg);
+        margin-bottom: 4px;
+      }
+      .example .step p {
+        font-size: 14px; line-height: 1.6; color: var(--fg-soft);
+      }
+
+      /* ---------- CTA ---------- */
+      .cta-row {
+        display: flex; gap: 12px; flex-wrap: wrap;
+        margin-top: 32px;
+      }
+      .cta {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-family: var(--mono); font-size: 12px;
+        letter-spacing: 0.18em; text-transform: uppercase;
+        padding: 14px 22px; border-radius: 999px;
+        text-decoration: none; transition: all 0.2s ease;
+      }
+      .cta.primary {
+        background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+        color: #04130C; font-weight: 600;
+        box-shadow: 0 0 40px rgba(52,211,153,0.18);
+      }
+      .cta.primary:hover { box-shadow: 0 0 60px rgba(52,211,153,0.32); }
+      .cta.ghost {
+        background: transparent; color: var(--fg-soft);
+        border: 1px solid var(--rule-strong);
+      }
+      .cta.ghost:hover { border-color: var(--accent); color: var(--fg); }
+
+      /* ---------- close ---------- */
+      .close-statement {
+        font-family: var(--serif); font-weight: 400;
+        font-size: clamp(28px, 3.6vw, 44px);
+        line-height: 1.18; letter-spacing: -0.015em;
+        color: var(--fg);
+      }
+      .close-statement em { font-style: italic; color: var(--accent); }
+
+      /* ---------- kbd ---------- */
+      kbd {
+        display: inline-block; font-family: var(--mono); font-size: 11px;
+        padding: 2px 7px; border: 1px solid var(--rule-strong);
+        border-radius: 4px; color: var(--fg-soft);
+      }
+
+      .footnote {
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.12em; color: var(--fg-mute);
+        margin-top: 28px; line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck" id="deck">
+      <!-- =================== SLIDE 1 — COVER =================== -->
+      <section class="slide active" data-slide="1">
+        <div class="slide-canvas cover">
+          <div class="eyebrow">IntegrateWise · Product</div>
+          <h1 class="display">
+            SpineWorkspace.<br/>
+            <em>The self-organizing workspace.</em>
+          </h1>
+          <p class="tagline">
+            One spine. Every operation. Governed.
+          </p>
+          <p class="lede" style="margin-top:36px;max-width:60ch;">
+            The workspace where humans and AI work on the same business context,
+            with separate continuity, governed execution, and one continuous work loop.
+          </p>
+          <div class="meta">
+            <span><b>SpineWorkspace</b> · the product</span>
+            <span><b>IntegrateWise</b> · the platform</span>
+            <span><b>v6</b> · 31 Aug 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 2 — THESIS =================== -->
+      <section class="slide" data-slide="2">
+        <div class="slide-canvas">
+          <div class="eyebrow">The thesis</div>
+          <h2 class="section">Humans govern.<br/>AI helps.<br/><span class="accent">Spine preserves continuity.</span></h2>
+          <p class="lede">
+            Business work is fragmented across people, systems, communication channels, data
+            stores, and AI. Most AI tools automate tasks inside that fragmentation; they cannot
+            coordinate the work. SpineWorkspace coordinates the work while preserving
+            context, authority, accountability, and continuity.
+          </p>
+          <div class="grid-2" style="margin-top:36px;">
+            <div class="concept">
+              <div class="name">Constitutional rule</div>
+              <div class="what">SpineWorkspace = Human Workbench + AI Workbench + Shared Business Context</div>
+              <div class="why">
+                Three pieces. The context is shared; the surfaces are distinct; the continuity is
+                separate. Removing any one breaks the system.
+              </div>
+            </div>
+            <div class="concept" style="border-left-color: var(--info);">
+              <div class="name" style="color: var(--info);">Tier-0 principle</div>
+              <div class="what">Business Context is the semantic foundation — it comes before everything else.</div>
+              <div class="why">
+                Without Business Context, a view is a table, an action is an untyped write, a
+                Twin is a chatbot, an agent is a script.
+              </div>
+            </div>
+          </div>
+          <p class="footnote">
+            Per <code>docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md</code> §1, §1A.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 3 — PROBLEM =================== -->
+      <section class="slide" data-slide="3">
+        <div class="slide-canvas">
+          <div class="eyebrow mute">The problem</div>
+          <h2 class="section">Five systems. Five truths.<br/>Zero continuity.</h2>
+          <p class="lede">
+            Every team already has CRM, ERP, support, finance, docs, chat, and a wiki. They were
+            never built to agree with each other — and AI layered on top of them just adds
+            another voice to the noise.
+          </p>
+          <div class="grid-3">
+            <div class="panel">
+              <h4>The fragmentation tax</h4>
+              <p class="body">Humans reconcile context across N tools before any decision. AI agents inherit
+              that fragmentation, then guess.</p>
+            </div>
+            <div class="panel">
+              <h4>AI without authority</h4>
+              <p class="body">Models can write anything. Most cannot prove what they were authorized to write,
+              or whether what they wrote actually happened.</p>
+            </div>
+            <div class="panel">
+              <h4>Memory ≠ continuity</h4>
+              <p class="body">Chat history and embeddings are not the same as organizational memory. Memory is the
+              <em>accumulated output of governed work</em>.</p>
+            </div>
+          </div>
+          <p class="footnote">Without continuity, every person — and every AI — reconstructs the organization from scratch.</p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 4 — PRODUCT =================== -->
+      <section class="slide" data-slide="4">
+        <div class="slide-canvas">
+          <div class="eyebrow">What SpineWorkspace is</div>
+          <h2 class="section">A workspace <em>constituted by</em> the<br/>Business Context Spine.</h2>
+          <p class="lede">
+            Not a workspace with a Spine bolted on. The Workspace has no coherent existence
+            without it. Every view, action, ranking, and Twin answer is shaped by the
+            business context flowing through it.
+          </p>
+          <div class="panel" style="margin-top:32px;max-width:none;">
+            <h4>In one sentence</h4>
+            <div class="big" style="margin-top:6px;">
+              SpineWorkspace assembles the exact context, data, and governed actions you need
+              based on your role, your domain, and what is happening right now — and it does
+              this for both humans and AI on the same business reality.
+            </div>
+          </div>
+          <p class="footnote">
+            Not a dashboard. A compiled projection of work — for the human and for the AI.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 5 — THREE LEVELS =================== -->
+      <section class="slide" data-slide="5">
+        <div class="slide-canvas">
+          <div class="eyebrow mute">The system</div>
+          <h2 class="section">Three levels.<br/>One closed loop.</h2>
+          <p class="lede">
+            The SpineWorkbench you see is only the visible surface. Underneath, three
+            levels run continuously: organizational, runtime, and agent/execution.
+          </p>
+          <div class="grid-3" style="margin-top:32px;">
+            <div class="concept">
+              <div class="name">Organizational</div>
+              <div class="what">Goals → Work → Decisions → Outcomes</div>
+              <div class="why">What is the org trying to accomplish, what is happening, and who is responsible?</div>
+            </div>
+            <div class="concept">
+              <div class="name">Runtime</div>
+              <div class="what">Identity → Connections → Activation → Ingestion → Normalization → Triage → Spine → Projection</div>
+              <div class="why">How does fragmented external reality become trusted organizational context?</div>
+            </div>
+            <div class="concept">
+              <div class="name">Agent / Execution</div>
+              <div class="what">Context → Twin → Discovery → Capability → Governance → Hermes → Execution → Verification → Reconciliation</div>
+              <div class="why">How does AI turn organizational context into governed work without becoming uncontrolled?</div>
+            </div>
+          </div>
+          <p class="footnote">The UI is a projection. The runtime is the system. The architecture is the loop.</p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 6 — BUSINESS CONTEXT SPINE =================== -->
+      <section class="slide" data-slide="6">
+        <div class="slide-canvas">
+          <div class="eyebrow">The heart of the design</div>
+          <h2 class="section">The Business Context Spine.</h2>
+          <p class="lede">
+            The Spine is not a database. It is the semantic substrate through which
+            organizational business becomes contextual, actionable, and continuous.
+          </p>
+          <div class="flow" style="margin-top:28px;"><span class="key">Mission</span>
+   │
+   ▼
+<span class="key">Objectives</span> (Goals / KPIs)
+   │
+   ▼
+<span class="key">Work</span> (Work Graph · Tasks)
+   │
+   ▼
+<span class="key">Entities</span> (Account · Deal · Case · Person · Asset ...)
+   │
+   ▼
+<span class="key">Continuity</span> (Decisions · Evidence · Outcomes · Lineage)
+   │
+   ▼
+<span class="key">Governed Memory</span> (Org · Personal · AI)</div>
+          <div class="grid-2" style="margin-top:24px;">
+            <div class="panel">
+              <h4>What the Spine is</h4>
+              <p class="body">The single canonical continuity substrate for business state, work state, knowledge,
+              memory, decisions, evidence, provenance, lineage, authority, capability state, and outcomes.</p>
+            </div>
+            <div class="panel">
+              <h4>What the Spine is not</h4>
+              <p class="body">Not a CRM. Not a data lake. Not a vector store. Not a chat log. Those are inputs or
+              projections, not the Spine itself.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 7 — DUAL WORKBENCH =================== -->
+      <section class="slide" data-slide="7">
+        <div class="slide-canvas">
+          <div class="eyebrow">Two surfaces · one context</div>
+          <h2 class="section">Human Workbench.<br/>AI Workbench.</h2>
+          <p class="lede">
+            Every user has one Human Workbench for their work, and one AI Workbench where
+            their Twin and Spine Agents operate. The Business Context flows through both.
+            The continuity does not.
+          </p>
+          <div class="diagram" style="margin-top:32px;">
+            <div class="row" style="grid-template-columns: 1fr 1fr; gap:18px;">
+              <div class="box accent">
+                <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.2em;color:var(--accent);">HUMAN WORKBENCH</div>
+                <div style="margin-top:10px;font-size:14px;line-height:1.5;color:var(--fg);">
+                  Today · Communications · Knowledge · Work<br/>
+                  <span class="mute" style="font-size:12px;">Personal contextual memory · human accountability</span>
+                </div>
+              </div>
+              <div class="box accent">
+                <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.2em;color:var(--accent);">AI WORKBENCH</div>
+                <div style="margin-top:10px;font-size:14px;line-height:1.5;color:var(--fg);">
+                  Twin + Spine Agents · Model routing · Capability planning<br/>
+                  <span class="mute" style="font-size:12px;">AI continuity · governed memory promotion only</span>
+                </div>
+              </div>
+            </div>
+            <div class="arrow">▲ both consume</div>
+            <div class="box">
+              <strong style="color:var(--accent);">Business Context Spine</strong><br/>
+              <span class="mute" style="font-size:12px;">(canonical continuity · projections · governed writes)</span>
+            </div>
+          </div>
+          <p class="footnote">
+            Per canon §4A: Twin is an actor <em>inside</em> the AI Workbench — not the Workbench itself.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 8 — THREE CONTINUITY SCOPES =================== -->
+      <section class="slide" data-slide="8">
+        <div class="slide-canvas">
+          <div class="eyebrow">Continuity, scoped</div>
+          <h2 class="section">Three continuity scopes.<br/>Never commingled.</h2>
+          <p class="lede">
+            Organization memory is not personal memory. Neither is AI memory. Each has its
+            own address, its own privacy boundary, and its own promotion rules.
+          </p>
+          <div class="grid-3" style="margin-top:28px;">
+            <div class="concept">
+              <div class="name">org</div>
+              <div class="what">Tenant-addressed organizational continuity</div>
+              <div class="why">Decisions, outcomes, evidence, lineage the organization owns. Governed promotion only.</div>
+            </div>
+            <div class="concept">
+              <div class="name">personal</div>
+              <div class="what">User-addressed personal continuity</div>
+              <div class="why">Private to the user. Promotes to <code>org</code> only with explicit consent and governance.</div>
+            </div>
+            <div class="concept">
+              <div class="name">ai</div>
+              <div class="what">Agent-addressed AI continuity</div>
+              <div class="why">Twins and Spine Agents live here. Twin writes land in <code>staging</code>; nothing auto-promotes into org.</div>
+            </div>
+          </div>
+          <p class="footnote">
+            <span class="pill live"><span class="dot"></span>Closed in code (G-01)</span>
+            &nbsp; Three-scope model is enforced by <code>packages/hermes-spine-memory</code> and the memory promoter.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 9 — WORK FLOW =================== -->
+      <section class="slide" data-slide="9">
+        <div class="slide-canvas">
+          <div class="eyebrow">The closed loop</div>
+          <h2 class="section">From intent to verified outcome.</h2>
+          <div class="flow" style="margin-top:28px;"><span class="key">Business Goal</span>
+   │
+   ▼
+<span class="key">Work</span>  (Work Graph · owner · scope · risk)
+   │
+   ▼
+<span class="key">Allocation</span>  (Human · Twin · Specialist · Workflow · Human+AI)
+   │
+   ▼
+<span class="key">Capability Discovery</span>  → <span class="key">Capability Fabric</span>
+   │  "what can satisfy this work, regardless of provider"
+   ▼
+<span class="key">Governance</span>  (who · what · which tenant · risk · approval)
+   │
+   ▼
+<span class="key">Hermes</span>  (durable plan · retries · approval waits)
+   │
+   ▼
+<span class="key">Execution</span>  (MCP / API / workflow / agent)
+   │
+   ▼
+<span class="key">Re-ingestion</span> → <span class="key">Verification</span> → <span class="key">Reconciliation</span>
+   │
+   ▼
+Governed write to <span class="key">Spine</span> · projection invalidates · <span class="key">next work</span> starts with better context</div>
+          <p class="footnote" style="margin-top:24px;">
+            Execution success is not equivalent to business completion. The reconciliation step is
+            part of correctness, not observability.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 10 — GOVERNANCE =================== -->
+      <section class="slide" data-slide="10">
+        <div class="slide-canvas">
+          <div class="eyebrow">Constitutional layer</div>
+          <h2 class="section">Governance.</h2>
+          <p class="lede">
+            A capability existing does not mean it may execute. Governance evaluates who,
+            what, which tenant, which data, which capability, which policy, which risk —
+            and what approval is required — before anything runs.
+          </p>
+          <div class="flow" style="margin-top:24px;"><span class="key">DISCOVER</span>  →  <span class="key">RESOLVE</span>  →  <span class="key">AUTHORIZE</span>  →  <span class="key">EXECUTE</span></div>
+          <div class="grid-2" style="margin-top:24px;">
+            <div class="concept">
+              <div class="name">Fail closed</div>
+              <div class="what">A Governance outage is refused, not replayed.</div>
+              <div class="why">
+                <code>services/hermes/src/authority.ts</code> — Hermes reads its authority from Governance,
+                never from itself. Loss of authority halts the run.
+              </div>
+            </div>
+            <div class="concept">
+              <div class="name">No shortcuts</div>
+              <div class="what">Capability Fabric does not authorize; it describes.</div>
+              <div class="why">
+                <code>services/capability/src/index.ts</code>: <em>"Descriptive catalogue only.
+                Resolution, governance and approval happen in the Governance service."</em>
+              </div>
+            </div>
+          </div>
+          <p class="footnote">
+            <span class="pill live"><span class="dot"></span>Strongest plane in code</span>
+            &nbsp; Authority boundary matches canon §5 — do not redesign.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 11 — CAPABILITY FABRIC =================== -->
+      <section class="slide" data-slide="11">
+        <div class="slide-canvas">
+          <div class="eyebrow">Action abstraction</div>
+          <h2 class="section">Capability Fabric.</h2>
+          <p class="lede">
+            The AI should think "what capability satisfies this work?" — not "which API
+            endpoint do I call?" Capability Fabric decouples business intent from
+            provider mechanics. Connectors can change. Models can change. Organizational
+            continuity does not.
+          </p>
+          <div class="grid-2" style="margin-top:28px;">
+            <div class="panel">
+              <h4>A capability declares</h4>
+              <ul class="bullets" style="margin-top:0;">
+                <li>Inputs and outputs</li>
+                <li>Authority required (role, scope)</li>
+                <li>Risk classification</li>
+                <li>Evidence / approval rules</li>
+                <li>Providers it can resolve to</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Why this matters</h4>
+              <ul class="bullets" style="margin-top:0;">
+                <li>Salesforce or HubSpot can swap underneath</li>
+                <li>GPT or Claude can swap underneath</li>
+                <li>The Work and its lineage stay the same</li>
+                <li>Provider failures are not organizational failures</li>
+              </ul>
+            </div>
+          </div>
+          <p class="footnote">
+            Capability Discovery discovers. Capability Fabric resolves. Governance authorizes. Hermes executes.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 12 — HERMES =================== -->
+      <section class="slide" data-slide="12">
+        <div class="slide-canvas">
+          <div class="eyebrow">Execution coordinator</div>
+          <h2 class="section">Hermes.</h2>
+          <p class="lede">
+            Hermes is not the Twin. The Twin is the user's contextual AI coworker —
+            reasoning, planning, proposing. Hermes is the durable execution runtime —
+            dependencies, retries, approval waits, bounded execution, state persistence.
+          </p>
+          <div class="grid-2" style="margin-top:28px;">
+            <div class="concept" style="border-left-color: var(--info);">
+              <div class="name" style="color: var(--info);">Twin</div>
+              <div class="what">Reasoning · work partner</div>
+              <div class="why">Assembles context, proposes plans, monitors outcomes, explains decisions.</div>
+            </div>
+            <div class="concept">
+              <div class="name">Hermes</div>
+              <div class="what">Execution runtime</div>
+              <div class="why">Plans the dependency graph, drives retries, waits on approvals, persists state.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:24px;">
+            <h4>An important invariant</h4>
+            <p class="body">
+              Hermes refuses to perform canonical Spine writes or ungoverned HTTP requests.
+              A Spine write from an orchestration node bypasses pipeline promotion; an
+              arbitrary HTTP node bypasses capability resolution and Governance.
+              Both are blocked by <code>services/hermes/src/orchestrator.ts</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 13 — RECONCILIATION =================== -->
+      <section class="slide" data-slide="13">
+        <div class="slide-canvas">
+          <div class="eyebrow">Closing the loop</div>
+          <h2 class="section">Reconciliation.</h2>
+          <p class="lede">
+            API returned 200 does not mean the work is done. The provider may have lied,
+            silently failed, or partially succeeded. The action ledger derives the safest
+            consequential state, not the most recent event.
+          </p>
+          <div class="grid-2" style="margin-top:28px;">
+            <div class="concept" style="border-left-color: var(--warn);">
+              <div class="name" style="color: var(--warn);">Naive loop</div>
+              <div class="what">EXECUTE → 200 OK → DONE</div>
+              <div class="why">Confirms the call was made. Says nothing about the world.</div>
+            </div>
+            <div class="concept">
+              <div class="name">Closed loop</div>
+              <div class="what">EXECUTE → RE-INGEST → VERIFY → RECONCILE → SPINE</div>
+              <div class="why">Re-ingests the source of truth, compares with the proposal, commits only the
+              reconciled state.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:24px;">
+            <h4>Degraded state must remain semantic</h4>
+            <p class="body">
+              <code>{ "source": "unavailable" }</code> is fundamentally different from
+              <code>{ "actions": [] }</code>. Operators must be able to tell
+              <em>no governed actions</em> apart from <em>governed-action source unavailable</em>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 14 — LIVE TODAY =================== -->
+      <section class="slide" data-slide="14">
+        <div class="slide-canvas">
+          <div class="eyebrow live">Live today</div>
+          <h2 class="section">What is already shipped.</h2>
+          <p class="lede">
+            Per <code>docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md</code>,
+            surveyed against <code>main</code>. Verified end-to-end, not just present in a
+            repo. Reads like a roadmap because it is one — but every row here has been
+            checked in code.
+          </p>
+          <table class="matrix">
+            <thead>
+              <tr><th style="width:60%;">Capability</th><th style="width:14%;">Evidence</th><th>Where</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="row-title">Capability Fabric → Governance → Hermes authority chain</div>
+                  <div class="row-sub">Fabric describes · Governance authorizes · Hermes executes · fail-closed</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Strongest</span></td>
+                <td class="mute">capability · govern · hermes</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Hermes refuses ungoverned Spine writes & HTTP</div>
+                  <div class="row-sub"><code>ungovernedNodeError</code> on <code>spine.write</code> and <code>http.request</code></div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Live</span></td>
+                <td class="mute">hermes/orchestrator.ts</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Three-scope memory model (org · personal · ai)</div>
+                  <div class="row-sub">27 tests; refuses to resolve without the subject it addresses</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Closed</span></td>
+                <td class="mute">hermes-spine-memory</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Governed memory promotion</div>
+                  <div class="row-sub">Twin-sourced writes never auto-promote; land in <code>staging</code></div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Live</span></td>
+                <td class="mute">pipeline/memory-promoter.ts</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Ingestion & normalization</div>
+                  <div class="row-sub">Gateway → Loader → Normalizer → governed writers</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Aligned</span></td>
+                <td class="mute">gateway · loader · normalizer</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Outcome → sync → verify → reconcile → projection invalidation</div>
+                  <div class="row-sub">Closed loop from execution back to spine refresh</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Aligned</span></td>
+                <td class="mute">hermes · pipeline/promotion</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Projection Engine & Active Context Bundle</div>
+                  <div class="row-sub">Sole composition layer; role/domain/responsibility/relevance</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Live</span></td>
+                <td class="mute">projection-engine</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-title">Ecosystem & integration surface</div>
+                  <div class="row-sub">Connector, sync, MCP connector, webhooks, marketplace</div>
+                </td>
+                <td class="right"><span class="pill live"><span class="dot"></span>Aligned</span></td>
+                <td class="mute">services + packages/connectors</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="footnote">Surveyed across 40 services · 58 packages · 15 apps.</p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 15 — IN FLIGHT =================== -->
+      <section class="slide" data-slide="15">
+        <div class="slide-canvas">
+          <div class="eyebrow warn">In flight · open canon work</div>
+          <h2 class="section">What we are honest about.</h2>
+          <p class="lede">
+            A product deck that hides its gaps is the product you should not buy. The
+            spineworkspace canon names these gaps; the next design target is the
+            <em>Reference Execution — Business Context to Verified Outcome</em>.
+          </p>
+          <table class="matrix">
+            <thead>
+              <tr><th style="width:14%;">Ref</th><th style="width:60%;">Gap</th><th>Why it matters</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="pill crit"><span class="dot"></span>G-12</span></td>
+                <td>
+                  <div class="row-title">Business context never reaches the action surface</div>
+                  <div class="row-sub"><code>ActiveContextBundle</code> has no objectives, goals, KPIs — yet the product thesis orders work by business priority</div>
+                </td>
+                <td class="mute">An action can see <em>what</em> a record is, not <em>which goal</em> it serves. Priority can't be ranked.</td>
+              </tr>
+              <tr>
+                <td><span class="pill crit"><span class="dot"></span>G-02</span></td>
+                <td>
+                  <div class="row-title">Personal Contextual Spine does not exist</div>
+                  <div class="row-sub">First-class personal context plane is canonical but absent from code</div>
+                </td>
+                <td class="mute">Personal continuity is currently a memory namespace, not a contextual Spine.</td>
+              </tr>
+              <tr>
+                <td><span class="pill gap"><span class="dot"></span>G-11</span></td>
+                <td>
+                  <div class="row-title">A demo surface still writes outside the governed path</div>
+                  <div class="row-sub">Orphaned sales page renders "Store in Spine" three times via local state</div>
+                </td>
+                <td class="mute">High because it's a parallel ungoverned path; contained because it has no inbound links.</td>
+              </tr>
+              <tr>
+                <td><span class="pill gap"><span class="dot"></span>G-13</span></td>
+                <td>
+                  <div class="row-title">The Platform view has three homes</div>
+                  <div class="row-sub"><code>apps/web/app/platform</code> · <code>apps/platform</code> · <code>apps/platform-console</code></div>
+                </td>
+                <td class="mute">Operators can't be pointed at <em>the</em> Platform view; this is a naming and surface decision, not a rewrite.</td>
+              </tr>
+              <tr>
+                <td><span class="pill flow"><span class="dot"></span>P1</span></td>
+                <td>
+                  <div class="row-title">Three workbench memory consumers are still dev-only</div>
+                  <div class="row-sub"><code>packages/hermes-spine-memory</code> has zero consumers; AI continuity has no persistent home today</div>
+                </td>
+                <td class="mute">Closed conceptually; persistence layer is the next concrete step.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="footnote">Per <code>ADR-2026-09-01-02</code> · G-12 and Reference Execution are the next design targets.</p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 16 — RENEWAL EXAMPLE =================== -->
+      <section class="slide" data-slide="16">
+        <div class="slide-canvas">
+          <div class="eyebrow">In narrative</div>
+          <h2 class="section">A renewal, end-to-end.</h2>
+          <p class="lede">
+            What it looks like when the loop actually runs. ACME renews in 45 days. The
+            sources disagree.
+          </p>
+          <div class="example">
+            <div class="step">
+              <div class="n">01 · INGEST</div>
+              <div>
+                <h5>Five systems become one continuity</h5>
+                <p>Salesforce, support, Slack, finance, docs → connectors → gateway → loader → normalizer → triage → Spine. ACME now has a connected continuity representation.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">02 · PROJECT</div>
+              <div>
+                <h5>The CSM's compiled projection</h5>
+                <p>Renewal 45d · Health: At Risk · Why: implementation delay + 3 open support issues + invoice dispute · Owner: CSM · Next: prepare renewal recovery plan.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">03 · TWIN</div>
+              <div>
+                <h5>Context assembly, not execution</h5>
+                <p>"Figure out why this renewal is at risk and prepare a recovery plan." The Twin retrieves, correlates, and proposes. It does not independently alter CRM.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">04 · WORK</div>
+              <div>
+                <h5>Allocated across Human, Twin, and capabilities</h5>
+                <p>Human approves commercial approach · Twin prepares recovery plan · Support workflow collects incident status · Finance capability confirms dispute.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">05 · GOVERN</div>
+              <div>
+                <h5>Authority before execution</h5>
+                <p>Customer communication: auto. CRM risk update: requires human approval. Governance evaluates every action; the Workbench surfaces the approval.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">06 · EXECUTE</div>
+              <div>
+                <h5>Hermes drives the durable plan</h5>
+                <p>Prepare message · update CRM · record execution. Correlated, retried, persisted.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">07 · RECONCILE</div>
+              <div>
+                <h5>Re-ingest, verify, commit</h5>
+                <p>Did CRM actually change? Did the email actually send? The reconciled facts return to Spine: risk = at risk · recovery action = sent · evidence = CRM + email · outcome = awaiting customer.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">08 · NEXT</div>
+              <div>
+                <h5>Three weeks later, the next person starts with context</h5>
+                <p>Original problem · decision · approval · actions · evidence · provider outcome · next expected action. The next person — human or Twin — does not reconstruct the org from zero.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 17 — MOAT =================== -->
+      <section class="slide" data-slide="17">
+        <div class="slide-canvas">
+          <div class="eyebrow">The compounding loop</div>
+          <h2 class="section">Continuity accumulated<br/>through real work.</h2>
+          <p class="lede">
+            The moat is not the connector. Not the model. Not the agent. Not the UI.
+            It is the continuity that compounds every time governed work produces
+            reconciled evidence and that evidence feeds the next decision.
+          </p>
+          <div class="diagram" style="margin-top:36px;">
+            <div class="box accent">CONTEXT</div>
+            <div class="arrow">↓</div>
+            <div class="box">WORK</div>
+            <div class="arrow">↓</div>
+            <div class="box">HUMAN + AI</div>
+            <div class="arrow">↓</div>
+            <div class="box">DECISION</div>
+            <div class="arrow">↓</div>
+            <div class="box">GOVERNANCE</div>
+            <div class="arrow">↓</div>
+            <div class="box">EXECUTION</div>
+            <div class="arrow">↓</div>
+            <div class="box">EVIDENCE</div>
+            <div class="arrow">↓</div>
+            <div class="box">RECONCILIATION</div>
+            <div class="arrow">↓</div>
+            <div class="box">MEMORY</div>
+            <div class="arrow accent">└──────────────→ BETTER CONTEXT</div>
+          </div>
+          <p class="footnote">
+            Each pass raises the floor. Each new agent — human or AI — starts higher than the last.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 18 — WHO =================== -->
+      <section class="slide" data-slide="18">
+        <div class="slide-canvas">
+          <div class="eyebrow mute">Who this is for</div>
+          <h2 class="section">Read it by your role.</h2>
+          <div class="grid-3" style="margin-top:24px;">
+            <div class="panel">
+              <h4>Buyers · Ops / RevOps / CxO</h4>
+              <p class="body">If your AI tools keep producing tasks instead of producing outcomes, your
+              coordination layer is missing. SpineWorkspace is the layer that turns AI
+              output into reconciled business state — with the humans still in
+              charge.</p>
+            </div>
+            <div class="panel">
+              <h4>Builders · Architects / Platform teams</h4>
+              <p class="body">If you have built or are building a capability fabric, a governance service,
+              or a memory model, look at the SpineWorkspace architecture lock and the
+              gap register. We publish both because the contract is the contract.</p>
+            </div>
+            <div class="panel">
+              <h4>Operators · IT / Security / Compliance</h4>
+              <p class="body">AI authority, AI memory promotion, and source-reconciliation are policy
+              questions, not model questions. SpineWorkspace treats them as policy
+              questions and makes them enforceable rather than merely represented in UI.</p>
+            </div>
+          </div>
+          <p class="footnote">
+            The architecture and gap register are public canon, not marketing. Read them before
+            you take any claim here on faith.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 19 — CTA =================== -->
+      <section class="slide" data-slide="19">
+        <div class="slide-canvas">
+          <div class="eyebrow">Getting started</div>
+          <h2 class="section">Three doors in.</h2>
+          <div class="grid-3" style="margin-top:24px;">
+            <div class="panel">
+              <h4>Run a workspace</h4>
+              <p class="body">Activate a SpineWorkspace tenant, connect one source system, and run your first
+              governed loop end-to-end.</p>
+              <div style="margin-top:16px;">
+                <a class="cta primary" href="https://activation.spineworkspace.com">Start Workspace Free →</a>
+              </div>
+            </div>
+            <div class="panel">
+              <h4>Read the canon</h4>
+              <p class="body">The architecture, the gap register, and the ADRs are public. Verify any claim
+              in this deck before you take it on faith.</p>
+              <div style="margin-top:16px;">
+                <a class="cta ghost" href="https://spineworkspace.com/docs/canonical">Open docs/canonical →</a>
+              </div>
+            </div>
+            <div class="panel">
+              <h4>Talk to the team</h4>
+              <p class="body">If your problem space is coordination, reconciliation, or governed AI at the
+              organizational level, we should be in the same room.</p>
+              <div style="margin-top:16px;">
+                <a class="cta ghost" href="https://integratewise.ai/contact">Talk to IntegrateWise →</a>
+              </div>
+            </div>
+          </div>
+          <p class="footnote">
+            Activation domain: <code>activation.spineworkspace.com</code> · Product domain: <code>spineworkspace.com</code> · Company domain: <code>integratewise.ai</code>
+          </p>
+        </div>
+      </section>
+
+      <!-- =================== SLIDE 20 — CLOSE =================== -->
+      <section class="slide" data-slide="20">
+        <div class="slide-canvas cover">
+          <div class="eyebrow">The product</div>
+          <p class="close-statement">
+            The organization should not have to <em>reconstruct itself</em>
+            every time a human or AI needs to do work.
+          </p>
+          <p class="lede" style="margin-top:36px;max-width:54ch;">
+            That is what SpineWorkspace is for. The Spine preserves continuity.
+            The Human Workbench keeps humans in charge. The AI Workbench keeps AI useful.
+            Governance decides what may run. Hermes runs it. Reconciliation proves it happened.
+          </p>
+          <div class="meta" style="margin-top:64px;">
+            <span><b>SpineWorkspace</b> · the product</span>
+            <span><b>IntegrateWise</b> · the platform</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> to navigate</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="chrome">
+      <div class="brand">
+        SpineWorkspace
+        <span class="sub">by <span class="pill">IntegrateWise</span></span>
+      </div>
+      <div class="slide-num"><span class="curr">1</span> <span class="total">/ 20</span></div>
+      <div class="nav">
+        <button data-go="-1">Prev</button>
+        <button data-go="1">Next</button>
+      </div>
+      <div class="progress"><i id="progressBar"></i></div>
+    </div>
+
+    <script>
+      (function () {
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const total = slides.length;
+        let idx = 0;
+
+        const numEl = document.querySelector('.slide-num .curr');
+        const bar = document.getElementById('progressBar');
+
+        function show(i) {
+          idx = Math.max(0, Math.min(total - 1, i));
+          slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+          numEl.textContent = String(idx + 1);
+          bar.style.width = (((idx + 1) / total) * 100).toFixed(2) + '%';
+          // Reset scroll on the new slide
+          slides[idx].scrollTop = 0;
+        }
+
+        document.querySelectorAll('.nav button').forEach(b => {
+          b.addEventListener('click', () => show(idx + Number(b.dataset.go)));
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault(); show(idx + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault(); show(idx - 1);
+          } else if (e.key === 'Home') {
+            show(0);
+          } else if (e.key === 'End') {
+            show(total - 1);
+          }
+        });
+
+        show(0);
+      })();
+    </script>
+  </body>
+</html>

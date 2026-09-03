@@ -14,6 +14,7 @@ import {
   assessEntity360Formation,
   createEntityContext,
   type ActiveContextBundle,
+  type BusinessContextAlignment,
   type ContextScope,
   type EffectiveCapability,
   type EvidenceContext,
@@ -205,6 +206,71 @@ function stripEntityContextEvidence(
   };
 }
 
+/**
+ * G-12 first slice — derive the selected entity's business-context alignment
+ * from the canonical KPI dimensions projected at entity level
+ * (projection-engine §11.1a: target_value, current_value, health_score, …).
+ * The objective/goal chain above the KPIs is not yet populated anywhere in
+ * the data — chainComplete stays false until it lands (honest partial, never
+ * a fabricated objective).
+ */
+export function deriveBusinessContext(
+  selectionFields: Record<string, unknown>
+): BusinessContextAlignment | null {
+  const attributes =
+    selectionFields.attributes && typeof selectionFields.attributes === "object"
+      ? (selectionFields.attributes as Record<string, unknown>)
+      : {};
+
+  const KPI_DIMENSIONS: ReadonlyArray<{
+    dimension: string;
+    label: string;
+    valueKey: string;
+    targetKey?: string;
+    unitKey?: string;
+    dateKey?: string;
+  }> = [
+    { dimension: "health_score", label: "Health score", valueKey: "health_score" },
+    { dimension: "probability", label: "Probability", valueKey: "probability" },
+    {
+      dimension: "target_value",
+      label: "Target value",
+      valueKey: "target_value",
+      unitKey: "unit",
+      dateKey: "target_date",
+    },
+    { dimension: "current_value", label: "Current value", valueKey: "current_value", unitKey: "unit" },
+  ];
+
+  const kpis = KPI_DIMENSIONS.map((d) => {
+    const currentValue = attributes[d.valueKey];
+    if (typeof currentValue !== "number") return null;
+    return {
+      dimension: d.dimension,
+      label: d.label,
+      currentValue,
+      ...(d.targetKey !== undefined && typeof attributes[d.targetKey] === "number"
+        ? { targetValue: attributes[d.targetKey] as number }
+        : {}),
+      ...(d.unitKey !== undefined && typeof attributes[d.unitKey] === "string"
+        ? { unit: attributes[d.unitKey] as string }
+        : {}),
+      ...(d.dateKey !== undefined && typeof attributes[d.dateKey] === "string"
+        ? { targetDate: attributes[d.dateKey] as string }
+        : {}),
+      ...(d.dimension === "health_score" ? { healthScore: currentValue } : {}),
+    };
+  }).filter((k): k is NonNullable<typeof k> => k !== null);
+
+  if (kpis.length === 0) return null;
+
+  return {
+    kpis,
+    chainComplete: false,
+    source: "projection_engine",
+  };
+}
+
 export function createContextFetchService(ports: ContextFetchPorts) {
   return {
     async fetch(
@@ -328,6 +394,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
+          businessContext: deriveBusinessContext(snapshot.selectionFields),
           expiresAt: ports.expiresAt(now),
         };
 

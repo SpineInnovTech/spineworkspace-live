@@ -171,7 +171,7 @@ Ranked by structural consequence, not by effort.
 
 ---
 
-## G-12 · Business context never reaches the action surface — **CRITICAL** *(new, 2026-09-01)*
+## G-12 · Business context never reaches the action surface — **CRITICAL · STARTED 2026-09-03**
 
 The largest gap between the product thesis and the code.
 
@@ -203,6 +203,20 @@ carrying the entity's place in the objective chain and its governing KPIs, have 
 Engine populate it from dimensions it already assembles, and have `ContextActionSlot` resolve
 availability and ranking from it. This touches the Projection Engine and every consumer of the
 bundle — scoped, not started.
+
+**STARTED 2026-09-03 (first slice):**
+- `ActiveContextBundle.businessContext?: BusinessContextAlignment` added
+  (`packages/context-contracts/src/active-context.ts`) — optional for backward compatibility.
+- `context-fetch` assembler populates it from the entity's canonical KPI dimensions
+  (`target_value`, `current_value`, `health_score`, `probability` via selection attributes),
+  with `chainComplete: false` — honest partial: KPI measures surface, the objective/goal chain
+  above them is still not populated anywhere in the data.
+- Consumer: `ContextualTwinInvocation.businessAlignment` (Twin context now receives the KPIs this
+  work serves) and `ContextActionSlot` renders the business-priority line with a visible
+  `(partial chain)` marker when `chainComplete` is false.
+
+**Remaining:** objective/goal chain data source (lifecycle chain from canon §13), priority
+ranking of actions from business priority, projection-engine-side objective resolution.
 
 ---
 
@@ -237,7 +251,7 @@ two. Canon §25's naming points at `apps/platform-console`, but that is the leas
 
 ---
 
-## G-11 · A surface implements the four actions outside the governed path — **HIGH** *(new, 2026-09-01)*
+## G-11 · A surface implements the four actions outside the governed path — **CLOSED 2026-09-03**
 
 **Code:** `apps/web/app/app/workbench/sales/page.tsx` renders "Store in Spine" three times
 (lines 117, 155, 194), each driven by local `setShowStoreModal` component state rather than
@@ -250,6 +264,9 @@ governance decision, no evidence requirement, no proposal, no approval, no recon
 Same class as `G-06` — a parallel ungoverned path — though a UI one. The page has no inbound links
 and appears to be an orphaned demo, which is why it is HIGH rather than CRITICAL. Confirm it is
 dead, then delete it or route it through the slot.
+
+**CLOSED 2026-09-03:** confirmed dead (zero inbound links; `/workbench/*` permanently redirects to
+`/work`) and deleted. The four actions exist only through `ContextActionSlot` (governed path).
 
 ---
 

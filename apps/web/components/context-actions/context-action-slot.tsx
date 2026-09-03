@@ -92,6 +92,12 @@ export interface ContextualTwinInvocation {
   capabilityRoute?: string;
   risk?: string;
   approvalState?: string;
+  /** Business-context alignment (canon §1A): the KPIs this work serves. */
+  businessAlignment?: {
+    objectiveLabel?: string;
+    kpis: Array<{ label: string; currentValue: number; unit?: string }>;
+    chainComplete: boolean;
+  };
 }
 
 function hasControl(
@@ -333,8 +339,26 @@ export function ContextActionSlot({
 
   if (!hasVisibleAction) return null;
 
+  const businessLine =
+    invocation.businessAlignment && invocation.businessAlignment.kpis.length > 0
+      ? [
+          invocation.businessAlignment.objectiveLabel,
+          invocation.businessAlignment.kpis
+            .map((k) => `${k.label}: ${k.currentValue}${k.unit ?? ""}`)
+            .join(" · "),
+        ]
+          .filter(Boolean)
+          .join(" — ")
+      : null;
+
   return (
     <div className="space-y-2" role="group" aria-label={`${owner.label} actions`}>
+      {businessLine && (
+        <p className="text-xs text-muted-foreground" title="Business context (canon §1A)">
+          {businessLine}
+          {!invocation.businessAlignment?.chainComplete && " (partial chain)"}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {decision.askTwin !== "hidden" && (
           <Button
