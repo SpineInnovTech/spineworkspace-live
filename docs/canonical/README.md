@@ -58,7 +58,7 @@ reads as decided.
 ```text
 docs/canonical/
   00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md          ✅ written
-  01-PRODUCT-AND-EXPERIENCE.md
+  01-SPINEWORKSPACE-OPERATING-MODEL.md              ✅ written (v0.1.0, proposed — fills the 01 slot; integrated operating model)
   02-BUSINESS-CONTEXT-SPINE.md                      ✅ written (as 02-BUSINESS-CONTEXT-SPINE-6.1.md)
   03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md
   04-AI-WORKBENCH-TWIN-AGENTS-AND-AI-MEMORY.md
@@ -75,11 +75,29 @@ docs/canonical/
   15-SECURITY-TENANCY-AUDIT-OBSERVABILITY.md
   16-ONBOARDING-CUSTOMER-ZERO-AND-GO-LIVE.md
   17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md   ✅ written
-  18-CANONICAL-GLOSSARY.md
+  18-CANONICAL-GLOSSARY.md                          ✅ written (v0.1.0, proposed — ubiquitous language)
   contracts/
-  adr/                                              ✅ 10 records
+  adr/                                              ✅ 23 records
   archive/
 ```
+
+### The operating model and the agent contract (2026-09-04)
+
+[`01-SPINEWORKSPACE-OPERATING-MODEL.md`](01-SPINEWORKSPACE-OPERATING-MODEL.md) is the integrated,
+source-grounded statement of the full operating model (OneAuth host-controlled entry, eight-form
+discovery, host-first capability routing, connector projections, three marketplace catalogs,
+activation stages, Spine Fabric, dual Workbenches, Work coordination, governance/Hermes closure,
+Bridge, memory promotion, GTM/go-live, twenty canonical laws). It is the **target operating
+model** — status `proposed` until founder-verified — and it does not redefine `00`; the delta
+between it and the code is measured evidence-only in the `17-` register.
+[`18-CANONICAL-GLOSSARY.md`](18-CANONICAL-GLOSSARY.md) freezes the ubiquitous language.
+
+The ten founding laws with implementation consequence are recorded as focused ADRs
+`ADR-2026-09-04-04` … `ADR-2026-09-04-13` under [`adr/`](adr/) — one decision each, supersede
+rather than rewrite. Agent behavior in this repository is governed by
+[`docs/agent-context/AGENT-OPERATING-CONTRACT.md`](../agent-context/AGENT-OPERATING-CONTRACT.md)
+(mandatory reading order, survey-before-proposal, evidence-only status labels) and its
+[Repository Archaeology Protocol](../agent-context/REPOSITORY-ARCHAEOLOGY-PROTOCOL.md).
 
 ### Landed 6.1 suite (2026-09-03 founder delivery)
 
