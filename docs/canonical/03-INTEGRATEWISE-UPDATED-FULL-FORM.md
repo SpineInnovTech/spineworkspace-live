@@ -1,3 +1,8 @@
+---
+title: "IntegrateWise Master Full Form"
+description: "Complete unified writeup: 3 operational lifecycles, human-in-the-loop governance, 12 platform surfaces, OODA loop, and commercial model."
+---
+
 # IntegrateWise — Updated Full Form
 
 **Status:** Canonical Product and Architectural Specification  

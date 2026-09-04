@@ -91,6 +91,68 @@ export const ADAPTIVE_SCHEMA_PRESERVED_FIELDS = [
   "__text_content",
 ] as const;
 
+export const OPERATIONAL_BUSINESS_PRESERVED_FIELDS = [
+  // First-class operational business communication fields
+  "sender_name",
+  "sender_email",
+  "recipient_emails",
+  "cc_emails",
+  "preview",
+  "body",
+  "attachments",
+  "folder",
+  "is_read",
+  "is_starred",
+  "has_attachments",
+  "thread_id",
+  // First-class chat & messaging fields
+  "channel_id",
+  "channel_name",
+  "user_id",
+  "user_name",
+  "user_email",
+  "content",
+  "reactions",
+  "sent_at",
+  // First-class CRM & accounts fields
+  "company_name",
+  "deal_name",
+  "amount",
+  "amount_usd",
+  "currency",
+  "stage",
+  "probability",
+  "expected_close_date",
+  "assigned_to",
+  "domain",
+  "industry",
+  "employee_count",
+  "arr",
+  "mrr",
+  "health_score",
+  "health_band",
+  "risk_tier",
+  // First-class tasks & tickets fields
+  "description",
+  "priority",
+  "status",
+  "due_date",
+  "assignee",
+  "assignee_id",
+  // First-class finance & invoicing fields
+  "invoice_number",
+  "amount_cents",
+  "due_at",
+  "paid_at",
+  "line_items",
+  // First-class meeting fields
+  "start_time",
+  "end_time",
+  "duration_minutes",
+  "meeting_url",
+  "organizer",
+] as const;
+
 export interface ResolvedAdaptiveSchema {
   tenantId: string;
   domains: string[];
@@ -201,17 +263,18 @@ export async function resolveTenantAdaptiveSchema(params: {
   serviceRoleKey?: string;
   tenantId: string;
   forceRefresh?: boolean;
-  requestedLens?: RoleLens;
   db?: any;
+  requestedLens?: RoleLens;
 }): Promise<ResolvedAdaptiveSchema | null> {
-  const { supabaseUrl, serviceRoleKey, tenantId, forceRefresh, requestedLens, db } = params;
+  const { supabaseUrl, serviceRoleKey, tenantId, forceRefresh = false, db, requestedLens } = params;
   if (!tenantId) return null;
-  if (!db && (!supabaseUrl || !serviceRoleKey)) return null;
 
-  const cacheKey = `${tenantId}:${supabaseUrl || "local"}:${requestedLens || "auto"}`;
-  const cached = schemaCache.get(cacheKey);
-  if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
-    return cached.value;
+  const cacheKey = `${tenantId}:${requestedLens || "default"}`;
+  if (!forceRefresh) {
+    const cached = schemaCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
   }
 
   let tenantConfig: TenantConfigRow | undefined;
@@ -219,64 +282,44 @@ export async function resolveTenantAdaptiveSchema(params: {
   let expectedFieldRows: ExpectedFieldRow[] = [];
   let dbFetchSuccess = false;
 
+  // Prefer Cloudflare D1 local binding
   if (db) {
     try {
-      const [configResult, registryResult, expectedResult] = await Promise.all([
-        db
-          .prepare(
-            "SELECT domains, industry, connected_connectors, depth_matrix_snapshot FROM tenant_spine_config WHERE tenant_id = ?"
-          )
-          .bind(tenantId)
-          .first() as Promise<any>,
-        db
-          .prepare(
-            "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
-          )
-          .bind(tenantId)
-          .all() as Promise<any>,
-        db
-          .prepare("SELECT entity_type, expected_fields FROM spine_expected_fields")
-          .all() as Promise<any>,
+      const [configResult, registryResult, expectedResult] = await Promise.allSettled([
+        db.prepare("SELECT * FROM tenant_spine_config WHERE tenant_id = ?").bind(tenantId).first(),
+        db.prepare("SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?").bind(tenantId).all(),
+        db.prepare("SELECT entity_type, expected_fields FROM spine_expected_fields").all(),
       ]);
 
-      const configRow = configResult as {
-        domains: string;
-        industry: string | null;
-        connected_connectors: string;
-        depth_matrix_snapshot: string | null;
-      } | null;
+      if (configResult.status === "fulfilled" && configResult.value) {
+        const configRow: any = configResult.value;
+        const registryObj = registryResult.status === "fulfilled" ? registryResult.value : { results: [] };
+        const expectedObj = expectedResult.status === "fulfilled" ? expectedResult.value : { results: [] };
 
-      const registryObj = registryResult as { results?: RegistryRow[] };
-      const expectedObj = expectedResult as {
-        results?: { entity_type: string; expected_fields: string }[];
-      };
-
-      if (configRow) {
         let domains: string[] = [];
         try {
-          domains = JSON.parse(configRow.domains) ?? [];
+          domains = typeof configRow.domains === "string" ? JSON.parse(configRow.domains) : (configRow.domains || []);
         } catch {
-          /* ignore malformed JSON */
+          domains = configRow.domains ? [configRow.domains] : [];
         }
 
         let connected_connectors: string[] = [];
         try {
-          connected_connectors = JSON.parse(configRow.connected_connectors) ?? [];
+          connected_connectors = typeof configRow.connected_connectors === "string" ? JSON.parse(configRow.connected_connectors) : (configRow.connected_connectors || []);
         } catch {
-          /* ignore malformed JSON */
+          connected_connectors = configRow.connected_connectors ? [configRow.connected_connectors] : [];
         }
 
-        let depth_matrix_snapshot: Record<string, unknown> = {};
-        if (configRow.depth_matrix_snapshot) {
-          try {
-            depth_matrix_snapshot = JSON.parse(configRow.depth_matrix_snapshot) ?? {};
-          } catch {
-            /* ignore malformed JSON */
-          }
+        let depth_matrix_snapshot: any = {};
+        try {
+          depth_matrix_snapshot = typeof configRow.depth_matrix_snapshot === "string" ? JSON.parse(configRow.depth_matrix_snapshot) : (configRow.depth_matrix_snapshot || {});
+        } catch {
+          depth_matrix_snapshot = {};
         }
 
-        // D1 table lacks active_ctx; resolve it from depth_matrix_snapshot or default to CTX_BIZOPS
-        const active_ctx = (depth_matrix_snapshot.active_ctx ||
+        const active_ctx = (configRow.active_ctx ||
+          configRow.default_context ||
+          depth_matrix_snapshot.active_ctx ||
           depth_matrix_snapshot.activeCtx ||
           "CTX_BIZOPS") as string;
 
@@ -359,13 +402,13 @@ export async function resolveTenantAdaptiveSchema(params: {
 
   for (const row of registryRows) {
     const entityType = row.entity_type || "";
-    const field = row.field_path || row.field_key || "";
     if (!entityType) continue;
     grownEntityTypes.add(entityType);
     if (!fieldsByEntity.has(entityType)) fieldsByEntity.set(entityType, new Set());
-    if (field) {
-      const fieldSet = fieldsByEntity.get(entityType)!;
-      for (const normalized of normalizeFieldName(field)) fieldSet.add(normalized);
+    const fieldSet = fieldsByEntity.get(entityType)!;
+    for (const candidate of [row.field_path, row.field_key]) {
+      if (!candidate) continue;
+      for (const normalized of normalizeFieldName(candidate)) fieldSet.add(normalized);
     }
   }
 
@@ -410,7 +453,7 @@ export function getAllowedFieldSetForEntity(
   if (!schema || !entityType) return null;
   const fields = schema.fieldsByEntity[entityType];
   if (!fields || fields.length === 0) return null;
-  return new Set<string>([...fields, ...ADAPTIVE_SCHEMA_PRESERVED_FIELDS]);
+  return new Set<string>([...fields, ...ADAPTIVE_SCHEMA_PRESERVED_FIELDS, ...OPERATIONAL_BUSINESS_PRESERVED_FIELDS]);
 }
 
 export function pruneRecordToResolvedSchema(

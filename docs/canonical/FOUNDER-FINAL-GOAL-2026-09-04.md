@@ -1,3 +1,8 @@
+---
+title: "Founder Final Goal"
+description: "The ultimate product and business destination for IntegrateWise and SpineWorkspace."
+---
+
 # SpineWorkspace — Final End-to-End Writeup
 
 ## 1. Final goal

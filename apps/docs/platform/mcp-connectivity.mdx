@@ -1,33 +1,13 @@
 ---
-title: "MCP Connectivity: Standards-Based Tool Access for Agents"
-sidebarTitle: "MCP Connectivity"
-description: "MCP Connectivity lets Twin and agents call any Model Context Protocol server as a governed capability, exposing custom tools without bespoke integration."
+title: Model Context Protocol (MCP) Connectivity
+description: Bridging the IntegrateWise Spine to external AI environments and agents.
 ---
 
-MCP Connectivity brings the Model Context Protocol into SpineWorkspace. Any MCP server (yours or a third party's) becomes an available capability that Twin and domain agents can invoke, with the same authorization, scoping, and receipts as any other capability.
+# Model Context Protocol (MCP) Connectivity
 
-## Why MCP
+## The Open Standard for Context
 
-- **Open standard** for exposing tools to AI agents.
-- **Custom integrations** without building a full connector.
-- **Reusable across LLMs** and agent runtimes.
-
-## How It Works
-
-<Steps>
-  <Step title="Register an MCP server">
-    Point SpineWorkspace at your MCP endpoint and authenticate through One Auth.
-  </Step>
-  <Step title="Capabilities become available">
-    Each MCP tool is projected as a SpineWorkspace capability with scope and inputs.
-  </Step>
-  <Step title="Twin and agents can invoke it">
-    Governed calls flow through the same authorization and receipt path.
-  </Step>
-</Steps>
-
-## Related
-
-- [Capabilities](/platform/capabilities)
-- [Connectors](/platform/connectors)
-- [Governed Actions](/how-it-works/governed-actions)
+IntegrateWise implements the Model Context Protocol (MCP) as a native first-class capability:
+- **Hosted MCP Endpoint**: Direct HTTP and Server-Sent Events (SSE) connectivity via `https://mcp.integratewise.ai`.
+- **Search & Retrieval**: High-speed contextual query tools (`search_integrate_wise`, `query_docs_filesystem_integrate_wise`) enabling AI tools to inspect documents, entities, and state.
+- **Agent Integration**: Seamless compatibility with Claude Desktop, Cursor, VS Code, OpenAI plugins, and local CLI tools.

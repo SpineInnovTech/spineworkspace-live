@@ -1,3 +1,8 @@
+---
+title: "Founder Final Architecture"
+description: "Definitive architectural lock, plane layer hierarchy, and component ownership."
+---
+
 # SpineWorkspace — Final End-to-End Goal & Architecture Writeup
 
 **Canonical product:** SpineWorkspace

@@ -22,6 +22,22 @@
       "env": {
         "OMNIROUTE_API_KEY": "REMOVED-SECRET"
       }
+    },
+    "Perplexity": {
+      "command": "/usr/local/bin/node",
+      "args": [
+        "/Users/nirmal/.perplexity-mcp/start.mjs"
+      ],
+      "env": {},
+      "type": "stdio"
+    },
+    "integratewise-docs": {
+      "type": "http",
+      "url": "https://docs.integratewise.ai/mcp"
+    },
+    "mintlify-index": {
+      "type": "http",
+      "url": "https://index.mintlify.com/mcp"
     }
   },
   "inputs": [

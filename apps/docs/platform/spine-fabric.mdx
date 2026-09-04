@@ -1,57 +1,17 @@
 ---
-title: "Spine Fabric: The Shared Context Layer for Modern Operations"
-sidebarTitle: "Spine Fabric"
-description: "Spine Fabric is IntegrateWise's shared contextual operating layer."
+title: Spine Fabric Architecture
+description: The durable, tenant-scoped operational substrate of IntegrateWise.
 ---
 
-Spine Fabric is IntegrateWise's moat. It is the shared contextual operating layer where you, your Twin, and every agent work against the same live picture of the business. Not a database you query. Not another app you open. Spine Fabric is the invisible layer that makes everything else coherent.
+# Spine Fabric: The Contextual Substrate
 
-When you connect a CRM, a support tool, a contract repository, or a messaging channel, Spine Fabric unifies what matters into one continuously updated picture. When you switch contexts, hand off work, or ask a question, the answer is assembled around whatever you are focused on right now. Over time, that picture deepens. Every connected tool adds richness. Every decision leaves a trace. Every handoff preserves momentum. The result is a compounding advantage: context that gets sharper with every interaction.
+## Overview
 
-## What Spine Fabric Unifies
+Spine Fabric is the core architectural moat of IntegrateWise. It is **not** a raw database or ETL pipe. It is the living operational model of an organization that continuously ingests, links, normalizes, and projects business truth.
 
-<CardGroup cols={2}>
-  <Card title="Entities" icon="cube">
-    Customers, accounts, contracts, tickets, and all the real-world objects your teams track across tools, recognized as the same thing no matter where they appear.
-  </Card>
+## Four-Flow Architecture
 
-  <Card title="Events" icon="clock-rotate-left">
-    Meaningful changes, communications, and milestones, threaded into a coherent timeline so nothing happens in isolation.
-  </Card>
-
-  <Card title="Evidence" icon="file-lines">
-    Documents, decisions, approvals, and the rationale behind them, attached to the entities and events they concern.
-  </Card>
-
-  <Card title="Memory" icon="brain">
-    Preferences, outcomes, and prior interactions, retained so work builds on what came before rather than starting fresh each time.
-  </Card>
-</CardGroup>
-
-## Always in Sync with Source Systems
-
-Spine Fabric does not replace your tools. It connects to them. Changes in your CRM, your support platform, your contract system, or any other connected source flow into Spine Fabric automatically. The layer stays live, so the picture you see is never stale. When you take action through IntegrateWise, the result writes back to the right source so systems of record remain authoritative.
-
-## Why Spine Fabric Is the Moat
-
-Context compounds. Every new tool you connect enriches the picture. Every decision Twin or an agent makes deepens organizational memory. Every handoff from person to agent, or agent to person, carries full continuity. The more you use IntegrateWise, the more valuable the shared context becomes. Competitors can copy individual features. They cannot copy the living picture of your business that Spine Fabric has assembled over time.
-
-## Related
-
-<CardGroup cols={2}>
-  <Card title="Business Context" icon="diagram-project" href="/product/business-context">
-    The live picture Spine Fabric produces.
-  </Card>
-
-  <Card title="Business Continuity" icon="arrows-rotate" href="/product/business-continuity">
-    How context persists across people, sessions, and agents.
-  </Card>
-
-  <Card title="Connectors" icon="plug" href="/platform/connectors">
-    How source systems feed into Spine Fabric.
-  </Card>
-
-  <Card title="Spine Agent Network" icon="network-wired" href="/agents/spine-agent-network">
-    The cognitive network that operates over shared context.
-  </Card>
-</CardGroup>
+1. **Flow A (Structured Synchronization)**: Real-time webhooks and scheduled polling for accounts, deals, tickets, and tasks.
+2. **Flow B (Unstructured Context & Evidence)**: Document ingestion, meeting notes, transcripts, and slack messages linked directly to anchor entities.
+3. **Flow C (Cognitive Memory & Continuity)**: Dynamic user interaction tracking, quiet signals, and 3-tier memory.
+4. **Flow D (Platform Binding & Projections)**: Zero-lag materialized projections serving the Workbench UI, AI Twin, and external MCP hosts.

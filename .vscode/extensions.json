@@ -6,7 +6,8 @@
     "usernamehw.errorlens",
     "ZixuanChen.vitest-explorer",
     "ms-playwright.playwright",
-    "arch-as-code.aac"
+    "arch-as-code.aac",
+    "nskha.perplexity-vscode"
   ],
   "unwantedRecommendations": []
 }

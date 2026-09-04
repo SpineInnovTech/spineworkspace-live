@@ -163,6 +163,46 @@ export interface SpineEntity {
   severity?: string;
   sla_due_at?: string;
   progress_pct?: number;
+
+  // ── First-Class Operational Business Fields ──
+  // Communication (Email)
+  sender_name?: string;
+  sender_email?: string;
+  recipient_emails?: string[];
+  cc_emails?: string[];
+  subject?: string;
+  preview?: string;
+  body?: string;
+  attachments?: unknown[];
+
+  // Communication (Chat / Messaging)
+  user_name?: string;
+  user_email?: string;
+  channel_name?: string;
+  content?: string;
+  reactions?: unknown[];
+
+  // Sales / CRM / Accounts
+  company_name?: string;
+  domain?: string;
+  health_band?: string;
+  risk_tier?: string;
+  arr?: number;
+  mrr?: number;
+  deal_name?: string;
+  expected_close_date?: string;
+
+  // Work Management / Tasks
+  priority?: string;
+  due_date?: string;
+  assignee?: string;
+
+  // Finance & Billing
+  invoice_number?: string;
+  amount_cents?: number;
+  due_at?: string;
+  paid_at?: string;
+  line_items?: unknown[];
 }
 
 export interface EntityProvenance {

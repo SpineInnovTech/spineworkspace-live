@@ -22,7 +22,7 @@ import type {
  *   The canonical storage models are CanonicalEntityEnvelope and RelationshipWrite.
  */
 
-// ─── View Models (derived from Spine Fabric) ─────────────────────────────────
+// ─── View Models (derived from Spine Fabric) ─────────────────────────
 
 /**
  * View model for Spine entities in the Workbench.
@@ -31,24 +31,80 @@ import type {
 export interface SpineEntity {
   /** Canonical ID (from Spine) */
   id: string;
-  
-  /** Entity type (one of the 16 root concepts) */
+
+  /** Entity type (one of the 16 root concepts or operational domain entities) */
   entity_type: string;
-  
-  /** Display name (derived from payload.name or payload.title) */
+
+  /** Display name (derived from payload.name, title, subject, or deal_name) */
   name: string;
-  
+
   /** Current status (derived from payload.status) */
   status: string;
-  
+
   /** Display metadata (flattened from payload) */
   metadata: Record<string, unknown>;
-  
+
   /** Last updated timestamp */
   updated_at: string;
-  
+
   /** Provenance tracking (derived from evidence_refs) */
   provenance: EntityProvenance;
+
+  // ── First-Class Operational Business Fields (Never trapped in metadata) ──
+
+  // Communication (Email)
+  sender_name?: string;
+  sender_email?: string;
+  recipient_emails?: string[];
+  cc_emails?: string[];
+  subject?: string;
+  preview?: string;
+  body?: string;
+  attachments?: unknown[];
+
+  // Communication (Chat / Messaging)
+  user_name?: string;
+  user_email?: string;
+  channel_name?: string;
+  content?: string;
+  reactions?: unknown[];
+
+  // Sales / CRM / Accounts
+  company_name?: string;
+  domain?: string;
+  industry?: string;
+  health_score?: number;
+  health_band?: string;
+  risk_tier?: string;
+  arr?: number;
+  mrr?: number;
+  deal_name?: string;
+  amount?: number;
+  currency?: string;
+  stage?: string;
+  probability?: number;
+  expected_close_date?: string;
+
+  // Work Management / Tasks / Issues
+  priority?: string;
+  due_date?: string;
+  assignee?: string;
+
+  // Finance & Billing
+  invoice_number?: string;
+  amount_cents?: number;
+  due_at?: string;
+  paid_at?: string;
+  line_items?: unknown[];
+
+  // Dimensions & Metric Values
+  target_value?: number;
+  current_value?: number;
+  unit?: string;
+  score?: number;
+  severity?: string;
+  sla_due_at?: string;
+  progress_pct?: number;
 }
 
 /**
@@ -58,16 +114,16 @@ export interface SpineEntity {
 export interface EntityProvenance {
   /** Source system that provided this entity */
   source_tool_id: string;
-  
+
   /** Display name of the source */
   source_tool_name: string;
-  
+
   /** Original ID in the source system */
   raw_id: string;
-  
+
   /** When the entity was last synced */
   synced_at: string;
-  
+
   /** Confidence in the entity data */
   confidence: number;
 }
@@ -79,27 +135,27 @@ export interface EntityProvenance {
 export interface EntityRelationship {
   /** Source entity ID */
   source_entity_id: string;
-  
+
   /** Source entity type */
   source_entity_type: string;
-  
+
   /** Target entity ID */
   target_entity_id: string;
-  
+
   /** Target entity type */
   target_entity_type: string;
-  
+
   /** Relationship type */
   relationship_type: string;
-  
+
   /** Confidence/strength (0-1) */
   strength: number;
-  
+
   /** When the relationship was created */
   created_at: string;
 }
 
-// ─── Knowledge & Memory (from IQ Hub) ─────────────────────────────────────────
+// ─── Knowledge & Memory (from IQ Hub) ────────────────────────────────
 
 export interface TopicSummary {
   id: string;
@@ -140,7 +196,7 @@ export interface Conversation {
   created_at: string;
 }
 
-// ─── Business Context (Semantic Foundation) ────────────────────────────────────
+// ─── Business Context (Semantic Foundation) ──────────────────────────
 
 export interface BusinessObjective {
   id: string;
@@ -190,7 +246,7 @@ export interface BusinessKPI {
   updated_at: string;
 }
 
-// ─── Signals & Intelligence ───────────────────────────────────────────────────
+// ─── Signals & Intelligence ──────────────────────────────────────────
 
 export interface Signal {
   id: string;
@@ -217,7 +273,7 @@ export interface Proposal {
   decided_by?: string;
 }
 
-// ─── Capabilities & Governance ────────────────────────────────────────────────
+// ─── Capabilities & Governance ───────────────────────────────────────
 
 export interface Capability {
   id: string;
@@ -243,7 +299,7 @@ export interface GovernanceStateProjection {
   policy_reference: string;
 }
 
-// ─── Workbench Composition Types ──────────────────────────────────────────────
+// ─── Workbench Composition Types ─────────────────────────────────────
 
 /**
  * The Shared Workbench — the primary product abstraction.
@@ -320,7 +376,7 @@ export interface ReadinessBucket {
   score: number;
 }
 
-// ─── Projection Engine Request/Response ───────────────────────────────────────
+// ─── Projection Engine Request/Response ───────────────────────────────
 
 export interface ProjectionRequest {
   tenant_id: string;
@@ -365,7 +421,7 @@ export interface ProjectionMetadata {
   cache_misses: string[];
 }
 
-// ─── Assembler/Resolver/Enricher Interfaces ──────────────────────────────────
+// ─── Assembler/Resolver/Enricher Interfaces ───────────────────────────
 
 export interface EntityAssembler {
   assemble(request: ProjectionRequest): Promise<SpineEntity[]>;
@@ -409,50 +465,110 @@ export interface ReadinessCalculator {
   ): Promise<DepartmentReadiness>;
 }
 
-// ─── Spine Fabric Mapping Functions ───────────────────────────────────────────
+// ─── Spine Fabric Mapping Functions ──────────────────────────────────
 
 /**
  * Map a canonical Spine entity to a view model.
- * 
+ *
  * This is the bridge between Spine Fabric storage models and Projection Engine
  * view models. The Projection Engine never reads directly from storage — it
  * always goes through this mapping layer.
  */
 export function mapSpineEntityToView(entity: CanonicalEntityEnvelope): SpineEntity {
-  const payload = entity.payload;
-  
+  const payload = (entity.payload || {}) as Record<string, any>;
+
   return {
     id: entity.canonical_id,
     entity_type: entity.entity_type,
-    name: (payload.name as string) || (payload.title as string) || entity.canonical_id,
-    status: (payload.status as string) || 'unknown',
+    name:
+      (payload.name as string) ||
+      (payload.title as string) ||
+      (payload.subject as string) ||
+      (payload.deal_name as string) ||
+      (payload.company_name as string) ||
+      entity.canonical_id,
+    status: (payload.status as string) || "unknown",
     metadata: payload,
     updated_at: entity.metadata.updated_at,
     provenance: mapEvidenceRefsToProvenance(entity.evidence_refs),
+
+    // Email
+    sender_name: payload.sender_name,
+    sender_email: payload.sender_email,
+    recipient_emails: payload.recipient_emails,
+    cc_emails: payload.cc_emails,
+    subject: payload.subject || payload.title,
+    preview: payload.preview,
+    body: payload.body,
+    attachments: payload.attachments,
+
+    // Chat
+    user_name: payload.user_name,
+    user_email: payload.user_email,
+    channel_name: payload.channel_name,
+    content: payload.content,
+    reactions: payload.reactions,
+
+    // CRM / Accounts
+    company_name: payload.company_name || payload.name,
+    domain: payload.domain,
+    industry: payload.industry,
+    health_score: payload.health_score,
+    health_band: payload.health_band,
+    risk_tier: payload.risk_tier,
+    arr: payload.arr,
+    mrr: payload.mrr,
+    deal_name: payload.deal_name || payload.name,
+    amount: payload.amount ?? payload.amount_usd ?? payload.value,
+    currency: payload.currency,
+    stage: payload.stage,
+    probability: payload.probability,
+    expected_close_date: payload.expected_close_date || payload.close_date,
+
+    // Tasks
+    priority: payload.priority,
+    due_date: payload.due_date,
+    assignee: payload.assignee,
+
+    // Invoices / Billing
+    invoice_number: payload.invoice_number,
+    amount_cents: payload.amount_cents,
+    due_at: payload.due_at,
+    paid_at: payload.paid_at,
+    line_items: payload.line_items,
+
+    // Metrics / Dimensions
+    target_value: payload.target_value,
+    current_value: payload.current_value,
+    unit: payload.unit,
+    score: payload.score,
+    severity: payload.severity,
+    sla_due_at: payload.sla_due_at,
+    progress_pct: payload.progress_pct,
   };
 }
 
 /**
  * Map evidence refs to a provenance view model.
- * 
+ *
  * Takes the first (highest confidence) evidence ref and maps it to the view model.
  * If no evidence refs exist, returns a default provenance.
  */
 function mapEvidenceRefsToProvenance(evidenceRefs: SpineEvidenceRef[]): EntityProvenance {
   if (evidenceRefs.length === 0) {
     return {
-      source_tool_id: 'unknown',
-      source_tool_name: 'Unknown Source',
-      raw_id: '',
+      source_tool_id: "unknown",
+      source_tool_name: "Unknown Source",
+      raw_id: "",
       synced_at: new Date().toISOString(),
       confidence: 0,
     };
   }
-  
+
   // Sort by confidence descending and take the first
   const sorted = [...evidenceRefs].sort((a, b) => b.confidence - a.confidence);
   const primary = sorted[0];
-  
+
   return {
     source_tool_id: primary.source_connector,
     source_tool_name: primary.source_connector,
@@ -496,8 +612,8 @@ export function mapSpineRelationshipsToView(
   entityTypes: Map<string, RootConcept>
 ): EntityRelationship[] {
   return relationships.map((rel) => {
-    const sourceType = entityTypes.get(rel.source_id) || 'entity' as RootConcept;
-    const targetType = entityTypes.get(rel.target_id) || 'entity' as RootConcept;
+    const sourceType = entityTypes.get(rel.source_id) || ("entity" as RootConcept);
+    const targetType = entityTypes.get(rel.target_id) || ("entity" as RootConcept);
     return mapSpineRelationshipToView(rel, sourceType, targetType);
   });
 }

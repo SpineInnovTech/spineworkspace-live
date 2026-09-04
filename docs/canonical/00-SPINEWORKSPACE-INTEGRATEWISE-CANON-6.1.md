@@ -1,3 +1,8 @@
+---
+title: "Founder Canon 6.1"
+description: "Supreme architectural canon governing the Business Context Spine, 12 surfaces, and ownership boundaries."
+---
+
 # SpineWorkspace — IntegrateWise Canonical Architecture
 ## Founder Canon-aligned documentation update
 **Version:** 6.1.0 — Schema/SSOT expansion  

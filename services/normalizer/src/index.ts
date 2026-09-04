@@ -29,6 +29,33 @@ const NormalizePayloadSchema = z.object({
   account_id: z.string().optional(),
 });
 
+const ALL_OPERATIONAL_ENTITY_TYPES = [
+  "account",
+  "contact",
+  "user",
+  "deal",
+  "opportunity",
+  "email",
+  "chat_message",
+  "chat_channel",
+  "chat_user",
+  "calendar_event",
+  "meeting",
+  "task",
+  "ticket",
+  "invoice",
+  "campaign",
+  "lead",
+  "revenue_transaction",
+  "tam_account",
+  "document",
+  "engagement",
+  "activity",
+  "metric",
+  "signal",
+  "event",
+];
+
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", cors());
@@ -64,22 +91,8 @@ app.post("/v1/normalize", async (c) => {
   const config: NormalizerConfig = {
     tenant_id: tenantId,
     schema_version: "1.0",
-    allowed_entity_types: [
-      "account",
-      "contact",
-      "deal",
-      "lead",
-      "task",
-      "event",
-      "metric",
-      "signal",
-    ],
-    canonical_fields: {
-      account: ["name", "domain", "arr", "health_score", "status"],
-      deal: ["name", "amount", "stage", "probability", "close_date"],
-      contact: ["email", "name", "role", "phone"],
-      task: ["title", "status", "priority", "due_date"],
-    },
+    allowed_entity_types: ALL_OPERATIONAL_ENTITY_TYPES,
+    canonical_fields: {},
   };
 
   const context: NormalizerContext = {
@@ -117,16 +130,7 @@ app.post("/v1/normalize/batch", async (c) => {
   const config: NormalizerConfig = {
     tenant_id: tenantId,
     schema_version: "1.0",
-    allowed_entity_types: [
-      "account",
-      "contact",
-      "deal",
-      "lead",
-      "task",
-      "event",
-      "metric",
-      "signal",
-    ],
+    allowed_entity_types: ALL_OPERATIONAL_ENTITY_TYPES,
     canonical_fields: {},
   };
 
@@ -139,20 +143,20 @@ app.post("/v1/normalize/batch", async (c) => {
         tenant_id: tenantId,
         entity_type: item.entity_type || "generic",
         source: item.source || "batch",
+        category: item.category,
+        user_id: item.user_id,
+        account_id: item.account_id,
       });
-      if (entity) {
-        normalizedItems.push(entity);
-      }
-    } catch {
-      /* continue on individual failure */
+      normalizedItems.push({ success: true, data: entity });
+    } catch (err: any) {
+      normalizedItems.push({ success: false, error: err.message });
     }
   }
 
   return c.json({
-    success: true,
     total: items.length,
-    normalized_count: normalizedItems.length,
-    data: normalizedItems,
+    processed: normalizedItems.length,
+    results: normalizedItems,
   });
 });
 
