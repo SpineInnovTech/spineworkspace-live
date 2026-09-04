@@ -1,209 +1,285 @@
 # IntegrateWise
 
-> **IntegrateWise builds SpineWorkspace — a shared operational work environment where humans and AI work together toward business objectives using contextual business memory, governed execution and connected systems.**
+> **IntegrateWise is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
 **Company:** IntegrateWise  
-**Company/platform domain:** `integratewise.ai`  
+**Company / platform domain:** `integratewise.ai`  
 **Product:** SpineWorkspace  
-**Product domain:** `spineworkspace.com`  
-**Current framing:** 2026-08-25
+**Product domain:** `spineworkspace.com`
 
-## What we are building
-
-Business work is fragmented across CRM, ERP, billing, support, email, chat, documents, analytics, project systems and industry software. The deeper problem is that the business context required to complete work is scattered across those systems, while humans and AI need to share the same work without sharing the same authority.
-
-SpineWorkspace connects the systems a business already uses, synthesizes their relevant context into the **Spine Fabric**, projects that context according to each user's role/domain/responsibility/authority, and gives the user and their Twin a governed environment in which work can be divided between humans, AI, agents and systems.
-
-The end-state loop is:
+## Canonical product model
 
 ```text
-Business Goals / Needs
-        ↓
-Fragmented Business Work
-        ↓
-Connected Tools
-        ↓
-Preprocessor / Ingestion
-        ↓
-Spine Fabric
-        ↓
-Projection
-        ↓
-Human Workbench + Twin Workbench
-        ↓
-Shared Work / Allocation
-        ↓
-Governance
-        ↓
-Bridge: MCP + ACP + ADK + Orchestrator
-        ↓
-Source Tools
-        ↓
-Re-ingestion
-        ↓
-Verification / Reconciliation
-        ↓
-Organizational Memory / Knowledge
-        ↓
-Next Work
+SPINEWORKSPACE
+= Human Workbench
++ AI Workbench
++ Shared Business Context
++ Separate Human and AI Continuity
++ Governed Work and Execution
 ```
 
-## Company and product
+**Core principle:**
 
-### IntegrateWise
+> **Humans govern. AI helps. Spine preserves continuity.**
 
-IntegrateWise is the **company and platform builder**. It provides the identity, connectivity, contextual business memory, AI/agent runtime, execution, communication, governance and infrastructure substrate required to run operational work.
+The product is not a generic AI chat application, integration catalog, SaaS replacement, or autonomous-agent platform. It is a human–AI work environment constituted by the **Business Context Spine**.
 
-### SpineWorkspace
+## Business Context is the foundation
 
-SpineWorkspace is the **customer product and work environment** built by IntegrateWise.
+> **The Spine gives work its business context.**
 
-Its core question is:
+Business Context is the semantic foundation connecting organizational business reality to Work, Humans, AI, Agents, Memory, Knowledge, Capabilities, Communication, Decisions, Governance, Execution, Evidence, Continuity and Outcomes.
 
-> **Given the business objective, context, capabilities, authority, responsibility, risk and need, how should the work be divided between humans and AI, and how do we keep that work continuous until the outcome is verified?**
+The canonical loop is:
 
-SpineWorkspace is therefore not primarily an AI chat product, integration catalog, SaaS replacement or autonomous-agent platform. It is a **human–AI work coordination environment grounded in contextual business memory**.
+```text
+Business
+   ↓
+Context
+   ↓
+Work
+   ↓
+Action
+   ↓
+Outcome
+   ↓
+Context
+```
+
+A view without business context is only a table. An action without business context is an untyped write. A Twin without business context is a chatbot. An agent without business context is a script.
 
 ## Spine Fabric
 
-The **Spine Fabric** is the contextual business-memory and operational-continuity substrate of SpineWorkspace. It connects and preserves business context, entities, relationships, work/state, decisions, events, evidence, provenance, lineage, validated outcomes and organizational memory.
-
-### Canonical Spine vs operational sandbox
+The **Business Context Spine / Spine Fabric** is the semantic operating substrate of SpineWorkspace. It preserves the contextual business reality required for continuous work: entities, relationships, events, work, decisions, evidence, provenance, operational state, validated outcomes and organizational memory.
 
 ```text
-                    SPINE FABRIC
+                         ORGANIZATIONAL BUSINESS
+                                  │
+                                  ▼
+                    BUSINESS CONTEXT SPINE
+                                  │
+          ┌───────────────────────┼───────────────────────┐
+          │                       │                       │
+       HUMAN                    AI                    ORGANIZATION
+          │                       │                       │
+          ▼                       ▼                       ▼
+  Human Workbench          AI Workbench             Shared Work
+          │                       │                       │
+          ▼                       ▼                       ▼
+Personal Contextual       AI Continuity           Organizational
+     Memory                  Memory                   Memory
+          │                       │                       │
+          └───────────────────────┼───────────────────────┘
+                                  │
+                                  ▼
+                    Contextualized Capabilities
+                    Agents · Knowledge · Tools
+                    Communication · Decisions
+                                  │
+                                  ▼
+                       GOVERNED EXECUTION
+                                  │
+                                  ▼
+                    OUTCOME / EVIDENCE / STATE
+                                  │
+                                  ▼
+                    RECONCILIATION → SPINE
+```
+
+### Three continuity scopes
+
+```text
+Business / Organizational Memory
+= what the organization knows and what has become organizational reality
+
+Personal Contextual Memory
+= what matters to the human while operating on the business
+
+AI Continuity Memory
+= what AI needs to maintain continuity while helping with business work
+```
+
+> **User thought ≠ AI inference ≠ Organizational truth.**
+
+Personal and AI continuity operate **on** Business Context. Neither becomes organizational truth merely by being stored; governed work and validated outcomes are required for organizational promotion.
+
+## Human Workbench and AI Workbench
+
+The Human Workbench and AI Workbench are **two projections over the same Business Context Spine**, not two independent applications.
+
+```text
+                 BUSINESS CONTEXT SPINE
                          │
              ┌───────────┴───────────┐
              │                       │
-      CANONICAL SPINE         OPERATIONAL SANDBOX
-      governed truth          bounded working context
+       HUMAN PROJECTION        AI PROJECTION
              │                       │
-      organizational          Human / AI work
-      memory + continuity     with governed context
+             ▼                       ▼
+      HUMAN WORKBENCH          AI WORKBENCH
+             │                       │
+       Personal Memory          AI Continuity
+             │                       │
+             └───────────┬───────────┘
+                         │
+                    SHARED WORK
+                         │
+                         ▼
+                 BUSINESS OUTCOMES
 ```
 
-AI does not receive unrestricted direct access to canonical organizational truth. AI operates on governed operational/sandbox context derived from Spine.
+> **The projection changes. The business reality does not.**
 
-## Business Context Ingestion & Synthesis
+### Human Workbench
+
+The primary human operating experience for business work. It answers: **what is my work, what does it mean, and what should I do next?**
+
+Canonical areas include:
+
+- **Today / Personal Work**
+- **Communications**
+- **Organization Memory / Knowledge**
+- **Work** and domain-specific operating views
+
+### AI Workbench
+
+The AI operating environment over the same Business Context Spine. It is where the user's **Twin** and governed **Spine Agents** participate in business work.
+
+### Twin
+
+The **Twin is the human-facing contextual AI coworker operating inside the AI Workbench.** Twin is not the AI Workbench itself and is not a second organizational authority.
+
+Twin can understand work, assemble context, reason and propose, coordinate, delegate bounded work, invoke governed capabilities, monitor execution, verify results and report outcomes.
+
+### Spine Agents
+
+Spine Agents are governed digital employees operating within business context, with defined identity, authority, memory namespace and capabilities. They are participants in Work, not independent sources of truth or authority.
+
+## Work
+
+**Work is the primary coordination unit. A Task is a component of Work.**
+
+Work can be allocated among:
+
+- Human
+- Twin
+- Spine/domain specialist agent
+- External agent
+- Connected system or workflow
+- Human + AI together
+
+Allocation is contextual and considers capability, authority, responsibility, risk, complexity, urgency, cost, availability and policy.
+
+The product is therefore organized around **business work and outcomes**, not around individual tools.
+
+## Projection
+
+One organizational reality can be projected differently for each participant without duplicating canonical truth.
 
 ```text
-Source Tools
+ONE BUSINESS REALITY
+        ↓
+BUSINESS CONTEXT SPINE
+        ↓
+PROJECTION ENGINE
+        ↓
+Role × Domain × Responsibility × Authority × Policy × Relevance
+        ↓
+AUTHORIZED PARTICIPANT CONTEXT
+```
+
+The **Projection Engine is the context → workspace compiler**. Projections are derived views; they do not become alternate sources of truth.
+
+## Context → work → governed execution
+
+The canonical execution path is:
+
+```text
+Business Context
+      ↓
+Work
+      ↓
+Context Package / Projection
+      ↓
+Human / Twin / Spine Agent
+      ↓
+Capability
+      ↓
+Governance
+      ↓
+Hermes
+      ↓
+External Effect
+      ↓
+Outcome / Evidence
+      ↓
+Re-ingestion
+      ↓
+Verification
+      ↓
+Reconciliation
+      ↓
+Canonical Spine Update
+```
+
+A model recommendation, Twin request, MCP message or agent handoff does **not** grant authority. Governance determines whether a consequential operation may occur; Hermes coordinates approved execution.
+
+## Bridge and interoperability
+
+The Bridge is the governed communication boundary connecting humans, AI, agents, workflows and connected systems.
+
+```text
+Human Workbench
+      ↕
+Business Context Spine
+      ↕
+AI Workbench / Twin / Spine Agents
+      ↕
+Governed Bridge
+      ↕
+MCP / ACP / connector mechanisms
+      ↕
+Connected Tools / Services
+```
+
+**MCP, ACP and related transport/runtime mechanisms are implementation mechanisms, not product authorities.** Authority remains with the governed execution path.
+
+## Ingestion and continuity
+
+Business context is assembled through a governed ingestion lifecycle:
+
+```text
+Source Systems
    ↓
-Connector / Ingestion
+Connector Ingestion
    ↓
-Preprocessor
-   ↓
-Normalization / Identity Resolution
+Loader / Normalizer / Identity Resolution
    ↓
 Triage
    ↓
 Context Assembly
    ↓
-Spine Fabric
+Spine
 ```
 
-> **Triage classifies. Governance decides. Pipeline promotes. Spine owns organizational memory. Twin consumes governed context.**
+The governing rule is:
 
-Triage cannot independently promote information into canonical memory.
+> **Triage classifies. Governance decides. Pipeline promotes. Spine owns organizational memory.**
 
-## Projection
+Triage cannot independently promote information into canonical organizational truth.
 
-SpineWorkspace maintains one organizational reality and projects it for each user:
+External state changes close through:
 
 ```text
-ONE ORGANIZATIONAL REALITY
-          ↓
-      SPINE SCHEMA
-          ↓
-  PROJECTION ENGINE
-          ↓
-Role + Domain + Responsibility
-+ Authority + Policy + Relevance
-          ↓
-USER-SPECIFIC WORK CONTEXT
+Outcome
+ → Re-ingestion
+ → Verification
+ → Reconciliation
+ → Canonical Spine
 ```
 
-The same business context can therefore appear differently to Sales, Finance, Operations, Engineering, HR, executives and other roles without duplicating canonical truth.
+Execution is not complete merely because an external API returned success.
 
-## Human Workbench
-
-The **Human Workbench** is the human operational surface of SpineWorkspace. It is where the user sees and progresses work relevant to their responsibilities.
-
-Canonical experience areas include:
-
-- **Today / Personal Work** — what needs attention now.
-- **Communications** — relevant team and business communication.
-- **Organization Memory / Knowledge** — documents, decisions, calls and retained context.
-- **Work** — business-domain work, entities, operational views and KPI context.
-
-The Workbench is adaptive through projections, not through separate products or truth stores.
-
-## Twin Workbench and Twin
-
-Every user has one **Twin** for their work.
-
-The Twin is the user's AI work partner and work-coordination intelligence. It operates on governed operational context and can understand work, assemble context, reason/propose, plan, delegate bounded work, invoke governed capabilities, monitor execution, verify results and report outcomes.
-
-The Twin is not a second organizational authority and does not own canonical truth.
-
-### Coworker
-
-**Coworker** is the contextual companion between active Human Workbench interaction and the Twin. It gathers context from active user interaction, retrieves relevant information and supports communication/continuity. It is not a second orchestration authority.
-
-## Work and allocation
-
-**Work** is the primary coordination unit. A **Task** is a component of Work.
-
-Work can be divided among:
-
-- Human;
-- Twin;
-- domain/specialist agent;
-- external agent;
-- connected system/workflow;
-- Human + AI together.
-
-Allocation considers capability, authority, responsibility, risk, complexity, context, urgency, cost, availability and policy.
-
-## Communication over the Bridge
-
-The **Bridge** is the governed communication and execution boundary around Spine:
-
-```text
-Human Workbench
-      ↕
-     Spine
-      ↕
-     Twin
-      ↕
- Agents / Workflows
-      ↕
-MCP / ACP / ADK / Orchestrator
-      ↕
-Connected Tools / Services
-```
-
-- **MCP** — AI ↔ tool/resource interaction.
-- **ACP** — governed agent ↔ agent/Twin contextual handoff.
-- **ADK** — agent development/runtime mechanism.
-- **Orchestrator** — durable coordination, dependencies, retries, approvals and bounded agent execution.
-
-These are mechanisms beneath the work model, not competing product abstractions.
-
-## Continuity and reconciliation
-
-Execution is not complete merely because an API returned success:
-
-```text
-Need → Goal → Work Graph → Context → Projection
-→ Human / Twin → Allocation → Governance → Execution
-→ Source State → Re-ingestion → Verification
-→ Reconciliation → Memory / Knowledge → Next Work
-```
-
-Loop state must remain observable. The external business state must be verified and reconciled before the work is considered complete.
-
-## How work becomes organizational knowledge
+## Organizational knowledge
 
 ```text
 Source Data
@@ -215,58 +291,61 @@ Source Data
   → Re-ingestion
   → Verification
   → Reconciliation
-  → Governance
-  → Memory Promotion
-  → Organizational Knowledge
+  → Governed Promotion
+  → Organizational Memory
 ```
 
-Memory is not simply imported data. It is validated, contextualized and governed knowledge that improves future context assembly and future Work.
+Organizational memory is validated, contextualized and governed business knowledge. It is not simply imported source data and is not equivalent to AI continuity memory.
 
 ## Platform substrate
 
-IntegrateWise provides the substrate required to run each unit of operational work:
+IntegrateWise provides the infrastructure required to make SpineWorkspace operate:
 
-| Capability | Responsibility |
+| Platform capability | Responsibility |
 |---|---|
-| **Identity** | Tenant, user and authority boundary. |
-| **Connectivity / Discovery** | Connected systems, connector projections, schemas, capabilities and health. |
-| **Business Context** | Synthesis of fragmented operational data into connected context. |
-| **Spine** | Governed business context, state, work, evidence, memory and continuity. |
-| **Projection** | Role/domain/responsibility/authority-specific working views. |
-| **AI / Twin** | Reasoning and work coordination over governed operational context. |
-| **Capabilities** | What may be done and how it can be invoked. |
-| **Governance** | Authority, policy, risk, approval, evidence and accountability. |
-| **Bridge** | Communication between humans, Twin, agents and systems. |
-| **Execution** | Authorized work through tools, workflows, services and agents. |
-| **Reconciliation** | Verification of resulting external/business state. |
+| **Identity** | Tenant, user and authority boundary |
+| **Connectivity** | Connected systems and integration substrate |
+| **Discovery / Activation** | Available and activated connectors, capabilities and resources |
+| **Business Context** | Synthesis of fragmented operational reality |
+| **Spine** | Contextual business memory and organizational continuity |
+| **Projection** | Authorized participant/workbench context |
+| **AI Runtime** | Twin and governed agent participation |
+| **Capabilities** | What can be performed |
+| **Governance** | Whether it may be performed and under whose authority |
+| **Hermes** | Reliable coordination of approved execution |
+| **Bridge** | Communication/interoperability between participants and systems |
+| **Verification / Reconciliation** | Proves resulting business state and closes the continuity loop |
+| **Observability / Audit** | Runtime evidence, accountability and operational visibility |
 
-## Repository map
+> **IntegrateWise provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
+
+## Repository role
+
+`integratewise-live` is the primary integrated implementation surface for the IntegrateWise platform and SpineWorkspace product architecture.
 
 ```text
 integratewise-live/
-├── apps/             # Product, platform, connector, auth and operational surfaces
-├── packages/         # Contracts, schemas, projection, ADK/kernel, auth, RBAC and shared libraries
-├── services/         # Gateway, pipeline, Spine, intelligence, MCP, orchestration and operational services
-├── contracts/        # Cross-runtime frozen/versioned contracts
-├── docs/             # Internal planning and repository documentation
-├── apps/web/public/  # Public architecture/product documentation and diagrams
+├── apps/             # Product and platform application surfaces
+├── packages/         # Shared contracts, schemas and libraries
+├── services/         # Platform, Spine, intelligence, integration and runtime services
+├── contracts/        # Versioned cross-runtime contracts
+├── docs/             # Canonical, architecture and implementation documentation
 ├── scripts/          # Validation and repository tooling
-└── infrastructure/  # Deployment/runtime infrastructure
+└── infrastructure/  # Deployment and runtime infrastructure
 ```
 
-Do not infer architecture from folder names alone. Read the applicable architecture contracts and Product Framing Lock.
+Folder names are implementation structure, not architectural authority. The canonical architecture and ADRs define the boundaries.
 
 ## Documentation authority
 
-1. [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md) — company/product identity, product thesis and system framing.
-2. [`ROADMAP.md`](ROADMAP.md) — maintained implementation roadmap and exit criteria.
-3. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical architecture contract.
-4. [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md) — canonical architecture reference.
-5. [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md) — Spine reference.
-6. [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md) — Workbench constraints.
-7. [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md) — capability runtime.
+The current canonical source is:
 
-Product framing does not silently amend frozen implementation contracts. Contract changes must be explicit and versioned.
+1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — current product and architecture canon.
+2. `docs/canonical/adr/` — explicit architectural decisions and supersession records.
+3. [`ROADMAP.md`](ROADMAP.md) — implementation roadmap and exit criteria.
+4. Applicable frozen architecture and contract documents under `docs/`.
+
+`PRODUCT_FRAMING_LOCK.md` is retained as lineage and is **superseded** by the current canon. It must not be used to redefine the product model.
 
 ## Development
 
@@ -289,40 +368,44 @@ pnpm test
 pnpm build
 ```
 
-## Hard invariants
+## Architectural invariants
 
-1. **IntegrateWise is the company; SpineWorkspace is the product.**
-2. **`integratewise.ai` is the company/platform domain; `spineworkspace.com` is the product domain.**
-3. **Business Context is the primary product context.**
-4. **Spine Fabric owns governed operational continuity and organizational memory.**
-5. **Canonical Spine and AI operational/sandbox context are distinct authority boundaries.**
-6. **AI does not receive unrestricted canonical-Spine authority.**
-7. **One organizational reality may be projected many ways; projections do not create duplicate truth.**
-8. **Human Workbench and Twin Workbench are distinct working surfaces.**
-9. **Each user has one Twin; Coworker is contextual support, not a second authority.**
-10. **Work is the primary coordination unit; Task is a component of Work.**
-11. **Every consequential capability invocation passes Governance.**
-12. **Execution must produce evidence and close through reconciliation/re-ingestion.**
+1. **IntegrateWise is the company and infrastructure platform; SpineWorkspace is the product.**
+2. **Business Context is the semantic foundation of SpineWorkspace.**
+3. **The Business Context Spine is the substrate through which work receives business meaning and continuity.**
+4. **Human Workbench and AI Workbench are projections over the same business reality.**
+5. **Human and AI continuity remain separate from organizational truth.**
+6. **The Twin operates inside the AI Workbench; Twin is not the AI Workbench.**
+7. **Spine Agents are governed participants, not independent authorities.**
+8. **The Projection Engine composes authorized participant/workbench context.**
+9. **Work is the primary coordination unit; Task is a component of Work.**
+10. **Capabilities describe what can be done; Governance determines whether it may be done.**
+11. **Hermes coordinates approved execution; it does not define organizational truth.**
+12. **AI does not receive unrestricted canonical-Spine authority.**
 13. **Triage cannot directly promote canonical organizational memory.**
-14. **MCP, ACP, ADK and the Orchestrator are mechanisms under the Bridge.**
-15. **Connected source systems remain part of the business operating environment.**
-16. **Agents/models are bounded participants, not identity, credential or truth authorities.**
-17. **New concepts must compose from existing contracts or explicitly version the architecture.**
+14. **MCP/ACP and connector mechanisms do not become authority layers.**
+15. **Consequential execution closes through outcome, re-ingestion, verification and reconciliation.**
+16. **Organizational Memory is the governed result of the business loop, not raw imported data or AI memory.**
+17. **New concepts must compose with existing canonical contracts or explicitly version the architecture through an ADR.**
 
-## Current delivery priority
+## Current implementation direction
 
 ```text
-Business Context ingestion
-→ Spine Fabric / schema authority
-→ Projection engine
+Business Context
+→ Spine Fabric
+→ Projection Engine
 → Human Workbench
-→ Twin Workbench + Coworker
-→ Bridge communication
-→ Governed execution
-→ Source reconciliation / re-ingestion
-→ Organizational knowledge
-→ Host-aware ecosystem / marketplaces
-→ Infrastructure economics / go-live
+→ AI Workbench / Twin / Spine Agents
+→ Governed Bridge
+→ Capability → Governance → Hermes
+→ External Systems
+→ Re-ingestion / Verification / Reconciliation
+→ Organizational Memory
+→ Next Work
 ```
 
-See [`ROADMAP.md`](ROADMAP.md) for the maintained phase-by-phase plan.
+See the canonical documentation and `ROADMAP.md` for implementation sequencing.
+
+## License
+
+Proprietary — IntegrateWise.
