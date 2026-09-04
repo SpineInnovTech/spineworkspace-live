@@ -42,3 +42,15 @@ export * from "./memory-continuity-reconciliation.js";
 // Operational Business Schema (Real ground truth fields from v0-core migrations)
 // Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
 export * from "./operational-business-schema.js";
+
+// Canonical Object Inventory (Section 19) — Full field definitions for all40 canonical objects
+export * from "./canonical-object-inventory.js";
+
+// KPI Families (Section 46.1) — Domain-grouped KPI contracts with signal→work chains
+export * from "./kpi-families.js";
+
+// Business Domain Coverage (Section 20) — Runtime domain registry for projection/workbench
+export * from "./business-domain-coverage.js";
+
+// Account Intelligence — 14-table schema with 233 typed fields and utility functions
+export * from "./account-intelligence.js";

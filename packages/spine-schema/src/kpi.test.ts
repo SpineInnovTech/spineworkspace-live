@@ -260,4 +260,31 @@ describe("First-Class KPI Contract & Enterprise KPI Catalog", () => {
     expect(ENTERPRISE_KPI_CATALOG.ai_proposal_acceptance_rate.domain).toBe("Platform");
     expect(ENTERPRISE_KPI_CATALOG.reconciliation_match_rate.default_target).toBe(99.0);
   });
+
+  it("enriches enterprise KPI definitions with real business context fields", () => {
+    const arrDef = ENTERPRISE_KPI_CATALOG.arr;
+    expect(arrDef.indicator_type).toBe("lagging");
+    expect(arrDef.business_question).toBeTruthy();
+    expect(arrDef.decision_impact.length).toBeGreaterThan(0);
+    expect(arrDef.data_sources.length).toBeGreaterThan(0);
+    expect(arrDef.audience).toBe("board");
+    expect(arrDef.good_looks_like).toBeTruthy();
+    expect(arrDef.bad_looks_like).toBeTruthy();
+    expect(arrDef.review_cadence).toBeTruthy();
+    expect(arrDef.computation_cadence).toBeTruthy();
+
+    const allEntries = Object.values(ENTERPRISE_KPI_CATALOG);
+    for (const entry of allEntries) {
+      expect(entry.indicator_type).toBeTruthy();
+      expect(entry.business_question).toBeTruthy();
+      expect(entry.decision_impact.length).toBeGreaterThan(0);
+      expect(entry.data_sources.length).toBeGreaterThan(0);
+      expect(entry.audience).toBeTruthy();
+      expect(entry.owner_role).toBeTruthy();
+      expect(entry.good_looks_like).toBeTruthy();
+      expect(entry.bad_looks_like).toBeTruthy();
+      expect(entry.review_cadence).toBeTruthy();
+      expect(entry.computation_cadence).toBeTruthy();
+    }
+  });
 });
