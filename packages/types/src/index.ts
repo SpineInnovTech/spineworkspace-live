@@ -47,3 +47,4 @@ export * from "./proposal.js";
 export * from "./playbook.js";
 export * from "./task.js";
 export * from "./workbench-intelligence.js";
+export * from "./platform-stack.js";
