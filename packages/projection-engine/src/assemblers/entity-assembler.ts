@@ -24,21 +24,43 @@ export class EntityAssembler {
   constructor(private env: any = {}) {}
 
   private static readonly DEPARTMENT_SLUG_MAP: Record<string, string> = {
-    'account-success': 'CUSTOMER_SUCCESS',
-    'technical-account-success': 'CUSTOMER_SUCCESS',
-    'sales': 'SALES',
-    'marketing': 'MARKETING',
-    'content': 'MARKETING',
-    'service': 'SERVICE',
-    'support': 'SUPPORT',
-    'productengineering': 'PRODUCT_ENGINEERING',
-    'businessops': 'BIZOPS',
-    'finance-revops': 'FINANCE',
-    'founderops': 'FOUNDER',
-    'ops': 'OPS',
-    'humanresources': 'HUMAN_RESOURCES',
-    'legal': 'LEGAL',
-    'personal': 'PERSONAL',
+    founder: "FOUNDER",
+    founderops: "FOUNDER",
+    executive: "FOUNDER",
+    sales: "SALES",
+    salesops: "SALES",
+    marketing: "MARKETING",
+    campaigns: "MARKETING",
+    content: "MARKETING",
+    "customer-success": "CUSTOMER_SUCCESS",
+    "account-success": "CUSTOMER_SUCCESS",
+    cs: "CUSTOMER_SUCCESS",
+    "technical-account-success": "CUSTOMER_SUCCESS",
+    support: "SUPPORT",
+    service: "SUPPORT",
+    finance: "FINANCE",
+    "finance-revops": "FINANCE",
+    billing: "FINANCE",
+    revops: "REVOPS",
+    humanresources: "HUMAN_RESOURCES",
+    "human-resources": "HUMAN_RESOURCES",
+    hr: "HUMAN_RESOURCES",
+    people: "HUMAN_RESOURCES",
+    legal: "LEGAL",
+    compliance: "LEGAL",
+    businessops: "BIZOPS",
+    bizops: "BIZOPS",
+    operations: "BIZOPS",
+    ops: "BIZOPS",
+    productengineering: "PRODUCT_ENGINEERING",
+    "product-engineering": "PRODUCT_ENGINEERING",
+    technology: "PRODUCT_ENGINEERING",
+    tech: "PRODUCT_ENGINEERING",
+    engineering: "PRODUCT_ENGINEERING",
+    "project-management": "PROJECT_MANAGEMENT",
+    pm: "PROJECT_MANAGEMENT",
+    personal: "PERSONAL",
+    procurement: "PROCUREMENT",
   };
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
@@ -69,7 +91,7 @@ export class EntityAssembler {
               // Canonical Spine Fabric format - use mapping functions
               return mapSpineEntitiesToView(list as CanonicalEntityEnvelope[]);
             }
-            
+
             // Legacy format - map inline (deprecated, will be removed)
             console.warn("[EntityAssembler] Legacy entity format detected, use canonical Spine Fabric format");
             return list.map((item: any) => {
@@ -149,7 +171,7 @@ export class EntityAssembler {
             ? JSON.parse(row.metadata)
             : row.metadata
           : {};
-        
+
         return {
           canonical_id: row.id,
           entity_type: row.entity_type,
@@ -166,8 +188,8 @@ export class EntityAssembler {
             custom: meta.custom || {},
             created_at: row.created_at,
             updated_at: row.updated_at,
-            created_by: meta.created_by || 'system',
-            updated_by: meta.updated_by || 'system',
+            created_by: meta.created_by || "system",
+            updated_by: meta.updated_by || "system",
           },
         };
       });
@@ -187,19 +209,55 @@ export class EntityAssembler {
   private getEntityTypesForDepartment(department: string): string[] {
     const normalized = this.normalizeDepartment(department);
     const map: Record<string, string[]> = {
-      CUSTOMER_SUCCESS: ["account", "person", "engagement", "task", "signal", "document", "event"],
-      SALES: ["account", "person", "deal", "task", "signal", "event", "document"],
-      REVOPS: ["account", "deal", "person", "signal", "event", "document", "task"],
-      MARKETING: ["account", "person", "campaign", "signal", "event", "document", "task"],
-      PRODUCT_ENGINEERING: ["project", "task", "person", "incident", "signal", "document", "event"],
-      FINANCE: ["account", "invoice", "person", "signal", "document", "event", "task"],
-      SERVICE: ["account", "person", "ticket", "signal", "event", "document", "task"],
-      PROCUREMENT: ["vendor", "contract", "person", "signal", "document", "event", "task"],
-      BIZOPS: ["account", "person", "project", "task", "signal", "document", "event"],
-      PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement"],
+      FOUNDER: [
+        "strategic_objective",
+        "initiative",
+        "kpi",
+        "risk",
+        "decision",
+        "account",
+        "deal",
+        "invoice",
+        "person",
+        "task",
+        "signal",
+        "document",
+        "event",
+      ],
+      CUSTOMER_SUCCESS: [
+        "account",
+        "person",
+        "engagement",
+        "task",
+        "signal",
+        "document",
+        "event",
+        "ticket",
+      ],
+      SALES: ["account", "person", "deal", "opportunity", "lead", "task", "signal", "event", "document"],
+      REVOPS: ["account", "deal", "person", "signal", "event", "document", "task", "metric"],
+      MARKETING: ["account", "person", "campaign", "lead", "signal", "event", "document", "task"],
+      SUPPORT: ["ticket", "incident", "account", "person", "signal", "event", "document", "task"],
+      PRODUCT_ENGINEERING: [
+        "project",
+        "task",
+        "person",
+        "incident",
+        "service",
+        "signal",
+        "document",
+        "event",
+      ],
+      PROJECT_MANAGEMENT: ["project", "task", "sprint", "milestone", "risk", "person", "signal", "document"],
+      FINANCE: ["account", "invoice", "payment", "person", "signal", "document", "event", "task"],
+      HUMAN_RESOURCES: ["employee", "candidate", "person", "task", "signal", "document", "event"],
+      LEGAL: ["contract", "clause", "nda", "account", "person", "risk", "signal", "document", "task"],
+      PROCUREMENT: ["vendor", "contract", "invoice", "person", "signal", "document", "event", "task"],
+      BIZOPS: ["process", "workflow", "project", "task", "resource", "account", "person", "signal", "document", "event"],
+      PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement", "goal"],
     };
     const baseTypes = map[normalized] || map.BIZOPS;
     // Always include Activity (work) for all departments
-    return [...new Set([...baseTypes, 'Activity'])];
+    return [...new Set([...baseTypes, "Activity"])];
   }
 }

@@ -84,14 +84,14 @@ const authority: ProjectionProfileAuthority = {
   entitlements: [],
   effectiveCapabilities: ["sales_pipeline_intelligence"],
   fieldPolicy: {
-    allowedFieldIds: ["name", "metadata.public", "metadata.parent_id"],
+    allowedFieldIds: ["name", "metadata.public", "metadata.parent_id", "metadata.amount", "metadata.stage"],
     deniedFieldIds: ["secret"],
   },
   contextLimits: {
     maxEntities: 2,
     maxRelationships: 1,
     relationshipDepth: 1,
-    maxFields: 3,
+    maxFields: 5,
     maxContextBytes: 20_000,
   },
   interaction: {
@@ -234,6 +234,27 @@ describe("Projection Engine", () => {
     );
     expect(response.workbench.profile.projectionId).toBe("sales");
     expect(response.workbench.department).toBe("SALES");
+  });
+
+  it("enriches sales workbench with domain-specific sales objectives, KPIs, and live deal metrics", async () => {
+    const deals = [
+      entityRow("deal-1", "deal", { amount: 250000, stage: "Closed Won" }),
+      entityRow("deal-2", "deal", { amount: 150000, stage: "Negotiation" }),
+    ];
+    const engine = new ProjectionEngine(
+      { DB: queryDatabase(deals), CANONICAL_SPINE_DB: queryDatabase([]) },
+      source
+    );
+    const response = await engine.compose(adaptiveRequest, authority);
+
+    expect(response.workbench.business_objectives.length).toBeGreaterThan(0);
+    expect(response.workbench.business_objectives[0].name).toContain("Pipeline Quota");
+
+    const pipelineKpi = response.workbench.business_kpis.find((k) => k.id.includes("pipeline_value"));
+    expect(pipelineKpi).toBeDefined();
+    expect(pipelineKpi?.name).toBe("Total Open Pipeline Value");
+    // Computed from live deals in entities
+    expect(pipelineKpi?.current_value).toBe(400000);
   });
 });
 

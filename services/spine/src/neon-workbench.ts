@@ -269,21 +269,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       const input = parsed.data;
       const sql = database(c.env as NeonWorkbenchBindings);
       const [activity] = await sql`
-        INSERT INTO spine.activities (
-          tenant_id, activity_type, title, description, priority, due_at,
-          assigned_to, related_canonical_id, source_provider, metadata
-        ) VALUES (
-          ${tenantId}, 'task', ${input.title}, ${input.description || null}, ${input.priority},
-          ${input.dueAt || null}::timestamptz, ${actorId}, ${input.relatedCanonicalId || null},
-          'integratewise', ${JSON.stringify(input.metadata || {})}::jsonb
-        )
-        RETURNING id, activity_type, title, description, status, priority, due_at, completed_at,
-                  assigned_to, related_canonical_id, source_provider, sync_state, metadata, created_at, updated_at
-      `;
-      await sql`SELECT spine.record_event(
-        ${tenantId}, 'activity', ${activity.id}::text, ${input.relatedCanonicalId || null}, 'created',
-        'user', ${actorId}, null, ${JSON.stringify({ title: input.title, priority: input.priority })}::jsonb
-      )`;
+        INSERT INTO spine.activities (\n          tenant_id, activity_type, title, description, priority, due_at,\n          assigned_to, related_canonical_id, source_provider, metadata\n        ) VALUES (\n          ${tenantId}, 'task', ${input.title}, ${input.description || null}, ${input.priority},\n          ${input.dueAt || null}::timestamptz, ${actorId}, ${input.relatedCanonicalId || null},\n          'integratewise', ${JSON.stringify(input.metadata || {})}::jsonb\n        )\n        RETURNING id, activity_type, title, description, status, priority, due_at, completed_at,\n                  assigned_to, related_canonical_id, source_provider, sync_state, metadata, created_at, updated_at\n      `;
+      await sql`SELECT spine.record_event(\n        ${tenantId}, 'activity', ${activity.id}::text, ${input.relatedCanonicalId || null}, 'created',\n        'user', ${actorId}, null, ${JSON.stringify({ title: input.title, priority: input.priority })}::jsonb\n      )`;
       return c.json({ data: activityResponse(activity) }, 201);
     } catch (error) {
       const response = serviceError(error);
@@ -314,13 +301,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       };
       const sql = database(c.env as NeonWorkbenchBindings);
       const [activity] = await sql`
-        SELECT * FROM spine.update_activity(
-          ${tenantId}::text,
-          ${c.req.param("id")}::uuid,
-          ${JSON.stringify(patch)}::jsonb,
-          ${actorId}::text
-        )
-      `;
+        SELECT * FROM spine.update_activity(\n          ${tenantId}::text,\n          ${c.req.param("id")}::uuid,\n          ${JSON.stringify(patch)}::jsonb,\n          ${actorId}::text\n        )\n      `;
       return c.json({ data: activityResponse(activity) });
     } catch (error) {
       const response = serviceError(error);
@@ -344,6 +325,128 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
                     WHERE tenant_id = ${tenantId}
                     ORDER BY valid_from DESC LIMIT ${limit}`;
       return c.json({ data: rows });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  /** Operational Views (projected typed fields for emails, chats, deals, invoices, meetings, accounts, tasks) */
+  app.get("/api/v1/spine/operational/:view", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const view = c.req.param("view").toLowerCase();
+
+      let rows: any[] = [];
+      switch (view) {
+        case "emails":
+          rows = await sql`
+            SELECT id, canonical_id, account_id, sender_name, sender_email, recipient_emails,
+                   cc_emails, subject, preview, body, attachments, has_attachments, thread_id,
+                   received_at, source_provider, created_at, updated_at
+            FROM spine.v_operational_emails
+            WHERE tenant_id = ${tenantId}
+            ORDER BY received_at DESC NULLS LAST, updated_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "chats":
+          rows = await sql`
+            SELECT id, canonical_id, channel_id, channel_name, user_name, user_email,
+                   content, reactions, thread_ts, parent_ts, sent_at, source_provider, created_at
+            FROM spine.v_operational_chats
+            WHERE tenant_id = ${tenantId}
+            ORDER BY sent_at DESC NULLS LAST, created_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "deals":
+          rows = await sql`
+            SELECT id, canonical_id, account_id, deal_name, amount, amount_usd, currency,
+                   stage, probability, expected_close_date, actual_close_date, assigned_to,
+                   status, source_provider, created_at, updated_at
+            FROM spine.v_operational_deals
+            WHERE tenant_id = ${tenantId}
+            ORDER BY expected_close_date ASC NULLS LAST, updated_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "invoices":
+          rows = await sql`
+            SELECT id, canonical_id, account_id, invoice_number, amount, amount_cents, currency,
+                   status, due_at, paid_at, line_items, source_provider, created_at, updated_at
+            FROM spine.v_operational_invoices
+            WHERE tenant_id = ${tenantId}
+            ORDER BY due_at DESC NULLS LAST, updated_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "meetings":
+          rows = await sql`
+            SELECT id, canonical_id, account_id, title, organizer_name, organizer_email,
+                   attendees, started_at, ended_at, transcript, summary, action_items,
+                   source_provider, created_at
+            FROM spine.v_operational_meetings
+            WHERE tenant_id = ${tenantId}
+            ORDER BY started_at DESC NULLS LAST, created_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "accounts":
+          rows = await sql`
+            SELECT id, canonical_id, account_name, domain, tier, arr_usd, health_score,
+                   lifecycle_stage, csm_assigned, status, source_provider, created_at, updated_at
+            FROM spine.v_operational_accounts
+            WHERE tenant_id = ${tenantId}
+            ORDER BY arr_usd DESC NULLS LAST, updated_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        case "tasks":
+          rows = await sql`
+            SELECT id, canonical_id, title, description, status, priority, due_at,
+                   assigned_to, related_canonical_id, source_provider, created_at, updated_at
+            FROM spine.v_operational_tasks
+            WHERE tenant_id = ${tenantId}
+            ORDER BY due_at ASC NULLS LAST, updated_at DESC
+            LIMIT ${limit}
+          `;
+          break;
+        default:
+          return c.json({ error: "unknown_operational_view", view }, 404);
+      }
+
+      return c.json({ data: rows, view, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  /** Unified Entity 360 view for an account, showing cross-domain operational metrics and activities */
+  app.get("/api/v1/spine/operational/entity360/:id", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const id = c.req.param("id");
+
+      const rows = await sql`
+        SELECT canonical_id, entity_type, name, domain, status, health_score, arr_usd,
+               open_deals_count, open_deals_pipeline_usd, pending_invoices_count,
+               pending_invoices_due_usd, recent_emails_count, recent_chats_count,
+               recent_meetings_count, open_tasks_count, last_interaction_at
+        FROM spine.v_entity360
+        WHERE tenant_id = ${tenantId} AND (canonical_id = ${id} OR id::text = ${id})
+        LIMIT 1
+      `;
+
+      if (rows.length === 0) {
+        return c.json({ error: "entity360_not_found", id }, 404);
+      }
+
+      return c.json({ data: rows[0], tenant_id: tenantId });
     } catch (error) {
       const response = serviceError(error);
       return c.json(response.body, response.status as any);
@@ -399,52 +502,15 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         connectors,
         marketplaceInstalls,
       ] = await Promise.all([
-        sql`SELECT tenant_id, workspace_id, spine_network_id, name, environment, owner_id,
-                      completed_steps, total_steps, last_progress_at, created_at, updated_at
-               FROM product.workbench_overview
-               WHERE tenant_id = ${tenantId}
-               LIMIT 1`,
-        sql`SELECT id, canonical_id, activity_type, title, description, status, priority, due_at,
-                      completed_at, assigned_to, related_canonical_id, source_provider, metadata, created_at, updated_at
-               FROM spine.activities
-               WHERE tenant_id = ${tenantId}
-               ORDER BY CASE status WHEN 'done' THEN 1 ELSE 0 END, due_at NULLS LAST, updated_at DESC
-               LIMIT 25`,
-        sql`SELECT canonical_id, entity_type, name, status, domain, industry, data, metadata,
-                      provenance, valid_from
-               FROM spine.current_entities
-               WHERE tenant_id = ${tenantId} AND status = 'active'
-               ORDER BY valid_from DESC
-               LIMIT 25`,
-        sql`SELECT id, canonical_id, title, document_type, source_provider, mime_type, metadata, updated_at
-               FROM knowledge.documents
-               WHERE tenant_id = ${tenantId} AND status = 'active'
-               ORDER BY updated_at DESC
-               LIMIT 25`,
-        sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence, relevance,
-                      related_canonical_ids, evidence_ids, metadata, updated_at
-               FROM continuity.memories
-               WHERE tenant_id = ${tenantId} AND lifecycle IN ('triaged', 'promoted')
-               ORDER BY relevance DESC, updated_at DESC
-               LIMIT 25`,
-        sql`SELECT connector_id, category, auth_type, status, supported_entities_jsonb, created_at, updated_at
-               FROM spine_connector_catalog
-               WHERE status = 'active'
-               ORDER BY category, connector_id`,
-        sql`SELECT
-                mi.installation_id,
-                mi.state,
-                mi.created_at,
-                mp.key as package_key,
-                mp.package_type
-              FROM marketplace_installations mi
-              JOIN marketplace_package_versions mpv
-                ON mi.package_version_id = mpv.package_version_id
-              JOIN marketplace_packages mp
-                ON mpv.package_id = mp.package_id
-              WHERE mi.tenant_id = ${tenantId}
-              ORDER BY mi.created_at DESC
-              LIMIT 25`,
+        sql`SELECT * FROM product.workbench_overview WHERE tenant_id = ${tenantId} LIMIT 1`,
+        sql`SELECT id FROM spine.activities WHERE tenant_id = ${tenantId} LIMIT 1`,
+        sql`SELECT canonical_id FROM spine.current_entities WHERE tenant_id = ${tenantId} LIMIT 1`,
+        sql`SELECT id FROM knowledge.documents WHERE tenant_id = ${tenantId} LIMIT 1`,
+        sql`SELECT id, updated_at FROM continuity.memories WHERE tenant_id = ${tenantId} ORDER BY updated_at DESC LIMIT 1`,
+        sql`SELECT connector_id FROM spine_connectors WHERE tenant_id = ${tenantId} AND status = 'active'`,
+        sql`SELECT installation_id, package_key, package_type, state, created_at
+            FROM marketplace_installations
+            WHERE tenant_id = ${tenantId}`,
       ]);
 
       let availableConnectors = 0;
